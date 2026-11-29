@@ -156,7 +156,7 @@ describe("the relay to a tab", () => {
     const jobAsked = job.asked.length;
     const agencyAsked = agency.asked.length;
     const aborted = new AbortController();
-    const text = await read(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, roomStreamFilter(new Set([7]))), aborted, 500);
+    const text = await readUntil(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, roomStreamFilter(new Set([7]))), aborted, "event: run");
 
     expect(text).toContain("event: run");
     expect(text).not.toContain("event: job");
