@@ -18,7 +18,7 @@ export default defineEventHandler(async (event): Promise<{ judgements: Judgement
   const { from, to } = requireJudgementSpan(query.from, query.to);
 
   // A member reads the conversation; the verdicts recorded on it are the administrator's (docs/web.md, 「Access」).
-  if ((await readableRooms(event)) !== "all") return { judgements: [] };
+  if (!(await signedInUser(event)).administrator) return { judgements: [] };
 
   // A verdict's time is held in whole seconds, so the second after the last is read too.
   return { judgements: await readWholeJudgements(chatId, ids, { from, to: to + 1 }) };

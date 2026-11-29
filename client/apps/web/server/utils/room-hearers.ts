@@ -1,7 +1,7 @@
 import { ROOM_REACH_REFRESH_MS } from "#shared/config";
 
 import { LoginAccounts, usersForRinging } from "./login-accounts";
-import { administratorsRooms, ownRooms } from "./room-reach";
+import { roomsReadBy } from "./room-reach";
 
 import type { SignedIn } from "./accounts";
 import type { LoginAccountsDeps } from "./login-accounts";
@@ -17,7 +17,7 @@ export interface RoomHearersDeps extends LoginAccountsDeps {
 
 /** The rooms a login's list holds, as the console's room list reads them. */
 export async function listedRoomsOf(signed: SignedIn): Promise<ReadonlySet<number>> {
-  return signed.administrator ? await administratorsRooms(signed) : await ownRooms(signed);
+  return await roomsReadBy(signed);
 }
 
 export class RoomHearers {

@@ -60,7 +60,7 @@ export async function ownerStanding(administrator: () => Promise<string | null> 
       return { account: null, linked: false };
     }
 
-    await linkSender(mover, sender);
+    await linkSender(mover, sender, String(mover));
     console.log(`the owner's sender ${sender} is linked to user ${mover}, the data move's administrator`);
 
     return { account: mover, linked: true };

@@ -26,5 +26,5 @@ export default defineEventHandler(async (event): Promise<MessagePage> => {
 
   // A member reads the conversation; the verdicts recorded on it and how its answers were drafted are the
   // administrator's (docs/web.md, 「Access」).
-  return await readableRooms(event) === "all" ? page : { ...page, messages: page.messages.map((message) => ({ ...message, drafts: null })), judgements: [] };
+  return (await signedInUser(event)).administrator ? page : { ...page, messages: page.messages.map((message) => ({ ...message, drafts: null })), judgements: [] };
 });

@@ -958,14 +958,11 @@ export async function checkEntry(room: number, actor: UserId | number, user: Use
   return { allowed: said.allowed, grant: said.grant, user: userPath(user) };
 }
 
-/** A sender linked to a user where it is linked to none, asked as the administrator (docs/accounts.md, 「Users and
- * senders」); a link already standing answers as made. */
-export async function linkSender(user: UserId | number, sender: number, options: ServiceOptions = {}): Promise<void> {
+/** A sender linked to a user where it is linked to none, asked under `by`, a platform administrator's user
+ * (docs/accounts.md, 「Users and senders」); a link already standing answers as made. */
+export async function linkSender(user: UserId | number, sender: number, by: string, options: ServiceOptions = {}): Promise<void> {
   const client = clientOf(options);
-  const reply = await sent(
-    options,
-    client.PUT("/users/{user}/senders/{sender}", { params: { path: { user: userPath(user), sender }, header: { "Owner-Role": "administrator" } } })
-  );
+  const reply = await sent(options, client.PUT("/users/{user}/senders/{sender}", { params: { path: { user: userPath(user), sender }, header: { "Owner-Key": by } } }));
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }

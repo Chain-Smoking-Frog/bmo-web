@@ -144,6 +144,12 @@ export async function routeOf<T>(path: string): Promise<(event: RouteEvent) => P
   return (await import(path)).default as (event: RouteEvent) => Promise<T>;
 }
 
+/** A route as a reader who reads the rooms named asks it, as the room reach would answer them, where the event names no
+ * rooms of its own; which rooms a reader reads is the room reach's own test. */
+export function readingIn<T>(rooms: readonly number[], handler: (event: RouteEvent) => Promise<T>): (event: RouteEvent) => Promise<T> {
+  return async (event) => await handler({ ...event, context: { readableRooms: new Set(rooms), ...event.context } });
+}
+
 /** What a route answered, or the status and the sentence it refused with. */
 export async function asked<T>(handler: (event: RouteEvent) => Promise<T>, event: RouteEvent): Promise<{ status: number; message: string; answer: T | null; data: unknown }> {
   try {

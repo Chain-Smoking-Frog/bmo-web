@@ -13,8 +13,8 @@ import type { EntryAct } from "@web/server-client";
 import type { RoomEntry } from "#shared/types";
 
 // Who lets a person into a room and who takes one out (docs/accounts.md, 「A room's callers」): the account service's to
-// say — every member lets in, the room's opener, a head of the opener's unit or the administrator takes out, never
-// across the room's company — asked before the receiver is told anything (docs/web.md, the room screen's section on
+// say — every member lets in, the room's opener or a head of the opener's unit takes out, the administrator only where
+// no account and no unit leads the room, never across the room's company — asked before the receiver is told anything (docs/web.md, the room screen's section on
 // opening a room and letting people in). Whether the login writes in the room at all is the console's own word, asked
 // first.
 
@@ -29,8 +29,9 @@ export async function messengerRoom(room: number): Promise<boolean> {
 /** What the signed-in login may do to the room's members, for the room's screen and its members tab: nothing in a
  * private or sealed room, whose members the receiver keeps as they stand, nor for a login whose rooms section only
  * reads; no letting in where a messenger carries the room; a check that cannot be made offers nothing. A member leaves
- * any room but a private one. */
-export async function roomEntry(signed: SignedIn, room: number): Promise<RoomEntry> {
+ * any room but a private one. The account service is asked only once `before` has settled well, so a read the answer
+ * is given beside asks it nothing where that read fails. */
+export async function roomEntry(signed: SignedIn, room: number, before: Promise<unknown> = Promise.resolve()): Promise<RoomEntry> {
   // A private room, a sealed one, or one whose privacy cannot be read, offers nobody and is left by nobody.
   const [privacy, messenger] = await Promise.all([privacyOf(room).catch(() => null), messengerRoom(room)]);
   const none: RoomEntry = { letIn: false, takeOut: false, messenger, leaves: false };
@@ -39,8 +40,10 @@ export async function roomEntry(signed: SignedIn, room: number): Promise<RoomEnt
 
   const shared: RoomEntry = { ...none, leaves: true };
 
-  if (signed.administrator) return { ...shared, letIn: !messenger, takeOut: true };
-  if (signed.id === null || !(await writesRooms(signed.id))) return shared;
+  await before;
+
+  // The administrator passes every section; what he may do in the room is the account service's to say, as for anyone.
+  if (signed.id === null || (!signed.administrator && !(await writesRooms(signed.id)))) return shared;
 
   const [letIn, takeOut] = await Promise.all([messenger ? false : mayDo(signed.id, room, "let-in"), mayDo(signed.id, room, "take-out")]);
 

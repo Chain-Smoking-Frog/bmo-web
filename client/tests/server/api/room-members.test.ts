@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { globalsRestoredAfter } from "../../support/globals";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { RoomMembersView } from "../../../apps/web/shared/types";
@@ -58,7 +59,10 @@ const server = standIn("WEB_SERVER", (one) => {
 
   const user = one.path.match(/^\/users\/(\d+)$/)?.[1];
 
-  if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: user === "12" ? "person-12" : "", administrator: false, senders: [] });
+  // The signed-in login (user 1) is the platform administrator, and may let people in and take them out of every room
+  // it asks about, as a room's leader may.
+  if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: user === "12" ? "person-12" : "", administrator: user === "1", senders: [] });
+  if (one.path === "/checks/entry") return answer({ allowed: true, grant: "bmo_room:0#entry", user: "1" });
 
   return answer({
     links: [
@@ -68,7 +72,14 @@ const server = standIn("WEB_SERVER", (one) => {
   });
 });
 
-const read = await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get");
+// The signed-in login is read from the session the harness stands, as every route reads it.
+const globals: Record<string, unknown> = globalThis;
+
+globalsRestoredAfter(["requireUserSession", "signedInUser"]);
+globals.requireUserSession = async () => ({ user: { name: "account-1", id: 1 }, sid: "bmo.sid=1", administrator: true });
+globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
+
+const read = readingIn([ROOM, -8, -9, -10, -11, -12, -14, -15], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
 
 describe("a room's members", () => {
   test("stand in the receiver's order with their status lines, a known account marked and everyone else not", async () => {
@@ -88,8 +99,11 @@ describe("a room's members", () => {
       mayGrant: false
     });
     // One lookup for every member with a number, and none for the member without one or the row with no name; then
-    // the name of the one account let in that the chat service does not list.
-    expect(server.asked.map((one) => [one.method, one.path, one.body])).toEqual([
+    // the name of the one account let in that the chat service does not list. The reader's own standing and entry
+    // checks are asked beside them.
+    const lookups = server.asked.filter((one) => one.path !== "/users/1" && one.path !== "/checks/entry");
+
+    expect(lookups.map((one) => [one.method, one.path, one.body])).toEqual([
       ["POST", "/senders/users", { senders: [KNOWN, UNKNOWN, GRANTED] }],
       ["GET", "/users/12", null]
     ]);

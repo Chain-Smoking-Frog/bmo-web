@@ -45,10 +45,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The named groups of people a unit keeps; for the administrator and anyone of its company. */
+        /** The named groups of people a unit keeps; for anyone of its company and a head of the unit. */
         get: operations["chainGroups"];
         put?: never;
-        /** A named group of people made in a unit, by the administrator or a head of the unit. */
+        /** A named group of people made in a unit, by a head of the unit. */
         post: operations["makeChainGroup"];
         delete?: never;
         options?: never;
@@ -205,7 +205,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Whether a user may let another into a room or take them out: the administrator, a leader of the room or a head of a leader's unit, within the room's company. */
+        /** Whether a user may let another into a room or take them out: a leader of the room, a head of a leader's unit or a head of a unit leading it, the administrator where no account and no unit leads it, within the room's company. */
         post: operations["checkEntry"];
         delete?: never;
         options?: never;
@@ -254,9 +254,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A company's default for its people's BMOs: its name, call names and whether it keeps a picture; for the administrator and anyone of the company. */
+        /** A company's default for its people's BMOs: its name, call names and whether it keeps a picture; for a platform administrator and anyone of the company. */
         get: operations["companyAgent"];
-        /** Replaces a company's default name and call names, by the administrator or the company's heads; answers the default as it stands. */
+        /** Replaces a company's default name and call names, by the company's heads; answers the default as it stands. */
         put: operations["setCompanyAgent"];
         post?: never;
         delete?: never;
@@ -274,10 +274,10 @@ export interface paths {
         };
         /** The bytes of a company's default picture with their type, for the callers of the default's read; 404 where none is kept. */
         get: operations["companyAgentPicture"];
-        /** Sets a company's default picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the administrator or the company's heads. */
+        /** Sets a company's default picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the company's heads. */
         put: operations["setCompanyAgentPicture"];
         post?: never;
-        /** Takes a company's default picture away, by the administrator or the company's heads. */
+        /** Takes a company's default picture away, by the company's heads. */
         delete: operations["deleteCompanyAgentPicture"];
         options?: never;
         head?: never;
@@ -1334,7 +1334,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Sets the permission to personalise one's BMO on a unit, inherit removing it; for the administrator and a head of the unit. */
+        /** Sets the permission to personalise one's BMO on a unit, inherit removing it; for a head of the unit. */
         put: operations["setUnitAgentPermission"];
         post?: never;
         delete?: never;
@@ -1350,7 +1350,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The permission to personalise one's BMO across a unit: the unit and every unit below it, each after its parent, and every person standing in one of them, each with its setting and what it resolves to; for the administrator and a head of the unit. */
+        /** The permission to personalise one's BMO across a unit: the unit and every unit below it, each after its parent, and every person standing in one of them, each with its setting and what it resolves to; for a head of the unit. */
         get: operations["agentPermissions"];
         put?: never;
         post?: never;
@@ -1506,7 +1506,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every secret an organisation unit's space holds, by its name, with its size and when it last changed; never a value. Asked by a head of the unit or the platform administrator. */
+        /** Every secret an organisation unit's space holds, by its name, with its size and when it last changed; never a value. Asked by a head of the unit while no lock above it withholds its secret.kinds link; a platform administrator only as such a head. */
         get: operations["unitSecrets"];
         put?: never;
         post?: never;
@@ -1524,10 +1524,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Writes a value under a name in an organisation unit's space, as a person's is written. Asked by a head of the unit or the platform administrator. */
+        /** Writes a value under a name in an organisation unit's space, as a person's is written. Asked by a head of the unit while no lock above it withholds its secret.kinds link; a platform administrator only as such a head. */
         put: operations["putUnitSecret"];
         post?: never;
-        /** Moves a secret's file in an organisation unit's space to <name>.previous. Asked by a head of the unit or the platform administrator. */
+        /** Moves a secret's file in an organisation unit's space to <name>.previous. Asked by a head of the unit while no lock above it withholds its secret.kinds link; a platform administrator only as such a head. */
         delete: operations["deleteUnitSecret"];
         options?: never;
         head?: never;
@@ -1627,7 +1627,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The BMO profile standing for a user, each part with where it came from, whether they may personalise it, and their own parts as kept; for the user themselves, the administrator and a head of the user's unit. */
+        /** The BMO profile standing for a user, each part with where it came from, whether they may personalise it, and their own parts as kept; for the user themselves and a head of the user's unit. */
         get: operations["userAgent"];
         /** Replaces a person's own name, call names and persona for their BMO, by the user themselves where they may personalise it; answers the profile as it stands. */
         put: operations["setUserAgent"];
@@ -1646,7 +1646,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Sets the permission to personalise one's BMO on a person, inherit removing it; for the administrator and a head of the person's unit. */
+        /** Sets the permission to personalise one's BMO on a person, inherit removing it; for a head of the person's unit. */
         put: operations["setUserAgentPermission"];
         post?: never;
         delete?: never;
@@ -2184,7 +2184,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** A sender linked to a user where it is linked to none, by the administrator. */
+        /** A sender linked to a user where it is linked to none, by a platform administrator: the user `Owner-Key` names, as sumida stands them. */
         put: operations["linkSender"];
         post?: never;
         delete?: never;
@@ -10586,8 +10586,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
             };
             path: {
                 user: string;

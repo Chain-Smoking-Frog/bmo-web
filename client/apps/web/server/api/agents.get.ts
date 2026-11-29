@@ -2,7 +2,7 @@ import { gateOrderView } from "../utils/gate";
 import { receiver, receiverCall } from "../utils/receiver";
 import { repositorySummary, roleSummary, roleViewsOf, slotRunsOf, supervisorRooms, supervisorSummary } from "../utils/agent-list";
 import { agentOwners, listedRole, listedRows, listedRuns, listedSupervisors } from "../utils/agent-ownership";
-import { listedRooms } from "../utils/room-reach";
+import { readableRooms } from "../utils/room-reach";
 import { withRunRooms } from "../utils/run-rooms";
 
 import type { AgentList } from "#shared/types";
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event): Promise<AgentList> => {
       agencyCall(asked.GET("/slots")).catch(() => null),
       agencyCall(asked.GET("/jobs", { params: { query: { limit: 1 } } })).then((page) => page.items[0] ?? null).catch(() => null),
       // Rooms that cannot be read leave every supervisor with none under it.
-      listedRooms(event).catch((): ReadonlySet<number> => new Set())
+      readableRooms(event).catch((): ReadonlySet<number> => new Set())
     ]);
     const supervisors = { items: listedSupervisors(every.items, reader) };
     const runs = await withRunRooms(listedRuns(slotRunsOf(slots), agentOwners(every.items, roles.roles), reader));

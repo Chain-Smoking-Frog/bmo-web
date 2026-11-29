@@ -14,15 +14,18 @@ import type { ConsoleEvent } from "./console-events";
 // console's stream passes all of both; a listener's stream passes only what it plays and stops. A relay may
 // also write frames of its own worked out of the receiver's: `derived` makes one reader for each stream, which
 // sees every whole receiver event — passed on or not — and answers with the frames to write after it. `units`
-// says whether bmo-job's and the agency's streams are relayed beside the receiver's, which is every stream's
-// but a reader of some rooms alone: neither carries the room an event belongs to. `shape` writes each whole receiver
-// event again before anything else reads it, as every reader of the stream is to be handed it.
+// says whether bmo-job's and the agency's streams are relayed beside the receiver's, and `unitFrame` which of the
+// frames they write go on, every one where nothing is said, each unit's frames written in the order they came while
+// the word on each is awaited (`UnitFrameQueue`); the word is asked under a signal that ends with the relay or after
+// `UNIT_FRAME_WORD_MS`, and a word that cannot be had drops its frame alone. `shape` writes each whole receiver event
+// again before anything else reads it, as every reader of the stream is to be handed it.
 export interface RelayFilter {
   shape?: (frame: string) => string;
   frame?: (frame: string) => boolean;
   consoleEvent?: (event: ConsoleEvent) => boolean;
   derived?: () => (frame: string) => string[];
   units?: boolean;
+  unitFrame?: (frame: string, signal: AbortSignal) => boolean | Promise<boolean>;
 }
 
 // Where each numbered stream resumes from: the last event the tab heard of it and the run that number counts.
@@ -66,6 +69,58 @@ export const VOICE_KINDS = ["briefing.created", "briefing.ended", "briefing.chan
 // How long a stream of bmo-job's or the agency's that ended waits before it is opened again. The receiver's
 // stream is the one the tab's own reconnecting follows; these two are the relay's to keep.
 export const UNIT_RETRY_MS = 3_000;
+
+// How long the word on one unit frame is waited on before the frame is dropped, so a read that hangs holds back the
+// frames after it no longer than this.
+export const UNIT_FRAME_WORD_MS = 5_000;
+
+// A promise settled as `work` settles, or refused once `signal` ends, whichever comes first.
+async function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) throw signal.reason;
+
+  return await new Promise<T>((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+
+    signal.addEventListener("abort", abort, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
+/**
+ * One unit's frames written in the order they came, each once the word on it and on every frame before it has come.
+ * Each word is asked as its frame comes, under a signal of its own; a word that is refused, throws or whose signal ends
+ * drops its frame alone. Once dropped, the queue asks and writes nothing more, whatever word is still on its way.
+ */
+export class UnitFrameQueue {
+  private written: Promise<void> = Promise.resolve();
+  private dropped = false;
+
+  constructor(
+    private readonly write: (frame: string) => void,
+    private readonly passes: (frame: string, signal: AbortSignal) => boolean | Promise<boolean>,
+    private readonly signal: () => AbortSignal
+  ) {}
+
+  push(frame: string): void {
+    if (this.dropped) return;
+
+    const signal = this.signal();
+    const word = abortable(
+      Promise.resolve().then(() => this.passes(frame, signal)),
+      signal
+    ).catch(() => false);
+
+    this.written = this.written.then(async () => {
+      if ((await word) && !this.dropped) this.write(frame);
+    });
+  }
+
+  /** The queue let go of: nothing still waiting is written. */
+  drop(): void {
+    this.dropped = true;
+    this.written = Promise.resolve();
+  }
+}
 
 // The frames of bmo-job's stream as the tab reads them: its run named under a name of its own, so it is never
 // taken for the receiver's, and each event under `job`, without its id line, since the tab counts bmo-job's
@@ -206,6 +261,7 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
   let keepalive: ReturnType<typeof setInterval> | null = null;
   const readers = new Map<string, ReadableStreamDefaultReader<Uint8Array>>();
   const retries = new Set<ReturnType<typeof setTimeout>>();
+  const queues = new Set<UnitFrameQueue>();
   let release: (() => void) | null = null;
   let unlisten: (() => void) | null = null;
   let stopped = false;
@@ -224,6 +280,9 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
 
     for (const retry of retries) clearTimeout(retry);
     retries.clear();
+
+    for (const queue of queues) queue.drop();
+    queues.clear();
 
     for (const reader of readers.values()) void reader.cancel().catch(async () => undefined);
     readers.clear();
@@ -259,6 +318,29 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
         }
       });
 
+      // A unit's frames as `unitFrame` lets them on: written by the relay where nothing is said, and otherwise through
+      // one queue for the unit, kept across its stream being asked again, so its frames stand in the order they came.
+      function unitFrames(frames: (frame: string) => string[]): (frame: string) => string[] {
+        const { unitFrame } = filter;
+
+        if (unitFrame === undefined) return frames;
+
+        const encoder = new TextEncoder();
+        const queue = new UnitFrameQueue(
+          (frame) => write(encoder.encode(frame)),
+          unitFrame,
+          () => AbortSignal.any([aborted.signal, AbortSignal.timeout(UNIT_FRAME_WORD_MS)])
+        );
+
+        queues.add(queue);
+
+        return (whole) => {
+          for (const frame of frames(whole)) queue.push(frame);
+
+          return [];
+        };
+      }
+
       // One of bmo-job's or the agency's streams, kept open beside the receiver's for as long as the relay is.
       function keepUnit(name: string, path: () => string, frames: (frame: string) => string[], refused?: (status: number) => void): void {
         if (stopped || unitAt(name) === null) return;
@@ -276,7 +358,7 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
 
             const retry = setTimeout(() => {
               retries.delete(retry);
-              keepUnit(name, path, frames);
+              keepUnit(name, path, frames, refused);
             }, UNIT_RETRY_MS);
 
             retries.add(retry);
@@ -289,7 +371,7 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
         keepUnit(
           "JOB",
           () => (job.after > 0 ? `/events?after=${job.after}${job.run === null ? "" : `&run=${encodeURIComponent(job.run)}`}` : "/events"),
-          jobFrames(job),
+          unitFrames(jobFrames(job)),
           (status) => {
             if (status === 410) {
               job.after = 0;
@@ -297,8 +379,8 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
             }
           }
         );
-        keepUnit("AGENCY", () => `/events?kinds=${AGENCY_KINDS.join(",")}`, agencyFrames);
-        keepUnit("VOICE", () => `/events?kinds=${VOICE_KINDS.join(",")}`, voiceFrames);
+        keepUnit("AGENCY", () => `/events?kinds=${AGENCY_KINDS.join(",")}`, unitFrames(agencyFrames));
+        keepUnit("VOICE", () => `/events?kinds=${VOICE_KINDS.join(",")}`, unitFrames(voiceFrames));
       }
 
       const { after, run } = cursors.receiver;

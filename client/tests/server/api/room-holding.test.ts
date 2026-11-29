@@ -40,12 +40,11 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "not-found", error: "Not served here." }, 404);
 });
 
-// The administrator reads every room, so whether a room may be read asks nothing here.
+// Whether a room may be read is the room reach's own test; the reader is the administrator the support signs in.
 const globals: Record<string, unknown> = globalThis;
 
-globalsRestoredAfter(["requireReadableRoom", "readableRooms"]);
+globalsRestoredAfter(["requireReadableRoom"]);
 globals.requireReadableRoom = async () => undefined;
-globals.readableRooms = async () => "all";
 
 const holding = await routeOf<RoomHoldingPage>("../../apps/web/server/api/rooms/[chatId]/holding.get");
 

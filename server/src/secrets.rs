@@ -2,7 +2,8 @@
 //! the data root's `env/` every unit reads a secret from by its name, the platform's space and one to each other
 //! person, and one to each organisation unit. The platform's space is the folder itself, held by every platform
 //! administrator, every other person's a folder of their own under `users/`, and a unit's a folder of its own under
-//! `units/`, held by the unit's heads. The store writes a value under a name in a space and answers the
+//! `units/`, held by whoever may change the unit's link of `secret.kinds` now, by the delegation chain's own rule.
+//! The store writes a value under a name in a space and answers the
 //! name, its size and its time; no route reads a value back, and nothing here logs one. The list reads only the keys
 //! of a file's lines, to name the kind it reads as. A space is its own holders' alone, the platform's included.
 
@@ -61,7 +62,8 @@ pub struct Store {
 pub enum Space {
   Administrator,
   Person(i32),
-  /// An organisation unit's, held by its heads and the platform administrator (「An organisation's space」).
+  /// An organisation unit's, held by whoever may change the unit's link of `secret.kinds` now (docs/accounts.md,
+  /// 「The secret store」).
   Unit(i32),
 }
 
@@ -442,19 +444,28 @@ async fn space_of(service: &Service, headers: &HeaderMap, user: &str) -> Result<
   Ok(if administrator { Space::Administrator } else { Space::Person(user) })
 }
 
-/// The space of the unit the path names, for a call made by one of its heads or the platform administrator; a unit
-/// the reader's company does not hold is absent.
+/// The space of the unit the path names, for a call made by whoever may change the unit's link of `secret.kinds`
+/// now, as the delegation chain judges it: a head of the unit under no lock above it. A unit that does not stand, or
+/// stands in a company other than the reader's, is absent to anyone else; one of the reader's own company is refused.
 async fn unit_space_of(service: &Service, headers: &HeaderMap, unit: &str) -> Result<Space, Refusal> {
-  let reader = crate::readers::reader(&service.db, headers).await?;
-  let (unit, _) = reader.reached(&service.db, unit).await?;
+  let db = &service.db;
+  let reader = crate::readers::reader(db, headers).await?;
+  let unit = crate::units::unit_in(unit)?;
+  // The kind as this service declares it: who writes a link reads its levels and its permission, never its choices.
+  let kind = secret_kinds::chain_kind(Vec::new());
+  let standing = crate::chain::standing(db, &reader, &kind, crate::chain::Link::Unit(unit)).await?;
 
-  if !reader.heads(&service.db, unit).await? {
-    return Err(Refusal::forbidden(
-      "a unit's secrets are its heads': the call's `Owner-Key` heads no such unit",
-    ));
+  if standing.writable {
+    return Ok(Space::Unit(unit));
   }
 
-  Ok(Space::Unit(unit))
+  if standing.path.units.first() != reader.company.as_ref() {
+    return Err(Refusal::absent(format!("no unit {unit}")));
+  }
+
+  Err(Refusal::forbidden(
+    "a unit's secrets are its heads': the call's `Owner-Key` may not change the unit's `secret.kinds` now",
+  ))
 }
 
 /// The bytes a value carries under its encoding. A value that does not decode is refused naming nothing of it.

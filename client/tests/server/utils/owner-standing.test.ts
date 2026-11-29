@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { SQL } from "bun";
 
-import { asked, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { globalsRestoredAfter } from "../../support/globals";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
@@ -128,7 +128,7 @@ describe("the owner's words from the console", () => {
     globals.requireUserSession = async () => ({ user: { name: "boss", id: MOVED }, sid: "bmo.sid=boss", administrator: true });
     globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-    const say = await routeOf<{ messageId: string }>("../../apps/web/server/api/rooms/[chatId]/say.post");
+    const say = readingIn([-1], await routeOf<{ messageId: string }>("../../apps/web/server/api/rooms/[chatId]/say.post"));
     const sends = () => receiver.asked.filter((one) => one.method === "POST").map((one) => one.path);
 
     linkedTo = null;

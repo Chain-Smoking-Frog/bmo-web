@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { PersonView } from "../../../apps/web/shared/people";
@@ -52,7 +52,7 @@ const server = standIn("WEB_SERVER", (one) => {
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
 
-const read = await routeOf<PersonView[]>("../../apps/web/server/api/rooms/[chatId]/let-in.get");
+const read = readingIn([ROOM], await routeOf<PersonView[]>("../../apps/web/server/api/rooms/[chatId]/let-in.get"));
 
 describe("the people a reader may let into a room", () => {
   test("opened, the road answers the whole set from the members list named for the room", async () => {

@@ -101,7 +101,11 @@ section states what each does.
   decision is computed from the room's leaders and members and, beside that baseline, the receiver's grant
   of the member's right for the act, never read from a delegation-chain kind.
 - **What a check builds:** the user's own subjects, their role and their company among them. Every platform
-  administrator passes every check but the entry check's company bound.
+  administrator passes the section checks and the org memory check, which the deployment's rules end in his
+  standing; the unit check and the entry check are not among them: he heads a unit only where its company made him
+  a head, and acts on a room's people only where he leads it, heads a leader's unit or a unit leading it, or no
+  account and no unit leads the room, bounded by the room's company or, for a room standing in none, his own, as
+  anyone is.
 
 ### A room's callers
 
@@ -114,16 +118,24 @@ section states what each does.
   console asks `POST /checks/entry` before it lets a person in or takes one out, and the receiver's membership is
   then the person's call right, with nothing written here.
 - **Who may let a person in:** every member of the room, the one who opened it among them, a head of the opener's
-  unit, the administrator, or a member the receiver grants the let-in right. A member is an account the receiver holds among the room's console members, read from
+  unit, a head of the organisation unit that leads the room, the administrator where no account and no unit leads it,
+  or a member the receiver grants the let-in right. A member is an account the receiver holds among the room's console members, read from
   the receiver as the check is made (`docs/boundary.md`, 「Calls the server makes」); whether the member may write in
   the room at all, by their rooms section and the room's privacy, is the console's to judge before it asks.
-- **Who may take a member out:** the room's opener, a head of the opener's unit, the administrator, or a member
-  the receiver grants the take-out right, and no other member. A room opened in the console names its opener's own BMO as its leader, so its opener is its leader and the
-  room belongs to the opener's unit; the check reads them through the room's leaders, the users who own a supervisor
-  the room names, as the receiver answers them (`docs/boundary.md`, 「Calls the server makes」).
-- **Only within the room's company.** The room stands in its leader's company, and a person of another company is
-  never let in, by the administrator neither; a room with no leader is bounded by the company of the one letting in,
-  but for the administrator. Leaving is every member's own and asks no check.
+- **Who may take a member out:** the room's opener, a head of the opener's unit, a head of the unit that leads the
+  room, the administrator where no account and no unit leads it, or a member the receiver grants the take-out right,
+  and no other member. A room opened in the console names its opener's own BMO as its leader, so its opener is its
+  leader and the room belongs to the opener's unit; the check reads them through the room's leaders, the users who
+  own a supervisor the room names, as the receiver answers them (`docs/boundary.md`, 「Calls the server makes」).
+  **A room naming a supervisor filed under an organisation unit is led by that unit:** the units the receiver's
+  answer of the leaders names, where it names units, and otherwise the units the agency files the supervisors the
+  room names under, a supervisor carrying a unit and no account. A platform administrator acts in such a room only
+  where he heads that unit, as any head does. Where the agency cannot say whom a supervisor the room names is filed
+  under, because the settings name no agency or it does not answer, the room counts as led all the same, never as
+  no one's.
+- **Only within the room's company.** The room stands in its leader's company, or the company of the unit that leads
+  it, and a person of another company is never let in, by the administrator neither; a room standing in no company
+  is bounded by the company of the one letting in, the administrator's alike. Leaving is every member's own and asks no check.
 - **The whole set is readable as a list.** The people a reader may let into a room answer the people directory's
   search and members list when either names the room, this rule and no other (「The people directory」); the console's
   대화상대 추가 opens on that list, so an empty one says the reader may let nobody in.
@@ -148,10 +160,17 @@ section states what each does.
 - **A platform administrator is a user holding sumida's `admin` on the platform's root.** The data move writes
   it for the console's one account, and the account command for every user it names `--administrator`
   (「The account command」), so a deployment may hold several. That one relation is the whole of the standing:
-  each of them passes every check, every section and every secret kind, heads every unit, reads every contact
-  detail and holds the platform's secret space, and every route that answers `administrator` of a user reads it,
+  each of them passes every section and the org memory check, keeps the deployment's secret kinds, reads every
+  contact detail and holds the platform's secret space, and the organisation's reads count them a head of every
+  unit. The unit check, a unit's links on the delegation chain, a unit's secret space, a unit's groups and a room's
+  entry check are not among them (below, 「A room's callers」). Every route that answers
+  `administrator` of a user reads it,
   `GET /users` and `GET /users/{user}` among them. The relation taken away, the user is an administrator no more
   at the next call that asks.
+- **The standing gives no right to a unit's settings or secrets.** A platform administrator writes a unit's link
+  on the delegation chain, and reaches a unit's secret space, only where the unit's company named them: they head
+  the unit as anyone does, by sumida's `manage` on it (「Who changes a link」, 「The secret store」). Their own
+  account, the platform's link and the platform's secret space stay theirs.
 - **The move's administrator is a fact of its own:** the one user the data move made the administrator, written
   once in the service's `settings` and changed by no route, and readable in SQL as `bmo_administrator()`. It is
   the anchor the owner's account is linked to (「The owner's account」), and the user the console's own reads
@@ -168,10 +187,11 @@ section states what each does.
   one of them. The console names it by the name the account is shown by, the person's name or the login where none
   stands, handed as the identity's `name` as an account is made ready, once each time the console starts and as a
   person's name is changed, so every reading of the person on the receiver names them by it with no words sent.
-- **`PUT /users/{user}/senders/{sender}`** — a sender linked to the user where it is linked to none, by the
-  administrator, `Owner-Role: administrator`; answers 204, and the same again where the link already stands. A
-  sender linked to another user is refused 409 `sender-linked`, since a link is the person and moving it would move
-  their grants. The console's server calls it with the account's record identity as it makes an account ready
+- **`PUT /users/{user}/senders/{sender}`** — a sender linked to the user where it is linked to none, by a platform
+  administrator, the user `Owner-Key` names as sumida stands them, whatever role the call claims; answers 204, and the
+  same again where the link already stands. A sender linked to another user is refused 409 `sender-linked`, since a
+  link is the person and moving it would move their grants. The console's server calls it under the move's
+  administrator, the user its own calls stand under, with the account's record identity as it makes an account ready
   (「Invitations and a person's machine」), and once each time it starts for every user the service holds, so an
   account that stood before the record road gained its identity then; both calls are idempotent, so the start
   repeats nothing that stands.
@@ -361,7 +381,9 @@ section states what each does.
     check read the tree as they did.
 - **A unit's head is a `manager` of it in sumida's rules,** granted as a relation tuple on the unit. sumida's
   `manage` permission reads the tuple on the unit and on every unit above it, so a head heads their own unit and
-  everything below it, and every platform administrator heads every unit.
+  everything below it. The organisation's own reads count every platform administrator a head of every unit as
+  well; the delegation chain and a unit's secret space read sumida's `manage` alone (「The platform
+  administrators」).
 - **`GET /users/{user}/unit`** answers the user's unit, its company and the path between them, from the company
   down to the unit, so a caller tells whether one unit stands under another without a call of its own.
 - **`GET /units/{unit}`** answers a unit: its name, its parent, its company, its path, the units directly under
@@ -575,8 +597,9 @@ section states what each does.
   a list this service judges; and `agent-profile.picture`, a flag saying the link's own kept picture stands. Each is
   held at the platform's link and a unit's, resolved nearest first down the person's units, so a unit below the
   company sets its own where the company leaves it open and a company's lock holds its own for every unit below
-  it. Any part may stand empty. The company's own default is set on the company's routes below by the platform
-  administrator and the company's heads — a head of the company unit itself, by sumida's `manage` on it — and a
+  it. Any part may stand empty. The company's own default is set on the company's routes below by the company's
+  heads — a head of the company unit itself, by sumida's `manage` on it, a platform administrator only where he heads
+  it so — and a
   unit's below it on the chain's own routes by that unit's heads, its picture's bytes kept beside the chain under
   the unit whose link holds the flag. The platform's own name and call names, the default of every company that sets
   none, are the platform administrator's, on the platform's route below; a picture stands at a unit alone, since its
@@ -594,17 +617,21 @@ section states what each does.
   is the delegation chain's `agent-profile.personalize` (「The delegation chain」), a flag resolved nearest first: the
   person's own setting, then their unit's, then each unit above it up to the company, then the platform's own. Where
   none of them is set it is withheld: nothing is open until it is granted. A platform administrator may always.
-- **Who sets it:** the platform administrator anywhere, the platform's link among it; a unit's head on that unit and every unit below it, and on every
-  person standing in one of them, by sumida's `manage` on the unit. A setting is taken away by setting it to follow
-  the unit above, which removes it. Where a unit above locks the setting on the chain, a change below the lock is
-  refused 409 `locked` to anyone but the platform administrator, and what was set below it stands unread.
-- **The routes.** Each takes the login it is made for in `Owner-Key` and `Owner-Role`, as the profile's routes do; a
-  caller the route does not name is refused 403 `forbidden`, a company or unit that does not stand 404 `not-found`,
-  and a unit that is no company where a company is named 404 `not-found` as well.
+- **Who sets it:** a platform administrator on the platform's link; a unit's head on that unit and every unit below it,
+  and on every person standing in one of them, by sumida's `manage` on the unit, which being a platform administrator
+  is not: he sets a unit's or a person's only where he heads the unit so. Standing is sumida's word on the user
+  `Owner-Key` names, never the role a call claims. A setting is taken away by setting it to follow the unit above,
+  which removes it. Where a unit above locks the setting on the chain, a change below the lock is refused 409
+  `locked`, whoever makes it, and what was set below it stands unread.
+- **The routes.** Each takes the login it is made for in `Owner-Key`, whose standing — a platform administrator, a
+  head — is sumida's word on that user; a call naming no user in `Owner-Role: administrator` is the deployment's own,
+  the keyless platform grant the console reads a profile with to apply it, and reads what a head reads and changes
+  nothing. A caller the route does not name is refused 403 `forbidden`, a company or unit that does not stand 404
+  `not-found`, and a unit that is no company where a company is named 404 `not-found` as well.
   - **`GET /companies/{company}/agent`** answers the company's own default, `name?`, `callNames` and `picture`
-    (whether one is kept), its own link's values, for the administrator and anyone of the company; **`PUT`** with
-    `name?` and `callNames` writes them on the company's link and answers the default as it stands, for the
-    administrator and the company's heads, refused 409 `locked` where the platform locks them.
+    (whether one is kept), its own link's values, for a platform administrator and anyone of the company; **`PUT`**
+    with `name?` and `callNames` writes them on the company's link and answers the default as it stands, for the
+    company's heads, refused 409 `locked` where the platform locks them.
   - **`GET /platform/agent`** answers the platform's own default the same way, `name?` and `callNames`, its `picture`
     always false, for any caller; **`PUT`** with `name?` and `callNames` writes them on the platform's link and answers
     it as it stands, for the platform administrator alone.
@@ -616,7 +643,7 @@ section states what each does.
     personalise their BMO; `company?`, their company as a unit reference; `name`, `callNames` and `picture`, each with `from`,
     `own`, `company` (the organisation's default, whichever unit of the person's path set it) or `deployment`, and the value where it is text (`name?`, `callNames`; the
     deployment's name is null, for the console's pack to say); and `own`, the person's own parts as kept, `name?`,
-    `callNames` and `picture`. For the user themselves, the administrator and a head of the user's unit.
+    `callNames` and `picture`. For the user themselves and a head of the user's unit.
   - **`GET /users/{user}/agent/picture`** answers the bytes of the picture standing for the user, their own or their
     organisation's, 404 `not-found` where the deployment's stands, for the same callers.
   - **`PUT /users/{user}/agent`** with `name?` and `callNames` replaces the person's own parts and answers
@@ -627,9 +654,9 @@ section states what each does.
     parent, each with its `id`, `name`, `parent?` (absent for a company alone), `setting` (`allow`, `deny` or
     `inherit`) and `allowed`, what a person standing in it with no setting of their own resolves to; and `people`,
     every person standing in one of them, each with `user`, `name` (the person's name, the login where none
-    stands), `unit`, the unit they stand in, `setting` and `allowed`. For the administrator and a head of the unit.
+    stands), `unit`, the unit they stand in, `setting` and `allowed`. For a head of the unit.
   - **`PUT /units/{unit}/agent-permission`** and **`PUT /users/{user}/agent-permission`** with `setting` set it, `inherit`
-    removing it, and answer 204; for the administrator and a head of the unit, or of the person's unit.
+    removing it, and answer 204; for a head of the unit, or of the person's unit.
   - A name is one line of 1 to 40 characters, a call name 1 to 40 with no comma, at most 10 of them and no two the same
     but for case, and a persona at most 100,000 characters, the agency's ceiling for a supervisor's persona; an empty
     name or persona is none. A value out of shape is refused 400 `bad-agent-profile`.
@@ -1160,11 +1187,18 @@ section states what each does.
     platform administrator writes into `users/<user>/` from then on, and what they wrote in `env/` stays the
     platform's, with the administrators who remain; a user made an administrator writes into `env/` from then on,
     and what stands in their own folder stays there, listed by nobody while they are one.
-  - **An organisation unit's space is `units/<unit>/` under it,** held by the unit's heads, by sumida's `manage` on
-    it, and the platform administrator; `units` is no secret's name in `env/` either. It keeps the keys the unit
+  - **An organisation unit's space is `units/<unit>/` under it,** held by whoever may change the unit's link of
+    `secret.kinds` now (「Who changes a link」): a head of the unit, by sumida's `manage` on it, while no link above
+    the unit locks that kind. A lock above the unit on `secret.kinds` withholds the unit's space from its heads as it
+    withholds the link, the same head rule the delegation chain holds every link to, until the lock is taken off; the
+    keys standing in the space stay as they are, listed, written and emptied by nobody meanwhile. A platform
+    administrator holds it only where they head the unit so; `units` is no secret's name in `env/` either. It keeps the
+    keys the unit
     registers as its own supply (agency's `docs/supply.md`, 「Organisation supply」), read by agency where a run of a
     person of the unit's path goes out on it. `GET /units/{unit}/secrets`, `PUT` and `DELETE
     /units/{unit}/secrets/{name}` list, write and empty it as a person's routes do theirs, for its holders alone.
+    To anyone else a unit of their own company is refused 403, and a unit that does not stand, or stands in
+    another company, answers 404 as if it did not stand.
 - **A secret's address** is its space and its name, relative to `env/`: `<name>` for the platform's,
   `users/<user>/<name>` for a person's and `units/<unit>/<name>` for a unit's.
 - **Who reads a secret:**
@@ -1314,8 +1348,9 @@ section states what each does.
   anyone. A rule out of that shape is refused 400 `bad-rule`. A person's link holds no rules.
 - **A group is a named list of people kept by a unit:** its name, one line of 1 to 40 characters, no two of one unit
   alike, case set aside (409 `group-exists`); and its members, people of the unit's company (409 `other-company` for
-  anyone else). The platform administrator and a head of the unit make, rename, refill and remove it; anyone of the
-  company reads the groups its units keep. A group a rule names is not removed (409 `group-in-use`).
+  anyone else). A head of the unit makes, renames, refills and removes it, as sumida grants a head, so the platform
+  administrator keeps a unit's groups only where he heads it; anyone of the company and a head of the unit read the
+  groups it keeps, and anyone else finds no such unit. A group a rule names is not removed (409 `group-in-use`).
 
 ### Resolution
 
@@ -1360,14 +1395,19 @@ What stands for a person, or for a unit, is read up its chain, the subject's own
 
 ### Who changes a link
 
-- **A link changes a setting only where no link above it holds `lock`,** read as resolution's second rule reads it,
-  but for the platform administrator. Anyone else writing below a lock is refused 409 `locked`, naming the link
-  holding it; the lock is lifted where it was set. The platform administrator writes any link whatever locks stand
-  above it, and what they write there stays kept and unread while the lock stands, as everything below a lock does.
-  A link that is not one of the kind's `levels` is refused 400 `bad-link`, the administrator's write included.
-- **Who writes a link:** the platform's, a platform administrator; a unit's, a platform administrator and whoever
-  holds the kind's `unitPermission` on the unit; a person's, as the kind's `personWriter` says, the platform
-  administrator among `heads`. Anyone else is refused 403 `forbidden`.
+- **A link changes a setting only where no link above it holds `lock`,** read as resolution's second rule reads it.
+  A write below a lock is refused 409 `locked`, naming the link holding it, whoever makes it, a platform
+  administrator included; the lock is lifted where it was set. A link that is not one of the kind's `levels` is
+  refused 400 `bad-link`.
+- **Who writes a link:** the platform's, a platform administrator; a unit's, whoever holds the kind's
+  `unitPermission` on the unit; a person's, as the kind's `personWriter` says, `heads` being whoever holds the
+  `unitPermission` on the person's home unit. Anyone else is refused 403 `forbidden`.
+- **A platform administrator writes a unit's link as anyone does:** where they hold the kind's `unitPermission` on
+  the unit, which they hold once the unit's company makes them a head of it. Their standing writes the platform's
+  link, and no unit's and no other person's.
+- **Whether a reader may change a link now is one rule:** they write it, no link above it holds a lock, and it is
+  one of the kind's levels. The entry answers it as `writable`, and a unit's secret space is held by it
+  (「The secret store」).
 - **A link a kind's `personRaises` leaves unable to lower the value is written all the same:** the service keeps what
   is written and answers as the chain then stands (「Resolution」), and refuses nothing for being a lowering.
 - **Who reads a link's entry:** whoever writes it, and the person at their own link. The resolution answers any

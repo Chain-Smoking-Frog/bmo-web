@@ -346,7 +346,22 @@ async fn stand_in_receiver() -> String {
       "/rooms/{chat}/leaders",
       get(
         |axum::extract::Path(chat): axum::extract::Path<i64>, headers: axum::http::HeaderMap| async move {
-          answered(&headers, json!({ "leaders": if chat == ROOM { vec![42] } else { vec![] } }))
+          // A room two below names the unit leading it, as a receiver that names units answers.
+          let answer = match chat {
+            ROOM => json!({ "leaders": [42] }),
+            _ if chat == ROOM - 2 => json!({ "leaders": [], "units": [7] }),
+            _ => json!({ "leaders": [] }),
+          };
+
+          answered(&headers, answer)
+        },
+      ),
+    )
+    .route(
+      "/rooms/{chat}",
+      get(
+        |axum::extract::Path(chat): axum::extract::Path<i64>, headers: axum::http::HeaderMap| async move {
+          answered(&headers, json!({ "id": chat, "supervisors": if chat == ROOM { vec!["agent-a"] } else { vec![] } }))
         },
       ),
     )
@@ -373,13 +388,18 @@ async fn stand_in_receiver() -> String {
 }
 
 #[tokio::test]
-async fn the_receivers_client_reads_a_rooms_leaders_and_members() {
+async fn the_receivers_client_reads_a_rooms_leaders_supervisors_and_members() {
   ready();
   let address = stand_in_receiver().await;
   let client = ReceiverClient::new(&address, "the receiver's token").unwrap();
 
   assert_eq!(client.leaders_of(ROOM).await.unwrap(), vec![42]);
   assert_eq!(client.leaders_of(ROOM - 1).await.unwrap(), Vec::<i32>::new());
+  // The units leading a room stand where the answer names them, and are none of the answer's word where it does not.
+  assert_eq!(client.leadership(ROOM).await.unwrap().units, None);
+  assert_eq!(client.leadership(ROOM - 2).await.unwrap().units, Some(vec![7]));
+  assert_eq!(client.supervisors_of(ROOM).await.unwrap(), vec!["agent-a".to_owned()]);
+  assert_eq!(client.supervisors_of(ROOM - 1).await.unwrap(), Vec::<String>::new());
   assert_eq!(client.members_of(ROOM).await.unwrap(), vec![42, 43]);
   assert_eq!(client.members_of(ROOM - 1).await.unwrap(), Vec::<i32>::new());
   assert_eq!(

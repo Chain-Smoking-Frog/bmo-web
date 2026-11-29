@@ -80,7 +80,8 @@ impl ChainDelegation {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum ChainPersonWriter {
-  /// Whoever holds the kind's unit permission on the person's home unit, the platform administrator among them.
+  /// Whoever holds the kind's unit permission on the person's home unit, as sumida grants it; being the platform
+  /// administrator holds none.
   #[default]
   Heads,
   /// The person alone.

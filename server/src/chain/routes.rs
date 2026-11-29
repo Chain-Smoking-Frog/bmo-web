@@ -11,7 +11,7 @@ use bmo_web_client::{
   ChainResolveAsk, ChainRule, ChainRulesAsk, ChainShape, ChainValueAsk,
 };
 
-use super::{Link, Subject, Who, entries, kind, kinds, lock_above, writes};
+use super::{Link, Subject, Who, kind, kinds, standing, writes};
 use crate::ids::{parsed, shown};
 use crate::readers::{Reader, reader};
 use crate::routes::{Answer, Body};
@@ -95,17 +95,13 @@ async fn resolve_route(
 
 /// The entry of a link as the reader is shown it, with the lock above it and whether they may change it now.
 async fn entry_view(service: &Service, who: &Reader, kind: &ChainKind, link: Link) -> Answer<ChainEntry> {
-  let db = &service.db;
-  let path = super::Path::ending_at(db, link).await?;
-  let mut held = entries(db, &kind.key, Some(&path.links)).await?;
-  let locked_by = lock_above(&path, &held);
-  let writer = writes(db, who, kind, link).await?;
+  let mut standing = standing(&service.db, who, kind, link).await?;
 
-  if !writer && link != Link::Person(who.user) {
+  if !standing.writes && link != Link::Person(who.user) {
     return Err(Refusal::forbidden(format!("{link} of `{}` is read by its writers", kind.key)));
   }
 
-  let entry = held.remove(&link).unwrap_or_default();
+  let entry = standing.entries.remove(&link).unwrap_or_default();
 
   Ok(Json(ChainEntry {
     kind: kind.key.clone(),
@@ -122,8 +118,8 @@ async fn entry_view(service: &Service, who: &Reader, kind: &ChainKind, link: Lin
       .collect(),
     set_by: entry.set_by.map(shown),
     set_at: entry.set_at,
-    locked_by: locked_by.map(|lock| lock.to_string()),
-    writable: writer && (locked_by.is_none() || who.administrator) && kind.levels.contains(&link.level()),
+    locked_by: standing.locked_by.map(|lock| lock.to_string()),
+    writable: standing.writable,
   }))
 }
 
@@ -217,9 +213,9 @@ async fn clear_route(
   Segment((key, link)): Segment<(String, String)>,
   headers: HeaderMap,
 ) -> Result<StatusCode, Refusal> {
-  let (who, kind, link) = writer(&service, &headers, &key, &link).await?;
+  let (_, kind, link) = writer(&service, &headers, &key, &link).await?;
 
-  super::clear(&service.db, &kind, link, Some(who.user)).await?;
+  super::clear(&service.db, &kind, link).await?;
 
   Ok(StatusCode::NO_CONTENT)
 }

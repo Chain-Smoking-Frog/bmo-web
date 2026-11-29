@@ -6,11 +6,14 @@ import { standInAccountService } from "../../support/account-service";
 import { standInHandler } from "../../support/route-handler";
 import { answer, standIn } from "../../support/units";
 
-// Whose profile pictures a member sees (docs/web.md, 「Profile photos」): the rooms they read and the people they
-// share one of those rooms with, their own identities and the chat agents they see, and nothing of another company.
-// Two companies stand: in A the member (60) and a colleague (62), with the member's own BMO's private room and a group
-// room both are members of; in B another person (61) with their own BMO's private room. The receiver keeps a picture
-// of every room and every person; the deployment's BMO speaks in both private rooms.
+// Whose profile pictures a reader sees (docs/web.md, 「Profile photos」): the rooms they read and the people they
+// share one of those rooms with, their own identities and the chat agents they see, and nothing of another company;
+// the administrator judged alike, with the platform's own people besides. Two companies stand: in A the member (60)
+// and a colleague (62), with the member's own BMO's private room and a group room both are members of, led by the
+// member's BMO; in B another person (61) with their own BMO's private room. The deployment's room, added in a mode and
+// led by no account, holds a person linked to no account, and another such person stands in no room. The receiver
+// keeps a picture of every room and every person; the deployment's BMO speaks in both private rooms, and an agent of
+// B's unit, filed under the unit and no account, speaks in the other person's room.
 
 const MEMBER = 60;
 const COLLEAGUE = 62;
@@ -18,6 +21,7 @@ const STRANGER = 61;
 const MEMBERS_ROOM = -9_000_000_000_124;
 const GROUP = -9_000_000_000_300;
 const STRANGERS_ROOM = -9_000_000_000_200;
+const DEPLOYMENTS_ROOM = -9_000_000_000_400;
 // The person numbers each identity and agent speaks under.
 const MEMBERS_SENDER = 600;
 const MEMBERS_OTHER_SENDER = 601;
@@ -26,6 +30,10 @@ const STRANGERS_SENDER = 610;
 const DEPLOYMENTS_BMO = 900;
 const MEMBERS_BMO = 960;
 const STRANGERS_BMO = 961;
+const STRANGERS_UNITS_AGENT = 962;
+// People linked to no account: one who has stood in the deployment's room, one who stands in no room.
+const NOBODYS_SENDER = 700;
+const NOBODYS_LONE = 701;
 
 const service = standInAccountService({
   users: [
@@ -37,20 +45,24 @@ const service = standInAccountService({
 });
 
 const rooms = [
-  { id: MEMBERS_ROOM, senders: [MEMBERS_SENDER, MEMBERS_BMO, DEPLOYMENTS_BMO], privateOf: MEMBER },
-  // The colleague was let in and has said nothing yet.
-  { id: GROUP, senders: [MEMBERS_SENDER], privateOf: null },
-  { id: STRANGERS_ROOM, senders: [STRANGERS_SENDER, STRANGERS_BMO, DEPLOYMENTS_BMO], privateOf: STRANGER }
+  { id: MEMBERS_ROOM, senders: [MEMBERS_SENDER, MEMBERS_BMO, DEPLOYMENTS_BMO], privateOf: MEMBER, mode: null, leaders: [MEMBER] },
+  // The colleague was let in and has said nothing yet. The room was added in a mode, and an account leads it.
+  { id: GROUP, senders: [MEMBERS_SENDER], privateOf: null, mode: "talk", leaders: [MEMBER] },
+  { id: STRANGERS_ROOM, senders: [STRANGERS_SENDER, STRANGERS_BMO, STRANGERS_UNITS_AGENT, DEPLOYMENTS_BMO], privateOf: STRANGER, mode: null, leaders: [STRANGER] },
+  { id: DEPLOYMENTS_ROOM, senders: [NOBODYS_SENDER, DEPLOYMENTS_BMO], privateOf: null, mode: "talk", leaders: [] }
 ];
 const accounts = new Map<number, number[]>([
   [MEMBERS_ROOM, [MEMBER]],
   [GROUP, [MEMBER, COLLEAGUE]],
   [STRANGERS_ROOM, [STRANGER]]
 ]);
-const numbers: Record<string, number> = { bmo: DEPLOYMENTS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO };
+const numbers: Record<string, number> = { bmo: DEPLOYMENTS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO, "team-b": STRANGERS_UNITS_AGENT };
 const pictures = [
   ...rooms.map((room) => ({ kind: "room", id: room.id })),
-  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO].map((id) => ({ kind: "person", id }))
+  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO, STRANGERS_UNITS_AGENT, NOBODYS_SENDER, NOBODYS_LONE].map((id) => ({
+    kind: "person",
+    id
+  }))
 ].map((picture, at) => ({ ...picture, takenAt: at + 1 }));
 
 standIn("RECEIVER", (asked) => {
@@ -58,6 +70,7 @@ standIn("RECEIVER", (asked) => {
   const membership = path.match(/^\/accounts\/(\d+)\/rooms$/);
   const members = path.match(/^\/rooms\/(-?\d+)\/accounts$/);
   const ownNumber = path.match(/^\/rooms\/(-?\d+)\/own-number$/);
+  const leaders = path.match(/^\/rooms\/(-?\d+)\/leaders$/);
 
   if (path === "/avatars") return answer({ items: pictures, more: false });
   if (path === "/rooms") {
@@ -71,6 +84,8 @@ standIn("RECEIVER", (asked) => {
         senders: room.senders,
         supervisors: [],
         ownerRoom: false,
+        mode: room.mode,
+        listened: false,
         registered: true,
         workRoom: 0,
         privateOf: room.privateOf,
@@ -84,6 +99,7 @@ standIn("RECEIVER", (asked) => {
 
     return answer({ rooms: [...accounts].filter(([, held]) => held.includes(account)).map(([room]) => room) });
   }
+  if (leaders !== null) return answer({ leaders: rooms.find((room) => room.id === Number(leaders[1]))?.leaders ?? [] });
   if (members !== null) return answer({ accounts: (accounts.get(Number(members[1])) ?? []).map((one) => ({ account: String(one) })) });
   if (ownNumber !== null) {
     const agent = new URL(`http://x${asked.path}`).searchParams.get("agentName") ?? "";
@@ -93,14 +109,15 @@ standIn("RECEIVER", (asked) => {
 
   return answer({ error: "no such route", code: "not-found" }, 404);
 });
-standIn("AGENCY", (asked) => {
+const agency = standIn("AGENCY", (asked) => {
   if (asked.path.startsWith("/supervisors/")) return answer({ items: [] });
 
   return answer({
     items: [
       { name: "bmo", label: "BMO", ownerAccount: null },
       { name: "u60", label: "member's BMO", ownerAccount: MEMBER },
-      { name: "u61", label: "stranger's BMO", ownerAccount: STRANGER }
+      { name: "u61", label: "stranger's BMO", ownerAccount: STRANGER },
+      { name: "team-b", label: "B's team agent", ownerAccount: null, ownerUnit: 5 }
     ]
   });
 });
@@ -120,6 +137,7 @@ globals.getRouterParam = (event: { context: { params: Record<string, string> } }
 globals.defineEventHandler = (handler: unknown) => handler;
 
 const reach = await import("../../../apps/web/server/utils/avatar-reach");
+const { roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
 const { avatarRefs } = await import("../../../apps/web/server/utils/avatars");
 
 globals.avatarReach = reach.avatarReach;
@@ -166,15 +184,52 @@ describe("the profile pictures a member sees", () => {
     );
   });
 
-  test("leave another company's person, room and BMO answering as if they did not stand", async () => {
+  test("leave another company's person, room, BMO and unit's agent answering as if they did not stand", async () => {
     expect(await status("room", STRANGERS_ROOM)).toBe(404);
     expect(await status("person", STRANGERS_SENDER)).toBe(404);
     expect(await status("person", STRANGERS_BMO)).toBe(404);
+    expect(await status("person", STRANGERS_UNITS_AGENT)).toBe(404);
   });
 
-  test("are every picture for the administrator", async () => {
-    signedAs(1, "boss", true);
+});
 
-    expect((await subjects()).length).toBe(pictures.length);
+describe("the profile pictures the administrator sees", () => {
+  beforeEach(() => {
+    signedAs(1, "boss", true);
+  });
+
+  test("are those of the deployment's rooms, its agents and the people linked to no account, and none of an account's", async () => {
+    expect(await subjects()).toEqual([`room ${DEPLOYMENTS_ROOM}`, `person ${DEPLOYMENTS_BMO}`, `person ${NOBODYS_SENDER}`, `person ${NOBODYS_LONE}`].sort());
+  });
+
+  test("asked one by one, hold a person of no account and no account's room, person or BMO, nor a unit's agent", async () => {
+    const sees = async (kind: "room" | "person", id: number) => await reach.seesAvatar(event() as never, kind, id);
+
+    expect([
+      await sees("person", NOBODYS_LONE),
+      await sees("room", GROUP),
+      await sees("person", COLLEAGUES_SENDER),
+      await sees("person", MEMBERS_BMO),
+      await sees("person", STRANGERS_UNITS_AGENT)
+    ]).toEqual([true, false, false, false, false]);
+  });
+
+  test("are told of the platform's people once a window for his login, and again once a change of an account's rooms is said", async () => {
+    const boss = { name: "boss", id: 1, administrator: true };
+    // Moments of the test's own, past any read made on the real clock.
+    const start = 10 ** 13;
+    const reads = () => agency.asked.filter((one) => one.path === "/supervisors").length;
+    const before = reads();
+
+    expect([...(await reach.platformPeopleSeen(boss, [NOBODYS_LONE, MEMBERS_SENDER], start))]).toEqual([NOBODYS_LONE]);
+    expect([...(await reach.platformPeopleSeen(boss, [NOBODYS_LONE, MEMBERS_SENDER], start + 29_999))]).toEqual([NOBODYS_LONE]);
+    expect(reads() - before).toBe(1);
+
+    await reach.platformPeopleSeen(boss, [NOBODYS_LONE], start + 30_000);
+    expect(reads() - before).toBe(2);
+
+    roomReachChanged({ account: MEMBER, room: GROUP, left: false });
+    await reach.platformPeopleSeen(boss, [NOBODYS_LONE], start + 30_001);
+    expect(reads() - before).toBe(3);
   });
 });

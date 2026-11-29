@@ -66,11 +66,11 @@ pub fn routes() -> Router<Service> {
 // ---------------------------------------------------------------------------------------------------------
 // Who calls
 
-/// The login a call is made for: its user, where the call names one, and whether it is made as the
-/// administrator.
+/// The login a call is made for: its user, where the call names one in `Owner-Key`, and whether it is the
+/// deployment's own call — one naming no user, in the administrator's role — which reads a profile to apply it.
 struct Caller {
   user: Option<i32>,
-  administrator: bool,
+  deployment: bool,
 }
 
 fn caller(headers: &HeaderMap) -> Caller {
@@ -78,29 +78,43 @@ fn caller(headers: &HeaderMap) -> Caller {
     .get(OWNER_KEY)
     .and_then(|value| value.to_str().ok())
     .and_then(|key| key.parse::<i32>().ok());
-  let administrator = headers.get(OWNER_ROLE).and_then(|value| value.to_str().ok()) == Some(ADMINISTRATOR);
+  let role = headers.get(OWNER_ROLE).and_then(|value| value.to_str().ok());
 
   Caller {
     user,
-    administrator,
+    deployment: user.is_none() && role == Some(ADMINISTRATOR),
   }
 }
 
-/// Whether the caller is the administrator or a head of the unit.
-async fn heads_unit<C: ConnectionTrait>(db: &C, caller: &Caller, unit: i32) -> Result<bool, Refusal> {
-  if caller.administrator {
-    return Ok(true);
-  }
+/// Whether the caller's user is a platform administrator, as sumida says; a call naming no user, or one naming a
+/// user who does not stand, is none.
+async fn administers<C: ConnectionTrait>(db: &C, caller: &Caller) -> Result<bool, Refusal> {
+  let Some(user) = caller.user else {
+    return Ok(false);
+  };
 
+  match is_administrator(db, user).await {
+    Err(refusal) if refusal.status == StatusCode::NOT_FOUND => Ok(false),
+    standing => standing,
+  }
+}
+
+/// Whether the caller's user heads the unit, by sumida's `manage` on it; being the platform administrator heads none.
+async fn heads_unit<C: ConnectionTrait>(db: &C, caller: &Caller, unit: i32) -> Result<bool, Refusal> {
   match caller.user {
     Some(user) if unit_of_user(db, user).await?.is_some() => heads(db, user, unit).await,
     _ => Ok(false),
   }
 }
 
-/// Whether the caller is the administrator or anyone of the company.
+/// Whether the caller reads what stands on a unit: the deployment's own call, or a head of the unit.
+async fn reads_unit<C: ConnectionTrait>(db: &C, caller: &Caller, unit: i32) -> Result<bool, Refusal> {
+  Ok(caller.deployment || heads_unit(db, caller, unit).await?)
+}
+
+/// Whether the caller is the deployment's own call, a platform administrator, or anyone of the company.
 async fn of_company<C: ConnectionTrait>(db: &C, caller: &Caller, company: i32) -> Result<bool, Refusal> {
-  if caller.administrator {
+  if caller.deployment || administers(db, caller).await? {
     return Ok(true);
   }
 
@@ -114,14 +128,14 @@ async fn of_company<C: ConnectionTrait>(db: &C, caller: &Caller, company: i32) -
   Ok(company_of(db, unit).await? == Some(company))
 }
 
-/// Whether the caller is the user themselves, the administrator, or a head of the user's unit.
+/// Whether the caller is the user themselves, the deployment's own call, or a head of the user's unit.
 async fn reads_profile<C: ConnectionTrait>(
   db: &C,
   caller: &Caller,
   user: i32,
   unit: i32,
 ) -> Result<bool, Refusal> {
-  Ok(caller.user == Some(user) || heads_unit(db, caller, unit).await?)
+  Ok(caller.user == Some(user) || reads_unit(db, caller, unit).await?)
 }
 
 /// A company named in a path: a unit with no parent, which stands.
@@ -725,14 +739,12 @@ async fn company_route(
   Ok(Json(company_agent(db, company).await?))
 }
 
-/// The company a change of its default names, once the caller is found to be the administrator or its head.
+/// The company a change of its default names, once the caller is found to be one of its heads.
 async fn company_set_by<C: ConnectionTrait>(db: &C, path: &str, caller: &Caller) -> Result<i32, Refusal> {
   let company = company_in(db, path).await?;
 
   if !heads_unit(db, caller, company).await? {
-    return Err(Refusal::forbidden(
-      "a company's default is set by the administrator or the company's heads",
-    ));
+    return Err(Refusal::forbidden("a company's default is set by the company's heads"));
   }
 
   Ok(company)
@@ -752,7 +764,7 @@ async fn set_platform_route(
   let db = &service.db;
   let caller = caller(&headers);
 
-  if !caller.administrator {
+  if !administers(db, &caller).await? {
     return Err(Refusal::forbidden("the platform's default is set by the platform administrator"));
   }
 
@@ -827,8 +839,8 @@ async fn drop_company_picture_route(
   Ok(StatusCode::NO_CONTENT)
 }
 
-/// The person a read of a profile names, once the caller is found to be them, the administrator or a head of
-/// their unit.
+/// The person a read of a profile names, once the caller is found to be them, the deployment's own call or a head
+/// of their unit.
 async fn profile_read_by<C: ConnectionTrait>(
   db: &C,
   path: &str,
@@ -837,9 +849,7 @@ async fn profile_read_by<C: ConnectionTrait>(
   let (user, unit) = person_in(db, path).await?;
 
   if !reads_profile(db, &caller(headers), user, unit).await? {
-    return Err(Refusal::forbidden(
-      "a BMO profile is read by its person, the administrator or a head of the person's unit",
-    ));
+    return Err(Refusal::forbidden("a BMO profile is read by its person or a head of the person's unit"));
   }
 
   Ok((user, unit))
@@ -943,9 +953,7 @@ async fn set_unit_permission_route(
   let unit = unit_in(db, &unit).await?;
 
   if !heads_unit(db, &caller, unit).await? {
-    return Err(Refusal::forbidden(
-      "a unit's permission is set by the administrator or a head of the unit",
-    ));
+    return Err(Refusal::forbidden("a unit's permission is set by a head of the unit"));
   }
 
   set_permission(db, Link::Unit(unit), caller.user, ask.setting).await?;
@@ -964,9 +972,7 @@ async fn set_user_permission_route(
   let (user, unit) = person_in(db, &user).await?;
 
   if !heads_unit(db, &caller, unit).await? {
-    return Err(Refusal::forbidden(
-      "a person's permission is set by the administrator or a head of the person's unit",
-    ));
+    return Err(Refusal::forbidden("a person's permission is set by a head of the person's unit"));
   }
 
   set_permission(db, Link::Person(user), caller.user, ask.setting).await?;
@@ -1054,10 +1060,8 @@ async fn permissions_route(
   let db = &service.db;
   let unit = unit_in(db, &unit).await?;
 
-  if !heads_unit(db, &caller(&headers), unit).await? {
-    return Err(Refusal::forbidden(
-      "a unit's permissions are read by the administrator or a head of the unit",
-    ));
+  if !reads_unit(db, &caller(&headers), unit).await? {
+    return Err(Refusal::forbidden("a unit's permissions are read by a head of the unit"));
   }
 
   Ok(Json(permissions(db, unit).await?))

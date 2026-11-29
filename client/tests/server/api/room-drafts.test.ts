@@ -12,9 +12,9 @@ import type { DraftRow } from "../../../apps/web/shared/drafting";
 
 const globals: Record<string, unknown> = globalThis;
 
-globalsRestoredAfter(["readableRooms", "requireReadableRoom"]);
+// Whether a room may be read is the room reach's own test; the reader is the administrator the support signs in.
+globalsRestoredAfter(["requireReadableRoom"]);
 globals.requireReadableRoom = async () => undefined;
-globals.readableRooms = async () => "all";
 
 const PIPELINE_ROWS = [
   {

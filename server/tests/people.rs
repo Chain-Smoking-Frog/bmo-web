@@ -446,12 +446,12 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
 
   assert!(people(&said).is_empty(), "{said}");
 
-  // The administrator, asked of a standing room, is bounded by its company like every other reader.
+  // The administrator, neither leading the room nor heading its leader's unit nor a member, may let nobody in.
   let boss = owner(&app).await;
   let (status, said) = asked(&app, &named, Some(&boss), Some("administrator")).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
-  assert_eq!(names(&said), vec!["colleague-a", "member-a", "opener-a"], "{said}");
+  assert!(people(&said).is_empty(), "{said}");
 
   // One who stands in no relation to the room may let nobody in and is answered nobody, words or none.
   let (_, said) = asked(&app, &named, Some(&outsider.to_string()), Some("member")).await;
@@ -484,8 +484,8 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
     assert_eq!(fields, vec!["name", "user"], "{said}");
   }
 
-  // A room with no leader bounds on the reader's own company, and only once the reader may let in at all;
-  // the administrator reads every company of the deployment for it, still no one marked left.
+  // A room standing in no company bounds on the reader's own company, and only once the reader may let in at all; the
+  // administrator may let in there, bounded by his own company as anyone is.
   let leaderless = ROOM - 1;
 
   let (_, said) =
@@ -503,9 +503,9 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
   let (_, said) =
     asked(&app, &format!("/users/search?room={leaderless}"), Some(&boss), Some("administrator")).await;
 
-  assert!(names(&said).contains(&"outsider-b"), "{said}");
-  assert!(names(&said).contains(&"member-a"), "{said}");
-  assert!(!names(&said).contains(&"lefter-a"), "{said}");
+  assert!(names(&said).contains(&"boss"), "{said}");
+  assert!(!names(&said).contains(&"outsider-b"), "{said}");
+  assert!(!names(&said).contains(&"member-a"), "{said}");
 
   // The roads without a room stand as they were: the reader's own company, the marked left kept out of the
   // members list alone.

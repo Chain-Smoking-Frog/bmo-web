@@ -75,6 +75,8 @@ interface StandInBody {
   email?: string;
   // A user's console sections, written whole.
   sections?: { section?: string; read?: boolean; write?: boolean }[];
+  // The senders asked after.
+  senders?: unknown;
 }
 
 /** A user's job title, rank, duty and contact details, as the stand-in keeps them. */
@@ -512,11 +514,26 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json({ sections: names.map((section) => ({ section, ...(held.get(section) ?? { read: false, write: false }) })) });
       }
 
-      // A sender linked to a user where none holds it, by the administrator; one linked elsewhere is never moved.
+      // Of the senders asked, those linked to a user, in the order asked; a sender linked to none is absent.
+      if (path === "/senders/users" && request.method === "POST") {
+        const asked = Array.isArray(body?.senders) ? body.senders.filter((one): one is number => typeof one === "number") : [];
+        const links = [...new Set(asked)].flatMap((sender) => {
+          const user = users.find((one) => (one.senders ?? []).includes(sender));
+
+          return user === undefined ? [] : [{ sender, user: String(user.id), signsIn: true }];
+        });
+
+        return json({ links });
+      }
+
+      // A sender linked to a user where none holds it, asked under a platform administrator's user; one linked
+      // elsewhere is never moved.
       const linkRoute = path.match(/^\/users\/([^/]+)\/senders\/(-?\d+)$/);
 
       if (linkRoute !== null && request.method === "PUT") {
-        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "the administrator's alone");
+        const by = users.find((one) => String(one.id) === request.headers.get("owner-key"));
+
+        if (by?.administrator !== true) return refused(403, "forbidden", "the administrator's alone");
 
         const user = userNamed(decodeURIComponent(linkRoute[1]!));
         const sender = Number(linkRoute[2]);

@@ -1,5 +1,5 @@
-//! What the service asks of the receiver (docs/boundary.md, 「Calls the server makes」): the leaders of a room, its
-//! console members, and a member's rights over its people, which the entry check reads. The receiver keeps the rooms
+//! What the service asks of the receiver (docs/boundary.md, 「Calls the server makes」): the leaders of a room and the
+//! supervisors it names, its console members, and a member's rights over its people, which the entry check reads. The receiver keeps the rooms
 //! and their members; the service reads none of them itself.
 
 use axum::http::StatusCode;
@@ -24,11 +24,32 @@ pub struct ChatService {
   pub node_probe: Option<bmo_web_client::ChatNodeProbe>,
 }
 
+/// Who leads a room as the receiver answers it: the users who own a supervisor the room names, and the organisation
+/// units it names leading it, where its answer names units.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Leadership {
+  pub accounts: Vec<i32>,
+  pub units: Option<Vec<i32>>,
+}
+
 /// The receiver, as the service asks it.
 #[async_trait::async_trait]
 pub trait Receiver: Send + Sync {
   /// The users who lead a room: those who own a supervisor the room names.
   async fn leaders_of(&self, room: i64) -> Result<Vec<i32>, Refusal>;
+
+  /// Who leads a room, its accounts and, where the receiver's answer names them, its units.
+  async fn leadership(&self, room: i64) -> Result<Leadership, Refusal> {
+    Ok(Leadership {
+      accounts: self.leaders_of(room).await?,
+      units: None,
+    })
+  }
+
+  /// The supervisors a room names to answer it, as the receiver answers the room; none where it names none.
+  async fn supervisors_of(&self, _room: i64) -> Result<Vec<String>, Refusal> {
+    Ok(vec![])
+  }
 
   /// The users the receiver holds among a room's console members.
   async fn members_of(&self, room: i64) -> Result<Vec<i32>, Refusal>;
@@ -70,6 +91,14 @@ impl ReceiverClient {
 #[derive(Deserialize)]
 struct Leaders {
   leaders: Vec<i64>,
+  #[serde(default)]
+  units: Option<Vec<i64>>,
+}
+
+#[derive(Deserialize)]
+struct Room {
+  #[serde(default)]
+  supervisors: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -120,9 +149,20 @@ fn users(accounts: impl IntoIterator<Item = i64>) -> Vec<i32> {
 #[async_trait::async_trait]
 impl Receiver for ReceiverClient {
   async fn leaders_of(&self, room: i64) -> Result<Vec<i32>, Refusal> {
+    Ok(self.leadership(room).await?.accounts)
+  }
+
+  async fn leadership(&self, room: i64) -> Result<Leadership, Refusal> {
     let leaders = self.read::<Leaders>(&format!("/rooms/{room}/leaders"), "a room's leaders").await?;
 
-    Ok(users(leaders.leaders))
+    Ok(Leadership {
+      accounts: users(leaders.leaders),
+      units: leaders.units.map(users),
+    })
+  }
+
+  async fn supervisors_of(&self, room: i64) -> Result<Vec<String>, Refusal> {
+    Ok(self.read::<Room>(&format!("/rooms/{room}"), "a room").await?.supervisors)
   }
 
   async fn members_of(&self, room: i64) -> Result<Vec<i32>, Refusal> {

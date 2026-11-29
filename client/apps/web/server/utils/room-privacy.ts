@@ -29,9 +29,8 @@ export function writableBy(privacy: RoomPrivacy, account: number | null): boolea
   return !privacy.sealed && (privacy.privateOf === null || privacy.privateOf === account);
 }
 
-/** Whether an account other than the administrator may read a room of this privacy: the same rooms it may change,
- * since nobody but its own account and the administrator reads a private room, and only the administrator a sealed
- * one. */
+/** Whether an account may read a room of this privacy as one of its own: the same rooms it may change, since nobody but
+ * its own account reads a private room, a platform administrator among them, and no account a sealed one. */
 export function readableBy(privacy: RoomPrivacy, account: number): boolean {
   return writableBy(privacy, account);
 }

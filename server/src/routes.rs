@@ -374,14 +374,28 @@ async fn user_senders(State(service): State<Service>, Path(user): Path<String>) 
   }))
 }
 
-/// A sender linked to a user where it is linked to none, by the administrator (docs/accounts.md, 「Users and
-/// senders」): the console's server links each account's identity on the record road so.
+/// A sender linked to a user where it is linked to none, by a platform administrator, the user `Owner-Key` names
+/// holding sumida's `admin` on the platform's root (docs/accounts.md, 「Users and senders」): the console's server
+/// links each account's identity on the record road so, under the move's administrator.
 async fn link_route(
   State(service): State<Service>,
   headers: axum::http::HeaderMap,
   Path((user, sender)): Path<(String, String)>,
 ) -> Done {
-  crate::units::administrator(&headers)?;
+  let by = crate::readers::actor(&headers).ok_or_else(|| {
+    Refusal::forbidden("a sender is linked by a platform administrator, and the call names no user")
+  })?;
+  let administrator = match user_subject(&service.db, by).await {
+    Ok(subject) => Authz::is_superuser(&subject, &service.db).await?,
+    Err(refusal) if refusal.status == StatusCode::NOT_FOUND => false,
+    Err(refusal) => return Err(refusal),
+  };
+
+  if !administrator {
+    return Err(Refusal::forbidden(
+      "a sender is linked by a platform administrator: the call's `Owner-Key` is none",
+    ));
+  }
 
   let user = user_in(&user)?;
   let sender: i64 =

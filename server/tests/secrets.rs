@@ -15,6 +15,8 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use bmo_web_client::ChainDelegation;
+use bmo_web_server::chain::Link;
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::secrets::{self, Space, Store, Written, named};
 use bmo_web_server::users::{set_sign_in, user_for_sender};
@@ -643,30 +645,138 @@ async fn a_server_whose_settings_name_no_folder_says_so() {
   assert_eq!(read(&said)["code"], "no-secret-store");
 }
 
-// A unit's space is written and listed by the platform administrator, who heads every unit, and refused to a member
-// who heads none of it, before anything is read or written.
+/// A company with a team under it, in the database the move has run on, and a person standing in the team who heads
+/// the company, by sumida's `manager` on it.
+async fn company(scratch: &Scratch, name: &str) -> (i32, i32, i32) {
+  let unit = |name: String, parent: Option<i32>| async move {
+    bmo_web_server::one(
+      scratch.db(),
+      r#"INSERT INTO "organizations" ("name", "parent_id") VALUES ($1, $2) RETURNING "id"::integer AS "id""#,
+      vec![name.into(), parent.into()],
+    )
+    .await
+    .unwrap()
+    .unwrap()
+    .try_get::<i32>("", "id")
+    .unwrap()
+  };
+  let company = unit(format!("{name}-company"), None).await;
+  let team = unit(format!("{name}-team"), Some(company)).await;
+  let head = set_sign_in(scratch.db(), &format!("{name}-head"), "the password", false)
+    .await
+    .unwrap()
+    .user;
+
+  scratch
+    .run(
+      r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
+      vec![team.into(), head.into()],
+    )
+    .await;
+  bmo_web_server::units::grant_head(scratch.db(), company, head, None).await.unwrap();
+
+  (company, team, head)
+}
+
+// A unit's space is its heads' (docs/accounts.md, 「The secret store」): a head of the unit or of one above it lists,
+// writes and empties it, and a member of its company who heads none of it is refused before anything is written.
 #[tokio::test]
-async fn a_unit_s_space_is_its_heads_and_refused_to_anyone_else() {
+async fn a_unit_s_space_is_its_heads_and_refused_to_a_member_of_its_company() {
   let (_root, env) = folder();
-  let (scratch, app, boss, member) = app(&env).await;
-  let unit = bmo_web_server::supply::home_unit(scratch.db(), i64::from(member)).await.unwrap();
+  let (scratch, app, _, _) = app(&env).await;
+  let (_, team, head) = company(&scratch, "a").await;
+  let member = set_sign_in(scratch.db(), "a-member", "the password", false).await.unwrap().user;
+
+  scratch
+    .run(
+      r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
+      vec![team.into(), member.into()],
+    )
+    .await;
+
   let ask = json!({ "value": VALUE }).to_string();
-  let named = format!("/units/{unit}/secrets/team.key");
+  let named = format!("/units/{team}/secrets/team.key");
   let (refused, said) = asked(&app, Method::PUT, &named, Some(ask.clone()), Some(member)).await;
 
   assert_eq!(refused, StatusCode::FORBIDDEN, "{said}");
   assert!(!env.join("units").exists());
 
-  let (status, made) = asked(&app, Method::PUT, &named, Some(ask), Some(boss)).await;
+  let (status, made) = asked(&app, Method::PUT, &named, Some(ask), Some(head)).await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
   assert!(!made.contains(VALUE));
   assert_eq!(
-    fs::read_to_string(env.join("units").join(unit.to_string()).join("team.key")).unwrap(),
+    fs::read_to_string(env.join("units").join(team.to_string()).join("team.key")).unwrap(),
     VALUE
   );
 
-  let (_, listed) = asked(&app, Method::GET, &format!("/units/{unit}/secrets"), None, Some(boss)).await;
+  let (_, listed) = asked(&app, Method::GET, &format!("/units/{team}/secrets"), None, Some(head)).await;
 
   assert_eq!(read(&listed)["secrets"][0]["name"], "team.key");
+  assert_eq!(asked(&app, Method::DELETE, &named, None, Some(head)).await.0, StatusCode::NO_CONTENT);
+}
+
+// "A platform administrator holds it only where they head the unit so" (docs/accounts.md, 「The secret store」):
+// another company's unit answers him as if it did not stand on every route, and nothing in it moves, until the
+// company makes him a head of it.
+#[tokio::test]
+async fn the_administrator_reaches_another_company_s_unit_space_only_as_its_head() {
+  let (_root, env) = folder();
+  let (scratch, app, boss, _) = app(&env).await;
+  let (_, team, head) = company(&scratch, "b").await;
+  let listed = format!("/units/{team}/secrets");
+  let named = format!("{listed}/team.key");
+  let kept = env.join("units").join(team.to_string()).join("team.key");
+  let ask = |value: &str, replace: bool| Some(json!({ "value": value, "replace": replace }).to_string());
+
+  assert_eq!(
+    asked(&app, Method::PUT, &named, ask(VALUE, false), Some(head)).await.0,
+    StatusCode::CREATED
+  );
+
+  for (method, body) in [(Method::GET, None), (Method::PUT, ask(OTHER_VALUE, true)), (Method::DELETE, None)]
+  {
+    let path = if method == Method::GET { &listed } else { &named };
+    let (status, said) = asked(&app, method.clone(), path, body, Some(boss)).await;
+
+    assert_eq!(status, StatusCode::NOT_FOUND, "{method}: {said}");
+    assert!(!said.contains("team.key"), "{method}: {said}");
+  }
+  assert_eq!(fs::read_to_string(&kept).unwrap(), VALUE);
+
+  bmo_web_server::units::grant_head(scratch.db(), team, boss, None).await.unwrap();
+
+  let (status, said) = asked(&app, Method::GET, &listed, None, Some(boss)).await;
+
+  assert_eq!((status, read(&said)["secrets"][0]["name"].clone()), (StatusCode::OK, json!("team.key")));
+  assert_eq!(
+    asked(&app, Method::PUT, &named, ask(OTHER_VALUE, true), Some(boss)).await.0,
+    StatusCode::OK
+  );
+  assert_eq!(fs::read_to_string(&kept).unwrap(), OTHER_VALUE);
+  assert_eq!(asked(&app, Method::DELETE, &named, None, Some(boss)).await.0, StatusCode::NO_CONTENT);
+}
+
+// A unit's space is held by the chain's own rule for `secret.kinds` (docs/accounts.md, 「Who changes a link」): a
+// company locking the kind withholds every unit below it from their heads, and lifting the lock gives it back.
+#[tokio::test]
+async fn a_lock_on_secret_kinds_above_a_unit_withholds_its_space_from_its_heads() {
+  let (_root, env) = folder();
+  let (scratch, app, _, _) = app(&env).await;
+  let (company, team, head) = company(&scratch, "c").await;
+  let listed = format!("/units/{team}/secrets");
+  let kind = bmo_web_server::secret_kinds::chain_kind(Vec::new());
+  let delegate = |delegation: ChainDelegation| {
+    bmo_web_server::chain::put_delegation(scratch.db(), &kind, Link::Unit(company), delegation, Some(head))
+  };
+
+  delegate(ChainDelegation::Lock).await.unwrap();
+
+  let (status, said) = asked(&app, Method::GET, &listed, None, Some(head)).await;
+
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+
+  delegate(ChainDelegation::Inherit).await.unwrap();
+
+  assert_eq!(asked(&app, Method::GET, &listed, None, Some(head)).await.0, StatusCode::OK);
 }

@@ -41,8 +41,7 @@ const ADD_FIELDS: Readonly<Record<string, string>> = {
 // A member adds their own BMO alone: under their own name, `u<user>` (docs/accounts.md, 「Invitations and a person's
 // machine」), filed under their own account. A supervisor under any other name — another account's BMO, a retired
 // one's among them, whose name is guessable — is the administrator's act, and a member asking for one is refused
-// before anything is asked. The add carries the signed-in login's `Owner-Key` and `Owner-Role`, so the receiver judges
-// the same.
+// before anything is asked. The add carries the signed-in login's `Owner-Key`, so the receiver judges the same.
 export default defineEventHandler(async (event): Promise<SupervisorAddedView> => {
   const signed = await signedInUser(event);
 
@@ -56,9 +55,10 @@ export default defineEventHandler(async (event): Promise<SupervisorAddedView> =>
   const unit = typeof fields.ownerUnit === "number" && Number.isSafeInteger(fields.ownerUnit) && fields.ownerUnit > 0 ? fields.ownerUnit : null;
 
   if (unit !== null) {
-    // A unit's supervisor: never a person's own name, and only from the unit's head or the administrator.
+    // A unit's supervisor: never a person's own name, and only from the unit's head, the administrator among them
+    // only where he heads it.
     if (/^u\d+$/.test(named("name"))) throw fail(400, wording("agents.error.supervisor_add"));
-    if (!signed.administrator && !(await headsUnit(signed, unit))) throw fail(403, wording("agents.error.supervisor_unit_head_only"));
+    if (!(await headsUnit(signed, unit))) throw fail(403, wording("agents.error.supervisor_unit_head_only"));
   } else if (!signed.administrator && (signed.id === null || named("name") !== `u${signed.id}`)) {
     throw fail(403, wording("agents.error.supervisor_own_only"));
   }
@@ -103,9 +103,8 @@ const UNIT_RESOURCES_KIND = "agency.unit-resources.manage";
  * cannot be made answers no. */
 async function headsUnit(signed: SignedIn, unit: number): Promise<boolean> {
   try {
-    await chainEntry(UNIT_RESOURCES_KIND, `unit:${unit}`, callerOf(signed));
-
-    return true;
+    // A head writes the unit's link now: the entry answered with `writable` true, a lock above withholding it.
+    return (await chainEntry(UNIT_RESOURCES_KIND, `unit:${unit}`, callerOf(signed))).writable === true;
   } catch (error) {
     if (error instanceof AccountRefusal) return false;
 

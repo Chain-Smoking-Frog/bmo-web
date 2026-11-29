@@ -1,5 +1,6 @@
 //! The named groups of people a rule of the chain may name (docs/accounts.md, 「Rules and groups」): each kept by
-//! a unit, read by anyone of its company, and made, changed and removed by the administrator and the unit's heads.
+//! a unit, read by anyone of its company and by the unit's heads, and made, changed and removed by the unit's heads,
+//! as sumida grants a head: being the platform administrator reaches no company's groups and heads no unit.
 
 use axum::Json;
 use axum::Router;
@@ -12,7 +13,7 @@ use sea_orm::{ConnectionTrait, TransactionTrait};
 use crate::ids::{parsed, shown};
 use crate::readers::{Reader, reader};
 use crate::routes::{Answer, Body};
-use crate::units::company_of;
+use crate::units::{company_of, heads};
 use crate::{Refusal, Service, all, now_ms, one, run};
 
 /// The most characters a group's name may hold.
@@ -51,28 +52,37 @@ async fn group<C: ConnectionTrait>(db: &C, id: i64) -> Result<ChainGroup, Refusa
   })
 }
 
-/// The company of a unit, answered as if nothing stood there for a reader of another.
-async fn reached<C: ConnectionTrait>(db: &C, who: &Reader, unit: i64) -> Result<i32, Refusal> {
+/// Where a reader stands to a unit's groups: the unit's company, and whether they head the unit.
+struct Reach {
+  company: i32,
+  heads: bool,
+}
+
+/// A unit's groups as a reader reaches them: read by anyone of the unit's company and by a head of the unit, as
+/// sumida grants a head; answered as if nothing stood there for anyone else.
+async fn reached<C: ConnectionTrait>(db: &C, who: &Reader, unit: i64) -> Result<Reach, Refusal> {
   let unit = i32::try_from(unit).map_err(|_| Refusal::bad(format!("{unit} is no unit's number")))?;
   let absent = || Refusal::absent(format!("no unit {unit}"));
   let company = company_of(db, unit).await?.ok_or_else(absent)?;
+  let heads = heads(db, who.user, unit).await?;
 
-  if !who.reaches(company) {
+  if !heads && who.company != Some(company) {
     return Err(absent());
   }
 
-  Ok(company)
+  Ok(Reach { company, heads })
 }
 
-/// A reader who may change the groups a unit keeps: the administrator and the unit's heads.
-async fn keeps<C: ConnectionTrait>(db: &C, who: &Reader, unit: i64) -> Result<(), Refusal> {
-  reached(db, who, unit).await?;
+/// A reader who may change the groups a unit keeps: a head of the unit, by sumida's `manage` on it. Answers the
+/// unit's company.
+async fn keeps<C: ConnectionTrait>(db: &C, who: &Reader, unit: i64) -> Result<i32, Refusal> {
+  let reach = reached(db, who, unit).await?;
 
-  if !who.heads(db, unit as i32).await? {
-    return Err(Refusal::forbidden("a unit's groups are kept by the administrator and its heads"));
+  if !reach.heads {
+    return Err(Refusal::forbidden("a unit's groups are kept by its heads"));
   }
 
-  Ok(())
+  Ok(reach.company)
 }
 
 /// A group's name and members judged: a line of 1 to 40 characters, and people of the unit's company.
@@ -185,9 +195,8 @@ async fn make_route(
     .unit
     .ok_or_else(|| Refusal::bad("a group is made in a unit, and the body names none"))?;
 
-  keeps(db, &who, unit).await?;
-
-  let members = judged(db, &ask, reached(db, &who, unit).await?).await?;
+  let company = keeps(db, &who, unit).await?;
+  let members = judged(db, &ask, company).await?;
   let txn = db.begin().await?;
   let id: i64 = one(
     &txn,
@@ -228,9 +237,8 @@ async fn change_route(
   let who = reader(db, &headers).await?;
   let found = group(db, id).await?;
 
-  keeps(db, &who, found.unit).await?;
-
-  let members = judged(db, &ask, reached(db, &who, found.unit).await?).await?;
+  let company = keeps(db, &who, found.unit).await?;
+  let members = judged(db, &ask, company).await?;
   let txn = db.begin().await?;
 
   write(&txn, id, found.unit, ask.name.trim(), &members, who.user).await?;

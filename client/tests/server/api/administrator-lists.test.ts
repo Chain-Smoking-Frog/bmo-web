@@ -6,23 +6,26 @@ import { answer, standIn } from "../../support/units";
 
 import type { ListedRoom } from "../../../apps/web/shared/types";
 
-// What the administrator reaches is not what his everyday lists hold (docs/web.md, 「Access」): his room list holds
-// his own rooms and the deployment's — added in a mode or allowed by the owner — and never another account's private
-// room, a room only another account reads, or a sealed one, though he still reads each of them by its address. A
-// member's list is the rooms they read, as before. A room message rings only the devices of an account whose list
+// The administrator reads his own rooms and the deployment's and no other (docs/web.md, 「Access」): his room list
+// holds his own rooms and the deployment's — added in a mode or allowed by the owner, and led by no account — and never
+// another account's private room, a room only another account reads, a room an account leads whatever mode it was
+// added in, or a sealed one, each of which answers him by its address as if it did not stand. A member's list is the rooms they read, as before. A room message rings only the devices of an account whose list
 // holds the room.
 
 const ADMIN = 1;
 const MEMBER = 2;
 
 // The administrator's own console room; a room added in a mode and one the owner allowed, the deployment's; the
-// member's private room with their BMO and a room they opened; a sealed room added in a mode.
+// member's private room with their BMO and a room they opened; a sealed room added in a mode; a group room added in a
+// mode that the member's BMO leads, and one added in a mode whose leaders the receiver cannot answer.
 const OWN = -11;
 const IN_MODE = -12;
 const ALLOWED = -13;
 const MEMBER_PRIVATE = -21;
 const MEMBER_ROOM = -22;
 const SEALED = -23;
+const LED = -24;
+const LEADERS_UNREAD = -25;
 
 const ROOMS = [
   { id: OWN, mode: null, listened: false, supervisors: ["agent-a"], privateOf: null, sealed: false },
@@ -30,10 +33,14 @@ const ROOMS = [
   { id: ALLOWED, mode: null, listened: true, supervisors: [], privateOf: null, sealed: false },
   { id: MEMBER_PRIVATE, mode: "talk", listened: false, supervisors: ["u2"], privateOf: MEMBER, sealed: false },
   { id: MEMBER_ROOM, mode: null, listened: false, supervisors: ["u2"], privateOf: null, sealed: false },
-  { id: SEALED, mode: "talk", listened: false, supervisors: [], privateOf: null, sealed: true }
+  { id: SEALED, mode: "talk", listened: false, supervisors: [], privateOf: null, sealed: true },
+  { id: LED, mode: "talk", listened: true, supervisors: ["u2"], privateOf: null, sealed: false },
+  { id: LEADERS_UNREAD, mode: "talk", listened: false, supervisors: [], privateOf: null, sealed: false }
 ].map((room) => ({ ...room, title: `room ${room.id}`, ownerRoom: false, pinned: false, senders: [], messageCount: 1, lastMessageAt: 1_700_000_000_000 }));
 
 const MEMBERSHIPS: Record<number, number[]> = { [ADMIN]: [OWN], [MEMBER]: [MEMBER_PRIVATE, MEMBER_ROOM] };
+// The accounts that lead each room, owning a supervisor it names; a room left out is led by none.
+const LEADERS: Record<number, number[]> = { [OWN]: [ADMIN], [MEMBER_PRIVATE]: [MEMBER], [MEMBER_ROOM]: [MEMBER], [LED]: [MEMBER] };
 
 standIn("WEB_SERVER", (one) => {
   const user = Number(/^\/users\/(\d+)$/.exec(one.path.split("?")[0] ?? "")?.[1]);
@@ -49,10 +56,12 @@ standIn("WEB_SERVER", (one) => {
 standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
   const account = Number(/^\/accounts\/(\d+)\/rooms$/.exec(path)?.[1]);
+  const led = Number(/^\/rooms\/(-?\d+)\/leaders$/.exec(path)?.[1]);
 
   if (path === "/owner") return answer({ room: null, senderId: null });
   if (path === "/rooms") return answer({ items: ROOMS, more: false });
   if (Number.isSafeInteger(account)) return answer({ rooms: MEMBERSHIPS[account] ?? [] });
+  if (Number.isSafeInteger(led) && led !== LEADERS_UNREAD) return answer({ leaders: LEADERS[led] ?? [] });
 
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
@@ -97,10 +106,14 @@ describe("the administrator's room list", () => {
     expect(await listed()).toEqual([OWN, IN_MODE, ALLOWED]);
   });
 
-  test("leaves his reach as it was: every room left out of the list still reads by its address", async () => {
+  test("is all he reads: every room left out of it answers him by its address as if it did not stand", async () => {
     session = AS_ADMIN;
 
-    for (const room of [MEMBER_PRIVATE, MEMBER_ROOM, SEALED]) await reach.requireReadableRoom({ context: {} } as never, room);
+    for (const room of [MEMBER_PRIVATE, MEMBER_ROOM, SEALED, LED, LEADERS_UNREAD]) {
+      const status = await reach.requireReadableRoom({ context: {} } as never, room).then(() => 200, (error: { statusCode: number }) => error.statusCode);
+
+      expect({ room, status }).toEqual({ room, status: 404 });
+    }
   });
 
   test("is a member's own rooms alone, as before", async () => {

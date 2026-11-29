@@ -2,11 +2,13 @@ import { TURN_ENDED } from "#shared/types";
 
 import { SIDEBAR_COUNTS_WORD } from "./bundle-streams";
 import { frameEvent } from "./sse-frames";
+import { UnitFrameRooms, unitRoomReads } from "./unit-frame-rooms";
 
 import type { BotEventType, ChatTurn, ExactMessageId, LiveSnapshot, PresenceWho, TurnReceived, TurnSpeaker } from "#shared/types";
 import type { SignedIn } from "./accounts";
 import type { RelayFilter } from "./bot-relay";
 import type { ConsoleEvent } from "./console-events";
+import type { UnitRoomReads } from "./unit-frame-rooms";
 
 // What the bot's stream carries to a user who reads only some rooms (docs/web.md, 「Access」): a
 // message arriving, a turn beginning and the way it ended, a room's registration removed, and who is writing and who is
@@ -70,13 +72,99 @@ export function roomStreamFilter(rooms: ReadRooms): RelayFilter {
     // that a run is under way (docs/web.md, 「Deployment in the title bar」); the sidebar counts' word carries nothing
     // but that a count may have moved, and the route it sends them to reads their own (docs/web.md, 「Sidebar」).
     consoleEvent: (event) => event.name === "deploy" || event.name === SIDEBAR_COUNTS_WORD,
-    // bmo-job's and the agency's events name no room, so none of them is a room of theirs.
+    // bmo-job's and the agency's events are the deployment's running, which a member's stream carries none of.
     units: false,
     derived: () => (frame) => {
       const cut = roomFrame(frame, rooms);
 
       return cut === null ? [] : [cut];
     },
+  };
+}
+
+/** Who an administrator's stream is for: his login, his account, and whether that account is the owner's, whose
+ * private chat a document's talk is (docs/documents-viewer.md, 「Asking about a passage」). */
+export interface StreamReader {
+  id: number | null;
+  name: string;
+  owner: boolean;
+}
+
+/** The console's word that a document's talk moved, which is the owner's talk alone. */
+const DOCUMENT_TALK_WORD = "document-talk";
+
+/** The relay's filter for the administrator, who reads these rooms (docs/web.md, 「Access」): the deployment's own
+ * streams, bmo-job's, the agency's and the voice engine's, pass where a frame is of no room or of one of his, so the
+ * queue and the slots pass and another room's item, question, job, turn or background work does not, nor a frame whose
+ * room cannot be told (`UnitFrameRooms`); every event of the bot's that names no room
+ * or one of his passes, an event of another room is dropped, and the bot's picture is written again with the turns,
+ * the queue and the compactions of his rooms alone. Of the console's own words one naming an account or a login passes
+ * only where it is his, and a document's talk only where his account is the owner's; the documents' translations are
+ * of the deployment's documents, which are no account's, and pass. */
+export function administratorStreamFilter(rooms: ReadRooms, reader: StreamReader, reads: UnitRoomReads = unitRoomReads()): RelayFilter {
+  const unitRooms = new UnitFrameRooms(reads);
+
+  return {
+    frame: (frame) => {
+      const event = frameEvent(frame);
+
+      if (event === null || event.name === "live") return event === null;
+      if (event.name !== "bot") return true;
+
+      const data = parsed(event.data) as RoomEvent | null;
+
+      return data !== null && data.type !== "live" && (!data.chatId || rooms.has(data.chatId));
+    },
+    consoleEvent: (event) => {
+      const data = event.data as { account?: unknown; user?: unknown } | null;
+
+      if (data?.account !== undefined && data.account !== reader.id) return false;
+      if (data?.user !== undefined && data.user !== reader.name) return false;
+
+      return event.name !== DOCUMENT_TALK_WORD || reader.owner;
+    },
+    units: true,
+    unitFrame: async (frame, signal) => {
+      const room = await unitRooms.of(frame, signal);
+
+      return room === "none" || (room !== "unknown" && rooms.has(room.room));
+    },
+    derived: () => (frame) => {
+      const event = frameEvent(frame);
+
+      if (event === null || (event.name !== "bot" && event.name !== "live")) return [];
+
+      const data = parsed(event.data);
+
+      if (data === null) return [];
+      if (event.name === "live") return [`event: live\ndata: ${JSON.stringify(administratorsPicture(data as LiveSnapshot, rooms))}\n\n`];
+
+      const bot = data as RoomEvent;
+
+      if (bot.type !== "live" || bot.live === undefined) return [];
+
+      const cut = { ...bot, live: administratorsPicture(bot.live, rooms) };
+
+      return [`${cut.id === null ? "" : `id: ${cut.id}\n`}event: bot\ndata: ${JSON.stringify(cut)}\n\n`];
+    }
+  };
+}
+
+function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// The bot's picture as the administrator gets it: whole but for what stands in another room.
+function administratorsPicture(picture: LiveSnapshot, rooms: ReadRooms): LiveSnapshot {
+  return {
+    ...picture,
+    compacting: (picture.compacting ?? []).filter((one) => rooms.has(one.chatId)),
+    turns: (picture.turns ?? []).filter((turn) => rooms.has(turn.chatId)),
+    ...(picture.queued === undefined ? {} : { queued: picture.queued.filter((message) => rooms.has(message.chatId)) })
   };
 }
 

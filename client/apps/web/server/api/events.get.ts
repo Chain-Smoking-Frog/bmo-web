@@ -2,14 +2,15 @@ import { relayBotStream } from "../utils/bot-relay";
 import { companyPeopleOf } from "../utils/company-people";
 import { accountPresenceFrames, maskedPresence } from "../utils/presence-frames";
 import { presenceSwitches } from "../utils/presence-switches";
-import { ownConsoleWord, roomStreamFilter } from "../utils/room-stream";
+import { isOwnerLogin } from "../utils/owner";
+import { administratorStreamFilter, ownConsoleWord, roomStreamFilter } from "../utils/room-stream";
 
 // The units' live streams — the receiver's, bmo-job's and the agency's — relayed event by event, with the
 // console's own events written between them. The browser cannot carry the units' tokens, so the session is
 // checked here and the tokens are added on this side. A receiver that is not there ends the stream, and the
-// browser opens it again on its own. A user who reads only some rooms hears only those rooms' news, and
-// nothing of bmo-job's or the agency's, which name no room (docs/web.md, 「Access」), those rooms and the login itself
-// read again while the stream is open. Every reader is handed an account's presence only where the account shows it,
+// browser opens it again on its own. A member hears only the news of the rooms they read, and nothing of bmo-job's or
+// the agency's; the administrator hears the deployment's own streams, which its live picture reads, all but what they
+// say of another room, and of the rooms' news only his own rooms' and the deployment's (docs/web.md, 「Access」). The rooms and the login itself are read again while the stream is open. Every reader is handed an account's presence only where the account shows it,
 // and the presence of the people of their own company by account as well, those people read again while the stream
 // is open (docs/web.md, 「Presence and typing」).
 export default defineEventHandler(async (event) => {
@@ -27,7 +28,9 @@ export default defineEventHandler(async (event) => {
     return await signedInOf(session);
   });
   const ownWord = ownConsoleWord(signed);
-  const filter = readable === "all" ? {} : roomStreamFilter(rooms);
+  const filter = signed.administrator
+    ? administratorStreamFilter(rooms, { id: signed.id, name: signed.name, owner: await isOwnerLogin(signed).catch(() => false) })
+    : roomStreamFilter(rooms);
   // Read before the stream opens, so the present handed after the replay already finds them.
   const company = companyPeopleOf(signed);
 

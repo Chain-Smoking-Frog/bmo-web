@@ -20,7 +20,6 @@ use serde::Deserialize;
 use sumida::api::authz::Authz;
 
 use crate::entry::{EntryBound, entry_set};
-use crate::receiver::Receiver;
 use crate::routes::{Answer, user_in};
 use crate::users::user_subject;
 use crate::{Refusal, Service, all, one};
@@ -167,21 +166,28 @@ enum Reach {
 /// reaches, and people marked left are none of it.
 async fn room_reach<C: ConnectionTrait>(
   db: &C,
-  receiver: &dyn Receiver,
+  service: &Service,
   reader: &Caller,
   room: i64,
 ) -> Result<Reach, Refusal> {
-  Ok(match entry_set(db, receiver, reader.user, room, EntryAct::LetIn).await? {
-    EntryBound::NoOne => Reach::None,
-    EntryBound::Company(company) => Reach::Bounded {
-      reach: IN_COMPANY,
-      bind: company,
+  Ok(
+    match entry_set(
+      db,
+      service.receiver.as_ref(),
+      service.agency.as_ref(),
+      reader.user,
+      room,
+      EntryAct::LetIn,
+    )
+    .await?
+    {
+      EntryBound::NoOne => Reach::None,
+      EntryBound::Company(company) => Reach::Bounded {
+        reach: IN_COMPANY,
+        bind: company,
+      },
     },
-    EntryBound::Everyone => Reach::Bounded {
-      reach: EVERYONE,
-      bind: reader.user,
-    },
-  })
+  )
 }
 
 /// The users the reader reaches whose name, unit, job title or permitted contact details hold the words,
@@ -189,7 +195,7 @@ async fn room_reach<C: ConnectionTrait>(
 /// the whole set the reader may let into it. A search that finds none answers no one.
 async fn search<C: ConnectionTrait>(
   db: &C,
-  receiver: &dyn Receiver,
+  service: &Service,
   reader: &Caller,
   words: &str,
   limit: Option<i64>,
@@ -204,7 +210,7 @@ async fn search<C: ConnectionTrait>(
 
       (reader.reach(), reader.company()?, String::new())
     }
-    Some(room) => match room_reach(db, receiver, reader, room).await? {
+    Some(room) => match room_reach(db, service, reader, room).await? {
       Reach::None => return Ok(Vec::new()),
       Reach::Bounded { reach, bind } => (reach, bind, format!("AND {NOT_LEFT}")),
     },
@@ -258,13 +264,13 @@ async fn search<C: ConnectionTrait>(
 /// order; or, with a room, the people the reader may let into it, none marked left, in the same order.
 async fn members<C: ConnectionTrait>(
   db: &C,
-  receiver: &dyn Receiver,
+  service: &Service,
   reader: &Caller,
   room: Option<i64>,
 ) -> Result<Vec<Member>, Refusal> {
   let (reach, bind) = match room {
     None => (IN_COMPANY, reader.company()?),
-    Some(room) => match room_reach(db, receiver, reader, room).await? {
+    Some(room) => match room_reach(db, service, reader, room).await? {
       Reach::None => return Ok(Vec::new()),
       Reach::Bounded { reach, bind } => (reach, bind),
     },
@@ -323,7 +329,7 @@ async fn search_route(
   let reader = caller(&service.db, &headers).await?;
   let people = search(
     &service.db,
-    service.receiver.as_ref(),
+    &service,
     &reader,
     ask.q.as_deref().unwrap_or_default(),
     ask.limit,
@@ -344,7 +350,7 @@ async fn members_route(
   let reader = caller(&service.db, &headers).await?;
 
   Ok(Json(Members {
-    members: members(&service.db, service.receiver.as_ref(), &reader, ask.room).await?,
+    members: members(&service.db, &service, &reader, ask.room).await?,
   }))
 }
 

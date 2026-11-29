@@ -12,8 +12,9 @@ import type { RouteEvent } from "../../support/nitro";
 
 // Every platform administrator is the administrator, by the account service's word alone (docs/accounts.md, 「The
 // platform administrators」; docs/web.md, 「Access」): one the account command made after the move passes the route
-// guard and every administrator's route though the seal it signed in with recorded nothing, reads another account's
-// private room and changes nothing there, and holds nothing of the owner's, whose account is the move's administrator's.
+// guard and every administrator's route though the seal it signed in with recorded nothing, is refused another account's
+// private room as if it did not stand, as anyone is, and holds nothing of the owner's, whose account is the move's
+// administrator's.
 // The service no longer naming them takes the standing away at the next request once the session's window lapses, and
 // from an open stream at its next read. A member gains nothing.
 
@@ -22,7 +23,7 @@ const SECOND = 6;
 const MEMBER = 2;
 const OWNER_SENDER = 900;
 // The owner's private chat, his account's own once his sender is linked; a member's private room with their own BMO; a
-// group room.
+// group room of the deployment's, which the owner allowed.
 const OWNER_CHAT = -1;
 const PRIVATE = -21;
 const GROUP = -7;
@@ -30,6 +31,7 @@ const HIGH = "3973025898369060353";
 
 const PRIVATE_OF: Record<number, number> = { [OWNER_CHAT]: BOSS, [PRIVATE]: MEMBER };
 const privacy = (room: number) => ({ privateOf: PRIVATE_OF[room] ?? null, sealed: false });
+const marks = (room: number) => ({ mode: null, listened: room === GROUP });
 
 // Whom the account service names a platform administrator: the move's administrator and one the account command made.
 const administrators = new Set([BOSS, SECOND]);
@@ -61,8 +63,10 @@ const receiver = standIn("RECEIVER", (one) => {
   const rooms = [OWNER_CHAT, PRIVATE, GROUP];
 
   if (one.method === "GET" && path === "/owner") return answer({ room: OWNER_CHAT, senderId: OWNER_SENDER });
-  if (one.method === "GET" && path === "/rooms") return answer({ items: rooms.map((id) => ({ id, title: null, senders: [], ...privacy(id) })), more: false });
+  if (one.method === "GET" && path === "/rooms") return answer({ items: rooms.map((id) => ({ id, title: null, senders: [], supervisors: [], ...marks(id), ...privacy(id) })), more: false });
   if (one.method === "GET" && /^\/rooms\/-?\d+$/.test(path)) return answer({ id: room, title: null, ...privacy(room) });
+  // No account leads any room here, so the group room the owner allowed is the deployment's.
+  if (one.method === "GET" && /^\/rooms\/-?\d+\/leaders$/.test(path)) return answer({ leaders: [] });
   if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: path === `/accounts/${BOSS}/rooms` ? [OWNER_CHAT] : [] });
   if (one.method === "GET" && path === "/providers") return answer({ items: [{ key: "record", label: "Record" }], more: false });
   if (one.method === "GET" && path.endsWith("/providers")) return answer({ providers: ["record"], chosen: true });
@@ -90,7 +94,7 @@ globals.useRuntimeConfig = () => ({ session: { name: "nuxt-session" }, app: { ba
 globals.carriesSession = carriesSession;
 
 const { forgetSession, signedInOf, chatAccountOf } = signedIn;
-const { LiveRooms, ownRooms, requireReadableRoom, mayChangeRoom } = await import("../../../apps/web/server/utils/room-reach");
+const { LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
 const { onOwnersRoad, isOwnerLogin } = await import("../../../apps/web/server/utils/owner");
 const { speakerOf } = await import("../../../apps/web/server/utils/console-rooms");
 const { ownSenders } = await import("../../../apps/web/server/utils/room-reads");
@@ -155,18 +159,17 @@ describe("an administrator the account command made, whose seal recorded none", 
     expect(receiverWrites().map((one) => one.body?.account)).toEqual([SECOND]);
   });
 
-  test("reads another account's private room, and every change there is refused before a unit hears of it", async () => {
+  test("is refused another account's private room as if it did not stand, before a unit hears of it", async () => {
     session = AS_SECOND;
     receiver.asked.length = 0;
 
-    await requireReadableRoom({ context: {} } as never, PRIVATE);
-    expect(await mayChangeRoom({ context: {} } as never, PRIVATE)).toBe(false);
+    expect(await requireReadableRoom({ context: {} } as never, PRIVATE).then(() => 200, (error: { statusCode: number }) => error.statusCode)).toBe(404);
 
     for (const [file, body] of [
       ["rooms/[chatId]/say.post", { text: "hello" }],
       ["rooms/[chatId]/pin.post", { pinned: true }]
     ] as const) {
-      expect({ file, ...(await asked(await route(file), roomOnly(PRIVATE, body))) }).toMatchObject({ file, status: 403, message: wording("room.error.private_room") });
+      expect({ file, ...(await asked(await route(file), roomOnly(PRIVATE, body))) }).toMatchObject({ file, status: 404 });
     }
 
     expect(receiverWrites()).toEqual([]);
@@ -191,8 +194,8 @@ describe("an administrator the account command made, whose seal recorded none", 
 
     expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: OWNER_SENDER, senders: [], administrator: true, owner: false });
 
-    // Speaking in the owner's chat is refused as in any account's private room, and nothing goes on his road.
-    expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 403, message: wording("room.error.private_room") });
+    // The owner's chat answers him as any account's private room does, and nothing goes on his road.
+    expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });
     expect(receiverWrites()).toEqual([]);
   });
 
@@ -273,21 +276,24 @@ describe("an administrator the service no longer names one", () => {
     session = AS_SECOND;
 
     const signed = await signedInOf(AS_SECOND);
-    const rooms = new LiveRooms(signed, "all", async () => await signedInOf(AS_SECOND));
+    const rooms = new LiveRooms(signed, await readableRooms({ context: {} } as never), async () => await signedInOf(AS_SECOND));
     let lost = 0;
-    const stop = rooms.follow(() => (lost += 1), 20);
+    // The clock's own reads stand far off; a change of his rooms said asks the next read at once.
+    const stop = rooms.follow(() => (lost += 1), 60_000);
+    const read = async () => {
+      roomReachChanged({ account: SECOND, room: GROUP, left: false });
+      await rooms.settled();
+    };
 
     try {
-      await Bun.sleep(60);
-      await rooms.settled();
-      expect([lost, rooms.has(PRIVATE)]).toEqual([0, true]);
+      await read();
+      expect([lost, rooms.has(GROUP), rooms.has(PRIVATE)]).toEqual([0, true, false]);
 
       administrators.delete(SECOND);
       forgetSession(AS_SECOND.sid);
+      await read();
 
-      for (let tries = 0; tries < 100 && lost === 0; tries += 1) await Bun.sleep(5);
-
-      expect([lost, rooms.has(PRIVATE)]).toEqual([1, false]);
+      expect([lost, rooms.has(GROUP)]).toEqual([1, false]);
     } finally {
       stop();
       administrators.add(SECOND);

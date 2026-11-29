@@ -833,14 +833,9 @@ pub async fn declare<C: ConnectionTrait>(db: &C, kind: &ChainKind) -> Result<Cha
 // ---------------------------------------------------------------------------------------------------------
 // Writing a link
 
-/// A link a write of the kind by `by` may change: one of its levels, standing, and under no lock unless the writer
-/// is the platform administrator, who writes any link whatever locks stand above it; refused otherwise.
-pub async fn open<C: ConnectionTrait>(
-  db: &C,
-  kind: &ChainKind,
-  link: Link,
-  by: Option<i32>,
-) -> Result<Path, Refusal> {
+/// A link a write of the kind may change: one of its levels, standing, and under no lock, whoever writes it;
+/// refused otherwise.
+pub async fn open<C: ConnectionTrait>(db: &C, kind: &ChainKind, link: Link) -> Result<Path, Refusal> {
   if !kind.levels.contains(&link.level()) {
     return Err(Refusal::bad(format!("`{}` holds no entry at {link}", kind.key)).coded("bad-link"));
   }
@@ -848,9 +843,7 @@ pub async fn open<C: ConnectionTrait>(
   let path = Path::ending_at(db, link).await?;
   let held = entries(db, &kind.key, Some(&path.links)).await?;
 
-  if let Some(lock) = lock_above(&path, &held)
-    && !administers(db, by).await?
-  {
+  if let Some(lock) = lock_above(&path, &held) {
     return Err(
       Refusal::new(StatusCode::CONFLICT, format!("`{}` is locked at {lock}, above {link}", kind.key))
         .coded("locked"),
@@ -858,14 +851,6 @@ pub async fn open<C: ConnectionTrait>(
   }
 
   Ok(path)
-}
-
-/// Whether the writer is the platform administrator; a write no person makes is not.
-async fn administers<C: ConnectionTrait>(db: &C, by: Option<i32>) -> Result<bool, Refusal> {
-  match by {
-    Some(user) => Ok(Authz::is_superuser(&user_subject(db, user).await?, db).await?),
-    None => Ok(false),
-  }
 }
 
 /// The row of a link, made where none stands, its writer and moment renewed.
@@ -912,7 +897,7 @@ pub async fn put_value<C: ConnectionTrait>(
   value: Option<&Value>,
   by: Option<i32>,
 ) -> Result<(), Refusal> {
-  open(db, kind, link, by).await?;
+  open(db, kind, link).await?;
   if let Some(value) = value {
     fits(kind, value).map_err(bad_value)?;
   }
@@ -939,7 +924,7 @@ pub async fn put_delegation<C: ConnectionTrait>(
   delegation: ChainDelegation,
   by: Option<i32>,
 ) -> Result<(), Refusal> {
-  open(db, kind, link, by).await?;
+  open(db, kind, link).await?;
   if matches!(link, Link::Person(_)) && delegation != ChainDelegation::Inherit {
     return Err(Refusal::bad("a person's link has nothing below it to delegate to").coded("bad-link"));
   }
@@ -1005,7 +990,7 @@ pub async fn put_rules<C: ConnectionTrait>(
   rules: &[(Who, Value)],
   by: Option<i32>,
 ) -> Result<(), Refusal> {
-  open(db, kind, link, by).await?;
+  open(db, kind, link).await?;
   if !rules.is_empty() && !kind.rules {
     return Err(bad_rule(format!("`{}` takes no rules", kind.key)));
   }
@@ -1067,14 +1052,9 @@ pub async fn put_rules<C: ConnectionTrait>(
   tidy(db, &kind.key, link).await
 }
 
-/// A link's entry taken away whole by `by`, so the link follows above.
-pub async fn clear<C: ConnectionTrait>(
-  db: &C,
-  kind: &ChainKind,
-  link: Link,
-  by: Option<i32>,
-) -> Result<(), Refusal> {
-  open(db, kind, link, by).await?;
+/// A link's entry taken away whole, so the link follows above.
+pub async fn clear<C: ConnectionTrait>(db: &C, kind: &ChainKind, link: Link) -> Result<(), Refusal> {
+  open(db, kind, link).await?;
   run(
     db,
     r#"DELETE FROM "chain_rules" WHERE "kind" = $1 AND "link" = $2"#,
@@ -1103,17 +1083,14 @@ pub async fn value_at<C: ConnectionTrait>(
 // ---------------------------------------------------------------------------------------------------------
 // Who writes a link
 
-/// Whether a reader holds the kind's unit permission on a unit, the platform administrator always.
+/// Whether a reader holds the kind's unit permission on a unit, as sumida grants it: being the platform
+/// administrator holds none.
 async fn holds<C: ConnectionTrait>(
   db: &C,
   reader: &Reader,
   kind: &ChainKind,
   unit: i32,
 ) -> Result<bool, Refusal> {
-  if reader.administrator {
-    return Ok(true);
-  }
-
   let subject = user_subject(db, reader.user).await?;
 
   Ok(
@@ -1144,4 +1121,37 @@ pub async fn writes<C: ConnectionTrait>(
       }
     }
   }
+}
+
+/// A reader's standing at one link of a kind: the chain ending at the link, the entries its links hold, the lock above
+/// the link, whether the reader writes it, and whether they may change it now.
+pub struct Standing {
+  pub path: Path,
+  pub entries: HashMap<Link, Entry>,
+  pub locked_by: Option<Link>,
+  pub writes: bool,
+  pub writable: bool,
+}
+
+/// A reader's standing at a link of a kind (docs/accounts.md, 「Who changes a link」): they may change it now where
+/// they write it, no link above it holds a lock, and it is one of the kind's levels; 404 where the link does not
+/// stand.
+pub async fn standing<C: ConnectionTrait>(
+  db: &C,
+  reader: &Reader,
+  kind: &ChainKind,
+  link: Link,
+) -> Result<Standing, Refusal> {
+  let path = Path::ending_at(db, link).await?;
+  let entries = entries(db, &kind.key, Some(&path.links)).await?;
+  let locked_by = lock_above(&path, &entries);
+  let writes = writes(db, reader, kind, link).await?;
+
+  Ok(Standing {
+    writable: writes && locked_by.is_none() && kind.levels.contains(&link.level()),
+    path,
+    entries,
+    locked_by,
+    writes,
+  })
 }

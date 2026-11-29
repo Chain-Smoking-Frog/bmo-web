@@ -5,7 +5,7 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { answer, standIn } from "../../support/units";
 
 import { userOf } from "../../../apps/web/server/utils/account-service";
-import { followPersonName, ownTitles, standAccount } from "../../../apps/web/server/utils/account-standing";
+import { followPersonName, ownTitles, standAccount as standAccountUnder } from "../../../apps/web/server/utils/account-standing";
 import { standRecordIdentities } from "../../../apps/web/server/utils/console-rooms";
 import { nodeRetry, nodeRetrying, nodeSettled } from "../../../apps/web/server/utils/person-node";
 import { wording } from "../../../apps/web/shared/wording";
@@ -90,6 +90,7 @@ const receiver = standIn("RECEIVER", (call) => {
 
 const service = standInAccountService({
   users: [
+    { id: 1, name: "boss", administrator: true },
     { id: 9, name: "member-a", node: { agent: "u9", attached: true } },
     { id: 10, name: "member-b", node: { agent: "u10", attached: false } },
     { id: 11, name: "member-c", node: { agent: "u11", attached: true } },
@@ -98,6 +99,9 @@ const service = standInAccountService({
     { id: 14, name: "member-f", node: { agent: "u14", attached: true } }
   ]
 });
+
+// An account made ready as the console makes one, its identity linked under the move's administrator, the boss.
+const standAccount = async (user: number): Promise<void> => await standAccountUnder(user, async () => "1");
 
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
@@ -265,9 +269,10 @@ describe("every account standing before the record road", () => {
   test("is linked to its identity there by one pass over the accounts, which a second pass repeats harmlessly", async () => {
     receiver.asked.length = 0;
 
-    expect(await standRecordIdentities(async () => "9")).toEqual({ linked: 6, failed: 0 });
+    expect(await standRecordIdentities(async () => "1")).toEqual({ linked: 7, failed: 0 });
     // Each identity is named as its account is shown: the person's name, else the login.
     expect(receiver.asked.map((call) => [call.path, call.body])).toEqual([
+      ["/accounts/1/identity", { name: "boss" }],
       ["/accounts/9/identity", { name: "member-a" }],
       ["/accounts/10/identity", { name: "member-b" }],
       ["/accounts/11/identity", { name: "member-c" }],
@@ -275,9 +280,9 @@ describe("every account standing before the record road", () => {
       ["/accounts/13/identity", { name: "member-e" }],
       ["/accounts/14/identity", { name: "member-f" }]
     ]);
-    expect(await standRecordIdentities(async () => "9")).toEqual({ linked: 6, failed: 0 });
+    expect(await standRecordIdentities(async () => "1")).toEqual({ linked: 7, failed: 0 });
 
-    for (const user of [9, 10, 11, 12, 13, 14]) {
+    for (const user of [1, 9, 10, 11, 12, 13, 14]) {
       expect((await userOf(user))?.senders).toEqual([9_000_000_000_000 + user]);
     }
   });

@@ -7,7 +7,9 @@ import type { Asked } from "../../support/units";
 // The relay that carries the units' streams to a tab: the receiver's, bmo-job's and the agency's, each read from
 // a stand-in on a loopback port. What is pinned here is that each unit is asked from its own cursor, that each
 // unit's events reach the tab whole under the names the tab reads them by, that a reader of some rooms hears
-// neither bmo-job nor the agency, and that bmo-job's stream is asked again from where it got to once it ends.
+// neither bmo-job nor the agency, that a unit's frame the filter refuses is dropped and the rest stay in order, and
+// that bmo-job's stream is asked again from where it got to once it ends. A unit's queue of frames is driven on its
+// own, by words held back until the test gives them.
 
 const encoder = new TextEncoder();
 
@@ -57,10 +59,10 @@ const job = standIn("JOB", (asked: Asked) => {
 });
 
 const agency = standIn("AGENCY", () =>
-  sse('event: turn.created\ndata: {"id":28,"kind":"turn.created","at":1,"data":{"session":"worker-b","run":"run-a"}}\n\nevent: job.created\ndata: {"id":29,"kind":"job.created","at":2,"data":{"id":8,"roomId":7}}\n\nevent: nodes-moved\ndata: {}\n\n', true)
+  sse('event: turn.created\ndata: {"id":28,"kind":"turn.created","at":1,"data":{"session":"worker-b","run":"run-a"}}\n\nevent: job.created\ndata: {"id":29,"kind":"job.created","at":2,"data":{"id":8,"roomId":7}}\n\nevent: nodes-moved\ndata: {}\n\nevent: supervisor.changed\ndata: {"id":30,"kind":"supervisor.changed","at":3,"data":{"name":"agent-a"}}\n\n', true)
 );
 
-const { relayBotStream, UNIT_RETRY_MS } = await import("../../../apps/web/server/utils/bot-relay");
+const { relayBotStream, UnitFrameQueue, UNIT_RETRY_MS } = await import("../../../apps/web/server/utils/bot-relay");
 const { roomStreamFilter } = await import("../../../apps/web/server/utils/room-stream");
 
 // What a relay wrote within `ms`, as text, the relay let go of after.
@@ -74,6 +76,25 @@ async function read(stream: ReadableStream<Uint8Array>, aborted: AbortController
     const next = await Promise.race([reader.read(), new Promise<null>((resolve) => setTimeout(() => resolve(null), until - Date.now()))]);
 
     if (next === null || next.done) break;
+    text += decoder.decode(next.value, { stream: true });
+  }
+
+  await reader.cancel();
+  aborted.abort();
+
+  return text;
+}
+
+// What a relay wrote up to the first time `marker` stands in it, as text, the relay let go of after.
+async function readUntil(stream: ReadableStream<Uint8Array>, aborted: AbortController, marker: string): Promise<string> {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+
+  while (!text.includes(marker)) {
+    const next = await reader.read();
+
+    if (next.done) break;
     text += decoder.decode(next.value, { stream: true });
   }
 
@@ -122,6 +143,15 @@ describe("the relay to a tab", () => {
     expect(job.asked.slice(0, 2).map((one) => one.path)).toEqual(["/events?after=9&run=job-run", "/events"]);
   }, 10_000);
 
+  test("drops a unit's frame its filter refuses and writes the frames around it in order", async () => {
+    const aborted = new AbortController();
+    const filter = { unitFrame: async (frame: string) => await Promise.resolve(!frame.includes('"roomId":7')) };
+    const text = await readUntil(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, filter), aborted, "supervisor.changed");
+    const agencyFrames = text.split("\n\n").filter((frame) => frame.startsWith("event: agency"));
+
+    expect(agencyFrames.map((frame) => JSON.parse(frame.split("data: ")[1]!).kind)).toEqual(["turn.created", "supervisor.changed"]);
+  });
+
   test("carries neither bmo-job's nor the agency's events to a reader of some rooms", async () => {
     const jobAsked = job.asked.length;
     const agencyAsked = agency.asked.length;
@@ -133,5 +163,92 @@ describe("the relay to a tab", () => {
     expect(text).not.toContain("event: agency");
     expect(job.asked.length).toBe(jobAsked);
     expect(agency.asked.length).toBe(agencyAsked);
+  });
+});
+
+// Every promise already settled has had its handlers run.
+const drained = async () => await new Promise<void>((resolve) => setImmediate(resolve));
+
+describe("a unit's frames waiting on their word", () => {
+  // A queue writing into `written`, each frame's word the one `words` holds for it, each under a signal of its own.
+  function queued(words: Record<string, () => boolean | Promise<boolean>>) {
+    const written: string[] = [];
+    const signals = new Map<string, AbortController>();
+    let next = "";
+    const queue = new UnitFrameQueue(
+      (frame) => written.push(frame),
+      (frame) => words[frame]!(),
+      () => {
+        const controller = new AbortController();
+
+        signals.set(next, controller);
+
+        return controller.signal;
+      }
+    );
+    const push = (frame: string) => {
+      next = frame;
+      queue.push(frame);
+    };
+
+    return { written, signals, queue, push };
+  }
+
+  test("are written in the order they came while a first word is slow", async () => {
+    const slow = Promise.withResolvers<boolean>();
+    const { written, push } = queued({ a: async () => await slow.promise, b: () => true, c: async () => await Promise.resolve(true) });
+
+    push("a");
+    push("b");
+    push("c");
+    await drained();
+    expect(written).toEqual([]);
+
+    slow.resolve(true);
+    await drained();
+    expect(written).toEqual(["a", "b", "c"]);
+  });
+
+  test("drop a frame whose word throws or whose signal ends, and write the rest", async () => {
+    const hung = Promise.withResolvers<boolean>();
+    const { written, signals, push } = queued({
+      a: () => true,
+      b: () => {
+        throw new Error("the word could not be had");
+      },
+      c: async () => await hung.promise,
+      d: async () => await Promise.reject(new Error("refused")),
+      e: () => true
+    });
+
+    for (const frame of ["a", "b", "c", "d", "e"]) push(frame);
+    signals.get("c")!.abort();
+    await drained();
+
+    expect(written).toEqual(["a", "e"]);
+  });
+
+  test("let go of, write nothing more, a word still on its way included", async () => {
+    const slow = Promise.withResolvers<boolean>();
+    let asked = 0;
+    const { written, queue, push } = queued({
+      a: async () => await slow.promise,
+      b: () => true,
+      c: () => {
+        asked += 1;
+
+        return true;
+      }
+    });
+
+    push("a");
+    push("b");
+    queue.drop();
+    push("c");
+    slow.resolve(true);
+    await drained();
+
+    expect(written).toEqual([]);
+    expect(asked).toBe(0);
   });
 });

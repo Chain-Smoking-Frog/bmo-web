@@ -21,7 +21,7 @@ export default defineEventHandler(async (event): Promise<SkipReasonPage> => {
 
   // A member reads the conversation; the verdicts recorded on it, their reasons among them, are the administrator's
   // (docs/web.md, 「Access」).
-  if ((await readableRooms(event)) !== "all") return { reasons: {} };
+  if (!(await signedInUser(event)).administrator) return { reasons: {} };
 
   // A verdict's time is held in whole seconds, so the second after the last is read too.
   return { reasons: await skipReasonsOf(chatId, ids, { from, to: to + 1 }, language) };

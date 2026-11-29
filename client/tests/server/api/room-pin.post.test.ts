@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { PinnedRooms } from "../../../apps/web/shared/types";
@@ -25,7 +25,7 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ roomIds: order });
 });
 
-const handler = await routeOf<PinnedRooms>("../../apps/web/server/api/rooms/[chatId]/pin.post");
+const handler = readingIn([5, -7, -404], await routeOf<PinnedRooms>("../../apps/web/server/api/rooms/[chatId]/pin.post"));
 
 describe("pinning a room", () => {
   test("adds the room to the receiver's order, last, and takes it out again", async () => {

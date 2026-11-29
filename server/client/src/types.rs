@@ -614,8 +614,9 @@ pub struct UnitCheckAsk {
 pub enum EntryAct {
   /// Letting the user in, which every member of the room may do.
   LetIn,
-  /// Taking the user out, which the room's leaders, the heads of their units and the administrator alone may do;
-  /// the act asked about where none is named.
+  /// Taking the user out, which the room's leaders, the heads of their units and the heads of a unit leading the room
+  /// alone may do, and the administrator where no account and no unit leads it; the act asked about where none is
+  /// named.
   #[default]
   TakeOut,
 }

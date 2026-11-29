@@ -61,12 +61,15 @@ export async function recordIdentity(account: number, name: string | null = null
   return said.sender;
 }
 
-/** The account's identity on the record road, stood with the name given and linked to the account; a link already
- * standing stays. */
-export async function standRecordIdentity(account: number, name: string | null): Promise<number> {
+/** The account's identity on the record road, stood with the name given and linked to the account, the link asked
+ * under the move's administrator, whom the console's own calls stand under; a link already standing stays. */
+export async function standRecordIdentity(account: number, name: string | null, administrator: () => Promise<string | null> = moveAdministratorKey): Promise<number> {
   const sender = await recordIdentity(account, name);
+  const key = await administrator();
 
-  await linkSender(account, sender);
+  if (key === null) throw new Error("no data move names an administrator to link the identity under");
+
+  await linkSender(account, sender, key);
 
   return sender;
 }
@@ -307,7 +310,7 @@ export async function standRecordIdentities(administrator: () => Promise<string 
 
   for (const user of users) {
     try {
-      await standRecordIdentity(Number(user.user), shownName(user));
+      await standRecordIdentity(Number(user.user), shownName(user), async () => key);
       stood.linked += 1;
     } catch (error) {
       stood.failed += 1;

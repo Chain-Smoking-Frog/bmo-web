@@ -200,7 +200,8 @@ async function memberRights(signed: SignedIn, roomId: number, members: readonly 
 /** A room's members with what its chat service gave of them, what the reader may do to its people, and the rights each
  * account among them holds where the reader may change them. */
 export async function roomMembersView(signed: SignedIn, roomId: number): Promise<RoomMembersView> {
-  const [{ members, chatMembers }, entry] = await Promise.all([roomMembers(roomId), roomEntry(signed, roomId)]);
+  const listed = roomMembers(roomId);
+  const [{ members, chatMembers }, entry] = await Promise.all([listed, roomEntry(signed, roomId, listed)]);
   const rights = await memberRights(signed, roomId, members, entry);
 
   return {

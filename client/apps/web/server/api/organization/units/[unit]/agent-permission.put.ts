@@ -9,8 +9,8 @@ import type { PermissionSetting } from "#shared/bmo-profile";
 
 const SETTINGS: readonly PermissionSetting[] = ["allow", "deny", "inherit"];
 
-// The personalisation setting on a unit, for the administrator and a head of the unit, then applied to the BMO of every
-// person under it (docs/web.md, 「System and organisation」, the BMO tab).
+// The personalisation setting on a unit, for a head of the unit, the platform administrator only where he heads it, then
+// applied to the BMO of every person under it (docs/web.md, 「System and organisation」, the BMO tab).
 export default defineEventHandler(async (event): Promise<null> => {
   const signed = await signedInUser(event);
   const unit = idParam(event, "unit");

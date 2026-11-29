@@ -321,12 +321,12 @@ impl AccountClient {
     Self::answered(self.send(Method::POST, &["checks", "entry"], ask)).await
   }
 
-  /// `PUT /users/{user}/senders/{sender}`, asked in `role`.
-  pub async fn link_sender(&self, user: &str, sender: i64, role: &str) -> Answer<()> {
+  /// `PUT /users/{user}/senders/{sender}`, asked by the user `by`.
+  pub async fn link_sender(&self, user: &str, sender: i64, by: &str) -> Answer<()> {
     Self::nothing(
       self
         .request(Method::PUT, &["users", user, "senders", &sender.to_string()])
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, by),
     )
     .await
   }

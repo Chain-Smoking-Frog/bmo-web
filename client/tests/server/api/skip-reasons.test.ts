@@ -13,12 +13,13 @@ import type { LatestSkipReason, SkipReasonPage } from "../../../apps/web/shared/
 
 const ROOM = -13;
 
-// Whether the room may be read is the room reach's own test; here the rooms a reader reads are the event's.
+// Whether the room may be read is the room reach's own test; here whether the reader is the administrator is the
+// event's.
 const globals: Record<string, unknown> = globalThis;
 
-globalsRestoredAfter(["requireReadableRoom", "readableRooms"]);
+globalsRestoredAfter(["requireReadableRoom", "signedInUser"]);
 globals.requireReadableRoom = async () => undefined;
-globals.readableRooms = async (event: { context: { readableRooms: unknown } }) => event.context.readableRooms;
+globals.signedInUser = async (event: { context: { administrator: boolean } }) => ({ id: 1, name: "tester", administrator: event.context.administrator });
 
 const gate = standIn("GATE", (one) => {
   if (one.path === "/translations") return answer({ readings: [{ text: "ko:a reason", whole: true }] });
@@ -34,14 +35,14 @@ const query = { ids: "7", from: "1790000000", to: "1790000000", language: "ko" }
 
 describe("a room's silent turn reasons", () => {
   test("are the administrator's", async () => {
-    expect((await asked(reasons, { params, query, context: { readableRooms: "all" } })).answer).toEqual({ reasons: { "7": { kind: "named", text: "ko:a reason" } } });
-    expect((await asked(latest, { params, query: { language: "ko" }, context: { readableRooms: "all" } })).answer).toEqual({ latest: { id: 7, reason: { kind: "named", text: "ko:a reason" } } });
+    expect((await asked(reasons, { params, query, context: { administrator: true } })).answer).toEqual({ reasons: { "7": { kind: "named", text: "ko:a reason" } } });
+    expect((await asked(latest, { params, query: { language: "ko" }, context: { administrator: true } })).answer).toEqual({ latest: { id: 7, reason: { kind: "named", text: "ko:a reason" } } });
   });
 
   test("are none for a member who reads the room, and the gate is not asked", async () => {
     gate.asked.length = 0;
 
-    const member = { readableRooms: new Set([ROOM]) };
+    const member = { administrator: false };
 
     expect((await asked(reasons, { params, query, context: member })).answer).toEqual({ reasons: {} });
     expect((await asked(latest, { params, query: { language: "ko" }, context: member })).answer).toEqual({ latest: null });
@@ -49,7 +50,7 @@ describe("a room's silent turn reasons", () => {
   });
 
   test("are refused for a language that is no language tag, or verdicts named by no numbers", async () => {
-    const admin = { readableRooms: "all" as const };
+    const admin = { administrator: true };
 
     expect((await asked(reasons, { params, query: { ...query, language: "ko;drop" }, context: admin })).status).toBe(400);
     expect((await asked(latest, { params, query: {}, context: admin })).status).toBe(400);

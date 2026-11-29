@@ -34,7 +34,7 @@ struct Tree {
   centre_head: Login,
   company_head: Login,
   outsider: Login,
-  _scratch: Scratch,
+  scratch: Scratch,
 }
 
 /// A request with the token as the login, and the status, the type and the bytes it is answered with.
@@ -129,6 +129,11 @@ async fn tree() -> Tree {
   let centre = unit(&app, admin, "centre-a", Some(company)).await;
   let team = unit(&app, admin, "team-a", Some(centre)).await;
   let other = unit(&app, admin, "company-b", None).await;
+  // The platform administrator reaches a unit's settings only where its company names him a head, as company-a does.
+  let (status, said) =
+    asked(&app, Method::PUT, &format!("/units/{company}/heads/{}", admin.0), None, admin).await;
+
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
 
   Tree {
     person: person(&scratch, &app, admin, "agent-a", team, false).await,
@@ -140,7 +145,7 @@ async fn tree() -> Tree {
     company,
     centre,
     team,
-    _scratch: scratch,
+    scratch,
   }
 }
 
@@ -279,7 +284,7 @@ async fn a_unit_below_names_its_own_default_where_the_company_does_not_lock_it()
 
   let lock = format!("/chain/kinds/agent-profile.name/links/unit:{}/delegation", tree.company);
   let (status, said) =
-    asked(&tree.app, Method::PUT, &lock, Some(json!({ "delegation": "lock" })), tree.admin).await;
+    asked(&tree.app, Method::PUT, &lock, Some(json!({ "delegation": "lock" })), tree.company_head).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
   assert_eq!(
@@ -521,6 +526,127 @@ async fn who_may_set_what_and_what_is_refused() {
     (status, said["code"].as_str()),
     (StatusCode::PAYLOAD_TOO_LARGE, Some("picture-too-large"))
   );
+}
+
+#[tokio::test]
+async fn a_platform_administrator_sets_a_units_permission_only_where_he_heads_it() {
+  ready();
+  let tree = tree().await;
+  let app = &tree.app;
+  let other = set_sign_in(tree.scratch.db(), "admin-b", "the password", true).await.unwrap().user;
+  let (status, said) = asked(
+    app,
+    Method::PUT,
+    &format!("/users/{other}/unit"),
+    Some(json!({ "unit": tree.company })),
+    tree.admin,
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  let other = Login(other, "administrator");
+  let permission = format!("/units/{}/agent-permission", tree.team);
+  let allow = || Some(json!({ "setting": "allow" }));
+
+  // Being a platform administrator, whatever role the call names, sets and reads nothing on a unit he does not head.
+  assert_eq!(asked(app, Method::PUT, &permission, allow(), other).await.0, StatusCode::FORBIDDEN);
+  assert_eq!(
+    asked(app, Method::GET, &format!("/units/{}/agent-permissions", tree.team), None, other)
+      .await
+      .0,
+    StatusCode::FORBIDDEN
+  );
+
+  // Named a head of the centre above it, he sets it as any head does.
+  let (status, said) =
+    asked(app, Method::PUT, &format!("/units/{}/heads/{}", tree.centre, other.0), None, tree.admin).await;
+
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert_eq!(asked(app, Method::PUT, &permission, allow(), other).await.0, StatusCode::NO_CONTENT);
+}
+
+/// A call naming no user, an empty `Owner-Key`, in `role`, and the status it is answered with.
+async fn keyless(
+  app: &Router,
+  method: Method,
+  path: &str,
+  body: Option<(&str, Vec<u8>)>,
+  role: &str,
+) -> StatusCode {
+  let request = Request::builder()
+    .method(method)
+    .uri(path)
+    .header("x-real-ip", "127.0.0.1")
+    .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+    .header("owner-key", "")
+    .header("owner-role", role);
+  let request = match body {
+    Some((kind, bytes)) => request.header(header::CONTENT_TYPE, kind).body(Body::from(bytes)),
+    None => request.body(Body::empty()),
+  };
+
+  app.clone().oneshot(request.unwrap()).await.unwrap().status()
+}
+
+#[tokio::test]
+async fn a_keyless_call_reads_as_the_deployment_writes_nothing_and_as_a_member_reads_nothing() {
+  ready();
+  let tree = tree().await;
+  let app = &tree.app;
+  let profile = format!("/users/{}/agent", tree.person.0);
+  let permissions = format!("/units/{}/agent-permissions", tree.team);
+  let default = format!("/companies/{}/agent", tree.company);
+  let reads = [profile.clone(), permissions.clone(), default.clone()];
+
+  tree.permit(Some(tree.company), None, "allow").await;
+
+  let before = tree.profile(tree.person).await;
+  let json = |body: Value| Some(("application/json", body.to_string().into_bytes()));
+
+  // The deployment's own call, naming no user in the administrator's role, reads a person's profile, a unit's
+  // permissions and a company's default.
+  for path in &reads {
+    assert_eq!(keyless(app, Method::GET, path, None, "administrator").await, StatusCode::OK, "{path}");
+  }
+
+  // It changes nothing: no profile, picture, default or permission.
+  for (method, path, body) in [
+    (Method::PUT, profile.clone(), json(json!({ "name": "Mine" }))),
+    (Method::PUT, format!("{profile}/picture"), Some(("image/jpeg", JPEG.to_vec()))),
+    (Method::DELETE, format!("{profile}/picture"), None),
+    (Method::PUT, default.clone(), json(json!({ "name": "Helper", "callNames": [] }))),
+    (Method::PUT, format!("{default}/picture"), Some(("image/png", PNG.to_vec()))),
+    (Method::DELETE, format!("{default}/picture"), None),
+    (
+      Method::PUT,
+      "/platform/agent".to_owned(),
+      json(json!({ "name": "Helper", "callNames": [] })),
+    ),
+    (
+      Method::PUT,
+      format!("/units/{}/agent-permission", tree.team),
+      json(json!({ "setting": "deny" })),
+    ),
+    (
+      Method::PUT,
+      format!("/users/{}/agent-permission", tree.person.0),
+      json(json!({ "setting": "deny" })),
+    ),
+  ] {
+    assert_eq!(
+      keyless(app, method.clone(), &path, body, "administrator").await,
+      StatusCode::FORBIDDEN,
+      "{method} {path}"
+    );
+  }
+
+  assert_eq!(tree.profile(tree.person).await, before);
+
+  // Naming no user in a member's role reads nothing.
+  for path in &reads {
+    assert_eq!(keyless(app, Method::GET, path, None, "member").await, StatusCode::FORBIDDEN, "{path}");
+  }
 }
 
 #[tokio::test]

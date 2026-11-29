@@ -318,7 +318,7 @@ pub fn head_grant(unit: i32) -> String {
   format!("{UNIT}:{unit}#{HEADS}")
 }
 
-/// Whether a user heads a unit: a head grant on it or on a unit above it, or the platform administrator.
+/// Whether a user heads a unit: a head grant on it or on a unit above it.
 pub async fn heads<C: ConnectionTrait>(db: &C, user: i32, unit: i32) -> Result<bool, Refusal> {
   one(db, r#"SELECT "id" FROM "organizations" WHERE "id" = $1::bigint"#, vec![unit.into()])
     .await?

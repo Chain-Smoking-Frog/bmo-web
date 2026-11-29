@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { ownConsoleWord, roomFrame, roomStreamFilter } from "../../../apps/web/server/utils/room-stream";
+import { administratorStreamFilter, ownConsoleWord, roomFrame, roomStreamFilter } from "../../../apps/web/server/utils/room-stream";
 import { ROOM_ID } from "../../support/ids";
+
+import type { UnitRoomReads } from "../../../apps/web/server/utils/unit-frame-rooms";
 
 // The bot's stream as a user who reads only some rooms hears it (docs/web.md, 「Access」).
 
@@ -107,5 +109,182 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     held.delete(ROOM_ID);
 
     expect(derived(message)).toEqual([]);
+  });
+});
+
+// What the administrator's stream reads of bmo-job and the agency to tell a frame's room: item 41 is filed in his room,
+// item 42 in another room and item 43 under a scope that is no room; question 51 in another room; the agency's session
+// "session-a" is held in his room, "session-b" in another and "session-c" in none; anything else cannot be read.
+const reads: UnitRoomReads & { asked: string[] } = {
+  asked: [],
+  async itemScope(item) {
+    this.asked.push(`item ${item}`);
+
+    const scopes: Record<number, string | null> = { 41: String(ROOM_ID), 42: "-200", 43: "release" };
+
+    if (!(item in scopes)) throw new Error("not-found");
+
+    return scopes[item]!;
+  },
+  async questionScope(question) {
+    this.asked.push(`question ${question}`);
+
+    if (question !== 51) throw new Error("not-found");
+
+    return "-200";
+  },
+  async sessionRoom(session) {
+    this.asked.push(`session ${session}`);
+
+    const held: Record<string, number | null> = { "session-a": ROOM_ID, "session-b": -200, "session-c": null };
+
+    if (!(session in held)) throw new Error("not-found");
+
+    return held[session]!;
+  }
+};
+
+describe("the administrator's stream cut to his own rooms and the deployment's", () => {
+  const filter = administratorStreamFilter(rooms, { id: 1, name: "account-a", owner: false }, reads);
+
+  test("his rooms' news, a turn's steps and verdicts pass whole, and so does news that names no room, never another room's", () => {
+    for (const event of [
+      { id: 3, at: 1, type: "message", chatId: ROOM_ID, messageId: 12 },
+      { id: 7, at: 1, type: "run-progress", chatId: ROOM_ID, messageId: null, progress: { phase: "tool", tool: "Bash" } },
+      { id: 8, at: 1, type: "judgement", chatId: ROOM_ID, messageId: 12, stage: "gate", verdict: "pass" },
+      { id: 9, at: 1, type: "todo", chatId: 0, messageId: null }
+    ]) {
+      expect(filter.frame!(bot(event))).toBe(true);
+    }
+
+    for (const event of [
+      { id: 6, at: 1, type: "message", chatId: -200, messageId: 1 },
+      { id: 8, at: 1, type: "judgement", chatId: -200, messageId: 2, stage: "gate", verdict: "pass" }
+    ]) {
+      expect(filter.frame!(bot(event))).toBe(false);
+    }
+  });
+
+  test("the bot's picture keeps all but another room's", () => {
+    expect(filter.units).toBe(true);
+    expect(filter.frame!(`event: live\ndata: ${JSON.stringify(picture)}\n\n`)).toBe(false);
+
+    const cut = { ...picture, turns: [turn], queued: [{ chatId: ROOM_ID, messageId: 13, since: 6 }] };
+    const derived = filter.derived!();
+
+    expect(derived(`event: live\ndata: ${JSON.stringify(picture)}\n\n`).map(data)).toEqual([cut]);
+    expect(derived(bot({ id: 10, at: 7, type: "live", chatId: 0, messageId: null, live: picture })).map(data))
+      .toEqual([{ id: 10, at: 7, type: "live", chatId: 0, messageId: null, live: cut }]);
+    expect(derived(bot({ id: 3, at: 1, type: "message", chatId: ROOM_ID, messageId: 12 }))).toEqual([]);
+  });
+
+  const agency = (kind: string, data: Record<string, unknown>) => `event: agency\ndata: ${JSON.stringify({ id: 4, kind, data })}\n\n`;
+  const job = (kind: string, data: Record<string, unknown>) => `event: job\ndata: ${JSON.stringify({ id: 5, kind, data })}\n\n`;
+  const signal = new AbortController().signal;
+  const passes = async (frames: string[], judged = filter) => await Promise.all(frames.map(async (frame) => await judged.unitFrame!(frame, signal)));
+
+  test("bmo-job's frames pass where their scope names no room or his, a member under an item or a question by theirs", async () => {
+    reads.asked.length = 0;
+
+    expect(
+      await passes([
+        job("queue.changed", { name: "queue-a" }),
+        job("item.changed", { id: 44, scope: String(ROOM_ID) }),
+        job("item.changed", { id: 45, scope: "-200" }),
+        job("item.created", { id: 46, scope: null }),
+        job("question.created", { id: 52, scope: "-200", itemId: null }),
+        job("note.created", { id: 1, itemId: 41, text: "a note" }),
+        job("note.created", { id: 2, itemId: 42, text: "a note" }),
+        job("report.created", { id: 3, itemId: 43, body: "a report" }),
+        job("note.created", { id: 4, itemId: 45, text: "a note" }),
+        job("reply.created", { id: 5, questionId: 51, text: "a reply" }),
+        job("note.created", { id: 6, itemId: 99, text: "a note" }),
+        job("lease.created", { id: 7, itemId: 45, item: { id: 45, scope: "-200" } })
+      ])
+    ).toEqual([true, true, false, true, false, true, false, true, false, false, false, false]);
+    // An item the stream told of is not read again; one that cannot be read tells nothing.
+    expect(reads.asked.sort()).toEqual(["item 41", "item 42", "item 43", "item 99", "question 51"]);
+  });
+
+  test("the agency's frames pass where they are of his room or carry nothing of a room, and a turn by its session's", async () => {
+    reads.asked.length = 0;
+
+    expect(
+      await passes([
+        agency("supervisor.changed", { name: "agent-a" }),
+        agency("slot-request.changed", { token: "t", title: "a title" }),
+        agency("job.created", { roomId: ROOM_ID }),
+        agency("job.created", { roomId: -200 }),
+        agency("job.changed", { id: 8, itemId: 42 }),
+        agency("job.changed", { id: 9, itemId: 43 }),
+        agency("background-work.created", { roomId: -200 }),
+        agency("turn.ended", { session: "session-a", run: "run-a", answer: "an answer" }),
+        agency("turn.ended", { session: "session-b", run: "run-b", answer: "an answer" }),
+        agency("turn.ended", { session: "session-c", run: "run-c", answer: "an answer" }),
+        agency("turn.ended", { session: "session-d", run: "run-d", answer: "an answer" }),
+        agency("run.changed", { agentName: "agent-a" }),
+        `event: voice\ndata: ${JSON.stringify({ id: 6, kind: "briefing.created", data: { id: 1, chatId: -200 } })}\n\n`,
+        `event: voice\ndata: ${JSON.stringify({ id: 7, kind: "briefings.stopped", data: {} })}\n\n`
+      ])
+    ).toEqual([true, true, true, false, false, true, false, true, false, false, false, false, false, true]);
+    expect(reads.asked.filter((one) => one.startsWith("session")).sort()).toEqual(["session session-a", "session session-b", "session session-c", "session session-d"]);
+  });
+
+  test("a deletion carrying only its key names no room unless the stream told its room, and nothing is read for it", async () => {
+    reads.asked.length = 0;
+
+    // Item 48 the stream tells stands in another room; item 47 and question 53 it never told of.
+    expect(
+      await passes([job("item.changed", { id: 48, scope: "-200" }), job("item.deleted", { id: 48 }), job("item.deleted", { id: 47 }), job("question.deleted", { id: 53 })])
+    ).toEqual([false, false, true, true]);
+    expect(reads.asked).toEqual([]);
+  });
+
+  test("a burst of frames about one member waits on one read, handed the frame's signal", async () => {
+    const session = Promise.withResolvers<number | null>();
+    const asked: { session: string; signal: AbortSignal | undefined }[] = [];
+    const slow = administratorStreamFilter(
+      rooms,
+      { id: 1, name: "account-a", owner: false },
+      {
+        ...reads,
+        async sessionRoom(one, given) {
+          asked.push({ session: one, signal: given });
+
+          return await session.promise;
+        }
+      }
+    );
+    const burst = passes(
+      [1, 2, 3].map((at) => agency("turn.created", { session: "session-z", run: `run-${at}` })),
+      slow
+    );
+
+    session.resolve(ROOM_ID);
+
+    expect(await burst).toEqual([true, true, true]);
+    expect(asked).toEqual([{ session: "session-z", signal }]);
+  });
+
+  test("a turn in a session the stream told of is judged by the room the session named", async () => {
+    reads.asked.length = 0;
+
+    expect(await passes([agency("session.created", { id: "session-e", roomId: -200 }), agency("turn.created", { session: "session-e", run: "run-e" })])).toEqual([false, false]);
+    expect(reads.asked).toEqual([]);
+  });
+
+  test("of the console's words, one naming another account or login and a document's talk not his are dropped", () => {
+    const owners = administratorStreamFilter(rooms, { id: 1, name: "account-a", owner: true });
+    const words = [
+      { name: "mail", data: { account: 2 } },
+      { name: "mail", data: { user: "account-b" } },
+      { name: "mail", data: { account: 1, user: "account-a" } },
+      { name: "document-talk", data: { document: "docs/a.md" } },
+      { name: "document-translation", data: { document: "docs/a.md" } },
+      { name: "deploy", data: {} }
+    ];
+
+    expect(words.map((word) => filter.consoleEvent!(word))).toEqual([false, false, true, false, true, true]);
+    expect(owners.consoleEvent!({ name: "document-talk", data: { document: "docs/a.md" } })).toBe(true);
   });
 });

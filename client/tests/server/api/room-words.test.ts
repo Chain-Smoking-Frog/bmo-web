@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 import { globalsRestoredAfter } from "../../support/globals";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { rawNumber } from "../../support/raw-number";
 import { answer, standIn } from "../../support/units";
 
@@ -76,7 +76,7 @@ const ADMINISTRATOR = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", admi
 // A seal with no sumida session: the console login standing before the account model, the owner's.
 const CONSOLE_LOGIN = { user: { name: "boss" } };
 
-const say = await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]/say.post");
+const say = readingIn([GROUP, OWNER_ROOM], await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]/say.post"));
 const attach = await routeOf<SentAttachments>("../../apps/web/server/api/rooms/[chatId]/attach.post");
 const voice = await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]/voice.post");
 const talk = await routeOf<{ ok: true }>("../../apps/web/server/api/documents/talk.post");

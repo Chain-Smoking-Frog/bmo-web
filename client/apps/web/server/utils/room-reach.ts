@@ -11,20 +11,27 @@ import { SHARED, privacyOf, readableBy, roomPrivacies, writableBy } from "./room
 import { fail } from "./fail";
 import { onOwnersRoad, ownerChat, ownerStanding } from "./owner";
 import { receiver, receiverCall } from "./receiver";
+import { agency, agencyCall } from "./agency";
+import { supervisorOwner } from "./axes";
+import { unitAt } from "./units";
 
 import type { SignedIn } from "./accounts";
 import type { RoomPrivacy } from "./room-privacy";
 import type { OwnerStanding } from "./owner";
 import type { H3Event } from "h3";
 
-// The rooms a signed-in user reads on the console (docs/web.md, 「Access」): every room for the administrator; for
-// anyone else the rooms they read by their account, their console memberships and their own BMO's private room. A
-// room outside them answers as if it did not stand. Those and the rooms his linked identities reach are the
-// administrator's own rooms; every other room he reads, the owner's private chat among them where his account is not
-// the owner's, leaves nothing its people can see.
+// The rooms a signed-in user reads on the console (docs/web.md, 「Access」): the rooms they read by their account,
+// their console memberships and their own BMO's private room, and for the administrator the rooms his linked
+// identities reach beside them, all of them his own rooms, and the deployment's rooms. Being the administrator reaches
+// no other account's room: a room outside them answers as if it did not stand, to him as to anyone. A deployment's
+// room he reads that is not his own leaves nothing its people can see.
 
-/** Every room, or the ones a user may read. */
-export type ReadableRooms = "all" | ReadonlySet<number>;
+/** The rooms a user may read. */
+export type ReadableRooms = ReadonlySet<number>;
+
+// The rooms each administrator's login reads, as `administratorsRooms` keeps them.
+const KEPT_MS = 30_000;
+const administratorsKept = new Map<string, { at: number; rooms: Promise<ReadonlySet<number>> }>();
 
 // The rooms any of the senders has stood as a sender in, as the receiver's room list names each room's senders
 // (the receiver's `docs/api.md`, 「The rooms」).
@@ -84,9 +91,18 @@ export interface ReachChange {
 
 const reachListeners = new Set<(change: ReachChange) => void>();
 
+/** Hears every change of the rooms an account reads as it is said, until the answer is called. */
+export function onRoomReachChange(listener: (change: ReachChange) => void): () => void {
+  reachListeners.add(listener);
+
+  return () => reachListeners.delete(listener);
+}
+
 /** Says to every open stream that an account's rooms changed, and to that account's open tabs, so their room lists
  * are read again whether or not the room's own news has reached them. */
 export function roomReachChanged(change: ReachChange): void {
+  administratorsKept.clear();
+
   for (const listener of reachListeners) {
     try {
       listener(change);
@@ -123,7 +139,7 @@ export class LiveRooms {
   }
 
   has(room: number): boolean {
-    return this.rooms === "all" || this.rooms.has(room);
+    return this.rooms.has(room);
   }
 
   /** Waits for the read under way, where one is. */
@@ -156,7 +172,7 @@ export class LiveRooms {
     this.changes += 1;
     this.dropped.set(room, this.changes);
 
-    if (this.rooms !== "all" && !this.gone) this.rooms = new Set([...this.rooms].filter((one) => one !== room));
+    if (!this.gone) this.rooms = new Set([...this.rooms].filter((one) => one !== room));
 
     this.refresh();
   }
@@ -193,9 +209,8 @@ export class LiveRooms {
         const now = await this.standing();
 
         if (now.id !== this.signed.id || now.administrator !== this.signed.administrator) return this.lose("its login is no longer what it was");
-        if (now.administrator) continue;
 
-        const rooms = await ownRooms(now);
+        const rooms = await roomsReadBy(now);
 
         for (const [room, at] of this.dropped) {
           if (at <= begun) this.dropped.delete(room);
@@ -209,50 +224,98 @@ export class LiveRooms {
   }
 }
 
-/** What of a room tells whether it is the deployment's own: the mode it was added in from the add dialog, none where
- * it was not, and whether the owner allowed it with his allow command. */
+/** What of a room tells whether it bears the deployment's marks: the mode it was added in from the add dialog, none
+ * where it was not, and whether the owner allowed it with his allow command. */
 export interface DeploymentMarks {
   mode: string | null;
   listened: boolean;
 }
 
-/** Whether a room is the deployment's own rather than any account's (docs/web.md, 「Access」): added in a mode or
- * allowed by the owner's allow command, and neither someone's private room nor sealed. */
-export function isDeploymentRoom(room: DeploymentMarks, privacy: RoomPrivacy): boolean {
+/** Whether a room bears the deployment's marks: added in a mode or allowed by the owner's allow command, and neither
+ * someone's private room nor sealed. Whether it is the deployment's asks besides that no account leads it. */
+export function bearsDeploymentMarks(room: DeploymentMarks, privacy: RoomPrivacy): boolean {
   return (room.mode !== null || room.listened) && privacy.privateOf === null && !privacy.sealed;
 }
 
-/** The rooms the administrator's everyday lists hold (docs/web.md, 「Access」): his own and the deployment's, never a
- * room he reaches only as the administrator. */
-export async function administratorsRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
+/** The organisation units the agency files each supervisor under, of those filed under a unit and no account; null
+ * where the agency cannot say. */
+async function supervisorUnits(): Promise<ReadonlyMap<string, number> | null> {
+  try {
+    const { items } = await agencyCall(agency().GET("/supervisors"));
+
+    return new Map(items.flatMap((one) => (one.ownerUnit === null || one.ownerUnit === undefined || supervisorOwner(one) !== null ? [] : [[one.name, one.ownerUnit] as const])));
+  } catch {
+    return null;
+  }
+}
+
+/** Whether no account and no organisation unit leads a room, so it is no one's: the receiver names no account leading
+ * it (its `GET /rooms/{roomId}/leaders`) and no unit, where its answer names units, and otherwise none of the
+ * supervisors the room names is filed under a unit, as the agency files them. A room whose leaders cannot be read is
+ * taken as led, so no account's or unit's room is read as the deployment's on a guess. */
+async function ledByNoOne(roomId: number, supervisors: readonly string[], units: () => Promise<ReadonlyMap<string, number> | null>): Promise<boolean> {
+  let answer: { leaders: number[]; units?: unknown };
+
+  try {
+    answer = await receiverCall(receiver().GET("/rooms/{roomId}/leaders", { params: { path: { roomId } } }));
+  } catch {
+    return false;
+  }
+
+  if (answer.leaders.length > 0) return false;
+  if (Array.isArray(answer.units)) return answer.units.length === 0;
+  if (supervisors.length === 0) return true;
+
+  const filed = await units();
+
+  return filed !== null && supervisors.every((name) => !filed.has(name));
+}
+
+/** The rooms the administrator reads (docs/web.md, 「Access」): his own and the deployment's, and no other. A room is
+ * the deployment's where it bears the deployment's marks and no account or unit leads it, so a company's room led by
+ * its own account's or unit's supervisor is none of the deployment's whatever mode it was added in. Kept a short while
+ * for the login and the receiver it was read of, since every request of a screen asks again, and forgotten wherever a
+ * change of the rooms an account reads is said. */
+export async function administratorsRooms(signed: SignedIn, now: number = Date.now()): Promise<ReadonlySet<number>> {
+  const key = `${unitAt("RECEIVER")?.address ?? ""} ${signed.id ?? `login ${signed.name}`}`;
+  const held = administratorsKept.get(key);
+
+  if (held !== undefined && now - held.at < KEPT_MS) return await held.rooms;
+
+  const rooms = administratorsRoomsRead(signed);
+
+  administratorsKept.set(key, { at: now, rooms });
+  rooms.catch(() => {
+    if (administratorsKept.get(key)?.rooms === rooms) administratorsKept.delete(key);
+  });
+
+  return await rooms;
+}
+
+async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<number>> {
   const [own, every, privacies] = await Promise.all([ownRooms(signed), receiverCall(receiver().GET("/rooms")), roomPrivacies()]);
-  const deployment = every.items.filter((room) => isDeploymentRoom(room, privacies.get(room.id) ?? SHARED)).map((room) => room.id);
+  const marked = every.items.filter((room) => bearsDeploymentMarks(room, privacies.get(room.id) ?? SHARED));
+  let units: Promise<ReadonlyMap<string, number> | null> | null = null;
+  const unitsOnce = async (): Promise<ReadonlyMap<string, number> | null> => await (units ??= supervisorUnits());
+  const unled = await Promise.all(marked.map(async (room) => await ledByNoOne(room.id, room.supervisors, unitsOnce)));
+  const deployment = marked.filter((_, at) => unled[at]).map((room) => room.id);
 
   return new Set([...own, ...deployment]);
 }
 
-/** The rooms a reader's lists hold: a member's are the rooms they read, the administrator's his own and the
- * deployment's. Held for the request. */
-export async function listedRooms(event: H3Event): Promise<ReadonlySet<number>> {
-  const held = event.context.listedRooms as ReadonlySet<number> | undefined;
-
-  if (held !== undefined) return held;
-
-  const rooms = await readableRooms(event);
-  const listed = rooms === "all" ? await administratorsRooms(await signedInUser(event)) : rooms;
-
-  event.context.listedRooms = listed;
-
-  return listed;
+/** The rooms a login reads, which are the rooms its lists hold: a member's own, the administrator's own and the
+ * deployment's. */
+export async function roomsReadBy(signed: SignedIn): Promise<ReadableRooms> {
+  return signed.administrator ? await administratorsRooms(signed) : await ownRooms(signed);
 }
 
+/** The rooms the request's signed-in user reads, held for the request. */
 export async function readableRooms(event: H3Event): Promise<ReadableRooms> {
   const held = event.context.readableRooms as ReadableRooms | undefined;
 
   if (held !== undefined) return held;
 
-  const signed = await signedInUser(event);
-  const rooms: ReadableRooms = signed.administrator ? "all" : await ownRooms(signed);
+  const rooms = await roomsReadBy(await signedInUser(event));
 
   event.context.readableRooms = rooms;
 
@@ -261,28 +324,27 @@ export async function readableRooms(event: H3Event): Promise<ReadableRooms> {
 
 /** A room the signed-in user may read, or a refusal answering as if it did not stand. */
 export async function requireReadableRoom(event: H3Event, chatId: number): Promise<void> {
-  const rooms = await readableRooms(event);
-
-  if (rooms !== "all" && !rooms.has(chatId)) {
+  if (!(await readableRooms(event)).has(chatId)) {
     throw createError({ statusCode: 404, statusMessage: "Not Found" });
   }
 }
 
-/** Whether a room is the signed-in user's own: one they read by their account, never the administrator's reach alone. */
+/** Whether a room is the signed-in user's own: one they read by their account, never a deployment's room the
+ * administrator reads beside his own. */
 export async function isOwnRoom(event: H3Event, chatId: number): Promise<boolean> {
-  const rooms = await readableRooms(event);
+  const signed = await signedInUser(event);
 
-  if (rooms !== "all") return rooms.has(chatId);
+  if (!signed.administrator) return (await readableRooms(event)).has(chatId);
 
   const held = event.context.ownRooms as ReadonlySet<number> | undefined;
-  const own = held ?? (await ownRooms(await signedInUser(event)));
+  const own = held ?? (await ownRooms(signed));
 
   event.context.ownRooms = own;
 
   return own.has(chatId);
 }
 
-/** Whether the signed-in user looks at a room unseen: the administrator in a room that is not his own, whose read leaves
+/** Whether the signed-in user looks at a room unseen: the administrator in a deployment's room that is not his own, whose read leaves
  * nothing its people can see (docs/web.md, 「Access」); a console login standing before the account model is the owner's,
  * with no other person's room beside his. A room whose ownership cannot be told is looked at unseen, so no trace is left
  * by mistake. */
@@ -308,8 +370,7 @@ export async function actingAccount(signed: SignedIn, standing: () => Promise<Ow
 
 /**
  * A room the signed-in user may change something of, refused 403 where it is another account's private room or a sealed
- * one as the receiver says (its `privateOf` and `sealed`): the administrator reads every room and changes nothing of another's (docs/web.md,
- * 「Access」). The receiver refuses the same change by the account each write names; this refusal stands before it,
+ * one as the receiver says (its `privateOf` and `sealed`), whoever reads it (docs/web.md, 「Access」). The receiver refuses the same change by the account each write names; this refusal stands before it,
  * and is the only one for a console login standing before the account model, whose writes name no account.
  */
 export async function requireWritableRoom(event: H3Event, chatId: number): Promise<void> {

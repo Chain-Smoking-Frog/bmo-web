@@ -16,7 +16,7 @@ export default defineEventHandler(async (event): Promise<LatestSkipReason> => {
   const language = requireLanguage(getQuery(event).language);
 
   // The reason is a verdict's words, which a member does not read (docs/web.md, 「Access」).
-  if ((await readableRooms(event)) !== "all") return { latest: null };
+  if (!(await signedInUser(event)).administrator) return { latest: null };
 
   return await latestSkipReason(chatId, language);
 });

@@ -62,6 +62,11 @@ async fn person(scratch: &Scratch, name: &str, unit: i32) -> i32 {
   made.user
 }
 
+/// A user made a head of a unit, by sumida's `manager` on it.
+async fn head(scratch: &Scratch, unit: i32, user: i32) {
+  bmo_web_server::units::grant_head(scratch.db(), unit, user, None).await.unwrap();
+}
+
 async fn org(scratch: &Scratch, name: &str, parent: Option<i32>) -> i32 {
   bmo_web_server::one(
     scratch.db(),
@@ -791,6 +796,8 @@ async fn a_credit_allowance_on_the_chain_closes_organisation_credits_once_the_mo
   let app = app(&scratch).await;
   let boss = boss(&scratch).await;
   let company = org(&scratch, "company-a", None).await;
+  // The administrator writes the company's links as its head, which the company made him.
+  head(&scratch, company, boss).await;
   let team = org(&scratch, "team-a", Some(company)).await;
   let tester = person(&scratch, "tester", team).await;
   let other = person(&scratch, "other", team).await;
@@ -1053,6 +1060,8 @@ async fn organisation_supply_is_placed_in_the_order_where_the_platform_opens_it_
   let app = app(&scratch).await;
   let boss = boss(&scratch).await;
   let company = org(&scratch, "company-a", None).await;
+  // The administrator writes the company's links as its head, which the company made him.
+  head(&scratch, company, boss).await;
   let team = org(&scratch, "team-a", Some(company)).await;
   let tester = person(&scratch, "tester", team).await;
   subscription(&scratch, "personal", tester, Some(10_000), true).await;
@@ -1170,6 +1179,8 @@ async fn organisation_supply_counts_as_organisation_credits_and_is_recorded_alon
   let app = app(&scratch).await;
   let boss = boss(&scratch).await;
   let company = org(&scratch, "company-a", None).await;
+  // The administrator writes the company's links as its head, which the company made him.
+  head(&scratch, company, boss).await;
   let tester = person(&scratch, "tester", company).await;
   subscription(&scratch, "personal", tester, Some(0), true).await;
   enforce(&scratch, true).await;

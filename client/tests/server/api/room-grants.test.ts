@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 import { globalsRestoredAfter } from "../../support/globals";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { RoomGrants, RoomMembersView } from "../../../apps/web/shared/types";
@@ -52,7 +52,8 @@ const receiver = standIn("RECEIVER", (one) => {
 
   if (one.method === "GET") return answer({ account: granted[2], ...held, mayWrite: accepts });
 
-  // Only the administrator, the room's leader and a head of the leader's unit write a member's rights.
+  // Only the room's leader, a head of the leader's unit and the administrator on a room no account and no unit leads write a
+  // member's rights.
   if (!accepts) return answer({ code: "not-room-leader", error: "The reader does not lead this room." }, 403);
 
   const right = one.method === "PUT" ? String(one.body?.right ?? "") : query.get("right") ?? "";
@@ -77,6 +78,8 @@ const accounts = standIn("WEB_SERVER", (one) => {
 
   // The signed-in login (user 1) is the platform administrator; every other account is not.
   if (user !== undefined) return answer({ user, name: `account-${user}`, administrator: user === BY, senders: [] });
+  // The account service lets the signed-in login in and out of the room's people, as it would the room's leader.
+  if (one.path === "/checks/entry") return answer({ allowed: true, grant: `bmo_room:${ROOM}#entry`, user: BY });
 
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
@@ -95,9 +98,9 @@ const signedIn = (id: number | null) => {
 
 signedIn(Number(BY));
 
-const read = await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get");
-const give = await routeOf<RoomGrants>("../../apps/web/server/api/rooms/[chatId]/accounts/[user]/grants.put");
-const take = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/[user]/grants.delete");
+const read = readingIn([ROOM, PRIVATE], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
+const give = readingIn([ROOM, PRIVATE], await routeOf<RoomGrants>("../../apps/web/server/api/rooms/[chatId]/accounts/[user]/grants.put"));
+const take = readingIn([ROOM, PRIVATE], await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/[user]/grants.delete"));
 
 const grants = () => receiver.asked.filter((one) => one.path.includes("/grants")).map((one) => [one.method, one.path, one.body]);
 

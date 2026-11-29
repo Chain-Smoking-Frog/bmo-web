@@ -10,15 +10,17 @@ import type { Asked } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
 
 // A private room in the console (docs/web.md, 「Access」): whose private room a room is, is the receiver's to say, its
-// `privateOf` and `sealed` of the room. A sealed private room, whose account is not known yet, is changed by nobody. In another account's private room the administrator reads alone: every change he would make
-// there is refused 403 before anything is asked, and every change the console makes for a person names the account it
-// is made as, so the receiver refuses the same where the console did not. The account whose private room it is
-// changes it as any member changes a room. A group room every other member has left is no one's private room.
+// `privateOf` and `sealed` of the room. A sealed private room, whose account is not known yet, is read and changed by
+// nobody off the owner's road. Another account's private room answers the administrator as if it did not stand, as it
+// answers anyone, before anything is asked, and every change the console makes for a person names the account it is
+// made as, so the receiver refuses the same where the console did not. The account whose private room it is changes
+// it as any member changes a room. A group room every other member has left is no one's private room.
 
 const OWNER = 9;
 const ADMINISTRATOR = 1;
 // Account 9's private room with its own BMO; the administrator's own private chat; a group room 9 opened that every
-// other member has left; a room the console takes for no one's that the receiver refuses as private all the same.
+// other member has left, the administrator let into it; a room the console takes for no one's that the receiver
+// refuses as private all the same; and a group room the owner allowed, the deployment's.
 const PRIVATE = -21;
 const OWN_CHAT = -1;
 const LEFT = -24;
@@ -33,6 +35,9 @@ const PRIVATE_OF: Record<number, number> = { [PRIVATE]: OWNER, [OWN_CHAT]: ADMIN
 const LINKED = async () => ({ account: ADMINISTRATOR, linked: true });
 const UNLINKED = async () => ({ account: ADMINISTRATOR, linked: false });
 const privacy = (room: number) => ({ privateOf: PRIVATE_OF[room] ?? null, sealed: room === SEALED });
+const marks = (room: number) => ({ mode: null, listened: room === GROUP });
+// The administrator's console memberships, his own private chat among them.
+const ADMINISTRATORS_ROOMS = [OWN_CHAT, LEFT];
 
 // The account a write names, in its body, its form or its query, as the receiver reads it.
 function named(one: Asked): number | null {
@@ -58,9 +63,11 @@ const receiver = standIn(
 
     if (one.method === "GET" && /^\/rooms\/-?\d+$/.test(path)) return answer({ id: room, title: null, ...privacy(room) });
     if (one.method === "GET" && path === "/owner") return answer({ room: SEALED, senderId: 900 });
-    if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: [] });
+    if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: path === `/accounts/${ADMINISTRATOR}/rooms` ? ADMINISTRATORS_ROOMS : [] });
+    // No account leads any room here, so the group room the owner allowed is the deployment's.
+    if (one.method === "GET" && /^\/rooms\/-?\d+\/leaders$/.test(path)) return answer({ leaders: [] });
     if (one.method === "GET" && path === "/rooms") {
-      return answer({ items: [PRIVATE, OWN_CHAT, LEFT, GROUP, SEALED].map((id) => ({ id, title: null, ...privacy(id) })), more: false });
+      return answer({ items: [PRIVATE, OWN_CHAT, LEFT, GROUP, SEALED].map((id) => ({ id, title: null, senders: [], supervisors: [], ...marks(id), ...privacy(id) })), more: false });
     }
     if (one.method === "GET" && path === "/providers") return answer({ items: [{ key: "record", label: "Record" }], more: false });
     if (one.method === "GET" && path.endsWith("/providers")) return answer({ providers: ["record"], chosen: true });
@@ -185,8 +192,8 @@ async function act(one: WriteAct, room: number, as: Record<string, unknown>, roo
 
 describe("in another account's private room, the administrator", () => {
   for (const one of [...PERSON_ACTS, ...ADMINISTRATOR_ACTS]) {
-    test(`is refused 403 to ${one.name}, and nothing reaches a unit`, async () => {
-      expect(await act(one, PRIVATE, AS_ADMINISTRATOR)).toMatchObject({ status: 403, message: wording("room.error.private_room") });
+    test(`is answered as if it did not stand to ${one.name}, and nothing reaches a unit`, async () => {
+      expect((await act(one, PRIVATE, AS_ADMINISTRATOR)).status).toBe(404);
       expect(writes(receiver)).toEqual([]);
       expect(writes(accounts)).toEqual([]);
     });
@@ -220,22 +227,18 @@ describe("in their own private room, the account whose room it is", () => {
 });
 
 describe("removing a room, the administrator", () => {
-  for (const [what, room] of [["his own private chat", OWN_CHAT], ["another account's private room", PRIVATE], ["a sealed room", SEALED]] as const) {
-    test(`removes ${what}, the removal named as his account`, async () => {
-      expect((await act(REMOVE, room, AS_ADMINISTRATOR)).status).toBe(200);
-      expect(writes(receiver).map(named)).toEqual([ADMINISTRATOR]);
+  test("removes his own private chat, the removal named as his account", async () => {
+    expect((await act(REMOVE, OWN_CHAT, AS_ADMINISTRATOR)).status).toBe(200);
+    expect(writes(receiver).map(named)).toEqual([ADMINISTRATOR]);
+  });
+
+  for (const [what, room] of [["another account's private room", PRIVATE], ["a sealed room", SEALED]] as const) {
+    test(`is answered as if it did not stand, previewing or removing ${what}, and nothing is asked of the receiver for it`, async () => {
+      expect((await act(REMOVE, room, AS_ADMINISTRATOR)).status).toBe(404);
+      expect((await asked(await route("rooms/[chatId]/remove.get"), roomOnly(room))).status).toBe(404);
+      expect(receiver.asked.filter((one) => one.path.startsWith(`/rooms/${room}?`))).toEqual([]);
     });
   }
-
-  test("reads the preview of removing another account's private room from the receiver", async () => {
-    session = AS_ADMINISTRATOR;
-    receiver.asked.length = 0;
-
-    const preview = await route("rooms/[chatId]/remove.get");
-
-    expect((await asked(preview, roomOnly(PRIVATE))).status).toBe(200);
-    expect(receiver.asked.filter((one) => one.path.startsWith(`/rooms/${PRIVATE}?`))).toHaveLength(1);
-  });
 });
 
 describe("the private rooms the room list names", () => {
@@ -252,8 +255,8 @@ describe("the private rooms the room list names", () => {
 
 describe("a sealed private room", () => {
   for (const one of [...PERSON_ACTS, ...ADMINISTRATOR_ACTS]) {
-    test(`is changed by nobody: the administrator is refused 403 to ${one.name}, and nothing reaches a unit`, async () => {
-      expect(await act(one, SEALED, AS_ADMINISTRATOR)).toMatchObject({ status: 403, message: wording("room.error.private_room") });
+    test(`is no room of the administrator's: he is answered as if it did not stand to ${one.name}, and nothing reaches a unit`, async () => {
+      expect((await act(one, SEALED, AS_ADMINISTRATOR)).status).toBe(404);
       expect(writes(receiver)).toEqual([]);
       expect(writes(accounts)).toEqual([]);
     });
@@ -283,7 +286,7 @@ describe("a sealed private room", () => {
 
 describe("a group room every other member has left", () => {
   for (const one of [...PERSON_ACTS, ...ADMINISTRATOR_ACTS]) {
-    test(`is no one's private room: the administrator may ${one.name}`, async () => {
+    test(`is no one's private room: the administrator let into it may ${one.name}`, async () => {
       expect((await act(one, LEFT, AS_ADMINISTRATOR)).status).toBe(200);
     });
   }

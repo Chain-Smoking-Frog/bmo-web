@@ -6,9 +6,10 @@ import { standInAccountService } from "../../support/account-service";
 import { ROOM_ID } from "../../support/ids";
 import { answer, standIn } from "../../support/units";
 
-// The rooms a user other than the administrator reads on the console (docs/web.md, 「Access」), by their account: their
-// console memberships and their own BMO's private room, and nothing else, their linked identities reaching no room of
-// their own; the rooms an administrator's identities reach are his own. The account service answers the user's
+// The rooms a user reads on the console (docs/web.md, 「Access」), by their account: their console memberships and their
+// own BMO's private room, and nothing else, their linked identities reaching no room of their own; the rooms an
+// administrator's identities reach are his own, and an open stream of his reads his own and the deployment's again
+// (which rooms his reads and lists hold is the administrator's lists' own test). The account service answers the user's
 // senders; the receiver answers the rooms with the senders that have stood in each, an account's memberships and a
 // room's accounts; the agency answers whose BMO each supervisor is.
 
@@ -40,8 +41,14 @@ const roomAccounts = new Map<number, number[]>([[PRIVATE, [invited]]]);
 // member's own private room is theirs. The member has spoken too in a sealed room (-310) and in the invited
 // account's private room (-320), neither of which is theirs to read. The invited account's memberships hold its BMO's private room and the group
 // room it opened.
+// Of them -200 alone is the deployment's, the owner having allowed it and no account leading it; the owner allowed
+// two rooms more that an organisation unit leads, one naming the unit's supervisor as the agency files it, the other
+// led by a unit as the receiver says. `roomListReads` counts the reads of the room list.
 // A read of an account's memberships may be held after it is answered and before the answer goes, as a slow receiver
 // holds it; `membershipReads` counts the reads.
+const BY_SUPERVISOR = -400;
+const BY_RECEIVER = -401;
+let roomListReads = 0;
 let held: Promise<void> | null = null;
 let membershipReads = 0;
 
@@ -54,16 +61,20 @@ const receiver = Bun.serve({
     const room = path.match(/^\/rooms\/(-?\d+)\/accounts$/);
 
     if (path === "/rooms") {
+      roomListReads += 1;
+
       return Response.json({
-        items: [ROOM_ID, -300, -200, member, -310, -320].map((id) => ({
+        items: [ROOM_ID, -300, -200, member, -310, -320, BY_SUPERVISOR, BY_RECEIVER].map((id) => ({
           id,
           title: null,
           messageCount: 1,
           lastMessageAt: 1,
           pinned: false,
-          senders: id === -200 ? [5] : [member],
-          supervisors: [],
+          senders: id === -200 || id === BY_SUPERVISOR || id === BY_RECEIVER ? [5] : [member],
+          supervisors: id === BY_SUPERVISOR ? ["agent-unit"] : [],
           ownerRoom: id === member,
+          mode: null,
+          listened: id === -200 || id === BY_SUPERVISOR || id === BY_RECEIVER,
           registered: true,
           workRoom: 0,
           privateOf: id === -320 ? invited : null,
@@ -80,6 +91,7 @@ const receiver = Bun.serve({
 
       return Response.json({ rooms });
     }
+    if (/^\/rooms\/-?\d+\/leaders$/.test(path)) return Response.json(path === `/rooms/${BY_RECEIVER}/leaders` ? { leaders: [], units: [6] } : { leaders: [] });
     if (room !== null) {
       const id = Number(room[1]);
       const held = roomAccounts.get(id) ?? [...memberships].filter(([, rooms]) => rooms.includes(id)).map(([one]) => one);
@@ -91,7 +103,13 @@ const receiver = Bun.serve({
   }
 });
 
-standIn("AGENCY", () => answer({ items: [{ name: `u${invited}`, label: "invited's BMO", ownerAccount: invited }] }));
+let agencyAnswers = true;
+
+standIn("AGENCY", () =>
+  agencyAnswers
+    ? answer({ items: [{ name: `u${invited}`, label: "invited's BMO", ownerAccount: invited }, { name: "agent-unit", label: "a unit's agent", ownerAccount: null, ownerUnit: 5 }] })
+    : answer({ code: "failed", error: "The agency did not answer." }, 500)
+);
 
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
@@ -106,7 +124,7 @@ globals.createError = (error: { statusCode: number; statusMessage?: string; mess
   Object.assign(new Error(error.statusMessage ?? error.message), error);
 globals.fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
 
-const { LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
+const { LiveRooms, administratorsRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
 
 // The addresses are the whole suite's environment, so they go with the stand-ins that answered them.
 afterAll(async () => {
@@ -120,7 +138,7 @@ const event = () => ({ context: {} }) as never;
 const signedAs = (id: number, name: string) => {
   session = { user: { name, id }, sid: `bmo.sid=${name}`, administrator: false };
 };
-const read = async () => [...((await readableRooms(event())) as Set<number>)].sort((a, b) => a - b);
+const read = async () => [...(await readableRooms(event()))].sort((a, b) => a - b);
 const status = async (room: number) => await requireReadableRoom(event(), room).then(() => 200, (error: { statusCode: number }) => error.statusCode);
 
 describe("the rooms a user reads on the console", () => {
@@ -159,12 +177,6 @@ describe("the rooms a user reads on the console", () => {
 
     expect(await read()).toEqual([]);
     expect(await status(GROUP)).toBe(404);
-  });
-
-  test("are every room for the administrator", async () => {
-    session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
-
-    expect(await readableRooms(event())).toBe("all");
   });
 
   test("hold the owner's private chat as the administrator's own only where the receiver says it is his account's", async () => {
@@ -295,23 +307,64 @@ describe("the rooms an open stream hears", () => {
     stop();
   });
 
-  test("of the administrator end once his login is no longer the administrator's, and not before", async () => {
-    signedAs(1, "boss");
+  test("of the administrator are read again as his own and the deployment's, and end once his login is no longer the administrator's", async () => {
+    session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
     lost = 0;
 
     let administrator = true;
-    const rooms = new LiveRooms({ name: "boss", id: 1, administrator: true }, "all", async () => ({ name: "boss", id: 1, administrator }));
-    const stop = rooms.follow(() => (lost += 1), 20);
+    const rooms = new LiveRooms({ name: "boss", id: 1, administrator: true }, await readableRooms(event()), async () => ({ name: "boss", id: 1, administrator }));
+    const stop = rooms.follow(() => (lost += 1), 60_000);
 
-    await Bun.sleep(60);
+    memberships.set(1, [GROUP]);
+    roomReachChanged({ account: 1, room: GROUP, left: false });
     await rooms.settled();
-    expect([lost, rooms.has(PRIVATE)]).toEqual([0, true]);
+    expect([lost, rooms.has(GROUP), rooms.has(-200)]).toEqual([0, true, true]);
 
     administrator = false;
+    roomReachChanged({ account: 1, room: GROUP, left: false });
+    await rooms.settled();
 
-    for (let tries = 0; tries < 100 && lost === 0; tries += 1) await Bun.sleep(5);
-
-    expect([lost, rooms.has(PRIVATE)]).toEqual([1, false]);
+    expect([lost, rooms.has(GROUP)]).toEqual([1, false]);
     stop();
+    memberships.delete(1);
+  });
+});
+
+describe("the rooms the administrator reads", () => {
+  const boss = { name: "boss", id: 1, administrator: true };
+  // Each test reads on moments of its own, past any read made on the real clock, so it begins with nothing kept.
+
+  test("hold the deployment's rooms and none a unit leads, by the receiver's word or by the supervisor the room names", async () => {
+    expect([...(await administratorsRooms(boss, 10 ** 13))]).toEqual([-200]);
+  });
+
+  test("take a room naming a supervisor as led where the agency cannot say whose it is", async () => {
+    agencyAnswers = false;
+
+    try {
+      expect([...(await administratorsRooms(boss, 2 * 10 ** 13))]).toEqual([-200]);
+    } finally {
+      agencyAnswers = true;
+    }
+  });
+
+  test("are read once a window for his login, and again once a change of an account's rooms is said", async () => {
+    const start = 3 * 10 ** 13;
+    const reads = roomListReads;
+
+    await administratorsRooms(boss, start);
+
+    // The reads one reading of his rooms makes of the room list.
+    const once = roomListReads - reads;
+
+    await administratorsRooms(boss, start + 29_999);
+    expect([once > 0, roomListReads - reads]).toEqual([true, once]);
+
+    await administratorsRooms(boss, start + 30_000);
+    expect(roomListReads - reads).toBe(2 * once);
+
+    roomReachChanged({ account: invited, room: GROUP, left: false });
+    await administratorsRooms(boss, start + 30_001);
+    expect(roomListReads - reads).toBe(3 * once);
   });
 });

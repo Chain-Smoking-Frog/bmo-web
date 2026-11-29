@@ -61,9 +61,9 @@ export function pictureAct(from: ProfileSource): "set" | "drop" {
   return from === "deployment" ? "drop" : "set";
 }
 
-// The calls on the receiver's kept pictures name the administrator's role: a person's BMO wears the picture its
-// profile stands with, whoever changed the profile.
-const AS_ADMINISTRATOR = { [OWNER_ROLE_HEADER]: "administrator" };
+// The calls on the receiver's kept pictures carry the keyless platform grant, the deployment's own call naming no user
+// in the administrator's role: a person's BMO wears the picture its profile stands with, whoever changed the profile.
+const PLATFORM_GRANT = { [OWNER_ROLE_HEADER]: "administrator" };
 
 function personName(user: number, person: { name: string; fullName: string } | null): string {
   if (person === null) return `u${user}`;
@@ -127,7 +127,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const path = `/avatars/agent/${encodeURIComponent(own.name)}`;
 
     if (pictureAct(standing.picture.from) === "drop") {
-      await receiverRoute(path, { method: "DELETE", headers: AS_ADMINISTRATOR }).catch((error: unknown) => {
+      await receiverRoute(path, { method: "DELETE", headers: PLATFORM_GRANT }).catch((error: unknown) => {
         if ((error as { statusCode?: number }).statusCode !== 404) throw error;
       });
 
@@ -138,7 +138,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const form = new FormData();
 
     form.set("picture", new Blob([new Uint8Array(picture.bytes)], { type: picture.type }), "bmo");
-    await receiverRoute(path, { method: "PUT", body: form, headers: AS_ADMINISTRATOR });
+    await receiverRoute(path, { method: "PUT", body: form, headers: PLATFORM_GRANT });
   });
 }
 

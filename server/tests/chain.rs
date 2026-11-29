@@ -457,6 +457,15 @@ impl Tree {
     status
   }
 
+  /// A login made a head of a unit, by sumida's `manager` on it, as the administrator grants it.
+  async fn head(&self, unit: i64, login: Login) {
+    let (status, said) = self
+      .ask(Method::PUT, &format!("/units/{unit}/heads/{}", login.0), None, self.admin)
+      .await;
+
+    assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  }
+
   async fn resolve(&self, key: &str, query: &str) -> Value {
     let (status, said) = self
       .ask(Method::GET, &format!("/chain/kinds/{key}/resolve?{query}"), None, self.admin)
@@ -606,7 +615,7 @@ async fn a_json_value_is_written_by_its_declarer_and_a_resolution_names_the_subj
 }
 
 #[tokio::test]
-async fn who_writes_which_link_and_a_lock_withholds_every_link_below_it_but_from_the_administrator() {
+async fn who_writes_which_link_and_a_lock_withholds_every_link_below_it_from_everyone() {
   let tree = tree().await;
   let (person, centre_head, company_head) = (tree.person, tree.centre_head, tree.company_head);
   let (status, said) = tree
@@ -662,7 +671,16 @@ async fn who_writes_which_link_and_a_lock_withholds_every_link_below_it_but_from
   assert_eq!((said["value"].clone(), said["from"].clone()), (json!("own"), json!(own)));
   assert_eq!(said["link"]["mayChange"], true, "{said}");
 
-  // The company locks it: nobody below changes it but the platform administrator, and the company's value stands.
+  // The administrator made a head of the centre writes its link as any head does, before the lock.
+  tree.head(tree.centre, tree.admin).await;
+  let path = format!("/chain/kinds/test.mode/links/{centre}/value");
+  let (status, said) = tree
+    .ask(Method::PUT, &path, Some(json!({ "value": "administrator's" })), tree.admin)
+    .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  // The company locks it: nobody below changes it, the administrator heading the centre among them, and the
+  // company's value stands.
   let (status, said) = tree
     .ask(
       Method::PUT,
@@ -672,28 +690,14 @@ async fn who_writes_which_link_and_a_lock_withholds_every_link_below_it_but_from
     )
     .await;
   assert_eq!((status, said["delegation"].clone()), (StatusCode::OK, json!("lock")));
-  let path = format!("/chain/kinds/test.mode/links/{centre}/value");
   let (status, said) = tree.ask(Method::PUT, &path, Some(json!({ "value": "again" })), centre_head).await;
   assert_eq!((status, said["code"].clone()), (StatusCode::CONFLICT, json!("locked")));
   assert_eq!(tree.value("test.mode", &own, json!("again"), person).await, StatusCode::CONFLICT);
+  assert_eq!(tree.value("test.mode", &centre, json!("again"), tree.admin).await, StatusCode::CONFLICT);
   let (status, said) = tree
-    .ask(Method::PUT, &path, Some(json!({ "value": "administrator's" })), tree.admin)
+    .ask(Method::GET, &format!("/chain/kinds/test.mode/links/{centre}"), None, tree.admin)
     .await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  assert_eq!(
-    (said["value"].clone(), said["writable"].clone()),
-    (json!("administrator's"), json!(true))
-  );
-  let (status, said) = tree
-    .ask(
-      Method::PUT,
-      &format!("/chain/kinds/test.mode/links/{own}/value"),
-      Some(json!({ "value": "own by the administrator" })),
-      tree.admin,
-    )
-    .await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  assert_eq!(tree.value("test.mode", &own, json!("own"), tree.admin).await, StatusCode::OK);
+  assert_eq!((status, said["writable"].clone()), (StatusCode::OK, json!(false)), "{said}");
   assert_eq!(
     tree.value("test.mode", &company, json!("company again"), company_head).await,
     StatusCode::OK
@@ -755,6 +759,58 @@ async fn who_writes_which_link_and_a_lock_withholds_every_link_below_it_but_from
     )
     .await;
   assert_eq!((status, said["delegation"].clone()), (StatusCode::OK, json!("allow")));
+}
+
+// "A platform administrator writes a unit's link as anyone does" (docs/accounts.md, 「Who changes a link」): he
+// writes his own link, and no unit's or other person's, nor reads or clears their entries, until a
+// unit's company makes him a head of it; then he writes that unit's link and its people's, and still no other.
+#[tokio::test]
+async fn the_administrator_writes_a_unit_s_link_only_where_he_heads_it() {
+  let tree = tree().await;
+  let admin = tree.admin;
+  let (status, said) = tree
+    .declare(json!({
+      "key": "test.head", "declaredBy": "unit-a", "shape": "text", "mode": "nearest",
+      "levels": ["platform", "unit", "person"], "personWriter": "both",
+    }))
+    .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let company = format!("unit:{}", tree.company);
+  let centre = format!("unit:{}", tree.centre);
+  let theirs = format!("person:{}", tree.person.0);
+  let entry = |link: &str| format!("/chain/kinds/test.head/links/{link}");
+
+  assert_eq!(
+    tree.value("test.head", &format!("person:{}", admin.0), json!("his"), admin).await,
+    StatusCode::OK
+  );
+  for link in [&company, &centre, &theirs] {
+    assert_eq!(tree.value("test.head", link, json!("x"), admin).await, StatusCode::FORBIDDEN, "{link}");
+    assert_eq!(
+      tree.ask(Method::GET, &entry(link), None, admin).await.0,
+      StatusCode::FORBIDDEN,
+      "{link}"
+    );
+    assert_eq!(
+      tree.ask(Method::DELETE, &entry(link), None, admin).await.0,
+      StatusCode::FORBIDDEN,
+      "{link}"
+    );
+  }
+
+  tree.head(tree.centre, admin).await;
+
+  let (status, said) = tree
+    .ask(
+      Method::PUT,
+      &format!("{}/value", entry(&centre)),
+      Some(json!({ "value": "centre" })),
+      admin,
+    )
+    .await;
+  assert_eq!((status, said["writable"].clone()), (StatusCode::OK, json!(true)), "{said}");
+  assert_eq!(tree.value("test.head", &theirs, json!("theirs"), admin).await, StatusCode::OK);
+  assert_eq!(tree.value("test.head", &company, json!("x"), admin).await, StatusCode::FORBIDDEN);
 }
 
 // "Where a kind `personRaises`, a person's own link raises the value and never lowers it" (docs/accounts.md,
@@ -911,6 +967,46 @@ async fn rules_name_people_groups_and_units_and_a_group_is_kept_by_its_unit() {
   let (status, _) =
     tree.ask(Method::DELETE, &format!("/chain/groups/{group_id}"), None, company_head).await;
   assert_eq!(status, StatusCode::NO_CONTENT);
+}
+
+// A unit's groups are kept by its heads alone (docs/accounts.md, 「Rules and groups」): the administrator, of no
+// company the unit stands in and heading none of it, reads none of its groups and keeps none; made a head of a unit,
+// he keeps that unit's and still no other's.
+#[tokio::test]
+async fn the_administrator_keeps_a_unit_s_groups_only_where_he_heads_it() {
+  let tree = tree().await;
+  let admin = tree.admin;
+  let made = |unit: i64, name: &str, login: Login| {
+    tree.ask(
+      Method::POST,
+      "/chain/groups",
+      Some(json!({ "unit": unit, "name": name, "members": [tree.person.0.to_string()] })),
+      login,
+    )
+  };
+  let (status, group) = made(tree.company, "group-a", tree.company_head).await;
+  assert_eq!(status, StatusCode::CREATED, "{group}");
+  let path = format!("/chain/groups/{}", group["id"]);
+  let renamed = json!({ "name": "group-z", "members": [] });
+
+  let listed = format!("/chain/groups?unit={}", tree.company);
+  assert_eq!(tree.ask(Method::GET, &listed, None, admin).await.0, StatusCode::NOT_FOUND);
+  assert_eq!(tree.ask(Method::GET, &path, None, admin).await.0, StatusCode::NOT_FOUND);
+  assert_eq!(made(tree.company, "group-b", admin).await.0, StatusCode::NOT_FOUND);
+  assert_eq!(
+    tree.ask(Method::PUT, &path, Some(renamed.clone()), admin).await.0,
+    StatusCode::NOT_FOUND
+  );
+  assert_eq!(tree.ask(Method::DELETE, &path, None, admin).await.0, StatusCode::NOT_FOUND);
+
+  tree.head(tree.centre, admin).await;
+
+  let (status, kept) = made(tree.centre, "group-c", admin).await;
+  assert_eq!(status, StatusCode::CREATED, "{kept}");
+  let kept = format!("/chain/groups/{}", kept["id"]);
+  assert_eq!(tree.ask(Method::PUT, &kept, Some(renamed.clone()), admin).await.0, StatusCode::OK);
+  assert_eq!(tree.ask(Method::DELETE, &kept, None, admin).await.0, StatusCode::NO_CONTENT);
+  assert_eq!(tree.ask(Method::PUT, &path, Some(renamed), admin).await.0, StatusCode::NOT_FOUND);
 }
 
 // A person's messenger accounts (docs/accounts.md, 「A person's messenger accounts」): every chat service the

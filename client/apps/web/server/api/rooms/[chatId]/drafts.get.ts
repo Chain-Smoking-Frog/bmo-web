@@ -14,7 +14,7 @@ export default defineEventHandler(async (event): Promise<{ rows: DraftRow[] }> =
   const round = getQuery(event).round;
 
   if (typeof round !== "string" || round.trim() === "" || round.includes(",")) throw fail(400, wording("common.error.bad_action"));
-  if ((await readableRooms(event)) !== "all") return { rows: [] };
+  if (!(await signedInUser(event)).administrator) return { rows: [] };
 
   return { rows: (await readRoundDrafts(chatId, [round.trim()])).get(round.trim()) ?? [] };
 });

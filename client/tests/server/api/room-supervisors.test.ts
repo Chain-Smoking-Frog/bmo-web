@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { createError } from "h3";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorsView } from "../../../apps/web/shared/types";
@@ -72,9 +72,9 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "no-route", error: "Not served here." }, 404);
 });
 
-const read = await routeOf<RoomSupervisorsView>("../../apps/web/server/api/rooms/[chatId]/supervisors.get");
-const write = await routeOf<RoomNamedSupervisors>("../../apps/web/server/api/rooms/[chatId]/supervisors.put");
-const answering = await routeOf<RoomSupervisorAnswering>("../../apps/web/server/api/rooms/[chatId]/supervisors/[name]/answering.put");
+const read = readingIn([-7], await routeOf<RoomSupervisorsView>("../../apps/web/server/api/rooms/[chatId]/supervisors.get"));
+const write = readingIn([-7], await routeOf<RoomNamedSupervisors>("../../apps/web/server/api/rooms/[chatId]/supervisors.put"));
+const answering = readingIn([-7], await routeOf<RoomSupervisorAnswering>("../../apps/web/server/api/rooms/[chatId]/supervisors/[name]/answering.put"));
 
 describe("a room's supervisors", () => {
   test("reads the list the room names off the room itself", async () => {
