@@ -1058,7 +1058,7 @@ async fn an_account_read_through_the_node_asks_that_the_node_holds_the_service_s
   }];
   scratch
     .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound_at") VALUES ($1::bigint, 'pc-a', 1)"#,
+      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "bound_at") VALUES ($1::bigint, 'pc-a', true, 1)"#,
       vec![i64::from(person.0).into()],
     )
     .await;

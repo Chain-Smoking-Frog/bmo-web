@@ -1,7 +1,8 @@
 //! An account's machine bound again or taken away (docs/accounts.md, 「Invitations and a person's machine」;
 //! docs/boundary.md, 「Invitations」): the binding an invitation made moved to another machine by the administrator,
 //! with that machine's credential and installs, proven once the hub holds it, declared shared where it stands, or
-//! removed by the administrator or by the account itself, and a machine name bound to no account revoked at the hub.
+//! removed by the administrator or by the account itself; the account designated onto further machines beside its
+//! binding, or taken off them; and a machine name no account stands on revoked at the hub.
 
 use axum::Json;
 use axum::Router;
@@ -10,7 +11,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{post, put};
 use bmo_web_client::{Installs, MachineRevoked, NodeBinding, NodeSharing, OWNER_KEY, Rebound, UserNode};
 use rand::RngCore;
-use sea_orm::ConnectionTrait;
+use sea_orm::{ConnectionTrait, TransactionTrait};
 
 use crate::invites::node_of;
 use crate::nodes::{Nodes, agent_of, attached_named};
@@ -26,6 +27,7 @@ pub fn routes() -> Router<Service> {
     .route("/users/{user}/node", put(rebind_route).delete(unbind_route))
     .route("/users/{user}/node/proof", post(proof_route))
     .route("/users/{user}/node/shared", put(share_route))
+    .route("/users/{user}/nodes/{agent}", put(designate_route).delete(undesignate_route))
     .route("/machines/{agent}/revoke", post(revoke_route))
 }
 
@@ -63,8 +65,21 @@ async fn user_exists<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusa
     .ok_or_else(|| Refusal::absent(format!("no user {user}")))
 }
 
+/// The account marked left, refused `left`: an account that has left stands on no machine again.
+async fn not_left<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal> {
+  if node_of(db, None, user).await?.left {
+    return Err(
+      Refusal::new(StatusCode::CONFLICT, "the account has left, so it is bound to no machine again")
+        .coded("left"),
+    );
+  }
+
+  Ok(())
+}
+
 /// An account bound to another machine: the one named, or a fresh name where none is. The binding is proven at
-/// once where the hub already holds the machine, and otherwise waits for it.
+/// once where the hub already holds the machine, and otherwise waits for it; a designation onto the machine becomes
+/// the binding. Its two writes go together only inside a transaction the caller holds.
 pub async fn rebind<C: ConnectionTrait>(
   db: &C,
   nodes: &Nodes,
@@ -72,13 +87,7 @@ pub async fn rebind<C: ConnectionTrait>(
   binding: &NodeBinding,
 ) -> Result<Rebound, Refusal> {
   user_exists(db, user).await?;
-
-  if node_of(db, None, user).await?.left {
-    return Err(
-      Refusal::new(StatusCode::CONFLICT, "the account has left, so it is bound to no machine again")
-        .coded("left"),
-    );
-  }
+  not_left(db, user).await?;
 
   let agent = match &binding.agent {
     Some(agent) => named(agent)?,
@@ -107,15 +116,20 @@ pub async fn rebind<C: ConnectionTrait>(
   let attached = attached_named(&nodes.hub.attached().await?, &agent).is_some();
   let proven_at = attached.then(now_ms);
 
-  // Bound again to the machine it stands on, the account keeps the moment it was first connected to it.
+  // The binding it held moves: the machine it was bound to is no longer the account's. Bound again to a machine
+  // it stands on, the account keeps the moment it was first connected to it.
   run(
     db,
-    r#"INSERT INTO "user_nodes" ("user_id", "agent", "shared", "proven_at", "bound_at")
-       VALUES ($1::bigint, $2, $3, $4, $5)
-       ON CONFLICT ("user_id") DO UPDATE SET "agent" = EXCLUDED."agent", "shared" = EXCLUDED."shared",
-       "proven_at" = EXCLUDED."proven_at",
-       "bound_at" = CASE WHEN "user_nodes"."agent" = EXCLUDED."agent" THEN "user_nodes"."bound_at"
-                         ELSE EXCLUDED."bound_at" END"#,
+    r#"DELETE FROM "user_nodes" WHERE "user_id" = $1::bigint AND "bound" AND "agent" <> $2"#,
+    vec![user.into(), agent.clone().into()],
+  )
+  .await?;
+  run(
+    db,
+    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "shared", "proven_at", "bound_at")
+       VALUES ($1::bigint, $2, true, $3, $4, $5)
+       ON CONFLICT ("user_id", "agent") DO UPDATE SET "bound" = true, "shared" = EXCLUDED."shared",
+       "proven_at" = EXCLUDED."proven_at""#,
     vec![
       user.into(),
       agent.clone().into(),
@@ -172,7 +186,7 @@ pub async fn share<C: ConnectionTrait>(
 
   run(
     db,
-    r#"UPDATE "user_nodes" SET "shared" = $1 WHERE "user_id" = $2::bigint"#,
+    r#"UPDATE "user_nodes" SET "shared" = $1 WHERE "user_id" = $2::bigint AND "bound""#,
     vec![sharing.shared.into(), user.into()],
   )
   .await?;
@@ -180,11 +194,11 @@ pub async fn share<C: ConnectionTrait>(
   node_of(db, Some(nodes), user).await
 }
 
-/// An account bound to no machine any more; refused where it is bound to none.
+/// An account bound to no machine any more, its designations standing; refused where it is bound to none.
 pub async fn unbind<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal> {
   let removed = one(
     db,
-    r#"DELETE FROM "user_nodes" WHERE "user_id" = $1::bigint RETURNING "agent""#,
+    r#"DELETE FROM "user_nodes" WHERE "user_id" = $1::bigint AND "bound" RETURNING "agent""#,
     vec![user.into()],
   )
   .await?;
@@ -194,8 +208,79 @@ pub async fn unbind<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal
     .ok_or_else(|| Refusal::absent(format!("user {user} is bound to no machine")))
 }
 
-/// A machine name revoked at the hub once no account is bound to it, so the machine under it is told to leave now or
-/// at its next hello; refused `node-taken` while any account is still bound to the name, a shared binding among them.
+/// The account designated onto a further machine the hub holds now, shared, beside its binding: refused where the
+/// machine is the one it is bound to, `bound`, or another account is bound to it unshared, `node-taken`. A
+/// designation already standing is answered as it stands.
+pub async fn designate<C: ConnectionTrait>(
+  db: &C,
+  nodes: &Nodes,
+  user: i32,
+  agent: &str,
+) -> Result<UserNode, Refusal> {
+  user_exists(db, user).await?;
+  not_left(db, user).await?;
+
+  let agent = named(agent)?;
+
+  if node_of(db, None, user).await?.agent.as_deref() == Some(agent.as_str()) {
+    return Err(
+      Refusal::new(StatusCode::CONFLICT, format!("the account is bound to the machine {agent} already"))
+        .coded("bound"),
+    );
+  }
+
+  if attached_named(&nodes.hub.attached().await?, &agent).is_none() {
+    return Err(
+      Refusal::absent(format!(
+        "the hub holds no machine named {agent}, so no account is designated onto it"
+      ))
+      .coded("no-machine"),
+    );
+  }
+
+  if one(
+    db,
+    r#"SELECT 1 AS "one" FROM "user_nodes" WHERE "agent" = $1 AND "user_id" <> $2::bigint AND NOT "shared""#,
+    vec![agent.clone().into(), user.into()],
+  )
+  .await?
+  .is_some()
+  {
+    return Err(
+      Refusal::new(
+        StatusCode::CONFLICT,
+        format!("another account is bound to the machine {agent} unshared"),
+      )
+      .coded("node-taken"),
+    );
+  }
+
+  run(
+    db,
+    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "shared", "bound_at")
+       VALUES ($1::bigint, $2, false, true, $3) ON CONFLICT ("user_id", "agent") DO NOTHING"#,
+    vec![user.into(), agent.into(), now_ms().into()],
+  )
+  .await?;
+
+  node_of(db, Some(nodes), user).await
+}
+
+/// A designation of the account taken away, revoking nothing; refused where it holds none onto the machine.
+pub async fn undesignate<C: ConnectionTrait>(db: &C, user: i32, agent: &str) -> Result<(), Refusal> {
+  one(
+    db,
+    r#"DELETE FROM "user_nodes" WHERE "user_id" = $1::bigint AND "agent" = $2 AND NOT "bound"
+       RETURNING "agent""#,
+    vec![user.into(), agent.into()],
+  )
+  .await?
+  .map(|_| ())
+  .ok_or_else(|| Refusal::absent(format!("user {user} is designated onto no machine named {agent}")))
+}
+
+/// A machine name revoked at the hub once no account stands on it, so the machine under it is told to leave now or
+/// at its next hello; refused `node-taken` while any account is still bound to the name or designated onto it.
 pub async fn revoke<C: ConnectionTrait>(
   db: &C,
   nodes: &Nodes,
@@ -229,7 +314,7 @@ pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, user: i32) -> Resu
 
     run(
       db,
-      r#"UPDATE "user_nodes" SET "proven_at" = $1 WHERE "user_id" = $2::bigint"#,
+      r#"UPDATE "user_nodes" SET "proven_at" = $1 WHERE "user_id" = $2::bigint AND "bound""#,
       vec![now.into(), user.into()],
     )
     .await?;
@@ -272,8 +357,34 @@ async fn rebind_route(
 ) -> Answer<Rebound> {
   administrator(&headers)?;
   let nodes = hub(&service)?;
+  let txn = service.db.begin().await?;
+  let rebound = rebind(&txn, nodes, user_in(&user)?, &binding).await?;
 
-  Ok(Json(rebind(&service.db, nodes, user_in(&user)?, &binding).await?))
+  txn.commit().await?;
+
+  Ok(Json(rebound))
+}
+
+async fn designate_route(
+  State(service): State<Service>,
+  headers: HeaderMap,
+  Path((user, agent)): Path<(String, String)>,
+) -> Answer<UserNode> {
+  administrator(&headers)?;
+  let nodes = hub(&service)?;
+
+  Ok(Json(designate(&service.db, nodes, user_in(&user)?, &agent).await?))
+}
+
+async fn undesignate_route(
+  State(service): State<Service>,
+  headers: HeaderMap,
+  Path((user, agent)): Path<(String, String)>,
+) -> Result<StatusCode, Refusal> {
+  administrator(&headers)?;
+  undesignate(&service.db, user_in(&user)?, &agent).await?;
+
+  Ok(StatusCode::NO_CONTENT)
 }
 
 async fn share_route(

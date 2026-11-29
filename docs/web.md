@@ -8634,7 +8634,12 @@ settings on the research screen (「Research screen」).
     asked after every few seconds, 확인하기 asking at once, until it connects and is
     set as the person's node. A machine bound shared carries 공유 기기 beside its state; 공유 declares the machine
     already bound shared where it stands, so another account can be connected to it too, and 공유 해제 takes the
-    declaration back while no other account is connected there, each at once. 기기 연결 해제 takes the machine away,
+    declaration back while no other account is connected there, each at once. Under it, 추가 연결된 기기 lists the
+    machines the account is designated onto beside its own, each in the monospace face with whether it is connected
+    and 추가 연결 해제, which takes it away at once; a field of its 기기 이름 with 추가 연결 designates the account onto
+    the machine named, shared, the hub holding it, and a refusal is said in the dialog (`docs/accounts.md`,
+    「Invitations and a person's machine」). A name typed in either 기기 이름 or 여러 계정이 함께 쓰는 기기 turned on
+    and not yet sent asks before the dialog closes, and asks nothing once taken back. 기기 연결 해제 takes the machine away,
     asked first in the dialog where the button stands, as a step its foot grows rather than a second dialog over it
     (「Messages」, what is not the pill): while it stands the foot holds the question alone, marked on its leading
     edge in the error colour, `<name> 기기 연결을 해제할까요?` with the name in the monospace face, then what it does,

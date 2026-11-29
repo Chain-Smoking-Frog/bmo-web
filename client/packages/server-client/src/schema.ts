@@ -1835,7 +1835,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The machine an account is bound to, and whether the hub holds it. */
+        /** The machine an account is bound to, and whether the hub holds it, with the further machines it is designated onto. */
         get: operations["userNode"];
         /** An account bound to another machine by the administrator: the one named, or a fresh name, with its install. */
         put: operations["rebindNode"];
@@ -1876,6 +1876,24 @@ export interface paths {
         put: operations["shareNode"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user}/nodes/{agent}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** An account designated onto a further machine the hub holds, shared, beside its binding, by the administrator. */
+        put: operations["designateNode"];
+        post?: never;
+        /** An account's designation onto a machine taken away by the administrator, nothing revoked at the hub. */
+        delete: operations["undesignateNode"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3021,6 +3039,17 @@ export interface components {
             agent?: string | null;
             /** @description Whether the machine is one several accounts share; a binding that does not say so is the account's alone. */
             shared?: boolean;
+        };
+        /** @description A further machine an account is designated onto beside the one it is bound to, always as a shared machine. */
+        NodeDesignation: {
+            agent: string;
+            /** @description Whether the hub holds an agent of the machine's name now. */
+            attached: boolean;
+            /**
+             * Format: int64
+             * @description When the account was designated onto the machine.
+             */
+            boundAt?: number | null;
         };
         /** @description The administrator's declaration that an account's machine is shared with other accounts, or no longer shared. */
         NodeSharing: {
@@ -4350,7 +4379,7 @@ export interface components {
         UserList: {
             users: components["schemas"]["UserSummary"][];
         };
-        /** @description The machine an account is bound to and whether it is attached. */
+        /** @description The machine an account is bound to and whether it is attached, with the further machines it is designated onto. */
         UserNode: {
             agent?: string | null;
             attached: boolean;
@@ -4359,6 +4388,11 @@ export interface components {
              * @description When the account was connected to the machine, none where it was not recorded.
              */
             boundAt?: number | null;
+            /**
+             * @description The further machines the account is designated onto beside its binding, oldest first, each shared.
+             * @default []
+             */
+            designations: components["schemas"]["NodeDesignation"][];
             /** @description How the agent the hub holds is connected, while it holds one. */
             kind?: components["schemas"]["MachineKind"] | null;
             /**
@@ -9668,6 +9702,78 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, forbidden, not-found, node-taken, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    designateNode: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                user: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserNode"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, no-machine, bound, node-taken, left, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    undesignateNode: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                user: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

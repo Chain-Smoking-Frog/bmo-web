@@ -53,7 +53,7 @@ describe("the reader's own machine taken away", () => {
   test("goes, agency's record with it, and its name is revoked at the hub", async () => {
     expect(await unlinkedBy(2)).toMatchObject({ status: 200 });
     expect(machineOf(2)).toBeUndefined();
-    expect(agency.asked.filter((call) => call.method === "DELETE").map((call) => call.path)).toContain("/person-nodes/2");
+    expect(agency.asked.filter((call) => call.method === "DELETE").map((call) => call.path)).toContain("/person-nodes/2?node=Desk_A");
     expect(service.revoked).toEqual(["Desk_A"]);
   });
 

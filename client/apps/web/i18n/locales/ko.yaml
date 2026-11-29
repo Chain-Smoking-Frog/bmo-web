@@ -2050,6 +2050,8 @@ organization:
     machine_name_placeholder: 자동 이름
     machine_shared: 여러 계정이 함께 쓰는 기기
     machine_shared_help: 다른 계정도 이 기기에 연결할 수 있습니다. 계정마다 작업 공간이 따로 있습니다.
+    designations: 추가 연결된 기기
+    designation_none: 추가 연결된 기기 없음
     linux: Linux·WSL
     windows: Windows
     chosen: "{count}명 선택"
@@ -2110,6 +2112,8 @@ organization:
     rebind: 다른 기기로 연결
     unbind: 기기 연결 해제
     unbind_confirm: 연결 해제
+    designate: 추가 연결
+    undesignate: 추가 연결 해제
     share: 공유
     unshare: 공유 해제
     check: 확인하기
@@ -2159,6 +2163,9 @@ organization:
     not_found: 그 조직이나 사용자가 없습니다.
     other_company: 조직은 다른 회사로 옮길 수 없습니다.
     shared_in_use: 다른 계정이 이 기기에 함께 연결되어 있어 공유를 해제할 수 없습니다.
+    no_machine: 그 이름으로 연결된 기기가 지금 없습니다.
+    designation_bound: 이 계정이 이미 연결된 기기입니다.
+    designation_taken: 다른 계정이 혼자 쓰는 기기라 추가 연결할 수 없습니다.
     unreachable: 계정 서비스에 연결되지 않았습니다.
 org_memory:
   label:

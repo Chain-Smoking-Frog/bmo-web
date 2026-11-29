@@ -869,7 +869,7 @@ pub enum MachineKind {
   Installed,
 }
 
-/// The machine an account is bound to and whether it is attached.
+/// The machine an account is bound to and whether it is attached, with the further machines it is designated onto.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct UserNode {
@@ -890,6 +890,21 @@ pub struct UserNode {
   /// Whether the account has left.
   #[serde(default)]
   pub left: bool,
+  /// The further machines the account is designated onto beside its binding, oldest first, each shared.
+  #[serde(default)]
+  pub designations: Vec<NodeDesignation>,
+}
+
+/// A further machine an account is designated onto beside the one it is bound to, always as a shared machine.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeDesignation {
+  pub agent: String,
+  /// Whether the hub holds an agent of the machine's name now.
+  pub attached: bool,
+  /// When the account was designated onto the machine.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bound_at: Option<i64>,
 }
 
 /// The machine the administrator binds an account to.

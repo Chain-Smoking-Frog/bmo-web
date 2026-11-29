@@ -1051,7 +1051,7 @@ pub fn openapi() -> Value {
     "/users/{user}/node",
     "userNode",
     "Invitations",
-    "The machine an account is bound to, and whether the hub holds it.",
+    "The machine an account is bound to, and whether the hub holds it, with the further machines it is designated onto.",
     params: vec![string_path("user")],
     body: None,
     answers: vec![(200, json_answer::<UserNode>(&mut generator))],
@@ -1092,6 +1092,32 @@ pub fn openapi() -> Value {
     "Invitations",
     "An account bound to no machine any more, by the administrator or by the account itself.",
     params: vec![string_path("user"), owner_key(), owner_role()],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "forbidden", "not-found", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/users/{user}/nodes/{agent}",
+    "designateNode",
+    "Invitations",
+    "An account designated onto a further machine the hub holds, shared, beside its binding, by the administrator.",
+    params: vec![string_path("user"), string_path("agent"), owner_key(), owner_role()],
+    body: None,
+    answers: vec![(200, json_answer::<UserNode>(&mut generator))],
+    codes: vec!["bad-request", "forbidden", "not-found", "no-machine", "bound", "node-taken", "left", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/users/{user}/nodes/{agent}",
+    "undesignateNode",
+    "Invitations",
+    "An account's designation onto a machine taken away by the administrator, nothing revoked at the hub.",
+    params: vec![string_path("user"), string_path("agent"), owner_key(), owner_role()],
     body: None,
     answers: vec![(204, no_answer())],
     codes: vec!["bad-request", "forbidden", "not-found", "unauthorized", "not-in-force", "database", "failed"],

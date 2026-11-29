@@ -2031,6 +2031,8 @@ organization:
     machine_name_placeholder: 自动命名
     machine_shared: 多个账号共用的设备
     machine_shared_help: 其他账号也可以连接到这台设备。每个账号都有独立的工作空间。
+    designations: 追加连接的设备
+    designation_none: 没有追加连接的设备
     linux: Linux·WSL
     windows: Windows
     chosen: "已选择 {count} 人"
@@ -2093,6 +2095,8 @@ organization:
     rebind: 连接其他设备
     unbind: 断开设备连接
     unbind_confirm: 断开连接
+    designate: 追加连接
+    undesignate: 取消追加连接
     share: 共享
     unshare: 取消共享
     check: 检查
@@ -2150,6 +2154,9 @@ organization:
     not_found: 该组织或用户不存在。
     other_company: 不能将组织移到其他公司。
     shared_in_use: 还有其他账号连接在这台设备上，无法取消共享。
+    no_machine: 现在没有以该名称连接的设备。
+    designation_bound: 此账号已连接到该设备。
+    designation_taken: 该设备由其他账号单独使用，无法追加连接。
     unreachable: 无法连接到账号服务。
 org_memory:
   label:

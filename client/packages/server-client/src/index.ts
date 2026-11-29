@@ -67,6 +67,7 @@ export type InviteView = Schemas["InviteView"];
 export type Accepted = Schemas["Accepted"];
 export type Proof = Schemas["Proof"];
 export type UserNode = Schemas["UserNode"];
+export type NodeDesignation = Schemas["NodeDesignation"];
 export type MachineKind = Schemas["MachineKind"];
 export type NodeBinding = Schemas["NodeBinding"];
 export type NodeSharing = Schemas["NodeSharing"];

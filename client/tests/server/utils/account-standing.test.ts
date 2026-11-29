@@ -173,7 +173,7 @@ describe("an account made ready", () => {
 
     const set = agency.asked.filter((call) => call.method === "PUT");
 
-    expect(set.map((call) => [call.path, call.body])).toEqual([["/person-nodes/9", { node: "u9" }]]);
+    expect(set.map((call) => [call.path, call.body])).toEqual([["/person-nodes/9", { node: "u9", own: true }]]);
   });
 
   test("a node agency refuses leaves the account ready and says agency's code in the log", async () => {

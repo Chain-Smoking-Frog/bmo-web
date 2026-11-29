@@ -592,6 +592,28 @@ impl AccountClient {
     .await
   }
 
+  /// `PUT /users/{user}/nodes/{agent}`, asked as the login `key` acts for in `role`.
+  pub async fn designate_node(&self, user: &str, agent: &str, key: &str, role: &str) -> Answer<UserNode> {
+    Self::answered(
+      self
+        .send(Method::PUT, &["users", user, "nodes", agent], &serde_json::json!({}))
+        .header(OWNER_KEY, key)
+        .header(OWNER_ROLE, role),
+    )
+    .await
+  }
+
+  /// `DELETE /users/{user}/nodes/{agent}`, asked as the login `key` acts for in `role`.
+  pub async fn undesignate_node(&self, user: &str, agent: &str, key: &str, role: &str) -> Answer<()> {
+    Self::nothing(
+      self
+        .request(Method::DELETE, &["users", user, "nodes", agent])
+        .header(OWNER_KEY, key)
+        .header(OWNER_ROLE, role),
+    )
+    .await
+  }
+
   /// `POST /machines/{agent}/revoke`.
   pub async fn revoke_machine(&self, agent: &str) -> Answer<MachineRevoked> {
     Self::answered(self.send(Method::POST, &["machines", agent, "revoke"], &serde_json::json!({}))).await

@@ -16,6 +16,8 @@ export interface StandInUser {
   senders?: number[];
   // The machine the account is bound to, whether the hub holds it now, and when it was last proven.
   node?: { agent: string; shared?: boolean; attached: boolean; kind?: "desktop" | "installed"; provenAt?: number; boundAt?: number };
+  // The further machines the account is designated onto beside its binding.
+  designations?: string[];
 }
 
 export interface StandInSeed {
@@ -202,6 +204,15 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
   const done = (): Response => new Response(null, { status: 204 });
   const cookieOf = (request: Request): string | undefined => request.headers.get("cookie")?.split(";")[0]?.trim();
   const userNamed = (id: string | number): StandInUser | undefined => users.find((one) => String(one.id) === String(id));
+  // A user's machine as the service's machine read answers it: the binding and the designations beside it.
+  const nodeOf = (user: StandInUser) => ({
+    agent: user.node?.agent ?? null,
+    shared: user.node?.shared ?? false,
+    attached: user.node?.attached ?? false,
+    provenAt: user.node?.provenAt ?? null,
+    left: false,
+    designations: (user.designations ?? []).map((agent) => ({ agent, attached: hub.has(agent) }))
+  });
 
   const server = Bun.serve({
     hostname: "127.0.0.1",
@@ -338,7 +349,35 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
 
         if (user === undefined) return refused(404, "not-found", "no such user");
 
-        return json({ agent: user.node?.agent ?? null, shared: user.node?.shared ?? false, attached: user.node?.attached ?? false, kind: user.node?.kind ?? null, provenAt: user.node?.provenAt ?? null, boundAt: user.node?.boundAt ?? null, left: false });
+        return json({ ...nodeOf(user), kind: user.node?.kind ?? null, boundAt: user.node?.boundAt ?? null });
+      }
+
+      // A further machine the account is designated onto, shared, by the administrator alone, and taken off.
+      const designationRoute = path.match(/^\/users\/([^/]+)\/nodes\/([^/]+)$/);
+
+      if (designationRoute !== null) {
+        const user = userNamed(decodeURIComponent(designationRoute[1]!));
+        const agent = decodeURIComponent(designationRoute[2]!);
+
+        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "a designation is the administrator's");
+        if (user === undefined) return refused(404, "not-found", "no such user");
+
+        const designations = user.designations ?? [];
+
+        if (request.method === "PUT") {
+          if (user.node?.agent === agent) return refused(409, "bound", "the account is bound to it");
+          if (!hub.has(agent)) return refused(404, "no-machine", "the hub holds no such machine");
+          if (users.some((other) => other !== user && other.node?.agent === agent && other.node.shared !== true)) return refused(409, "node-taken", "another account holds it unshared");
+          user.designations = designations.includes(agent) ? designations : [...designations, agent];
+
+          return json(nodeOf(user));
+        }
+        if (request.method === "DELETE") {
+          if (!designations.includes(agent)) return refused(404, "not-found", "no such designation");
+          user.designations = designations.filter((one) => one !== agent);
+
+          return done();
+        }
       }
 
       // The machine an account is bound to again by the administrator alone, taken away by the administrator or by the
@@ -361,12 +400,12 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
           if (!shared && users.some((other) => other !== user && other.node?.agent === user.node?.agent)) return refused(409, "node-taken", "another account is bound to it");
           user.node = { ...user.node, shared, attached: user.node.attached || hub.has(user.node.agent) };
 
-          return json({ agent: user.node.agent, shared, attached: user.node.attached, provenAt: user.node.provenAt ?? null, left: false });
+          return json(nodeOf(user));
         }
         if (bindRoute[2] === "/proof" && request.method === "POST") {
           if (user.node !== undefined && (user.node.attached || hub.has(user.node.agent))) user.node = { ...user.node, attached: true, provenAt: Date.now() };
 
-          return json({ agent: user.node?.agent ?? null, shared: user.node?.shared ?? false, attached: user.node?.attached ?? false, provenAt: user.node?.provenAt ?? null, left: false });
+          return json(nodeOf(user));
         }
         if (bindRoute[2] === undefined && request.method === "PUT") {
           const agent = body?.agent ?? `u${user.id}-fresh`;
@@ -377,6 +416,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
           const attached = hub.has(agent);
 
           user.node = { agent, shared, attached, provenAt: attached ? Date.now() : undefined };
+          user.designations = (user.designations ?? []).filter((one) => one !== agent);
 
           return json({ agent, shared, credential: `${agent}.credential`, hubUrl: "wss://hub.invalid", install: { linux: `install ${agent}`, windows: `install.ps1 ${agent}` }, attached });
         }
@@ -394,7 +434,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       if (revokeRoute !== null && request.method === "POST") {
         const agent = decodeURIComponent(revokeRoute[1]!);
 
-        if (users.some((user) => user.node?.agent === agent)) return refused(409, "node-taken", "an account is still bound to it");
+        if (users.some((user) => user.node?.agent === agent || user.designations?.includes(agent) === true)) return refused(409, "node-taken", "an account is still bound to it");
         if (seed.refusedRevokes?.includes(agent)) return refused(502, "upstream-failed", "the hub refused the revoke");
         revoked.push(agent);
 

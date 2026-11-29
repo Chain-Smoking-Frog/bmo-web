@@ -1,24 +1,36 @@
-import { proveNode, rebindNode, revokeMachine, unbindNode, userNode } from "./account-service";
+import { designateNode, proveNode, rebindNode, revokeMachine, unbindNode, userNode } from "./account-service";
 import { agency, agencyCall } from "./agency";
 
 import type { ProfileCaller } from "./account-service";
-import type { UserNode } from "@web/server-client";
+import type { Rebound, UserNode } from "@web/server-client";
 
-// Agency's record of the node an account's runs stand on (agency's `docs/person-nodes.md`, 「Which node is a
-// person's」; docs/accounts.md, 「Invitations and a person's machine」): set to the machine the account is bound to
-// once the hub holds it, and taken away as the account is bound to none.
+// Agency's records of the nodes an account's runs stand on (agency's `docs/person-nodes.md`, 「Which node is a
+// person's」; docs/accounts.md, 「Invitations and a person's machine」): one a machine, the one the account is bound to
+// set once the hub holds it, its own where it is not shared, and each designation beside it set shared; each taken
+// away alone as the account leaves that machine.
 
 // Agency's codes on its person-node routes, each with the pack's key for its sentence.
 const PERSON_NODE_CODES = { "not-a-hub-node": "organization.error.not_a_hub_node", "node-taken": "organization.error.agency_node_taken" };
 
 /**
- * The machine set as the node the account's runs stand on, said to be shared where the administrator bound it so; a
- * refusal carries agency's code in its `data`.
+ * The machine the account is bound to set as a node its runs stand on: agency's own machine of the account where the
+ * administrator did not bind it shared, and a shared record of it where he did; a refusal carries agency's code in its
+ * `data`.
  */
 export async function setPersonNode(user: number | string, machine: string, shared = false): Promise<void> {
-  // `shared` goes only where it is true, so a record of the account's own machine reads as it always has. The vendored
-  // agency client's body type does not name the field yet, so the body is built apart from the call.
-  const body: { node: string; shared?: boolean } = shared ? { node: machine, shared } : { node: machine };
+  await putRecord(user, shared ? { node: machine, shared } : { node: machine, own: true });
+}
+
+/** A machine the account is designated onto set as a further node it stands on, shared and not its own. */
+export async function setDesignation(user: number | string, machine: string): Promise<void> {
+  await putRecord(user, { node: machine, shared: true });
+}
+
+// One record set beside the account's others. The vendored agency client's body type names neither `own` nor
+// `shared` as agency's `docs/api.md` states them (docs/boundary.md, 「Gaps the console meets」), so the body is built
+// apart from the call.
+async function putRecord(user: number | string, record: { node: string; shared?: boolean; own?: boolean }): Promise<void> {
+  const body: { node: string } = record;
 
   await agencyCall(agency().PUT("/person-nodes/{ownerAccount}", { params: { path: { ownerAccount: String(user) } }, body }), {
     codes: PERSON_NODE_CODES
@@ -102,17 +114,16 @@ export async function standPersonNode(user: number | string): Promise<void> {
 }
 
 /**
- * Whether agency's record names `machine` as the account's node: false while a set is being asked again or the record
- * names another or none, null where agency cannot be read or its list does not reach the account.
+ * Whether one of agency's records of the account names `machine`: false while a set is being asked again or none
+ * does, null where agency cannot be read or its list does not reach the account's records.
  */
 export async function nodeSettled(user: number | string, machine: string): Promise<boolean | null> {
   if (nodeRetrying(user)) return false;
 
   try {
     const list = await agencyCall(agency().GET("/person-nodes"));
-    const record = list.items.find((one) => one.ownerAccount === String(user));
 
-    if (record !== undefined) return record.node === machine;
+    if (list.items.some((one) => one.ownerAccount === String(user) && one.node === machine)) return true;
 
     return list.more ? null : false;
   } catch {
@@ -120,13 +131,32 @@ export async function nodeSettled(user: number | string, machine: string): Promi
   }
 }
 
-/** The account's node taken away; an account agency holds no record of has nothing to take. */
-export async function dropPersonNode(user: number | string): Promise<void> {
+/**
+ * Agency's record of the account on `machine` taken away, its records of other machines standing; a record agency
+ * does not hold has nothing to take. The vendored agency client names no query on the route (docs/boundary.md,
+ * 「Gaps the console meets」), so the query is handed over apart from its types.
+ */
+export async function dropPersonNode(user: number | string, machine: string): Promise<void> {
+  const params = { path: { ownerAccount: String(user) }, query: { node: machine } } as { path: { ownerAccount: string } };
+
   try {
-    await agencyCall(agency().DELETE("/person-nodes/{ownerAccount}", { params: { path: { ownerAccount: String(user) } } }));
+    await agencyCall(agency().DELETE("/person-nodes/{ownerAccount}", { params }));
   } catch (error) {
     if ((error as { data?: { code?: string | null } }).data?.code !== "not-found") throw error;
   }
+}
+
+/**
+ * The machine an account was bound to before a rebinding taken from agency's records, unless a designation keeps the
+ * account on it; a refusal goes to the log, since the binding has moved whatever agency answers.
+ */
+export async function leaveFormerMachine(user: string, before: UserNode, after: UserNode | Rebound): Promise<void> {
+  const former = before.agent;
+
+  if (typeof former !== "string" || former === after.agent) return;
+  if ((await userNode(user)).designations.some((one) => one.agent === former)) return;
+
+  await dropPersonNode(user, former).catch((error: unknown) => console.error(`account ${user}: its former node ${former} could not be taken away: ${String(error)}`));
 }
 
 /**
@@ -147,12 +177,12 @@ export async function settleMachine(user: number | string): Promise<UserNode> {
  * then agency's, asked by `follow`; and where agency refuses, the binding is put back as it stood before the change,
  * so a refused change leaves nothing behind in either unit. The refusal is answered as agency said it.
  */
-export async function heldTogether<T>(user: string, caller: ProfileCaller, change: () => Promise<T>, follow: (changed: T) => Promise<void>): Promise<T> {
+export async function heldTogether<T>(user: string, caller: ProfileCaller, change: () => Promise<T>, follow: (changed: T, before: UserNode) => Promise<void>): Promise<T> {
   const before = await userNode(user);
   const changed = await change();
 
   try {
-    await follow(changed);
+    await follow(changed, before);
   } catch (refusal) {
     await putBack(user, before, caller).catch((error: unknown) => console.error(`account ${user}: its binding could not be put back: ${String(error)}`));
     throw refusal;
@@ -161,12 +191,19 @@ export async function heldTogether<T>(user: string, caller: ProfileCaller, chang
   return changed;
 }
 
-// The binding as it stood: the same machine with the same declaration, or none.
+// The binding as it stood: the same machine with the same declaration, or none, and a designation the change turned
+// into the binding made a designation again.
 async function putBack(user: string, before: UserNode, caller: ProfileCaller): Promise<void> {
   if (typeof before.agent === "string") {
     await rebindNode(user, before.agent, before.shared, caller);
   } else {
     await unbindNode(user, caller);
+  }
+
+  const standing = new Set((await userNode(user)).designations.map((one) => one.agent));
+
+  for (const designation of before.designations) {
+    if (!standing.has(designation.agent)) await designateNode(user, designation.agent, caller);
   }
 }
 
@@ -182,7 +219,7 @@ export async function unlinkMachine(user: string, caller: ProfileCaller): Promis
   const machine = await userNode(user);
   const held = typeof machine.agent === "string" && machine.attached ? machine.agent : null;
 
-  await dropPersonNode(user);
+  if (typeof machine.agent === "string") await dropPersonNode(user, machine.agent);
   try {
     await unbindNode(user, caller);
   } catch (refusal) {

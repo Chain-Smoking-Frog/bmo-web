@@ -2,8 +2,9 @@
   <!-- A person's machine (docs/web.md, 「System and organisation」, its chart; docs/accounts.md, 「Invitations and a person's
        machine」): the one their account is bound to, bound to another — the one named, or a fresh name — with its
        installs until it attaches, declared shared where it stands so other accounts may be bound to it too, or taken
-       away. The chart and the people tab open the same dialog. -->
-  <SettingsDialog v-model:open="open" :title="props.user === null ? '' : $t('organization.label.machine', { name: props.name })" :dirty="false">
+       away; and the further machines the account is designated onto beside it, each taken off, and one added by its
+       name. The chart and the people tab open the same dialog. -->
+  <SettingsDialog v-model:open="open" :title="props.user === null ? '' : $t('organization.label.machine', { name: props.name })" :dirty="dirty">
     <div class="flex flex-col gap-4">
       <ContentSkeleton v-if="machine === null && machineFailure === ''" :rows="1" :label="$t('organization.status.loading')">
         <SkeletonLine width="w-1/2" />
@@ -40,6 +41,40 @@
             </div>
           </div>
         </div>
+
+        <section v-if="machine !== null" class="flex flex-col gap-2" :aria-label="$t('organization.label.designations')" data-designations>
+          <h3 class="text-sm font-medium">{{ $t("organization.label.designations") }}</h3>
+          <ul v-if="machine.designations.length > 0" class="flex flex-col gap-1">
+            <li v-for="designation in machine.designations" :key="designation.agent" class="flex items-center gap-2" data-designation>
+              <code class="min-w-0 truncate text-sm">{{ designation.agent }}</code>
+              <UBadge :color="designation.attached ? 'success' : 'warning'" variant="subtle" :label="designation.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
+              <span class="flex-1" aria-hidden="true" />
+              <IconButton
+                icon="i-material-symbols-link-off"
+                :label="$t('organization.action.undesignate')"
+                :loading="machineBusy === `undesignate:${designation.agent}`"
+                :disabled="machineBusy !== null"
+                data-designation-remove
+                @click="void undesignate(designation.agent)"
+              />
+            </li>
+          </ul>
+          <p v-else class="text-sm text-muted">{{ $t("organization.label.designation_none") }}</p>
+          <div class="flex items-end gap-2">
+            <UFormField :label="$t('organization.label.machine_name')" class="min-w-0 flex-1">
+              <UInput v-model="designationName" class="w-full" data-designation-name @keydown.enter.prevent="void designate()" />
+            </UFormField>
+            <UButton
+              color="neutral"
+              variant="subtle"
+              :label="$t('organization.action.designate')"
+              :loading="machineBusy === 'designate'"
+              :disabled="machineBusy !== null || designationName.trim() === ''"
+              data-designation-add
+              @click="void designate()"
+            />
+          </div>
+        </section>
 
         <UAlert v-if="machineFailure !== ''" color="error" variant="subtle" :description="machineFailure" />
       </template>
@@ -129,7 +164,9 @@ const machineName = ref("");
 const machineShared = ref(false);
 const rebound = ref<Rebound | null>(null);
 const machineFailure = ref("");
-const machineBusy = ref<"bind" | "unbind" | "check" | "share" | null>(null);
+const machineBusy = ref<"bind" | "unbind" | "check" | "share" | "designate" | `undesignate:${string}` | null>(null);
+// The name of the further machine to designate the account onto.
+const designationName = ref("");
 const copied = ref<string | null>(null);
 // Whether the foot stands as the question of taking the machine away, and the buttons the keyboard's place moves among.
 const asking = ref(false);
@@ -138,6 +175,8 @@ const cancelButton = useTemplateRef<{ $el: HTMLElement }>("cancelButton");
 const bindButton = useTemplateRef<{ $el: HTMLElement }>("bindButton");
 let machineTimer: ReturnType<typeof setInterval> | undefined;
 
+// A name typed or the shared switch thrown and not yet sent asks before the dialog closes; taken back, it asks nothing.
+const dirty = computed(() => machineName.value.trim() !== "" || machineShared.value || designationName.value.trim() !== "");
 const bound = computed(() => typeof machine.value?.agent === "string");
 const waiting = computed(() => bound.value && machine.value?.attached === false);
 const installs = computed(() =>
@@ -151,6 +190,10 @@ const installs = computed(() =>
 
 function machinePath(): string {
   return `/api/organization/users/${encodeURIComponent(props.user ?? "")}/node`;
+}
+
+function designationsPath(): string {
+  return `/api/organization/users/${encodeURIComponent(props.user ?? "")}/nodes`;
 }
 
 function stopWatching(): void {
@@ -177,6 +220,7 @@ watch(
     machine.value = null;
     machineName.value = "";
     machineShared.value = false;
+    designationName.value = "";
     rebound.value = null;
     machineFailure.value = "";
     asking.value = false;
@@ -238,6 +282,39 @@ async function share(): Promise<void> {
   } finally {
     machineBusy.value = null;
   }
+}
+
+// The account designated onto the machine named, shared, beside its own; agency's record follows at once.
+async function designate(): Promise<void> {
+  const name = designationName.value.trim();
+
+  if (name === "" || machineBusy.value !== null) return;
+  machineBusy.value = "designate";
+  machineFailure.value = "";
+  try {
+    machine.value = await $fetch<UserNode>(`${designationsPath()}/${encodeURIComponent(name)}`, { method: "PUT" });
+    designationName.value = "";
+    emit("changed");
+  } catch (error) {
+    machineFailure.value = failureText(error, t("organization.error.failed"));
+  } finally {
+    machineBusy.value = null;
+  }
+}
+
+// A designation taken away at once, agency's record with it.
+async function undesignate(agent: string): Promise<void> {
+  machineBusy.value = `undesignate:${agent}`;
+  machineFailure.value = "";
+  try {
+    await $fetch(`${designationsPath()}/${encodeURIComponent(agent)}`, { method: "DELETE" });
+    emit("changed");
+  } catch (error) {
+    machineFailure.value = failureText(error, t("organization.error.failed"));
+  } finally {
+    machineBusy.value = null;
+  }
+  await readMachine();
 }
 
 // What taking the machine away does: the person's BMO and agents leave it, and, where it is sent a leave, how its

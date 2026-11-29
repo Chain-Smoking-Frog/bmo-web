@@ -131,8 +131,8 @@ async fn seed(scratch: Scratch) -> Scratch {
     .await;
   scratch
     .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent", "shared", "proven_at")
-         VALUES ($1::bigint, 'machine-a', true, 2000)"#,
+      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "shared", "proven_at")
+         VALUES ($1::bigint, 'machine-a', true, true, 2000)"#,
       vec![bound.into()],
     )
     .await;

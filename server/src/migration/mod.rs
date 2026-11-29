@@ -1,5 +1,5 @@
 //! The service's migrations (docs/accounts.md, 「The tables」): the 1.0.0 baseline, which makes the whole schema,
-//! sumida's tables among it, run by sea-orm's migrator, which keeps the versions it ran in its own table. sumida
+//! sumida's tables among it, and the migrations after it, run by sea-orm's migrator, which keeps the versions it ran in its own table. sumida
 //! runs no migrations of its own on this database; its boards and files stay unmade, and its rules over them read
 //! as absent. Every place that migrates goes through `up`.
 
@@ -9,6 +9,7 @@ use sea_orm_migration::sea_orm::{
 };
 
 pub mod m20261201_000001_baseline;
+pub mod m20261201_000004_user_nodes_many;
 mod secret_kind_seeds;
 
 /// The table the migrator keeps its record in, which is no part of the service's shape.
@@ -19,6 +20,10 @@ pub const BASELINE: &str = m20261201_000001_baseline::NAME;
 
 /// The migrations the baseline has taken in, which a record may name beside it.
 pub const FOLDED: [&str; 2] = ["m20261201_000002_no_room_grants", "m20261201_000003_no_object_kinds"];
+
+/// The migrations after the baseline, in the order they run, each with its way up as SQL.
+pub const LATER: [(&str, &str); 1] =
+  [(m20261201_000004_user_nodes_many::NAME, m20261201_000004_user_nodes_many::UP)];
 
 /// What the baseline no longer makes, taken from an install that still holds it.
 const FOLD: &str = include_str!("folded.sql");
@@ -65,7 +70,10 @@ pub struct Migrator;
 #[async_trait::async_trait]
 impl MigratorTrait for Migrator {
   fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-    vec![Box::new(m20261201_000001_baseline::Migration)]
+    vec![
+      Box::new(m20261201_000001_baseline::Migration),
+      Box::new(m20261201_000004_user_nodes_many::Migration),
+    ]
   }
 }
 
@@ -92,10 +100,10 @@ pub async fn up(db: &DatabaseConnection) -> Result<(), DbErr> {
 }
 
 /// A record naming every migration of the last release before 1.0.0 and nothing else, or the baseline beside
-/// migrations it has taken in, rewritten to name the baseline alone in one transaction, with what the baseline no
-/// longer makes taken away and every other table and row left as it is; one naming only part of the last
-/// release's migrations refused with the last of them it holds. A database with no record, an empty one, or one
-/// naming the baseline alone is left to the migrator.
+/// migrations it has taken in, rewritten to name the baseline alone in one transaction, the migrations after the
+/// baseline it ran kept, with what the baseline no longer makes taken away and every other table and row left as it
+/// is; one naming only part of the last release's migrations refused with the last of them it holds. A database
+/// with no record, an empty one, or one naming the baseline and no migration it took in is left to the migrator.
 async fn adopt(db: &DatabaseConnection) -> Result<(), DbErr> {
   let tx = db.begin().await?;
   let statement = |sql: String, values: Vec<sea_orm::Value>| {
@@ -125,9 +133,12 @@ async fn adopt(db: &DatabaseConnection) -> Result<(), DbErr> {
     .map(|row| row.try_get::<String>("", "version"))
     .collect::<Result<Vec<_>, _>>()?;
 
+  let later = |version: &str| LATER.iter().any(|(name, _)| *name == version);
   let folded = held.iter().any(|version| version == BASELINE)
-    && held.len() > 1
-    && held.iter().all(|version| version == BASELINE || FOLDED.contains(&version.as_str()));
+    && held.iter().any(|version| FOLDED.contains(&version.as_str()))
+    && held
+      .iter()
+      .all(|version| version == BASELINE || FOLDED.contains(&version.as_str()) || later(version));
   let before = !held.is_empty() && held.iter().all(|version| BEFORE.contains(&version.as_str()));
 
   if !folded && !before {
@@ -150,11 +161,13 @@ async fn adopt(db: &DatabaseConnection) -> Result<(), DbErr> {
   tx.execute_unprepared(FOLD).await?;
 
   if folded {
-    tx.execute(statement(
-      format!(r#"DELETE FROM "{MIGRATIONS_TABLE}" WHERE "version" <> $1"#),
-      vec![BASELINE.into()],
-    ))
-    .await?;
+    for version in FOLDED {
+      tx.execute(statement(
+        format!(r#"DELETE FROM "{MIGRATIONS_TABLE}" WHERE "version" = $1"#),
+        vec![version.into()],
+      ))
+      .await?;
+    }
   } else {
     tx.execute_unprepared(&format!(r#"DELETE FROM "{MIGRATIONS_TABLE}""#)).await?;
     tx.execute(statement(

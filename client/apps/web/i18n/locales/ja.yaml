@@ -2031,6 +2031,8 @@ organization:
     machine_name_placeholder: 自動命名
     machine_shared: 複数のアカウントで共用するデバイス
     machine_shared_help: 他のアカウントもこのデバイスに接続できます。作業スペースはアカウントごとに分かれています。
+    designations: 追加接続されたデバイス
+    designation_none: 追加接続されたデバイスなし
     linux: Linux·WSL
     windows: Windows
     chosen: "{count}人を選択"
@@ -2093,6 +2095,8 @@ organization:
     rebind: 別のデバイスに接続
     unbind: デバイス接続を解除
     unbind_confirm: 接続解除
+    designate: 追加接続
+    undesignate: 追加接続を解除
     share: 共有
     unshare: 共有を解除
     check: 確認する
@@ -2150,6 +2154,9 @@ organization:
     not_found: その組織またはユーザーは存在しません。
     other_company: 組織を別の会社に移動することはできません。
     shared_in_use: 別のアカウントもこのデバイスに接続しているため、共有を解除できません。
+    no_machine: その名前で接続されているデバイスは今ありません。
+    designation_bound: このアカウントはすでにそのデバイスに接続されています。
+    designation_taken: 別のアカウントが単独で使うデバイスのため、追加接続できません。
     unreachable: アカウントサービスに接続できませんでした。
 org_memory:
   label:

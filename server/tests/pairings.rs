@@ -70,7 +70,7 @@ async fn stood() -> Stood {
 
   scratch
     .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent") VALUES ($1::bigint, $2)"#,
+      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound") VALUES ($1::bigint, $2, true)"#,
       vec![bound.into(), format!("u{bound}").into()],
     )
     .await;

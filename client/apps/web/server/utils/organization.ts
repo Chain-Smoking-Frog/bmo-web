@@ -35,6 +35,14 @@ export const MACHINE_CODES: Readonly<Record<string, string>> = {
 /** The codes of a machine declared shared or no longer shared, over the machine's own. */
 export const SHARING_CODES: Readonly<Record<string, string>> = { ...MACHINE_CODES, "node-taken": "organization.error.shared_in_use" };
 
+/** The codes of a designation onto a further machine, over the machine's own. */
+export const DESIGNATION_CODES: Readonly<Record<string, string>> = {
+  ...MACHINE_CODES,
+  "no-machine": "organization.error.no_machine",
+  bound: "organization.error.designation_bound",
+  "node-taken": "organization.error.designation_taken"
+};
+
 /** The codes of a move of several people (docs/boundary.md, 「Organisation units」), over the section's own. */
 export const MOVE_CODES: Readonly<Record<string, string>> = {
   left: "organization.error.move_left",

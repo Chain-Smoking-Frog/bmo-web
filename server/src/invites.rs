@@ -11,7 +11,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
 use bmo_web_client::{
   AcceptAsk, Accepted, HistoryChange, Installs, Invite, InviteAsk, InviteUnit, InviteUnits, InviteView,
-  Invites, OWNER_KEY, OWNER_ROLE, Proof, UnitRef, UserNode,
+  Invites, NodeDesignation, OWNER_KEY, OWNER_ROLE, Proof, UnitRef, UserNode,
 };
 use rand::RngCore;
 use sea_orm::{ConnectionTrait, TransactionTrait};
@@ -245,7 +245,7 @@ pub async fn accept<C: ConnectionTrait + TransactionTrait>(
 
   run(
     &txn,
-    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound_at") VALUES ($1::bigint, $2, $3)"#,
+    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "bound_at") VALUES ($1::bigint, $2, true, $3)"#,
     vec![user.into(), agent.clone().into(), now_ms().into()],
   )
   .await?;
@@ -268,15 +268,17 @@ pub async fn accept<C: ConnectionTrait + TransactionTrait>(
   })
 }
 
-/// The machine an account is bound to, whether the hub holds it, and when it was last proven.
+/// The machine an account is bound to, whether the hub holds it, and when it was last proven, with the further
+/// machines it is designated onto. Where `nodes` is none, no machine reads as attached.
 pub async fn node_of<C: ConnectionTrait>(
   db: &C,
   nodes: Option<&Nodes>,
   user: i32,
 ) -> Result<UserNode, Refusal> {
-  let row = one(
+  let rows = all(
     db,
-    r#"SELECT "agent", "shared", "proven_at", "bound_at" FROM "user_nodes" WHERE "user_id" = $1::bigint"#,
+    r#"SELECT "agent", "bound", "shared", "proven_at", "bound_at" FROM "user_nodes" WHERE "user_id" = $1::bigint
+       ORDER BY "bound_at" NULLS FIRST, "agent""#,
     vec![user.into()],
   )
   .await?;
@@ -287,32 +289,44 @@ pub async fn node_of<C: ConnectionTrait>(
   )
   .await?
   .is_some();
-  let Some(row) = row else {
-    return Ok(UserNode {
-      agent: None,
-      shared: false,
-      attached: false,
-      kind: None,
-      proven_at: None,
-      bound_at: None,
-      left,
-    });
+  let held = match nodes {
+    Some(nodes) if !rows.is_empty() => Some(nodes.hub.attached().await?),
+    _ => None,
   };
-  let agent: String = row.try_get("", "agent")?;
-  let kind = match nodes {
-    Some(nodes) => attached_named(&nodes.hub.attached().await?, &agent).map(AttachedAgent::kind),
-    None => None,
+  let kind_of =
+    |agent: &str| held.as_ref().and_then(|held| attached_named(held, agent)).map(AttachedAgent::kind);
+  let mut node = UserNode {
+    agent: None,
+    shared: false,
+    attached: false,
+    kind: None,
+    proven_at: None,
+    bound_at: None,
+    left,
+    designations: Vec::new(),
   };
 
-  Ok(UserNode {
-    agent: Some(agent),
-    shared: row.try_get("", "shared")?,
-    attached: kind.is_some(),
-    kind,
-    proven_at: row.try_get("", "proven_at")?,
-    bound_at: row.try_get("", "bound_at")?,
-    left,
-  })
+  for row in &rows {
+    let agent: String = row.try_get("", "agent")?;
+    let kind = kind_of(&agent);
+
+    if row.try_get("", "bound")? {
+      node.shared = row.try_get("", "shared")?;
+      node.attached = kind.is_some();
+      node.kind = kind;
+      node.proven_at = row.try_get("", "proven_at")?;
+      node.bound_at = row.try_get("", "bound_at")?;
+      node.agent = Some(agent);
+    } else {
+      node.designations.push(NodeDesignation {
+        agent,
+        attached: kind.is_some(),
+        bound_at: row.try_get("", "bound_at")?,
+      });
+    }
+  }
+
+  Ok(node)
 }
 
 /// The account an invitation made, while it waits for its machine: the invitation accepted and the account not yet
@@ -371,7 +385,7 @@ pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, token: &str) -> Re
   .await?;
   run(
     db,
-    r#"UPDATE "user_nodes" SET "proven_at" = $1 WHERE "user_id" = $2::bigint"#,
+    r#"UPDATE "user_nodes" SET "proven_at" = $1 WHERE "user_id" = $2::bigint AND "bound""#,
     vec![now_ms().into(), user.into()],
   )
   .await?;

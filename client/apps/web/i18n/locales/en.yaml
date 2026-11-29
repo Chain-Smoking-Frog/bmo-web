@@ -2027,6 +2027,8 @@ organization:
     machine_name_placeholder: Automatic name
     machine_shared: Machine shared by several accounts
     machine_shared_help: Other accounts can also connect to this machine. Each account has its own workspace.
+    designations: Also connected
+    designation_none: No other machine
     linux: Linux·WSL
     windows: Windows
     chosen: "{count} selected"
@@ -2087,6 +2089,8 @@ organization:
     rebind: Connect another machine
     unbind: Disconnect machine
     unbind_confirm: Disconnect
+    designate: Also connect
+    undesignate: Remove connection
     share: Share
     unshare: Stop sharing
     check: Check
@@ -2136,6 +2140,9 @@ organization:
     not_found: "That organization or user doesn't exist."
     other_company: "An organization can't be moved to another company."
     shared_in_use: "Another account is connected to this machine too, so sharing can't be stopped."
+    no_machine: No machine of that name is connected right now.
+    designation_bound: This account is already connected to that machine.
+    designation_taken: "Another account uses that machine alone, so it can't be added."
     unreachable: "Couldn't reach the account service."
 org_memory:
   label:

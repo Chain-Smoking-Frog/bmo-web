@@ -1191,6 +1191,28 @@ export async function shareNode(user: UserId, shared: boolean, caller: ProfileCa
   return answered(reply);
 }
 
+/** The account designated onto a further machine the hub holds, shared, beside its binding, by the administrator. */
+export async function designateNode(user: UserId, agent: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<UserNode> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.PUT("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+  );
+
+  return answered(reply);
+}
+
+/** The account's designation onto a machine taken away by the administrator. */
+export async function undesignateNode(user: UserId, agent: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.DELETE("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+  );
+
+  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
+}
+
 /** The account's machine as the hub holds it now, recorded as proven where it does. */
 export async function proveNode(id: UserId | number, options: ServiceOptions = {}): Promise<UserNode> {
   const client = clientOf(options);

@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use crate::support::{Blank, Rooms, names, ready};
 
-use bmo_web_server::migration::{BASELINE, BEFORE, FOLDED, MIGRATIONS_TABLE, Migrator, up};
+use bmo_web_server::migration::{BASELINE, BEFORE, FOLDED, LATER, MIGRATIONS_TABLE, Migrator, up};
 use bmo_web_server::routes::stand;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbBackend, Statement};
 use sea_orm_migration::MigratorTrait;
@@ -57,6 +57,22 @@ async fn recorded(db: &DatabaseConnection) -> Vec<String> {
 async fn laid(db: &DatabaseConnection) {
   db.execute_unprepared(SCHEMA).await.unwrap();
   record_table(db).await;
+}
+
+// The baseline and every migration after it laid by hand, as a blank database migrated stands.
+async fn laid_whole(db: &DatabaseConnection) {
+  laid(db).await;
+  for (_, way_up) in LATER {
+    db.execute_unprepared(way_up).await.unwrap();
+  }
+}
+
+// What a migrated database's record names: the baseline and every migration after it.
+fn whole_record() -> Vec<String> {
+  std::iter::once(BASELINE)
+    .chain(LATER.iter().map(|(name, _)| *name))
+    .map(str::to_owned)
+    .collect()
 }
 
 // The record table, as the migrator makes it, standing where a laid schema has none.
@@ -167,10 +183,10 @@ async fn a_blank_database_gets_the_baseline_whole_with_the_rows_it_starts_with()
   let by_hand = Blank::new().await;
 
   up(&migrated.db).await.unwrap();
-  laid(&by_hand.db).await;
+  laid_whole(&by_hand.db).await;
 
   assert_eq!(shape(&migrated.db).await, shape(&by_hand.db).await);
-  assert_eq!(recorded(&migrated.db).await, [BASELINE]);
+  assert_eq!(recorded(&migrated.db).await, whole_record());
   assert_eq!(
     count(&migrated.db, "SELECT COUNT(*) FROM pg_tables WHERE tablename = 'grant_words'").await,
     "0"
@@ -214,14 +230,14 @@ async fn an_install_at_the_last_release_before_the_baseline_is_taken_as_the_base
   let before = shape(&migrated.db).await;
 
   up(&blank.db).await.unwrap();
-  assert_eq!(recorded(&blank.db).await, [BASELINE]);
+  assert_eq!(recorded(&blank.db).await, whole_record());
   assert_eq!(shape(&blank.db).await, before);
   assert_eq!(texts(&blank.db, r#"SELECT COUNT(*)::text FROM "secret_kinds""#).await, ["0"]);
   kept_its_own_and_lost_the_unmade(&blank.db).await;
 
   // A second start finds the baseline recorded and changes nothing.
   up(&blank.db).await.unwrap();
-  assert_eq!(recorded(&blank.db).await, [BASELINE]);
+  assert_eq!(recorded(&blank.db).await, whole_record());
   assert_eq!(shape(&blank.db).await, before);
 
   // The service stands on it.
@@ -245,15 +261,41 @@ async fn an_install_recording_the_migrations_the_baseline_took_in_is_taken_as_th
     installed_with(&blank, &versions).await;
     up(&blank.db).await.unwrap();
 
-    assert_eq!(recorded(&blank.db).await, [BASELINE], "{ran:?}");
+    assert_eq!(recorded(&blank.db).await, whole_record(), "{ran:?}");
     assert_eq!(
-      texts(&blank.db, &format!(r#"SELECT "applied_at"::text FROM "{MIGRATIONS_TABLE}""#)).await,
+      texts(
+        &blank.db,
+        &format!(r#"SELECT "applied_at"::text FROM "{MIGRATIONS_TABLE}" WHERE "version" = '{BASELINE}'"#)
+      )
+      .await,
       ["1"],
       "{ran:?}"
     );
     assert_eq!(shape(&blank.db).await, before, "{ran:?}");
     kept_its_own_and_lost_the_unmade(&blank.db).await;
   }
+}
+
+#[tokio::test]
+async fn every_machine_an_account_was_bound_to_before_many_machines_stands_as_its_binding() {
+  let blank = Blank::new().await;
+
+  installed_with(&blank, &[BASELINE]).await;
+  blank
+    .db
+    .execute_unprepared(
+      // The row alone is what the migration reads, so the account it names is not made.
+      r#"ALTER TABLE "user_nodes" DROP CONSTRAINT "user_nodes_user_id_fkey";
+         INSERT INTO "user_nodes" ("user_id", "agent", "shared") VALUES (7, 'pc-a', false)"#,
+    )
+    .await
+    .unwrap();
+  up(&blank.db).await.unwrap();
+
+  assert_eq!(
+    texts(&blank.db, r#"SELECT "agent" || ' ' || "bound"::text FROM "user_nodes""#).await,
+    ["pc-a true"]
+  );
 }
 
 #[tokio::test]

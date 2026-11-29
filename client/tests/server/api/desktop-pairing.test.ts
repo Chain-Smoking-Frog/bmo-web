@@ -166,7 +166,7 @@ describe("the desktop app's pairing", () => {
     service.hub.add("u2");
 
     expect((await asked(prove, {})).answer).toMatchObject({ agent: "u2", attached: true });
-    expect(agency.asked.map((call) => [call.method, call.path, call.body])).toEqual([["PUT", "/person-nodes/2", { node: "u2" }]]);
+    expect(agency.asked.map((call) => [call.method, call.path, call.body])).toEqual([["PUT", "/person-nodes/2", { node: "u2", own: true }]]);
   });
 
   test("reads the reader's own machine as the service answers it, and records no proof", async () => {
@@ -184,7 +184,7 @@ describe("the desktop app's pairing", () => {
     records = [];
     expect((await asked(ownMachine, {})).answer).toMatchObject({ agent: "u4", nodeSettled: false });
     for (let waited = 0; !agency.asked.some((call) => call.method === "PUT") && waited < 1_000; waited += 5) await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(agency.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body])).toEqual([["/person-nodes/4", { node: "u4" }]]);
+    expect(agency.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body])).toEqual([["/person-nodes/4", { node: "u4", own: true }]]);
 
     // A reader connected to no machine reads none.
     reader = 5;

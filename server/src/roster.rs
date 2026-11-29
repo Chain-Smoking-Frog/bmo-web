@@ -107,7 +107,7 @@ const FROM: &str = r#"
   LEFT JOIN "user_roles" ur ON ur."user_id" = u."id"
   LEFT JOIN "company_roles" r ON r."id" = ur."role_id"
   LEFT JOIN "user_departures" d ON d."user_id" = u."id"
-  LEFT JOIN "user_nodes" n ON n."user_id" = u."id"
+  LEFT JOIN "user_nodes" n ON n."user_id" = u."id" AND n."bound"
   LEFT JOIN "user_sign_ins" s ON s."user_id" = u."id"
 "#;
 

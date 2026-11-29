@@ -13,6 +13,9 @@ import type { Browser, Locator, Page } from "playwright-core";
 // the way through takes the machine away in one call. Each is read at a desk's width and a phone's, with nothing
 // wider than the window.
 //
+// The further machines the account is designated onto stand under it: one added by its name from a field stretched
+// across its row with its add button at the row's right end, its label on one line, and each taken off by its own icon button.
+//
 // It drives the console tests/support/browser-console.ts stands up, signed in as its administrator; the machine is
 // answered in the browser, so no machine hub is asked. The suite stands up no console, so there it skips.
 
@@ -77,13 +80,13 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
 
       try {
-        let machine: Record<string, unknown> = { agent: MACHINE, attached: true, kind: "desktop", left: false, shared: false };
+        let machine: Record<string, unknown> = { agent: MACHINE, attached: true, kind: "desktop", left: false, shared: false, designations: [] };
         let removals = 0;
 
         await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/node$`), async (route) => {
           if (route.request().method() === "DELETE") {
             removals += 1;
-            machine = { agent: null, attached: false, left: false, shared: false };
+            machine = { agent: null, attached: false, left: false, shared: false, designations: [] };
 
             return await route.fulfill({ status: 204 });
           }
@@ -145,6 +148,98 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         expect(removals).toBe(1);
         expect(await press.count()).toBe(0);
         expect(await focusOf(dialog.getByRole("button", { name: wording("organization.action.bind"), exact: true }))).toEqual({ focused: true, ring: false });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+  }
+
+  for (const width of [1280, 360] as const) {
+    test(`a further machine is designated by its name and taken off by its own button, at ${width}px`, async () => {
+      const context = await browser!.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+      const at = cookie.indexOf("=");
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+      try {
+        const designations: { agent: string; attached: boolean }[] = [];
+        const machine = () => ({ agent: MACHINE, attached: true, kind: "desktop", left: false, shared: false, designations });
+        const asks: string[] = [];
+
+        await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/node$`), (route) => route.fulfill({ json: machine() }));
+        await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/nodes/[^/]+$`), async (route) => {
+          const agent = decodeURIComponent(new URL(route.request().url()).pathname.split("/").pop()!);
+
+          asks.push(`${route.request().method()} ${agent}`);
+          if (route.request().method() === "DELETE") {
+            designations.splice(designations.findIndex((one) => one.agent === agent), 1);
+
+            return await route.fulfill({ status: 204 });
+          }
+          designations.push({ agent, attached: true });
+
+          return await route.fulfill({ json: machine() });
+        });
+
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/organization?unit=${unit}`, { waitUntil: "load" });
+        await standing(page);
+        await page.locator(`[data-member-row="${user}"] [data-member-marks] button`).first().click();
+
+        const dialog = page.getByRole("dialog");
+        const section = dialog.locator("[data-designations]");
+        const field = section.locator("[data-designation-name]");
+        const add = section.locator("[data-designation-add]");
+
+        await section.getByText(wording("organization.label.designation_none"), { exact: true }).waitFor({ timeout: 20_000 });
+        expect(await add.isDisabled()).toBe(true);
+
+        await field.fill("desk-team");
+        await add.click();
+        await section.locator("[data-designation]").getByText("desk-team", { exact: true }).waitFor();
+        expect(asks).toEqual(["PUT desk-team"]);
+        expect(await field.inputValue()).toBe("");
+
+        // The field takes the row and the add button stands at its right end, its label on one line as tall as the field.
+        const row = await add.evaluate((button) => button.parentElement!.getBoundingClientRect().right);
+        const box = await add.boundingBox();
+        const fieldBox = await field.boundingBox();
+
+        expect(Math.round(box!.x + box!.width)).toBe(Math.round(row));
+        expect(fieldBox!.width).toBeGreaterThan(box!.width);
+        expect(box!.height).toBeLessThanOrEqual(fieldBox!.height);
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+        // Taken off by its own button, named by what it does.
+        const remove = section.locator("button[data-designation-remove]");
+
+        expect(await remove.getAttribute("aria-label")).toBe(wording("organization.action.undesignate"));
+        expect(Math.round((await remove.boundingBox())!.x + (await remove.boundingBox())!.width)).toBe(Math.round(row));
+        await remove.click();
+        await section.getByText(wording("organization.label.designation_none"), { exact: true }).waitFor();
+        expect(asks).toEqual(["PUT desk-team", "DELETE desk-team"]);
+
+        // A name typed and taken back closes with nothing asked; one left in asks first, and the way back keeps it.
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+
+        await field.fill("desk-next");
+        await field.fill("");
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        expect(await discard.count()).toBe(0);
+        await page.locator(`[data-member-row="${user}"] [data-member-marks] button`).first().click();
+        await field.waitFor({ timeout: 20_000 });
+        await field.fill("desk-next");
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ timeout: 10_000 });
+        await page.getByRole("button", { name: wording("common.action.cancel"), exact: true }).last().click();
+        await discard.waitFor({ state: "hidden", timeout: 10_000 });
+        expect(await field.inputValue()).toBe("desk-next");
+        await page.keyboard.press("Escape");
+        await discard.click();
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        expect(asks).toEqual(["PUT desk-team", "DELETE desk-team"]);
       } finally {
         await context.close();
       }

@@ -674,7 +674,9 @@ section states what each does.
 - **A proven machine becomes the node the account's runs stand on.** As the proof answers the account active, the
   console's server reads the machine the account is bound to and sets it in agency's record of the account's node,
   `PUT /person-nodes/{ownerAccount}` with the user's id and `node` the machine's name (agency's
-  `docs/person-nodes.md`, 「Which node is a person's」), so the person's BMO and agents run on their own PC. Every
+  `docs/person-nodes.md`, 「Which node is a person's」), so the person's BMO and agents run on their own PC. A
+  binding not declared shared is set `own`, agency's own machine of the account, which no other account stands on;
+  a shared one is set `shared` and not own, since several accounts stand on it. Every
   proof that answers active sets it again, so opening the invitation's link once more sets a record that did not
   land. The account stands active whatever agency answers.
 - **A node the node service has not listed yet is asked again until it lands.** The node service lists a machine
@@ -686,8 +688,8 @@ section states what each does.
   console's log at once and asked again only at those moments. The same holds for the node set as the desktop
   pairing page and a sign-in prove the machine.
 - **Whether the node landed is read from agency's own record** (`GET /person-nodes`): the reader's machine read
-  answers it beside the binding, as `nodeSettled` — true where agency's record names the machine, false while it
-  names another or none, and absent where agency cannot be read — so the settings' machine section says when the
+  answers it beside the binding, as `nodeSettled` — true where one of agency's records of the account names the
+  machine, false while none does, and absent where agency cannot be read — so the settings' machine section says when the
   account's runs cannot stand there yet; a read that finds it false with no ask running starts a round of asks, as a
   sign-in does.
   The services that drive a program on a person's own PC reach the machine with nothing asked from here: the
@@ -735,12 +737,28 @@ section states what each does.
   the machine shared from then on. The declaration keeps the machine, its credential and its proof, and is taken
   back only while no other account is bound to the machine, 409 `node-taken` otherwise; an account bound to none
   has nothing to declare, 404.
+- **An account stands on the one machine it is bound to, and may be designated onto more,** so many accounts
+  stand on one machine and one account on many, as agency's records of them do (agency's `docs/person-nodes.md`,
+  「Which node is a person's」). The binding is at most one an account: the machine its invitation, a pairing or the
+  administrator's binding made, which every proof, sign-in and pairing reads. Beside it stand its designations, each
+  onto a further machine and always shared, kept with when it was made. The administrator designates an account
+  onto a machine the hub holds now (`PUT /users/{user}/nodes/{agent}`) and takes a designation away
+  (`DELETE /users/{user}/nodes/{agent}`); a name that does not read as a machine's is refused 400, a name the hub
+  holds no agent of 404 `no-machine`, a machine another account holds unshared 409 `node-taken`, the machine the
+  account is bound to 409 `bound`, and an account that has left 409 `left`. A designation needs no proof and
+  enables nothing, since the account signs in by its binding alone; it counts as an account on the machine, so the
+  machine's name is not revoked and its other bindings stay shared while it stands, and taking it away revokes
+  nothing. Binding an account to a machine it is designated onto turns the designation into its binding. The
+  account's machine read answers its designations beside the binding, each with whether the hub holds it.
 - **Agency's record follows the binding.** The console's server sets the new machine as the account's node in
   agency once it is proven, with whether the binding is shared, and not before, since agency takes only a hub node
-  the node service keeps; until then the record names the machine it was bound to before. A declaration of sharing
-  is set in agency the same way. Taken away, the binding is removed and the console's server takes agency's record
-  away with it (`DELETE /person-nodes/{ownerAccount}`), so the account is held to no machine and its runs are placed
-  as any run of no node is.
+  the node service keeps. The machine the account was bound to before is taken from agency's record as the binding
+  moves (`DELETE /person-nodes/{ownerAccount}?node=`), unless a designation keeps the account on it, so until the
+  new machine is proven its runs stand on its designations or, with none, are placed as any run of no node is. A
+  declaration of sharing is set in agency the same way. A designation is set in agency as it is made, shared and
+  not own, and taken from agency's record as it is taken away. Taken away, the binding is removed and the
+  console's server takes that machine alone from agency's record, the designations' records standing, so an
+  account with none is held to no machine and its runs are placed as any run of no node is.
 - **The account service's word comes first, and agency's refusal takes the change back.** A binding and a declaration
   of sharing made from the organisation screen are written in the account service first, since it judges the account,
   its leaving, the machine's name and who else is bound there; agency is asked next, where the machine is attached.
@@ -1788,6 +1806,9 @@ under its token; the console is the one caller, and a browser reaches none of th
   agent object kinds away — is taken the same way: what of those kinds it still holds is taken away, and the
   record is rewritten to name the baseline alone, in one transaction. One that ran both holds nothing of them, so
   no table and no row is touched. A record naming the baseline alone is left as it is.
+- **The migrations after the baseline run after it, in their order,** an install taken as it stands among them:
+  `m20261201_000004_user_nodes_many` keys `user_nodes` by account and machine and marks every row it finds as its
+  account's binding. Its way down keeps each account's binding alone and keys the table by account again.
 
 Beside sumida's own, the schema holds:
 
@@ -1803,7 +1824,7 @@ Beside sumida's own, the schema holds:
 | `unit_appointments` | each acting appointment: the unit, the person, its end, who made it and when, and who ended it early and when; the grant itself is sumida's tuple (「Acting」) |
 | `org_history` | each change of a person's place (「A person's history」) |
 | `user_invites` | each invitation: its token, its unit, whether it makes a head, the person's name it was made for (empty where none was given), who made it, when it closes, and who used it and when |
-| `user_nodes` | the machine each invited account is bound to, whether the administrator bound it shared, when the account was connected to it, and when it was last proven |
+| `user_nodes` | each machine an account stands on, one row a machine: the one it is bound to, marked `bound` and at most one an account, and its designations onto further machines; whether the account stands on it shared, when the account was connected to it, and, for the binding, when it was last proven |
 | `machine_share_asks` | each invited account's ask to share a machine: the machine's name, when it was asked, whether it is asked, approved or refused, and who decided it and when |
 | `user_departures` | each account marked left: when, and by whom |
 | `user_sign_ins` | when each user last signed in (「The people roster」) |
@@ -1843,13 +1864,13 @@ Beside sumida's own, the schema holds:
 
 ## Tests
 
-- **The baseline's tests** migrate a blank database and find it shaped as the baseline laid on a blank database,
-  its record naming the baseline alone and its starting rows standing; take an install at the last release before
-  1.0.0, holding a row of its own, room and agent object grants and a grant's words, to a record naming the
-  baseline alone, shaped as a blank database migrated, those grants and words gone and its own row unchanged, a
-  second run changing nothing; take an install recording the baseline with the migrations it has since taken in,
-  in full and in part, to the baseline alone, shaped as a blank database migrated; refuse an install holding only
-  part of the last release's record and leave it as it was; and take the baseline down to a blank database.
+- **The baseline's tests** migrate a blank database and find it shaped as the baseline and the migrations after it
+  laid on a blank database, its record naming those alone and its starting rows standing; take an install at the
+  last release before 1.0.0, holding a row of its own, room and agent object grants and a grant's words, to a
+  record naming the baseline and the migrations after it, shaped as a blank database migrated, those grants and
+  words gone and its own row unchanged, a second run changing nothing; take an install recording the baseline with
+  the migrations it has since taken in, in full and in part, the same way; refuse an install holding only part of
+  the last release's record and leave it as it was; and take every migration down to a blank database.
 - **The section tests** stand a user made, read the defaults they are given, have an administrator write one
   person's read and write, and ask the check for a permitted and a refused relation; a user other than the
   administrator is refused the write and the users list.

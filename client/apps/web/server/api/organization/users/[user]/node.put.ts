@@ -1,12 +1,13 @@
 import { rebindNode } from "../../../../utils/account-service";
 import { MACHINE_CODES, callerOf, organizationFailure } from "../../../../utils/organization";
-import { heldTogether, setPersonNode } from "../../../../utils/person-node";
+import { heldTogether, leaveFormerMachine, setPersonNode } from "../../../../utils/person-node";
 
 import type { Rebound } from "@web/server-client";
 
 // A person's account bound to another machine, the one named or a fresh name, shared where the body says so, and set
-// as their node in agency at once where the hub holds it already; otherwise the proof sets it once it attaches. A
-// machine agency refuses leaves the account bound as it was (docs/web.md, 「Organisation settings」, the units tab;
+// as their node in agency at once where the hub holds it already; otherwise the proof sets it once it attaches. The
+// machine it was bound to before leaves agency's records with the binding, unless a designation keeps the account
+// there. A machine agency refuses leaves the account bound as it was (docs/web.md, 「Organisation settings」, the units tab;
 // docs/accounts.md, 「Invitations and a person's machine」).
 export default defineEventHandler(async (event): Promise<Rebound> => {
   const signed = await requireAdministrator(event);
@@ -21,8 +22,9 @@ export default defineEventHandler(async (event): Promise<Rebound> => {
       user,
       caller,
       () => rebindNode(user, agent, shared, caller),
-      async (rebound) => {
+      async (rebound, before) => {
         if (rebound.attached) await setPersonNode(user, rebound.agent, rebound.shared);
+        await leaveFormerMachine(user, before, rebound);
       }
     );
   } catch (error) {
