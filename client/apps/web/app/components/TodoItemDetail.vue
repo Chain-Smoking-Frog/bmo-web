@@ -81,7 +81,8 @@
             {{ $t("todo.label.stop_failures", { n: countText(openedStop.failures) }) }}
           </p>
 
-          <div class="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-start">
+          <!-- The run log and the form block's two boxes stand as tall as the tallest of them, one even row. -->
+          <div class="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-stretch">
             <!-- How long it took, across every run, the phases it was divided into and what
                  the run went to inside them — or which run is going, or that none has. -->
             <div v-if="openedItem !== null" class="min-w-0 flex-1 rounded-lg border border-default p-3" data-item-run-log>
@@ -93,7 +94,7 @@
 
             <TodoFormBox v-if="openedItem !== null" class="min-w-0 lg:flex-[2]" :cells="approvalLine">
               <template v-if="twoColumns" #default>
-                <TodoAssignFields v-bind="assignment" shape="cells" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
+                <TodoAssignFields class="flex-1 auto-rows-fr border-t-0!" v-bind="assignment" shape="cells" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
               </template>
             </TodoFormBox>
           </div>

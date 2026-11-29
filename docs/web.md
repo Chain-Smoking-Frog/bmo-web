@@ -6995,7 +6995,8 @@ Four bounds keep it from growing forever.
     is going or that none has, and the item's last job and its time, as 「실행 기록」 below gives them.
   - **The form block stands on that row at the right,** where an approval form puts its approval box
     (`data-item-form`): two bordered boxes side by side, the approval line's on the left (`data-item-approvals`) and
-    the assignment's on the right. The approval line is three cells **요청**, **추천** and **결재**, each its
+    the assignment's on the right. The run log and the two boxes stand as tall as the tallest of them, one even row,
+    each box's cells taking the height. The approval line is three cells **요청**, **추천** and **결재**, each its
     name over who gave it and when (month, day and clock): 요청 the person and room that asked and when the item was
     filed; 추천 the chat agent's latest recommendation, in its own colour so it is never read as an approval; 결재 the
     latest approval, or where none was given 결재 대기, the item's state in its own words, in the warning colour, or

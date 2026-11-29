@@ -295,9 +295,10 @@ function holdDialog(page: Page) {
   };
 }
 
-// The opened row's manage group, the row opened by a press on its title.
+// The opened row's control group, the row opened by a press on its title: a queued row stands its drag handle
+// before the title, so the title's own button is the one pressed.
 async function openManage(page: Page, id: number): Promise<void> {
-  await rowOf(page, id).getByRole("button").first().click();
+  await rowOf(page, id).getByRole("button", { name: `item-title-${id}` }).first().click();
   await page.getByRole("tab", { name: wording("todo.label.control") }).filter({ visible: true }).first().click();
 }
 

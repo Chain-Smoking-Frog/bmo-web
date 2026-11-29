@@ -155,6 +155,9 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
           expect(Math.abs(drawn.form.top - drawn.runLog.top)).toBeLessThanOrEqual(1);
           expect(drawn.form.left).toBeGreaterThanOrEqual(drawn.runLog.right);
           expect(Math.abs(drawn.approvals.left - drawn.form.left)).toBeLessThanOrEqual(1);
+          // The run log and the block's boxes stand as one even row, as tall as the tallest of them.
+          expect(Math.abs(drawn.runLog.height - drawn.form.height)).toBeLessThanOrEqual(1);
+          expect(Math.abs(drawn.approvals.height - drawn.form.height)).toBeLessThanOrEqual(1);
           expect(drawn.formFields).toBe(4);
         } else {
           // The run log stands under the state and the box under it with its approval line alone; the assignment heads
