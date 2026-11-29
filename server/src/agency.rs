@@ -19,7 +19,7 @@ pub trait Agency: Send + Sync {
   /// the server's own bearer token. A registration that does not land is the caller's to say and let go.
   async fn register_supply(&self, url: &str, token: &str) -> Result<(), Refusal>;
 
-  /// The roads one person's personal supply serves, as the agency's administrator read answers them.
+  /// The roads one person's personal supply serves, as the agency answers the server's own call naming no person.
   async fn supply_roads(&self, user: &str) -> Result<Vec<String>, Refusal>;
 
   /// The label a supervisor is shown by, as its row at the agency carries it: none where it carries none, no
@@ -124,8 +124,6 @@ impl Agency for AgencyClient {
       .http
       .get(format!("{}/personal-supply", self.base))
       .bearer_auth(&self.token)
-      .header("owner-key", user)
-      .header("owner-role", "administrator")
       .send()
       .await
       .map_err(|why| unreached(call, why))?;
@@ -136,8 +134,8 @@ impl Agency for AgencyClient {
 
     let people = answer.json::<People>().await.map_err(|why| unreached(call, why))?.people;
 
-    // The agency answers each person by their account; the roads of the asked one alone are read, and the
-    // account may stand as a number or as its decimal text.
+    // The agency answers the server's own call, which names no person, with each person by their account; the
+    // roads of the asked one alone are read, and the account may stand as a number or as its decimal text.
     Ok(
       people
         .into_iter()
