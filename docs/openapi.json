@@ -2579,15 +2579,27 @@
               "null"
             ]
           },
-          "shared": {
-            "description": "Whether the machine is one several accounts share; a binding that does not say so is the account's alone.",
+          "coOwned": {
+            "description": "Whether the machine is one several accounts own together; a binding that does not say so is the account's\nalone.",
             "type": "boolean"
           }
         },
         "type": "object"
       },
+      "NodeCoOwning": {
+        "description": "The administrator's declaration that an account's machine is co-owned with other accounts, or no longer.",
+        "properties": {
+          "coOwned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "coOwned"
+        ],
+        "type": "object"
+      },
       "NodeDesignation": {
-        "description": "A further machine an account is designated onto beside the one it is bound to, always as a shared machine.",
+        "description": "A further machine an account is designated onto beside the one it is bound to, always as a co-owned machine.",
         "properties": {
           "agent": {
             "type": "string"
@@ -2603,23 +2615,17 @@
               "integer",
               "null"
             ]
-          }
-        },
-        "required": [
-          "agent",
-          "attached"
-        ],
-        "type": "object"
-      },
-      "NodeSharing": {
-        "description": "The administrator's declaration that an account's machine is shared with other accounts, or no longer shared.",
-        "properties": {
-          "shared": {
+          },
+          "default": {
+            "default": false,
+            "description": "Whether it is the account's default node.",
             "type": "boolean"
           }
         },
         "required": [
-          "shared"
+          "agent",
+          "attached",
+          "default"
         ],
         "type": "object"
       },
@@ -3287,6 +3293,10 @@
           "attached": {
             "type": "boolean"
           },
+          "coOwned": {
+            "description": "Whether the binding is to a machine several accounts own together.",
+            "type": "boolean"
+          },
           "credential": {
             "type": "string"
           },
@@ -3295,15 +3305,11 @@
           },
           "install": {
             "$ref": "#/components/schemas/Installs"
-          },
-          "shared": {
-            "description": "Whether the binding is to a machine several accounts share.",
-            "type": "boolean"
           }
         },
         "required": [
           "agent",
-          "shared",
+          "coOwned",
           "credential",
           "hubUrl",
           "install",
@@ -3860,8 +3866,11 @@
         "type": "object"
       },
       "RosterMachine": {
-        "description": "The machine a person in the roster is bound to: its name, whether it is shared, when it was last proven.",
+        "description": "The machine a person in the roster is bound to: its name, whether several accounts own it together, when it was\nlast proven.",
         "properties": {
+          "coOwned": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           },
@@ -3871,14 +3880,11 @@
               "integer",
               "null"
             ]
-          },
-          "shared": {
-            "type": "boolean"
           }
         },
         "required": [
           "name",
-          "shared",
+          "coOwned",
           "provenAt"
         ],
         "type": "object"
@@ -4423,7 +4429,7 @@
         "type": "object"
       },
       "ShareAnswer": {
-        "description": "A share asked or bound: the machine, `bound` or `asked`, and the accounts whose binding was declared shared as it\nwas bound, empty while it waits.",
+        "description": "A share asked or bound: the machine, `bound` or `asked`, and the accounts whose binding was declared co-owned as\nit was bound, empty while it waits.",
         "properties": {
           "holders": {
             "items": {
@@ -6609,9 +6615,19 @@
               "null"
             ]
           },
+          "coOwned": {
+            "default": false,
+            "description": "Whether the administrator bound it as a machine several accounts own together.",
+            "type": "boolean"
+          },
+          "default": {
+            "default": false,
+            "description": "Whether it is the account's default node.",
+            "type": "boolean"
+          },
           "designations": {
             "default": [],
-            "description": "The further machines the account is designated onto beside its binding, oldest first, each shared.",
+            "description": "The further machines the account is designated onto beside its binding, oldest first, each co-owned.",
             "items": {
               "$ref": "#/components/schemas/NodeDesignation"
             },
@@ -6639,15 +6655,11 @@
               "integer",
               "null"
             ]
-          },
-          "shared": {
-            "default": false,
-            "description": "Whether the administrator bound it as a machine several accounts share.",
-            "type": "boolean"
           }
         },
         "required": [
-          "shared",
+          "coOwned",
+          "default",
           "attached",
           "left",
           "designations"
@@ -16973,6 +16985,96 @@
         ]
       }
     },
+    "/users/{user}/node/co-owned": {
+      "put": {
+        "operationId": "coOwnNode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeCoOwning"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNode"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, not-found, node-taken, no-hub, upstream-failed, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "An account's machine declared co-owned with other accounts, or no longer co-owned, by the administrator or the deployment's own call.",
+        "tags": [
+          "Invitations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "not-found",
+          "node-taken",
+          "no-hub",
+          "upstream-failed",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
     "/users/{user}/node/proof": {
       "post": {
         "operationId": "proveNode",
@@ -17028,96 +17130,6 @@
         ]
       }
     },
-    "/users/{user}/node/shared": {
-      "put": {
-        "operationId": "shareNode",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
-            "in": "header",
-            "name": "Owner-Role",
-            "required": true,
-            "schema": {
-              "enum": [
-                "administrator",
-                "member"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NodeSharing"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserNode"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, forbidden, not-found, node-taken, no-hub, upstream-failed, unauthorized, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "An account's machine declared shared with other accounts, or no longer shared, by the administrator.",
-        "tags": [
-          "Invitations"
-        ],
-        "x-codes": [
-          "bad-request",
-          "forbidden",
-          "not-found",
-          "node-taken",
-          "no-hub",
-          "upstream-failed",
-          "unauthorized",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      }
-    },
     "/users/{user}/nodes/{agent}": {
       "delete": {
         "operationId": "undesignateNode",
@@ -17139,19 +17151,19 @@
             }
           },
           {
-            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "description": "The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call.",
             "in": "header",
             "name": "Owner-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
           },
           {
-            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "description": "The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call.",
             "in": "header",
             "name": "Owner-Role",
-            "required": true,
+            "required": false,
             "schema": {
               "enum": [
                 "administrator",
@@ -17181,7 +17193,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "An account's designation onto a machine taken away by the administrator, nothing revoked at the hub.",
+        "summary": "An account's designation onto a machine taken away by the administrator, the account itself or the deployment's own call, nothing revoked at the hub.",
         "tags": [
           "Invitations"
         ],
@@ -17215,19 +17227,19 @@
             }
           },
           {
-            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "description": "The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call.",
             "in": "header",
             "name": "Owner-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
           },
           {
-            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "description": "The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call.",
             "in": "header",
             "name": "Owner-Role",
-            "required": true,
+            "required": false,
             "schema": {
               "enum": [
                 "administrator",
@@ -17264,7 +17276,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "An account designated onto a further machine the hub holds, shared, beside its binding, by the administrator.",
+        "summary": "An account designated onto a further machine the hub holds, co-owned, beside its binding, by the administrator or the deployment's own call.",
         "tags": [
           "Invitations"
         ],
@@ -17278,6 +17290,174 @@
           "left",
           "no-hub",
           "upstream-failed",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/users/{user}/nodes/{agent}/default": {
+      "delete": {
+        "operationId": "unmarkDefaultNode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNode"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "An account's machine no longer its default node, by the administrator or the deployment's own call, the account marking none.",
+        "tags": [
+          "Invitations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "not-found",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "put": {
+        "operationId": "markDefaultNode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserNode"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One of an account's machines marked its default node by the administrator or the deployment's own call, the mark on its others cleared.",
+        "tags": [
+          "Invitations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "not-found",
           "unauthorized",
           "not-in-force",
           "database",

@@ -247,12 +247,13 @@ pub struct RosterLeft {
   pub by_name: String,
 }
 
-/// The machine a person in the roster is bound to: its name, whether it is shared, when it was last proven.
+/// The machine a person in the roster is bound to: its name, whether several accounts own it together, when it was
+/// last proven.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct RosterMachine {
   pub name: String,
-  pub shared: bool,
+  pub co_owned: bool,
   pub proven_at: Option<i64>,
 }
 
@@ -875,9 +876,12 @@ pub enum MachineKind {
 pub struct UserNode {
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub agent: Option<String>,
-  /// Whether the administrator bound it as a machine several accounts share.
+  /// Whether the administrator bound it as a machine several accounts own together.
   #[serde(default)]
-  pub shared: bool,
+  pub co_owned: bool,
+  /// Whether it is the account's default node.
+  #[serde(default)]
+  pub default: bool,
   pub attached: bool,
   /// How the agent the hub holds is connected, while it holds one.
   #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -890,18 +894,21 @@ pub struct UserNode {
   /// Whether the account has left.
   #[serde(default)]
   pub left: bool,
-  /// The further machines the account is designated onto beside its binding, oldest first, each shared.
+  /// The further machines the account is designated onto beside its binding, oldest first, each co-owned.
   #[serde(default)]
   pub designations: Vec<NodeDesignation>,
 }
 
-/// A further machine an account is designated onto beside the one it is bound to, always as a shared machine.
+/// A further machine an account is designated onto beside the one it is bound to, always as a co-owned machine.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct NodeDesignation {
   pub agent: String,
   /// Whether the hub holds an agent of the machine's name now.
   pub attached: bool,
+  /// Whether it is the account's default node.
+  #[serde(default)]
+  pub default: bool,
   /// When the account was designated onto the machine.
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub bound_at: Option<i64>,
@@ -909,19 +916,22 @@ pub struct NodeDesignation {
 
 /// The machine the administrator binds an account to.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct NodeBinding {
   /// A machine of this name; where none is named, a fresh name made for the account.
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub agent: Option<String>,
-  /// Whether the machine is one several accounts share; a binding that does not say so is the account's alone.
+  /// Whether the machine is one several accounts own together; a binding that does not say so is the account's
+  /// alone.
   #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-  pub shared: bool,
+  pub co_owned: bool,
 }
 
-/// The administrator's declaration that an account's machine is shared with other accounts, or no longer shared.
+/// The administrator's declaration that an account's machine is co-owned with other accounts, or no longer.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-pub struct NodeSharing {
-  pub shared: bool,
+#[serde(rename_all = "camelCase")]
+pub struct NodeCoOwning {
+  pub co_owned: bool,
 }
 
 /// A machine name revoked at the hub: the name, and whether the hub sent a leave to a machine attached under it.
@@ -937,8 +947,8 @@ pub struct MachineRevoked {
 #[serde(rename_all = "camelCase")]
 pub struct Rebound {
   pub agent: String,
-  /// Whether the binding is to a machine several accounts share.
-  pub shared: bool,
+  /// Whether the binding is to a machine several accounts own together.
+  pub co_owned: bool,
   pub credential: String,
   pub hub_url: String,
   pub install: Installs,
@@ -993,8 +1003,8 @@ pub struct ShareAsk {
   pub owner: Option<String>,
 }
 
-/// A share asked or bound: the machine, `bound` or `asked`, and the accounts whose binding was declared shared as it
-/// was bound, empty while it waits.
+/// A share asked or bound: the machine, `bound` or `asked`, and the accounts whose binding was declared co-owned as
+/// it was bound, empty while it waits.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ShareAnswer {
   pub machine: String,

@@ -459,7 +459,7 @@ export async function rosterPerson(user: UserId | number, caller: ProfileCaller,
     machineStanding:
       person.machineStanding === undefined || person.machineStanding === null
         ? null
-        : { name: person.machineStanding.name, shared: person.machineStanding.shared, provenAt: person.machineStanding.provenAt ?? null }
+        : { name: person.machineStanding.name, coOwned: person.machineStanding.coOwned, provenAt: person.machineStanding.provenAt ?? null }
   };
 }
 
@@ -1153,16 +1153,16 @@ export async function userNode(id: UserId | number, options: ServiceOptions = {}
 }
 
 /**
- * An account bound to another machine, the one `agent` names or a fresh name, by the administrator; `shared` binds a
- * machine several accounts share.
+ * An account bound to another machine, the one `agent` names or a fresh name, by the administrator; `coOwned` binds a
+ * machine several accounts own together.
  */
-export async function rebindNode(user: UserId, agent: string | null, shared: boolean, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Rebound> {
+export async function rebindNode(user: UserId, agent: string | null, coOwned: boolean, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Rebound> {
   const client = clientOf(options);
   const reply = await sent(
     options,
     client.PUT("/users/{user}/node", {
       params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
-      body: { ...(agent === null ? {} : { agent }), ...(shared ? { shared } : {}) }
+      body: { ...(agent === null ? {} : { agent }), ...(coOwned ? { coOwned } : {}) }
     })
   );
 
@@ -1177,37 +1177,64 @@ export async function unbindNode(user: UserId, caller: ProfileCaller, options: S
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
 
-/** The account's machine declared shared with other accounts, or no longer shared, by the administrator. */
-export async function shareNode(user: UserId, shared: boolean, caller: ProfileCaller, options: ServiceOptions = {}): Promise<UserNode> {
+/** The owner headers a call on an account's machines is made with: the login's, or none on the deployment's own call. */
+function ownerHeadersOf(caller: ProfileCaller | null): { "Owner-Key"?: string; "Owner-Role"?: "administrator" | "member" } {
+  return caller === null ? {} : { "Owner-Key": caller.key, "Owner-Role": caller.role };
+}
+
+/** The account's machine declared co-owned with other accounts, or no longer co-owned, by the administrator or, `caller` null, as the deployment's own. */
+export async function coOwnNode(user: UserId, coOwned: boolean, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.PUT("/users/{user}/node/shared", {
-      params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
-      body: { shared }
+    client.PUT("/users/{user}/node/co-owned", {
+      params: { path: { user }, header: ownerHeadersOf(caller) },
+      body: { coOwned }
     })
   );
 
   return answered(reply);
 }
 
-/** The account designated onto a further machine the hub holds, shared, beside its binding, by the administrator. */
-export async function designateNode(user: UserId, agent: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<UserNode> {
+/** One of the account's machines marked its default node, the mark on its others cleared, by the administrator or, `caller` null, as the deployment's own. */
+export async function markDefaultNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.PUT("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+    client.PUT("/users/{user}/nodes/{agent}/default", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
   );
 
   return answered(reply);
 }
 
-/** The account's designation onto a machine taken away by the administrator. */
-export async function undesignateNode(user: UserId, agent: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+/** The default mark taken off one of the account's machines, the account marking none, by the administrator or, `caller` null, as the deployment's own. */
+export async function unmarkDefaultNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.DELETE("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+    client.DELETE("/users/{user}/nodes/{agent}/default", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
+  );
+
+  return answered(reply);
+}
+
+/** The account designated onto a further machine the hub holds, co-owned, beside its binding, by the administrator or, `caller` null, as the deployment's own. */
+export async function designateNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.PUT("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
+  );
+
+  return answered(reply);
+}
+
+/** The account's designation onto a machine taken away by the administrator, by the account itself or, `caller` null, as the deployment's own. */
+export async function undesignateNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<void> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.DELETE("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
   );
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);

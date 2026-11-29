@@ -21,7 +21,7 @@
       <template v-else>
         <UAlert v-if="ask?.state === 'asked'" color="neutral" variant="subtle" icon="i-material-symbols-hourglass-outline" :description="$t('join.message.share_asked', { machine: ask.machine })" :ui="{ description: 'whitespace-pre-line break-keep' }" data-join-share-asked />
         <UAlert v-else-if="ask?.state === 'refused'" color="warning" variant="subtle" :description="$t('join.message.share_refused', { machine: ask.machine })" :ui="{ description: 'whitespace-pre-line break-keep' }" data-join-share-refused />
-        <p class="break-keep text-sm text-toned">{{ $t("join.message.share_help") }}</p>
+        <p class="whitespace-pre-line break-keep text-sm text-toned">{{ $t("join.message.share_help") }}</p>
         <UForm id="join-share" :state="form" class="flex items-start gap-2" @submit="send">
           <UFormField :label="$t('join.label.share_machine')" name="machine" :error="failure || undefined" class="min-w-0 flex-1">
             <UInput v-model="form.machine" class="w-full" autocomplete="off" autocapitalize="none" spellcheck="false" :ui="{ base: 'font-mono' }" data-join-share-machine />

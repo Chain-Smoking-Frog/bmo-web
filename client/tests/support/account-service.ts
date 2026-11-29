@@ -15,9 +15,11 @@ export interface StandInUser {
   administrator?: boolean;
   senders?: number[];
   // The machine the account is bound to, whether the hub holds it now, and when it was last proven.
-  node?: { agent: string; shared?: boolean; attached: boolean; kind?: "desktop" | "installed"; provenAt?: number; boundAt?: number };
+  node?: { agent: string; coOwned?: boolean; attached: boolean; kind?: "desktop" | "installed"; provenAt?: number; boundAt?: number };
   // The further machines the account is designated onto beside its binding.
   designations?: string[];
+  // The machine the account marks its default node, none where it marks none.
+  defaultNode?: string;
 }
 
 export interface StandInSeed {
@@ -46,9 +48,9 @@ export interface StandInMove {
 
 // A body any route of the stand-in reads. A route reads the fields it names; the rest stand unused.
 interface StandInBody {
-  // The machine an account is bound to, and whether it is one several accounts share.
+  // The machine an account is bound to, and whether it is one several accounts own together.
   agent?: string;
-  shared?: boolean;
+  coOwned?: boolean;
   username?: string;
   password?: string;
   current?: string;
@@ -204,14 +206,19 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
   const done = (): Response => new Response(null, { status: 204 });
   const cookieOf = (request: Request): string | undefined => request.headers.get("cookie")?.split(";")[0]?.trim();
   const userNamed = (id: string | number): StandInUser | undefined => users.find((one) => String(one.id) === String(id));
+  // The administrator's call, or the deployment's own naming no login, which the service takes for a machine's
+  // declaration, designation and default once agency has judged it.
+  const administratorOrDeployment = (request: Request): boolean =>
+    request.headers.get("owner-role") === "administrator" || (request.headers.get("owner-role") === null && request.headers.get("owner-key") === null);
   // A user's machine as the service's machine read answers it: the binding and the designations beside it.
   const nodeOf = (user: StandInUser) => ({
     agent: user.node?.agent ?? null,
-    shared: user.node?.shared ?? false,
+    coOwned: user.node?.coOwned ?? false,
+    default: user.node !== undefined && user.defaultNode === user.node.agent,
     attached: user.node?.attached ?? false,
     provenAt: user.node?.provenAt ?? null,
     left: false,
-    designations: (user.designations ?? []).map((agent) => ({ agent, attached: hub.has(agent) }))
+    designations: (user.designations ?? []).map((agent) => ({ agent, attached: hub.has(agent), default: user.defaultNode === agent }))
   });
 
   const server = Bun.serve({
@@ -352,14 +359,31 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json({ ...nodeOf(user), kind: user.node?.kind ?? null, boundAt: user.node?.boundAt ?? null });
       }
 
-      // A further machine the account is designated onto, shared, by the administrator alone, and taken off.
+      // One of the account's machines marked its default node by the administrator alone, or the mark taken off.
+      const defaultRoute = path.match(/^\/users\/([^/]+)\/nodes\/([^/]+)\/default$/);
+
+      if (defaultRoute !== null) {
+        const user = userNamed(decodeURIComponent(defaultRoute[1]!));
+        const agent = decodeURIComponent(defaultRoute[2]!);
+
+        if (!administratorOrDeployment(request)) return refused(403, "forbidden", "a default is the administrator's");
+        if (user === undefined || (user.node?.agent !== agent && !(user.designations ?? []).includes(agent))) return refused(404, "not-found", "no such machine");
+        if (request.method === "PUT") user.defaultNode = agent;
+        if (request.method === "DELETE" && user.defaultNode === agent) user.defaultNode = undefined;
+
+        return json(nodeOf(user));
+      }
+
+      // A further machine the account is designated onto, co-owned, by the administrator alone, and taken off.
       const designationRoute = path.match(/^\/users\/([^/]+)\/nodes\/([^/]+)$/);
 
       if (designationRoute !== null) {
         const user = userNamed(decodeURIComponent(designationRoute[1]!));
         const agent = decodeURIComponent(designationRoute[2]!);
 
-        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "a designation is the administrator's");
+        const itself = request.method === "DELETE" && request.headers.get("owner-key") === decodeURIComponent(designationRoute[1]!);
+
+        if (!itself && !administratorOrDeployment(request)) return refused(403, "forbidden", "a designation is the administrator's");
         if (user === undefined) return refused(404, "not-found", "no such user");
 
         const designations = user.designations ?? [];
@@ -367,7 +391,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         if (request.method === "PUT") {
           if (user.node?.agent === agent) return refused(409, "bound", "the account is bound to it");
           if (!hub.has(agent)) return refused(404, "no-machine", "the hub holds no such machine");
-          if (users.some((other) => other !== user && other.node?.agent === agent && other.node.shared !== true)) return refused(409, "node-taken", "another account holds it unshared");
+          if (users.some((other) => other !== user && other.node?.agent === agent && other.node.coOwned !== true)) return refused(409, "node-taken", "another account holds it alone");
           user.designations = designations.includes(agent) ? designations : [...designations, agent];
 
           return json(nodeOf(user));
@@ -375,6 +399,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         if (request.method === "DELETE") {
           if (!designations.includes(agent)) return refused(404, "not-found", "no such designation");
           user.designations = designations.filter((one) => one !== agent);
+          if (user.defaultNode === agent) user.defaultNode = undefined;
 
           return done();
         }
@@ -382,23 +407,25 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
 
       // The machine an account is bound to again by the administrator alone, taken away by the administrator or by the
       // account itself, and proven once the hub holds it.
-      const bindRoute = path.match(/^\/users\/([^/]+)\/node(\/proof|\/shared)?$/);
+      const bindRoute = path.match(/^\/users\/([^/]+)\/node(\/proof|\/co-owned)?$/);
 
       if (bindRoute !== null) {
         const user = userNamed(decodeURIComponent(bindRoute[1]!));
 
         const itself = request.method === "DELETE" && bindRoute[2] === undefined && request.headers.get("owner-key") === decodeURIComponent(bindRoute[1]!);
 
-        if (bindRoute[2] !== "/proof" && !itself && request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "a machine is bound by the administrator");
+        const declared = bindRoute[2] === "/co-owned" && administratorOrDeployment(request);
+
+        if (bindRoute[2] !== "/proof" && !itself && !declared && request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "a machine is bound by the administrator");
         if (user === undefined) return refused(404, "not-found", "no such user");
 
-        if (bindRoute[2] === "/shared" && request.method === "PUT") {
+        if (bindRoute[2] === "/co-owned" && request.method === "PUT") {
           if (user.node === undefined) return refused(404, "not-found", "bound to no machine");
 
-          const shared = body?.shared === true;
+          const coOwned = body?.coOwned === true;
 
-          if (!shared && users.some((other) => other !== user && other.node?.agent === user.node?.agent)) return refused(409, "node-taken", "another account is bound to it");
-          user.node = { ...user.node, shared, attached: user.node.attached || hub.has(user.node.agent) };
+          if (!coOwned && users.some((other) => other !== user && other.node?.agent === user.node?.agent)) return refused(409, "node-taken", "another account is bound to it");
+          user.node = { ...user.node, coOwned, attached: user.node.attached || hub.has(user.node.agent) };
 
           return json(nodeOf(user));
         }
@@ -409,19 +436,22 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         }
         if (bindRoute[2] === undefined && request.method === "PUT") {
           const agent = body?.agent ?? `u${user.id}-fresh`;
-          const shared = body?.shared === true;
+          const coOwned = body?.coOwned === true;
 
-          if (users.some((other) => other !== user && other.node?.agent === agent && !(shared && other.node.shared))) return refused(409, "node-taken", "another account is bound to it");
+          if (users.some((other) => other !== user && other.node?.agent === agent && !(coOwned && other.node.coOwned))) return refused(409, "node-taken", "another account is bound to it");
 
           const attached = hub.has(agent);
 
-          user.node = { agent, shared, attached, provenAt: attached ? Date.now() : undefined };
+          if (user.node !== undefined && user.node.agent !== agent && user.defaultNode === user.node.agent) user.defaultNode = undefined;
+          user.node = { agent, coOwned, attached, provenAt: attached ? Date.now() : undefined };
           user.designations = (user.designations ?? []).filter((one) => one !== agent);
+          user.defaultNode ??= agent;
 
-          return json({ agent, shared, credential: `${agent}.credential`, hubUrl: "wss://hub.invalid", install: { linux: `install ${agent}`, windows: `install.ps1 ${agent}` }, attached });
+          return json({ agent, coOwned, credential: `${agent}.credential`, hubUrl: "wss://hub.invalid", install: { linux: `install ${agent}`, windows: `install.ps1 ${agent}` }, attached });
         }
         if (request.method === "DELETE") {
           if (user.node === undefined) return refused(404, "not-found", "bound to no machine");
+          if (user.defaultNode === user.node.agent) user.defaultNode = undefined;
           user.node = undefined;
 
           return done();

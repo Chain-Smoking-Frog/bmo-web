@@ -1,29 +1,20 @@
-import { designateNode, undesignateNode } from "../../../../../utils/account-service";
-import { DESIGNATION_CODES, callerOf, organizationFailure } from "../../../../../utils/organization";
-import { setDesignation } from "../../../../../utils/person-node";
+import { DESIGNATION_CODES, organizationFailure } from "../../../../../utils/organization";
+import { designateJudged } from "../../../../../utils/person-node";
 
 import type { UserNode } from "@web/server-client";
 
-// A person's account designated onto a further machine the hub holds, shared, beside the one it is bound to, and set in
-// agency as a node it stands on at once; a designation agency refuses is taken away again, so nothing stands in either
-// unit (docs/web.md, 「Organisation settings」, the units tab; docs/accounts.md, 「Invitations and a person's machine」).
+// A person's account designated onto a further machine the hub holds, co-owned, beside the one it is bound to: agency
+// judges first, in the name of the person signed in, and only once it sets the record is the account service written,
+// as the deployment's own; a designation the account service refuses takes agency's record away again, so nothing
+// stands in either unit (docs/web.md, 「Organisation settings」, the units tab; docs/accounts.md, 「Invitations and a
+// person's machine」).
 export default defineEventHandler(async (event): Promise<UserNode> => {
-  const signed = await requireAdministrator(event);
+  await signedInUser(event);
   const user = String(getRouterParam(event, "user") ?? "");
   const agent = decodeURIComponent(String(getRouterParam(event, "agent") ?? "")).trim();
-  const caller = callerOf(signed);
 
   try {
-    const designated = await designateNode(user, agent, caller);
-
-    try {
-      await setDesignation(user, agent);
-    } catch (refusal) {
-      await undesignateNode(user, agent, caller).catch((error: unknown) => console.error(`account ${user}: its designation onto ${agent} could not be taken back: ${String(error)}`));
-      throw refusal;
-    }
-
-    return designated;
+    return await designateJudged(user, agent, event);
   } catch (error) {
     throw organizationFailure(error, DESIGNATION_CODES);
   }

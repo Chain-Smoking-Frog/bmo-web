@@ -8104,15 +8104,22 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 - **It lists the machines connected to the reader's account,** read from the account service each time the section
   opens through the console's server (`GET /api/me/machine`, the reader's own machine alone; `docs/accounts.md`,
   「Invitations and a person's machine」). An account is connected to one machine at most, so it shows that one or
-  none.
+  none, with the further machines it is designated onto among the default node's choices.
 - **The machine stands as a name and value list** (「Name and value lists」): 기기 이름, the machine's name in the
-  monospace face, with 공유 기기 muted under it where the administrator declared it shared; 상태 as a chip, by whether
+  monospace face, with 공동 소유 기기 muted under it where the administrator declared it co-owned; 상태 as a chip, by whether
   the hub holds it now and whether agency's record names it as the account's node (`docs/accounts.md`, 「Invitations
   and a person's machine」): 연결 대기 중 while the hub holds it not, 연결 확인 중 while the hub holds it and agency's
   record does not name it yet, and 연결됨 once it does or where agency cannot be read; while it says 연결 확인 중 the
   section reads the machine again every few seconds until it says something else; 연결 방식, 데스크톱 앱 or 설치형 프로그램 while the hub holds it and
   `—` while it does not; and 연결한 날짜, the moment the account was connected to it, 기록 없음 where none was
   recorded. While it is read, the names stand and the values wait as bars.
+- **공동 소유** stands under the list while a machine is connected, a switch with the line that other accounts can
+  connect to the machine too and that each account has its own workspace, declaring the reader's own machine co-owned
+  or no longer at once, spinning while it goes (`PUT /api/me/machine/co-owned`). **기본 노드** stands under it while
+  the reader stands on any machine, a select of the bound machine and the designations by name, 없음 as its placeholder
+  where none is marked, marking the one chosen the default at once (`PUT /api/me/machine/nodes/<name>/default`).
+  Agency judges each in the reader's name, and a machine the hub does not hold yet is the administrator's alone; a
+  refusal is said under the rows in the error colour, naming who may.
 - **No machine says 연결된 기기 없음,** with one line that opening the desktop app connects one and 데스크톱 앱 leading to
   the download page (「The desktop app's download page」).
 - **기기 연결 해제 takes the reader's own machine away:** a settings row under the list while a machine is connected,
@@ -8124,8 +8131,8 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   then 연결 해제, the way through in the error colour, stand at its trailing edge, the keyboard's place handed to 취소
   as it opens and back to the row as it closes. Once taken away the section is read again and says 연결된 기기 없음. A
   refusal is said under the row's name in the error colour.
-- A person connects their machine through the desktop app; connecting an account to another machine, declaring it
-  shared, and taking another person's machine away are the administrator's, on 시스템 및 조직 (「System and organisation」).
+- A person connects their machine through the desktop app; connecting an account to another machine and taking
+  another person's machine away are the administrator's, on 시스템 및 조직 (「System and organisation」).
 - A read that fails says so in the section with 새로고침.
 
 #### 데스크톱
@@ -8566,7 +8573,8 @@ settings on the research screen (「Research screen」).
 #### 조직도
 
 - **It shows the node chosen in the tree,** a unit or the company itself, in the tab's reading column: its head,
-  its heads, its acting head, its people and its posts, as the points below say. The tab draws no tree of its own.
+  its heads, its acting head, its people, its posts and the nodes it holds, as the points below say. The tab draws
+  no tree of its own.
   While the units are first read it keeps the place of each part with a skeleton shaped like it.
 - **조직 추가** stands at the tab row's right end and opens a form of a name and a parent, each unit of the
   organisation offered by its path from it, the node chosen at first. It has one 저장 at its foot. The unit made is
@@ -8628,17 +8636,26 @@ settings on the research screen (「Research screen」).
     opens the same dialog at its second step, that unit as where they go and each a 구성원, 뒤로 changing either.
   - The machine mark opens the person's machine in a dialog: the machine their account is bound to and whether it
     is connected, and while it is, how — 데스크톱 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
-    기기 이름, or to a fresh name where it is left empty, and as a machine several accounts share where 여러 계정이
-    함께 쓰는 기기 is turned on; a machine not yet connected shows its one-line installs, Linux or WSL and Windows,
+    기기 이름, or to a fresh name where it is left empty, and as a machine several accounts own together where 여러
+    계정이 공동 소유하는 기기 is turned on; a machine not yet connected shows its one-line installs, Linux or WSL and Windows,
     each with its copy mark, which copies and turns to a check as the join page's does (「The join page」), and is
     asked after every few seconds, 확인하기 asking at once, until it connects and is
-    set as the person's node. A machine bound shared carries 공유 기기 beside its state; 공유 declares the machine
-    already bound shared where it stands, so another account can be connected to it too, and 공유 해제 takes the
-    declaration back while no other account is connected there, each at once. Under it, 추가 연결된 기기 lists the
-    machines the account is designated onto beside its own, each in the monospace face with whether it is connected
-    and 추가 연결 해제, which takes it away at once; a field of its 기기 이름 with 추가 연결 designates the account onto
-    the machine named, shared, the hub holding it, and a refusal is said in the dialog (`docs/accounts.md`,
-    「Invitations and a person's machine」). A name typed in either 기기 이름 or 여러 계정이 함께 쓰는 기기 turned on
+    set as the person's node. A machine bound co-owned carries 공동 소유 기기 beside its state; 공동 소유 declares the
+    machine already bound co-owned where it stands, so another account can be connected to it too, and 공동 소유 해제
+    takes the declaration back while no other account is connected there, each at once. The account's default node
+    carries 기본 노드 beside its state, on the bound machine or on a designation; where the account marks none, none
+    carries it. Every other machine of the account, the bound one and each designation, carries 기본 노드로 지정, a
+    star mark that marks it the default at once, spinning while it goes, the mark moving off the machine that held
+    it. Under it, 추가 연결된 기기 lists the machines the account is designated onto beside its own, each in the
+    monospace face with whether it is connected and 추가 연결 해제, which takes it away at once; a field of its 기기
+    이름 with 추가 연결 designates the account onto the machine named, co-owned, the hub holding it, and a refusal is
+    said in the dialog (`docs/accounts.md`, 「Invitations and a person's machine」). Each change is made in the name
+    of the person signed in, agency judging it before the account service is written, so agency refuses the
+    administrator a machine another account owns, and its refusal says who may make it: the machine's owners, or the
+    head of the unit holding it. 추가 연결 해제 takes agency's record away first in the reader's name, so a reader agency
+    does not let remove it is told so in the dialog and the designation stands. A company's head opens the same dialog from 사용자 (「사용자」), without 기기 이름, 여러
+    계정이 공동 소유하는 기기, the installs, 확인하기, 기기 연결 and 기기 연결 해제, which stay the administrator's. A name typed in either 기기 이름 or 여러
+    계정이 공동 소유하는 기기 turned on
     and not yet sent asks before the dialog closes, and asks nothing once taken back. 기기 연결 해제 takes the machine away,
     asked first in the dialog where the button stands, as a step its foot grows rather than a second dialog over it
     (「Messages」, what is not the pill): while it stands the foot holds the question alone, marked on its leading
@@ -8658,6 +8675,21 @@ settings on the research screen (「Research screen」).
   form: 대상자, the company's people but those whose home unit it is, searched by name; 직책, 직책 없음 or a role of the
   company; and 조직장 겸임, a switch; with one 저장. 겸직 편집 opens the same form on the post, its person fixed. With
   nobody holding a post the list says 겸직 없음 (`docs/accounts.md`, 「Concurrent posts」).
+- **조직 노드** lists the nodes the unit holds, read from agency's records of an organisation's nodes through the
+  console's server (`GET /api/organization/units/<unit>/nodes`; agency's `docs/person-nodes.md`, 「An organisation's
+  nodes」), one row each: the node's label from the node list where it stands there, its name in the monospace face
+  under it where the two differ, and a mark at the row's end, `{name} 노드 제거`, which takes it from the unit at once (`DELETE
+  /api/organization/units/<unit>/nodes/<node>`), spinning while it goes. 노드 추가 at the right end of its heading is a
+  searched list of the node list's hub nodes (「The node list」) but those the unit holds, and a node chosen is given to
+  the unit as it is chosen (`PUT /api/organization/units/<unit>/nodes/<node>`). While the list is first read its rows
+  wait as a bar; with none it says 조직 노드 없음; a read that failed says so in its place with 새로고침. A member reads
+  and changes the nodes of a unit they head or one under it alone, in their own company, the account service saying
+  which; another company's unit, and a login with no user, are refused. A node given or
+  taken is asked in the name of the person signed in, and agency judges it: the administrator gives a unit any node
+  no account holds as its own, and a head delegates a node down from a unit they head that holds it to a unit they
+  head. A refusal is said under the list in words naming who may do it, or why the node cannot be given: a machine
+  one account holds as its own, or a node the node service does not keep as a hub node. Giving a node designates
+  nobody onto it, and taking it away leaves the designations onto it standing.
 - Each mark is an icon button with its name as its tooltip. A head or a person taken away or added, and a person
   marked left, takes effect as it is done, each being a record of its own; a refusal is said under the list.
 
@@ -8721,7 +8753,9 @@ account's rooms or agents (「Access」).
     조직 이동, the move dialog of 조직도 at its first step for this person alone; 겸직 추가, 조직도's post form with this
     person fixed and the unit chosen in it, the units of their company the reader heads, but their home unit, offered
     by their path, for the administrator and a company's head alike, a refusal of it saying that only the
-    administrator and a head of the unit or a unit above give a post; 기기 연결, the machine dialog of 조직도; 프로필
+    administrator and a head of the unit or a unit above give a post; 기기 연결, the machine dialog of 조직도, for the
+    administrator and a company's head alike, a head's dialog holding the machine's state, 공동 소유, the
+    designations and the default node and none of binding, a fresh machine's installs or taking the machine away; 프로필
     변경, the profile form of 계정 for this person;
     BMO 설정 권한, which opens 에이전트 at the person's company with their unit chosen; 비밀번호 재설정, 2단계 인증 초기화 and
     계정 비활성화 or 계정 활성화 (below); 영구 삭제, the platform administrator's alone and never for the reader
@@ -8907,11 +8941,15 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   back by its two marks; the copy mark turns to a check once the link is copied, and a copy the browser refuses
   is said on the island, as on the join page (「The join page」). A reader who may invite into no unit
   is told so.
-- **기기 공유 요청 lists the asks the reader may decide** (`docs/accounts.md`, 「A machine shared at an invitation's
+- **기기 공동 소유 요청 lists the asks the reader may decide** (`docs/accounts.md`, 「A machine shared at an invitation's
   ask」), above the open invitations and only where one waits: each by the person's name, where they were invited,
   the machine they ask to share and the accounts already on it, and when they asked, with 승인 and 거절. 승인 binds the
   share and 거절 refuses it, each at once with no question, and the row leaves the list; a refusal of either is said on
   the island.
+- **An ask is decided by the machine's holder, agency judging:** 승인 sets the holders' records co-owned in agency in
+  the reader's name first and binds the share only once agency accepts; agency makes a person's own machine co-owned
+  on that person's call alone, so a refusal says that the account on the machine approves it, and nothing of the
+  share stands (`docs/accounts.md`, 「A machine shared at an invitation's ask」).
 - **Where an invitation leads is said as the company, then the unit under it;** a unit that is the company itself is
   named once, here, in the copied words and on the join page.
 
@@ -8958,13 +8996,13 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
     said on the island; a mark never turns to a check for a copy that did not land. One muted line says a PC that
     has jake installed and opens the desktop app as well keeps using the installed jake, never both, and one more
     says plainly what a refusal means: one PC connects one jake, so on a PC that already has one the install changes
-    nothing and stops, naming the jake that holds the PC, and the way on is to share that PC (below).
-  - **이 PC를 공유 노드로 함께 쓰기** stands under the tabs, whichever is chosen, for a PC that already has an agent: one
+    nothing and stops, naming the jake that holds the PC, and the way on is to co-own that PC (below).
+  - **이 PC를 다른 계정과 공동 소유하기** stands under the tabs, whichever is chosen, for a PC that already has an agent: one
     muted line saying so, and the button, which opens the ask in place. It asks for 기기 이름, the name the install's
-    refusal named, filled with the machine the browser's signed-in account is bound to where it holds one, and 공유
-    요청 sends it (`POST /api/join/<token>/share`, `docs/accounts.md`, 「A machine shared at an invitation's ask」).
+    refusal named, filled with the machine the browser's signed-in account is bound to where it holds one, and 공동
+    소유 요청 sends it (`POST /api/join/<token>/share`, `docs/accounts.md`, 「A machine shared at an invitation's ask」).
     Where the browser is signed in to the account bound to that machine, the share is bound at once and the page
-    waits as above; otherwise it says the ask waits for the administrator or a head to approve it, reads the ask again
+    waits as above; otherwise it says the ask waits for the account on that PC to approve it, reads the ask again
     with every wait (`GET /api/join/<token>/share`), and says so where it is refused, the field standing for another
     ask. A name the hub holds no agent of is said under the field.
 - **The way to the login signs the new account in, never a session the browser already holds.** Where the browser
@@ -9101,6 +9139,8 @@ routes, the account service's or the agency's, so who may change the node's link
 it, are the account service's word.
 
 - **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own.
+- **조직 노드** stands at a company or a unit, the same section 조직도 holds (「조직도」), so a head who heads the unit
+  sees the nodes it holds and delegates one down; agency judges each change in the reader's name.
 - **Every setting offers what the units below may do with it:** the choice of 위를 따름, 하위 조직 허용 and 하위 조직
   잠금, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
   value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its

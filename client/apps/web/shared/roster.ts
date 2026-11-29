@@ -131,7 +131,7 @@ export interface RosterDetail extends RosterPerson {
   // Every change of their place kept, the newest first.
   history: HistoryView[];
   left: { at: number; byName: string } | null;
-  machineStanding: { name: string; shared: boolean; provenAt: number | null } | null;
+  machineStanding: { name: string; coOwned: boolean; provenAt: number | null } | null;
 }
 
 /** A person's own BMO as it stands for them, whether they may personalise it, what that follows, and the road its

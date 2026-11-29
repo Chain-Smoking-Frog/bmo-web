@@ -1847,6 +1847,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/{user}/node/co-owned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** An account's machine declared co-owned with other accounts, or no longer co-owned, by the administrator or the deployment's own call. */
+        put: operations["coOwnNode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{user}/node/proof": {
         parameters: {
             query?: never;
@@ -1864,23 +1881,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/{user}/node/shared": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** An account's machine declared shared with other accounts, or no longer shared, by the administrator. */
-        put: operations["shareNode"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/users/{user}/nodes/{agent}": {
         parameters: {
             query?: never;
@@ -1889,11 +1889,29 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** An account designated onto a further machine the hub holds, shared, beside its binding, by the administrator. */
+        /** An account designated onto a further machine the hub holds, co-owned, beside its binding, by the administrator or the deployment's own call. */
         put: operations["designateNode"];
         post?: never;
-        /** An account's designation onto a machine taken away by the administrator, nothing revoked at the hub. */
+        /** An account's designation onto a machine taken away by the administrator, the account itself or the deployment's own call, nothing revoked at the hub. */
         delete: operations["undesignateNode"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user}/nodes/{agent}/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** One of an account's machines marked its default node by the administrator or the deployment's own call, the mark on its others cleared. */
+        put: operations["markDefaultNode"];
+        post?: never;
+        /** An account's machine no longer its default node, by the administrator or the deployment's own call, the account marking none. */
+        delete: operations["unmarkDefaultNode"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3037,10 +3055,17 @@ export interface components {
         NodeBinding: {
             /** @description A machine of this name; where none is named, a fresh name made for the account. */
             agent?: string | null;
-            /** @description Whether the machine is one several accounts share; a binding that does not say so is the account's alone. */
-            shared?: boolean;
+            /**
+             * @description Whether the machine is one several accounts own together; a binding that does not say so is the account's
+             *     alone.
+             */
+            coOwned?: boolean;
         };
-        /** @description A further machine an account is designated onto beside the one it is bound to, always as a shared machine. */
+        /** @description The administrator's declaration that an account's machine is co-owned with other accounts, or no longer. */
+        NodeCoOwning: {
+            coOwned: boolean;
+        };
+        /** @description A further machine an account is designated onto beside the one it is bound to, always as a co-owned machine. */
         NodeDesignation: {
             agent: string;
             /** @description Whether the hub holds an agent of the machine's name now. */
@@ -3050,10 +3075,11 @@ export interface components {
              * @description When the account was designated onto the machine.
              */
             boundAt?: number | null;
-        };
-        /** @description The administrator's declaration that an account's machine is shared with other accounts, or no longer shared. */
-        NodeSharing: {
-            shared: boolean;
+            /**
+             * @description Whether it is the account's default node.
+             * @default false
+             */
+            default: boolean;
         };
         /**
          * @description One unit whose org memory a login writes: its parent, absent for a company, its company, itself for a company,
@@ -3286,11 +3312,11 @@ export interface components {
         Rebound: {
             agent: string;
             attached: boolean;
+            /** @description Whether the binding is to a machine several accounts own together. */
+            coOwned: boolean;
             credential: string;
             hubUrl: string;
             install: components["schemas"]["Installs"];
-            /** @description Whether the binding is to a machine several accounts share. */
-            shared: boolean;
         };
         /** @description The recovery codes, shown once. */
         RecoveryCodes: {
@@ -3473,12 +3499,15 @@ export interface components {
             /** @description That user's name, the login where none stands. */
             byName: string;
         };
-        /** @description The machine a person in the roster is bound to: its name, whether it is shared, when it was last proven. */
+        /**
+         * @description The machine a person in the roster is bound to: its name, whether several accounts own it together, when it was
+         *     last proven.
+         */
         RosterMachine: {
+            coOwned: boolean;
             name: string;
             /** Format: int64 */
             provenAt: number | null;
-            shared: boolean;
         };
         /**
          * @description One page of the people roster: its people, how many people match the whole ask, and the place to ask the
@@ -3676,8 +3705,8 @@ export interface components {
             statusCode: number;
         };
         /**
-         * @description A share asked or bound: the machine, `bound` or `asked`, and the accounts whose binding was declared shared as it
-         *     was bound, empty while it waits.
+         * @description A share asked or bound: the machine, `bound` or `asked`, and the accounts whose binding was declared co-owned as
+         *     it was bound, empty while it waits.
          */
         ShareAnswer: {
             holders: string[];
@@ -4389,7 +4418,17 @@ export interface components {
              */
             boundAt?: number | null;
             /**
-             * @description The further machines the account is designated onto beside its binding, oldest first, each shared.
+             * @description Whether the administrator bound it as a machine several accounts own together.
+             * @default false
+             */
+            coOwned: boolean;
+            /**
+             * @description Whether it is the account's default node.
+             * @default false
+             */
+            default: boolean;
+            /**
+             * @description The further machines the account is designated onto beside its binding, oldest first, each co-owned.
              * @default []
              */
             designations: components["schemas"]["NodeDesignation"][];
@@ -4402,11 +4441,6 @@ export interface components {
             left: boolean;
             /** Format: int64 */
             provenAt?: number | null;
-            /**
-             * @description Whether the administrator bound it as a machine several accounts share.
-             * @default false
-             */
-            shared: boolean;
         };
         /**
          * @description A user's person's name, job title, rank, duty and contact details, which the account's holder or an
@@ -9641,6 +9675,46 @@ export interface operations {
             };
         };
     };
+    coOwnNode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call. */
+                "Owner-Key"?: string;
+                /** @description The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call. */
+                "Owner-Role"?: "administrator" | "member";
+            };
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeCoOwning"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserNode"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, node-taken, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
     proveNode: {
         parameters: {
             query?: never;
@@ -9672,54 +9746,14 @@ export interface operations {
             };
         };
     };
-    shareNode: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
-                "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
-            };
-            path: {
-                user: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NodeSharing"];
-            };
-        };
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserNode"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-found, node-taken, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
     designateNode: {
         parameters: {
             query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
-                "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
+            header?: {
+                /** @description The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call. */
+                "Owner-Key"?: string;
+                /** @description The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call. */
+                "Owner-Role"?: "administrator" | "member";
             };
             path: {
                 user: string;
@@ -9752,11 +9786,11 @@ export interface operations {
     undesignateNode: {
         parameters: {
             query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
-                "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
+            header?: {
+                /** @description The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call. */
+                "Owner-Key"?: string;
+                /** @description The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call. */
+                "Owner-Role"?: "administrator" | "member";
             };
             path: {
                 user: string;
@@ -9772,6 +9806,80 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    markDefaultNode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call. */
+                "Owner-Key"?: string;
+                /** @description The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call. */
+                "Owner-Role"?: "administrator" | "member";
+            };
+            path: {
+                user: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserNode"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    unmarkDefaultNode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call. */
+                "Owner-Key"?: string;
+                /** @description The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call. */
+                "Owner-Role"?: "administrator" | "member";
+            };
+            path: {
+                user: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserNode"];
+                };
             };
             /** @description A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed */
             default: {

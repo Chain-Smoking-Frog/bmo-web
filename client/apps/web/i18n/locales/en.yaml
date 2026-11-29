@@ -2025,10 +2025,12 @@ organization:
     machine_none: No machine connected
     machine_name: Machine name
     machine_name_placeholder: Automatic name
-    machine_shared: Machine shared by several accounts
-    machine_shared_help: Other accounts can also connect to this machine. Each account has its own workspace.
+    machine_co_owned: "Machine owned by several accounts together"
+    machine_co_owned_help: "Other accounts can also connect to this machine.\nEach account has its own workspace."
     designations: Also connected
     designation_none: No other machine
+    unit_nodes: "Organisation nodes"
+    unit_nodes_none: "No organisation nodes"
     linux: Linux·WSL
     windows: Windows
     chosen: "{count} selected"
@@ -2091,8 +2093,11 @@ organization:
     unbind_confirm: Disconnect
     designate: Also connect
     undesignate: Remove connection
-    share: Share
-    unshare: Stop sharing
+    co_own: "Co-own"
+    co_own_off: "Stop co-owning"
+    make_default: "Make default node"
+    add_unit_node: "Add node"
+    remove_unit_node: "Remove node {name}"
     check: Check
     expand: Expand sub-organizations
     collapse: Collapse sub-organizations
@@ -2111,9 +2116,10 @@ organization:
     loading: Loading organizations…
     attached: Connected
     waiting: Waiting to connect
-    shared: Shared machine
+    co_owned: "Co-owned machine"
+    default_node: "Default node"
   error:
-    agency_node_taken: "The platform records this machine as another account's node rather than a shared machine, so this couldn't be done.\nThe machine connection is unchanged."
+    agency_node_taken: "The platform records this machine as another account's node rather than a co-owned machine, so this couldn't be done.\nThe machine connection is unchanged."
     bad_request: The name or organization number is not valid.
     cycle: "An organization can't be moved under its own sub-organization, and an approval line can't pass the same organization twice."
     short_name_taken: Another organization in this company already uses that short name.
@@ -2135,14 +2141,22 @@ organization:
     move_left: "A person who has left can't be moved."
     moved: "Someone's organization changed in the meantime, so the move didn't go through.\nThe org chart has been reloaded; please check again."
     no_hub: "No jake hub is set up, so machines can't be connected."
-    node_taken: "Another account is already connected to this machine.\nShare that account's machine first, then connect it as a machine shared by several accounts."
+    node_taken: "Another account is already connected to this machine.\nMake that account's machine co-owned first, then connect it as a machine owned by several accounts together."
     not_a_hub_node: "The node service doesn't know this machine as a hub node, so it couldn't be set as this person's node."
     not_found: "That organization or user doesn't exist."
     other_company: "An organization can't be moved to another company."
-    shared_in_use: "Another account is connected to this machine too, so sharing can't be stopped."
+    co_owned_in_use: "Another account co-owns this machine, so co-owning can't be stopped."
     no_machine: No machine of that name is connected right now.
     designation_bound: This account is already connected to that machine.
-    designation_taken: "Another account uses that machine alone, so it can't be added."
+    designation_taken: "Another account owns that machine alone, so it can't be added."
+    node_forbidden: "Only this node's owners or the head of an organisation holding it can do this.\nThe platform administrator can't either without owning it."
+    node_not_in_unit: "Only members of an organisation holding this node, or of one under it, can be connected to it."
+    unit_node_forbidden: "Only the platform administrator can add or remove an organisation's nodes.\nA head can add or remove a node of an organisation they head only for an organisation under it they also head."
+    unit_node_taken: "One account owns this machine alone, so it can't be added as an organisation node."
+    unit_node_not_hub: "The node service doesn't know this node as a hub node, or keeps it for a service, so it can't be added as an organisation node."
+    unit_node_not_found: "This organisation doesn't hold that node."
+    unit_nodes_failed: "Couldn't load the organisation nodes."
+    no_account: "Sign in with an account to do this."
     unreachable: "Couldn't reach the account service."
 org_memory:
   label:
@@ -2259,8 +2273,8 @@ invites:
     none: No open invites
     no_units: There are no organizations you can invite to. Only heads and administrators can invite.
     until: "Until {time}"
-    shares: "Machine share requests"
-    share_machine: "Asks to share {machine}"
+    shares: "Machine co-ownership requests"
+    share_machine: "Asks to co-own {machine}"
     share_holders: "Accounts on it: {names}"
     share_no_holders: "No account on it yet"
   action:
@@ -2288,7 +2302,8 @@ invites:
     not_found: Invite not found.
     not_ready: "Accounts can't be created yet. Let an administrator know."
     unreachable: "Couldn't reach the account service."
-    share_forbidden: "You can't decide this request. Only the platform administrator, or a head of every account on that machine, can."
+    share_forbidden: "You can't decide this request.\nOnly the platform administrator, an account on that machine, or a head of every account on it can."
+    share_holder_only: "Only an account on that machine can make its own machine co-owned.\nAsk that account to approve it."
     share_gone: "This request has already been decided."
 overlay:
   title:
@@ -2396,8 +2411,8 @@ join:
     check: "I've installed it, check"
     copy: Copy
     connect: "Connect"
-    share_open: "Use this PC as a shared node"
-    share_send: "Ask to share"
+    share_open: "Co-own this PC with another account"
+    share_send: "Ask to co-own"
     open_app: "Open in the app"
   message:
     invited: "You're invited to {place}."
@@ -2421,10 +2436,10 @@ join:
 
       You can sign in now.'
     agent_login: "The machine is connected and your account is active.\nIn this organization, agents work only with your own sign-in or key.\nAfter signing in, getting started connects one first."
-    one_jake: "A PC connects only one jake. On a PC that already has one, the install changes nothing and stops, naming the jake that holds the PC. Then enter that name under “Use this PC as a shared node” below."
-    share_line: "If this PC already has another account's jake or desktop app connected, this account can share that PC."
-    share_help: "Enter the jake name the install gave as it stopped. If this browser is signed in to that PC's account, it connects at once; otherwise it connects once an administrator or a head approves."
-    share_asked: "Asked to share {machine}.\nOnce an administrator or a head approves, this account shares that PC."
+    one_jake: "A PC connects only one jake. On a PC that already has one, the install changes nothing and stops, naming the jake that holds the PC. Then enter that name under “Co-own this PC with another account” below."
+    share_line: "If this PC already has another account's jake or desktop app connected, this account can co-own that PC."
+    share_help: "Enter the jake name the install gave as it stopped.\nIf this browser is signed in to that PC's account, it connects at once; otherwise it connects once the account on that PC approves."
+    share_asked: "Asked to co-own {machine}.\nOnce an account on that PC approves, this account co-owns it too."
     share_bound: "Connected to {machine}."
     share_refused: "The request to share {machine} was refused.\nAsk again with another name, or contact whoever invited you."
     open_app: "If the BMO desktop app is installed on this PC, it opens and takes care of the server address and the connection code itself."
@@ -2825,7 +2840,10 @@ machines:
     kind: Connection type
     desktop: Desktop app
     installed: Installed program
-    shared: Shared device
+    co_owned: "Co-owned device"
+    co_owned_switch: "Co-owned"
+    default_node: "Default node"
+    default_none: "None"
     bound_at: Connected on
     none: No connected devices
   title:

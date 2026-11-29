@@ -1,6 +1,6 @@
 <template>
   <!-- The units tab (docs/web.md, 「System and organisation」, its chart): the node chosen in the organisation tree, a unit or the
-       company itself, with its heads, its people and its posts, in the tab's reading column; the tab draws no tree of
+       company itself, with its heads, its people, its posts and its nodes, in the tab's reading column; the tab draws no tree of
        its own. What a unit is called is its name alone. -->
   <div class="flex min-w-0 flex-col gap-4">
     <!-- A read that failed, and a deployment holding no unit, say so in its place. -->
@@ -191,6 +191,10 @@
           </div>
         </SettingsRow>
       </SettingsGroup>
+
+      <!-- The nodes the unit holds, for its people to be designated onto (agency's docs/person-nodes.md, 「An
+           organisation's nodes」). -->
+      <OrganizationUnitNodes :unit="chosen.id" />
 
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </section>

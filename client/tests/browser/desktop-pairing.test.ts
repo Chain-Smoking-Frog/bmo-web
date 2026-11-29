@@ -216,7 +216,7 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
 
       try {
         const page = await context.newPage();
-        const machine = { agent: "u9", shared: true, attached: true, kind: "desktop", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false };
+        const machine = { agent: "u9", coOwned: true, attached: true, kind: "desktop", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, designations: [] };
 
         await page.route(/\/api\/me\/machine$/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(machine) }));
 
@@ -226,7 +226,7 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
         const section = page.locator("[data-machines]");
 
         await section.locator('[data-pair="name"]').getByText("u9", { exact: true }).waitFor({ timeout: 30_000 });
-        await section.locator('[data-pair="name"]').getByText(wording("machines.label.shared"), { exact: true }).waitFor();
+        await section.locator('[data-pair="name"]').getByText(wording("machines.label.co_owned"), { exact: true }).waitFor();
         await section.locator('[data-pair="state"]').getByText(wording("machines.status.attached"), { exact: true }).waitFor();
         expect(await section.locator('[data-pair="kind"]').textContent()).toBe(wording("machines.label.desktop"));
         expect(await section.locator('[data-pair="bound"]').textContent()).not.toBe(wording("common.label.no_record"));
@@ -248,7 +248,7 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
 
       try {
         const page = await context.newPage();
-        const machine = { agent: "u9", shared: false, attached: true, kind: "installed", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false };
+        const machine = { agent: "u9", coOwned: false, attached: true, kind: "installed", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, designations: [] };
         let reads = 0;
 
         // The node service lists the machine late: agency's record names it from the third read on.
@@ -276,13 +276,13 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
 
       try {
         const page = await context.newPage();
-        let machine: Record<string, unknown> = { agent: "u9", shared: false, attached: true, kind: "desktop", left: false };
+        let machine: Record<string, unknown> = { agent: "u9", coOwned: false, attached: true, kind: "desktop", left: false, default: true, designations: [] };
         let removals = 0;
 
         await page.route(/\/api\/me\/machine$/, (route) => {
           if (route.request().method() === "DELETE") {
             removals += 1;
-            machine = { shared: false, attached: false, left: false };
+            machine = { coOwned: false, default: false, attached: false, left: false, designations: [] };
 
             return route.fulfill({ status: 204 });
           }

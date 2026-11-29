@@ -116,16 +116,18 @@ export function agency(madeFor?: H3Event): AgencyClient {
 
 /**
  * One call on an agency route the published client the console vendors names no type for, by the path the agency's
- * `docs/api.md` documents, made as the deployment's own and answered and refused as every other agency call is.
+ * `docs/api.md` documents, made as the deployment's own, or, handed the request it is made for, as the person signed
+ * in on it, and answered and refused as every other agency call is.
  */
-export async function agencyRoute<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, call: AgencyCall = {}): Promise<T> {
+export async function agencyRoute<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown, call: AgencyCall = {}, madeFor?: H3Event): Promise<T> {
   const unit = unitAt("AGENCY");
 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
+  const owner = madeFor === undefined ? {} : await ownerOf(madeFor);
   const asked = fetch(`${unit.address}${path}`, {
     method,
-    headers: { ...unitHeaders(unit), accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
+    headers: { ...unitHeaders(unit), ...owner, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
     body: body === undefined ? undefined : JSON.stringify(body)
   }).then(async (response) => {
     const parsed: unknown = await response.json().catch(() => undefined);

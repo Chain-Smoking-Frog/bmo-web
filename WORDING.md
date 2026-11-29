@@ -411,9 +411,12 @@
   돌리기, 건너뛰기.
 - machine → 기기: 이 기기, 기기 여유, 기기 이름. An account bound to a machine → 기기 연결: 기기 연결, 다른 기기로
   연결, 기기 연결 해제, 연결됨, 연결 대기 중. Never 기계, and never 바인딩, 묶기 or 풀기 for the binding. A machine
-  several accounts are connected to → 공유 기기: 공유 기기, 공유, 공유 해제; the choice made as a machine is
-  connected → 여러 계정이 함께 쓰는 기기. Never 공용 기기, 같이 쓰기. An invited account asking to share the PC that
-  already has an agent → 이 PC를 공유 노드로 함께 쓰기, 공유 요청, 기기 공유 요청; deciding it → 승인, 거절. A machine the hub holds that agency has not yet
+  several accounts own together, each with a workplace of its own → 공동 소유 기기: 공동 소유 기기, 공동 소유, 공동 소유
+  해제; the choice made as a machine is connected → 여러 계정이 공동 소유하는 기기. Never 공유 기기, 공유 or 함께 쓰는
+  기기 for it: 공유 stays for a thing shared with others, and a node no account owns is the platform's. Never 공용 기기,
+  같이 쓰기. The machine an account's runs stand on first → 기본 노드: 기본 노드, 기본 노드로 지정. Never 대표 기기, 주
+  기기, 메인 노드. An invited account asking to share the PC that
+  already has an agent → 이 PC를 다른 계정과 공동 소유하기, 공동 소유 요청, 기기 공동 소유 요청; deciding it → 승인, 거절. A machine the hub holds that agency has not yet
   taken as the account's node → 연결 확인 중. An account designated onto a further machine beside its own → 추가 연결:
   추가 연결된 기기, 추가 연결, 추가 연결 해제. The machine an approval connects → 연결할 기기;
   when the account was connected to it → 연결한 날짜; how its program is connected → 연결 방식, 데스크톱 앱 or
@@ -421,11 +424,13 @@
   for the installed program, which stays a role's seat, nor 페어링 날짜 or 설치 방식.
 - a node, one machine of the node service's list → 노드: 노드, 노드 삭제, 노드 없음, 찾은 노드 없음. Whether it is the platform's or a
   person's → 소유: 공용 노드, 개인 노드, 공용, 개인, 소유 변경; the account a personal node belongs to → 소유 계정, 계정 없음,
-  알 수 없는 계정 {id}. A PC several accounts share, a 공유 기기 above, is a 개인 노드. Never 공유 노드, 공유 PC, 플랫폼 노드 or
+  알 수 없는 계정 {id}. A PC several accounts own together, a 공동 소유 기기 above, is a 개인 노드. Never 공유 노드, 공유 PC, 플랫폼 노드 or
   사설 노드 for either. Its last check → 상태: 연결됨, 연결 끊김, 인증 실패, 호스트 키 불일치, 연결할 수 없음, 오류, 확인 전;
   how it is reached → 연결 방식: SSH, Jake. A personal node the monitor reads names its owner on its tile and in
   its system card's 소유 → 개인 노드 · {name}, and 개인 노드 alone where the reader cannot read the name. A personal
   node the monitor does not read says on its screen 개인 노드는 모니터링하지 않습니다.
+- the nodes an organisation unit holds, for its people to be designated onto → 조직 노드: 조직 노드, 조직 노드 없음, 노드
+  추가, `{name} 노드 제거`. Never 부서 노드, 팀 노드, 조직 기기.
 - the console's desktop app → 데스크톱 앱; its pairing with an account → 앱 연결: 앱 연결, 연결 코드, 승인, 거부,
   승인했습니다, 거부했습니다, 연결하는 중, 연결됨. The app's own window → 앱 창, and the line at its top that shows the
   code → 제목 표시줄, as Windows names it. Never 데스크탑, 페어링, 허용 or 거절, nor 타이틀 바 or 창 제목.

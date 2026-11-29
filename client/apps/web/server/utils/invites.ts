@@ -1,3 +1,5 @@
+import { isError } from "h3";
+
 import { AccountRefusal, AccountServiceDown } from "./account-service";
 import { fail } from "./fail";
 
@@ -85,6 +87,8 @@ const SHARE_DECISION_CODES: Readonly<Record<string, string>> = {
 
 /** What a decision of an ask to share a machine came to, said in the pack's words. */
 export function shareDecisionFailure(error: unknown): Error {
+  // Agency's refusal is already said in the pack's words and goes on as it stands.
+  if (isError(error)) return error;
   if (error instanceof AccountServiceDown) return fail(503, wording("invites.error.unreachable"));
 
   if (error instanceof AccountRefusal) {

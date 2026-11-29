@@ -157,7 +157,8 @@ export function rosterActs(actor: RosterActor, person: Pick<RosterPerson, "user"
     move: actor.administrator,
     // A reader of a person on the roster heads their company or is the administrator, so may give them a post.
     post: true,
-    machine: actor.administrator,
+    // A reader of a person on the roster opens their machine; agency judges each change in the reader's name.
+    machine: true,
     profile: actor.administrator || own,
     bmo: true,
     // So may they mark them left, the company's unit standing above every unit of it.

@@ -1,15 +1,18 @@
 //! An account's machine bound again or taken away (docs/accounts.md, 「Invitations and a person's machine」;
 //! docs/boundary.md, 「Invitations」): the binding an invitation made moved to another machine by the administrator,
-//! with that machine's credential and installs, proven once the hub holds it, declared shared where it stands, or
+//! with that machine's credential and installs, proven once the hub holds it, declared co-owned where it stands, or
 //! removed by the administrator or by the account itself; the account designated onto further machines beside its
-//! binding, or taken off them; and a machine name no account stands on revoked at the hub.
+//! binding, or taken off them; one of its machines marked its default node; and a machine name no account stands on
+//! revoked at the hub.
 
 use axum::Json;
 use axum::Router;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{post, put};
-use bmo_web_client::{Installs, MachineRevoked, NodeBinding, NodeSharing, OWNER_KEY, Rebound, UserNode};
+use bmo_web_client::{
+  Installs, MachineRevoked, NodeBinding, NodeCoOwning, OWNER_KEY, OWNER_ROLE, Rebound, UserNode,
+};
 use rand::RngCore;
 use sea_orm::{ConnectionTrait, TransactionTrait};
 
@@ -26,8 +29,12 @@ pub fn routes() -> Router<Service> {
   Router::new()
     .route("/users/{user}/node", put(rebind_route).delete(unbind_route))
     .route("/users/{user}/node/proof", post(proof_route))
-    .route("/users/{user}/node/shared", put(share_route))
+    .route("/users/{user}/node/co-owned", put(co_own_route))
     .route("/users/{user}/nodes/{agent}", put(designate_route).delete(undesignate_route))
+    .route(
+      "/users/{user}/nodes/{agent}/default",
+      put(mark_default_route).delete(unmark_default_route),
+    )
     .route("/machines/{agent}/revoke", post(revoke_route))
 }
 
@@ -79,7 +86,8 @@ async fn not_left<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal> 
 
 /// An account bound to another machine: the one named, or a fresh name where none is. The binding is proven at
 /// once where the hub already holds the machine, and otherwise waits for it; a designation onto the machine becomes
-/// the binding. Its two writes go together only inside a transaction the caller holds.
+/// the binding, and a binding made where the account marks no default node becomes its default. Its writes go
+/// together only inside a transaction the caller holds.
 pub async fn rebind<C: ConnectionTrait>(
   db: &C,
   nodes: &Nodes,
@@ -94,12 +102,12 @@ pub async fn rebind<C: ConnectionTrait>(
     None => fresh_name(user),
   };
 
-  // Another account's binding to the machine stands beside this one only where both declared it shared.
+  // Another account's binding to the machine stands beside this one only where both declared it co-owned.
   if one(
     db,
     r#"SELECT 1 AS "one" FROM "user_nodes" WHERE "agent" = $1 AND "user_id" <> $2::bigint
-       AND NOT ("shared" AND $3)"#,
-    vec![agent.clone().into(), user.into(), binding.shared.into()],
+       AND NOT ("co_owned" AND $3)"#,
+    vec![agent.clone().into(), user.into(), binding.co_owned.into()],
   )
   .await?
   .is_some()
@@ -107,7 +115,7 @@ pub async fn rebind<C: ConnectionTrait>(
     return Err(
       Refusal::new(
         StatusCode::CONFLICT,
-        format!("another account is bound to the machine {agent}, and not both bindings are shared"),
+        format!("another account is bound to the machine {agent}, and not both bindings are co-owned"),
       )
       .coded("node-taken"),
     );
@@ -126,14 +134,15 @@ pub async fn rebind<C: ConnectionTrait>(
   .await?;
   run(
     db,
-    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "shared", "proven_at", "bound_at")
-       VALUES ($1::bigint, $2, true, $3, $4, $5)
-       ON CONFLICT ("user_id", "agent") DO UPDATE SET "bound" = true, "shared" = EXCLUDED."shared",
-       "proven_at" = EXCLUDED."proven_at""#,
+    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "co_owned", "proven_at", "bound_at", "is_default")
+       VALUES ($1::bigint, $2, true, $3, $4, $5,
+         NOT EXISTS (SELECT 1 FROM "user_nodes" WHERE "user_id" = $1::bigint AND "is_default"))
+       ON CONFLICT ("user_id", "agent") DO UPDATE SET "bound" = true, "co_owned" = EXCLUDED."co_owned",
+       "proven_at" = EXCLUDED."proven_at", "is_default" = "user_nodes"."is_default" OR EXCLUDED."is_default""#,
     vec![
       user.into(),
       agent.clone().into(),
-      binding.shared.into(),
+      binding.co_owned.into(),
       proven_at.into(),
       now_ms().into(),
     ],
@@ -145,28 +154,29 @@ pub async fn rebind<C: ConnectionTrait>(
   Ok(Rebound {
     credential: nodes.credential(&agent),
     agent,
-    shared: binding.shared,
+    co_owned: binding.co_owned,
     hub_url: nodes.hub_url.clone(),
     install: Installs { linux, windows },
     attached,
   })
 }
 
-/// The account's machine declared shared with other accounts, or no longer shared, where it stands: the machine and
-/// its proof are kept. Refused where the account is bound to none, and a declaration taken back while another account
-/// is bound to the machine is refused `node-taken`, since that account's binding stands only beside a shared one.
-pub async fn share<C: ConnectionTrait>(
+/// The account's machine declared co-owned with other accounts, or no longer co-owned, where it stands: the machine
+/// and its proof are kept. Refused where the account is bound to none, and a declaration taken back while another
+/// account is bound to the machine is refused `node-taken`, since that account's binding stands only beside a
+/// co-owned one.
+pub async fn co_own<C: ConnectionTrait>(
   db: &C,
   nodes: &Nodes,
   user: i32,
-  sharing: &NodeSharing,
+  co_owning: &NodeCoOwning,
 ) -> Result<UserNode, Refusal> {
   let agent = node_of(db, None, user)
     .await?
     .agent
     .ok_or_else(|| Refusal::absent(format!("user {user} is bound to no machine")))?;
 
-  if !sharing.shared
+  if !co_owning.co_owned
     && one(
       db,
       r#"SELECT 1 AS "one" FROM "user_nodes" WHERE "agent" = $1 AND "user_id" <> $2::bigint"#,
@@ -178,7 +188,7 @@ pub async fn share<C: ConnectionTrait>(
     return Err(
       Refusal::new(
         StatusCode::CONFLICT,
-        format!("another account is bound to the machine {agent}, so it stays shared"),
+        format!("another account is bound to the machine {agent}, so it stays co-owned"),
       )
       .coded("node-taken"),
     );
@@ -186,8 +196,8 @@ pub async fn share<C: ConnectionTrait>(
 
   run(
     db,
-    r#"UPDATE "user_nodes" SET "shared" = $1 WHERE "user_id" = $2::bigint AND "bound""#,
-    vec![sharing.shared.into(), user.into()],
+    r#"UPDATE "user_nodes" SET "co_owned" = $1 WHERE "user_id" = $2::bigint AND "bound""#,
+    vec![co_owning.co_owned.into(), user.into()],
   )
   .await?;
 
@@ -208,8 +218,8 @@ pub async fn unbind<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal
     .ok_or_else(|| Refusal::absent(format!("user {user} is bound to no machine")))
 }
 
-/// The account designated onto a further machine the hub holds now, shared, beside its binding: refused where the
-/// machine is the one it is bound to, `bound`, or another account is bound to it unshared, `node-taken`. A
+/// The account designated onto a further machine the hub holds now, co-owned and not its default, beside its binding:
+/// refused where the machine is the one it is bound to, `bound`, or another account holds it alone, `node-taken`. A
 /// designation already standing is answered as it stands.
 pub async fn designate<C: ConnectionTrait>(
   db: &C,
@@ -240,7 +250,7 @@ pub async fn designate<C: ConnectionTrait>(
 
   if one(
     db,
-    r#"SELECT 1 AS "one" FROM "user_nodes" WHERE "agent" = $1 AND "user_id" <> $2::bigint AND NOT "shared""#,
+    r#"SELECT 1 AS "one" FROM "user_nodes" WHERE "agent" = $1 AND "user_id" <> $2::bigint AND NOT "co_owned""#,
     vec![agent.clone().into(), user.into()],
   )
   .await?
@@ -249,7 +259,7 @@ pub async fn designate<C: ConnectionTrait>(
     return Err(
       Refusal::new(
         StatusCode::CONFLICT,
-        format!("another account is bound to the machine {agent} unshared"),
+        format!("another account holds the machine {agent} alone"),
       )
       .coded("node-taken"),
     );
@@ -257,7 +267,7 @@ pub async fn designate<C: ConnectionTrait>(
 
   run(
     db,
-    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "shared", "bound_at")
+    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "co_owned", "bound_at")
        VALUES ($1::bigint, $2, false, true, $3) ON CONFLICT ("user_id", "agent") DO NOTHING"#,
     vec![user.into(), agent.into(), now_ms().into()],
   )
@@ -277,6 +287,63 @@ pub async fn undesignate<C: ConnectionTrait>(db: &C, user: i32, agent: &str) -> 
   .await?
   .map(|_| ())
   .ok_or_else(|| Refusal::absent(format!("user {user} is designated onto no machine named {agent}")))
+}
+
+/// The account's machine named `agent`, its binding or a designation, refused `not-found` where it stands on none.
+async fn stands_on<C: ConnectionTrait>(db: &C, user: i32, agent: &str) -> Result<(), Refusal> {
+  one(
+    db,
+    r#"SELECT 1 AS "one" FROM "user_nodes" WHERE "user_id" = $1::bigint AND "agent" = $2"#,
+    vec![user.into(), agent.into()],
+  )
+  .await?
+  .map(|_| ())
+  .ok_or_else(|| Refusal::absent(format!("user {user} stands on no machine named {agent}")))
+}
+
+/// One of the account's machines marked its default node, the mark on its others cleared first, since the table
+/// holds one an account; its two writes go together only inside a transaction the caller holds.
+pub async fn mark_default<C: ConnectionTrait>(
+  db: &C,
+  nodes: &Nodes,
+  user: i32,
+  agent: &str,
+) -> Result<UserNode, Refusal> {
+  stands_on(db, user, agent).await?;
+  run(
+    db,
+    r#"UPDATE "user_nodes" SET "is_default" = false WHERE "user_id" = $1::bigint AND "is_default"
+       AND "agent" <> $2"#,
+    vec![user.into(), agent.into()],
+  )
+  .await?;
+  run(
+    db,
+    r#"UPDATE "user_nodes" SET "is_default" = true WHERE "user_id" = $1::bigint AND "agent" = $2"#,
+    vec![user.into(), agent.into()],
+  )
+  .await?;
+
+  node_of(db, Some(nodes), user).await
+}
+
+/// The default mark taken off one of the account's machines, the account marking none; a machine not marked is
+/// answered as it stands.
+pub async fn unmark_default<C: ConnectionTrait>(
+  db: &C,
+  nodes: &Nodes,
+  user: i32,
+  agent: &str,
+) -> Result<UserNode, Refusal> {
+  stands_on(db, user, agent).await?;
+  run(
+    db,
+    r#"UPDATE "user_nodes" SET "is_default" = false WHERE "user_id" = $1::bigint AND "agent" = $2"#,
+    vec![user.into(), agent.into()],
+  )
+  .await?;
+
+  node_of(db, Some(nodes), user).await
 }
 
 /// A machine name revoked at the hub once no account stands on it, so the machine under it is told to leave now or
@@ -325,7 +392,7 @@ pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, user: i32) -> Resu
 }
 
 /// The administrator, or the account itself as the console names it in `Owner-Key`: who may take an account's
-/// machine away.
+/// machine or one of its designations away.
 fn administrator_or_itself(headers: &HeaderMap, user: i32) -> Result<(), Refusal> {
   let itself = headers
     .get(OWNER_KEY)
@@ -340,6 +407,22 @@ fn administrator_or_itself(headers: &HeaderMap, user: i32) -> Result<(), Refusal
       Refusal::forbidden("an account's machine is taken away by the administrator or by the account itself")
     })
   }
+}
+
+/// The administrator, or the deployment's own call, which names no login at all: who may declare a machine co-owned,
+/// designate an account, take a designation away and mark its default node. The console makes the deployment's call once agency, which judges
+/// who may set a node record, has accepted the change in the name of the person who asked it.
+fn administrator_or_deployment(headers: &HeaderMap) -> Result<(), Refusal> {
+  if headers.get(OWNER_ROLE).is_none() && headers.get(OWNER_KEY).is_none() {
+    return Ok(());
+  }
+
+  administrator(headers).map_err(|_| {
+    Refusal::forbidden(
+      "an account's machines are set by the administrator, or by the deployment's own call once agency accepted the \
+       change",
+    )
+  })
 }
 
 fn hub(service: &Service) -> Result<&Nodes, Refusal> {
@@ -370,7 +453,7 @@ async fn designate_route(
   headers: HeaderMap,
   Path((user, agent)): Path<(String, String)>,
 ) -> Answer<UserNode> {
-  administrator(&headers)?;
+  administrator_or_deployment(&headers)?;
   let nodes = hub(&service)?;
 
   Ok(Json(designate(&service.db, nodes, user_in(&user)?, &agent).await?))
@@ -381,22 +464,50 @@ async fn undesignate_route(
   headers: HeaderMap,
   Path((user, agent)): Path<(String, String)>,
 ) -> Result<StatusCode, Refusal> {
-  administrator(&headers)?;
-  undesignate(&service.db, user_in(&user)?, &agent).await?;
+  let user = user_in(&user)?;
+
+  administrator_or_deployment(&headers).or_else(|_| administrator_or_itself(&headers, user))?;
+  undesignate(&service.db, user, &agent).await?;
 
   Ok(StatusCode::NO_CONTENT)
 }
 
-async fn share_route(
+async fn co_own_route(
   State(service): State<Service>,
   headers: HeaderMap,
   Path(user): Path<String>,
-  Body(sharing): Body<NodeSharing>,
+  Body(co_owning): Body<NodeCoOwning>,
 ) -> Answer<UserNode> {
-  administrator(&headers)?;
+  administrator_or_deployment(&headers)?;
   let nodes = hub(&service)?;
 
-  Ok(Json(share(&service.db, nodes, user_in(&user)?, &sharing).await?))
+  Ok(Json(co_own(&service.db, nodes, user_in(&user)?, &co_owning).await?))
+}
+
+async fn mark_default_route(
+  State(service): State<Service>,
+  headers: HeaderMap,
+  Path((user, agent)): Path<(String, String)>,
+) -> Answer<UserNode> {
+  administrator_or_deployment(&headers)?;
+  let nodes = hub(&service)?;
+  let txn = service.db.begin().await?;
+  let node = mark_default(&txn, nodes, user_in(&user)?, &agent).await?;
+
+  txn.commit().await?;
+
+  Ok(Json(node))
+}
+
+async fn unmark_default_route(
+  State(service): State<Service>,
+  headers: HeaderMap,
+  Path((user, agent)): Path<(String, String)>,
+) -> Answer<UserNode> {
+  administrator_or_deployment(&headers)?;
+  let nodes = hub(&service)?;
+
+  Ok(Json(unmark_default(&service.db, nodes, user_in(&user)?, &agent).await?))
 }
 
 async fn unbind_route(

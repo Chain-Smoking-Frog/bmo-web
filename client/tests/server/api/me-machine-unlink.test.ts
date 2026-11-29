@@ -22,7 +22,7 @@ const service = standInAccountService({
     { id: 1, name: "boss", administrator: true },
     { id: 2, name: "member-a", node: { agent: "Desk_A", attached: true, kind: "desktop", provenAt: 1 } },
     { id: 3, name: "member-b", node: { agent: "u3", attached: false, provenAt: 1 } },
-    { id: 4, name: "member-c", node: { agent: "desk-shared", shared: true, attached: true, provenAt: 1 } },
+    { id: 4, name: "member-c", node: { agent: "desk-team", coOwned: true, attached: true, provenAt: 1 } },
     { id: 5, name: "member-d", node: { agent: "u5", attached: true, kind: "installed", provenAt: 1 } },
     { id: 6, name: "member-e" },
     { id: 7, name: "member-f", node: { agent: "u7", attached: true, kind: "desktop", provenAt: 1 } }
@@ -57,7 +57,7 @@ describe("the reader's own machine taken away", () => {
     expect(service.revoked).toEqual(["Desk_A"]);
   });
 
-  test("revokes a machine the hub does not hold now, and never a shared one", async () => {
+  test("revokes a machine the hub does not hold now, and never a co-owned one", async () => {
     service.revoked.length = 0;
 
     expect(await unlinkedBy(3)).toMatchObject({ status: 200 });

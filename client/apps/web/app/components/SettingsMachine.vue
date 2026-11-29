@@ -1,8 +1,9 @@
 <template>
   <!-- The machine section (docs/web.md, 「Settings」, the machine section): the machine the reader's account is
        connected to, as the account service answers it, read each time the section opens, and taken away by the reader,
-       asked first as a step the row grows. A person connects their machine through the desktop app; connecting an
-       account to another machine is the administrator's. -->
+       asked first as a step the row grows; the bound machine declared co-owned or no longer, and one of the reader's
+       machines marked the default node, each at once, agency judging both in the reader's name. A person connects their
+       machine through the desktop app; connecting an account to another machine is the administrator's. -->
   <SettingsGroup data-machines>
     <FailedRead v-if="failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
     <SettingsRow v-else-if="node !== null && (node.agent ?? null) === null" data-machines-none :label="$t('machines.label.none')" :description="$t('machines.message.none')">
@@ -18,6 +19,25 @@
         </span>
       </template>
     </PairRows>
+    <template v-if="node !== null && failure === ''">
+      <SettingsRow v-if="typeof node.agent === 'string'" :label="$t('machines.label.co_owned_switch')" :description="$t('organization.label.machine_co_owned_help')" data-machine-co-owned>
+        <USwitch :model-value="node.coOwned" :loading="changing === 'coOwned'" :disabled="changing !== null" :aria-label="$t('machines.label.co_owned_switch')" @update:model-value="(on: boolean) => void coOwn(on)" />
+      </SettingsRow>
+      <SettingsRow v-if="machineItems.length > 0" :label="$t('machines.label.default_node')" data-machine-default>
+        <ChoiceSelect
+          :model-value="defaultMachine"
+          :items="machineItems"
+          value-key="value"
+          class="w-48"
+          :placeholder="$t('machines.label.default_none')"
+          :loading="changing === 'default'"
+          :disabled="changing !== null"
+          :aria-label="$t('machines.label.default_node')"
+          @update:model-value="(agent: string) => void markDefault(agent)"
+        />
+      </SettingsRow>
+      <p v-if="changeFailure !== ''" role="alert" class="pb-3 text-sm text-error" data-machine-change-failure>{{ changeFailure }}</p>
+    </template>
     <div v-if="typeof node?.agent === 'string' && failure === ''" class="flex flex-col" data-machine-unbind>
       <SettingsRow :label="$t('machines.action.unbind')">
         <template v-if="unbindFailure !== ''" #description>
@@ -73,6 +93,9 @@ const failure = ref("");
 const asking = ref(false);
 const unbinding = ref(false);
 const unbindFailure = ref("");
+// The change of the co-owned mark or the default node under way, and its refusal.
+const changing = ref<"coOwned" | "default" | null>(null);
+const changeFailure = ref("");
 const unbindButton = useTemplateRef<{ $el: HTMLElement }>("unbindButton");
 const cancelButton = useTemplateRef<{ $el: HTMLElement }>("cancelButton");
 
@@ -98,7 +121,7 @@ const skeleton = computed(() => [
   t("machines.label.bound_at")
 ]);
 
-// The machine's name, shared or not; whether the hub holds it now; how it is connected while it is; and when the
+// The machine's name, co-owned or not; whether the hub holds it now; how it is connected while it is; and when the
 // account was connected to it.
 const rows = computed<PairRow[] | null>(() => {
   const one = node.value;
@@ -106,12 +129,54 @@ const rows = computed<PairRow[] | null>(() => {
   if (one === null) return null;
 
   return [
-    { key: "name", label: t("machines.label.name"), under: one.shared ? t("machines.label.shared") : undefined },
+    { key: "name", label: t("machines.label.name"), under: one.coOwned ? t("machines.label.co_owned") : undefined },
     { key: "state", label: t("machines.label.state") },
     { key: "kind", label: t("machines.label.kind"), value: one.kind == null ? "—" : t(KIND_LABELS[one.kind]) },
     { key: "bound", label: t("machines.label.bound_at"), value: one.boundAt == null ? t("common.label.no_record") : formatStamp(toUnixSeconds(one.boundAt)) }
   ];
 });
+
+// The reader's machines, the bound one first, each by its name, and the one their default node is, none where none is
+// marked.
+const machineItems = computed(() => {
+  const one = node.value;
+
+  if (one === null) return [];
+
+  return [...(typeof one.agent === "string" ? [one.agent] : []), ...one.designations.map((designation) => designation.agent)].map((agent) => ({ label: agent, value: agent }));
+});
+const defaultMachine = computed(() => {
+  const one = node.value;
+
+  if (one === null) return undefined;
+  if (typeof one.agent === "string" && one.default) return one.agent;
+
+  return one.designations.find((designation) => designation.default)?.agent;
+});
+
+// One change made at once and the machine read again from what it answers; a refusal said under the rows.
+async function change(what: "coOwned" | "default", work: () => Promise<UserNode>): Promise<void> {
+  changing.value = what;
+  changeFailure.value = "";
+  try {
+    const changed = await work();
+
+    node.value = { ...changed, nodeSettled: node.value?.nodeSettled };
+  } catch (error) {
+    changeFailure.value = failureText(error, t("machines.error.failed"));
+  } finally {
+    changing.value = null;
+  }
+}
+
+function coOwn(on: boolean): void {
+  void change("coOwned", () => $fetch<UserNode>("/api/me/machine/co-owned", { method: "PUT", body: { coOwned: on } }));
+}
+
+function markDefault(agent: string): void {
+  if (agent === defaultMachine.value) return;
+  void change("default", () => $fetch<UserNode>(`/api/me/machine/nodes/${encodeURIComponent(agent)}/default`, { method: "PUT" }));
+}
 
 async function read(): Promise<void> {
   reading.value = true;

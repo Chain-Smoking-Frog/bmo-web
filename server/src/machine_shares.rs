@@ -57,8 +57,8 @@ async fn bound_to<C: ConnectionTrait>(db: &C, agent: &str) -> Result<Vec<i32>, R
     .collect()
 }
 
-/// The share bound: every account already on the machine declared shared, and the asking account bound to it
-/// shared, proven at once where the hub holds it. The answer names the accounts already on it.
+/// The share bound: every account already on the machine declared co-owned, and the asking account bound to it
+/// co-owned, proven at once where the hub holds it. The answer names the accounts already on it.
 async fn bind<C: ConnectionTrait + TransactionTrait>(
   db: &C,
   nodes: &Nodes,
@@ -72,7 +72,7 @@ async fn bind<C: ConnectionTrait + TransactionTrait>(
 
   run(
     &txn,
-    r#"UPDATE "user_nodes" SET "shared" = true WHERE "agent" = $1 AND "user_id" <> $2::bigint"#,
+    r#"UPDATE "user_nodes" SET "co_owned" = true WHERE "agent" = $1 AND "user_id" <> $2::bigint"#,
     vec![agent.into(), user.into()],
   )
   .await?;
@@ -82,7 +82,7 @@ async fn bind<C: ConnectionTrait + TransactionTrait>(
     user,
     &NodeBinding {
       agent: Some(agent.to_owned()),
-      shared: true,
+      co_owned: true,
     },
   )
   .await?;
@@ -185,9 +185,9 @@ async fn heads_account<C: ConnectionTrait>(db: &C, by: i32, user: i32) -> Result
   }
 }
 
-/// Whether the reader may decide an account's ask for a machine: the administrator any, and a head one whose asking
-/// account and every account on the machine stand in units they head; a machine on no account is the
-/// administrator's alone.
+/// Whether the reader may decide an account's ask for a machine: the administrator any, an account bound to the
+/// machine, its owner, one for it, and a head one whose asking account and every account on the machine stand in
+/// units they head; a machine on no account is the administrator's alone.
 async fn may_decide<C: ConnectionTrait>(
   db: &C,
   by: i32,
@@ -195,7 +195,7 @@ async fn may_decide<C: ConnectionTrait>(
   user: i32,
   agent: &str,
 ) -> Result<bool, Refusal> {
-  if administrator {
+  if administrator || (by != user && bound_to(db, agent).await?.contains(&by)) {
     return Ok(true);
   }
 

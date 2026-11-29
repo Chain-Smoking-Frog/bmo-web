@@ -106,6 +106,28 @@ fn owner_key() -> Value {
   })
 }
 
+/// The login a call is made for, left out where the call is the deployment's own.
+fn optional_owner_key() -> Value {
+  json!({
+    "name": "Owner-Key",
+    "in": "header",
+    "required": false,
+    "description": "The user of the login the call is made for, its id written as a decimal number; left out, with `Owner-Role`, on the deployment's own call.",
+    "schema": { "type": "string" },
+  })
+}
+
+/// The role of the login a call is made for, left out where the call is the deployment's own.
+fn optional_owner_role() -> Value {
+  json!({
+    "name": "Owner-Role",
+    "in": "header",
+    "required": false,
+    "description": "The role of the login the call is made for; left out, with `Owner-Key`, on the deployment's own call.",
+    "schema": { "type": "string", "enum": ["administrator", "member"] },
+  })
+}
+
 /// The unit that declared a kind, as it names itself writing a `json` value it judged.
 fn declared_by() -> Value {
   json!({
@@ -1074,12 +1096,12 @@ pub fn openapi() -> Value {
   );
   add!(
     "PUT",
-    "/users/{user}/node/shared",
-    "shareNode",
+    "/users/{user}/node/co-owned",
+    "coOwnNode",
     "Invitations",
-    "An account's machine declared shared with other accounts, or no longer shared, by the administrator.",
-    params: vec![string_path("user"), owner_key(), owner_role()],
-    body: Some(json!(generator.subschema_for::<NodeSharing>())),
+    "An account's machine declared co-owned with other accounts, or no longer co-owned, by the administrator or the deployment's own call.",
+    params: vec![string_path("user"), optional_owner_key(), optional_owner_role()],
+    body: Some(json!(generator.subschema_for::<NodeCoOwning>())),
     answers: vec![(200, json_answer::<UserNode>(&mut generator))],
     codes: vec!["bad-request", "forbidden", "not-found", "node-taken", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
@@ -1103,8 +1125,8 @@ pub fn openapi() -> Value {
     "/users/{user}/nodes/{agent}",
     "designateNode",
     "Invitations",
-    "An account designated onto a further machine the hub holds, shared, beside its binding, by the administrator.",
-    params: vec![string_path("user"), string_path("agent"), owner_key(), owner_role()],
+    "An account designated onto a further machine the hub holds, co-owned, beside its binding, by the administrator or the deployment's own call.",
+    params: vec![string_path("user"), string_path("agent"), optional_owner_key(), optional_owner_role()],
     body: None,
     answers: vec![(200, json_answer::<UserNode>(&mut generator))],
     codes: vec!["bad-request", "forbidden", "not-found", "no-machine", "bound", "node-taken", "left", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
@@ -1116,10 +1138,36 @@ pub fn openapi() -> Value {
     "/users/{user}/nodes/{agent}",
     "undesignateNode",
     "Invitations",
-    "An account's designation onto a machine taken away by the administrator, nothing revoked at the hub.",
-    params: vec![string_path("user"), string_path("agent"), owner_key(), owner_role()],
+    "An account's designation onto a machine taken away by the administrator, the account itself or the deployment's own call, nothing revoked at the hub.",
+    params: vec![string_path("user"), string_path("agent"), optional_owner_key(), optional_owner_role()],
     body: None,
     answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "forbidden", "not-found", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/users/{user}/nodes/{agent}/default",
+    "markDefaultNode",
+    "Invitations",
+    "One of an account's machines marked its default node by the administrator or the deployment's own call, the mark on its others cleared.",
+    params: vec![string_path("user"), string_path("agent"), optional_owner_key(), optional_owner_role()],
+    body: None,
+    answers: vec![(200, json_answer::<UserNode>(&mut generator))],
+    codes: vec!["bad-request", "forbidden", "not-found", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/users/{user}/nodes/{agent}/default",
+    "unmarkDefaultNode",
+    "Invitations",
+    "An account's machine no longer its default node, by the administrator or the deployment's own call, the account marking none.",
+    params: vec![string_path("user"), string_path("agent"), optional_owner_key(), optional_owner_role()],
+    body: None,
+    answers: vec![(200, json_answer::<UserNode>(&mut generator))],
     codes: vec!["bad-request", "forbidden", "not-found", "unauthorized", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()

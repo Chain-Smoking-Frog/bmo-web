@@ -675,8 +675,9 @@ section states what each does.
   console's server reads the machine the account is bound to and sets it in agency's record of the account's node,
   `PUT /person-nodes/{ownerAccount}` with the user's id and `node` the machine's name (agency's
   `docs/person-nodes.md`, 「Which node is a person's」), so the person's BMO and agents run on their own PC. A
-  binding not declared shared is set `own`, agency's own machine of the account, which no other account stands on;
-  a shared one is set `shared` and not own, since several accounts stand on it. Every
+  binding not declared co-owned is set `own`, agency's own machine of the account, which no other account stands on;
+  a co-owned one is set `coOwned` and not own, since several accounts own it together; and the machine the account
+  marks its default node is set `default` (below). Every
   proof that answers active sets it again, so opening the invitation's link once more sets a record that did not
   land. The account stands active whatever agency answers.
 - **A node the node service has not listed yet is asked again until it lands.** The node service lists a machine
@@ -712,8 +713,11 @@ section states what each does.
 - **A person takes their own machine away too.** Taking an account's machine away is the administrator's for any
   account, and the account's own for itself: the person signed in as that account, named in `Owner-Key`, takes it
   from the settings' machine section (`docs/web.md`, 「Settings」). Anyone else is refused 403. Binding to another
-  machine and declaring sharing stay the administrator's alone, but for the share an invited account asks for its
-  person's PC, which a head decides too (「A machine shared at an invitation's ask」).
+  machine stays the administrator's alone. Declaring a machine co-owned, designating an account and marking its
+  default node are judged by agency, who may set a node record, before the account service is written (below); the
+  account service takes them from the administrator, or from the deployment's own call, naming no login, which the
+  console makes once agency has accepted. A designation is taken away by the administrator, by the account itself, or
+  by the deployment's own call once agency has taken its record away in the asking person's name.
 - **A machine taken away is revoked, so its credential works no more.** A machine's credential is made from its name
   alone, so once the binding is removed the console's server asks the service to revoke the name
   (`POST /machines/{agent}/revoke`), and the service asks the hub through its own control (`POST /revoke`, jake's
@@ -721,50 +725,93 @@ section states what each does.
   answers any later hello under that name with a leave, so a machine that is off at that moment is told as it comes
   back. The desktop app answers a leave by deleting its credential and offering pairing again, and an installed agent
   by uninstalling itself; a later pairing binds a fresh name. The revoke goes only where the binding was not
-  declared shared, since a shared machine stays for the other accounts on it, and the service refuses it 409
+  declared co-owned, since a co-owned machine stays for the other accounts on it, and the service refuses it 409
   `node-taken` while any account is still bound to the name. A revoke the service or the hub refuses leaves the
   machine taken away all the same and is written to the console's log.
-- **The administrator may declare a machine shared,** binding several accounts to one machine. A binding that says
-  so is made where every other account bound to that name was bound shared as well; a binding that does not say so,
-  or one naming a machine another account holds unshared, is refused 409 `node-taken` as above, so no account comes
-  to share a machine its binding never declared shared. The binding keeps whether it is shared and answers it on
-  every read of the account's machine. Each account on a shared machine works in a root of its own there, and its
-  programs still read the other accounts' roots (agency's `docs/person-nodes.md`, 「Several accounts on one node」).
-  An invitation never binds a shared machine as it is accepted: acceptance always binds the person's own `u<user>`,
-  and a share is asked for afterwards (「A machine shared at an invitation's ask」).
-- **The account already on a machine is declared shared where it stands,** with no new binding: the administrator
-  declares it from the organisation screen (`PUT /users/{user}/node/shared`), and a second account can be bound to
-  the machine shared from then on. The declaration keeps the machine, its credential and its proof, and is taken
+- **The administrator may declare a machine co-owned,** one several accounts own together, each with a workplace of
+  its own there, binding several accounts to one machine. Co-owned is no shared node: a shared node is one of the
+  platform's service nodes, which no account owns (agency's `docs/person-nodes.md`, 「Shared nodes and owned nodes」).
+  A binding that says so is made where every other account bound to that name was bound co-owned as well; a binding
+  that does not say so, or one naming a machine another account holds alone, is refused 409 `node-taken` as above,
+  so no account comes onto a machine its binding never declared co-owned. The binding keeps whether it is co-owned,
+  `coOwned`, and answers it on every read of the account's machine. Each account on a co-owned machine works in a
+  root of its own there, and its programs still read the other accounts' roots (agency's `docs/person-nodes.md`,
+  「Several accounts on one node」). An invitation never binds a co-owned machine as it is accepted: acceptance
+  always binds the person's own `u<user>`, and a share is asked for afterwards (「A machine shared at an invitation's
+  ask」).
+- **The account already on a machine is declared co-owned where it stands,** with no new binding: it is declared from
+  the organisation screen or by the person from the settings (`PUT /users/{user}/node/co-owned`), and a second
+  account can be bound to
+  the machine co-owned from then on. The declaration keeps the machine, its credential and its proof, and is taken
   back only while no other account is bound to the machine, 409 `node-taken` otherwise; an account bound to none
   has nothing to declare, 404.
 - **An account stands on the one machine it is bound to, and may be designated onto more,** so many accounts
   stand on one machine and one account on many, as agency's records of them do (agency's `docs/person-nodes.md`,
   「Which node is a person's」). The binding is at most one an account: the machine its invitation, a pairing or the
   administrator's binding made, which every proof, sign-in and pairing reads. Beside it stand its designations, each
-  onto a further machine and always shared, kept with when it was made. The administrator designates an account
-  onto a machine the hub holds now (`PUT /users/{user}/nodes/{agent}`) and takes a designation away
-  (`DELETE /users/{user}/nodes/{agent}`); a name that does not read as a machine's is refused 400, a name the hub
-  holds no agent of 404 `no-machine`, a machine another account holds unshared 409 `node-taken`, the machine the
+  onto a further machine and always co-owned, kept with when it was made. An account is designated onto a machine
+  the hub holds now (`PUT /users/{user}/nodes/{agent}`), and a designation is taken away
+  (`DELETE /users/{user}/nodes/{agent}`), by the callers above; a name that does not read as a machine's is refused 400, a name the hub
+  holds no agent of 404 `no-machine`, a machine another account holds alone 409 `node-taken`, the machine the
   account is bound to 409 `bound`, and an account that has left 409 `left`. A designation needs no proof and
   enables nothing, since the account signs in by its binding alone; it counts as an account on the machine, so the
-  machine's name is not revoked and its other bindings stay shared while it stands, and taking it away revokes
+  machine's name is not revoked and its other bindings stay co-owned while it stands, and taking it away revokes
   nothing. Binding an account to a machine it is designated onto turns the designation into its binding. The
   account's machine read answers its designations beside the binding, each with whether the hub holds it.
+- **An account's default node.** One of the machines an account stands on, its binding or a designation, is marked
+  its default, `default`, at most one an account; agency's record of it carries the same mark, and agency places the
+  account's runs on it (agency's `docs/person-nodes.md`, 「Which node is a person's」). A binding made where the
+  account marks no default becomes its default; a designation never does as it is made. One of the account's
+  machines is marked the default (`PUT /users/{user}/nodes/{agent}/default`), from the organisation screen or by the
+  person from the settings, which clears the mark on the account's others, and the mark is taken off (`DELETE
+  /users/{user}/nodes/{agent}/default`), leaving the account with none, by the callers above; a machine the account
+  does not stand on is 404. A machine that leaves the account takes its mark with it,
+  so an account whose default was taken away marks none until one is marked again, and agency then places its runs
+  on its own machine, else on its newest designation.
 - **Agency's record follows the binding.** The console's server sets the new machine as the account's node in
-  agency once it is proven, with whether the binding is shared, and not before, since agency takes only a hub node
+  agency once it is proven, with whether the binding is co-owned and whether it is the default, and not before,
+  since agency takes only a hub node
   the node service keeps. The machine the account was bound to before is taken from agency's record as the binding
   moves (`DELETE /person-nodes/{ownerAccount}?node=`), unless a designation keeps the account on it, so until the
   new machine is proven its runs stand on its designations or, with none, are placed as any run of no node is. A
-  declaration of sharing is set in agency the same way. A designation is set in agency as it is made, shared and
-  not own, and taken from agency's record as it is taken away. Taken away, the binding is removed and the
+  declaration of co-owning, a designation, co-owned and not own, and a default marked are set in agency before the
+  account service is written (below), and a designation is taken from agency's record as it is taken away. Every set names
+  the record's marks whole, as the account service holds them, since a mark a set leaves out is cleared. Taken
+  away, the binding is removed and the
   console's server takes that machine alone from agency's record, the designations' records standing, so an
   account with none is held to no machine and its runs are placed as any run of no node is.
-- **The account service's word comes first, and agency's refusal takes the change back.** A binding and a declaration
-  of sharing made from the organisation screen are written in the account service first, since it judges the account,
-  its leaving, the machine's name and who else is bound there; agency is asked next, where the machine is attached.
-  Where agency refuses — 409 `node-taken`, a node another account's record names and not shared by both, among them —
-  the console's server puts the account's binding back as it stood before, the same machine with the same declaration
-  or none, and answers agency's refusal, so a refused change leaves nothing in either unit. **A removal goes the other
+- **Who may set agency's record** is agency's judgement of the caller (agency's `docs/person-nodes.md`, 「An
+  organisation's nodes」, and `docs/api.md`, 「person-nodes」): a node's owners, the heads of a unit holding it, and
+  the account itself on its own record. A set the console's server makes for a change a person asks for on a screen —
+  a binding, a declaration of co-owning, a designation, a default marked, a share a decider approves — is made in
+  that person's name, `Owner-Key` and `Owner-Role` as every call made for a person
+  carries them, and agency judges the administrator as the person they are: the administrator holds nothing on a node
+  by being the administrator, so a set onto a node another account owns, or onto an organisation's node the
+  administrator heads no holding unit of, is refused. The sets the server makes as bookkeeping — at an invitation's
+  proof, a sign-in, a pairing, the settings' machine read, a share bound at the asker's own ask, a record set back
+  after the account service refused a removal, and every ask again — are the deployment's own. Agency's refusals
+  are said in the pack's words naming who may make the change: 403 `forbidden`, only the node's owners or the head
+  of a unit holding it; 403 `not-in-unit`, only the people of a unit holding the node; 503 `access-unchecked`, try
+  again later.
+- **Agency judges a declaration, a designation, a designation taken away and a default first.** The console's server
+  reads agency's records of the account as they stand (`GET /person-nodes`), then makes the change in agency in the
+  name of the person who asks it, from the organisation screen or the settings — the record set as it would stand, or
+  a designation's record taken away, which agency judges as it judges a set; only once agency accepts does it write
+  the account service, as the deployment's own, and where the account service then refuses — the account's leaving, a
+  machine the hub does not hold, another account bound there — every record the change touched is put back exactly as
+  agency held it before, set again with its own marks or taken away where none stood, as the deployment's own, and
+  the refusal answered, so a refused change leaves nothing in either unit. A default marked touches the record agency
+  marked the default before as well, since the set clears its mark. A machine agency holds no record of — a bound
+  machine the hub has not proven, a designation agency never took — has nothing for agency to judge, so its
+  declaration, its default and its removal are the account service's to judge, the administrator's, and for a
+  designation's removal the account's own as well.
+- **A binding's account service word comes first, and agency's refusal takes it back.** A binding made from the
+  organisation screen is written in the account service first, since it judges the account, its leaving, the
+  machine's name and who else is bound there; agency is asked next, where the machine is attached. Where agency
+  refuses — 409 `node-taken`, a node another account's record names and not co-owned by both, and 403 `forbidden`,
+  among them — the console's server puts the account's binding back as it stood before, the same machine with the
+  same declaration and the same default, or none, and answers agency's refusal, so a refused change leaves nothing in
+  either unit. **A removal goes the other
   way round,** from the organisation screen or the settings: agency's record is taken away first and the binding next,
   since putting a binding back is the administrator's alone while agency's record is set back for any account. Where
   agency refuses, nothing has changed; where the account service refuses, agency's record is set again as it stood,
@@ -792,16 +839,26 @@ section states what each does.
   signed in to; where that account is bound to the machine and has not left, the machine is the same person's, and
   the share is bound as the ask is made. Otherwise the ask waits for a decision, one per account, a later ask
   replacing the account's earlier one.
-- **The administrator decides any ask, and a head one wholly within their units:** a head of the asking account's
-  unit, or one above it, who heads the unit of every account bound to the machine as well, so no head shares the
-  machine of a person outside their units; a machine bound to no account is the administrator's alone to share.
+- **The administrator decides any ask, an account on the machine one for it, and a head one wholly within their
+  units:** an account bound to or designated onto the machine, other than the asking one, is its owner and decides
+  who co-owns it; a head of the asking account's unit, or one above it, who heads the unit of every account bound to
+  the machine as well, so no head shares the machine of a person outside their units; a machine bound to no account
+  is the administrator's alone to share.
   `GET /machine-shares` lists the asks the reader may decide, each with the asking account, its unit and company,
   the machine and the accounts bound to it; `POST /machine-shares/{user}/approve` binds it and
   `POST /machine-shares/{user}/refuse` refuses it; anyone else is refused 403, and an ask that no longer waits 404.
-- **Binding a share** declares every account already bound to the machine shared, where it was not, and binds the
-  asking account to the machine shared, proven at once where the hub holds it, as the administrator's shared binding
-  is made (「Invitations and a person's machine」). The answer names the accounts whose binding was declared shared,
-  so the console's server sets agency's record of each as shared, a refusal written to its log. The asking account's
+- **Binding a share** declares every account already bound to the machine co-owned, where it was not, and binds the
+  asking account to the machine co-owned, proven at once where the hub holds it, as the administrator's co-owned
+  binding is made (「Invitations and a person's machine」). The answer names the accounts whose binding was declared
+  co-owned.
+- **Agency judges an approval first.** Before the console's server asks the account service to approve, it sets
+  agency's record of every account already on the machine co-owned, in the decider's name; agency makes a person's
+  own machine co-owned on its owner's call alone, so the approval goes through where the decider is the machine's
+  holder, and anyone else is refused, the console saying that the account on the machine approves it. Only once
+  agency accepts every record is the share bound; where agency or the account service refuses, each record already
+  set is set back as it stood, as the deployment's own, and the refusal answered, so nothing of the share stands. A
+  share bound at once at the asker's own ask, its machine the asking browser's account's, is followed into agency as
+  the deployment's own, a refusal written to its log. The asking account's
   next proof then finds its machine attached and answers it active, as for any machine, and its node is set as
   every proof sets it.
 - **The ask is read back with the token** (`GET /invites/{token}/share`): the machine, when it was asked, and
@@ -1043,7 +1100,7 @@ section states what each does.
   and mobile for the administrator alone, their unit's path from the company down, the units they are granted head
   of directly, the units they act for with each appointment's end, their posts (「Concurrent posts」), their
   history, the newest first (「A person's history」), when they left and who marked it where they did, and their
-  machine's standing, its name, whether it is shared and when it was last proven. 404 `not-found` where the person
+  machine's standing, its name, whether it is co-owned, `coOwned`, and when it was last proven. 404 `not-found` where the person
   stands in no company the reader looks through.
 - **The service keeps when each user last signed in:** the moment a sign-in answered with a session, one row a
   user, written over at each sign-in. What else a sign-in keeps is its person's own record of tries
@@ -1809,6 +1866,9 @@ under its token; the console is the one caller, and a browser reaches none of th
 - **The migrations after the baseline run after it, in their order,** an install taken as it stands among them:
   `m20261201_000004_user_nodes_many` keys `user_nodes` by account and machine and marks every row it finds as its
   account's binding. Its way down keeps each account's binding alone and keys the table by account again.
+  `m20261201_000005_user_nodes_co_owned` names the mark `co_owned`, keeping every row's value and the rule that a
+  machine one account holds alone takes no other account, and adds `is_default`, at most one an account, marking
+  each account's binding its default and no designation. Its way down drops the mark and names `shared` again.
 
 Beside sumida's own, the schema holds:
 
@@ -1824,7 +1884,7 @@ Beside sumida's own, the schema holds:
 | `unit_appointments` | each acting appointment: the unit, the person, its end, who made it and when, and who ended it early and when; the grant itself is sumida's tuple (「Acting」) |
 | `org_history` | each change of a person's place (「A person's history」) |
 | `user_invites` | each invitation: its token, its unit, whether it makes a head, the person's name it was made for (empty where none was given), who made it, when it closes, and who used it and when |
-| `user_nodes` | each machine an account stands on, one row a machine: the one it is bound to, marked `bound` and at most one an account, and its designations onto further machines; whether the account stands on it shared, when the account was connected to it, and, for the binding, when it was last proven |
+| `user_nodes` | each machine an account stands on, one row a machine: the one it is bound to, marked `bound` and at most one an account, and its designations onto further machines; whether the account stands on it co-owned, `co_owned`, which a machine one account holds alone is not and every other row naming it must be; whether it is the account's default node, `is_default`, at most one an account; when the account was connected to it, and, for the binding, when it was last proven |
 | `machine_share_asks` | each invited account's ask to share a machine: the machine's name, when it was asked, whether it is asked, approved or refused, and who decided it and when |
 | `user_departures` | each account marked left: when, and by whom |
 | `user_sign_ins` | when each user last signed in (「The people roster」) |
@@ -1870,7 +1930,9 @@ Beside sumida's own, the schema holds:
   record naming the baseline and the migrations after it, shaped as a blank database migrated, those grants and
   words gone and its own row unchanged, a second run changing nothing; take an install recording the baseline with
   the migrations it has since taken in, in full and in part, the same way; refuse an install holding only part of
-  the last release's record and leave it as it was; and take every migration down to a blank database.
+  the last release's record and leave it as it was; take every migration down to a blank database; and find an
+  account's binding and its designation kept through the co-owned mark's naming with their marks, the binding its
+  default and the designation not.
 - **The section tests** stand a user made, read the defaults they are given, have an administrator write one
   person's read and write, and ask the check for a permitted and a refused relation; a user other than the
   administrator is refused the write and the users list.
@@ -1885,7 +1947,12 @@ Beside sumida's own, the schema holds:
   place, an expired or used invitation opens nothing, acceptance makes a disabled account bound to its machine with
   a credential the hub's key verifies, proof enables it once the hub holds the agent, and the machine check says
   gone where the hub holds none. A binding to a machine another account holds is refused unless both bindings are
-  declared shared, and two shared bindings to one machine stand side by side, each read back as shared.
+  declared co-owned, and two co-owned bindings to one machine stand side by side, each read back as co-owned. An
+  account's first binding is its default node and a designation is not; marking a designation the default clears
+  the binding's mark, taking it off leaves none, and a machine the account does not stand on takes no mark; the
+  deployment's own call naming no login marks it as the administrator does and a member's call is refused; and a
+  designation is taken away by the account itself and by the deployment's own call, and by no other member. An ask to share a machine is listed to
+  the machine's holder as well as to the head who approves it, and never to the asking account.
 - **The pairing tests** stand the same stand-in hub and a clock of their own: a pairing asked, read as waiting,
   approved by a person bound to a machine and read once with a credential the hub's key verifies for that machine,
   then gone; a person bound to none given a fresh binding; a refused pairing and an expired one answering 410 and

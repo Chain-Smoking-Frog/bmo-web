@@ -14,7 +14,8 @@ import type { Browser, Locator, Page } from "playwright-core";
 // wider than the window.
 //
 // The further machines the account is designated onto stand under it: one added by its name from a field stretched
-// across its row with its add button at the row's right end, its label on one line, and each taken off by its own icon button.
+// across its row with its add button at the row's right end, its label on one line, each marked the default node by its
+// own icon button, the mark moving off the bound machine, and each taken off by its own icon button.
 //
 // It drives the console tests/support/browser-console.ts stands up, signed in as its administrator; the machine is
 // answered in the browser, so no machine hub is asked. The suite stands up no console, so there it skips.
@@ -80,13 +81,13 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
 
       try {
-        let machine: Record<string, unknown> = { agent: MACHINE, attached: true, kind: "desktop", left: false, shared: false, designations: [] };
+        let machine: Record<string, unknown> = { agent: MACHINE, attached: true, kind: "desktop", left: false, coOwned: false, default: true, designations: [] };
         let removals = 0;
 
         await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/node$`), async (route) => {
           if (route.request().method() === "DELETE") {
             removals += 1;
-            machine = { agent: null, attached: false, left: false, shared: false, designations: [] };
+            machine = { agent: null, attached: false, left: false, coOwned: false, default: true, designations: [] };
 
             return await route.fulfill({ status: 204 });
           }
@@ -128,9 +129,9 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         expect(await question.locator(".font-mono").textContent()).toBe(MACHINE);
         expect(await question.textContent()).toContain(wording("organization.message.unbind"));
         expect(await question.textContent()).toContain(wording("machines.message.unbind_desktop"));
-        expect(await dialog.locator("[data-machine-share]").count()).toBe(0);
+        expect(await dialog.locator("[data-machine-co-own]").count()).toBe(0);
         expect(await question.locator("p").evaluateAll((lines) => lines.map((line) => getComputedStyle(line).wordBreak))).toEqual(["keep-all", "keep-all"]);
-        expect(await dialog.getByText(wording("organization.label.machine_shared_help"), { exact: true }).evaluate((line) => getComputedStyle(line).wordBreak)).toBe("keep-all");
+        expect(await dialog.getByText(wording("organization.label.machine_co_owned_help"), { exact: true }).evaluate((line) => getComputedStyle(line).wordBreak)).toBe("keep-all");
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         expect(await focusOf(cancel)).toEqual({ focused: true, ring: true });
         await page.keyboard.press("Enter");
@@ -162,8 +163,8 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
 
       try {
-        const designations: { agent: string; attached: boolean }[] = [];
-        const machine = () => ({ agent: MACHINE, attached: true, kind: "desktop", left: false, shared: false, designations });
+        const designations: { agent: string; attached: boolean; default: boolean }[] = [];
+        const machine = () => ({ agent: MACHINE, attached: true, kind: "desktop", left: false, coOwned: false, default: designations.every((one) => !one.default), designations });
         const asks: string[] = [];
 
         await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/node$`), (route) => route.fulfill({ json: machine() }));
@@ -176,7 +177,15 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
 
             return await route.fulfill({ status: 204 });
           }
-          designations.push({ agent, attached: true });
+          designations.push({ agent, attached: true, default: false });
+
+          return await route.fulfill({ json: machine() });
+        });
+        await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/nodes/[^/]+/default$`), async (route) => {
+          const agent = decodeURIComponent(new URL(route.request().url()).pathname.split("/").at(-2)!);
+
+          asks.push(`${route.request().method()} default ${agent}`);
+          for (const one of designations) one.default = one.agent === agent;
 
           return await route.fulfill({ json: machine() });
         });
@@ -211,6 +220,13 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         expect(box!.height).toBeLessThanOrEqual(fieldBox!.height);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
+        // The bound machine is the default node; the designation's own button marks it the default in its place.
+        await dialog.locator("[data-machine] [data-default-state]").waitFor();
+        await section.locator("button[data-designation-default]").click();
+        await section.locator("[data-designation] [data-default-state]").getByText(wording("organization.status.default_node"), { exact: true }).waitFor();
+        expect(await dialog.locator("[data-machine] [data-default-state]").count()).toBe(0);
+        expect(asks).toEqual(["PUT desk-team", "PUT default desk-team"]);
+
         // Taken off by its own button, named by what it does.
         const remove = section.locator("button[data-designation-remove]");
 
@@ -218,7 +234,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         expect(Math.round((await remove.boundingBox())!.x + (await remove.boundingBox())!.width)).toBe(Math.round(row));
         await remove.click();
         await section.getByText(wording("organization.label.designation_none"), { exact: true }).waitFor();
-        expect(asks).toEqual(["PUT desk-team", "DELETE desk-team"]);
+        expect(asks).toEqual(["PUT desk-team", "PUT default desk-team", "DELETE desk-team"]);
 
         // A name typed and taken back closes with nothing asked; one left in asks first, and the way back keeps it.
         const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
@@ -239,7 +255,7 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
         await page.keyboard.press("Escape");
         await discard.click();
         await dialog.waitFor({ state: "hidden", timeout: 10_000 });
-        expect(asks).toEqual(["PUT desk-team", "DELETE desk-team"]);
+        expect(asks).toEqual(["PUT desk-team", "PUT default desk-team", "DELETE desk-team"]);
       } finally {
         await context.close();
       }

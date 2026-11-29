@@ -245,7 +245,8 @@ pub async fn accept<C: ConnectionTrait + TransactionTrait>(
 
   run(
     &txn,
-    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "bound_at") VALUES ($1::bigint, $2, true, $3)"#,
+    r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "bound_at", "is_default")
+       VALUES ($1::bigint, $2, true, $3, true)"#,
     vec![user.into(), agent.clone().into(), now_ms().into()],
   )
   .await?;
@@ -277,7 +278,8 @@ pub async fn node_of<C: ConnectionTrait>(
 ) -> Result<UserNode, Refusal> {
   let rows = all(
     db,
-    r#"SELECT "agent", "bound", "shared", "proven_at", "bound_at" FROM "user_nodes" WHERE "user_id" = $1::bigint
+    r#"SELECT "agent", "bound", "co_owned", "is_default", "proven_at", "bound_at" FROM "user_nodes"
+       WHERE "user_id" = $1::bigint
        ORDER BY "bound_at" NULLS FIRST, "agent""#,
     vec![user.into()],
   )
@@ -297,7 +299,8 @@ pub async fn node_of<C: ConnectionTrait>(
     |agent: &str| held.as_ref().and_then(|held| attached_named(held, agent)).map(AttachedAgent::kind);
   let mut node = UserNode {
     agent: None,
-    shared: false,
+    co_owned: false,
+    default: false,
     attached: false,
     kind: None,
     proven_at: None,
@@ -311,7 +314,8 @@ pub async fn node_of<C: ConnectionTrait>(
     let kind = kind_of(&agent);
 
     if row.try_get("", "bound")? {
-      node.shared = row.try_get("", "shared")?;
+      node.co_owned = row.try_get("", "co_owned")?;
+      node.default = row.try_get("", "is_default")?;
       node.attached = kind.is_some();
       node.kind = kind;
       node.proven_at = row.try_get("", "proven_at")?;
@@ -321,6 +325,7 @@ pub async fn node_of<C: ConnectionTrait>(
       node.designations.push(NodeDesignation {
         agent,
         attached: kind.is_some(),
+        default: row.try_get("", "is_default")?,
         bound_at: row.try_get("", "bound_at")?,
       });
     }

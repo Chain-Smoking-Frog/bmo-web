@@ -2,10 +2,13 @@
   <!-- The organisation screen's agents tab (docs/web.md, 「System and organisation」, the agents tab): every setting of the
        delegation chain about the agents of the people under the node chosen in the tree — a unit, the company where none
        is, or the platform's own link — its people's BMOs, its instructions, its persona's choice, its sign-up
-       composition, what its people may change of the agents it supplies and its own repositories, each with what the
-       links below may do with it. Each group reads on its own, and each choice is saved as it is made. -->
+       composition, what its people may change of the agents it supplies, the nodes it holds and its own repositories,
+       each with what the links below may do with it. Each group reads on its own, and each choice is saved as it is made. -->
   <div class="flex flex-col gap-4" data-org-agents>
     <OrganizationBmo v-if="company !== undefined" :company="company" :unit="unit" />
+    <!-- The nodes the unit holds, which a head delegates down to a unit they head as well (agency's docs/person-nodes.md,
+         「An organisation's nodes」). -->
+    <OrganizationUnitNodes v-if="company !== undefined && unit > 0" :unit="unit" />
 
     <ContentSkeleton v-if="view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_agents.status.loading')">
       <div class="flex items-center gap-4 py-3">

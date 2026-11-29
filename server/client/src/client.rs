@@ -570,11 +570,17 @@ impl AccountClient {
     .await
   }
 
-  /// `PUT /users/{user}/node/shared`, asked as the login `key` acts for in `role`.
-  pub async fn share_node(&self, user: &str, ask: &NodeSharing, key: &str, role: &str) -> Answer<UserNode> {
+  /// `PUT /users/{user}/node/co-owned`, asked as the login `key` acts for in `role`.
+  pub async fn co_own_node(
+    &self,
+    user: &str,
+    ask: &NodeCoOwning,
+    key: &str,
+    role: &str,
+  ) -> Answer<UserNode> {
     Self::answered(
       self
-        .send(Method::PUT, &["users", user, "node", "shared"], ask)
+        .send(Method::PUT, &["users", user, "node", "co-owned"], ask)
         .header(OWNER_KEY, key)
         .header(OWNER_ROLE, role),
     )
@@ -608,6 +614,40 @@ impl AccountClient {
     Self::nothing(
       self
         .request(Method::DELETE, &["users", user, "nodes", agent])
+        .header(OWNER_KEY, key)
+        .header(OWNER_ROLE, role),
+    )
+    .await
+  }
+
+  /// `PUT /users/{user}/nodes/{agent}/default`, asked as the login `key` acts for in `role`.
+  pub async fn mark_default_node(
+    &self,
+    user: &str,
+    agent: &str,
+    key: &str,
+    role: &str,
+  ) -> Answer<UserNode> {
+    Self::answered(
+      self
+        .send(Method::PUT, &["users", user, "nodes", agent, "default"], &serde_json::json!({}))
+        .header(OWNER_KEY, key)
+        .header(OWNER_ROLE, role),
+    )
+    .await
+  }
+
+  /// `DELETE /users/{user}/nodes/{agent}/default`, asked as the login `key` acts for in `role`.
+  pub async fn unmark_default_node(
+    &self,
+    user: &str,
+    agent: &str,
+    key: &str,
+    role: &str,
+  ) -> Answer<UserNode> {
+    Self::answered(
+      self
+        .request(Method::DELETE, &["users", user, "nodes", agent, "default"])
         .header(OWNER_KEY, key)
         .header(OWNER_ROLE, role),
     )

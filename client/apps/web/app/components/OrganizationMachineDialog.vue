@@ -1,9 +1,12 @@
 <template>
   <!-- A person's machine (docs/web.md, 「System and organisation」, its chart; docs/accounts.md, 「Invitations and a person's
        machine」): the one their account is bound to, bound to another — the one named, or a fresh name — with its
-       installs until it attaches, declared shared where it stands so other accounts may be bound to it too, or taken
-       away; and the further machines the account is designated onto beside it, each taken off, and one added by its
-       name. The chart and the people tab open the same dialog. -->
+       installs until it attaches, declared co-owned where it stands so other accounts may be bound to it too, or taken
+       away; the further machines the account is designated onto beside it, each taken off, and one added by its name;
+       and the account's default node, shown on the machine marked and moved by any other's mark. The chart and the
+       people tab open the same dialog. Binding, a fresh machine's installs and taking the machine away are the
+       administrator's; the declaration, the designations and the default stand for every reader who opens it, a
+       company's head among them, agency judging each in the reader's name. -->
   <SettingsDialog v-model:open="open" :title="props.user === null ? '' : $t('organization.label.machine', { name: props.name })" :dirty="dirty">
     <div class="flex flex-col gap-4">
       <ContentSkeleton v-if="machine === null && machineFailure === ''" :rows="1" :label="$t('organization.status.loading')">
@@ -15,16 +18,34 @@
             <code class="text-sm">{{ machine.agent }}</code>
             <UBadge :color="machine.attached ? 'success' : 'warning'" variant="subtle" :label="machine.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
             <UBadge v-if="machine.attached && machine.kind != null" color="neutral" variant="subtle" :label="$t(machine.kind === 'desktop' ? 'machines.label.desktop' : 'machines.label.installed')" data-machine-kind />
-            <UBadge v-if="machine.shared" color="neutral" variant="subtle" :label="$t('organization.status.shared')" data-machine-shared-state />
+            <UBadge v-if="machine.coOwned" color="neutral" variant="subtle" :label="$t('organization.status.co_owned')" data-machine-co-owned-state />
+            <UBadge v-if="machine.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
+            <span class="flex-1" aria-hidden="true" />
+            <IconButton
+              v-if="!machine.default"
+              icon="i-material-symbols-star-outline"
+              :label="$t('organization.action.make_default')"
+              :loading="machineBusy === `default:${machine.agent}`"
+              :disabled="machineBusy !== null"
+              data-machine-default
+              @click="void markDefault(machine.agent)"
+            />
           </template>
           <span v-else class="text-sm text-muted">{{ $t("organization.label.machine_none") }}</span>
         </div>
 
-        <UFormField :label="$t('organization.label.machine_name')">
+        <UFormField v-if="administrator" :label="$t('organization.label.machine_name')">
           <UInput v-model="machineName" :placeholder="$t('organization.label.machine_name_placeholder')" class="w-full" />
         </UFormField>
 
-        <USwitch v-model="machineShared" :label="$t('organization.label.machine_shared')" :description="$t('organization.label.machine_shared_help')" :ui="{ description: 'break-keep' }" data-machine-shared />
+        <USwitch
+          v-if="administrator"
+          v-model="machineCoOwned"
+          :label="$t('organization.label.machine_co_owned')"
+          :description="$t('organization.label.machine_co_owned_help')"
+          :ui="{ description: 'break-keep whitespace-pre-line' }"
+          data-machine-co-owned
+        />
 
         <div v-if="installs.length > 0" class="flex flex-col gap-2">
           <p class="whitespace-pre-line break-keep break-words text-sm">{{ $t("organization.message.install") }}</p>
@@ -48,7 +69,17 @@
             <li v-for="designation in machine.designations" :key="designation.agent" class="flex items-center gap-2" data-designation>
               <code class="min-w-0 truncate text-sm">{{ designation.agent }}</code>
               <UBadge :color="designation.attached ? 'success' : 'warning'" variant="subtle" :label="designation.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
+              <UBadge v-if="designation.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
               <span class="flex-1" aria-hidden="true" />
+              <IconButton
+                v-if="!designation.default"
+                icon="i-material-symbols-star-outline"
+                :label="$t('organization.action.make_default')"
+                :loading="machineBusy === `default:${designation.agent}`"
+                :disabled="machineBusy !== null"
+                data-designation-default
+                @click="void markDefault(designation.agent)"
+              />
               <IconButton
                 icon="i-material-symbols-link-off"
                 :label="$t('organization.action.undesignate')"
@@ -103,7 +134,7 @@
       </div>
       <template v-else>
         <UButton
-          v-if="bound"
+          v-if="bound && administrator"
           ref="unbindButton"
           color="error"
           variant="ghost"
@@ -116,14 +147,15 @@
           v-if="bound"
           color="neutral"
           variant="ghost"
-          :label="machine?.shared ? $t('organization.action.unshare') : $t('organization.action.share')"
-          :loading="machineBusy === 'share'"
+          :label="machine?.coOwned ? $t('organization.action.co_own_off') : $t('organization.action.co_own')"
+          :loading="machineBusy === 'coOwn'"
           :disabled="machineBusy !== null"
-          data-machine-share
-          @click="share"
+          data-machine-co-own
+          @click="coOwn"
         />
-        <UButton v-if="waiting" color="neutral" variant="subtle" :label="$t('organization.action.check')" :loading="machineBusy === 'check'" :disabled="machineBusy !== null" @click="check" />
+        <UButton v-if="waiting && administrator" color="neutral" variant="subtle" :label="$t('organization.action.check')" :loading="machineBusy === 'check'" :disabled="machineBusy !== null" @click="check" />
         <UButton
+          v-if="administrator"
           ref="bindButton"
           :label="bound ? $t('organization.action.rebind') : $t('organization.action.bind')"
           :loading="machineBusy === 'bind'"
@@ -139,6 +171,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
 
+import { useAdministrator } from "~/domain/access";
 import { copyText } from "~/domain/copy";
 import { leaveEffectKey } from "~/domain/machine-unlink";
 
@@ -151,20 +184,22 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-// Said once a change of the machine went through: bound, shared or no longer, attached, or taken away.
+// Said once a change of the machine went through: bound, co-owned or no longer, marked the default, attached, or
+// taken away.
 const emit = defineEmits<{ changed: [] }>();
 const open = defineModel<boolean>("open", { default: false });
 
 const { t } = useI18n();
 const island = useIsland(t);
+const administrator = useAdministrator();
 
 // What the service says of the machine, and the installs of the machine just bound while it has not attached.
 const machine = ref<UserNode | null>(null);
 const machineName = ref("");
-const machineShared = ref(false);
+const machineCoOwned = ref(false);
 const rebound = ref<Rebound | null>(null);
 const machineFailure = ref("");
-const machineBusy = ref<"bind" | "unbind" | "check" | "share" | "designate" | `undesignate:${string}` | null>(null);
+const machineBusy = ref<"bind" | "unbind" | "check" | "coOwn" | "designate" | `undesignate:${string}` | `default:${string}` | null>(null);
 // The name of the further machine to designate the account onto.
 const designationName = ref("");
 const copied = ref<string | null>(null);
@@ -175,8 +210,9 @@ const cancelButton = useTemplateRef<{ $el: HTMLElement }>("cancelButton");
 const bindButton = useTemplateRef<{ $el: HTMLElement }>("bindButton");
 let machineTimer: ReturnType<typeof setInterval> | undefined;
 
-// A name typed or the shared switch thrown and not yet sent asks before the dialog closes; taken back, it asks nothing.
-const dirty = computed(() => machineName.value.trim() !== "" || machineShared.value || designationName.value.trim() !== "");
+// A name typed or the co-owned switch thrown and not yet sent asks before the dialog closes; taken back, it asks
+// nothing.
+const dirty = computed(() => machineName.value.trim() !== "" || machineCoOwned.value || designationName.value.trim() !== "");
 const bound = computed(() => typeof machine.value?.agent === "string");
 const waiting = computed(() => bound.value && machine.value?.attached === false);
 const installs = computed(() =>
@@ -219,7 +255,7 @@ watch(
 
     machine.value = null;
     machineName.value = "";
-    machineShared.value = false;
+    machineCoOwned.value = false;
     designationName.value = "";
     rebound.value = null;
     machineFailure.value = "";
@@ -254,11 +290,11 @@ async function bind(): Promise<void> {
   try {
     const name = machineName.value.trim();
 
-    const binding = { ...(name === "" ? {} : { agent: name }), ...(machineShared.value ? { shared: true } : {}) };
+    const binding = { ...(name === "" ? {} : { agent: name }), ...(machineCoOwned.value ? { coOwned: true } : {}) };
 
     rebound.value = await $fetch<Rebound>(machinePath(), { method: "PUT", body: binding });
     machineName.value = "";
-    machineShared.value = false;
+    machineCoOwned.value = false;
     if (!rebound.value.attached) machineTimer = setInterval(() => void check(), MACHINE_CHECK_MS);
     emit("changed");
   } catch (error) {
@@ -269,13 +305,13 @@ async function bind(): Promise<void> {
   await readMachine();
 }
 
-// The machine already bound declared shared where it stands, so other accounts may be bound to it too, or no longer
-// shared; agency's record follows where the machine is attached.
-async function share(): Promise<void> {
-  machineBusy.value = "share";
+// The machine already bound declared co-owned where it stands, so other accounts may be bound to it too, or no longer
+// co-owned; agency's record follows where the machine is attached.
+async function coOwn(): Promise<void> {
+  machineBusy.value = "coOwn";
   machineFailure.value = "";
   try {
-    machine.value = await $fetch<UserNode>(`${machinePath()}/shared`, { method: "PUT", body: { shared: machine.value?.shared !== true } });
+    machine.value = await $fetch<UserNode>(`${machinePath()}/co-owned`, { method: "PUT", body: { coOwned: machine.value?.coOwned !== true } });
     emit("changed");
   } catch (error) {
     machineFailure.value = failureText(error, t("organization.error.failed"));
@@ -284,7 +320,22 @@ async function share(): Promise<void> {
   }
 }
 
-// The account designated onto the machine named, shared, beside its own; agency's record follows at once.
+// One of the account's machines, the bound one or a designation, marked its default node at once, the mark moving off
+// the one that held it; agency's record follows.
+async function markDefault(agent: string): Promise<void> {
+  machineBusy.value = `default:${agent}`;
+  machineFailure.value = "";
+  try {
+    machine.value = await $fetch<UserNode>(`${designationsPath()}/${encodeURIComponent(agent)}/default`, { method: "PUT" });
+    emit("changed");
+  } catch (error) {
+    machineFailure.value = failureText(error, t("organization.error.failed"));
+  } finally {
+    machineBusy.value = null;
+  }
+}
+
+// The account designated onto the machine named, co-owned, beside its own; agency's record follows at once.
 async function designate(): Promise<void> {
   const name = designationName.value.trim();
 

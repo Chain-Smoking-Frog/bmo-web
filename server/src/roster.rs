@@ -464,7 +464,7 @@ async fn detail<C: ConnectionTrait>(db: &C, reader: &Reader, user: i32) -> Resul
     r#"SELECT {columns},
          COALESCE(p."landline", '') AS "landline",
          COALESCE(p."mobile", '') AS "mobile",
-         n."shared", n."proven_at", d."left_at", d."left_by",
+         n."co_owned", n."proven_at", d."left_at", d."left_by",
          COALESCE(NULLIF(lb."full_name", ''), lb."username", '') AS "left_by_name"
        {FROM}
        LEFT JOIN "users" lb ON lb."id" = d."left_by"
@@ -490,7 +490,7 @@ async fn detail<C: ConnectionTrait>(db: &C, reader: &Reader, user: i32) -> Resul
   let machine_standing = match person.machine.clone() {
     Some(name) => Some(RosterMachine {
       name,
-      shared: row.try_get("", "shared")?,
+      co_owned: row.try_get("", "co_owned")?,
       proven_at: row.try_get("", "proven_at")?,
     }),
     None => None,

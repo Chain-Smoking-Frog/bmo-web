@@ -172,6 +172,24 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // the administrator and the unit's heads alone (docs/accounts.md, 「Concurrent posts」 and 「Acting」).
   { method: "PUT", path: /^\/api\/organization\/units\/\d+\/(?:posts\/\d+|acting)$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/(?:posts\/\d+|acting)$/, scope: "user" },
+  // A person's machines and an organisation unit's nodes: every signed-in login asks, and agency, asked first in the
+  // person's name, judges who may set a node record — a node's owners, the heads of a unit holding it, the account
+  // itself on its own record — the account service following as the deployment's own; a machine read is a member's
+  // for a person the people roster lets them look through, and a designation taken away the account's own or the
+  // administrator's (docs/accounts.md, 「Invitations and a person's machine」; agency's docs/person-nodes.md, 「An
+  // organisation's nodes」).
+  { method: "GET", path: /^\/api\/organization\/users\/\d+\/node$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/users\/\d+\/node\/co-owned$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/users\/\d+\/nodes\/[^/]+(?:\/default)?$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/organization\/users\/\d+\/nodes\/[^/]+$/, scope: "user" },
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/nodes$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/units\/\d+\/nodes\/[^/]+$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/nodes\/[^/]+$/, scope: "user" },
+  // The asks to share a machine: every signed-in login asks, and the account service lets the administrator, a head
+  // of everyone on the machine and the machine's holder decide (docs/accounts.md, 「A machine shared at an
+  // invitation's ask」).
+  { method: "GET", path: /^\/api\/invites\/shares$/, scope: "user" },
+  { method: "POST", path: /^\/api\/invites\/shares\/\d+\/(?:approve|refuse)$/, scope: "user" },
   // A company's roles and unit kinds: every signed-in login asks, and the account service lets anyone of the company
   // read them and the administrator and the company's heads write them (docs/accounts.md, 「Roles and unit kinds」).
   { method: "GET", path: /^\/api\/organization\/companies\/\d+\/(?:roles|unit-kinds)$/, scope: "user" },
@@ -201,9 +219,11 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // with no session.
   { method: "GET", path: /^\/api\/desktop\/release$/, scope: "user" },
   { method: "POST", path: /^\/api\/me\/machine\/proof$/, scope: "user" },
-  // The reader's own machine, which the settings' machine section reads and takes away.
+  // The reader's own machine, which the settings' machine section reads and takes away, declares co-owned and marks
+  // the default node among, agency judging the last two in the reader's name.
   { method: "GET", path: /^\/api\/me\/machine$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/me\/machine$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/me\/machine\/(?:co-owned|nodes\/[^/]+\/default)$/, scope: "user" },
   // The reader's own sections, which the navigation and the page guard read.
   { method: "GET", path: /^\/api\/me\/sections$/, scope: "user" },
   // The reader's own supervisors, whose log and turns open to them.

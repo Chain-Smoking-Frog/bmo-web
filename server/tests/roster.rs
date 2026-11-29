@@ -131,7 +131,7 @@ async fn seed(scratch: Scratch) -> Scratch {
     .await;
   scratch
     .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "shared", "proven_at")
+      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "co_owned", "proven_at")
          VALUES ($1::bigint, 'machine-a', true, true, 2000)"#,
       vec![bound.into()],
     )
@@ -307,7 +307,7 @@ async fn a_person_opened_carries_their_unit_their_heads_their_departure_and_thei
   let (_, said) = asked(&app, &format!("/people/{}", user(&scratch, "person-bound").await), &boss).await;
 
   assert_eq!(said["machine"], "machine-a", "{said}");
-  assert_eq!(said["machineStanding"]["shared"], true, "{said}");
+  assert_eq!(said["machineStanding"]["coOwned"], true, "{said}");
   assert_eq!(said["machineStanding"]["provenAt"], 2000, "{said}");
   assert_eq!(said["state"], "active", "{said}");
   assert!(said["madeAt"].as_i64().unwrap() > 0, "{said}");

@@ -1,40 +1,221 @@
-import { designateNode, proveNode, rebindNode, revokeMachine, unbindNode, userNode } from "./account-service";
+import { coOwnNode, designateNode, markDefaultNode, proveNode, rebindNode, revokeMachine, unbindNode, undesignateNode, unmarkDefaultNode, userNode } from "./account-service";
 import { agency, agencyCall } from "./agency";
+import { fail } from "./fail";
+
+import { wording } from "#shared/wording";
 
 import type { ProfileCaller } from "./account-service";
 import type { Rebound, UserNode } from "@web/server-client";
+import type { H3Event } from "h3";
 
 // Agency's records of the nodes an account's runs stand on (agency's `docs/person-nodes.md`, 「Which node is a
 // person's」; docs/accounts.md, 「Invitations and a person's machine」): one a machine, the one the account is bound to
-// set once the hub holds it, its own where it is not shared, and each designation beside it set shared; each taken
-// away alone as the account leaves that machine.
+// set once the hub holds it, its own where it is not co-owned, and each designation beside it set co-owned, the
+// account's default node marked so; each taken away alone as the account leaves that machine. A set a person asks for
+// on a screen is made in their name, handed the request it is made for, so agency judges who may; a set made as
+// bookkeeping is the deployment's own.
 
 // Agency's codes on its person-node routes, each with the pack's key for its sentence.
-const PERSON_NODE_CODES = { "not-a-hub-node": "organization.error.not_a_hub_node", "node-taken": "organization.error.agency_node_taken" };
+const PERSON_NODE_CODES = {
+  "not-a-hub-node": "organization.error.not_a_hub_node",
+  "node-taken": "organization.error.agency_node_taken",
+  forbidden: "organization.error.node_forbidden",
+  "not-in-unit": "organization.error.node_not_in_unit"
+};
+
+/** A record's marks, as agency's `docs/api.md` names them. */
+interface RecordMarks {
+  coOwned: boolean;
+  own: boolean;
+  default: boolean;
+}
 
 /**
- * The machine the account is bound to set as a node its runs stand on: agency's own machine of the account where the
- * administrator did not bind it shared, and a shared record of it where he did; a refusal carries agency's code in its
- * `data`.
+ * The marks of the account's record on `machine` as the account service holds them: the machine it is bound to its
+ * own where it is not co-owned, a designation co-owned and never its own, and either its default where so marked;
+ * null where the account stands on no such machine.
  */
-export async function setPersonNode(user: number | string, machine: string, shared = false): Promise<void> {
-  await putRecord(user, shared ? { node: machine, shared } : { node: machine, own: true });
+function marksOf(node: UserNode, machine: string): RecordMarks | null {
+  if (node.agent === machine) return { coOwned: node.coOwned, own: !node.coOwned, default: node.default };
+
+  const designation = node.designations.find((one) => one.agent === machine);
+
+  return designation === undefined ? null : { coOwned: true, own: false, default: designation.default };
 }
 
-/** A machine the account is designated onto set as a further node it stands on, shared and not its own. */
-export async function setDesignation(user: number | string, machine: string): Promise<void> {
-  await putRecord(user, { node: machine, shared: true });
+/**
+ * The account's record on `machine` set in agency with its marks as `node`, the account's machines as the account
+ * service answers them, holds them; in the name of the person signed in on `madeFor`, else as the deployment's own. A
+ * machine the account does not stand on sets nothing; a refusal carries agency's code in its `data`.
+ */
+export async function setRecord(user: number | string, node: UserNode, machine: string, madeFor?: H3Event): Promise<void> {
+  const marks = marksOf(node, machine);
+
+  if (marks !== null) await putRecord(user, machine, marks, madeFor);
 }
 
-// One record set beside the account's others. The vendored agency client's body type names neither `own` nor
-// `shared` as agency's `docs/api.md` states them (docs/boundary.md, 「Gaps the console meets」), so the body is built
-// apart from the call.
-async function putRecord(user: number | string, record: { node: string; shared?: boolean; own?: boolean }): Promise<void> {
-  const body: { node: string } = record;
+/** The account's record on `machine` set as the account service holds it now, read afresh. */
+export async function followRecord(user: number | string, machine: string, madeFor?: H3Event): Promise<void> {
+  await setRecord(user, await userNode(String(user)), machine, madeFor);
+}
 
-  await agencyCall(agency().PUT("/person-nodes/{ownerAccount}", { params: { path: { ownerAccount: String(user) } }, body }), {
-    codes: PERSON_NODE_CODES
+/** One of agency's records of an account: its node and its marks. */
+interface HeldRecord {
+  node: string;
+  marks: RecordMarks;
+}
+
+/**
+ * Agency's records of the account as they stand, read before a change so a set back restores them exactly. A mark
+ * the vendored client types by its older name, `shared`, is read under either name (docs/boundary.md, 「Gaps the
+ * console meets」).
+ */
+async function recordsOf(user: string): Promise<HeldRecord[]> {
+  const list = await agencyCall(agency().GET("/person-nodes"));
+
+  if (list.more) throw new Error(`agency's node records span more than one page, so account ${user}'s cannot be read whole`);
+
+  return list.items
+    .filter((one) => one.ownerAccount === user)
+    .map((one) => {
+      const row: Record<string, unknown> = { ...one };
+
+      return { node: one.node, marks: { coOwned: row.coOwned === true || row.shared === true, own: row.own === true, default: row.default === true } };
+    });
+}
+
+/** Agency's records of `machines` put back as `before` held them, as the deployment's own: set as they stood, or taken away where none stood. */
+async function restoreRecords(user: string, before: readonly HeldRecord[], machines: readonly string[]): Promise<void> {
+  for (const machine of new Set(machines)) {
+    const held = before.find((one) => one.node === machine);
+
+    await (held === undefined ? dropPersonNode(user, machine) : putRecord(user, machine, held.marks)).catch((error: unknown) =>
+      console.error(`account ${user}: its node ${machine} could not be set back: ${String(error)}`)
+    );
+  }
+}
+
+/**
+ * A change of the account's machines agency judges first (docs/accounts.md, 「Invitations and a person's machine」):
+ * agency's records are read as they stand, `ask` makes the change in agency in the name of the person signed in, so
+ * agency decides whether they may; only once agency accepts is the account service written, by `write`, as the
+ * deployment's own; and where that write is refused, the records `touched` names are put back exactly as agency held
+ * them, as the deployment's own, and the refusal answered.
+ */
+async function judgedFirst<T>(user: string, ask: () => Promise<void>, write: () => Promise<T>, touched: (before: readonly HeldRecord[]) => string[]): Promise<T> {
+  const before = await recordsOf(user);
+
+  await ask();
+
+  try {
+    return await write();
+  } catch (refusal) {
+    await restoreRecords(user, before, touched(before));
+    throw refusal;
+  }
+}
+
+/**
+ * The account designated onto a further machine, co-owned, agency judging first in the name of the person signed in:
+ * the machine it is bound to refused, one it is designated onto already answered as it stands.
+ */
+export async function designateJudged(user: string, agent: string, madeFor: H3Event): Promise<UserNode> {
+  const before = await userNode(user);
+
+  if (before.agent === agent) throw fail(409, wording("organization.error.designation_bound"));
+  if (before.designations.some((one) => one.agent === agent)) return before;
+
+  return await judgedFirst(
+    user,
+    () => putRecord(user, agent, { coOwned: true, own: false, default: false }, madeFor),
+    () => designateNode(user, agent, null),
+    () => [agent]
+  );
+}
+
+/**
+ * A designation taken away, agency judging first in the name of the person signed in: its record there is taken away,
+ * and then the designation, as the deployment's own; a designation the account service refuses to take away puts
+ * agency's record back exactly as it stood. Where agency holds no record of it there is nothing for agency to judge, so
+ * the account service judges `caller`, the administrator or the account itself.
+ */
+export async function undesignateJudged(user: string, agent: string, caller: ProfileCaller, madeFor: H3Event): Promise<void> {
+  const held = (await recordsOf(user)).some((one) => one.node === agent);
+
+  if (!held) {
+    await undesignateNode(user, agent, caller);
+
+    return;
+  }
+
+  await judgedFirst(user, () => dropPersonNode(user, agent, madeFor), () => undesignateNode(user, agent, null), () => [agent]);
+}
+
+/**
+ * The account's bound machine declared co-owned or no longer, agency judging first in the name of the person signed in
+ * where it holds the machine's record; a machine the hub does not hold yet has no record for agency to judge, so the
+ * account service judges `caller` there, the administrator alone.
+ */
+export async function coOwnJudged(user: string, coOwned: boolean, caller: ProfileCaller, madeFor: H3Event): Promise<UserNode> {
+  const before = await userNode(user);
+  const agent = before.agent;
+
+  if (typeof agent !== "string" || !before.attached) return await coOwnNode(user, coOwned, caller);
+
+  return await judgedFirst(
+    user,
+    () => putRecord(user, agent, { coOwned, own: !coOwned, default: before.default }, madeFor),
+    () => coOwnNode(user, coOwned, null),
+    () => [agent]
+  );
+}
+
+/**
+ * One of the account's machines marked its default node, agency judging first in the name of the person signed in
+ * where it holds the machine's record: a designation always, the bound machine once the hub holds it. Elsewhere the
+ * account service judges `caller`, the administrator alone, and answers a machine the account does not stand on.
+ * Set back, the machine's record and the record agency marked the default before, whose mark the set cleared, stand
+ * again exactly as agency held them.
+ */
+export async function markDefaultJudged(user: string, agent: string, caller: ProfileCaller, madeFor: H3Event): Promise<UserNode> {
+  const before = await userNode(user);
+  const marks = marksOf(before, agent);
+
+  if (marks === null || (before.agent === agent && !before.attached)) return await markDefaultNode(user, agent, caller);
+
+  return await judgedFirst(
+    user,
+    () => putRecord(user, agent, { ...marks, default: true }, madeFor),
+    () => markDefaultNode(user, agent, null),
+    (held) => [agent, ...held.filter((one) => one.marks.default).map((one) => one.node)]
+  );
+}
+
+// One record set beside the account's others, its marks named whole, since a mark a set leaves out is cleared. The
+// vendored agency client's body type names none of `own`, `coOwned` and `default` as agency's `docs/api.md` states
+// them (docs/boundary.md, 「Gaps the console meets」), so the body is built apart from the call.
+async function putRecord(user: number | string, machine: string, marks: RecordMarks, madeFor?: H3Event, codes: Readonly<Record<string, string>> = PERSON_NODE_CODES): Promise<void> {
+  const body: { node: string } = {
+    node: machine,
+    ...(marks.coOwned ? { coOwned: true } : {}),
+    ...(marks.own ? { own: true } : {}),
+    ...(marks.default ? { default: true } : {})
+  };
+
+  await agencyCall(agency(madeFor).PUT("/person-nodes/{ownerAccount}", { params: { path: { ownerAccount: String(user) } }, body }), {
+    codes
   });
+}
+
+// Agency's codes as a share's decider meets them: a holder's machine is set co-owned on its holder's own call alone.
+const SHARE_CODES = { ...PERSON_NODE_CODES, forbidden: "invites.error.share_holder_only" };
+
+/**
+ * A holder's record of `machine` set co-owned, its default as `node` holds it, in the name of the share's decider
+ * signed in on `madeFor`: agency lets the machine's holder alone make their own machine co-owned.
+ */
+export async function setCoOwned(user: string, node: UserNode, machine: string, madeFor: H3Event): Promise<void> {
+  await putRecord(user, machine, { coOwned: true, own: false, default: marksOf(node, machine)?.default ?? false }, madeFor, SHARE_CODES);
 }
 
 /**
@@ -65,7 +246,7 @@ async function setOnce(user: string): Promise<"set" | "none" | "not-listed"> {
   if (typeof machine.agent !== "string" || !machine.attached) return "none";
 
   try {
-    await setPersonNode(user, machine.agent, machine.shared);
+    await setRecord(user, machine, machine.agent);
 
     return "set";
   } catch (error) {
@@ -132,15 +313,16 @@ export async function nodeSettled(user: number | string, machine: string): Promi
 }
 
 /**
- * Agency's record of the account on `machine` taken away, its records of other machines standing; a record agency
+ * Agency's record of the account on `machine` taken away, its records of other machines standing; in the name of the
+ * person signed in on `madeFor`, whom agency judges as it judges a set, else as the deployment's own. A record agency
  * does not hold has nothing to take. The vendored agency client names no query on the route (docs/boundary.md,
  * 「Gaps the console meets」), so the query is handed over apart from its types.
  */
-export async function dropPersonNode(user: number | string, machine: string): Promise<void> {
+export async function dropPersonNode(user: number | string, machine: string, madeFor?: H3Event): Promise<void> {
   const params = { path: { ownerAccount: String(user) }, query: { node: machine } } as { path: { ownerAccount: string } };
 
   try {
-    await agencyCall(agency().DELETE("/person-nodes/{ownerAccount}", { params }));
+    await agencyCall(agency(madeFor).DELETE("/person-nodes/{ownerAccount}", { params }), { codes: PERSON_NODE_CODES });
   } catch (error) {
     if ((error as { data?: { code?: string | null } }).data?.code !== "not-found") throw error;
   }
@@ -191,11 +373,11 @@ export async function heldTogether<T>(user: string, caller: ProfileCaller, chang
   return changed;
 }
 
-// The binding as it stood: the same machine with the same declaration, or none, and a designation the change turned
-// into the binding made a designation again.
+// The binding as it stood: the same machine with the same declaration, or none, a designation the change turned
+// into the binding made a designation again, and the default node marked as it was, or none.
 async function putBack(user: string, before: UserNode, caller: ProfileCaller): Promise<void> {
   if (typeof before.agent === "string") {
-    await rebindNode(user, before.agent, before.shared, caller);
+    await rebindNode(user, before.agent, before.coOwned, caller);
   } else {
     await unbindNode(user, caller);
   }
@@ -205,13 +387,30 @@ async function putBack(user: string, before: UserNode, caller: ProfileCaller): P
   for (const designation of before.designations) {
     if (!standing.has(designation.agent)) await designateNode(user, designation.agent, caller);
   }
+
+  const wasDefault = defaultOf(before);
+  const isDefault = defaultOf(await userNode(user));
+
+  if (wasDefault === isDefault) return;
+  if (wasDefault !== null) {
+    await markDefaultNode(user, wasDefault, caller);
+  } else if (isDefault !== null) {
+    await unmarkDefaultNode(user, isDefault, caller);
+  }
+}
+
+/** The machine the account marks its default node, or null where it marks none. */
+export function defaultOf(node: UserNode): string | null {
+  if (typeof node.agent === "string" && node.default) return node.agent;
+
+  return node.designations.find((one) => one.default)?.agent ?? null;
 }
 
 /**
  * The account's machine taken away, by the administrator or by the account itself (docs/accounts.md, 「Invitations
  * and a person's machine」). Agency's record goes first and the binding next, so a refusal from either leaves both
  * as they stood: a binding put back would be the administrator's to make, while agency's record is set back for any
- * account, as the proof sets it. Then, where the binding was not shared, its name is revoked at the hub through the
+ * account, as the proof sets it, as the deployment's own. Then, where the binding was not co-owned, its name is revoked at the hub through the
  * account service, so the machine is told to leave now or at its next hello and the desktop app asks to be connected
  * again; the binding is gone whatever the revoke meets, so a refused revoke goes to the log.
  */
@@ -224,12 +423,12 @@ export async function unlinkMachine(user: string, caller: ProfileCaller): Promis
     await unbindNode(user, caller);
   } catch (refusal) {
     if (held !== null) {
-      await setPersonNode(user, held, machine.shared).catch((error: unknown) => console.error(`account ${user}: its node could not be set back: ${String(error)}`));
+      await setRecord(user, machine, held).catch((error: unknown) => console.error(`account ${user}: its node could not be set back: ${String(error)}`));
     }
     throw refusal;
   }
 
-  if (typeof machine.agent !== "string" || machine.shared) return;
+  if (typeof machine.agent !== "string" || machine.coOwned) return;
 
   const agent = machine.agent;
 

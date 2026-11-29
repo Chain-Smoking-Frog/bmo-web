@@ -10,7 +10,7 @@ import type { ShareAnswer } from "../../../packages/server-client/src/index";
 // The join page's ask to share a PC that already has an agent (docs/web.md, 「The join page」; docs/accounts.md, 「A
 // machine shared at an invitation's ask」): the machine's name handed on with the invitation and no sign-in, the
 // account the browser is signed in to named as the owner where one is, a share bound at once followed into agency as
-// shared for every account already on the machine, an empty name refused before the service is asked, and the
+// co-owned for every account already on the machine, as the deployment's own, an empty name refused before the service is asked, and the
 // service's refusals said in the pack's words.
 
 globalsRestoredAfter(["getUserSession"]);
@@ -28,11 +28,15 @@ const service = standIn("WEB_SERVER", (call) => {
     return answer(owner === "5" ? { machine: "pc-a", state: "bound", holders: ["5", "6"] } : { machine: "pc-a", state: "asked", holders: [] });
   }
   if (call.path === "/invites/token-none/share") return answer({ code: "no-machine", error: "no machine" }, 404);
+  // Every account on the machine stands on it co-owned once the share is bound, the first of them its default.
+  if (call.path === "/users/5/node" || call.path === "/users/6/node") {
+    return answer({ agent: "pc-a", coOwned: true, default: call.path === "/users/5/node", attached: true, left: false, designations: [] });
+  }
 
   return answer({ code: "bad-request", error: "bad name" }, 400);
 });
 
-const agency = standIn("AGENCY", () => answer({ ownerAccount: "5", node: "pc-a" }));
+const agency = standIn("AGENCY", () => answer({ ownerAccount: "5", node: "pc-a" }), { headers: true });
 
 process.env.WEB_SERVER_TOKEN = "the token";
 
@@ -55,7 +59,7 @@ describe("the join page's ask to share a machine", () => {
     expect(agency.asked).toEqual([]);
   });
 
-  test("names the signed-in account as the owner, and sets every account on a machine bound at once as shared", async () => {
+  test("names the signed-in account as the owner, and sets every account on a machine bound at once as co-owned", async () => {
     service.asked.length = 0;
     agency.asked.length = 0;
     session = { user: { id: 5, name: "holder-a" } };
@@ -65,9 +69,10 @@ describe("the join page's ask to share a machine", () => {
     expect(bound.answer?.state).toBe("bound");
     expect(service.asked[0]?.body).toEqual({ machine: "pc-a", owner: "5" });
     expect(agency.asked.map((call) => [call.method, call.path, call.body])).toEqual([
-      ["PUT", "/person-nodes/5", { node: "pc-a", shared: true }],
-      ["PUT", "/person-nodes/6", { node: "pc-a", shared: true }]
+      ["PUT", "/person-nodes/5", { node: "pc-a", coOwned: true, default: true }],
+      ["PUT", "/person-nodes/6", { node: "pc-a", coOwned: true }]
     ]);
+    expect(agency.asked.map((call) => call.headers?.["owner-key"] ?? null)).toEqual([null, null]);
   });
 
   test("refuses an empty name without asking the service, and says the service's refusals in the pack's words", async () => {

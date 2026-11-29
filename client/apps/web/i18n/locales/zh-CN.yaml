@@ -2029,10 +2029,12 @@ organization:
     machine_none: 未连接设备
     machine_name: 设备名称
     machine_name_placeholder: 自动命名
-    machine_shared: 多个账号共用的设备
-    machine_shared_help: 其他账号也可以连接到这台设备。每个账号都有独立的工作空间。
+    machine_co_owned: "多个账号共同拥有的设备"
+    machine_co_owned_help: "其他账号也可以连接到这台设备。\n每个账号都有独立的工作空间。"
     designations: 追加连接的设备
     designation_none: 没有追加连接的设备
+    unit_nodes: "组织节点"
+    unit_nodes_none: "没有组织节点"
     linux: Linux·WSL
     windows: Windows
     chosen: "已选择 {count} 人"
@@ -2097,8 +2099,11 @@ organization:
     unbind_confirm: 断开连接
     designate: 追加连接
     undesignate: 取消追加连接
-    share: 共享
-    unshare: 取消共享
+    co_own: "共同拥有"
+    co_own_off: "取消共同拥有"
+    make_default: "设为默认节点"
+    add_unit_node: "添加节点"
+    remove_unit_node: "移除节点 {name}"
     check: 检查
     expand: 展开下级组织
     collapse: 收起下级组织
@@ -2117,11 +2122,10 @@ organization:
     loading: 正在加载组织…
     attached: 已连接
     waiting: 等待连接
-    shared: 共享设备
+    co_owned: "共同拥有的设备"
+    default_node: "默认节点"
   error:
-    agency_node_taken: '平台将这台设备记录为其他账号的节点而非共享设备，因此无法处理。
-
-      设备连接保持不变。'
+    agency_node_taken: "平台将这台设备记录为其他账号的节点而非共同拥有的设备，因此无法处理。\n设备连接保持不变。"
     bad_request: 名称或组织编号无效。
     cycle: 不能将组织移到其自身的下级组织之下，审批线也不能两次经过同一个组织。
     short_name_taken: 该简称已被本公司的其他组织使用。
@@ -2147,16 +2151,22 @@ organization:
 
       已重新加载组织架构图，请再次确认。'
     no_hub: 未设置 jake 中枢，无法连接设备。
-    node_taken: '已有其他账号连接到这台设备。
-
-      请先共享该账号的设备，再作为多个账号共用的设备进行连接。'
+    node_taken: "已有其他账号连接到这台设备。\n请先将该账号的设备设为共同拥有，再作为多个账号共同拥有的设备连接。"
     not_a_hub_node: 节点服务未将这台设备识别为中枢节点，因此无法设为此人的节点。
     not_found: 该组织或用户不存在。
     other_company: 不能将组织移到其他公司。
-    shared_in_use: 还有其他账号连接在这台设备上，无法取消共享。
+    co_owned_in_use: "还有其他账号共同拥有这台设备，无法取消共同拥有。"
     no_machine: 现在没有以该名称连接的设备。
     designation_bound: 此账号已连接到该设备。
-    designation_taken: 该设备由其他账号单独使用，无法追加连接。
+    designation_taken: "该设备由其他账号单独拥有，无法追加连接。"
+    node_forbidden: "只有此节点的所有者或拥有此节点的组织的负责人才能执行此操作。\n平台管理员如果不是所有者也无法执行。"
+    node_not_in_unit: "只有拥有此节点的组织或其下级组织的成员才能连接到此节点。"
+    unit_node_forbidden: "只有平台管理员才能添加或移除组织节点。\n组织负责人只能将自己负责的组织的节点添加到或移出自己同样负责的下级组织。"
+    unit_node_taken: "该设备由一个账号单独拥有，无法添加为组织节点。"
+    unit_node_not_hub: "节点服务未将其识别为中枢节点，或该节点专供服务使用，无法添加为组织节点。"
+    unit_node_not_found: "此组织没有该节点。"
+    unit_nodes_failed: "无法加载组织节点。"
+    no_account: "需要使用账号登录。"
     unreachable: 无法连接到账号服务。
 org_memory:
   label:
@@ -2304,7 +2314,8 @@ invites:
     not_found: 找不到该邀请。
     not_ready: 目前还无法创建账号。请告知管理员。
     unreachable: 无法连接到账号服务。
-    share_forbidden: "你无法决定此请求。只有平台管理员，或使用该设备的所有账号的负责人才能决定。"
+    share_forbidden: "你无法决定此请求。\n只有平台管理员、连接该设备的账号，或使用该设备的所有账号的负责人才能决定。"
+    share_holder_only: "只有连接该设备的账号才能将自己的设备设为共同拥有。\n请让该账号来批准。"
     share_gone: "此请求已被处理。"
 overlay:
   title:
@@ -2412,8 +2423,8 @@ join:
     check: 已安装，检查
     copy: 复制
     connect: "连接"
-    share_open: "将此 PC 作为共享节点一起使用"
-    share_send: "请求共享"
+    share_open: "与其他账户共同拥有此 PC"
+    share_send: "请求共同拥有"
     open_app: "在应用中打开"
   message:
     invited: "你已受邀加入{place}。"
@@ -2437,10 +2448,10 @@ join:
 
       现在可以登录了。'
     agent_login: "设备已连接，账号已激活。\n在此组织中，智能体只使用你自己的登录或密钥工作。\n登录后，入门指南会先引导你连接。"
-    one_jake: "一台 PC 只能连接一个 jake。如果此 PC 上已有 jake，安装不会做任何更改并会停止，同时显示占用此 PC 的 jake 名称。此时请在下方「将此 PC 作为共享节点一起使用」中输入该名称。"
-    share_line: "如果此 PC 已连接其他账号的 jake 或桌面应用，此账号也可以共用这台 PC。"
-    share_help: "输入安装停止时显示的 jake 名称。如果此浏览器已登录该 PC 的账号，会立即连接；否则需管理员或负责人批准后连接。"
-    share_asked: "已请求共享 {machine}。\n管理员或负责人批准后，此账号将共用该 PC。"
+    one_jake: "一台 PC 只能连接一个 jake。如果此 PC 上已有 jake，安装不会做任何更改并会停止，同时显示占用此 PC 的 jake 名称。此时请在下方「与其他账户共同拥有此 PC」中输入该名称。"
+    share_line: "如果此 PC 已连接其他账号的 jake 或桌面应用，此账号也可以共同拥有这台 PC。"
+    share_help: "输入安装停止时显示的 jake 名称。\n如果此浏览器已登录该 PC 的账号，会立即连接；否则需连接该 PC 的账号批准后连接。"
+    share_asked: "已请求共同拥有 {machine}。\n连接该 PC 的账号批准后，此账号也将成为该 PC 的共同拥有者。"
     share_bound: "已连接到 {machine}。"
     share_refused: "共享 {machine} 的请求已被拒绝。\n请用其他名称重新请求，或联系邀请你的人。"
     open_app: "如果此 PC 上已安装 BMO 桌面应用，应用会打开，并自行处理服务器地址和连接码。"
@@ -2845,7 +2856,10 @@ machines:
     kind: 连接方式
     desktop: 桌面应用
     installed: 安装版程序
-    shared: 共享设备
+    co_owned: "共同拥有的设备"
+    co_owned_switch: "共同拥有"
+    default_node: "默认节点"
+    default_none: "无"
     bound_at: 连接日期
     none: 没有已连接的设备
   title:

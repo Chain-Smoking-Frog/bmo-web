@@ -299,6 +299,36 @@ async fn every_machine_an_account_was_bound_to_before_many_machines_stands_as_it
 }
 
 #[tokio::test]
+async fn naming_the_co_owned_mark_keeps_every_machine_and_makes_each_binding_its_accounts_default() {
+  let blank = Blank::new().await;
+
+  installed_with(&blank, &[BASELINE]).await;
+  // Every migration but the last runs first, so the rows stand as the one before it left them.
+  Migrator::up(&blank.db, Some(LATER.len() as u32 - 1)).await.unwrap();
+  blank
+    .db
+    .execute_unprepared(
+      // The rows alone are what the migration reads, so the accounts they name are not made.
+      r#"ALTER TABLE "user_nodes" DROP CONSTRAINT "user_nodes_user_id_fkey";
+         INSERT INTO "user_nodes" ("user_id", "agent", "bound", "shared") VALUES
+           (7, 'pc-a', true, false), (7, 'pc-team', false, true), (8, 'pc-team', true, true)"#,
+    )
+    .await
+    .unwrap();
+  up(&blank.db).await.unwrap();
+
+  assert_eq!(
+    texts(
+      &blank.db,
+      r#"SELECT "user_id"::text || ' ' || "agent" || ' ' || "co_owned"::text || ' ' || "is_default"::text
+         FROM "user_nodes" ORDER BY "user_id", "agent""#
+    )
+    .await,
+    ["7 pc-a false true", "7 pc-team true false", "8 pc-team true true"]
+  );
+}
+
+#[tokio::test]
 async fn an_install_short_of_the_last_release_before_the_baseline_is_refused() {
   let blank = Blank::new().await;
 

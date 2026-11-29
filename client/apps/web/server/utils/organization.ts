@@ -32,8 +32,8 @@ export const MACHINE_CODES: Readonly<Record<string, string>> = {
   "no-hub": "organization.error.no_hub"
 };
 
-/** The codes of a machine declared shared or no longer shared, over the machine's own. */
-export const SHARING_CODES: Readonly<Record<string, string>> = { ...MACHINE_CODES, "node-taken": "organization.error.shared_in_use" };
+/** The codes of a machine declared co-owned or no longer co-owned, over the machine's own. */
+export const CO_OWNING_CODES: Readonly<Record<string, string>> = { ...MACHINE_CODES, "node-taken": "organization.error.co_owned_in_use" };
 
 /** The codes of a designation onto a further machine, over the machine's own. */
 export const DESIGNATION_CODES: Readonly<Record<string, string>> = {
