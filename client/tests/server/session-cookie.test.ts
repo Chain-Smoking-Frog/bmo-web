@@ -7,7 +7,7 @@ import { cookieSecure } from "../../apps/web/server/utils/session-life";
 describe("the session cookie's secure mark", () => {
   test("is off for a request over plain http and on otherwise", () => {
     expect(cookieSecure("http://127.0.0.1:3210/bmo/")).toBe(false);
-    expect(cookieSecure(" HTTP://192.168.0.20:3210/ ")).toBe(false);
+    expect(cookieSecure(" HTTP://console.lan:3210/ ")).toBe(false);
     expect(cookieSecure("https://bmo.example.org/")).toBe(true);
     expect(cookieSecure("")).toBe(true);
   });
@@ -32,7 +32,7 @@ describe("a write of the session", () => {
       return new H3Event(req, new ServerResponse(req));
     };
 
-    expect(sessionWrite(request("192.168.0.20:3210"), false).cookie?.secure).toBe(false);
+    expect(sessionWrite(request("console.lan:3210"), false).cookie?.secure).toBe(false);
     expect(sessionWrite(request("bmo.example.org", "https"), true).cookie?.secure).toBe(true);
     expect(sessionWrite(request("bmo.example.org", "https"), true).cookie?.expires).toBeInstanceOf(Date);
     globals.getRequestURL = before;
