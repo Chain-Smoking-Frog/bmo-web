@@ -34,19 +34,12 @@ test("carries the account list's own changes, and a path is all it takes of a cr
   expect((await post({ action: "set-account-enabled", account: ACCOUNT_ID, enabled: false })).status).toBe(200);
   expect(sent.at(-1)?.body).toMatchObject({ action: "set-account-enabled", account: ACCOUNT_ID, enabled: false });
 
-  const order = [{ id: ACCOUNT_ID, enabled: true }, { id: "default", enabled: false }];
-
-  expect((await post({ action: "set-account-order", order })).status).toBe(200);
-  expect(sent.at(-1)?.body?.order).toEqual(order);
-  expect((await post({ action: "set-account-order", order: [ACCOUNT_ID, "default"] })).status).toBe(200);
+  expect((await post({ action: "add-account", name: "Key", kind: "api-key", path: "/home/user/.claude-key", keyFile: "anthropic-api-key", workspace: "" })).status).toBe(200);
+  expect(sent.at(-1)?.body).toMatchObject({ action: "add-account", kind: "api-key", keyFile: "anthropic-api-key", workspace: null });
 
   expect((await post({ action: "remove-account", account: ACCOUNT_ID })).status).toBe(200);
   expect(sent.at(-1)?.body).toMatchObject({ action: "remove-account", account: ACCOUNT_ID });
 
-  expect((await post({ action: "choose-account", account: ACCOUNT_ID })).status).toBe(200);
-  expect(sent.at(-1)?.body).toMatchObject({ action: "choose-account", account: ACCOUNT_ID });
-  expect((await post({ action: "clear-account-choice" })).status).toBe(200);
-  expect(sent.at(-1)?.body).toMatchObject({ action: "clear-account-choice" });
 
   sent.length = 0;
 
@@ -59,9 +52,10 @@ test("carries the account list's own changes, and a path is all it takes of a cr
     { action: "remove-account" },
     { action: "set-account-enabled", account: ACCOUNT_ID },
     { action: "set-account-enabled", enabled: true },
-    { action: "set-account-order", order: ACCOUNT_ID },
-    { action: "set-account-order", order: [{ id: ACCOUNT_ID }] },
-    { action: "choose-account" },
+    // The account order and the choice are gone: each road names its own account.
+    { action: "set-account-order", order: [ACCOUNT_ID] },
+    { action: "choose-account", account: ACCOUNT_ID },
+    { action: "clear-account-choice" },
   ]) {
     expect(`${JSON.stringify(body)}: ${(await post(body)).status}`).toBe(`${JSON.stringify(body)}: 400`);
   }

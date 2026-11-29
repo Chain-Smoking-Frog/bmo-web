@@ -2055,9 +2055,12 @@ export interface ClaudeAccountView {
   // When the login ends, in seconds, or null where it has no end to read — a login the CLI renews
   // for itself, or one whose file says nothing. Neither is a login that has ended.
   loginEndsAt: number | null;
-  // Whether this is the account the owner chose to run on now, where the walk starts once the login in use
-  // cannot answer.
-  chosen: boolean;
+  // An `api-key` account's secret, the name its key is saved under, and the workspace its requests are spent in; none
+  // on every other kind. The key itself never reaches the console.
+  keyFile?: string | null;
+  workspace?: string | null;
+  // How many roads of supervisors and agents name it; one named by any is not removed.
+  roads?: number;
   // Until when, in seconds, a limit rest keeps this account out of the walk, or null where none does.
   restUntil: number | null;
   // The person the account belongs to, by their user id — a number as the agency writes it — or none for the
@@ -2068,11 +2071,11 @@ export interface ClaudeAccountView {
 /** How a login is standing: held nowhere on the agency's machine, answering, near its end, or gone. */
 export type LoginStanding = "none" | "standing" | "ending" | "gone";
 
-// The agency holds more than one Claude login, and each of them is an account: a name the owner gives it, a
-// place in the account order, an on/off, and where its credential is reached. The Claude Code
-// entry of the provider order is the list of them, walked in that order, and everything a login
-// owns — its sessions, its transcripts, its usage windows, its rest — belongs to the account
-// rather than to the road.
+// The agency holds more than one Claude login, and each of them is an account: a name the owner gives it, an on/off,
+// and where its credential is reached. Accounts are registered and never walked on their own: each road of an agent
+// or a supervisor names the account it goes out on (the agency's `docs/cache-fallback.md`, 「The accounts are
+// registered, never walked」), and everything a login owns — its sessions, its transcripts, its usage windows, its
+// rest — belongs to the account rather than to the road.
 //
 // **What is kept is where a credential is, never a credential.** A row carries a path and
 // nothing else: no token, no cookie and no part of a credential file's body crosses to the console.
@@ -2085,7 +2088,11 @@ export type LoginStanding = "none" | "standing" | "ending" | "gone";
 // - `token` — the account names a file holding the long-lived token the CLI issues, handed to a
 //   run as `CLAUDE_CODE_OAUTH_TOKEN`. Such a token stands for a year, carries no refresh of its
 //   own and is inference-only, so it dies rather than lapsing.
-export type ClaudeCredentialKind = "directory" | "token";
+// - `api-key` — the account names a configuration home and the secret an Anthropic API key is saved under, its
+//   requests spent in its workspace where it names one; it holds no login and no usage window.
+// - `endpoint` — the account is Claude Code run against another provider's endpoint, which this screen lists and
+//   does not edit.
+export type ClaudeCredentialKind = "directory" | "token" | "api-key" | "endpoint";
 
 // The node unit's shapes, which the agency screens show of the machines their workers stand on.
 

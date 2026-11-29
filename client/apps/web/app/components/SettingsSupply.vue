@@ -33,13 +33,11 @@
         </template>
 
         <SettingsRow v-if="shownLogins.length === 0" :label="$t('supply.label.logins_none')" />
-        <div v-else ref="loginList" class="flex flex-col divide-y divide-default">
-          <div v-for="(one, index) in shownLogins" :key="one.id" class="flex min-w-0 items-center gap-x-2" :class="loginDrag.mark(index)" :data-order-index="index">
-            <OrderHandle :place="index" :drag="loginDrag" :name="labelOf(one)" />
+        <div v-else class="flex flex-col divide-y divide-default">
+          <div v-for="one in shownLogins" :key="one.id" class="flex min-w-0 items-center gap-x-2">
             <SettingsRow class="min-w-0 flex-1" :label="labelOf(one)" :data-supply-login="one.id">
               <template #description>
                 <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">
-                  <span class="tabular-nums text-muted">{{ index + 1 }}</span>
                   <span :class="loginStatus(t, one, now).tone">{{ loginStatus(t, one, now).label }}</span>
                 </span>
               </template>
@@ -384,11 +382,8 @@ async function removeLocal(one: LocalAi): Promise<void> {
 
 // --- The reader's own Claude logins, at the agency ---
 
-// The logins walk in their own order, carried one at a time by the handle at each row's left; the whole
-// order is written where one lands, and the rows stand again as the agency answers.
-const loginList = ref<HTMLElement | null>(null);
-const loginDrag = useRowDrag({ list: loginList, ready: () => busy.value === "", drop: (from, to) => void moveLogin(from, to) });
-
+// The logins are registered and switched here; the account a road goes out on is the road's own (the agency's
+// docs/cache-fallback.md, 「The accounts are registered, never walked」), so they hold no order of their own.
 async function askLogins(body: Record<string, unknown>, mark: string): Promise<void> {
   busy.value = mark;
 
@@ -400,16 +395,6 @@ async function askLogins(body: Record<string, unknown>, mark: string): Promise<v
   } finally {
     busy.value = "";
   }
-}
-
-async function moveLogin(from: number, to: number): Promise<void> {
-  const order = shownLogins.value.slice();
-  const [moved] = order.splice(from, 1);
-
-  if (moved === undefined) return;
-  order.splice(to, 0, moved);
-
-  await askLogins({ action: "set-account-order", order: order.map((one) => ({ id: one.id, enabled: one.enabled })) }, "login-order");
 }
 
 async function setLogin(account: ClaudeAccountView, on: boolean): Promise<void> {

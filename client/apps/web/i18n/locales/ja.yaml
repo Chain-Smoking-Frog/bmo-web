@@ -3039,7 +3039,7 @@ secrets:
     unreachable: アカウントサービスに接続できませんでした。
 agents:
   action:
-    fallback_add: "フォールバックを追加"
+    road_add: "経路を追加"
     rest_end: "休憩を終える"
     sign_in_again: 再ログイン
     open_sign_in: ログインページを開く
@@ -3054,18 +3054,17 @@ agents:
     settings: 設定
     to_end: 一番下へ
     to_page: ページで開く
-    use_account: このアカウントを使う
     account_add: アカウントを追加
     key_set: キーを設定
     use_model: このモデルに変更
-    walk_order: 順番に
     agent_add: エージェントを追加
     role_settings: ロール設定
     draft_to_default: デフォルトに戻す
     stage_add: ステージを追加
     stage_to_default: デフォルトの内容に戻す
   aria:
-    fallback_remove: "フォールバック {road} を外す"
+    road_remove: "{road} の経路を外す"
+    road_account: "{road} の経路のアカウント"
     heal_of: "{name} の降格を解除"
     node_checkout_node: ノードチェックアウトを置くノード
     node_checkout_path: ノードチェックアウトのパス
@@ -3094,7 +3093,7 @@ agents:
     stage_out: "{name} を指示ステージから削除"
     stage_text_of: "{name} の内容"
   error:
-    fallback_failed: "フォールバックを変更できませんでした。"
+    road_failed: "経路を変更できませんでした。"
     provider_key_failed: "キーを保存できませんでした。"
     sleep_read_failed: "睡眠の設定を読み込めませんでした。"
     login_which: 再ログインするアカウントか、新しいアカウントの名前のどちらか一方だけを指定してください。
@@ -3109,7 +3108,6 @@ agents:
     login_unknown: ご自身のログインではないか、すでに存在しないログインです。
     login_elsewhere: 別のデバイスでサインインしたログインです。新しいログインを追加してください。
     account_fields_needed: アカウント名と認証情報ファイルのパスを入力してください。
-    account_order_list: アカウントの順序をリストで送ってください。
     account_switch_needed: アカウントとオン・オフの値が必要です。
     agency_access_unchecked: 権限を確認できなかったため、プラットフォームはリクエストを処理しませんでした。しばらくしてからもう一度お試しください。
     agency_bad_request: プラットフォームがリクエストを受け付けませんでした。
@@ -3192,8 +3190,16 @@ agents:
     stage_add_unfinished: 追加するステージの名前と内容を確認するか、追加をキャンセルしてください。
     workspace_failed: "ワークスペースを保存できませんでした。"
   label:
-    fallback_new: "新しいフォールバック"
-    fallbacks: "フォールバック"
+    road_new: "新しい経路"
+    road_account: "アカウント"
+    road_account_none: "供給に任せる"
+    road_advisor: "アドバイザー {advisor}"
+    account_kind_api_key: "API キー"
+    account_secret: "保存したシークレット"
+    account_workspace: "ワークスペース"
+    account_workspace_named: "ワークスペース {workspace}"
+    account_roads: "{count} 件の経路が使用中"
+    roads: "経路"
     provider_key: "API キー"
     sleep_on: "毎晩眠る"
     sleep_hour: "睡眠の時刻"
@@ -3206,7 +3212,6 @@ agents:
     rest_limit: "使用量上限"
     rest_outage: "プロバイダー障害"
     sign_in_code: 認証コード
-    account_chosen: 選択したアカウント
     default_answerer: デフォルト応答スーパーバイザー
     room_title: ルーム名
     account_kind_directory: 設定ディレクトリ
@@ -3474,8 +3479,10 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
-    fallbacks_hint: "このエージェントの道が明らかに使えない時だけ、上から順に使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限で止まっている時で、エラーが出ただけでは切り替えません。"
-    fallbacks_none: "フォールバックはありません。"
+    roads_hint: "実行は上から応答できる最初の経路で出ます。下の経路は上の経路が明らかに使えないときだけ使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限でブロックされたときで、エラーが出ても移りません。Claude Code の経路はサブスクリプションか API キーのアカウントを指定します。"
+    account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
+    account_workspace_hint: "空のままにすると、キーの既定のワークスペースで使います。"
+    roads_none: "経路がありません。"
     name_tag_hint: "あなたのアカウントで代わりに答えるとき、答えの前に付きます。空にすると既定値を使います。"
     provider_key_hint: "保存したキーは再び表示しません。新しく保存すると置き換わります。"
     provider_key_saved: "キーを保存しました。"

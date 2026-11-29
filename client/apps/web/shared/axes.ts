@@ -87,6 +87,9 @@ export interface SupervisorView {
   repository: string | null;
   // The one road every turn of it goes out on; none where its row names no road.
   road: RoadView | null;
+  // Its roads in their order, its own road first, each a run's next where those above cannot answer for a clear reason
+  // (the agency's `docs/provider-order.md`, 「A row's roads, in their order」).
+  roads: AgentRoadView[];
   warming: Record<string, boolean>;
   foldRatio: number;
 }
@@ -160,19 +163,18 @@ export interface RoleAgentView {
   followsSupervisor: boolean;
   // Whether a run stands let in on it now.
   carries: boolean;
-  // Its fallback roads in order, each asked only where the road before it cannot answer for a clear reason (the
-  // agency's `docs/role-agents.md`, 「An agent's fallback roads」); empty where it holds none.
-  fallbacks: FallbackRoadView[];
+  // The account its first road goes out on, where its provider holds logins.
+  account: string | null;
+  // Its roads in their order, its own road first, each asked only where those above it cannot answer for a clear
+  // reason (the agency's `docs/role-agents.md`, 「An agent's roads」); empty where it names no road.
+  roads: AgentRoadView[];
 }
 
-// One fallback road of an agent: a road as its own is.
-export interface FallbackRoadView {
-  provider: string;
-  model: string;
-  effort: string | null;
-  thinking: string | null;
-  answerTokens: number | null;
-  advisor: string | null;
+// One road of an agent's or a supervisor's list: a road, with the account it goes out on where its provider holds
+// logins — a Claude Code subscription login or API key — and none on a provider that holds none, or where a person's
+// supply chooses it.
+export interface AgentRoadView extends RoadView {
+  account: string | null;
 }
 
 // Every role in the agency's order, every bundle a role may give, every skill a role or an agent may name and every

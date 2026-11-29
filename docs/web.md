@@ -1330,7 +1330,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 - **The panel keeps to the window and scrolls inside it,** since what stands past the bottom of a panel
   that does not scroll is drawn where nothing can reach it.
 - **It leads to the accounts.** The panel's own heading carries the way to the Claude 계정 list,
-  where the logins, their order and their switches are — what the figures are read against, and the
+  where the logins and their switches are — what the figures are read against, and the
   only place any of it is changed. The way is 시스템 및 조직's 공급 with 플랫폼 전체 chosen, at its Claude 계정 group,
   `/organization?company=platform&tab=supply#accounts`, which opens with that group brought to the top of the body
   (「System and organisation」, 「공급」). The figures stand for the administrator alone (「The title bar」), the one reader that node
@@ -3696,15 +3696,20 @@ at their own link; agents the node answers none of stand nowhere on it.
       that supervisor's road, the road it names standing where none asks or that road cannot answer (the agency's
       `docs/role-agents.md`, 「An agent that follows its asker」). The role's setting chosen is sent as none, so the
       agent goes by its role's from then on. An agent naming no road follows always, and the choice is not shown.
-      Under them, for an agent the agency holds with a road of its own, stands 폴백: its fallback roads in the order
-      they are asked, each as its provider, model and effort with its drag handle at the left and its remove button at
-      the right, the line under the heading saying they are used from the top only where the agent's road clearly
-      cannot answer, never for an error a run met (the agency's `docs/role-agents.md`, 「An agent's fallback roads」),
-      폴백이 없습니다 where it holds none, and under the list 새 폴백, a road field of its own with 폴백 추가. The order
-      is the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
+      Under them, for an agent the agency holds with a road of its own, stands 경로: its roads in the order a run asks
+      them, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
+      drag handle at the left and its remove button at the right; a Claude Code road carries beside it the select of
+      the account it goes out on — every Claude account the reader may name, a subscription login or an API key, by
+      the name the accounts list gives it, one that is off disabled, and 공급에 맡김, naming none, first. The line under
+      the heading says a run takes the first road that can answer and a lower one only where those above clearly
+      cannot, never for an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
+      run one subscription, one key, another subscription, another key; 경로가 없습니다 stands where it holds none, and
+      under the list 새 경로, a road field of its own with its account select on Claude Code and 경로 추가. The order is
+      the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
       lifts and follows the pointer, the others slide to make room, and a drop sends the one move. A road added, one
-      removed and one moved each go to the agency at once, one at a time, without the dialog's save, and the list
-      stands as the agency answers; a refusal stands under it.
+      removed, one moved and one's account chosen each go to the agency at once, one at a time, without the dialog's
+      save, and the list stands as the agency answers; a refusal stands under it. A supervisor's dialog holds the same
+      list under its road, the road above standing as the list's first once a change is answered.
     - **세션:** 세션, 유지 or 새로; 압축 기준, a whole percent from 1 to 100, empty for the one its provider declares,
       which its placeholder names with `(기본값)`; and 캐시 유지, the switch with the line saying what it does. They
       are the settings the table's cells hold.
@@ -9814,32 +9819,33 @@ The providers themselves, switched on and off with what they have left, stand on
   key is written in the one place the platform's secrets are kept and the provider reads it at its next look. The key
   is never read back or shown here, and the row is read again as the tab is next opened; 파일에서 키를 읽는 공급자 없음 where
   none does.
-- **Claude 계정** — the Claude accounts in the order the Claude Code provider walks them, a group under its heading
+- **Claude 계정** — the Claude accounts the agency holds, its subscription logins and its API keys, a group under its heading
   with 계정 추가 at the heading's right end, which opens the add form below. The address
   `/organization?company=platform&tab=supply#accounts` names the group: the tab opens with it brought to the top of the
   body once it stands, which is where the title bar's usage panel leads (「Usage in the title bar」). Its rows are
-  parted by hairlines with no box round them, one row each: the handle that carries it — by the pointer, or by its
-  arrow keys once the handle holds the focus — the place in the order, a mark saying whether that login is standing,
+  parted by hairlines with no box round them, one row each, in no order of their own — each road of an agent or a
+  supervisor names the account it goes out on (the agency's `docs/cache-fallback.md`, 「The accounts are registered,
+  never walked」): a mark saying whether that login is standing,
   near its end, gone or never signed in on the agency's
   machine — a login near its end also carrying how long is left, one that has ended carrying 로그인 필요, and one
   the agency holds no login for there (its `login` of `none`) carrying 로그인 안 됨 — the login's name in its own
   account's numbering (「공급」 above), where its credential is reached, a configuration directory or a token file
-  shown as that path, the row's more-menu and the enable switch. Under the name stands its 소유, 공용 or 개인 with the owning
+  shown as that path, and an API key, marked API 키 and carrying no login, shown as the name of the secret it is saved
+  under with its 워크스페이스 under it where it names one; under them, how many roads name it; then the row's more-menu
+  and the enable switch. Under the name stands its 소유, 공용 or 개인 with the owning
   person's name after a middle dot, read off the account's `userId` (the agency's `docs/supply.md`, 「Owned
-  supply」) — which is what tells two rows whose own accounts each number from 01 apart — and the account the owner
-  chose carries 고른 계정. Under the
-  row, as wide as the row past its handle, stands what that account has left: its own group of the title bar panel,
+  supply」) — which is what tells two rows whose own accounts each number from 01 apart. Under the
+  row, as wide as the row, stands what that account has left: its own group of the title bar panel,
   its session and weekly windows with how long is left until each resets and its balance where it keeps one, a
   skeleton line while the figures are first read, and 「읽은 사용량 없음」 where the agency states none. An account that is
   off stands no figures, since it answers nothing. No row is marked as the one in use and no line names the account
   runs go out on, since the chat agent and each of a role's agents run on roads of their own and one mark cannot say
-  whose run it means; an account at its limit reads as 0% with the time its window resets. A row's more-menu holds
-  지금 이 계정으로, which makes that account the chosen one, disabled on an account that is off; the chosen row's menu
-  holds 순서대로 in its place, which lets the choice go (the agency's `docs/cache-fallback.md`, 「Running on one account
-  now」). Claude 계정
+  whose run it means; an account at its limit reads as 0% with the time its window resets. Claude 계정
   추가 opens a box for a new account's name and how it is reached: 여기서 로그인, offered first, or
-  one of the two ways its credential is reached with the path it is reached by; a row's more-menu edits the name the
-  login is stored under, the way and the path, or removes the account. An edit box is titled by its login's numbered
+  one of the three ways its credential is reached with the path it is reached by — for an API key its configuration
+  directory, the name of the secret its key is saved under, never the key, and its 워크스페이스, empty for the key's
+  default; a row's more-menu edits the name the login is stored under, the way, the path and a key's secret and
+  workspace, or removes the account, which the agency refuses while a road names it. An edit box is titled by its login's numbered
   name and carries under the title the id the account is addressed by; its name field holds the stored name, which is
   what the agency keeps and what a new name is refused against.
 - **여기서 로그인 signs an account in with no terminal.** The agency runs the Claude CLI's own sign-in for it (the
@@ -9857,9 +9863,7 @@ The providers themselves, switched on and off with what they have left, stand on
   new login among the logins of the account that will own it, or the name it answered where that name numbers
   nothing; the
   owner may write a name instead, and one another account holds is refused in a sentence of its own. Every refusal
-  of a sign-in is said so, as 「나」's 공급 로그인 says it. Dragging a handle saves the whole order
-  at once, by mouse, pen and finger alike, and once a handle holds the keyboard's focus its arrow keys move its own
-  row one place (「Changing an order」); turning off the last one on is refused by the agency. **No row, box or answer carries a token, a cookie or anything out of a credential file** —
+  of a sign-in is said so, as 「나」's 공급 로그인 says it. Turning off the last one on is refused by the agency. **No row, box or answer carries a token, a cookie or anything out of a credential file** —
   the path is the whole of what is shown.
 - **장부** lists every credit movement the service answers, newest first, the console's shared list read a page at
   a time the way 사용자's list is (「사용자」): one row each, the owner as the ledger keeps them — 사용자 or 조직 and
@@ -9887,13 +9891,11 @@ them through the console's own relay of those routes (`GET`/`PUT /api/supply/me`
 `/api/supply/signin`, `/api/supply/personal`). No credential and no secret value reaches the screen from either unit: what
 a row shows of a key is the secret's name, and of a login the path it is reached by.
 
-- **공급 로그인** lists the reader's Claude logins in the order their runs walk them, one row each: the login named by
+- **공급 로그인** lists the reader's Claude logins, in no order of their own, one row each: the login named by
   its number within the reader's own account (「공급」 above — the first of their own is 「Claude 01번 계정」, and the
-  number the agency put in its name is never what the reader is shown), its
-  place in the order, its state in one word — 사용 가능, 창 가득 참, 로그인 필요, 로그인 안 됨 — and its switch. The
-  handle at the row's left carries it, by the pointer or by its arrow keys (「Changing an order」), and every
-  control of the row — its handle, its menu, its switch and the question that asks before 삭제 — names it by that
-  label. The whole order is written where one lands; a refusal leaves the order the agency holds. 로그인 추가 at
+  number the agency put in its name is never what the reader is shown), its state in one word — 사용 가능, 창 가득 참,
+  로그인 필요, 로그인 안 됨 — and its switch, and every control of the row — its menu, its switch and the question that
+  asks before 삭제 — names it by that label. 로그인 추가 at
   the heading's end starts the sign-in the agency runs on the reader's own node, naming no name: account names are
   one namespace across every owner and the reader sees only their own, so the agency names the new login, one
   number past every account's `claude-NN`, and the box's title carries the number that name gives it among the

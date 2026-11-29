@@ -21,6 +21,10 @@
 
     <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :refusal="refusal" :disabled="busy" :runs-as-owner="props.supervisor.runsAsOwner" />
 
+    <!-- Its roads in their order, the road above first, each naming its account; each change is the agency's at once,
+         and its first road stands above as the agency answers it. -->
+    <AgentRoads holder="supervisor" :name="props.supervisor.name" :line="SUPERVISOR_LINE" :roads="props.supervisor.roads" @changed="(roads) => void roadsChanged(roads)" />
+
     <UFormField :label="$t('agents.label.column_warming')" name="warming" :error="errorAt('warming')">
       <div class="flex flex-col divide-y divide-default">
         <div v-for="entry in roadOf(draft)" :key="entry.provider" class="flex min-h-10 items-center justify-between gap-3">
@@ -63,7 +67,7 @@ import { useFormPart, useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { defaultThreshold, emptyRoad, fractionOf, isDefaultThreshold, markedDefault, percentOf, providerWord, refusalOf, ROAD_FIELDS, SUPERVISOR_LINE, useProviders } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
 
-import type { RepositoryView, RoadView, SupervisorView } from "#shared/axes";
+import type { AgentRoadView, RepositoryView, RoadView, SupervisorView } from "#shared/axes";
 
 const props = defineProps<{ supervisor: SupervisorView }>();
 const emit = defineEmits<{ saved: [supervisor: SupervisorView] }>();
@@ -126,6 +130,17 @@ function changed(): Record<string, unknown> {
   if (draft.value.repository !== saved.value.repository) body.repository = draft.value.repository === "" ? null : draft.value.repository;
 
   return body;
+}
+
+// A change of its roads reads the supervisor again, so its first road stands above as the list now holds it; a field
+// of its own the form holds unsaved is kept.
+async function roadsChanged(_roads: AgentRoadView[]): Promise<void> {
+  const answered = await $fetch<SupervisorView>(`/api/supervisors/${encodeURIComponent(props.supervisor.name)}`).catch(() => null);
+
+  if (answered === null) return;
+
+  draft.value = { ...draft.value, road: { ...(answered.road ?? emptyRoad()) } };
+  emit("saved", answered);
 }
 
 async function save(): Promise<boolean> {

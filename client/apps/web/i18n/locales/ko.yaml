@@ -3036,7 +3036,7 @@ secrets:
     unreachable: 계정 서비스에 연결되지 않았습니다.
 agents:
   action:
-    fallback_add: "폴백 추가"
+    road_add: "경로 추가"
     rest_end: "휴식 끝내기"
     sign_in_again: 다시 로그인
     open_sign_in: 로그인 페이지 열기
@@ -3051,18 +3051,17 @@ agents:
     settings: 설정
     to_end: 맨 아래로
     to_page: 페이지로
-    use_account: 이 계정 사용
     account_add: 계정 추가
     key_set: 키 설정
     use_model: 이 모델로 변경
-    walk_order: 순서대로
     agent_add: 에이전트 추가
     role_settings: 역할 설정
     draft_to_default: 기본값으로
     stage_add: 단계 추가
     stage_to_default: 기본 내용으로 되돌리기
   aria:
-    fallback_remove: "{road} 폴백 빼기"
+    road_remove: "{road} 경로 빼기"
+    road_account: "{road} 경로의 계정"
     heal_of: "{name} 강등 복원"
     node_checkout_node: 노드 체크아웃을 둘 노드
     node_checkout_path: 노드 체크아웃 경로
@@ -3091,7 +3090,7 @@ agents:
     stage_out: "{name} 지시 단계에서 제거"
     stage_text_of: "{name} 내용"
   error:
-    fallback_failed: "폴백을 바꾸지 못했습니다."
+    road_failed: "경로를 바꾸지 못했습니다."
     provider_key_failed: "키를 저장하지 못했습니다."
     sleep_read_failed: "수면 설정을 읽지 못했어요."
     login_which: 다시 로그인할 계정이나 새 계정의 이름 중 하나만 정해 주세요.
@@ -3106,7 +3105,6 @@ agents:
     login_unknown: 본인의 로그인이 아니거나 더 이상 없는 로그인입니다.
     login_elsewhere: 다른 기기에서 로그인한 계정입니다. 새 로그인을 추가해 주세요.
     account_fields_needed: 계정 이름과 자격 증명 파일 경로를 입력해 주세요.
-    account_order_list: 계정 순서를 목록으로 보내 주세요.
     account_switch_needed: 계정과 켬·끔 값이 필요합니다.
     agency_access_unchecked: "권한을 확인하지 못해 플랫폼이 요청을 처리하지 않았습니다.\n잠시 후 다시 시도해 주세요."
     agency_bad_request: 플랫폼가 요청을 받아들이지 않았습니다.
@@ -3189,8 +3187,16 @@ agents:
     stage_add_unfinished: 추가할 단계의 이름과 내용을 확인하거나 추가를 취소하세요.
     workspace_failed: "워크스페이스를 저장하지 못했습니다."
   label:
-    fallback_new: "새 폴백"
-    fallbacks: "폴백"
+    road_new: "새 경로"
+    road_account: "계정"
+    road_account_none: "공급에 맡김"
+    road_advisor: "어드바이저 {advisor}"
+    account_kind_api_key: "API 키"
+    account_secret: "저장한 비밀"
+    account_workspace: "워크스페이스"
+    account_workspace_named: "워크스페이스 {workspace}"
+    account_roads: "경로 {count}개가 사용 중"
+    roads: "경로"
     provider_key: "API 키"
     sleep_on: "매일 밤 수면"
     sleep_hour: "수면 시각"
@@ -3203,7 +3209,6 @@ agents:
     rest_limit: "사용량 한도"
     rest_outage: "공급자 장애"
     sign_in_code: 인증 코드
-    account_chosen: 선택한 계정
     default_answerer: 기본 응답 감독관
     room_title: 방 이름
     account_kind_directory: 설정 디렉터리
@@ -3469,8 +3474,10 @@ agents:
     workspace_default: "기본 워크스페이스"
     workspace_id: "워크스페이스 ID"
   message:
-    fallbacks_hint: "이 에이전트의 길을 명확히 쓸 수 없을 때만 위에서부터 차례로 씁니다. 공급자가 꺼졌거나 키·잔액·로그인이 없거나 접근·한도로 막힌 때이고, 에러가 났다고 넘어가지 않습니다."
-    fallbacks_none: "폴백이 없습니다."
+    roads_hint: "실행은 위에서부터 응답할 수 있는 첫 경로로 나갑니다. 아래 경로는 위 경로를 명확히 쓸 수 없을 때만 씁니다. 공급자가 꺼졌거나 키·잔액·로그인이 없거나 접근·한도로 막힌 때이고, 에러가 났다고 넘어가지 않습니다. Claude Code 경로는 구독이나 API 키 계정 하나를 지정합니다."
+    account_secret_hint: "비밀 저장소에 키를 저장한 이름입니다. 키 자체는 여기에 입력하지 않습니다."
+    account_workspace_hint: "비워 두면 키의 기본 워크스페이스에서 씁니다."
+    roads_none: "경로가 없습니다."
     name_tag_hint: "내 계정으로 대신 답할 때 답 앞에 붙어요. 비워 두면 기본값을 써요."
     provider_key_hint: "저장한 키는 다시 보여 주지 않습니다. 새로 저장하면 바뀝니다."
     provider_key_saved: "키를 저장했습니다."

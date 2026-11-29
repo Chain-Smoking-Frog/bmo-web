@@ -287,7 +287,7 @@ async function localAi(event: H3Event, method: string, parts: string[], body: Re
 
 // The Claude accounts as the signed-in person walks them. Only the person's own actions pass: the order, a switch,
 // and a row taken away; every other action of the fallback's change belongs to the platform's list.
-const PERSON_ACTIONS = ["set-account-order", "set-account-enabled", "remove-account"];
+const PERSON_ACTIONS = ["set-account-enabled", "remove-account"];
 
 async function logins(event: H3Event, method: string, body: Record<string, unknown>): Promise<FallbackView | FallbackChanged> {
   if (method === "GET") {
@@ -303,11 +303,6 @@ async function logins(event: H3Event, method: string, body: Record<string, unkno
 
   const account = textValue(body.account);
   const asked: Record<string, unknown> = { action };
-
-  if (action === "set-account-order") {
-    if (!Array.isArray(body.order) || body.order.length === 0) throw fail(400, wording("agents.error.account_order_list"));
-    asked.order = body.order;
-  }
 
   if (action === "set-account-enabled") {
     if (account === null || typeof body.enabled !== "boolean") throw fail(400, wording("agents.error.account_switch_needed"));

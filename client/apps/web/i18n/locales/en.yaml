@@ -3021,7 +3021,7 @@ secrets:
     unreachable: "Couldn't reach the account service."
 agents:
   action:
-    fallback_add: "Add fallback"
+    road_add: "Add road"
     rest_end: "End rest"
     sign_in_again: Sign in again
     open_sign_in: Open sign-in page
@@ -3036,18 +3036,17 @@ agents:
     settings: Settings
     to_end: Jump to bottom
     to_page: Open as page
-    use_account: Use this account
     account_add: Add account
     key_set: Set key
     use_model: Switch to this model
-    walk_order: In order
     agent_add: Add agent
     role_settings: Role settings
     draft_to_default: Reset to default
     stage_add: Add stage
     stage_to_default: Reset to default text
   aria:
-    fallback_remove: "Remove fallback {road}"
+    road_remove: "Remove road {road}"
+    road_account: "Account of road {road}"
     heal_of: "Restore {name} from demotion"
     node_checkout_node: Node to hold the node checkout
     node_checkout_path: Node checkout path
@@ -3076,7 +3075,7 @@ agents:
     stage_out: "Remove {name} from instruction stages"
     stage_text_of: "{name} text"
   error:
-    fallback_failed: "The fallback could not be changed."
+    road_failed: "The road could not be changed."
     provider_key_failed: "The key could not be saved."
     sleep_read_failed: "The sleep setting could not be read."
     login_which: "Choose either an account to sign in again or a name for a new account, not both."
@@ -3091,7 +3090,6 @@ agents:
     login_unknown: "This login isn't yours, or it no longer exists."
     login_elsewhere: This login was signed in on another device. Add a new login instead.
     account_fields_needed: Enter the account name and the credential file path.
-    account_order_list: Send the account order as a list.
     account_switch_needed: An account and an on/off value are required.
     agency_access_unchecked: "The platform couldn't check permissions, so it didn't process the request. Try again in a moment."
     agency_bad_request: "The platform didn't accept the request."
@@ -3174,8 +3172,16 @@ agents:
     stage_add_unfinished: "Check the new stage's name and text, or cancel adding it."
     workspace_failed: "The workspace could not be saved."
   label:
-    fallback_new: "New fallback"
-    fallbacks: "Fallbacks"
+    road_new: "New road"
+    road_account: "Account"
+    road_account_none: "Left to supply"
+    road_advisor: "advisor {advisor}"
+    account_kind_api_key: "API key"
+    account_secret: "Saved secret"
+    account_workspace: "Workspace"
+    account_workspace_named: "Workspace {workspace}"
+    account_roads: "Named by {count} roads"
+    roads: "Roads"
     provider_key: "API key"
     sleep_on: "Sleep every night"
     sleep_hour: "Sleep hour"
@@ -3188,7 +3194,6 @@ agents:
     rest_limit: "Usage limit"
     rest_outage: "Provider outage"
     sign_in_code: Authorization code
-    account_chosen: Selected account
     default_answerer: Default supervisor
     room_title: Room name
     account_kind_directory: Config directory
@@ -3456,8 +3461,10 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
-    fallbacks_hint: "Used from the top only where this agent's road clearly cannot answer: its provider off, no key, balance or login, or blocked for access or a limit. An error a run met never moves it."
-    fallbacks_none: "No fallbacks."
+    roads_hint: "A run takes the first road from the top that can answer. A road below is used only where those above clearly cannot: the provider off, no key, balance or login, or blocked for access or a limit; an error a run met never moves it. A Claude Code road names its account, a subscription or an API key."
+    account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
+    account_workspace_hint: "Left empty, its requests are spent in the key's default workspace."
+    roads_none: "No roads."
     name_tag_hint: "Goes before its answers when it replies from your own account. Leave it empty to use the default."
     provider_key_hint: "A saved key is never shown again; saving a new one replaces it."
     provider_key_saved: "The key is saved."

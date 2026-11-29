@@ -1,9 +1,9 @@
 <template>
-  <!-- The Claude logins the agency holds, in the order the Claude Code provider walks them (docs/web.md,
-       「System and organisation」, the providers tab). A row is carried by its handle alone — by the mouse, the pen and
-       the finger, or by its arrow keys once the handle holds the focus — and the order is saved the moment it lands.
-       What a row says of a credential is the path it
-       is reached by — no cell and no box here has a token to show, because none is ever sent to this screen. A new
+  <!-- The Claude accounts the agency holds, its subscription logins and its API keys (docs/web.md, 「System and
+       organisation」, the providers tab). They are registered here and walked nowhere: each road of an agent or a
+       supervisor names the account it goes out on, so the list holds no order. What a row says of a credential is the
+       path it is reached by, or the name an API key is saved under — no cell and no box here has a token or a key to
+       show, because none is ever sent to this screen. A new
        login is added from the add at the heading's right end, which opens the box this list keeps. The list stands as a group under its
        heading, its rows parted by hairlines with no box round them, as the providers above it do. An address naming
        the group opens with it brought to the top of the body, the body's own padding kept above it. -->
@@ -13,25 +13,19 @@
       <UButton size="xs" color="neutral" variant="ghost" icon="i-material-symbols-add" :label="$t('agents.action.account_add')" data-account-add @click="openAdd()" />
     </div>
 
-    <ol ref="list" class="flex flex-col divide-y divide-default" :aria-label="$t('agents.title.accounts')">
+    <ol class="flex flex-col divide-y divide-default" :aria-label="$t('agents.title.accounts')">
       <li
-        v-for="(one, index) in shown"
+        v-for="one in shown"
         :key="one.id"
-        :data-order-index="index"
         :data-account="one.id"
-        class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 py-1"
-        :class="[drag.mark(index), !one.enabled && 'bg-elevated/40']"
+        class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1 py-1"
+        :class="!one.enabled && 'bg-elevated/40'"
       >
-        <OrderHandle :place="index" :drag="drag" :name="labelOf(one)" />
-
         <span class="flex min-w-0 flex-col gap-1 py-1">
           <span class="flex min-w-0 items-center gap-2">
-            <span class="text-sm tabular-nums text-muted">{{ index + 1 }}</span>
             <UIcon :name="accountMark(one).icon" class="size-4 shrink-0" :class="accountMark(one).tone" />
             <SearchText class="truncate text-sm font-medium" :class="one.enabled ? 'text-highlighted' : 'text-muted'" :text="labelOf(one)" :query="props.query" />
-            <UTooltip v-if="one.chosen" :text="$t('agents.label.account_chosen')">
-              <UIcon name="i-material-symbols-keep" class="size-4 shrink-0 text-primary" role="img" :aria-label="$t('agents.label.account_chosen')" />
-            </UTooltip>
+            <UBadge v-if="one.credentialKind === 'api-key'" color="neutral" variant="subtle" size="sm" :label="$t('agents.label.account_kind_api_key')" />
           </span>
           <span class="text-sm text-muted" data-account-owner>{{ ownerText(t, one.userId, props.names) }}</span>
           <span v-if="standingText(one) !== ''" class="flex flex-wrap items-center gap-2" data-account-marks>
@@ -40,8 +34,10 @@
           <!-- A path is allowed to run past its width and scrolls inside itself, as a worker's
                working directory does. -->
           <span data-overflow-cell class="block max-w-full overflow-x-auto whitespace-nowrap [scrollbar-width:thin]">
-            <SearchText class="font-mono text-sm text-muted" :text="one.credentialPath" :query="props.query" />
+            <SearchText class="font-mono text-sm text-muted" :text="one.credentialKind === 'api-key' ? (one.keyFile ?? '') : one.credentialPath" :query="props.query" />
           </span>
+          <span v-if="one.credentialKind === 'api-key' && one.workspace" class="text-sm text-muted" data-account-workspace>{{ $t("agents.label.account_workspace_named", { workspace: one.workspace }) }}</span>
+          <span v-if="(one.roads ?? 0) > 0" class="text-sm text-muted" data-account-roads>{{ $t("agents.label.account_roads", { count: one.roads }) }}</span>
         </span>
 
         <span class="flex shrink-0 items-center gap-1">
@@ -63,7 +59,7 @@
         <!-- What the account has left, on a line of its own under the row, as wide as the row past its handle: the
              panel's own figures of that login, a skeleton while they are first read, and nothing for an account that
              is off, which answers nothing. -->
-        <div v-if="one.enabled && (props.usage.initial || accountGroup(props.usage.groups, one.id) !== null)" class="col-span-2 col-start-2 pb-1" :data-account-usage="one.id">
+        <div v-if="one.enabled && (props.usage.initial || accountGroup(props.usage.groups, one.id) !== null)" class="col-span-2 pb-1" :data-account-usage="one.id">
           <SkeletonStatus v-if="props.usage.initial" :label="$t('usage.status.loading')"><SkeletonLine width="w-2/3" /></SkeletonStatus>
           <UsageFigures v-else :group="accountGroup(props.usage.groups, one.id)!" :now="props.usage.now" />
         </div>
@@ -87,6 +83,17 @@
         <UFormField v-if="editKind !== 'sign-in'" :label="$t('common.label.path')" name="path" :help="editKind === 'token' ? $t('agents.placeholder.token_path') : $t('agents.placeholder.directory_path')">
           <UInput v-model="editPath" class="w-full font-mono" :placeholder="editKind === 'token' ? '~/.config/claude-sub.token' : '/home/user/.claude-sub'" :aria-label="$t('common.label.path')" />
         </UFormField>
+
+        <!-- An API key is named by the secret it is saved under, never typed here, and spent in its workspace where
+             one is named, the key's own default where none is. -->
+        <template v-if="editKind === 'api-key'">
+          <UFormField :label="$t('agents.label.account_secret')" name="keyFile" :help="$t('agents.message.account_secret_hint')">
+            <UInput v-model="editSecret" class="w-full font-mono" placeholder="anthropic-api-key" :aria-label="$t('agents.label.account_secret')" data-account-secret />
+          </UFormField>
+          <UFormField :label="$t('agents.label.account_workspace')" name="workspace" :help="$t('agents.message.account_workspace_hint')">
+            <UInput v-model="editWorkspace" class="w-full font-mono" placeholder="wrkspc_…" :aria-label="$t('agents.label.account_workspace')" data-account-workspace-field />
+          </UFormField>
+        </template>
 
         <p v-if="formFailed !== ''" role="alert" class="break-words text-sm text-error">{{ formFailed }}</p>
       </form>
@@ -131,10 +138,8 @@
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { loginNumbers, loginText, loginsOfOwner, nextLoginNumber, PLATFORM_OWNER } from "#shared/claude-logins";
 import { ACCOUNT_KINDS, ACCOUNTS_GROUP, SIGN_IN_KIND, accountLoginText, accountMark } from "~/domain/accounts";
-import { movedOrder } from "~/domain/agents";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { usePolling } from "~/domain/polling";
-import { useRowDrag } from "~/domain/row-drag";
 import { ownerText } from "~/domain/supply";
 import { accountGroup } from "~/domain/usage";
 
@@ -185,6 +190,8 @@ const editName = ref("");
 const editLabel = ref("");
 const editKind = ref<ClaudeAccountView["credentialKind"] | "sign-in">("directory");
 const editPath = ref("");
+const editSecret = ref("");
+const editWorkspace = ref("");
 const removeId = ref("");
 const removeName = ref("");
 // The sign-in under way: the agency's identifier for it, the address it is approved at, and the code pasted back.
@@ -196,12 +203,10 @@ const signInCode = ref("");
 const signInChanges = useOpenedWith(() => signInCode.value, { open: signingIn });
 const signInFailed = ref("");
 
-// The order while a drop is on its way: the rows stand in the new order at once, and a refusal
-// takes this away so the bot's own order stands again.
+// The switch while its change is on its way: the row stands switched at once, and a refusal takes this away so the
+// agency's own standing stands again.
 const pending = ref<ClaudeAccountView[] | null>(null);
 const shown = computed(() => pending.value ?? props.accounts);
-const list = ref<HTMLElement | null>(null);
-const drag = useRowDrag({ list, ready: () => busy.value === "" && pending.value === null, drop: (from, to) => void saveOrder(from, to) });
 
 // The second the lengths are counted from, moved once a minute because a login's remaining life is
 // said in minutes at its shortest.
@@ -229,29 +234,8 @@ function signInNumber(body: { account: string } | { name: string } | Record<stri
   return (pinned === null ? nextLoginNumber(loginsOfOwner(shown.value, PLATFORM_OWNER), answered) : ownNumbers.value.get(pinned.id)) ?? null;
 }
 
-// The chosen account offers the way back to the order; every other offers to be the one runs go out
-// on now, which an account that is off cannot be.
-function choiceItem(account: ClaudeAccountView): DropdownMenuItem {
-  if (account.chosen) {
-    return {
-      label: t("agents.action.walk_order"),
-      icon: "i-material-symbols-format-list-numbered",
-      disabled: busy.value !== "",
-      onSelect: () => void ask({ action: "clear-account-choice" }, "choose", failed)
-    };
-  }
-
-  return {
-    label: t("agents.action.use_account"),
-    icon: "i-material-symbols-keep-outline",
-    disabled: !account.enabled || busy.value !== "",
-    onSelect: () => void ask({ action: "choose-account", account: account.id }, "choose", failed)
-  };
-}
-
 function menuOf(account: ClaudeAccountView): DropdownMenuItem[] {
   return [
-    choiceItem(account),
     ...(account.credentialKind === "directory"
       ? [{ label: t("agents.action.sign_in_again"), icon: "i-material-symbols-login", disabled: busy.value !== "", onSelect: () => void startSignIn({ account: account.id }, labelOf(account), failed) }]
       : []),
@@ -271,7 +255,7 @@ function menuOf(account: ClaudeAccountView): DropdownMenuItem[] {
 
 // The box's fields as they stand, and as they opened; its Save button is on only while they differ
 // (docs/web.md, 「Forms」).
-const changes = useOpenedWith(() => ({ name: editName.value, kind: editKind.value, path: editPath.value }), { open: editing });
+const changes = useOpenedWith(() => ({ name: editName.value, kind: editKind.value, path: editPath.value, secret: editSecret.value, workspace: editWorkspace.value }), { open: editing });
 
 function openAdd(): void {
   adding.value = true;
@@ -281,6 +265,8 @@ function openAdd(): void {
   editName.value = "";
   editKind.value = "sign-in";
   editPath.value = "";
+  editSecret.value = "";
+  editWorkspace.value = "";
   formFailed.value = "";
   editing.value = true;
 }
@@ -292,6 +278,8 @@ function openEdit(account: ClaudeAccountView): void {
   editLabel.value = labelOf(account);
   editKind.value = account.credentialKind;
   editPath.value = account.credentialPath;
+  editSecret.value = account.keyFile ?? "";
+  editWorkspace.value = account.workspace ?? "";
   formFailed.value = "";
   editing.value = true;
 }
@@ -311,21 +299,6 @@ async function ask(body: Record<string, unknown>, mark: string, into: Ref<string
     return false;
   } finally {
     busy.value = "";
-  }
-}
-
-// The whole new order is what the bot is asked for; a refusal leaves the order the bot still holds.
-async function saveOrder(from: number, to: number): Promise<void> {
-  if (busy.value !== "") return;
-
-  const order = movedOrder(shown.value, from, to);
-
-  pending.value = order;
-
-  try {
-    await ask({ action: "set-account-order", order: order.map((one) => ({ id: one.id, enabled: one.enabled })) }, "set-account-order", failed);
-  } finally {
-    pending.value = null;
   }
 }
 
@@ -410,12 +383,17 @@ async function save(): Promise<void> {
   }
 
   const body = adding.value
-    ? { action: "add-account", name: editName.value.trim(), kind: editKind.value, path: editPath.value.trim() }
-    : { action: "update-account", account: editId.value, name: editName.value.trim(), kind: editKind.value, path: editPath.value.trim() };
+    ? { action: "add-account", name: editName.value.trim(), kind: editKind.value, path: editPath.value.trim(), ...keyFields() }
+    : { action: "update-account", account: editId.value, name: editName.value.trim(), kind: editKind.value, path: editPath.value.trim(), ...keyFields() };
 
   if (await ask(body, "save", formFailed)) {
     editing.value = false;
   }
+}
+
+// An API key's secret and workspace, sent only for that kind; a workspace left empty is let go.
+function keyFields(): Record<string, string> {
+  return editKind.value === "api-key" ? { keyFile: editSecret.value.trim(), workspace: editWorkspace.value.trim() } : {};
 }
 
 async function remove(): Promise<void> {

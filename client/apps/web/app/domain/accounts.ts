@@ -22,7 +22,8 @@ export const SIGN_IN_KIND = { value: "sign-in", label: "agents.label.account_kin
 
 export const ACCOUNT_KINDS = [
   { value: "directory", label: "agents.label.account_kind_directory" },
-  { value: "token", label: "agents.label.account_kind_token" }
+  { value: "token", label: "agents.label.account_kind_token" },
+  { value: "api-key", label: "agents.label.account_kind_api_key" }
 ] as const;
 
 export function accountKindLabel(t: Translate, kind: ClaudeAccountView["credentialKind"]): string {
@@ -31,11 +32,21 @@ export function accountKindLabel(t: Translate, kind: ClaudeAccountView["credenti
   return key === undefined ? kind : t(key);
 }
 
+// Whether the account is reached through a login of its own: an API key and an endpoint hold none, so no login of
+// theirs is ever missing.
+export function holdsLogin(account: ClaudeAccountView): boolean {
+  return account.credentialKind === "directory" || account.credentialKind === "token";
+}
+
 // The mark a row carries: a standing login, one near its end, one that waits for a person or was never
 // signed in here — and a login the owner turned off, which answers nothing whatever its own standing.
 export function accountMark(account: ClaudeAccountView): { icon: string; tone: string } {
   if (!account.enabled) {
     return { icon: "i-material-symbols-block", tone: "text-muted" };
+  }
+
+  if (!holdsLogin(account)) {
+    return { icon: "i-material-symbols-key-outline", tone: "text-success" };
   }
 
   if (account.login === "gone" || account.login === "none") {
@@ -52,6 +63,10 @@ export function accountMark(account: ClaudeAccountView): { icon: string; tone: s
 // What a row says about its login in words: a login never signed in here says so, one that needs a person
 // says so, one near its end says how long is left, and one that simply stands says nothing at all.
 export function accountLoginText(t: Translate, account: ClaudeAccountView, now: number): string {
+  if (!holdsLogin(account)) {
+    return "";
+  }
+
   if (account.login === "none") {
     return t("agents.label.login_none");
   }

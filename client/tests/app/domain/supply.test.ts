@@ -188,7 +188,7 @@ describe("what one's own Claude login can do now", () => {
     credentialPath: "/home/user/.claude",
     login: "standing",
     loginEndsAt: null,
-    chosen: false,
+    roads: 0,
     restUntil: null,
     ...over
   });

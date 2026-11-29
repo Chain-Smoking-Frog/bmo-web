@@ -9,7 +9,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { GenerationSetting } from "#shared/agency";
 import type { RefusalBody } from "./unit-answer";
-import type { CheckoutView, NodeCheckoutAsk, ProviderModelsView, ProviderModelView, ProviderView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, SupportCount, WorkNodeView } from "#shared/axes";
+import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderModelsView, ProviderModelView, ProviderView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, SupportCount, WorkNodeView } from "#shared/axes";
 
 type Schemas = components["schemas"];
 
@@ -158,6 +158,7 @@ export function supervisorViewOf(supervisor: Supervisor, answerer: string | null
     seeded: supervisor.seeded,
     repository: supervisor.repository,
     road: roadOf(supervisor),
+    roads: agentRoadsOf(supervisor.roads),
     warming,
     foldRatio: supervisor.foldRatio
   };
@@ -310,15 +311,22 @@ export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following): RoleAg
     followsAsker: agent.followsAsker ?? null,
     followsSupervisor: agent.followsSupervisor ?? (agent.provider == null),
     carries: agent.carries ?? false,
-    fallbacks: (agent.fallbacks ?? []).map((road) => ({
-      provider: road.provider,
-      model: road.model,
-      effort: road.effort ?? null,
-      thinking: road.thinking ?? null,
-      answerTokens: road.answerTokens ?? null,
-      advisor: road.advisor ?? null
-    }))
+    account: agent.account ?? null,
+    roads: agentRoadsOf(agent.roads)
   };
+}
+
+/** A row's roads as the screen reads them, each with its account. */
+export function agentRoadsOf(roads: readonly Schemas["AgentRoad"][] | null | undefined): AgentRoadView[] {
+  return (roads ?? []).map((road) => ({
+    provider: road.provider,
+    account: road.account ?? null,
+    model: road.model,
+    effort: road.effort ?? null,
+    thinking: road.thinking ?? null,
+    answerTokens: road.answerTokens ?? null,
+    advisor: road.advisor ?? null
+  }));
 }
 
 /** The roads a role's runs go out on: its agents that are switched on and name one, each road once, in their order. */
@@ -594,29 +602,49 @@ export async function changeRoleAgent(name: string, change: Schemas["RoleAgentCh
   return roleAgentViewOf(await agencyCall(agency(madeFor).PATCH("/role-agents/{agentName}", { params: { path: { agentName: name } }, body }), { codes: AGENT_CODES, refusal: agentRefusal }));
 }
 
-/** One fallback road added to an agent at `position`, last where none is named (the agency's `docs/role-agents.md`,
- * 「An agent's fallback roads」). */
-export async function addRoleAgentFallback(name: string, road: Schemas["FallbackAdd"], madeFor?: H3Event): Promise<RoleAgentView> {
-  return roleAgentViewOf(
-    await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/fallbacks", { params: { path: { agentName: name } }, body: road }), { codes: AGENT_CODES, refusal: agentRefusal })
-  );
+/** Where a change of a row's roads goes: an agent's or a supervisor's list (the agency's `docs/role-agents.md`,
+ * 「An agent's roads」, and its `docs/supervisors.md`). */
+export type RoadsHolder = { kind: "agent"; name: string } | { kind: "supervisor"; name: string };
+
+/** The roads a holder holds after the change, as the agency answered it. */
+export interface RoadsChanged {
+  roads: AgentRoadView[];
 }
 
-/** The fallback road of an agent at `position` removed. */
-export async function removeRoleAgentFallback(name: string, position: number, madeFor?: H3Event): Promise<RoleAgentView> {
-  return roleAgentViewOf(
-    await agencyCall(agency(madeFor).DELETE("/role-agents/{agentName}/fallbacks/{position}", { params: { path: { agentName: name, position } } }), { codes: AGENT_CODES, refusal: agentRefusal })
-  );
+/** One road added to a holder's list at `position`, last where none is named. */
+export async function addRoad(holder: RoadsHolder, road: Schemas["RoadAdd"], madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/roads", { params: { path: { agentName: holder.name } }, body: road }), { codes: AGENT_CODES, refusal: agentRefusal })
+    : await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads", { params: { path: { supervisorName: holder.name } }, body: road }), { fields: ROAD_REFUSALS });
+
+  return { roads: agentRoadsOf(answer.roads) };
 }
 
-/** The fallback road of an agent at `position` moved to `to`. */
-export async function moveRoleAgentFallback(name: string, position: number, to: number, madeFor?: H3Event): Promise<RoleAgentView> {
-  return roleAgentViewOf(
-    await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/fallbacks/{position}/move", { params: { path: { agentName: name, position } }, body: { to } }), {
-      codes: AGENT_CODES,
-      refusal: agentRefusal
-    })
-  );
+/** The road at `position` of a holder's list changed by the fields named. */
+export async function changeRoad(holder: RoadsHolder, position: number, change: Schemas["RoadChange"], madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).PATCH("/role-agents/{agentName}/roads/{position}", { params: { path: { agentName: holder.name, position } }, body: change }), { codes: AGENT_CODES, refusal: agentRefusal })
+    : await agencyCall(agency(madeFor).PATCH("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: holder.name, position } }, body: change }), { fields: ROAD_REFUSALS });
+
+  return { roads: agentRoadsOf(answer.roads) };
+}
+
+/** The road at `position` of a holder's list removed. */
+export async function removeRoad(holder: RoadsHolder, position: number, madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).DELETE("/role-agents/{agentName}/roads/{position}", { params: { path: { agentName: holder.name, position } } }), { codes: AGENT_CODES, refusal: agentRefusal })
+    : await agencyCall(agency(madeFor).DELETE("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: holder.name, position } } }));
+
+  return { roads: agentRoadsOf(answer.roads) };
+}
+
+/** The road at `position` of a holder's list moved to `to`. */
+export async function moveRoad(holder: RoadsHolder, position: number, to: number, madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = holder.kind === "agent"
+    ? await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/roads/{position}/move", { params: { path: { agentName: holder.name, position } }, body: { to } }), { codes: AGENT_CODES, refusal: agentRefusal })
+    : await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads/{position}/move", { params: { path: { supervisorName: holder.name, position } }, body: { to } }));
+
+  return { roads: agentRoadsOf(answer.roads) };
 }
 
 export async function removeRoleAgent(name: string, madeFor?: H3Event): Promise<void> {

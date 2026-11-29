@@ -571,7 +571,7 @@ function usageFallback(): Record<string, unknown> {
   const now = Math.floor(LINE_AT / 1000);
   const account = (id: string, name: string, place: number, over: Record<string, unknown> = {}) => ({
     id, name, place, enabled: true, credentialKind: "directory", credentialPath: `/srv/claude/${id}`, login: "standing", loginEndsAt: null,
-    chosen: false, serving: false, restUntil: null, ...over
+    restUntil: null, ...over
   });
 
   return {
@@ -579,7 +579,7 @@ function usageFallback(): Record<string, unknown> {
     routes: [{ name: "claude-code", label: "Claude Code" }],
     accounts: [
       account("acct-a", "claude-01", 1, { restUntil: now + 2 * 86_400 }),
-      account("acct-b", "claude-02", 2, { chosen: true, serving: true, userId: activity.account }),
+      account("acct-b", "claude-02", 2, { userId: activity.account }),
       account("acct-c", "claude-03", 3, { enabled: false }),
       account("acct-d", "claude-04", 4, { login: "none" })
     ]
@@ -1262,7 +1262,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
 
     return {
       name,
-      agent: held === undefined ? null : { name, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, fallbacks: [] },
+      agent: held === undefined ? null : { name, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: [] },
       supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from },
       changed
     };

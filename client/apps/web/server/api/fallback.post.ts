@@ -12,17 +12,22 @@ interface FallbackBody {
   name?: unknown;
   kind?: unknown;
   path?: unknown;
-  order?: unknown;
   enabled?: unknown;
+  keyFile?: unknown;
+  workspace?: unknown;
 }
 
 // What the agency's fallback change takes: the Claude account list's own actions, and no road and no route action
-// (the agency's `docs/api.md`, 「providers, models and model files」).
-const ACCOUNT_ACTIONS = ["set-account-order", "set-account-enabled", "add-account", "update-account", "remove-account", "choose-account", "clear-account-choice"];
+// (the agency's `docs/api.md`, 「providers, models and model files」). Accounts are registered alone: no order and no
+// choice, since each road names the account it goes out on.
+const ACCOUNT_ACTIONS = ["set-account-enabled", "add-account", "update-account", "remove-account"];
 
-// The Claude accounts, and the order the Claude Code entry walks them in. The agency owns every refusal; this only
-// stops a malformed browser request from travelling. **A credential is never accepted here** — what an account carries
-// over is the path it is reached by, so no token can pass through this route even if a page tried to send one.
+const KINDS = ["directory", "token", "api-key"];
+
+// The Claude accounts. The agency owns every refusal; this only stops a malformed browser request from travelling.
+// **A credential is never accepted here** — what an account carries over is the path it is reached by, or for an API
+// key the name of the secret it is saved under, so no token and no key can pass through this route even if a page
+// tried to send one.
 export default defineEventHandler(async (event): Promise<FallbackChanged> => {
   await requireUserSession(event);
 
@@ -30,10 +35,6 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
   const action = body?.action;
 
   if (!ACCOUNT_ACTIONS.includes(String(action))) throw fail(400, wording("common.error.bad_action"));
-
-  if (action === "set-account-order" && !(Array.isArray(body.order) && (body.order.every((entry) => typeof entry === "string") || body.order.every((entry) => entry && typeof entry.id === "string" && typeof entry.enabled === "boolean")))) {
-    throw fail(400, wording("agents.error.account_order_list"));
-  }
 
   if (action === "set-account-enabled" && (typeof body.account !== "string" || typeof body.enabled !== "boolean")) {
     throw fail(400, wording("agents.error.account_switch_needed"));
@@ -43,22 +44,25 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
     throw fail(400, wording("agents.error.account_fields_needed"));
   }
 
-  if ((action === "update-account" || action === "remove-account" || action === "choose-account") && typeof body.account !== "string") {
+  if ((action === "update-account" || action === "remove-account") && typeof body.account !== "string") {
     throw fail(400, wording("agents.error.pick_account"));
   }
 
-  if (body.kind !== undefined && body.kind !== "directory" && body.kind !== "token") {
+  if (body.kind !== undefined && !KINDS.includes(String(body.kind))) {
     throw fail(400, wording("agents.error.bad_credential_kind"));
   }
 
+  const keyed = body.kind === "api-key";
+
   return await toAgency(event, {
     action,
-    order: action === "set-account-order" ? body.order : undefined,
     account: typeof body.account === "string" ? body.account : undefined,
     enabled: typeof body.enabled === "boolean" ? body.enabled : undefined,
     name: typeof body.name === "string" ? body.name : undefined,
     kind: body.kind,
-    path: typeof body.path === "string" ? body.path : undefined
+    path: typeof body.path === "string" ? body.path : undefined,
+    keyFile: keyed ? body.keyFile : undefined,
+    workspace: keyed ? body.workspace : undefined
   });
 });
 
@@ -70,21 +74,23 @@ const truth = (value: unknown): boolean | null => (typeof value === "boolean" ? 
 async function toAgency(event: H3Event, sent: Record<string, unknown>): Promise<FallbackChanged> {
   const change: FallbackChange = {
     action: text(sent.action),
-    order: sent.order ?? null,
+    order: null,
     provider: null,
     enabled: truth(sent.enabled),
     account: text(sent.account),
     name: text(sent.name),
     kind: text(sent.kind),
     path: text(sent.path),
-    // An endpoint account's own fields are none the screen sets.
+    // An endpoint account's own fields are none the screen sets; an API key's secret is named by its name alone.
     endpoint: null,
-    keyFile: null,
+    keyFile: text(sent.keyFile),
     models: null,
     basePrompt: null,
     registration: null,
     key: null,
-    mode: null
+    mode: null,
+    // A key's workspace left empty is let go, its requests spent in the key's default; another kind names none.
+    ...(sent.workspace === undefined ? {} : { workspace: text(sent.workspace) })
   };
 
   await agencyCall(agency(event).PATCH("/fallback", { body: change }));

@@ -92,7 +92,7 @@ async function holdsFigures(page: Page): Promise<void> {
   const row = page.locator('[data-account="acct-a"]');
   const account = await box(row);
   const [lineAbove, lineBelow] = await row.evaluate((element) => [getComputedStyle(element).borderTopWidth, getComputedStyle(element).borderBottomWidth].map(parseFloat));
-  const name = await box(row.locator("> span:nth-child(2) > span:first-child"));
+  const name = await box(row.locator("> span:first-child > span:first-child"));
   const figures = await box(page.locator('[data-account-usage="acct-a"] [data-usage-figures]'));
   const above = name.y - (account.y + lineAbove!);
   const below = account.y + account.height - lineBelow! - (figures.y + figures.height);

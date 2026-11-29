@@ -308,7 +308,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       sent.push({ method: request.method(), name, body });
 
       if (request.method() === "POST") {
-        const added = seat(agents.length + 1, { ...body, carries: false, fallbacks: [] });
+        const added = seat(agents.length + 1, { ...body, carries: false, roads: [] });
 
         agents = [...agents, added];
 
@@ -364,7 +364,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       const seat = (index: number, extra: Record<string, unknown> = {}) => ({
         name: `worker-0${index}`, role: "worker", provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null,
         enabled: true, position: index, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null,
-        followsSupervisor: false, carries: false, fallbacks: [], ...extra
+        followsSupervisor: false, carries: false, roads: [], ...extra
       });
       let agents = [
         seat(1),
@@ -437,7 +437,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         const advisor = dialog.locator("[data-road-advisor]");
 
         expect(await advisor.isVisible()).toBe(true);
-        expect(await dialog.locator("[data-road-provider]").innerText()).not.toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
+        expect(await dialog.locator("[data-road-provider]").first().innerText()).not.toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
         expect(await save().isDisabled()).toBe(true);
         await advisor.getByRole("button").click();
         await page.getByRole("option", { name: "opus", exact: true }).click();
@@ -459,7 +459,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         // untouched, the dialog asks nothing, on Back as on Esc.
         dialog = await open("worker-02");
         expect(await dialog.locator("[data-road-advisor]").count()).toBe(0);
-        expect(await dialog.locator("[data-road-provider]").innerText()).toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
+        expect(await dialog.locator("[data-road-provider]").first().innerText()).toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
         await page.goBack();
         await page.locator("[data-agent-settings]").waitFor({ state: "detached", timeout: 10_000 });
         expect(await discard().count()).toBe(0);
@@ -476,7 +476,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
         // One that follows its supervisor uses the asking supervisor's advisor, which the line under the provider says.
         dialog = await open("worker-03");
-        expect(await dialog.locator("[data-road-provider]").innerText()).toContain(wording("agents.message.advisor_follows"));
+        expect(await dialog.locator("[data-road-provider]").first().innerText()).toContain(wording("agents.message.advisor_follows"));
 
         // The system prompt's texts: a side list beside the text, a select over it on a phone; the role's are read,
         // said to be the role's, with the way to the role's dialog.
@@ -621,7 +621,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       const seat = (index: number, extra: Record<string, unknown> = {}) => ({
         name: `voice-0${index}`, role: "voice", provider: "deepseek", model: "deepseek-v4-pro", effort: null, thinking: null, answerTokens: null, advisor: null,
         enabled: true, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null,
-        followsAsker: null, followsSupervisor: true, carries: false, fallbacks: [], ...extra
+        followsAsker: null, followsSupervisor: true, carries: false, roads: [], ...extra
       });
       let agents = [seat(1), seat(2, { provider: null, model: null })];
       let followsAsker = true;
@@ -1037,23 +1037,23 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
   }
 });
 
-// An agent's fallback roads in its dialog (docs/web.md, 「Agent management screen」): listed in the order they are
-// asked, one carried by its drag handle to another place, one taken away by its remove button and one added from the
-// road field under them, each change sent to the agency at once and the list standing as it answers; worked with a
-// mouse at a desk's width and with a finger at a phone's.
-describe.skipIf(!origin || !touchReady())("an agent's fallback roads", () => {
+// An agent's roads in its dialog (docs/web.md, 「Agent management screen」): its own road first, then the rest in the
+// order a run asks them, each Claude Code road naming its account; one carried by its drag handle to another place,
+// one's account chosen beside it, one taken away by its remove button and one added from the road field under them
+// with its account, each change sent to the agency at once and the list standing as it answers; worked with a mouse
+// at a desk's width and with a finger at a phone's.
+describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
-    test(`are added, carried to another place and removed, each sent at once, ${width}px wide`, async () => {
+    test(`are added, carried, given an account and removed, each sent at once, ${width}px wide`, async () => {
       const context = phone
         ? await browser!.newContext({ ...devices["Pixel 5"], serviceWorkers: "block" })
         : await browser!.newContext({ viewport: { width, height }, serviceWorkers: "block" });
       const at = cookie.indexOf("=");
-      const road = (provider: string, model: string) => ({ provider, model, effort: null, thinking: null, answerTokens: null, advisor: null });
-      let fallbacks = [road("deepseek", "deepseek-flash"), road("openrouter", "vendor/b-model")];
+      const road = (provider: string, model: string, account: string | null = null) => ({ provider, account, model, effort: null, thinking: null, answerTokens: null, advisor: null });
+      let roads = [road("claude-code", "claude-opus-5-5", "acct-a"), road("deepseek", "deepseek-flash"), road("claude-code", "claude-opus-5-5", "acct-b")];
       const agent = () => ({
-        name: "worker-01", role: "worker", provider: "claude-code", model: "claude-opus-5-5", effort: "medium", thinking: null, answerTokens: null, advisor: null,
-        enabled: true, position: 1, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null,
-        followsAsker: null, followsSupervisor: false, carries: false, fallbacks
+        name: "worker-01", role: "worker", ...roads[0]!, enabled: true, position: 1, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null,
+        skills: null, followsAsker: null, followsSupervisor: false, carries: false, roads
       });
       const view = () => ({
         roles: [{
@@ -1064,46 +1064,57 @@ describe.skipIf(!origin || !touchReady())("an agent's fallback roads", () => {
         skills: [],
         lines: ["worker"]
       });
+      const account = (id: string, name: string, kind: string) => ({ id, name, place: 1, enabled: true, credentialKind: kind, credentialPath: `/srv/${id}`, login: "standing", loginEndsAt: null, restUntil: null, userId: null, roads: 1 });
       const sent: { method: string; path: string; body: unknown }[] = [];
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
       await context.route(/\/api\/roles$/, (route) => route.fulfill({ json: view() }));
       await context.route(/\/api\/roles\/worker\/sessions/, (route) => route.fulfill({ json: { items: [], more: false } }));
-      await context.route(/\/api\/role-agents\/worker-01\/fallbacks/, async (route) => {
+      await context.route(/\/api\/fallback$/, (route) =>
+        route.fulfill({ json: { active: { provider: "claude-code", account: null, accountName: "", accounts: 2, session: null, week: null }, accounts: [account("acct-a", "Subscription", "directory"), account("acct-b", "Key", "api-key")] } })
+      );
+      await context.route(/\/api\/role-agents\/worker-01\/roads/, async (route) => {
         const request = route.request();
-        const path = new URL(request.url()).pathname.replace(/^.*\/fallbacks/, "");
+        const path = new URL(request.url()).pathname.replace(/^.*\/roads/, "");
         const body = request.method() === "DELETE" ? null : (request.postDataJSON() as Record<string, unknown>);
 
         sent.push({ method: request.method(), path, body });
 
-        if (request.method() === "POST" && path === "") fallbacks = [...fallbacks, road(body!.provider as string, body!.model as string)];
-        if (request.method() === "DELETE") fallbacks = fallbacks.filter((_, index) => `/${index}` !== path);
+        if (request.method() === "POST" && path === "") roads = [...roads, road(body!.provider as string, body!.model as string, (body!.account as string | null) ?? null)];
+        if (request.method() === "DELETE") roads = roads.filter((_, index) => `/${index}` !== path);
+        if (request.method() === "PATCH") roads = roads.map((one, index) => (`/${index}` === path ? { ...one, ...(body as object) } : one));
 
         const moving = /^\/(\d+)\/move$/.exec(path);
 
         if (moving) {
-          const next = [...fallbacks];
+          const next = [...roads];
           const [one] = next.splice(Number(moving[1]), 1);
 
           next.splice((body as { to: number }).to, 0, one!);
-          fallbacks = next;
+          roads = next;
         }
 
-        return await route.fulfill({ json: agent() });
+        return await route.fulfill({ json: { roads } });
       });
 
       try {
         const page = await context.newPage();
-        const listed = async () => (await page.locator("[data-agent-fallback]").allInnerTexts()).map((one) => one.trim());
+        const listed = async () => (await page.locator("[data-agent-road-words]").allInnerTexts()).map((one) => one.trim());
 
         await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
         await page.locator("[data-role-agents-table] tbody tr").filter({ hasText: "worker-01" }).locator("button", { hasText: "worker-01" }).click();
-        await page.locator("[data-agent-fallbacks]").waitFor({ timeout: 15_000 });
+        await page.locator("[data-agent-roads]").waitFor({ timeout: 15_000 });
 
-        const section = page.locator("[data-agent-fallbacks]");
+        const section = page.locator("[data-agent-roads]");
 
         await section.scrollIntoViewIfNeeded();
-        expect(await listed()).toEqual(["deepseek · deepseek-flash", "openrouter · vendor/b-model"]);
+        // Its own road first, a subscription and a key each named on its Claude Code road.
+        expect(await until(listed, (now) => now[0]?.includes("Subscription") === true)).toEqual([
+          "claude-code · claude-opus-5-5 · Subscription",
+          "deepseek · deepseek-flash",
+          "claude-code · claude-opus-5-5 · Key"
+        ]);
+        expect(await section.locator("[data-agent-road-account]").count()).toBe(2);
 
         // The second carried above the first by its handle: sent at once as one move, and the list stands so.
         const handles = section.locator("[data-sortable-handle]");
@@ -1123,16 +1134,22 @@ describe.skipIf(!origin || !touchReady())("an agent's fallback roads", () => {
 
         expect(await until(async () => sent.length, (count) => count === 1)).toBe(1);
         expect(sent[0]).toEqual({ method: "POST", path: "/1/move", body: { to: 0 } });
-        expect(await until(listed, (now) => now[0] === "openrouter · vendor/b-model")).toEqual(["openrouter · vendor/b-model", "deepseek · deepseek-flash"]);
+        expect(await until(listed, (now) => now[0] === "deepseek · deepseek-flash")).toHaveLength(3);
 
-        // The first taken away by its remove button, pressed where a finger reaches it.
-        await section.locator("[data-agent-fallback-remove]").first().click();
+        // The key's road given the subscription in its place, chosen beside it where a finger reaches it.
+        await section.locator("[data-agent-road='2'] [data-agent-road-account]").click();
+        await page.getByRole("option", { name: "Subscription" }).click();
         expect(await until(async () => sent.length, (count) => count === 2)).toBe(2);
-        expect(sent[1]).toEqual({ method: "DELETE", path: "/0", body: null });
-        expect(await until(listed, (now) => now.length === 1)).toEqual(["deepseek · deepseek-flash"]);
+        expect(sent[1]).toEqual({ method: "PATCH", path: "/2", body: { account: "acct-a" } });
 
-        // A road chosen in the field under the list is added at its end, and the field empties.
-        const fresh = section.locator("[data-agent-fallback-new]");
+        // The first taken away by its remove button.
+        await section.locator("[data-agent-road-remove]").first().click();
+        expect(await until(async () => sent.length, (count) => count === 3)).toBe(3);
+        expect(sent[2]).toEqual({ method: "DELETE", path: "/0", body: null });
+        expect(await until(listed, (now) => now.length === 2)).toHaveLength(2);
+
+        // A Claude Code road chosen in the field under the list, on the key, is added at its end.
+        const fresh = section.locator("[data-agent-road-new]");
 
         await fresh.locator("[data-road-provider]").getByRole("button").click();
         await page.getByRole("option").filter({ hasText: /Claude Code/ }).first().click();
@@ -1140,12 +1157,15 @@ describe.skipIf(!origin || !touchReady())("an agent's fallback roads", () => {
         await fresh.getByRole("button", { name: wording("common.label.model") }).click();
         await page.getByRole("option").first().click();
         await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
-        await section.locator("[data-agent-fallback-add]").click();
-        expect(await until(async () => sent.length, (count) => count === 3)).toBe(3);
-        expect(sent[2]!.method).toBe("POST");
-        expect(sent[2]!.path).toBe("");
-        expect((sent[2]!.body as { provider: string }).provider).toBe("claude-code");
-        expect(await until(listed, (now) => now.length === 2)).toHaveLength(2);
+        await fresh.locator("[data-agent-road-new-account]").click();
+        await page.getByRole("option", { name: "Key" }).click();
+        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+        await section.locator("[data-agent-road-add]").click();
+        expect(await until(async () => sent.length, (count) => count === 4)).toBe(4);
+        expect(sent[3]!.method).toBe("POST");
+        expect(sent[3]!.path).toBe("");
+        expect(sent[3]!.body).toMatchObject({ provider: "claude-code", account: "acct-b" });
+        expect(await until(listed, (now) => now.length === 3)).toHaveLength(3);
       } finally {
         await context.close();
       }

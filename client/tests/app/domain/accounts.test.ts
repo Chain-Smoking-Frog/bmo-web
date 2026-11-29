@@ -23,7 +23,7 @@ function account(over: Partial<ClaudeAccountView> = {}): ClaudeAccountView {
     credentialPath: "/home/user/.claude-sub",
     login: "standing",
     loginEndsAt: now + 30 * 24 * 3600,
-    chosen: false,
+    roads: 0,
     restUntil: null,
     ...over
   };

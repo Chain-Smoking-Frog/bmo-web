@@ -3039,7 +3039,7 @@ secrets:
     unreachable: 无法连接到账号服务。
 agents:
   action:
-    fallback_add: "添加备用"
+    road_add: "添加路径"
     rest_end: "结束休息"
     sign_in_again: 重新登录
     open_sign_in: 打开登录页面
@@ -3054,18 +3054,17 @@ agents:
     settings: 设置
     to_end: 跳到底部
     to_page: 在页面中打开
-    use_account: 使用此账号
     account_add: 添加账号
     key_set: 设置密钥
     use_model: 切换到此模型
-    walk_order: 按顺序
     agent_add: 添加智能体
     role_settings: 角色设置
     draft_to_default: 恢复默认
     stage_add: 添加阶段
     stage_to_default: 恢复默认内容
   aria:
-    fallback_remove: "移除备用 {road}"
+    road_remove: "移除路径 {road}"
+    road_account: "路径 {road} 的账号"
     heal_of: "解除 {name} 的降级"
     node_checkout_node: 放置节点检出的节点
     node_checkout_path: 节点检出路径
@@ -3094,7 +3093,7 @@ agents:
     stage_out: "从指令阶段中移除 {name}"
     stage_text_of: "{name} 的内容"
   error:
-    fallback_failed: "无法更改备用。"
+    road_failed: "无法更改路径。"
     provider_key_failed: "无法保存密钥。"
     sleep_read_failed: "无法读取睡眠设置。"
     login_which: 请只指定要重新登录的账号或新账号的名称之一。
@@ -3109,7 +3108,6 @@ agents:
     login_unknown: 这不是你的登录，或该登录已不存在。
     login_elsewhere: 此登录是在另一台设备上登录的。请改为添加新的登录。
     account_fields_needed: 请输入账号名称和凭据文件路径。
-    account_order_list: 请以列表形式发送账号顺序。
     account_switch_needed: 需要账号和开/关值。
     agency_access_unchecked: 无法确认权限，平台未处理该请求。请稍后重试。
     agency_bad_request: 平台未接受该请求。
@@ -3192,8 +3190,16 @@ agents:
     stage_add_unfinished: 请确认要添加的阶段名称和内容，或取消添加。
     workspace_failed: "无法保存工作区。"
   label:
-    fallback_new: "新的备用"
-    fallbacks: "备用"
+    road_new: "新路径"
+    road_account: "账号"
+    road_account_none: "交给供给决定"
+    road_advisor: "顾问 {advisor}"
+    account_kind_api_key: "API 密钥"
+    account_secret: "已保存的密钥"
+    account_workspace: "工作区"
+    account_workspace_named: "工作区 {workspace}"
+    account_roads: "有 {count} 条路径在使用"
+    roads: "路径"
     provider_key: "API 密钥"
     sleep_on: "每晚睡眠"
     sleep_hour: "睡眠时间"
@@ -3206,7 +3212,6 @@ agents:
     rest_limit: "用量上限"
     rest_outage: "提供方故障"
     sign_in_code: 验证码
-    account_chosen: 已选账号
     default_answerer: 默认回复主管
     room_title: 房间名称
     account_kind_directory: 配置目录
@@ -3474,8 +3479,10 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
-    fallbacks_hint: "仅在该代理的线路明确无法使用时从上到下依次使用：提供方已关闭、没有密钥、余额或登录，或因访问或限额被封锁。运行中遇到错误不会切换。"
-    fallbacks_none: "没有备用。"
+    roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。Claude Code 路径指定一个订阅或 API 密钥账号。"
+    account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
+    account_workspace_hint: "留空时，请求记在该密钥的默认工作区。"
+    roads_none: "没有路径。"
     name_tag_hint: "用你的账号代为回答时加在回答前面。留空则使用默认值。"
     provider_key_hint: "已保存的密钥不再显示；保存新的会替换它。"
     provider_key_saved: "密钥已保存。"
