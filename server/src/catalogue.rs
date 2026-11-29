@@ -1,7 +1,8 @@
 //! A company's own words for its organisation (docs/accounts.md, 「Roles and unit kinds」; docs/boundary.md,
 //! 「Roles and unit kinds」): its roles, lowest first, and its unit kinds, each an entry of a key that stays and a
 //! name the company may change. A list is written whole; an entry still in use is never removed. Anyone of the
-//! company reads them, the administrator and a head of the company's own unit write them.
+//! company and a head of the company's own unit read them; a head of the company's own unit writes them, the
+//! administrator only as the reader counts them one.
 
 use axum::Json;
 use axum::Router;
@@ -243,14 +244,15 @@ async fn company_read<C: ConnectionTrait>(db: &C, reader: &Reader, company: &str
   .await?
   .ok_or_else(absent)?;
 
-  if row.try_get::<Option<i32>>("", "parent_id")?.is_some() || !reader.reaches(company) {
+  if row.try_get::<Option<i32>>("", "parent_id")?.is_some() || !reader.reaches(db, company, company).await?
+  {
     return Err(absent());
   }
 
   Ok(company)
 }
 
-/// The company a path names, where the reader may write its lists: the administrator and a head of its own unit.
+/// The company a path names, where the reader may write its lists: a head of its own unit, as the reader heads one.
 async fn company_written<C: ConnectionTrait>(
   db: &C,
   reader: &Reader,
@@ -259,9 +261,7 @@ async fn company_written<C: ConnectionTrait>(
   let company = company_read(db, reader, company).await?;
 
   if !reader.heads(db, company).await? {
-    return Err(Refusal::forbidden(
-      "a company's lists are written by the administrator and a head of the company's own unit",
-    ));
+    return Err(Refusal::forbidden("a company's lists are written by a head of the company's own unit"));
   }
 
   Ok(company)

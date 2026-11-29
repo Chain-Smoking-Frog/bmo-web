@@ -8077,7 +8077,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Whether a user writes an organisation unit's org memory, heading it or a unit above it or holding the unit's grant.",
+        "summary": "Whether a user writes an organisation unit's org memory, heading it or a unit above it, a platform administrator every unit of his own company, or holding the unit's grant.",
         "tags": [
           "Checks"
         ],
@@ -8590,7 +8590,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A company's roles, lowest first, for anyone of the company.",
+        "summary": "A company's roles, lowest first, for anyone of the company and a head of its own unit.",
         "tags": [
           "Organisation units"
         ],
@@ -8663,7 +8663,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A company's roles written whole, lowest first, by the administrator or a head of the company's own unit.",
+        "summary": "A company's roles written whole, lowest first, by a head of the company's own unit or the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -8730,7 +8730,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A company's unit kinds, in its order, for anyone of the company.",
+        "summary": "A company's unit kinds, in its order, for anyone of the company and a head of its own unit.",
         "tags": [
           "Organisation units"
         ],
@@ -8803,7 +8803,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A company's unit kinds written whole, by the administrator or a head of the company's own unit.",
+        "summary": "A company's unit kinds written whole, by a head of the company's own unit or the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -13901,7 +13901,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The acting appointment running on a unit ended, by the administrator or a head of a unit above.",
+        "summary": "The acting appointment running on a unit ended, by a head of a unit above or the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -13974,7 +13974,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A person named to act for a unit's head until a moment still to come, by the administrator or a head of a unit above.",
+        "summary": "A person named to act for a unit's head until a moment still to come, by a head of a unit above or the platform administrator in his own company; a company's own unit by a platform administrator in his own company or heading it.",
         "tags": [
           "Organisation units"
         ],
@@ -14358,7 +14358,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A unit's line, the unit first and its company last, following the unit it reports to where set and its parent otherwise, each step with its heads and the people holding each role there, for anyone of the unit's company.",
+        "summary": "A unit's line, the unit first and its company last, following the unit it reports to where set and its parent otherwise, each step with its heads and the people holding each role there, for anyone of the unit's company and a head of the unit.",
         "tags": [
           "Organisation units"
         ],
@@ -14587,7 +14587,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The people granted a unit's org memory write, by name then id, each with who gave it, for the administrator and a head of the unit or of a unit above.",
+        "summary": "The people granted a unit's org memory write, by name then id, each with who gave it, for a head of the unit or of a unit above and the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -14717,7 +14717,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A person of the unit's company granted its org memory write, by the administrator or a head of the unit or of a unit above.",
+        "summary": "A person of the unit's company granted its org memory write, by a head of the unit or of a unit above or the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -14785,7 +14785,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A post and the head grant it carried taken away, by the administrator or a head of the unit or of one above.",
+        "summary": "A post and the head grant it carried taken away, by a head of the unit or of one above or the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -14866,7 +14866,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A post given to a person in a unit of their company other than their home unit, with a role or none and the unit's head or not, by the administrator or a head of the unit or of one above.",
+        "summary": "A post given to a person in a unit of their company other than their home unit, with a role or none and the unit's head or not, by a head of the unit or of one above or the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -15241,7 +15241,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A unit and every unit below it in tree order, each with its heads, the acting one marked, its members with their roles and the people holding a post in it, for the administrator and a head of the unit or of a unit above.",
+        "summary": "A unit and every unit below it in tree order, each with its heads, the acting one marked, its members with their roles and the people holding a post in it, for a head of the unit or of a unit above and the platform administrator in his own company.",
         "tags": [
           "Organisation units"
         ],
@@ -17800,7 +17800,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A person's posts, each with its unit, path and role, whether it carries the unit's head, and when and by whom it was given, for anyone of the person's company.",
+        "summary": "A person's posts, each with its unit, path and role, whether it carries the unit's head, and when and by whom it was given, for anyone of the person's company and a head of their home unit.",
         "tags": [
           "Organisation units"
         ],

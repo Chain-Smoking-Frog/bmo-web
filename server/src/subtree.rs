@@ -1,7 +1,7 @@
 //! Everyone under a unit (docs/accounts.md, 「Everyone under a unit」; docs/boundary.md, 「Organisation units」): a
 //! unit and every unit below it in one read, in tree order, each with its heads, the acting one marked, its members
-//! with their roles and the people holding a post in it. The administrator and a head of the unit or of a unit
-//! above read it; anyone of another company is answered as if no unit stood there.
+//! with their roles and the people holding a post in it. A head of the unit or of a unit above reads it, as the
+//! reader counts a head; anyone else of another company is answered as if no unit stood there.
 
 use std::collections::HashMap;
 
@@ -229,7 +229,7 @@ async fn subtree_route(
 
   if !reader.heads(db, unit).await? {
     return Err(Refusal::forbidden(
-      "a unit's subtree is read by the administrator or a head of the unit or of a unit above it",
+      "a unit's subtree is read by a head of the unit or of a unit above it",
     ));
   }
 

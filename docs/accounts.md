@@ -101,9 +101,10 @@ section states what each does.
   decision is computed from the room's leaders and members and, beside that baseline, the receiver's grant
   of the member's right for the act, never read from a delegation-chain kind.
 - **What a check builds:** the user's own subjects, their role and their company among them. Every platform
-  administrator passes the section checks and the org memory check, which the deployment's rules end in his
-  standing; the unit check and the entry check are not among them: he heads a unit only where its company made him
-  a head, and acts on a room's people only where he leads it, heads a leader's unit or a unit leading it, or no
+  administrator passes the section checks, which the deployment's rules end in his standing; the unit check, the
+  org memory check and the entry check are not among them: he heads a unit only where its company made him a head,
+  writes a unit's org memory only as a head of it does or, in his own company, as the organisation's reads count him
+  (「The platform administrators」), and acts on a room's people only where he leads it, heads a leader's unit or a unit leading it, or no
   account and no unit leads the room, bounded by the room's company or, for a room standing in none, his own, as
   anyone is.
 
@@ -160,10 +161,10 @@ section states what each does.
 - **A platform administrator is a user holding sumida's `admin` on the platform's root.** The data move writes
   it for the console's one account, and the account command for every user it names `--administrator`
   (「The account command」), so a deployment may hold several. That one relation is the whole of the standing:
-  each of them passes every section and the org memory check, keeps the deployment's secret kinds, reads every
-  contact detail and holds the platform's secret space, and the organisation's reads count them a head of every
-  unit. The unit check, a unit's links on the delegation chain, a unit's secret space, a unit's groups and a room's
-  entry check are not among them (below, 「A room's callers」). Every route that answers
+  each of them passes every section, keeps the deployment's secret kinds, reads every contact detail and holds the
+  platform's secret space, and the organisation's reads count them a head of every unit of their own company, the
+  company their home unit stands in. The unit check, a unit's links on the delegation chain, a unit's secret space,
+  a unit's groups and a room's entry check are not among them (below, 「A room's callers」). Every route that answers
   `administrator` of a user reads it,
   `GET /users` and `GET /users/{user}` among them. The relation taken away, the user is an administrator no more
   at the next call that asks.
@@ -171,6 +172,13 @@ section states what each does.
   on the delegation chain, and reaches a unit's secret space, only where the unit's company named them: they head
   the unit as anyone does, by sumida's `manage` on it (「Who changes a link」, 「The secret store」). Their own
   account, the platform's link and the platform's secret space stay theirs.
+- **The standing gives no right to another company's organisation.** The organisation's reads — a company's
+  catalogues, a person's posts, a unit's org memory and its writers, the units whose org memory a reader writes, a
+  unit's line, everything under a unit and an acting appointment — reach a company other than a platform
+  administrator's own only where that company made him a head, by sumida's `manage` on the unit the route names, as
+  they reach it for anyone of another company; elsewhere they answer him as if nothing stood there. The
+  organisation's own routes, which `Owner-Role: administrator` opens (「Companies and organisation units」), stay
+  his in every company.
 - **The move's administrator is a fact of its own:** the one user the data move made the administrator, written
   once in the service's `settings` and changed by no route, and readable in SQL as `bmo_administrator()`. It is
   the anchor the owner's account is linked to (「The owner's account」), and the user the console's own reads
@@ -381,9 +389,9 @@ section states what each does.
     check read the tree as they did.
 - **A unit's head is a `manager` of it in sumida's rules,** granted as a relation tuple on the unit. sumida's
   `manage` permission reads the tuple on the unit and on every unit above it, so a head heads their own unit and
-  everything below it. The organisation's own reads count every platform administrator a head of every unit as
-  well; the delegation chain and a unit's secret space read sumida's `manage` alone (「The platform
-  administrators」).
+  everything below it. The organisation's own reads count every platform administrator a head of every unit of
+  his own company as well, and of another company's only where he holds its `manage`; the delegation chain and
+  a unit's secret space read sumida's `manage` alone (「The platform administrators」).
 - **`GET /users/{user}/unit`** answers the user's unit, its company and the path between them, from the company
   down to the unit, so a caller tells whether one unit stands under another without a call of its own.
 - **`GET /units/{unit}`** answers a unit: its name, its parent, its company, its path, the units directly under
@@ -431,10 +439,11 @@ section states what each does.
   entry still in use is never removed: a role a person carries in their home unit or in a post is refused 409
   `role-held`, and a kind a unit carries 409 `kind-held`, so whoever edits the list moves those people or units
   first.
-- **Who keeps them:** the platform administrator and a head of the company's own unit, the unit with no parent,
-  write them. Anyone standing in the company reads them, and a unit acting for one of them, which calls with that
-  person in `Owner-Key`, as a company's own services do; anyone of another company is answered as if
-  no such company stood.
+- **Who keeps them:** a head of the company's own unit, the unit with no parent, writes them, and so does the
+  platform administrator in his own company. Anyone standing in the company reads them, and so does a head of the
+  company's own unit, and a unit acting for one of them, which calls with that person in `Owner-Key`, as a
+  company's own services do; anyone else, a platform administrator of another company among them, is answered
+  as if no such company stood.
 - **A role is carried in a unit:** at most one in a person's home unit, set by the move that places them
   (「Companies and organisation units」), and at most one in each post (「Concurrent posts」). It is always one of
   the catalogue of the unit's company; a key the catalogue does not hold is refused 400 `no-such-role`.
@@ -460,13 +469,13 @@ section states what each does.
   what is shared to a unit through a post, the documents another unit shares with it among them, is not
   provided: such a unit reads a person's home unit (`GET /users/{user}/unit`), so a post opens nothing shared to
   its unit.
-- **Who gives and takes a post:** the platform administrator, and a head of the unit or of a unit above it, by
-  sumida's `manage` on the unit. Giving a post that stands again changes its role and its head grant.
+- **Who gives and takes a post:** a head of the unit or of a unit above it, by sumida's `manage` on the unit, and
+  the platform administrator in his own company. Giving a post that stands again changes its role and its head grant.
 - **A post ends** when it is taken away, when the person is moved into its unit as their home, when they are moved
   into another company, and when they leave (「A person who leaves」): a person who leaves loses every post.
 - **`GET /users/{user}/posts`** answers a person's posts, each with its unit and path, its role, whether it carries
-  the unit's head, and when and by whom it was given; for anyone of the person's company, the administrator, and as
-  if nothing stood there for anyone of another.
+  the unit's head, and when and by whom it was given; for anyone of the person's company and a head of their home
+  unit, and as if nothing stood there for anyone else, a platform administrator of another company among them.
 
 ### Acting
 
@@ -481,8 +490,9 @@ section states what each does.
 - **It starts as it is made** and runs to the end it names, a moment still to come. A unit has at most one
   appointment running: naming another person ends the one that runs, and naming the same person again moves its
   end. It may be ended before its end by the same callers who make it.
-- **Who appoints:** the platform administrator, and a head of a unit above the unit, by sumida's `manage` on its
-  parent; a company's own unit, having none above it, is the administrator's alone. The person named stands in the
+- **Who appoints:** a head of a unit above the unit, by sumida's `manage` on its parent, and the platform
+  administrator in his own company; a company's own unit, having none above it, is a platform administrator's
+  alone, in his own company or where he heads the company's own unit. The person named stands in the
   unit's company and has not left.
 - **A person already granted the unit's head lastingly is not appointed** (409 `already-head`), and a lasting head
   grant on the unit ends a running appointment of the same person, the lasting grant taking its place. A move out
@@ -506,8 +516,9 @@ section states what each does.
   It answers the rule that where a unit holds nobody in a role, the holder of the next lower role acts. An acting
   appointment gives head standing and no role, so it answers the first read's heads and not this
   one.
-- **Both read for anyone of the unit's company and the administrator,** with the reader in `Owner-Key`; a unit of
-  another company, and a role key its catalogue does not hold, is answered 404 as if nothing stood there.
+- **Both read for anyone of the unit's company and a head of the unit,** with the reader in `Owner-Key`; a unit
+  of another company the reader heads not, a platform administrator's alike, and a role key its catalogue does
+  not hold, is answered 404 as if nothing stood there.
 
 ### Everyone under a unit
 
@@ -525,10 +536,11 @@ section states what each does.
     has left (「A person who leaves」);
   - the people holding a post in it (「Concurrent posts」), each with the post's role and whether it carries the
     unit's head.
-- **Who reads it:** the administrator, and a head of the unit or of a unit above it by sumida's `manage` on the
-  unit, so an acting head reads it while the appointment runs and a head through a post as any head does; the
+- **Who reads it:** a head of the unit or of a unit above it by sumida's `manage` on the unit, and the platform
+  administrator in his own company, so an acting head reads it while the appointment runs and a head through a post as any head does; the
   reader is named in `Owner-Key`. A reader of the unit's company who heads neither is refused 403, and a unit of
-  another company is answered 404 as if nothing stood there, so the read says nothing across companies.
+  another company the reader heads not is answered 404 as if nothing stood there, a platform administrator's
+  alike, so the read says nothing across companies.
 
 ### A unit's org memory
 
@@ -537,24 +549,26 @@ section states what each does.
   its own for each unit (the brain's `docs/design.md`, 「Org brains」); the brain calls no unit, so who may write it
   is this service's to say, and its caller asks before every write.
 - **Who writes it:** a head of the unit, by sumida's `manage` on it, so a head of a unit above, a person whose acting
-  appointment runs and every platform administrator too; and a person a head has granted the unit's org memory write.
+  appointment runs and a platform administrator in his own company too; and a person a head has granted the unit's
+  org memory write. Being a platform administrator writes no unit's org memory of another company.
   A head's and a holder's word is a fact at once; anyone else's is a proposal, which a writer accepts or declines.
 - **The grant is a relation of the deployment's rules,** `write` on a `bmo_org_memory` object named by the unit's id
   (`server/src/bmo.sz`), so the service keeps no table of it; the tuple names who gave it. It is the unit's alone: it
   reaches no unit under it, and it gives nothing else a head holds, so giving and taking it, the unit's people and its
   settings stay the heads'.
-- **Who gives and takes it:** the platform administrator and a head of the unit, by sumida's `manage` on it, with the
-  one acting named in `Owner-Key`. It is given to a person of the unit's company who has not left: a person of
+- **Who gives and takes it:** a head of the unit, by sumida's `manage` on it, and the platform administrator in his
+  own company, with the one acting named in `Owner-Key`. It is given to a person of the unit's company who has not left: a person of
   another company is refused 409 `other-company` and one who left 409 `left`. Giving it again, or taking away a grant
   nobody holds, changes nothing.
 - **`GET /units/{unit}/memory-writers`** answers the people holding the grant on the unit, each with their name, the
-  login where none stands, and who gave it where a person did, for the administrator and a head of the unit; a reader
-  of the unit's company who heads it not is refused 403, and a unit of another company is answered 404.
+  login where none stands, and who gave it where a person did, for whoever gives the grant; a reader of the unit's
+  company who heads it not is refused 403, and a unit of another company the reader heads not, a platform
+  administrator's alike, is answered 404.
 - **`GET /org-memory/units`** answers the units whose org memory the reader in `Owner-Key` writes, in the tree's
-  order, each with its parent, its company and whether the reader heads it: every unit for the administrator, and
-  otherwise the units they head and those they hold the grant on.
-- **`POST /checks/org-memory`** answers whether a user writes a unit's org memory, by heading it or holding its
-  grant, the grant asked for named as `bmo_org_memory:<unit>#may_write`, so a caller names the brain write's standing
+  order, each with its parent, its company and whether the reader heads it: the units they head, every unit of
+  his own company for a platform administrator, and those they hold the grant on.
+- **`POST /checks/org-memory`** answers whether a user writes a unit's org memory, by heading it as the
+  organisation's reads count a head or holding its grant, the grant asked for named as `bmo_org_memory:<unit>#may_write`, so a caller names the brain write's standing
   from it: `head` where it is allowed, `member` where it is not.
 - **A memory about one person** stands in a unit's org memory only as what the organisation may know of them — their
   role, the duties they carry, how they prefer to be reached — and is marked shared (the brain's `docs/design.md`,

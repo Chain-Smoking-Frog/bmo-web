@@ -155,10 +155,15 @@ impl World {
     self.call(method, path, body, self.administrator).await
   }
 
+  /// A request made for the head of the company's own unit, who keeps the company's catalogues.
+  async fn keeper(&self, method: Method, path: &str, body: Option<Value>) -> (StatusCode, Value) {
+    self.call(method, path, body, self.company_head).await
+  }
+
   /// The company's roles, lowest first: an associate, a lead, a head and an executive.
   async fn roles(&self) {
     let (status, said) = self
-      .admin(
+      .keeper(
         Method::PUT,
         &format!("/companies/{}/roles", self.company),
         Some(json!({ "roles": [
@@ -257,7 +262,7 @@ async fn a_company_keeps_its_roles_and_kinds_and_a_move_sets_a_role_beside_the_m
     json!({ "roles": [{ "key": "lead", "name": "Lead" }, { "key": "lead-b", "name": "lead" }] }),
     json!({ "roles": [{ "key": "lead", "name": "" }] }),
   ] {
-    let (status, said) = world.admin(Method::PUT, &roles, Some(wrong)).await;
+    let (status, said) = world.keeper(Method::PUT, &roles, Some(wrong)).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
     assert_eq!(said["code"], "bad-catalogue");
   }
@@ -278,7 +283,7 @@ async fn a_company_keeps_its_roles_and_kinds_and_a_move_sets_a_role_beside_the_m
 
   // A role nobody may remove while it is carried, nor a kind while a unit carries it.
   let (status, said) = world
-    .admin(
+    .keeper(
       Method::PUT,
       &roles,
       Some(json!({ "roles": [{ "key": "associate", "name": "Associate" }] })),
@@ -291,7 +296,7 @@ async fn a_company_keeps_its_roles_and_kinds_and_a_move_sets_a_role_beside_the_m
     .await;
   assert_eq!(status, StatusCode::OK, "{said}");
   let (status, said) = world
-    .admin(Method::PUT, &kinds, Some(json!({ "kinds": [{ "key": "branch", "name": "Branch" }] })))
+    .keeper(Method::PUT, &kinds, Some(json!({ "kinds": [{ "key": "branch", "name": "Branch" }] })))
     .await;
   assert_eq!(status, StatusCode::CONFLICT, "{said}");
   assert_eq!(said["code"], "kind-held");
@@ -322,7 +327,7 @@ async fn a_unit_carries_a_kind_a_short_name_and_the_unit_it_reports_to() {
   let office = format!("/units/{}", world.office);
 
   world
-    .admin(
+    .keeper(
       Method::PUT,
       &format!("/companies/{}/unit-kinds", world.company),
       Some(json!({ "kinds": [{ "key": "site", "name": "Site" }] })),
@@ -408,7 +413,7 @@ async fn a_units_kind_changes_no_answer_but_the_lists_narrowed_by_it() {
   world.roles().await;
   world.role(world.in_site, world.site, true, json!("lead")).await;
   world
-    .admin(
+    .keeper(
       Method::PUT,
       &format!("/companies/{company}/unit-kinds"),
       Some(json!({ "kinds": [{ "key": "site", "name": "Site" }, { "key": "branch", "name": "Branch" }] })),
@@ -737,15 +742,26 @@ async fn a_concurrent_post_lists_a_person_in_its_unit_and_its_line_while_their_h
   assert_eq!(status, StatusCode::NOT_FOUND);
 
   // Refusals: a member gives none, nobody holds one in their home unit or in another company, and a role the
-  // company does not keep.
+  // company does not keep. The administrator gives one in the other company only once it made him a head there.
+  head(&world.scratch, world.administrator, world.other_company).await;
   let (status, _) = world.call(Method::PUT, &post, Some(json!({ "head": false })), world.in_site).await;
   assert_eq!(status, StatusCode::FORBIDDEN);
-  for (path, body, code) in [
-    (format!("/units/{}/posts/{person}", world.office), json!({}), "home-unit"),
-    (format!("/units/{}/posts/{person}", world.other_company), json!({}), "other-company"),
-    (post.clone(), json!({ "role": "nobody-keeps-this" }), "no-such-role"),
+  for (path, body, code, by) in [
+    (
+      format!("/units/{}/posts/{person}", world.office),
+      json!({}),
+      "home-unit",
+      world.company_head,
+    ),
+    (
+      format!("/units/{}/posts/{person}", world.other_company),
+      json!({}),
+      "other-company",
+      world.administrator,
+    ),
+    (post.clone(), json!({ "role": "nobody-keeps-this" }), "no-such-role", world.company_head),
   ] {
-    let (_, said) = world.admin(Method::PUT, &path, Some(body)).await;
+    let (_, said) = world.call(Method::PUT, &path, Some(body), by).await;
     assert_eq!(said["code"], code, "{path}: {said}");
   }
 
@@ -766,7 +782,7 @@ async fn a_concurrent_post_lists_a_person_in_its_unit_and_its_line_while_their_h
 
   // A post taken away takes its head grant with it; a person who leaves loses every post.
   let office_post = format!("/units/{}/posts/{person}", world.office);
-  let (status, said) = world.admin(Method::PUT, &office_post, Some(json!({ "head": true }))).await;
+  let (status, said) = world.keeper(Method::PUT, &office_post, Some(json!({ "head": true }))).await;
   assert_eq!(status, StatusCode::OK, "{said}");
   assert!(world.heads(person, world.office).await);
   let (status, _) = world.call(Method::DELETE, &office_post, None, world.division_head).await;
@@ -774,7 +790,7 @@ async fn a_concurrent_post_lists_a_person_in_its_unit_and_its_line_while_their_h
   assert!(!world.heads(person, world.office).await);
   let (status, _) = world.call(Method::DELETE, &office_post, None, world.division_head).await;
   assert_eq!(status, StatusCode::NOT_FOUND, "no post stands any more");
-  let (status, said) = world.admin(Method::PUT, &office_post, Some(json!({ "head": true }))).await;
+  let (status, said) = world.keeper(Method::PUT, &office_post, Some(json!({ "head": true }))).await;
   assert_eq!(status, StatusCode::OK, "{said}");
   let (status, _) = world.admin(Method::POST, &format!("/users/{person}/leave"), None).await;
   assert_eq!(status, StatusCode::NO_CONTENT);
@@ -893,10 +909,10 @@ async fn a_units_subtree_answers_everyone_under_it_in_tree_order_to_its_heads_al
   assert_eq!(site_unit["members"][0]["role"]["key"], "lead");
   assert_eq!(site_unit["concurrent"], json!([]));
 
-  // The administrator reads the same; the acting head reads the site's subtree and not the division's above it.
-  let (status, by_administrator) = world.admin(Method::GET, &subtree, None).await;
-  assert_eq!(status, StatusCode::OK, "{by_administrator}");
-  assert_eq!(by_administrator, said);
+  // A head of the company reads the same; the acting head reads the site's subtree and not the division's above it.
+  let (status, by_company_head) = world.keeper(Method::GET, &subtree, None).await;
+  assert_eq!(status, StatusCode::OK, "{by_company_head}");
+  assert_eq!(by_company_head, said);
   let (status, acted) =
     world.call(Method::GET, &format!("/units/{site}/subtree"), None, world.in_office).await;
   assert_eq!(status, StatusCode::OK, "{acted}");
@@ -982,4 +998,178 @@ async fn a_persons_rank_and_role_compose_the_title_shown_and_their_duty_stands_b
     .call(Method::POST, &profile, Some(json!({ "rank": "", "jobTitle": "Engineer", "fullName": "", "landline": "", "mobile": "", "email": "" })), person)
     .await;
   assert_eq!(shown(world.in_office).await, ("Engineer".to_owned(), "Engineer".to_owned()));
+}
+
+#[tokio::test]
+async fn the_administrator_reaches_another_companys_organisation_only_where_it_made_him_a_head() {
+  let world = world().await;
+  let (company, site, member, other) = (world.company, world.site, world.in_site, world.in_office);
+  let until = bmo_web_server::now_ms() + 3_600_000;
+
+  world.roles().await;
+
+  let routes: Vec<(Method, String, Option<Value>, StatusCode, StatusCode)> = vec![
+    (
+      Method::GET,
+      format!("/companies/{company}/roles"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (
+      Method::PUT,
+      format!("/companies/{company}/roles"),
+      Some(json!({ "roles": [
+        { "key": "associate", "name": "Associate" },
+        { "key": "lead", "name": "Lead" },
+        { "key": "head", "name": "Head" },
+      ] })),
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (
+      Method::GET,
+      format!("/companies/{company}/unit-kinds"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (
+      Method::PUT,
+      format!("/companies/{company}/unit-kinds"),
+      Some(json!({ "kinds": [{ "key": "site", "name": "Site" }] })),
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (
+      Method::GET,
+      format!("/users/{member}/posts"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (
+      Method::PUT,
+      format!("/units/{site}/posts/{other}"),
+      Some(json!({ "head": false })),
+      StatusCode::FORBIDDEN,
+      StatusCode::OK,
+    ),
+    (
+      Method::DELETE,
+      format!("/units/{site}/posts/{other}"),
+      None,
+      StatusCode::FORBIDDEN,
+      StatusCode::NO_CONTENT,
+    ),
+    (
+      Method::GET,
+      format!("/units/{site}/memory-writers"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (
+      Method::PUT,
+      format!("/units/{site}/memory-writers/{member}"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::NO_CONTENT,
+    ),
+    (
+      Method::DELETE,
+      format!("/units/{site}/memory-writers/{member}"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::NO_CONTENT,
+    ),
+    (
+      Method::GET,
+      format!("/units/{site}/subtree"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (Method::GET, format!("/units/{site}/line"), None, StatusCode::NOT_FOUND, StatusCode::OK),
+    (
+      Method::GET,
+      format!("/units/{site}/line/head"),
+      None,
+      StatusCode::NOT_FOUND,
+      StatusCode::OK,
+    ),
+    (
+      Method::PUT,
+      format!("/units/{site}/acting"),
+      Some(json!({ "user": other.to_string(), "until": until })),
+      StatusCode::FORBIDDEN,
+      StatusCode::OK,
+    ),
+    (
+      Method::DELETE,
+      format!("/units/{site}/acting"),
+      None,
+      StatusCode::FORBIDDEN,
+      StatusCode::NO_CONTENT,
+    ),
+    (
+      Method::PUT,
+      format!("/units/{company}/acting"),
+      Some(json!({ "user": member.to_string(), "until": until })),
+      StatusCode::FORBIDDEN,
+      StatusCode::OK,
+    ),
+  ];
+  // His own company he heads by the standing: its unit is among those whose org memory he writes.
+  let home: i32 = one(
+    world.scratch.db(),
+    r#"SELECT "organization_id" FROM "users" WHERE "id" = $1"#,
+    vec![world.administrator.into()],
+  )
+  .await
+  .unwrap()
+  .unwrap()
+  .try_get("", "organization_id")
+  .unwrap();
+  assert!(administrator_writes(&world, home).await);
+  assert!(administrator_memory_units(&world).await.contains(&i64::from(home)));
+
+  // Another company is refused him by the standing alone.
+  for (method, path, body, refused, _) in &routes {
+    let (status, said) = world.admin(method.clone(), path, body.clone()).await;
+    assert_eq!(status, *refused, "{method} {path}: {said}");
+  }
+  assert!(!administrator_writes(&world, site).await);
+  assert!(!administrator_memory_units(&world).await.contains(&i64::from(site)));
+
+  // Once the company makes him a head of its own unit, each route is his as a head's.
+  head(&world.scratch, world.administrator, company).await;
+  for (method, path, body, _, granted) in &routes {
+    let (status, said) = world.admin(method.clone(), path, body.clone()).await;
+    assert_eq!(status, *granted, "{method} {path}: {said}");
+  }
+  assert!(administrator_writes(&world, site).await);
+  assert!(administrator_memory_units(&world).await.contains(&i64::from(site)));
+}
+
+/// The units whose org memory the administrator writes, as `GET /org-memory/units` answers them.
+async fn administrator_memory_units(world: &World) -> Vec<i64> {
+  let (status, said) = world.admin(Method::GET, "/org-memory/units", None).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said["units"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|unit| unit["id"].as_i64().unwrap())
+    .collect()
+}
+
+/// Whether the org memory check lets the administrator write `unit`'s org memory.
+async fn administrator_writes(world: &World, unit: i32) -> bool {
+  let ask = json!({ "unit": unit, "user": world.administrator.to_string() });
+  let (status, said) = world.admin(Method::POST, "/checks/org-memory", Some(ask)).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said["allowed"].as_bool().unwrap()
 }

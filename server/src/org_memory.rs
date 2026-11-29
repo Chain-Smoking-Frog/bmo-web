@@ -18,7 +18,7 @@ use sumida::api::authz::write::{SubjectKey, TupleFilter, TupleWrite};
 use crate::ids::shown;
 use crate::readers::{Reader, reader};
 use crate::routes::{Answer, Body, user_in};
-use crate::units::{company_of, every_unit, heads, unit_in, unit_of_user};
+use crate::units::{company_of, every_unit, unit_in, unit_of_user};
 use crate::users::user_subject;
 use crate::{Refusal, Service, all, one};
 
@@ -42,16 +42,18 @@ pub fn memory_grant(unit: i32) -> String {
   format!("{ORG_MEMORY}:{unit}#{MAY_WRITE}")
 }
 
-/// Whether a user holds a unit's org memory write: the grant on that unit, or the platform administrator.
+/// Whether a user holds a unit's org memory write: the grant on that unit, which being the platform administrator
+/// gives nobody.
 pub async fn holds_grant<C: ConnectionTrait>(db: &C, user: i32, unit: i32) -> Result<bool, Refusal> {
   let subject = user_subject(db, user).await?;
 
   Ok(Authz::check_object(ORG_MEMORY, &unit.to_string(), MAY_WRITE, &subject, db).await?)
 }
 
-/// Whether a user writes a unit's org memory: heading it or a unit above it, or holding its grant.
+/// Whether a user writes a unit's org memory: heading it as the organisation's reads count a head, or holding its
+/// grant.
 pub async fn writes<C: ConnectionTrait>(db: &C, user: i32, unit: i32) -> Result<bool, Refusal> {
-  Ok(heads(db, user, unit).await? || holds_grant(db, user, unit).await?)
+  Ok(Reader::of(db, user).await?.heads(db, unit).await? || holds_grant(db, user, unit).await?)
 }
 
 /// The people granted a unit's org memory write, by name then id, each with the user who gave it where a person
@@ -84,8 +86,8 @@ pub async fn writers_of<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Vec<Mem
     .collect()
 }
 
-/// The unit a writers' route names, where the reader may give and take its grant: the administrator and a head of
-/// the unit or of one above. A unit of another company is answered as if it did not stand.
+/// The unit a writers' route names, where the reader may give and take its grant: a head of the unit or of one
+/// above, as the reader counts a head. A unit the reader does not reach is answered as if it did not stand.
 async fn granting_unit(
   service: &Service,
   headers: &HeaderMap,
@@ -96,7 +98,7 @@ async fn granting_unit(
 
   if !reader.heads(&service.db, unit).await? {
     return Err(Refusal::forbidden(
-      "a unit's org memory write is given by the administrator or a head of the unit or of one above",
+      "a unit's org memory write is given by a head of the unit or of one above",
     ));
   }
 
@@ -182,8 +184,8 @@ async fn take_route(
   Ok(StatusCode::NO_CONTENT)
 }
 
-/// The units whose org memory the reader writes, in the tree's order: every unit for the administrator, else those
-/// they head and those they hold the grant on.
+/// The units whose org memory the reader writes, in the tree's order: those they head, as the reader counts a head,
+/// and those they hold the grant on.
 async fn units_route(State(service): State<Service>, headers: HeaderMap) -> Answer<OrgMemoryUnits> {
   let db = &service.db;
   let reader = reader(db, &headers).await?;
@@ -225,6 +227,7 @@ async fn check_route(State(service): State<Service>, Body(ask): Body<UnitCheckAs
   unit_of_user(db, user)
     .await?
     .ok_or_else(|| Refusal::absent(format!("no user {user}")))?;
+  company_of(db, unit).await?.ok_or_else(|| Refusal::absent(format!("no unit {unit}")))?;
 
   Ok(Json(CheckAnswer {
     allowed: writes(db, user, unit).await?,

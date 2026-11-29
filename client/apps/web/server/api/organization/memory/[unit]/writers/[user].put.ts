@@ -2,8 +2,8 @@ import { grantMemoryWrite } from "../../../../../utils/account-service";
 import { callerOf, organizationFailure, unitNumber } from "../../../../../utils/organization";
 import { MEMORY_WRITER_CODES } from "../../../../../utils/org-memory";
 
-// A person granted a unit's org memory write, by the administrator or a head of the unit (docs/web.md, 「System and organisation」,
-// the org memory tab).
+// A person granted a unit's org memory write, by a head of the unit as the account service counts one
+// (docs/web.md, 「System and organisation」, the org memory tab).
 export default defineEventHandler(async (event): Promise<null> => {
   const signed = await signedInUser(event);
   const unit = unitNumber(getRouterParam(event, "unit"));

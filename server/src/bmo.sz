@@ -4,8 +4,9 @@
 // room, a worker, a repository and a tool are no kind here: what a room's members may have the chat agent do is
 // the owner's room rules in the agent's brain, and what an agent may do stands in its prompts and its brain.
 //
-// Every permission ends in `platform:root->superuser`: the platform administrator passes every check, and
-// only the administrator grants.
+// The platform administrator passes every section's check, and only the administrator grants. A unit's org
+// memory write is the grant's alone: the account service counts the administrator a writer of their own
+// company's units as it counts a head, and of no other company's.
 
 // One console section, by its id (docs/accounts.md, 「Console sections」): whether a user may open it and
 // whether they may change what it holds. A write is also a read, so `may_read` takes the write relation too;
@@ -25,6 +26,6 @@ definition bmo_section {
 definition bmo_org_memory {
   relation write: user
 
-  permission may_write = write | platform:root->superuser
+  permission may_write = write
   permission grant     = platform:root->superuser
 }

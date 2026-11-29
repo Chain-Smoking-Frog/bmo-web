@@ -148,7 +148,8 @@ pub async fn end_every<C: ConnectionTrait>(db: &C, user: i32, by: Option<i32>) -
   Ok(())
 }
 
-/// Whether the reader may appoint on a unit: the administrator, or a head of a unit above it.
+/// Whether the reader may appoint on a unit: a head of a unit above it, or for a company's own unit the
+/// administrator where they head it, as the reader heads one.
 async fn may_appoint<C: ConnectionTrait>(db: &C, reader: &Reader, unit: i32) -> Result<(), Refusal> {
   let parent: Option<i32> = one(
     db,
@@ -160,15 +161,13 @@ async fn may_appoint<C: ConnectionTrait>(db: &C, reader: &Reader, unit: i32) -> 
   .try_get("", "parent_id")?;
   let allowed = match parent {
     Some(parent) => reader.heads(db, parent).await?,
-    None => reader.administrator,
+    None => reader.administrator && reader.heads(db, unit).await?,
   };
 
   if allowed {
     Ok(())
   } else {
-    Err(Refusal::forbidden(
-      "an acting appointment is made by the administrator or a head of a unit above",
-    ))
+    Err(Refusal::forbidden("an acting appointment is made by a head of a unit above"))
   }
 }
 

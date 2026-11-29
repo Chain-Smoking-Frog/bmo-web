@@ -1,8 +1,8 @@
 //! Concurrent posts (docs/accounts.md, 「Concurrent posts」; docs/boundary.md, 「Organisation units」): a person's
 //! standing in a unit of their company other than their home unit, with a role of the catalogue or none and the
 //! unit's head granted or not. A post lists the person in its unit and puts them in its line; their company, path
-//! and the heads who read the works assigned to them stay their home unit's. The administrator and a head of
-//! the unit or of one above give and take one.
+//! and the heads who read the works assigned to them stay their home unit's. A head of the unit or of one above
+//! gives and takes one, the administrator only as the reader counts them one.
 
 use axum::Json;
 use axum::Router;
@@ -262,8 +262,8 @@ async fn give<C: ConnectionTrait>(
   Ok(())
 }
 
-/// The unit a post's route names, where the reader may give and take posts in it: the administrator and a head
-/// of the unit or of one above.
+/// The unit a post's route names, where the reader may give and take posts in it: a head of the unit or of one
+/// above, as the reader counts a head.
 async fn post_unit(service: &Service, headers: &HeaderMap, unit: &str) -> Result<(i32, i32), Refusal> {
   let reader = reader(&service.db, headers).await?;
   let unit = unit_in(unit)?;
@@ -277,9 +277,7 @@ async fn post_unit(service: &Service, headers: &HeaderMap, unit: &str) -> Result
   .ok_or_else(|| Refusal::absent(format!("no unit {unit}")))?;
 
   if !reader.heads(&service.db, unit).await? {
-    return Err(Refusal::forbidden(
-      "a post is given by the administrator or a head of the unit or of one above",
-    ));
+    return Err(Refusal::forbidden("a post is given by a head of the unit or of one above"));
   }
 
   Ok((unit, reader.user))
@@ -340,7 +338,7 @@ async fn take_route(
   }
 }
 
-/// `GET /users/{user}/posts`: a person's posts, for anyone of their company.
+/// `GET /users/{user}/posts`: a person's posts, for anyone of their company and a head of their home unit.
 async fn posts_route(
   State(service): State<Service>,
   Path(user): Path<String>,
@@ -352,7 +350,7 @@ async fn posts_route(
   let home = unit_of_user(&service.db, user).await?.ok_or_else(absent)?;
   let company = company_of(&service.db, home).await?.ok_or_else(absent)?;
 
-  if !reader.reaches(company) {
+  if !reader.reaches(&service.db, home, company).await? {
     return Err(absent());
   }
 

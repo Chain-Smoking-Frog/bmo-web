@@ -239,7 +239,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Whether a user writes an organisation unit's org memory, heading it or a unit above it or holding the unit's grant. */
+        /** Whether a user writes an organisation unit's org memory, heading it or a unit above it, a platform administrator every unit of his own company, or holding the unit's grant. */
         post: operations["checkOrgMemory"];
         delete?: never;
         options?: never;
@@ -308,9 +308,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A company's roles, lowest first, for anyone of the company. */
+        /** A company's roles, lowest first, for anyone of the company and a head of its own unit. */
         get: operations["companyRoles"];
-        /** A company's roles written whole, lowest first, by the administrator or a head of the company's own unit. */
+        /** A company's roles written whole, lowest first, by a head of the company's own unit or the platform administrator in his own company. */
         put: operations["setCompanyRoles"];
         post?: never;
         delete?: never;
@@ -326,9 +326,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A company's unit kinds, in its order, for anyone of the company. */
+        /** A company's unit kinds, in its order, for anyone of the company and a head of its own unit. */
         get: operations["unitKinds"];
-        /** A company's unit kinds written whole, by the administrator or a head of the company's own unit. */
+        /** A company's unit kinds written whole, by a head of the company's own unit or the platform administrator in his own company. */
         put: operations["setUnitKinds"];
         post?: never;
         delete?: never;
@@ -1333,10 +1333,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** A person named to act for a unit's head until a moment still to come, by the administrator or a head of a unit above. */
+        /** A person named to act for a unit's head until a moment still to come, by a head of a unit above or the platform administrator in his own company; a company's own unit by a platform administrator in his own company or heading it. */
         put: operations["appoint"];
         post?: never;
-        /** The acting appointment running on a unit ended, by the administrator or a head of a unit above. */
+        /** The acting appointment running on a unit ended, by a head of a unit above or the platform administrator in his own company. */
         delete: operations["endAppointment"];
         options?: never;
         head?: never;
@@ -1402,7 +1402,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A unit's line, the unit first and its company last, following the unit it reports to where set and its parent otherwise, each step with its heads and the people holding each role there, for anyone of the unit's company. */
+        /** A unit's line, the unit first and its company last, following the unit it reports to where set and its parent otherwise, each step with its heads and the people holding each role there, for anyone of the unit's company and a head of the unit. */
         get: operations["unitLine"];
         put?: never;
         post?: never;
@@ -1453,7 +1453,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The people granted a unit's org memory write, by name then id, each with who gave it, for the administrator and a head of the unit or of a unit above. */
+        /** The people granted a unit's org memory write, by name then id, each with who gave it, for a head of the unit or of a unit above and the platform administrator in his own company. */
         get: operations["memoryWriters"];
         put?: never;
         post?: never;
@@ -1471,7 +1471,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** A person of the unit's company granted its org memory write, by the administrator or a head of the unit or of a unit above. */
+        /** A person of the unit's company granted its org memory write, by a head of the unit or of a unit above or the platform administrator in his own company. */
         put: operations["grantMemoryWrite"];
         post?: never;
         /** A person's grant of a unit's org memory write taken away, by the same callers; none standing changes nothing. */
@@ -1489,10 +1489,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** A post given to a person in a unit of their company other than their home unit, with a role or none and the unit's head or not, by the administrator or a head of the unit or of one above. */
+        /** A post given to a person in a unit of their company other than their home unit, with a role or none and the unit's head or not, by a head of the unit or of one above or the platform administrator in his own company. */
         put: operations["givePost"];
         post?: never;
-        /** A post and the head grant it carried taken away, by the administrator or a head of the unit or of one above. */
+        /** A post and the head grant it carried taken away, by a head of the unit or of one above or the platform administrator in his own company. */
         delete: operations["takePost"];
         options?: never;
         head?: never;
@@ -1558,7 +1558,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A unit and every unit below it in tree order, each with its heads, the acting one marked, its members with their roles and the people holding a post in it, for the administrator and a head of the unit or of a unit above. */
+        /** A unit and every unit below it in tree order, each with its heads, the acting one marked, its members with their roles and the people holding a post in it, for a head of the unit or of a unit above and the platform administrator in his own company. */
         get: operations["unitSubtree"];
         put?: never;
         post?: never;
@@ -1992,7 +1992,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A person's posts, each with its unit, path and role, whether it carries the unit's head, and when and by whom it was given, for anyone of the person's company. */
+        /** A person's posts, each with its unit, path and role, whether it carries the unit's head, and when and by whom it was given, for anyone of the person's company and a head of their home unit. */
         get: operations["userPosts"];
         put?: never;
         post?: never;

@@ -2,8 +2,8 @@ import { setUnitKinds } from "../../../../utils/account-service";
 import { catalogueOf } from "../../../../utils/catalogue";
 import { HEAD_CODES, callerOf, organizationFailure, unitNumber } from "../../../../utils/organization";
 
-// A company's unit kinds written whole, by the administrator or a head of the company's own unit (docs/web.md,
-// 「System and organisation」, its roles and kinds tab).
+// A company's unit kinds written whole, by a head of the company's own unit as the account service counts one
+// (docs/web.md, 「System and organisation」, its roles and kinds tab).
 export default defineEventHandler(async (event): Promise<{ key: string; name: string }[]> => {
   const signed = await signedInUser(event);
   const company = unitNumber(getRouterParam(event, "company"));
