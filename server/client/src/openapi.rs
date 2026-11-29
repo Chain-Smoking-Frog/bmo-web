@@ -374,6 +374,19 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
+    "GET",
+    "/accounts/administrator",
+    "administrator",
+    "Account model",
+    "The move's administrator, the account the agent verbs act as.",
+    params: vec![],
+    body: None,
+    answers: vec![(200, json_answer::<Administrator>(&mut generator))],
+    codes: vec!["no-administrator", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
     "POST",
     "/accounts/move",
     "moveAccounts",

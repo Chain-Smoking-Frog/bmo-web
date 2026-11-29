@@ -16,6 +16,7 @@ answers in English messages and codes, which these packs render.
 | `client/` | the console, a Bun workspace of its own with its lockfile: the Nuxt app under `apps/web/`, the TypeScript package generated from the server's OpenAPI document under `packages/server-client/`, the console's tests under `tests/` with their support under `tests/support/`, bmo-ui's release file, the packed bmo-text and the packed clients of the units the console calls under `vendor/`, and the patches the install applies under `patches/` |
 | `tests/` | the checks that span the repository: its dependencies, Korean, layout, names and personal-data patterns (`docs/checks.md`), run by the server's crate as the module `repository` of its test harness |
 | `deploy/` | the user units a deployment links: the server's, `bmo-web-server.service`, and the console's, `bmo-web.service` |
+| `tools/` | the hosted tool the tool host runs for the agent verbs, `accounts/`: its manifest, its input schema and its manual |
 | `.cargo/` | Cargo's configuration for this checkout: sumida, a git dependency, fetched through the git program |
 | `docs/` | the canonical statements of what the console and its server do, and the inventory of what this repository took from the single repository it was separated from |
 
@@ -33,6 +34,7 @@ the testbed's Korean sweep holds every file to; no code file of this repository 
 | `WORDING.md` | The guide to the Korean the console shows: the principle a sentence follows and the one Korean word each console concept is written as |
 | `docs/boundary.md` | The boundary: every route the server serves, its OpenAPI contract and its generated clients, every call the server and the console make on another unit, the settings that name those units, and the codes the packs render |
 | `docs/accounts.md` | The account service: what it holds, where it answers, when the model is in force, its routes, its command and its tables |
+| `docs/verbs.md` | The agent verbs: the account service's nouns in one grammar, as a hosted tool and a `bmo` command, and who may act through them |
 | `docs/language-pack.md` | The language packs: the server's and the console's, how each is read, and what other units read of them |
 | `docs/web.md` | The console: its layout, motion, access, wording, every screen, notifications, how it talks to the units, its settings and how it runs |
 | `docs/documents-viewer.md` | The document viewer: its roots, names and versions, path boundaries, fragments, the contents, and asking about a passage |

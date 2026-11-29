@@ -1,0 +1,85 @@
+# The account service's nouns for the owner's supervisors: people's accounts, organisation units, a company's
+# catalogues, invitations, the names in a secret space, secret kinds and the delegation chain's links and groups,
+# each worked through list, show, add, set and remove as the administrator's account (docs/verbs.md). Each call
+# asks the account service's own routes, so their checks stand; the capability is one the records of the owner's
+# supervisors alone hold.
+[tool]
+name = "accounts"
+protocol = 1
+language = "rust"
+build = 'cargo build --release -p bmo-web-server --bin bmo-web && cp "$BMO_CARGO_TARGET/release/bmo-web" "$BMO_TOOL_OUT/"'
+check = 'cargo test -p bmo-web-server --test main verbs::'
+run = ["bmo-web", "tool"]
+timeout = 60
+
+[[entry]]
+namespace = "bmo"
+name = "account"
+description = "A person's account: list, show, set its login, profile, unit, standing and console sections, or remove it, marking it left."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]
+
+[[entry]]
+namespace = "bmo"
+name = "org_unit"
+description = "An organisation unit: list, show, add, set its fields, acting appointment, heads, org memory writers and posts one person at a time; deleting one for good stays in the console."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]
+
+[[entry]]
+namespace = "bmo"
+name = "company"
+description = "A company's catalogues: list the companies, show one's roles and unit kinds, and set them one entry at a time."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]
+
+[[entry]]
+namespace = "bmo"
+name = "invite"
+description = "An invitation to make an account in a unit: list the open ones, show, add, or remove one."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]
+
+[[entry]]
+namespace = "bmo"
+name = "secret_space"
+description = "The names in a secret space, the platform's or a unit's: list them, show one, or remove one; never a value."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]
+
+[[entry]]
+namespace = "bmo"
+name = "secret_kind"
+description = "A secret kind, the shape a secret is asked in: list, show, add, set its name, description and fields one at a time, or remove it."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]
+
+[[entry]]
+namespace = "bmo"
+name = "chain_link"
+description = "A link of the delegation chain: list the kinds, show a link's entry, set its value and delegation and its rules one at a time, or remove the entry so the link follows above."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]
+
+[[entry]]
+namespace = "bmo"
+name = "chain_group"
+description = "A group of the delegation chain a unit keeps: list a unit's groups, show, add, set its name and its members one at a time, or remove it."
+manual = "manual.md"
+input = "verb.json"
+hints = { open_world = true }
+capabilities = ["accounts.manage"]

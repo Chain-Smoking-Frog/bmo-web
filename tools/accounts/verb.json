@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["step"],
+  "properties": {
+    "step": {
+      "type": "string",
+      "enum": ["list", "show", "add", "set", "remove"],
+      "description": "The step: list, show, add, set or remove."
+    },
+    "key": {
+      "type": ["string", "integer"],
+      "description": "The row the step acts on, as the noun names it: a user's, a unit's or a group's id, a kind's key, an invitation's token, a secret space and name, or a chain kind and link."
+    },
+    "set": {
+      "type": "object",
+      "description": "The fields set, each to its value; a field not named is left as it stands."
+    },
+    "add": {
+      "type": "object",
+      "description": "Members added to list fields: each list field to one member or a list of members."
+    },
+    "remove": {
+      "type": "object",
+      "description": "Members removed from list fields: each list field to one member or a list of members."
+    }
+  }
+}

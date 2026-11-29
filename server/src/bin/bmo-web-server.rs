@@ -1,7 +1,8 @@
 //! The server's binary (docs/accounts.md): `serve` stands the account service on the address its settings
 //! name, `migrate` brings its database up to date, `settings` refuses settings `serve` would not stand on,
-//! `health` asks the service standing there whether it answers, `user` is the account command, and `wording` writes
-//! the document wording files, one to a language, from the language pack.
+//! `health` asks the service standing there whether it answers, `user` is the account command, `wording` writes
+//! the document wording files, one to a language, from the language pack, and `verbs-env` writes where the agent
+//! verbs find the service.
 
 use std::fs;
 use std::io::{self, Write};
@@ -68,6 +69,9 @@ enum Verb {
     /// The folder the files are written into, each as `documents.<language>.yaml`.
     folder: PathBuf,
   },
+  /// Writes the data root's `env/web-verbs.env`, where the agent verbs find the service, from the settings
+  /// (docs/verbs.md, 「The two roads」).
+  VerbsEnv,
   /// Moves the old archive's exported rows into this store (docs/accounts.md, TODO #1923).
   Import {
     /// The export directory the item's export hand wrote.
@@ -396,6 +400,21 @@ fn main() -> ExitCode {
     };
   }
 
+  // The verbs' file is written from the settings alone.
+  if let Verb::VerbsEnv = &cli.verb {
+    let folder = bmo_web_server::verbs::data_root().join("env");
+
+    return match bmo_web_server::verbs::env_lines(&settings)
+      .and_then(|lines| bmo_web_server::verbs::write_env(&folder, &lines).map_err(|why| why.to_string()))
+    {
+      Ok(path) => {
+        println!("wrote {}", path.display());
+        ExitCode::SUCCESS
+      }
+      Err(why) => refused(format!("the verbs' file was not written: {why}")),
+    };
+  }
+
   // The health asks the service standing over HTTP and reads nothing sumida keeps, so it settles nothing.
   if let Verb::Health = &cli.verb {
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build();
@@ -437,7 +456,9 @@ fn main() -> ExitCode {
         name,
         administrator,
       } => user(settings, name, administrator).await,
-      Verb::Wording { .. } | Verb::Health | Verb::Settings | Verb::Import { .. } => ExitCode::SUCCESS,
+      Verb::Wording { .. } | Verb::Health | Verb::Settings | Verb::VerbsEnv | Verb::Import { .. } => {
+        ExitCode::SUCCESS
+      }
     }
   })
 }

@@ -238,6 +238,7 @@ fn own() -> Router<Service> {
     .route("/phones/who", post(phone_who))
     .route("/phones/{hash}", axum::routing::delete(phone_delete))
     .route("/watching", get(crate::watching::get).put(crate::watching::put))
+    .merge(crate::administrator::routes())
     .merge(crate::profiles::routes())
     .merge(crate::security::routes())
     .merge(crate::agents::routes())

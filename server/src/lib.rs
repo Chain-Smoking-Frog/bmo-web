@@ -4,6 +4,7 @@
 //! with an answer is its caller's.
 
 pub mod acting;
+pub mod administrator;
 pub mod agency;
 pub mod agents;
 pub mod attributes;
@@ -47,6 +48,7 @@ pub mod subtree;
 pub mod supply;
 pub mod units;
 pub mod users;
+pub mod verbs;
 pub mod watching;
 pub mod wording;
 pub mod words;

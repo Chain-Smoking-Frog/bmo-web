@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/accounts/administrator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The move's administrator, the account the agent verbs act as. */
+        get: operations["administrator"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/model": {
         parameters: {
             query?: never;
@@ -2321,6 +2338,10 @@ export interface components {
             /** Format: int64 */
             until: number;
         };
+        /** @description The move's administrator, the account the agent verbs act as (docs/verbs.md, 「Who may act」). */
+        Administrator: {
+            user: string;
+        };
         /** @description The names that call a person's BMO and where they came from; none where the deployment's stand. */
         AgentCallNames: {
             callNames: string[];
@@ -4516,6 +4537,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    administrator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Administrator"];
+                };
+            };
+            /** @description A refusal or failure: no-administrator, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
     modelState: {
         parameters: {
             query?: never;

@@ -23,6 +23,13 @@ pub struct ModelState {
   pub why: Option<String>,
 }
 
+/// The move's administrator, the account the agent verbs act as (docs/verbs.md, 「Who may act」).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct Administrator {
+  pub user: String,
+}
+
 /// What the data move is handed: the senders the deployment's configuration names as the owner's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

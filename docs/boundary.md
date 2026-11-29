@@ -63,6 +63,7 @@ types; `server/client/` is the Rust crate the server answers with and that docum
 |---|---|---|
 | `GET /accounts/model` | | `inForce`; `why?`, where it is not in force |
 | `POST /accounts/move` | `ownerSenders` (each a sender); any other field is passed over | `done`, `written`: true where this call wrote the move, false where it stood already, and `administrator?`, the user the move made the platform administrator |
+| `GET /accounts/administrator` | | `user`, the move's administrator (`docs/accounts.md`, 「The platform administrators」), the account the agent verbs act as (`docs/verbs.md`); 404 `no-administrator` where none stands |
 
 - **The model is in force** once the move has been written; the server stands only on its database with
   sumida's tables and its rules registered. Until then every route but `GET /health`, `GET /accounts/model` and
@@ -751,6 +752,20 @@ each call by its own wait; the address is always one the archived message carrie
 address, as that section states. Where the settings name no socket or token file, or the call is refused or fails,
 the card stands plain.
 
+## The agent verbs' tool and command
+
+The account service's nouns reach an agent on two roads, both calling the server's own routes (`docs/verbs.md`).
+
+- **The tool** is registered with the tool host under the service name `web`, from the release's
+  `tools/accounts/.placed/`, allowed the capability `accounts.manage`: eight entries under the namespace `bmo`, one to
+  a noun (`account`, `org_unit`, `company`, `invite`, `secret_space`, `secret_kind`, `chain_link`, `chain_group`),
+  each asking `accounts.manage` and taking the one input `verb.json` states. It answers the tool host's call protocol,
+  version 1, as `bmo-web tool` (the tool host's `docs/api.md`, 「The call protocol」): a `call` answered as an MCP tool
+  result, a `claim` with no arguments, and no resources.
+- **The command** is `bmo-web`, linked into the folder holding `bmo`. Asked `nouns`, it answers `account`,
+  `org-unit`, `company`, `invite`, `secret-space`, `secret-kind`, `chain-link` and `chain-group`, each marked `home`
+  (bmo-cli's `docs/api.md`, 「The nouns a unit declares」), and takes the `--via` `bmo` hands on.
+
 ## Settings
 
 The server reads `settings.toml` in the directory it starts in, overridden by `settings.local.toml` beside it
@@ -765,6 +780,10 @@ environment. No address, token or name is written into the code.
 Deployed, the server's `settings.local.toml` is the data root's `env/web.toml`, and the console's environment is the
 data root's `env/web-console.env`, which its unit reads and its build reads for the base path (docs/web.md,
 「Running as a service」).
+
+The agent verbs (`docs/verbs.md`) find the server through the data root's `env/web-verbs.env`, which
+`bmo-web-server verbs-env` writes from these settings at each deployment: `WEB_ADDRESS`, the address `server.listen`
+answers on, and `WEB_TOKEN`, `server.token`, mode 600.
 
 | Process | Setting | What it names |
 |---|---|---|

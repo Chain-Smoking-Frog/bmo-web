@@ -14,6 +14,7 @@ Web 控制台 `bmo-web`。它由两部分组成：服务器，即基于 sumida�
 | `client/` | 控制台，一个带有自己锁文件的独立 Bun 工作区：`apps/web/` 下的 Nuxt 应用，`packages/server-client/` 下由服务器 OpenAPI 文档生成的 TypeScript 包，`tests/` 下的控制台测试及 `tests/support/` 下的辅助代码，`vendor/` 下的 bmo-ui 发行文件、打包的 bmo-text 和控制台所调用单元的打包客户端，以及安装时应用的 `patches/` 下的补丁 |
 | `tests/` | 覆盖整个仓库的检查：依赖、韩语、目录结构、名称和个人数据模式(`docs/checks.md`)，由服务器 crate 作为其测试 harness 的 `repository` 模块运行 |
 | `deploy/` | 部署时链接的用户单元：服务器的 `bmo-web-server.service` 和控制台的 `bmo-web.service` |
+| `tools/` | 工具主机为代理动词运行的托管工具 `accounts/`：清单、输入模式和手册 |
 | `.cargo/` | 本检出目录的 Cargo 配置：通过 git 程序拉取 git 依赖 sumida |
 | `docs/` | 描述控制台及其服务器行为的规范文档，以及本仓库从其拆分出来的单一仓库中所接收内容的清单 |
 
@@ -30,6 +31,7 @@ Web 控制台 `bmo-web`。它由两部分组成：服务器，即基于 sumida�
 | `WORDING.md` | 控制台所显示韩语的指南：句子遵循的原则，以及控制台每个概念对应的唯一韩语词 |
 | `docs/boundary.md` | 边界：服务器提供的每条路由、其 OpenAPI 契约和生成的客户端、服务器和控制台对其他单元的每次调用、指定这些单元的设置，以及语言包所渲染的代码 |
 | `docs/accounts.md` | 账户服务：它保存什么、在哪里响应、模型何时生效、路由、命令和数据表 |
+| `docs/verbs.md` | 代理动词：以同一语法处理账户服务名词的托管工具和 `bmo` 命令，以及谁可以使用 |
 | `docs/language-pack.md` | 语言包：服务器的和控制台的语言包、各自的读取方式，以及其他单元从中读取的内容 |
 | `docs/web.md` | 控制台：布局、动效、访问、措辞、每个界面、通知、与各单元的通信、设置和运行方式 |
 | `docs/documents-viewer.md` | 文档查看器：根目录、名称和版本、路径边界、片段、目录，以及针对某段内容提问 |

@@ -8,3 +8,4 @@ node_modules/
 .env
 console.env
 .graph/
+.placed/

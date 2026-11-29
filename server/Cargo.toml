@@ -15,6 +15,12 @@ name = "bmo-web-server"
 path = "src/bin/bmo-web-server.rs"
 test = false
 
+# The unit command: the agent verbs on the operations machine, and the hosted tool's executable (docs/verbs.md).
+[[bin]]
+name = "bmo-web"
+path = "src/bin/bmo-web.rs"
+test = false
+
 [dependencies]
 # The migrations' own macro.
 async-trait = "0.1.92"

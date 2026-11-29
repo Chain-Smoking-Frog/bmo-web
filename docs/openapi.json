@@ -161,6 +161,18 @@
         ],
         "type": "object"
       },
+      "Administrator": {
+        "description": "The move's administrator, the account the agent verbs act as (docs/verbs.md, 「Who may act」).",
+        "properties": {
+          "user": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "type": "object"
+      },
       "AgentCallNames": {
         "description": "The names that call a person's BMO and where they came from; none where the deployment's stand.",
         "properties": {
@@ -6865,6 +6877,48 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/accounts/administrator": {
+      "get": {
+        "operationId": "administrator",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Administrator"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: no-administrator, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The move's administrator, the account the agent verbs act as.",
+        "tags": [
+          "Account model"
+        ],
+        "x-codes": [
+          "no-administrator",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
     "/accounts/model": {
       "get": {
         "operationId": "modelState",

@@ -19,6 +19,10 @@ setup = ["cd client && bun install --frozen-lockfile"]
 # naming one stays on this machine (docs/checks.md, 「Running the console-driven browser files」).
 local_variables = ["BMO_CONSOLE_TEST_URL", "BMO_SKELETON_TEST_URL", "BMO_CONSOLE_TEST_MAIL"]
 
+[tools]
+# The hosted tool of the agent verbs, checked by the command its tool.toml names (docs/verbs.md).
+dir = "tools"
+
 [check]
 # The sweeps that read the tree before anything runs: Korean in the code, the README's folder table, the
 # dependencies the manifests name, and the shared versions the manifests and the lock hold to. The ledger is the
@@ -53,9 +57,9 @@ command = "{ [ -f .nuxt/tsconfig.app.json ] || bun x nuxi prepare; } && BMO_WEB_
 # member, every target compiled, through its Cargo verb in the shared build directory, wherever a change marks a
 # crate, and the change check compiles every crate a change marks; a change that marks none has no Rust to judge.
 
-# The server's binary goes into a release's bin/.
+# The server's binary and the unit command, which is the hosted tool's executable too, go into a release's bin/.
 [build]
-binaries = ["bmo-web-server"]
+binaries = ["bmo-web-server", "bmo-web"]
 
 # The console, built in the build tree, where its install and Nuxt's generated project stay warm between
 # deployments, and written into the release being built: the release beside the build tree, named by the first
@@ -115,6 +119,44 @@ command = "cd server && ../bin/bmo-web-server settings"
 id = "wording"
 phase = "before-flip"
 command = "bin/bmo-web-server wording ."
+
+# Where the agent verbs find the server: the data root's env/web-verbs.env, written from the deployed settings
+# (docs/verbs.md, 「The two roads」).
+[[deploy.step]]
+id = "verbs-env"
+phase = "before-flip"
+command = "cd server && ../bin/bmo-web-server verbs-env"
+
+# The unit command, linked into the folder holding `bmo`, the first folder `bmo` looks for unit commands in. The
+# link names this repository's deploy tree, whose own link stands across releases; a link made to the release
+# being deployed would dangle once a later deployment prunes that release.
+[[deploy.step]]
+id = "link-unit-command"
+phase = "before-flip"
+command = '''
+set -eu
+bmo_dir="$(dirname "$(command -v bmo)")"
+ln -sfn "$HOME/.local/share/bmo-web/deploy/bin/bmo-web" "$bmo_dir/bmo-web"
+'''
+
+# The tool placed in its folder's .placed/, the folder the tool host reads: the executable the release's bin/
+# holds, its manifest, its schema and its manual.
+[[deploy.step]]
+id = "place-tools"
+phase = "before-flip"
+command = '''
+set -eu
+rm -rf tools/accounts/.placed
+mkdir -p tools/accounts/.placed
+cp bin/bmo-web tools/accounts/tool.toml tools/accounts/verb.json tools/accounts/manual.md tools/accounts/.placed/
+'''
+
+# The placed tool registered with the tool host under this service's name, once the server answers, so every
+# release carries its tool; the host's command stands in its own deploy tree.
+[[deploy.step]]
+id = "register-tools"
+phase = "after-health"
+command = "$HOME/.local/share/bmo-pocket/deploy/bin/bmo-pocket put --service web --placed --allow accounts.manage tools/accounts/.placed"
 
 # The server's database brought up to date before the flip; every migration only adds, or takes away only what no
 # caller of the release still serving asks it for, so that release reads on through it.

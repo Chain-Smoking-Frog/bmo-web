@@ -146,6 +146,11 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["accounts", "model"])).await
   }
 
+  /// `GET /accounts/administrator`.
+  pub async fn administrator(&self) -> Answer<Administrator> {
+    Self::answered(self.request(Method::GET, &["accounts", "administrator"])).await
+  }
+
   /// `POST /accounts/move`.
   pub async fn move_accounts(&self, ask: &MoveAsk) -> Answer<Moved> {
     Self::answered(self.send(Method::POST, &["accounts", "move"], ask)).await

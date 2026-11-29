@@ -1867,6 +1867,9 @@ under its token; the console is the one caller, and a browser reaches none of th
   not run.
 - **People reach it through the console's user script,** which hands it the name and the password
   (`docs/web.md`, 「Making an account and resetting a password」).
+- **The agent verbs are another command,** `bmo-web`, and a hosted tool: the people's accounts, the organisation,
+  the invitations, the names in a secret space, the secret kinds and the delegation chain worked by the owner's
+  supervisors through this service's own routes (`docs/verbs.md`).
 
 ## Whose work a job is
 
