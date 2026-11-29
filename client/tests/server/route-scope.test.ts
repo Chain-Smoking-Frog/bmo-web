@@ -33,8 +33,9 @@ const DEFAULT_ACCESS: SectionAccessMap = {
   account: { read: true, write: true }
 };
 
-// The member the stand-in knows, and the service it answers from.
-const service = standInAccountService({ users: [{ id: 2, name: "member" }, { id: 3, name: "agent-reader" }, { id: 4, name: "no-account" }, { id: 5, name: "room-writer" }] });
+// The administrator and the members the stand-in knows, and the service it answers from: the administrator's standing
+// is its word, held once read, so each route he meets asks it nothing again.
+const service = standInAccountService({ users: [{ id: 1, name: "boss", administrator: true }, { id: 2, name: "member" }, { id: 3, name: "agent-reader" }, { id: 4, name: "no-account" }, { id: 5, name: "room-writer" }] });
 
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;

@@ -7,7 +7,7 @@ import { answer, standIn } from "../../support/units";
 import { userOf } from "../../../apps/web/server/utils/account-service";
 import { followPersonName, ownTitles, standAccount as standAccountUnder } from "../../../apps/web/server/utils/account-standing";
 import { standRecordIdentities } from "../../../apps/web/server/utils/console-rooms";
-import { nodeRetry, nodeRetrying, nodeSettled } from "../../../apps/web/server/utils/person-node";
+import { nodeRetry, nodeRetrying, nodeRound, nodeSettled } from "../../../apps/web/server/utils/person-node";
 import { wording } from "../../../apps/web/shared/wording";
 
 // An account made ready (docs/web.md, 「The join page」): it is given a supervisor of its own, named after the account
@@ -111,6 +111,46 @@ afterAll(() => {
   delete process.env.WEB_SERVER_ADDRESS;
 });
 
+// The node retry as it stands outside a test, put back after each test that stands its own clock in.
+const NODE_RETRY = { ...nodeRetry };
+
+/**
+ * A clock the test moves: the round's wait holds until `step` lets one interval pass, and `step` settles once the
+ * round waits again or ends.
+ */
+function steppedClock() {
+  let now = 0;
+  let held: (() => void) | null = null;
+  let waited: (() => void) | null = null;
+
+  return {
+    now: (): number => now,
+    wait: async (ms: number): Promise<void> => {
+      await new Promise<void>((resolve) => {
+        held = () => {
+          now += ms;
+          resolve();
+        };
+        waited?.();
+      });
+    },
+    waiting: (): boolean => held !== null,
+    async step(round: Promise<void>): Promise<void> {
+      const pass = held;
+
+      if (pass === null) throw new Error("no round waits on the clock");
+      held = null;
+      const again = new Promise<void>((resolve) => {
+        waited = resolve;
+      });
+
+      pass();
+      await Promise.race([again, round]);
+      waited = null;
+    }
+  };
+}
+
 describe("an account made ready", () => {
   test("is given its own BMO on the default answerer's road and the agents the agency composes for it", async () => {
     agency.asked.length = 0;
@@ -195,10 +235,9 @@ describe("an account made ready", () => {
   test("a node the node service lists late is asked again, one round at a time, until agency takes it", async () => {
     const warned = spyOn(console, "warn").mockImplementation(() => {});
     const told = spyOn(console, "info").mockImplementation(() => {});
+    const clock = steppedClock();
 
-    // The round asks again every few milliseconds for as long as the machine stays unlisted, so it still runs
-    // whatever a loaded machine makes the second making-ready take, and it ends only once the test lists the machine.
-    Object.assign(nodeRetry, { everyMs: 5, forMs: 60_000 });
+    Object.assign(nodeRetry, { everyMs: 5, forMs: 60_000, now: clock.now, wait: clock.wait });
     const asksOf13 = () => agency.asked.filter((call) => call.method === "PUT" && call.path === "/person-nodes/13").length;
 
     try {
@@ -210,29 +249,28 @@ describe("an account made ready", () => {
       expect(nodeRetrying(13)).toBe(true);
       expect(await nodeSettled(13, "u13")).toBe(false);
 
-      // The round goes on asking while the machine is unlisted.
+      const round = nodeRound(13)!;
+      // Each interval that passes while the machine is unlisted asks once more.
       const asked = asksOf13();
 
-      for (const until = Date.now() + 10_000; asksOf13() === asked && Date.now() < until; ) await new Promise((resolve) => setTimeout(resolve, 5));
-      expect(asksOf13()).toBeGreaterThan(asked);
+      await clock.step(round);
+      expect(asksOf13()).toBe(asked + 1);
       expect(nodeRetrying(13)).toBe(true);
 
       listed13 = true;
-
-      for (const until = Date.now() + 10_000; nodeRetrying(13) && Date.now() < until; ) await new Promise((resolve) => setTimeout(resolve, 5));
+      await clock.step(round);
+      await round;
 
       expect(nodeRetrying(13)).toBe(false);
-      // One round ran: one ask landed, and none came after it.
-      const landed = asksOf13();
-
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // One round ran: one ask landed, and it waits on nothing after it.
+      expect(asksOf13()).toBe(asked + 2);
+      expect(clock.waiting()).toBe(false);
       expect(told.mock.calls.filter((call) => String(call[0]).includes("its node was set"))).toHaveLength(1);
-      expect(asksOf13()).toBe(landed);
       records = [{ ownerAccount: "13", node: "u13", shared: false, setAt: 1 }];
       expect(await nodeSettled(13, "u13")).toBe(true);
       expect(await nodeSettled(13, "u99")).toBe(false);
     } finally {
-      Object.assign(nodeRetry, { everyMs: 5_000, forMs: 120_000 });
+      Object.assign(nodeRetry, NODE_RETRY);
       listed13 = false;
       records = [];
       warned.mockRestore();
@@ -243,22 +281,22 @@ describe("an account made ready", () => {
   test("a node the node service never lists is asked again only for the bound, then left for the next sign-in", async () => {
     const warned = spyOn(console, "warn").mockImplementation(() => {});
     const logged = spyOn(console, "error").mockImplementation(() => {});
+    let now = 0;
 
-    Object.assign(nodeRetry, { everyMs: 5, forMs: 60 });
+    // Every interval passes at once, so the round runs its whole bound: one ask each 5 ms of 60.
+    Object.assign(nodeRetry, { everyMs: 5, forMs: 60, now: () => now, wait: async (ms: number) => void (now += ms) });
     try {
       agency.asked.length = 0;
       await standAccount(14);
-
-      for (let waited = 0; nodeRetrying(14) && waited < 2_000; waited += 5) await new Promise((resolve) => setTimeout(resolve, 5));
+      await nodeRound(14);
 
       const asks = agency.asked.filter((call) => call.method === "PUT" && call.path === "/person-nodes/14").length;
 
       expect(nodeRetrying(14)).toBe(false);
-      expect(asks).toBeGreaterThan(2);
-      expect(asks).toBeLessThan(20);
+      expect(asks).toBe(1 + 60 / 5);
       expect(logged.mock.calls.map((call) => String(call[0]))).toEqual([expect.stringContaining("next sign-in")]);
     } finally {
-      Object.assign(nodeRetry, { everyMs: 5_000, forMs: 120_000 });
+      Object.assign(nodeRetry, NODE_RETRY);
       warned.mockRestore();
       logged.mockRestore();
     }

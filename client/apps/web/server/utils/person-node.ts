@@ -220,16 +220,27 @@ export async function setCoOwned(user: string, node: UserNode, machine: string, 
 
 /**
  * How a node set agency refused because the node service has not listed the machine yet is asked again: every
- * `everyMs` for `forMs` (docs/accounts.md, 「Invitations and a person's machine」). A test shortens them.
+ * `everyMs` for `forMs` (docs/accounts.md, 「Invitations and a person's machine」), the time read off `now` and each
+ * interval waited out by `wait`. A test shortens them, or stands its own clock in.
  */
-export const nodeRetry = { everyMs: 5_000, forMs: 120_000 };
+export const nodeRetry = {
+  everyMs: 5_000,
+  forMs: 120_000,
+  now: (): number => Date.now(),
+  wait: async (ms: number): Promise<void> => await new Promise((resolve) => setTimeout(resolve, ms))
+};
 
-// The accounts whose node set is being asked again now, so one round runs for an account at a time.
-const retrying = new Set<string>();
+// The rounds of the accounts whose node set is being asked again now, so one round runs for an account at a time.
+const retrying = new Map<string, Promise<void>>();
 
 /** Whether the account's node set is being asked again now. */
 export function nodeRetrying(user: number | string): boolean {
   return retrying.has(String(user));
+}
+
+/** The round asking the account's node set again, settled once it ends; none where no round runs. */
+export function nodeRound(user: number | string): Promise<void> | undefined {
+  return retrying.get(String(user));
 }
 
 /** The code a refusal from agency carries, or none. */
@@ -258,10 +269,10 @@ async function setOnce(user: string): Promise<"set" | "none" | "not-listed"> {
 
 // The asks after the first, each reading the binding afresh, until one lands or the span ends.
 async function askAgain(user: string): Promise<void> {
-  const until = Date.now() + nodeRetry.forMs;
+  const until = nodeRetry.now() + nodeRetry.forMs;
 
-  while (Date.now() < until) {
-    await new Promise((resolve) => setTimeout(resolve, nodeRetry.everyMs));
+  while (nodeRetry.now() < until) {
+    await nodeRetry.wait(nodeRetry.everyMs);
 
     try {
       const outcome = await setOnce(user);
@@ -290,8 +301,10 @@ export async function standPersonNode(user: number | string): Promise<void> {
   if ((await setOnce(key)) !== "not-listed") return;
 
   console.warn(`account ${key}: the node service has not listed its machine yet; its node is asked again`);
-  retrying.add(key);
-  void askAgain(key).finally(() => retrying.delete(key));
+  retrying.set(
+    key,
+    askAgain(key).finally(() => retrying.delete(key))
+  );
 }
 
 /**
