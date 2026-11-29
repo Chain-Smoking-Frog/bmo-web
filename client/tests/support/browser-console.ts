@@ -4,7 +4,8 @@
 // one console that serves the screen-measuring module. It prints the console's address once the console answers,
 // and stands until it is told to stop, then stops everything it started and drops the database.
 //
-// Usage, from `client/`: `BMO_WEB_SERVER_BIN=<the bmo-web-server binary> bun tests/support/browser-console.ts`.
+// Usage, from `client/`: `bun tests/support/browser-console.ts`, on the checkout's own server build, or on the
+// binary `BMO_WEB_SERVER_BIN` names.
 
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,6 +16,7 @@ import { LAYER_VERSION } from "bmo-ui/shared/console-manifest";
 import sharp from "sharp";
 
 import { connectionOf } from "../../apps/web/server/utils/db";
+import { bringModelIntoForce, serverBinary } from "./account-model";
 import { WatchedChildren } from "./children";
 import { manifestFields } from "./console-manifest";
 import { HARNESS_NAMED_UNIT, HARNESS_SCREEN_UNITS, harnessNamedTitle } from "./harness-screens";
@@ -781,12 +783,6 @@ function formatEntities(words: string, placed: readonly [phrase: string, type: s
 
     return { type, offset, length: phrase.length, ...extra };
   });
-}
-
-const binary = process.env.BMO_WEB_SERVER_BIN?.trim() ?? "";
-
-if (binary === "") {
-  throw new Error("BMO_WEB_SERVER_BIN names no bmo-web-server binary");
 }
 
 const scratch = mkdtempSync(join(tmpdir(), "bmo-web-browser-console-"));
@@ -2712,6 +2708,8 @@ try {
     BMO_WEB_SERVER_MAIL__TOKEN: TOKEN
   };
 
+  const binary = await serverBinary(scratch);
+
   await run(binary, ["migrate"], serverEnv, SERVER_DIR);
   start(binary, ["serve"], serverEnv, SERVER_DIR, "server");
   await answering("the account service", `http://127.0.0.1:${serverPort}/health`, 30);
@@ -2760,15 +2758,11 @@ try {
   // The account model is brought into force before the fixture's accounts are made, so each login is the
   // service's and a member's sections are read through sumida. The move takes the console's one account as the
   // platform administrator's, which is why it runs before any other account stands.
-  await run("bun", ["scripts/user.ts", "set", ACCOUNTS[0]![0], ACCOUNTS[0]![1], "--administrator"], userEnv, CONSOLE_DIR);
-
-  const move = await fetch(`http://127.0.0.1:${serverPort}/accounts/move`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` },
-    body: JSON.stringify({ ownerSenders: [1] })
-  });
-
-  if (!move.ok) throw new Error(`the data move was refused: ${move.status} ${await move.text()}`);
+  await bringModelIntoForce(
+    () => run("bun", ["scripts/user.ts", "set", ACCOUNTS[0]![0], ACCOUNTS[0]![1], "--administrator"], userEnv, CONSOLE_DIR),
+    [1],
+    { address: `http://127.0.0.1:${serverPort}`, token: TOKEN }
+  );
 
   for (const [name, password] of ACCOUNTS) {
     await run("bun", ["scripts/user.ts", "set", name, password, "--administrator"], userEnv, CONSOLE_DIR);

@@ -66,8 +66,10 @@ which stands.
 `client/tests/support/browser-console.ts` stands up the console they drive:
 
 - **What it starts:**
-  - the account service, the binary `BMO_WEB_SERVER_BIN` names, on a scratch database of the test server
-    (`BMO_TEST_POSTGRES`, or the machine's own socket where it names none);
+  - the account service, the checkout's own server build or the binary `BMO_WEB_SERVER_BIN` names
+    (「The account model on a scratch console」), on a scratch database of the test server (`BMO_TEST_POSTGRES`, or
+    the machine's own socket where it names none), its account model brought into force before any other account
+    is made;
   - the account service's secret store on a folder of the scratch directory, in place of the data root's `env/`,
     and the agency's stand-in named to it, so a fixed line naming a supervisor names it by the label the stand-in
     gives it;
@@ -148,7 +150,7 @@ through the testbed, with the address the script printed:
 
 ```
 cd client
-BMO_WEB_SERVER_BIN=<the bmo-web-server binary> bun tests/support/browser-console.ts
+bun tests/support/browser-console.ts
 BMO_CONSOLE_TEST_URL=<the address> bmo-testbed run -- bun test tests/browser/console-ids.test.ts
 BMO_SKELETON_TEST_URL=<the address> bmo-testbed run -- bun test tests/browser/skeleton.test.ts
 ```
@@ -206,6 +208,56 @@ A copy found changed is repaired in the shared cache first: the cache entry is r
 or removed so the next install extracts it again, and every tree linked to it then has its copy of the
 package removed and installs again. A change to a vendored package is made in its own repository and reaches
 the console as a new tarball, never as an edit under `node_modules`.
+
+### The account model on a scratch console
+
+A console stood for checking, the browser harness above and the standing dev console below alike, stands on an
+account service whose data move it writes itself, so no organisation read it answers is refused `not-in-force`
+and no job writes the move or the logins by hand (`docs/accounts.md`, 「The data move」).
+
+- **The server is the checkout's own.** Where `BMO_WEB_SERVER_BIN` names no binary, the script builds the server
+  crate through the testbed's Cargo verb and runs a copy of the binary it built, kept in its own folder, so a server
+  change is checked on the console that stands on it and a later build leaves the running one alone.
+- **The model is brought into force as the service stands.** Where the service answers that the move has not been
+  written, the script makes the console's one account with the `user` script and the administrator flag, then
+  runs the move, which makes that account the platform administrator and links the owner's senders the script
+  names to it, and reads the model in force before anything else stands. A service already in force is left as it
+  stands. A move the service refuses, a console holding more than one account among them, stops the script with
+  the service's words.
+
+`client/tests/harness-model.test.ts` holds that step to a fresh stand-in account service: its organisation read
+refused `not-in-force` before, answered after, and one already in force given no account and no move.
+
+### A standing dev console
+
+`client/tests/support/dev-console.ts` stands a console a job checks its screens on by hand or with a browser, on a
+database and a folder that outlive it, so its logins and what was pressed there stay between runs:
+
+- **What it is told:** `BMO_DEV_CONSOLE_DIR`, the folder holding its keys, its logs, the service's secret store and
+  the console's data; `WEB_DATABASE_URL`, its database, made where it does not stand yet; `BMO_DEV_CONSOLE_PORT` and
+  `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console and of the account service; and, where wanted,
+  `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is named, and
+  `BMO_DEV_CONSOLE_OWNER_SENDERS`, the owner's senders the move links, comma separated, none where none are named.
+  Every other variable it is started with reaches both processes as it stands: the server's settings as
+  `BMO_WEB_SERVER_` variables, the chat agent's name among them, which the server does not stand without, and the
+  console's base path, build folder, allowed hosts and public names as the console's own (`docs/web.md`,
+  「Settings」).
+- **What it starts:** the account service on the checkout's own build, migrated and brought into force as
+  「The account model on a scratch console」 says, the first account's password made once into `login.password` in
+  its folder, then the console's development server.
+- **What it prints:** the console's address once it answers, `BMO_DEV_CONSOLE_LOGIN=` with the login, and
+  `BMO_DEV_CONSOLE_PASSWORD_FILE=` with the file its password stands in.
+- **When it stops:** on an interrupt or a terminate, stopping both processes and keeping the database and the
+  folder. Where either process ends while it stands, it names that process and its log, stops the other and exits
+  with a failure; where it failed to start it does the same.
+
+```
+cd client
+BMO_DEV_CONSOLE_DIR=<folder> WEB_DATABASE_URL=<database> BMO_DEV_CONSOLE_PORT=<port> \
+  BMO_DEV_CONSOLE_SERVER_PORT=<port> bun tests/support/dev-console.ts
+```
+
+A dev command a worker registration runs sets those variables and the deployment's own, and runs this command.
 
 ## The console's production build
 

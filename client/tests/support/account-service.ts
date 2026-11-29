@@ -280,6 +280,8 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       }
       if (path === "/accounts/move") {
         moves.push((body ?? {}) as StandInMove);
+        // The move written brings the model into force, as the service's own does.
+        state.inForce = true;
 
         const administrator = users.find((one) => one.administrator);
 

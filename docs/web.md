@@ -11512,7 +11512,9 @@ Opens at the port and base path the environment names. Notifications do not go o
 deployed console and it both ringing on one event would come twice, and to ring from the dev server too, launch it
 with `BMO_PUSH_IN_DEV=1` (「Notifications」 above). A dev server launched beside a running console is launched on
 another port, and stands on its own unit addresses, a scratch server database and stand-ins where a unit is not
-wanted.
+wanted. A console a job checks its screens on stands through `client/tests/support/dev-console.ts`, which runs the
+checkout's own server and writes its data move before the console opens (`docs/checks.md`, 「A standing dev
+console」).
 
 The static check is this:
 
