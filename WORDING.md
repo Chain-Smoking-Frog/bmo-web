@@ -655,6 +655,8 @@
 - what the machine's background units wrote, the monitor's tab → 로그; one entry of it → 줄: 줄 없음, 찾은 줄 없음; the
   group a unit stands in → 분류: 전체, 서비스, 백업, 배포, 테스트, 정기 작업; a line's priority → 수준: 오류, 경고, 그 외; a
   value taken out of a line → 가려진 값. Never 카테고리, 레벨, 기록 for the tab, 마스킹.
+- the TODO modal's tab of an item's work steps, its questions and its review → 진행; the tab beside 의논 where the item is
+  approved, thrown out, moved in the queue and assigned → 제어. Never 관리 for that tab, nor 보고 턴 or 상태 for the 진행 tab.
 - a job's review → 보고 턴; its entries → 검수 시작, 보고, 질의, 답변, 반려, 통과, 소유자 보고, 소유자 결정, 수락; its checks → 약속 이행, 결정 근거. Never 리젝, 거절, 컨펌.
 - a user's job title and contact details → 프로필: 직함, 유선 전화, 휴대전화, 이메일. Never 유선번호, 핸드폰, 메일, and never
   직책 for the free job title, which is 직함.

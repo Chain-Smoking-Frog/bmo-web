@@ -972,21 +972,6 @@ export function approvalCells(t: Translate, item: TodoItem, approvals: readonly 
   ];
 }
 
-// One approval of an item, as its record reads it: its kind — an approver's approval or the chat agent's
-// recommendation — and the caller whose token gave it (docs/web.md, the TODO modal's approval record).
-export function approvalChangeLine(t: Translate, change: TodoApproval): string {
-  const kind = change.kind === "approval" ? t("todo.label.approval_given") : t("todo.label.approval_recommended");
-  const caller = change.caller === null ? t("todo.label.approval_no_caller") : t("todo.label.approval_by_person", { name: change.caller });
-
-  return `${kind} · ${caller}`;
-}
-
-// The mark a record line wears beside its words: the check the row's own verb gives an approval with, and a
-// thumb for a recommendation, which is not one.
-export function approvalChangeIcon(change: TodoApproval): string {
-  return change.kind === "approval" ? "i-material-symbols-check" : "i-material-symbols-thumb-up-outline";
-}
-
 // Where a request came from, for a row waiting on the owner: the room and the person who asked.
 export function requesterLine(item: TodoItem, rooms: RoomSummary[]): string {
   const room = rooms.find((candidate) => candidate.chatId === item.chatId);

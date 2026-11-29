@@ -326,7 +326,7 @@ describe.skipIf(!origin || !touchReady())("an item whose job waits on the owner'
             expect(pressed).not.toBe(rest);
           }
 
-          // Pressed, it opens the item at its state tab, the card in view, the item wearing the chip.
+          // Pressed, it opens the item at its progress tab, the card in view, the item wearing the chip.
           const card = page.locator("[data-item-question]:visible");
 
           await pressFor(chip, card);

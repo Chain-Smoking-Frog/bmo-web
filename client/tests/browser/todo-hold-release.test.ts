@@ -298,7 +298,7 @@ function holdDialog(page: Page) {
 // The opened row's manage group, the row opened by a press on its title.
 async function openManage(page: Page, id: number): Promise<void> {
   await rowOf(page, id).getByRole("button").first().click();
-  await page.getByRole("tab", { name: wording("todo.label.manage") }).filter({ visible: true }).first().click();
+  await page.getByRole("tab", { name: wording("todo.label.control") }).filter({ visible: true }).first().click();
 }
 
 // The opened item's closing, waiting for the element given to leave with it.

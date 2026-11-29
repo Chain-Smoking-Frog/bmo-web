@@ -1466,7 +1466,7 @@ todo:
     filters_set: "{n} filters"
     item_body: Item content
     item_form: Approval box
-    item_manage: Item state and management
+    item_control: Item control
     item_view: Item view
     item_worker: Worker for this item
     item_agent: Agent for this item
@@ -1479,7 +1479,6 @@ todo:
     work_instruction: Work instruction
     work_purpose: Work purpose
   label:
-    approval_by_person: "{name}"
     approval_given: Approval
     approval_no_caller: Caller unknown
     approval_recommended: Recommended
@@ -1549,7 +1548,7 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "Ended {time}"
     job_started_at: "Started {time}"
-    manage: Manage
+    control: Control
     merged_done: "Merged into {target} and completed with it"
     merged_done_since: "Merged into {target} on {since} and completed with it"
     merged_into: "Merged into #{id}"
@@ -1608,7 +1607,7 @@ todo:
     review_report: Report
     review_ruling: "Owner's decision"
     review_stage: "Stage {stage} · round {round}"
-    review_turns: Report turns
+    progress: Progress
     result: Result
     round_result: "Round {round} result"
     run: "Run {run}"
@@ -1739,7 +1738,6 @@ todo:
     loading: Loading TODO…
     more_done_loading: Loading more completed items…
     next_run_applies: Applies from the next run
-    no_approvals: No approval history
     no_brief: No brief yet · the chat agent writes it on the first run
     no_coworkers: No work stages
     no_job_yet: No Job has run yet
@@ -1752,7 +1750,6 @@ todo:
     unreadable: "Couldn't read"
     work_order_loading: Loading work order…
   title:
-    approvals: Approval history
     brief: Brief
     brief_changes: "Chat agent's edits"
     conversation: Conversation

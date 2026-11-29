@@ -241,13 +241,13 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
         await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
 
         const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
-        const reviewTab = dialog.getByRole("tab", { name: `${wording("todo.label.review_turns")} · ${wording("todo.label.rejections", { n: 1 })}` }).first();
+        const reviewTab = dialog.getByRole("tab", { name: `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}` }).first();
 
-        // The review tab stands with no word of the queue moving, right after the result.
+        // The progress tab stands right after the result, carrying the times sent back the dialog read.
         await reviewTab.waitFor({ timeout: 20_000 });
         expect(await dialog.getByRole("tab").evaluateAll((all) => all.slice(0, 2).map((one) => one.textContent?.trim()))).toEqual([
           wording("todo.label.result"),
-          `${wording("todo.label.review_turns")} · ${wording("todo.label.rejections", { n: 1 })}`
+          `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}`
         ]);
 
         // The result holds the reports the dialog read, not the board's one.
@@ -258,14 +258,14 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
           )
         ).toEqual(["final", "progress"]);
 
-        // The review tab holds every entry in the order written.
+        // The progress tab holds every entry, the newest first.
         await reviewTab.click();
         expect(
           await until(
-            async () => await dialog.locator("[data-review]").evaluateAll((all) => all.map((one) => one.getAttribute("data-review-kind"))),
-            (kinds) => kinds.length === REVIEWS.length
-          )
-        ).toEqual(["report", "rejection", "report"]);
+            async () => await dialog.locator("[data-review]").evaluateAll((all) => all.map((one) => one.textContent ?? "")),
+            (texts) => texts.length === REVIEWS.length
+          ).then((texts) => texts.map((text) => REVIEWS.find((one) => text.includes(one.body))?.id))
+        ).toEqual([3, 2, 1]);
       } finally {
         await context.close();
       }
@@ -299,7 +299,7 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
     }
   }, 60_000);
 
-  test("an approval stands with its caller and kind, and a recommendation apart from it, waiting on the owner", async () => {
+  test("the head's approval line names the approver and the recommender apart, waiting on the owner", async () => {
     const context = await open(WIDTHS[0]);
 
     try {
@@ -321,15 +321,8 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
 
       const dialog = page.getByRole("dialog").filter({ has: page.getByRole("tab", { name: wording("todo.label.field_instruction") }) }).last();
 
-      await dialog.getByRole("tab", { name: wording("todo.label.field_state") }).first().click();
-
-      const record = dialog.locator("[data-approval-kind]");
-
-      await record.first().waitFor({ timeout: 20_000 });
-      expect(await record.evaluateAll((all) => all.map((one) => [one.getAttribute("data-approval-kind"), one.textContent?.trim()]))).toEqual([
-        ["approval", `${wording("todo.label.approval_given")} · ahas`],
-        ["recommendation", `${wording("todo.label.approval_recommended")} · chat`]
-      ]);
+      await dialog.locator('[data-approval-cell="approve"]').getByText("ahas").waitFor({ timeout: 20_000 });
+      expect(await dialog.locator('[data-approval-cell="recommend"]').innerText()).toContain("chat");
 
       await page.keyboard.press("Escape");
       expect(await page.locator("[data-recommended]").first().innerText()).toContain(wording("todo.label.approval_recommended"));

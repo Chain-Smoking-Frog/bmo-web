@@ -21,86 +21,86 @@
   >
     <template #content>
       <div class="flex h-full min-h-0 flex-col">
-        <!-- The document's head (docs/web.md, the TODO modal): the number and the title with the state on a line of its
-             own under them, never a chip beside the title, and at the top right the form block, the approval line and
-             the item's assignment, where an approval form puts its approval box. It is two columns where the body is, so
-             it is only as tall as the taller of the two and the body begins right under it. Where the dialog is too
-             narrow for two columns, the box under the state carries the approval line alone and the assignment heads
-             the manage tab. -->
-        <div class="grid border-b border-default lg:grid-cols-[minmax(0,1fr)_minmax(0,38rem)]" data-item-head>
-          <div class="flex min-w-0 flex-col gap-2 px-4 py-3">
-            <div class="flex items-center gap-2">
-              <span class="shrink-0 text-sm tabular-nums text-muted">#{{ openedItem?.id }}</span>
-              <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted" data-item-title>{{ openedItem?.title }}</h2>
-
-              <!-- The dialog's one add: a new item raised out of the unfinished note. It belongs to this row, so it is
-                   contained and stands before the close mark at every width at the row's own button size, never floating
-                   over a screen's own create button (docs/web.md, the add that belongs to a row); on a wide dialog the
-                   two stand at the box's top right. -->
-              <UTheme v-if="openedItem !== null && openedItem.unfinished !== null && !twoColumns" :props="ROW_BUTTONS">
-                <CreateButton contained :label="$t('todo.action.create_item')" @click="startRaise(openedItem.id)" />
-              </UTheme>
-
-              <UTooltip v-if="!twoColumns" :text="$t('common.action.close')">
-                <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('common.action.close')" data-item-close @click="void closeGuard.leave()" />
-              </UTooltip>
-            </div>
-
-            <div v-if="openedItem !== null" class="flex flex-wrap items-center gap-2 text-sm" data-item-state>
-              <!-- A running item's state is pressed for its job's log, as the line's job log entry is (docs/web.md, the TODO
-                   panel): a chip like the state it stands for, among the chips beside it. -->
-              <UTooltip v-if="openedItem.running" :text="$t('todo.action.job_log')">
-                <ChipButton
-                  :color="stateColour(openedItem)"
-                  :icon="stateIcon(openedItem)"
-                  :ui="{ leadingIcon: stateIconClass(openedItem) }"
-                  :label="stateLabel($t, openedItem)"
-                  data-item-state-log
-                  @click="emit('log', openedItem)"
-                />
-              </UTooltip>
-              <UBadge v-else :color="stateColour(openedItem)" variant="subtle" size="sm" :icon="stateIcon(openedItem)" :ui="{ leadingIcon: stateIconClass(openedItem) }">
-                {{ stateLabel($t, openedItem) }}
-              </UBadge>
-
-              <!-- Its job waits on the owner's answer: pressed, the card it is answered on comes into view. -->
-              <TodoQuestionBadge :questions="waitingQuestions" @press="showQuestion" />
-            </div>
-
-            <!-- A stopped order at the head of its worker's queue, whole: what stopped it, its turn and
-                 why it waits, and how many times it failed. The card in the queue says the turn alone. -->
-            <dl v-if="openedStop !== null" class="flex flex-col gap-1 text-sm">
-              <div v-if="openedStop.reason !== null" class="flex min-w-0 gap-2">
-                <dt class="shrink-0 text-muted">{{ $t("todo.label.stop_reason") }}</dt>
-                <dd class="min-w-0 break-words text-highlighted">{{ openedStop.reason }}</dd>
-              </div>
-              <div class="flex min-w-0 gap-2">
-                <dt class="shrink-0 text-muted">{{ openedStop.turn }}</dt>
-                <dd class="min-w-0 break-words text-highlighted">{{ openedStop.why }}</dd>
-              </div>
-            </dl>
-            <p v-if="openedStop !== null && openedStop.failures > 0" class="text-sm text-warning tabular-nums">
-              {{ $t("todo.label.stop_failures", { n: countText(openedStop.failures) }) }}
-            </p>
-
-            <TodoFormBox v-if="openedItem !== null && !twoColumns" :cells="approvalLine" />
+        <!-- The document's head (docs/web.md, the TODO modal), in rows: the close mark on a row of its own at the top, the
+             create button before it; the number and the title; the state on a line of its own; and last the run log at
+             the left and the form block at the right, the approval line's box and the assignment's side by side. Where
+             the dialog is too narrow for the last row's boxes side by side, the run log and the approval box stand one
+             over the other, and the assignment heads the manage tab. -->
+        <div class="flex flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
+          <!-- The close mark comes first among what can be focused, so the dialog opens with the focus on it rather than
+               on a field of the box. The dialog's one add, a new item raised out of the unfinished note, belongs to this
+               row and stands before it at the row's own button size (docs/web.md, the add that belongs to a row). -->
+          <div class="flex items-center justify-end gap-2">
+            <UTheme v-if="openedItem !== null && openedItem.unfinished !== null" :props="ROW_BUTTONS">
+              <CreateButton contained :label="$t('todo.action.create_item')" @click="startRaise(openedItem.id)" />
+            </UTheme>
+            <UTooltip :text="$t('common.action.close')">
+              <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('common.action.close')" data-item-close @click="void closeGuard.leave()" />
+            </UTooltip>
           </div>
 
-          <!-- The close mark stands at the box's top right, the create button before it, centred on the box's first row: they
-               stand in a row as tall as that one, under an edge as thick as the box's. It comes first among what can be focused, so the
-               dialog opens with the focus on it rather than on a field of the box. -->
-          <div v-if="openedItem !== null && twoColumns" class="flex min-w-0 items-start gap-2 px-4 py-3">
-            <span class="order-last box-content flex h-8 items-center gap-2 border-t border-transparent">
-              <UTheme v-if="openedItem.unfinished !== null" :props="ROW_BUTTONS">
-                <CreateButton contained :label="$t('todo.action.create_item')" @click="startRaise(openedItem.id)" />
-              </UTheme>
-              <UTooltip :text="$t('common.action.close')">
-                <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('common.action.close')" data-item-close @click="void closeGuard.leave()" />
-              </UTooltip>
-            </span>
-            <TodoFormBox class="min-w-0 flex-1" :cells="approvalLine">
-              <TodoAssignFields v-bind="assignment" shape="cells" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
+          <div class="flex min-w-0 items-baseline gap-2">
+            <span class="shrink-0 text-sm tabular-nums text-muted">#{{ openedItem?.id }}</span>
+            <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted" data-item-title>{{ openedItem?.title }}</h2>
+          </div>
+
+          <div v-if="openedItem !== null" class="flex flex-wrap items-center gap-2 text-sm" data-item-state>
+            <!-- A running item's state is pressed for its job's log, as the line's job log entry is (docs/web.md, the TODO
+                 panel): a chip like the state it stands for, among the chips beside it. -->
+            <UTooltip v-if="openedItem.running" :text="$t('todo.action.job_log')">
+              <ChipButton
+                :color="stateColour(openedItem)"
+                :icon="stateIcon(openedItem)"
+                :ui="{ leadingIcon: stateIconClass(openedItem) }"
+                :label="stateLabel($t, openedItem)"
+                data-item-state-log
+                @click="emit('log', openedItem)"
+              />
+            </UTooltip>
+            <UBadge v-else :color="stateColour(openedItem)" variant="subtle" size="sm" :icon="stateIcon(openedItem)" :ui="{ leadingIcon: stateIconClass(openedItem) }">
+              {{ stateLabel($t, openedItem) }}
+            </UBadge>
+
+            <!-- Its job waits on the owner's answer: pressed, the card it is answered on comes into view. -->
+            <TodoQuestionBadge :questions="waitingQuestions" @press="showQuestion" />
+          </div>
+
+          <!-- A stopped order at the head of its worker's queue, whole: what stopped it, its turn and
+               why it waits, and how many times it failed. The card in the queue says the turn alone. -->
+          <dl v-if="openedStop !== null" class="flex flex-col gap-1 text-sm">
+            <div v-if="openedStop.reason !== null" class="flex min-w-0 gap-2">
+              <dt class="shrink-0 text-muted">{{ $t("todo.label.stop_reason") }}</dt>
+              <dd class="min-w-0 break-words text-highlighted">{{ openedStop.reason }}</dd>
+            </div>
+            <div class="flex min-w-0 gap-2">
+              <dt class="shrink-0 text-muted">{{ openedStop.turn }}</dt>
+              <dd class="min-w-0 break-words text-highlighted">{{ openedStop.why }}</dd>
+            </div>
+          </dl>
+          <p v-if="openedStop !== null && openedStop.failures > 0" class="text-sm text-warning tabular-nums">
+            {{ $t("todo.label.stop_failures", { n: countText(openedStop.failures) }) }}
+          </p>
+
+          <div class="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-start">
+            <!-- How long it took, across every run, the phases it was divided into and what
+                 the run went to inside them — or which run is going, or that none has. -->
+            <div v-if="openedItem !== null" class="min-w-0 flex-1 rounded-lg border border-default p-3" data-item-run-log>
+              <p class="text-sm font-medium text-muted">{{ $t("todo.title.run_log") }}</p>
+              <p v-if="jobRecordLine($t, ranItem ?? openedItem) !== null" class="mt-1 text-sm text-muted">{{ jobRecordLine($t, ranItem ?? openedItem) }}</p>
+              <ItemRunFigures :job="lastJob" :running="openedItem.running" />
+              <TodoTime :item="ranItem ?? openedItem" />
+            </div>
+
+            <TodoFormBox v-if="openedItem !== null" class="min-w-0 lg:flex-[2]" :cells="approvalLine">
+              <template v-if="twoColumns" #default>
+                <TodoAssignFields v-bind="assignment" shape="cells" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
+              </template>
             </TodoFormBox>
+          </div>
+          <!-- The approval line stands on what was read; where the approvals could not be read it says so here. -->
+          <div v-if="openedItem !== null && approvalsFailure !== null" class="flex flex-wrap items-center justify-end gap-2 text-sm">
+            <p class="text-error">{{ approvalsFailure }}</p>
+            <UButton size="sm" color="neutral" variant="subtle" @click="loadApprovals(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
           </div>
         </div>
 
@@ -299,31 +299,13 @@
                 </div>
               </section>
 
-              <!-- How the item's work was examined: every entry of its review in the order it was written, each whole,
-                   a rejection in the warning colour so its reasons read apart from the rest. -->
-              <section v-else-if="shownLeft === 'review'" class="flex min-w-0 flex-col gap-3" :aria-label="$t('todo.label.review_turns')">
-                <article
-                  v-for="entry in reviews"
-                  :key="entry.id"
-                  class="rounded-md border p-3"
-                  :class="entry.kind === 'rejection' ? 'border-warning/30 bg-warning/5' : entry.kind === 'accepted' ? 'border-success/30 bg-success/5' : 'border-default bg-elevated/40'"
-                  data-review
-                  :data-review-kind="entry.kind"
-                >
-                  <p class="flex flex-wrap items-center gap-x-2 text-sm">
-                    <span class="font-medium" :class="entry.kind === 'rejection' ? 'text-warning' : entry.kind === 'accepted' ? 'text-success' : 'text-highlighted'">{{ $t(REVIEW_KIND_LABELS[entry.kind]) }}</span>
-                    <span class="text-muted">{{ entry.stage === null ? $t("todo.label.review_final", { round: entry.round }) : $t("todo.label.review_stage", { stage: entry.stage, round: entry.round }) }}</span>
-                    <span v-if="entry.check !== null" class="text-muted">{{ reviewCheckLabel($t, entry.check) }}</span>
-                    <span class="text-muted tabular-nums">{{ formatStamp(entry.at) }}</span>
-                    <span v-if="entry.actor !== ''" class="break-all text-muted">{{ entry.actor }}</span>
-                  </p>
-                  <TranslatedText :text="entry.body" class="mt-1" />
-                </article>
-              </section>
+              <!-- What became of the item and how its work was examined (docs/web.md, the progress tab): its work's steps
+                   first, the question its job waits on, the merge, what its questions became, and then every entry of
+                   its review, the newest first, each whole, a rejection in the warning colour so its reasons
+                   read apart from the rest. -->
+              <section v-else-if="shownLeft === 'progress'" class="flex min-w-0 flex-col gap-3" :aria-label="$t('todo.label.progress')">
+                  <WorkOrderPanel part="steps" :todo-id="openedItem.id" :title="openedItem.title" :instruction="openedItem.instruction" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" :plan="itemRuns?.plan ?? []" />
 
-              <!-- What became of the item: its run record and its last job, the co-worker list, what its work asked and
-                   the approval record. While a job runs, its figures move as they happen. -->
-              <section v-else-if="shownLeft === 'status'" class="flex min-w-0 flex-col gap-2" :aria-label="$t('todo.label.field_state')">
                   <!-- The question its job waits on the owner's answer to, first of what the tab reads and answered
                        here (docs/web.md, 「A job standing on a question says so where the owner looks」): the same card the
                        questions window stands, so there is one card to answer with. The chip that asks for it brings it
@@ -363,17 +345,6 @@
                     </ul>
                   </div>
 
-                  <!-- How long it took, across every run, the phases it was divided into and what
-                       the run went to inside them — or which run is going, or that none has. -->
-                  <div class="rounded-lg border border-default p-3">
-                    <p class="text-sm font-medium text-muted">{{ $t("todo.title.run_log") }}</p>
-                    <p v-if="jobRecordLine($t, ranItem ?? openedItem) !== null" class="mt-1 text-sm text-muted">{{ jobRecordLine($t, ranItem ?? openedItem) }}</p>
-                    <ItemRunFigures :job="lastJob" :running="openedItem.running" />
-                    <TodoTime :item="ranItem ?? openedItem" />
-                  </div>
-
-                  <WorkOrderPanel part="steps" :todo-id="openedItem.id" :title="openedItem.title" :instruction="openedItem.instruction" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" :plan="itemRuns?.plan ?? []" />
-
                   <!-- What each of the item's questions became once it is settled, in the words it was settled on. -->
                   <div v-for="card in settledQuestionsOf(openedItem.id)" :key="card.id" class="rounded-md border p-3" :class="questionTone(card)">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -391,33 +362,23 @@
                     <UButton class="self-end" size="sm" color="neutral" variant="subtle" :loading="settledLoading" @click="loadSettled(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
                   </div>
 
-                  <!-- Every time the approval was given or taken back, newest first: whose hand,
-                       which road and when, so a request found waiting on him again says who put it
-                       there. -->
-                  <div class="flex flex-col gap-2 rounded-lg border border-default p-3">
-                    <p class="text-sm font-medium text-muted">{{ $t("todo.title.approvals") }}</p>
-                    <ContentSkeleton
-                      v-if="approvalsLoading && approvals.length === 0"
-                      :rows="2"
-                      listClass="flex flex-col gap-2"
-                      :label="$t('todo.status.approvals_loading')"
-                    >
-                      <SkeletonLine width="w-3/5" />
-                    </ContentSkeleton>
-                    <template v-else-if="approvalsFailure !== null">
-                      <p class="text-sm text-error">{{ approvalsFailure }}</p>
-                      <UButton class="self-end" size="sm" color="neutral" variant="subtle" @click="loadApprovals(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
-                    </template>
-                    <p v-else-if="approvals.length === 0" class="text-sm text-muted">{{ $t("todo.status.no_approvals") }}</p>
-                    <ul v-else class="flex flex-col gap-2">
-                      <li v-for="change in approvals" :key="change.id" class="flex min-w-0 items-start gap-x-2 text-sm">
-                        <UIcon :name="approvalChangeIcon(change)" class="mt-0.5 size-4 shrink-0" :class="change.kind === 'approval' ? 'text-muted' : 'badge-ink text-info'" />
-                        <span class="min-w-0 flex-1 break-words" :class="change.kind === 'approval' ? 'text-highlighted' : 'badge-ink text-info'" :data-approval-kind="change.kind">{{ approvalChangeLine($t, change) }}</span>
-                        <span class="shrink-0 text-muted tabular-nums">{{ formatStamp(change.at) }}</span>
-                      </li>
-                    </ul>
-                  </div>
-
+                <article
+                  v-for="entry in newestReviews"
+                  :key="entry.id"
+                  class="rounded-md border p-3"
+                  :class="entry.kind === 'rejection' ? 'border-warning/30 bg-warning/5' : entry.kind === 'accepted' ? 'border-success/30 bg-success/5' : 'border-default bg-elevated/40'"
+                  data-review
+                  :data-review-kind="entry.kind"
+                >
+                  <p class="flex flex-wrap items-center gap-x-2 text-sm">
+                    <span class="font-medium" :class="entry.kind === 'rejection' ? 'text-warning' : entry.kind === 'accepted' ? 'text-success' : 'text-highlighted'">{{ $t(REVIEW_KIND_LABELS[entry.kind]) }}</span>
+                    <span class="text-muted">{{ entry.stage === null ? $t("todo.label.review_final", { round: entry.round }) : $t("todo.label.review_stage", { stage: entry.stage, round: entry.round }) }}</span>
+                    <span v-if="entry.check !== null" class="text-muted">{{ reviewCheckLabel($t, entry.check) }}</span>
+                    <span class="text-muted tabular-nums">{{ formatStamp(entry.at) }}</span>
+                    <span v-if="entry.actor !== ''" class="break-all text-muted">{{ entry.actor }}</span>
+                  </p>
+                  <TranslatedText :text="entry.body" class="mt-1" />
+                </article>
               </section>
 
               <section v-else-if="shownLeft === 'conversation'" class="flex min-w-0 flex-col gap-2" :aria-label="$t('todo.label.conversation')">
@@ -577,7 +538,7 @@
               size="sm"
               :class="['h-10 shrink-0 px-2', TAB_ROW_LINE]"
               :ui="TAB_ROW_UI"
-              :aria-label="$t('todo.aria.item_manage')"
+              :aria-label="$t('todo.aria.item_control')"
             />
 
             <!-- The talk scrolls its own turns above the box it is typed into, so its column does not
@@ -932,9 +893,7 @@ import { countText } from "~/domain/numbers";
 import { questionsOfTodo } from "~/domain/questions";
 import { formatStamp } from "bmo-ui/app/domain/time";
 import {
-  approvalChangeIcon,
   approvalCells,
-  approvalChangeLine,
   REPORT_KIND_LABELS,
   REVIEW_KIND_LABELS,
   reviewCheckLabel,
@@ -1174,36 +1133,36 @@ const shownReports = computed<TodoReport[]>(() => {
 // The result tab is there only on an item that carries a report or an outstanding note, and it
 // stands first, because on an item that has ended that is what he opens it to read.
 const RESULT_TAB = { value: "result", label: t("todo.label.result"), icon: "i-material-symbols-task-alt" };
-// The review tab is there only on an item whose review holds an entry, right after the result, its label carrying how
-// many times the work was sent back.
-const reviewTab = computed(() => {
+// The progress tab always stands, right after the result, its label carrying how many times the work was sent back.
+const progressTab = computed(() => {
   const sent = openedItem.value?.rejections ?? 0;
-  const label = sent > 0 ? `${t("todo.label.review_turns")} · ${t("todo.label.rejections", { n: sent })}` : t("todo.label.review_turns");
+  const label = sent > 0 ? `${t("todo.label.progress")} · ${t("todo.label.rejections", { n: sent })}` : t("todo.label.progress");
 
-  return { value: "review", label, icon: "i-material-symbols-fact-check-outline" };
+  return { value: "progress", label, icon: "i-material-symbols-fact-check-outline" };
 });
 // The open item's review as this dialog last read it, by the item it was read for.
 const readReviews = ref<{ id: number; reviews: TodoReview[] } | null>(null);
 const reviews = computed<TodoReview[]>(() => (readReviews.value !== null && readReviews.value.id === openedItem.value?.id ? readReviews.value.reviews : []));
+// The tab reads them newest first.
+const newestReviews = computed(() => [...reviews.value].reverse());
 const BODY_TABS = [
-  { value: "status", label: t("todo.label.field_state"), icon: "i-material-symbols-monitoring" },
   { value: "order", label: t("todo.label.field_instruction"), icon: "i-material-symbols-assignment-outline" },
   { value: "conversation", label: t("todo.label.request_text"), icon: "i-material-symbols-forum-outline" }
 ];
 const RIGHT_TABS = [
   { value: "talk", label: t("todo.label.discussion"), icon: "i-material-symbols-chat-outline" },
-  { value: "manage", label: t("todo.label.manage"), icon: "i-material-symbols-settings-outline" }
+  { value: "control", label: t("todo.label.control"), icon: "i-material-symbols-settings-outline" }
 ];
 const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));
-const leftTabs = computed(() => [...(hasResult.value ? [RESULT_TAB] : []), ...(reviews.value.length > 0 ? [reviewTab.value] : []), ...BODY_TABS]);
+const leftTabs = computed(() => [...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS]);
 // The one row of a narrow dialog carries the names alone: six tabs with their icons are wider than
 // a phone, and a row that scrolls sideways hides the last of them.
 const detailTabs = computed(() => [...leftTabs.value, ...RIGHT_TABS].map(({ value, label }) => ({ value, label })));
 
 const twoColumns = useNarrow("(min-width: 1024px)");
-const leftTab = ref("status");
+const leftTab = ref("progress");
 const rightTab = ref("talk");
-const singleTab = ref("status");
+const singleTab = ref("progress");
 // Every item opens on its first tab: the result where it has one, its state otherwise, and the talk on the right. It
 // is chosen when an item is opened and not as it changes, so an item that ends while it is being read keeps the tab
 // he is on; one whose result goes away while it stands on it falls back to its state rather than to a tab that is no
@@ -1221,7 +1180,7 @@ watch(
     if (id !== null && id !== tabsChosenFor) {
       tabsChosenFor = id;
       const reported = props.item !== null && (props.item.reports.length > 0 || props.item.unfinished !== null);
-      const first = reported && !seekingQuestion ? "result" : "status";
+      const first = reported && !seekingQuestion ? "result" : "progress";
       leftTab.value = first;
       singleTab.value = first;
       rightTab.value = "talk";
@@ -1233,8 +1192,8 @@ watch(
   () => hasResult.value,
   (has) => {
     if (!has) {
-      leftTab.value = leftTab.value === "result" ? "status" : leftTab.value;
-      singleTab.value = singleTab.value === "result" ? "status" : singleTab.value;
+      leftTab.value = leftTab.value === "result" ? "progress" : leftTab.value;
+      singleTab.value = singleTab.value === "result" ? "progress" : singleTab.value;
     }
   }
 );
@@ -1254,8 +1213,8 @@ const questionPlace = ref<HTMLElement | null>(null);
 // as it opens.
 function showQuestion(): void {
   seekingQuestion = true;
-  leftTab.value = "status";
-  singleTab.value = "status";
+  leftTab.value = "progress";
+  singleTab.value = "progress";
   void nextTick(() => reveal(questionPlace.value));
 }
 
@@ -1562,8 +1521,8 @@ async function loadReports(id: number, quiet = false): Promise<void> {
       readReports.value = { id, reports: answer };
 
       if (!quiet && !before && hasResult.value) {
-        leftTab.value = leftTab.value === "status" ? "result" : leftTab.value;
-        singleTab.value = singleTab.value === "status" ? "result" : singleTab.value;
+        leftTab.value = leftTab.value === "progress" ? "result" : leftTab.value;
+        singleTab.value = singleTab.value === "progress" ? "result" : singleTab.value;
       }
     }
   } catch {

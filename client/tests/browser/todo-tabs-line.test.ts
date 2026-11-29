@@ -5,13 +5,13 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { TodoBoard, TodoItem, TodoReview } from "../../apps/web/shared/types";
+import type { TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/types";
 
-// The active line of the TODO modal's tab rows under the chosen tab once the item's review is read after the modal
-// opened (docs/web.md, 「A row of the component library's tabs keeps its whole height」): the modal opens on the state
-// tab, its review tab then comes in front of it, and every tab row the modal stands with draws its line under the tab
-// it has chosen, at a desktop's width and in a phone's drawer. The review is held back until the modal stands drawn,
-// so the tab comes only after the rows have measured their line once.
+// The active line of the TODO modal's tab rows under the chosen tab once the item's reports are read after the modal
+// opened (docs/web.md, 「A row of the component library's tabs keeps its whole height」): the modal opens on the
+// progress tab, its result tab then comes in front of it and is chosen, and every tab row the modal stands with draws
+// its line under the tab it has chosen, at a desktop's width and in a phone's drawer. The reports are held back until
+// the modal stands drawn, so the tab comes only after the rows have measured their line once.
 // It drives the console tests/support/browser-console.ts stands up, serving what each place reads through the page's
 // own routes; the suite stands up no console, so there it skips.
 
@@ -27,10 +27,7 @@ const WIDTHS = [
 const SUBPIXEL = 0.5;
 const TITLE = "item-title of a fairly ordinary length";
 
-const REVIEWS: TodoReview[] = [
-  { id: 1, kind: "opened", stage: 1, round: 1, body: "Stage one opened.", actor: "agent-a", check: null, at: NOW - 3_000 },
-  { id: 2, kind: "rejection", stage: 1, round: 1, body: "Sent back.", actor: "agent-a", check: null, at: NOW - 2_000 }
-];
+const REPORTS: TodoReport[] = [{ id: 1, kind: "progress", body: "Half of it is done.", actor: "worker-b", at: NOW - 2_000 }];
 
 function item(): TodoItem {
   return { dropReason: null,
@@ -60,8 +57,8 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// A console whose board holds the one item, its review answered only once `release` is called.
-async function consoleWithHeldReview(viewport: (typeof WIDTHS)[number]): Promise<{ context: BrowserContext; release: () => void }> {
+// A console whose board holds the one item, its reports answered only once `release` is called.
+async function consoleWithHeldReports(viewport: (typeof WIDTHS)[number]): Promise<{ context: BrowserContext; release: () => void }> {
   const context = await browser!.newContext({ viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.phone, hasTouch: viewport.phone, serviceWorkers: "block" });
   const at = cookie.indexOf("=");
   let release = (): void => undefined;
@@ -76,11 +73,11 @@ async function consoleWithHeldReview(viewport: (typeof WIDTHS)[number]): Promise
     await route.fulfill({ json: { ...board, queue: [item()] } });
   });
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/reviews$`), async (route) => {
+  await context.route(new RegExp(`/api/todos/${ITEM}/reports$`), async (route) => {
     await released;
-    await route.fulfill({ json: REVIEWS });
+    await route.fulfill({ json: REPORTS });
   });
-  await context.route(new RegExp(`/api/todos/${ITEM}/(notes|reports|approvals)$`), (route) => route.fulfill({ json: [] }));
+  await context.route(new RegExp(`/api/todos/${ITEM}/(notes|reviews|approvals)$`), (route) => route.fulfill({ json: [] }));
   await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
   await context.route(new RegExp(`/api/todos/${ITEM}/work-order$`), (route) => route.fulfill({ json: null }));
 
@@ -139,10 +136,10 @@ function expectUnderChosen(rows: Row[]): void {
   }
 }
 
-describe.skipIf(!origin || !touchReady())("the TODO modal's active tab line when its review comes in after it opened", () => {
+describe.skipIf(!origin || !touchReady())("the TODO modal's active tab line when its reports come in after it opened", () => {
   for (const viewport of WIDTHS) {
     test(`every tab row's line stays under its chosen tab, ${viewport.width}px wide`, async () => {
-      const { context, release } = await consoleWithHeldReview(viewport);
+      const { context, release } = await consoleWithHeldReports(viewport);
 
       try {
         const page = await context.newPage();
@@ -151,19 +148,19 @@ describe.skipIf(!origin || !touchReady())("the TODO modal's active tab line when
 
         const dialog = page.getByRole("dialog").filter({ hasText: TITLE }).last();
 
-        await dialog.getByRole("tab", { name: wording("todo.label.field_state") }).waitFor({ timeout: 30_000 });
+        await dialog.getByRole("tab", { name: wording("todo.label.progress"), selected: true }).first().waitFor({ timeout: 30_000 });
 
         const before = await tabRows(page);
 
         expectUnderChosen(before);
 
         release();
-        await dialog.getByRole("tab", { name: wording("todo.label.review_turns") }).waitFor({ timeout: 30_000 });
+        await dialog.getByRole("tab", { name: wording("todo.label.result"), selected: true }).first().waitFor({ timeout: 30_000 });
 
         const after = await tabRows(page);
-        const moved = after.find((row) => before.some((one) => one.label === row.label && one.chosen.left !== row.chosen.left));
+        const moved = after.find((row) => before.some((one) => one.label === row.label && (one.chosen.left !== row.chosen.left || one.chosen.width !== row.chosen.width)));
 
-        // The review tab came in front of the chosen one and moved it.
+        // The result tab came in front of the progress tab and was chosen, a tab of another width in that place.
         expect(moved).toBeDefined();
         expectUnderChosen(after);
       } finally {

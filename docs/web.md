@@ -2179,7 +2179,7 @@ Four groups.
 ### The progress stepper
 
 - **Work that goes forward in stages reads as one vertical stepper wherever it stands,** Nuxt UI's `UStepper`
-  standing upright, drawn by one component: a TODO item's work order on the 상태 tab of its modal, and a worker
+  standing upright, drawn by one component: a TODO item's work order on the 진행 tab of its modal, and a worker
   session's screen, only where the job that session holds is a co-work item or the worker laid out a plan of
   stages. A plan is the newest call of the session's plan tool that its log holds: a call whose arguments carry a
   list of steps, each with its words and its status (Claude Code's `todos`, Codex's `plan`), read by that shape
@@ -6985,33 +6985,33 @@ Four bounds keep it from growing forever.
     and the lift that follows a hold does not open the line as well.
 - **The modal is built as an approval document to read one item.** The list line's shape is not carried over — a line
   shape fitted to a narrow column only lines up cell by cell in a wide place. The body is the document's content and
-  takes the dialog's height; what heads it takes no more than the title's lines and the form block beside them.
-  - **The head is the document's head:** the number and the title, uncut, at the title's size, and under it, on a
-    line of its own, the item's state. No chip or mark stands beside the title. On an item carrying an
-    unfinished-item, **항목 만들기** stands just before the close mark on its line (the dialog's contained create
-    button, 「An add that belongs to a row stays in that row at every width」).
-  - **The form block stands at the head's top right,** where an approval form puts its approval box: one bordered
-    box (`data-item-form`). Its first row is the approval line, three cells **요청**, **추천** and **결재**, each its
+  takes the dialog's height; what heads it takes no more than its rows below.
+  - **The head is the document's head, in rows:** at its top a row of its own holding the close mark at the right,
+    and on an item carrying an unfinished-item **항목 만들기** just before it (the dialog's contained create button,
+    「An add that belongs to a row stays in that row at every width」); under it the number and the title, uncut, at
+    the title's size, with nothing beside them; under that, on a line of its own, the item's state; and last the
+    row of the **실행 기록** and the form block. No chip or mark stands beside the title.
+  - **The 실행 기록 stands on the head's last row, at its left** (`data-item-run-log`), in a bordered box: which run
+    is going or that none has, and the item's last job and its time, as 「실행 기록」 below gives them.
+  - **The form block stands on that row at the right,** where an approval form puts its approval box
+    (`data-item-form`): two bordered boxes side by side, the approval line's on the left (`data-item-approvals`) and
+    the assignment's on the right. The approval line is three cells **요청**, **추천** and **결재**, each its
     name over who gave it and when (month, day and clock): 요청 the person and room that asked and when the item was
     filed; 추천 the chat agent's latest recommendation, in its own colour so it is never read as an approval; 결재 the
     latest approval, or where none was given 결재 대기, the item's state in its own words, in the warning colour, or
     결재 없이 열림 for an item its labels opened unattended. A cell with nothing to name stands 없음, and while the
-    approvals are read the cells waiting on them stand as bars. Under that row stand the item's assignment as form
+    approvals are read the cells waiting on them stand as bars. The assignment box holds the item's assignment as form
     cells, each name in a tinted cell beside its value, two to a row: 에이전트 and 저장소, then 모델 and, while the item
     is unfinished, 우선순위. 모델 stands 미지정 where no road is named yet, as 에이전트 does. On an unfinished item the
     agent and the worker are changed right there, the worker's repository path in the shared tooltip of its cell, a
     finger resting on the cell to read it; on a finished item they are read. A long name wraps in its cell, the
-    row growing with it, and is never cut. The close mark, and 항목 만들기 before it, stand at the box's top right,
-    centred on its first row.
-  - **The head is two columns where the body is,** the title's on the left and the box's on the right, wide enough
-    for two of its fields side by side; it draws no line between them, the box being bordered itself. The head is
-    only as tall as the taller of the two, so both tab rows start on one line right under it.
-  - **Where the dialog is too narrow for two columns,** the head is one column: the title's line ends in the close
-    mark, the state under it and the box under that with its approval line alone. The assignment stands at the top of
-    관리 as a name and value list (「Name and value lists」), the worker's repository path under its cell, so a
+    row growing with it, and is never cut.
+  - **Where the dialog is too narrow for the last row's three boxes side by side,** the 실행 기록 stands under the
+    state and the approval box under it, alone. The assignment stands at the top of
+    제어 as a name and value list (「Name and value lists」), the worker's repository path under its cell, so a
     phone's sheet keeps its height for the content rather than for rows of names.
-  - **The body is two sets of tabs**, in one order across both: 결과 (only where there is one), 보고 턴
-  (only where there is one), 상태, 지시 and 요청 원문 on the left, 의논 and 관리 on the right.
+  - **The body is two sets of tabs**, in one order across both: 결과 (only where there is one), 진행,
+  지시 and 요청 원문 on the left, 의논 and 제어 on the right.
   - **Left: 결과, 상태, 지시 and 요청 원문** — how the item ended, what became of it and what it says.
     - **결과** stands only on an item that carries a report or unfinished-items, and it is the first tab of
       the row. It holds every report bmo-job keeps of the item (bmo-job's `docs/api.md`, 「Reports」) — the closing
@@ -7027,8 +7027,9 @@ Four bounds keep it from growing forever.
       on another tab is written blind. That press brings 결과 forward, wherever the reader stood, with the form
       open under the note and its title box holding the typing; the cell stands no button of its own for it. A resolved note carries
       when it was resolved and why under a line in the same cell, not in a cell of its own.
-    - **보고 턴** stands only on an item whose review holds an entry, right after 결과, its label carrying the same
-      badge of times sent back as the line. It holds every entry of the item's review in the order it was written
+    - **진행** always stands, right after 결과, its label carrying the same badge of times sent back as the line. It
+      holds, in this order, the item's **작업 단계**, the question its job waits on, the 병합 card, what each of its
+      questions became, and every entry of the item's 보고 턴, the newest first
       (bmo-job's `docs/api.md`, 「Reviews」): the worker's 보고, the chat agent's 질의 and the worker's 답변, 반려
       with its reason, 통과 with the check it passed, 오너 보고 and 오너 결정, 수락 and 검수 시작, each headed by its
       kind, its stage (or 최종 보고 for the work whole) and round, who wrote it and when, and its words at their whole
@@ -7046,11 +7047,9 @@ Four bounds keep it from growing forever.
       tab is the one scroll. The owner's approval comment stands at the end of this group, and after it **추가 지시**, the
       words added to the item, each with who said it and when, a 지우기 that takes one back, and the box 지시 사항 that
       adds one: what the chat agent reads and organizes, which no worker reads (bmo-job's `docs/todo.md`, 「Added words」).
-    - **상태** stands the **실행 기록**, then the **작업 단계**, then what a job asked, then the **결재 기록**:
-      every approval the item carries, newest first, each with the caller whose token gave it and when, and its kind
-      (bmo-job's `docs/api.md`, 「Items」): a **결재**, an approver's, which is what lets the item's work begin, or a
-      **추천**, the chat agent's word for it, which moves nothing and stands apart in its own colour so it is never
-      read as the owner's. An approval taken back is gone from the item and from the record. The 실행 기록 always stands, saying which run is going if a job runs and that there is none yet if no job
+    - **진행** keeps no list of approvals: the head's approval
+      line already names the latest 결재 and 추천 (bmo-job's `docs/api.md`, 「Items」), and where the approvals cannot
+      be read that line says so with 새로고침 under the approval box. The head's 실행 기록 always stands, saying which run is going if a job runs and that there is none yet if no job
       has run — an empty place saying nothing would leave the reader unable to tell no record from unread.
       Under that line stands the item's last job, whether it runs or has ended: its time (실행 중 ticking, or how long
       it took), its tool calls and the tokens it wrote, counted as a worker's job line counts them (「Agent
@@ -7114,12 +7113,12 @@ Four bounds keep it from growing forever.
     - **What did not come says so,** on the same line with **다시 요청** at its right end, the original standing: a translator that
       refused or failed, or one still too busy after its waits. A reading the translator could not render every part
       of says that some parts stand in the original.
-  - **Right: 의논 and 관리** — the talk about the item and what the owner does to it.
+  - **Right: 의논 and 제어** — the talk about the item and what the owner does to it.
     - **의논** is the place for a talk with the chat agent about the item (「Talking about an item」 below). The talk takes the tab's
       whole height and the words box, the room's own box, attaches to the tab's bottom edge — with no turns yet, while they load
       and when they fail alike, the empty place above it takes the height; the talk drops to its end when a new word comes. The
       turns scroll on their own, and the column around them does not scroll.
-    - **관리** is approval/order/hold/stop/notices/discard. On an approval-awaiting line their first act is approve or discard, so those
+    - **제어** is approval/order/hold/stop/notices/discard. On an approval-awaiting line their first act is approve or discard, so those
       buttons are at the top, under the item's assignment alone where the dialog is too narrow for two columns and the
       form block carries only its approval line. It carries nothing about an unfinished-item, which is written about where it is read. A
       merged line says which item carries it, and a finished line says in one line that nothing is left to do here.
@@ -7131,9 +7130,9 @@ Four bounds keep it from growing forever.
       Every button of a group stands at that group's right, and a box of words has its button on
       the row under it. The lines between the parts of a group reach the group's own border.
   - Where the modal is too narrow for two columns the two sets stand as one row of tabs over one scroll, in the same
-    order: 결과, 상태, 지시, 요청 원문, 의논, 관리. That row carries the tab names without their icons, so all six fit a
+    order: 결과, 진행, 지시, 요청 원문, 의논, 제어. That row carries the tab names without their icons, so all six fit a
     phone's width rather than scrolling the last of them out of sight.
-  - Opening an item selects **결과** where it stands and **상태** otherwise, in the left column and in the single row
+  - Opening an item selects **결과** where it stands and **진행** otherwise, in the left column and in the single row
     alike, and the right column opens on **의논**. The choice is made each time an item is opened, the item just
     closed opened again among them, and never while it stands open: an item that reaches its end while open, or
     that a re-read of the board hands back after a moment of none, keeps the tab being read.
@@ -7321,10 +7320,10 @@ Four bounds keep it from growing forever.
     are held — unseen and gone differ.
   - **병합됨** — items merged into another unfinished item (bmo-job's `docs/todo.md`, 「The merge」). Like the hold group it is
     unseen when viewing all, and stands under its own chip and in a search; its tab's badge counts it apart from 보류. A line
-    wears **#N에 병합됨** with a merge mark. The opened item's 상태 tab stands a 병합 card: on a merged item the item it
+    wears **#N에 병합됨** with a merge mark. The opened item's 진행 tab stands a 병합 card: on a merged item the item it
     went to, on the carrying item the items merged into it with 완료 or 병합됨 each, and every number opens that item —
     one further back than the finished page in hand is read on its own, so the link never lands on nothing. Nothing acts on
-    a merged item: the 관리 tab says only which item carries it, and no words are added to it. Once the carrying item is
+    a merged item: the 제어 tab says only which item carries it, and no words are added to it. Once the carrying item is
     finished, the merged ones are finished with it and stand among the 완료 with a **#N에 병합** line.
   - **버림** — items the owner or a supervisor discarded: finished without being done, so they never stand among the
     완료. Like the hold group it is unseen when viewing all, and stands under its own chip and in a search, newest first
@@ -7519,12 +7518,12 @@ Four bounds keep it from growing forever.
   questions is put to a person and not yet settled, open or stopped, is waiting on his answer, and says so with one
   chip in the warning colour, 답변 대기: on its row in the TODO panel, in the row's chips beside its state and never on
   the title's line, and in the opened item, in its state line beside its state. So a question is seen without opening
-  anything. The chip is pressed: from the row it opens the item, and from either it stands the item's 상태 tab with
+  anything. The chip is pressed: from the row it opens the item, and from either it stands the item's 진행 tab with
   the question's card scrolled into view, which is where he answers it. The chip reads the console's one reading of
   the questions (「A question the supervisor holds is not his yet」), so it comes the moment the supervisor puts a
   question to him and leaves the moment the question is settled, taken back or let go, on bmo-job's notice that a
   question or a reply moved; a question that arrived while he was away stands the same, read as the panel opens. The
-  item's modal stands the same card the questions window stands, 의논 with it, at the top of its 상태 tab — the
+  item's modal stands the same card the questions window stands, 의논 with it, in its 진행 tab — the
   question, the choices and the recommended one, one line why, the time left and the box for an answer the choices do
   not hold. The answering is one card and one press, through the same route a reply from the room takes; a settled
   question stands under it in the words it was settled on, read from bmo-job as the item opens and again when bmo-job
@@ -7639,7 +7638,7 @@ Four bounds keep it from growing forever.
   ever answering. A word sent from its box is refused before anything is written, the pack's 「항목에 대한 대화를 아직 남길 수
   없습니다.」 standing under the box in the error tone, and the words stay in the box to send again; an empty box sends
   nothing, and a word past the talk's length is refused by its own sentence. The chat agent rewrites no item from here, and
-  approval, hold, discard and order stay with their buttons on 관리.
+  approval, hold, discard and order stay with their buttons on 제어.
 - **What can be done with an unfinished-item is right there.** Over an unfinished-item the owner has three acts — mark that unfinished-item
   resolved, stand a new item from it, or leave it. Resolving stands as a button in the unfinished-item cell, and standing a new item is
   **항목 만들기** in the dialog's head, which opens its form in that same cell under the words. Where the note numbers
@@ -7731,7 +7730,7 @@ Four bounds keep it from growing forever.
 - **The bot never assigns a held item.** It drops from the very list the queue reads on choosing the next, not filtered after choosing. Priority is
   untouched so releasing a hold returns it to its original place — one at the front returns to the front. An already-running job a hold does not stop.
   What a hold blocks is being assigned next.
-- **Stopping is the hold that also ends what runs.** While an item is running, or its work order is under way, the 관리 group stands
+- **Stopping is the hold that also ends what runs.** While an item is running, or its work order is under way, the 제어 group stands
   a **중지** row above 보류: a reason box with the button beside it. The reason is required — the button stays disabled until a line is written — since a stop cuts
   work in flight and the reason is what the item carries until it is taken up. Pressing sends the stop through the bot's control API
   (bmo-job's `docs/work-orders.md`, 「the owner stops an item now」): the runs end, finished work stays, and the item is held as **중지**. The item comes back by the
@@ -7750,7 +7749,7 @@ Four bounds keep it from growing forever.
 - **An item's job notices are switched off with a reason, and only with one.** bmo-job keeps the switch and its reason as the item's
   `noticesOff`, and which notices it holds back is the agency's, which sends them (bmo-job's `docs/api.md`, 「Notices switched off」);
   the reason is what the item carries meanwhile.
-  The opened item's 관리 group stands an 알림 row on every item not finished or merged: while notices are on, a box for the 알림 끄기
+  The opened item's 제어 group stands an 알림 row on every item not finished or merged: while notices are on, a box for the 알림 끄기
   사유 with **알림 끄기** beside it, disabled until a line is written, and the console's route refuses a switch-off with none; while they
   are off, the line `{time}부터 알림 꺼짐 · {reason}` with **알림 켜기** beside it, which switches them back on. A refused switch is said
   in the row itself, under its box. Every line whose notices are
@@ -7767,7 +7766,7 @@ Four bounds keep it from growing forever.
 - Pressing a line stands that item's instruction in the modal's 지시 group. An item filed from conversation is four pieces — exchanged conversation,
   what the work is, conclusion, what to do — with the front conversation as the owner's words and the chat agent's answer at intake, the other three written by the chat agent in
   its own words at intake. Each piece its own cell, and every cell stands at its whole length; the tab is the one scroll. A line the chat agent filed by its own judgement stands judgement and source unfinished-items, so not four pieces. What can be done stands in
-  that modal's 관리 group. On an awaiting-approval line, **승인** or **버리기**. On a queue line, **맨 위로**, a move up or down,
+  that modal's 제어 group. On an awaiting-approval line, **승인** or **버리기**. On a queue line, **맨 위로**, a move up or down,
   **맨 아래로** — behind every other line of the queue, the rest keeping their numbers — or editing and saving the
   결재 의견 attached to it. On a completed line only its unfinished-item is acted on. All go through the bot's control API so the bot
   always writes the table, and approval happens only in the owner's place. That intake is not approval, and that a room's chat agent cannot approve, this panel does
@@ -7807,7 +7806,7 @@ Four bounds keep it from growing forever.
   note written after that moment is a new 미결 and stands unresolved. A line raised from the note after that moment
   opens it again, a dropped line aside: the 미결 reads unresolved until that line too is done (「미결 해소」 below).
   The lines raised from a note are the items whose `from-todo` label names its item, read by bmo-job's `label` filter.
-- In the 상태 tab, the **실행 기록** cell stands how long the work took as a bar. What it counts is read from the agency's jobs
+- In the head, the **실행 기록** cell stands how long the work took as a bar. What it counts is read from the agency's jobs
   of the item on its worker (its `GET /jobs`), as the dialog opens, as a job of it starts, every few seconds while it runs,
   and once more when it ends: how many ran it, their time, and of the latest job its
   start and end as its record holds them, its tool calls and tokens as its line counts them, and, from its own lines,

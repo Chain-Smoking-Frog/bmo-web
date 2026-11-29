@@ -1466,7 +1466,7 @@ todo:
     filters_set: "{n} 个筛选"
     item_body: 条目内容
     item_form: 审批栏
-    item_manage: 条目状态与管理
+    item_control: 条目控制
     item_view: 查看条目
     item_worker: 负责此条目的工作器
     item_agent: 负责此条目的智能体
@@ -1479,7 +1479,6 @@ todo:
     work_instruction: 工作指示
     work_purpose: 工作目的
   label:
-    approval_by_person: "{name}"
     approval_given: 审批
     approval_no_caller: 调用者不明
     approval_recommended: 推荐
@@ -1549,7 +1548,7 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "结束 {time}"
     job_started_at: "开始 {time}"
-    manage: 管理
+    control: 控制
     merged_done: "已合并到 {target} 并一同完成"
     merged_done_since: "{since} 已合并到 {target} 并一同完成"
     merged_into: "已合并到 #{id}"
@@ -1608,7 +1607,7 @@ todo:
     review_report: 报告
     review_ruling: 所有者决定
     review_stage: "第 {stage} 阶段 · 第 {round} 轮"
-    review_turns: 报告轮次
+    progress: 进展
     result: 结果
     round_result: "第 {round} 轮结果"
     run: 运行 {run}
@@ -1743,7 +1742,6 @@ todo:
     loading: 正在加载 TODO…
     more_done_loading: 正在加载更多已完成条目…
     next_run_applies: 从下次运行起生效
-    no_approvals: 无审批记录
     no_brief: 尚无整理好的指示 · 首次运行时由聊天智能体编写
     no_coworkers: 无工作阶段
     no_job_yet: 尚无运行过的 Job
@@ -1756,7 +1754,6 @@ todo:
     unreadable: 无法读取
     work_order_loading: 正在加载工作指令单…
   title:
-    approvals: 审批记录
     brief: 整理好的指示
     brief_changes: 聊天智能体修改的内容
     conversation: 往来对话

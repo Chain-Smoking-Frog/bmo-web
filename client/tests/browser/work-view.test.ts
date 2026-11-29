@@ -259,8 +259,8 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
 
         const tabs = (await dialog.getByRole("tab").allInnerTexts()).map((one) => one.trim());
 
-        expect(tabs).toEqual(["todo.label.field_state", "todo.label.field_instruction", "todo.label.request_text", "todo.label.discussion", "todo.label.manage"].map((key) => wording(key)));
-        expect(await dialog.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.field_state"));
+        expect(tabs).toEqual(["todo.label.progress", "todo.label.field_instruction", "todo.label.request_text", "todo.label.discussion", "todo.label.control"].map((key) => wording(key)));
+        expect(await dialog.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.progress"));
 
         await dialog.locator("[data-substage]").nth(1).click();
 

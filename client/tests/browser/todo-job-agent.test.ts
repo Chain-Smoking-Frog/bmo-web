@@ -175,7 +175,7 @@ describe.skipIf(!origin || !touchReady())("a running job's agent on the TODO pan
         const page = await context.newPage();
 
         await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
-        if (width < 1024) await page.getByRole("dialog").getByRole("tab", { name: wording("todo.label.manage"), exact: true }).last().click();
+        if (width < 1024) await page.getByRole("dialog").getByRole("tab", { name: wording("todo.label.control"), exact: true }).last().click();
 
         const locked = page.locator("[data-item-agent-running]:visible").first();
 

@@ -1,9 +1,10 @@
 <template>
   <!-- An item's form block, where an approval form puts its approval box (docs/web.md, the TODO modal's form block):
-       the approval line, each cell its name over who gave it and when, and under it whatever the dialog stands as the
-       document's fields. One box: the cells inside it are parted by lines and a tint, never boxed again. -->
-  <section class="overflow-hidden rounded-lg border border-default text-sm" :aria-label="$t('todo.aria.item_form')" data-item-form>
-    <ol class="grid grid-cols-3 divide-x divide-default" data-item-approvals>
+       two boxes side by side, the approval line's, each cell its name over who gave it and when, and beside it whatever
+       the dialog stands as the document's fields, where it stands any. Inside each box the cells are parted by lines
+       and a tint, never boxed again. -->
+  <section class="flex min-w-0 items-start gap-2 text-sm" :aria-label="$t('todo.aria.item_form')" data-item-form>
+    <ol class="grid min-w-0 grid-cols-3 divide-x divide-default overflow-hidden rounded-lg border border-default" :class="$slots.default ? 'w-64 shrink-0' : 'flex-1'" data-item-approvals>
       <li v-for="cell in props.cells" :key="cell.key" class="flex min-w-0 flex-col" :data-approval-cell="cell.key">
         <span class="flex h-8 items-center justify-center border-b border-default bg-muted text-muted">{{ cell.label }}</span>
         <SkeletonStatus v-if="cell.who === null" as="span" class="flex h-12 items-center justify-center px-2" :label="$t('todo.status.approvals_loading')">
@@ -16,7 +17,9 @@
       </li>
     </ol>
 
-    <slot />
+    <div v-if="$slots.default" class="min-w-0 flex-1 overflow-hidden rounded-lg border border-default">
+      <slot />
+    </div>
   </section>
 </template>
 

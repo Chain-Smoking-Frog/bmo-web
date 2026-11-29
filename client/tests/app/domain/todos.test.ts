@@ -69,8 +69,6 @@ import {
   todoFilters,
   unfinishedLabel,
   unfinishedState,
-  approvalChangeIcon,
-  approvalChangeLine,
   approvalCells,
   instructionParts,
   jobRecordLine,
@@ -816,20 +814,7 @@ describe("what a row's menu offers", () => {
   });
 });
 
-describe("an approval in an item's record", () => {
-  const given = { id: 1, kind: "approval" as const, caller: "tester", at: NOW };
-
-  test("names its kind and the caller whose token gave it", () => {
-    expect(approvalChangeLine(wording, given)).toBe([wording("todo.label.approval_given"), "tester"].join(" · "));
-    expect(approvalChangeLine(wording, { ...given, kind: "recommendation", caller: null })).toBe(
-      [wording("todo.label.approval_recommended"), wording("todo.label.approval_no_caller")].join(" · ")
-    );
-  });
-
-  test("wears a mark of its own for a recommendation", () => {
-    expect(approvalChangeIcon(given)).not.toBe(approvalChangeIcon({ ...given, kind: "recommendation" }));
-  });
-
+describe("an item's approval", () => {
   test("an item only recommended still awaits the owner's approval", () => {
     expect(todoState(item(9, { approved: false, awaitingApproval: true, recommended: true }))).toBe("pending");
   });

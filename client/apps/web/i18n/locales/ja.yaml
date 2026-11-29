@@ -1466,7 +1466,7 @@ todo:
     filters_set: "フィルター {n} 個"
     item_body: 項目の内容
     item_form: 承認欄
-    item_manage: 項目の状態と管理
+    item_control: 項目の制御
     item_view: 項目を表示
     item_worker: この項目を担当するワーカー
     item_agent: この項目を担当するエージェント
@@ -1479,7 +1479,6 @@ todo:
     work_instruction: 作業指示
     work_purpose: 作業目的
   label:
-    approval_by_person: "{name}"
     approval_given: 承認
     approval_no_caller: 呼び出し元不明
     approval_recommended: 推奨
@@ -1549,7 +1548,7 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "終了 {time}"
     job_started_at: "開始 {time}"
-    manage: 管理
+    control: 制御
     merged_done: "{target} に統合され、併せて完了"
     merged_done_since: "{since} に {target} に統合され、併せて完了"
     merged_into: "#{id} に統合済み"
@@ -1608,7 +1607,7 @@ todo:
     review_report: 報告
     review_ruling: オーナーの決定
     review_stage: "{stage} 段階 · {round} 回目"
-    review_turns: 報告ターン
+    progress: 進行
     result: 結果
     round_result: "{round} 回目の結果"
     run: 実行 {run}
@@ -1743,7 +1742,6 @@ todo:
     loading: TODO を読み込み中…
     more_done_loading: 完了項目をさらに読み込み中…
     next_run_applies: 次回の実行から反映
-    no_approvals: 承認履歴なし
     no_brief: まだ整理された指示なし · 最初の実行時にチャットエージェントが作成
     no_coworkers: 作業段階なし
     no_job_yet: まだ実行された Job なし
@@ -1756,7 +1754,6 @@ todo:
     unreadable: 読み込めません
     work_order_loading: 作業指示書を読み込み中…
   title:
-    approvals: 承認履歴
     brief: 整理された指示
     brief_changes: チャットエージェントが修正した内容
     conversation: やり取りした会話

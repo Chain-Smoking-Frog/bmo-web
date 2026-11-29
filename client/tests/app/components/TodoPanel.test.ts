@@ -486,8 +486,8 @@ describe("the detail of a row", () => {
   });
 
   // What is done about an outstanding note is written against the words themselves, so both boxes
-  // stand in the status tab beside them; the manage tab keeps nothing about the note, and a
-  // finished item's manage tab says so.
+  // stand in the result tab beside them; the control tab keeps nothing about the note, and a
+  // finished item's control tab says so.
   test("writes about an unfinished note where the note is read, and leaves management nothing of it", () => {
     const result = detailTemplate.slice(detailTemplate.indexOf(`v-if="shownLeft === 'result'"`), detailTemplate.indexOf(`v-else-if="shownLeft === 'conversation'"`));
     const manage = detailTemplate.slice(detailTemplate.lastIndexOf('v-else-if="openedItem !== null"'));
@@ -589,51 +589,46 @@ describe("the result of an item", () => {
   // layer's contained create button, which never floats and answers no key, and only where there is a note to raise
   // from: on the title's line of a narrow dialog, at the form block's top right on a wide one, never both.
   test("raises a new item from the head's contained create button, which brings the result forward with its form", () => {
-    const head = detailTemplate.slice(0, detailTemplate.indexOf("<!-- The body is two parts"));
-    const narrow = head.slice(0, head.indexOf("data-item-state"));
-    const wide = head.slice(head.indexOf('v-if="openedItem !== null && twoColumns"'));
+    // The close row heads the head at every width, above the title.
+    const head = detailTemplate.slice(0, detailTemplate.indexOf("data-item-title"));
     const raising = detailSource.slice(detailSource.indexOf("function startRaise("), detailSource.indexOf("// The notes he may name"));
+    const button = tagOf("<CreateButton", head);
 
-    expect(narrow).toContain('<UTheme v-if="openedItem !== null && openedItem.unfinished !== null && !twoColumns" :props="ROW_BUTTONS">');
-    expect(wide).toContain('<UTheme v-if="openedItem.unfinished !== null" :props="ROW_BUTTONS">');
-    for (const part of [narrow, wide]) {
-      const button = tagOf("<CreateButton", part);
-
-      expect(button).toContain(" contained ");
-      expect(button).toContain(`:label="$t('todo.action.create_item')"`);
-      expect(button).toContain('@click="startRaise(openedItem.id)"');
-      expect(button).not.toContain("shortcut");
-      expect(part.indexOf("<CreateButton")).toBeLessThan(part.indexOf("common.action.close"));
-    }
-    expect(detailTemplate.split("todo.action.create_item").length).toBe(3);
+    expect(head).toContain('<UTheme v-if="openedItem !== null && openedItem.unfinished !== null" :props="ROW_BUTTONS">');
+    expect(button).toContain(" contained ");
+    expect(button).toContain(`:label="$t('todo.action.create_item')"`);
+    expect(button).toContain('@click="startRaise(openedItem.id)"');
+    expect(button).not.toContain("shortcut");
+    expect(head.indexOf("<CreateButton")).toBeLessThan(head.indexOf("common.action.close"));
+    expect(detailTemplate.split("todo.action.create_item").length).toBe(2);
     expect(raising).toContain('leftTab.value = "result"');
     expect(raising).toContain('singleTab.value = "result"');
     expect(raising).toContain("raiseTitleBox.value?.inputRef?.focus()");
     expect(result).toContain('ref="raiseTitleBox"');
   });
 
-  test("the tabs stand in one order across both columns: result, state, instruction, the request, then the talk and management", () => {
+  test("the tabs stand in one order across both columns: result, progress, instruction, the request, then the talk and control", () => {
     const left = detailSource.slice(detailSource.indexOf("const BODY_TABS = ["), detailSource.indexOf("const RIGHT_TABS = ["));
     const right = detailSource.slice(detailSource.indexOf("const RIGHT_TABS = ["), detailSource.indexOf("const hasResult"));
 
-    expect([...left.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["status", "order", "conversation"]);
+    expect([...left.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["order", "conversation"]);
     expect(left).toContain('t("todo.label.request_text")');
-    expect([...right.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["talk", "manage"]);
+    expect([...right.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["talk", "control"]);
     expect(right).toContain('t("todo.label.discussion")');
     expect(detailSource).toContain("const detailTabs = computed(() => [...leftTabs.value, ...RIGHT_TABS]");
     expect(detailSource).toContain('rightTab.value = "talk";');
   });
 
-  test("the state tab stands the item's last job as its runs read it, whether that job runs or has ended", () => {
+  test("the head's run log stands the item's last job as its runs read it, whether that job runs or has ended", () => {
     expect(detailTemplate).toContain('<ItemRunFigures :job="lastJob" :running="openedItem.running" />');
   });
 
   test("is the left row's first tab, on an item carrying a report or an unfinished note alone, and is the tab it opens on", () => {
     expect(detailSource).toContain("const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));");
-    expect(detailSource).toContain("...(hasResult.value ? [RESULT_TAB] : []), ...(reviews.value.length > 0 ? [reviewTab.value] : []), ...BODY_TABS");
+    expect(detailSource).toContain("...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS");
     expect(detailSource).toContain("const reported = props.item !== null && (props.item.reports.length > 0 || props.item.unfinished !== null);");
-    // Its question's chip asks for the state tab instead, where the question's card stands.
-    expect(detailSource).toContain('const first = reported && !seekingQuestion ? "result" : "status";');
+    // Its question's chip asks for the progress tab instead, where the question's card stands.
+    expect(detailSource).toContain('const first = reported && !seekingQuestion ? "result" : "progress";');
     expect(tagOf(':items="leftTabs"', detailTemplate)).toContain('v-model="leftTab"');
     expect(tagOf(':items="detailTabs"', detailTemplate)).toContain('v-model="singleTab"');
   });

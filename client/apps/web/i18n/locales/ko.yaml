@@ -1477,7 +1477,7 @@ todo:
     filters_set: "필터 {n}개"
     item_body: 항목 내용
     item_form: 결재란
-    item_manage: 항목 상태와 관리
+    item_control: 항목 제어
     item_view: 항목 보기
     item_worker: 이 항목을 맡을 워커
     item_agent: 이 항목을 맡을 에이전트
@@ -1490,7 +1490,6 @@ todo:
     work_instruction: 작업 지시
     work_purpose: 작업 목적
   label:
-    approval_by_person: "{name}"
     approval_given: 결재
     approval_no_caller: 호출자 미상
     approval_recommended: 추천
@@ -1558,7 +1557,7 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "끝 {time}"
     job_started_at: "시작 {time}"
-    manage: 관리
+    control: 제어
     merged_done: "{target}에 병합되어 함께 완료"
     merged_done_since: "{since} {target}에 병합되어 함께 완료"
     merged_into: "#{id}에 병합됨"
@@ -1617,7 +1616,7 @@ todo:
     review_report: 보고
     review_ruling: 소유자 결정
     review_stage: "{stage}단계 · {round}차"
-    review_turns: 보고 턴
+    progress: 진행
     result: 결과
     round_result: "{round}차 결과"
     run: 실행 {run}
@@ -1756,7 +1755,6 @@ todo:
     loading: TODO 불러오는 중…
     more_done_loading: 완료 항목 더 불러오는 중…
     next_run_applies: 다음 실행부터 반영
-    no_approvals: 결재 기록 없음
     no_brief: 아직 정리된 지시 없음 · 처음 실행할 때 채팅 에이전트가 씀
     no_coworkers: 작업 단계 없음
     no_job_yet: 아직 실행된 Job 없음
@@ -1769,7 +1767,6 @@ todo:
     unreadable: 읽지 못함
     work_order_loading: 작업 지시서 불러오는 중…
   title:
-    approvals: 결재 기록
     brief: 정리된 지시
     brief_changes: 채팅 에이전트가 고친 내용
     conversation: 오간 대화
