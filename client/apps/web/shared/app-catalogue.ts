@@ -37,12 +37,23 @@ export interface CatalogueReview {
   at: number | null;
 }
 
+/** One lesson of a version's memory pack, as its maker wrote it: it stands in the brain of every agent a holder of a
+ * copy owns, read whenever a turn meets its situation. */
+export interface CatalogueLesson {
+  key: string;
+  type: "tip" | "check";
+  text: string;
+  recallCondition: string;
+  importance: number | null;
+}
+
 /** One version of a shared app. */
 export interface CatalogueVersion {
   version: string;
   sharedAt: number;
   sourceHash: string;
   permissions: CataloguePermissions;
+  memories: CatalogueLesson[];
   review: CatalogueReview;
 }
 
@@ -86,6 +97,8 @@ export interface CatalogueApp {
   version: string;
   versions: CatalogueVersion[];
   permissions: CataloguePermissions;
+  // The newest version's memory pack, empty where it carries none.
+  memories: CatalogueLesson[];
   review: CatalogueReview;
   approval: { required: boolean; approved: boolean };
   installs: number;

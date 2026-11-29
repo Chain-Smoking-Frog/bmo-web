@@ -13,11 +13,13 @@ import type {
   Catalogue,
   CatalogueApp,
   CatalogueKind,
+  CatalogueLesson,
   CatalogueNotice,
   CataloguePromotion,
   CatalogueServer,
   CatalogueSource,
   CatalogueTarget,
+  CatalogueVersion,
   ShareScope
 } from "#shared/app-catalogue";
 
@@ -116,8 +118,24 @@ function catalogueServerOf(value: unknown): CatalogueServer | null {
   return { transport: "remote", url, auth, header: auth === "header" ? word(raw.header) : null, secret: auth === "none" ? null : word(raw.secret) };
 }
 
-/** A shared item as the agency answers it, read with what a record written before the catalogue held kinds and
- * languages lacks: an app, its maker's text alone, nothing the reader may translate, and no server. */
+// A memory pack as the agency answers it, each lesson that reads whole; none where an agency answering before packs
+// were shown names none.
+function lessonsOf(value: unknown): CatalogueLesson[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((one) => {
+    const raw = (one ?? {}) as Record<string, unknown>;
+    const type = raw.type === "tip" || raw.type === "check" ? raw.type : null;
+
+    if (type === null || typeof raw.key !== "string" || typeof raw.text !== "string" || typeof raw.recallCondition !== "string") return [];
+
+    return [{ key: raw.key, type, text: raw.text, recallCondition: raw.recallCondition, importance: typeof raw.importance === "number" ? raw.importance : null }];
+  });
+}
+
+/** A shared item as the agency answers it, read with what a record written before the catalogue held kinds,
+ * languages and memory packs lacks: an app, its maker's text alone, nothing the reader may translate, no server and
+ * no lessons. */
 export function catalogueAppOf(value: CatalogueApp): CatalogueApp {
   const raw = value as Partial<CatalogueApp> & Record<string, unknown>;
   const kind: CatalogueKind = (CATALOGUE_KINDS as readonly unknown[]).includes(raw.kind) ? (raw.kind as CatalogueKind) : "app";
@@ -131,6 +149,8 @@ export function catalogueAppOf(value: CatalogueApp): CatalogueApp {
     descriptions: texts(raw.descriptions),
     machine: Array.isArray(raw.machine) ? raw.machine.filter((one): one is string => typeof one === "string") : [],
     server: kind === "mcp" ? catalogueServerOf(raw.server) : null,
+    memories: lessonsOf(raw.memories),
+    versions: (Array.isArray(raw.versions) ? raw.versions : []).map((one) => ({ ...one, memories: lessonsOf((one as Partial<CatalogueVersion>).memories) })),
     may: { ...value.may, translate: may.translate === true, text: may.text === true }
   };
 }

@@ -4606,6 +4606,8 @@ app_catalogue:
     targets: 共有先
     permissions: 要求する権限
     review: レビュー報告
+    memories: 記憶パック
+    memories_note: インストールすると、自分のエージェントのブレインに指示として残ります。
     review_pending: レビュー中
     review_failed: レビュー報告を作成できませんでした。
     source: ソース

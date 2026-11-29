@@ -61,6 +61,15 @@
         <AppPermissionList v-else :permissions="props.app.permissions" :reach="props.catalogue.reach" class="py-3" />
       </SettingsGroup>
 
+      <!-- The newest version's memory pack: the lessons a copy leaves in the brain of every agent its holder owns, read
+           as the maker wrote them, through the translator where they are in another language, as the review is. -->
+      <SettingsGroup v-if="props.app.memories.length > 0" :title="$t('app_catalogue.label.memories')" data-catalogue-memories>
+        <div class="flex min-w-0 flex-col gap-1 py-3">
+          <TranslatedText :text="memoriesText" kind="document" text-class="break-words text-sm" data-catalogue-memories-text />
+          <p class="break-keep text-sm text-muted" data-catalogue-memories-note>{{ $t("app_catalogue.label.memories_note") }}</p>
+        </div>
+      </SettingsGroup>
+
       <SettingsGroup :title="$t('app_catalogue.label.review')" data-catalogue-review>
         <div class="min-w-0 py-3" data-catalogue-review-text>
           <TranslatedText v-if="props.app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
@@ -102,7 +111,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { useConfirm } from "~/domain/confirm";
-import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, personName, shownText, sourceBlock } from "~/domain/app-catalogue";
+import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, lessonsText, personName, shownText, sourceBlock } from "~/domain/app-catalogue";
 import { permissionText } from "~/domain/app-permissions";
 import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 
@@ -236,6 +245,9 @@ const reviewText = computed(() => {
   return t("app_catalogue.label.review_pending");
 });
 
+// The memory pack as one markdown list, each lesson its instruction with the situation that calls for it under it.
+const memoriesText = computed(() => lessonsText(props.app.memories));
+
 // The source of the app's newest version, read once it is asked for.
 async function readSource(): Promise<void> {
   busy.value = "source";
@@ -268,11 +280,12 @@ async function act(kind: string, body: Record<string, unknown> = {}, path = kind
 }
 
 // What an install or an update asks for and what it does, said in the question: an app's and an MCP server's reach,
-// and a skill's none.
+// and a skill's none; then the lessons its memory pack leaves, where it carries one.
 function asksEffect(effect: string): string {
   const permissions = props.app.kind === "skill" ? t("app_catalogue.label.skill_permissions") : permissionText(t, props.app.permissions, props.catalogue.reach);
+  const lessons = props.app.memories.length === 0 ? [] : ["", t("app_catalogue.label.memories"), ...props.app.memories.map((lesson) => lesson.text)];
 
-  return [t("app_catalogue.label.permissions"), permissions, "", effect].join("\n");
+  return [t("app_catalogue.label.permissions"), permissions, ...lessons, "", effect].join("\n");
 }
 
 async function install(): Promise<void> {

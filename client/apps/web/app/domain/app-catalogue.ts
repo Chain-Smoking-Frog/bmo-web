@@ -1,6 +1,6 @@
 import { sharedWith } from "#shared/app-catalogue";
 
-import type { Catalogue, CatalogueApp, CatalogueKind, ShareScope } from "#shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CatalogueKind, CatalogueLesson, ShareScope } from "#shared/app-catalogue";
 import type { Translate } from "#shared/wording";
 
 // The app catalogue screen's reading of what it shows (docs/web.md, 「App catalogue」): the line under an app's name,
@@ -165,4 +165,12 @@ export function sourceBlock(path: string, text: string): string {
   const fence = "`".repeat(longest + 1);
 
   return `${fence}${LANGUAGES[extension] ?? ""}\n${text}\n${fence}`;
+}
+
+/** A memory pack as one markdown list, each lesson its instruction on a line of its own with the situation that calls
+ * for it in italics under it; a lesson's own breaks are read as spaces, so no lesson stands as two. */
+export function lessonsText(lessons: readonly CatalogueLesson[]): string {
+  const line = (text: string) => text.replace(/\s+/g, " ").trim();
+
+  return lessons.map((lesson) => `- ${line(lesson.text)}  \n  _${line(lesson.recallCondition)}_`).join("\n");
 }

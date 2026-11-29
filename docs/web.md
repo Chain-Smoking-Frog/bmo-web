@@ -10034,8 +10034,11 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **The details open in a dialog titled with the item's name:** its description; 종류, 만든 사람, 버전, 공유 시각, 설치 and
   공유 대상 as a list of names and values, with a menu beside it of the acts the reader may take besides installing;
   for an MCP server, 연결 (below); 요구 권한, what the item may reach beyond its own data, line by line (below), and for a
-  skill 권한 없음 with, muted under it, that it is used as instructions by the agents it is attached to alone; 조직에서 설정
-  for a head; 검토 보고서, the review the agency's reviewer wrote, drawn as markdown as every written report in the console
+  skill 권한 없음 with, muted under it, that it is used as instructions by the agents it is attached to alone; 기억 묶음,
+  where the newest version carries a memory pack (the tool host's `docs/catalogue.md`, 「Kinds」), its lessons as one
+  list, each its instruction with the situation that calls for it in italics under it, read in the reader's language
+  the way the review report is, and, muted under the list, that once installed it stays in the reader's agents' brains
+  as instructions; 조직에서 설정 for a head; 검토 보고서, the review the agency's reviewer wrote, drawn as markdown as every written report in the console
   is, 검토 중 while it is written; and 원본, whose 원본 보기 reads the version's source and shows every file under its
   path in a coloured code block — a skill's `SKILL.md` and every reference file of it. 설치, or 업데이트 where the reader's
   copy has a newer version, stands in the dialog's foot. What the reader may do is the agency's word alone.
@@ -10044,12 +10047,14 @@ so a reader sees and does what their own account may alone, and the agency's wor
     Bearer 토큰 or the header's name with 헤더 — and 비밀, the name of the secret it reads in the reader's own 비밀 보관함,
     with 비밀 보관함에 없음 and the name in the warning colour where the reader's space does not hold it; or 방식 내 PC에서
     실행 and its 명령 in the monospace face. An MCP item the agency answers no server for says it could not be read.
-  - **설치** asks first, naming the item and what it asks for in the same lines as plain text, then what installing it
+  - **설치** asks first, naming the item and what it asks for in the same lines as plain text, then, where it carries a
+    memory pack, 기억 묶음 and each lesson's instruction on a line of its own, then what installing it
     does: for an app, that the reader's PC fetches its source and builds it with its data staying there; for a skill,
     that it is kept by BMO and only the agents the reader attaches it to use it; for an MCP server, that it is installed
     on the reader's PC and only the agents the reader attaches it to use its tools. Each kind's question is titled with
     its own word: 앱을, 스킬을 or MCP 서버를 설치할까요?. Then the copy is installed.
-  - **업데이트** moves the reader's copy onto the newest version, asked first under its kind's own title, saying where the new version asks for more
+  - **업데이트** moves the reader's copy onto the newest version, asked first under its kind's own title, with the newest
+    version's permissions and memory pack in the same lines as 설치's, saying where the new version asks for more
     than the copy did; a version asking for nothing more reaches the copy by itself as the reader's PC is next heard.
   - **The menu** holds 승인, which approves the newest version, for a head of the maker's unit where the organisation
     asks for one; 복제, which makes the copy the reader's own personal app, receiving no update again; 플랫폼 앱 요청,

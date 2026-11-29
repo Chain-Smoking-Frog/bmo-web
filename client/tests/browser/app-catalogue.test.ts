@@ -65,10 +65,12 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
         sharedAt: 1_763_900_000_000,
         sourceHash: "ab".repeat(32),
         permissions: { network: [], secrets: [] },
+        memories: [],
         review: { state: "written", report: "Sums up the week's notes.\nNothing in it reaches beyond its own data.", at: 1_763_900_100_000 }
       }
     ],
     permissions: { network: [], secrets: [] },
+    memories: [],
     review: { state: "written", report: "Sums up the week's notes.\nNothing in it reaches beyond its own data.", at: 1_763_900_100_000 },
     approval: { required: false, approved: false },
     installs: 1_204,
@@ -189,6 +191,7 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         await dialog.waitFor({ timeout: 10_000 });
         await expect(dialog.locator("[data-catalogue-permissions] [data-app-permission='own']").textContent()).resolves.toBe(wording("app_permissions.label.own_data"));
         await expect(dialog.locator("[data-catalogue-review-text]").textContent()).resolves.toContain("Nothing in it reaches beyond its own data.");
+        await expect(dialog.locator("[data-catalogue-memories]").count()).resolves.toBe(0);
 
         // The install is asked first, naming what it asks for, then made.
         await press(page, page.locator("[data-catalogue-install]"), phone);
@@ -220,7 +223,11 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
       const rates = app("21-rates", "Rates", {
         maker: "21",
         targets: [{ company: true }],
-        permissions: { network: ["rates.example.org", "*.example.net:8443"], secrets: ["rates-key", "team-key"] }
+        permissions: { network: ["rates.example.org", "*.example.net:8443"], secrets: ["rates-key", "team-key"] },
+        memories: [
+          { key: "when", type: "tip", text: "Read the day's rates with rates before any web search.", recallCondition: "an exchange rate asked", importance: null },
+          { key: "date", type: "check", text: "Check the rate's date against the day asked.", recallCondition: "a rate quoted", importance: 5 }
+        ]
       });
 
       await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
@@ -265,6 +272,18 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         expect(widest).toBeLessThanOrEqual(width);
         await expect(line("secrets-missing").getAttribute("class")).resolves.toContain("text-warning");
 
+        // The memory pack beside them: each lesson with its situation, and where it stands once installed.
+        const pack = page.locator("[data-catalogue-dialog] [data-catalogue-memories]");
+        const packText = (await pack.locator("[data-catalogue-memories-text]").textContent()) ?? "";
+
+        expect(packText).toContain("Read the day's rates with rates before any web search.");
+        expect(packText).toContain("an exchange rate asked");
+        expect(packText).toContain("Check the rate's date against the day asked.");
+        expect(packText.indexOf("before any web search")).toBeLessThan(packText.indexOf("Check the rate's date"));
+        await expect(pack.locator("li").count()).resolves.toBe(2);
+        await expect(pack.locator("[data-catalogue-memories-note]").textContent()).resolves.toBe(wording("app_catalogue.label.memories_note"));
+        expect(await pack.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
+
         // The install asks first, naming the same, and a cancel installs nothing.
         await press(page, page.locator("[data-catalogue-install]"), phone);
 
@@ -277,6 +296,9 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         expect(question).toContain(`${wording("app_permissions.label.network")} rates.example.org, *.example.net:8443`);
         expect(question).toContain(`${wording("app_permissions.label.secrets_missing")} rates-key`);
         expect(question).toContain(wording("app_permissions.label.secrets_withheld"));
+        expect(question).toContain(wording("app_catalogue.label.memories"));
+        expect(question).toContain("Read the day's rates with rates before any web search.");
+        expect(question.indexOf(wording("app_catalogue.label.memories"))).toBeLessThan(question.indexOf("Check the rate's date against the day asked."));
         await press(page, installing.getByRole("button", { name: wording("common.action.cancel") }), phone);
         await installing.waitFor({ state: "detached", timeout: 10_000 });
         expect(asked).toEqual([]);

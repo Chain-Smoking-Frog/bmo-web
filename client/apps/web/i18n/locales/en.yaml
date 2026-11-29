@@ -4578,6 +4578,8 @@ app_catalogue:
     targets: Shared with
     permissions: Permissions
     review: Review report
+    memories: Memory pack
+    memories_note: "Stays in your agents' brains as instructions once installed."
     review_pending: Being reviewed
     review_failed: The review report could not be written.
     source: Source

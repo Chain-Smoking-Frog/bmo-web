@@ -4597,6 +4597,8 @@ app_catalogue:
     targets: 공유 대상
     permissions: 요구 권한
     review: 검토 보고서
+    memories: 기억 묶음
+    memories_note: 설치하면 내 에이전트의 브레인에 지침으로 남습니다.
     review_pending: 검토 중
     review_failed: 검토 보고서를 쓰지 못했습니다.
     source: 원본

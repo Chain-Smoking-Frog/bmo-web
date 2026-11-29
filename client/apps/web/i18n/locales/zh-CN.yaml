@@ -4606,6 +4606,8 @@ app_catalogue:
     targets: 共享对象
     permissions: 所需权限
     review: 审查报告
+    memories: 记忆包
+    memories_note: 安装后会作为指令留在你的智能体的大脑中。
     review_pending: 审查中
     review_failed: 未能写出审查报告。
     source: 源代码
