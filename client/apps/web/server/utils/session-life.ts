@@ -72,3 +72,10 @@ export function sessionLapsed(session: { remember?: unknown; loggedInAt?: unknow
 
   return now - since > (remembers ? REMEMBER_LOGIN_SECONDS : BROWSER_LOGIN_SECONDS) * 1000;
 }
+
+// Whether the session cookie is marked secure, by the console's own public address (docs/web.md, 「A login stands for
+// one of two spans」): a browser drops a secure cookie a plain-http page is given, so a console a person reaches over
+// plain http on their own network keeps its login only with the mark off.
+export function cookieSecure(consoleAddress: string): boolean {
+  return !consoleAddress.trim().toLowerCase().startsWith("http:");
+}
