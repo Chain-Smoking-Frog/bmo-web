@@ -3952,7 +3952,11 @@ at their own link; agents the node answers none of stand nowhere on it.
   model files」), one row each: its label, its name where it has none, with the name beside a label in muted type,
   the label read where the agency answers it and the name standing for it where it does not; the model behind it, 상태 — a column of its own, a mark and a word saying
   whether its engine answers: 응답함, or **마지막 응답** with the moment the engine last answered where it does not
-  answer now and has ever answered, and 응답 안 함 where it has never answered — the supervisors, roles and
+  answer now and has ever answered, and 응답 안 함 where it has never answered — 주소, the addresses each custom
+  provider switched on and listing it lays on it, each by the node label the agency lays it at, the provider's name
+  and the address's own joined by a hyphen, with 동시 요청 and its most or 동시 요청 제한 없음, read for the
+  administrator off the providers' one form and a dash where none lays one, since the agency answers no address of
+  a registration's own (`docs/boundary.md`, 「Gaps the console meets」) — the supervisors, roles and
   repositories that name it (`usedBy`), and its card service where it names one.
 - **추가** in the tab row opens a box for a new registration's name, fixed once made and written with lowercase
   letters, digits and hyphens beginning with a letter, its 표시 이름, the name standing for it where it is left empty,
@@ -3982,8 +3986,9 @@ at their own link; agents the node answers none of stand nowhere on it.
 
 #### Around the tabs
 
-- **The provider switches** are the 공급자 tab of the administrator's platform settings with 플랫폼 전체 chosen
-  (「System and organisation」, 「공급자」), and the Claude accounts 시스템 및 조직's 공급 with
+- **The providers,** their switches and the custom providers' forms with their addresses and their models, are the
+  공급자 tab of the administrator's platform settings with 플랫폼 전체 chosen (「System and organisation」, 「공급자」), and
+  the Claude accounts 시스템 및 조직's 공급 with
   플랫폼 전체 chosen (「System and organisation」, 「공급」), since they are no supervisor's, role's or repository's.
 - **The research unit's settings and the research supervisor** are the research screen's 설정 tab (「Research
   screen」).
@@ -10003,8 +10008,10 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   the line saying an organisation's key belongs to no one workspace and a key made inside one takes the default:
   기본 워크스페이스 or 워크스페이스 ID, the second with its field, saved through the agency's `PATCH
   /providers/{name}` as `workspace`, the id or null for the default, the row standing as the agency answers.
-- **공급자** — every provider the agency carries (its `docs/api.md`, 「providers, models and model files」), one row
-  each in the order it lists them: the pack's word for its code with a status mark after it, under it a gateway
+- **공급자** — every provider the agency carries in its one form (its `docs/providers.md`, 「Built-in and custom
+  providers」), one row each in the order it lists them, the built-in ones first and the custom ones after them: a
+  built-in provider's pack word for its code, a custom one's label as the agency answers it, with a status mark after
+  it and, on a custom one, the badge 직접 추가, under it a gateway
   road's 소유 where every member of the road is owned by one account or one unit — 개인 with that person's name, or
   조직 with the unit's name, after a middle dot, read off the agency's `GET /gateway-members` — and nothing where
   the road is the platform's or its members' owners differ, what the provider
@@ -10020,6 +10027,24 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   order passes it over; its row stands dimmed. Turning off the last one on is refused by the agency, its sentence said
   in a notice. No key the agency holds is read here; a provider's own key file is shown on 공급 with 플랫폼 전체
   chosen, its 키 설정 leading to 비밀 보관함 there (「공급」, 「비밀 보관함」).
+- **A custom provider is the owner's own, and the group holds its form.** Its row carries, under its name, each of its
+  addresses by its node label, its address and 동시 요청 with its most requests at once, or 동시 요청 제한 없음, and a
+  line naming the models it lists by their labels; it stands no figures of its own, since its runs go out on the
+  registry's road and the figures there are that road's. Beside its switch its more-menu holds 편집, which opens its
+  form, and 삭제, asked first naming it; a removal the agency refuses, where a model something names would be left
+  with no address, is said in a notice. 공급자 추가, the tab row's add (「The title bar」), opens the same form empty. The form is
+  one dialog with one 저장 (「Forms」): 이름, fixed once made; 표시 이름, the name standing for it where it is left
+  empty; 프로토콜, OpenAI 호환 or Anthropic; API 키, a choice among the platform's saved secrets by name, the one the
+  provider names standing first where it is none of them, then 없음, the agency keeping the name alone; 주소, one row
+  each of 노드 이름, the address, which ends with the protocol's path, and 동시 요청, empty for no limit, with a row
+  added and removed, one always standing; and 모델, a choice of several among the registry's registrations that name
+  no card service. An add sends the whole form and a change only the fields that differ from the form as it opened,
+  a list whole, through the agency's `POST /providers` and `PATCH /providers/{name}`; a field the agency refuses
+  keeps the dialog open with the pack's sentence under it. A built-in provider has no menu: it is switched alone.
+  The console's `GET /api/provider-forms`, the administrator's alone, reads the list in the one form, `POST
+  /api/providers` adds, `PATCH /api/providers/{name}` changes and `DELETE /api/providers/{name}` removes. Since a
+  custom provider is reached on the road of the provider its models are registered under, `GET /api/providers`, which
+  every road's chooser, the start guide's 공급자 step and the usage groups read, answers the built-in providers alone.
 - **공급자 비밀** — the secrets the agency's provider tools read, one row to each of the agency's settings naming a
   secret of the platform administrator's space (its `docs/api.md`, 「settings」): the card the DeepSeek top-up pays
   with, its setting `deepseekCardSecret` of the kind `card`, labelled DeepSeek 결제 카드, then the login it signs in

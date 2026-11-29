@@ -46,6 +46,53 @@ export interface ProviderView {
   advisorWords: string[];
 }
 
+// The wire protocol a provider's addresses speak, as the agency's provider form names it (its `docs/providers.md`).
+export type ProviderProtocol = "openai" | "anthropic";
+
+// One address of a custom provider: its node label, its address, and the most requests it is sent at once, null for
+// no limit of its own (the agency's `docs/providers.md`, 「One model at several addresses」).
+export interface ProviderAddressView {
+  node: string;
+  url: string;
+  mostRuns: number | null;
+}
+
+// One model a custom provider lists, as the registry holds it: its key, which is the registration's name, and its
+// label and model where the registry answers them.
+export interface ProviderListedModelView {
+  key: string;
+  label: string | null;
+  model: string | null;
+}
+
+// One provider in the agency's one form (its `docs/providers.md`, 「Built-in and custom providers」): every field the
+// switches read, and its place in the form. A built-in provider is the build's, switched alone; a custom one is the
+// owner's, reached on the road `road` names, its addresses and its models its own. A built-in provider's addresses and
+// models are its declaration's and stand null.
+export interface ProviderFormView extends ProviderView {
+  builtIn: boolean;
+  road: string;
+  protocol: ProviderProtocol | null;
+  addresses: ProviderAddressView[] | null;
+  models: ProviderListedModelView[] | null;
+}
+
+// What a custom provider's form sends: every field on an add, the fields that changed on a change, a list whole.
+export interface ProviderFormAsk {
+  name?: string;
+  label?: string;
+  protocol?: ProviderProtocol;
+  keyFile?: string | null;
+  addresses?: ProviderAddressView[];
+  models?: string[];
+}
+
+/** Whether a road names the provider itself, as every built-in provider's does; a custom provider is reached on the
+ * road of the provider its models are registered under, so no chooser of a road and no usage group names it. */
+export function standsOnItsOwnRoad(provider: { name: string; road?: string | null }): boolean {
+  return provider.road === undefined || provider.road === null || provider.road === provider.name;
+}
+
 // One model a road may name on a provider: its id, the effort levels a road on it takes (none listed is every
 // level the harness declares), whether the catalogue serves its generation or has superseded it, and what its
 // registration or road member declares — its thinking default and its answer ceiling, none where it declares none.

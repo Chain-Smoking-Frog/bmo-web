@@ -3021,6 +3021,8 @@ secrets:
     unreachable: "Couldn't reach the account service."
 agents:
   action:
+    provider_address_add: "Add address"
+    provider_address_remove: "Remove address {number}"
     road_add: "Add road"
     rest_end: "End rest"
     sign_in_again: Sign in again
@@ -3075,6 +3077,13 @@ agents:
     stage_out: "Remove {name} from instruction stages"
     stage_text_of: "{name} text"
   error:
+    provider_name_taken: "A provider with this name already exists."
+    provider_built_in: "A built-in provider can only be switched on and off."
+    provider_name_refused: "A name starts with a lowercase letter and holds only lowercase letters, digits and hyphens."
+    provider_label_refused: "Another provider is shown by this name."
+    provider_addresses_refused: "Check the addresses: node labels may not repeat, an address ends with the protocol's path, and the most requests at once is a whole number from 1."
+    provider_models_refused: "A model chosen cannot be listed; a registered model naming a card service cannot."
+    provider_remove_refused: "Something uses this provider's models, so it cannot be removed."
     road_failed: "The road could not be changed."
     provider_key_failed: "The key could not be saved."
     sleep_read_failed: "The sleep setting could not be read."
@@ -3174,6 +3183,14 @@ agents:
     stage_add_unfinished: "Check the new stage's name and text, or cancel adding it."
     workspace_failed: "The workspace could not be saved."
   label:
+    provider_protocol: "Protocol"
+    protocol_openai: "OpenAI compatible"
+    protocol_anthropic: "Anthropic"
+    provider_addresses: "Addresses"
+    provider_node: "Node label of address {number}"
+    provider_url: "Address {number}"
+    most_runs_of: "Most requests at once at address {number}"
+    provider_models: "Models"
     road_new: "New road"
     road_account: "Account"
     road_account_none: "Left to supply"
@@ -3463,6 +3480,10 @@ agents:
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
   message:
+    provider_key_line: "Choose a key saved in the secret store by its name."
+    provider_addresses_line: "Leave the most requests at once empty for no limit."
+    provider_models_line: "The registered models these addresses serve."
+    provider_delete_confirm: "Remove this provider?"
     roads_hint: "A run takes the first road from the top that can answer. A road below is used only where those above clearly cannot: the provider off, no key, balance or login, or blocked for access or a limit; an error a run met never moves it. A Claude Code road names its account, a subscription or an API key."
     account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
     account_workspace_hint: "Left empty, its requests are spent in the key's default workspace."
@@ -3507,6 +3528,9 @@ agents:
     repository_delete_confirm: Delete this repository?
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."
   placeholder:
+    provider_name: "my-engine"
+    provider_node: "Node label"
+    most_runs: "At once"
     sign_in_code: Paste code
     account_name: claude-01
     account_name_auto: Leave empty to have a name given
@@ -3515,6 +3539,11 @@ agents:
     registry_name: "Lowercase letters, digits, hyphens"
     token_path: Absolute path of the token file
   status:
+    provider_custom: "Added"
+    provider_models: "Models · {models}"
+    provider_no_models: "No models listed"
+    most_runs: "{count} at once"
+    most_runs_none: "No limit at once"
     sleep_loading: "Reading the sleep setting"
     call_running: Running
     chat_documents_loading: Loading system prompt…
@@ -3583,6 +3612,7 @@ agents:
     deploy_flush_loading: Loading batch deploy interval…
     stages_loading: Loading instruction stages…
   title:
+    provider_add: "Add provider"
     notices: "Notices"
     sleep: "Sleep"
     sign_in: "Sign in to {name}"

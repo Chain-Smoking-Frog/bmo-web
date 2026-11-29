@@ -1,3 +1,4 @@
+import { standsOnItsOwnRoad } from "#shared/axes";
 import { wording } from "#shared/wording";
 
 import { agency, agencyCall } from "./agency";
@@ -9,7 +10,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { GenerationSetting } from "#shared/agency";
 import type { RefusalBody } from "./unit-answer";
-import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderModelsView, ProviderModelView, ProviderView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, SupportCount, WorkNodeView } from "#shared/axes";
+import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, SupportCount, WorkNodeView } from "#shared/axes";
 
 type Schemas = components["schemas"];
 
@@ -45,7 +46,8 @@ export function providerViewOf(provider: Provider): ProviderView {
 
   return {
     name: provider.name,
-    label: providerLabelOf(provider.code, provider.name),
+    // A built-in provider is said by the pack's word for its code; a custom one by the label its owner gave it.
+    label: provider.builtIn === false ? provider.label : providerLabelOf(provider.code, provider.name),
     enabled: provider.enabled,
     registered: provider.registered,
     lines: list(held.lines).filter((one): one is string => typeof one === "string"),
@@ -61,22 +63,80 @@ export function providerViewOf(provider: Provider): ProviderView {
   };
 }
 
-/** Every provider the agency carries, in its order. */
+/** Every provider a road names, in the agency's order: the built-in ones, since a custom provider is reached on the
+ * road of the provider its models are registered under. */
 export async function readProviders(): Promise<ProviderView[]> {
   const page = await agencyCall(agency().GET("/providers"));
 
-  return page.items.map(providerViewOf);
+  return page.items.filter(standsOnItsOwnRoad).map(providerViewOf);
+}
+
+const PROTOCOLS: readonly ProviderProtocol[] = ["openai", "anthropic"];
+
+function protocolOf(value: unknown): ProviderProtocol | null {
+  return PROTOCOLS.find((one) => one === value) ?? null;
+}
+
+/** One provider in the agency's one form, as the providers tab reads it (the agency's `docs/providers.md`). */
+export function providerFormOf(provider: Provider): ProviderFormView {
+  return {
+    ...providerViewOf(provider),
+    builtIn: provider.builtIn,
+    road: provider.road,
+    protocol: protocolOf(provider.protocol),
+    addresses: provider.addresses === null ? null : provider.addresses.map((one) => ({ node: one.node, url: one.url, mostRuns: number(one.mostRuns) })),
+    models: provider.models === null ? null : provider.models.map((one) => ({ key: one.key, label: text(one.label), model: text(one.model) }))
+  };
+}
+
+/** Every provider the agency carries, built-in and custom, in its order, in the one form. */
+export async function readProviderForms(): Promise<ProviderFormView[]> {
+  const page = await agencyCall(agency().GET("/providers"));
+
+  return page.items.map(providerFormOf);
+}
+
+// How the agency's refusals of a provider's form are said: a field it names stands under that field, and its codes
+// in the pack's sentences (the agency's `docs/api.md`, 「providers, models and model files」).
+const PROVIDER_CALL = {
+  codes: { "provider-name-taken": "agents.error.provider_name_taken", "built-in": "agents.error.provider_built_in" },
+  fields: {
+    name: "agents.error.provider_name_refused",
+    label: "agents.error.provider_label_refused",
+    addresses: "agents.error.provider_addresses_refused",
+    models: "agents.error.provider_models_refused"
+  }
+};
+
+/** A custom provider added from its whole form; it answers as the read does. */
+export async function addProvider(ask: Required<Pick<ProviderFormAsk, "name" | "protocol" | "addresses" | "models">> & ProviderFormAsk): Promise<ProviderFormView> {
+  const body = { name: ask.name, label: ask.label ?? null, protocol: ask.protocol, keyFile: ask.keyFile ?? null, addresses: ask.addresses, models: ask.models };
+
+  return providerFormOf(await agencyCall(agency().POST("/providers", { body }), PROVIDER_CALL));
+}
+
+/** The fields of a custom provider's form the change names, each list replacing the one it names whole. */
+export async function changeProvider(name: string, change: ProviderFormAsk): Promise<ProviderFormView> {
+  const { name: _fixed, ...body } = change;
+
+  return providerFormOf(await agencyCall(agency().PATCH("/providers/{providerName}", { params: { path: { providerName: name } }, body }), PROVIDER_CALL));
+}
+
+/** A custom provider removed; a built-in one is refused by the agency, and so is one whose removal would leave a
+ * model something names with no address. */
+export async function removeProvider(name: string): Promise<void> {
+  await agencyCall(agency().DELETE("/providers/{providerName}", { params: { path: { providerName: name } } }), { codes: { ...PROVIDER_CALL.codes, "bad-request": "agents.error.provider_remove_refused" } });
 }
 
 /** The owner's switch thrown on one provider; the last one on is refused by the agency. */
-export async function switchProvider(name: string, enabled: boolean): Promise<ProviderView> {
-  return providerViewOf(await agencyCall(agency().PATCH("/providers/{providerName}", { params: { path: { providerName: name } }, body: { enabled } })));
+export async function switchProvider(name: string, enabled: boolean): Promise<ProviderFormView> {
+  return providerFormOf(await agencyCall(agency().PATCH("/providers/{providerName}", { params: { path: { providerName: name } }, body: { enabled } })));
 }
 
 /** The workspace a provider's requests are spent in set, null for the key's default (the agency's
  * `docs/provider-presence.md`, 「A provider's workspace」). */
-export async function setProviderWorkspace(name: string, workspace: string | null): Promise<ProviderView> {
-  return providerViewOf(await agencyCall(agency().PATCH("/providers/{providerName}", { params: { path: { providerName: name } }, body: { workspace } })));
+export async function setProviderWorkspace(name: string, workspace: string | null): Promise<ProviderFormView> {
+  return providerFormOf(await agencyCall(agency().PATCH("/providers/{providerName}", { params: { path: { providerName: name } }, body: { workspace } })));
 }
 
 function providerModelOf(value: unknown): ProviderModelView[] {

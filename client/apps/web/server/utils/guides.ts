@@ -1,4 +1,5 @@
 import { guideFlowFor, guideLeavable, guideOpens, guideRoads, guideSteps, isGuideStep, needOf, platformWorks, stepAt, supplyNeedOf } from "#shared/guide";
+import { standsOnItsOwnRoad } from "#shared/axes";
 
 import { agency, agencyRoute } from "./agency";
 import { userNode } from "./account-service";
@@ -94,7 +95,8 @@ async function providersOf(event: H3Event): Promise<GuideProvider[] | null> {
 
     if (answer.data === undefined) return null;
 
-    return answer.data.items.map((one) => ({
+    // A custom provider is the owner's own engine on the registry's road, which no member brings.
+    return answer.data.items.filter(standsOnItsOwnRoad).map((one) => ({
       name: one.name,
       enabled: one.enabled,
       gateway: one.gateway,

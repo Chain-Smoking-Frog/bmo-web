@@ -1,0 +1,159 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { chromium } from "playwright-core";
+
+import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { wording } from "../../apps/web/shared/wording";
+
+import type { Browser, Page } from "playwright-core";
+
+// A custom provider on the platform's providers tab (docs/web.md, 「System and organisation」, the providers tab): added from
+// the tab row's add in one form, standing after the built-in providers with its badge, its address and its most and
+// the models it lists, its most changed alone, a refused address said under the addresses with the form kept open,
+// its addresses standing on the registered model it lists, and removed after asking. A built-in provider keeps no
+// menu. Read at a desk's width and on a phone.
+//
+// It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
+
+const origin = process.env.BMO_CONSOLE_TEST_URL;
+const ACCOUNT = { name: "custom-providers", password: "fixture-password-4303" };
+const TAB = "/organization?company=platform&tab=providers";
+const ADDRESS = "https://engine.example/v1/chat/completions";
+
+let browser: Browser | null = null;
+let cookie = "";
+
+beforeAll(async () => {
+  if (!origin || !touchReady()) return;
+
+  const answer = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ACCOUNT) });
+
+  expect(answer.ok).toBe(true);
+  cookie = answer.headers.get("set-cookie")!.split(";")[0]!;
+  browser = await chromium.launch();
+}, BROWSER_HOOK_MS);
+
+afterAll(async () => {
+  await browser?.close();
+}, BROWSER_HOOK_MS);
+
+async function pageAt(width: number, height: number): Promise<Page> {
+  const phone = width < 640;
+  const context = await browser!.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: "block", reducedMotion: "reduce" });
+  const at = cookie.indexOf("=");
+
+  await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+  return await context.newPage();
+}
+
+async function open(page: Page, path: string, ready: string): Promise<void> {
+  await page.goto(`${origin}${path}`, { waitUntil: "load" });
+  await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
+  await page.locator(ready).first().waitFor({ timeout: 30_000 });
+}
+
+function text(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+// Whether every box of the open dialog stands inside it, so nothing of the form is cut at the width read.
+async function boxesInside(page: Page): Promise<boolean> {
+  return await page.getByRole("dialog").evaluate((dialog) => {
+    const frame = dialog.getBoundingClientRect();
+
+    return [...dialog.querySelectorAll("input, button")].every((one) => {
+      const box = one.getBoundingClientRect();
+
+      return box.width === 0 || (box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5);
+    });
+  });
+}
+
+describe.skipIf(!origin)("a custom provider", () => {
+  test("is added, changed, laid on its model and removed from the providers tab", async () => {
+    const page = await pageAt(1280, 800);
+
+    try {
+      await open(page, TAB, '[data-provider="deepseek"]');
+      // A built-in provider is switched alone, with no menu.
+      await expect(page.locator('[data-provider="deepseek"]').getByRole("button", { name: wording("common.aria.menu_of", { name: "DeepSeek" }) }).count()).resolves.toBe(0);
+
+      const add = page.locator("[data-tab-add]");
+
+      expect(await add.getAttribute("aria-label")).toBe(wording("agents.title.provider_add"));
+      await add.click();
+
+      const dialog = page.getByRole("dialog");
+
+      await dialog.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill("engine-b");
+      await dialog.getByRole("textbox", { name: wording("agents.label.display_name") }).fill("Engine B");
+      await dialog.getByLabel(wording("agents.label.provider_node", { number: 1 })).fill("lab");
+      await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill(ADDRESS);
+      await dialog.getByLabel(wording("agents.label.most_runs_of", { number: 1 })).fill("3");
+      // A second address row is added and taken away again; the one left cannot be.
+      await dialog.getByRole("button", { name: wording("agents.action.provider_address_add") }).click();
+      await expect(dialog.locator("[data-provider-address]").count()).resolves.toBe(2);
+      await dialog.getByRole("button", { name: wording("agents.action.provider_address_remove", { number: 2 }) }).click();
+      await expect(dialog.getByRole("button", { name: wording("agents.action.provider_address_remove", { number: 1 }) }).isDisabled()).resolves.toBe(true);
+      // The models offered are the registrations naming no card service.
+      await dialog.getByRole("combobox", { name: wording("agents.label.provider_models") }).click();
+      await expect(page.getByRole("option").allInnerTexts()).resolves.toEqual(["model-a"]);
+      await page.getByRole("option", { name: "model-a" }).click();
+      await page.keyboard.press("Escape");
+      await dialog.getByRole("button", { name: wording("common.action.add"), exact: true }).click();
+
+      const row = page.locator('[data-provider="engine-b"]');
+
+      await row.waitFor({ timeout: 10_000 });
+      expect(text(await row.innerText())).toContain(`Engine B ${wording("agents.status.provider_custom")}`);
+      expect(text(await row.locator("[data-provider-address]").innerText())).toBe(`lab ${ADDRESS} ${wording("agents.status.most_runs", { count: 3 })}`);
+      expect(text(await row.locator("[data-provider-models]").innerText())).toBe(wording("agents.status.provider_models", { models: "Model model-a" }));
+      // It stands after every built-in provider.
+      expect(await page.locator("[data-provider]").evaluateAll((rows) => rows.map((one) => one.getAttribute("data-provider")))).toEqual(["claude-code", "deepseek", "registered", "engine-b"]);
+
+      // The most emptied alone is no limit.
+      await row.getByRole("button", { name: wording("common.aria.menu_of", { name: "Engine B" }) }).click();
+      await page.getByRole("menuitem", { name: wording("common.action.edit") }).click();
+      await dialog.getByLabel(wording("agents.label.most_runs_of", { number: 1 })).fill("");
+      await dialog.getByRole("button", { name: wording("common.action.save") }).click();
+      await row.getByText(wording("agents.status.most_runs_none")).waitFor({ timeout: 10_000 });
+
+      // An address the agency refuses is said under the addresses, the form kept open.
+      await add.click();
+      await dialog.getByRole("textbox", { name: wording("common.label.name"), exact: true }).fill("engine-c");
+      await dialog.getByLabel(wording("agents.label.provider_node", { number: 1 })).fill("lab");
+      await dialog.getByLabel(wording("agents.label.provider_url", { number: 1 }), { exact: true }).fill("https://engine.example/v1");
+      await dialog.getByRole("button", { name: wording("common.action.add"), exact: true }).click();
+      await dialog.getByText(wording("agents.error.provider_addresses_refused")).waitFor({ timeout: 10_000 });
+      await expect(page.locator('[data-provider="engine-c"]').count()).resolves.toBe(0);
+
+      // The registered model it lists stands its address under the joined node label.
+      await open(page, "/organization?company=platform&tab=models", '[data-registration="model-a"]');
+      const cell = page.locator('[data-registration="model-a"]').locator("xpath=ancestor::tr").locator("[data-registration-addresses]");
+
+      expect(text(await cell.innerText())).toBe(`engine-b-lab ${wording("agents.status.most_runs_none")}`);
+
+      // A removal is asked first.
+      await open(page, TAB, '[data-provider="engine-b"]');
+      await page.locator('[data-provider="engine-b"]').getByRole("button", { name: wording("common.aria.menu_of", { name: "Engine B" }) }).click();
+      await page.getByRole("menuitem", { name: wording("common.action.delete") }).click();
+      await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: wording("common.action.delete") }).click();
+      await page.locator('[data-provider="engine-b"]').waitFor({ state: "detached", timeout: 10_000 });
+    } finally {
+      await page.context().close();
+    }
+  }, 120_000);
+
+  test("opens its form whole on a phone", async () => {
+    const page = await pageAt(360, 740);
+
+    try {
+      await open(page, TAB, '[data-provider="deepseek"]');
+      await page.locator("[data-tab-add]").click();
+      await page.getByRole("dialog").getByLabel(wording("agents.label.most_runs_of", { number: 1 })).waitFor();
+      expect(await boxesInside(page)).toBe(true);
+    } finally {
+      await page.context().close();
+    }
+  }, 60_000);
+});

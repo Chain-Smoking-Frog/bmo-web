@@ -1,8 +1,9 @@
 <template>
   <!-- The registered models (docs/web.md, 「Agent management screen」, the registered models tab; the agency's
        docs/api.md, 「providers, models and model files」): one row each, its name, the model behind it, its state — a mark
-       and a word saying whether its engine answers — what names it and its card service. A row's more-menu changes or
-       removes it. -->
+       and a word saying whether its engine answers — the addresses the custom providers listing it lay on it, each with
+       the most requests it is sent at once, what names it and its card service. A row's more-menu changes or removes
+       it. -->
   <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_models')">
     <DataTableSkeleton v-if="models === undefined && !error" layout="fill" :headers="tableHeaders(columns)" :rows="3" :label="$t('agents.status.registry_loading')" />
     <ReadFailure
@@ -38,6 +39,19 @@
           <span v-else class="flex min-w-0 items-center gap-1 whitespace-nowrap text-toned">
             <UIcon :name="row.original.health.icon" class="size-4 shrink-0" :class="row.original.health.tone" aria-hidden="true" />
             {{ row.original.health.text }}
+          </span>
+        </span>
+      </template>
+
+      <template #addresses-cell="{ row }">
+        <span :class="CELL_TEXT" class="w-full text-sm" data-registration-addresses>
+          <span v-if="row.original.addresses.length === 0" class="text-muted">—</span>
+          <span v-else class="truncate text-toned">
+            <template v-for="(one, at) in row.original.addresses" :key="one.node">
+              <span v-if="at > 0" class="text-muted"> · </span>
+              <span class="font-mono">{{ one.node }}</span>
+              <span class="text-muted"> {{ mostRunsText($t, one.mostRuns) }}</span>
+            </template>
           </span>
         </span>
       </template>
@@ -118,8 +132,11 @@ import { useConfirm } from "~/domain/confirm";
 import { useReadFailure } from "~/domain/events";
 import { emptyModelForm, healthMark, healthText, modelChange, modelCreate, modelForm, modelRefusalPlace, registrationName, usedByText } from "~/domain/registry";
 import { CELL_TEXT } from "~/domain/settings-cells";
+import { isAdministrator } from "~/domain/access";
+import { laidAddresses, mostRunsText } from "~/domain/provider-forms";
 
 import type { ModelPage, ModelView } from "#shared/agency";
+import type { ProviderAddressView, ProviderFormView } from "#shared/axes";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { ModelForm } from "~/domain/registry";
 import type { SettingsColumn } from "~/domain/settings-columns";
@@ -143,8 +160,15 @@ const { data: models, error, refresh, status } = useFetch<ModelPage>("/api/model
 });
 const readFailure = useReadFailure({ failed: () => !!error.value && models.value === undefined, reading: () => status.value === "pending", reread: () => void refresh() });
 
+// The addresses custom providers lay on the registrations they list, read in the providers' one form, which is the
+// administrator's alone; the agency's model list answers no address of a registration's own (docs/boundary.md, 「Gaps
+// the console meets」).
+const { session } = useUserSession();
+const { data: providerForms } = useFetch<ProviderFormView[]>("/api/provider-forms", { key: "agency-provider-forms", lazy: true, server: false, immediate: isAdministrator(session.value) });
+
 interface RegistryRow {
   model: ModelView;
+  addresses: ProviderAddressView[];
   name: string;
   // Its label where the agency answers one, its name otherwise.
   shown: string;
@@ -156,6 +180,7 @@ const columns = computed<SettingsColumn<RegistryRow>[]>(() => [
   { id: "name", header: t("common.label.name") },
   { id: "model", header: t("common.label.model") },
   { id: "health", header: t("agents.label.registry_state") },
+  { id: "addresses", header: t("agents.label.provider_addresses"), ceiling: 288 },
   { id: "usedBy", header: t("agents.label.used_by"), ceiling: 288 },
   { id: "cardService", header: t("agents.label.card_service") },
   ...(props.readonly ? [] : [{ id: "actions", header: "" }])
@@ -168,6 +193,7 @@ const rows = computed<RegistryRow[]>(() => (models.value?.items ?? []).map((one)
 
   return {
     model: one,
+    addresses: laidAddresses(providerForms.value ?? [], name),
     name,
     shown: shownName({ name, label: one.label }),
     usedBy: (one.usedBy ?? []).map((used) => usedByText(t, used)),

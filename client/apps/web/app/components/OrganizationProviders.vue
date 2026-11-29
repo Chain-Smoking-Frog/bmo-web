@@ -1,8 +1,10 @@
 <template>
   <!-- The providers tab of the administration screen (docs/web.md, 「System and organisation」, the providers tab): every
-       provider the agency carries, in its order, with whose its gateway road is where one account or one unit owns it
-       all, what it
-       has left, why it cannot answer now and the owner's switch, each taking effect as it is thrown; under them the
+       provider the agency carries in its one form, the built-in ones in its order and the custom ones after them, with
+       whose its gateway road is where one account or one unit owns it all, what it has left, why it cannot answer now
+       and the owner's switch, each taking effect as it is thrown; a custom provider with its addresses, each with the
+       most requests it is sent at once, and the models it lists, changed and removed from its menu, and added by the
+       tab row's add; under them the
        secrets the agency's provider tools read, and last the minutes between the agency's flushes of the deploy queue.
        The platform's own keys and Claude accounts stand on the organisation screen's supply tab with the platform
        chosen. No key the agency holds is read here. Each stands as a group under its heading, keeping its place with a
@@ -33,7 +35,17 @@
           <span class="flex min-w-0 items-center gap-2">
             <span class="text-sm text-highlighted">{{ one.label }}</span>
             <UIcon :name="markOf(one).icon" class="size-4 shrink-0" :class="markOf(one).tone" />
+            <UBadge v-if="!one.builtIn" color="neutral" variant="outline" size="sm" :label="$t('agents.status.provider_custom')" />
           </span>
+          <!-- A custom provider's addresses, each by its node, its address and its most, then the models it lists. -->
+          <template v-if="!one.builtIn">
+            <span v-for="address in one.addresses ?? []" :key="address.node" class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm text-muted" data-provider-address>
+              <span class="font-mono text-toned">{{ address.node }}</span>
+              <span class="min-w-0 break-all font-mono">{{ address.url }}</span>
+              <span class="whitespace-nowrap">{{ mostRunsText($t, address.mostRuns) }}</span>
+            </span>
+            <span class="text-sm text-muted" data-provider-models>{{ modelsLine(one) }}</span>
+          </template>
           <span v-if="owners.has(one.name)" class="text-sm text-muted" data-provider-owner>{{ roadOwnerLine($t, owners.get(one.name), names) }}</span>
           <!-- What the provider itself has left — the slot the chat runs on where it holds no login, its own road's
                balance, and each of its accounts the Claude list below does not carry, under that account's name — as
@@ -46,19 +58,27 @@
             <span class="break-words text-sm text-warning">{{ one.reason }}</span>
           </HintTip>
         </div>
+        <span class="ms-auto flex items-center gap-1">
         <USwitch
-          class="ms-auto"
           :model-value="one.enabled"
           :loading="switching === one.name"
           :disabled="switching !== ''"
           :aria-label="$t('agents.aria.switch_on', { name: one.label })"
           @update:model-value="(on: boolean) => void throwSwitch(one, on)"
         />
+        <UDropdownMenu v-if="!one.builtIn" :items="menuOf(one)" :content="{ align: 'end' }">
+          <UTooltip :text="$t('common.aria.menu_of', { name: one.label })">
+            <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: one.label })" />
+          </UTooltip>
+        </UDropdownMenu>
+        </span>
         <!-- A provider that takes a workspace holds its key and its workspace under its row. -->
         <ProviderWorkspace v-if="one.takesWorkspace" :provider="one" class="basis-full" @changed="(answered: ProviderView) => void replaced(answered)" />
       </div>
       </template>
     </SettingsGroup>
+
+    <ProviderFormDialog ref="dialog" @saved="(saved: ProviderFormView) => void stood(saved)" />
 
     <ProviderSecretSettings />
 
@@ -75,14 +95,16 @@ import { useIsland } from "bmo-ui/app/domain/island";
 import { loginText } from "#shared/claude-logins";
 import { emptyFallbackView } from "~/domain/agent-settings";
 
-import { useProviders } from "~/domain/axes";
+import { useConfirm } from "~/domain/confirm";
+import { mostRunsText } from "~/domain/provider-forms";
 import { useReadFailure } from "~/domain/events";
 import { useAccountNames } from "~/domain/nodes";
 import { roadOwner, roadOwnerLine } from "~/domain/supply";
 import { providerGroups, usageGroups } from "~/domain/usage";
 import { useUsageRead } from "~/domain/usage-read";
 
-import type { ProviderView } from "#shared/axes";
+import type { ProviderFormView, ProviderView } from "#shared/axes";
+import type { DropdownMenuItem } from "@nuxt/ui";
 import type { GatewayMember } from "#shared/supply";
 import type { FallbackView } from "#shared/types";
 import type { UsageGroup } from "~/domain/usage";
@@ -90,7 +112,12 @@ import type { UsageGroup } from "~/domain/usage";
 const { t } = useI18n();
 const island = useIsland(t);
 
-const { data: providers, refresh, status } = useProviders();
+const askFirst = useConfirm();
+
+// Every provider in the one form, the administrator's alone; the road choosers elsewhere read the providers a road
+// names under a key of their own.
+const { data: providers, refresh, status } = useFetch<ProviderFormView[]>("/api/provider-forms", { key: "agency-provider-forms", lazy: true, server: false });
+const dialog = ref<{ openAdd: () => void; openEdit: (provider: ProviderFormView) => void } | null>(null);
 
 // Whose each gateway road and each Claude account is, read off the gateway's members and the accounts' own owners, the
 // person named as their account goes by. A read that fails leaves a road's line unsaid, as a road no one person owns.
@@ -140,7 +167,7 @@ async function retryProviders(): Promise<void> {
 }
 
 // A provider that is off, one that cannot answer now, and one that can.
-function markOf(provider: ProviderView): { icon: string; tone: string } {
+function markOf(provider: ProviderFormView): { icon: string; tone: string } {
   if (!provider.enabled) return { icon: "i-material-symbols-block", tone: "text-muted" };
 
   return provider.reason === null ? { icon: "i-material-symbols-check-circle-outline", tone: "text-success" } : { icon: "i-material-symbols-warning-outline", tone: "text-warning" };
@@ -151,16 +178,55 @@ const switching = ref("");
 // The owner's switch thrown at once; the agency refuses turning off the last one on, which a notice says.
 // A provider the agency answered after a change of its own, standing in the list in place of the one read.
 function replaced(answered: ProviderView): void {
-  providers.value = (providers.value ?? []).map((one) => (one.name === answered.name ? answered : one));
+  providers.value = (providers.value ?? []).map((one) => (one.name === answered.name ? { ...one, ...answered } : one));
 }
 
-async function throwSwitch(provider: ProviderView, on: boolean): Promise<void> {
+// The models a custom provider lists, by the labels the registry shows them by, or a line saying it lists none.
+function modelsLine(provider: ProviderFormView): string {
+  const listed = (provider.models ?? []).map((one) => one.label ?? one.key);
+
+  return listed.length === 0 ? t("agents.status.provider_no_models") : t("agents.status.provider_models", { models: listed.join(", ") });
+}
+
+function menuOf(provider: ProviderFormView): DropdownMenuItem[] {
+  return [
+    { label: t("common.action.edit"), icon: "i-material-symbols-edit-outline", onSelect: () => dialog.value?.openEdit(provider) },
+    { label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void remove(provider) }
+  ];
+}
+
+// A provider the dialog saved stands in place of the one read, or after the others where it is new; the switches
+// elsewhere and the registered models it lays addresses on are read again.
+async function stood(saved: ProviderFormView): Promise<void> {
+  const held = providers.value ?? [];
+
+  providers.value = held.some((one) => one.name === saved.name) ? held.map((one) => (one.name === saved.name ? saved : one)) : [...held, saved];
+  await refreshNuxtData(["agency-providers", "models:all"]);
+}
+
+// A removal is asked first, naming the provider; what the agency refuses it for is said in a notice.
+async function remove(provider: ProviderFormView): Promise<void> {
+  const taken = await askFirst({ title: t("agents.message.provider_delete_confirm"), item: provider.label, confirm: t("common.action.delete") });
+
+  if (!taken) return;
+
+  try {
+    await $fetch(`/api/providers/${encodeURIComponent(provider.name)}`, { method: "DELETE" });
+    providers.value = (providers.value ?? []).filter((one) => one.name !== provider.name);
+    await refreshNuxtData(["agency-providers", "models:all"]);
+  } catch (error) {
+    island.say({ key: `provider:${provider.name}`, title: t("common.error.not_saved_named", { name: provider.label }), description: failureText(error, t("common.error.save_failed")), tone: "error" });
+  }
+}
+
+async function throwSwitch(provider: ProviderFormView, on: boolean): Promise<void> {
   switching.value = provider.name;
 
   try {
-    const answered = await $fetch<ProviderView>(`/api/providers/${encodeURIComponent(provider.name)}`, { method: "PATCH", body: { enabled: on } });
+    const answered = await $fetch<ProviderFormView>(`/api/providers/${encodeURIComponent(provider.name)}`, { method: "PATCH", body: { enabled: on } });
 
     providers.value = (providers.value ?? []).map((one) => (one.name === provider.name ? answered : one));
+    void refreshNuxtData(["agency-providers", "models:all"]);
   } catch (error) {
     island.say({ key: `provider:${provider.name}`, title: t("common.error.not_saved_named", { name: provider.label }), description: failureText(error, t("common.error.save_failed")), tone: "error" });
   } finally {
@@ -168,4 +234,7 @@ async function throwSwitch(provider: ProviderView, on: boolean): Promise<void> {
   }
 }
 
+
+// The tab row's add names this tab's add by its word and opens the custom provider's form empty.
+defineExpose({ addLabel: computed(() => t("agents.title.provider_add")), addDisabled: computed(() => providers.value === undefined), openAdd: () => dialog.value?.openAdd() });
 </script>

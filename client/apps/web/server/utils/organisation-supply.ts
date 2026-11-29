@@ -1,4 +1,5 @@
 import { wording } from "#shared/wording";
+import { standsOnItsOwnRoad } from "#shared/axes";
 
 import { AccountRefusal, chainEntry, keepUnitSecret, resolveChain, setChainDelegation, setChainRules, setChainValue } from "./account-service";
 import { agency, agencyCall, agencyRoute } from "./agency";
@@ -205,7 +206,7 @@ export async function unitComposition(event: H3Event, unit: number, signed: Sign
     agencyCall(agency(event).GET("/signup-composition", { params: { query: { unit } } }), { codes: CODES }),
     agencyCall(agency(event).GET("/roles"), { codes: CODES }),
     entryOrNone(COMPOSITION_KIND, `unit:${unit}`, signed),
-    agencyCall(agency().GET("/providers")).then((page) => page.items)
+    agencyCall(agency().GET("/providers")).then((page) => page.items.filter(standsOnItsOwnRoad))
   ]);
 
   if (entry === null) throw fail(403, wording("org_agents.error.forbidden"));

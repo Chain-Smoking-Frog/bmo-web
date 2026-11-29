@@ -16,10 +16,10 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "row-add", password: "fixture-password-2885" };
 
-// Each screen with a tab row that adds, and what its add is named. The platform's providers tab holds none: its
-// Claude login is added from the accounts heading.
+// Each screen with a tab row that adds, and what its add is named; the platform's providers tab adds a custom provider.
 const SCREENS = [
   { path: "/organization?company=platform&tab=roles", label: "agents.title.role_add" },
+  { path: "/organization?company=platform&tab=providers", label: "agents.title.provider_add" },
   { path: "/research", label: "research.title.ask" },
   { path: "/organization", label: "organization.action.add" },
   { path: "/organization?tab=invites", label: "invites.label.make" },

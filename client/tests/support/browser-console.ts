@@ -129,6 +129,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["agent-log-open", "fixture-password-2809"],
   ["agent-log-run-start", "fixture-password-3055"],
   ["row-add", "fixture-password-2885"],
+  ["custom-providers", "fixture-password-4303"],
   ["provider-secrets", "fixture-password-3037"],
   ["deploy-flush", "fixture-password-3842"],
   ["provider-usage", "fixture-password-3768"],
@@ -988,8 +989,39 @@ function provider(name: string, label: string, extra: Record<string, unknown> = 
   return {
     name, code: name, label, enabled: true, registered: false, coworker: true, gateway: false, ownersEngine: true, lines: ["chat", "worker", "search", "browse"],
     quota: { left: 0.6, window: "week", balance: null, resetsAt: null }, reason: null, reasonCode: null, foldRatioDefault: 0.85,
-    takesAdvisor: false, advisorWords: [], ...extra
+    takesAdvisor: false, advisorWords: [], builtIn: true, road: name, protocol: "openai", addresses: null, models: null, ...extra
   };
+}
+
+// The custom providers the agency's stand-in keeps, in the order they were added (the agency's docs/providers.md):
+// each on the registry's road, its addresses and the models it lists its own, added, changed field by field and
+// removed as the agency does; an address not ending with its protocol's path is refused under the addresses.
+const customProviders = new Map<string, Record<string, unknown>>();
+
+function customProvider(body: Record<string, unknown>, held: Record<string, unknown> | null): Record<string, unknown> {
+  const listed = (keys: unknown) => (Array.isArray(keys) ? keys : []).map((key) => ({ key: String(key), label: `Model ${String(key)}`, model: String(key), contextTokens: 8_192, answerTokens: 4_096, thinking: false }));
+  const name = String(held?.name ?? body.name);
+
+  return {
+    ...provider(name, String(body.label ?? held?.label ?? name), { registered: true, gateway: true, quota: null }),
+    ...(held ?? {}),
+    ...("label" in body && body.label !== null ? { label: body.label } : {}),
+    builtIn: false,
+    road: "registered",
+    protocol: body.protocol ?? held?.protocol,
+    keyFile: "keyFile" in body ? body.keyFile : (held?.keyFile ?? null),
+    addresses: body.addresses ?? held?.addresses,
+    models: "models" in body ? listed(body.models) : held?.models,
+    enabled: body.enabled ?? held?.enabled ?? true
+  };
+}
+
+function customRefusal(body: Record<string, unknown>): Response | null {
+  const addresses = Array.isArray(body.addresses) ? (body.addresses as { url?: unknown }[]) : [];
+  const path = body.protocol === "anthropic" ? "/v1/messages" : "/chat/completions";
+  const at = addresses.findIndex((one) => !String(one.url ?? "").endsWith(path));
+
+  return at === -1 ? null : Response.json({ code: "bad-request", error: "an address ends with its protocol's path", field: `addresses[${at}].url` }, { status: 400 });
 }
 
 const ROLES = [
@@ -1819,9 +1851,61 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
         more: false
       });
     }
+    if (path === "/providers" && request.method === "POST") {
+      const body = (await request.json()) as Record<string, unknown>;
+
+      if (["claude-code", "deepseek", "registered"].includes(String(body.name)) || customProviders.has(String(body.name))) {
+        return Response.json({ code: "provider-name-taken", error: "another provider holds the name" }, { status: 409 });
+      }
+
+      const refused = customRefusal(body);
+
+      if (refused !== null) return refused;
+
+      const made = customProvider(body, null);
+
+      customProviders.set(String(made.name), made);
+
+      return Response.json(made, { status: 201 });
+    }
+    const customNamed = /^\/providers\/([^/]+)$/.exec(path);
+
+    if (customNamed !== null && (request.method === "PATCH" || request.method === "DELETE")) {
+      const name = decodeURIComponent(customNamed[1]!);
+      const held = customProviders.get(name);
+
+      if (held === undefined) {
+        if (request.method === "PATCH") {
+          const body = (await request.json()) as Record<string, unknown>;
+
+          if (Object.keys(body).some((field) => field !== "enabled" && field !== "workspace")) return Response.json({ code: "built-in", error: "a built-in provider is switched alone" }, { status: 409 });
+
+          return Response.json(provider(name, name, body));
+        }
+
+        return Response.json({ code: "built-in", error: "a built-in provider is never removed" }, { status: 409 });
+      }
+      if (request.method === "DELETE") {
+        customProviders.delete(name);
+
+        return new Response(null, { status: 204 });
+      }
+
+      const body = (await request.json()) as Record<string, unknown>;
+      const refused = customRefusal({ protocol: held.protocol, ...body, addresses: body.addresses ?? held.addresses });
+
+      if (refused !== null) return refused;
+
+      const changed = customProvider(body, held);
+
+      customProviders.set(name, changed);
+
+      return Response.json(changed);
+    }
     if (path === "/providers") {
       return Response.json({
         items: [
+          ...[
           provider("claude-code", "Claude Code", { takesAdvisor: true, advisorWords: ["fable", "opus", "sonnet"] }),
           provider("deepseek", "DeepSeek", {
             gateway: true,
@@ -1829,6 +1913,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
             quota: { left: null, window: null, balance: 12.5, currency: "USD", balanceSeenAt: Math.floor(LINE_AT / 1000) - 120, requests: { used: 12, limit: 1_000, left: 988, scope: "free-models" }, resetsAt: null }
           }),
           provider("registered", "Registered models", { registered: true, gateway: true, lines: ["chat", "worker"], quota: null })
+          ],
+          ...customProviders.values()
         ],
         more: false
       });

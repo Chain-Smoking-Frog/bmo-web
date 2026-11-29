@@ -301,6 +301,10 @@
   number, 상세주소.
 - the secrets the agency's provider tools read, each chosen by name → 공급자 비밀: 공급자 비밀, `<provider>` 결제 카드,
   `<provider>` 로그인 for the account it signs in with, `{kind}` 종류 비밀, 없음 for none. Never 시크릿 설정, 연결된 비밀.
+- a provider the owner adds beside the built-in ones → 공급자, marked 직접 추가 and added by 공급자 추가; its form's
+  fields 이름, 표시 이름, 프로토콜 (OpenAI 호환, Anthropic), API 키, 주소 and 모델; an address's node → 노드 이름; the
+  most requests an address is sent at once → 동시 요청, said `동시 요청 2`, and none → 동시 요청 제한 없음. Never 커스텀,
+  사용자 정의 or 엔드포인트.
 - what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a policy lists its
   공급원, the five being 개인 공급, 전역 공급, 조직 크레딧, 개인 크레딧 and the end of the fall, 중단. The order
   a run falls through them is 공급 순서. Never 조달, 급전, 리소스 for the thing, and never 소스 for a member of

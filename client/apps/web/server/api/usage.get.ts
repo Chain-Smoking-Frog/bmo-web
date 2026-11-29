@@ -1,4 +1,5 @@
 import { usageView } from "../utils/usage";
+import { standsOnItsOwnRoad } from "#shared/axes";
 
 import type { UsageView } from "#shared/types";
 
@@ -19,11 +20,12 @@ export default defineEventHandler(async (event): Promise<UsageView> => {
     agencyCall(agency(event).GET("/fallback")),
     agencyCall(agency(event).GET("/accounts")),
     agencyCall(agency().GET("/usage", { params: { query: { groupBy: "agent", after } } })),
+    // A custom provider answers the registry's quota and goes out on its road, so it stands no group of its own.
     // The provider the chat agent runs on is the default answerer's own; a list that does not answer leaves the
     // fallback's word standing.
     agencyCall(agency().GET("/supervisors")).then((page) => (Array.isArray(page.items) ? page.items : [])).catch(() => []),
     defaultAnswerer(),
-    agencyCall(agency().GET("/providers")).then((page) => (Array.isArray(page.items) ? page.items : [])).catch(() => [])
+    agencyCall(agency().GET("/providers")).then((page) => (Array.isArray(page.items) ? page.items.filter(standsOnItsOwnRoad) : [])).catch(() => [])
   ]);
   const chatProvider = supervisors.find((supervisor) => supervisor.name === answerer)?.provider ?? null;
 

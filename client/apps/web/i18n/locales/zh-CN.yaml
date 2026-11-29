@@ -3039,6 +3039,8 @@ secrets:
     unreachable: 无法连接到账号服务。
 agents:
   action:
+    provider_address_add: "添加地址"
+    provider_address_remove: "删除地址 {number}"
     road_add: "添加路径"
     rest_end: "结束休息"
     sign_in_again: 重新登录
@@ -3093,6 +3095,13 @@ agents:
     stage_out: "从指令阶段中移除 {name}"
     stage_text_of: "{name} 的内容"
   error:
+    provider_name_taken: "已有同名的提供方。"
+    provider_built_in: "内置提供方只能开启或关闭。"
+    provider_name_refused: "名称须以小写字母开头，只能包含小写字母、数字和连字符。"
+    provider_label_refused: "该显示名称已被其他提供方使用。"
+    provider_addresses_refused: "请检查地址：节点名称不能重复，地址须以协议的路径结尾，并发请求须为不小于 1 的整数。"
+    provider_models_refused: "所选模型中有无法添加的模型；使用卡服务的已注册模型不能选择。"
+    provider_remove_refused: "有地方正在使用此提供方的模型，无法删除。"
     road_failed: "无法更改路径。"
     provider_key_failed: "无法保存密钥。"
     sleep_read_failed: "无法读取睡眠设置。"
@@ -3192,6 +3201,14 @@ agents:
     stage_add_unfinished: 请确认要添加的阶段名称和内容，或取消添加。
     workspace_failed: "无法保存工作区。"
   label:
+    provider_protocol: "协议"
+    protocol_openai: "OpenAI 兼容"
+    protocol_anthropic: "Anthropic"
+    provider_addresses: "地址"
+    provider_node: "地址 {number} 的节点名称"
+    provider_url: "地址 {number}"
+    most_runs_of: "地址 {number} 的并发请求"
+    provider_models: "模型"
     road_new: "新路径"
     road_account: "账号"
     road_account_none: "交给供给决定"
@@ -3481,6 +3498,10 @@ agents:
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
   message:
+    provider_key_line: "按名称选择保存在密钥库中的密钥。"
+    provider_addresses_line: "并发请求留空表示不限制。"
+    provider_models_line: "这些地址提供的已注册模型。"
+    provider_delete_confirm: "要删除此提供方吗？"
     roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。Claude Code 路径指定一个订阅或 API 密钥账号。"
     account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
     account_workspace_hint: "留空时，请求记在该密钥的默认工作区。"
@@ -3527,6 +3548,9 @@ agents:
     repository_delete_confirm: 要删除此仓库吗？
     workspace_hint: "组织密钥不属于任何工作区，因此每个请求都要指定工作区。在工作区内创建的密钥请选择默认。"
   placeholder:
+    provider_name: "my-engine"
+    provider_node: "节点名称"
+    most_runs: "并发请求"
     sign_in_code: 粘贴代码
     account_name: claude-01
     account_name_auto: 留空则自动命名
@@ -3535,6 +3559,11 @@ agents:
     registry_name: 小写字母、数字、连字符
     token_path: 令牌文件的绝对路径
   status:
+    provider_custom: "手动添加"
+    provider_models: "模型 · {models}"
+    provider_no_models: "未选择模型"
+    most_runs: "并发请求 {count}"
+    most_runs_none: "并发请求不限"
     sleep_loading: "正在读取睡眠设置"
     call_running: 运行中
     chat_documents_loading: 正在加载系统提示词…
@@ -3603,6 +3632,7 @@ agents:
     deploy_flush_loading: 正在加载批量部署间隔…
     stages_loading: 正在加载指令阶段…
   title:
+    provider_add: "添加提供方"
     notices: "通知"
     sleep: "睡眠"
     sign_in: "登录 {name}"

@@ -3039,6 +3039,8 @@ secrets:
     unreachable: アカウントサービスに接続できませんでした。
 agents:
   action:
+    provider_address_add: "アドレスを追加"
+    provider_address_remove: "アドレス {number} を削除"
     road_add: "経路を追加"
     rest_end: "休憩を終える"
     sign_in_again: 再ログイン
@@ -3093,6 +3095,13 @@ agents:
     stage_out: "{name} を指示ステージから削除"
     stage_text_of: "{name} の内容"
   error:
+    provider_name_taken: "同じ名前のプロバイダーがすでにあります。"
+    provider_built_in: "組み込みのプロバイダーはオン・オフの切り替えのみできます。"
+    provider_name_refused: "名前は英小文字で始め、英小文字・数字・ハイフンのみ使えます。"
+    provider_label_refused: "ほかのプロバイダーが使っている表示名です。"
+    provider_addresses_refused: "アドレスを確認してください。ノード名は重複できず、アドレスはプロトコルのパスで終わり、同時リクエストは1以上の整数です。"
+    provider_models_refused: "選べないモデルがあります。カードサービスを使う登録モデルは選べません。"
+    provider_remove_refused: "このプロバイダーのモデルを使っているところがあるため削除できません。"
     road_failed: "経路を変更できませんでした。"
     provider_key_failed: "キーを保存できませんでした。"
     sleep_read_failed: "睡眠の設定を読み込めませんでした。"
@@ -3192,6 +3201,14 @@ agents:
     stage_add_unfinished: 追加するステージの名前と内容を確認するか、追加をキャンセルしてください。
     workspace_failed: "ワークスペースを保存できませんでした。"
   label:
+    provider_protocol: "プロトコル"
+    protocol_openai: "OpenAI 互換"
+    protocol_anthropic: "Anthropic"
+    provider_addresses: "アドレス"
+    provider_node: "アドレス {number} のノード名"
+    provider_url: "アドレス {number}"
+    most_runs_of: "アドレス {number} の同時リクエスト"
+    provider_models: "モデル"
     road_new: "新しい経路"
     road_account: "アカウント"
     road_account_none: "供給に任せる"
@@ -3481,6 +3498,10 @@ agents:
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
   message:
+    provider_key_line: "シークレット保管庫に保存したキーを名前で選びます。"
+    provider_addresses_line: "同時リクエストを空にすると制限はありません。"
+    provider_models_line: "これらのアドレスが提供する登録モデルです。"
+    provider_delete_confirm: "このプロバイダーを削除しますか?"
     roads_hint: "実行は上から応答できる最初の経路で出ます。下の経路は上の経路が明らかに使えないときだけ使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限でブロックされたときで、エラーが出ても移りません。Claude Code の経路はサブスクリプションか API キーのアカウントを指定します。"
     account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
     account_workspace_hint: "空のままにすると、キーの既定のワークスペースで使います。"
@@ -3527,6 +3548,9 @@ agents:
     repository_delete_confirm: このリポジトリを削除しますか？
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"
   placeholder:
+    provider_name: "my-engine"
+    provider_node: "ノード名"
+    most_runs: "同時リクエスト"
     sign_in_code: コードを貼り付け
     account_name: claude-01
     account_name_auto: 空欄のままにすると名前が自動で付きます
@@ -3535,6 +3559,11 @@ agents:
     registry_name: 英小文字・数字・ハイフン
     token_path: トークンファイルの絶対パス
   status:
+    provider_custom: "手動で追加"
+    provider_models: "モデル · {models}"
+    provider_no_models: "モデルなし"
+    most_runs: "同時リクエスト {count}"
+    most_runs_none: "同時リクエスト制限なし"
     sleep_loading: "睡眠の設定を読み込み中"
     call_running: 実行中
     chat_documents_loading: システムプロンプトを読み込み中…
@@ -3603,6 +3632,7 @@ agents:
     deploy_flush_loading: 一括デプロイの間隔を読み込み中…
     stages_loading: 指示ステージを読み込み中…
   title:
+    provider_add: "プロバイダーを追加"
     notices: "通知"
     sleep: "睡眠"
     sign_in: "{name} にログイン"
