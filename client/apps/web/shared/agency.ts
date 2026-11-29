@@ -100,6 +100,9 @@ export interface ModelView {
   key: string;
   // The registration's own name, which a supervisor's fixed model holds.
   name?: string;
+  // The name a screen shows it by, read where the agency answers it beside the fields its published type states;
+  // absent where it does not, and its name stands for it (docs/boundary.md, 「Gaps the console meets」).
+  label?: string | null;
   provider: string;
   model: string;
   healthy: boolean | null;

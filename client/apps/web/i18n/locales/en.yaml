@@ -3144,6 +3144,8 @@ agents:
     supervisor_unit_head_only: "Only the unit's head or an admin can add a supervisor for this unit."
     role_delete_refused: "Couldn't delete the role because it has running or waiting runs, or a policy defines it."
     role_agent_refused: "The agent is running, or the name already exists"
+    agent_label_taken: "Another agent already goes by this display name."
+    registration_label_refused: "This display name is taken by another registered model, or can't be used."
     agent_save_failed: "Couldn't save the agent."
     roles_read_failed: "Couldn't load roles."
     accounts_read_failed: "Couldn't load Claude accounts."

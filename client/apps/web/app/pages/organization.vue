@@ -208,7 +208,7 @@ import {
   useOrganizationReader,
   useOrganizations
 } from "~/domain/organization";
-import { useProviders, defaultThreshold, roadText, thresholdText } from "~/domain/axes";
+import { useProviders, defaultThreshold, roadText, shownName, thresholdText } from "~/domain/axes";
 import { registrationName, usedByText } from "~/domain/registry";
 import { ensureSectionAccess, useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { TAB_ADD_ICON } from "~/domain/tab-create";
@@ -613,9 +613,10 @@ const entries = computed<SettingsEntry[]>(() => {
       list.push({
         id: `registry-${name}`,
         tab: "models",
-        label: t("agents.label.find_registration", { name }),
+        label: t("agents.label.find_registration", { name: shownName({ name, label: one.label }) }),
         fields: [
-          { label: t("common.label.name"), text: name, shown: true },
+          { label: t("common.label.name"), text: shownName({ name, label: one.label }), shown: true },
+          { label: t("agents.label.key"), text: name, shown: true },
           { label: t("common.label.model"), text: one.model, shown: true },
           { label: t("agents.label.used_by"), text: (one.usedBy ?? []).map((used) => usedByText(t, used)).join(" "), shown: true }
         ]

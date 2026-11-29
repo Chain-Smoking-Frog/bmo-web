@@ -29,10 +29,14 @@
           :class="CELL_BUTTON"
           class="ps-4"
           :disabled="props.readonly"
-          :aria-label="$t('agents.aria.settings_of', { name: row.original.name })"
+          :aria-label="$t('agents.aria.settings_of', { name: shownName(row.original) })"
           @click="openAgent(row.original.name)"
         >
-          <SearchText class="truncate font-mono text-sm font-medium" :class="row.original.enabled ? 'text-highlighted' : 'text-dimmed'" :text="row.original.name" :query="props.query" />
+          <!-- Its label, its key where it keeps none, with the key beside a label in muted type, on one line. -->
+          <span class="flex min-w-0 items-baseline gap-2" data-agent-shown>
+            <SearchText class="truncate text-sm font-medium" :class="[row.original.enabled ? 'text-highlighted' : 'text-dimmed', keyBeside(row.original) === null ? 'font-mono' : '']" :text="shownName(row.original)" :query="props.query" />
+            <SearchText v-if="keyBeside(row.original) !== null" class="shrink-0 font-mono text-sm" :class="row.original.enabled ? 'text-muted' : 'text-dimmed'" :text="keyBeside(row.original)!" :query="props.query" data-agent-key />
+          </span>
         </button>
       </template>
 
@@ -64,7 +68,7 @@
         <SettingsChoiceCell
           :value="row.original.sessions"
           :items="sessionItems"
-          :label="$t('agents.aria.sessions_of', { name: row.original.name })"
+          :label="$t('agents.aria.sessions_of', { name: shownName(row.original) })"
           :disabled="props.readonly"
           :save="(value: string | number) => change(row.original, { sessions: String(value) as RoleSessions })"
         >
@@ -76,7 +80,7 @@
       <template #threshold-cell="{ row }">
         <SettingsInputCell
           :value="thresholdOf(row.original) === null ? '' : percentOf(thresholdOf(row.original)!)"
-          :label="$t('agents.aria.threshold_of', { name: row.original.name })"
+          :label="$t('agents.aria.threshold_of', { name: shownName(row.original) })"
           :disabled="props.readonly"
           :min="1"
           :max="100"
@@ -93,7 +97,7 @@
             :model-value="row.original[field.key]"
             :loading="switching === `${row.original.name}:${field.key}`"
             :disabled="switching !== '' || props.readonly"
-            :aria-label="$t(field.aria, { name: row.original.name })"
+            :aria-label="$t(field.aria, { name: shownName(row.original) })"
             @update:model-value="(on: boolean) => void flip(row.original, field.key, on)"
           />
         </span>
@@ -102,8 +106,8 @@
       <template v-if="!props.readonly" #actions-cell="{ row }">
         <span class="flex h-full min-h-12 items-center justify-end pe-2">
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
-            <UTooltip :text="$t('common.aria.menu_of', { name: row.original.name })">
-              <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :loading="removing === row.original.name" :aria-label="$t('common.aria.menu_of', { name: row.original.name })" />
+            <UTooltip :text="$t('common.aria.menu_of', { name: shownName(row.original) })">
+              <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :loading="removing === row.original.name" :aria-label="$t('common.aria.menu_of', { name: shownName(row.original) })" />
             </UTooltip>
           </UDropdownMenu>
         </span>
@@ -126,7 +130,7 @@ import { useNowSeconds } from "bmo-ui/app/domain/time";
 import { useAgentScope } from "~/domain/agent-scope";
 import { useAgentRuns } from "~/domain/agent-runs";
 import { runDoing, runsOfAgent, STATE_CEILING } from "~/domain/agent-state";
-import { defaultThreshold, fractionOf, percentOf, roadText, sessionsText, thresholdText, useProviders } from "~/domain/axes";
+import { defaultThreshold, fractionOf, keyBeside, percentOf, roadText, sessionsText, shownName, thresholdText, useProviders } from "~/domain/axes";
 import { useConfirm } from "~/domain/confirm";
 import { usePolling } from "~/domain/polling";
 import { restMarkOf } from "~/domain/rest";
@@ -368,7 +372,7 @@ function menuOf(agent: RoleAgentView): DropdownMenuItem[] {
 }
 
 async function remove(agent: RoleAgentView): Promise<void> {
-  const taken = await askFirst({ title: t("agents.message.agent_delete_confirm"), item: agent.name, confirm: t("common.action.delete") });
+  const taken = await askFirst({ title: t("agents.message.agent_delete_confirm"), item: shownName(agent), confirm: t("common.action.delete") });
 
   if (!taken) return;
 

@@ -18,7 +18,11 @@
     <SettingsTable v-if="models !== undefined && rows.length > 0" layout="fill" :data="rows" :columns="columns" :row-key="(row: RegistryRow) => row.name">
       <template #name-cell="{ row }">
         <span :id="settingsAnchor(`registry-${row.original.name}`)" :class="CELL_TEXT" class="ps-4" :data-registration="row.original.name">
-          <SearchText class="truncate text-sm font-medium text-highlighted" :text="row.original.name" :query="props.query" />
+          <!-- Its label, its name where it keeps none, with the name beside a label in muted type, on one line. -->
+          <span class="flex min-w-0 items-baseline gap-2">
+            <SearchText class="truncate text-sm font-medium text-highlighted" :text="row.original.shown" :query="props.query" />
+            <SearchText v-if="row.original.shown !== row.original.name" class="shrink-0 font-mono text-sm text-muted" :text="row.original.name" :query="props.query" data-registration-key />
+          </span>
         </span>
       </template>
 
@@ -59,8 +63,8 @@
       <template v-if="!props.readonly" #actions-cell="{ row }">
         <span class="flex h-full min-h-12 items-center justify-end pe-2">
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
-            <UTooltip :text="$t('common.aria.menu_of', { name: row.original.name })">
-              <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.name })" />
+            <UTooltip :text="$t('common.aria.menu_of', { name: row.original.shown })">
+              <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.shown })" />
             </UTooltip>
           </UDropdownMenu>
         </span>
@@ -69,10 +73,14 @@
 
     <p v-if="removeFailed !== ''" role="alert" class="px-4 py-2 break-words text-sm text-error">{{ removeFailed }}</p>
 
-    <SettingsDialog v-model:open="editing" :title="adding ? $t('agents.title.registry_add') : form.name" :dirty="changes">
+    <SettingsDialog v-model:open="editing" :title="adding ? $t('agents.title.registry_add') : shownName({ name: opened.name, label: opened.label })" :description="adding || opened.label === '' ? undefined : opened.name" :dirty="changes">
       <form id="registry-form" class="flex flex-col gap-4" @submit.prevent="save">
         <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
           <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :placeholder="$t('agents.placeholder.registry_name')" :aria-label="$t('common.label.name')" />
+        </UFormField>
+
+        <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
+          <UInput v-model="form.label" class="w-full" :placeholder="form.name.trim() === '' ? undefined : form.name.trim()" :aria-label="$t('agents.label.display_name')" data-registration-label />
         </UFormField>
 
         <UFormField :label="$t('common.label.model')" name="model" :error="errorAt('model')">
@@ -105,6 +113,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { settingsAnchor } from "~/domain/agent-settings";
 import { useAgentScope } from "~/domain/agent-scope";
+import { shownName } from "~/domain/axes";
 import { useConfirm } from "~/domain/confirm";
 import { useReadFailure } from "~/domain/events";
 import { emptyModelForm, healthMark, healthText, modelChange, modelCreate, modelForm, modelRefusalPlace, registrationName, usedByText } from "~/domain/registry";
@@ -137,6 +146,8 @@ const readFailure = useReadFailure({ failed: () => !!error.value && models.value
 interface RegistryRow {
   model: ModelView;
   name: string;
+  // Its label where the agency answers one, its name otherwise.
+  shown: string;
   usedBy: string[];
   health: { icon: string; tone: string; text: string } | null;
 }
@@ -153,9 +164,12 @@ const columns = computed<SettingsColumn<RegistryRow>[]>(() => [
 const rows = computed<RegistryRow[]>(() => (models.value?.items ?? []).map((one) => {
   const mark = healthMark(one.healthy);
 
+  const name = registrationName(one.key);
+
   return {
     model: one,
-    name: registrationName(one.key),
+    name,
+    shown: shownName({ name, label: one.label }),
     usedBy: (one.usedBy ?? []).map((used) => usedByText(t, used)),
     health: mark === null ? null : { ...mark, text: healthText(t, one.healthy, one.lastAnsweredAt ?? null) }
   };
@@ -165,6 +179,8 @@ const busy = ref(false);
 const editing = ref(false);
 const adding = ref(false);
 const form = ref<ModelForm>(emptyModelForm());
+// The box as the registration stood when it opened, which a change's label is read against.
+const opened = ref<ModelForm>(emptyModelForm());
 // The box as it opened; its Save button is on only while it differs (docs/web.md, 「Forms」).
 const changes = useOpenedWith(() => form.value, { open: editing });
 // The registration an edit changes, whose name is fixed once made.
@@ -198,6 +214,7 @@ function openAdd(): void {
   adding.value = true;
   editedName.value = "";
   form.value = emptyModelForm();
+  opened.value = emptyModelForm();
   refusal.value = null;
   editing.value = true;
 }
@@ -206,6 +223,7 @@ function openEdit(model: ModelView): void {
   adding.value = false;
   editedName.value = registrationName(model.key);
   form.value = modelForm(model);
+  opened.value = modelForm(model);
   refusal.value = null;
   editing.value = true;
 }
@@ -227,7 +245,7 @@ async function save(): Promise<void> {
         body: { ...modelCreate(form.value), ...(scope.value?.ownerUnit === undefined ? {} : { unit: scope.value.ownerUnit }) }
       });
     } else {
-      await $fetch<ModelView>(`/api/models/${encodeURIComponent(editedName.value)}`, { method: "PATCH", body: modelChange(form.value) });
+      await $fetch<ModelView>(`/api/models/${encodeURIComponent(editedName.value)}`, { method: "PATCH", body: modelChange(form.value, opened.value) });
     }
 
     // What was saved is the box's saved value from here on, so nothing while the list is read again asks to throw it
@@ -249,7 +267,7 @@ async function remove(model: ModelView): Promise<void> {
   const name = registrationName(model.key);
   const taken = await askFirst({
     title: t("agents.message.registry_delete_confirm"),
-    item: name,
+    item: shownName({ name, label: model.label }),
     confirm: t("common.action.delete")
   });
 

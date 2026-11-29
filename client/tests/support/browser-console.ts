@@ -50,6 +50,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["agents-general", "fixture-password-2301"],
   ["agents-state", "fixture-password-3049"],
   ["agents-rest", "fixture-password-4417"],
+  ["agents-labels", "fixture-password-5126"],
   ["bubble-wrap", "fixture-password-1477"],
   ["composer-view", "fixture-password-2170"],
   ["console-ids", "fixture-password-789"],
@@ -1675,6 +1676,29 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json({ items: [heldSupervisor("agent-a"), heldSupervisor("agent-c"), ...owned, ...ownRoom], more: false });
     }
+    // One agent of a role changed as the agency changes it: a label another agent is shown by or keyed as, case
+    // aside, refused 409 `label-taken` with no field, every other field laid over the seat (the agency's
+    // `docs/role-agents.md`, 「Changing the agents」).
+    const agentChanged = /^\/role-agents\/([^/]+)$/.exec(path);
+
+    if (agentChanged !== null && request.method === "PATCH") {
+      const name = decodeURIComponent(agentChanged[1]!);
+      const held = ROLES.flatMap((one) => one.agents as Record<string, unknown>[]);
+      const agent = held.find((one) => one.name === name);
+
+      if (agent === undefined) return notFound();
+
+      const body = (await request.json()) as Record<string, unknown>;
+      const label = typeof body.label === "string" ? body.label.toLowerCase() : null;
+      const alike = (one: Record<string, unknown>): boolean => one.name === label || (typeof one.label === "string" && one.label.toLowerCase() === label);
+
+      if (label !== null && held.some((one) => one !== agent && alike(one))) return Response.json({ code: "label-taken", error: "another agent reads alike" }, { status: 409 });
+
+      Object.assign(agent, body);
+
+      return Response.json(agent);
+    }
+
     // The node's own agents of the roles, read apart from the roles: the seats the stand-in holds belong to no unit
     // and no account, so a scoped read answers none, as the agency answers no agent reached there.
     if (path === "/role-agents" && request.method === "GET") return Response.json({ items: [], more: false });
@@ -1888,6 +1912,29 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       models.set(name, made);
 
       return Response.json(made, { status: 201 });
+    }
+
+    // A registration changed as the agency changes it: its model and, where the body names one, its label, a label
+    // another registration is shown by or named, case aside, refused 400 under `label` (the agency's
+    // `docs/own-llm.md`, 「What a registration holds」). The list answers the label it keeps.
+    const modelChanged = /^\/models\/([^/]+)$/.exec(path);
+
+    if (modelChanged !== null && request.method === "PATCH") {
+      const asked = decodeURIComponent(modelChanged[1]!);
+      const name = asked.includes("::") ? asked.slice(asked.indexOf("::") + 2) : asked;
+      const held = models.get(name);
+
+      if (held === undefined) return notFound();
+
+      const body = (await request.json()) as { model?: string | null; label?: string | null };
+      const label = typeof body.label === "string" ? body.label : null;
+      const alike = (one: Record<string, unknown>): boolean => one.name === label?.toLowerCase() || (typeof one.label === "string" && one.label.toLowerCase() === label?.toLowerCase());
+
+      if (label !== null && [...models.values()].some((one) => one !== held && alike(one))) return Response.json({ error: "another registration reads alike", field: "label" }, { status: 400 });
+      if (typeof body.model === "string" && body.model !== "") held.model = body.model;
+      if (label !== null) held.label = label;
+
+      return Response.json(held);
     }
 
     // A registration's one address set, as the start guide sets a local AI's.

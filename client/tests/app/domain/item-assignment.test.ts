@@ -8,8 +8,8 @@ import type { RoleAgentView, RoleView } from "../../../apps/web/shared/axes";
 // Whom an item's work runs on, as its detail chooses it (docs/web.md, the TODO panel's section): one agent, or a model
 // and the role whose free agent takes it at the launch.
 
-const seat = (name: string, model: string | null, enabled = true): RoleAgentView => ({
-  name, role: "role-a", provider: model === null ? null : "provider-a", model, effort: null, thinking: null, answerTokens: null, advisor: null, enabled,
+const seat = (name: string, model: string | null, enabled = true, label: string | null = null): RoleAgentView => ({
+  name, label, role: "role-a", provider: model === null ? null : "provider-a", model, effort: null, thinking: null, answerTokens: null, advisor: null, enabled,
   keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null, followsAsker: null, followsSupervisor: model === null, carries: false, account: null, roads: []
 });
 
@@ -29,6 +29,14 @@ describe("the assignment chooser", () => {
       label: wording("todo.label.assign_model", { role: "role-a", model: "model-a" }),
       description: wording("todo.label.assign_model_agents", { agents: "agent-a, agent-c" })
     });
+  });
+
+  test("shows an agent by its label with its key and its road under it, its value still its key", () => {
+    const [group] = assignmentChoices(wording, [role("role-a", [seat("agent-a", "model-a", true, "Agent A"), seat("agent-b", "model-a")])], null);
+
+    expect(group!.find((one) => one.value === "model:role-a:model-a")?.description).toBe(wording("todo.label.assign_model_agents", { agents: "Agent A, agent-b" }));
+    expect(group!.find((one) => one.value === "agent-a")).toMatchObject({ label: "Agent A", description: "agent-a · provider-a · model-a" });
+    expect(group!.find((one) => one.value === "agent-b")).toMatchObject({ label: "agent-b", description: "provider-a · model-a" });
   });
 
   test("stands what the labels name first, alone, only where the listing does not hold it", () => {

@@ -111,7 +111,7 @@ describe.skipIf(!origin || !touchReady())("the agents screen's model sections", 
 
       const add = page.getByRole("dialog");
 
-      await add.getByLabel(wording("common.label.name")).fill("model-c");
+      await add.getByLabel(wording("common.label.name"), { exact: true }).fill("model-c");
       await add.getByLabel(wording("common.label.model")).fill("model-c-7b");
       await add.getByRole("button", { name: wording("common.action.add") }).click();
 
@@ -127,8 +127,8 @@ describe.skipIf(!origin || !touchReady())("the agents screen's model sections", 
 
       const change = page.getByRole("dialog");
 
-      expect(await change.getByLabel(wording("common.label.name")).inputValue()).toBe("model-c");
-      expect(await change.getByLabel(wording("common.label.name")).isDisabled()).toBe(true);
+      expect(await change.getByLabel(wording("common.label.name"), { exact: true }).inputValue()).toBe("model-c");
+      expect(await change.getByLabel(wording("common.label.name"), { exact: true }).isDisabled()).toBe(true);
       await change.getByLabel(wording("common.label.model")).fill("model-c-13b");
       await change.getByRole("button", { name: wording("common.action.save") }).click();
       await rowOf(page, '[data-registration="model-c"]').getByText("model-c-13b").waitFor();

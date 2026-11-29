@@ -82,6 +82,7 @@ const agency = standIn("AGENCY", (call) => {
   if (call.path === "/role-agents" && call.method === "POST") return answer({ ...AGENT, name: "worker-04", carries: false, roads: [], ...call.body });
   if (call.path === "/role-agents/worker-01" && call.method === "PATCH") return answer({ ...AGENT, ...call.body });
   if (call.path === "/role-agents/worker-02" && call.method === "PATCH") return answer({ code: "unprocessable-entity", error: "advisor: it ranks below the model." }, 422);
+  if (call.path === "/role-agents/worker-03" && call.method === "PATCH" && call.body?.label !== undefined) return answer({ code: "label-taken", error: "The agent worker-01 reads alike." }, 409);
   if (call.path === "/role-agents/worker-03" && call.method === "PATCH") return answer({ code: "unprocessable-entity", error: "model: no such model." }, 422);
   if (call.path === "/role-agents/worker-01" && call.method === "DELETE") return answer({ code: "conflict", error: "The agent carries a run." }, 409);
   if (call.path === "/role-agents/worker-02" && call.method === "DELETE") return answer({ name: "worker-02" });
@@ -388,6 +389,19 @@ describe("a role's agents", () => {
     expect(await asked(agentChange, { params: { name: "worker-03" }, body: { model: "model-z" } })).toMatchObject({
       message: wording("agents.error.agency_unprocessable"),
       data: { field: null }
+    });
+  });
+
+  test("rename an agent by its label, an emptied one sent as none, and say a label taken under the label", async () => {
+    calls.length = 0;
+
+    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { label: " Agent A " } })).toMatchObject({ status: 200, answer: { name: "worker-01", label: "Agent A" } });
+    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { label: "" } })).toMatchObject({ status: 200, answer: { label: null } });
+    expect(calls.map((call) => call.body)).toEqual([{ label: "Agent A" }, { label: null }]);
+    expect(await asked(agentChange, { params: { name: "worker-03" }, body: { label: "Agent A" } })).toMatchObject({
+      status: 409,
+      message: wording("agents.error.agent_label_taken"),
+      data: { field: "label" }
     });
   });
 

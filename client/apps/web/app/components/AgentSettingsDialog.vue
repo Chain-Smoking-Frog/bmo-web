@@ -4,7 +4,7 @@
        with its advisor; its sessions; the texts its system prompt is composed of, side by side with the list of them;
        and its bundles and skills. What is the role's, shared by every agent of it, is read here and changed in the
        role's own dialog, which opens over this one. -->
-  <SettingsDialog v-model:open="open" wide :title="props.name ?? ''" :description="agent?.role" :dirty="changes">
+  <SettingsDialog v-model:open="open" wide :title="agent === null ? (props.name ?? '') : shownName(agent)" :description="description" :dirty="changes">
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.roles_read_failed") }}</p>
     <ContentSkeleton v-else-if="agent === null || role === null" :rows="3" :label="$t('agents.status.roles_loading')">
       <div class="flex flex-col gap-2">
@@ -22,6 +22,10 @@
 
       <form :id="formId" class="flex min-w-0 flex-col gap-4" data-agent-settings @submit.prevent="void save()">
         <template v-if="tab === 'general'">
+          <!-- Its label; an emptied box shows it by its key again, which never changes. -->
+          <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
+            <UInput v-model="form.label" class="w-full" :placeholder="agent.name" :disabled="busy" :aria-label="$t('agents.label.display_name')" data-agent-label />
+          </UFormField>
           <div class="flex min-w-0 items-center gap-2">
             <USwitch v-model="form.enabled" :label="$t('agents.label.column_enabled')" :disabled="busy" data-agent-enabled />
             <UBadge
@@ -114,7 +118,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
 import { useAgentScope } from "~/domain/agent-scope";
-import { defaultThreshold, fractionOf, markedDefault, percentOf, providerWord, refusalOf, sessionsText, useProviders } from "~/domain/axes";
+import { defaultThreshold, fractionOf, keyBeside, markedDefault, percentOf, providerWord, refusalOf, sessionsText, shownName, useProviders } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
 
 import type { RoadView, RoleAgentView, RoleSessions, RolesView, RoleView } from "#shared/axes";
@@ -143,6 +147,14 @@ const { data: providers } = useProviders();
 
 const role = computed<RoleView | null>(() => view.value?.roles.find((one) => one.agents.some((agent) => agent.name === props.name)) ?? null);
 const agent = computed<RoleAgentView | null>(() => role.value?.agents.find((one) => one.name === props.name) ?? null);
+// Under the title its role, with its key before it where a label stands in the title.
+const description = computed(() => {
+  if (agent.value === null) return undefined;
+
+  const key = keyBeside(agent.value);
+
+  return key === null ? agent.value.role : `${key} · ${agent.value.role}`;
+});
 
 // Whether the role has its agents follow their asker, which an agent setting none runs on.
 const roleFollows = computed(() => role.value?.followsAsker ?? false);
@@ -165,6 +177,8 @@ const tabs = computed<TabsItem[]>(() => [
 
 // An agent's own fields as the form holds them; a road naming no provider follows the supervisor that asks it.
 interface AgentForm {
+  // Its label as written, empty where its key stands for it.
+  label: string;
   enabled: boolean;
   road: RoadView;
   // Whether it follows the supervisor that asks its run, as it runs now: its own setting, else its role's.
@@ -180,6 +194,7 @@ interface AgentForm {
 
 function formOf(held: RoleAgentView | null): AgentForm {
   return {
+    label: held?.label ?? "",
     enabled: held?.enabled ?? true,
     follows: (held?.followsAsker ?? roleFollows.value) ? "on" : "off",
     road: { provider: held?.provider ?? "", model: held?.model ?? "", effort: held?.effort ?? null, thinking: held?.thinking ?? null, answerTokens: held?.answerTokens ?? null, advisor: held?.advisor ?? null },
@@ -259,6 +274,7 @@ const roleText = computed(() => (section.value === ROLE ? (role.value?.prompt ??
 
 // Where each field a refusal may name stands, so the tab holding it is chosen with the refusal under it.
 const FIELD_TABS: Record<string, Tab> = {
+  label: "general",
   enabled: "general",
   provider: "general",
   model: "general",
@@ -339,6 +355,7 @@ function body(): Partial<RoleAgentView> {
   const before = saved.value;
   const sent: Partial<RoleAgentView> = {};
 
+  if (now.label.trim() !== before.label.trim()) sent.label = emptied(now.label.trim());
   if (now.enabled !== before.enabled) sent.enabled = now.enabled;
   if (!sameValue(now.road, before.road)) {
     const named = now.road.provider !== "";

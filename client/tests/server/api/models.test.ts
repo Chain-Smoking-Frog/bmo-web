@@ -14,6 +14,8 @@ const held = { key: "registered::model-a-0-1", provider: "registered", model: "R
 const agency = standIn("AGENCY", (call) =>
   call.method === "POST" && call.body?.name === "registered::taken"
     ? answer({ code: "conflict", error: "a model is already registered as taken" }, 409)
+    : call.method === "PATCH" && call.body?.label === "Taken"
+      ? answer({ error: "The registration model-b is already shown as Taken.", field: "label" }, 400)
     : call.method === "DELETE"
       ? new Response(null, { status: 204 })
       : call.method === "GET" && call.path === "/models"
@@ -69,6 +71,19 @@ describe("changing a model", () => {
 
     expect(await asked(patch, { params: { modelKey: "model-a-0-1" }, body: { model: " RVN-model-2 " } })).toMatchObject({ status: 200, answer: held });
     expect(calls).toMatchObject([{ method: "PATCH", path: "/models/model-a-0-1", body: { action: "change", model: "RVN-model-2" } }]);
+  });
+
+  test("renames it by its label where the body names one, a label refused said under the label", async () => {
+    calls.length = 0;
+
+    expect(await asked(patch, { params: { modelKey: "model-a-0-1" }, body: { model: "RVN-model", label: " Model A " } })).toMatchObject({ status: 200 });
+    expect(await asked(patch, { params: { modelKey: "model-a-0-1" }, body: { model: "RVN-model" } })).toMatchObject({ status: 200 });
+    expect(calls.map((call) => call.body?.label)).toEqual(["Model A", null]);
+    expect(await asked(patch, { params: { modelKey: "model-a-0-1" }, body: { model: "RVN-model", label: "Taken" } })).toMatchObject({
+      status: 400,
+      message: wording("agents.error.registration_label_refused"),
+      data: { field: "label" }
+    });
   });
 
   test("refuses a change that names no model, or no registration in the path", async () => {

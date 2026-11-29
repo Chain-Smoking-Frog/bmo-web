@@ -93,6 +93,9 @@
   자리, 인스턴스, 워커 for the seat. Its own prompt, which stands in place of its role's → 에이전트 프롬프트; its dialog's
   tabs → 일반, 세션, 시스템 프롬프트, 기능; what its role sets for every agent of it → 역할 설정, the way to the role's
   dialog named the same. Never 공통 설정, 상위 설정.
+- the name an agent or a registered model is shown by, apart from the key every reference names it by → 표시 이름, its
+  key → 키, shown beside it in muted type; one another of the same owner already holds → `이미 다른 에이전트가 쓰는 표시
+  이름입니다.`, for a registration `다른 등록 모델과 겹치거나 쓸 수 없는 표시 이름입니다.` Never 별칭, 라벨, 닉네임.
 - an item assigned by a model and a role, taken at its launch by whichever agent of the role running the model is
   free → 빈 에이전트: `<role> 빈 에이전트` on its line, `<role> · <model>` as the choice. Never 아무 에이전트, 자동 배정.
 - supervisor → 감독관: 감독관, 감독관 추가, 감독관의 설정, 감독관 없음, 감독관 중단. Every agent that answers in rooms

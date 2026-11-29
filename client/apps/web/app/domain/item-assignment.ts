@@ -1,4 +1,4 @@
-import { roadText } from "./axes";
+import { keyBeside, roadText, shownName } from "./axes";
 
 import type { RoleView } from "#shared/axes";
 import type { Translate } from "#shared/wording";
@@ -45,10 +45,18 @@ export function assignmentLabel(t: Translate, assignment: ItemAssignment): strin
   return assignment.role === null ? assignment.model : t("todo.label.assign_model", { role: assignment.role, model: assignment.model });
 }
 
+/** What an agent's choice says under its name: its key where a label stands for it, then its road. */
+function agentDescription(t: Translate, agent: RoleView["agents"][number]): string {
+  const road = roadText(null, agent) ?? t("live.label.space_follows");
+  const key = keyBeside(agent);
+
+  return key === null ? road : `${key} · ${road}`;
+}
+
 /**
  * The chooser's groups, one to a role: under its name first every model its agents switched on run, each once, with
- * the agents running it, then each of those agents with its road. What the labels name stands first, alone, where the
- * listing does not hold it.
+ * the agents running it, then each of those agents by its label with its key and its road, its value its key. What
+ * the labels name stands first, alone, where the listing does not hold it.
  */
 export function assignmentChoices(t: Translate, roles: readonly RoleView[], named: ItemAssignment | null): CellChoice[][] {
   const groups: CellChoice[][] = roles.map((role) => {
@@ -61,13 +69,13 @@ export function assignmentChoices(t: Translate, roles: readonly RoleView[], name
         value: assignmentValue({ role: role.name, model }),
         label: assignmentLabel(t, { role: role.name, model }),
         icon: "i-material-symbols-groups-outline",
-        description: t("todo.label.assign_model_agents", { agents: on.filter((agent) => agent.model === model).map((agent) => agent.name).join(", ") })
+        description: t("todo.label.assign_model_agents", { agents: on.filter((agent) => agent.model === model).map(shownName).join(", ") })
       })),
       ...on.map((agent) => ({
         value: agent.name,
-        label: agent.name,
+        label: shownName(agent),
         icon: "i-material-symbols-smart-toy-outline",
-        description: roadText(null, agent) ?? t("live.label.space_follows")
+        description: agentDescription(t, agent)
       }))
     ];
   });

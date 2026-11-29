@@ -137,7 +137,10 @@ export interface RoleView {
 // model or neither, whether it is switched on, its place among its role's, and what it lays over its role's preset,
 // each null where the role's own stands.
 export interface RoleAgentView {
+  // Its key, which every reference names it by and which never changes.
   name: string;
+  // The name a screen shows it by, unique among its owner's agents; none where its key stands for it.
+  label: string | null;
   role: string;
   provider: string | null;
   model: string | null;

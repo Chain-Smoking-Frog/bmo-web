@@ -3162,6 +3162,8 @@ agents:
     supervisor_unit_head_only: 只有该组织的负责人或管理员可以为其添加主管。
     role_delete_refused: 该角色有正在运行或等待中的运行，或由策略指定，无法删除。
     role_agent_refused: 该智能体正在运行，或名称已存在
+    agent_label_taken: 该显示名称已被其他智能体使用。
+    registration_label_refused: 该显示名称与其他已注册模型重复，或无法使用。
     agent_save_failed: 无法保存智能体。
     roles_read_failed: 无法加载角色。
     accounts_read_failed: 无法加载 Claude 账号。

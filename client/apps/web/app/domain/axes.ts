@@ -141,6 +141,19 @@ export function providerWord(providers: readonly ProviderView[] | null | undefin
   return providers?.find((one) => one.name === name)?.label ?? name;
 }
 
+/** The name a row is shown by: its label, its key where it keeps none (the agency's `docs/role-agents.md`, 「Changing
+ * the agents」, and its `docs/own-llm.md`, 「What a registration holds」). */
+export function shownName(row: { name: string; label?: string | null }): string {
+  const label = row.label?.trim() ?? "";
+
+  return label === "" ? row.name : label;
+}
+
+/** The key a row's label is shown beside, in muted type; none where the key is what it is shown by. */
+export function keyBeside(row: { name: string; label?: string | null }): string | null {
+  return shownName(row) === row.name ? null : row.name;
+}
+
 /** A road on one line: its provider's word, its model whole and its effort; none where it names no provider. */
 export function roadText(providers: readonly ProviderView[] | null | undefined, road: { provider: string | null; model: string | null; effort: string | null }): string | null {
   if (road.provider === null) return null;

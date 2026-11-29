@@ -39,36 +39,51 @@ export function healthMark(healthy: boolean | null): { icon: string; tone: strin
       : { icon: "i-material-symbols-error-outline", tone: "text-error" };
 }
 
-// One registration as the box edits it: its name, fixed once made, the model behind it, its card service, empty for
-// none, and whether that service keeps role files.
+// One registration as the box edits it: its name, fixed once made, the label it is shown by, empty where its name
+// stands for it, the model behind it, its card service, empty for none, and whether that service keeps role files.
 export interface ModelForm {
   name: string;
+  label: string;
   model: string;
   cardService: string;
   roleFiles: boolean;
 }
 
 export function emptyModelForm(): ModelForm {
-  return { name: "", model: "", cardService: "", roleFiles: false };
+  return { name: "", label: "", model: "", cardService: "", roleFiles: false };
 }
 
+// The label is the one the agency answered, empty where it answered none or the name stands for it.
 export function modelForm(model: ModelView): ModelForm {
-  return { name: registrationName(model.key), model: model.model, cardService: model.cardService ?? "", roleFiles: model.roleFiles === true };
+  const name = registrationName(model.key);
+  const label = model.label?.trim() ?? "";
+
+  return { name, label: label === name ? "" : label, model: model.model, cardService: model.cardService ?? "", roleFiles: model.roleFiles === true };
 }
 
-// What a new registration asks of the agency: the key its name makes, the model behind it and its card service.
-export function modelCreate(form: ModelForm): { key: string; model: string; cardService: string | null; roleFiles: boolean } {
-  return { key: registrationKey(form.name.trim()), model: form.model.trim(), cardService: form.cardService.trim() === "" ? null : form.cardService.trim(), roleFiles: form.roleFiles };
+// What a new registration asks of the agency: the key its name makes, its label, the name standing for one left
+// empty, the model behind it and its card service.
+export function modelCreate(form: ModelForm): { key: string; label: string; model: string; cardService: string | null; roleFiles: boolean } {
+  return { key: registrationKey(form.name.trim()), label: form.label.trim() === "" ? form.name.trim() : form.label.trim(), model: form.model.trim(), cardService: form.cardService.trim() === "" ? null : form.cardService.trim(), roleFiles: form.roleFiles };
 }
 
-// What a change asks: everything but its name, which is fixed once made; an emptied card service is none.
-export function modelChange(form: ModelForm): { model: string; cardService: string; roleFiles: boolean } {
-  return { model: form.model.trim(), cardService: form.cardService.trim(), roleFiles: form.roleFiles };
+// What a change asks: everything but its name, which is fixed once made; an emptied card service is none. The label
+// goes only where it differs from the one the box opened with, so a label the list did not answer is never written
+// over, and an emptied one shows the registration by its name again.
+export function modelChange(form: ModelForm, opened: ModelForm): { model: string; cardService: string; roleFiles: boolean; label?: string } {
+  const label = form.label.trim();
+
+  return {
+    model: form.model.trim(),
+    cardService: form.cardService.trim(),
+    roleFiles: form.roleFiles,
+    ...(label === opened.label.trim() ? {} : { label: label === "" ? form.name.trim() : label })
+  };
 }
 
 // Where in the box a refusal stands: the field the agency named, or the box as a whole.
-export function modelRefusalPlace(field: string | null | undefined): "name" | "model" | "key" | "cardService" | "roleFiles" | "form" {
-  const places = ["name", "model", "key", "cardService", "roleFiles"] as const;
+export function modelRefusalPlace(field: string | null | undefined): "name" | "label" | "model" | "key" | "cardService" | "roleFiles" | "form" {
+  const places = ["name", "label", "model", "key", "cardService", "roleFiles"] as const;
 
   return places.find((one) => one === field) ?? "form";
 }

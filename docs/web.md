@@ -3464,7 +3464,7 @@ archive and this week's tokens remain. That is all that can actually be known th
 - **The settings search** stands wherever the row holds a tab of agent management, and looks over every one of
   those sections at once: section names, supervisors by their names, labels and
   the names they are called by, roles by their names, labels and bundles, repositories by their names, labels and
-  paths, registered models by their names and the models behind them, and model files by their labels, names and
+  paths, registered models by their labels, names and the models behind them, and model files by their labels, names and
   engines. The parts not standing in this node's row say no result; what is listed is the rows the reader reaches,
   read on the plain keys the settings share, and a pressed result lands on its tab and moves its row to the middle of
   the view only where the node answers it. It uses the console's shared list search, so a hit on what a row shows is marked there and a hit only in
@@ -3691,7 +3691,9 @@ at their own link; agents the node answers none of stand nowhere on it.
 - **Under the supervisors stands one table of the roles' agents** (the agency's `docs/role-agents.md`), headed
   에이전트, one row an agent — the roles in the agency's order, each role's agents by name, since they stand in no
   order of priority — read from `GET /roles` and read again every few seconds while the tab stands:
-  - 에이전트, its name, muted while it is switched off; 상태, what it is doing now (「What each agent is doing now」
+  - 에이전트, its label, its key where it has none, with the key beside a label in muted type — the agency holds an
+    agent by a key every reference names and shows it by a label unique among its owner's agents (the agency's
+    `docs/role-agents.md`, 「Changing the agents」) — the whole muted while it is switched off, the open tab's search marking either; 상태, what it is doing now (「What each agent is doing now」
     below); 역할, its role; 공급자 · 모델, its road — its provider's word, its model and its effort — or 요청한 감독관을 따름
     for an agent that names no road;
   - **its own settings, each a cell that saves it** through `PATCH /role-agents/{name}`: 세션, 유지 or 새로,
@@ -3699,17 +3701,20 @@ at their own link; agents the node answers none of stand nowhere on it.
     standing marked `(기본값)` where the agent sets none, and a dash for an agent that names no road and sets
     none; 캐시 유지, a switch, whether its last
     kept session is pinged before its cache cools; and 사용, the switch that turns it on and off.
-  - **Pressing an agent's name, or 설정 in its more-menu, opens that agent's own dialog,** titled with its name and
-    with its role under the title, holding that one agent and none of its role's others — the owner's words:
+  - **Pressing an agent's name, or 설정 in its more-menu, opens that agent's own dialog,** titled with its label, its
+    key where it has none, and with its key beside its role under the title where it has a label, holding that one agent and none of its role's others — the owner's words:
     「그냥 해당 에이전트 설정만 표시해주는게 맞지않을까?」. It is one form (「Forms」) with one 저장 at its foot: every
     change waits for it, the save sends the fields that differ through `PATCH /role-agents/{name}`, and the dialog
     closes once it went through. Closing asks whether to throw changes away only while a value differs from the one
     it opened with, and Back closes it as every dialog's does. A refusal keeps every field as written, with the
     pack's sentence for the agency's code under the field its `field` names, and its tab chosen; an advisor the agency
     refuses — a refusal whose `error` begins `advisor: ` — is said under 어드바이저 in the pack's sentence for a
-    refused advisor. Its fields stand in four tabs, the shared tabs of Nuxt UI under the title, the first chosen as it
+    refused advisor; a label another agent of its owner is shown by or keyed as — the agency's 409 `label-taken` —
+    is said under 표시 이름 in the pack's sentence for a label taken. Its fields stand in four tabs, the shared tabs of Nuxt UI under the title, the first chosen as it
     opens — the owner's words: 「모달에서 섹션을 탭으로 좀 나눠라」:
-    - **일반:** 사용, the switch that turns it on and off, and 실행 중 as a chip beside it while it carries a run;
+    - **일반:** 표시 이름, its label, the key standing in the empty box as its placeholder; an emptied box sends none,
+      and the agent is shown by its key again. Renaming an agent is changing its label, and its key never changes.
+      Then 사용, the switch that turns it on and off, and 실행 중 as a chip beside it while it carries a run;
       then its road, the road field a supervisor's road holds (above) with 요청한 감독관을 따름 — no road — first
       among 공급자's choices, which clears the road whole, and every provider whose program carries the role's line
       after it. 어드바이저 stands beside 공급자 as a supervisor's road has it: plain on a provider that takes one, and
@@ -3944,15 +3949,20 @@ at their own link; agents the node answers none of stand nowhere on it.
 #### 등록 모델
 
 - **One table of the registered models** the agency serves at `/models` (its `docs/api.md`, 「providers, models and
-  model files」), one row each: its name, the model behind it, 상태 — a column of its own, a mark and a word saying
+  model files」), one row each: its label, its name where it has none, with the name beside a label in muted type,
+  the label read where the agency answers it and the name standing for it where it does not; the model behind it, 상태 — a column of its own, a mark and a word saying
   whether its engine answers: 응답함, or **마지막 응답** with the moment the engine last answered where it does not
   answer now and has ever answered, and 응답 안 함 where it has never answered — the supervisors, roles and
   repositories that name it (`usedBy`), and its card service where it names one.
 - **추가** in the tab row opens a box for a new registration's name, fixed once made and written with lowercase
-  letters, digits and hyphens beginning with a letter, the model its addresses serve, its card service and whether
+  letters, digits and hyphens beginning with a letter, its 표시 이름, the name standing for it where it is left empty,
+  the model its addresses serve, its card service and whether
   that service keeps role files. A row's more-menu opens the same box to change the registration, or removes it, a
   removal asked first naming the registration and standing disabled while anything names it, its tooltip naming
-  what does. A save the agency refuses keeps the box open with the reason under the field it names.
+  what does. A change sends the label only where it differs from the one the box opened with, so a label the
+  agency did not answer is never written over. A save the agency refuses keeps the box open with the reason under
+  the field it names: a label refused — taken by another registration of the same owner, shown or named alike, or
+  out of the policy's length — under 표시 이름 in the pack's sentence for it.
 
 #### 모델 파일
 
@@ -6914,8 +6924,8 @@ Four bounds keep it from growing forever.
   repository whose worker and checkout the work is done in (unassigned is the built-in worker), chosen in the detail's
   form block. Its 에이전트 is whom the item names its work for, chosen in the detail's form block where the item is not finished,
   from one list grouped by role: under each role, first every model its agents switched on run, each once, as
-  `<role> · <model>` with the agents running it under it, and then every agent of the role switched on, each with its
-  road under its name. A model chosen names that role and that model, `model` and `role` labels, and the agency seats
+  `<role> · <model>` with the agents running it under it, and then every agent of the role switched on, each by its
+  label, its key where it has none, with its key and its road under it. The value chosen is always the agent's key. A model chosen names that role and that model, `model` and `role` labels, and the agency seats
   the job at its launch on whichever agent of the role running that model is free (the agency's
   `docs/repositories.md`, 「An agent an item names」); an agent chosen names that one agent, its `agent` label. There
   is no automatic choice, since a job is refused where its item names neither; an item that names neither yet stands

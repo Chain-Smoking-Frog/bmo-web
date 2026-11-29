@@ -3159,6 +3159,8 @@ agents:
     supervisor_unit_head_only: 이 조직의 감독관은 조직장이나 관리자만 추가할 수 있습니다.
     role_delete_refused: 실행 중이거나 대기 중인 실행이 있거나 정책이 정한 역할이라 삭제하지 못했습니다.
     role_agent_refused: 실행 중인 에이전트이거나 이미 있는 이름입니다
+    agent_label_taken: 이미 다른 에이전트가 쓰는 표시 이름입니다.
+    registration_label_refused: 다른 등록 모델과 겹치거나 쓸 수 없는 표시 이름입니다.
     agent_save_failed: 에이전트를 저장하지 못했습니다.
     roles_read_failed: 역할을 불러오지 못했습니다.
     accounts_read_failed: Claude 계정을 불러오지 못했습니다.

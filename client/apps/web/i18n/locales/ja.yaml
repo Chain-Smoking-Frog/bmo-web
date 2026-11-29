@@ -3162,6 +3162,8 @@ agents:
     supervisor_unit_head_only: この組織のスーパーバイザーは、組織長か管理者だけが追加できます。
     role_delete_refused: 実行中または待機中の実行があるか、ポリシーで定められたロールのため削除できませんでした。
     role_agent_refused: 実行中のエージェントか、すでにある名前です
+    agent_label_taken: この表示名はすでに別のエージェントが使っています。
+    registration_label_refused: 別の登録モデルと重なるか、使えない表示名です。
     agent_save_failed: エージェントを保存できませんでした。
     roles_read_failed: ロールを読み込めませんでした。
     accounts_read_failed: Claude アカウントを読み込めませんでした。

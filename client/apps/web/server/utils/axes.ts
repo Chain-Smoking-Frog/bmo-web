@@ -294,6 +294,7 @@ interface Following {
 export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following): RoleAgentView {
   return {
     name: agent.name,
+    label: agent.label ?? null,
     role: agent.role,
     provider: agent.provider ?? null,
     model: agent.model ?? null,
@@ -492,7 +493,7 @@ export async function removeRole(name: string, madeFor: H3Event): Promise<void> 
 }
 
 // The fields of an agent a screen may send, each with the shape it takes; null clears a field that may be cleared.
-const AGENT_TEXTS = ["provider", "model", "effort", "thinking", "advisor", "prompt"] as const;
+const AGENT_TEXTS = ["label", "provider", "model", "effort", "thinking", "advisor", "prompt"] as const;
 const AGENT_LISTS = ["bundles", "skills"] as const;
 
 /**
@@ -578,11 +579,19 @@ export function roleAgentChangeOf(body: unknown, adding: boolean): (Schemas["Rol
 
 // An agent that carries a run is not removed, and a name already taken is not given again. An advisor the agency
 // refuses is said under the agent's advisor: the agency answers it with no field, its sentence beginning `advisor: `
-// (the agency's `docs/api.md`, 「roles」).
-const AGENT_CODES: Readonly<Record<string, string>> = { conflict: "agents.error.role_agent_refused", "advisor-refused": "agents.error.advisor_refused" };
+// (the agency's `docs/api.md`, 「roles」). A label another agent of its owner is shown by or keyed as is said under
+// the agent's label: the agency answers it 409 `label-taken` with no field (its `docs/role-agents.md`, 「Changing the
+// agents」).
+const AGENT_CODES: Readonly<Record<string, string>> = {
+  conflict: "agents.error.role_agent_refused",
+  "advisor-refused": "agents.error.advisor_refused",
+  "label-taken": "agents.error.agent_label_taken"
+};
 const ADVISOR_REFUSED = "advisor: ";
 
-function agentRefusal(body: RefusalBody): RefusalBody {
+export function agentRefusal(body: RefusalBody): RefusalBody {
+  if (body.code === "label-taken") return { ...body, field: "label" };
+
   return body.error?.startsWith(ADVISOR_REFUSED) === true ? { ...body, code: "advisor-refused", field: "advisor" } : body;
 }
 

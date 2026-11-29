@@ -48,17 +48,30 @@ describe("what a row says", () => {
 
 describe("what a save of the box asks", () => {
   test("a new registration is its key, the model behind it and its card service, each trimmed", () => {
-    expect(modelCreate({ name: "  model-a-0-1 ", model: " RVN-model ", cardService: " ", roleFiles: false })).toEqual({ key: "registered::model-a-0-1", model: "RVN-model", cardService: null, roleFiles: false });
+    expect(modelCreate({ name: "  model-a-0-1 ", label: " ", model: " RVN-model ", cardService: " ", roleFiles: false })).toEqual({ key: "registered::model-a-0-1", label: "model-a-0-1", model: "RVN-model", cardService: null, roleFiles: false });
+    expect(modelCreate({ name: "model-a-0-1", label: " Model A ", model: "RVN-model", cardService: "", roleFiles: false }).label).toBe("Model A");
   });
 
   test("a change asks for everything but its name, which is fixed once made", () => {
-    expect(modelChange({ name: "model-a-0-1", model: " RVN-model-2 ", cardService: " service-b ", roleFiles: true })).toEqual({ model: "RVN-model-2", cardService: "service-b", roleFiles: true });
-    expect(modelForm(model)).toEqual({ name: "model-a-0-1", model: "RVN-model", cardService: "service-a", roleFiles: true });
-    expect(emptyModelForm()).toEqual({ name: "", model: "", cardService: "", roleFiles: false });
+    const opened = { name: "model-a-0-1", label: "", model: "RVN-model", cardService: "", roleFiles: false };
+
+    expect(modelChange({ ...opened, model: " RVN-model-2 ", cardService: " service-b ", roleFiles: true }, opened)).toEqual({ model: "RVN-model-2", cardService: "service-b", roleFiles: true });
+    expect(modelForm(model)).toEqual({ name: "model-a-0-1", label: "", model: "RVN-model", cardService: "service-a", roleFiles: true });
+    expect(modelForm({ ...model, label: "Model A" }).label).toBe("Model A");
+    expect(emptyModelForm()).toEqual({ name: "", label: "", model: "", cardService: "", roleFiles: false });
+  });
+
+  test("a change sends the label only where it differs from the one the box opened with, an emptied one the name", () => {
+    const opened = { name: "model-a-0-1", label: "Model A", model: "RVN-model", cardService: "", roleFiles: false };
+
+    expect(modelChange(opened, opened)).not.toHaveProperty("label");
+    expect(modelChange({ ...opened, label: " Model B " }, opened).label).toBe("Model B");
+    expect(modelChange({ ...opened, label: "" }, opened).label).toBe("model-a-0-1");
   });
 
   test("a refusal stands under the field the agency named, or at the box's foot", () => {
     expect(modelRefusalPlace("name")).toBe("name");
+    expect(modelRefusalPlace("label")).toBe("label");
     expect(modelRefusalPlace("cardService")).toBe("cardService");
     expect(modelRefusalPlace("action")).toBe("form");
     expect(modelRefusalPlace(null)).toBe("form");
