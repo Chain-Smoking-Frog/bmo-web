@@ -76,6 +76,7 @@ globals.readMultipartFormData = async (event: RouteEvent) => event.parts ?? null
 globals.getQuery = (event: RouteEvent) => event.query ?? {};
 globals.getRouterParam = (event: RouteEvent, name: string) => event.params?.[name];
 globals.getMethod = (event: RouteEvent) => event.method ?? "GET";
+globals.getRequestURL = () => new URL("http://localhost/");
 globals.getRequestHeader = (event: RouteEvent, name: string) =>
   name.toLowerCase() === "content-type" && event.parts !== undefined ? formOf(event)?.type : event.headers?.[name.toLowerCase()];
 globals.setResponseStatus = () => {};

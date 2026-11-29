@@ -1,7 +1,5 @@
 import { BROWSER_LOGIN_SECONDS, REMEMBER_LOGIN_SECONDS } from "#shared/config";
 
-import { getRequestURL } from "h3";
-
 import type { H3Event, SessionConfig } from "h3";
 
 // How long the session cookie a write makes is to stand, in the shape the session layer takes it.

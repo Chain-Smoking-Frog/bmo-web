@@ -16,7 +16,11 @@ describe("the session cookie's secure mark", () => {
 describe("a write of the session", () => {
   test("carries the secure mark of the request's own scheme beside the session's life", async () => {
     const { sessionWrite } = await import("../../apps/web/server/utils/session-life");
-    const { H3Event } = await import("h3");
+    const { H3Event, getRequestURL } = await import("h3");
+    const globals: Record<string, unknown> = globalThis;
+    const before = globals.getRequestURL;
+
+    globals.getRequestURL = getRequestURL;
     const { IncomingMessage, ServerResponse } = await import("node:http");
     const { Socket } = await import("node:net");
     const request = (host: string, proto?: string) => {
@@ -31,5 +35,6 @@ describe("a write of the session", () => {
     expect(sessionWrite(request("192.168.0.20:3210"), false).cookie?.secure).toBe(false);
     expect(sessionWrite(request("bmo.example.org", "https"), true).cookie?.secure).toBe(true);
     expect(sessionWrite(request("bmo.example.org", "https"), true).cookie?.expires).toBeInstanceOf(Date);
+    globals.getRequestURL = before;
   });
 });
