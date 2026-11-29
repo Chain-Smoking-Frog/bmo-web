@@ -90,7 +90,7 @@ export default defineEventHandler(async (event): Promise<{ user: AccountUser }> 
     ...(session.sid === undefined ? {} : { sid: fresh ?? session.sid, administrator: session.administrator === true }),
     loggedInAt: Date.now(),
     remember,
-  }, sessionLife(remember));
+  }, sessionWrite(event, remember));
 
   return { user: { name: nextName } };
 });

@@ -15,5 +15,5 @@ export default defineEventHandler(async (event) => {
     return;
   }
 
-  await setUserSession(event, { user: session.user, loggedInAt: session.loggedInAt, remember: true, touchedAt: Date.now() }, sessionLife(true));
+  await setUserSession(event, { user: session.user, loggedInAt: session.loggedInAt, remember: true, touchedAt: Date.now() }, sessionWrite(event, true));
 });

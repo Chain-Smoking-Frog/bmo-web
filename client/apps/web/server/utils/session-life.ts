@@ -1,6 +1,8 @@
 import { BROWSER_LOGIN_SECONDS, REMEMBER_LOGIN_SECONDS } from "#shared/config";
 
-import type { SessionConfig } from "h3";
+import { getRequestURL } from "h3";
+
+import type { H3Event, SessionConfig } from "h3";
 
 // How long the session cookie a write makes is to stand, in the shape the session layer takes it.
 //
@@ -23,7 +25,7 @@ import type { SessionConfig } from "h3";
 // It is asked for at every place that writes the session, not only at the login, because the session
 // is resealed whenever it is written and a write that says nothing turns a kept login back into a
 // browser-session one, and a browser-session one into a seal with no end.
-export type SessionLife = Pick<SessionConfig, "maxAge" | "seal"> & { cookie?: { expires: Date } };
+export type SessionLife = Pick<SessionConfig, "maxAge" | "seal"> & { cookie?: { expires?: Date; secure?: boolean } };
 
 export function sessionLife(remember: boolean, now: number = Date.now()): SessionLife {
   // The session layer lays the seal options it is handed over its own defaults, so the end alone is named; its
@@ -78,4 +80,12 @@ export function sessionLapsed(session: { remember?: unknown; loggedInAt?: unknow
 // plain http on their own network keeps its login only with the mark off.
 export function cookieSecure(address: string): boolean {
   return !address.trim().toLowerCase().startsWith("http:");
+}
+
+// What every write of the session hands the session layer: its life, and the secure mark the request's own scheme
+// asks for. The session layer reads its own settings once for the whole process, so the mark goes with each write.
+export function sessionWrite(event: H3Event, remember: boolean, now: number = Date.now()): SessionLife {
+  const life = sessionLife(remember, now);
+
+  return { ...life, cookie: { ...life.cookie, secure: cookieSecure(getRequestURL(event, { xForwardedProto: true }).origin) } };
 }

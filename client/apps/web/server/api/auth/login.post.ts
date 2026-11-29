@@ -61,7 +61,7 @@ export default defineEventHandler(async (event): Promise<LoginAnswer> => {
     throw fail(401, wording("app.error.wrong_credentials"));
   }
 
-  await setUserSession(event, { user: { name }, loggedInAt: Date.now(), remember }, sessionLife(remember));
+  await setUserSession(event, { user: { name }, loggedInAt: Date.now(), remember }, sessionWrite(event, remember));
 
   return { user: { name } };
 });

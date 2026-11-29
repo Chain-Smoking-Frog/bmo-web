@@ -2,7 +2,7 @@ import { getRequestHeader } from "h3";
 
 import { AccountServiceDown, modelState, sessionUser, userOf } from "./account-service";
 import { isOwnerLogin } from "./owner";
-import { sessionLapsed, sessionLife, sessionRemembers } from "./session-life";
+import { sessionLapsed, sessionWrite, sessionRemembers } from "./session-life";
 import { wording } from "#shared/wording";
 
 import type { H3Event } from "h3";
@@ -207,5 +207,5 @@ export async function followSessionName(event: H3Event, fullName: string): Promi
     loggedInAt: session.loggedInAt ?? Date.now(),
     remember,
     ...(session.touchedAt === undefined ? {} : { touchedAt: session.touchedAt })
-  }, sessionLife(remember));
+  }, sessionWrite(event, remember));
 }

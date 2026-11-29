@@ -723,7 +723,8 @@ screen is, with 로그인으로 at its foot.
 
 **The session cookie is marked secure on a request served over https,** as the request itself, or the proxy in
 front of it by `X-Forwarded-Proto`, says, and left unmarked on one over plain http, so a console reached over plain
-http on a person's own network still keeps its login; a console behind https never sends it in the clear.
+http on a person's own network still keeps its login; a console behind https never sends it in the clear. The mark
+goes with every write of the session, since the session layer reads its own settings once for the whole process.
 
 **A login stands for one of two spans, and the login screen picks between them.** The switch there —
 로그인 유지 — is off unless it is asked for. Every seal carries an end of its own either way, past which the

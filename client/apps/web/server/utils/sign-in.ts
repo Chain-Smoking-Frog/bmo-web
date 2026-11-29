@@ -6,7 +6,7 @@ import { HeldRefusal } from "./account-security";
 import { followPersonName } from "./account-standing";
 import { browserAddress, forgetSession } from "./accounts";
 import { settleMachine, standPersonNode } from "./person-node";
-import { sessionLife, sessionRemembers } from "./session-life";
+import { sessionWrite, sessionRemembers } from "./session-life";
 import { wording } from "#shared/wording";
 
 import type { Browser, SignInAnswer } from "./account-security";
@@ -143,7 +143,7 @@ export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember:
   await setUserSession(
     event,
     { user: { name: session.name, id: Number(user.id), ...fullName }, sid, administrator: user.administrator, loggedInAt: Date.now(), remember },
-    sessionLife(remember)
+    sessionWrite(event, remember)
   );
 }
 
@@ -167,6 +167,6 @@ export async function sealFreshSession(event: H3Event, fresh: string): Promise<v
       remember,
       ...(session.touchedAt === undefined ? {} : { touchedAt: session.touchedAt })
     },
-    sessionLife(remember)
+    sessionWrite(event, remember)
   );
 }

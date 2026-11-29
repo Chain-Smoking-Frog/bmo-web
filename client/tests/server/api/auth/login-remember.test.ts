@@ -24,7 +24,7 @@ const globals: Record<string, unknown> = globalThis;
 let written: Written | null = null;
 let standing: Record<string, unknown> = { user: { name: "owner" }, loggedInAt: 1, remember: false };
 
-globalsRestoredAfter(["changePassword", "checkPassword", "consoleModel", "defineEventHandler", "fail", "findWebUser", "normalizeName", "normalizePassword", "readBody", "renameWebUser", "replaceUserSession", "requireUserSession", "sessionLife", "sessionRemembers", "setUserSession", "signedInUser"]);
+globalsRestoredAfter(["changePassword", "checkPassword", "consoleModel", "defineEventHandler", "fail", "findWebUser", "normalizeName", "normalizePassword", "readBody", "renameWebUser", "replaceUserSession", "requireUserSession", "sessionLife", "sessionRemembers", "sessionWrite", "setUserSession", "signedInUser"]);
 globals.defineEventHandler = (handler: unknown) => handler;
 globals.readBody = async (event: FakeEvent) => event.body;
 globals.fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
@@ -46,6 +46,8 @@ globals.replaceUserSession = globals.setUserSession;
 const { sessionLife, sessionRemembers } = await import("../../../../apps/web/server/utils/session-life");
 
 globals.sessionLife = sessionLife;
+// The request's own scheme is the secure mark's; the life is what this file reads.
+globals.sessionWrite = (_event: unknown, remember: boolean) => sessionLife(remember);
 globals.sessionRemembers = sessionRemembers;
 
 const login = standInHandler((await import("../../../../apps/web/server/api/auth/login.post")).default);

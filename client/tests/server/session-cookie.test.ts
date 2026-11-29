@@ -12,3 +12,24 @@ describe("the session cookie's secure mark", () => {
     expect(cookieSecure("")).toBe(true);
   });
 });
+
+describe("a write of the session", () => {
+  test("carries the secure mark of the request's own scheme beside the session's life", async () => {
+    const { sessionWrite } = await import("../../apps/web/server/utils/session-life");
+    const { H3Event } = await import("h3");
+    const { IncomingMessage, ServerResponse } = await import("node:http");
+    const { Socket } = await import("node:net");
+    const request = (host: string, proto?: string) => {
+      const req = new IncomingMessage(new Socket());
+
+      req.headers = { host, ...(proto === undefined ? {} : { "x-forwarded-proto": proto }) };
+      req.url = "/bmo/api/auth/login";
+
+      return new H3Event(req, new ServerResponse(req));
+    };
+
+    expect(sessionWrite(request("192.168.0.20:3210"), false).cookie?.secure).toBe(false);
+    expect(sessionWrite(request("bmo.example.org", "https"), true).cookie?.secure).toBe(true);
+    expect(sessionWrite(request("bmo.example.org", "https"), true).cookie?.expires).toBeInstanceOf(Date);
+  });
+});
