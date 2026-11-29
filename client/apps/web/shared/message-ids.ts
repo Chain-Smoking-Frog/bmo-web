@@ -5,7 +5,7 @@ import type { ExactMessageId } from "./types";
 // apart by their digits, never as JavaScript numbers, which round past 2^53.
 
 // The bounds of the signed 64-bit integer the receiver numbers a message with.
-// Avoid BigInt literals for es2019 target: compute from Number constants.
+// Read from decimal strings, since the server bundle is built for es2019, which has no BigInt literals.
 const INT64_MIN = BigInt("-9223372036854775808");
 const INT64_MAX = BigInt("9223372036854775807");
 
