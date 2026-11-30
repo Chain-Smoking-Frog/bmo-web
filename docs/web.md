@@ -1510,14 +1510,15 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   - Once the run has ended or been cut off, nothing still to come stands: only what happened.
 - **A deployment's hold on the queue stands in the same place** while no run is under way, in the warning
   colour: 「배포 대기 · #1389 끝나면 올라감」, the items whose Jobs must end before the batch goes up, or how
-  many Jobs where their items could not be read. The hold is bmo-job's, read from its `GET /queue/holds`
-  as the TODO panel reads it. How long it may wait is not a time the deployment ends, so the mark never
-  says it.
+  many Jobs where their items could not be read. The hold is one queue's hold — the first among the queues'
+  holds, read from `GET /queues` as the TODO panel reads them. How long it may wait is not a time the
+  deployment ends, so the mark never says it.
   - Its popover is the one place the hold stands whole: what goes up, each item by number and title, folded past
     three as the carried commits are; the
     Jobs it waits for, by their items' numbers and titles and each with why; what the batch takes away;
     the limit, said as what happens then — 「02:37까지 끝나지 않으면 대기를 해제합니다.」 — and the 해제
-    button, which lets the hold go. A hold standing with no run behind it is shown the same way.
+    button, which lets that one hold go, named by its queue and key, leaving any hold another caller stood on a
+    queue. A hold standing with no run behind it is shown the same way.
 - **The end stands for two minutes, then goes,** with the run's unit after it, in one of five words. Its popover is
   the same as the run's, with the end at its head on a short bar.
   - 「배포 완료」 in the success colour, for a run that went live.

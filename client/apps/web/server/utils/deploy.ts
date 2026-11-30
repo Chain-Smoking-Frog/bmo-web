@@ -3,7 +3,7 @@ import { basename, join, resolve } from "node:path";
 
 import { deployPhase, readDeployProgress } from "#shared/deploy-progress";
 
-import { holdOf, readQueues } from "./todos";
+import { holdOf, readDeployHold } from "./todos";
 
 import type { DeployCommit, DeployEnd, DeployLogLine, DeployRunView, DeployView, DeployWaiting } from "#shared/types";
 import type { DeployProgress } from "#shared/deploy-progress";
@@ -373,9 +373,9 @@ export function deployViewFor(reading: DeployReading, release: string, detail: D
 /** The deployment's hold as bmo-job keeps it; none where bmo-job does not answer, since the mark then knows of none. */
 export async function readDeployHoldRow(): Promise<DeployView["hold"]> {
   try {
-    const holds = (await readQueues()).flatMap((queue) => queue.holds);
+    const held = await readDeployHold();
 
-    return holds.length === 0 ? null : holdOf(holds[0]);
+    return held === null ? null : holdOf(held.hold);
   } catch {
     return null;
   }

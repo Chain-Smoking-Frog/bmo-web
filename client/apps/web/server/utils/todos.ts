@@ -8,9 +8,11 @@ import { job, jobCall, ownersWaitingQuestions } from "./job";
 import { namedLabel } from "./todo-assignment";
 import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
-import type { Note, Item, Report, Queue } from "bmo-job-client";
+import type { components, Note, Item, Report, Queue } from "bmo-job-client";
 import type { DeployHold, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding } from "#shared/types";
 import type { TodoConditions } from "../../app/domain/todos";
+
+type Hold = components["schemas"]["Hold"];
 
 // The TODO as bmo-job reads it in its fixed API (bmo-job's `docs/api.md`): the items it keeps, the queues they
 // wait in, and each item's notes and reports, read into the rows the panel shows. The item carries its own title,
@@ -71,6 +73,27 @@ export async function readQueues(): Promise<Queue[]> {
 
     after = page.items[page.items.length - 1]!.name;
   }
+}
+
+// The deployment's hold among queues read in name order: the first hold there is, with the queue carrying it. The
+// queues arrive ordered by name, so the first is the same one every reading of the hold comes back to.
+function firstDeployHold(queues: readonly Queue[]): { queueName: string; hold: Hold } | null {
+  for (const queue of queues) {
+    const hold = queue.holds[0];
+
+    if (hold !== undefined) return { queueName: queue.name, hold };
+  }
+
+  return null;
+}
+
+/**
+ * The deployment's hold and where it stands, read from the queues: the first hold among them — the one the title
+ * bar's mark shows and the release lets go. The queue's name and the hold's key travel with it, so the release names
+ * the one hold it means and leaves every other hold standing. Null where no queue is held.
+ */
+export async function readDeployHold(): Promise<{ queueName: string; hold: Hold } | null> {
+  return firstDeployHold(await readQueues());
 }
 
 // A deployment's hold as the queue keeps it: a hold whose reason says what it waits for. A hold that does not
@@ -857,7 +880,7 @@ export async function readTodoBoard(
     chats: [],
     requesters: [...new Set(items.flatMap((item) => (item.requesterName === null ? [] : [item.requesterName])))]
   };
-  const holds = queues.flatMap((queue) => queue.holds);
+  const deployHeld = firstDeployHold(queues);
 
   return {
     queue: listed("queue", matching),
@@ -871,7 +894,7 @@ export async function readTodoBoard(
     choices,
     standing: standingOf(matching, live, rows, all),
     paused: queues.length > 0 && queues.every((queue) => queue.state === "paused"),
-    deployHold: holds.length === 0 ? null : holdOf(holds[0])
+    deployHold: deployHeld === null ? null : holdOf(deployHeld.hold)
   };
 }
 
