@@ -1,7 +1,7 @@
 import { standsOnItsOwnRoad } from "#shared/axes";
 import { wording } from "#shared/wording";
 
-import { agency, agencyCall } from "./agency";
+import { agency, agencyAnswer, agencyCall, agencyRoute } from "./agency";
 import { defaultAnswerer, ownerStanding } from "./owner";
 import { bundleWordOf, providerLabelOf, roadReasonOf } from "./agency-words";
 
@@ -10,7 +10,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { GenerationSetting } from "#shared/agency";
 import type { RefusalBody } from "./unit-answer";
-import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, SupportCount, WorkNodeView } from "#shared/axes";
+import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, SupportCount, WorkNodeView } from "#shared/axes";
 
 type Schemas = components["schemas"];
 
@@ -966,11 +966,42 @@ export async function changeRepository(name: string, change: Schemas["Repository
   );
 }
 
-// A repository a job holds a checkout of is not removed.
-const REPOSITORY_REMOVAL_CODES: Readonly<Record<string, string>> = { conflict: "agents.error.repository_delete_refused" };
+// A repository is removed by the administrator alone, in the agency's two calls (its `docs/repositories.md`,
+// 「Removing a repository」): the first answers what the removal would take and a confirmation, the second names it. A
+// job holding a checkout refuses either call, a confirmation that no longer stands for this removal is refused, and a
+// caller the agency will not let remove a repository is told the administrator's account alone may.
+const REPOSITORY_REMOVAL_CODES: Readonly<Record<string, string>> = {
+  conflict: "agents.error.repository_delete_refused",
+  "confirmation-mismatch": "agents.error.repository_confirmation_stale",
+  "removal-withheld": "agents.error.repository_removal_withheld"
+};
 
-export async function removeRepository(name: string, madeFor: H3Event): Promise<void> {
-  await agencyCall(agency(madeFor).DELETE("/repositories/{repositoryName}", { params: { path: { repositoryName: name } } }), { codes: REPOSITORY_REMOVAL_CODES });
+/** What removing `name` would take, and the confirmation its second call names (the agency's
+ * `docs/repositories.md`, 「Removing a repository」). This call removes nothing and answers 428 with the removal; every
+ * other answer is the agency's own refusal, or an answer the console has no confirmation to read out of. */
+export async function readRepositoryRemoval(name: string, madeFor: H3Event): Promise<RepositoryRemovalView> {
+  const asked = await agencyAnswer(agency(madeFor).DELETE("/repositories/{repositoryName}", { params: { path: { repositoryName: name } } }));
+
+  if (asked.response.status !== 428) {
+    await agencyCall(Promise.resolve(asked), { codes: REPOSITORY_REMOVAL_CODES });
+
+    throw fail(502, wording("agents.error.repository_removal_read_failed"));
+  }
+
+  const held = record(asked.error);
+  const confirmation = text(held.confirmation);
+  const expiresAt = number(held.expiresAt);
+
+  if (confirmation === null || expiresAt === null) throw fail(502, wording("agents.error.repository_removal_read_failed"));
+
+  return { repositoryName: text(held.repositoryName) ?? name, checkouts: list(held.checkouts).flatMap(checkoutOf), confirmation, expiresAt };
+}
+
+/** `name` removed, with the confirmation the removal's first call answered for it, carried to the agency in its
+ * second call's query — the route the published client names no confirmation for (the agency's
+ * `docs/repositories.md`, 「Removing a repository」). */
+export async function removeRepository(name: string, confirmation: string, madeFor: H3Event): Promise<void> {
+  await agencyRoute("DELETE", `/repositories/${encodeURIComponent(name)}?confirmation=${encodeURIComponent(confirmation)}`, undefined, { codes: REPOSITORY_REMOVAL_CODES }, madeFor);
 }
 
 /** The rooms a supervisor's turns went into, the latest first, each with its latest run there (the agency's `docs/api.md`,
@@ -1013,4 +1044,15 @@ export function axisName(value: string | undefined): string {
   if (name === "") throw fail(400, wording("common.error.bad_action"));
 
   return name;
+}
+
+/** The confirmation a removal's second call names, read from its query; a removal asked with none confirms nothing and
+ * is refused, since only the read of a removal answers one (the agency's `docs/repositories.md`,
+ * 「Removing a repository」). */
+export function removalConfirmation(madeFor: H3Event): string {
+  const asked = getQuery(madeFor).confirmation;
+
+  if (typeof asked !== "string" || asked.trim() === "") throw fail(400, wording("agents.error.repository_removal_unconfirmed"));
+
+  return asked.trim();
 }

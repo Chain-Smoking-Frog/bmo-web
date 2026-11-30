@@ -12,7 +12,7 @@ import { answered } from "./unit-answer";
 
 import type { AgencyClient, AgencyFetch } from "@agency/client";
 import type { H3Event } from "h3";
-import type { UnitAnswerCall } from "./unit-answer";
+import type { RefusalBody, UnitAnswerCall, UnitResult } from "./unit-answer";
 
 // The agency's fixed API as its published package states it (the agency's `docs/api.md`, 「The control port」):
 // JSON in camelCase, a page for a list, and a refusal answered with the status's kebab-case code and an English
@@ -168,6 +168,16 @@ export async function agencyCall<T, E extends { code?: string; error?: string; f
     return await answered(asked, { ...unitCall, passStatus: [...AGENCY_PASSED, ...(unitCall.passStatus ?? [])], codes: { ...AGENCY_CODES, ...unitCall.codes } });
   } catch (error) {
     throw error instanceof Error ? fieldRefusal(error, fields) : error;
+  }
+}
+
+/** One agency call's answer as it came, for a caller that reads a response the published client names no type for.
+ * A call that reached no agency is this app's failure, said as every other agency call says it. */
+export async function agencyAnswer<T, E extends RefusalBody>(asked: Promise<UnitResult<T, E>>): Promise<UnitResult<T, E>> {
+  try {
+    return await asked;
+  } catch {
+    throw fail(503, wording(CONTROL_UNREACHABLE));
   }
 }
 

@@ -1,9 +1,11 @@
-// One repository removed; one a job holds a checkout of is refused in the pack's words (the agency's `docs/api.md`,
-// 「repositories, prefix-checks and room-holdings」).
+// One repository removed, under the administrator's name alone and naming the confirmation its removal's read answered
+// for it (docs/web.md, 「Access」; the agency's `docs/repositories.md`, 「Removing a repository」). A removal asked with
+// no confirmation confirms nothing and is refused; a confirmation that no longer stands for this removal, a checkout a
+// job holds, and a repository the administrator's account does not reach are each refused in the pack's words.
 export default defineEventHandler(async (event): Promise<null> => {
-  await signedInUser(event);
+  await requireAdministrator(event);
 
-  await removeRepository(axisName(getRouterParam(event, "name")), event);
+  await removeRepository(axisName(getRouterParam(event, "name")), removalConfirmation(event), event);
 
   return null;
 });

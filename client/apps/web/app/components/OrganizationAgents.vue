@@ -195,7 +195,7 @@
               <span class="font-mono text-sm text-muted wrap-anywhere">{{ one.path }}</span>
             </template>
             <IconButton size="xs" icon="i-material-symbols-settings-outline" :label="$t('org_agents.aria.repository_settings', { name: one.label ?? one.name })" :disabled="busy !== ''" data-org-repository-settings @click="openRepositorySettings(one.name)" />
-            <IconButton size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('org_agents.aria.repository_remove', { name: one.label ?? one.name })" :disabled="busy !== ''" @click="void removeRepository(one)" />
+            <IconButton v-if="administrator" size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('org_agents.aria.repository_remove', { name: one.label ?? one.name })" :disabled="busy !== ''" @click="openRemoval(one)" />
           </SettingsRow>
         </template>
         <p v-if="repositories !== null && repositoriesFailure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ repositoriesFailure }}</p>
@@ -217,6 +217,8 @@
     </SettingsDialog>
 
     <RepositorySettingsDialog v-if="repositoryName !== null" :key="`${unit}:${repositoryName}`" v-model:open="repositoryOpen" :name="repositoryName" :unit="unit" @saved="void readRepositories()" />
+
+    <RepositoryRemovalDialog v-if="removingOne !== null" :key="`${unit}:${removingOne.name}`" v-model:open="removing" :name="removingOne.name" :label="removingOne.label ?? removingOne.name" :unit="unit" @removed="void readRepositories()" />
 
     <!-- A repository added under the unit: its name, the name it is shown by, and its base checkout's directory. -->
     <SettingsDialog v-model:open="addingRepository" :title="$t('org_agents.title.repository_add')" :dirty="repositoryChanges">
@@ -244,8 +246,8 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+import { useAdministrator } from "~/domain/access";
 import { decidedLine } from "~/domain/chain-decided";
-import { useConfirm } from "~/domain/confirm";
 import { UNIT_KEY } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
@@ -266,7 +268,9 @@ const props = withDefaults(defineProps<Props>(), { company: undefined, platform:
 
 const { t } = useI18n();
 const route = useRoute();
-const confirm = useConfirm();
+// A repository's removal is the administrator's alone; a head of the unit adds and changes its own, and asks the
+// administrator to take one away (docs/web.md, 「Access」).
+const administrator = useAdministrator();
 
 const unit = computed(() => {
   const chosen = Number(route.query[UNIT_KEY]);
@@ -461,22 +465,14 @@ async function addRepository(): Promise<void> {
   await readRepositories();
 }
 
-async function removeRepository(one: UnitRepository): Promise<void> {
-  if (!(await confirm({ title: t("org_agents.message.repository_remove"), item: one.label ?? one.name, effect: t("org_agents.message.repository_remove_effect"), confirm: t("common.action.delete") }))) return;
+// The repository the removal dialog stands on. It reads what the removal would take before anything is taken away,
+// says its own refusal, and reads the unit's rows again once the removal has gone through.
+const removing = ref(false);
+const removingOne = ref<UnitRepository | null>(null);
 
-  busy.value = `repository:${one.name}`;
-
-  let refused = "";
-
-  try {
-    await $fetch(`/api/organization/units/${unit.value}/repositories/${encodeURIComponent(one.name)}`, { method: "DELETE" });
-  } catch (error) {
-    refused = failureText(error, t("org_agents.error.forbidden"));
-  } finally {
-    busy.value = "";
-  }
-  await readRepositories();
-  if (repositories.value !== null) repositoriesFailure.value = refused;
+function openRemoval(one: UnitRepository): void {
+  removingOne.value = one;
+  removing.value = true;
 }
 
 watch(unit, () => void read());

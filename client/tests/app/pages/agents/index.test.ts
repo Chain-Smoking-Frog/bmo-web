@@ -341,8 +341,17 @@ describe("the repositories tab", () => {
     expect(scriptOf(repositories)).toContain("count === DEFAULT_SUPPORT_COUNT");
   });
 
-  test("offers no removal while a job holds one of its checkouts", () => {
-    expect(scriptOf(repositories)).toContain("disabled: held || removing.value !== \"\"");
+  test("offers no removal while a job holds one of its checkouts, and none to a reader who is not the administrator", () => {
+    expect(scriptOf(repositories)).toContain("disabled: held,");
+    expect(scriptOf(repositories)).toContain("if (!administrator.value) return entries;");
+    expect(scriptOf(repositories)).toContain('import { useAdministrator } from "~/domain/access";');
+  });
+
+  // The removal is the agency's two calls, so the tab asks its dialog to read what goes before anything is taken away.
+  test("opens the removal dialog rather than sending one delete, and reads the tab again once the removal went", () => {
+    expect(templateOf(repositories)).toContain("<RepositoryRemovalDialog");
+    expect(templateOf(repositories)).toContain('@removed="() => void refresh()"');
+    expect(scriptOf(repositories)).not.toContain('method: "DELETE"');
   });
 });
 

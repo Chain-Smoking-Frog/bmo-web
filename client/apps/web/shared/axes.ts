@@ -297,6 +297,16 @@ export interface RepositoryView {
   checkouts: CheckoutView[];
 }
 
+// What removing one repository would take, read by the removal's first call, which removes nothing (the agency's
+// `docs/repositories.md`, 「Removing a repository」): the repository, every checkout the removal takes with it, the
+// confirmation its second call names, and the moment that confirmation lapses.
+export interface RepositoryRemovalView {
+  repositoryName: string;
+  checkouts: CheckoutView[];
+  confirmation: string;
+  expiresAt: number;
+}
+
 // One checkout on a work node as a repository's change sends it: the node, and the path from the node's home or
 // absolute, or none for the agency's own place or, on one already standing, the path it keeps.
 export interface NodeCheckoutAsk {

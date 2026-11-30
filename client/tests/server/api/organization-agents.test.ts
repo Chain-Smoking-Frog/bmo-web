@@ -24,8 +24,11 @@ const MEMBER = "13";
 const globals: Record<string, unknown> = globalThis;
 let reader = HEAD;
 
-globalsRestoredAfter(["signedInUser"]);
+globalsRestoredAfter(["signedInUser", "requireAdministrator"]);
 globals.signedInUser = async () => ({ id: Number(reader), name: `member-${reader}`, administrator: false });
+// A repository's removal routes ask the reader to be the platform administrator; the standing reader is one, so the
+// routes' own part is what is held, and the unit's rows are still judged as that reader's.
+globals.requireAdministrator = async () => ({ id: Number(reader), name: `member-${reader}`, administrator: true });
 
 const entry = (kind: string, link: string, value: unknown, delegation = "inherit", lockedBy: string | null = null) => ({ kind, link, value, delegation, rules: [], writable: lockedBy === null, lockedBy });
 
@@ -109,7 +112,11 @@ const agency = standIn(
   (call) => {
     if (call.method === "GET" && call.path === "/repositories") return answer({ items: [repository("team-tools", UNIT), repository("platform-tools", null), repository("other-team", 99)], more: false });
     if (call.method === "POST" && call.path === "/repositories") return answer(repository(String(call.body?.name), UNIT), 201);
-    if (call.method === "DELETE" && call.path === "/repositories/team-tools") return new Response(null, { status: 204 });
+    // A repository's removal takes the agency's two calls: the read names no confirmation, takes nothing away and
+    // answers what the removal would take with the confirmation its second call names.
+    if (call.method === "DELETE" && call.path === "/repositories/team-tools")
+      return answer({ code: "confirmation-required", error: "Removing team-tools takes away its registration and every checkout listed.", next: "Call again naming confirmation=live.", repositoryName: "team-tools", checkouts: [{ name: "team-tools", path: "/work/team-tools", nodeName: null, kind: "base", job: null }], confirmation: "live", expiresAt: 1_800_000_000_000 }, 428);
+    if (call.method === "DELETE" && call.path === "/repositories/team-tools?confirmation=live") return new Response(null, { status: 204 });
 
     return answer({ code: "not-found", error: "no such route" }, 404);
   },
@@ -124,6 +131,8 @@ const settings = await routeOf(`${api}/organization/units/[unit]/agent-settings.
 const change = await routeOf(`${api}/organization/units/[unit]/agent-settings.put`);
 const repositories = await routeOf(`${api}/organization/units/[unit]/repositories.get`);
 const addRepository = await routeOf(`${api}/organization/units/[unit]/repositories.post`);
+const removalRead = await routeOf(`${api}/organization/units/[unit]/repositories/[name]/removal.get`);
+const removeRepository = await routeOf(`${api}/organization/units/[unit]/repositories/[name].delete`);
 const persona = await routeOf(`${api}/account/agent-persona.get`);
 const setPersona = await routeOf(`${api}/account/agent-persona.put`);
 
@@ -215,6 +224,42 @@ describe("the organisation's agent settings", () => {
 
     expect(added.body).toEqual({ name: "team-site", label: null, path: "/work/team-site", ownerUnit: UNIT });
     expect(added.headers?.["owner-key"]).toBe(HEAD);
+  });
+
+  // The removal is the administrator's own, read and carried out over the unit's routes (docs/web.md,
+  // 「System and organisation」, the agents tab; the agency's `docs/repositories.md`, 「Removing a repository」).
+  test("a unit's repository is removed in two calls, and a repository the unit does not own answers as absent", async () => {
+    reader = HEAD;
+    agency.asked.length = 0;
+
+    const asOwner = { "owner-role": "administrator" };
+
+    expect(await removalRead({ params: { unit: String(UNIT), name: "team-tools" }, context: { agencyOwner: asOwner } } as RouteEvent)).toEqual({
+      repositoryName: "team-tools",
+      checkouts: [{ name: "team-tools", path: "/work/team-tools", nodeName: null, kind: "base", job: null }],
+      confirmation: "live",
+      expiresAt: 1_800_000_000_000
+    });
+    // The read is the removal's first call, naming no confirmation.
+    expect(agency.asked.at(-1)).toMatchObject({ method: "DELETE", path: "/repositories/team-tools" });
+
+    expect(await asked(removeRepository, { params: { unit: String(UNIT), name: "team-tools" }, query: { confirmation: "live" }, context: { agencyOwner: asOwner } })).toMatchObject({ status: 200, answer: { ok: true } });
+    expect(agency.asked.at(-1)).toMatchObject({ method: "DELETE", path: "/repositories/team-tools?confirmation=live" });
+
+    // A repository another owner's is none of this unit's, so nothing is asked of the agency for it.
+    agency.asked.length = 0;
+    expect(await asked(removalRead, { params: { unit: String(UNIT), name: "other-team" }, context: { agencyOwner: asOwner } })).toMatchObject({ status: 404 });
+    expect(agency.asked.filter((call) => call.method === "DELETE")).toHaveLength(0);
+  });
+
+  // A removal asked with no confirmation confirms nothing, so the agency is asked no removal at all. Its refusals are
+  // the repository tab's, said by the same codes (`axes.test.ts`, "a repository's removal").
+  test("a unit's repository removal asked with no confirmation is refused, asking the agency nothing", async () => {
+    reader = HEAD;
+    agency.asked.length = 0;
+
+    expect(await asked(removeRepository, { params: { unit: String(UNIT), name: "team-tools" } })).toMatchObject({ status: 400, message: wording("agents.error.repository_removal_unconfirmed") });
+    expect(agency.asked.filter((call) => call.method === "DELETE")).toHaveLength(0);
   });
 });
 

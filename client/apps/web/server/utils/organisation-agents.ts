@@ -2,6 +2,7 @@ import { wording } from "#shared/wording";
 
 import { AccountRefusal, chainEntry, resolveChain, setChainDelegation, setChainValue } from "./account-service";
 import { agency, agencyCall } from "./agency";
+import { readRepositoryRemoval, removeRepository } from "./axes";
 import { unitNamed } from "./chain-names";
 import { fail } from "./fail";
 import { callerOf } from "./organization";
@@ -9,6 +10,7 @@ import { ownerKeyOf } from "./owner-key";
 
 import type { ChainEntryView, ChainResolutionView } from "./account-service";
 import type { SignedIn } from "./accounts";
+import type { RepositoryRemovalView } from "#shared/axes";
 import type { AgentSettingKey, OwnPersona, PersonaChoice, UnitAgentSettings, UnitChainSetting, UnitInstructions, UnitRepository } from "#shared/organisation-agents";
 import type { ChainDelegation } from "#shared/organisation-supply";
 import type { H3Event } from "h3";
@@ -186,13 +188,29 @@ export async function addUnitRepository(event: H3Event, unit: number, ask: { nam
   await agencyCall(agency(event).POST("/repositories", { body: { name: ask.name, label: ask.label, path: ask.path, ownerUnit: unit } }), { codes: REPOSITORY_CODES, fields: REPOSITORY_FIELDS });
 }
 
-/** A repository of the unit's removed, in the reader's name. */
-export async function removeUnitRepository(event: H3Event, unit: number, name: string, signed: SignedIn): Promise<void> {
+/** A repository of the unit's, or a refusal where the unit owns none of that name. */
+async function requireUnitRepository(unit: number, name: string, signed: SignedIn): Promise<void> {
   const held = (await unitRepositories(unit, signed)).some((one) => one.name === name);
 
   if (!held) throw fail(404, wording("agents.error.agency_not_found"));
+}
 
-  await agencyCall(agency(event).DELETE("/repositories/{repositoryName}", { params: { path: { repositoryName: name } } }), { codes: REPOSITORY_CODES });
+/** What removing one of the unit's repositories would take, and the confirmation its second call names. The read is
+ * the removal's own first call, which takes nothing away (the agency's `docs/repositories.md`, 「Removing a
+ * repository」). */
+export async function readUnitRepositoryRemoval(event: H3Event, unit: number, name: string, signed: SignedIn): Promise<RepositoryRemovalView> {
+  await requireUnitRepository(unit, name, signed);
+
+  return await readRepositoryRemoval(name, event);
+}
+
+/** A repository of the unit's removed, in the reader's name and naming the confirmation its removal's read answered.
+ * The agency takes a repository's removal under the administrator's account alone (its `docs/repositories.md`,
+ * 「Removing a repository」), and judges the row as it judges any change of it. */
+export async function removeUnitRepository(event: H3Event, unit: number, name: string, signed: SignedIn, confirmation: string): Promise<void> {
+  await requireUnitRepository(unit, name, signed);
+
+  await removeRepository(name, confirmation, event);
 }
 
 // --- A person's own reading of the chain ---

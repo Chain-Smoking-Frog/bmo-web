@@ -1,8 +1,8 @@
 <template>
   <!-- The repositories (docs/web.md, 「Agent management screen」, the repositories tab; the agency's
        docs/repositories.md): one row each in the agency's order, under a repository whose checkout a job holds the
-       job's item and role. Pressing a row's name opens its dialog; its more-menu holds the edit, its log and its
-       removal. -->
+       job's item and role. Pressing a row's name opens its dialog; its more-menu holds the edit, its log and — to the
+       platform administrator alone — its removal, which the removal dialog reads first and then confirms. -->
   <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_repositories')">
     <DataTableSkeleton v-if="repositories === undefined && !error" layout="fill" :headers="tableHeaders(columns)" :rows="4" :label="$t('agents.status.repositories_loading')" />
     <ReadFailure
@@ -75,16 +75,16 @@
         <span class="flex h-full min-h-12 items-center justify-end pe-2">
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
-              <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :loading="removing === row.original.name" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />
+              <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />
             </UTooltip>
           </UDropdownMenu>
         </span>
       </template>
     </SettingsTable>
 
-    <p v-if="removeFailed !== ''" role="alert" class="px-4 py-2 break-words text-sm text-error">{{ removeFailed }}</p>
-
     <RepositorySettingsDialog v-model:open="editing" :name="editingName" @saved="() => void refresh()" />
+
+    <RepositoryRemovalDialog v-if="removingName !== null" v-model:open="removing" :key="removingName" :name="removingName" :label="removingLabel" :nodes="nodes" @removed="() => void refresh()" />
   </section>
 </template>
 
@@ -93,14 +93,14 @@ import { tableHeaders } from "bmo-ui/app/domain/column-widths";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
 
+import { useAdministrator } from "~/domain/access";
 import { settingsAnchor } from "~/domain/agent-settings";
 import { DEFAULT_SUPPORT_COUNT, markedDefault, providerWord, refusalOf, shortOnProvider, useProviders } from "~/domain/axes";
 import { useAgentScope } from "~/domain/agent-scope";
-import { useConfirm } from "~/domain/confirm";
 import { useReadFailure } from "~/domain/events";
 import { countText } from "~/domain/numbers";
 import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
-import { jobLink } from "~/domain/status";
+import { checkoutJobText, jobLink } from "~/domain/status";
 
 import type { RepositoryView } from "#shared/axes";
 import type { MonitorNode } from "#shared/types";
@@ -112,7 +112,8 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; company?: unknown }>(), { query: "", readonly: false });
 const { t } = useI18n();
 const island = useIsland(t);
-const askFirst = useConfirm();
+// A repository's removal is the administrator's alone, whatever the section grants (docs/web.md, 「Access」).
+const administrator = useAdministrator();
 
 // The mark a repository stands under where the agency names none of its own, and an umbrella's.
 const REPOSITORY_ICON = "i-material-symbols-folder-outline";
@@ -171,13 +172,7 @@ function checkoutsText(repository: RepositoryView): string {
 
 // The item and the role of each job holding one of its checkouts.
 function jobsOf(repository: RepositoryView): string[] {
-  return repository.checkouts.flatMap((one) => {
-    if (one.job === null) return [];
-
-    const role = one.job.role;
-
-    return [[one.job.itemId === null ? null : `#${one.job.itemId}`, role].filter((part) => part !== null).join(" · ")];
-  });
+  return repository.checkouts.flatMap((one) => (one.job === null ? [] : [checkoutJobText(one.job)]));
 }
 
 const switching = ref("");
@@ -209,8 +204,10 @@ function openAdd(): void {
   editing.value = true;
 }
 
-const removing = ref("");
-const removeFailed = ref("");
+// The repository the removal dialog stands on, and whether it stands.
+const removing = ref(false);
+const removingName = ref<string | null>(null);
+const removingLabel = ref("");
 
 // Where a repository's row leads for its log: to the job a checkout of it holds, and otherwise to the repository's
 // own screen.
@@ -221,45 +218,39 @@ function logLink(repository: RepositoryView): string {
   return held?.job?.jobId == null ? screen : jobLink(repository.name, held.job.jobId);
 }
 
+function openRemoval(repository: RepositoryView): void {
+  removingName.value = repository.name;
+  removingLabel.value = repository.label;
+  removing.value = true;
+}
+
 function menuOf(repository: RepositoryView): DropdownMenuItem[] {
   const held = heldCount(repository) > 0;
-  // The log is read, and stands to a reader whose part is read alone; the edit and the removal need its write.
+  // The log is read, and stands to a reader whose part is read alone; the edit needs its write. The removal asks
+  // neither: it is the administrator's own, and it is refused while a Job holds one of the repository's checkouts.
   // Where one of its checkouts holds a job, the entry leads to that job's own lines: a repository keeps no log of
   // its own across its jobs, so its name alone would open nothing of what is running in it.
   const log: DropdownMenuItem = { label: t("agents.action.log"), icon: "i-material-symbols-article-outline", to: logLink(repository) };
 
   if (props.readonly) return [log];
 
-  return [
+  const entries: DropdownMenuItem[] = [
     { label: t("common.action.edit"), icon: "i-material-symbols-edit-outline", onSelect: () => openEdit(repository.name) },
-    log,
-    {
-      label: t("common.action.delete"),
-      icon: "i-material-symbols-delete-outline",
-      color: "error" as const,
-      disabled: held || removing.value !== "",
-      ...(held ? { description: t("agents.status.repository_in_use") } : {}),
-      onSelect: () => void remove(repository)
-    }
+    log
   ];
-}
 
-async function remove(repository: RepositoryView): Promise<void> {
-  const taken = await askFirst({ title: t("agents.message.repository_delete_confirm"), item: repository.label, confirm: t("common.action.delete") });
+  if (!administrator.value) return entries;
 
-  if (!taken) return;
+  entries.push({
+    label: t("common.action.delete"),
+    icon: "i-material-symbols-delete-outline",
+    color: "error" as const,
+    disabled: held,
+    ...(held ? { description: t("agents.status.repository_in_use") } : {}),
+    onSelect: () => openRemoval(repository)
+  });
 
-  removing.value = repository.name;
-  removeFailed.value = "";
-
-  try {
-    await $fetch(`/api/repositories/${encodeURIComponent(repository.name)}`, { method: "DELETE" });
-    await refresh();
-  } catch (failure) {
-    removeFailed.value = failureText(failure, t("common.error.save_failed"));
-  } finally {
-    removing.value = "";
-  }
+  return entries;
 }
 
 // The tab row's add names this section's add by its word and opens it.

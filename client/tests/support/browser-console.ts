@@ -49,6 +49,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["agent-topbar", "fixture-password-1558"],
   ["home-repository", "fixture-password-3052"],
   ["agents-general", "fixture-password-2301"],
+  ["agents-repo-removal", "fixture-password-4618"],
   ["agents-state", "fixture-password-3049"],
   ["agents-rest", "fixture-password-4417"],
   ["agents-labels", "fixture-password-5126"],
@@ -1006,9 +1007,11 @@ function repository(name: string, label: string, extra: Record<string, unknown> 
 }
 
 // The repositories the agency keeps: one a job holds a checkout of, with a support checkout and a node checkout; one
-// pinned; one standing on a node; and an umbrella, which takes no support checkouts.
-function heldRepositories(): Record<string, unknown>[] {
-  return [
+// pinned; one standing on a node; and an umbrella, which takes no support checkouts. A repository added through the
+// agency's route stands beside them, and a confirmed removal takes it away — the list is what the store holds, read
+// again after each call (tests/browser/agents-repository-removal.test.ts).
+const agencyRepositories = new Map<string, Record<string, unknown>>(
+  [
     repository("repo-a", "Repository A", {
       supportCount: 2,
       prefixDocuments: ["docs/a.md"],
@@ -1021,8 +1024,16 @@ function heldRepositories(): Record<string, unknown>[] {
     repository("repo-b", "Repository B", { pin: { provider: "registered", model: "model-a" }, downgradeHeal: false, sampling: { temperature: 0.6, preserve_thinking: true } }),
     repository("repo-c", "Repository C", { nodeName: "node-a" }),
     repository("repo-u", "Repository U", { supportCount: 0, umbrella: true })
-  ];
+  ].map((one) => [String(one.name), one] as const)
+);
+
+function heldRepositories(): Record<string, unknown>[] {
+  return [...agencyRepositories.values()];
 }
+
+// The confirmations a removal's first call answered and no second call has used yet, by token, each standing for one
+// repository and the checkouts the first call listed (the agency's `docs/repositories.md`, 「Removing a repository」).
+const removalConfirmations = new Map<string, { repository: string; checkouts: unknown }>();
 
 // One provider as the agency's provider resource serves it, with its switch, its lines and its quota.
 function provider(name: string, label: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -1806,15 +1817,63 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     if (path === "/repositories" && request.method === "POST") {
       const body = (await request.json()) as { name: string; label: string | null; path: string; ownerUnit?: number | null };
 
-      if (body.ownerUnit === undefined || body.ownerUnit === null) return null;
+      // An add naming no unit is the platform's own row, filed under no account (the agency's `docs/api.md`,
+      // 「Who a caller acts for」); one naming a unit stands under it.
+      const added = repository(body.name, body.label ?? body.name, body.ownerUnit === undefined || body.ownerUnit === null ? { path: body.path, label: body.label } : { path: body.path, ownerUnit: body.ownerUnit, label: body.label });
 
-      const added = repository(body.name, body.label ?? body.name, { path: body.path, ownerUnit: body.ownerUnit, label: body.label });
-
-      unitRepositories.set(body.name, added);
+      (body.ownerUnit === undefined || body.ownerUnit === null ? agencyRepositories : unitRepositories).set(body.name, added);
 
       return Response.json(added, { status: 201 });
     }
-    if (/^\/repositories\/[^/]+$/.test(path) && request.method === "DELETE" && unitRepositories.delete(decodeURIComponent(path.slice("/repositories/".length)))) return new Response(null, { status: 204 });
+    // A repository's removal, taken in the agency's two calls (its `docs/repositories.md`, 「Removing a repository」):
+    // a job holding a checkout refuses either call; the call naming no confirmation takes nothing away and answers
+    // what the removal would take with a confirmation and when it lapses; the call naming one removes the row, and a
+    // confirmation unknown, used already, or standing for another repository is refused.
+    const removalAsked = /^\/repositories\/([^/]+)$/.exec(path);
+
+    if (removalAsked !== null && request.method === "DELETE") {
+      const name = decodeURIComponent(removalAsked[1]!);
+      const held = unitRepositories.get(name) ?? agencyRepositories.get(name);
+
+      if (held === undefined) return Response.json({ code: "not-found", error: `There is no repository ${name}.` }, { status: 404 });
+
+      const checkouts = held.checkouts;
+
+      if (Array.isArray(checkouts) && checkouts.some((one) => (one as { job?: unknown }).job !== null && (one as { job?: unknown }).job !== undefined)) {
+        return Response.json({ code: "conflict", error: `A job holds a checkout of ${name}.` }, { status: 409 });
+      }
+
+      const confirmation = new URL(request.url).searchParams.get("confirmation");
+
+      if (confirmation === null) {
+        const token = `confirm-${name}-${[...removalConfirmations.values()].filter((one) => one.repository === name).length + 1}`;
+
+        removalConfirmations.set(token, { repository: name, checkouts });
+
+        return Response.json(
+          {
+            code: "confirmation-required",
+            error: `Removing ${name} takes away its registration and every checkout listed; nothing is removed yet.`,
+            next: `Call again naming confirmation=${token} before it lapses to remove ${name}.`,
+            repositoryName: name,
+            checkouts,
+            confirmation: token,
+            expiresAt: Date.now() + 600_000
+          },
+          { status: 428 }
+        );
+      }
+
+      const issued = removalConfirmations.get(confirmation);
+
+      if (issued === undefined || issued.repository !== name) return Response.json({ code: "confirmation-mismatch", error: `The confirmation does not stand for removing ${name}.` }, { status: 409 });
+
+      removalConfirmations.delete(confirmation);
+      unitRepositories.delete(name);
+      agencyRepositories.delete(name);
+
+      return new Response(null, { status: 204 });
+    }
     // A repository's change is answered as the agency keeps it, nothing kept past the answer but a unit's own
     // repository's, which stands changed; an umbrella left with a support checkout or a node checkout is refused as
     // the agency refuses it.

@@ -67,7 +67,8 @@ const CALLS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; e
   { name: "a role's sessions", handler: await route("roles/[name]/sessions.get"), event: { params: { name: "role-a" } } },
   { name: "a role removed", handler: await route("roles/[name].delete"), event: { params: { name: "role-a" } } },
   { name: "the repositories", handler: await route("repositories.get"), event: {} },
-  { name: "a repository removed", handler: await route("repositories/[name].delete"), event: { params: { name: "repo-a" } } },
+  // A repository's removal stands in no member's list: the console takes it under the administrator's name alone, so
+  // another login meets nothing there (`route-scope.test.ts`, and `axes.test.ts`, "a repository's removal").
   { name: "the registered models", handler: await route("models.get"), event: {} },
   { name: "a model registered", handler: await route("models.post"), event: { body: { key: "registered::model-a", model: "model-a" } } },
   { name: "a model taken away", handler: await route("models/[modelKey].delete"), event: { params: { modelKey: "registered::model-a" } } },

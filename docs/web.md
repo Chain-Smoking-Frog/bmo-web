@@ -369,7 +369,8 @@ this rule alone and goes nowhere else.
   nobody are not judged. A change of a row an organisation unit owns, or an add naming a unit, asks no section,
   heading the unit being the whole of who may. A refusal is the agency's own shape, 403 `forbidden`, and a
   permission that cannot be read is no access, 503 `access-unchecked`, so the screen says either as it says the
-  agency's.
+  agency's. A repository's removal is no section's: the console takes it under the administrator's name alone, so no
+  other login reaches its routes and no screen offers it (「Agent management screen」, 저장소).
 
 - **GitHub's deliveries are the one call taken with no sign-in.** GitHub posts an organisation's webhook
   deliveries to `api/github/deliveries` under the console's base path, and nobody signs in to post them. The
@@ -3960,8 +3961,16 @@ at their own link; agents the node answers none of stand nowhere on it.
     names.
 - **추가** in the tab row opens the same dialog for a new repository, sent through `POST /repositories`; the agency
   makes no checkout for it, so a path left empty is refused under 경로.
-- **삭제** asks first, naming the repository, and stands disabled while a job holds one of its checkouts; a refusal
-  says the pack's sentence under the table.
+- **삭제** is the administrator's alone — the tab offers it to no one else, and its routes answer another login as
+  nothing standing there. A removal cannot be undone, so it goes through the agency's confirmed step of two calls (the
+  agency's `docs/repositories.md`, 「Removing a repository」): the dialog's own read asks what the removal would take,
+  which removes nothing and answers the repository with every checkout it would take away — each by its kind, path and
+  node, and the Job holding it where one does — beside how long the confirmation stands; 삭제 in the dialog calls again
+  naming that confirmation, and the agency takes the registration with its 추가지원 and 노드 체크아웃 rows, leaving the
+  checkout directories on the machine. The row goes from the table. 삭제 stands disabled while a Job holds one of the
+  repository's checkouts. Each refusal says its own sentence: a confirmation that lapsed, was used already, or no longer
+  matches the checkouts says the removal did not go and that the list is read again before another is asked; a caller
+  the agency will not let remove is told the administrator's account alone may, and whom to ask instead.
 
 #### 등록 모델
 
@@ -9290,9 +9299,13 @@ it, are the account service's word.
   - **저장소 관리** (`repositories.manage`) is the unit's choice of 위를 따름, 허용 and 막음, a row following above saying
     under its name 위를 따라 허용 or 위를 따라 막음, and its 하위 조직 row under it.
   - **One row per repository the unit owns,** by its 표시 이름, its name where it has none, with its path in the
-    monospace face under it, its 설정 and its 삭제, asked first, which takes the registration away and leaves the
-    checkout on disk; 조직 저장소 없음 where it owns none. 설정 opens the repository dialog of the 저장소 tab (「Agent
-    management screen」, 저장소) on it, every field of the repository — its path, its node, its checkouts, its prefix
+    monospace face under it, its 설정 and — to the platform administrator alone, the agency letting no one else remove a
+    repository — its 삭제, which goes through the same confirmed step the 저장소 tab's 삭제 takes (「Agent management
+    screen」, 저장소) over the unit's own routes, asking what the removal would take and then naming the confirmation it
+    answered; it takes the registration and its checkout rows away and leaves the checkout directories on the machine.
+    The agency judges the removal on the row as any change of it, so a repository of a unit the administrator's account
+    does not head is refused in the pack's sentence. 조직 저장소 없음 where it owns none. 설정 opens the repository dialog
+    of the 저장소 tab (「Agent management screen」, 저장소) on it, every field of the repository — its path, its node, its checkouts, its prefix
     documents, its preamble, its rules, its dev command and its pinned model among them — read and saved through the
     unit's own routes, `GET` and `PATCH /api/organization/units/{unit}/repositories/{name}`, with the nodes and the
     providers its choices offer and `GET /api/organization/units/{unit}/repositories/{name}/models/{provider}` for a

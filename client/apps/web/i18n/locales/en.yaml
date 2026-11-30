@@ -2620,8 +2620,6 @@ org_agents:
     repository_remove: "Delete {name}"
     repository_settings: "{name} settings"
   message:
-    repository_remove: Delete this organization repository?
-    repository_remove_effect: "Only the repository's registration is deleted; the checkout on disk stays. It can't be deleted while a Job is using the checkout."
     key_remove: Delete this organization supply key?
     key_remove_effect: "Agents working with this key will use another supply source from their next run. The key value stays in the organization's secrets."
   error:
@@ -3163,6 +3161,11 @@ agents:
     providers_read_failed: "Couldn't load providers."
     repositories_read_failed: "Couldn't load repositories."
     repository_delete_refused: "Couldn't delete the repository because a Job is using a checkout."
+    repository_removal_withheld: "Only the platform administrator can delete a repository. Ask an administrator."
+    repository_confirmation_stale: "Couldn't delete the repository because its confirmation was used already, has lapsed, or no longer matches the checkouts. Read the list again and delete it once more."
+    repository_removal_unconfirmed: "Read what the removal takes before deleting the repository."
+    repository_removal_read_failed: "Couldn't read what the removal would take."
+    repository_removal_failed: "Couldn't delete the repository."
     umbrella_refused: "An umbrella repository can't have support checkouts or node checkouts."
     advisor_refused: "This advisor can't be used with this model."
     session_history_read_failed: "Couldn't load session history."
@@ -3396,6 +3399,11 @@ agents:
     checkouts_value: "Support {support} · {held}/{all} in use"
     checkouts_value_umbrella: "Umbrella repository · {held}/{all} in use"
     column_checkouts: Checkouts
+    repository_removal_checkouts: Checkouts deleted with it
+    repository_removal_expires: "The confirmation lapses {time}."
+    checkout_kind_base: Main checkout
+    checkout_kind_support: Support checkout
+    checkout_kind_node: Node checkout
     column_heal: Restore from demotion
     column_model_defaults: Generation parameters
     column_model_file: Model file
@@ -3626,6 +3634,7 @@ agents:
     accounts_loading: Loading Claude accounts…
     registration_in_use: "In use by {names}, so it can't be deleted."
     repositories_loading: Loading repositories…
+    repository_removal_reading: Checking what the removal takes…
     repository_in_use: "A Job is using a checkout, so it can't be deleted."
     role_blocked: Blocked
     role_in_use: "It has running or waiting runs, so it can't be deleted."

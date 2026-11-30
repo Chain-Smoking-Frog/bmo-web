@@ -258,7 +258,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
         await choose(page, page.locator('[data-org-delegation="persona"]'), wording("org_agents.label.delegation_lock"));
         await page.waitForFunction((lock) => document.querySelector('[data-org-delegation="persona"]')?.textContent?.includes(lock) === true, wording("org_agents.label.delegation_lock"), { timeout: 15_000 });
 
-        // A repository added under the company stands as a row by its name and path, and its delete takes it away.
+        // A repository added under the company stands as a row by its name and path.
         const name = `team-tools-${width}-${RUN}`;
         const add = page.locator("[data-org-repository-add]");
 
@@ -282,12 +282,10 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
         expect(await page.locator('[data-org-delegation="persona"]').textContent()).toContain(wording("org_agents.label.delegation_lock"));
         await row.waitFor({ timeout: 20_000 });
 
-        const remove = row.getByRole("button", { name: wording("org_agents.aria.repository_remove", { name }), exact: true });
-
-        expect(await reachable(remove)).toBe(true);
-        await remove.click();
-        await page.getByRole("alertdialog").or(page.getByRole("dialog")).last().getByRole("button", { name: wording("common.action.delete"), exact: true }).click();
-        await row.waitFor({ state: "detached", timeout: 15_000 });
+        // A removal is no head's, whatever the unit's link allows: the row offers its settings and nothing to take the
+        // repository away (docs/web.md, 「Access」; the agency's `docs/repositories.md`, 「Removing a repository」).
+        expect(await row.getByRole("button", { name: wording("org_agents.aria.repository_settings", { name }), exact: true }).count()).toBe(1);
+        expect(await row.getByRole("button", { name: wording("org_agents.aria.repository_remove", { name }), exact: true }).count()).toBe(0);
         expect(await overflows(page)).toBe(false);
       } finally {
         await context.close();

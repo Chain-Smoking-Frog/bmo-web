@@ -4,7 +4,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
-import type { ProviderModelsView, ProviderView, RepositoryView, RoleAgentView, RolesView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "../../../apps/web/shared/axes";
+import type { ProviderModelsView, ProviderView, RepositoryRemovalView, RepositoryView, RoleAgentView, RolesView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "../../../apps/web/shared/axes";
 
 // The agency's two axes and its places as the agent management screen asks them (the agency's docs/api.md,
 // 「supervisors」, 「roles」, 「repositories, prefix-checks and room-holdings」 and 「providers, models and model files」):
@@ -45,6 +45,19 @@ const REPOSITORY = {
 // An umbrella, which takes no support checkouts, and a repository that grows its support checkouts as its launches need.
 const UMBRELLA = { ...REPOSITORY, name: "repo-u", supportCount: 0, umbrella: true, checkouts: [REPOSITORY.checkouts[0]] };
 const GROWING = { ...REPOSITORY, name: "repo-g", supportCount: "auto" };
+// What the agency's removal's first call answers: what the removal would take, the confirmation its second call names
+// and when it lapses (the agency's `docs/repositories.md`, 「Removing a repository」).
+const REMOVAL = {
+  code: "confirmation-required",
+  error: "Removing repo-a takes away its registration and every checkout listed; nothing is removed yet.",
+  next: "Call again naming confirmation=live before it lapses to remove repo-a.",
+  repositoryName: "repo-a",
+  checkouts: REPOSITORY.checkouts,
+  confirmation: "live",
+  expiresAt: 1_800_000_000_000
+};
+// Whom the agency names when it withholds a removal, and the step it names instead.
+const WITHHELD = { code: "removal-withheld", error: "Removing a repository is the owner's alone.", whoMay: "the administrator's account in the console", next: "Ask the owner to remove it from the console's repository tab." };
 // A seeded role the pack words by its code, and one the owner added that it does not.
 const SEEKER = { ...ROLE, name: "seeker", code: "seeker", label: "Seeker" };
 const OWN_ROLE = { ...ROLE, name: "role-own", code: "role-own", label: "Own role" };
@@ -104,6 +117,16 @@ const agency = standIn("AGENCY", (call) => {
 
     return answer({ code: "bad-request", error: "Refused.", field }, 400);
   }
+  // A removal takes the agency's two calls: the first, naming no confirmation, answers what it would take and a
+  // confirmation; the second names it. A spent confirmation, a repository of another account and one a Job holds are
+  // each refused in their own code.
+  if (call.path === "/repositories/repo-a" && call.method === "DELETE") return answer(REMOVAL, 428);
+  if (call.path === "/repositories/repo-a?confirmation=live" && call.method === "DELETE") return new Response(null, { status: 204 });
+  if (call.path.startsWith("/repositories/repo-a?confirmation=") && call.method === "DELETE") return answer({ code: "confirmation-mismatch", error: "The confirmation does not stand for removing repo-a." }, 409);
+  if (call.path.startsWith("/repositories/repo-held") && call.method === "DELETE") return answer({ code: "conflict", error: "A job holds repo-held, a checkout of it." }, 409);
+  if (call.path.startsWith("/repositories/repo-other") && call.method === "DELETE") return answer(WITHHELD, 403);
+  // An agency that removed at the first call, answering nothing to confirm: the console has no confirmation to read.
+  if (call.path === "/repositories/repo-bare" && call.method === "DELETE") return new Response(null, { status: 204 });
   if (call.path.startsWith("/roles/worker/sessions")) return answer({ items: [{ id: 2, sessionId: "s", path: "/srv/repo-a", provider: "claude-code", model: "m", effort: null, account: null, openedAt: 1, lastAnsweredAt: null, runs: 1, context: { tokens: 10, share: 0.5 }, valid: true }], more: false });
   if (call.path === "/repositories") return answer({ items: [REPOSITORY, UMBRELLA, GROWING], more: false });
   if (call.path === "/provider-models/deepseek") {
@@ -143,6 +166,8 @@ const supervisorRooms = await routeOf<SupervisorRoomView[]>("../../apps/web/serv
 const supervisorRoad = await routeOf<SupervisorRoadStateView>("../../apps/web/server/api/supervisors/[name]/road.get");
 const workNodes = await routeOf<WorkNodeView[]>("../../apps/web/server/api/work-nodes.get");
 const repositoryChange = await routeOf<RepositoryView>("../../apps/web/server/api/repositories/[name].patch");
+const repositoryRemoval = await routeOf<RepositoryRemovalView>("../../apps/web/server/api/repositories/[name]/removal.get");
+const repositoryRemove = await routeOf<null>("../../apps/web/server/api/repositories/[name].delete");
 
 describe("the supervisors", () => {
   test("stand by their name where they keep no label, on their one road, a warming that is no switch dropped", async () => {
@@ -497,6 +522,80 @@ describe("the repositories", () => {
       expect(await asked(repositoryChange, { params: { name: "repo-a" }, body: { supportCount } })).toMatchObject({ status: 400 });
     }
     expect(calls).toHaveLength(0);
+  });
+});
+
+// A repository's removal is the administrator's alone and takes the agency's two calls: the read that answers what the
+// removal would take, and the call naming the confirmation it answered (docs/web.md, 「Agent management screen」, the
+// repositories tab; the agency's `docs/repositories.md`, 「Removing a repository」).
+describe("a repository's removal", () => {
+  test("reads what the removal would take, with the confirmation it answers and when it lapses, a checkout of no shape left out", async () => {
+    calls.length = 0;
+
+    const got = await asked(repositoryRemoval, { params: { name: "repo-a" } });
+
+    expect(got.status).toBe(200);
+    expect(got.answer).toEqual({
+      repositoryName: "repo-a",
+      checkouts: [
+        { name: "repo-a", path: "/srv/repo-a", nodeName: null, kind: "base", job: { jobId: 7, itemId: 12, role: "worker" } },
+        { name: "repo-a-w2", path: "/srv/repo-a-w2", nodeName: null, kind: "support", job: null },
+        { name: "repo-a@node-a", path: "/srv/node-a/repo-a-node-a", nodeName: "node-a", kind: "node", job: null }
+      ],
+      confirmation: "live",
+      expiresAt: 1_800_000_000_000
+    });
+    // The read is the removal's first call, naming no confirmation, which is why it answers 428 and takes nothing.
+    expect(calls).toMatchObject([{ method: "DELETE", path: "/repositories/repo-a" }]);
+  });
+
+  test("removes at the call naming the confirmation the read answered, and answers nothing", async () => {
+    calls.length = 0;
+
+    expect(await asked(repositoryRemove, { params: { name: "repo-a" }, query: { confirmation: " live " } })).toMatchObject({ status: 200, answer: null });
+    expect(calls).toMatchObject([{ method: "DELETE", path: "/repositories/repo-a?confirmation=live" }]);
+  });
+
+  test("refuses a removal asked with no confirmation at all, asking the agency nothing", async () => {
+    calls.length = 0;
+
+    for (const query of [{}, { confirmation: "" }, { confirmation: "  " }]) {
+      expect(await asked(repositoryRemove, { params: { name: "repo-a" }, query })).toMatchObject({ status: 400, message: wording("agents.error.repository_removal_unconfirmed") });
+    }
+
+    expect(calls).toHaveLength(0);
+  });
+
+  test("says a confirmation that no longer stands for this removal as its own refusal, not a saved failure", async () => {
+    const got = await asked(repositoryRemove, { params: { name: "repo-a" }, query: { confirmation: "spent" } });
+
+    expect(got).toMatchObject({ status: 409, message: wording("agents.error.repository_confirmation_stale") });
+  });
+
+  test("says a removal withheld from the caller, in its read as in its call, that the administrator's account alone may", async () => {
+    for (const ask of [
+      () => asked(repositoryRemoval, { params: { name: "repo-other" } }),
+      () => asked(repositoryRemove, { params: { name: "repo-other" }, query: { confirmation: "live" } })
+    ]) {
+      const got = await ask();
+
+      expect(got).toMatchObject({ status: 403, message: wording("agents.error.repository_removal_withheld") });
+    }
+  });
+
+  test("says a repository a Job holds in the checkout's own words, in its read as in its call", async () => {
+    for (const ask of [
+      () => asked(repositoryRemoval, { params: { name: "repo-held" } }),
+      () => asked(repositoryRemove, { params: { name: "repo-held" }, query: { confirmation: "live" } })
+    ]) {
+      const got = await ask();
+
+      expect(got).toMatchObject({ status: 409, message: wording("agents.error.repository_delete_refused") });
+    }
+  });
+
+  test("refuses a read the agency answers with nothing to confirm", async () => {
+    expect(await asked(repositoryRemoval, { params: { name: "repo-bare" } })).toMatchObject({ status: 502, message: wording("agents.error.repository_removal_read_failed") });
   });
 });
 

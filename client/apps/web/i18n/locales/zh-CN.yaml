@@ -2632,8 +2632,6 @@ org_agents:
     repository_remove: "删除 {name}"
     repository_settings: "{name} 设置"
   message:
-    repository_remove: 要删除此组织仓库吗？
-    repository_remove_effect: 仅删除仓库的登记，磁盘上的检出保持不变。Job 正在使用检出时无法删除。
     key_remove: 要删除此组织供给密钥吗？
     key_remove_effect: 使用此密钥工作的智能体将从下次运行起改用其他供给来源。密钥值会保留在组织密钥保管库中。
   error:
@@ -3181,6 +3179,11 @@ agents:
     providers_read_failed: 无法加载提供商。
     repositories_read_failed: 无法加载仓库。
     repository_delete_refused: Job 正在使用检出，无法删除仓库。
+    repository_removal_withheld: 只有平台管理员可以删除仓库。请联系管理员。
+    repository_confirmation_stale: 无法删除仓库，因为确认已被使用、已失效或与检出不符。请重新查看列表后再删除。
+    repository_removal_unconfirmed: 请先确认要删除的内容，再进行删除。
+    repository_removal_read_failed: 无法确认要删除的内容。
+    repository_removal_failed: 无法删除仓库。
     umbrella_refused: 伞形仓库不能设置辅助检出和节点检出。
     advisor_refused: 此顾问不能用于该模型。
     session_history_read_failed: 无法加载会话记录。
@@ -3414,6 +3417,11 @@ agents:
     checkouts_value: "辅助 {support} · {held}/{all} 使用中"
     checkouts_value_umbrella: "伞形仓库 · {held}/{all} 使用中"
     column_checkouts: 检出
+    repository_removal_checkouts: 将一同删除的检出
+    repository_removal_expires: 确认将于 {time} 失效。
+    checkout_kind_base: 主检出
+    checkout_kind_support: 辅助检出
+    checkout_kind_node: 节点检出
     column_heal: 解除降级
     column_model_defaults: 生成参数
     column_model_file: 模型文件
@@ -3646,6 +3654,7 @@ agents:
     accounts_loading: 正在加载 Claude 账号…
     registration_in_use: "{names} 正在使用，无法删除。"
     repositories_loading: 正在加载仓库…
+    repository_removal_reading: 正在确认要删除的内容…
     repository_in_use: Job 正在使用检出，无法删除。
     role_blocked: 已阻塞
     role_in_use: 有正在运行或等待中的运行，无法删除。

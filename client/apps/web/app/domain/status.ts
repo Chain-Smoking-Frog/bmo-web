@@ -144,6 +144,12 @@ export function stopTargetOf(row: Pick<LiveRun, "stop" | "unit">): StopTarget | 
   return row.stop === undefined ? (row.unit === null ? null : { kind: "unit", id: row.unit }) : row.stop;
 }
 
+// The Job a checkout holds, as a row names it: the item it works and the role it runs as, each left out where the
+// agency answers no value for it.
+export function checkoutJobText(job: { itemId: number | null; role: string | null }): string {
+  return [job.itemId === null ? null : `#${job.itemId}`, job.role].filter((part) => part !== null).join(" · ");
+}
+
 // Where a job ran: its repository, with the checkout beside it where that is not the repository's own name.
 export function placeOf(run: { repository?: string | null; checkout?: string | null }): string | null {
   const repository = run.repository ?? null;

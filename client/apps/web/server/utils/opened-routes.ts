@@ -112,7 +112,10 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "GET", path: /^\/api\/organization\/units\/\d+\/(?:agent-settings|repositories)$/, scope: "user" },
   { method: "PUT", path: /^\/api\/organization\/units\/\d+\/agent-settings$/, scope: "user" },
   { method: "POST", path: /^\/api\/organization\/units\/\d+\/repositories$/, scope: "user" },
-  { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/repositories\/[^/]+$/, scope: "user" },
+  // A repository's removal is the administrator's alone, read and carried out (docs/web.md, 「Access」; the agency's
+  // `docs/repositories.md`, 「Removing a repository」).
+  { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/repositories\/[^/]+$/, scope: "user", administrator: true },
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/repositories\/[^/]+\/removal$/, scope: "user", administrator: true },
   // A unit's repository read and changed whole, with what its dialog's choices offer: every signed-in login asks, the
   // console reading the unit's link of repository management as the reader and the agency judging the change by
   // whether they head the unit (docs/web.md, 「System and organisation」, the agents tab).
@@ -328,10 +331,13 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(ROLES, "POST", /^\/api\/roles(?:\/.*)?$/),
   section(ROLES, "PATCH", /^\/api\/roles(?:\/.*)?$/),
   section(ROLES, "DELETE", /^\/api\/roles(?:\/.*)?$/),
+  // A repository's removal is the administrator's alone, both its read and the call that carries it out
+  // (docs/web.md, 「Access」; the agency's `docs/repositories.md`, 「Removing a repository」).
+  { method: "GET", path: /^\/api\/repositories\/[^/]+\/removal$/, scope: "user", administrator: true },
+  { method: "DELETE", path: /^\/api\/repositories(?:\/.*)?$/, scope: "user", administrator: true },
   section(REPOSITORIES, "GET", /^\/api\/(repositories|work-nodes)(?:\/.*)?$/),
   section(REPOSITORIES, "POST", /^\/api\/repositories(?:\/.*)?$/),
   section(REPOSITORIES, "PATCH", /^\/api\/repositories(?:\/.*)?$/),
-  section(REPOSITORIES, "DELETE", /^\/api\/repositories(?:\/.*)?$/),
   section(MODELS, "GET", /^\/api\/models(?:\/.*)?$/),
   section(MODELS, "POST", /^\/api\/models(?:\/.*)?$/),
   section(MODELS, "PATCH", /^\/api\/models(?:\/.*)?$/),
