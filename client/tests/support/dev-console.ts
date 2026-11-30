@@ -16,6 +16,7 @@ import { SQL } from "bun";
 import { connectionOf } from "../../apps/web/server/utils/db";
 import { bringModelIntoForce, serverBinary } from "./account-model";
 import { WatchedChildren } from "./children";
+import { inMemoryScope } from "./dev-scope";
 
 const CLIENT = new URL("../..", import.meta.url).pathname;
 const CONSOLE_DIR = join(CLIENT, "apps/web");
@@ -153,8 +154,7 @@ try {
   );
 
   children.start({
-    command: "bun",
-    args: ["--bun", "nuxi", "dev", "--host", "127.0.0.1", "--port", String(consolePort)],
+    ...inMemoryScope("bun", ["--bun", "nuxi", "dev", "--host", "127.0.0.1", "--port", String(consolePort)]),
     env: consoleEnv,
     cwd: CONSOLE_DIR,
     name: "console",

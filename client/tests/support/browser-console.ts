@@ -18,6 +18,7 @@ import sharp from "sharp";
 import { connectionOf } from "../../apps/web/server/utils/db";
 import { bringModelIntoForce, serverBinary } from "./account-model";
 import { WatchedChildren } from "./children";
+import { inMemoryScope } from "./dev-scope";
 import { manifestFields } from "./console-manifest";
 import { HARNESS_NAMED_UNIT, HARNESS_SCREEN_UNITS, harnessNamedTitle } from "./harness-screens";
 import { jobLogAnswer } from "./job-log";
@@ -2918,7 +2919,9 @@ try {
     await run("bun", ["scripts/user.ts", "set", name, password], userEnv, CONSOLE_DIR);
   }
 
-  start("bun", ["--bun", "nuxi", "dev", "--port", String(consolePort), "--host", "127.0.0.1"], consoleEnv, CONSOLE_DIR, "console");
+  const scoped = inMemoryScope("bun", ["--bun", "nuxi", "dev", "--port", String(consolePort), "--host", "127.0.0.1"]);
+
+  start(scoped.command, scoped.args, consoleEnv, CONSOLE_DIR, "console");
 
   const origin = `http://127.0.0.1:${consolePort}${BASE.replace(/\/$/, "")}`;
 

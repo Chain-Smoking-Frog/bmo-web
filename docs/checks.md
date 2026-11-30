@@ -150,8 +150,18 @@ which stands.
 The tests serve the rest of what they measure through the page's own routes. A change runs the files that test
 what it changed, never every file under `tests/browser/`: the whole set is the batch deployment's to stand for, and
 a run of it holds one console for hours. Where its first files fail the same way, the run stops and that cause is
-found before the rest runs. The console stands on the development server, which holds several gigabytes, so one
-console serves every file of a change and is stopped once they are done. The files run one at a time,
+found before the rest runs. The console stands on the development server, which holds about two gigabytes as it
+starts and grows by a few hundred megabytes with every screen it compiles, to four to six over a run of files: little
+of it is the program's own heap, so a heap ceiling bounds next to nothing. One console serves every file of a change
+and is stopped once they are done.
+
+**The development server stands in a memory scope of its own.** The browser console and the dev console start it
+under `systemd-run --user --scope` with a memory ceiling, `BMO_WEB_DEV_MEMORY_MAX` where it is set and eight gigabytes
+otherwise, two more of swap, so its growth is counted against its own ceiling rather than the agents' unit it was
+started from: a job's pane and every other pane of the machine share that unit's ceiling, and a development server
+growing inside it is the largest process the kernel takes when the unit runs out, while the machine still has room.
+Past its own ceiling the kernel takes the development server alone. Where the user manager cannot be asked for a
+scope, the development server starts as it stands, and the script says so once. The files run one at a time,
 through the testbed, with the address the script printed:
 
 ```
