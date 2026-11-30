@@ -508,6 +508,19 @@ console page. No answer says which framework drew it. Strict transport is the re
   people in (`docs/accounts.md`,
   「A room's callers」) as for its archive and its removal (「방 등록 삭제」). A room's picture is read by whoever
   reads the room alone.
+- **Who governs a room is read room by room, as the receiver judges it** (the receiver's `docs/receiver.md`, 「Who
+  governs a room」). The console's server answers the room screen `GET /api/rooms/{chatId}/governance`, `governs`
+  true where the reader leads the room (the receiver's `GET /rooms/{roomId}/leaders` names their account), heads a
+  leader's unit or a unit leading the room (the account service's unit check, on each leader's own unit and on the
+  units the leaders' answer names, else the units the agency files the room's supervisors under), or is the
+  administrator in a room no account and no unit leads. It is false in another account's private room and in a
+  sealed one, which nobody governs from the console, and false wherever any of those reads cannot be made, so no
+  control stands on a guess. A console login standing before the account model is the deployment acting as itself
+  and governs every room it reads. Governing a room gives the reader three controls and nothing else: the delete of
+  any message in it (the room screen's 메시지 메뉴), its picture (「Profile photos」) and, for the administrator alone, its
+  removal (「방 등록 삭제」). Each stands only where the reader governs the room, whatever the reader's standing
+  elsewhere, and a refusal the receiver still gives, `not-room-leader`, `picture-forbidden` or `private-room`, is
+  said in the pack's sentence for it.
 - **A change in another account's private room or a sealed one is refused 403** to whoever reaches it but its own
   account: saying, attaching, a voice note, a sticker, a reaction, an edit, a pin of a message or of the room, a
   delete, a forward out of it or into it, reading a line aloud, its picture, its mode and changing its members.
@@ -1584,7 +1597,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   room's picture is set as, so another account's private room is refused here and by the receiver:
   - **an agent's,** by its registration name, on its own page — the 사진 button in the page's own row under
     its name, for the administrator — the picture standing under every number the agent's words stand under;
-  - **a room's,** from 방 정보's head, 방 사진, for the administrator (「방 정보」);
+  - **a room's,** from 방 정보's head, 방 사진, for whoever governs the room (「Access」, 「방 정보」), the
+    receiver's `picture-forbidden` said in the pack's sentence;
   - **one's own,** in 설정 › 계정, 프로필 사진: the sender linked to the account, the owner's for the administrator.
   Two more stand in the same shape but are kept by the account service rather than the receiver (`docs/accounts.md`,
   「A person's BMO profile」): a company's default for its people's BMOs, on 시스템 및 조직's 에이전트 at the company, its way back 사진 지우기, and
@@ -5654,7 +5668,7 @@ Four bounds keep it from growing forever.
     moment it changed on its meta line, and is read again by every open tab the record's `message-changed` reaches.
     The box takes the words a send takes, up to the send's ceiling, and a message the reader's senders did not say
     has no such item.
-  - **삭제** — the reader's own message, and for the administrator any message in a room he governs: asked first in a
+  - **삭제** — the reader's own message, and any message of a room the reader governs (「Access」): asked first in a
     dialog that shows its words, and the record then clears its words and keeps where it stood. A deleted message has its one
     line and its menu offers nothing but its link.
   - **복사** — the record written in 「What a copy holds」 below.
@@ -6355,10 +6369,11 @@ Four bounds keep it from growing forever.
   Back, Esc, its close button and a press outside close it, and opening and closing it leave the history as it was.
 - **Its head is the room's picture and its name.** The picture opens whole when pressed; a room standing as its
   letter has nothing to open. An agent's private room stands there as its agent, its picture the agent's own and set
-  on the agent's page, so it carries no 방 사진 (「Profile photos」). For the owner, in any other room he may change, a
-  방 사진 button stands at the head's end and opens the room's picture setting as a dialog over the view. For the
-  platform administrator, in every room he reads, 영구 삭제 stands
-  last at the head's end, in the error colour, and opens the room's removal dialog over the view (「방 등록 삭제」); nobody else sees it.
+  on the agent's page, so it carries no 방 사진 (「Profile photos」). For whoever governs any other room and may
+  change it (「Access」), a 방 사진 button stands at the head's end and opens the room's picture setting as a dialog
+  over the view. For the platform administrator, in every room he reads and governs, 영구 삭제 stands last at the
+  head's end, in the error colour, and opens the room's removal dialog over the view (「방 등록 삭제」); nobody else
+  sees it.
 - **Its tabs stand on one row of the component library's tabs under the head,** the row scrolling sideways where it
   is narrower than its tabs, in this order: 대화상대, 미디어, 파일, 링크, 음악, 음성, 상황, then for the
   owner 세션 정보. The view opens on 대화상대, and on the tab it
@@ -6642,12 +6657,13 @@ Four bounds keep it from growing forever.
 #### 방 등록 삭제
 
 - **Every room's menu carries 방 등록 삭제 for the owner alone,** last, in a group of its own, in every room he may
-  change. Nobody else signed in sees it, and the console's server refuses its two routes for anyone but the
-  administrator (the chat library's `docs/protocol.md`, 「Removing a room's registration」).
+  change and governs (「Access」). Nobody else signed in sees it, nor he in a room he does not govern, and the
+  console's server refuses its two routes for anyone but the administrator (the chat library's `docs/protocol.md`, 「Removing a room's registration」).
 - **The administrator removes a room he governs,** of his own and the deployment's: 방 정보's 영구 삭제 opens the same
   dialog in every one of them (「방 정보」). The routes read the room as he reads it, a room he does not read answering
   as if it did not stand, and the receiver takes his removal only of a room he governs as anyone does — one he leads,
-  one a leader of whose unit he heads, or one no account and no unit leads — and refuses any other.
+  one a leader of whose unit he heads, or one no account and no unit leads — and refuses any other 403
+  `not-room-leader`, which the dialog says in the pack's sentence.
 - **It opens a dialog that reads what the removal would take before anything is written:**
   - what goes, as a name and value list (「Name and value lists」): the count of each kind of record,
     the folders with their files, the brain's documents of the room and the archive copies that hold

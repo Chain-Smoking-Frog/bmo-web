@@ -623,6 +623,7 @@ room:
     say_empty: Enter a message to send.
     no_account: You need to sign in with an account.
     private_room: "You can't change another person's private room."
+    not_room_leader: Only someone who manages this room can do that.
     open_title: Enter a room name.
     open_no_bmo: "You don't have your own supervisor, so you can't create a room."
     open_failed: "Couldn't create the room."
@@ -4481,6 +4482,7 @@ picture:
   error:
     failed: "Couldn't change the photo."
     no_number: "This agent doesn't have a number yet, so it can't have a photo."
+    forbidden: "You don't have permission to change this photo."
     not_a_picture: "This file can't be read as a photo."
     too_large: The photo file is too large.
   label:

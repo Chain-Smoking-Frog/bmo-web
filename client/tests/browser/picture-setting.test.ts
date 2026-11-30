@@ -53,6 +53,9 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
         asked.push(`${request.method()} ${new URL(request.url()).pathname.replace(/^.*\/api/, "")}`);
         await route.fulfill({ json: { items: [] } });
       });
+      // The room's picture stands for whoever governs the room, which the receiver of the console under test judges
+      // by its own leaders; the room tried here is answered as governed.
+      await context.route(/\/api\/rooms\/-?\d+\/governance$/, async (route) => await route.fulfill({ json: { governs: true } }));
 
       try {
         const page = await context.newPage();

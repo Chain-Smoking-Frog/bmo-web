@@ -135,7 +135,8 @@
                 :avatars="avatars"
                 :administrator="administrator"
                 :manages="manages"
-                :picture-settable="manages && roomAgent === null"
+                :removable="removable"
+                :picture-settable="governs && roomAgent === null"
                 @enlarge="roomFaceOpen = true"
                 @left="void roomLeft()"
                 @remove="removalOpen = true"
@@ -315,6 +316,7 @@
                   :flashed="flashKey === item.key"
                   :roving="item.key === rovingKey"
                   :administrator="manages"
+                  :governs="governs"
                   :writable="writable"
                   @select="startAt"
                   @pick="pick"
@@ -623,7 +625,7 @@ import type { RunState } from "~/domain/events";
 import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
 import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker, StoodTurn } from "~/domain/room";
 import type { MentionAgent } from "~/domain/mentions";
-import type { AttachLimits, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomOverlay, RoomPast } from "#shared/types";
+import type { AttachLimits, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomOverlay, RoomPast } from "#shared/types";
 import type { Point, Rect } from "~/domain/flight";
 
 // Another room is another screen; the rest of the address is not the room's, and a message it names is
@@ -664,9 +666,15 @@ const rooms = useNewestReads(listedRooms);
 const roomsInitial = useInitialRead(roomsStatus);
 const roomWritable = computed<boolean>(() => !roomsInitial.value && listedRooms.value?.find((room) => room.chatId === chatId)?.writable !== false);
 const writable = computed<boolean>(() => roomWritable.value && roomMayWrite(access.value, administrator.value, accessReady.value));
-// What the administrator changes of a room as its administrator — its pin, its providers and mode, its picture, its
-// removal, and a delete or a forward of any message — stands where he may change the room.
+// What the administrator changes of a room as its administrator, its pin, its providers and mode and a forward of any
+// message, stands where he may change the room.
 const manages = computed<boolean>(() => administrator.value && roomWritable.value);
+// Whether the reader governs the room, as the receiver judges it (docs/web.md, 「Access」): the delete of any message and
+// the room's picture stand by it for anyone who writes here, and the removal for the administrator alone. Until it is
+// read nobody governs, so no control stands that the receiver would refuse.
+const { data: governance } = useFetch<RoomGovernance>(`/api/rooms/${chatId}/governance`, { key: `room-governance:${chatId}`, lazy: true, server: false, default: () => ({ governs: false }) });
+const governs = computed<boolean>(() => governance.value.governs && writable.value);
+const removable = computed<boolean>(() => manages.value && governs.value);
 
 const { control, link: controlState, reachable, read: readControl } = useControlStatus();
 
@@ -1167,7 +1175,7 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
   ...(sessionItems.value.length > 0 ? [sessionItems.value] : []),
   // Removing the room's registration stands last, in a group of its own (docs/web.md, the room
   // screen's registration removal).
-  ...(manages.value ? [[{ label: t("room.action.remove_registration"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => { removalOpen.value = true; } }]] : [])
+  ...(removable.value ? [[{ label: t("room.action.remove_registration"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => { removalOpen.value = true; } }]] : [])
 ]);
 // The supervisors answering the room whose session the reader may hand over or reset, read as the screen opens.
 const { data: sessionAgents } = useFetch<string[]>(`/api/rooms/${chatId}/session-agents`, { key: `session-agents:${chatId}`, lazy: true, server: false, default: () => [] });

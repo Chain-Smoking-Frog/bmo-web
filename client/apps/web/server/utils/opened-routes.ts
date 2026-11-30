@@ -293,6 +293,10 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { ...section(ROOM, "GET", /^\/api\/images\/-?\d+\/-?\d+$/), scope: "room" },
   { ...section(ROOM, "GET", /^\/api\/media\/[^/]+\/-?\d+\/-?\d+$/), scope: "room" },
   section(ROOM, "GET", /^\/api\/avatars(?:\/[^/]+\/[^/]+)?$/),
+  // A room's picture is set and let go by whoever governs the room, which the receiver judges (docs/web.md, 「Access」);
+  // the route keeps a person's and an agent's the administrator's.
+  section(ROOM, "PUT", /^\/api\/avatars\/[^/]+\/[^/]+$/),
+  section(ROOM, "DELETE", /^\/api\/avatars\/[^/]+\/[^/]+$/),
   // A tab saying what it shows, which is every signed-in account's presence whatever it may read; the route refuses a
   // room the account does not read.
   { method: "POST", path: /^\/api\/push\/watching$/, scope: "room", access: "read" },

@@ -3061,6 +3061,12 @@ export interface RoomEntry {
   leaves: boolean;
 }
 
+// Whether the reader governs a room, as the receiver judges it: a leader of it, a head of a leader's unit or of a unit
+// leading it, or the administrator in a room no account and no unit leads (docs/web.md, 「Access」).
+export interface RoomGovernance {
+  governs: boolean;
+}
+
 // A room's members, what its chat service gave of them, what the reader may do to them, and whether the reader may
 // change what a member is allowed to do in the room.
 export interface RoomMembersView {

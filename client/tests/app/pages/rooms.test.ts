@@ -28,20 +28,23 @@ describe("the room screen's write controls", () => {
     expect(template).toContain(':administrator="manages"');
 
     expect(template).toContain(':manages="manages"');
-    // The room's own picture is his only where he manages the room and it stands as no agent (docs/web.md, the room information).
-    expect(template).toContain(':picture-settable="manages && roomAgent === null"');
+    // The room's own picture is the reader's only where they govern the room and it stands as no agent (docs/web.md,
+    // 「Access」, the room information).
+    expect(template).toContain(':picture-settable="governs && roomAgent === null"');
+    expect(script).toContain("const governs = computed<boolean>(() => governance.value.governs && writable.value);");
     expect(info).toContain('<PictureDialog\n    v-if="props.pictureSettable"');
     expect(info).toContain(':manages="props.manages"');
 
     expect(script).toContain("room.chatId !== chatId && room.writable !== false");
   });
 
-  // The permanent delete is the one change his in every room he reads (docs/web.md, 「Access」): the removal dialog
-  // stands for the administrator, opened from the room information's own mark.
-  test("leave the administrator the removal of any room", () => {
+  // The permanent delete is the administrator's in a room he governs (docs/web.md, 「Access」): the removal dialog
+  // stands for him, opened from the room information's own mark where the room is removable.
+  test("leave the administrator the removal of a room he governs", () => {
     expect(template).toContain('<RoomRemovalDialog v-if="administrator"');
     expect(template).toContain('@remove="removalOpen = true"');
-    expect(info).toContain('v-if="props.administrator"');
+    expect(template).toContain(':removable="removable"');
+    expect(info).toContain('v-if="props.removable"');
   });
 
   test("put the box to write in behind that permission rather than the administrator alone", () => {
@@ -58,6 +61,8 @@ describe("the room screen's write controls", () => {
   test("keep the session information the administrator's, and the room's own settings his where he may change it", () => {
     expect(info).toContain('...(props.administrator ? ["session" as const] : [])');
     expect(members).toContain('<RoomSupervisorsSection v-if="props.manages"');
-    expect(script).toContain('...(manages.value ? [[{ label: t("room.action.remove_registration")');
+    expect(script).toContain('...(removable.value ? [[{ label: t("room.action.remove_registration")');
+    expect(script).toContain("const removable = computed<boolean>(() => manages.value && governs.value);");
+    expect(template).toContain(':governs="governs"');
   });
 });

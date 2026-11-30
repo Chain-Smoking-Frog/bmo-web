@@ -623,6 +623,7 @@ room:
     say_empty: 送信するメッセージを入力してください。
     no_account: アカウントでログインする必要があります。
     private_room: 他の人の個人ルームは変更できません。
+    not_room_leader: このルームを管理している人だけができます。
     open_title: ルーム名を入力してください。
     open_no_bmo: 自分のスーパーバイザーがないため、ルームを作成できません。
     open_failed: ルームを作成できませんでした。
@@ -4503,6 +4504,7 @@ picture:
   error:
     failed: 写真を変更できませんでした。
     no_number: このエージェントにはまだ番号がないため、写真を設定できません。
+    forbidden: この写真を変更する権限がありません。
     not_a_picture: 写真として読み込めないファイルです。
     too_large: 写真ファイルが大きすぎます。
   label:

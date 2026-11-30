@@ -40,9 +40,9 @@
         data-room-info-set-picture
         @click="pictureOpen = true"
       />
-      <!-- The platform administrator's permanent delete of the room, in every room (docs/web.md, the room screen's room information). -->
+      <!-- The platform administrator's permanent delete of the room, in a room he governs (docs/web.md, the room screen's room information). -->
       <IconButton
-        v-if="props.administrator"
+        v-if="props.removable"
         icon="i-material-symbols-delete-forever-outline"
         color="error"
         :label="$t('removal.action.delete')"
@@ -125,8 +125,10 @@ interface Props {
   // Whether the reader is the administrator in a room he may change, who reads its chat services and sets the
   // supervisors that answer it.
   manages: boolean;
-  // Whether the room's own picture is his to set here: a room he manages that stands as no agent, since an agent's
-  // private room wears its agent's picture, set on the agent's page.
+  // Whether the administrator removes the room here: one he may change and governs.
+  removable: boolean;
+  // Whether the room's own picture is the reader's to set here: a room they govern and write in that stands as no
+  // agent, since an agent's private room wears its agent's picture, set on the agent's page.
   pictureSettable: boolean;
 }
 

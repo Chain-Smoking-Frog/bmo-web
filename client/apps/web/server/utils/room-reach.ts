@@ -11,13 +11,13 @@ import { SHARED, privacyOf, readableBy, roomPrivacies, writableBy } from "./room
 import { fail } from "./fail";
 import { onOwnersRoad, ownerChat, ownerStanding } from "./owner";
 import { receiver, receiverCall } from "./receiver";
-import { agency, agencyCall } from "./agency";
-import { supervisorOwner } from "./axes";
+import { ledByNoOne, roomLeadership, supervisorUnits } from "./room-leadership";
 import { unitAt } from "./units";
 
 import type { SignedIn } from "./accounts";
 import type { RoomPrivacy } from "./room-privacy";
 import type { OwnerStanding } from "./owner";
+import type { SupervisorUnits } from "./room-leadership";
 import type { H3Event } from "h3";
 
 // The rooms a signed-in user reads on the console (docs/web.md, 「Access」): the rooms they read by their account,
@@ -237,40 +237,6 @@ export function bearsDeploymentMarks(room: DeploymentMarks, privacy: RoomPrivacy
   return (room.mode !== null || room.listened) && privacy.privateOf === null && !privacy.sealed;
 }
 
-/** The organisation units the agency files each supervisor under, of those filed under a unit and no account; null
- * where the agency cannot say. */
-async function supervisorUnits(): Promise<ReadonlyMap<string, number> | null> {
-  try {
-    const { items } = await agencyCall(agency().GET("/supervisors"));
-
-    return new Map(items.flatMap((one) => (one.ownerUnit === null || one.ownerUnit === undefined || supervisorOwner(one) !== null ? [] : [[one.name, one.ownerUnit] as const])));
-  } catch {
-    return null;
-  }
-}
-
-/** Whether no account and no organisation unit leads a room, so it is no one's: the receiver names no account leading
- * it (its `GET /rooms/{roomId}/leaders`) and no unit, where its answer names units, and otherwise none of the
- * supervisors the room names is filed under a unit, as the agency files them. A room whose leaders cannot be read is
- * taken as led, so no account's or unit's room is read as the deployment's on a guess. */
-async function ledByNoOne(roomId: number, supervisors: readonly string[], units: () => Promise<ReadonlyMap<string, number> | null>): Promise<boolean> {
-  let answer: { leaders: number[]; units?: unknown };
-
-  try {
-    answer = await receiverCall(receiver().GET("/rooms/{roomId}/leaders", { params: { path: { roomId } } }));
-  } catch {
-    return false;
-  }
-
-  if (answer.leaders.length > 0) return false;
-  if (Array.isArray(answer.units)) return answer.units.length === 0;
-  if (supervisors.length === 0) return true;
-
-  const filed = await units();
-
-  return filed !== null && supervisors.every((name) => !filed.has(name));
-}
-
 /** The rooms the administrator reads (docs/web.md, 「Access」): his own and the deployment's, and no other. A room is
  * the deployment's where it bears the deployment's marks and no account or unit leads it, so a company's room led by
  * its own account's or unit's supervisor is none of the deployment's whatever mode it was added in. Kept a short while
@@ -295,9 +261,17 @@ export async function administratorsRooms(signed: SignedIn, now: number = Date.n
 async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<number>> {
   const [own, every, privacies] = await Promise.all([ownRooms(signed), receiverCall(receiver().GET("/rooms")), roomPrivacies()]);
   const marked = every.items.filter((room) => bearsDeploymentMarks(room, privacies.get(room.id) ?? SHARED));
-  let units: Promise<ReadonlyMap<string, number> | null> | null = null;
-  const unitsOnce = async (): Promise<ReadonlyMap<string, number> | null> => await (units ??= supervisorUnits());
-  const unled = await Promise.all(marked.map(async (room) => await ledByNoOne(room.id, room.supervisors, unitsOnce)));
+  let units: Promise<SupervisorUnits> | null = null;
+  const unitsOnce = async (): Promise<SupervisorUnits> => await (units ??= supervisorUnits());
+  // A room whose leaders cannot be read is taken as led, so no account's or unit's room is read as the deployment's on
+  // a guess.
+  const unled = await Promise.all(
+    marked.map(async (room) => {
+      const leadership = await roomLeadership(room.id, async () => room.supervisors, unitsOnce);
+
+      return leadership !== null && ledByNoOne(leadership);
+    })
+  );
   const deployment = marked.filter((_, at) => unled[at]).map((room) => room.id);
 
   return new Set([...own, ...deployment]);

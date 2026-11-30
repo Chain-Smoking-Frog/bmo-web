@@ -8,7 +8,7 @@ import type { Translate } from "#shared/wording";
 // What one message's menu offers: the answer, the acts on the message — a reaction, a pin, an edit of the reader's own
 // and a delete of it — the three ways of taking the message away, and the way into choosing several of them. What the
 // record would refuse is not offered: the answer and the acts stand only where the reader may write to the room, a
-// message the reader's own senders did not say carries no edit, and no delete unless the reader is the administrator.
+// message the reader's own senders did not say carries no edit, and no delete unless the reader governs the room.
 export interface MessageMenuActions {
   reply: () => void;
   forward: () => void;
@@ -23,13 +23,15 @@ export interface MessageMenuActions {
 }
 
 // What the menu is built from, beyond the words: whether the message is the reader's, whether the reader is the
-// administrator, and where the message stands in the record.
+// administrator and whether they govern the room, and where the message stands in the record.
 export interface MessageMenuState extends Said {
   deleted?: boolean;
   // Whether the reader's own senders said it.
   mine?: boolean;
-  // Whether the reader is the platform administrator, whose delete the record takes on any message.
+  // Whether the reader is the platform administrator, who forwards any message and writes in every room he may change.
   administrator?: boolean;
+  // Whether the reader governs the room (docs/web.md, 「Access」), whose delete the record takes on any message.
+  governs?: boolean;
   // Whether the reader may write to the room. The answer and the acts on a message stand only where they may;
   // the copy and the choosing stand for every reader.
   writable?: boolean;
@@ -70,7 +72,7 @@ export function messageMenu(t: Translate, item: MessageMenuState, actions: Messa
     own.push({ label: t("room.action.edit_message"), icon: "i-material-symbols-edit-outline", onSelect: () => actions.edit() });
   }
 
-  if (writable && (item.mine === true || item.administrator === true)) {
+  if (writable && (item.mine === true || item.governs === true)) {
     own.push({ label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", onSelect: () => actions.remove() });
   }
 

@@ -623,6 +623,7 @@ room:
     say_empty: 请输入要发送的消息。
     no_account: 需要使用账号登录。
     private_room: 无法更改他人的私人房间。
+    not_room_leader: 只有管理此房间的人才能执行此操作。
     open_title: 请输入房间名称。
     open_no_bmo: 你没有自己的主管，无法创建房间。
     open_failed: 无法创建房间。
@@ -4503,6 +4504,7 @@ picture:
   error:
     failed: 无法更换照片。
     no_number: 此智能体尚无编号，无法设置照片。
+    forbidden: 您无权更改这张照片。
     not_a_picture: 该文件无法作为照片读取。
     too_large: 照片文件过大。
   label:

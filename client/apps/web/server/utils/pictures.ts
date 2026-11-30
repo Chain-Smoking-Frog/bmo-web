@@ -7,6 +7,7 @@ import { ownerHeaders } from "./owner-key";
 import { receiverRoute } from "./receiver";
 import { requireWritableRoom } from "./room-reach";
 
+import type { SignedIn } from "./accounts";
 import type { H3Event } from "h3";
 
 // A picture the console sets on the receiver's kept pictures, or drops so the provider's stands again (docs/web.md,
@@ -24,19 +25,23 @@ const CODES: Readonly<Record<string, string>> = {
   "picture-too-large": "picture.error.too_large",
   "not-a-picture": "picture.error.not_a_picture",
   "no-picture-given": "picture.error.not_a_picture",
-  "no-number": "picture.error.no_number"
+  "no-number": "picture.error.no_number",
+  "picture-forbidden": "picture.error.forbidden"
 };
 
 // A refusal the receiver says for a person — a private room's, a picture too large — travels as its own status.
 const PASSED = [403, 413];
 
-/** The subject a picture route names, refused where the kind is none of the three or the subject is no subject; a
- * room's own may not be another account's private room. */
-async function subjectOf(event: H3Event): Promise<{ kind: PictureKind; subject: string }> {
+/** The subject a picture route names, refused where the kind is none of the three or the subject is no subject, and
+ * a person's or an agent's to anyone but the administrator; a room's own may not be another account's private room. */
+async function subjectOf(event: H3Event, signed: SignedIn): Promise<{ kind: PictureKind; subject: string }> {
   const kind = KINDS.find((one) => one === getRouterParam(event, "kind"));
   const subject = getRouterParam(event, "id") ?? "";
 
   if (kind === undefined) throw fail(400, wording("room.error.bad_avatar_kind"));
+  // A room's picture is whoever governs the room's, as the receiver judges it; a person's and an agent's are the
+  // administrator's.
+  if (kind !== "room" && !signed.administrator) throw fail(403, wording("common.error.administrator_only"));
   if (subject === "" || (kind !== "agent" && !/^-?\d+$/.test(subject))) throw fail(400, wording("room.error.bad_avatar_id"));
   if (kind === "room") await requireWritableRoom(event, Number(subject));
 
@@ -52,7 +57,7 @@ function addressOf(kind: PictureKind, subject: string, account: { account?: numb
 /** The picture the form carries set for its subject. */
 export async function setPicture(event: H3Event): Promise<unknown> {
   const signed = await signedInUser(event);
-  const { kind, subject } = await subjectOf(event);
+  const { kind, subject } = await subjectOf(event, signed);
   const picture = ((await readMultipartFormData(event)) ?? []).find((part) => part.name === "picture" && part.filename !== undefined);
   const form = new FormData();
 
@@ -66,7 +71,7 @@ export async function setPicture(event: H3Event): Promise<unknown> {
 /** The console's picture of a subject dropped, so the provider's stands again. */
 export async function dropPicture(event: H3Event): Promise<unknown> {
   const signed = await signedInUser(event);
-  const { kind, subject } = await subjectOf(event);
+  const { kind, subject } = await subjectOf(event, signed);
 
   return await receiverRoute(addressOf(kind, subject, acting(signed)), { method: "DELETE", headers: ownerHeaders(signed) }, { passStatus: PASSED, codes: CODES });
 }

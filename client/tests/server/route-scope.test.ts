@@ -330,6 +330,10 @@ describe("a console route as another user meets it", () => {
       { file: "rooms/[chatId]/say.post", method: "POST", path: "/api/rooms/-7/say" },
       { file: "rooms/[chatId]/attach.post", method: "POST", path: "/api/rooms/-7/attach" },
       { file: "rooms/[chatId]/voice.post", method: "POST", path: "/api/rooms/-7/voice" },
+      { file: "rooms/[chatId]/governance.get", method: "GET", path: "/api/rooms/-7/governance" },
+      // A room's picture, which the receiver takes from whoever governs the room.
+      { file: "avatars/[kind]/[id].put", method: "PUT", path: "/api/avatars/room/-7" },
+      { file: "avatars/[kind]/[id].delete", method: "DELETE", path: "/api/avatars/room/-7" },
       { file: "push/watching.post", method: "POST", path: "/api/push/watching" }
     ];
 
@@ -338,7 +342,8 @@ describe("a console route as another user meets it", () => {
     // What stays the administrator's beside them.
     for (const route of [
       { file: "rooms/[chatId]/pin.post", method: "POST", path: "/api/rooms/-7/pin" },
-      { file: "rooms/[chatId]/messages/[messageId]/forward.post", method: "POST", path: "/api/rooms/-7/messages/21/forward" }
+      { file: "rooms/[chatId]/messages/[messageId]/forward.post", method: "POST", path: "/api/rooms/-7/messages/21/forward" },
+      { file: "rooms/[chatId]/remove.get", method: "GET", path: "/api/rooms/-7/remove" },
     ]) {
       expect({ route: route.file, status: await answer(route) }).toEqual({ route: route.file, status: 404 });
     }

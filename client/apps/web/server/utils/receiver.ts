@@ -118,6 +118,8 @@ export const RECEIVER_CODES: Readonly<Record<string, string>> = {
   // The owner's words from the console, and any account's.
   "reply-missing": "room.error.reply_missing",
   "private-room": "room.error.private_room",
+  // An act on a room only whoever governs it takes: its lock, its picture, a delete of another's message, its removal.
+  "not-room-leader": "room.error.not_room_leader",
   "words-only": "room.error.words_only",
   "none-sent": "room.error.none_sent",
   // Adding a room from a chat service's account.

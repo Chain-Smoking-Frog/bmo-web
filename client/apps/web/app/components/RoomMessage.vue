@@ -527,8 +527,10 @@ interface Props {
   // The day the row stands under, where it stands under one: a row standing at the foot under a later
   // day than its own reads its time with its date.
   day?: string;
-  // Whether the reader is the platform administrator, whose delete the record takes on any message.
+  // Whether the reader is the platform administrator in a room he may change, who forwards any message.
   administrator?: boolean;
+  // Whether the reader governs the room, whose delete the record takes on any message.
+  governs?: boolean;
   // Whether the reader may write to the room: the answer and the acts on a message follow it.
   writable?: boolean;
   // The round's whole record as the page reads it, for the answer's one record press: the gates that read the
@@ -538,7 +540,7 @@ interface Props {
   roundSituation?: Situation | null;
 }
 
-const props = withDefaults(defineProps<Props>(), { arriving: false, judging: false, administrator: false, writable: false, roundJudgements: () => [], roundSituation: null });
+const props = withDefaults(defineProps<Props>(), { arriving: false, judging: false, administrator: false, governs: false, writable: false, roundJudgements: () => [], roundSituation: null });
 
 // Whether this row holds one of the room's own messages. The other kind holds the turn still
 // running: it is a row like any other and wears everything a row wears — the side, the picture,
@@ -897,6 +899,7 @@ const menuItems = computed<ContextMenuItem[][]>(() =>
       deleted: props.item.deleted === true,
       mine: mine.value,
       administrator: props.administrator,
+      governs: props.governs,
       writable: props.writable,
       pinned: props.item.pinnedAt != null,
       reaction: mineReaction(props.item)

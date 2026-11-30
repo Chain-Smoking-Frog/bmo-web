@@ -35,7 +35,7 @@ export async function editMessage(chatId: number, messageId: ExactMessageId, tex
   return await $fetch<MessageAct>(`/api/rooms/${chatId}/messages/${messageId}/edit`, { method: "PATCH", body: { text } });
 }
 
-/** A message deleted, the reader's own or any the administrator names. */
+/** A message deleted, the reader's own or any of a room the reader governs. */
 export async function deleteMessage(chatId: number, messageId: ExactMessageId): Promise<MessageAct> {
   return await $fetch<MessageAct>(`/api/rooms/${chatId}/messages/${messageId}/remove`, { method: "DELETE" });
 }

@@ -29,6 +29,7 @@ describe("a row's menu", () => {
     expect(row).toContain('const mine = computed<boolean>(() => props.item.look.side === "right");');
     expect(row).toContain("mine: mine.value,");
     expect(row).toContain("administrator: props.administrator,");
+    expect(row).toContain("governs: props.governs,");
     expect(row).toContain("pinned: props.item.pinnedAt != null,");
     expect(row).toContain("reaction: mineReaction(props.item)");
   });

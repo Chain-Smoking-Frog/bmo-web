@@ -7,8 +7,8 @@ import type { RoomRemovalAnswer } from "#shared/types";
 
 // This room's registration removed with its whole record, carried to the receiver under the administrator's name and
 // as his account. It waits for the receiver's answer, which waits out the room's turns ending and every holder's part.
-// He removes any room he reads, another account's private room and a sealed one among them, and the receiver takes
-// the administrator's removal of any room (docs/web.md, 「Access」, the room menu's removal of its registration).
+// The receiver takes his removal only of a room he governs and refuses any other 403 `not-room-leader`, said in the
+// pack's sentence (docs/web.md, 「Access」, the room menu's removal of its registration).
 
 // What the receiver answers a removal with; the fields the console's screen does not show stand aside.
 interface RemovalRead {

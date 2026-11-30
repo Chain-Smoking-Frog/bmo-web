@@ -493,6 +493,8 @@
 - an organisation unit, one of the tree a deployment's people stand in → 조직: 조직 추가, 상위 조직, 하위 조직; the
   tree of them → 조직도; a unit at the tree's top → 회사, a new one 새 회사. Never 단위, the English unit's twin.
 - a unit's head → 조직장: 조직장 지정, 조직장 해제. Never 장 alone, 책임자.
+- whoever governs a room (its leader, a 조직장 above the leader, the administrator in a platform room) → 이 방을
+  관리하는 사람; a refusal for anyone else → 이 방을 관리하는 사람만 할 수 있습니다. Never 방장, 리더, 소유자.
 - the one view a room's name opens, of what the room is and what it holds → 방 정보; its tabs → 대화상대, 미디어,
   파일, 링크, 음악, 음성, 상황, 세션 정보, 채팅 서비스. Never 방 설정, 채팅방 정보, 방 서랍.
 - a room in the mode where its supervisors answer as the person's own account → 아바타 모드, its line on → 이 방에서
