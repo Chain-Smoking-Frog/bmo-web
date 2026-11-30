@@ -1683,9 +1683,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   - It finds what the sidebar lists: the screens, each tab a screen keeps in its address as an entry under
     that screen, the rooms and every agent in its branch — so a worker the owner adds is found the moment it
     stands in the sidebar. A folded branch is found all the same.
-  - **It finds the people of the reader's organisation as well,** of every company for the platform
-    administrator, each row carrying the person's unit. The account service answers them as typing
-    stops, by name, organisation and job title, and by the contact details the reader may see
+  - **It finds the people of the reader's organisation as well,** of every company the account service reaches
+    for the platform administrator, each row carrying the person's unit. The account service answers them as
+    typing stops, by name, organisation and job title, and by the contact details the reader may see
     (`docs/accounts.md`, 「The people directory」); a result opens that person's page. A reader who opens 시스템 및 조직's
     사용자 tab finds there instead every person that tab reaches, by its search (「사용자」), and a result opens the
     person on that tab. An empty box lists no people, and an answer to words already typed past is dropped.
@@ -7958,9 +7958,9 @@ Four bounds keep it from growing forever.
 
 ### Person's page
 
-- **`/people/<user>` is one person of the reader's organisation,** of any company for the platform
-  administrator, reached from a result of the console search or from an address. It reads the person's name,
-  organisation and title, their 직위, 직책 and 담당업무 where kept, their 겸직, each unit by its name with the post's
+- **`/people/<user>` is one person of the reader's directory,** their own company, and for the platform
+  administrator every further company that made him a head of its own unit, reached from a result of the console
+  search or from an address. It reads the person's name, organisation and title, their 직위, 직책 and 담당업무 where kept, their 겸직, each unit by its name with the post's
   직책, and the landline, mobile and email the reader may see: those stand for the platform administrator and for the person themselves, and a
   member's page holds no contact row (`docs/accounts.md`, 「The people directory」).
 - **It is the account section's.** A reader whose account section is not read is taken to the first section
@@ -8805,9 +8805,10 @@ The administrator's viewer of the people the platform holds: every person found 
 person opened with what is theirs. It is where a person is looked up; no everyday list of the console lists another
 account's rooms or agents (「Access」).
 
-- **Who opens it.** The administrator, over every company; and a member who heads a company, the company's own unit,
-  over the companies they head (`docs/accounts.md`, 「The people roster」). A head of a unit below a company does
-  not. The tab stands only for a reader it is for, and its routes answer anyone else as if nothing stood there.
+- **Who opens it.** The administrator, over his own company and every further company that made him a head of its
+  own unit; and a member who heads a company, the company's own unit, over the companies they head
+  (`docs/accounts.md`, 「The people roster」). A head of a unit below a company does not. The tab stands only for a
+  reader it is for, and its routes answer anyone else as if nothing stood there.
 - **The list and the person stand side by side** beside the organisation tree: the list at the left, the person chosen
   at the right, parted by a splitter whose widths this browser keeps, each region scrolling on its own. With nobody
   chosen the right region says in one line to choose a person. Two regions need the room of two phone screens, 720
@@ -9007,10 +9008,10 @@ the platform administrator alone; nobody else sees it, and its routes answer any
 
 Where a company's own words for its roles and its unit kinds are kept (`docs/accounts.md`, 「Roles and unit kinds」).
 
-- **Who opens it.** The administrator, over every company, and a member who heads a company's own unit, over the
-  companies they head. The tab stands only for a reader it is for. Its reads and its writes are the account
-  service's to refuse (「Access」), so a head reads and writes the lists of the companies they head as the
-  administrator does.
+- **Who opens it.** The administrator, over his own company and every further company that made him a head of its
+  own unit, and a member who heads a company's own unit, over the companies they head. The tab stands only for a
+  reader it is for. Its reads and its writes are the account service's to refuse (「Access」), so a head reads and
+  writes the lists of the companies they head as the administrator does.
 - **직책** lists the company's roles, the highest first, one row each with its name and its key muted beside it. With
   none it says 직책 없음. 편집 at the right end of its heading opens the list's form, the rows standing in the same
   order.
@@ -11203,12 +11204,12 @@ title bar」), its people directory and the members of the reader's company.
   the console's own, whose screens translate through the same shared reading a bundle's does, and from a bundle's
   page whose manifest names the unit under `calls` and that the reader may open; from any other bundle's page it is
   refused 403, and any other method or path of the unit stays absent.
-- **The people directory is every company's for the platform administrator,** the console's own addition to the
+- **The people directory a bundle reads is the signed-in reader's own company, and for the platform
+  administrator every further company that made him a head of its own unit,** the console's own addition to the
   contract's 「How a bundle mounts」 (the people directory). Its `search` and `person` read the account service's
-  directory for the signed-in login, which for the platform administrator holds the people of every company
-  (`docs/accounts.md`, 「The people directory」), so a screen a unit brings names and picks a person of another
-  company, as one of the works that company's people stand on, and each found person carries their
-  unit as `organization`. Every other reader's directory stays their own company.
+  directory for the signed-in login (`docs/accounts.md`, 「The people directory」), so a screen a unit brings names
+  and picks a person of a company the reader reaches, as one of the works those people stand on, and each found
+  person carries their unit as `organization`. Every other reader's directory stays their own company.
 - **The members of the reader's company are a service the console answers itself,** as the contract's 「How a
   bundle mounts」 (the company's members) and 「What a console owes」 state it: its name, its one read, what it
   answers, to whom, and to which bundle's page. What the console adds of its own:

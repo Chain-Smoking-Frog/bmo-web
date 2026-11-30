@@ -1,11 +1,11 @@
 //! The people directory (docs/accounts.md, 「The people directory」; docs/boundary.md, 「Users and senders」):
-//! the users of the reader's own company, whatever unit of it they stand in, and of every company for the platform
-//! administrator, found by their name, their unit and the contact details the reader may see. Asked with a room,
-//! the search and the members list answer instead the people the reader may let into that room, on the entry
-//! check's own rule (docs/accounts.md, 「A room's callers」), and none of them marked left. The contact details
-//! stand only for the platform administrator and for the person themselves, and a search matches only the fields
-//! its reader may see, so a refused field is not an answer either. The members list answers the reader's whole
-//! company, each person by key and name alone.
+//! the users of the reader's own company, whatever unit of it they stand in, and for the platform
+//! administrator of every further company that made him a head of its own unit, found by their name, their unit
+//! and the contact details the reader may see. Asked with a room, the search and the members list answer instead
+//! the people the reader may let into that room, on the entry check's own rule (docs/accounts.md, 「A room's
+//! callers」), and none of them marked left. The contact details stand only for the platform administrator and
+//! for the person themselves, and a search matches only the fields its reader may see, so a refused field is not
+//! an answer either. The members list answers the reader's whole company, each person by key and name alone.
 
 use axum::Json;
 use axum::Router;
@@ -13,15 +13,15 @@ use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
 use axum::routing::get;
 use bmo_web_client::{
-  EntryAct, Member, Members, OWNER_KEY, People as WirePeople, Person, PersonDetail, PersonPost, RoleRef,
+  EntryAct, Member, Members, People as WirePeople, Person, PersonDetail, PersonPost, RoleRef,
 };
-use sea_orm::{ConnectionTrait, QueryResult};
+use sea_orm::{ConnectionTrait, QueryResult, Value};
 use serde::Deserialize;
-use sumida::api::authz::Authz;
 
 use crate::entry::{EntryBound, entry_set};
+use crate::ids::shown;
+use crate::readers::{Reader, actor};
 use crate::routes::{Answer, user_in};
-use crate::users::user_subject;
 use crate::{Refusal, Service, all, one};
 
 /// The most people one search answers, and the most it answers where the call names none.
@@ -43,30 +43,44 @@ pub struct MembersAsk {
   room: Option<i64>,
 }
 
-/// Who reads the directory: the login's user, the company their unit stands in where it stands in one, and
-/// whether they are the administrator.
-struct Caller {
-  user: i32,
-  company: Option<i32>,
-  administrator: bool,
-}
-
 /// The users a company holds: those whose unit stands under it.
 const IN_COMPANY: &str =
   r#"u."organization_id" IN (SELECT "descendant_id" FROM "org_closure" WHERE "ancestor_id" = $1)"#;
 
-/// Every person of the deployment stands in the reach; the company-bound reach binds its company as `$1`.
-const EVERYONE: &str = "TRUE";
+/// The people one road answers. Its condition reads the statement's three leading places: `$1` the company the
+/// road starts from — the reader's own, or a room's — `$2` whether the reader is the platform administrator and
+/// `$3` the reader as sumida keeps a subject. A road answering one company alone leaves the last two unused.
+struct Reach {
+  condition: String,
+  company: i32,
+}
 
-impl Caller {
-  /// The company the reader's road reaches, refused where their unit stands in none.
-  fn company(&self) -> Result<i32, Refusal> {
-    self.company.ok_or_else(|| Refusal::forbidden("the reader's unit stands in no company"))
+impl Reach {
+  /// The people of one company and of no other, whoever reads them.
+  fn of_company(company: i32) -> Self {
+    Self {
+      condition: IN_COMPANY.to_owned(),
+      company,
+    }
   }
 
-  /// The users the reader's own-company road reaches: every company's for the administrator.
-  fn reach(&self) -> &'static str {
-    if self.administrator { EVERYONE } else { IN_COMPANY }
+  /// The people of the reader's own company and, for the platform administrator, of every further company whose
+  /// own unit it made him a head of. A reader whose unit stands in no company reads no directory.
+  fn of_reader(reader: &Reader) -> Result<Self, Refusal> {
+    Ok(Self {
+      condition: format!(
+        r#"({IN_COMPANY} OR ($2::boolean AND u."organization_id" IN (
+             SELECT "descendant_id" FROM "org_closure" WHERE "ancestor_id" IN ({})
+           )))"#,
+        crate::readers::headed_companies("$3"),
+      ),
+      company: reader.own_company()?,
+    })
+  }
+
+  /// The values the condition binds, in the order it names them.
+  fn binds(&self, reader: &Reader) -> Vec<Value> {
+    vec![self.company.into(), reader.administrator.into(), shown(reader.user).into()]
   }
 }
 
@@ -100,25 +114,12 @@ const ORDER: &str = r#"ORDER BY lower(COALESCE(NULLIF(u."full_name", ''), u."use
 
 /// The login reading the directory, refused where the call names no user of this deployment. A reader whose unit
 /// stands in no company is refused by the roads that read a company, not here: a room's road may not need one.
-async fn caller<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<Caller, Refusal> {
-  let user = headers
-    .get(OWNER_KEY)
-    .and_then(|value| value.to_str().ok())
-    .and_then(|key| key.parse::<i32>().ok())
-    .ok_or_else(|| {
-      Refusal::forbidden("the people are read by a signed-in user, and the call names none")
-    })?;
-  let row = one(db, r#"SELECT "organization_id" FROM "users" WHERE "id" = $1"#, vec![user.into()])
-    .await?
-    .ok_or_else(|| Refusal::forbidden("the call names no user of this deployment"))?;
+async fn caller<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<Reader, Refusal> {
+  let user = actor(headers).ok_or_else(|| {
+    Refusal::forbidden("the people are read by a signed-in user, and the call names none")
+  })?;
 
-  let unit: i32 = row.try_get("", "organization_id")?;
-
-  Ok(Caller {
-    user,
-    company: crate::units::company_of(db, unit).await?,
-    administrator: Authz::is_superuser(&user_subject(db, user).await?, db).await?,
-  })
+  Reader::of(db, user).await
 }
 
 /// The role a row's person carries in their home unit, where they carry one.
@@ -134,7 +135,7 @@ pub fn role_of(row: &QueryResult) -> Result<Option<RoleRef>, Refusal> {
 }
 
 /// One row as the reader may see it: the contact details only for the administrator and the person themselves.
-fn person_of(row: &QueryResult, reader: &Caller) -> Result<Person, Refusal> {
+fn person_of(row: &QueryResult, reader: &Reader) -> Result<Person, Refusal> {
   let user: i32 = row.try_get("", "id")?;
   let contact = reader.administrator || user == reader.user;
 
@@ -143,7 +144,7 @@ fn person_of(row: &QueryResult, reader: &Caller) -> Result<Person, Refusal> {
   let kept: String = row.try_get("", "job_title")?;
 
   Ok(Person {
-    user: crate::ids::shown(user),
+    user: shown(user),
     name: row.try_get("", "name")?,
     organization: row.try_get("", "organization")?,
     job_title: crate::lang::job_titles::shown(&rank, role.as_ref().map(|role| role.name.as_str()), &kept),
@@ -156,20 +157,14 @@ fn person_of(row: &QueryResult, reader: &Caller) -> Result<Person, Refusal> {
   })
 }
 
-/// Whom one road reaches and what `$1` binds, from the reader's own company or from the room's letting-in rule.
-enum Reach {
-  Bounded { reach: &'static str, bind: i32 },
-  None,
-}
-
-/// The bound the room's road answers: nobody where the reader may let in nobody, else the people the act
-/// reaches, and people marked left are none of it.
-async fn room_reach<C: ConnectionTrait>(
+/// The company whose people the reader may let into `room`, on the entry check's own rule, and none where they
+/// may let in nobody.
+async fn room_company<C: ConnectionTrait>(
   db: &C,
   service: &Service,
-  reader: &Caller,
+  reader: &Reader,
   room: i64,
-) -> Result<Reach, Refusal> {
+) -> Result<Option<i32>, Refusal> {
   Ok(
     match entry_set(
       db,
@@ -181,11 +176,8 @@ async fn room_reach<C: ConnectionTrait>(
     )
     .await?
     {
-      EntryBound::NoOne => Reach::None,
-      EntryBound::Company(company) => Reach::Bounded {
-        reach: IN_COMPANY,
-        bind: company,
-      },
+      EntryBound::NoOne => None,
+      EntryBound::Company(company) => Some(company),
     },
   )
 }
@@ -196,39 +188,39 @@ async fn room_reach<C: ConnectionTrait>(
 async fn search<C: ConnectionTrait>(
   db: &C,
   service: &Service,
-  reader: &Caller,
+  reader: &Reader,
   words: &str,
   limit: Option<i64>,
   room: Option<i64>,
 ) -> Result<Vec<Person>, Refusal> {
   let words = words.trim();
-  let (reach, bind, left) = match room {
+  let (reach, left) = match room {
     None => {
       if words.is_empty() {
         return Ok(Vec::new());
       }
 
-      (reader.reach(), reader.company()?, String::new())
+      (Reach::of_reader(reader)?, String::new())
     }
-    Some(room) => match room_reach(db, service, reader, room).await? {
-      Reach::None => return Ok(Vec::new()),
-      Reach::Bounded { reach, bind } => (reach, bind, format!("AND {NOT_LEFT}")),
+    Some(room) => match room_company(db, service, reader, room).await? {
+      None => return Ok(Vec::new()),
+      Some(company) => (Reach::of_company(company), format!("AND {NOT_LEFT}")),
     },
   };
 
   let limit = limit.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
-  // A member matches their own contact details alone; the administrator matches everyone's.
+  // A member matches their own contact details alone; the administrator matches those of everyone he reaches.
   let contact = if reader.administrator {
-    r#"OR strpos(lower(COALESCE(p."landline", '')), lower($2)) > 0
-       OR strpos(lower(COALESCE(p."mobile", '')), lower($2)) > 0
-       OR strpos(lower(COALESCE(p."email", '')), lower($2)) > 0
-       OR strpos(lower(COALESCE(u."email", '')), lower($2)) > 0"#
+    r#"OR strpos(lower(COALESCE(p."landline", '')), lower($4)) > 0
+       OR strpos(lower(COALESCE(p."mobile", '')), lower($4)) > 0
+       OR strpos(lower(COALESCE(p."email", '')), lower($4)) > 0
+       OR strpos(lower(COALESCE(u."email", '')), lower($4)) > 0"#
   } else {
-    r#"OR (u."id" = $4 AND (
-         strpos(lower(COALESCE(p."landline", '')), lower($2)) > 0
-         OR strpos(lower(COALESCE(p."mobile", '')), lower($2)) > 0
-         OR strpos(lower(COALESCE(p."email", '')), lower($2)) > 0
-         OR strpos(lower(COALESCE(u."email", '')), lower($2)) > 0
+    r#"OR (u."id" = $6 AND (
+         strpos(lower(COALESCE(p."landline", '')), lower($4)) > 0
+         OR strpos(lower(COALESCE(p."mobile", '')), lower($4)) > 0
+         OR strpos(lower(COALESCE(p."email", '')), lower($4)) > 0
+         OR strpos(lower(COALESCE(u."email", '')), lower($4)) > 0
        ))"#
   };
   // A room's road asked with no words answers the whole set it reaches; words narrow it as every search does.
@@ -237,72 +229,82 @@ async fn search<C: ConnectionTrait>(
   } else {
     format!(
       r#"AND (
-         strpos(lower(u."username"), lower($2)) > 0
-         OR strpos(lower(COALESCE(u."full_name", '')), lower($2)) > 0
-         OR strpos(lower(o."name"), lower($2)) > 0
-         OR strpos(lower(COALESCE(p."job_title", '')), lower($2)) > 0
-         OR strpos(lower(COALESCE(p."rank", '')), lower($2)) > 0
-         OR strpos(lower(COALESCE(p."duty", '')), lower($2)) > 0
-         OR strpos(lower(COALESCE(r."name", '')), lower($2)) > 0
+         strpos(lower(u."username"), lower($4)) > 0
+         OR strpos(lower(COALESCE(u."full_name", '')), lower($4)) > 0
+         OR strpos(lower(o."name"), lower($4)) > 0
+         OR strpos(lower(COALESCE(p."job_title", '')), lower($4)) > 0
+         OR strpos(lower(COALESCE(p."rank", '')), lower($4)) > 0
+         OR strpos(lower(COALESCE(p."duty", '')), lower($4)) > 0
+         OR strpos(lower(COALESCE(r."name", '')), lower($4)) > 0
          {contact}
        )"#
     )
   };
   let sql = format!(
     r#"SELECT {COLUMNS} {FROM}
-       WHERE {reach} {left} {matched}
+       WHERE {condition} {left} {matched}
        {ORDER}
-       LIMIT $3"#,
+       LIMIT $5"#,
+    condition = reach.condition,
   );
-  let rows =
-    all(db, &sql, vec![bind.into(), words.to_owned().into(), limit.into(), reader.user.into()]).await?;
+  let mut binds = reach.binds(reader);
+
+  binds.extend([words.to_owned().into(), limit.into(), reader.user.into()]);
+
+  let rows = all(db, &sql, binds).await?;
 
   rows.iter().map(|row| person_of(row, reader)).collect()
 }
 
-/// Every member of the reader's company who has not left, by account key and name alone, in the directory's
-/// order; or, with a room, the people the reader may let into it, none marked left, in the same order.
+/// Every member of the reader's own company who has not left, by account key and name alone, in the directory's
+/// order; or, with a room, the people the reader may let into it, none marked left, in the same order. The
+/// administrator's own company is the one his unit stands in, as any other reader's.
 async fn members<C: ConnectionTrait>(
   db: &C,
   service: &Service,
-  reader: &Caller,
+  reader: &Reader,
   room: Option<i64>,
 ) -> Result<Vec<Member>, Refusal> {
-  let (reach, bind) = match room {
-    None => (IN_COMPANY, reader.company()?),
-    Some(room) => match room_reach(db, service, reader, room).await? {
-      Reach::None => return Ok(Vec::new()),
-      Reach::Bounded { reach, bind } => (reach, bind),
+  let company = match room {
+    None => reader.own_company()?,
+    Some(room) => match room_company(db, service, reader, room).await? {
+      None => return Ok(Vec::new()),
+      Some(company) => company,
     },
   };
-
   let sql = format!(
     r#"SELECT u."id", COALESCE(NULLIF(u."full_name", ''), u."username") AS "name"
        FROM "users" u
-       WHERE {reach}
+       WHERE {IN_COMPANY}
          AND {NOT_LEFT}
        {ORDER}"#
   );
-  let rows = all(db, &sql, vec![bind.into()]).await?;
+  let rows = all(db, &sql, vec![company.into()]).await?;
 
   rows
     .iter()
     .map(|row| {
       Ok(Member {
-        user: crate::ids::shown(row.try_get("", "id")?),
+        user: shown(row.try_get("", "id")?),
         name: row.try_get("", "name")?,
       })
     })
     .collect()
 }
 
-/// One person the reader reaches with their posts, or nothing found where the user does not stand or stands
-/// beyond the reader's reach.
-async fn of<C: ConnectionTrait>(db: &C, reader: &Caller, user: i32) -> Result<PersonDetail, Refusal> {
-  let company = reader.company()?;
-  let reach = reader.reach();
-  let sql = format!(r#"SELECT {COLUMNS} {FROM} WHERE {reach} AND u."id" = $2"#);
-  let row = one(db, &sql, vec![company.into(), user.into()])
+/// One person the reader's directory reaches, with their posts, or nothing found where the user does not stand
+/// or stands beyond the reader's reach.
+async fn of<C: ConnectionTrait>(db: &C, reader: &Reader, user: i32) -> Result<PersonDetail, Refusal> {
+  let reach = Reach::of_reader(reader)?;
+  let mut binds = reach.binds(reader);
+
+  binds.push(user.into());
+
+  let sql = format!(
+    r#"SELECT {COLUMNS} {FROM} WHERE {condition} AND u."id" = $4"#,
+    condition = reach.condition
+  );
+  let row = one(db, &sql, binds)
     .await?
     .ok_or_else(|| Refusal::absent(format!("no person {user} stands in the reader's directory")))?;
 

@@ -410,6 +410,8 @@ async fn a_units_kind_changes_no_answer_but_the_lists_narrowed_by_it() {
   let world = world().await;
   let company = world.company;
 
+  // The roster is read of a company by the administrator the company made a head of its own unit.
+  head(&world.scratch, world.administrator, company).await;
   world.roles().await;
   world.role(world.in_site, world.site, true, json!("lead")).await;
   world
@@ -581,6 +583,9 @@ async fn an_acting_appointment_starts_and_ends_with_no_act_between() {
   let acting = format!("/units/{site}/acting");
   let until = bmo_web_server::now_ms() + 3_600_000;
 
+  // The roster reads the company to its administrator once it made him a head of its own unit.
+  head(&world.scratch, world.administrator, world.company).await;
+
   // A head of a unit above appoints; the person passes the unit check and is listed acting.
   assert!(!world.heads(world.in_site, site).await);
   let (status, said) = world
@@ -688,6 +693,9 @@ async fn a_concurrent_post_lists_a_person_in_its_unit_and_its_line_while_their_h
   let site = world.site;
   let person = world.in_office;
   let post = format!("/units/{site}/posts/{person}");
+
+  // The roster reads the company to its administrator once it made him a head of its own unit.
+  head(&world.scratch, world.administrator, world.company).await;
 
   world.roles().await;
   let (_, home_before) = world.call(Method::GET, &format!("/users/{person}/unit"), None, person).await;
@@ -944,6 +952,9 @@ async fn a_persons_rank_and_role_compose_the_title_shown_and_their_duty_stands_b
   let world = world().await;
   let person = world.in_site;
   let profile = format!("/users/{person}/profile");
+
+  // The roster reads the company to its administrator once it made him a head of its own unit.
+  head(&world.scratch, world.administrator, world.company).await;
 
   world.roles().await;
 

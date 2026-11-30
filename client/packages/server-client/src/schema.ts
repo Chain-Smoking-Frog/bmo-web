@@ -757,7 +757,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The companies the reader looks through, each by its id and name, in name order: every company for the administrator, the companies whose own unit the reader is granted head of otherwise, and none for anyone else. */
+        /** The companies the reader looks through, each by its id and name, in name order: the companies whose own unit the reader is granted head of, the reader's own company for the platform administrator beside them, and none for anyone else. */
         get: operations["rosterCompanies"];
         put?: never;
         post?: never;
@@ -1609,7 +1609,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The people of the reader's organisation whose name, organisation, job title or permitted contact details hold the words; with `room`, the people the reader may let into that room. */
+        /** The people of the reader's company, and of every further company that made the platform administrator a head of its own unit, whose name, organisation, job title or permitted contact details hold the words; with `room`, the people the reader may let into that room. */
         get: operations["searchPeople"];
         put?: never;
         post?: never;
@@ -1800,7 +1800,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every chat service the receiver lists, with whether the person's organisation lets them use it and the messenger account they set there; for the user themselves and the administrator. */
+        /** Every chat service the receiver lists, with whether the person's organisation lets them use it and the messenger account they set there; for the user themselves, and for the platform administrator within the companies he reaches. */
         get: operations["userMessengers"];
         put?: never;
         post?: never;
@@ -1975,7 +1975,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One person of the reader's organisation, with their posts and the contact details only an administrator or the person themselves may see. */
+        /** One person of the reader's directory: their own company, and for the platform administrator every further company that made him a head of its own unit. With their posts and the contact details only an administrator or the person themselves may see. */
         get: operations["person"];
         put?: never;
         post?: never;

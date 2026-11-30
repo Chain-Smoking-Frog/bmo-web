@@ -1,14 +1,14 @@
 //! Who a call is made for, as the console and the units acting for a person name them in `Owner-Key`: the
 //! user, the company their home unit belongs to, and whether sumida holds them the platform administrator
-//! (docs/accounts.md, 「The platform administrators」). The organisation's reads bound by a company read it: a
-//! reader reaches their own company and, in another, the units it made them a head of, the administrator alike.
+//! (docs/accounts.md, 「The platform administrators」). A read bound by a company reads it: a reader reaches
+//! their own company and, in another, the companies and units that made them a head, the administrator alike.
 
 use axum::http::HeaderMap;
 use bmo_web_client::OWNER_KEY;
 use sea_orm::ConnectionTrait;
 use sumida::api::authz::Authz;
 
-use crate::units::{HEADS, UNIT, company_of, unit_in};
+use crate::units::{HEAD_GRANT, HEADS, UNIT, company_of, unit_in};
 use crate::users::user_subject;
 use crate::{Refusal, one};
 
@@ -38,6 +38,11 @@ impl Reader {
     })
   }
 
+  /// The company the reader's unit stands in, refused where it stands in none.
+  pub fn own_company(&self) -> Result<i32, Refusal> {
+    self.company.ok_or_else(|| Refusal::forbidden("the reader's unit stands in no company"))
+  }
+
   /// Whether the reader reaches `unit`, standing in `company`: anyone their own company, and a unit of another
   /// where that company made them a head of it, by sumida's `manage`; being the administrator reaches no other.
   pub async fn reaches<C: ConnectionTrait>(
@@ -47,6 +52,12 @@ impl Reader {
     company: i32,
   ) -> Result<bool, Refusal> {
     Ok(self.company == Some(company) || self.manages(db, unit).await?)
+  }
+
+  /// Whether the reader reaches a whole company, standing in `company`: their own, or one whose own unit they
+  /// are granted head of.
+  pub async fn reaches_company<C: ConnectionTrait>(&self, db: &C, company: i32) -> Result<bool, Refusal> {
+    self.reaches(db, company, company).await
   }
 
   /// The unit a path names, where the reader reaches it; answered as if nothing stood there otherwise. Answers the
@@ -79,6 +90,21 @@ impl Reader {
 
     Ok(Authz::check(UNIT, unit, HEADS, &subject, db).await?)
   }
+}
+
+/// The companies whose own unit is granted head of by `subject` — a placeholder naming a user as sumida keeps
+/// a subject — answered as their ids. Being the administrator grants nothing here; an appointment whose end has
+/// passed grants nothing, as no head grant does once taken away.
+pub fn headed_companies(subject: &str) -> String {
+  format!(
+    r#"SELECT c."id" FROM "organizations" c
+       WHERE c."parent_id" IS NULL AND EXISTS (
+         SELECT 1 FROM "relation_tuples" t
+         WHERE t."resource_type" = '{UNIT}' AND t."resource_id" = c."id"::text
+           AND t."relation" = '{HEAD_GRANT}'
+           AND t."subject_type" = 'user' AND t."subject_id" = {subject} AND t."subject_relation" = ''
+           AND (t."expires_at" IS NULL OR t."expires_at" > now()))"#
+  )
 }
 
 /// The user `Owner-Key` names, where it names a whole number.

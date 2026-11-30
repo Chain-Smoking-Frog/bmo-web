@@ -1,8 +1,9 @@
 //! The people roster (docs/accounts.md, 「The people roster」; docs/boundary.md, 「The people roster」):
 //! the people of every company the reader looks through, a page at a time, each with their account's
-//! standing, and one person opened with what is theirs. The platform administrator looks through every
-//! company, a head of a company's own unit through that company, and nobody else through any. The moment
-//! each user last signed in is kept here too, as a sign-in that answered with a session passes.
+//! standing, and one person opened with what is theirs. A reader looks through their own company where sumida
+//! holds them the platform administrator, and every company whose own unit granted them a head, which is how
+//! the administrator reaches a company beside his own. The moment each user last signed in is kept here too, as
+//! a sign-in that answered with a session passes.
 
 use axum::Json;
 use axum::Router;
@@ -12,8 +13,7 @@ use axum::routing::get;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use bmo_web_client::{
-  OWNER_KEY, RosterCompanies, RosterDetail, RosterLeft, RosterMachine, RosterPage, RosterPerson,
-  RosterState, UnitRef,
+  RosterCompanies, RosterDetail, RosterLeft, RosterMachine, RosterPage, RosterPerson, RosterState, UnitRef,
 };
 use sea_orm::{ConnectionTrait, QueryResult, Value};
 use serde::Deserialize;
@@ -22,6 +22,7 @@ use sumida::api::authz::Authz;
 use crate::acting::acting_grant;
 use crate::ids::shown;
 use crate::people::role_of;
+use crate::readers::{Reader, actor, headed_companies};
 use crate::routes::{Answer, user_in};
 use crate::units::{HEAD_GRANT, UNIT, company_of, path_of};
 use crate::users::user_subject;
@@ -39,43 +40,30 @@ pub fn routes() -> Router<Service> {
     .route("/people/{user}", get(person_route))
 }
 
-/// Who reads the roster: the login's user and whether they are the platform administrator.
-struct Reader {
-  user: i32,
-  administrator: bool,
-}
-
 /// The login reading the roster, refused where the call names no user of this deployment.
 async fn reader<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<Reader, Refusal> {
-  let user = headers
-    .get(OWNER_KEY)
-    .and_then(|value| value.to_str().ok())
-    .and_then(|key| key.parse::<i32>().ok())
+  let user = actor(headers)
     .ok_or_else(|| Refusal::forbidden("the roster is read by a signed-in user, and the call names none"))?;
 
-  one(db, r#"SELECT "id" FROM "users" WHERE "id" = $1"#, vec![user.into()])
-    .await?
-    .ok_or_else(|| Refusal::forbidden("the call names no user of this deployment"))?;
-
-  Ok(Reader {
-    user,
-    administrator: Authz::is_superuser(&user_subject(db, user).await?, db).await?,
-  })
+  Reader::of(db, user).await
 }
 
-/// The companies a reader looks through, with `$1` the reader's user as sumida keeps a subject and `$2`
-/// whether they are the administrator: every company for the administrator, and otherwise each company
-/// whose own unit the reader is granted head of directly.
+/// The companies a reader looks through: their own where sumida holds them the platform administrator, and for
+/// anyone every company whose own unit granted them a head. `$1` is the company the reader's unit stands in,
+/// where it stands in one, `$2` whether they are the administrator and `$3` the reader as sumida keeps a
+/// subject. Being the administrator reaches no company beside their own, and a head grant stands whether or not
+/// the reader holds the standing.
 fn looked_through() -> String {
   format!(
     r#"SELECT c."id" FROM "organizations" c
-       WHERE c."parent_id" IS NULL AND ($2::boolean OR EXISTS (
-         SELECT 1 FROM "relation_tuples" t
-         WHERE t."resource_type" = '{UNIT}' AND t."resource_id" = c."id"::text
-           AND t."relation" = '{HEAD_GRANT}'
-           AND t."subject_type" = 'user' AND t."subject_id" = $1 AND t."subject_relation" = ''
-           AND (t."expires_at" IS NULL OR t."expires_at" > now())))"#
+       WHERE (c."id" = $1 AND $2::boolean) OR c."id" IN ({})"#,
+    headed_companies("$3")
   )
+}
+
+/// The values `looked_through` binds, in the order it names them.
+fn looked_through_by(reader: &Reader) -> Vec<Value> {
+  vec![reader.company.into(), reader.administrator.into(), shown(reader.user).into()]
 }
 
 /// A person's name: theirs, or the login where none stands.
@@ -174,7 +162,7 @@ impl Ask {
   fn of(reader: &Reader) -> Self {
     Self {
       conditions: vec![format!(r#"c."id" IN ({})"#, looked_through())],
-      values: vec![shown(reader.user).into(), reader.administrator.into()],
+      values: looked_through_by(reader),
     }
   }
 
@@ -200,7 +188,7 @@ async fn companies<C: ConnectionTrait>(db: &C, reader: &Reader) -> Result<Vec<Un
     r#"SELECT o."id", o."name" FROM "organizations" o WHERE o."id" IN ({}) ORDER BY o."name", o."id""#,
     looked_through()
   );
-  let rows = all(db, &sql, vec![shown(reader.user).into(), reader.administrator.into()]).await?;
+  let rows = all(db, &sql, looked_through_by(reader)).await?;
 
   rows.iter().map(unit_ref).collect()
 }
@@ -216,9 +204,9 @@ fn unit_ref(row: &QueryResult) -> Result<UnitRef, Refusal> {
 async fn looked_after<C: ConnectionTrait>(db: &C, reader: &Reader) -> Result<Vec<UnitRef>, Refusal> {
   let companies = companies(db, reader).await?;
 
-  if companies.is_empty() && !reader.administrator {
+  if companies.is_empty() {
     return Err(Refusal::forbidden(
-      "the roster is read by the administrator and by a head of a company's own unit",
+      "the roster is read in their own company by the platform administrator, and in another only by the head it made",
     ));
   }
 

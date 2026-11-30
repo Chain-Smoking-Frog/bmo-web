@@ -16,8 +16,9 @@ use bmo_web_client::{
 use serde_json::{Value, json};
 
 use crate::chain::{Link, Subject};
-use crate::readers::reader;
+use crate::readers::{Reader, reader};
 use crate::routes::{Answer, Body, user_in};
+use crate::units::{company_of, unit_of_user};
 use crate::{Refusal, Service};
 
 /// The kind that names the chat services the links below may use.
@@ -185,16 +186,30 @@ pub async fn set(
   crate::chain::put_value(&service.db, &kind, Link::Person(user), value.as_ref(), Some(by)).await
 }
 
-// The person a call reads or writes the messenger accounts of: the reader themself, or anyone for the administrator.
+// The person a call reads or writes the messenger accounts of: the reader themself, and the platform
+// administrator anyone of his own company or of a company that made him a head of its own unit.
 async fn whose(service: &Service, headers: &HeaderMap, user: &str) -> Result<(i32, i32), Refusal> {
   let reader = reader(&service.db, headers).await?;
   let user = user_in(user)?;
 
-  if reader.user != user && !reader.administrator {
+  if reader.user != user && !(reader.administrator && reaches(service, &reader, user).await?) {
     return Err(Refusal::forbidden("a person's messenger accounts are their own to read and set"));
   }
 
   Ok((user, reader.user))
+}
+
+/// Whether the reader reaches the company a person stands in. A person standing in no unit, or in one no
+/// company holds, is reached by nobody beside themselves.
+async fn reaches(service: &Service, reader: &Reader, user: i32) -> Result<bool, Refusal> {
+  let Some(home) = unit_of_user(&service.db, user).await? else {
+    return Ok(false);
+  };
+
+  match company_of(&service.db, home).await? {
+    Some(company) => reader.reaches_company(&service.db, company).await,
+    None => Ok(false),
+  }
 }
 
 async fn list_route(

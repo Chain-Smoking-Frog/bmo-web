@@ -1,7 +1,8 @@
 //! The people directory (docs/accounts.md, 「The people directory」): the users of the reader's own
-//! company, and of every company for the platform administrator, found by name, organisation and the contact
-//! details the reader may see. A member's search matches no contact detail but their own, and a member neither
-//! finds nor reads a person of another company.
+//! company, and of every further company that made the platform administrator a head of its own unit, found by
+//! name, organisation and the contact details the reader may see. A member's search matches no contact detail but
+//! their own, and neither a member nor the administrator by the standing alone finds or reads a person of another
+//! company.
 
 use crate::support::{OWNER, ROOM, Scratch, console_hash, ready};
 use axum::Router;
@@ -124,8 +125,20 @@ async fn an_administrator_finds_people_of_the_organisation_by_name_organisation_
   assert!(people(&said).is_empty(), "{said}");
 }
 
-/// A user standing in a unit of a company of its own, with contact details, and their id.
-async fn outsider(scratch: &Scratch) -> i32 {
+/// A user made a head of a unit, as sumida keeps the grant.
+async fn head(scratch: &Scratch, user: i32, unit: i32) {
+  scratch
+    .run(
+      r#"INSERT INTO "relation_tuples"
+           ("resource_type", "resource_id", "relation", "subject_type", "subject_id", "subject_relation")
+         VALUES ('organization', $1, 'manager', 'user', $2, '')"#,
+      vec![unit.to_string().into(), user.to_string().into()],
+    )
+    .await;
+}
+
+/// A user standing in a company of its own, with contact details: their id and the company's.
+async fn outsider(scratch: &Scratch) -> (i32, i32) {
   let outside = set_sign_in(scratch.db(), "outsider", "the password", false).await.unwrap().user;
   let other = one(
     scratch.db(),
@@ -159,16 +172,40 @@ async fn outsider(scratch: &Scratch) -> i32 {
   .await
   .unwrap();
 
-  outside
+  (outside, other)
 }
 
 #[tokio::test]
-async fn the_administrator_finds_and_reads_a_person_of_another_company() {
+async fn the_administrator_reaches_another_companys_people_only_where_it_made_him_a_head() {
   ready();
   let scratch = moved("member-b").await;
   let app = app(&scratch).await;
   let boss = owner(&app).await;
-  let outside = outsider(&scratch).await;
+  let (outside, elsewhere) = outsider(&scratch).await;
+
+  // His own company he reads by the standing alone.
+  let (status, said) = asked(&app, "/users/search?q=member-b", Some(&boss), Some("administrator")).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert!(names(&said).contains(&"member-b"), "{said}");
+
+  // Another company answers him nobody, by its name, its person's or a contact detail of theirs, and its
+  // person is nowhere to be read.
+  for words in ["outsider", "elsewhere", "outsider@example.com"] {
+    let (status, said) =
+      asked(&app, &format!("/users/search?q={words}"), Some(&boss), Some("administrator")).await;
+
+    assert_eq!(status, StatusCode::OK, "{words}: {said}");
+    assert!(people(&said).is_empty(), "{words}: {said}");
+  }
+
+  let (status, said) =
+    asked(&app, &format!("/users/{outside}/person"), Some(&boss), Some("administrator")).await;
+
+  assert_eq!(status, StatusCode::NOT_FOUND, "{said}");
+
+  // Once that company makes him a head of its own unit, its people stand in his directory.
+  head(&scratch, boss.parse::<i32>().unwrap(), elsewhere).await;
 
   let (status, said) = asked(&app, "/users/search?q=outsider", Some(&boss), Some("administrator")).await;
 
@@ -176,12 +213,20 @@ async fn the_administrator_finds_and_reads_a_person_of_another_company() {
   assert_eq!(names(&said), vec!["outsider"], "{said}");
   assert_eq!(people(&said)[0]["organization"], "elsewhere", "{said}");
 
+  // A contact detail answers his words now, being a field he reads of the people he reaches.
+  let (status, said) =
+    asked(&app, "/users/search?q=outsider@example", Some(&boss), Some("administrator")).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(names(&said), vec!["outsider"], "{said}");
+
   let (status, said) =
     asked(&app, &format!("/users/{outside}/person"), Some(&boss), Some("administrator")).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
   assert_eq!(said["name"], "outsider", "{said}");
   assert_eq!(said["organization"], "elsewhere", "{said}");
+  assert_eq!(said["email"], "outsider@example.com", "{said}");
 }
 
 #[tokio::test]
@@ -196,7 +241,7 @@ async fn a_member_neither_finds_nor_reads_a_person_of_another_company() {
     .try_get::<i32>("", "id")
     .unwrap()
     .to_string();
-  let outside = outsider(&scratch).await;
+  let (outside, _) = outsider(&scratch).await;
 
   let (status, said) = asked(&app, "/users/search?q=outsider", Some(&member), Some("member")).await;
 

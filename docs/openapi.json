@@ -10657,7 +10657,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The companies the reader looks through, each by its id and name, in name order: every company for the administrator, the companies whose own unit the reader is granted head of otherwise, and none for anyone else.",
+        "summary": "The companies the reader looks through, each by its id and name, in name order: the companies whose own unit the reader is granted head of, the reader's own company for the platform administrator beside them, and none for anyone else.",
         "tags": [
           "People roster"
         ],
@@ -15478,7 +15478,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The people of the reader's organisation whose name, organisation, job title or permitted contact details hold the words; with `room`, the people the reader may let into that room.",
+        "summary": "The people of the reader's company, and of every further company that made the platform administrator a head of its own unit, whose name, organisation, job title or permitted contact details hold the words; with `room`, the people the reader may let into that room.",
         "tags": [
           "Users and senders"
         ],
@@ -16583,7 +16583,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Every chat service the receiver lists, with whether the person's organisation lets them use it and the messenger account they set there; for the user themselves and the administrator.",
+        "summary": "Every chat service the receiver lists, with whether the person's organisation lets them use it and the messenger account they set there; for the user themselves, and for the platform administrator within the companies he reaches.",
         "tags": [
           "Messenger accounts"
         ],
@@ -17736,7 +17736,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "One person of the reader's organisation, with their posts and the contact details only an administrator or the person themselves may see.",
+        "summary": "One person of the reader's directory: their own company, and for the platform administrator every further company that made him a head of its own unit. With their posts and the contact details only an administrator or the person themselves may see.",
         "tags": [
           "Users and senders"
         ],

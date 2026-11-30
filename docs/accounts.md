@@ -172,11 +172,13 @@ section states what each does.
 - **The standing reaches every unit's settings and secrets.** A platform administrator writes every unit's and
   every person's link on the delegation chain, and so holds every unit's secret space, whether or not they head the
   unit (「Who changes a link」, 「The secret store」); a lock above a link withholds it from them as from anyone.
-- **The standing gives no right to another company's organisation.** The organisation's reads — a company's
+- **The standing gives no right to another company.** The organisation's reads — a company's
   catalogues, a person's posts, a unit's org memory and its writers, the units whose org memory a reader writes, a
   unit's line, everything under a unit and an acting appointment — reach a company other than a platform
   administrator's own only where that company made him a head, by sumida's `manage` on the unit the route names, as
-  they reach it for anyone of another company; elsewhere they answer him as if nothing stood there. The
+  they reach it for anyone of another company; elsewhere they answer him as if nothing stood there. So it is of the
+  reads whose reach is a whole company — the people directory's search and person read, the people roster and a
+  person's messenger accounts — where the unit that must have made him a head is the company's own. The
   organisation's own routes, which `Owner-Role: administrator` opens (「Companies and organisation units」), stay
   his in every company, its head grants judged by his standing in `Owner-Key` rather than by the role a call
   claims (「Who names a unit's heads」). Naming himself head of a unit of another company is open to him as naming
@@ -248,12 +250,12 @@ section states what each does.
 - **`GET /users/{user}/sections`** — one user's console sections, each with whether they may read and write
   it: the account's holder's or an administrator's. **`PUT /users/{user}/sections`** writes one user's set
   whole, by an administrator alone (「Console sections」).
-- **`GET /users/search?q=&limit=`** — the people of the reader's own company, of every company for the platform
-  administrator, whose name, unit, title, rank, role, duty or permitted contact details hold the words; at most
-  20 without a `limit`, and never more than 50.
-- **`GET /users/{user}/person`** — one person of the reader's own company, of any company for the platform
-  administrator; 404 where the user does not stand or, for any other reader, stands in another company
-  (「The people directory」).
+- **`GET /users/search?q=&limit=`** — the people of the reader's own company and, for the platform
+  administrator, of every further company that made him its head, whose name, unit, title, rank, role, duty or
+  permitted contact details hold the words; at most 20 without a `limit`, and never more than 50.
+- **`GET /users/{user}/person`** — one person of the reader's directory: their own company, and for the platform
+  administrator those further companies too; 404 where the user does not stand or stands beyond the reader's
+  reach (「The people directory」).
 - **`GET /users/members`** — every person of the reader's own company who has not left, by user id and name
   alone, with no limit (「The people directory」).
 
@@ -1090,12 +1092,14 @@ section states what each does.
 
 - **The directory is the users of the reader's own company:** every user whose unit stands under the company
   the reader's unit belongs to. The reader is named by `Owner-Key`; a call naming no user of the deployment is
-  refused 403, and a search never answers a user of another company.
-- **The platform administrator's directory is every company's.** A reader sumida names a platform administrator
-  (「The platform administrators」) finds the people of every company through the search and reads any of them
-  through the person lookup, each with their unit's name, so a person of another company is told apart by it.
-  The members list stays the reader's own company. Whether the reader is the administrator is the service's own
-  reading of sumida for the user `Owner-Key` names, never `Owner-Role`.
+  refused 403, and a search answers no user of a company the reader does not reach.
+- **The platform administrator's directory is his own company's and every company that made him its head.** A
+  reader sumida names a platform administrator (「The platform administrators」) finds the people of his own
+  company, and of every further company whose own unit granted him a head, through the search and reads any of
+  them through the person lookup, each with their unit's name, so a person of another company is told apart by
+  it. The standing alone answers him nobody of a company that did not make him its head, and a search finds no
+  such person. The members list stays the reader's own company, the administrator's his. Whether the reader is
+  the administrator is the service's own reading of sumida for the user `Owner-Key` names, never `Owner-Role`.
 - **A person answers these fields:** their user id, their name (their full name where they keep one, their
   user name otherwise), their unit's name, their title as one line (「Users and senders」), their rank, their role
   in their home unit, their duty, and their landline, mobile and email. The person lookup answers their posts as
@@ -1117,8 +1121,9 @@ section states what each does.
   was searched. Which company the reader stands in is asked of these two roads only where no room is named; a
   room's road asks none.
 - **A search matches only the fields its reader may see.** A member's words are matched against the name, the
-  organisation, the job title kept, the rank, the role's name, the duty and their own contact details; the administrator's against every contact detail
-  as well, so a refused field is never an answer to a search.
+  organisation, the job title kept, the rank, the role's name, the duty and their own contact details; the
+  administrator's against every contact detail of the people he reaches as well, so a refused field is never an
+  answer to a search.
 - **The console's search reads it** as typing stops, and a result opens the person's page at `/people/<user>`
   (`docs/web.md`, 「Sidebar」 and 「Person's page」). The page and its calls are the account section's, so a
   console route that the account section's read does not open answers as if nothing stood there.
@@ -1128,10 +1133,11 @@ section states what each does.
 - **The roster is the administrator's view of the people across companies,** read by the console's 조직 screen,
   its 사용자 tab (`docs/web.md`, 「사용자」). Beside the directory, which answers the reader's own company to
   anyone in it, the roster answers every company the reader looks after, with each person's account standing.
-- **Who reads it.** The reader is named by `Owner-Key`. A platform administrator looks through every company; a
-  user granted head of a company's own unit, the unit with no parent, looks through that company, every unit under
-  it included. A head of a unit below a company looks through none, and neither does anyone else: every route below
-  but the list of companies refuses them 403 `forbidden`.
+- **Who reads it.** The reader is named by `Owner-Key`. A user granted head of a company's own unit, the unit with
+  no parent, looks through that company, every unit under it included. A platform administrator looks through his
+  own company, the one his unit stands in, beside every further company that made him a head of its own unit; the
+  standing alone opens none of them. A head of a unit below a company looks through none, and neither does anyone
+  else: every route below but the list of companies refuses them 403 `forbidden`.
 - **`GET /people/companies`** — the companies the reader looks through, each by its id and name, in name order;
   empty for a reader who looks through none, so the console tells from it whether the tab stands.
 - **`GET /people?q=&company=&unit=&kind=&role=&state=&after=&limit=`** — one page of the people the reader looks
@@ -1175,10 +1181,11 @@ section states what each does.
   in on their own node, as Teams is used today. It is kept at their own link of `chat.<service>.account`, which this
   service judges and writes alone: an account for a service the chain does not let the person use is refused
   `not-offered`, naming who lets it, and one for a service the receiver does not list `unknown-service`.
-- **A person's messenger accounts are their own:** the person reads and sets them, and the administrator does for
-  anyone; anyone else is refused. Each chat service the receiver lists is answered with whether the person may use
-  it and the account they set there, each kind declared afresh as it is read, so a service the receiver comes to
-  list stands at once. A service the receiver lists with an app registration, `registration` with its `url` and
+- **A person's messenger accounts are their own:** the person reads and sets them, and the platform administrator
+  does for anyone of his own company and for a person of another only where that company made him a head of its own
+  unit; anyone else is refused, and a person standing in no company is read and set by themselves alone. Each chat
+  service the receiver lists is answered with whether the person may use it and the account they set there, each
+  kind declared afresh as it is read, so a service the receiver comes to list stands at once. A service the receiver lists with an app registration, `registration` with its `url` and
   the `fields` it gives, is answered with it, so the screen says what the person must do before their account reads.
 - **An account read through the person's node asks that the node holds the service's app.** A chat service that
   reads an account through a node declares its probe, `nodeProbe` (bmo-chat's `docs/contract.md`); setting `node` on
@@ -2011,7 +2018,12 @@ Beside sumida's own, the schema holds:
   administrator is refused the write and the users list.
 - **The people tests** read the same company's people by name, unit, job title and contact, across the units
   of one company, see a member's answer carry no contact detail, find nothing of another company, and match no
-  contact detail a member may not see.
+  contact detail a member may not see; a platform administrator neither finds nor reads a person of another company
+  by the standing alone, and finds and reads them once that company makes him a head of its own unit.
+- **The roster tests** walk a page to its end in name order, search and filter it, and open one person with their
+  unit's path, headings, departure and machine: the administrator looks through his own company and, of the rest,
+  only the companies that made him their head, a head of a company's own unit through that company alone and with
+  no contact detail, and a head of a unit below a company or a member through none.
 - **The invitation tests** stand a stand-in hub: a head invites a member into their unit and not a head, reads
   the units they may invite into with their parents and their company, an invitation into a unit three levels
   down makes its head there and one into the company itself a member of it, an invitation already standing in the
@@ -2121,8 +2133,10 @@ Beside sumida's own, the schema holds:
   the nearer link first — and stand the routes on the scratch database: a kind declared, declared again by its own
   unit, refused to another and refused a shape change while in use; who writes which link and who is refused; a
   write below a lock refused `locked`; a `json` value refused `consumer-written`; rules and groups kept and refused
-  out of shape; the resolution and whether a link may change it; and the credit allowance closing organisation
-  credits once a month's spend reaches it.
+  out of shape; the resolution and whether a link may change it; a person's messenger accounts set on the services
+  their chain lets them use and read by nobody else — the platform administrator among them, until the person's
+  company makes him a head of its own unit, which reaches that company alone; and the credit allowance closing
+  organisation credits once a month's spend reaches it.
 - **The account security tests** stand the service on the scratch database with a stand-in bmo-mail that keeps what
   it is handed: the system mail set and read with no value of its secret answered; a test mail sent; a verification mailed and
   used, and undone by a change of the email; a sign-in answered `signed-in` and one answered `second-factor` and

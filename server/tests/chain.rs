@@ -1081,14 +1081,13 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
     ])
   );
 
-  // Nobody else reads or sets them; the administrator does.
-  let (status, _) = asked(&tree.app, Method::GET, &path, None, tree.outsider).await;
+  // Nobody else reads or sets them: neither a person of another company, nor the platform administrator while
+  // the person's company made him no head of its own unit.
+  for who in [tree.outsider, tree.admin] {
+    let (status, _) = asked(&tree.app, Method::GET, &path, None, who).await;
 
-  assert_eq!(status, StatusCode::FORBIDDEN);
-
-  let (status, _) = asked(&tree.app, Method::GET, &path, None, tree.admin).await;
-
-  assert_eq!(status, StatusCode::OK);
+    assert_eq!(status, StatusCode::FORBIDDEN);
+  }
 
   let (status, refused) =
     asked(&tree.app, Method::PUT, &format!("{path}/kakao"), Some(json!({ "mode": "own" })), person).await;
@@ -1121,6 +1120,88 @@ impl bmo_web_server::node_probe::NodeProbe for Holds {
   ) -> Option<bool> {
     Some(self.0)
   }
+}
+
+// The platform administrator reads and sets another person's messenger accounts for anyone of his own company
+// and, in another company, only where it made him a head of its own unit (docs/accounts.md,
+// 「A person's messenger accounts」).
+#[tokio::test]
+async fn the_administrator_reaches_another_person_s_messengers_only_where_he_heads_their_company() {
+  let tree = tree().await;
+  let (person, admin) = (tree.person, tree.admin);
+
+  *tree._scratch.rooms.chat_services.lock().unwrap() = vec![bmo_web_server::receiver::ChatService {
+    key: "teams".to_owned(),
+    registration: None,
+    node_probe: None,
+  }];
+
+  let path = format!("/users/{}/messengers", person.0);
+
+  // He stands in a company of his own and heads nothing of the person's: read, set and take away are every one
+  // refused him, and a head of the person's own company is refused the same, the accounts being the person's own.
+  for (method, at, body) in [
+    (Method::GET, path.clone(), None),
+    (Method::PUT, format!("{path}/teams"), Some(json!({ "mode": "own" }))),
+    (Method::DELETE, format!("{path}/teams"), None),
+  ] {
+    let (status, said) = tree.ask(method, &at, body, admin).await;
+
+    assert_eq!(
+      (status, said["code"].clone()),
+      (StatusCode::FORBIDDEN, json!("forbidden")),
+      "{at}: {said}"
+    );
+  }
+
+  assert_eq!(tree.ask(Method::GET, &path, None, tree.company_head).await.0, StatusCode::FORBIDDEN);
+
+  // His own accounts he reads and sets by the standing alone.
+  assert_eq!(
+    tree.ask(Method::GET, &format!("/users/{}/messengers", admin.0), None, admin).await.0,
+    StatusCode::OK
+  );
+
+  // A company's own unit has its heads from the platform administrator alone: he names himself one, which is
+  // that company making him a head of it.
+  let named = tree
+    .ask(Method::PUT, &format!("/units/{}/heads/{}", tree.company, admin.0), None, admin)
+    .await;
+
+  assert_eq!(named.0, StatusCode::NO_CONTENT, "{:?}", named.1);
+
+  let (status, said) = tree.ask(Method::GET, &path, None, admin).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["items"][0]["service"], "teams", "{said}");
+
+  let (status, said) = tree
+    .ask(Method::PUT, &format!("{path}/teams"), Some(json!({ "mode": "own" })), admin)
+    .await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  let (status, said) = tree.ask(Method::GET, &path, None, person).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["items"][0]["account"], json!({ "mode": "own" }), "{said}");
+
+  // The grant reaches the company that made it: a person of a third company is answered as before.
+  assert_eq!(
+    tree
+      .ask(Method::GET, &format!("/users/{}/messengers", tree.outsider.0), None, admin)
+      .await
+      .0,
+    StatusCode::FORBIDDEN
+  );
+
+  // Taken away, the read is refused again, as the standing alone reaches nobody of the company.
+  let (status, said) = tree
+    .ask(Method::DELETE, &format!("/units/{}/heads/{}", tree.company, admin.0), None, admin)
+    .await;
+
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert_eq!(tree.ask(Method::GET, &path, None, admin).await.0, StatusCode::FORBIDDEN);
 }
 
 #[tokio::test]

@@ -1,7 +1,7 @@
 //! The people roster (docs/accounts.md, 「The people roster」): a page at a time in name order, walked to
-//! its end by `next`; the search, the filters of role, state and unit; the administrator looking through
-//! every company, a head of a company's own unit through that company alone and without contact details,
-//! and a head of a unit below a company or a member through none.
+//! its end by `next`; the search, the filters of role, state and unit; the administrator looking through his own
+//! company and every further company that made him a head of its own unit, a head of a company's own unit through
+//! that company alone and without contact details, and a head of a unit below a company or a member through none.
 
 use crate::support::{OWNER, Scratch, SharedDatabase, console_hash, ready};
 use axum::Router;
@@ -32,7 +32,19 @@ const PEOPLE: [(&str, &str); 6] = [
 async fn moved() -> Scratch {
   static SHARED: SharedDatabase = SharedDatabase::new();
 
-  SHARED.get(seed).await
+  SHARED
+    .get(|scratch| async move {
+      let scratch = stand(scratch).await;
+      let boss = id_of(&scratch, "users", "username", "boss").await;
+
+      // Both companies made the administrator a head of their own unit, which is how he looks through them.
+      for name in ["company-a", "company-b"] {
+        head(&scratch, boss, unit_id(&scratch, name).await).await;
+      }
+
+      scratch
+    })
+    .await
 }
 
 async fn unit(scratch: &Scratch, name: &str, parent: Option<i32>) -> i32 {
@@ -88,8 +100,9 @@ async fn head(scratch: &Scratch, user: i32, unit: i32) {
 
 /// Two companies: company-a with a centre and a team under it, its head, the centre's head, a member of
 /// the team, the people above, one person not yet enabled, one who left and one bound to a machine; and
-/// company-b with one person.
-async fn seed(scratch: Scratch) -> Scratch {
+/// company-b with one person. The administrator heads neither company: `moved` makes him one, and a test of its
+/// own reads him before that is done.
+async fn stand(scratch: Scratch) -> Scratch {
   scratch.console_account("boss", &console_hash("the password")).await;
   run_move(
     scratch.db(),
@@ -396,4 +409,71 @@ async fn each_reader_looks_through_the_companies_they_are_given() {
 
   // A login that names no user is refused every route.
   assert_eq!(asked(&app, "/people/companies", "999999").await.0, StatusCode::FORBIDDEN);
+}
+
+/// The companies a login looks through, by name, in the order the roster answers them.
+async fn looked_through(app: &Router, key: &str) -> Vec<String> {
+  let (status, said) = asked(app, "/people/companies", key).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said["companies"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|one| one["name"].as_str().unwrap().to_owned())
+    .collect()
+}
+
+#[tokio::test]
+async fn the_administrator_looks_through_a_company_only_where_it_made_him_a_head() {
+  ready();
+  let scratch = stand(Scratch::new().await).await;
+  let app = app(&scratch).await;
+  let key = user(&scratch, "boss").await;
+  let boss = id_of(&scratch, "users", "username", "boss").await;
+  let company = unit_id(&scratch, "company-a").await;
+  let other = unit_id(&scratch, "company-b").await;
+  let person_1 = user(&scratch, "person-1").await;
+  let person_b = user(&scratch, "person-b").await;
+
+  // The standing alone reaches the company his own unit stands in, and no other.
+  assert_eq!(looked_through(&app, &key).await, vec!["bmo"]);
+
+  for ask in [
+    format!("/people?company={company}"),
+    format!("/people?company={other}"),
+    format!("/people/{person_b}"),
+  ] {
+    let (status, said) = asked(&app, &ask, &key).await;
+
+    assert_eq!(status, StatusCode::NOT_FOUND, "{ask}: {said}");
+    assert_eq!(said["code"], "not-found", "{ask}: {said}");
+  }
+
+  // Once company-a makes him a head of its own unit, it stands in his roster and company-b is outside it still.
+  head(&scratch, boss, company).await;
+
+  assert_eq!(looked_through(&app, &key).await, vec!["bmo", "company-a"]);
+
+  let (status, said) = asked(&app, &format!("/people?company={company}"), &key).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["total"], 12, "{said}");
+
+  let (status, said) = asked(&app, &format!("/people/{person_1}"), &key).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["company"]["id"], company, "{said}");
+  assert_eq!(said["email"], "person-1@example.com", "{said}");
+
+  let (status, said) = asked(&app, &format!("/people/{person_b}"), &key).await;
+
+  assert_eq!(status, StatusCode::NOT_FOUND, "{said}");
+
+  // The further company that makes him its head joins his roster the same way.
+  head(&scratch, boss, other).await;
+
+  assert_eq!(looked_through(&app, &key).await, vec!["bmo", "company-a", "company-b"]);
+  assert_eq!(asked(&app, &format!("/people/{person_b}"), &key).await.0, StatusCode::OK);
 }
