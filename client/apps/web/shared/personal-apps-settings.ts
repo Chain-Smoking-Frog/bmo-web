@@ -20,7 +20,9 @@ export interface PersonalAppSettingView {
   setting: PersonalAppSetting;
   own: boolean | ShareScope[] | null;
   stands: boolean | ShareScope[];
-  delegation: ChainDelegation;
+  // What the links below may do with it; null where the reader is handed no entry of the link, the administrator on
+  // a company that has not made him a head.
+  delegation: ChainDelegation | null;
   writable: boolean;
   lockedBy: string | null;
   locker: DecidedBy;

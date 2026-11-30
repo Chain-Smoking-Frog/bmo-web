@@ -43,6 +43,7 @@
             @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : value === 'allow' })"
           />
           <ChoiceSelect
+            v-if="one.delegation !== null"
             :model-value="one.delegation"
             :items="delegations"
             value-key="value"

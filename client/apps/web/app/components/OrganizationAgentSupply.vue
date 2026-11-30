@@ -25,6 +25,7 @@
         <SettingsRow v-for="row in view.sources" :key="row.source" :label="sourceName(row.source)" :description="sourceLine(row)" :data-agent-source="row.source">
           <div class="flex flex-wrap items-center justify-end gap-2">
             <ChoiceSelect
+              v-if="row.delegation !== null"
               :model-value="row.delegation"
               :items="delegations"
               value-key="value"

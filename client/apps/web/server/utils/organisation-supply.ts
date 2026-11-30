@@ -8,7 +8,7 @@ import { fail } from "./fail";
 import { callerOf, organizationFailure } from "./organization";
 import { unitNamed } from "./chain-names";
 
-import type { ChainEntryView } from "./account-service";
+import type { ChainEntryView, ChainResolutionView } from "./account-service";
 import type { SignedIn } from "./accounts";
 import type { OwnModel, OwnRoad } from "#shared/own-agents";
 import type { ChainDelegation, CompositionChoice, CompositionView, SourceKind, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
@@ -22,11 +22,20 @@ import type { H3Event } from "h3";
 // lock above it are the account service's word; a unit's own keys and its composition are the agency's, asked as the
 // signed-in login. A key's value goes from the form into the unit's space of the secret store and nowhere else.
 
-/** The chain's kind of each source a unit opens or closes, as the account service declares it. */
-const SOURCE_KINDS: Readonly<Record<SourceKind, string>> = {
-  organisation: "supply.organisation",
-  // The agency's kind, declared with its others (its `docs/supply.md`, 「A person's local AI」).
-  "personal-local-ai": "supply.personal-local-ai"
+// What organisation supply resolves to for a unit: open only on the platform's own word for it, and no link below
+// closing it, as the agency reads it.
+function organisationOpen(resolved: ChainResolutionView): boolean {
+  return resolved.value === true && resolved.layers.some((layer) => layer.link === "platform" && layer.value === true);
+}
+
+/** Each source a unit opens or closes: the chain's kind of it, what stands for a unit as its chain resolves, and
+ * whether the platform opens it one company at a time, which the administrator reads on any company. */
+const SOURCE_KINDS: Readonly<Record<SourceKind, { key: string; stands: (resolved: ChainResolutionView) => boolean; perCompany: boolean }>> = {
+  // The account service's kind, open only where the platform opened it.
+  organisation: { key: "supply.organisation", stands: organisationOpen, perCompany: true },
+  // The agency's kind, declared with its others (its `docs/supply.md`, 「A person's local AI」), standing unless a link
+  // closes it.
+  "personal-local-ai": { key: "supply.personal-local-ai", stands: (resolved) => resolved.value !== false, perCompany: false }
 };
 
 /** What a unit opens or closes on the chain. */
@@ -74,35 +83,44 @@ async function entryOrNone(key: string, link: string, signed: SignedIn): Promise
   }
 }
 
-// What organisation supply resolves to for a unit: open only on the platform's own word for it, and no link below
-// closing it, as the agency reads it.
-function organisationOpen(layers: readonly { link: string; value: unknown }[], value: unknown): boolean {
-  return value === true && layers.some((layer) => layer.link === "platform" && layer.value === true);
-}
-
-async function sourceAt(unit: number, source: SourceKind, signed: SignedIn): Promise<UnitSourceView | null> {
-  const key = SOURCE_KINDS[source];
+// A source as it stands at a unit. The administrator on a company that has not made him a head is handed no entry of
+// its link, yet opens a source the platform opens one company at a time: he reads what stands there up its chain,
+// the company's own word on it and on the links below left to its heads.
+async function sourceAt(unit: number, source: SourceKind, company: boolean, signed: SignedIn): Promise<UnitSourceView | null> {
+  const { key, stands, perCompany } = SOURCE_KINDS[source];
   const link = `unit:${unit}`;
-  const [entry, resolved] = await Promise.all([entryOrNone(key, link, signed), resolveChain(key, { unit })]);
+  const [entry, resolved] = await Promise.all([entryOrNone(key, link, signed), resolveChain(key, { unit }, link)]);
 
-  if (entry === null) return null;
+  if (entry !== null) {
+    return {
+      source,
+      stands: stands(resolved),
+      closedHere: entry.value === false,
+      delegation: entry.delegation,
+      writable: entry.writable,
+      lockedBy: entry.lockedBy ?? null,
+      locker: await unitNamed(entry.lockedBy)
+    };
+  }
+
+  if (!(perCompany && company && signed.administrator)) return null;
+
+  const lockedBy = resolved.link?.lockedBy ?? null;
 
   return {
     source,
-    // Organisation supply stands open only where the platform opened it; a person's local AI stands unless a link
-    // closes it.
-    stands: source === "organisation" ? organisationOpen(resolved.layers, resolved.value) : resolved.value !== false,
-    closedHere: entry.value === false,
-    delegation: entry.delegation,
-    writable: entry.writable,
-    lockedBy: entry.lockedBy ?? null,
-    locker: await unitNamed(entry.lockedBy)
+    stands: stands(resolved),
+    closedHere: resolved.layers.some((layer) => layer.link === link && layer.value === false),
+    delegation: null,
+    writable: false,
+    lockedBy,
+    locker: await unitNamed(lockedBy)
   };
 }
 
 // Whether the platform's own link opens organisation supply to the company, by a rule naming it.
 async function companyOpened(company: number, signed: SignedIn): Promise<boolean | null> {
-  const entry = await entryOrNone(SOURCE_KINDS.organisation, "platform", signed);
+  const entry = await entryOrNone(SOURCE_KINDS.organisation.key, "platform", signed);
 
   if (entry === null || !entry.writable) return null;
 
@@ -124,7 +142,7 @@ async function itemsOf(event: H3Event, unit: number): Promise<UnitSupplyItem[] |
 export async function unitSupply(event: H3Event, unit: number, company: boolean, signed: SignedIn): Promise<UnitSupplyView> {
   // A kind the agency has not declared yet answers nothing, and leaves its row out rather than the tab.
   const at = async (source: SourceKind): Promise<UnitSourceView | null> =>
-    source === "organisation" ? await sourceAt(unit, source, signed) : await sourceAt(unit, source, signed).catch(() => null);
+    source === "organisation" ? await sourceAt(unit, source, company, signed) : await sourceAt(unit, source, company, signed).catch(() => null);
   const sources = (await Promise.all(SOURCES.map(at))).filter((one): one is UnitSourceView => one !== null);
 
   if (sources.length === 0) throw fail(403, wording("org_agents.error.forbidden"));
@@ -140,7 +158,7 @@ export async function unitSupply(event: H3Event, unit: number, company: boolean,
 /** A source closed at the unit, or opened again to follow the link above, and its delegation set. A unit only closes
  * a source: opening one the links above close is theirs. */
 export async function changeSource(unit: number, source: SourceKind, change: { closed?: boolean; delegation?: ChainDelegation }, signed: SignedIn): Promise<void> {
-  const key = SOURCE_KINDS[source];
+  const { key } = SOURCE_KINDS[source];
   const link = `unit:${unit}`;
   const caller = callerOf(signed);
 
@@ -153,7 +171,7 @@ export async function changeSource(unit: number, source: SourceKind, change: { c
 export async function openToCompany(company: number, opened: boolean, signed: SignedIn): Promise<void> {
   if (!signed.administrator) throw fail(403, wording("org_agents.error.forbidden"));
 
-  const key = SOURCE_KINDS.organisation;
+  const { key } = SOURCE_KINDS.organisation;
   const caller = callerOf(signed);
   const entry = await chainEntry(key, "platform", caller);
   const who = `unit:${company}`;

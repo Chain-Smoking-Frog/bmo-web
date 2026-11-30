@@ -20,8 +20,10 @@ export interface UnitSourceView {
   stands: boolean;
   // The unit's own word: closed here, or null where it follows the link above.
   closedHere: boolean;
-  delegation: ChainDelegation;
-  // Whether the reader may change the unit's link now: a head, under no lock above, or the administrator.
+  // What the links below may do with it; null where the reader is handed no entry of the unit's link, the
+  // administrator on a company that has not made him a head.
+  delegation: ChainDelegation | null;
+  // Whether the reader may change the unit's link now: one who writes it, under no lock above.
   writable: boolean;
   // The link whose lock above holds it, where one does, and who that link is.
   lockedBy: string | null;

@@ -64,20 +64,43 @@ async function entryOrNone(key: string, link: string, signed: SignedIn): Promise
   }
 }
 
+// Whether the platform's own rule opens a setting to a company.
+function offeredTo(platform: ChainEntryView, company: number): boolean {
+  return platform.rules.some((rule) => rule.who === `unit:${company}` && rule.value === true);
+}
+
+// A setting as it stands at a link. The administrator on a company that has not made him a head is handed no entry of
+// its link, yet opens a setting the platform opens one company at a time: he reads what stands there up its chain,
+// the company's own word on it and on the links below left to its heads.
 async function settingAt(setting: PersonalAppSetting, at: AgentsLink, company: boolean, signed: SignedIn): Promise<PersonalAppSettingView | null> {
   const { key, fallback, perCompany } = KINDS[setting];
-  const entry = await entryOrNone(key, linkWord(at), signed);
+  const link = linkWord(at);
+  const entry = await entryOrNone(key, link, signed);
+  const opener = perCompany && company && at !== "platform" && signed.administrator;
 
-  if (entry === null) return null;
+  if (entry === null) {
+    if (!opener) return null;
+
+    // A kind the agency has not declared answers the platform's entry none, and leaves its row out.
+    const platform = await entryOrNone(key, "platform", signed);
+
+    if (platform === null) return null;
+
+    const resolved = await resolveChain(key, { unit: at.unit }, link);
+    const lockedBy = resolved.link?.lockedBy ?? null;
+    const own = resolved.layers.find((layer) => layer.link === link)?.value;
+
+    return { setting, own: wordOf(setting, own), stands: wordOf(setting, resolved.value) ?? fallback, delegation: null, writable: false, lockedBy, locker: await unitNamed(lockedBy), offered: offeredTo(platform, at.unit) };
+  }
 
   const resolved = at === "platform" ? null : await resolveChain(key, { unit: at.unit });
   const stands = wordOf(setting, resolved === null ? entry.value : resolved.value) ?? fallback;
   let offered: boolean | null = null;
 
-  if (perCompany && company && at !== "platform" && signed.administrator) {
+  if (opener) {
     const platform = await entryOrNone(key, "platform", signed);
 
-    offered = platform?.rules.some((rule) => rule.who === `unit:${at.unit}` && rule.value === true) ?? false;
+    offered = platform === null ? false : offeredTo(platform, at.unit);
   }
 
   return { setting, own: wordOf(setting, entry.value), stands, delegation: entry.delegation, writable: entry.writable, lockedBy: entry.lockedBy ?? null, locker: await unitNamed(entry.lockedBy), offered };

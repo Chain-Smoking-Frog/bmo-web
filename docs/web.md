@@ -9515,6 +9515,9 @@ through routes of the same set naming the platform in the unit's place, the admi
     the locking unit's name where a lock above holds it, else what following comes to, 위를 따라 허용 or 막음;
   - 네트워크 사용 요청 and 비밀 사용 요청 stay off until the platform opens them for a company, by a rule naming it at the
     platform's link: on a company's row the administrator finds a switch, `이 회사에 {setting} 제공`, before the choice.
+    On a company that has not made him a head, these two rows stand for him all the same, each with that switch and
+    what stands for the company read up its chain, its choice disabled and no select of what the links below may
+    do; the company's other settings are its heads' and are not shown him.
   A reader who writes none of them is shown no group, and a refusal is said under the group, which is read again.
 - **A change is saved as it is made,** the rows read again, and a refusal said under its row, which goes back to what
   stood. It reaches the people under the node at their next relayed call and their next read of the screens.
@@ -9814,8 +9817,11 @@ stands on it.
   제공되지 않음 and its switch stands disabled, and under a lock above both stand disabled with 조직이 정함 · and the
   locking unit's name. A unit only closes it: opening it where the links above close it is theirs. For the
   administrator on a company, a first row, 이 회사에 조직 공급 제공, opens organisation supply to the company or closes it
-  again, a rule naming the company at the platform's link. Each switch and choice is written on the delegation chain
-  as the reader, and the group read again.
+  again, a rule naming the company at the platform's link. On a company that has not made him a head, whose own link
+  the account service does not hand him (`docs/accounts.md`, 「The platform administrators」), that row stands all the
+  same, and beneath it 조직 공급 as it stands for the company, read up its chain, its switch disabled and no select of
+  what the units below may do, since the company's word on that is its heads' alone. Each switch and choice is
+  written on the delegation chain as the reader, and the group read again.
 - **개인 로컬 AI** is whether the people under the unit may add a local AI of their own (the agency's `docs/supply.md`,
   「A person's local AI」), the delegation chain's `supply.personal-local-ai`, which the agency declares, on unless a
   link turns it off: one row in the same group, its switch saying whether it stands open there and closing it at the
