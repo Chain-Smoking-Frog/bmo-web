@@ -2429,7 +2429,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 
 - **Every screen carries the one title bar, with the same buttons in the same places.** It is one component:
   the sidebar button, the screen's name and mark, and at its right end the one set of buttons — the
-  deployment's mark first, then for the administrator the usage figures and the TODO button last. The set stands
+  deployment's mark first, then for the administrator the usage figures, and the TODO button last for every login. The set stands
   at the bar's right end, so words that grow move only what stands before them, and the mark's ticking time moves
   nothing. Nothing but the screen's
   name and mark stands beside the name: no action, no way back and no switch, not even one that concerns that
@@ -9158,8 +9158,9 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   as the account is made ready, at every sign-in and as the person's name is saved, and with the profile whenever it
   moves. Each is written only where it differs, and the label and the title only where the console made them (the
   titles' rule above, a label made from any of the person's names with any profile's name being one the console made).
-- **The picture follows the profile alone:** as the account is made ready, and as the person's own profile, the
-  company's default or a permission reaching them is saved. The persona is no part of the profile: it is the
+- **The picture follows the profile alone:** as the account is made ready, at every sign-in, and as the person's own
+  profile, the company's default or a permission reaching them is saved, so a BMO whose sign-up met its supervisor, its
+  sender number or its company's picture not yet in place takes it at the person's next sign-in. The persona is no part of the profile: it is the
   supervisor's own, set on its pieces, and the console writes none. The picture is the profile's: set from the person's own or the company's, and taken
   away where the deployment's stands, so a picture set on the agent's own page gives way to the profile's at the next
   of those moments.

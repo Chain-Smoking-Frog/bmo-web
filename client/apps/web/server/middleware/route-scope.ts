@@ -10,6 +10,7 @@ import { openedRoute } from "../utils/opened-routes";
 import { sectionAccessOf } from "../utils/section-access";
 import { mayRead, mayWrite } from "#shared/sections";
 
+import type { H3Event } from "h3";
 import type { Sealed } from "../utils/accounts";
 import type { Reader } from "../utils/console-manifests";
 
@@ -68,11 +69,13 @@ export default defineEventHandler(async (event) => {
 
   // A member who does not read the live section reads the TODO board of the items their own supervisors filed, and
   // each of those items, whatever sections they hold (docs/web.md, the TODO panel's section).
-  if (event.method === "GET" && key !== null && /^\/api\/todos(?:\/.*)?$/.test(path)) {
+  if (key !== null && /^\/api\/todos(?:\/.*)?$/.test(path)) {
     const access = await sectionAccessOf(key, { key, role: "member" });
 
     if (!mayRead(access, "live")) {
-      if (!(await ownTodoRead(path, Number(key)))) throw createError({ statusCode: 404, statusMessage: "Not Found" });
+      const own = event.method === "GET" ? await ownTodoRead(path, Number(key)) : await ownTodoWrite(event, path, Number(key));
+
+      if (!own) throw createError({ statusCode: 404, statusMessage: "Not Found" });
 
       event.context.routeScope = "user";
       event.context.todoAccount = Number(key);
@@ -108,8 +111,34 @@ export default defineEventHandler(async (event) => {
 async function ownTodoRead(path: string, reader: number): Promise<boolean> {
   if (/^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes))?$/.test(path)) return true;
 
-  const id = Number(/^\/api\/todos\/(\d+)(?:\/.*)?$/.exec(path)?.[1]);
+  return await itemOfReader(Number(/^\/api\/todos\/(\d+)(?:\/.*)?$/.exec(path)?.[1]), reader);
+}
 
+// The acts a member takes on an item of their own: its approval, its drop, the answer to its question, words added
+// to it and taken back, its hold, its release and its stop. The queue's order, its worker and its model stay the
+// readers' of the live section.
+const MEMBER_TODO_ACTIONS = new Set(["approve", "drop", "resolve", "append", "unappend", "hold", "release", "stop"]);
+
+// Whether a member's TODO write stands on an item of their own: an act of those on it, or its talk and its work order.
+async function ownTodoWrite(event: H3Event, path: string, reader: number): Promise<boolean> {
+  if (event.method !== "POST") return false;
+
+  if (path === "/api/todos") {
+    const body =
+      (await Promise.resolve()
+        .then(async () => await readBody<{ action?: unknown; id?: unknown }>(event))
+        .catch(() => null)) ?? {};
+
+    return typeof body.action === "string" && MEMBER_TODO_ACTIONS.has(body.action) && (await itemOfReader(Number(body.id), reader));
+  }
+
+  const id = Number(/^\/api\/todos\/(\d+)\/(?:talk|work-order)$/.exec(path)?.[1]);
+
+  return await itemOfReader(id, reader);
+}
+
+// Whether an item's `account` label names the reader.
+async function itemOfReader(id: number, reader: number): Promise<boolean> {
   if (!Number.isSafeInteger(id) || id <= 0) return false;
 
   const item = await Promise.resolve()

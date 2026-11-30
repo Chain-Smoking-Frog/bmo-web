@@ -3,7 +3,7 @@ import { joinURL } from "ufo";
 
 import { AccountRefusal, AccountServiceDown, sessionUser, userNode, userOf } from "./account-service";
 import { HeldRefusal } from "./account-security";
-import { followPersonName } from "./account-standing";
+import { standOwnBmo } from "./bmo-profile";
 import { browserAddress, forgetSession } from "./accounts";
 import { settleMachine, standPersonNode } from "./person-node";
 import { sessionWrite, sessionRemembers } from "./session-life";
@@ -136,7 +136,10 @@ export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember:
     }
   }
 
-  void followPersonName(Number(user.id)).catch((error: unknown) => console.error(`account ${user.id}: its BMO could not follow its name: ${String(error)}`));
+  // Every sign-in stands the person's BMO on its profile whole, its picture among them, so a BMO whose sign-up met its
+  // supervisor, its sender number or its company's picture not yet in place takes them now (docs/web.md, 「A person's BMO
+  // profile on the agency and the receiver」).
+  void standOwnBmo(Number(user.id), { profile: true }).catch((error: unknown) => console.error(`account ${user.id}: its BMO could not take its profile: ${String(error)}`));
 
   const fullName = user.fullName === "" ? {} : { fullName: user.fullName };
 

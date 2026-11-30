@@ -588,6 +588,36 @@ const PRESENCE_PEOPLE = ["presence-here", "presence-hidden", "presence-other"] a
 const presence = { frames: "" };
 // Every fixture room stands under a number of its own: the receiver's stand-in answers a room's reads by its number, so
 // two rooms on one number would hand one of them the other's line. The harness refuses to stand where two share one.
+// The number a member's own item stands under: past every item the console's board reads, the account added to it.
+const OWN_ITEM_BASE = 900_000;
+
+// A member's own item as bmo-job holds it, labelled with the account whose supervisor filed it.
+function ownItem(account: number): Record<string, unknown> {
+  return {
+    id: OWN_ITEM_BASE + account,
+    title: `Own item of ${account}`,
+    brief: "A member's own item.",
+    state: "open",
+    queueName: "todo",
+    position: 1,
+    priority: 0,
+    assigneeName: null,
+    requesterName: null,
+    scope: null,
+    labels: { account: String(account) },
+    approvals: [{ kind: "approval", callerName: "chat", at: Date.now() }],
+    mergedInto: null,
+    leaseId: null,
+    hold: null,
+    noticesOff: null,
+    raisedBy: null,
+    rejections: 0,
+    createdAt: Date.now(),
+    changedAt: Date.now(),
+    endedAt: null
+  };
+}
+
 const FIXTURE_ROOMS: Record<string, number> = { OWNER_CHAT, UNREAD_CHAT, RECORD_CHAT, MEDIA_CHAT, STICKER_CHAT, LONE_CHAT, NUMBERED_CHAT, PAST_CHAT, PAGED_CHAT, PRIVATE_CHAT, OVERLAY_CHAT, PRESENCE_CHAT, HIGH_ROOM, SYSTEM_ROOM, INVITE_ROOM, OWN_BMO_CHAT };
 const sharedRooms = Object.entries(FIXTURE_ROOMS).filter(([, id], at, all) => all.findIndex(([, other]) => other === id) !== at);
 
@@ -2201,8 +2231,19 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
     return null;
   },
-  JOB: (path) => {
+  JOB: (path, request) => {
     if (path === "/events") return silentStream();
+    // A member's own item, one for each account a board asks after by its `account` label, read whole by its number
+    // too, so the TODO panel of a member stands on the items their own supervisors filed (docs/web.md, the TODO
+    // panel's section).
+    const label = path === "/items" ? new URL(request.url).searchParams.get("label") : null;
+    const account = /^account=(\d+)$/.exec(label ?? "")?.[1];
+
+    if (account !== undefined) return Response.json({ items: [ownItem(Number(account))], more: false });
+
+    const ownNumber = /^\/items\/(\d+)$/.exec(path)?.[1];
+
+    if (ownNumber !== undefined && Number(ownNumber) > OWN_ITEM_BASE) return Response.json(ownItem(Number(ownNumber) - OWN_ITEM_BASE));
     if (path === "/items" || path === "/questions" || path === "/queues") return Response.json({ items: [], more: false });
     if (path === "/queue/holds") return Response.json({ paused: false });
 
