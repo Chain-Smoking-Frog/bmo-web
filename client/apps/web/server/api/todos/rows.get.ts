@@ -15,5 +15,5 @@ function idsOf(value: unknown): number[] {
 export default defineEventHandler(async (event): Promise<TodoBoardRow[]> => {
   await requireUserSession(event);
 
-  return readBoardRows(idsOf(getQuery(event).ids));
+  return readBoardRows(idsOf(getQuery(event).ids), todoAccountOf(event));
 });

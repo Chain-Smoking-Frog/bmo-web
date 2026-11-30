@@ -13,6 +13,7 @@ export default defineEventHandler(async (event): Promise<TodoBoard> => {
   return readTodoBoard({
     limit: doneLimit(query.done),
     query: searchedFor(query.q),
-    conditions: conditionsOf(query)
+    conditions: conditionsOf(query),
+    account: todoAccountOf(event)
   });
 });

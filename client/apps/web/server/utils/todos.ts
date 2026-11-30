@@ -6,6 +6,7 @@ import { NO_CONDITIONS, NO_ROOM, todoSearchFields, unfinishedState } from "../..
 import { agency, agencyCall, isJobUnderWay } from "./agency";
 import { job, jobCall, ownersWaitingQuestions } from "./job";
 import { namedLabel } from "./todo-assignment";
+import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
 import type { Note, Item, Report, Queue } from "bmo-job-client";
 import type { DeployHold, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding } from "#shared/types";
@@ -785,13 +786,14 @@ async function boardRows(
  * Some of the board's lines, each as the board reads it and with the list it stands in, for a word naming the items
  * it moved (docs/web.md, the TODO panel's section). A number with no item behind it is left out.
  */
-export async function readBoardRows(ids: readonly number[]): Promise<TodoBoardRow[]> {
+export async function readBoardRows(ids: readonly number[], account: number | null = null): Promise<TodoBoardRow[]> {
   if (ids.length === 0) return [];
 
-  const [page, live] = await Promise.all([
+  const [read, live] = await Promise.all([
     jobCall(job().GET("/items", { params: { query: { ids: [...new Set(ids)].sort((one, other) => one - other).join(","), limit: 500 } } })),
     liveStates()
   ]);
+  const page = account === null ? read : { ...read, items: read.items.filter((item) => itemOfAccount(item.labels, account)) };
   const [all, raised] = await Promise.all([mergesAmong(page.items), readRaisedLines()]);
   const reported = page.items.filter((item) => listOf(item, all) === "done" || listOf(item, all) === "held");
   const rows = await boardRows(page.items, reported, live, all, raised);
@@ -809,12 +811,20 @@ export async function readBoardRows(ids: readonly number[]): Promise<TodoBoardRo
  * beyond the page in hand is not read at all.
  */
 export async function readTodoBoard(
-  input: { limit?: number; query?: string | null; conditions?: TodoConditions } = {}
+  input: { limit?: number; query?: string | null; conditions?: TodoConditions; account?: number | null } = {}
 ): Promise<TodoBoard> {
   const limit = input.limit ?? DONE_PAGE_SIZE;
   const query = input.query ?? null;
   const conditions = input.conditions ?? NO_CONDITIONS;
-  const [items, queues, live, awaiting] = await Promise.all([allItems(), readQueues(), liveStates(), awaitingItems(conditions)]);
+  const account = input.account ?? null;
+  // A member's board holds the items their own supervisors filed alone (docs/web.md, the TODO panel's section).
+  const [read, queues, live, awaiting] = await Promise.all([
+    account === null ? allItems() : allItems({ label: `${ACCOUNT_LABEL}=${account}` }),
+    readQueues(),
+    liveStates(),
+    awaitingItems(conditions)
+  ]);
+  const items = account === null ? read : read.filter((item) => itemOfAccount(item.labels, account));
   const all = byNumber(items);
   // Every item is in hand, so the lines raised from notes are found among them.
   const raised = raisedLinesAmong(items);

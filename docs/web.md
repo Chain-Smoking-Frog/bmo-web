@@ -6907,6 +6907,11 @@ Four bounds keep it from growing forever.
   the reader closed is remembered for the page's life: arriving at an address naming it by going back opens
   nothing and takes the item off that address, and the back gesture goes on to close the drawer and then to leave
   the page. A link or a notification naming the same item again opens it again.
+- **Every login reads a TODO panel.** The administrator and a member who reads the live section read the whole
+  board; any other member, in the member's own shell, reads the items their own supervisors filed alone, the ones
+  agency labels `account` with their account (agency's `docs/api.md`, 「agent filings」), each such item whole and
+  no other: the board, its lines and its items narrowed to them by the console's server, no turn in the testbed's
+  queue and no other item's notes. What they may do on an item stays what their sections open.
 - After login, the same TODO panel stands on the right of every page. Being in the common layout, moving pages keeps
   the open item, search and scroll state. On a narrow screen it becomes a drawer opened by each page's top-bar
   「TODO 열기」 button. The drawer stands right after the app rather than at the page's end, so a menu or a dialog

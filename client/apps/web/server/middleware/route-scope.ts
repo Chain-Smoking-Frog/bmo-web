@@ -1,6 +1,8 @@
 import { withoutBase } from "ufo";
 
 import { agency, agencyCall } from "../utils/agency";
+import { job, jobCall } from "../utils/job";
+import { itemOfAccount } from "../utils/todo-reach";
 import { readSupervisors, supervisorOwner } from "../utils/axes";
 import { signedInOf } from "../utils/accounts";
 import { attachedService, readerMay } from "../utils/console-manifests";
@@ -64,6 +66,21 @@ export default defineEventHandler(async (event) => {
     return;
   }
 
+  // A member who does not read the live section reads the TODO board of the items their own supervisors filed, and
+  // each of those items, whatever sections they hold (docs/web.md, the TODO panel's section).
+  if (event.method === "GET" && key !== null && /^\/api\/todos(?:\/.*)?$/.test(path)) {
+    const access = await sectionAccessOf(key, { key, role: "member" });
+
+    if (!mayRead(access, "live")) {
+      if (!(await ownTodoRead(path, Number(key)))) throw createError({ statusCode: 404, statusMessage: "Not Found" });
+
+      event.context.routeScope = "user";
+      event.context.todoAccount = Number(key);
+
+      return;
+    }
+  }
+
   const opened = openedRoute(event.method, path);
 
   if (opened === null || opened.administrator === true) {
@@ -85,6 +102,22 @@ export default defineEventHandler(async (event) => {
 
   event.context.routeScope = opened.scope;
 });
+
+// Whether a member's TODO read stands on their own items: the board and its lines, narrowed by their routes, and an item
+// whose `account` label names the reader, with what it holds.
+async function ownTodoRead(path: string, reader: number): Promise<boolean> {
+  if (/^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes))?$/.test(path)) return true;
+
+  const id = Number(/^\/api\/todos\/(\d+)(?:\/.*)?$/.exec(path)?.[1]);
+
+  if (!Number.isSafeInteger(id) || id <= 0) return false;
+
+  const item = await Promise.resolve()
+    .then(async () => await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: id } } })))
+    .catch(() => null);
+
+  return item !== null && itemOfAccount(item.labels, reader);
+}
 
 // Whether a path reads the log or the turns of a supervisor whose owner account is the reader.
 async function ownAgentRead(path: string, reader: number): Promise<boolean> {

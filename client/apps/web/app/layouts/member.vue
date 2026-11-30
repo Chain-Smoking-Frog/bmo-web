@@ -63,9 +63,29 @@
       </template>
     </UDashboardSidebar>
 
-    <BundleScreenFrame>
-      <slot />
-    </BundleScreenFrame>
+    <!-- The page beside the TODO panel of the reader's own items, as the full console stands it (docs/web.md, the TODO
+         panel's section): the panel's own leading edge is the boundary, and on a narrow screen it is the drawer. -->
+    <div class="flex min-h-0 min-w-0 flex-1">
+      <BundleScreenFrame>
+        <slot />
+      </BundleScreenFrame>
+      <TodoPanel place="aside" />
+    </div>
+
+    <UDrawer
+      v-model:open="todoOpen"
+      portal="#teleports"
+      direction="right"
+      title="TODO"
+      :description="$t('screens.label.todo_description')"
+      :handle="false"
+      :handle-only="true"
+      :ui="{ content: 'flex-col w-4/5 max-w-sm xl:hidden' }"
+    >
+      <template #content>
+        <TodoPanel place="drawer" @close="todoOpen = false" />
+      </template>
+    </UDrawer>
 
     <RoomOpenDialog v-model:open="roomOpening" @added="roomOpened" />
 
@@ -108,6 +128,8 @@ import type { RoomAdded } from "#shared/types";
 // frames the screen as the administrator's shell does, so a member's page stands the same way.
 // Where the title bar's one set of buttons stands: the standing screen's bar.
 const titleBarTarget = useTitleBarTarget();
+// The TODO drawer of the reader's own items on a narrow screen, opened by each page's top-bar button.
+const todoOpen = useState<boolean>("todo-open", () => false);
 
 const shell = SCREEN_FRAME;
 

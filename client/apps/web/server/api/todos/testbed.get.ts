@@ -7,5 +7,8 @@ import type { ItemTestbedTurn } from "#shared/types";
 export default defineEventHandler(async (event): Promise<{ items: ItemTestbedTurn[] }> => {
   await requireUserSession(event);
 
+  // A member's board carries no turn in the testbed's queue (docs/web.md, the TODO panel's section).
+  if (todoAccountOf(event) !== null) return { items: [] };
+
   return { items: await readItemTestbedTurns() };
 });

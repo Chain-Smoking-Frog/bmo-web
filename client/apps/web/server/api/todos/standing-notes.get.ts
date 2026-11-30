@@ -6,5 +6,8 @@ import type { StandingNote } from "#shared/types";
 export default defineEventHandler(async (event): Promise<StandingNote[]> => {
   await requireUserSession(event);
 
+  // A member's board carries no other item's notes (docs/web.md, the TODO panel's section).
+  if (todoAccountOf(event) !== null) return [];
+
   return readStandingNotes();
 });
