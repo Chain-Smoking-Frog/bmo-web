@@ -762,11 +762,10 @@ async fn who_writes_which_link_and_a_lock_withholds_every_link_below_it_from_eve
   assert_eq!((status, said["delegation"].clone()), (StatusCode::OK, json!("allow")));
 }
 
-// "A platform administrator writes a unit's link as anyone does" (docs/accounts.md, 「Who changes a link」): he
-// writes his own link, and no unit's or other person's, nor reads or clears their entries, until a
-// unit's company makes him a head of it; then he writes that unit's link and its people's, and still no other.
+// "A platform administrator every link" (docs/accounts.md, 「Who changes a link」): he writes, reads and clears his
+// own link, every unit's and every other person's, heading none of them.
 #[tokio::test]
-async fn the_administrator_writes_a_unit_s_link_only_where_he_heads_it() {
+async fn the_administrator_writes_every_unit_s_and_person_s_link_without_heading_it() {
   let tree = tree().await;
   let admin = tree.admin;
   let (status, said) = tree
@@ -786,32 +785,17 @@ async fn the_administrator_writes_a_unit_s_link_only_where_he_heads_it() {
     StatusCode::OK
   );
   for link in [&company, &centre, &theirs] {
-    assert_eq!(tree.value("test.head", link, json!("x"), admin).await, StatusCode::FORBIDDEN, "{link}");
-    assert_eq!(
-      tree.ask(Method::GET, &entry(link), None, admin).await.0,
-      StatusCode::FORBIDDEN,
-      "{link}"
-    );
+    assert_eq!(tree.value("test.head", link, json!("x"), admin).await, StatusCode::OK, "{link}");
+
+    let (status, said) = tree.ask(Method::GET, &entry(link), None, admin).await;
+
+    assert_eq!((status, said["writable"].clone()), (StatusCode::OK, json!(true)), "{link}: {said}");
     assert_eq!(
       tree.ask(Method::DELETE, &entry(link), None, admin).await.0,
-      StatusCode::FORBIDDEN,
+      StatusCode::NO_CONTENT,
       "{link}"
     );
   }
-
-  tree.head(tree.centre, admin).await;
-
-  let (status, said) = tree
-    .ask(
-      Method::PUT,
-      &format!("{}/value", entry(&centre)),
-      Some(json!({ "value": "centre" })),
-      admin,
-    )
-    .await;
-  assert_eq!((status, said["writable"].clone()), (StatusCode::OK, json!(true)), "{said}");
-  assert_eq!(tree.value("test.head", &theirs, json!("theirs"), admin).await, StatusCode::OK);
-  assert_eq!(tree.value("test.head", &company, json!("x"), admin).await, StatusCode::FORBIDDEN);
 }
 
 // "Where a kind `personRaises`, a person's own link raises the value and never lowers it" (docs/accounts.md,

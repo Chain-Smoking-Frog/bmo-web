@@ -301,6 +301,12 @@ export function supervisorChangeOf(body: unknown): Schemas["SupervisorChange"] |
   // A name tag emptied goes back to the default.
   if ("nameTag" in held) change.nameTag = typeof held.nameTag === "string" && held.nameTag.trim() !== "" ? held.nameTag.trim() : null;
   if ("repository" in held) change.repository = text(held.repository);
+  // The call names sent whole, the agency judging each.
+  if ("aliases" in held) {
+    if (held.aliases !== null && !(Array.isArray(held.aliases) && held.aliases.every((one) => typeof one === "string"))) return null;
+
+    change.aliases = held.aliases === null ? null : (held.aliases as string[]);
+  }
   if ("warming" in held) {
     const warming: Record<string, boolean> = {};
 

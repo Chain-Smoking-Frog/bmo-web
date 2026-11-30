@@ -163,15 +163,15 @@ section states what each does.
   (「The account command」), so a deployment may hold several. That one relation is the whole of the standing:
   each of them passes every section, keeps the deployment's secret kinds, reads every contact detail and holds the
   platform's secret space, and the organisation's reads count them a head of every unit of their own company, the
-  company their home unit stands in. The unit check, a unit's links on the delegation chain, a unit's secret space,
-  a unit's groups and a room's entry check are not among them (below, 「A room's callers」). Every route that answers
+  company their home unit stands in, and they write every link of the delegation chain, a unit's secret space with
+  it (「Who changes a link」). The unit check, a unit's groups and a room's entry check are not among them (below,
+  「A room's callers」). Every route that answers
   `administrator` of a user reads it,
   `GET /users` and `GET /users/{user}` among them. The relation taken away, the user is an administrator no more
   at the next call that asks.
-- **The standing gives no right to a unit's settings or secrets.** A platform administrator writes a unit's link
-  on the delegation chain, and reaches a unit's secret space, only where the unit's company named them: they head
-  the unit as anyone does, by sumida's `manage` on it (「Who changes a link」, 「The secret store」). Their own
-  account, the platform's link and the platform's secret space stay theirs.
+- **The standing reaches every unit's settings and secrets.** A platform administrator writes every unit's and
+  every person's link on the delegation chain, and so holds every unit's secret space, whether or not they head the
+  unit (「Who changes a link」, 「The secret store」); a lock above a link withholds it from them as from anyone.
 - **The standing gives no right to another company's organisation.** The organisation's reads — a company's
   catalogues, a person's posts, a unit's org memory and its writers, the units whose org memory a reader writes, a
   unit's line, everything under a unit and an acting appointment — reach a company other than a platform
@@ -1218,8 +1218,8 @@ section states what each does.
     the unit locks that kind. A lock above the unit on `secret.kinds` withholds the unit's space from its heads as it
     withholds the link, the same head rule the delegation chain holds every link to, until the lock is taken off; the
     keys standing in the space stay as they are, listed, written and emptied by nobody meanwhile. A platform
-    administrator holds it only where they head the unit so; `units` is no secret's name in `env/` either. It keeps the
-    keys the unit
+    administrator holds every unit's, as they write every link; `units` is no secret's name in `env/` either. It keeps
+    the keys the unit
     registers as its own supply (agency's `docs/supply.md`, 「Organisation supply」), read by agency where a run of a
     person of the unit's path goes out on it. `GET /units/{unit}/secrets`, `PUT` and `DELETE
     /units/{unit}/secrets/{name}` list, write and empty it as a person's routes do theirs, for its holders alone.
@@ -1425,12 +1425,10 @@ What stands for a person, or for a unit, is read up its chain, the subject's own
   A write below a lock is refused 409 `locked`, naming the link holding it, whoever makes it, a platform
   administrator included; the lock is lifted where it was set. A link that is not one of the kind's `levels` is
   refused 400 `bad-link`.
-- **Who writes a link:** the platform's, a platform administrator; a unit's, whoever holds the kind's
-  `unitPermission` on the unit; a person's, as the kind's `personWriter` says, `heads` being whoever holds the
-  `unitPermission` on the person's home unit. Anyone else is refused 403 `forbidden`.
-- **A platform administrator writes a unit's link as anyone does:** where they hold the kind's `unitPermission` on
-  the unit, which they hold once the unit's company makes them a head of it. Their standing writes the platform's
-  link, and no unit's and no other person's.
+- **Who writes a link:** a platform administrator every link, the platform's, every unit's and every person's; a
+  unit's, besides, whoever holds the kind's `unitPermission` on the unit; a person's, as the kind's `personWriter`
+  says, `heads` being whoever holds the `unitPermission` on the person's home unit. Anyone else is refused 403
+  `forbidden`.
 - **Whether a reader may change a link now is one rule:** they write it, no link above it holds a lock, and it is
   one of the kind's levels. The entry answers it as `writable`, and a unit's secret space is held by it
   (「The secret store」).

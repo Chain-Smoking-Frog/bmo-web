@@ -716,11 +716,10 @@ async fn a_unit_s_space_is_its_heads_and_refused_to_a_member_of_its_company() {
   assert_eq!(asked(&app, Method::DELETE, &named, None, Some(head)).await.0, StatusCode::NO_CONTENT);
 }
 
-// "A platform administrator holds it only where they head the unit so" (docs/accounts.md, 「The secret store」):
-// another company's unit answers him as if it did not stand on every route, and nothing in it moves, until the
-// company makes him a head of it.
+// "A platform administrator holds every unit's" (docs/accounts.md, 「The secret store」): another company's unit's
+// space is listed, written and emptied by him, heading none of it.
 #[tokio::test]
-async fn the_administrator_reaches_another_company_s_unit_space_only_as_its_head() {
+async fn the_administrator_reaches_another_company_s_unit_space_without_heading_it() {
   let (_root, env) = folder();
   let (scratch, app, boss, _) = app(&env).await;
   let (_, team, head) = company(&scratch, "b").await;
@@ -733,18 +732,6 @@ async fn the_administrator_reaches_another_company_s_unit_space_only_as_its_head
     asked(&app, Method::PUT, &named, ask(VALUE, false), Some(head)).await.0,
     StatusCode::CREATED
   );
-
-  for (method, body) in [(Method::GET, None), (Method::PUT, ask(OTHER_VALUE, true)), (Method::DELETE, None)]
-  {
-    let path = if method == Method::GET { &listed } else { &named };
-    let (status, said) = asked(&app, method.clone(), path, body, Some(boss)).await;
-
-    assert_eq!(status, StatusCode::NOT_FOUND, "{method}: {said}");
-    assert!(!said.contains("team.key"), "{method}: {said}");
-  }
-  assert_eq!(fs::read_to_string(&kept).unwrap(), VALUE);
-
-  bmo_web_server::units::grant_head(scratch.db(), team, boss, None).await.unwrap();
 
   let (status, said) = asked(&app, Method::GET, &listed, None, Some(boss)).await;
 

@@ -86,11 +86,18 @@
         </SettingsInputCell>
       </template>
 
+      <!-- Its call names, typed as one line with commas between them, sent whole. -->
       <template #call-names-cell="{ row }">
-        <span :class="CELL_TEXT" class="w-full text-sm">
-          <span v-if="callNamesOf(row.original) === ''" class="text-muted">—</span>
-          <span v-else class="truncate text-highlighted">{{ callNamesOf(row.original) }}</span>
-        </span>
+        <SettingsInputCell
+          kind="text"
+          :value="callNamesOf(row.original)"
+          :label="$t('agents.aria.call_names_of', { name: row.original.label })"
+          :disabled="props.readonly"
+          :save="(value: string) => saved(change(row.original.name, { aliases: namesIn(value) }))"
+        >
+          <span v-if="callNamesOf(row.original) === ''" class="text-sm text-muted">—</span>
+          <span v-else class="truncate text-sm text-highlighted" data-supervisor-call-names>{{ callNamesOf(row.original) }}</span>
+        </SettingsInputCell>
       </template>
 
       <template #rooms-cell="{ row }">
@@ -304,7 +311,15 @@ function roomsOf(supervisor: SupervisorView): string[] {
 }
 
 /** One change of a supervisor sent; the table stands as the agency answered it, or the refusal with its field. */
-async function change(name: string, body: { road?: RoadView; foldRatio?: number; warming?: Record<string, boolean> }): Promise<{ field: string | null; text: string } | null> {
+// The names a typed line holds, split at its commas.
+function namesIn(line: string): string[] {
+  return line
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name !== "");
+}
+
+async function change(name: string, body: { road?: RoadView; foldRatio?: number; warming?: Record<string, boolean>; aliases?: string[] }): Promise<{ field: string | null; text: string } | null> {
   try {
     const answered = await $fetch<SupervisorView>(`/api/supervisors/${encodeURIComponent(name)}`, { method: "PATCH", body });
 

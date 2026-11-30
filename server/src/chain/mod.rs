@@ -1107,8 +1107,13 @@ pub async fn writes<C: ConnectionTrait>(
   kind: &ChainKind,
   link: Link,
 ) -> Result<bool, Refusal> {
+  // A platform administrator writes every link (docs/accounts.md, 「Who changes a link」).
+  if reader.administrator {
+    return Ok(true);
+  }
+
   match link {
-    Link::Platform => Ok(reader.administrator),
+    Link::Platform => Ok(false),
     Link::Unit(unit) => holds(db, reader, kind, unit).await,
     Link::Person(user) => {
       let own = reader.user == user;

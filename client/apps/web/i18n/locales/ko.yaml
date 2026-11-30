@@ -3063,6 +3063,7 @@ agents:
     stage_add: 단계 추가
     stage_to_default: 기본 내용으로 되돌리기
   aria:
+    call_names_of: "{name} 부르는 이름"
     road_remove: "{road} 경로 빼기"
     road_account: "{road} 경로의 계정"
     heal_of: "{name} 강등 복원"

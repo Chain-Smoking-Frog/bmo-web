@@ -3066,6 +3066,7 @@ agents:
     stage_add: ステージを追加
     stage_to_default: デフォルトの内容に戻す
   aria:
+    call_names_of: "{name}の呼び名"
     road_remove: "{road} の経路を外す"
     road_account: "{road} の経路のアカウント"
     heal_of: "{name} の降格を解除"

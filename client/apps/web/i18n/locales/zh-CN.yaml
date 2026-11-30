@@ -3066,6 +3066,7 @@ agents:
     stage_add: 添加阶段
     stage_to_default: 恢复默认内容
   aria:
+    call_names_of: "{name} 的称呼"
     road_remove: "移除路径 {road}"
     road_account: "路径 {road} 的账号"
     heal_of: "解除 {name} 的降级"

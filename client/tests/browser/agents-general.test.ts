@@ -186,6 +186,14 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await route.fulfill({ json: answer });
       });
 
+      // Rows enough to run past the box at every size, so the box the page scrolls in has something to scroll.
+      await context.route(/\/api\/repositories$/, async (route) => {
+        const answer = await (await route.fetch()).json();
+        const more = Array.from({ length: 12 }, (_, index) => ({ ...answer[0], name: `repo-more-${index}` }));
+
+        await route.fulfill({ json: [...answer, ...more] });
+      });
+
       try {
         const page = await context.newPage();
 

@@ -3048,6 +3048,7 @@ agents:
     stage_add: Add stage
     stage_to_default: Reset to default text
   aria:
+    call_names_of: "Call names of {name}"
     road_remove: "Remove road {road}"
     road_account: "Account of road {road}"
     heal_of: "Restore {name} from demotion"

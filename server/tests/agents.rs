@@ -129,7 +129,7 @@ async fn tree() -> Tree {
   let centre = unit(&app, admin, "centre-a", Some(company)).await;
   let team = unit(&app, admin, "team-a", Some(centre)).await;
   let other = unit(&app, admin, "company-b", None).await;
-  // The platform administrator reaches a unit's settings only where he heads it, as he heads company-a.
+  // The platform administrator heads company-a, as a company may name him.
   let (status, said) =
     asked(&app, Method::PUT, &format!("/units/{company}/heads/{}", admin.0), None, admin).await;
 
