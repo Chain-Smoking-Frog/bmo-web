@@ -7143,6 +7143,13 @@ Four bounds keep it from growing forever.
     offers **원문 보기** at the same right end, which puts the original back. The line's one button stands at its
     right end in every state, so neither its words changing nor a press moves it. The reading is never set under the
     original, and a text in the reader's language carries no line.
+    - **An item's title is read in the reader's language too.** A job files a row it raises in the language a worker
+      writes in, English, so the TODO panel's row, the opened item's head and each merged item the head lists stand
+      the title in the reader's language where the browser reads on opening, as a 내 앱 name does: the reading takes
+      the original's place once it comes, and the title stands as written until then, where no reading came, and
+      where the browser does not read on opening. A row has no room for the line, so the original is reached by
+      opening the item: its head carries the line over the title, and 원문 보기 there puts the title as filed back. A
+      search finds an item by its title as it was filed.
     - **The reader's language** is the one they read the console in, of its four (「Wording and the language pack」):
       Korean, English, Japanese or Simplified Chinese, asked of the translator by `ko`, `en`, `ja` or `zh-CN`. A
       text takes a reading where it is not already in it: for a Korean or an English reader by its Hangul against

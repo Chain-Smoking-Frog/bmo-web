@@ -459,7 +459,9 @@ describe("the detail of a row", () => {
 
   test("carries the row in its head and a way out of it", () => {
     expect(detailTemplate).toContain("#{{ openedItem?.id }}");
-    expect(detailTemplate).toContain("{{ openedItem?.title }}");
+    // The title stands as its reading in the reader's language where one is read, under the line that puts it back.
+    expect(detailTemplate).toContain(`<TranslatedText :text="openedItem?.title ?? ''">`);
+    expect(detailTemplate).toContain("data-item-title>{{ text }}</h2>");
     // The way out goes through the dialog's close guard, which asks while the raising form holds anything.
     expect(tagOf(`:aria-label="$t('common.action.close')"`, detailTemplate)).toContain("@click=\"void closeGuard.leave()\"");
   });

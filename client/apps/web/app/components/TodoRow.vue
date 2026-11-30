@@ -22,7 +22,7 @@
   >
     <span class="flex min-w-0 flex-1" :class="narrow ? 'flex-col' : 'items-start gap-2'">
       <SearchText class="shrink-0 text-sm text-muted tabular-nums" :text="`#${item.id}`" :query="query" />
-      <SearchText class="min-w-0 flex-1 text-sm text-highlighted [overflow-wrap:anywhere]" :text="item.title" :query="query" />
+      <SearchText class="min-w-0 flex-1 text-sm text-highlighted [overflow-wrap:anywhere]" :text="title" :query="query" />
     </span>
     <UIcon name="i-material-symbols-chevron-right" class="mt-0.5 size-4 shrink-0 text-muted" />
   </button>
@@ -170,6 +170,7 @@
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { countText } from "~/domain/numbers";
+import { useOpenedReadings } from "~/domain/text-reading";
 import { ITEM_DEPLOY_COLOURS, itemWayLiveLabel } from "~/domain/deploy";
 import {
   canResolve,
@@ -197,7 +198,7 @@ import type { ItemWayLive } from "~/domain/deploy";
 import type { RowHandle } from "~/domain/row-drag";
 import type { SearchMatch } from "bmo-ui/shared/search";
 
-defineProps<{
+const props = defineProps<{
   item: TodoItem;
   // The phrase the list was found with, which the row's marks are drawn from.
   query: string;
@@ -224,4 +225,9 @@ const emit = defineEmits<{
   // The item opened at the card its question waiting on the owner is answered on.
   question: [id: number];
 }>();
+
+// The title a job filed in a worker's language, read in the reader's own where the browser reads on opening, and
+// standing as filed until then and otherwise (docs/web.md, 「The original, and its translation in its place」).
+const titleReadings = useOpenedReadings(() => [props.item.title]);
+const title = computed(() => titleReadings.value.get(props.item.title) ?? props.item.title);
 </script>

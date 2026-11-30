@@ -39,10 +39,16 @@
             </UTooltip>
           </div>
 
-          <div class="flex min-w-0 items-baseline gap-2">
-            <span class="shrink-0 text-sm tabular-nums text-muted">#{{ openedItem?.id }}</span>
-            <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted" data-item-title>{{ openedItem?.title }}</h2>
-          </div>
+          <!-- The title a job filed in a worker's language is read in the reader's own, its line over the number and the
+               title putting the title as filed back (docs/web.md, 「The original, and its translation in its place」). -->
+          <TranslatedText :text="openedItem?.title ?? ''">
+            <template #default="{ text }">
+              <div class="flex min-w-0 items-baseline gap-2">
+                <span class="shrink-0 text-sm tabular-nums text-muted">#{{ openedItem?.id }}</span>
+                <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted" data-item-title>{{ text }}</h2>
+              </div>
+            </template>
+          </TranslatedText>
 
           <div v-if="openedItem !== null" class="flex flex-wrap items-center gap-2 text-sm" data-item-state>
             <!-- A running item's state is pressed for its job's log, as the line's job log entry is (docs/web.md, the TODO
@@ -328,7 +334,7 @@
                           :label="`#${openedItem.mergedInto}`"
                           @click="openLinked(openedItem.mergedInto)"
                         />
-                        <span class="min-w-0 flex-1 break-words text-highlighted">{{ openedItem.mergedIntoTitle }}</span>
+                        <span class="min-w-0 flex-1 break-words text-highlighted">{{ titleRead(openedItem.mergedIntoTitle) }}</span>
                       </p>
                       <p class="mt-1 text-sm text-muted">{{ mergedLine($t, openedItem, formatStamp) }}</p>
                     </template>
@@ -337,7 +343,7 @@
                       <li v-for="one in openedItem.mergedFrom" :key="one.id" class="flex min-w-0 flex-col gap-1 text-sm">
                         <p class="flex min-w-0 items-start gap-2">
                           <UButton size="sm" variant="link" class="shrink-0 p-0 tabular-nums" :label="`#${one.id}`" @click="openLinked(one.id)" />
-                          <span class="min-w-0 flex-1 break-words text-highlighted">{{ one.title }}</span>
+                          <span class="min-w-0 flex-1 break-words text-highlighted">{{ titleRead(one.title) }}</span>
                         </p>
                         <div class="flex">
                           <UBadge :color="one.done ? 'success' : 'neutral'" variant="subtle" size="sm">{{ one.done ? $t("todo.title.section_done") : $t("todo.title.section_merged") }}</UBadge>
@@ -922,6 +928,7 @@ import {
   unfinishedLabel
 } from "~/domain/todos";
 import { usePolling } from "~/domain/polling";
+import { useOpenedReadings } from "~/domain/text-reading";
 import type { ItemAssignment } from "~/domain/item-assignment";
 import type { ApprovalCell, TodoActFields } from "~/domain/todos";
 
@@ -1036,6 +1043,18 @@ const narrow = useNarrow();
 // it takes half a second to slide away, and a dialog that emptied itself the moment it was
 // dismissed would slide away as a blank frame.
 const openedItem = useHeldWhileClosing(() => props.item);
+// The titles of the items this one was merged with, each read in the reader's language where the browser reads on
+// opening, as the item's own title is, and standing as filed otherwise.
+const mergedTitles = useOpenedReadings(() =>
+  openedItem.value === null
+    ? []
+    : [openedItem.value.mergedIntoTitle, ...openedItem.value.mergedFrom.map((one) => one.title)].filter((title): title is string => title !== null)
+);
+
+function titleRead(title: string | null): string | null {
+  return title === null ? null : (mergedTitles.value.get(title) ?? title);
+}
+
 const openedStop = computed(() => (openedItem.value === null ? null : stopDetail(t, openedItem.value)));
 
 // What the jobs that carried the item say of it — how many ran it and for how long, its latest job's line, the road
