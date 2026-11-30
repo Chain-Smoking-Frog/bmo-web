@@ -2528,10 +2528,33 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
       return Response.json({ room: id, leaders: [], units: [] });
     }
+    // Nor has any account been let into one in the console, so the account service's let-in check reads no members; the
+    // invite room keeps its own members, which its own stand-in answers below.
+    const membered = /^\/rooms\/(-?\d+)\/accounts$/.exec(path);
+
+    if (membered !== null && request.method === "GET" && Number(membered[1]) !== INVITE_ROOM) {
+      const id = Number(membered[1]);
+
+      if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
+
+      return Response.json({ accounts: [] });
+    }
+    // A listed room's registration, as the room's supervisors read it: kept as a record alone, read by no chat service in
+    // the owner's account, and naming no answerer of its own.
+    const registered = /^\/rooms\/(-?\d+)\/registration$/.exec(path);
+
+    if (registered !== null && request.method === "GET" && Number(registered[1]) !== INVITE_ROOM) {
+      const id = Number(registered[1]);
+
+      if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
+
+      return Response.json({ room: id, mode: "record-only", providers: ["record"], chosen: true, answerers: [], readOnly: false, readOnlyBy: [] });
+    }
     // The rooms each account reads by its console memberships: the private room for its account alone, none for any
     // other, so the fixture administrators read the rooms on the listen list as the deployment's (docs/web.md,
-    // 「Access」); and the two rooms read back to their oldest line, which stand on no listen list, for every account,
-    // since an administrator reads no room that is neither his own nor the deployment's.
+    // 「Access」); and the two rooms read back to their oldest line and the room of system lines, which stand on no
+    // listen list, for every account, since an administrator reads no room that is neither his own nor the
+    // deployment's.
     const member = /^\/accounts\/(\d+)\/rooms$/.exec(path);
 
     if (member !== null) {
@@ -2550,7 +2573,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
                   : []),
           ...inviteRoomsOf(account),
           PAST_CHAT,
-          PAGED_CHAT
+          PAGED_CHAT,
+          SYSTEM_ROOM
         ]
       });
     }

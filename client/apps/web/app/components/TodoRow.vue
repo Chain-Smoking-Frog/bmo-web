@@ -31,7 +31,7 @@
        are a moving list of their own, so one that comes unfolds its height under the title and one that goes
        folds it, each holding the space above it as its own top padding so that space folds with it (docs/web.md,
        「Motion」). -->
-  <MovingList tag="div" class="flex flex-col" data-item-lines>
+  <MovingList tag="div" filling="unfolds" class="flex flex-col" data-item-lines>
     <!-- A long wait the running job marked for itself, which reads the panel's clock on its own. -->
     <TodoWaitLine v-if="item.waiting !== null" key="waiting" :item="item" :query="query" />
 

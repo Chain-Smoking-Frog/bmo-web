@@ -14,13 +14,14 @@ import type { RoomMembersView } from "../../apps/web/shared/types";
 // tests/support/browser-console.ts tells three people online in a room the reader does not stand in, one of the
 // reader's company, one of it who turned their presence off, and one of another company, and the real stream hands the
 // reader their presence by account. The person's page, the room's members sheet and the let-in picker draw the first
-// alone. The members are served through the page's own route, since the harness's receiver serves none; the people,
+// alone, the picker and the directory not reaching the person of another company at all. The members are served through the page's own route, since the harness's receiver serves none; the people,
 // the stream and the presence are the console's own. The suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "people-presence", password: "fixture-password-3293" };
 const RECORD_CHAT = -9_000_000_000_099;
 const NAMES = { here: "presence-here", hidden: "presence-hidden", other: "presence-other" } as const;
+const OTHER = { name: "presence-other", password: "fixture-password-3292" };
 
 type Who = keyof typeof NAMES;
 
@@ -36,8 +37,16 @@ beforeAll(async () => {
   expect(login.ok).toBe(true);
   cookie = login.headers.get("set-cookie")!.split(";")[0]!;
 
+  // The directory reaches the reader's own organisation alone, so the person of another company is found by their own
+  // search of themselves.
+  const otherLogin = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(OTHER) });
+
+  expect(otherLogin.ok).toBe(true);
+
+  const asked: Record<Who, string> = { here: cookie, hidden: cookie, other: otherLogin.headers.get("set-cookie")!.split(";")[0]! };
+
   for (const who of Object.keys(NAMES) as Who[]) {
-    const found = (await (await fetch(`${origin}/api/people/search?q=${NAMES[who]}`, { headers: { cookie } })).json()) as PersonView[];
+    const found = (await (await fetch(`${origin}/api/people/search?q=${NAMES[who]}`, { headers: { cookie: asked[who] } })).json()) as PersonView[];
 
     ids[who] = found.find((person) => person.name === NAMES[who])!.user;
   }
@@ -110,8 +119,9 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
       await badge.waitFor({ timeout: 30_000 });
       expect((await badge.textContent())?.trim()).toBe(wording("room.label.presence_online"));
 
-      // Moved to within the same tab, so the stream that handed the first person's presence stands.
-      for (const who of ["hidden", "other"] as const) {
+      // Moved to within the same tab, so the stream that handed the first person's presence stands. The person of another
+      // company is no page the directory opens to this reader, so the one who hid their presence is the one moved to.
+      for (const who of ["hidden"] as const) {
         await page.evaluate((to) => {
           const root: (Element & { __vue_app__?: { config: { globalProperties: { $router: { push: (to: string) => Promise<unknown> } } } } }) | null = document.querySelector("#__nuxt");
 
@@ -160,15 +170,14 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
       await page.getByRole("dialog", { name: wording("members.title.let_in") }).waitFor({ timeout: 10_000 });
       await page.getByLabel(wording("members.label.choice")).first().click();
       await page.keyboard.type("presence-");
-      await option("other").waitFor({ timeout: 30_000 });
+      await option("hidden").waitFor({ timeout: 30_000 });
       await option("here").filter({ hasText: wording("room.label.presence_online") }).waitFor({ timeout: 30_000 });
 
       expect(await option("here").locator(".bg-success").count()).toBe(1);
-
-      for (const who of ["hidden", "other"] as const) {
-        expect(await option(who).textContent()).not.toContain(wording("room.label.presence_online"));
-        expect(await option(who).locator(".bg-success, .bg-warning").count()).toBe(0);
-      }
+      expect(await option("hidden").textContent()).not.toContain(wording("room.label.presence_online"));
+      expect(await option("hidden").locator(".bg-success, .bg-warning").count()).toBe(0);
+      // The picker answers the reader's own organisation, so the person of another company stands in it not at all.
+      expect(await option("other").count()).toBe(0);
     } finally {
       await opened.close();
     }

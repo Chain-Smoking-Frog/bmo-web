@@ -345,6 +345,7 @@
               <MovingList
                 v-if="lastOf(run).skipped > 0"
                 tag="div"
+                filling="unfolds"
                 :class="['my-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]"
                 :data-skipped="lastOf(run).key"
               >
@@ -360,7 +361,7 @@
 
           <!-- A passing word about the turn stands at the conversation's foot. The word is no
                message, so it keeps room of its own from the conversation above it. -->
-          <MovingList v-if="passing !== null" tag="div" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]" data-passing>
+          <MovingList v-if="passing !== null" tag="div" filling="unfolds" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]" data-passing>
             <p key="said">{{ outcomeLine(t, passing) }}</p>
             <p v-if="passingReason !== null" key="why" data-skip-reason>{{ skipReasonLine(t, passingReason) }}</p>
           </MovingList>

@@ -178,6 +178,12 @@ describe.skipIf(!origin || !touchReady())("the room's input box while it is writ
         const box = page.locator("textarea:visible").last();
 
         await box.waitFor();
+        // The interface's face comes in subsets by range of letters, each read the first time a letter of it is drawn,
+        // and a letter drawn before its subset is read stands in another face for that moment. Every letter this run
+        // writes is read in the box's own face first, so a line that moves is the box's doing alone.
+        await box.evaluate(async (one, letters) => {
+          await document.fonts.load(getComputedStyle(one).font, letters);
+        }, [...new Set(writing().map((step) => ("compose" in step ? step.compose : step.commit)))].join(""));
         await box.fill("");
         await box.focus();
 

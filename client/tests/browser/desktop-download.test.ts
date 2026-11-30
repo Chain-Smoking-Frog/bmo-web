@@ -209,7 +209,8 @@ describe.skipIf(!origin || !touchReady())("the desktop app's download page", () 
         await failing.goto(`${origin}/desktop`, { waitUntil: "load" });
         await standing(failing);
         await failing.getByText(wording("desktop.error.unreadable"), { exact: true }).waitFor({ timeout: 20_000 });
-        await failing.getByRole("button", { name: wording("common.action.refresh"), exact: true }).click();
+        // The page's own read again, which says its words, not the title bar's refresh, an icon named by its label alone.
+        await failing.getByRole("button", { name: wording("common.action.refresh"), exact: true }).filter({ hasText: wording("common.action.refresh") }).click();
         await failing.locator("[data-desktop-version]").waitFor({ timeout: 20_000 });
         expect(seen.reads).toBe(3);
       } finally {

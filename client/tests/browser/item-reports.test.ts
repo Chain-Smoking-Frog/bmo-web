@@ -176,7 +176,8 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
         // The instruction tab stands the brief the same way.
         await dialog.getByRole("tab", { name: wording("todo.label.field_instruction") }).first().click();
 
-        const briefLine = dialog.locator("[data-reading]").filter({ hasText: wording("common.action.show_translation") }).first();
+        // The brief's own line, in the item's body: the item's title in its head carries a reading line of its own.
+        const briefLine = dialog.locator("[data-item-body] [data-reading]").filter({ hasText: wording("common.action.show_translation") }).first();
 
         await briefLine.locator("[data-reading-translate]").click();
         expect(await until(async () => await dialog.getByText(`ko-reading: ${BRIEF}`).count(), (n) => n >= 1)).toBeGreaterThanOrEqual(1);

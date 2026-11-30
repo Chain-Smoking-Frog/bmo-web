@@ -248,8 +248,9 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
 ## Motion
 
 - **A fade is for a thing that comes and goes on its own over the screen** — the message pill's words,
-  a popover, a menu, a dialog and its shade, a tooltip — and for nothing else. An item of a list never
-  fades, and neither does the content of a page, a panel or a tab as it is replaced.
+  a popover, a menu, a dialog and its shade, a tooltip — and for the first page read into an empty moving
+  list, and for nothing else. Any other item of a list never fades, and neither does the content of a page, a
+  panel or a tab as it is replaced.
 - **One screen moves along one axis at a time.** A fade never runs on the same screen as a slide, a
   scroll or items changing places, and nothing slides sideways while something beside it moves up
   or down.
@@ -309,6 +310,10 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
     with it and the rows below following, all at `unfold` eased by `move`. Each line holds the space
     above it as its own top padding, so that space folds with it and nothing jumps at the end. A
     row as it is first drawn shows its lines at once.
+  - A list whose every item is an arrival of its own — the lines a TODO row carries, a silent turn's line and the
+    reason under it — fills by unfolding (`MovingList`'s `filling` set to `unfolds`): an item that comes unfolds
+    even where it lands at the list's end or into a list that stood empty, and never fades in as a page read in
+    does.
 - **The TODO panel's state tabs move the list as one panel sideways** (`TabSlide`). The list under
   the tabs is one panel keyed by its tab, and the new tab's panel comes in from the side its tab
   stands on in the tab order while the old one leaves to the other side, both together, at `unfold`

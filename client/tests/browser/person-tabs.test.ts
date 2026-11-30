@@ -37,6 +37,7 @@ const cookies = new Map<string, string>();
 let company = 0;
 let head = "";
 let subject = "";
+let administrator = "";
 
 async function login(account: { name: string; password: string }): Promise<string> {
   const answer = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
@@ -75,6 +76,9 @@ beforeAll(async () => {
   subject = users.find((one) => one.name === SUBJECT)!.user;
   await administer(`/api/organization/users/${encodeURIComponent(head)}/unit`, "PUT", { unit: company });
   await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "PUT");
+  // The administrator reaches another company's people only where he heads it, so he names himself a head of this one.
+  administrator = users.find((one) => one.name === ADMINISTRATOR.name)!.user;
+  await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(administrator)}`, "PUT");
   await administer(`/api/organization/users/${encodeURIComponent(subject)}/unit`, "PUT", { unit: team });
 
   browser = await chromium.launch();
@@ -82,6 +86,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (head !== "" && company !== 0) await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "DELETE").catch(() => null);
+  if (administrator !== "" && company !== 0) await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(administrator)}`, "DELETE").catch(() => null);
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
@@ -203,7 +208,7 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
         await standing(page);
         expect(await paneNames(page)).toEqual(ADMINISTRATOR_TABS.map((key) => wording(key)));
         await page.locator("[data-person-account]").first().waitFor({ timeout: 20_000 });
-        await page.setViewportSize({ width, height: 320 });
+        await page.setViewportSize({ width, height: 560 });
 
         // The row stays at the top of the region once the head has scrolled away, its hairline from edge to edge.
         const scroller = region(page);
