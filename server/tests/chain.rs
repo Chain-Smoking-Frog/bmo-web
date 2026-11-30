@@ -457,10 +457,11 @@ impl Tree {
     status
   }
 
-  /// A login made a head of a unit, by sumida's `manager` on it, as the administrator grants it.
+  /// A login made a head of a unit below the company, by sumida's `manager` on it, as the company's head names
+  /// them, the administrator among them.
   async fn head(&self, unit: i64, login: Login) {
     let (status, said) = self
-      .ask(Method::PUT, &format!("/units/{unit}/heads/{}", login.0), None, self.admin)
+      .ask(Method::PUT, &format!("/units/{unit}/heads/{}", login.0), None, self.company_head)
       .await;
 
     assert_eq!(status, StatusCode::NO_CONTENT, "{said}");

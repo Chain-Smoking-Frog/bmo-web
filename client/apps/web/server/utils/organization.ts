@@ -61,6 +61,7 @@ export const HEAD_CODES: Readonly<Record<string, string>> = {
   left: "organization.error.post_left",
   "home-unit": "organization.error.home_unit",
   "already-head": "organization.error.already_head",
+  "own-head-elsewhere": "organization.error.own_head_elsewhere",
   "bad-period": "organization.error.bad_period",
   "bad-catalogue": "organization.error.bad_catalogue",
   "role-held": "organization.error.role_held",

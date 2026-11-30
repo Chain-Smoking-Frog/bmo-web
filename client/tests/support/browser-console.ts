@@ -409,8 +409,8 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
   },
   // The head of a unit and a person under it, for the agent tabs' reach at the nodes of one organisation
   // (tests/browser/organization-agent-reaches.test.ts): the head reads the supervisors, the repositories and the
-  // models of its unit and the units under it; the person reads supervisors alone, of their own; no head grant and
-  // no part of a company stands for either until a test gives one.
+  // models of its unit and the units under it, and adds a repository there; the person reads supervisors alone, of
+  // their own; no head grant and no part of a company stands for either until a test gives one.
   {
     name: "reach-head",
     password: "fixture-password-4620",
@@ -418,7 +418,7 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "rooms", read: true, write: true },
       { section: "account", read: true, write: true },
       { section: "supervisors", read: true, write: false },
-      { section: "repositories", read: true, write: false },
+      { section: "repositories", read: true, write: true },
       { section: "models", read: true, write: false }
     ]
   },
@@ -429,6 +429,38 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: true },
       { section: "supervisors", read: true, write: false }
+    ]
+  },
+  // The heads the administrator names on the companies the organisation files make for their run, who keep each
+  // company's settings, since the administrator heads no unit of another company and names himself head of none
+  // (docs/accounts.md, 「Who names a unit's heads」).
+  {
+    name: "group-head",
+    password: "fixture-password-3906",
+    sections: [
+      { section: "rooms", read: true, write: true },
+      { section: "account", read: true, write: true },
+      { section: "supervisors", read: true, write: true },
+      { section: "repositories", read: true, write: true }
+    ]
+  },
+  {
+    name: "axis-head",
+    password: "fixture-password-4123",
+    sections: [
+      { section: "rooms", read: true, write: true },
+      { section: "account", read: true, write: true },
+      { section: "supervisors", read: true, write: true }
+    ]
+  },
+  {
+    name: "agents-head",
+    password: "fixture-password-3907",
+    sections: [
+      { section: "rooms", read: true, write: true },
+      { section: "account", read: true, write: true },
+      { section: "supervisors", read: true, write: true },
+      { section: "models", read: true, write: true }
     ]
   },
   // The person an app is offered to, recalled from and switched for themselves on the organisation screen's apps tab.
@@ -880,10 +912,14 @@ function ownerAsked(request: Request): { account: number | null; unit: number | 
   return { account: whole(said.get("ownerAccount")), unit: whole(said.get("unit")), subtree: said.get("unitSubtree") === "true" };
 }
 
-async function unitSpan(unit: number, subtree: boolean): Promise<Set<number>> {
-  if (!subtree || accountService === "" || adminUser === null) return new Set([unit]);
+// The units a scoped list reaches, read as the reader the request names, as the agency reads them, the administrator
+// standing in where it names none: a reader is answered the units below one only where they head it.
+async function unitSpan(unit: number, subtree: boolean, request: Request): Promise<Set<number>> {
+  const reader = request.headers.get("owner-key") ?? (adminUser === null ? null : String(adminUser));
 
-  const listed = await fetch(`${accountService}/units/${unit}/subtree`, { headers: { authorization: `Bearer ${TOKEN}`, "owner-key": String(adminUser), "owner-role": "administrator" } }).catch(() => null);
+  if (!subtree || accountService === "" || reader === null) return new Set([unit]);
+
+  const listed = await fetch(`${accountService}/units/${unit}/subtree`, { headers: { authorization: `Bearer ${TOKEN}`, "owner-key": reader } }).catch(() => null);
 
   if (listed === null || !listed.ok) return new Set([unit]);
 
@@ -1785,7 +1821,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       if (said.account !== null) return Response.json({ items: rows.filter((one) => one.ownerAccount === said.account), more: false });
 
       if (said.unit !== null) {
-        const below = await unitSpan(said.unit, said.subtree);
+        const below = await unitSpan(said.unit, said.subtree, request);
 
         return Response.json({ items: rows.filter((one) => below.has(one.ownerUnit as number)), more: false });
       }
@@ -1979,7 +2015,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       if (said.account !== null) return Response.json({ items: rows.filter((one) => one.ownerAccount === said.account), more: false });
 
       if (said.unit !== null) {
-        const below = await unitSpan(said.unit, said.subtree);
+        const below = await unitSpan(said.unit, said.subtree, request);
 
         return Response.json({ items: rows.filter((one) => below.has(one.unit as number)), more: false });
       }

@@ -7,10 +7,10 @@ import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // One setting on one tab, drawn by the reader's reach (docs/web.md, 「System and organisation」, the agents, apps and supply tabs):
-// the administrator reads the platform's own supply and agents at the platform node, opens organisation supply and a personal
-// app's network to a company from its node and takes them back, and reads a lock set at a company named by that
-// company on a unit below it; a member follows the settings' doors to their own node, where their agents and their
-// supply stand. Every press lands on what the browser draws at that point, a finger's tap at a phone's width and a
+// the administrator reads the platform's own supply and agents at the platform node and opens organisation supply and a
+// personal app's network to a company from its node and takes them back; the head he names on the company reads a lock
+// it set at the company named by that company on a unit below it; a member follows the settings' doors to their own
+// node, where their agents and their supply stand. Every press lands on what the browser draws at that point, a finger's tap at a phone's width and a
 // mouse's click at a desk's, and nothing runs past the screen sideways.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
@@ -18,6 +18,7 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "axis-admin", password: "fixture-password-4121" };
 const MEMBER = { name: "axis-reader", password: "fixture-password-4122" };
+const HEAD = { name: "axis-head", password: "fixture-password-4123" };
 const RUN = Date.now().toString(36);
 const COMPANY_NAME = `axis-company-${RUN}`;
 
@@ -30,6 +31,7 @@ let browser: Browser | null = null;
 const cookies = new Map<string, string>();
 let company = 0;
 let team = 0;
+let head = "";
 
 async function login(account: { name: string; password: string }): Promise<string> {
   const answer = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
@@ -48,7 +50,12 @@ async function call(account: string, path: string, method: string, body?: unknow
 }
 
 async function administer<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const answer = await call(ADMINISTRATOR.name, path, method, body);
+  return await callAs<T>(ADMINISTRATOR.name, path, method, body);
+}
+
+// A call by one account that must succeed, its answer read.
+async function callAs<T>(account: string, path: string, method: string, body?: unknown): Promise<T> {
+  const answer = await call(account, path, method, body);
 
   expect({ path, status: answer.status, ok: answer.ok }).toMatchObject({ path, ok: true });
 
@@ -58,9 +65,11 @@ async function administer<T>(path: string, method: string, body?: unknown): Prom
 beforeAll(async () => {
   if (!origin || !touchReady()) return;
 
-  for (const account of [ADMINISTRATOR, MEMBER]) cookies.set(account.name, await login(account));
+  for (const account of [ADMINISTRATOR, MEMBER, HEAD]) cookies.set(account.name, await login(account));
 
-  // A company of this run's with a team under it, the member standing in the team.
+  // A company of this run's with a team under it, the member standing in the team, and a head the administrator
+  // names on the company, who keeps its settings, since he heads no unit of another company (docs/accounts.md,
+  // 「Who names a unit's heads」).
   company = (await administer<{ id: number }>("/api/organization/units", "POST", { name: COMPANY_NAME, parent: null })).id;
   team = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `axis-team-${RUN}`, parent: company })).id;
 
@@ -69,16 +78,21 @@ beforeAll(async () => {
 
   await administer(`/api/organization/users/${member}/unit`, "PUT", { unit: team });
 
+  head = users.find((one) => one.name === HEAD.name)!.user;
+  await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "PUT");
+
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 
-// Whatever a failed test left standing is taken back.
+// Whatever a failed test left standing is taken back, each by whoever may write it, and the head's grant last.
 afterAll(async () => {
   if (company !== 0) {
-    await call(ADMINISTRATOR.name, `/api/organization/units/${company}/agent-settings`, "PUT", { setting: "persona", delegation: "inherit" }).catch(() => null);
+    await call(HEAD.name, `/api/organization/units/${company}/agent-settings`, "PUT", { setting: "persona", delegation: "inherit" }).catch(() => null);
     await call(ADMINISTRATOR.name, `/api/organization/units/${company}/supply/company`, "PUT", { opened: false }).catch(() => null);
     await call(ADMINISTRATOR.name, `/api/organization/units/${company}/personal-apps`, "PUT", { setting: "network", offered: false }).catch(() => null);
   }
+
+  if (head !== "" && company !== 0) await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "DELETE").catch(() => null);
 
   await browser?.close();
 }, BROWSER_HOOK_MS);
@@ -255,12 +269,13 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
     }, 120_000);
 
     test(`a lock set at a company reads by the company's name on a unit below it, at ${viewport.width}px`, async () => {
-      const admin = await contextFor(ADMINISTRATOR.name, viewport.width, viewport.height, viewport.phone);
+      // The company's head sets the lock and reads it back: a company's link is written by its heads alone.
+      const owner = await contextFor(HEAD.name, viewport.width, viewport.height, viewport.phone);
 
       try {
-        await administer(`/api/organization/units/${company}/agent-settings`, "PUT", { setting: "persona", delegation: "lock" });
+        await callAs(HEAD.name, `/api/organization/units/${company}/agent-settings`, "PUT", { setting: "persona", delegation: "lock" });
 
-        const page = await admin.newPage();
+        const page = await owner.newPage();
 
         await page.goto(`${origin}/organization?company=${company}&tab=agents`, { waitUntil: "load" });
         await standing(page);
@@ -271,8 +286,8 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         await page.locator("[data-org-persona]", { hasText: wording("org_agents.label.decided_named", { name: COMPANY_NAME }) }).waitFor({ timeout: 20_000 });
         expect(await overflow(page)).toBeLessThanOrEqual(0);
       } finally {
-        await call(ADMINISTRATOR.name, `/api/organization/units/${company}/agent-settings`, "PUT", { setting: "persona", delegation: "inherit" });
-        await admin.close();
+        await call(HEAD.name, `/api/organization/units/${company}/agent-settings`, "PUT", { setting: "persona", delegation: "inherit" });
+        await owner.close();
       }
     }, 120_000);
 

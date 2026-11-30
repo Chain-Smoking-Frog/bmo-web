@@ -53,7 +53,12 @@ async function call(account: string, path: string, method: string, body?: unknow
 }
 
 async function administer<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const answer = await call(ADMINISTRATOR.name, path, method, body);
+  return await callAs<T>(ADMINISTRATOR.name, path, method, body);
+}
+
+// A call by one account that must succeed, its answer read.
+async function callAs<T>(account: string, path: string, method: string, body?: unknown): Promise<T> {
+  const answer = await call(account, path, method, body);
 
   expect({ path, status: answer.status, ok: answer.ok }).toMatchObject({ path, ok: true });
 
@@ -200,7 +205,9 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
     }, 120_000);
 
     test(`keeps a unit's own secrets at its node, added from the tab row, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height, phone);
+      // The team's head keeps them: a unit's secret space is its heads', and the administrator heads no unit of another
+      // company.
+      const context = await contextFor(HEAD.name, width, height, phone);
       const name = `TREE_UNIT_${RUN}_${width}`;
 
       try {
@@ -238,8 +245,8 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         // Kept in the unit's space, and nowhere in the reader's own.
-        const unitList = await administer<{ secrets: { name: string }[] }>(`/api/organization/units/${team}/secrets`, "GET");
-        const own = await administer<{ secrets: { name: string }[] }>("/api/secrets", "GET");
+        const unitList = await callAs<{ secrets: { name: string }[] }>(HEAD.name, `/api/organization/units/${team}/secrets`, "GET");
+        const own = await callAs<{ secrets: { name: string }[] }>(HEAD.name, "/api/secrets", "GET");
 
         expect(unitList.secrets.map((one) => one.name)).toContain(name);
         expect(own.secrets.map((one) => one.name)).not.toContain(name);
@@ -313,6 +320,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
 
     test(`holds the base and its review at the platform node and the read layers at every node, at ${width}px`, async () => {
       const context = await contextFor(ADMINISTRATOR.name, width, height, phone);
+      const head = await contextFor(HEAD.name, width, height, phone);
 
       try {
         const page = await context.newPage();
@@ -354,19 +362,23 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await settles(async () => await layer.getAttribute("aria-checked"), "true");
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
-        // A team stands with its own read layers.
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=memory`);
-        await page.locator("[data-brain-layers] [data-brain-layer='organisation']").waitFor({ timeout: 20_000 });
+        // A team stands with its own read layers, read by its head, since a unit's link is its heads'.
+        const headPage = await head.newPage();
+
+        await visit(headPage, `/organization?company=${company}&unit=${team}&tab=memory`);
+        await headPage.locator("[data-brain-layers] [data-brain-layer='organisation']").waitFor({ timeout: 20_000 });
       } finally {
         await context.close();
+        await head.close();
       }
     }, 120_000);
 
     test(`opens a unit's repository in agent management's dialog from the agents tab, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width, height, phone);
+      // The team's head adds it and opens it: a unit's repositories are read at its link, which is its heads'.
+      const context = await contextFor(HEAD.name, width, height, phone);
       const name = `tree-repo-${RUN}-${width}`;
 
-      await administer(`/api/organization/units/${team}/repositories`, "POST", { name, label: `Tree repo ${width}`, path: `/srv/${name}` });
+      await callAs(HEAD.name, `/api/organization/units/${team}/repositories`, "POST", { name, label: `Tree repo ${width}`, path: `/srv/${name}` });
 
       try {
         const page = await context.newPage();

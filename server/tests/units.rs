@@ -275,7 +275,6 @@ async fn the_administrator_builds_the_organisation_and_a_member_builds_nothing()
   for (method, path, body) in [
     (Method::GET, "/units".to_owned(), None),
     (Method::POST, "/units".to_owned(), Some(json!({ "name": "x" }))),
-    (Method::PUT, format!("/units/{}/heads/{}", tree.team, tree.in_team), None),
   ] {
     let (status, said) = asked_as(&app, method, &path, body, Some("member")).await;
     assert_eq!(status, StatusCode::FORBIDDEN, "{path}: {said}");
@@ -380,13 +379,24 @@ async fn the_administrator_builds_the_organisation_and_a_member_builds_nothing()
 
 /// A request made as one user, by their key, in the member role.
 async fn asked_by(app: &Router, method: Method, path: &str, user: i32) -> (StatusCode, Value) {
+  asked_in_role(app, method, path, user, "member").await
+}
+
+/// A request made as one user, by their key, in the role named.
+async fn asked_in_role(
+  app: &Router,
+  method: Method,
+  path: &str,
+  user: i32,
+  role: &str,
+) -> (StatusCode, Value) {
   let request = Request::builder()
     .method(method)
     .uri(path)
     .header("x-real-ip", "127.0.0.1")
     .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
     .header("owner-key", user.to_string())
-    .header("owner-role", "member")
+    .header("owner-role", role)
     .body(Body::empty())
     .unwrap();
   let answer = app.clone().oneshot(request).await.unwrap();
@@ -533,4 +543,103 @@ async fn several_people_move_into_a_unit_in_one_act_each_with_their_role() {
   }
   let (_, stands) = asked(&app, Method::GET, &unit_of(tree.in_team), None).await;
   assert_eq!(stands["unit"]["id"], part, "{stands}");
+}
+
+/// The move's administrator and the unit he stands in, his own company's.
+async fn administrator(scratch: &Scratch) -> (i32, i32) {
+  let row = one(
+    scratch.db(),
+    r#"SELECT "id", "organization_id" FROM "users" WHERE "id" = bmo_administrator()"#,
+    vec![],
+  )
+  .await
+  .unwrap()
+  .unwrap();
+
+  (row.try_get("", "id").unwrap(), row.try_get("", "organization_id").unwrap())
+}
+
+/// Whether sumida's unit check holds the user a head of the unit.
+async fn heads_unit(app: &Router, unit: i32, user: i32) -> bool {
+  let (_, check) = asked(
+    app,
+    Method::POST,
+    "/checks/unit",
+    Some(json!({ "unit": unit, "user": user.to_string() })),
+  )
+  .await;
+
+  check["allowed"] == true
+}
+
+#[tokio::test]
+async fn a_company_names_its_heads_from_above_and_the_administrator_never_names_himself_in_another() {
+  ready();
+  let tree = tree().await;
+  let app = app(&tree.scratch).await;
+  let (admin, own_unit) = administrator(&tree.scratch).await;
+  let beside = unit(&tree.scratch, "team-b", Some(tree.centre)).await;
+  let in_beside = placed(&tree.scratch, "member-beside", beside).await;
+  let team_head = |user: i32| format!("/units/{}/heads/{user}", tree.team);
+
+  // The role a call claims opens nothing: a member saying `administrator` is judged by their key.
+  let (status, said) =
+    asked_in_role(&app, Method::PUT, &team_head(in_beside), tree.in_centre, "administrator").await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(said["code"], "forbidden");
+
+  // The administrator names himself head of no unit of another company, the company itself or one below it.
+  for unit in [tree.company, tree.team] {
+    let (status, said) =
+      asked_in_role(&app, Method::PUT, &format!("/units/{unit}/heads/{admin}"), admin, "administrator")
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+    assert_eq!(said["code"], "own-head-elsewhere");
+    assert!(!heads_unit(&app, unit, admin).await);
+  }
+
+  // He names anyone else, so the company gets its first head.
+  let company_head = format!("/units/{}/heads/{}", tree.company, tree.in_centre);
+  let (status, said) = asked_in_role(&app, Method::PUT, &company_head, admin, "administrator").await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+
+  // That head names the heads of the units below their own, and the grant reads in the unit check.
+  let (status, said) = asked_by(&app, Method::PUT, &team_head(tree.in_team), tree.in_centre).await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert!(heads_unit(&app, tree.team, tree.in_team).await);
+
+  // A head names nobody at their own unit, above it or beside it.
+  for unit in [tree.team, tree.centre, beside] {
+    let (status, said) =
+      asked_by(&app, Method::PUT, &format!("/units/{unit}/heads/{in_beside}"), tree.in_team).await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{unit}: {said}");
+  }
+
+  // A head the company named names the administrator below their own, and he takes himself away.
+  let (status, said) = asked_by(&app, Method::PUT, &team_head(admin), tree.in_centre).await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert!(heads_unit(&app, tree.team, admin).await);
+  let (status, said) = asked_in_role(&app, Method::DELETE, &team_head(admin), admin, "administrator").await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert!(!heads_unit(&app, tree.team, admin).await);
+
+  // A head takes away the heads below their own, and a person who heads nothing takes away none.
+  let (status, said) = asked_by(&app, Method::DELETE, &team_head(tree.in_team), in_beside).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  let (status, said) = asked_by(&app, Method::DELETE, &team_head(tree.in_team), tree.in_centre).await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  assert!(!heads_unit(&app, tree.team, tree.in_team).await);
+
+  // In his own company he names himself, its own unit and a unit below it alike.
+  let own_team = unit(&tree.scratch, "own-team", Some(own_unit)).await;
+  for unit in [own_unit, own_team] {
+    let (status, said) =
+      asked_in_role(&app, Method::PUT, &format!("/units/{unit}/heads/{admin}"), admin, "administrator")
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{unit}: {said}");
+  }
+
+  // A call naming no user is refused.
+  let (status, said) = asked_as(&app, Method::PUT, &team_head(in_beside), None, None).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
 }

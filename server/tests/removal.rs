@@ -358,16 +358,18 @@ async fn a_company_is_refused_while_people_stand_in_it_then_deleted_whole_with_i
   let world = world().await;
   let (company, division, team) = (world.other_company, world.division, world.team);
 
-  // The company's roles are kept by its heads, the administrator once it makes him one.
+  // The company's roles are kept by its heads: the administrator names its first, who keeps them.
   let (status, _) = world
-    .admin(Method::PUT, &format!("/units/{company}/heads/{}", world.administrator), None)
+    .admin(Method::PUT, &format!("/units/{company}/heads/{}", world.in_team), None)
     .await;
   assert_eq!(status, StatusCode::NO_CONTENT);
   let (status, said) = world
-    .admin(
+    .as_role(
       Method::PUT,
       &format!("/companies/{company}/roles"),
       Some(json!({ "roles": [{ "key": "lead", "name": "Lead" }] })),
+      world.in_team,
+      "member",
     )
     .await;
   assert_eq!(status, StatusCode::OK, "{said}");

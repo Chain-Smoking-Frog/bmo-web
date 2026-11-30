@@ -259,7 +259,9 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
   }, 120_000);
 
   test("a repository added at a node is filed under it, and reads back at that node's own reach", async () => {
-    const page = await opened(ADMINISTRATOR, address({ company }, "repositories"));
+    // The company's head adds it: the agency answers a node's rows to its heads, and the administrator heads no unit of
+    // another company.
+    const page = await opened(HEAD, address({ company }, "repositories"));
 
     try {
       await page.locator(`#setting-repository-${TEAM_REPO}`).waitFor({ timeout: 20_000 });

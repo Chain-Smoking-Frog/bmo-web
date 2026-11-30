@@ -21,6 +21,7 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "org-group", password: "fixture-password-3903" };
 const PERSON = { name: "org-group-person", password: "fixture-password-3904" };
+const HEAD = { name: "group-head", password: "fixture-password-3906" };
 const RUN = Date.now().toString(36);
 const WIDTHS = [1280, 360] as const;
 const COMPANY_NAME = `group-${RUN}`;
@@ -30,6 +31,7 @@ const cookies = new Map<string, string>();
 let company = 0;
 let team = 0;
 let person = "";
+let head = "";
 
 async function login(account: { name: string; password: string }): Promise<string> {
   const answer = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
@@ -39,11 +41,11 @@ async function login(account: { name: string; password: string }): Promise<strin
   return answer.headers.get("set-cookie")!.split(";")[0]!;
 }
 
-// A call of the console's own API as the administrator.
-async function administer<T>(path: string, method: string, body?: unknown): Promise<T> {
+// A call of the console's own API as the account named.
+async function call<T>(account: string, path: string, method: string, body?: unknown): Promise<T> {
   const answer = await fetch(`${origin}${path}`, {
     method,
-    headers: { cookie: cookies.get(ADMINISTRATOR.name)!, "content-type": "application/json" },
+    headers: { cookie: cookies.get(account)!, "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 
@@ -52,32 +54,34 @@ async function administer<T>(path: string, method: string, body?: unknown): Prom
   return (answer.status === 204 ? null : await answer.json().catch(() => null)) as T;
 }
 
+async function administer<T>(path: string, method: string, body?: unknown): Promise<T> {
+  return await call<T>(ADMINISTRATOR.name, path, method, body);
+}
+
 beforeAll(async () => {
   if (!origin || !touchReady()) return;
 
-  cookies.set(ADMINISTRATOR.name, await login(ADMINISTRATOR));
-  cookies.set(PERSON.name, await login(PERSON));
+  for (const account of [ADMINISTRATOR, PERSON, HEAD]) cookies.set(account.name, await login(account));
 
-  // A company and a team under it, named for this run, with the person standing in the team and let personalise their
-  // BMO.
+  // A company and a team under it, named for this run, with a head of the company keeping its settings, since the
+  // administrator heads no unit of another company, and the person standing in the team and let personalise their BMO.
   company = (await administer<{ id: number }>("/api/organization/units", "POST", { name: COMPANY_NAME, parent: null })).id;
   team = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `team-${RUN}`, parent: company })).id;
   const users = await administer<{ user: string; name: string }[]>("/api/users", "GET");
-  const administrator = users.find((one) => one.name === ADMINISTRATOR.name)!.user;
 
   person = users.find((one) => one.name === PERSON.name)!.user;
+  head = users.find((one) => one.name === HEAD.name)!.user;
+  await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "PUT");
   await administer(`/api/organization/users/${encodeURIComponent(person)}/unit`, "PUT", { unit: team });
-  // A person's permission is set by a head of their unit, the administrator only where he heads it, so he heads the
-  // team for the one write alone.
-  await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(administrator)}`, "PUT");
-  await administer(`/api/organization/users/${encodeURIComponent(person)}/agent-permission`, "PUT", { setting: "allow" });
-  await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(administrator)}`, "DELETE");
+  // A person's permission is set by a head of their unit, a head of the company above it among them.
+  await call(HEAD.name, `/api/organization/users/${encodeURIComponent(person)}/agent-permission`, "PUT", { setting: "allow" });
 
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 
 afterAll(async () => {
   if (person !== "" && team !== 0) await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(person)}`, "DELETE").catch(() => null);
+  if (head !== "" && company !== 0) await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "DELETE").catch(() => null);
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
@@ -202,8 +206,8 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
       }
     }, 120_000);
 
-    test(`the agents tab sets the company's instructions, persona, supply source and repositories, each with what the units below may do, at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width);
+    test(`the company's head sets its instructions, persona, supply source and repositories on the agents tab, each with what the units below may do, at ${width}px`, async () => {
+      const context = await contextFor(HEAD.name, width);
 
       try {
         const page = await context.newPage();

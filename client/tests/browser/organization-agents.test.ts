@@ -17,12 +17,14 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "org-agents", password: "fixture-password-3901" };
+const HEAD = { name: "agents-head", password: "fixture-password-3907" };
 const RUN = Date.now().toString(36);
 const WIDTHS = [360, 1280] as const;
 
 let browser: Browser | null = null;
 const cookies = new Map<string, string>();
 let company = 0;
+let head = "";
 
 async function login(account: { name: string; password: string }): Promise<string> {
   const answer = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
@@ -32,23 +34,33 @@ async function login(account: { name: string; password: string }): Promise<strin
   return answer.headers.get("set-cookie")!.split(";")[0]!;
 }
 
+// A call of the console's own API as the administrator.
+async function administer(path: string, method: string, body?: unknown): Promise<Response> {
+  const answer = await fetch(`${origin}${path}`, {
+    method,
+    headers: { cookie: cookies.get(ADMINISTRATOR.name)!, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+
+  expect({ path, status: answer.status, ok: answer.ok }).toMatchObject({ path, ok: true });
+
+  return answer;
+}
+
 beforeAll(async () => {
   if (!origin || !touchReady()) return;
 
-  cookies.set(ADMINISTRATOR.name, await login(ADMINISTRATOR));
+  for (const account of [ADMINISTRATOR, HEAD]) cookies.set(account.name, await login(account));
 
-  const made = await fetch(`${origin}/api/organization/units`, {
-    method: "POST",
-    headers: { cookie: cookies.get(ADMINISTRATOR.name)!, "content-type": "application/json" },
-    body: JSON.stringify({ name: `agents-${RUN}`, parent: null })
-  });
-
-  expect(made.ok).toBe(true);
-  company = ((await made.json()) as { id: number }).id;
+  // A company of this run's, with a head keeping its settings, since the administrator heads no unit of another company.
+  company = ((await (await administer("/api/organization/units", "POST", { name: `agents-${RUN}`, parent: null })).json()) as { id: number }).id;
+  head = ((await (await administer("/api/users", "GET")).json()) as { user: string; name: string }[]).find((one) => one.name === HEAD.name)!.user;
+  await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "PUT");
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 
 afterAll(async () => {
+  if (head !== "" && company !== 0) await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(head)}`, "DELETE").catch(() => null);
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
@@ -101,8 +113,8 @@ async function tab(page: Page, name: string): Promise<void> {
 
 describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
   for (const width of WIDTHS) {
-    test(`the administrator opens organisation supply to a company, closes a person's local AI there and adds a key of its own at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width);
+    test(`the company's head closes a person's local AI there, the administrator opens organisation supply to it, and the head adds a key of its own at ${width}px`, async () => {
+      const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
       await tab(page, "supply");
@@ -129,20 +141,37 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await page.waitForFunction((at) => document.querySelector(at)?.getAttribute("aria-checked") === "true", localSwitch, { timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
 
-      // Organisation supply stands closed until the company is given it, and the key's add with it.
-      const organisation = sources.locator('[data-agent-source="organisation"]');
-      const opened = sources.locator("[data-agent-supply-company]").getByRole("switch");
-      const add = sources.locator("[data-agent-key-add]");
+      // Organisation supply stands closed until the administrator gives the company it, and the key's add with it; the
+      // company's switch is his alone.
+      const administration = await contextFor(ADMINISTRATOR.name, width);
 
-      if ((await opened.getAttribute("aria-checked")) !== "true") {
-        await expect(organisation.getByText(wording("org_agents.label.not_provided"), { exact: true }).count()).resolves.toBe(1);
-        expect(await add.isDisabled()).toBe(true);
-        expect(await reachable(opened)).toBe(true);
-        await opened.click();
-        await page.waitForFunction(() => document.querySelector('[data-agent-supply-company] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 15_000 });
+      try {
+        const platform = await administration.newPage();
+
+        await tab(platform, "supply");
+
+        const given = platform.locator("[data-agent-supply]");
+        const organisation = given.locator('[data-agent-source="organisation"]');
+        const opened = given.locator("[data-agent-supply-company]").getByRole("switch");
+
+        await given.locator("[data-agent-supply-organisation]").waitFor({ timeout: 20_000 });
+        if ((await opened.getAttribute("aria-checked")) !== "true") {
+          await expect(organisation.getByText(wording("org_agents.label.not_provided"), { exact: true }).count()).resolves.toBe(1);
+          expect(await given.locator("[data-agent-key-add]").isDisabled()).toBe(true);
+          expect(await reachable(opened)).toBe(true);
+          await opened.click();
+          await platform.waitForFunction(() => document.querySelector('[data-agent-supply-company] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 15_000 });
+        }
+      } finally {
+        await administration.close();
       }
 
-      await page.waitForFunction(() => document.querySelector('[data-agent-source="organisation"] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 15_000 });
+      // The head reads it open once the page is read again.
+      const add = sources.locator("[data-agent-key-add]");
+
+      await page.reload({ waitUntil: "load" });
+      await standing(page);
+      await page.waitForFunction(() => document.querySelector('[data-agent-source="organisation"] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 20_000 });
 
       // A key added through the dialog stands as a row by its name alone; its value shows nowhere.
       const secret = `team-${width}-${RUN}`;
@@ -174,7 +203,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
     }, 120_000);
 
     test(`a role turned off in the sign-up composition stays off when the tab is read again at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width);
+      const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
       await tab(page, "agents");
@@ -204,7 +233,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
     }, 120_000);
 
     test(`the unit gives a role's agent on a road of its own and withholds a change its people may make at ${width}px`, async () => {
-      const context = await contextFor(ADMINISTRATOR.name, width);
+      const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
       await tab(page, "agents");

@@ -178,7 +178,8 @@ section states what each does.
   administrator's own only where that company made him a head, by sumida's `manage` on the unit the route names, as
   they reach it for anyone of another company; elsewhere they answer him as if nothing stood there. The
   organisation's own routes, which `Owner-Role: administrator` opens (「Companies and organisation units」), stay
-  his in every company.
+  his in every company, but for its head grants: those are judged by his standing in `Owner-Key`, and he names
+  himself head of a unit of another company never (「Who names a unit's heads」).
 - **The move's administrator is a fact of its own:** the one user the data move made the administrator, written
   once in the service's `settings` and changed by no route, and readable in SQL as `bmo_administrator()`. It is
   the anchor the owner's account is linked to (「The owner's account」), and the user the console's own reads
@@ -401,9 +402,10 @@ section states what each does.
   `members` stay lists of user ids, so a reader that reads them reads what it read.
 - **`POST /checks/unit`** answers whether a user heads a unit: sumida's point check of `manage` on the unit, so a
   head of a unit above it is a head of it too, and so is a person whose acting appointment runs (「Acting」).
-- **Making, naming and moving units, setting their kind, short name and the unit they report to, granting and
-  taking away their heads, and placing users in them** are the platform administrator's, on the routes
-  `docs/boundary.md` lists under 「Organisation units」. A unit stays in its company: a move under a parent of
+- **Making, naming and moving units, setting their kind, short name and the unit they report to, and placing
+  users in them** are the platform administrator's, on the routes `docs/boundary.md` lists under 「Organisation
+  units」, opened by `Owner-Role: administrator`. Granting and taking away a unit's heads is judged otherwise
+  (「Who names a unit's heads」). A unit stays in its company: a move under a parent of
   another company, or under the unit itself or one below it, is refused, and a unit with no parent is a new
   company. A unit reports to a unit of its own company alone, and never so that its line passes one unit twice
   (「The line of a unit」): a unit to report to of another company is refused as a parent of another company is,
@@ -422,6 +424,19 @@ section states what each does.
   every post, since a post stands in the home unit's company alone. Placing one person in a unit
   (`PUT /users/{user}/unit`) moves them as a move does, but for heads, which it leaves as they stand: the role
   they carried stood in the unit they left and goes with it, and their posts end as above.
+- **Who names a unit's heads:** `PUT` and `DELETE /units/{unit}/heads/{user}` are judged by the caller
+  `Owner-Key` names, never by `Owner-Role`, so a company names its own heads:
+  - a head of a unit above the unit, by sumida's `manage` on its parent, grants and takes its heads, so a head
+    names the heads of every unit below their own; the platform administrator counts a head of every unit of his
+    own company, as the organisation's reads count him;
+  - the platform administrator, by sumida's `admin` on the platform's root, grants and takes the heads of any unit
+    otherwise, so a new company gets its first head from him; a company's own unit, which has none above it, gets
+    its heads from him alone;
+  - he never names himself head of a unit of a company other than his own, refused 403 `own-head-elsewhere`, since
+    heading it would open its links on the delegation chain and its secret space to him (「The platform
+    administrators」); a head that company named may name him head of a unit below their own, and he takes himself
+    away anywhere;
+  - anyone else is refused 403 `forbidden`, and a call whose `Owner-Key` names no user of the deployment alike.
 - **The console's 시스템 및 조직 screen,** its 조직도 tab, draws the units as a tree and does each of these for
   the administrator (`docs/web.md`, 「조직도」).
 
