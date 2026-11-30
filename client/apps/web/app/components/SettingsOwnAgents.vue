@@ -91,6 +91,13 @@
               />
             </span>
           </template>
+          <!-- Whether the reader's own BMO keeps its persona, a cell of its own row (docs/web.md, the own agents section). -->
+          <template #persona-cell="{ row }">
+            <span :class="CELL_TEXT">
+              <PersonaChoiceRow v-if="row.original.kind === 'supervisor' && row.original.supervisor.name === ownBmoName" cell />
+              <span v-else class="text-sm text-muted">—</span>
+            </span>
+          </template>
           <!-- The reader's own instruction to this agent, its words shown and changed in its own form. -->
           <template #instruction-cell="{ row }">
             <button
@@ -147,9 +154,6 @@
           </template>
         </SettingsTable>
 
-        <!-- Whether the reader's own BMO keeps its persona, the persona's cell of their supervisors, said once under the
-             table since it is one word of the reader's for every BMO of theirs. -->
-        <div class="px-4"><PersonaChoiceRow /></div>
         <p v-for="role in offRoles" :key="`off:${role.role}`" class="px-4 py-2 text-sm text-muted" :data-own-role-off="role.role">{{ role.label }} · {{ offLine(role) }}</p>
         <p v-if="actionFailure !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error" data-own-agents-failure>{{ actionFailure }}</p>
       </section>
@@ -283,6 +287,8 @@ const ownSupervisors = computed(() =>
   (listed.value ?? []).filter((one) => signedId.value !== null && one.ownerAccount !== null && String(one.ownerAccount) === String(signedId.value))
 );
 const avatars = useAvatars();
+// The reader's own BMO, `u<user>`, whose persona their own word sets.
+const ownBmoName = computed(() => (signedId.value === null ? "" : `u${signedId.value}`));
 const agentRows = computed<AgentRow[]>(() => (view.value?.roles ?? []).flatMap((role) => role.agents.map((agent) => ({ kind: "agent" as const, role, agent }))));
 const rows = computed<Row[]>(() => [...ownSupervisors.value.map((supervisor) => ({ kind: "supervisor" as const, supervisor })), ...agentRows.value]);
 const columns = computed<SettingsColumn<Row>[]>(() => [
@@ -291,6 +297,7 @@ const columns = computed<SettingsColumn<Row>[]>(() => [
   { id: "origin", header: t("own_agents.label.column_origin") },
   { id: "road", header: t("agents.label.column_road"), ceiling: 320 },
   { id: "enabled", header: t("agents.label.column_enabled") },
+  { id: "persona", header: t("org_agents.label.persona_use") },
   { id: "instruction", header: t("own_agents.title.instructions"), ceiling: 320 },
   { id: "actions", header: "" }
 ]);

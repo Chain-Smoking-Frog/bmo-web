@@ -4582,10 +4582,13 @@ bmo_profile:
     call_name_remove: "删除 {name}"
     tree: 主管设置权限组织架构图
   action:
+    signup_supervisor_remove: "注册时不分配监督者"
+    signup_supervisor_add: "添加监督者"
     reset: 重置
     picture_remove: 删除照片
     picture_company: 恢复为公司照片
   status:
+    signup_supervisors_none: "这里的人注册时不会获得监督者。"
     loading: 正在加载主管设置…
   message:
     saved: 已保存。

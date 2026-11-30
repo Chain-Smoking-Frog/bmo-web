@@ -15,9 +15,11 @@
         :delegation-items="props.delegationItems"
         :persona-line="props.personaLine"
         :busy="props.personaBusy"
+        :given="props.given"
         @edit="editing = true"
         @persona="(value: unknown) => emit('persona', value)"
         @persona-below="(value: unknown) => emit('personaBelow', value)"
+        @given="(value: boolean) => emit('given', value)"
       />
       <BmoProfileForm
         v-if="companyDefault !== null"
@@ -41,9 +43,11 @@
       :delegation-items="props.delegationItems"
       :persona-line="props.personaLine"
       :busy="props.personaBusy"
+      :given="props.given"
       @edit="editing = true"
       @persona="(value: unknown) => emit('persona', value)"
       @persona-below="(value: unknown) => emit('personaBelow', value)"
+      @given="(value: boolean) => emit('given', value)"
     />
 
     <ContentSkeleton v-if="!platform && units === null && unitsFailure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
@@ -134,6 +138,8 @@ interface Props {
   delegationItems?: { value: string; label: string }[];
   personaLine?: string;
   personaBusy?: boolean;
+  // Whether a person here is given the supervisor as they sign up, the table's row standing or taken out.
+  given?: UnitChainSetting<boolean> | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -144,9 +150,10 @@ const props = withDefaults(defineProps<Props>(), {
   personaItems: () => [],
   delegationItems: () => [],
   personaLine: "",
-  personaBusy: false
+  personaBusy: false,
+  given: null
 });
-const emit = defineEmits<{ persona: [value: unknown]; personaBelow: [value: unknown] }>();
+const emit = defineEmits<{ persona: [value: unknown]; personaBelow: [value: unknown]; given: [value: boolean] }>();
 const administrator = useAdministrator();
 
 const { t } = useI18n();

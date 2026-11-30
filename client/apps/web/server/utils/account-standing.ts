@@ -1,4 +1,4 @@
-import { shownName, userOf } from "./account-service";
+import { resolveChain, shownName, userOf } from "./account-service";
 import { agency, agencyCall } from "./agency";
 import { recordNameOf, standRecordIdentity } from "./console-rooms";
 import { readSupervisors } from "./axes";
@@ -9,6 +9,9 @@ import { standPersonNode } from "./person-node";
 import { receiver, receiverCall } from "./receiver";
 
 import type { components as ReceiverComponents } from "@bmo/receiver-client/schema";
+
+/** The delegation chain's key of whether a person is given a supervisor as they sign up. */
+const GIVEN_KIND = "agent-profile.given";
 
 export { ownTitles, type OwnTitles } from "./bmo-profile";
 
@@ -26,6 +29,14 @@ export async function standAccount(user: number, administrator: () => Promise<st
   await standOwnBmo(user, { profile: true }).catch((error: unknown) => console.error(`account ${user}: its BMO could not take its name and profile: ${String(error)}`));
   await standAgents(user).catch((error: unknown) => console.error(`account ${user}: its agents could not be made: ${String(error)}`));
   await standNode(user).catch((error: unknown) => console.error(`account ${user}: its node could not be set: ${String(error)}`));
+}
+
+// Whether a person is given a supervisor as they sign up: the delegation chain's word down their path, given where it
+// cannot be read, so a person is never left without one for want of an answer.
+async function givenSupervisor(user: number): Promise<boolean> {
+  const resolved = await resolveChain(GIVEN_KIND, { person: String(user) }).catch(() => null);
+
+  return resolved?.value !== false;
 }
 
 // The account's identity on the record road, stood with the name it is shown by and linked under `administrator`; a
@@ -52,6 +63,9 @@ async function standSupervisor(user: number): Promise<void> {
   const supervisors = await readSupervisors();
 
   if (supervisors.some((supervisor) => supervisor.ownerAccount === user)) return;
+  // A person whose organisation gives no supervisor at sign-up stands with none: its table of them stands empty
+  // (docs/accounts.md, 「A person's BMO profile」).
+  if (!(await givenSupervisor(user))) return;
 
   const answering = await defaultAnswerer();
   const template = supervisors.find((supervisor) => supervisor.name === answering) ?? supervisors[0];

@@ -2,14 +2,14 @@
   <!-- The own-BMO section's persona choice (docs/web.md, 「Settings」, the own-BMO section): whether the reader's BMO
        keeps its persona, with where that comes from under it — the reader's own word, taken back by the row's own
        button, their organisation's, or a unit above deciding it, named, which leaves the switch disabled. -->
-  <div class="flex flex-col gap-1 py-3" data-persona-choice>
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <div class="flex min-w-0 grow basis-40 flex-col">
-        <span class="text-sm text-highlighted">{{ $t("org_agents.label.persona_use") }}</span>
+  <div class="flex flex-col gap-1" :class="props.cell ? 'py-1' : 'py-3'" data-persona-choice>
+    <div class="flex items-center gap-x-4 gap-y-2" :class="props.cell ? 'flex-row-reverse justify-end' : 'flex-wrap justify-between'">
+      <div class="flex min-w-0 grow flex-col" :class="props.cell ? '' : 'basis-40'">
+        <span v-if="!props.cell" class="text-sm text-highlighted">{{ $t("org_agents.label.persona_use") }}</span>
         <span v-if="view !== null" class="text-sm text-muted" data-persona-state>{{ stateLine }}</span>
         <SkeletonLine v-else-if="failure === ''" width="w-1/3" />
       </div>
-      <div v-if="view !== null" class="ms-auto flex shrink-0 items-center gap-2">
+      <div v-if="view !== null" class="flex shrink-0 items-center gap-2" :class="props.cell ? '' : 'ms-auto'">
         <IconButton v-if="view.own !== null && view.decided === null" size="sm" icon="i-material-symbols-restart-alt" :label="$t('apps.action.follow')" :disabled="saving" data-persona-follow @click="change(null)" />
         <USwitch :model-value="view.on" :aria-label="$t('org_agents.label.persona_use')" :loading="saving" :disabled="saving || view.decided !== null" data-persona-switch @update:model-value="(on: boolean) => change(on)" />
       </div>
@@ -25,6 +25,9 @@ import { decidedLine } from "~/domain/chain-decided";
 
 import type { OwnPersona } from "#shared/organisation-agents";
 
+// As a cell of the reader's own BMO's row: the switch first and where its word comes from beside it, the row's head
+// naming it.
+const props = withDefaults(defineProps<{ cell?: boolean }>(), { cell: false });
 const { t } = useI18n();
 
 const view = ref<OwnPersona | null>(null);

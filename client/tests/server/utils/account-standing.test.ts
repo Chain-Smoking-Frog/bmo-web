@@ -183,6 +183,21 @@ describe("an account made ready", () => {
     expect((await userOf(9))?.senders).toEqual([9_000_000_000_009]);
   });
 
+  // The organisation's sign-up table of supervisors stands empty: the chain resolves `agent-profile.given` false for
+  // the person, and no BMO is made (docs/accounts.md, 「A person's BMO profile」).
+  test("an account whose organisation gives no supervisor at sign-up is given none", async () => {
+    receiver.asked.length = 0;
+    service.chain.set("agent-profile.given", new Map([["12", false]]));
+
+    try {
+      await standAccount(12);
+    } finally {
+      service.chain.delete("agent-profile.given");
+    }
+
+    expect(receiver.asked.filter((call) => call.method === "POST" && call.path === "/supervisors")).toHaveLength(0);
+  });
+
   test("an account that holds a BMO already is given none again", async () => {
     supervisors = [ANSWERER, { ...ANSWERER, name: "u9", ownerAccount: 9 }];
     receiver.asked.length = 0;

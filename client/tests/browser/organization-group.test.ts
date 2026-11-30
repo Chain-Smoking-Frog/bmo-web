@@ -258,6 +258,14 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
         await choose(page, page.locator('[data-org-delegation="persona"]'), wording("org_agents.label.delegation_lock"));
         await page.waitForFunction((lock) => document.querySelector('[data-org-delegation="persona"]')?.textContent?.includes(lock) === true, wording("org_agents.label.delegation_lock"), { timeout: 15_000 });
 
+        // The sign-up table of supervisors taken empty and given its row back: a person here signs up with no supervisor
+        // while it stands empty.
+        await page.locator("[data-signup-supervisor-remove]").click();
+        await page.locator("[data-signup-supervisors-empty]").waitFor({ timeout: 15_000 });
+        expect(await page.locator("[data-signup-supervisors-table]").count()).toBe(0);
+        await page.locator("[data-signup-supervisor-add]").click();
+        await page.locator("[data-signup-supervisors-table]").waitFor({ timeout: 15_000 });
+
         // A repository added under the company stands as a row by its name and path.
         const name = `team-tools-${width}-${RUN}`;
         const add = page.locator("[data-org-repository-add]");
@@ -297,24 +305,20 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
 
       try {
         const page = await context.newPage();
-        const decided = wording("org_agents.label.decided_named", { name: COMPANY_NAME });
 
         // Personal supply closed by the company's policy, the platform's own sources standing as they are.
         await administer(`/api/supply/org/${company}`, "PUT", { allowed: [], order: ["stop"] });
 
-        // Their own BMO at their own node: the persona's choice the company locked reads as the company's, its switch off and disabled.
+        // Their own agents at their own node: the persona's choice the company locked stands as the company's, off and not
+        // theirs to change, read by the route the own BMO row's persona cell reads (a person with no BMO of their own has
+        // no such row, and the console stands them none).
         await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
         await standing(page);
 
-        const state = page.locator("[data-persona-state]");
+        const persona = (await (await page.request.get(`${origin}/api/account/agent-persona`)).json()) as { on: boolean; decided: unknown };
 
-        await state.waitFor({ timeout: 20_000 });
-        expect(await state.innerText()).toBe(decided);
-
-        const choice = page.locator("[data-persona-switch]");
-
-        expect(await choice.getAttribute("aria-checked")).toBe("false");
-        expect(await choice.isDisabled()).toBe(true);
+        expect(persona.on).toBe(false);
+        expect(persona.decided).not.toBeNull();
         expect(await page.locator("[data-persona-follow]").count()).toBe(0);
         expect(await overflows(page)).toBe(false);
 

@@ -9261,7 +9261,11 @@ it, are the account service's word.
   alone; 하위 조직, what the units below may do with that choice; and at the row's end 프로필 사진. The name and the call
   names are the company's default (`docs/accounts.md`, 「A person's BMO profile」), set for the administrator and the
   company's own heads at the company; a unit below shows them as 위 조직 설정을 따름 and sets its persona alone. The
-  supervisor's cell pressed opens the form of the name and the call names (「Forms」): each call name a chip with its own remove and a field adding the name typed on Enter, a name
+  table may stand empty: the row's 가입 시 감독관 주지 않기 takes it out, the link's `agent-profile.given` written false
+  (`docs/accounts.md`, 「A person's BMO profile」), so a person here signs up with no BMO, and the table says 여기
+  사람들은 가입할 때 감독관을 받지 않습니다 with 감독관 추가 at its head, which writes it true again; each is open to
+  whoever writes that link, a head of the unit or the administrator. The supervisor's cell pressed opens the form of
+  the name and the call names (「Forms」): each call name a chip with its own remove and a field adding the name typed on Enter, a name
   refused there said under the field, and 저장 at the form's foot open only while one differs. 프로필 사진 opens a dialog
   setting the picture in the one shape every picture of the console is set in (「Profile photos」), its way back 사진
   지우기.
@@ -9424,8 +9428,9 @@ by the agency for them; the console decides none of it.
   alone where the unit cannot be named and 전역 설정으로 정함 for the platform.
 - **조직 지침** follows, read only: every text the organisations above the reader hold, outermost first, each under who
   set it, and a line saying they apply before the reader's own; 조직 지침 없음 where none stands.
-- **페르소나 사용** stands under the table, the reader's one word on whether their own BMO keeps its persona (below,
-  「내 BMO」's 페르소나 사용), as it stands in the BMO's settings dialog too.
+- **페르소나 사용** is a cell of the table, on the row of the reader's own BMO (`u<user>`) alone: the reader's one word on
+  whether their own BMO keeps its persona, its switch and where its word comes from (「내 BMO」's 페르소나 사용), as it
+  stands in the BMO's settings dialog too; every other row's cell is —.
 - **내 지침** last: 모든 에이전트, the text every agent of the reader's is given, 지침 없음 where none stands; each agent's
   own text stands in its row's 내 지침 cell. 변경 and a cell pressed open a form of one text of several lines held to the
   agency's ceiling, its count shown under it. 저장 writes the instructions whole. Withheld, the row and the cells stand

@@ -4575,10 +4575,13 @@ bmo_profile:
     call_name_remove: "{name} 지우기"
     tree: 감독관 설정 권한 조직도
   action:
+    signup_supervisor_remove: "가입 시 감독관 주지 않기"
+    signup_supervisor_add: "감독관 추가"
     reset: 초기화
     picture_remove: 사진 지우기
     picture_company: 회사 사진으로 되돌리기
   status:
+    signup_supervisors_none: "여기 사람들은 가입할 때 감독관을 받지 않습니다."
     loading: 감독관 설정 불러오는 중…
   message:
     saved: 저장했습니다.

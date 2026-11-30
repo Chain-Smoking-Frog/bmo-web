@@ -4,14 +4,28 @@
        whether it keeps its persona and what the units below may do with that — the name and call names changed in
        one form, the picture in its own dialog. A node that sets none of a row's values shows it as it stands above. -->
   <section class="flex min-w-0 flex-col" :aria-label="$t('bmo_profile.title.signup_supervisors')" data-signup-supervisors>
-    <div class="flex h-12 shrink-0 items-center px-4">
+    <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
       <h2 class="text-sm font-medium text-highlighted">{{ $t("bmo_profile.title.signup_supervisors") }}</h2>
+      <!-- A table that stands empty takes its supervisor back: a person here is given one as they sign up again. -->
+      <UButton
+        v-if="props.given !== null && !given"
+        size="sm"
+        color="neutral"
+        variant="ghost"
+        icon="i-material-symbols-add"
+        :label="$t('bmo_profile.action.signup_supervisor_add')"
+        :disabled="props.busy || !props.given.writable"
+        data-signup-supervisor-add
+        @click="emit('given', true)"
+      />
     </div>
 
     <!-- A default that could not be read is said above the row, which still stands with what it holds: the persona's
          choice is the node's own whatever the default's read answered. -->
     <p v-if="props.failure !== ''" role="alert" class="px-4 py-2 text-sm text-error">{{ props.failure }}</p>
     <DataTableSkeleton v-if="props.failure === '' && props.editable && props.defaults === null" :headers="tableHeaders(columns)" :rows="1" :label="$t('bmo_profile.status.loading')" />
+
+    <p v-else-if="!given" class="px-4 py-3 text-sm text-muted" data-signup-supervisors-empty>{{ $t("bmo_profile.status.signup_supervisors_none") }}</p>
 
     <SettingsTable v-else :data="rows" :columns="columns" :row-key="() => 'default'" data-signup-supervisors-table>
       <template #supervisor-cell>
@@ -87,6 +101,17 @@
             data-signup-supervisor-picture
             @click="picturing = true"
           />
+          <!-- The row taken out: a person here is given no supervisor as they sign up, the table standing empty. -->
+          <IconButton
+            v-if="props.given !== null"
+            size="sm"
+            color="error"
+            icon="i-material-symbols-delete-outline"
+            :label="$t('bmo_profile.action.signup_supervisor_remove')"
+            :disabled="props.busy || !props.given.writable"
+            data-signup-supervisor-remove
+            @click="emit('given', false)"
+          />
         </span>
       </template>
     </SettingsTable>
@@ -121,13 +146,17 @@ interface Props {
   delegationItems: { value: string; label: string }[];
   personaLine: string;
   busy: boolean;
+  // Whether a person here is given the supervisor as they sign up; none where the reader reads no such setting.
+  given?: UnitChainSetting<boolean> | null;
 }
 
-const props = defineProps<Props>();
-const emit = defineEmits<{ edit: []; persona: [value: unknown]; personaBelow: [value: unknown] }>();
+const props = withDefaults(defineProps<Props>(), { given: null });
+const emit = defineEmits<{ edit: []; persona: [value: unknown]; personaBelow: [value: unknown]; given: [value: boolean] }>();
 const { t } = useI18n();
 
 const picturing = ref(false);
+// Whether the table holds its row: given where nothing says otherwise.
+const given = computed(() => props.given?.stands ?? true);
 const shownName = computed(() => (props.defaults === null ? t("bmo_profile.label.from_above") : nameShown(t, props.defaults.name)));
 const callNames = computed(() => (props.defaults?.callNames ?? []).join(", "));
 const rows = computed(() => [{ key: "default" }]);

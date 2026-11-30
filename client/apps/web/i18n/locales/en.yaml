@@ -4560,10 +4560,13 @@ bmo_profile:
     call_name_remove: "Remove {name}"
     tree: Supervisor settings permission org chart
   action:
+    signup_supervisor_remove: "Give no supervisor at sign-up"
+    signup_supervisor_add: "Add supervisor"
     reset: Reset
     picture_remove: Remove photo
     picture_company: Revert to company photo
   status:
+    signup_supervisors_none: "People here are given no supervisor as they sign up."
     loading: Loading supervisor settings…
   message:
     saved: Saved.

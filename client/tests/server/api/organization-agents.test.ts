@@ -150,7 +150,8 @@ describe("the organisation's agent settings", () => {
       ownAgents: { own: null, stands: true, delegation: "inherit", writable: true, lockedBy: null, locker: null },
       roadChoice: { own: false, stands: false, delegation: "lock", writable: true, lockedBy: null, locker: null },
       personalInstructions: null,
-      personalize: null
+      personalize: null,
+      signupSupervisor: null
     });
   });
 

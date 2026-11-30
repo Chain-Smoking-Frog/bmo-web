@@ -533,6 +533,29 @@ pub fn personalize_kind() -> ChainKind {
   }
 }
 
+/// The key of whether the people under a link are given a supervisor of their own as they sign up.
+pub const GIVEN_KIND: &str = "agent-profile.given";
+
+/// The kind whether the people under a link are given a supervisor as they sign up stands as on the delegation chain
+/// (docs/accounts.md, 「A person's BMO profile」): a flag resolved nearest first, set on the platform and on units by
+/// their heads, given where nothing is set, so an organisation's sign-up table of supervisors may stand empty.
+pub fn given_kind() -> ChainKind {
+  ChainKind {
+    key: GIVEN_KIND.to_owned(),
+    declared_by: crate::UNIT.to_owned(),
+    description: "Whether a person here is given a supervisor of their own as they sign up.".to_owned(),
+    shape: ChainShape::Flag,
+    choices: vec![],
+    mode: ChainMode::Nearest,
+    default: Some(serde_json::Value::Bool(true)),
+    rules: false,
+    levels: vec![ChainLevel::Platform, ChainLevel::Unit],
+    unit_permission: crate::units::HEADS.to_owned(),
+    person_writer: ChainPersonWriter::Heads,
+    person_raises: false,
+  }
+}
+
 /// A stored flag read as a setting's own value, none where the link follows above.
 fn flag_of(value: Option<serde_json::Value>) -> Option<bool> {
   value.and_then(|value| value.as_bool())

@@ -7,7 +7,7 @@ import type { ChainDelegation } from "./organisation-supply";
 /** The agents tab's settings each a unit sets on the chain: its instructions, its persona's choice, whether its people
  * add and change repositories, and what they may change of the agents it supplies — add agents and switch supplied ones
  * off, choose roads, give instructions of their own. */
-export type AgentSettingKey = "instructions" | "persona" | "repositories" | "ownAgents" | "roadChoice" | "personalInstructions" | "personalize";
+export type AgentSettingKey = "instructions" | "persona" | "repositories" | "ownAgents" | "roadChoice" | "personalInstructions" | "personalize" | "signupSupervisor";
 
 /** The settings of what a unit's people may change of the agents it supplies, in the order the tab shows them. */
 export const PERSON_CHANGES = ["ownAgents", "roadChoice", "personalInstructions"] as const;
@@ -48,6 +48,8 @@ export interface UnitAgentSettings {
   // Whether the people may personalise their own BMO, read here at the platform's link alone; a unit sets it on its
   // BMO permission rows.
   personalize: UnitChainSetting<boolean> | null;
+  // Whether a person here is given a supervisor as they sign up, the one row of the sign-up supervisors' table.
+  signupSupervisor: UnitChainSetting<boolean> | null;
 }
 
 /** A repository the unit owns, whose people's agents alone work on it. */

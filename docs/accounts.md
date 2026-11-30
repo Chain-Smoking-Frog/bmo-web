@@ -639,6 +639,11 @@ section states what each does.
   3. the deployment's own: the name the language pack gives a BMO, the label alone and no further names to call it by, no
      picture of the console's (the receiver's own or the initials stand).
   The account's administrators are no exception for their own BMO, and nothing of one person's profile reaches another.
+- **Whether a person is given a BMO as they sign up is set on a unit or for the platform.** It is the delegation
+  chain's `agent-profile.given`, a flag resolved nearest first down the person's path, given where nothing is set, so an
+  organisation's table of the supervisors its people are given may stand empty: the console makes no BMO at the
+  sign-up of a person whose path resolves it to false, and makes one at the sign-up of anyone else. A head of a unit
+  sets it for the unit and the units below, and a platform administrator for every link.
 - **Whether a person may personalise their BMO is set as 허용 or 막음 on a person, on a unit or for the platform.** It
   is the delegation chain's `agent-profile.personalize` (「The delegation chain」), a flag resolved nearest first: the
   person's own setting, then their unit's, then each unit above it up to the company, then the platform's own. Where
@@ -1444,6 +1449,7 @@ Each is declared by the module that uses it, as the service stands, under the un
 | Kind | What it is | Shape and mode | Levels and writers |
 |---|---|---|---|
 | `agent-profile.personalize` | the BMO setting permission (「A person's BMO profile」) | a flag, `nearest`, withheld by default | the platform, units and people; `manage`, `heads` |
+| `agent-profile.given` | whether a person is given a BMO at sign-up (「A person's BMO profile」) | a flag, `nearest`, given by default | the platform and units; `manage`, `heads` |
 | `supply.policy` | the platform's, an organisation's and the per-user supply policy (「Supply」) | `json`, `layered` | the platform, units and people; `manage_credit`, `heads` |
 | `supply.own` | a person's own supply setting (「Supply」) | `json`, `nearest` | people; `self` |
 | `supply.credit-allowance` | a person's monthly limit of organisation credits: the organisation credits one person may spend in a calendar month, the 월 상한 of a unit's and a per-user policy (「How an order is resolved」) | an amount, `narrowing`, `unlimited` by default, with rules | the platform, units and people; `manage_credit`, `heads` |

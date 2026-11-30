@@ -15,7 +15,9 @@
       :persona-items="personaChoices"
       :delegation-items="delegations"
       :persona-line="view?.persona ? personaLine(view.persona) : ''"
-      :persona-busy="busy === 'persona'"
+      :persona-busy="busy === 'persona' || busy === 'signupSupervisor'"
+      :given="view?.signupSupervisor ?? null"
+      @given="(value: boolean) => void choose('signupSupervisor', value)"
       @persona="(value: unknown) => void choose('persona', value)"
       @persona-below="(value: unknown) => void delegate('persona', value)"
     />
