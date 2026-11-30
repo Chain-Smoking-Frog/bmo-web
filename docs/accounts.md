@@ -178,8 +178,9 @@ section states what each does.
   administrator's own only where that company made him a head, by sumida's `manage` on the unit the route names, as
   they reach it for anyone of another company; elsewhere they answer him as if nothing stood there. The
   organisation's own routes, which `Owner-Role: administrator` opens (「Companies and organisation units」), stay
-  his in every company, but for its head grants: those are judged by his standing in `Owner-Key`, and he names
-  himself head of a unit of another company never (「Who names a unit's heads」).
+  his in every company, its head grants judged by his standing in `Owner-Key` rather than by the role a call
+  claims (「Who names a unit's heads」). Naming himself head of a unit of another company is open to him as naming
+  anyone is, and from then on he reaches that unit as its head.
 - **The move's administrator is a fact of its own:** the one user the data move made the administrator, written
   once in the service's `settings` and changed by no route, and readable in SQL as `bmo_administrator()`. It is
   the anchor the owner's account is linked to (「The owner's account」), and the user the console's own reads
@@ -429,13 +430,9 @@ section states what each does.
   - a head of a unit above the unit, by sumida's `manage` on its parent, grants and takes its heads, so a head
     names the heads of every unit below their own; the platform administrator counts a head of every unit of his
     own company, as the organisation's reads count him;
-  - the platform administrator, by sumida's `admin` on the platform's root, grants and takes the heads of any unit
-    otherwise, so a new company gets its first head from him; a company's own unit, which has none above it, gets
-    its heads from him alone;
-  - he never names himself head of a unit of a company other than his own, refused 403 `own-head-elsewhere`, since
-    heading it would open its links on the delegation chain and its secret space to him (「The platform
-    administrators」); a head that company named may name him head of a unit below their own, and he takes himself
-    away anywhere;
+  - the platform administrator, by sumida's `admin` on the platform's root, grants and takes the heads of every
+    unit of every company, himself among those he names, so a new company gets its first head from him; a company's
+    own unit, which has none above it, gets its heads from him alone;
   - anyone else is refused 403 `forbidden`, and a call whose `Owner-Key` names no user of the deployment alike.
 - **The console's 시스템 및 조직 screen,** its 조직도 tab, draws the units as a tree and does each of these for
   the administrator (`docs/web.md`, 「조직도」).

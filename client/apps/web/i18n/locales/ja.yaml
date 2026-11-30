@@ -2137,7 +2137,6 @@ organization:
     home_unit: 所属組織では兼務を設定できません。
     post_other_company: 同じ会社の人のみ指定できます。
     already_head: すでにこの組織の組織長です。
-    own_head_elsewhere: 他社の組織では自分を組織長に指定できません。その会社の組織長に指定を依頼してください。
     bad_period: 終了日は今日より後にしてください。
     bad_catalogue: 'キーは英小文字で始め、英小文字、数字、- で40文字以内にしてください。
 

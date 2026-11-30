@@ -8687,8 +8687,7 @@ settings on the research screen (「Research screen」).
   are chosen. A head whose grant is an acting appointment's wears 대행, and one heading through a post 겸직, each a
   small badge after the name; an acting head's row carries no mark of its own, since 직무대행 ends it.
   Who may make or take a head is the account service's judgement (`docs/accounts.md`, 「Who names a unit's
-  heads」), and its refusal is said in the pack's words, the administrator naming himself head of a unit of another
-  company among them.
+  heads」), and its refusal is said in the pack's words.
 - **직무대행** names the person acting for the unit's head while an appointment runs, one row with the name and
   `{date}까지`, the last day it runs, and 해제 at its end, asked first; with none running it says 없음. 직무대행 지정 at
   the right end of its heading opens a form: 대행자, the company's people searched by name, and 종료일, a date from

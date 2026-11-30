@@ -2137,7 +2137,6 @@ organization:
     home_unit: 不能在本人所属组织安排兼职。
     post_other_company: 只能指定同一公司的人。
     already_head: 已是该组织的负责人。
-    own_head_elsewhere: 不能将自己指定为其他公司组织的负责人。请让该公司的负责人指定。
     bad_period: 结束日期必须晚于今天。
     bad_catalogue: '键必须以小写英文字母开头，只能包含小写英文字母、数字和 -，不超过 40 个字符。
 

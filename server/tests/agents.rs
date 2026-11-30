@@ -129,18 +129,7 @@ async fn tree() -> Tree {
   let centre = unit(&app, admin, "centre-a", Some(company)).await;
   let team = unit(&app, admin, "team-a", Some(centre)).await;
   let other = unit(&app, admin, "company-b", None).await;
-  // The platform administrator reaches a unit's settings only where he heads it, so he stands in company-a, his own
-  // company, and names himself its head, as he names himself in no other company.
-  let (status, said) = asked(
-    &app,
-    Method::PUT,
-    &format!("/users/{}/unit", admin.0),
-    Some(json!({ "unit": company })),
-    admin,
-  )
-  .await;
-
-  assert_eq!(status, StatusCode::OK, "{said}");
+  // The platform administrator reaches a unit's settings only where he heads it, as he heads company-a.
   let (status, said) =
     asked(&app, Method::PUT, &format!("/units/{company}/heads/{}", admin.0), None, admin).await;
 
@@ -406,7 +395,6 @@ async fn the_permission_is_read_nearest_first_and_withheld_where_none_is_set() {
       (person.0.to_string(), "agent-a", tree.team, "allow", true),
       (tree.centre_head.0.to_string(), "agent-b", tree.centre, "inherit", false),
       (tree.company_head.0.to_string(), "agent-c", tree.company, "inherit", true),
-      (tree.admin.0.to_string(), "boss", tree.company, "inherit", true),
     ],
     "{said}"
   );

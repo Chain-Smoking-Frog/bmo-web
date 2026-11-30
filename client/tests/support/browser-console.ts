@@ -432,7 +432,7 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
     ]
   },
   // The heads the administrator names on the companies the organisation files make for their run, who keep each
-  // company's settings, since the administrator heads no unit of another company and names himself head of none
+  // company's settings, so the administrator heads no unit of another company the file made
   // (docs/accounts.md, 「Who names a unit's heads」).
   {
     name: "group-head",

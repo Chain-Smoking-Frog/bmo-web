@@ -874,23 +874,10 @@ async fn change_route(
   Ok(Json(unit_view(&service.db, asked).await?))
 }
 
-/// Which way a head grant goes, as the judgement of who may write it reads it.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum HeadWrite {
-  Grant,
-  Take,
-}
-
-/// Whether the reader may grant or take a unit's head for `user` (docs/accounts.md, 「Who names a unit's heads」):
-/// a head of a unit above it, by sumida's `manage` on its parent and the administrator in his own company; else
-/// the platform administrator by sumida's standing, who names anyone but himself in a company other than his own.
-async fn may_write_head<C: ConnectionTrait>(
-  db: &C,
-  reader: &Reader,
-  unit: i32,
-  user: i32,
-  write: HeadWrite,
-) -> Result<(), Refusal> {
+/// Whether the reader may grant or take a unit's head (docs/accounts.md, 「Who names a unit's heads」): a head of a
+/// unit above it, by sumida's `manage` on its parent and the administrator in his own company, or the platform
+/// administrator by sumida's standing, anywhere.
+async fn may_write_head<C: ConnectionTrait>(db: &C, reader: &Reader, unit: i32) -> Result<(), Refusal> {
   let parent: Option<i32> = one(
     db,
     r#"SELECT "parent_id" FROM "organizations" WHERE "id" = $1::bigint"#,
@@ -900,28 +887,19 @@ async fn may_write_head<C: ConnectionTrait>(
   .ok_or_else(|| Refusal::absent(format!("no unit {unit}")))?
   .try_get("", "parent_id")?;
 
+  if reader.administrator {
+    return Ok(());
+  }
+
   if let Some(parent) = parent
     && reader.heads(db, parent).await?
   {
     return Ok(());
   }
 
-  if !reader.administrator {
-    return Err(Refusal::forbidden(
-      "a unit's heads are named by a head of a unit above it or by the platform administrator",
-    ));
-  }
-
-  if write == HeadWrite::Grant && user == reader.user && company_of(db, unit).await? != reader.company {
-    return Err(
-      Refusal::forbidden(
-        "the platform administrator heads a unit of another company only where that company names him",
-      )
-      .coded("own-head-elsewhere"),
-    );
-  }
-
-  Ok(())
+  Err(Refusal::forbidden(
+    "a unit's heads are named by a head of a unit above it or by the platform administrator",
+  ))
 }
 
 async fn head_route(
@@ -932,7 +910,7 @@ async fn head_route(
   let reader = reader(&service.db, &headers).await?;
   let (unit, user) = (unit_in(&asked)?, user_in(&user)?);
 
-  may_write_head(&service.db, &reader, unit, user, HeadWrite::Grant).await?;
+  may_write_head(&service.db, &reader, unit).await?;
   grant_head(&service.db, unit, user, Some(reader.user)).await?;
 
   Ok(StatusCode::NO_CONTENT)
@@ -946,7 +924,7 @@ async fn unhead_route(
   let reader = reader(&service.db, &headers).await?;
   let (unit, user) = (unit_in(&asked)?, user_in(&user)?);
 
-  may_write_head(&service.db, &reader, unit, user, HeadWrite::Take).await?;
+  may_write_head(&service.db, &reader, unit).await?;
   take_head(&service.db, unit, user, Some(reader.user)).await?;
 
   Ok(StatusCode::NO_CONTENT)

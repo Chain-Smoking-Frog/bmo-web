@@ -573,7 +573,7 @@ async fn heads_unit(app: &Router, unit: i32, user: i32) -> bool {
 }
 
 #[tokio::test]
-async fn a_company_names_its_heads_from_above_and_the_administrator_never_names_himself_in_another() {
+async fn a_company_names_its_heads_from_above_and_the_administrator_names_anyone_anywhere() {
   ready();
   let tree = tree().await;
   let app = app(&tree.scratch).await;
@@ -587,16 +587,6 @@ async fn a_company_names_its_heads_from_above_and_the_administrator_never_names_
     asked_in_role(&app, Method::PUT, &team_head(in_beside), tree.in_centre, "administrator").await;
   assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
   assert_eq!(said["code"], "forbidden");
-
-  // The administrator names himself head of no unit of another company, the company itself or one below it.
-  for unit in [tree.company, tree.team] {
-    let (status, said) =
-      asked_in_role(&app, Method::PUT, &format!("/units/{unit}/heads/{admin}"), admin, "administrator")
-        .await;
-    assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
-    assert_eq!(said["code"], "own-head-elsewhere");
-    assert!(!heads_unit(&app, unit, admin).await);
-  }
 
   // He names anyone else, so the company gets its first head.
   let company_head = format!("/units/{}/heads/{}", tree.company, tree.in_centre);
@@ -630,13 +620,14 @@ async fn a_company_names_its_heads_from_above_and_the_administrator_never_names_
   assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
   assert!(!heads_unit(&app, tree.team, tree.in_team).await);
 
-  // In his own company he names himself, its own unit and a unit below it alike.
+  // He names himself head anywhere: of another company's own unit, and of a unit of his own company.
   let own_team = unit(&tree.scratch, "own-team", Some(own_unit)).await;
-  for unit in [own_unit, own_team] {
+  for unit in [tree.company, own_unit, own_team] {
     let (status, said) =
       asked_in_role(&app, Method::PUT, &format!("/units/{unit}/heads/{admin}"), admin, "administrator")
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT, "{unit}: {said}");
+    assert!(heads_unit(&app, unit, admin).await);
   }
 
   // A call naming no user is refused.

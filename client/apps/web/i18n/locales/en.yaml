@@ -2131,7 +2131,6 @@ organization:
     home_unit: "A concurrent post can't be given in the person's own organization."
     post_other_company: Only people in the same company can be chosen.
     already_head: Already a head of this organization.
-    own_head_elsewhere: You can't make yourself a head of an organization in another company. Ask a head of that company to name you.
     bad_period: The end date must be after today.
     bad_catalogue: "Keys must start with a lowercase letter and use only lowercase letters, digits and -, up to 40 characters.\nNames must be one line of up to 40 characters, and must not repeat."
     role_held: "A position someone still holds can't be deleted."
