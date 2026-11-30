@@ -563,8 +563,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   defaults a user is made with stand in `docs/accounts.md`, 「Console sections」; a user's routes are read
   against the permission the account service holds, never the tab's own memory of it.
 - **Agent management's five parts are sections of their own.** A reader sees only the tabs they may read, and
-  every route a tab reads or changes is held to that tab's part; the agent list, a provider's models and an
-  agent's face and tool marks open on any part read. The provider switches and the fallback are the settings
+  every route a tab reads or changes is held to that tab's part; a provider's models and an agent's face and tool
+  marks open on any part read. The agent list is every signed-in login's, narrowed to their own agents and the
+  deployment's, so every screen names an agent by its label whatever parts its reader holds. The provider switches and the fallback are the settings
   dialog's, which only the administrator opens. An agent's own page opens on a read of the supervisors, the
   roles or the repositories, and its stop, its settings and the box that launches work stand only where that
   part writes.

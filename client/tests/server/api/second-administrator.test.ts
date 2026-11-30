@@ -192,7 +192,7 @@ describe("an administrator the account command made, whose seal recorded none", 
 
     const owner = await asked(await route("owner.get"), {});
 
-    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: OWNER_SENDER, senders: [], administrator: true, owner: false });
+    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: OWNER_SENDER, senders: [], administrator: true, owner: false, name: "account-6" });
 
     // The owner's chat answers him as any account's private room does, and nothing goes on his road.
     expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });
@@ -231,7 +231,7 @@ describe("the move's administrator beside a second one", () => {
     expect((await ownRooms(boss)).has(OWNER_CHAT)).toBe(true);
     expect(await ownSenders(boss, OWNER_SENDER)).toEqual([OWNER_SENDER]);
     expect(await chatAccountOf(boss)).toEqual({});
-    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: OWNER_SENDER, senders: [OWNER_SENDER], administrator: true, owner: true });
+    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: OWNER_SENDER, senders: [OWNER_SENDER], administrator: true, owner: true, name: "account-1" });
   });
 });
 

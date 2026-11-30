@@ -316,7 +316,9 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // on the agents' and the roles' tabs, and the provider switches and the fallback are read beside every part and written as a
   // supervisor's.
   section(AGENT_DETAIL, "GET", /^\/api\/agents\/[^/]+(?:\/.*)?$/),
-  section(AGENT_PARTS, "GET", /^\/api\/agents$/),
+  // The agent list every signed-in login reads, narrowed by the route to their own agents and the deployment's, so
+  // every screen names an agent by its label (docs/web.md, 「Access」).
+  { method: "GET", path: /^\/api\/agents$/, scope: "user" },
   { ...section(["supervisors", "roles"], "GET", /^\/api\/agent-runs$/), access: "read" },
   section(SUPERVISORS, "GET", /^\/api\/supervisors(?:\/.*)?$/),
   section(SUPERVISORS, "POST", /^\/api\/supervisors(?:\/.*)?$/),

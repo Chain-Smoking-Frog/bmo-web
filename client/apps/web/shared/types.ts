@@ -2209,6 +2209,9 @@ export interface OwnerChat {
   // Whether the one signed in is the owner's login: the owner's account, or a console login standing before the account
   // model (docs/accounts.md, 「The owner's account」), who alone answers a job's question.
   owner: boolean;
+  // The name the signed-in person's messages are archived under: their own name, else their login; null where nobody
+  // is signed in.
+  name: string | null;
 }
 
 // One lot of words added to an item that already stands, as the archive's todo_notes holds it.

@@ -9,13 +9,14 @@ import type { OwnerChat } from "#shared/types";
 // account service that is not reached names none.
 export default defineEventHandler(async (event): Promise<OwnerChat> => {
   const signed = await signedInUser(event);
-  const [chatId, senderId, linked, owner] = await Promise.all([
+  const [chatId, senderId, user, owner] = await Promise.all([
     ownerChat(),
     ownerSender(),
-    signed.id === null ? Promise.resolve([] as number[]) : userOf(signed.id).then((user) => user?.senders ?? [], () => [] as number[]),
+    signed.id === null ? Promise.resolve(null) : userOf(signed.id).catch(() => null),
     isOwnerLogin(signed).catch(() => false)
   ]);
-  const senders = [...new Set([...linked, ...(owner && senderId !== null ? [senderId] : [])])];
+  const senders = [...new Set([...(user?.senders ?? []), ...(owner && senderId !== null ? [senderId] : [])])];
+  const name = user === null || user === undefined ? null : user.fullName?.trim() || user.name;
 
-  return { chatId, senderId, senders, administrator: signed.administrator, owner };
+  return { chatId, senderId, senders, administrator: signed.administrator, owner, name };
 });
