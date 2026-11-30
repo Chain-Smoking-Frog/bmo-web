@@ -7010,11 +7010,13 @@ Four bounds keep it from growing forever.
   hundreds of lines a right press or a key that lands on a tick is answered as quickly as one that does not. Where
   a search found a line is read once, when its answer arrives.
 - **A line is drawn again only when what it shows changed.** What a line holds is a part of its own, drawn from its
-  item and the few things about it the panel hands it: the phrase it was found with, whether it can be carried, its
-  deployment's phase, its turn in the testbed's queue, the questions its job asked and where the search found it.
-  A part handed the same as before is not drawn again. It stands inside the moving list's item rather than being
-  it, since the moving list draws again every part that is its own item; the item itself carries only the line's
-  frame and the mark of a drag. A re-read of the board keeps every item
+  item and the few things about it the panel hands it: the phrase it was found with, its deployment's phase, its
+  turn in the testbed's queue, the questions its job asked and where the search found it. A part handed the same as
+  before is not drawn again. It stands inside the moving list's item rather than being it, since the moving list
+  draws again every part that is its own item; the item itself carries only the line's frame, the mark of a drag and
+  the line's handle. The handle is handed the line's place in the queue, a running line at its head counted as it
+  stands there, so a job starting or stopping moves no other line's place, and a line that moves draws its handle
+  again and not its part. A re-read of the board keeps every item
   that came back as it was, and a line found by the same phrase keeps where it was found, so a re-read draws again
   only the lines that changed. The search box keeps what is typed in it to itself and hands the panel the phrase,
   so a keystroke draws the box and no line; the list is drawn again when the answer arrives. On a board of

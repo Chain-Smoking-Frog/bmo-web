@@ -280,12 +280,24 @@
               class="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-1 rounded-lg border py-2 ps-1 pe-2 transition-colors hover:bg-elevated/50 [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem] [overflow-clip-margin:0.5rem]"
               :class="rowMark(item.id)"
             >
+              <!-- The handle is the only thing that starts a drag: a press anywhere else on the row opens it, and a
+                   touch anywhere else on the panel scrolls it. The handle alone takes the browser's own touch gestures
+                   off, so a finger that starts here carries the row instead of scrolling; once it holds the focus, its
+                   arrow keys carry the row one place too, as on every other ordered list. The arrows in the opened row
+                   do the same thing. It stands beside the row's part rather than in it: its place shifts as lines
+                   move in the queue, and that draws the moved lines' handles again, not their rows. -->
+              <div class="row-span-6 flex justify-center">
+                <OrderHandle
+                  :place="carriedPlaces.get(item.id) ?? null"
+                  :drag="queueHandle"
+                  :name="`#${item.id}`"
+                  :data-drag-handle="carriedPlaces.has(item.id) ? '' : undefined"
+                />
+              </div>
               <TodoRow
                 :item="item"
                 :query="searched"
                 :narrow="narrow"
-                :place="carriedPlaces.get(item.id) ?? null"
-                :drag="queueHandle"
                 :ways-live="itemWaysLive(deployView, item)"
                 :testbed-turn="testbedTurns.get(item.id) ?? null"
                 :questions="askedOf.get(item.id) ?? null"
@@ -771,17 +783,31 @@ const summary = computed(() => todoSummary(t, shownBoard.value));
 
 // The handles of the queue lines stand on the console's one handle. The panel carries its lines by id and keeps
 // its own press machine — a queue longer than the panel creeps at its edges — so what it hands the handles is
-// their part of it: a place is a line's standing among the carried lines, a press starts the carry below, and an
-// arrow key sends the line one place through the same `saveOrder` a drop lands on. A running line stands at the
-// head of the queue whoever is carried where, so it is not a place a handle holds or a key moves to.
-const carriedRows = computed(() => queueRows.value.filter((one) => canDrag(one, view.value, searched.value !== "")));
-const carriedPlaces = computed(() => new Map(carriedRows.value.map((one, place) => [one.id, place])));
+// their part of it: a place is a line's standing in the queue, a press starts the carry below, and an arrow key
+// sends the line past the next line a carry moves, through the same `saveOrder` a drop lands on. A running line
+// stands at the head of the queue whoever is carried where, so it holds no handle and no key lands on it; it keeps
+// its place in the count all the same, so a job starting or stopping at the head moves no other line's place and
+// draws no other handle again.
+const carriedPlaces = computed(
+  () => new Map(queueRows.value.flatMap((one, place) => (canDrag(one, view.value, searched.value !== "") ? [[one.id, place] as const] : [])))
+);
 const driven = ref<number | null>(null);
+
+// The nearest line a carry moves from a place, the way an arrow key points, or none at the end of the queue.
+function carriedFrom(place: number, key: string): number | null {
+  const rows = queueRows.value;
+
+  for (let to = movedRowPlace(place, key, rows.length); to !== null; to = movedRowPlace(to, key, rows.length)) {
+    if (carriedPlaces.value.has(rows[to]!.id)) return to;
+  }
+
+  return null;
+}
 
 const queueHandle: RowHandle = {
   driven,
   onHandleDown: (place, event) => {
-    const one = carriedRows.value[place];
+    const one = queueRows.value[place];
 
     if (one === undefined) return;
 
@@ -795,13 +821,13 @@ const queueHandle: RowHandle = {
     // The panel's own scroll would otherwise move under the row.
     event.preventDefault();
 
-    const rows = carriedRows.value;
-    const to = movedRowPlace(place, event.key, rows.length);
-    const one = rows[place];
-    const onto = to === null ? undefined : rows[to];
+    const to = carriedFrom(place, event.key);
+    const one = queueRows.value[place];
+    const onto = to === null ? undefined : queueRows.value[to];
 
     if (to === null || one === undefined || onto === undefined) return;
 
+    // The line comes to rest where the one it passed stood.
     driven.value = to;
     void saveOrder(one.id, onto.id);
   }

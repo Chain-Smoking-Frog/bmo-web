@@ -1,14 +1,7 @@
 <template>
-  <!-- What one row of the TODO panel's list holds, laid in the row's two columns: the handle's own, and the content.
-       The row itself is the panel's, the moving list's own item, so this part is drawn again only when what it is
-       handed changed (docs/web.md, the TODO panel's section). -->
-  <div class="row-span-6 flex justify-center">
-    <!-- The handle is the only thing that starts a drag: a press anywhere else on the row opens it, and a touch
-         anywhere else on the panel scrolls it. The handle alone takes the browser's own touch gestures off, so a
-         finger that starts here carries the row instead of scrolling; once it holds the focus, its arrow keys carry
-         the row one place too, as on every other ordered list. The arrows in the opened row do the same thing. -->
-    <OrderHandle :place="place" :drag="drag" :name="`#${item.id}`" :data-drag-handle="place === null ? undefined : ''" />
-  </div>
+  <!-- What one row of the TODO panel's list holds in the row's content column, beside the handle the panel stands in
+       the first. The row itself is the panel's, the moving list's own item, so this part is drawn again only when what
+       it is handed changed (docs/web.md, the TODO panel's section). -->
 
   <!-- A press opens the row's detail over the list, so the mark is the one every row that opens a dialog in this
        console carries, and it says the same thing whichever row is open. The keyboard reaching it rings the whole
@@ -195,7 +188,6 @@ import {
 
 import type { ItemTestbedTurn, JobQuestion, RoomSummary, TodoItem } from "#shared/types";
 import type { ItemWayLive } from "~/domain/deploy";
-import type { RowHandle } from "~/domain/row-drag";
 import type { SearchMatch } from "bmo-ui/shared/search";
 
 const props = defineProps<{
@@ -204,10 +196,6 @@ const props = defineProps<{
   query: string;
   // Whether the row stands its number on a line of its own above the title.
   narrow: boolean;
-  // Where the row stands in the queue a carry moves its place among, or null where it carries nothing.
-  place: number | null;
-  // The carry the panel reads for its queue lines.
-  drag: RowHandle;
   // Where each commit the item waits on stands on its way live; none where it stands on none.
   waysLive: readonly ItemWayLive[];
   testbedTurn: ItemTestbedTurn | null;
@@ -219,7 +207,7 @@ const props = defineProps<{
   rooms: RoomSummary[] | null | undefined;
 }>();
 
-// Every press is the panel's to act on, which knows the board and the menu; the row's handle speaks to its carry.
+// Every press is the panel's to act on, which knows the board and the menu.
 const emit = defineEmits<{
   open: [id: number];
   // The item opened at the card its question waiting on the owner is answered on.
