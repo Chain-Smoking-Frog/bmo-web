@@ -22,7 +22,8 @@
             <span :class="ROW_LINES">
               <span :class="ROW_LINE">
                 <HintTip :text="room.title" cut press class="min-w-0 flex-1 truncate text-highlighted">{{ room.title }}</HintTip>
-                <span v-if="room.lastMessageAt !== null" class="shrink-0 text-muted tabular-nums">{{ formatStamp(toUnixSeconds(room.lastMessageAt)) }}</span>
+                <!-- A stamp keeps a ceiling of half the line, so it gives way before the name it stands beside. -->
+                <HintTip v-if="room.lastMessageAt !== null" :text="formatStamp(toUnixSeconds(room.lastMessageAt))" cut press class="min-w-0 max-w-1/2 truncate text-muted tabular-nums">{{ formatStamp(toUnixSeconds(room.lastMessageAt)) }}</HintTip>
               </span>
               <span :class="ROW_LINE" class="text-muted">
                 <HintTip :text="roomLine(room)" cut press class="min-w-0 truncate tabular-nums">{{ roomLine(room) }}</HintTip>
@@ -110,7 +111,7 @@
             <span :class="ROW_LINES">
               <span :class="ROW_LINE">
                 <HintTip :text="run.agent" cut press class="min-w-0 flex-1 truncate text-highlighted">{{ run.agent }}</HintTip>
-                <span class="shrink-0 text-muted tabular-nums">{{ formatStamp(toUnixSeconds(run.startedAt)) }}</span>
+                <HintTip :text="formatStamp(toUnixSeconds(run.startedAt))" cut press class="min-w-0 max-w-1/2 truncate text-muted tabular-nums">{{ formatStamp(toUnixSeconds(run.startedAt)) }}</HintTip>
               </span>
               <span :class="ROW_LINE" class="text-muted">
                 <HintTip :text="run.roomTitle ?? run.run ?? run.name" cut press class="min-w-0 flex-1 truncate">{{ run.roomTitle ?? run.run ?? run.name }}</HintTip>

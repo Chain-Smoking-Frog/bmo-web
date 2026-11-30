@@ -99,7 +99,7 @@ describe.skipIf(!origin)("a custom provider", () => {
       await dialog.getByRole("button", { name: wording("agents.action.provider_address_remove", { number: 2 }) }).click();
       await expect(dialog.getByRole("button", { name: wording("agents.action.provider_address_remove", { number: 1 }) }).isDisabled()).resolves.toBe(true);
       // The models offered are the registrations naming no card service.
-      await dialog.getByRole("combobox", { name: wording("agents.label.provider_models") }).click();
+      await dialog.getByRole("button", { name: wording("agents.label.provider_models"), exact: true }).click();
       await expect(page.getByRole("option").allInnerTexts()).resolves.toEqual(["model-a"]);
       await page.getByRole("option", { name: "model-a" }).click();
       await page.keyboard.press("Escape");

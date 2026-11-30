@@ -96,5 +96,9 @@ export default defineEventHandler(async (event): Promise<RoomAdded> => {
     );
   }
 
+  // The room now bears the deployment's marks, so the rooms the administrators read are read again before the
+  // sidebar asks for them.
+  roomReachChanged({ account: null, room: room.id, left: false });
+
   return { chatId: room.id, title: room.title };
 });

@@ -138,10 +138,10 @@ async function machineDialog(width: number, clipboard: ClipboardRoad): Promise<{
     if (route.request().method() === "PUT") {
       bound = true;
 
-      return await route.fulfill({ json: { agent: "machine-a", attached: false, credential: "credential-a", hubUrl: "https://hub.example.test", install, shared: false } });
+      return await route.fulfill({ json: { agent: "machine-a", attached: false, credential: "credential-a", hubUrl: "https://hub.example.test", install, coOwned: false } });
     }
 
-    return await route.fulfill({ json: { agent: bound ? "machine-a" : null, attached: false, left: false, shared: false } });
+    return await route.fulfill({ json: { agent: bound ? "machine-a" : null, attached: false, left: false, coOwned: false, default: false, designations: [] } });
   });
 
   const page = await context.newPage();

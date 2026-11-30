@@ -10094,7 +10094,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   added and removed, one always standing; and 모델, a choice of several among the registry's registrations that name
   no card service. An add sends the whole form and a change only the fields that differ from the form as it opened,
   a list whole, through the agency's `POST /providers` and `PATCH /providers/{name}`; a field the agency refuses
-  keeps the dialog open with the pack's sentence under it. A built-in provider has no menu: it is switched alone.
+  keeps the dialog open with the pack's sentence for that field under it, a refusal naming one address's part taking
+  the addresses' sentence. A built-in provider has no menu: it is switched alone.
   The console's `GET /api/provider-forms`, the administrator's alone, reads the list in the one form, `POST
   /api/providers` adds, `PATCH /api/providers/{name}` changes and `DELETE /api/providers/{name}` removes. Since a
   custom provider is reached on the road of the provider its models are registered under, `GET /api/providers`, which

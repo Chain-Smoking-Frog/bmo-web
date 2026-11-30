@@ -158,14 +158,20 @@ export async function agencyCall<T, E extends { code?: string; error?: string; f
 }
 
 // A refusal about one field is said by the call's own sentence for that field, else by the one sentence for a
-// refused value; the screen puts it under the field the refusal names.
+// refused value; the screen puts it under the field the refusal names. A refusal naming a part of a field, one row
+// of a list or one key of an object, takes the sentence of the field it is a part of.
 function fieldRefusal(error: Error, fields: Readonly<Record<string, string>>): Error {
   const asked = error as Error & { statusCode?: number; data?: { field?: string } };
   const field = asked.data?.field;
 
   return asked.statusCode === 400 && typeof field === "string"
-    ? createError({ statusCode: 400, message: wording(fields[field] ?? "agents.error.field_refused"), data: { field } })
+    ? createError({ statusCode: 400, message: wording(fields[field] ?? fields[wholeField(field)] ?? "agents.error.field_refused"), data: { field } })
     : error;
+}
+
+// The field a refusal's field name is a part of: its name before the first index or key.
+function wholeField(field: string): string {
+  return field.split(/[.[]/, 1)[0]!;
 }
 
 // The states a job stands in while it is still going: `starting` while its worker is launched, `running` while its

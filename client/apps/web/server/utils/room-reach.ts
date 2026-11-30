@@ -82,9 +82,10 @@ export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
 }
 
 /** A change of the rooms an account reads, made through the console: a room it was let into or opened, or one it
- * left or was taken out of. */
+ * left or was taken out of; or, under no account, a room added from a chat service, which the administrators read as
+ * the deployment's. */
 export interface ReachChange {
-  account: number;
+  account: number | null;
   room: number;
   left: boolean;
 }

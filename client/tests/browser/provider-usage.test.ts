@@ -217,7 +217,8 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
         foldRatioDefault: 0.5, keyFile: "anthropic-api-key", takesWorkspace: true, workspace, ownersEngine: false, takesAdvisor: true, advisorWords: []
       });
 
-      await context.route(/\/api\/providers$/, (route) => route.fulfill({ json: [anthropic()] }));
+      // The tab reads every provider in the one form, a built-in one carrying no addresses and no models of its own.
+      await context.route(/\/api\/provider-forms$/, (route) => route.fulfill({ json: [{ ...anthropic(), builtIn: true, road: "anthropic", protocol: null, addresses: null, models: null }] }));
       await context.route(/\/api\/providers\/anthropic$/, async (route) => {
         const body = route.request().postDataJSON() as Record<string, unknown>;
 

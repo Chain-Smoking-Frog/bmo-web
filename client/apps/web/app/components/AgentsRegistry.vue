@@ -48,9 +48,9 @@
           <span v-if="row.original.addresses.length === 0" class="text-muted">—</span>
           <span v-else class="truncate text-toned">
             <template v-for="(one, at) in row.original.addresses" :key="one.node">
-              <span v-if="at > 0" class="text-muted"> · </span>
-              <span class="font-mono">{{ one.node }}</span>
-              <span class="text-muted"> {{ mostRunsText($t, one.mostRuns) }}</span>
+              <!-- The spaces stand as text of their own, since the template's compiler drops one opening a tag. -->
+              <span v-if="at > 0" class="text-muted">{{ " · " }}</span>
+              <span class="font-mono">{{ one.node }}</span>{{ " " }}<span class="text-muted">{{ mostRunsText($t, one.mostRuns) }}</span>
             </template>
           </span>
         </span>
@@ -61,7 +61,7 @@
           <span v-if="row.original.usedBy.length === 0" class="text-muted">—</span>
           <span v-else class="truncate text-toned">
             <template v-for="(one, at) in row.original.usedBy" :key="one">
-              <span v-if="at > 0" class="text-muted"> · </span>
+              <span v-if="at > 0" class="text-muted">{{ " · " }}</span>
               <SearchText :text="one" :query="props.query" />
             </template>
           </span>
