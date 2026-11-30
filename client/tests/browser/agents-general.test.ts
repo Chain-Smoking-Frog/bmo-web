@@ -114,9 +114,9 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
       await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
       await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 15_000 });
-
+      // The supervisors' own table, named by its mark: the sign-up composition's table stands above it on the tab.
       // The supervisors' own table, the first of the tab's; the draft tables under it are tables of their own.
-      const heads = page.locator("[data-settings-table]").first().locator("thead > tr > th");
+      const heads = page.locator("[data-supervisors-table]").locator("thead > tr > th");
       const widths = async (): Promise<number[]> =>
         await heads.evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().width)));
       // The widths as they stand once every cell's words have been read in.
@@ -133,7 +133,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       // The table fills its box: columns narrower than the box leave the room to the empty column, last in every
       // row with no name and no edge to drag, and columns wider than it scroll sideways in the box — the region
       // beside the organisation tree is narrower than a screen standing alone.
-      const filled = await page.locator("[data-settings-table]").first().evaluate(fillOf);
+      const filled = await page.locator("[data-supervisors-table]").evaluate(fillOf);
 
       expect(filled.table).toBeGreaterThanOrEqual(filled.box);
       expect(filled.filler).toBe(Math.max(0, filled.box - filled.columns));
@@ -163,7 +163,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
       // The table still fills its box: with room the empty column at its right edge took the 40 pixels the column
       // gave up; sideways in its box it stands, the room was never there to take.
-      const held = await page.locator("[data-settings-table]").first().evaluate(fillOf);
+      const held = await page.locator("[data-supervisors-table]").evaluate(fillOf);
 
       expect(held.table).toBeGreaterThanOrEqual(held.box);
       expect(held.filler).toBe(Math.max(0, held.box - held.columns));

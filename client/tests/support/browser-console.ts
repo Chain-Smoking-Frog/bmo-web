@@ -172,6 +172,8 @@ const ACCOUNTS: readonly [string, string][] = [
   ["browser-language", "fixture-password-4402"],
   ["shared-info", "fixture-password-4113"],
   ["own-agents", "fixture-password-4114"],
+  // The administrator whose own node holds no agent at all (tests/browser/own-agents-empty.test.ts).
+  ["own-agents-none", "fixture-password-4116"],
   ["session-acts", "fixture-password-4115"],
   ["axis-admin", "fixture-password-4121"],
   ["tree-admin", "fixture-password-4611"],
@@ -577,6 +579,9 @@ const OWN_BMO_CHAT = -9_006_000_000_001;
 const OWN_BMO = "agent-room-bmo";
 const OWN_BMO_PERSON = "agent-room-person";
 let ownBmoAccount: number | null = null;
+// The account whose own node the agency's stand-in supplies no agent on, so its table stands empty.
+const OWN_NONE_PERSON = "own-agents-none";
+let ownNoneAccount: string | null = null;
 
 // The account service's address and the platform administrator, kept once the harness stands, so the agency's
 // stand-in can read a unit's subtree as the agency does when a scoped list is asked below a unit; and the person
@@ -1376,6 +1381,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
   if (asked === null) return null;
 
   const [, kind, account, rest = ""] = asked;
+  const none = account === ownNoneAccount;
   const worker = ownSeat(account!, "worker");
   const seeker = ownSeat(account!, ASKED_RUN.role);
   // A unit no account service holds, so the screen says it as an organisation it cannot name.
@@ -1409,7 +1415,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
       off: role.name === "producer",
       offFrom: role.name === "producer" && company !== null ? `unit:${company}` : null,
       most: 8,
-      agents: [...OWN.agents.entries()].filter(([, held]) => held.role === role.name).map(([name]) => view(name))
+      agents: none ? [] : [...OWN.agents.entries()].filter(([, held]) => held.role === role.name).map(([name]) => view(name))
     }));
 
     return Response.json({
@@ -3163,6 +3169,10 @@ try {
 
     return Number(one.user);
   });
+  ownNoneAccount = users.find((user) => user.name === OWN_NONE_PERSON)?.user ?? null;
+
+  if (ownNoneAccount === null) throw new Error(`${OWN_NONE_PERSON} stands in no users list`);
+
   // The person with a BMO of their own: allowed to personalise it, and naming it themselves, as their own-BMO section
   // saves it.
   const ownBmoPerson = users.find((user) => user.name === OWN_BMO_PERSON);
