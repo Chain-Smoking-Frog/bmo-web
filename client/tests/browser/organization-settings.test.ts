@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { contrast } from "./contrast";
 import { centre } from "./row-carry";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { platformTabs } from "./platform-tabs";
+import { pageOpen, platformTabs } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -53,9 +53,9 @@ const SECTION_POOL = [
 ];
 const PERSONAL = ["settings.label.account", "settings.label.machine", "settings.label.personal_apps", "settings.label.skills", "settings.label.theme", "settings.label.palette"];
 const ADMINISTRATOR_PERSONAL = [...PERSONAL, "settings.label.notifications", "settings.label.briefing"];
-const TABS = ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "org_agents.label.tab", "agents.label.tab_supervisors", "agents.label.tab_repositories", "agents.label.tab_models", "apps.label.tab", "org_storage.label.tab", "org_mail.label.tab", "settings.label.secrets", "org_memory.label.tab", "settings.label.permissions", "supply.label.tab", "security.label.security_tab"];
-// The row the platform node holds: exactly the tabs declaring a view of it, the platform's three beside their kin.
-const PLATFORM_TABS = ["org_agents.label.tab", "agents.label.tab_supervisors", "agents.label.tab_roles", "agents.label.tab_repositories", "agents.label.tab_models", "agents.label.tab_model_files", "apps.label.tab", "org_mail.label.tab", "security.label.mail_tab", "settings.label.secrets", "secrets.label.kinds", "org_memory.label.tab", "supply.label.tab", "settings.label.providers", "security.label.security_tab"];
+const TABS = ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"];
+// The pages the platform node holds: exactly those of the sections declaring a view of it.
+const PLATFORM_TABS = ["roster.label.tab", "organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"];
 
 let browser: Browser | null = null;
 const cookies = new Map<string, string>();
@@ -149,9 +149,9 @@ async function dialogSections(page: Page, home: string): Promise<string[]> {
   return shown;
 }
 
-// The tabs of a screen as its tab row names them, the organisation screen's where no row is named.
-async function tabNames(page: Page, rowLabel = "organization.aria.tabs"): Promise<string[]> {
-  return await platformTabs(page, rowLabel);
+// The pages of the organisation screen as its settings tree names them.
+async function tabNames(page: Page): Promise<string[]> {
+  return await platformTabs(page);
 }
 
 // Nothing on the page runs past the screen's edge sideways.
@@ -202,9 +202,9 @@ async function ringed(page: Page, selector: string): Promise<{ visible: boolean;
 
 // The organisation tree where it stands: beside the node chosen at a desk's width, in its drawer on a phone.
 async function unitTree(page: Page, width: number): Promise<Locator> {
-  if (width >= 1024) return page.locator("[data-choice-sidebar-list]");
+  if (width >= 1024) return page.locator("[data-choice-sidebar-list]").first();
 
-  await page.locator("[data-choice-sidebar-open]").click();
+  await page.locator("[data-choice-sidebar-open]").first().click();
 
   const drawer = page.getByRole("dialog").last();
 
@@ -340,6 +340,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           return {
             tree: box("[data-choice-sidebar-list]"),
             handle: box("#bmo-organization-list-splitter-handle-0"),
+            pagesHandle: box("#bmo-organization-settings-splitter-handle-0"),
             unit: box("[data-organization-body]"),
             column: box("[data-organization-column]"),
             unitScrolls: getComputedStyle(unit).overflowY,
@@ -381,7 +382,9 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           // wrapping inside its region rather than running past it.
           expect(shape.handle!.width).toBe(1);
           expect(Math.abs(shape.tree!.right - shape.handle!.left)).toBeLessThanOrEqual(0.5);
-          expect(Math.abs(shape.unit!.left - shape.handle!.right)).toBeLessThanOrEqual(0.5);
+          // The settings tree stands between the two splitters, and the page right of the second.
+          expect(shape.pagesHandle!.left).toBeGreaterThan(shape.handle!.right);
+          expect(Math.abs(shape.unit!.left - shape.pagesHandle!.right)).toBeLessThanOrEqual(0.5);
           expect({ unit: shape.unitScrolls, tree: shape.treeScrolls }).toEqual({ unit: "auto", tree: "auto" });
           expect(shape.cutNames).toBe(0);
           expect(shape.treeWider).toBe(false);
@@ -389,16 +392,14 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           expect(shape.tree).toBeNull();
         }
 
-        // On a phone the node's name, cut short by the button at the tab row's start that opens the tree, reads whole
-        // in its tooltip, and the tabs keep the larger share of the row.
+        // On a phone the node's name, cut short by the button at the head row's start that opens the tree, reads whole
+        // in its tooltip, and the page's button stands beside it in the same row.
         if (width < 1024) {
-          const name = page.locator("[data-choice-sidebar-open] .truncate");
-          const share = await page.evaluate(() => ({
-            opener: document.querySelector("[data-choice-sidebar-open]")!.getBoundingClientRect().width,
-            tabs: document.querySelector('[role="tablist"]')!.getBoundingClientRect().width
-          }));
+          const name = page.locator("[data-choice-sidebar-open] .truncate").first();
+          const openers = await page.locator("[data-organization-head] [data-choice-sidebar-open]").evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
 
-          expect(share.tabs).toBeGreaterThan(share.opener);
+          expect(openers).toHaveLength(2);
+          expect(Math.abs(openers[0]! - openers[1]!)).toBeLessThanOrEqual(1);
 
           expect(await name.evaluate((one) => one.scrollWidth > one.clientWidth)).toBe(true);
           await name.hover();
@@ -427,64 +428,30 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
         await retry.waitFor({ state: "detached", timeout: 15_000 });
         await page.unroute(/\/api\/invites$/);
 
-        // Every other tab stands in a reading column centred in the body: 768px of content at most, the body's 16px
-        // padding on every side outside it; the platform's tabs stand in the same column.
+        // Every other section stands in a reading column centred in the region: 768px of content at most, 16px of the
+        // region's room on every side outside it; a section of the platform's pages stands in the same column.
         const columned = [
-          { tab: "invites", path: "/organization?tab=invites", screen: "organization" },
-          { tab: "providers", path: "/organization?company=platform&tab=providers", screen: "organization" },
-          { tab: "secret-kinds", path: "/organization?company=platform&tab=secret-kinds", screen: "organization" },
-          { tab: "supply", path: "/organization?company=platform&tab=supply", screen: "organization" }
+          { section: "invites", path: "/organization?tab=invites" },
+          { section: "providers", path: "/organization?company=platform&tab=providers" },
+          { section: "secret-kinds", path: "/organization?company=platform&tab=secret-kinds" },
+          { section: "supply", path: "/organization?company=platform&tab=supply" }
         ];
 
-        for (const { tab, path, screen } of columned) {
+        for (const { section, path } of columned) {
           await page.goto(`${origin}${path}`, { waitUntil: "load" });
           await standing(page);
+          await page.locator(`[data-organization-section="${section}"] [data-organization-column], [data-organization-section="${section}"][data-organization-body] [data-organization-column]`).first().waitFor({ timeout: 20_000 });
 
-          const column = page.locator(`[data-${screen}-column]`);
-
-          await column.waitFor({ timeout: 20_000 });
-          // The row narrows as the open tab's add comes in at its end, and the open tab is brought back into its view
-          // as it does, so the row is measured once that has settled; the check below still says where it stands.
-          // The row of the screen's own tabs, which a row of groups may stand before on a phone.
-          const tabsLabel = wording("organization.aria.tabs");
-
-          await page
-            .waitForFunction(
-              (label) => {
-                const list = document.querySelector(`[aria-label="${label}"] [role="tablist"]`);
-                const row = list?.getBoundingClientRect();
-                const open = list?.querySelector('[role="tab"][data-state="active"]')?.getBoundingClientRect();
-
-                return row !== undefined && open !== undefined && open.left >= row.left - 0.5 && open.right <= row.right + 0.5;
-              },
-              tabsLabel,
-              { timeout: 5_000 }
-            )
-            .catch(() => undefined);
-
-          const laid = await page.evaluate(([screen, label]) => {
-            const body = document.querySelector<HTMLElement>(`[data-${screen}-body]`)!;
-            const style = getComputedStyle(body);
+          const laid = await page.evaluate((key) => {
+            const body = document.querySelector<HTMLElement>("[data-organization-body]")!;
             const outer = body.getBoundingClientRect();
-            const inner = document.querySelector(`[data-${screen}-column]`)!.getBoundingClientRect();
-            const list = document.querySelector(`[aria-label="${label}"] [role="tablist"]`)!;
-            const row = list.getBoundingClientRect();
-            const open = list.querySelector('[role="tab"][data-state="active"]')!.getBoundingClientRect();
+            const inner = document.querySelector(`[data-organization-section="${key}"] [data-organization-column]`)!.getBoundingClientRect();
 
-            return {
-              padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
-              width: inner.width,
-              room: outer.width - 32,
-              sides: [inner.left - outer.left, outer.right - inner.right],
-              openInRow: open.left >= row.left - 0.5 && open.right <= row.right + 0.5
-            };
-          }, [screen, tabsLabel] as const);
+            return { width: inner.width, room: body.clientWidth - 32, sides: [inner.left - outer.left, outer.left + body.clientWidth - inner.right] };
+          }, section);
 
-          expect({ tab, padding: laid.padding }).toEqual({ tab, padding: ["16px", "16px", "16px", "16px"] });
-          expect(laid.width).toBe(Math.min(768, laid.room));
-          expect(Math.abs(laid.sides[0]! - laid.sides[1]!)).toBeLessThanOrEqual(1);
-          // The open tab stands in the row's view, on a phone where the row scrolls sideways.
-          expect({ tab, openInRow: laid.openInRow }).toEqual({ tab, openInRow: true });
+          expect({ section, width: Math.abs(laid.width - Math.min(768, laid.room)) <= 1 }).toEqual({ section, width: true });
+          expect({ section, centred: Math.abs(laid.sides[0]! - laid.sides[1]!) <= 1 }).toEqual({ section, centred: true });
         }
 
         expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -513,17 +480,8 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           await column(page).getByText(wording("catalogue.label.kinds"), { exact: true }).waitFor({ timeout: 20_000 });
           // A head of a company writes the org memory of the units they head, sets their agents and manages that company's
           // supply, so the agents, org memory, supply and plans tabs stand for them too (docs/web.md, 「System and organisation」).
-          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["roster.label.tab", "catalogue.label.tab", "settings.label.invites", "org_agents.label.tab", "apps.label.tab", "org_storage.label.tab", "org_mail.label.tab", "settings.label.secrets", "org_memory.label.tab", "settings.label.permissions", "supply.label.tab", "security.label.security_tab"].map((key) => wording(key)) });
-          expect(await page.locator(`[aria-label="${wording("organization.aria.tabs")}"] [role="tab"][aria-selected="true"]`).allInnerTexts()).toEqual([wording("catalogue.label.tab")]);
-
-          // The row's underline stands under the chosen tab, though a tab came in before it once the head was known.
-          const chosen = (await page.locator(`[aria-label="${wording("organization.aria.tabs")}"] [role="tab"][aria-selected="true"]`).boundingBox())!;
-
-          await page.waitForFunction(
-            ([row, left]) => Math.abs((document.querySelector(`[aria-label="${row}"] [data-slot="indicator"]`)?.getBoundingClientRect().left ?? -1) - left) <= 1,
-            [wording("organization.aria.tabs"), chosen.x] as const,
-            { timeout: 10_000 }
-          );
+          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["roster.label.tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_agents", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)) });
+          expect(await pageOpen(page)).toBe(wording("catalogue.label.tab"));
           expect({ pass, invites: await column(page).getByText(wording("invites.label.open"), { exact: true }).count() }).toEqual({ pass, invites: 0 });
         }
 
@@ -532,7 +490,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
         await standing(page);
         await page.locator("[data-roster-search]").waitFor({ timeout: 20_000 });
         expect(await page.locator("[data-organization-waiting]").count()).toBe(0);
-        expect(await page.locator(`[aria-label="${wording("organization.aria.tabs")}"] [role="tab"][aria-selected="true"]`).allInnerTexts()).toEqual([wording("roster.label.tab")]);
+        expect(await pageOpen(page)).toBe(wording("roster.label.tab"));
       } finally {
         await context.close();
         await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(member)}`, "DELETE").catch(() => null);
@@ -566,7 +524,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
             await hit.waitFor({ timeout: 10_000 });
             await hit.click();
-            await page.waitForURL((url) => url.pathname.endsWith("/organization") && url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "secret-kinds", { timeout: 10_000 });
+            await page.waitForURL((url) => url.pathname.endsWith("/organization") && url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "secrets", { timeout: 10_000 });
           }
 
           // Every old way onto the providers, the secret kinds and the system mail lands on the same tab of the
@@ -574,17 +532,17 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           // administrator screen's address, and an old key naming no tab of that screen onto its first tab.
           const onPlatform = (tab: string) => (url: URL) => url.pathname.endsWith("/organization") && url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === tab && !url.searchParams.has("settings");
           const landsOnPlatform = [
-            { old: "/organization?tab=providers", tab: "providers", label: "settings.label.providers" },
-            { old: "/organization?tab=secret-kinds", tab: "secret-kinds", label: "secrets.label.kinds" },
-            { old: "/?settings=providers", tab: "providers", label: "settings.label.providers" },
-            { old: "/?settings=secret-kinds", tab: "secret-kinds", label: "secrets.label.kinds" },
-            { old: "/admin", tab: "providers", label: "settings.label.providers" },
-            { old: "/admin?tab=providers", tab: "providers", label: "settings.label.providers" },
-            { old: "/admin?tab=secret-kinds", tab: "secret-kinds", label: "secrets.label.kinds" },
-            { old: "/admin?tab=mail", tab: "mail", label: "security.label.mail_tab" },
+            { old: "/organization?tab=providers", tab: "supply", label: "organization.label.page_supply" },
+            { old: "/organization?tab=secret-kinds", tab: "secrets", label: "organization.label.page_secrets" },
+            { old: "/?settings=providers", tab: "supply", label: "organization.label.page_supply" },
+            { old: "/?settings=secret-kinds", tab: "secrets", label: "organization.label.page_secrets" },
+            { old: "/admin", tab: "supply", label: "organization.label.page_supply" },
+            { old: "/admin?tab=providers", tab: "supply", label: "organization.label.page_supply" },
+            { old: "/admin?tab=secret-kinds", tab: "secrets", label: "organization.label.page_secrets" },
+            { old: "/admin?tab=mail", tab: "mail", label: "organization.label.page_mail" },
             { old: "/admin?tab=apps", tab: "apps", label: "apps.label.tab" },
-            { old: "/admin?tab=plans", tab: "supply", label: "supply.label.tab" },
-            { old: "/admin?tab=stray", tab: "providers", label: "settings.label.providers" }
+            { old: "/admin?tab=plans", tab: "supply", label: "organization.label.page_supply" },
+            { old: "/admin?tab=stray", tab: "supply", label: "organization.label.page_supply" }
           ];
 
           for (const { old, tab, label } of landsOnPlatform) {
@@ -592,7 +550,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             await page.waitForURL(onPlatform(tab), { timeout: 20_000 });
             await standing(page);
             expect({ old, row: await tabNames(page) }).toEqual({ old, row: PLATFORM_TABS.map((key) => wording(key)) });
-            expect({ old, open: (await page.locator(`[aria-label="${wording("organization.aria.tabs")}"] [role="tab"][data-state="active"]`).innerText()).trim() }).toEqual({ old, open: wording(label) });
+            expect({ old, open: await pageOpen(page) }).toEqual({ old, open: wording(label) });
           }
 
           // The organisation screen keeps the chart, the people, the roles and kinds, the invitations, the BMO, the
@@ -633,13 +591,13 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           expect(unnamed).toBe(0);
 
           if (width >= 1024) {
-            const tree = page.locator("[data-choice-sidebar-list]");
+            const tree = page.locator("[data-choice-sidebar-list]").first();
 
             expect(await tree.innerText()).toContain(`team-${RUN}`);
             await tree.getByText(`company-${RUN}`, { exact: true }).click();
           } else {
             expect(await page.locator("[data-choice-sidebar-list]").count()).toBe(0);
-            await page.locator("[data-choice-sidebar-open]").click();
+            await page.locator("[data-choice-sidebar-open]").first().click();
 
             const drawer = page.getByRole("dialog").last();
 
@@ -652,7 +610,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
           // On a phone the back gesture closes the tree's drawer and leaves the node where it was.
           if (width < 1024) {
-            await page.locator("[data-choice-sidebar-open]").click();
+            await page.locator("[data-choice-sidebar-open]").first().click();
 
             const drawer = page.getByRole("dialog").last();
 
@@ -668,7 +626,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           await standing(page);
           await chosen.waitFor({ timeout: 20_000 });
 
-          const low = (await contrast(page, `[data-unit-chosen="${team}"] :is(h2, span, p, button, [data-slot="label"]), [data-choice-tree] [data-slot="linkLabel"], [aria-label="${wording("organization.aria.tabs")}"] [role="tab"]`)).filter((one) => one.ratio < 4.5);
+          const low = (await contrast(page, `[data-unit-chosen="${team}"] :is(h2, span, p, button, [data-slot="label"]), [data-choice-tree] [data-slot="linkLabel"], [data-organization-page-title]`)).filter((one) => one.ratio < 4.5);
 
           expect(low).toEqual([]);
 
@@ -716,8 +674,8 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           expect(await save.isDisabled()).toBe(true);
           await page.keyboard.press("Escape");
 
-          // The tab row keeps one line, and nothing runs past the screen's edge.
-          const row = await page.locator(`[aria-label="${wording("organization.aria.tabs")}"]`).boundingBox();
+          // The head row keeps one line, and nothing runs past the screen's edge.
+          const row = await page.locator("[data-organization-head]").boundingBox();
 
           expect(row!.height).toBeLessThanOrEqual(48);
           expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -751,12 +709,9 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             await page.goto(`${origin}/organization?company=me`, { waitUntil: "load" });
             await standing(page);
             const row = await tabNames(page);
-            const selected = page.locator(`[aria-label="${wording("organization.aria.tabs")}"] [role="tab"][aria-selected="true"]`);
 
-            await selected.first().waitFor({ timeout: 20_000 });
-
-            expect(row).toEqual([wording("org_agents.label.tab"), wording("apps.label.tab"), wording("settings.label.secrets"), wording("supply.label.tab")]);
-            expect((await selected.allInnerTexts()).map((one) => one.trim())).toEqual([wording("org_agents.label.tab")]);
+            expect(row).toEqual([wording("organization.label.page_agents"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_secrets")]);
+            expect(await pageOpen(page)).toBe(wording("organization.label.page_agents"));
             expect(await page.locator("[data-org-person-agents]").count()).toBe(1);
             expect(await page.locator("[data-organization-body]").count()).toBe(1);
             expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -772,15 +727,17 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
           while (!(await platformTabs(page)).includes(wording("org_memory.label.tab")) && Date.now() < deadline) await page.waitForTimeout(500);
           // A head of a unit holds its supply too, so the supply tab comes in once the supply reach has answered.
-          while (!(await platformTabs(page)).includes(wording("supply.label.tab")) && Date.now() < deadline + 20_000) await page.waitForTimeout(500);
-          expect(await tabNames(page)).toEqual([wording("settings.label.invites"), wording("org_agents.label.tab"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("org_mail.label.tab"), wording("settings.label.secrets"), wording("org_memory.label.tab"), wording("settings.label.permissions"), wording("supply.label.tab"), wording("security.label.security_tab")]);
+          while (!(await platformTabs(page)).includes(wording("organization.label.page_supply")) && Date.now() < deadline + 20_000) await page.waitForTimeout(500);
+          expect(await tabNames(page)).toEqual([wording("roster.label.tab"), wording("settings.label.invites"), wording("organization.label.page_agents"), wording("org_memory.label.tab"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("organization.label.page_mail"), wording("organization.label.page_secrets")]);
 
-          // A head asks for a link into their unit from the tab row's add and its dialog, and the service
+          // A head asks for a link into their unit from the invitations page's add and its dialog, and the service
           // takes the ask as theirs: a link stands among the open ones, or, where the deployment names no machine hub
           // to bind the new account to, the service's refusal says so in the pack's words rather than that they may
           // not invite.
           const drop = page.locator("[data-invite-drop]");
 
+          await page.goto(`${origin}/organization?tab=invites`, { waitUntil: "load" });
+          await standing(page);
           await page.locator(`[aria-label="${wording("invites.status.loading")}"]`).waitFor({ state: "detached", timeout: 20_000 });
 
           const open = await drop.count();

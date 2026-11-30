@@ -11,14 +11,14 @@ const HEAD = personPanesFor({ administrator: false });
 const SUPPLY_MANAGER = personPanesFor({ administrator: false, supply: true });
 
 describe("a person's tabs", () => {
-  test("stand in order, five at most, the account first", () => {
-    expect(PERSON_PANES.map((pane) => pane.value)).toEqual(["account", "organization", "bmo", "supply", "activity"]);
+  test("stand in order, six at most, the account first", () => {
+    expect(PERSON_PANES.map((pane) => pane.value)).toEqual(["account", "organization", "bmo", "permissions", "supply", "activity"]);
   });
 
   test("open every tab to the administrator, and to a company head not the activity", () => {
     expect(ADMINISTRATOR).toHaveLength(PERSON_PANES.length);
-    expect(HEAD.map((pane) => pane.value)).toEqual(["account", "organization", "bmo"]);
-    expect(SUPPLY_MANAGER.map((pane) => pane.value)).toEqual(["account", "organization", "bmo", "supply"]);
+    expect(HEAD.map((pane) => pane.value)).toEqual(["account", "organization", "bmo", "permissions"]);
+    expect(SUPPLY_MANAGER.map((pane) => pane.value)).toEqual(["account", "organization", "bmo", "permissions", "supply"]);
   });
 
   test("open the tab the address names, and the account where it names none the reader may open", () => {

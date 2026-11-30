@@ -1,46 +1,100 @@
-import { ORGANIZATION_TABS } from "../../apps/web/app/domain/organization";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Page } from "playwright-core";
 
-// The platform screen's tabs the node holds, every group's, in the tabs' own order (docs/web.md, 「System and
-// organisation」): the row shows one group's tabs, so each group is pressed in turn and its tabs read, and the page is
-// taken back to the address it stood on. Where no group row stands, the node holds one group and its row is read as it
-// stands.
-export async function platformTabs(page: Page, rowLabel = "organization.aria.tabs"): Promise<string[]> {
-  const row = page.locator(`[aria-label="${wording(rowLabel)}"]`);
+// The platform screen's pages the node holds, in the settings tree's order (docs/web.md, 「System and organisation」):
+// a branch the tree stands closed is opened by its chevron as a hand opens it, and the pages are read off the rows,
+// a branch's own row being no page. On a narrow screen the tree stands in a drawer, which is opened from the head
+// row's second button and closed again once read.
+export async function platformTabs(page: Page): Promise<string[]> {
+  const tree = page.locator(`[data-choice-tree][aria-label="${wording("organization.label.settings_list")}"]`).last();
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
 
-  await row.waitFor({ timeout: 20_000 });
+  await headStands(page);
 
-  const read = async () => (await row.getByRole("tab").allInnerTexts()).map((one) => one.trim());
-  const groups = page.locator(`[aria-label="${wording("organization.aria.groups")}"]`).getByRole("tab");
+  const drawn = await opener.isVisible().catch(() => false);
 
-  if ((await groups.count()) === 0) return await read();
+  if (drawn) await opener.click();
 
-  const start = page.url();
-  const names: string[] = [];
+  await tree.waitFor({ timeout: 20_000 });
+  await page.waitForFunction((label) => (document.querySelectorAll(`[data-choice-tree][aria-label="${label}"] [data-choice-tree-row]`).length ?? 0) > 0, wording("organization.label.settings_list"), {
+    timeout: 20_000
+  });
 
-  for (let at = 0; at < (await groups.count()); at += 1) {
-    const group = groups.nth(at);
+  // Every branch standing closed is opened, one press each, until none is.
+  for (let turn = 0; turn < 8; turn += 1) {
+    const closed = tree.locator('[role="treeitem"][aria-expanded="false"] [data-choice-tree-toggle]');
 
-    if ((await group.getAttribute("aria-selected")) !== "true") {
-      const before = page.url();
+    if ((await closed.count()) === 0) break;
 
-      await group.click();
-      await page.waitForURL((url) => url.toString() !== before, { timeout: 15_000 }).catch(() => undefined);
-    }
-
-    await page.waitForFunction((label) => (document.querySelector(`[aria-label="${label}"]`)?.querySelectorAll('[role="tab"]').length ?? 0) > 0, wording(rowLabel), { timeout: 15_000 });
-    names.push(...(await read()));
+    await closed.first().click();
   }
 
-  if (page.url() !== start) {
-    await page.goto(start, { waitUntil: "load" });
-    await row.waitFor({ timeout: 20_000 });
+  const names = await tree.locator('[role="treeitem"]').evaluateAll((items) =>
+    items
+      .filter((item) => !item.hasAttribute("aria-expanded"))
+      .map((item) => item.querySelector("[data-choice-tree-row]")?.textContent?.trim() ?? "")
+      .filter((name) => name !== "")
+  );
+
+  if (drawn) await page.keyboard.press("Escape");
+
+  return names;
+}
+
+// The head row standing with its page named: the page's title beside the trees, or the page's button where the trees
+// stand in drawers.
+async function headStands(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const shown = (one: Element | null | undefined) => one instanceof HTMLElement && one.offsetParent !== null;
+      const openers = document.querySelectorAll("[data-organization-head] [data-choice-sidebar-open]");
+
+      return shown(document.querySelector("[data-organization-page-title]")) || shown(openers[1]);
+    },
+    null,
+    { timeout: 20_000 }
+  );
+}
+
+// The sections the open page draws, by their keys, in their order.
+export async function sectionsShown(page: Page): Promise<string[]> {
+  return await page.locator("[data-organization-section]").evaluateAll((all) => all.map((one) => one.getAttribute("data-organization-section") ?? ""));
+}
+
+// The page open, by its name as the head row says it: the page's title where the trees stand beside it, the page's
+// button in the head row where they stand in drawers.
+export async function pageOpen(page: Page): Promise<string> {
+  const title = page.locator("[data-organization-page-title]");
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
+
+  await headStands(page);
+
+  return ((await title.isVisible().catch(() => false)) ? await title.innerText() : await opener.innerText()).trim();
+}
+
+// A page chosen in the settings tree as a hand chooses it: its drawer opened first on a narrow screen, the branch
+// holding it opened by its chevron where it stands closed, and its row pressed.
+export async function choosePage(page: Page, name: string): Promise<void> {
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
+
+  await headStands(page);
+
+  if (await opener.isVisible().catch(() => false)) await opener.click();
+
+  const tree = page.locator(`[data-choice-tree][aria-label="${wording("organization.label.settings_list")}"]`).last();
+
+  await tree.waitFor({ timeout: 20_000 });
+
+  for (let turn = 0; turn < 8; turn += 1) {
+    if ((await tree.locator(`[data-choice-tree-row]`, { hasText: name }).count()) > 0) break;
+
+    const closed = tree.locator('[role="treeitem"][aria-expanded="false"] [data-choice-tree-toggle]');
+
+    if ((await closed.count()) === 0) break;
+
+    await closed.first().click();
   }
 
-  const order = ORGANIZATION_TABS.map((tab) => wording(tab.label));
-  const at = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
-
-  return [...names].sort((one, other) => at(one) - at(other));
+  await tree.locator("[data-choice-tree-row]").filter({ hasText: new RegExp(`^${name}$`) }).first().click();
 }

@@ -328,8 +328,12 @@
   에이전트 `{n}`, a following role saying 플랫폼 규칙을 따름, 위를 따라 막음 or 위를 따라 에이전트 `{n}`. Never 초기 설정,
   온보딩.
 - the platform itself as a node of the organisation tree, above every company → 전체. Never 플랫폼 전체, 전체 플랫폼,
-  시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's tab row holds only the
-  tabs that set that link, so no sentence saying a tab has nothing to set there stands anywhere on the screen.
+  시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's settings tree holds only
+  the pages that set that link, so no sentence saying a page has nothing to set there stands anywhere on the screen.
+- the organisation screen's second side tree, of the node's pages of settings → 설정 목록, its search finding none →
+  찾은 설정 없음; its branches → 조직, 에이전트, 서비스; the page of every supply part, the providers and the registered
+  models among them → 모델·공급; the page of the mail servers and the system mail → 메일; the page of the secrets and
+  their kinds → 비밀. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
 - the sidebar's section of what the heads of the organisations set → 조직, its entries the organisation screen's tab
   names; the tab of every setting about the agents of a unit's people → 에이전트. Never 조직 관리, 조직 설정 for the
   section.

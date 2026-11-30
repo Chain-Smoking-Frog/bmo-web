@@ -3,8 +3,8 @@
        docs/agent-roles.md): one row each in its order — a role is a preset, its prompt, its tools and its line —
        with how many agents stand on it and how many of its runs go and wait, read again every few seconds.
        Pressing a role's name opens its dialog; its removal stands in the row's more-menu. -->
-  <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_roles')">
-    <DataTableSkeleton v-if="!view && !error" layout="fill" :headers="tableHeaders(columns)" :rows="6" :label="$t('agents.status.roles_loading')" />
+  <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_roles')">
+    <DataTableSkeleton v-if="!view && !error" :layout="props.stacked ? 'own' : 'fill'" :headers="tableHeaders(columns)" :rows="6" :label="$t('agents.status.roles_loading')" />
     <ReadFailure
       v-else-if="error && !view"
       class="mx-4 my-4 w-auto"
@@ -15,7 +15,7 @@
     />
     <p v-else-if="view && view.roles.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_roles") }}</p>
 
-    <SettingsTable v-if="view && view.roles.length > 0" layout="fill" :data="view.roles" :columns="columns" :row-key="(row: RoleView) => row.name">
+    <SettingsTable v-if="view && view.roles.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="view.roles" :columns="columns" :row-key="(row: RoleView) => row.name">
       <template #role-cell="{ row }">
         <button
           :id="settingsAnchor(`role-${row.original.name}`)"
@@ -107,7 +107,9 @@ import type { RolesView, RoleView } from "#shared/axes";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { SettingsColumn } from "~/domain/settings-columns";
 
-const props = withDefaults(defineProps<{ query?: string; readonly?: boolean }>(), { query: "", readonly: false });
+// `stacked` lays the table in a page holding other sections, running with the page's scroll rather than filling
+// the region and scrolling inside itself (docs/web.md, 「System and organisation」).
+const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; stacked?: boolean }>(), { query: "", readonly: false, stacked: false });
 const { t } = useI18n();
 const askFirst = useConfirm();
 

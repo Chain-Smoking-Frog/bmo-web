@@ -211,7 +211,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
 
         // In the tree only the top level carries a mark: the company leads with its building, the team under it stands
         // as its name alone.
-        if (phone) await page.locator("[data-choice-sidebar-open]").click();
+        if (phone) await page.locator("[data-choice-sidebar-open]").first().click();
 
         const companyRow = page.locator(`[role=treeitem]:has([data-choice-tree-row="number:${company}"])`).first();
         const teamRow = page.locator(`[role=treeitem]:has([data-choice-tree-row="number:${team}"])`).last();

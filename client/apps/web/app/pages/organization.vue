@@ -42,109 +42,134 @@
           </div>
 
           <section v-else class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="chosenName" :data-organization-chosen="link !== null ? undefined : chosen?.id" :data-organization-node="chosenNode ?? undefined">
-            <!-- On a phone the tree's button stands at the row's start, giving way to the tabs. -->
-            <div ref="tabRow" :class="['flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 ps-2 pe-4 sm:h-12 sm:flex-nowrap sm:ps-4', TAB_ROW_LINE, OPENER_GIVES_WAY]">
-              <component :is="opener" />
-              <!-- The groups the node holds a tab of, the open tab's chosen, at the row's start, or on a phone on a
-                   line of their own above it; one choice opens its group's first tab (docs/web.md, 「System and
-                   organisation」). A node of one group stands none. -->
-              <UTabs
-                v-if="groupItems.length > 1"
-                :model-value="groupChosen"
-                :items="groupItems"
-                :content="false"
-                color="neutral"
-                variant="pill"
-                size="xs"
-                class="order-first w-full shrink-0 overflow-x-auto pt-2 sm:order-none sm:w-auto sm:pt-0"
-                :aria-label="$t('organization.aria.groups')"
-                data-organization-groups
-                @update:model-value="(value: string | number) => setGroup(String(value))"
-              />
-              <UTabs
-                :key="rowKey"
-                :model-value="tabChosen"
-                :items="tabItems"
-                :content="false"
-                color="neutral"
-                variant="link"
-                size="sm"
-                class="h-12 min-w-0 flex-1 self-stretch sm:h-auto"
-                :ui="TAB_ROW_UI"
-                :aria-label="$t('organization.aria.tabs')"
-                @update:model-value="(value: string | number) => setTab(String(value))"
-              />
+            <!-- The settings of the node chosen in a second side tree, its pages under their branches, and the page open
+                 beside it (docs/web.md, 「System and organisation」): the screen's three regions. -->
+            <ChoiceTree
+              :listed="pageNodes !== null && pageNodes.length > 0"
+              :label="$t('organization.label.settings_list')"
+              :nodes="pageNodes"
+              :chosen="pageChosen"
+              save-id="bmo-organization-settings-splitter"
+              failure=""
+              :reading="false"
+              :no-match-text="$t('organization.label.settings_no_match')"
+              opener-in-body
+              @choose="choosePage"
+            >
+              <template #default="{ opener: pageOpener }">
+                <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <!-- The head row: on a phone the two trees' buttons, the node's then the page's; the page's name; the
+                       agent sections' search where the page holds one; and the add of a page of one section. -->
+                  <div :class="['flex min-h-12 shrink-0 items-center gap-x-2 ps-2 pe-4 sm:ps-4', TAB_ROW_LINE, OPENER_GIVES_WAY]" data-organization-head>
+                    <component :is="opener" />
+                    <component :is="pageOpener" />
+                    <h2 v-if="!narrow" class="min-w-0 flex-1 truncate text-sm font-semibold text-highlighted" data-organization-page-title>{{ pageName }}</h2>
+                    <span v-else class="flex-1" />
 
-              <!-- The agent sections' own search, over every part the reader reads at once, standing in the row
-                   wherever the row holds one of them: a box beside the tabs where there is room, a button opening the
-                   same search where there is not (docs/web.md, 「System and organisation」, the agent tabs). -->
-              <UPopover v-if="agentInRow && !narrow" v-model:open="resultsOpen" :content="{ align: 'end', onOpenAutoFocus: (event: Event) => event.preventDefault() }">
-                <template #anchor>
-                  <UInput
-                    v-model="query"
-                    class="w-56 shrink-0 lg:w-64"
-                    size="sm"
-                    icon="i-material-symbols-search"
-                    :placeholder="$t('agents.placeholder.find_settings')"
-                    :aria-label="$t('agents.placeholder.find_settings')"
-                    @focus="resultsOpen = query.trim() !== ''"
-                    @update:model-value="resultsOpen = String($event).trim() !== ''"
-                    @keydown.enter.prevent="hits[0] && go(hits[0])"
-                    @keydown.escape="resultsOpen = false"
-                  />
-                </template>
+                    <!-- The agent sections' own search, over every part of the page at once: a box where there is room, a
+                         button opening the same search where there is not (docs/web.md, 「System and organisation」). -->
+                    <UPopover v-if="agentInRow && !narrow" v-model:open="resultsOpen" :content="{ align: 'end', onOpenAutoFocus: (event: Event) => event.preventDefault() }">
+                      <template #anchor>
+                        <UInput
+                          v-model="query"
+                          class="w-56 shrink-0 lg:w-64"
+                          size="sm"
+                          icon="i-material-symbols-search"
+                          :placeholder="$t('agents.placeholder.find_settings')"
+                          :aria-label="$t('agents.placeholder.find_settings')"
+                          @focus="resultsOpen = query.trim() !== ''"
+                          @update:model-value="resultsOpen = String($event).trim() !== ''"
+                          @keydown.enter.prevent="hits[0] && go(hits[0])"
+                          @keydown.escape="resultsOpen = false"
+                        />
+                      </template>
 
-                <template #content>
-                  <SettingsResults class="w-80" :hits="hits" :query="query" @go="go" />
-                </template>
-              </UPopover>
+                      <template #content>
+                        <SettingsResults class="w-80" :hits="hits" :query="query" @go="go" />
+                      </template>
+                    </UPopover>
 
-              <UTooltip v-else-if="agentInRow" :text="$t('agents.placeholder.find_settings')">
-                <UButton
-                  class="shrink-0"
-                  size="sm"
-                  color="neutral"
-                  variant="ghost"
-                  icon="i-material-symbols-search"
-                  :aria-label="$t('agents.placeholder.find_settings')"
-                  @click="searchOpen = true"
-                />
-              </UTooltip>
+                    <UTooltip v-else-if="agentInRow" :text="$t('agents.placeholder.find_settings')">
+                      <UButton
+                        class="shrink-0"
+                        size="sm"
+                        color="neutral"
+                        variant="ghost"
+                        icon="i-material-symbols-search"
+                        :aria-label="$t('agents.placeholder.find_settings')"
+                        @click="searchOpen = true"
+                      />
+                    </UTooltip>
 
-              <IconButton
-                v-if="addLabel !== null"
-                size="sm"
-                :icon="TAB_ADD_ICON"
-                :label="addLabel"
-                :disabled="section?.addDisabled ?? false"
-                data-tab-add
-                @click="section?.openAdd?.()"
-              />
-            </div>
+                    <IconButton
+                      v-if="single !== null && addOf(single.value) !== null"
+                      size="sm"
+                      :icon="TAB_ADD_ICON"
+                      :label="addOf(single.value)!.label"
+                      :disabled="addOf(single.value)!.disabled"
+                      data-tab-add
+                      @click="addOf(single.value)!.open()"
+                    />
+                  </div>
 
-            <!-- The body stands empty in the server's draw and says it is busy only once the browser has taken the
-                 page over and its reads are asked, as `docs/skeleton-loading.md` holds every screen to. -->
-            <div v-if="tab === null || (chosen === null && link === null)" class="flex min-h-0 min-w-0 flex-1 flex-col" :role="waitingReady ? 'status' : undefined" :aria-busy="waitingReady" data-organization-body data-organization-waiting />
-            <!-- A link node chosen, the platform or the reader's own: the tab's own view of that link of its settings,
-                 which stands for no company. Only a tab holding such a view stands in the row, so one is always drawn
-                 here. -->
-            <!-- A tab laid across the whole region takes it at any node, a link's own among them. A tab of one table
-                 scrolls in the table's own box and the region stands still; the agents tab, holding the supervisors'
-                 table under the roles' agents', is the one region that scrolls, each table's head held at its top
-                 (docs/web.md, 「Agent management screen」, every table settings). -->
-            <div v-else-if="tab.wide" ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col" :class="tab.value === 'supervisors' ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden'" data-organization-body>
-              <component :is="tabComponent" :key="chosenNode" ref="section" v-bind="agentProps" :company="chosen" />
-            </div>
-            <div v-else-if="link !== null" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-organization-body>
-              <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" data-organization-column>
-                <component :is="tabComponent" v-if="tabComponent !== null" :key="link" ref="section" v-bind="agentProps" />
-              </div>
-            </div>
-            <div v-else class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-organization-body>
-              <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" data-organization-column>
-                <component :is="tabComponent" :key="chosen!.id" ref="section" :company="chosen" v-bind="agentProps" />
-              </div>
-            </div>
+                  <!-- The body stands empty in the server's draw and says it is busy only once the browser has taken the
+                       page over and its reads are asked, as `docs/skeleton-loading.md` holds every screen to. -->
+                  <div v-if="page === null || (chosen === null && link === null)" class="flex min-h-0 min-w-0 flex-1 flex-col" :role="waitingReady ? 'status' : undefined" :aria-busy="waitingReady" data-organization-body data-organization-waiting />
+
+                  <!-- A page of one section stands as that section always has: a table across the whole region in its
+                       own box, the supervisors' table scrolling with the region and holding its head at the top, and
+                       every other section in the centred reading column. -->
+                  <template v-else-if="single !== null">
+                    <div v-if="single.wide" ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col" :class="single.value === 'supervisors' ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden'" data-organization-body :data-organization-section="single.value">
+                      <component :is="sectionComponent(single)" :key="`${chosenNode}:${single.value}`" :ref="refFor(single.value)" v-bind="agentPropsOf(single.value)" :company="chosen" />
+                    </div>
+                    <div v-else class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-organization-body :data-organization-section="single.value">
+                      <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" data-organization-column>
+                        <component :is="sectionComponent(single)" :key="`${chosenNode}:${single.value}`" :ref="refFor(single.value)" v-bind="{ ...agentPropsOf(single.value), ...(link === null ? { company: chosen } : {}) }" />
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- A page whose last section fills: the sections above it in the reading column, and that one taking the
+                       height they leave, its own regions scrolling. -->
+                  <div v-else-if="filling !== null" class="flex min-h-0 min-w-0 flex-1 flex-col" data-organization-body>
+                    <div class="shrink-0 p-4">
+                      <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6" data-organization-column>
+                        <section v-for="one in stackedSections" :id="sectionAnchor(one.value)" :key="one.value" class="flex min-w-0 flex-col gap-2 scroll-mt-4" :data-organization-section="one.value">
+                          <SectionHead :label="$t(one.label)" :add="addOf(one.value)" />
+                          <component :is="sectionComponent(one)" :key="`${chosenNode}:${one.value}`" :ref="refFor(one.value)" v-bind="{ ...agentPropsOf(one.value), ...(link === null ? { company: chosen } : {}) }" />
+                        </section>
+                      </div>
+                    </div>
+                    <section :id="sectionAnchor(filling.value)" class="flex min-h-0 min-w-0 flex-1 flex-col border-t border-default" :data-organization-section="filling.value">
+                      <component :is="sectionComponent(filling)" :key="`${chosenNode}:${filling.value}`" :ref="refFor(filling.value)" v-bind="agentPropsOf(filling.value)" :company="chosen" />
+                    </section>
+                  </div>
+
+                  <!-- A page of several sections is one region scrolling as a whole: each under its heading with its own
+                       add, a section of settings in the reading column and a table across the width running with the
+                       scroll, its head held at the region's top as it passes. -->
+                  <div v-else ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto" data-organization-body>
+                    <section
+                      v-for="one in page.sections"
+                      :id="sectionAnchor(one.value)"
+                      :key="one.value"
+                      class="flex min-w-0 shrink-0 flex-col gap-2 pt-4 pb-2"
+                      :class="one.wide ? '' : 'px-4'"
+                      :data-organization-section="one.value"
+                    >
+                      <div :class="one.wide ? 'px-4' : 'mx-auto w-full min-w-0 max-w-3xl'">
+                        <SectionHead :label="$t(one.label)" :add="addOf(one.value)" />
+                      </div>
+                      <component v-if="one.wide" :is="sectionComponent(one)" :key="`${chosenNode}:${one.value}`" :ref="refFor(one.value)" v-bind="agentPropsOf(one.value)" :company="chosen" stacked />
+                      <div v-else class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" data-organization-column>
+                        <component :is="sectionComponent(one)" :key="`${chosenNode}:${one.value}`" :ref="refFor(one.value)" v-bind="{ ...agentPropsOf(one.value), ...(link === null ? { company: chosen } : {}) }" />
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </template>
+            </ChoiceTree>
           </section>
         </template>
       </ChoiceTree>
@@ -177,7 +202,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
-import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
+import { TAB_ROW_LINE } from "bmo-ui/app/domain/tabs";
 
 import { searchSettings, settingsAnchor } from "~/domain/agent-settings";
 import { useHeldHeads } from "~/domain/held-heads";
@@ -201,23 +226,27 @@ import {
   organizationNodeAddress,
   organizationNodes,
   ORGANIZATION_GROUPS,
-  organizationRowTabs,
-  platformOnlyTab,
-  organizationTabOf,
+  ORGANIZATION_PAGES,
+  organizationPageOf,
+  organizationRowPages,
   organizationTabsFor,
+  pageKeyOf,
+  platformOnlyTab,
+  sectionAsked,
   useOrganizationReader,
   useOrganizations
 } from "~/domain/organization";
 import { useProviders, defaultThreshold, roadText, shownName, thresholdText } from "~/domain/axes";
 import { registrationName, usedByText } from "~/domain/registry";
 import { ensureSectionAccess, useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
-import { TAB_ADD_ICON } from "~/domain/tab-create";
-import { revealOpenTab } from "~/domain/tab-row";
+import { PERSON_PANE_KEY } from "~/domain/person-panes";
+import { TAB_ADD_ICON, sectionAdd } from "~/domain/tab-create";
 import { AGENT_SECTIONS, mayRead, mayWrite } from "#shared/sections";
 
 import type { AgentTab, SettingsEntry, SettingsHit } from "~/domain/agent-settings";
-import type { LinkNode, OrganizationGroup, TreeDrop } from "~/domain/organization";
-import type { TabCreate } from "~/domain/tab-create";
+import type { LinkNode, OrganizationTab, TreeDrop } from "~/domain/organization";
+import type { SectionAdd, TabCreate } from "~/domain/tab-create";
+import type { SideNode } from "bmo-ui/app/domain/side-parts";
 import type { CatalogueView, ModelPage } from "#shared/agency";
 import type { AgentSection } from "#shared/sections";
 import type { RepositoryView, RolesView, SupervisorView } from "#shared/axes";
@@ -331,20 +360,142 @@ const nodes = computed(() => {
 const reader = useOrganizationReader(() => (link.value !== null ? null : (chosen.value?.id ?? null)));
 
 const tabs = computed(() => organizationTabsFor(reader.value, link.value));
-const tab = computed(() => organizationTabOf(route.query.tab, reader.value, link.value));
-const tabChosen = computed(() => tab.value?.value ?? String(route.query.tab ?? ""));
-const rowTabs = computed(() => organizationRowTabs(reader.value, route.query.tab, link.value));
-// The group the open tab stands in, the first the node holds where no tab is open yet.
-const groupChosen = computed<OrganizationGroup | undefined>(() => rowTabs.value.find((one) => one.value === tabChosen.value)?.group ?? rowTabs.value[0]?.group);
-const groupItems = computed(() =>
-  ORGANIZATION_GROUPS.filter((group) => rowTabs.value.some((one) => one.group === group.value)).map((group) => ({ value: group.value, label: t(group.label) }))
+const page = computed(() => organizationPageOf(route.query.tab, reader.value, link.value));
+const pageChosen = computed(() => page.value?.page.value ?? pageKeyOf(route.query.tab) ?? null);
+const rowPages = computed(() => organizationRowPages(reader.value, route.query.tab, link.value));
+const pageName = computed(() => (page.value === null ? "" : t(page.value.page.label)));
+// The page's one section where it holds one, and on a page of several the section that fills the height the others
+// leave, where one does, with the sections standing above it.
+const single = computed<OrganizationTab | null>(() => (page.value?.sections.length === 1 ? page.value.sections[0]! : null));
+const filling = computed<OrganizationTab | null>(() => (single.value === null ? (page.value?.sections.find((one) => one.fills === true) ?? null) : null));
+const stackedSections = computed(() => (page.value?.sections ?? []).filter((one) => one !== filling.value));
+
+// The settings tree: the branches the node holds a page of, each holding its pages, and a page of no branch on its own
+// at the top, in the tree's order. A branch leads with its icon, a page under it stands by its name alone.
+const GROUP_KEY = "group:";
+const pageNodes = computed<SideNode[] | null>(() => {
+  if (rowPages.value.length === 0) return null;
+
+  const held = new Set(rowPages.value.map((view) => view.page.value));
+  const list: SideNode[] = [];
+
+  for (const one of ORGANIZATION_PAGES) {
+    if (!held.has(one.value)) continue;
+    if (one.group === null) {
+      list.push({ key: one.value, label: t(one.label), icon: one.icon });
+      continue;
+    }
+
+    const key = `${GROUP_KEY}${one.group}`;
+    let branch = list.find((node) => node.key === key);
+
+    if (branch === undefined) {
+      const group = ORGANIZATION_GROUPS.find((each) => each.value === one.group)!;
+
+      branch = { key, label: t(group.label), icon: group.icon, children: [] };
+      list.push(branch);
+    }
+
+    (branch.children as SideNode[]).push({ key: one.value, label: t(one.label) });
+  }
+
+  return list;
+});
+
+// A branch chosen opens the first of its pages the node holds; a page chosen opens it.
+function choosePage(key: string | number): void {
+  const named = String(key);
+
+  if (named.startsWith(GROUP_KEY)) {
+    const first = rowPages.value.find((view) => view.page.group === named.slice(GROUP_KEY.length));
+
+    if (first !== undefined) setTab(first.page.value);
+
+    return;
+  }
+
+  setTab(named);
+}
+
+// Where a section stands on its page, so an address naming it, and a search result, bring it into view.
+function sectionAnchor(key: string): string {
+  return `organization-section-${key}`;
+}
+
+// How long a section an address named is held at the region's top while the sections around it read their lists
+// and grow, unless the reader moves first.
+const SECTION_HOLD_MS = 10_000;
+
+/**
+ * Brings a section to the top of the region it scrolls in, and holds it there as the sections around it grow with
+ * what they read — the region alone scrolled, so nothing around it moves — until the reader scrolls, presses, types
+ * or moves the pointer, or a short while has passed. The browser sends a move where the pointer stands still as the
+ * page moves under it, which says nothing of the reader.
+ */
+function bringToTop(target: HTMLElement): void {
+  const region = target.closest<HTMLElement>("[data-organization-body]");
+
+  if (region === null) {
+    target.scrollIntoView({ block: "start" });
+
+    return;
+  }
+
+  const place = () => {
+    const off = target.getBoundingClientRect().top - region.getBoundingClientRect().top;
+
+    if (Math.abs(off) >= 1) region.scrollTop += off;
+  };
+  const signals = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+  const grown = new ResizeObserver(place);
+  let at: string | null = null;
+  const done = () => {
+    grown.disconnect();
+    for (const signal of signals) window.removeEventListener(signal, done);
+    window.removeEventListener("pointermove", moved);
+    clearTimeout(timer);
+  };
+  const moved = (event: PointerEvent) => {
+    const now = `${event.screenX},${event.screenY}`;
+
+    if (at !== null && at !== now) done();
+    at = now;
+  };
+  const timer = setTimeout(done, SECTION_HOLD_MS);
+
+  for (const child of region.children) grown.observe(child);
+  for (const signal of signals) window.addEventListener(signal, done, { passive: true });
+  window.addEventListener("pointermove", moved, { passive: true });
+  place();
+}
+
+// The section an address named on the way in, brought to the region's top once its page stands.
+const pendingSection = ref<string | null>(null);
+
+watch(
+  () => [pendingSection.value, page.value] as const,
+  async ([key]) => {
+    if (key === null) return;
+
+    for (let turn = 0; turn < 20; turn++) {
+      await nextTick();
+
+      const target = document.getElementById(sectionAnchor(key));
+
+      if (target !== null) {
+        bringToTop(target);
+        pendingSection.value = null;
+
+        return;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+
+    pendingSection.value = null;
+  },
+  { flush: "post" }
 );
-const tabItems = computed(() =>
-  rowTabs.value.filter((one) => one.group === groupChosen.value).map((one) => ({ value: one.value, icon: one.icon, label: t(one.label) }))
-);
-// The row is drawn again whenever the tabs it holds change, so its underline is measured afresh under the chosen tab
-// where a tab came in before it.
-const rowKey = computed(() => tabItems.value.map((one) => one.value).join(" "));
 
 // An address naming a tab that moved away is taken to where its section stands now, one naming a tab the reader may
 // not open to the first one they may, one naming no organisation, or one the reader may not set, to the one chosen in
@@ -367,6 +518,23 @@ onMounted(() =>
         return;
       }
 
+      // A key naming a section of a page opens that page, the section brought into view, with no step; a section
+      // another one of the page shows person by person opens that one at the person's own tab where it stands.
+      const section = sectionAsked(asked);
+
+      if (section !== null && (reader.value.known || link.value !== null) && !(platformOnlyTab(asked) !== null && route.query[ORGANIZATION_KEY] === undefined)) {
+        const covering = section.coveredBy === undefined ? undefined : list.find((one) => one.value === section.coveredBy);
+
+        if (covering !== undefined) {
+          void router.replace(organizationAddress(covering.value, route.query, { ...(route.query.user === undefined ? {} : { user: route.query.user }), [PERSON_PANE_KEY]: section.coveredPane! }));
+        } else {
+          if (list.some((one) => one.value === section.value)) pendingSection.value = section.value;
+          void router.replace(organizationAddress(section.page, route.query, route.query.user === undefined ? {} : { user: route.query.user }));
+        }
+
+        return;
+      }
+
       // An address naming one of the platform's three tabs with no node chosen — the console search's entry and the
       // settings dialog's door among them — names the platform's link for the administrator, with no step; a member
       // opens none of the three, and the rule below lands them on the first tab they may (docs/web.md,
@@ -383,8 +551,8 @@ onMounted(() =>
         return;
       }
 
-      if (asked !== undefined && reader.value.known && !list.some((one) => one.value === asked)) {
-        void router.replace(organizationAddress(list[0]!.value, route.query));
+      if (asked !== undefined && reader.value.known && !list.some((one) => one.page === pageKeyOf(asked))) {
+        void router.replace(organizationAddress(list[0]!.page, route.query));
 
         return;
       }
@@ -410,17 +578,10 @@ onMounted(() =>
   )
 );
 
-// The tab stands in the address, and moving to another is a step of the history that keeps the node chosen; the first
+// The page stands in the address, and moving to another is a step of the history that keeps the node chosen; the first
 // is the node's own address.
-// A group chosen opens the first of its tabs the node holds.
-function setGroup(next: string): void {
-  const first = rowTabs.value.find((one) => one.group === next);
-
-  if (first !== undefined) setTab(first.value);
-}
-
 function setTab(next: string): void {
-  if (next === tabChosen.value) return;
+  if (next === pageChosen.value) return;
 
   void router.push(organizationAddress(next, route.query));
 }
@@ -447,53 +608,55 @@ function choose(node: string | number): void {
 // stacks one table under another must (docs/web.md, 「Agent management screen」).
 const bodyRef = useTemplateRef<HTMLElement>("body");
 
-useHeldHeads(() => (tab.value?.value === "supervisors" ? bodyRef.value : null));
+useHeldHeads(() => (single.value?.value === "supervisors" || (single.value === null && filling.value === null) ? bodyRef.value : null));
 
-// The open tab's own create, which it names and opens itself; a tab with none leaves the row without the button.
-const section = useTemplateRef<TabCreate & { treeDrop?: TreeDrop }>("section");
-const addLabel = computed(() => section.value?.addLabel ?? null);
-// What the open tab takes carried onto a unit of the tree, where it takes anything.
-const treeDrop = computed(() => section.value?.treeDrop ?? null);
+// Each section's own create, which it names and opens itself, by its key; a section with none stands no add.
+const made = shallowReactive(new Map<string, TabCreate & { treeDrop?: TreeDrop }>());
+
+// One ref function per section, made once with the section's key, so a section drawn away is let go by its own key
+// whatever the page has turned to by then.
+const refs = new Map<string, (one: unknown) => void>();
+
+function refFor(key: string): (one: unknown) => void {
+  let kept = refs.get(key);
+
+  if (kept === undefined) {
+    kept = (one: unknown) => {
+      if (one === null || one === undefined) made.delete(key);
+      else made.set(key, one as TabCreate & { treeDrop?: TreeDrop });
+    };
+    refs.set(key, kept);
+  }
+
+  return kept;
+}
+
+function addOf(key: string): SectionAdd | null {
+  return sectionAdd(made.get(key));
+}
+
+// What a section of the page open takes carried onto a unit of the tree, where one takes anything.
+const treeDrop = computed(() => (page.value?.sections ?? []).map((one) => made.get(one.value)?.treeDrop ?? null).find((one) => one !== null) ?? null);
 
 // On a phone the tree's button shares the tab row with the tabs, the agent tabs' search and the open tab's add, and
 // the button is drawn by the tree, so it is told there: it gives way to its own name, which reads whole in its
 // tooltip when cut, and the tabs hold the larger share of what the icons leave.
 const OPENER_GIVES_WAY = "[&_[data-choice-sidebar-open]]:min-w-0 [&_[data-choice-sidebar-open]]:max-w-[32%]";
 
-// The open tab brought into the row's view as it changes, as the row first stands and as it is drawn again, and
-// whenever the row's tabs are laid out at another width — the region turning narrow, the open tab's add coming in at
-// the row's end — on a phone where the row scrolls sideways.
-const tabRow = useTemplateRef<HTMLElement>("tabRow");
-const rowWidth = import.meta.client ? new ResizeObserver(() => revealOpenTab(tabRow.value)) : null;
-
-watch(
-  () => [tabChosen.value, rowKey.value, tabRow.value] as const,
-  () =>
-    void nextTick(() => {
-      rowWidth?.disconnect();
-      for (const list of tabRow.value?.querySelectorAll('[role="tablist"]') ?? []) rowWidth?.observe(list);
-      revealOpenTab(tabRow.value);
-    }),
-  { immediate: true, flush: "post" }
-);
-
-onScopeDispose(() => rowWidth?.disconnect());
-
-// Each tab's component, made once and loaded the first time it is opened; none while no tab is drawn. It is made
-// afresh for each organisation chosen, so nothing one organisation read stands in another's.
+// Each section's component, made once and loaded the first time it is drawn: its own at a company or a unit, its view
+// of the link at a link of the chain. It is drawn afresh for each node chosen, so nothing one node read stands in
+// another's.
 const components = new Map<string, Component>();
-const tabComponent = computed(() => {
-  if (tab.value === null) return null;
 
-  const { value, load } = tab.value;
-  const shown = link.value !== null ? tab.value.links?.[link.value] : load;
-  const key = link.value !== null ? `${link.value}:${value}` : value;
+function sectionComponent(one: OrganizationTab): Component | null {
+  const shown = link.value !== null ? one.links?.[link.value] : one.load;
+  const key = link.value !== null ? `${link.value}:${one.value}` : one.value;
 
   if (shown === undefined) return null;
   if (!components.has(key)) components.set(key, defineAsyncComponent(shown));
 
   return components.get(key)!;
-});
+}
 
 
 // --- The agent tabs: their sections' access, the search over them, and what their rows are handed ---
@@ -509,21 +672,17 @@ if (!accessReady.value) await ensureSectionAccess().catch(() => null);
 const narrow = useNarrow();
 
 const agentSections = AGENT_SECTIONS as readonly string[];
-const currentSection = computed<AgentSection | null>(() => {
-  const value = tab.value?.value;
-
-  return value !== undefined && (AGENT_SECTIONS as readonly string[]).includes(value) ? (value as AgentSection) : null;
-});
-const agentRowSections = computed(() => tabItems.value.map((one) => one.value).filter((one): one is AgentSection => agentSections.includes(one)));
+const pageSections = computed(() => (page.value?.sections ?? []).map((one) => one.value));
+const agentRowSections = computed(() => pageSections.value.filter((one): one is AgentSection => agentSections.includes(one)));
 const agentInRow = computed(() => agentRowSections.value.length > 0);
 
-// What the open agent section is handed: writability its own section says, and the search's phrase for its rows to
-// mark themselves with.
-const agentProps = computed(() => {
-  if (currentSection.value === null) return {};
+// What an agent section is handed: writability its own section says, and the search's phrase for its rows to mark
+// themselves with; any other section is handed nothing of it.
+function agentPropsOf(key: string): Record<string, unknown> {
+  if (!agentSections.includes(key)) return {};
 
-  return { readonly: !administrator.value && !mayWrite(access.value, currentSection.value), query: query.value };
-});
+  return { readonly: !administrator.value && !mayWrite(access.value, key as AgentSection), query: query.value };
+}
 
 function readable(section: AgentSection): boolean {
   return !accessReady.value || mayRead(access.value, section);
@@ -558,7 +717,7 @@ const searchOpen = ref(false);
 // One entry per row of the parts that stand in this reader's row at all: a part the node holds no tab of says no
 // result, so a search never reaches past the tabs the reader has.
 const entries = computed<SettingsEntry[]>(() => {
-  const inRow = new Set(tabItems.value.map((one) => one.value));
+  const inRow = new Set(pageSections.value);
   const list: SettingsEntry[] = [];
 
   if (inRow.has("supervisors"))
@@ -648,7 +807,7 @@ async function go(hit: SettingsHit): Promise<void> {
   resultsOpen.value = false;
   searchOpen.value = false;
 
-  if (hit.entry.tab !== tab.value?.value) {
+  if (pageKeyOf(hit.entry.tab as AgentTab) !== page.value?.page.value) {
     await router.push(organizationAddress(hit.entry.tab as AgentTab, route.query));
   }
 

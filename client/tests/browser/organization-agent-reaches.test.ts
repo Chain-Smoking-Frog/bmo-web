@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { platformTabs } from "./platform-tabs";
+import { platformTabs, sectionsShown } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
@@ -31,10 +31,7 @@ const OTHER_REPO = `other-repo-${RUN}`;
 const FILED = `filed-${RUN}`;
 const MODEL = `reach-model-${RUN}`;
 
-const SUPERVISORS = wording("agents.label.tab_supervisors");
 const REPOS = wording("agents.label.tab_repositories");
-const MODELS = wording("agents.label.tab_models");
-const AGENT_TABS = [SUPERVISORS, wording("agents.label.tab_roles"), REPOS, MODELS, wording("agents.label.tab_model_files")];
 
 let browser: Browser | null = null;
 const cookies = new Map<string, string>();
@@ -142,6 +139,13 @@ async function tabRow(page: Page): Promise<string[]> {
   return await platformTabs(page);
 }
 
+// The sections the page a section's key opens at a node draws, once it has settled on that page.
+async function sectionsAt(page: Page, node: Record<string, string | number>, section: string, settled: (shown: string[]) => boolean = () => true): Promise<string[]> {
+  await moved(page, address(node, section));
+
+  return await until(() => sectionsShown(page), (shown) => shown.length > 0 && settled(shown));
+}
+
 async function supervisorsText(page: Page): Promise<string> {
   return (await page.locator("[data-supervisors-table] tbody tr").allInnerTexts()).join("\n");
 }
@@ -154,9 +158,11 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
 
     try {
       await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 20_000 });
-      const row = await tabRow(page);
-
-      for (const label of AGENT_TABS) expect(row).toContain(label);
+      // Every agent section stands: the supervisors and the roles on the agents page, the repositories on their own,
+      // the models and their files on the supply page.
+      expect(await sectionsShown(page)).toEqual(["agents", "supervisors", "roles"]);
+      expect(await tabRow(page)).toContain(REPOS);
+      expect(await sectionsAt(page, { company: "platform" }, "models", (shown) => shown.includes("models"))).toEqual(["supply", "providers", "models", "model-files"]);
 
       await moved(page, address({ company: "platform" }, "repositories"));
       await page.locator(`#setting-repository-${TEAM_REPO}`).waitFor({ timeout: 20_000 });
@@ -175,24 +181,23 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
     const page = await opened(HEAD, address({ company }, "supervisors"));
 
     try {
-      // The row completes once the reads have said the reader heads this company: the agent-settings tab, which
-      // stands for no one who heads nothing, says the row has settled; the scoped answers stand in an empty table.
-      await until(() => tabRow(page), (row) => row.includes(SUPERVISORS) && row.includes(wording("org_agents.label.tab")));
+      // The page completes once the reads have said the reader heads this company: the agent settings, which stand
+      // for no one who heads nothing, say it has settled; the scoped answers stand in an empty table.
+      const agents = await until(() => sectionsShown(page), (shown) => shown.includes("supervisors") && shown.includes("agents"));
 
-      const row = await tabRow(page);
-
-      expect(row).toContain(SUPERVISORS);
-      expect(row).toContain(REPOS);
-      // The roles and the model files are the platform's presets and files: no head reads a tab of them at a company.
-      expect(row).not.toContain(wording("agents.label.tab_roles"));
-      expect(row).not.toContain(wording("agents.label.tab_model_files"));
+      expect(await tabRow(page)).toContain(REPOS);
+      // The roles and the model files are the platform's presets and files: no head reads a section of them at a company.
+      expect(agents).not.toContain("roles");
+      expect(await sectionsAt(page, { company }, "models", (shown) => shown.includes("models"))).not.toContain("model-files");
+      await moved(page, address({ company }, "supervisors"));
 
       // The deployment's own supervisors stand at the platform's node, not under a company.
       expect(await until(() => supervisorsText(page), (text) => text === "" || text.length >= 0)).not.toContain("agent-a");
 
-      // A tab the reader may not open at the node lands on the first one they may.
+      // A section the reader may not open at the node lands on its page as the node holds it, the section absent.
       await moved(page, address({ company }, "roles"));
       await until(() => urlTab(page), (tab) => tab !== null && tab !== "roles");
+      expect(await until(() => sectionsShown(page), (shown) => shown.length > 0)).not.toContain("roles");
 
       // The unit's repository reads at the company, the subtree ask carrying the unit below it.
       await moved(page, address({ company }, "repositories"));
@@ -222,12 +227,10 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
       expect(text).toContain("reach-bmo");
       expect(text).not.toContain("agent-a");
 
-      // The repositories and the models are no sections they read: the tabs stand nowhere for them.
-      const row = await tabRow(page);
-
-      expect(row).toContain(SUPERVISORS);
-      expect(row).not.toContain(REPOS);
-      expect(row).not.toContain(MODELS);
+      // The repositories and the models are no sections they read: they stand nowhere for them.
+      expect(await sectionsShown(page)).toContain("supervisors");
+      expect(await tabRow(page)).not.toContain(REPOS);
+      expect(await sectionsAt(page, { company: "me" }, "models")).not.toContain("models");
 
       // A company they head not hands them none of its rows: wherever the screen lands them, the deployment's
       // supervisors never show there.
@@ -245,9 +248,11 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
       // The address naming a tab they may not open is taken to the first one they may.
       await until(() => urlTab(page), (tab) => tab !== null && tab !== "supervisors");
 
-      const row = await tabRow(page);
-
-      for (const label of AGENT_TABS) expect(row).not.toContain(label);
+      // No agent section stands at their own node: the agents page holds their own agent settings alone, and the
+      // repositories have no page there.
+      expect(await until(() => sectionsShown(page), (shown) => shown.length > 0)).toEqual(["agents"]);
+      expect(await tabRow(page)).not.toContain(REPOS);
+      expect(await sectionsAt(page, { company: "me" }, "models")).not.toContain("models");
     } finally {
       await page.context().close();
     }

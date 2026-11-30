@@ -12,3 +12,19 @@ export interface TabCreate {
 
 // The add mark the tab row's add stands as, the row's grey icon at every width.
 export const TAB_ADD_ICON = "i-material-symbols-add";
+
+/** A section's add as its heading or the head row draws it: what it adds, whether it can add now, and the press. */
+export interface SectionAdd {
+  label: string;
+  disabled: boolean;
+  open: () => void;
+}
+
+/** The add a section's exposed create hands, where it adds anything. */
+export function sectionAdd(create: TabCreate | null | undefined): SectionAdd | null {
+  const label = create?.addLabel ?? null;
+
+  if (label === null) return null;
+
+  return { label, disabled: create?.addDisabled ?? false, open: () => create?.openAdd?.() };
+}

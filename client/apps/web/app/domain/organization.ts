@@ -66,23 +66,56 @@ export interface OrganizationReader {
   known: boolean;
 }
 
-/** The groups the tabs stand in (docs/web.md, 「System and organisation」): the organisation, the values kept, how a
- * service runs, and who may do what. */
-export type OrganizationGroup = "organization" | "status" | "settings" | "access";
+/** The branches of the settings tree (docs/web.md, 「System and organisation」): the organisation and its people, the
+ * agents, and the services the node's people use. A page of no branch stands at the tree's top on its own. */
+export type OrganizationGroup = "organization" | "agents" | "services";
 
-/** The groups in the order their row stands, each with its name in the language pack. */
-export const ORGANIZATION_GROUPS: readonly { value: OrganizationGroup; label: string }[] = [
-  { value: "organization", label: "organization.label.group_organization" },
-  { value: "status", label: "organization.label.group_status" },
-  { value: "settings", label: "organization.label.group_settings" },
-  { value: "access", label: "organization.label.group_access" }
+/** The branches, each with its name in the language pack and the icon it leads with. */
+export const ORGANIZATION_GROUPS: readonly { value: OrganizationGroup; label: string; icon: string }[] = [
+  { value: "organization", label: "organization.label.group_organization", icon: "i-material-symbols-account-tree-outline" },
+  { value: "agents", label: "organization.label.group_agents", icon: "i-material-symbols-smart-toy-outline" },
+  { value: "services", label: "organization.label.group_services", icon: "i-material-symbols-apps" }
 ];
 
-export interface OrganizationTab {
-  // Its key in the address, `?tab=<value>`; the first tab is the screen's own address.
+/** One page of the settings tree: its key in the address, `?tab=<value>`, the first page being the node's own address;
+ * its name and icon; and the branch it stands in, none for a page standing on its own. Its sections say for themselves
+ * that they stand on it. */
+export interface OrganizationPage {
   value: string;
-  // The group it stands in.
-  group: OrganizationGroup;
+  label: string;
+  icon: string;
+  group: OrganizationGroup | null;
+}
+
+/** The settings tree's pages, in the tree's order. */
+export const ORGANIZATION_PAGES: readonly OrganizationPage[] = [
+  { value: "organization", label: "organization.label.chart", icon: "i-material-symbols-account-tree-outline", group: "organization" },
+  { value: "people", label: "roster.label.tab", icon: "i-material-symbols-group-outline", group: "organization" },
+  { value: "catalogue", label: "catalogue.label.tab", icon: "i-material-symbols-category-outline", group: "organization" },
+  { value: "invites", label: "settings.label.invites", icon: "i-material-symbols-person-add-outline", group: "organization" },
+  { value: "agents", label: "organization.label.page_agents", icon: "i-material-symbols-smart-toy-outline", group: "agents" },
+  { value: "repositories", label: "agents.label.tab_repositories", icon: "i-material-symbols-folder-outline", group: "agents" },
+  { value: "memory", label: "org_memory.label.tab", icon: "i-material-symbols-psychology-outline", group: "agents" },
+  { value: "supply", label: "organization.label.page_supply", icon: "i-material-symbols-bolt-outline", group: null },
+  { value: "apps", label: "apps.label.tab", icon: "i-material-symbols-apps", group: "services" },
+  { value: "storage", label: "org_storage.label.tab", icon: "i-material-symbols-hard-drive-outline", group: "services" },
+  { value: "mail", label: "organization.label.page_mail", icon: "i-material-symbols-mail-outline", group: "services" },
+  { value: "secrets", label: "organization.label.page_secrets", icon: "i-material-symbols-key-outline", group: null }
+];
+
+/** One section of a page: what once stood as a tab of its own, now drawn on the page it names. */
+export interface OrganizationTab {
+  // Its key: in the address it opens its page with the section brought into view.
+  value: string;
+  // The page it stands on.
+  page: string;
+  // Whether it takes the height its page leaves under the sections above it, a list and the item open beside it
+  // scrolling on their own; a page holds one such section at most, drawn last.
+  fills?: boolean;
+  // The section of the same page that shows what this one shows, each person's own part of it: where the reader
+  // holds that one, this one stands not, and an address naming it opens that one at `coveredPane` instead.
+  coveredBy?: string;
+  coveredPane?: string;
   // Its name in the language pack.
   label: string;
   icon: string;
@@ -175,15 +208,19 @@ const PEOPLE_TAB = "people";
 const PERMISSIONS_TAB = "permissions";
 
 export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
-  { value: "organization", label: "organization.label.chart", group: "organization", icon: "i-material-symbols-account-tree-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
-  { value: PEOPLE_TAB, label: "roster.label.tab", group: "organization", icon: "i-material-symbols-group-outline", opens: rosterReaderOpens, keys: ["q", "kind", "role", "state", "user", PERSON_PANE_KEY], wide: true, load: () => import("~/components/OrganizationPeople.vue") },
-  { value: "catalogue", label: "catalogue.label.tab", group: "organization", icon: "i-material-symbols-category-outline", opens: rosterReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationCatalogue.vue") },
+  { value: "organization", label: "organization.label.chart", page: "organization", icon: "i-material-symbols-account-tree-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
+  // Whether the people under a node must hold a second factor: its heads and the administrator, and the platform's own
+  // link for the administrator (docs/web.md, 「System and organisation」, the security tab).
+  { value: "security", label: "security.label.security_tab", page: "people", icon: "i-material-symbols-shield-lock-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecurity.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecurity.vue") } },
+  { value: PEOPLE_TAB, label: "roster.label.tab", page: "people", fills: true, icon: "i-material-symbols-group-outline", opens: rosterReaderOpens, keys: ["q", "kind", "role", "state", "user", PERSON_PANE_KEY], wide: true, load: () => import("~/components/OrganizationPeople.vue") },
+  { value: PERMISSIONS_TAB, label: "settings.label.permissions", page: "people", coveredBy: PEOPLE_TAB, coveredPane: "permissions", icon: "i-material-symbols-admin-panel-settings-outline", opens: headReaderOpens, keys: ["user"], wide: false, load: () => import("~/components/OrganizationPermissions.vue") },
+  { value: "catalogue", label: "catalogue.label.tab", page: "catalogue", icon: "i-material-symbols-category-outline", opens: rosterReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationCatalogue.vue") },
   // What it sets is a link made into a unit of the organisation chosen and the asks to share a machine into that
   // company, so it declares no view of a link of the chain and stands at an organisation node alone.
-  { value: "invites", label: "settings.label.invites", group: "organization", icon: "i-material-symbols-person-add-outline", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationInvites.vue") },
-  { value: "agents", label: "org_agents.label.tab", group: "settings", icon: "i-material-symbols-smart-toy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue"), me: () => import("~/components/OrganizationPersonAgents.vue") } },
+  { value: "invites", label: "settings.label.invites", page: "invites", icon: "i-material-symbols-person-add-outline", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationInvites.vue") },
+  { value: "agents", label: "org_agents.label.tab", page: "agents", icon: "i-material-symbols-smart-toy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue"), me: () => import("~/components/OrganizationPersonAgents.vue") } },
   {
-    value: "supervisors", group: "status",
+    value: "supervisors", page: "agents",
     label: agentWord("supervisors"),
     icon: agentIcon("supervisors"),
     opens: agentRowsOpens("supervisors"),
@@ -193,9 +230,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
     links: { platform: () => import("~/components/AgentsSupervisors.vue"), me: () => import("~/components/AgentsSupervisors.vue") },
     opensLink: agentRowsLinkOpens("supervisors")
   },
-  { value: "roles", group: "status", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
+  { value: "roles", page: "agents", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
   {
-    value: "repositories", group: "status",
+    value: "repositories", page: "repositories",
     label: agentWord("repositories"),
     icon: agentIcon("repositories"),
     opens: agentRowsOpens("repositories"),
@@ -205,8 +242,14 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
     links: { platform: () => import("~/components/AgentsRepositories.vue"), me: () => import("~/components/AgentsRepositories.vue") },
     opensLink: agentRowsLinkOpens("repositories")
   },
+  { value: "memory", label: "org_memory.label.tab", page: "memory", icon: "i-material-symbols-psychology-outline", opens: memoryReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMemory.vue"), links: { platform: () => import("~/components/OrganizationPlatformMemory.vue") } },
+  // The supply tab stands for a reader who holds any part of the organisation's supply — its policy and credits, or
+  // its plan alone — the administrator everywhere (docs/web.md, 「System and organisation」, the supply tab).
+  { value: "supply", label: "supply.label.tab", page: "supply", icon: "i-material-symbols-bolt-outline", opens: supplyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSupplyTab.vue"), links: { platform: () => import("~/components/OrganizationPlatformSupply.vue"), me: () => import("~/components/OrganizationPersonSupply.vue") } },
+  // The providers every run goes out on, beside the supply they carry.
+  { value: "providers", label: "settings.label.providers", page: "supply", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
   {
-    value: "models", group: "status",
+    value: "models", page: "supply",
     label: agentWord("models"),
     icon: agentIcon("models"),
     opens: agentRowsOpens("models"),
@@ -216,26 +259,16 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
     links: { platform: () => import("~/components/AgentsRegistry.vue"), me: () => import("~/components/AgentsRegistry.vue") },
     opensLink: agentRowsLinkOpens("models")
   },
-  { value: "model-files", group: "status", label: agentWord("model-files"), icon: agentIcon("model-files"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsCatalogue.vue"), links: { platform: () => import("~/components/AgentsCatalogue.vue") } },
-  { value: "apps", label: "apps.label.tab", group: "status", icon: "i-material-symbols-apps", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationApps.vue"), links: { platform: () => import("~/components/OrganizationPlatformApps.vue"), me: () => import("~/components/OrganizationPersonApps.vue") } },
-  { value: "storage", label: "org_storage.label.tab", group: "settings", icon: "i-material-symbols-hard-drive-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationArtifactStorage.vue") },
-  { value: "mail-servers", label: "org_mail.label.tab", group: "settings", icon: "i-material-symbols-mail-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMailServers.vue"), links: { platform: () => import("~/components/OrganizationPlatformMailServers.vue") } },
+  { value: "model-files", page: "supply", label: agentWord("model-files"), icon: agentIcon("model-files"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsCatalogue.vue"), links: { platform: () => import("~/components/AgentsCatalogue.vue") } },
+  { value: "apps", label: "apps.label.tab", page: "apps", icon: "i-material-symbols-apps", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationApps.vue"), links: { platform: () => import("~/components/OrganizationPlatformApps.vue"), me: () => import("~/components/OrganizationPersonApps.vue") } },
+  { value: "storage", label: "org_storage.label.tab", page: "storage", icon: "i-material-symbols-hard-drive-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationArtifactStorage.vue") },
+  { value: "mail-servers", label: "org_mail.label.tab", page: "mail", icon: "i-material-symbols-mail-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMailServers.vue"), links: { platform: () => import("~/components/OrganizationPlatformMailServers.vue") } },
   // The platform's system mail, beside the servers it sends through. Its own content and its platform view are the
   // one component, since the tab stands nowhere else.
-  { value: "mail", label: "security.label.mail_tab", group: "settings", icon: "i-material-symbols-outgoing-mail", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSystemMail.vue"), links: { platform: () => import("~/components/OrganizationSystemMail.vue") } },
-  { value: "secrets", label: "settings.label.secrets", group: "status", icon: "i-material-symbols-key-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecrets.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecrets.vue"), me: () => import("~/components/OrganizationPersonSecrets.vue") } },
+  { value: "mail", label: "security.label.mail_tab", page: "mail", icon: "i-material-symbols-outgoing-mail", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSystemMail.vue"), links: { platform: () => import("~/components/OrganizationSystemMail.vue") } },
+  { value: "secrets", label: "settings.label.secrets", page: "secrets", icon: "i-material-symbols-key-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecrets.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecrets.vue"), me: () => import("~/components/OrganizationPersonSecrets.vue") } },
   // The secret kinds every person's secret form asks in, beside the secrets themselves.
-  { value: "secret-kinds", label: "secrets.label.kinds", group: "settings", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } },
-  { value: "memory", label: "org_memory.label.tab", group: "status", icon: "i-material-symbols-psychology-outline", opens: memoryReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMemory.vue"), links: { platform: () => import("~/components/OrganizationPlatformMemory.vue") } },
-  { value: PERMISSIONS_TAB, label: "settings.label.permissions", group: "access", icon: "i-material-symbols-admin-panel-settings-outline", opens: headReaderOpens, keys: ["user"], wide: false, load: () => import("~/components/OrganizationPermissions.vue") },
-  // The supply tab stands for a reader who holds any part of the organisation's supply — its policy and credits, or
-  // its plan alone — the administrator everywhere (docs/web.md, 「System and organisation」, the supply tab).
-  { value: "supply", label: "supply.label.tab", group: "status", icon: "i-material-symbols-bolt-outline", opens: supplyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSupplyTab.vue"), links: { platform: () => import("~/components/OrganizationPlatformSupply.vue"), me: () => import("~/components/OrganizationPersonSupply.vue") } },
-  // The providers every run goes out on, beside the supply they carry.
-  { value: "providers", label: "settings.label.providers", group: "settings", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
-  // Whether the people under a node must hold a second factor: its heads and the administrator, and the platform's own
-  // link for the administrator (docs/web.md, 「System and organisation」, the security tab).
-  { value: "security", label: "security.label.security_tab", group: "access", icon: "i-material-symbols-shield-lock-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecurity.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecurity.vue") } }
+  { value: "secret-kinds", label: "secrets.label.kinds", page: "secrets", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } }
 ];
 
 // Where a section that once stood here as a tab stands now, by the key its tab had, so a link made before it moved
@@ -252,10 +285,6 @@ const MOVED_AWAY: Readonly<Record<string, { path: string; query: LocationQuery; 
   briefing: { path: ORGANIZATION_PATH, query: { [SETTINGS_QUERY]: "briefing" } }
 };
 
-// A person's pane that moved off the people tab, by its key: their sections, now the permissions tab's with the person
-// open, the organisation kept.
-const MOVED_PANES: Readonly<Record<string, string>> = { permissions: PERMISSIONS_TAB };
-
 /** Where the `/agents` address lands: the platform node's own link, with the agent tab its `tab=` key names
  * where it names one of the five and no tab where it names none (docs/web.md, 「System and organisation」,
  * 「Agent management screen」). */
@@ -268,14 +297,6 @@ export function agentsLanding(query: LocationQuery = {}): { path: string; query:
 
 /** The address a key of a tab that moved away from this screen now leads to, where it names one, read off the address it was asked on. */
 export function organizationMovedAway(key: unknown, query: LocationQuery = {}): { path: string; query: LocationQuery } | null {
-  const pane = query[PERSON_PANE_KEY];
-
-  if (key === PEOPLE_TAB && typeof pane === "string" && Object.hasOwn(MOVED_PANES, pane)) {
-    const carried = Object.fromEntries(["user", ORGANIZATION_KEY].flatMap((one) => (query[one] === undefined ? [] : [[one, query[one]]])));
-
-    return { path: ORGANIZATION_PATH, query: { ...carried, tab: MOVED_PANES[pane]! } };
-  }
-
   if (typeof key !== "string" || !Object.hasOwn(MOVED_AWAY, key)) return null;
 
   const { path, query: lands, carries = [] } = MOVED_AWAY[key]!;
@@ -284,48 +305,93 @@ export function organizationMovedAway(key: unknown, query: LocationQuery = {}): 
   return { path, query: { ...carried, ...lands } };
 }
 
-// Whether a tab stands in the row of the node chosen: at a company or a unit of one, by the reader's own say; at a
-// link of the chain, only where the tab declares its view of that link, which is what the node can show at all. A tab
-// holding no view of a link is not offered there, so no node falls back to saying it has nothing to set.
+// Whether a section stands at the node chosen: at a company or a unit of one, by the reader's own say; at a link of
+// the chain, only where the section declares its view of that link, which is what the node can show at all. A section
+// holding no view of a link is not offered there, so no page falls back to saying it has nothing to set.
 function opensAt(tab: OrganizationTab, reader: OrganizationReader, link: LinkNode | null): boolean {
   return link === null ? tab.opens(reader) : tab.links?.[link] !== undefined && (tab.opensLink?.(reader, link) ?? true);
 }
 
-/** The tabs a reader opens at the node chosen: each reader's own say at a company or a unit of one, the views the tab
- * declares of that link at a link of the chain. */
+// The sections of a list that stand, a section another of the list shows person by person left out.
+function uncovered(list: readonly OrganizationTab[]): OrganizationTab[] {
+  return list.filter((tab) => tab.coveredBy === undefined || !list.some((one) => one.value === tab.coveredBy));
+}
+
+/** The sections a reader opens at the node chosen: each reader's own say at a company or a unit of one, the views the
+ * section declares of that link at a link of the chain, a section another one shows person by person left out. */
 export function organizationTabsFor(reader: OrganizationReader, link: LinkNode | null = null): OrganizationTab[] {
-  return ORGANIZATION_TABS.filter((tab) => opensAt(tab, reader, link));
+  return uncovered(ORGANIZATION_TABS.filter((tab) => opensAt(tab, reader, link)));
+}
+
+/** One page as the node holds it: the page, and the sections of it that stand there, in their order. */
+export interface PageView {
+  page: OrganizationPage;
+  sections: OrganizationTab[];
+}
+
+// The pages a list of sections fills, in the tree's order, each with its sections; a page with none stands not.
+function pagesOf(sections: readonly OrganizationTab[]): PageView[] {
+  return ORGANIZATION_PAGES.map((page) => ({ page, sections: sections.filter((tab) => tab.page === page.value) })).filter((view) => view.sections.length > 0);
+}
+
+/** The page a key of the address names: a page by its own key, or the page a section's key stands on; none for any
+ * other key. */
+export function pageKeyOf(asked: unknown): string | undefined {
+  const key = Array.isArray(asked) ? asked[0] : asked;
+
+  if (typeof key !== "string") return undefined;
+  if (ORGANIZATION_PAGES.some((page) => page.value === key)) return key;
+
+  return ORGANIZATION_TABS.find((tab) => tab.value === key)?.page;
+}
+
+/** The section a key of the address names where it names a section and not a page: the one to bring into view. */
+export function sectionAsked(asked: unknown): OrganizationTab | null {
+  const key = Array.isArray(asked) ? asked[0] : asked;
+
+  if (typeof key !== "string" || ORGANIZATION_PAGES.some((page) => page.value === key)) return null;
+
+  return ORGANIZATION_TABS.find((tab) => tab.value === key) ?? null;
+}
+
+/** The pages a reader opens at the node chosen, each with the sections of it that stand there. */
+export function organizationPagesFor(reader: OrganizationReader, link: LinkNode | null = null): PageView[] {
+  return pagesOf(organizationTabsFor(reader, link));
 }
 
 /**
- * The tabs the row holds: those the reader opens, and while who reads is still read, the one the address names as
- * well, so the tab asked for stands chosen from the server's picture on. A link node's row is its declared views
- * alone, which no unread reader widens: a tab with no view there is never offered, nor chosen.
+ * The pages the tree holds: those the reader opens, and while who reads is still read, the one the address names as
+ * well, so the page asked for stands chosen from the server's picture on. A link node's tree is its declared views
+ * alone, which no unread reader widens: a page with no view there is never offered, nor chosen.
  */
-export function organizationRowTabs(reader: OrganizationReader, asked: unknown, link: LinkNode | null = null): OrganizationTab[] {
-  return ORGANIZATION_TABS.filter((tab) => opensAt(tab, reader, link) || (link === null && !reader.known && tab.value === asked));
+export function organizationRowPages(reader: OrganizationReader, asked: unknown, link: LinkNode | null = null): PageView[] {
+  const page = pageKeyOf(asked);
+
+  return pagesOf(uncovered(ORGANIZATION_TABS.filter((tab) => opensAt(tab, reader, link) || (link === null && !reader.known && tab.page === page))));
 }
 
-// Where a node arrives with no tab named: an organisation on the screen's own tab, the chart, and a link of the chain
-// on the first tab holding a view of it, since a link holds no chart of its own.
-function arrivalTab(tabs: readonly OrganizationTab[], link: LinkNode | null): string | undefined {
-  return link === null ? ORGANIZATION_TABS[0]?.value : tabs[0]?.value;
+// Where a node arrives with no page named: an organisation on the screen's own page, the chart, and a link of the
+// chain on the first page holding a view of it, since a link holds no chart of its own.
+function arrivalPage(pages: readonly PageView[], link: LinkNode | null): string | undefined {
+  return link === null ? ORGANIZATION_PAGES[0]?.value : pages[0]?.page.value;
 }
 
 /**
- * The tab drawn for the tab an address asks for, the node's own arrival tab where it names none: that tab where the
- * reader opens it, else the first they open once who reads is known. None while who reads is still read and the tab is
- * not yet known to stand for them, so the server's picture never holds a tab the browser then takes away.
+ * The page drawn for the key an address asks for, the node's own arrival page where it names none: the page it names,
+ * or the one the section it names stands on, where the reader opens it, else the first they open once who reads is
+ * known. None while who reads is still read and the page is not yet known to stand for them, so the server's picture
+ * never holds a page the browser then takes away.
  */
-export function organizationTabOf(asked: unknown, reader: OrganizationReader, link: LinkNode | null = null): OrganizationTab | null {
-  const tabs = organizationTabsFor(reader, link);
-  const named = tabs.find((tab) => tab.value === (asked ?? arrivalTab(tabs, link)));
+export function organizationPageOf(asked: unknown, reader: OrganizationReader, link: LinkNode | null = null): PageView | null {
+  const pages = organizationPagesFor(reader, link);
+  const key = asked === undefined ? arrivalPage(pages, link) : pageKeyOf(asked);
+  const named = pages.find((view) => view.page.value === key);
 
-  // A link node's row stands whatever the reader rights turn out to be, so an address naming a tab it does not hold
+  // A link node's tree stands whatever the reader rights turn out to be, so an address naming a page it does not hold
   // is answered on the spot rather than waiting for the reads to say who reads.
-  if (named === undefined && link !== null) return tabs[0] ?? null;
+  if (named === undefined && link !== null) return pages[0] ?? null;
 
-  return named ?? (reader.known ? (tabs[0] ?? null) : null);
+  return named ?? (reader.known ? (pages[0] ?? null) : null);
 }
 
 // Every key a tab owns, so whichever tab the address stood on, its keys go as the reader moves to another.
@@ -340,7 +406,9 @@ export function organizationAddress(value: string, query: LocationQuery = {}, ca
   const rest = Object.fromEntries(Object.entries(query).filter(([key]) => key !== "tab" && !TAB_KEYS.has(key)));
   const kept = { ...rest, ...carried };
 
-  return { path: ORGANIZATION_PATH, query: value === ORGANIZATION_TABS[0]!.value ? kept : { ...kept, tab: value } };
+  // A section's key stays as it is: the screen opens its page and brings the section into view, and takes the
+  // platform's own section to the platform's link, which the page's key alone would no longer say.
+  return { path: ORGANIZATION_PATH, query: value === ORGANIZATION_PAGES[0]!.value ? kept : { ...kept, tab: value } };
 }
 
 /**

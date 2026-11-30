@@ -134,9 +134,9 @@ async function overflow(page: Page): Promise<number> {
 // The organisation tree where the hand reaches it: beside the node chosen at a desk's width, in its drawer on a phone,
 // opened from the button at the start of the tab row.
 async function tree(page: Page, phone: boolean): Promise<Locator> {
-  if (!phone) return page.locator("[data-choice-sidebar-list]");
+  if (!phone) return page.locator("[data-choice-sidebar-list]").first();
 
-  await press(page, page.locator("[data-choice-sidebar-open]"), phone);
+  await press(page, page.locator("[data-choice-sidebar-open]").first(), phone);
 
   const drawer = page.getByRole("dialog").last();
 

@@ -1997,14 +1997,16 @@ permissions:
     read_of: "Read {name}"
     write_of: "Write {name}"
 organization:
-  aria:
-    groups: Setting groups
-    tabs: Platform tabs
   label:
     group_organization: Organization
-    group_status: Current
-    group_settings: Settings
-    group_access: Access
+    group_agents: Agents
+    group_services: Services
+    page_agents: Agents
+    page_supply: Models & supply
+    page_mail: Mail
+    page_secrets: Secrets
+    settings_list: Settings list
+    settings_no_match: No settings found
     chart: Org chart
     none: No organizations
     list: Organizations

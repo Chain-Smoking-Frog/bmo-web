@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { choosePage, platformTabs } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -180,25 +181,15 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
         await entry.click();
         await page.waitForURL((url) => url.pathname.endsWith("/organization"), { timeout: 15_000 });
 
-        // The screen keeps its own tab row, every tab of it the administrator's, and the entry is lit on any of them. The
-        // row opens on the organisation's own group; the agent settings tab stands under the settings group.
-        const row = page.locator(`[aria-label="${wording("organization.aria.tabs")}"]`);
-        const agents = row.getByRole("tab", { name: wording("org_agents.label.tab"), exact: true });
-
-        await row.getByRole("tab", { name: wording("roster.label.tab"), exact: true }).waitFor({ timeout: 20_000 });
-        expect(await row.getByRole("tab", { name: wording("roster.label.tab"), exact: true }).count()).toBe(1);
-        await page
-          .locator(`[aria-label="${wording("organization.aria.groups")}"]`)
-          .getByRole("tab", { name: wording("organization.label.group_settings"), exact: true })
-          .click();
-        await agents.waitFor({ timeout: 20_000 });
+        // The screen keeps its settings tree, every page of it the administrator's, and the entry is lit on any of them.
+        // The tree holds the people page under the organisation's branch, and the agents page under the agents' branch.
+        expect(await platformTabs(page)).toContain(wording("roster.label.tab"));
 
         const lit = await organizationSection(page, width);
 
         expect(await lit.locator('a[aria-current="page"]').allInnerTexts()).toEqual([name]);
         if (width < 1024) await page.keyboard.press("Escape");
-        expect(await reachable(agents)).toBe(true);
-        await agents.click();
+        await choosePage(page, wording("organization.label.page_agents"));
         await page.waitForURL((url) => url.searchParams.get("tab") === "agents", { timeout: 15_000 });
         await page.locator("[data-org-agents]").waitFor({ timeout: 20_000 });
 

@@ -2020,14 +2020,16 @@ permissions:
     read_of: "{name} 읽기"
     write_of: "{name} 쓰기"
 organization:
-  aria:
-    groups: 설정 묶음
-    tabs: 플랫폼 탭
   label:
     group_organization: 조직
-    group_status: 현황
-    group_settings: 설정
-    group_access: 권한
+    group_agents: 에이전트
+    group_services: 서비스
+    page_agents: 에이전트
+    page_supply: 모델·공급
+    page_mail: 메일
+    page_secrets: 비밀
+    settings_list: 설정 목록
+    settings_no_match: 찾은 설정 없음
     chart: 조직도
     none: 조직 없음
     list: 조직 목록

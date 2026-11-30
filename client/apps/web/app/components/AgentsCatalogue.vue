@@ -2,7 +2,7 @@
   <!-- The model files the deployment's own engines serve (docs/web.md, 「Agent management screen」, the model files tab;
        the agency's docs/model-catalogue.md): above the table the latest choice of one for each engine, read again every
        few seconds while one runs; under it one row for each entry. -->
-  <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_model_files')">
+  <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_model_files')">
     <ul v-if="catalogue !== undefined && catalogue.uses.length > 0" class="flex flex-col gap-2 px-4 py-3" :aria-label="$t('agents.title.catalogue_uses')">
       <li v-for="use in catalogue.uses" :key="use.id" :data-use="use.engine" class="flex flex-col gap-1 text-sm">
         <span class="flex min-w-0 items-center gap-2">
@@ -17,7 +17,7 @@
       </li>
     </ul>
 
-    <DataTableSkeleton v-if="catalogue === undefined && status !== 'error'" layout="fill" :headers="tableHeaders(columns)" :rows="3" :label="$t('agents.status.catalogue_loading')" />
+    <DataTableSkeleton v-if="catalogue === undefined && status !== 'error'" :layout="props.stacked ? 'own' : 'fill'" :headers="tableHeaders(columns)" :rows="3" :label="$t('agents.status.catalogue_loading')" />
     <ReadFailure
       v-else-if="status === 'error' && catalogue === undefined"
       class="mx-4 my-4 w-auto"
@@ -28,7 +28,7 @@
     />
     <p v-else-if="catalogue !== undefined && catalogue.entries.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_catalogue") }}</p>
 
-    <SettingsTable v-if="catalogue !== undefined && catalogue.entries.length > 0" layout="fill" :data="catalogue.entries" :columns="columns" :row-key="(row: CatalogueEntryView) => row.name">
+    <SettingsTable v-if="catalogue !== undefined && catalogue.entries.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="catalogue.entries" :columns="columns" :row-key="(row: CatalogueEntryView) => row.name">
       <template #entry-cell="{ row }">
         <span :id="settingsAnchor(`catalogue-${row.original.name}`)" :class="CELL_TEXT" class="ps-4" :data-entry="row.original.name">
           <span class="flex min-w-0 items-center gap-2">
@@ -194,7 +194,9 @@ import type { DropdownMenuItem } from "@nuxt/ui";
 import type { CatalogueForm } from "~/domain/catalogue-models";
 import type { SettingsColumn } from "~/domain/settings-columns";
 
-const props = withDefaults(defineProps<{ query?: string; readonly?: boolean }>(), { query: "", readonly: false });
+// `stacked` lays the table in a page holding other sections, running with the page's scroll rather than filling
+// the region and scrolling inside itself (docs/web.md, 「System and organisation」).
+const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; stacked?: boolean }>(), { query: "", readonly: false, stacked: false });
 const { t } = useI18n();
 const askFirst = useConfirm();
 const WHOLE_NUMBER = { step: 1, formatOptions: { useGrouping: true, maximumFractionDigits: 0 }, locale: "en-US" } as const;

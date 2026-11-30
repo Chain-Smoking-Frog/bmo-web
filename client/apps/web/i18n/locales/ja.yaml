@@ -2001,14 +2001,16 @@ permissions:
     read_of: "{name}の閲覧"
     write_of: "{name}の編集"
 organization:
-  aria:
-    groups: 設定のグループ
-    tabs: プラットフォームタブ
   label:
     group_organization: 組織
-    group_status: 現況
-    group_settings: 設定
-    group_access: 権限
+    group_agents: エージェント
+    group_services: サービス
+    page_agents: エージェント
+    page_supply: モデル・供給
+    page_mail: メール
+    page_secrets: シークレット
+    settings_list: 設定一覧
+    settings_no_match: 該当する設定なし
     chart: 組織図
     none: 組織なし
     list: 組織一覧

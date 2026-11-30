@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { carryByMouse, centre, rowMarks } from "./row-carry";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { platformTabs } from "./platform-tabs";
+import { choosePage, platformTabs } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-core";
@@ -118,9 +118,9 @@ async function companyIs(page: Page, id: number): Promise<void> {
 
 // The organisation tree where it stands: beside the node chosen at a desk's width, in its drawer on a phone.
 async function organizationList(page: Page, width: number): Promise<Locator> {
-  if (width >= 640) return page.locator("[data-choice-sidebar-list]");
+  if (width >= 640) return page.locator("[data-choice-sidebar-list]").first();
 
-  await page.locator("[data-choice-sidebar-open]").click();
+  await page.locator("[data-choice-sidebar-open]").first().click();
 
   const drawer = page.getByRole("dialog").last();
 
@@ -155,20 +155,26 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         await open(page, `/organization?company=${alpha}`);
         await companyIs(page, alpha);
 
-        // At a desk's width the list's head and the tab row beside it draw one straight line under them.
+        // At a desk's width the two lists' heads and the page's head row beside them draw one straight line under them.
         if (width >= 640) {
-          const lines = await page.evaluate(() => ({
-            head: document.querySelector("[data-choice-sidebar-list]")!.firstElementChild!.getBoundingClientRect().bottom,
-            tabs: document.querySelector("[data-organization-chosen]")!.firstElementChild!.getBoundingClientRect().bottom
-          }));
+          const lines = await page.evaluate(() => {
+            const lists = document.querySelectorAll("[data-choice-sidebar-list]");
 
-          expect(lines.head).toBe(lines.tabs);
+            return {
+              head: lists[0]!.firstElementChild!.getBoundingClientRect().bottom,
+              pages: lists[1]?.firstElementChild?.getBoundingClientRect().bottom ?? null,
+              row: document.querySelector("[data-organization-head]")!.getBoundingClientRect().bottom
+            };
+          });
+
+          expect(lines.head).toBe(lines.row);
+          if (lines.pages !== null) expect(lines.pages).toBe(lines.row);
         }
 
         // On a phone the organisation's head carries its name, and the list is in the drawer it opens.
         if (width < 640) {
-          expect(await page.locator("[data-choice-sidebar-list]").count()).toBe(0);
-          expect(await page.locator("[data-choice-sidebar-open]").innerText()).toBe(`alpha-${RUN}`);
+          expect(await page.locator("[data-choice-sidebar-list]").first().count()).toBe(0);
+          expect(await page.locator("[data-choice-sidebar-open]").first().innerText()).toBe(`alpha-${RUN}`);
         }
 
         let list = await organizationList(page, width);
@@ -210,7 +216,7 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         expect(company(page)).toBe(String(beta));
         if (width < 640) {
           await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
-          expect(await page.locator("[data-choice-sidebar-open]").innerText()).toBe(`team-${RUN}`);
+          expect(await page.locator("[data-choice-sidebar-open]").first().innerText()).toBe(`team-${RUN}`);
           list = await organizationList(page, width);
         }
         expect(await nodeRow(list, team).getAttribute("aria-selected")).toBe("true");
@@ -221,19 +227,16 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
           await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
         }
 
-        // Moving between tabs keeps the node chosen.
-        await page.getByRole("tab", { name: wording("roster.label.tab"), exact: true }).click();
+        // Moving between pages keeps the node chosen.
+        await choosePage(page, wording("roster.label.tab"));
         await page.waitForURL((url) => url.searchParams.get("tab") === "people", { timeout: 15_000 });
         expect([company(page), unit(page)]).toEqual([String(beta), String(team)]);
-        // The supply tab stands among the values, under the current-values group.
-        await page.locator(`[aria-label="${wording("organization.aria.groups")}"]`).getByRole("tab", { name: wording("organization.label.group_status"), exact: true }).click();
-        await page.getByRole("tab", { name: wording("supply.label.tab"), exact: true }).click();
+        // The supply page stands on its own in the settings tree.
+        await choosePage(page, wording("organization.label.page_supply"));
         await page.waitForURL((url) => url.searchParams.get("tab") === "supply", { timeout: 15_000 });
         expect([company(page), unit(page)]).toEqual([String(beta), String(team)]);
 
-        // Back walks the tabs, the group's first tab its press opened among them, and then each choice back, one step each.
-        await page.goBack();
-        await page.waitForURL((url) => url.searchParams.get("tab") === "supervisors", { timeout: 15_000 });
+        // Back walks the pages, and then each choice back, one step each.
         await page.goBack();
         await page.waitForURL((url) => url.searchParams.get("tab") === "people", { timeout: 15_000 });
         await page.goBack();
@@ -340,7 +343,7 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         await open(page, "/organization");
         await page.locator('[data-organization-node="me"]').waitFor({ timeout: 20_000 });
         expect(await page.locator("[data-organization-none]").count()).toBe(0);
-        expect(await page.getByRole("tab").count()).toBeGreaterThan(0);
+        expect((await platformTabs(page)).length).toBeGreaterThan(0);
 
         await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(member)}`, "PUT");
         await open(page, "/organization");
@@ -366,7 +369,7 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
           await fresh.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
         }
         await fresh.locator("[data-plans-applied-row]").waitFor({ timeout: 20_000 });
-        expect(await platformTabs(fresh)).toEqual(["settings.label.invites", "apps.label.tab", "supply.label.tab"].map((key) => wording(key)));
+        expect(await platformTabs(fresh)).toEqual(["settings.label.invites", "organization.label.page_supply", "apps.label.tab"].map((key) => wording(key)));
       } finally {
         await context.close();
         await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(member)}`, "DELETE").catch(() => null);

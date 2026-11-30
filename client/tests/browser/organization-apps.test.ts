@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { platformTabs } from "./platform-tabs";
+import { platformTabs, sectionsShown } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
 import { HARNESS_SCREEN_UNITS } from "../support/harness-screens";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
@@ -195,7 +195,7 @@ async function applications(page: Page, phone: boolean): Promise<string[]> {
 async function tree(page: Page, phone: boolean): Promise<Locator> {
   if (!phone) return page.locator("[data-choice-sidebar-list]");
 
-  await press(page, page.locator("[data-choice-sidebar-open]"), phone);
+  await press(page, page.locator("[data-choice-sidebar-open]").first(), phone);
 
   const drawer = page.getByRole("dialog").last();
 
@@ -284,12 +284,12 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's one apps ta
         expect(await relayed()).toEqual({ status: 200, code: null });
         expect(await applications(memberPage, viewport.phone)).toContain(APP);
 
-        // The platform holds only the tabs declaring a view of it, so the people tab stands nowhere there and no line
-        // saying a tab has nothing to set is drawn for it.
+        // The platform holds only the pages of the sections declaring a view of it, so the people list stands nowhere
+        // there, its page holding the platform's security alone, and no line saying a page has nothing to set is drawn.
         const platformRow = await platformTabs(page);
 
-        expect(platformRow).not.toContain(wording("roster.label.tab"));
-        expect(platformRow).toEqual(["org_agents.label.tab", "agents.label.tab_supervisors", "agents.label.tab_roles", "agents.label.tab_repositories", "agents.label.tab_models", "agents.label.tab_model_files", "apps.label.tab", "org_mail.label.tab", "security.label.mail_tab", "settings.label.secrets", "secrets.label.kinds", "org_memory.label.tab", "supply.label.tab", "settings.label.providers", "security.label.security_tab"].map((key) => wording(key)));
+        expect(platformRow).toEqual(["roster.label.tab", "organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)));
+        expect(await sectionsShown(page)).toEqual(["apps"]);
         // The tab drawn is the apps view they worked on, its rows standing rather than a line saying there is nothing.
         expect(await page.locator("[data-app-row]").count()).toBeGreaterThan(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);

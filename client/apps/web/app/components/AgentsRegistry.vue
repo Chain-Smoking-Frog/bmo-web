@@ -4,8 +4,8 @@
        and a word saying whether its engine answers — the addresses the custom providers listing it lay on it, each with
        the most requests it is sent at once, what names it and its card service. A row's more-menu changes or removes
        it. -->
-  <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_models')">
-    <DataTableSkeleton v-if="models === undefined && !error" layout="fill" :headers="tableHeaders(columns)" :rows="3" :label="$t('agents.status.registry_loading')" />
+  <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_models')">
+    <DataTableSkeleton v-if="models === undefined && !error" :layout="props.stacked ? 'own' : 'fill'" :headers="tableHeaders(columns)" :rows="3" :label="$t('agents.status.registry_loading')" />
     <ReadFailure
       v-else-if="error && models === undefined"
       class="mx-4 my-4 w-auto"
@@ -16,7 +16,7 @@
     />
     <p v-else-if="models !== undefined && rows.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_registrations") }}</p>
 
-    <SettingsTable v-if="models !== undefined && rows.length > 0" layout="fill" :data="rows" :columns="columns" :row-key="(row: RegistryRow) => row.name">
+    <SettingsTable v-if="models !== undefined && rows.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="rows" :columns="columns" :row-key="(row: RegistryRow) => row.name">
       <template #name-cell="{ row }">
         <span :id="settingsAnchor(`registry-${row.original.name}`)" :class="CELL_TEXT" class="ps-4" :data-registration="row.original.name">
           <!-- Its label, its name where it keeps none, with the name beside a label in muted type, on one line. -->
@@ -143,7 +143,9 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 
 // `company` is the node the organisation screen passes to a tab of a company or a unit; the address is what
 // decides the scope, so the prop stands only to take it out of the way.
-const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; company?: unknown }>(), { query: "", readonly: false });
+// `stacked` lays the table in a page holding other sections, running with the page's scroll rather than filling
+// the region and scrolling inside itself (docs/web.md, 「System and organisation」).
+const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; stacked?: boolean; company?: unknown }>(), { query: "", readonly: false, stacked: false });
 const { t } = useI18n();
 const askFirst = useConfirm();
 

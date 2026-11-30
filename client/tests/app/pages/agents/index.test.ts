@@ -131,17 +131,20 @@ describe("every table of the screen", () => {
     for (const source of sections) expect(templateOf(source)).toContain('class="flex h-full min-h-12 items-center justify-end pe-2"');
   });
 
-  test("gives a tab of one table the tab's whole height, its head stuck to the top", () => {
+  test("gives a page of one table the page's whole height, its head stuck to the top, and lays it with the page's scroll where it stands among other sections", () => {
     for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain('<SettingsTable v-if');
-    for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain(' layout="fill"');
+    expect(templateOf(repositories)).toContain(' layout="fill"');
+    for (const source of [roles, registry, catalogue]) expect(templateOf(source)).toContain(`:layout="props.stacked ? 'own' : 'fill'"`);
     expect(templateOf(supervisors)).not.toContain('layout="fill"');
   });
 
-  test("scrolls each tab up and down in one box: a table's own in a tab of one table, the region's in the supervisors' tab", () => {
+  test("scrolls each page up and down in one box: a table's own on a page of one table, the region's on the supervisors' and on a page of several", () => {
     // The organisation screen hands a wide tab the whole region: a tab of one table stands still around its own
     // scrolling box, and the supervisors' tab, the agents' table under the supervisors', scrolls in the region,
     // which holds each table's head at its top.
-    expect(organizationPage).toContain("tab.value === 'supervisors' ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden'");
+    expect(organizationPage).toContain("single.value === 'supervisors' ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden'");
+    // A page of several sections scrolls in the region as a whole, its tables running with it.
+    expect(organizationPage).toContain('<div v-else ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto" data-organization-body>');
     expect(organizationPage).toContain("useHeldHeads");
     expect(templateOf(supervisors)).not.toContain("overflow-y-auto");
     // Each of the supervisors' tab's tables keeps its own sideways box.

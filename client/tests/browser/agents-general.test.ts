@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium, devices } from "playwright-core";
 
-import { platformTabs } from "./platform-tabs";
+import { platformTabs, sectionsShown } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
 import { carryByMouse, centre, rowMarks } from "./row-carry";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
@@ -70,11 +70,12 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
         await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 15_000 });
         expect(await page.locator("#setting-supervisor-agent-c").count()).toBe(1);
-        // The five agent tabs stand in the organisation screen's own row, in their order, beside the screen's others.
+        // The five agent sections stand on the organisation screen's pages: the supervisors and the roles on the agents
+        // page with its settings, the repositories on a page of their own, the models and their files on the supply page.
         const shown = await platformTabs(page);
-        const agentTabs = ["agents.label.tab_supervisors", "agents.label.tab_roles", "agents.label.tab_repositories", "agents.label.tab_models", "agents.label.tab_model_files"].map((key) => wording(key));
 
-        expect(shown.filter((one) => agentTabs.includes(one))).toEqual(agentTabs);
+        for (const key of ["organization.label.page_agents", "agents.label.tab_repositories", "organization.label.page_supply"]) expect(shown).toContain(wording(key));
+        expect(await sectionsShown(page)).toEqual(["agents", "supervisors", "roles"]);
 
         await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
         await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });
@@ -186,9 +187,9 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       try {
         const page = await context.newPage();
 
-        // A tab of one table scrolls in the table's own box alone; the body around it stands still.
-        await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
-        await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });
+        // A page of one table scrolls in the table's own box alone; the body around it stands still.
+        await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
+        await page.locator("#setting-repository-repo-a").waitFor({ timeout: 15_000 });
         expect(await page.locator("[data-settings-table]").first().evaluate(scrollersAbove)).toEqual({ scrollers: 1, body: "hidden" });
 
         // The supervisors' tab scrolls up and down in its body, each table sideways in its own box, and each table's head
@@ -329,10 +330,10 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
     try {
       const page = await context.newPage();
 
-      // The roles tab stands the role as its preset, with how many of its agents go.
+      // The roles section stands the role as its preset, with how many of its agents go.
       await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
       await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });
-      expect(await page.locator("[data-settings-table] tbody tr").first().innerText()).toContain(wording("agents.label.role_running", { running: "1", cap: "3" }));
+      expect(await page.locator('[data-organization-section="roles"] [data-settings-table] tbody tr').first().innerText()).toContain(wording("agents.label.role_running", { running: "1", cap: "3" }));
 
       // The agents tab stands each agent as a row, on its road.
       await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });

@@ -2001,14 +2001,16 @@ permissions:
     read_of: "读取{name}"
     write_of: "写入{name}"
 organization:
-  aria:
-    groups: 设置分组
-    tabs: 平台标签页
   label:
     group_organization: 组织
-    group_status: 现状
-    group_settings: 设置
-    group_access: 权限
+    group_agents: 智能体
+    group_services: 服务
+    page_agents: 智能体
+    page_supply: 模型与供给
+    page_mail: 邮件
+    page_secrets: 密钥
+    settings_list: 设置列表
+    settings_no_match: 未找到设置
     chart: 组织架构图
     none: 无组织
     list: 组织列表

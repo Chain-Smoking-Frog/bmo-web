@@ -16,14 +16,21 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "row-add", password: "fixture-password-2885" };
 
-// Each screen with a tab row that adds, and what its add is named; the platform's providers tab adds a custom provider.
+// The add of a screen's tab row, and the row it stands in; the organisation screen's page of one section stands it in
+// the head row over the page, and a page of several at the end of each section's heading (docs/web.md, 「System and
+// organisation」).
+const TAB_ROW = { add: "[data-tab-add]", row: '[role="tablist"]' };
+const HEAD_ROW = { add: "[data-tab-add]", row: "[data-organization-head]" };
+const sectionRow = (section: string) => ({ add: `[data-organization-section="${section}"] [data-section-add]`, row: `[data-organization-section="${section}"] [data-section-head]` });
+
+// Each screen with a row that adds, and what its add is named; the platform's providers section adds a custom provider.
 const SCREENS = [
-  { path: "/organization?company=platform&tab=roles", label: "agents.title.role_add" },
-  { path: "/organization?company=platform&tab=providers", label: "agents.title.provider_add" },
-  { path: "/research", label: "research.title.ask" },
-  { path: "/organization", label: "organization.action.add" },
-  { path: "/organization?tab=invites", label: "invites.label.make" },
-  { path: "/organization?company=platform&tab=secret-kinds", label: "secrets.action.kind_add" }
+  { path: "/organization?company=platform&tab=roles", label: "agents.title.role_add", ...sectionRow("roles") },
+  { path: "/organization?company=platform&tab=providers", label: "agents.title.provider_add", ...sectionRow("providers") },
+  { path: "/research", label: "research.title.ask", ...TAB_ROW },
+  { path: "/organization", label: "organization.action.add", ...HEAD_ROW },
+  { path: "/organization?tab=invites", label: "invites.label.make", ...HEAD_ROW },
+  { path: "/organization?company=platform&tab=secret-kinds", label: "secrets.action.kind_add", ...sectionRow("secret-kinds") }
 ];
 
 const WIDE = { width: 1280, height: 800 };
@@ -60,17 +67,18 @@ async function contextFor(size: { width: number; height: number }, scheme: "ligh
 }
 
 // A screen opened, the console's app standing on it and its add drawn.
-async function open(page: Page, path: string): Promise<void> {
+async function open(page: Page, path: string, add = "[data-tab-add]"): Promise<void> {
   await page.goto(`${origin}${path}`, { waitUntil: "load" });
   await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
-  await page.locator("[data-tab-add]").waitFor({ timeout: 20_000 });
+  await page.locator(add).first().waitFor({ timeout: 20_000 });
 }
 
-// Where the tab row's add stands against its row, and whether anything floats or keeps room for a floating button.
-async function placeOf(page: Page) {
-  return await page.evaluate(() => {
-    const button = document.querySelector<HTMLElement>("[data-tab-add]")!;
-    const row = document.querySelector<HTMLElement>('[role="tablist"]')!.closest<HTMLElement>(".h-12")!;
+// Where a row's add stands against its row, and whether anything floats or keeps room for a floating button.
+async function placeOf(page: Page, where: { add: string; row: string }) {
+  return await page.evaluate(([addSelector, rowSelector]) => {
+    const button = document.querySelector<HTMLElement>(addSelector!)!;
+    const found = document.querySelector<HTMLElement>(rowSelector!)!;
+    const row = found.getAttribute("role") === "tablist" ? found.closest<HTMLElement>(".h-12")! : found;
     const box = button.getBoundingClientRect();
     const line = row.getBoundingClientRect();
     // The tabs scroll sideways inside their own list, so a tab past the screen's edge is no control after the add.
@@ -86,7 +94,7 @@ async function placeOf(page: Page) {
       roomKept: document.querySelectorAll('[class*="pb-(--bmo-create-room)"]').length > 0,
       height: Math.round(box.height)
     };
-  });
+  }, [where.add, where.row] as const);
 }
 
 // The tab row's add on every screen: in its row, last, centred on it, a ghost at rest and nothing floating.
@@ -94,9 +102,9 @@ async function readEveryScreen(page: Page): Promise<number[]> {
   const heights: number[] = [];
 
   for (const screen of SCREENS) {
-    await open(page, screen.path);
+    await open(page, screen.path, screen.add);
 
-    const place = await placeOf(page);
+    const place = await placeOf(page, screen);
 
     expect({ path: screen.path, inRow: place.inRow, lastInRow: place.lastInRow, centred: place.centred, floats: place.floats, roomKept: place.roomKept }).toEqual({
       path: screen.path,
@@ -108,7 +116,7 @@ async function readEveryScreen(page: Page): Promise<number[]> {
     });
     // A ghost button paints nothing at rest.
     expect(place.background).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
-    expect(await page.locator("[data-tab-add]").getAttribute("aria-label")).toBe(wording(screen.label));
+    expect(await page.locator(screen.add).first().getAttribute("aria-label")).toBe(wording(screen.label));
     heights.push(place.height);
   }
 
@@ -143,16 +151,18 @@ describe.skipIf(!origin)("the row adds", () => {
         // The row's small square button, as every button of a tab row is.
         expect(new Set(await readEveryScreen(page))).toEqual(new Set([28]));
 
-        // The shared tooltip, the library's floating content, names what the add makes.
-        await page.locator("[data-tab-add]").hover();
+        // The shared tooltip, the library's floating content, names what the add makes, once the page has settled at the
+        // section its address named (docs/web.md, 「System and organisation」).
+        await page.waitForTimeout(3_500);
+        await page.locator(sectionRow("secret-kinds").add).hover();
         await page.locator("[data-reka-popper-content-wrapper]").filter({ hasText: wording("secrets.action.kind_add") }).first().waitFor({ timeout: 5_000 });
         await page.mouse.move(0, 0);
 
-        // A secret, made in the platform's space on the organisation screen's secrets tab, is the tab row's add, named by
-        // what it makes.
-        await open(page, "/organization?company=platform&tab=secrets");
+        // A secret, made in the platform's space on the organisation screen's secrets page, is its section's add, named
+        // by what it makes.
+        await open(page, "/organization?company=platform&tab=secrets", sectionRow("secrets").add);
         await page.locator('[data-secret-space="own"] [data-secret], [data-secret-space="own"] [data-secrets-none]').first().waitFor({ timeout: 20_000 });
-        expect(await page.locator("[data-tab-add]:enabled").getAttribute("aria-label")).toBe(wording("secrets.action.add"));
+        expect(await page.locator(`${sectionRow("secrets").add}:enabled`).getAttribute("aria-label")).toBe(wording("secrets.action.add"));
 
         await roomAddBesideHeading(page);
 

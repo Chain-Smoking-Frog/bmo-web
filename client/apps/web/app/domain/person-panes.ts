@@ -61,6 +61,7 @@ export const PERSON_PANES: readonly PersonPane[] = [
   { value: "account", label: "settings.label.account", opens: everyReaderOpens, load: () => import("~/components/PersonAccount.vue") },
   { value: "organization", label: "people.label.organization", opens: everyReaderOpens, load: () => import("~/components/PersonOrganization.vue") },
   { value: "bmo", label: "settings.label.bmo", opens: everyReaderOpens, load: () => import("~/components/PersonBmo.vue") },
+  { value: "permissions", label: "settings.label.permissions", opens: everyReaderOpens, load: () => import("~/components/PersonPermissionsPane.vue") },
   { value: "supply", label: "supply.label.tab", opens: supplyReaderOpens, load: () => import("~/components/PersonSupply.vue") },
   { value: "activity", label: "roster.label.activity", opens: administratorOpens, load: () => import("~/components/PersonActivity.vue") }
 ];
