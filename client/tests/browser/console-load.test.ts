@@ -27,7 +27,7 @@ declare global {
 // slowed to half its speed, standing in for a machine slower than this one.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and serves
-// the room list and the TODO board through the page's own routes.
+// the room list, the TODO board and the translator through the page's own routes.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "console-load", password: "fixture-password-3127" };
@@ -118,6 +118,13 @@ async function open(): Promise<BrowserContext> {
     const board = (await (await route.fetch()).json()) as TodoBoard;
 
     await route.fulfill({ json: { ...board, queue: Array.from({ length: ROWS }, (_, place) => item(place + 1)), standing: { ...board.standing, queue: ROWS } } });
+  });
+  // The translator, which the stand-in console names but does not stand: each text reads as itself, so a title is
+  // asked once and kept, as a translator that answers leaves it, rather than asked again through its busy waits.
+  await context.route(/\/api\/translations$/, async (route) => {
+    const { originals } = route.request().postDataJSON() as { originals: string[] };
+
+    await route.fulfill({ json: { readings: originals.map((text) => ({ text, whole: true })) } });
   });
   // A line the job service's words name, its job starting and stopping in turn.
   await context.route(/\/api\/todos\/rows(\?|$)/, async (route) => {
