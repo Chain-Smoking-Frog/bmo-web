@@ -2655,6 +2655,7 @@ own_agents:
   status:
     loading: "マイエージェントを読み込み中…"
   label:
+    column_origin: 出所
     no_agents: "エージェントなし"
     own: "自分で追加"
     changed: "自分で設定"
@@ -2677,7 +2678,6 @@ own_agents:
   action:
     add: "エージェントを追加"
     back: "元に戻す"
-    road: "プロバイダー · モデル"
   aria:
     road: "{name} のプロバイダー · モデルを変更"
     switch: "{name} をオン"
@@ -2730,8 +2730,6 @@ agent_session:
     reason: "理由を200文字以内で書いてください。"
     handoff_failed: "セッションを引き継げませんでした。"
     reset_failed: "セッションを初期化できませんでした。"
-  aria:
-    menu: "{name}のセッションメニュー"
 org_storage:
   title:
     storage: アーティファクトの保存

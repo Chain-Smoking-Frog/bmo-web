@@ -9370,22 +9370,23 @@ by the agency for them; the console decides none of it.
   each item saying where it came from; what the reader changes stands over it and is taken back with 되돌리기, so the
   supplied value stands again. Each kind of change is allowed or withheld by the organisation, set by its heads on the
   same tab (개인 설정 허용), allowed where nobody set it, so with nothing set a person may make every change.
-- **The reader's own supervisors stand first in 에이전트,** their BMO first, each a row of its label and a more-menu
-  holding 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or reset」).
-- **에이전트** lists the reader's agents role by role, the seats supplied first: each row the role's label and the agent's
-  name, under it its 공급자 · 모델 on one line — 요청한 감독관을 따름 for an agent that names none — and where it came
+- **The reader's own supervisors stand in the supervisors' table above,** each a row of its own (「내 BMO」), its
+  more-menu holding 스킬·MCP (below), 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or reset」).
+- **에이전트** is a table of the reader's agents role by role, the seats supplied first, in the same settings table as
+  the supervisors' above it: a row an agent, its cells 에이전트 (its name), 역할 (the role's label), 출처, 공급자 · 모델
+  — 요청한 감독관을 따름 for an agent that names none — 사용 and the row's presses at its end. 출처 says where it came
   from: 받은 에이전트 · and the unit that supplied it, 받은 에이전트 · 기본 for the platform's own rule, 직접 정함 for a
   seat the reader changed (`· 꺼짐` where they switched it off), 받은 에이전트 · 지금 없음 for a seat that no longer stands,
-  and 직접 추가 for an agent of their own. Its controls stand at the row's end:
+  and 직접 추가 for an agent of their own. Its controls:
   - **되돌리기**, an icon button on a seat the reader changed or that no longer stands, which puts it back as supplied;
-  - **공급자 · 모델**, which opens the agent's road in a form of its own: 공급자, its first choice 요청한 감독관을 따름
+  - **공급자 · 모델**, its cell pressed, which opens the agent's road in a form of its own: 공급자, its first choice 요청한 감독관을 따름
     and then every provider whose program carries the role's line — one the owner switched off or the reader's
     chain closed standing disabled too, with its 쓸 수 없는 공급자 mark naming who closed it, whose words follow
     「A closed provider is read as closed, not as absent」 (the agency's `docs/supply.md`); 모델, the provider's
     models less any another person owns and any filed under a unit the reader does not stand on, a model the
     reader's supply does not carry standing disabled with 공급 없음; and 강도 where the model takes
     levels, 기본 first. 저장 sends the road whole, a refusal said in the form;
-  - **its switch**, which turns the agent on and off; a supplied agent switched off is the reader's own change, so its
+  - **its switch** in 사용, which turns the agent on and off; a supplied agent switched off is the reader's own change, so its
     switch stands disabled while on where the organisation withholds 에이전트 추가·끄기;
   - **삭제**, on an agent of the reader's own alone, asked first and disabled while the agent carries a run.
   **에이전트 추가** at the group's heading drops a menu of every role that does not stand off and holds fewer than the

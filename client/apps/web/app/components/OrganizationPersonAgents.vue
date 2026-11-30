@@ -5,7 +5,11 @@
        persona and picture in its own settings, and the agents of the roles over the set the organisation supplies.
        Either table may stand empty. -->
   <div class="flex flex-col gap-6" data-org-person-agents>
-    <AgentsSupervisors own data-org-person-supervisors />
-    <SettingsOwnAgents />
+    <AgentsSupervisors own :attach="(name: string, label: string) => agents?.attachSupervisor(name, label)" data-org-person-supervisors />
+    <SettingsOwnAgents ref="agents" />
   </div>
 </template>
+
+<script setup lang="ts">
+const agents = useTemplateRef<{ attachSupervisor: (name: string, label: string) => void }>("agents");
+</script>

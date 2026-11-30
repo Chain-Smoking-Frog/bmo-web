@@ -193,7 +193,10 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 // `own` stands the table at the reader's own node: their own supervisors alone, each with the settings the organisation
 // handed down at sign-up and what its permissions let them change, the deployment's rest and the
 // roles' agents left to the tabs that hold them.
-const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; company?: unknown; own?: boolean }>(), { query: "", readonly: false, own: false });
+const props = withDefaults(
+  defineProps<{ query?: string; readonly?: boolean; company?: unknown; own?: boolean; attach?: (name: string, label: string) => void }>(),
+  { query: "", readonly: false, own: false, attach: undefined }
+);
 const { t } = useI18n();
 const island = useIsland(t);
 const askFirst = useConfirm();
@@ -353,6 +356,8 @@ const sessionOpen = ref(false);
 function menuOf(supervisor: SupervisorView): DropdownMenuItem[] {
   return [
     { label: t("agents.action.settings"), icon: "i-material-symbols-settings-outline", onSelect: () => edit(supervisor.name) },
+    // What the supervisor is given of its owner's skills and MCP servers, where the screen offers it.
+    ...(props.attach === undefined ? [] : [{ label: t("attachments.action.open"), icon: "i-material-symbols-extension-outline", onSelect: () => props.attach?.(supervisor.name, supervisor.label) }]),
     // Its session handed over or reset (docs/web.md, 「A supervisor's session handed over or reset」).
     ...agentSessionItems(t, [supervisor.name], null, (ask) => {
       sessionAsk.value = ask;

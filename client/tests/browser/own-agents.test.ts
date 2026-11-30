@@ -86,7 +86,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
 
         const list = page.locator("[data-own-agents-list]");
-        const worker = list.locator("[data-own-agent^='worker-u']").first();
+        const worker = list.locator("tr:has([data-own-agent^='worker-u'])").first();
 
         await worker.waitFor({ timeout: 30_000 });
 
@@ -143,19 +143,19 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         else await pro.click();
         await press(page, page.locator("[data-road-dialog-save]"), phone);
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        await page.waitForFunction(() => document.querySelector("[data-own-agent^='worker-u'] [data-own-agent-road]")?.textContent?.includes("DeepSeek") === true, undefined, { timeout: 10_000 });
+        await page.waitForFunction(() => document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-road]")?.textContent?.includes("DeepSeek") === true, undefined, { timeout: 10_000 });
         await expect(worker.locator("[data-own-agent-origin]").textContent()).resolves.toBe(wording("own_agents.label.changed"));
 
         // The way back puts the seat back as supplied.
         await press(page, worker.locator("[data-own-agent-back]"), phone);
-        await page.waitForFunction(() => document.querySelector("[data-own-agent^='worker-u'] [data-own-agent-road]")?.textContent?.includes("claude-opus-5-5") === true, undefined, { timeout: 10_000 });
+        await page.waitForFunction(() => document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-road]")?.textContent?.includes("claude-opus-5-5") === true, undefined, { timeout: 10_000 });
         await expect(worker.locator("[data-own-agent-back]").count()).resolves.toBe(0);
 
         // A supplied agent switched off is the reader's own change, and switched on again it stands as supplied.
         await press(page, worker.locator("[data-own-agent-switch]"), phone);
-        await page.waitForFunction(() => document.querySelector("[data-own-agent^='worker-u'] [data-own-agent-back]") !== null, undefined, { timeout: 10_000 });
+        await page.waitForFunction(() => document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") !== null, undefined, { timeout: 10_000 });
         await press(page, worker.locator("[data-own-agent-switch]"), phone);
-        await page.waitForFunction(() => document.querySelector("[data-own-agent^='worker-u'] [data-own-agent-back]") === null, undefined, { timeout: 10_000 });
+        await page.waitForFunction(() => document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") === null, undefined, { timeout: 10_000 });
 
         // An agent added to a role stands as the reader's own, with its delete.
         const before = await list.locator("[data-own-agent]").count();
@@ -169,7 +169,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         else await builder.click();
         await page.waitForFunction((count) => document.querySelectorAll("[data-own-agents-list] [data-own-agent]").length === count + 1, before, { timeout: 10_000 });
 
-        const added = list.locator("[data-own-agent^='builder-u']").last();
+        const added = list.locator("tr:has([data-own-agent^='builder-u'])").last();
 
         await expect(added.locator("[data-own-agent-origin]").textContent()).resolves.toBe(wording("own_agents.label.own"));
         await expect(added.locator("[data-own-agent-remove]").count()).resolves.toBe(1);
@@ -231,7 +231,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
 
         await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
 
-        const row = page.locator(`[data-own-agents-list] [data-own-agent='${worker}']`);
+        const row = page.locator(`[data-own-agents-list] tr:has([data-own-agent='${worker}'])`);
 
         await row.locator("[data-own-attachments]").waitFor({ timeout: 30_000 });
         await press(page, row.locator("[data-own-attachments]"), phone);

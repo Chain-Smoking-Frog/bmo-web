@@ -2655,6 +2655,7 @@ own_agents:
   status:
     loading: "正在加载我的智能体…"
   label:
+    column_origin: 来源
     no_agents: "没有智能体"
     own: "自己添加"
     changed: "自己设定"
@@ -2677,7 +2678,6 @@ own_agents:
   action:
     add: "添加智能体"
     back: "还原"
-    road: "提供商 · 模型"
   aria:
     road: "更改 {name} 的提供商 · 模型"
     switch: "开启 {name}"
@@ -2730,8 +2730,6 @@ agent_session:
     reason: "请用 200 个字符以内写下原因。"
     handoff_failed: "未能交接会话。"
     reset_failed: "未能重置会话。"
-  aria:
-    menu: "{name} 的会话菜单"
 org_storage:
   title:
     storage: 制品存储

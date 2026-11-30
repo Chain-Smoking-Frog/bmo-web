@@ -2660,6 +2660,7 @@ own_agents:
   status:
     loading: "내 에이전트 불러오는 중…"
   label:
+    column_origin: 출처
     no_agents: "에이전트 없음"
     own: "직접 추가"
     changed: "직접 정함"
@@ -2682,7 +2683,6 @@ own_agents:
   action:
     add: "에이전트 추가"
     back: "되돌리기"
-    road: "공급자 · 모델"
   aria:
     road: "{name} 공급자 · 모델 변경"
     switch: "{name} 켬"
@@ -2735,8 +2735,6 @@ agent_session:
     reason: "이유를 200자 안으로 적어 주세요."
     handoff_failed: "세션을 넘기지 못했습니다."
     reset_failed: "세션을 초기화하지 못했습니다."
-  aria:
-    menu: "{name} 세션 메뉴"
 org_storage:
   title:
     storage: 아티팩트 저장

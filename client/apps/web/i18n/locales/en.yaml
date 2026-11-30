@@ -2643,6 +2643,7 @@ own_agents:
   status:
     loading: "Loading my agents…"
   label:
+    column_origin: Source
     no_agents: "No agents"
     own: "Added by you"
     changed: "Set by you"
@@ -2665,7 +2666,6 @@ own_agents:
   action:
     add: "Add agent"
     back: "Revert"
-    road: "Provider · model"
   aria:
     road: "Change provider · model of {name}"
     switch: "Turn on {name}"
@@ -2718,8 +2718,6 @@ agent_session:
     reason: "Write a reason of at most 200 characters."
     handoff_failed: "Could not hand the session over."
     reset_failed: "Could not reset the session."
-  aria:
-    menu: "{name} session menu"
 org_storage:
   title:
     storage: Artifact storage
