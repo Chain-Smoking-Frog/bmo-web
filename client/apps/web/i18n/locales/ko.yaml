@@ -4575,6 +4575,8 @@ bmo_profile:
     call_name_remove: "{name} 지우기"
     tree: 감독관 설정 권한 조직도
   action:
+    own_bmo_remove: "내 BMO 삭제"
+    own_bmo_add: "내 BMO 추가"
     signup_supervisor_remove: "가입 시 감독관 주지 않기"
     signup_supervisor_add: "감독관 추가"
     reset: 초기화

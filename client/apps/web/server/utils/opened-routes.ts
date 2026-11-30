@@ -137,6 +137,9 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // them (docs/web.md, 「Settings」).
   { method: "GET", path: /^\/api\/account\/(?:supply-sources|agent-persona)$/, scope: "user" },
   { method: "PUT", path: /^\/api\/account\/agent-persona$/, scope: "user" },
+  // The reader's own BMO made again or taken away, where their organisation lets them personalise it.
+  { method: "POST", path: /^\/api\/account\/own-bmo$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/account\/own-bmo$/, scope: "user" },
   // The reader's own agents and instructions: every signed-in login asks for their own, the agency judging by the
   // delegation chain what they may change (docs/web.md, 「System and organisation」, the agents tab at the reader's own node).
   { method: "GET", path: /^\/api\/account\/(?:own-agents|own-instructions)$/, scope: "user" },

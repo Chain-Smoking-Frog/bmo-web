@@ -50,6 +50,8 @@ process.env.WEB_SERVER_TOKEN = "token";
 const readOwn = await routeOf<OwnBmoView>("../../apps/web/server/api/account/agent.get");
 const saveOwn = await routeOf<OwnBmoView>("../../apps/web/server/api/account/agent.put");
 const saveDefault = await routeOf<CompanyBmoView>("../../apps/web/server/api/organization/companies/[company]/agent.put");
+const addOwn = await routeOf<unknown>("../../apps/web/server/api/account/own-bmo.post");
+const removeOwn = await routeOf<unknown>("../../apps/web/server/api/account/own-bmo.delete");
 
 describe("a person who may not personalise their BMO", () => {
   test("reads the profile standing for them as not theirs to change, with their own parts as kept", async () => {
@@ -69,6 +71,17 @@ describe("a person who may not personalise their BMO", () => {
     expect(saved.message).toBe(wording("bmo_profile.error.withheld"));
     expect(call?.headers?.["owner-key"]).toBe("12");
     expect(call?.headers?.["owner-role"]).toBe("member");
+  });
+});
+
+describe("a person's own BMO taken away or made again", () => {
+  test("is refused in the pack's words where their organisation withholds personalising it", async () => {
+    for (const route of [addOwn, removeOwn]) {
+      const refused = await asked(route, {});
+
+      expect(refused.status).toBe(403);
+      expect(refused.message).toBe(wording("bmo_profile.error.withheld"));
+    }
   });
 });
 

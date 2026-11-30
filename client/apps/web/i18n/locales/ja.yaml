@@ -4582,6 +4582,8 @@ bmo_profile:
     call_name_remove: "{name}を削除"
     tree: スーパーバイザー設定権限の組織図
   action:
+    own_bmo_remove: "自分のBMOを削除"
+    own_bmo_add: "自分のBMOを追加"
     signup_supervisor_remove: "登録時に監督者を付けない"
     signup_supervisor_add: "監督者を追加"
     reset: リセット

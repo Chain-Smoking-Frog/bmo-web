@@ -4560,6 +4560,8 @@ bmo_profile:
     call_name_remove: "Remove {name}"
     tree: Supervisor settings permission org chart
   action:
+    own_bmo_remove: "Remove my BMO"
+    own_bmo_add: "Add my BMO"
     signup_supervisor_remove: "Give no supervisor at sign-up"
     signup_supervisor_add: "Add supervisor"
     reset: Reset

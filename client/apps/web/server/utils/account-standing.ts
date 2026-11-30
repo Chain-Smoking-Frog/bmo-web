@@ -59,13 +59,13 @@ async function standNode(user: number): Promise<void> {
   await standPersonNode(user);
 }
 
-async function standSupervisor(user: number): Promise<void> {
+export async function standSupervisor(user: number, options: { given?: boolean } = {}): Promise<void> {
   const supervisors = await readSupervisors();
 
   if (supervisors.some((supervisor) => supervisor.ownerAccount === user)) return;
   // A person whose organisation gives no supervisor at sign-up stands with none: its table of them stands empty
-  // (docs/accounts.md, 「A person's BMO profile」).
-  if (!(await givenSupervisor(user))) return;
+  // (docs/accounts.md, 「A person's BMO profile」). One the person adds back themselves is made all the same.
+  if (options.given !== true && !(await givenSupervisor(user))) return;
 
   const answering = await defaultAnswerer();
   const template = supervisors.find((supervisor) => supervisor.name === answering) ?? supervisors[0];

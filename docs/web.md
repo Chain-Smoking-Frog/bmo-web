@@ -9429,6 +9429,11 @@ by the agency for them; the console decides none of it.
   alone where the unit cannot be named and 전역 설정으로 정함 for the platform.
 - **조직 지침** follows, read only: every text the organisations above the reader hold, outermost first, each under who
   set it, and a line saying they apply before the reader's own; 조직 지침 없음 where none stands.
+- **The reader's own BMO is taken away and made again by the reader** where their organisation lets them personalise
+  it (`agent-profile.personalize`, `docs/accounts.md`, 「A person's BMO profile」): its row's more-menu holds 내 BMO 삭제,
+  asked first, and with none standing the table's head holds 내 BMO 추가, which makes `u<user>` as their sign-up makes
+  one and stands its profile on it. The console's own routes do it (`POST` and `DELETE /api/account/own-bmo`), each
+  refused 403 to a reader whose organisation withholds it.
 - **페르소나 사용** is a cell of the table, on the row of the reader's own BMO (`u<user>`) alone: the reader's one word on
   whether their own BMO keeps its persona, its switch and where its word comes from (「내 BMO」's 페르소나 사용), as it
   stands in the BMO's settings dialog too; every other row's cell is —.

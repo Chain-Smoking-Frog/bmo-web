@@ -27,6 +27,19 @@
       <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.agents')" data-own-agents-list>
         <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
           <h2 class="text-sm font-medium text-highlighted">{{ $t("own_agents.title.agents") }}</h2>
+          <!-- The reader's own BMO made again where they hold none and their organisation lets them personalise it. -->
+          <UButton
+            v-if="ownBmoAddable"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            icon="i-material-symbols-add"
+            :label="$t('bmo_profile.action.own_bmo_add')"
+            :loading="busy === 'own-bmo'"
+            :disabled="busy !== ''"
+            data-own-bmo-add
+            @click="void ownBmo('POST')"
+          />
           <UDropdownMenu :items="addItems" :content="{ align: 'end' }" :disabled="!view.add.allowed || addItems.length === 0 || busy !== ''">
             <UButton
               size="sm"
@@ -242,6 +255,7 @@ import type { AttachmentHolder, Attachments } from "#shared/attachments";
 import type { SettingsColumn } from "~/domain/settings-columns";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { RoadView, SupervisorView } from "#shared/axes";
+import type { OwnBmoView } from "#shared/bmo-profile";
 import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoad, OwnRoleView } from "#shared/own-agents";
 
 const { t } = useI18n();
@@ -364,8 +378,27 @@ function supervisorItems(supervisor: SupervisorView): DropdownMenuItem[] {
     ...agentSessionItems(t, [supervisor.name], null, (ask) => {
       sessionAsk.value = ask;
       sessionOpen.value = true;
-    })
+    }),
+    // The reader's own BMO taken away, where their organisation lets them personalise it.
+    ...(supervisor.name === ownBmoName.value && ownBmoView.value?.personalize === true
+      ? [{ label: t("bmo_profile.action.own_bmo_remove"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void removeOwnBmo() }]
+      : [])
   ];
+}
+
+// The reader's own BMO's standing: whether their organisation lets them personalise it, and whether they hold one.
+const { data: ownBmoView, refresh: rereadOwnBmo } = useFetch<OwnBmoView>("/api/account/agent", { key: "own-bmo-view", lazy: true, server: false });
+const ownBmoAddable = computed(() => ownBmoView.value?.personalize === true && !ownSupervisors.value.some((one) => one.name === ownBmoName.value));
+
+async function ownBmo(method: "POST" | "DELETE"): Promise<void> {
+  await act("own-bmo", () => $fetch("/api/account/own-bmo", { method }));
+  await Promise.all([rereadSupervisors(), rereadOwnBmo()]);
+}
+
+async function removeOwnBmo(): Promise<void> {
+  if (!(await confirm({ title: t("bmo_profile.action.own_bmo_remove"), item: ownBmoName.value, effect: t("own_agents.message.remove_effect"), confirm: t("common.action.delete") }))) return;
+
+  await ownBmo("DELETE");
 }
 const offRoles = computed(() => (view.value?.roles ?? []).filter((role) => role.off));
 
