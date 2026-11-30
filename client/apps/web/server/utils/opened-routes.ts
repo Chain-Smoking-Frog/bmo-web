@@ -342,7 +342,9 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(SUPERVISORS, "PATCH", /^\/api\/chat-documents(?:\/.*)?$/),
   // What every part's chooser reads. The provider switches and the fallback are the settings dialog's, which only
   // the administrator opens, so their writes stand with the routes not opened to a member.
-  section(AGENT_PARTS, "GET", /^\/api\/(provider-models|providers|fallback|tool-icons)(?:\/.*)?$/),
+  section(AGENT_PARTS, "GET", /^\/api\/(fallback|tool-icons)(?:\/.*)?$/),
+  // The providers and their models every login's road chooser reads, a member's own supervisor's among them.
+  { method: "GET", path: /^\/api\/(provider-models|providers)(?:\/.*)?$/, scope: "user" },
   // Each agent's face, narrowed by the route to the reader's own agents and the deployment's (docs/web.md, 「Profile
   // photos」).
   { method: "GET", path: /^\/api\/agent-faces$/, scope: "user" },
