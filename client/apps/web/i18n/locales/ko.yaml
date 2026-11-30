@@ -3230,7 +3230,6 @@ agents:
     rest_limit: "사용량 한도"
     rest_outage: "공급자 장애"
     sign_in_code: 인증 코드
-    default_answerer: 기본 응답 감독관
     room_title: 방 이름
     account_kind_directory: 설정 디렉터리
     account_kind_token: 토큰 파일

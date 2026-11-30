@@ -3215,7 +3215,6 @@ agents:
     rest_limit: "Usage limit"
     rest_outage: "Provider outage"
     sign_in_code: Authorization code
-    default_answerer: Default supervisor
     room_title: Room name
     account_kind_directory: Config directory
     account_kind_token: Token file

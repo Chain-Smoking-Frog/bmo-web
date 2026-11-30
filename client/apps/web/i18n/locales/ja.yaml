@@ -3233,7 +3233,6 @@ agents:
     rest_limit: "使用量上限"
     rest_outage: "プロバイダー障害"
     sign_in_code: 認証コード
-    default_answerer: デフォルト応答スーパーバイザー
     room_title: ルーム名
     account_kind_directory: 設定ディレクトリ
     account_kind_token: トークンファイル

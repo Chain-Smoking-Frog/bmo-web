@@ -3233,7 +3233,6 @@ agents:
     rest_limit: "用量上限"
     rest_outage: "提供方故障"
     sign_in_code: 验证码
-    default_answerer: 默认回复主管
     room_title: 房间名称
     account_kind_directory: 配置目录
     account_kind_token: 令牌文件
