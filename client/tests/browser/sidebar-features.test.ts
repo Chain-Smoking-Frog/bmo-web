@@ -112,7 +112,9 @@ describe.skipIf(!origin || !featuresFile || !touchReady())("a personal install's
 
       expect(url.pathname).toMatch(/\/organization$/);
       expect(url.searchParams.get("company")).toBe("platform");
-      expect(url.searchParams.get("tab")).toBe("secret-kinds");
+      // A key naming a section opens its page, the address carrying the page's key (docs/web.md, the organisation
+      // screen's address).
+      expect(url.searchParams.get("tab")).toBe("secrets");
 
       // The agent screen's own address is no page: its tab is chosen at the platform node, and a key naming none
       // opens the screen's own first tab.
@@ -122,7 +124,7 @@ describe.skipIf(!origin || !featuresFile || !touchReady())("a personal install's
 
       expect(agents.pathname).toMatch(/\/organization$/);
       expect(agents.searchParams.get("company")).toBe("platform");
-      expect(agents.searchParams.get("tab")).toBe("roles");
+      expect(agents.searchParams.get("tab")).toBe("agents");
 
       await drawn(page, "/agents");
 
