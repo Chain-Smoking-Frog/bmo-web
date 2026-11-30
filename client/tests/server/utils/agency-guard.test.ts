@@ -7,16 +7,17 @@ import type { SectionRow } from "../../../apps/web/shared/sections";
 
 // What a person may reach of agent management in the agency, judged by the console before a call goes out
 // (docs/web.md, 「Access」): each part stands under its console section, a change needs its own section's write, the
-// agent list is read under any agent section, the administrator and a call carrying nobody are not judged, a
+// agent list is every person's, their own rows read and changed whatever they hold, the administrator and a call carrying nobody are not judged, a
 // permission that cannot be read is no access, and a unit's row or an add naming a unit asks no section.
 
 const MEMBER = { key: "7", role: "member" };
 
-function reads(grants: Partial<Record<SectionRow["section"], "read" | "write">>, unitRows: string[] = []): GuardReads {
+function reads(grants: Partial<Record<SectionRow["section"], "read" | "write">>, unitRows: string[] = [], ownRows: string[] = []): GuardReads {
   return {
     sections: async () =>
       Object.entries(grants).map(([section, access]) => ({ section, read: true, write: access === "write" }) as SectionRow),
-    rowIsUnits: async (part, name) => unitRows.includes(`${part}/${name}`)
+    rowIsUnits: async (part, name) => unitRows.includes(`${part}/${name}`),
+    rowIsOwn: async (part, name) => ownRows.includes(`${part}/${name}`)
   };
 }
 
@@ -24,7 +25,8 @@ const failing: GuardReads = {
   sections: async () => {
     throw new Error("account service down");
   },
-  rowIsUnits: async () => false
+  rowIsUnits: async () => false,
+  rowIsOwn: async () => false
 };
 
 async function judged(method: string, path: string, given: GuardReads, owner: GuardedOwner = MEMBER, body: Record<string, unknown> | null = null) {
@@ -40,12 +42,22 @@ describe("the agency guard", () => {
     expect((await judged("GET", "/model-catalogue", reads({ models: "read" })))?.status).toBe(403);
   });
 
-  test("the agent list is read under any agent section, and under none it is refused", async () => {
-    for (const section of ["supervisors", "roles", "repositories", "models", "model-files"] as const) {
-      expect(await judged("GET", "/supervisors", reads({ [section]: "read" }))).toBeNull();
+  test("the agent list is every person's, the agency narrowing it, while the models and the model files are not", async () => {
+    for (const part of ["/supervisors", "/roles", "/role-agents", "/repositories"]) {
+      expect(await judged("GET", part, reads({}))).toBeNull();
     }
 
-    expect(await judged("GET", "/supervisors", reads({}))).toMatchObject({ status: 403, code: "forbidden" });
+    expect(await judged("GET", "/models", reads({}))).toMatchObject({ status: 403, code: "forbidden" });
+    expect(await judged("GET", "/model-catalogue", reads({}))).toMatchObject({ status: 403, code: "forbidden" });
+  });
+
+  test("a person's own row is read and changed whatever sections they hold, another's under its section alone", async () => {
+    const own = reads({}, [], ["/supervisors/own-bmo"]);
+
+    expect(await judged("GET", "/supervisors/own-bmo/settings", own)).toBeNull();
+    expect(await judged("PATCH", "/supervisors/own-bmo", own)).toBeNull();
+    expect(await judged("GET", "/supervisors/agent-a", own)).toMatchObject({ status: 403 });
+    expect(await judged("PATCH", "/supervisors/agent-a", own)).toMatchObject({ status: 403 });
   });
 
   test("a change needs its own section's write", async () => {
@@ -62,7 +74,7 @@ describe("the agency guard", () => {
   });
 
   test("a permission that cannot be read is no access", async () => {
-    expect(await judged("GET", "/supervisors", failing)).toMatchObject({ status: 503, code: "access-unchecked" });
+    expect(await judged("GET", "/supervisors/agent-a", failing)).toMatchObject({ status: 503, code: "access-unchecked" });
   });
 
   test("a unit's row, or an add naming a unit, asks no section", async () => {

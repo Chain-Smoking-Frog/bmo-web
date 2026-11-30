@@ -10,6 +10,10 @@
 //
 // A change of a row an organisation unit owns, or an add naming a unit, asks no section: heading the unit is the
 // whole of who may, which the chain judges for that change.
+//
+// A person's own agents ask no section either: a list read, which the agency narrows to the rows the person reaches,
+// and a read or a change of a row filed under their own account, which the agency judges by that account and the
+// delegation chain, so a person sets their own agents at their own node whatever sections they hold.
 
 import type { AgentSection } from "#shared/sections";
 import type { SectionRow } from "#shared/sections";
@@ -60,6 +64,7 @@ export interface GuardedOwner {
 export interface GuardReads {
   sections: () => Promise<SectionRow[]>;
   rowIsUnits: (part: string, name: string) => Promise<boolean>;
+  rowIsOwn: (part: string, name: string) => Promise<boolean>;
 }
 
 /** A call the guard refuses: its status and the agency's own refusal shape, so the console answers it as one. */
@@ -97,6 +102,7 @@ export async function guardAgencyCall(call: GuardedCall, owner: GuardedOwner, re
   const granted = rows.some((row) => allowed.includes(row.section as AgentSection) && (write ? row.write : row.read));
 
   if (granted) return null;
+  if (await ownCall(part, call, write, reads)) return null;
 
   const sections = allowed.length === 1 ? `the ${allowed[0]} section` : "any section of agent management";
 
@@ -105,6 +111,17 @@ export async function guardAgencyCall(call: GuardedCall, owner: GuardedOwner, re
     code: "forbidden",
     error: `The signed-in person may not ${write ? "change" : "read"} ${part.root}: the console holds no ${write ? "write" : "read"} access to ${sections} for them`
   };
+}
+
+// Whether a call is the person's own: a list read of a part whose rows the agency narrows to what the person reaches,
+// or a read or a change of a row filed under their own account.
+async function ownCall(part: Part, call: GuardedCall, write: boolean, reads: GuardReads): Promise<boolean> {
+  const rest = call.path.slice(part.root.length).split("/").filter((piece) => piece !== "");
+
+  // The models and the model files stay under their own sections; the agent list's parts are read by every person.
+  if (rest.length === 0) return !write && part.readUnder === EVERY;
+
+  return await reads.rowIsOwn(part.root, decodeURIComponent(rest[0]!));
 }
 
 // Whether a change is a unit's: an add naming a unit in its body, or a change of a row a unit owns.

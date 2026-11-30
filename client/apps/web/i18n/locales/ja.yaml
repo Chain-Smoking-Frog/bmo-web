@@ -3156,7 +3156,6 @@ agents:
     registry_value: 登録モデルの名前とモデルを送ってください。
     rest_end_failed: "休憩を終えられませんでした。"
     supervisor_add: スーパーバイザーの名前、表示名、ルーム名、プロバイダー、モデル、作業リポジトリを送ってください。
-    default_answerer_failed: デフォルト応答スーパーバイザーを保存できませんでした。
     supervisor_default_answerer: "{label} はデフォルト応答スーパーバイザーのため削除できません。別のスーパーバイザーをデフォルト応答スーパーバイザーにしてから削除してください。"
     supervisor_label: 表示名を入力してください。
     supervisor_model: モデルは、アドレスのある登録モデルの中から選択してください。

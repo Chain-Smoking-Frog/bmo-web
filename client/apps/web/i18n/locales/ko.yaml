@@ -3153,7 +3153,6 @@ agents:
     registry_value: 등록 모델의 이름과 모델을 보내 주세요.
     rest_end_failed: "휴식을 끝내지 못했습니다."
     supervisor_add: 감독관의 이름, 표시 이름, 방 이름, 공급자, 모델, 작업 저장소를 보내 주세요.
-    default_answerer_failed: 기본 응답 감독관을 저장하지 못했습니다.
     supervisor_default_answerer: "{label}은(는) 기본 응답 감독관이라 삭제할 수 없습니다. 다른 감독관을 기본 응답 감독관으로 고른 뒤 삭제해 주세요."
     supervisor_label: 표시 이름을 입력해 주세요.
     supervisor_model: 모델은 주소가 있는 등록 모델 가운데에서 선택해 주세요.

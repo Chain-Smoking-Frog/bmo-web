@@ -1,6 +1,7 @@
 import { withoutBase } from "ufo";
 
-import { readSupervisors } from "../utils/axes";
+import { agency, agencyCall } from "../utils/agency";
+import { readSupervisors, supervisorOwner } from "../utils/axes";
 import { signedInOf } from "../utils/accounts";
 import { attachedService, readerMay } from "../utils/console-manifests";
 import { openedRoute } from "../utils/opened-routes";
@@ -54,6 +55,15 @@ export default defineEventHandler(async (event) => {
     return;
   }
 
+  // A person reads the supervisors their lists hold and reads and changes their own, whatever sections they hold: the
+  // agents tab at their own node is that table (docs/web.md, 「System and organisation」, the agents tab). The agency
+  // judges every change by the account it is filed under.
+  if (id !== undefined && (await ownSupervisorRoute(event.method, path, Number(id)))) {
+    event.context.routeScope = "user";
+
+    return;
+  }
+
   const opened = openedRoute(event.method, path);
 
   if (opened === null || opened.administrator === true) {
@@ -86,4 +96,23 @@ async function ownAgentRead(path: string, reader: number): Promise<boolean> {
   const supervisors = await readSupervisors().catch(() => []);
 
   return supervisors.some((supervisor) => supervisor.name === agent && supervisor.ownerAccount === reader);
+}
+
+// Whether a route is the list of supervisors, narrowed by its route to the reader's own and the deployment's, or a read
+// or a change of a supervisor filed under the reader's account: its row, its settings, its sleep, its stages and its
+// roads.
+async function ownSupervisorRoute(method: string, path: string, reader: number): Promise<boolean> {
+  if (!Number.isSafeInteger(reader)) return false;
+  if (method === "GET" && path === "/api/supervisors") return true;
+
+  const name = /^\/api\/supervisors\/([^/]+)(?:\/(?:settings|sleep|instruction-stages|road|roads(?:\/.*)?))?$/.exec(path)?.[1];
+
+  if (name === undefined || !["GET", "PATCH", "PUT", "POST"].includes(method.toUpperCase())) return false;
+
+  const agent = decodeURIComponent(name);
+  const held = await Promise.resolve()
+    .then(async () => (await agencyCall(agency().GET("/supervisors"))).items)
+    .catch(() => []);
+
+  return held.some((supervisor) => supervisor.name === agent && supervisorOwner(supervisor) === reader);
 }

@@ -3138,7 +3138,6 @@ agents:
     registry_value: "Send the registered model's name and model."
     rest_end_failed: "Couldn't end the rest."
     supervisor_add: "Send the supervisor's name, display name, room name, provider, model and work repository."
-    default_answerer_failed: "Couldn't save the default supervisor."
     supervisor_default_answerer: "{label} is the default supervisor and can't be deleted. Choose another supervisor as the default first, then delete it."
     supervisor_label: Enter a display name.
     supervisor_model: Choose a model from the registered models that have an address.

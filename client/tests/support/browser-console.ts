@@ -1743,7 +1743,9 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
               supervisor("private-bmo", "Private BMO", { ownerAccount: PRIVATE_ACCOUNT })
             ]
           : [];
-      const ownRoom = request.headers.get("owner-key") === null && ownBmoAccount !== null ? [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })] : [];
+      // A person's own BMO stands in the list asked for them as the agency answers a member their own rows.
+      const asker = request.headers.get("owner-key");
+      const ownRoom = ownBmoAccount !== null && (asker === null || asker === String(ownBmoAccount)) ? [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })] : [];
 
       return Response.json({ items: [heldSupervisor("agent-a"), heldSupervisor("agent-c"), ...owned, ...ownRoom], more: false });
     }
@@ -1858,6 +1860,10 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     }
     if (/^\/supervisors\/[^/]+$/.test(path)) {
       const name = decodeURIComponent(path.slice("/supervisors/".length));
+
+      if (request.method !== "PATCH" && name === OWN_BMO && ownBmoAccount !== null) {
+        return Response.json(supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount }));
+      }
 
       return request.method === "PATCH" ? await changeSupervisor(name, request) : Response.json(heldSupervisor(name));
     }

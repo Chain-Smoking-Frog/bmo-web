@@ -68,15 +68,28 @@ async function guardedOf(request: Request): Promise<{ method: string; path: stri
 // Whether the row an agent management route names is an organisation unit's, read as the deployment's own; a row the
 // agency does not answer is none.
 async function rowIsUnits(root: string, name: string): Promise<boolean> {
+  const held = await rowOf(root, name);
+
+  return typeof held.ownerUnit === "number" || typeof held.unit === "number";
+}
+
+// The row an agent management route names, read as the deployment's own; none where the agency does not answer it.
+async function rowOf(root: string, name: string): Promise<Record<string, unknown>> {
   const unit = unitAt("AGENCY");
 
-  if (unit === null) return false;
+  if (unit === null) return {};
 
   const answer = await fetch(`${unit.address}${root}/${encodeURIComponent(name)}`, { headers: { ...unitHeaders(unit), accept: "application/json" } }).catch(() => null);
   const row: unknown = answer?.ok === true ? await answer.json().catch(() => null) : null;
-  const held = row !== null && typeof row === "object" ? (row as Record<string, unknown>) : {};
 
-  return typeof held.ownerUnit === "number" || typeof held.unit === "number";
+  return row !== null && typeof row === "object" ? (row as Record<string, unknown>) : {};
+}
+
+// Whether the row an agent management route names is filed under the person's own account.
+async function rowIsOwn(root: string, name: string, key: string): Promise<boolean> {
+  const held = await rowOf(root, name);
+
+  return held.ownerAccount !== null && held.ownerAccount !== undefined && String(held.ownerAccount) === key;
 }
 
 function carryingOwnerOf(event: H3Event): AgencyFetch {
@@ -87,7 +100,8 @@ function carryingOwnerOf(event: H3Event): AgencyFetch {
     // Who may reach which part of agent management is the console's to judge, before the call goes out.
     const refused = await guardAgencyCall(await guardedOf(request), { key, role }, {
       sections: async () => await sectionsOf(key ?? "", { key: key ?? "", role: "member" }),
-      rowIsUnits
+      rowIsUnits,
+      rowIsOwn: async (root, name) => key !== null && (await rowIsOwn(root, name, key))
     });
 
     if (refused !== null) {

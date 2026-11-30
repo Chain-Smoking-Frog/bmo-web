@@ -339,7 +339,6 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(MODEL_FILES, "GET", /^\/api\/model-catalogue(?:\/.*)?$/),
   section(MODEL_FILES, "POST", /^\/api\/model-catalogue(?:\/.*)?$/),
   section(SUPERVISORS, "GET", /^\/api\/(chat-documents|default-answerer)(?:\/.*)?$/),
-  section(SUPERVISORS, "PUT", /^\/api\/default-answerer(?:\/.*)?$/),
   section(SUPERVISORS, "PATCH", /^\/api\/chat-documents(?:\/.*)?$/),
   // What every part's chooser reads. The provider switches and the fallback are the settings dialog's, which only
   // the administrator opens, so their writes stand with the routes not opened to a member.

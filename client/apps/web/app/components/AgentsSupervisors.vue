@@ -15,25 +15,7 @@
     <p v-else-if="supervisors !== undefined && supervisors.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_supervisors") }}</p>
 
     <!-- The deployment's rest, while it rests, with its end for the administrator. -->
-    <RestBand :rest="rest" :now="now" :take="takeRest" />
-
-    <!-- The default answerer, the supervisor that answers every room naming none, as the receiver's setting holds it:
-         every supervisor offered, the one it names chosen; a choice is saved as it is made. -->
-    <div v-if="supervisors !== undefined && supervisors.length > 0" class="px-4">
-      <SettingsRow :label="$t('agents.label.default_answerer')">
-        <ChoiceSelect
-          :model-value="answerer"
-          :items="answererItems"
-          value-key="value"
-          class="w-48"
-          :disabled="answererBusy || props.readonly"
-          :aria-label="$t('agents.label.default_answerer')"
-          data-default-answerer
-          @update:model-value="(value: string) => void chooseAnswerer(value)"
-        />
-      </SettingsRow>
-      <p v-if="answererFailure !== ''" role="alert" class="break-words pb-3 text-sm text-error">{{ answererFailure }}</p>
-    </div>
+    <RestBand v-if="!props.own" :rest="rest" :now="now" :take="takeRest" />
 
     <!-- The tab's body scrolls up and down around every table of the tab; each table scrolls sideways in its own box,
          and the screen holds its head at the body's top while its rows pass under it. -->
@@ -45,7 +27,7 @@
           :class="CELL_TEXT"
           class="flex-row items-start justify-start gap-2 ps-4 transition-colors hover:bg-elevated active:bg-accented"
         >
-          <UIcon :name="row.original.icon ?? SUPERVISOR_ICON" class="mt-0.5 size-5 shrink-0 text-muted" />
+          <UAvatar v-bind="agentAvatar(avatars, row.original.name, row.original.label)" size="sm" class="shrink-0" data-supervisor-picture />
           <span class="flex min-w-0 flex-col">
             <SearchText class="truncate text-sm font-medium text-highlighted" :text="row.original.label" :query="props.query" />
             <SearchText class="truncate font-mono text-sm text-muted" :text="row.original.name" :query="props.query" />
@@ -104,6 +86,13 @@
         </SettingsInputCell>
       </template>
 
+      <template #call-names-cell="{ row }">
+        <span :class="CELL_TEXT" class="w-full text-sm">
+          <span v-if="callNamesOf(row.original) === ''" class="text-muted">—</span>
+          <span v-else class="truncate text-highlighted">{{ callNamesOf(row.original) }}</span>
+        </span>
+      </template>
+
       <template #rooms-cell="{ row }">
         <span :class="CELL_TEXT" class="w-full text-sm">
           <span v-if="roomsOf(row.original).length === 0" class="text-muted">—</span>
@@ -125,7 +114,7 @@
     <p v-if="removeFailed !== ''" role="alert" class="px-4 py-2 break-words text-sm text-error">{{ removeFailed }}</p>
 
     <!-- The agents of the roles stand under the supervisors: every agent of the screen in the one tab. -->
-    <AgentsRoleAgents class="mt-6" :query="props.query" :readonly="props.readonly" :rest="rest" />
+    <AgentsRoleAgents v-if="!props.own" class="mt-6" :query="props.query" :readonly="props.readonly" :rest="rest" />
     <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />
 
     <AgentLogDialog v-if="log !== null" v-model:open="logOpen" :name="log.name" :place="log.place" :rooms="rooms ?? []" />
@@ -181,6 +170,8 @@ import { useSectionAccess } from "~/domain/section-access";
 import { mayRead } from "#shared/sections";
 import { defaultThreshold, emptyRoad, fractionOf, percentOf, providerWord, refusalOf, SUPERVISOR_LINE, thresholdText, useProviders } from "~/domain/axes";
 import { agentMetaOf, roomTitle } from "~/domain/agents";
+import { useAvatars } from "~/domain/avatars";
+import { agentAvatar } from "~/domain/room";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { useAgentScope } from "~/domain/agent-scope";
 import { useConfirm } from "~/domain/confirm";
@@ -189,7 +180,7 @@ import { restMarkOf, useRest } from "~/domain/rest";
 import { useRoomList } from "~/domain/room-list";
 import { CELL_TEXT } from "~/domain/settings-cells";
 
-import type { DefaultAnswererView, RepositoryView, RoadView, SupervisorAddedView, SupervisorView } from "#shared/axes";
+import type { RepositoryView, RoadView, SupervisorAddedView, SupervisorView } from "#shared/axes";
 import type { OwnerChat } from "#shared/types";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
@@ -199,13 +190,14 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 
 // `company` is the node the organisation screen passes to a tab of a company or a unit; the address is what
 // decides the scope, so the prop stands only to take it out of the way.
-const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; company?: unknown }>(), { query: "", readonly: false });
+// `own` stands the table at the reader's own node: their own supervisors alone, each with the settings the organisation
+// handed down at sign-up and what its permissions let them change, the deployment's rest and the
+// roles' agents left to the tabs that hold them.
+const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; company?: unknown; own?: boolean }>(), { query: "", readonly: false, own: false });
 const { t } = useI18n();
 const island = useIsland(t);
 const askFirst = useConfirm();
 
-// The mark a supervisor stands under where the agency names none of its own.
-const SUPERVISOR_ICON = "i-material-symbols-chat-bubble-outline";
 
 // The page's search reads the same answers under the same keys.
 // The node chosen on the organisation screen scopes these rows by the agency's owner parameters, and the answer is
@@ -227,10 +219,12 @@ const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", {
 const { data: providers } = useProviders();
 const { data: rooms, refresh: rereadRooms } = useRoomList();
 const { agents: catalogue, refresh: rereadCatalogue } = useAgentCatalogue();
+const avatars = useAvatars();
 const readFailure = useReadFailure({ failed: () => !!error.value && supervisors.value === undefined, reading: () => status.value === "pending", reread: () => void refresh() });
 
 const columns = computed<SettingsColumn<SupervisorView>[]>(() => [
   { id: "supervisor", header: t("agents.label.column_supervisor") },
+  { id: "call-names", header: t("bmo_profile.label.call_names"), ceiling: 200 },
   { id: "state", header: t("agents.label.column_state"), ceiling: STATE_CEILING },
   { id: "road", header: t("agents.label.column_road"), ceiling: 256 },
   { id: "warming", header: t("agents.label.column_warming") },
@@ -270,6 +264,11 @@ function openLog(name: string): void {
 
   log.value = { name, place: doing.place };
   logOpen.value = true;
+}
+
+// The names a supervisor is called by in a room, as its row holds them.
+function callNamesOf(supervisor: SupervisorView): string {
+  return (supervisor.aliases ?? "").split(/[,\n]/).map((name) => name.trim()).filter((name) => name !== "").join(", ");
 }
 
 function aliasMatch(supervisor: SupervisorView) {
@@ -330,29 +329,6 @@ async function switchWarming(supervisor: SupervisorView, provider: string, on: b
     if (refused !== null) island.say({ key: `warming:${supervisor.name}`, title: t("common.error.not_saved_named", { name: t("agents.label.column_warming") }), description: refused.text, tone: "error" });
   } finally {
     warmingBusy.value = "";
-  }
-}
-
-// The default answerer chosen among every supervisor, each under its own label with its name under it, and no other
-// entry; a choice the receiver refuses goes back, its reason under the row.
-const answererBusy = ref(false);
-const answererFailure = ref("");
-const answerer = computed(() => supervisors.value?.find((one) => one.defaultAnswerer)?.name);
-const answererItems = computed(() => (supervisors.value ?? []).map((one) => ({ label: one.label, value: one.name, description: one.name })));
-
-async function chooseAnswerer(name: string): Promise<void> {
-  if (name === answerer.value) return;
-
-  answererBusy.value = true;
-  answererFailure.value = "";
-
-  try {
-    await $fetch<DefaultAnswererView>("/api/default-answerer", { method: "PUT", body: { supervisor: name } });
-    await rereadAll();
-  } catch (failure) {
-    answererFailure.value = failureText(failure, t("agents.error.default_answerer_failed"));
-  } finally {
-    answererBusy.value = false;
   }
 }
 

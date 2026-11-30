@@ -141,7 +141,9 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       expect(filled.handles).toBe(filled.heads);
       expect(filled.scrolls).toBe(filled.columns > filled.box);
 
-      const edge = heads.nth(2).getByRole("separator");
+      // The supervisors' state column, past the name and its call names.
+      const DRAGGED = 3;
+      const edge = heads.nth(DRAGGED).getByRole("separator");
       const box = (await edge.boundingBox())!;
 
       // A first drag holds every width, then narrows the third column by 40 pixels.
@@ -155,9 +157,9 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
       // The edge follows the pointer: the column narrows by what the pointer moved, the title and every other column
       // standing as they stood.
-      expect(after[2]).toBe(before[2]! - 40);
+      expect(after[DRAGGED]).toBe(before[DRAGGED]! - 40);
       expect(Math.round(moved.x - box.x)).toBe(-40);
-      expect(after.filter((_, index) => index !== 2)).toEqual(before.filter((_, index) => index !== 2));
+      expect(after.filter((_, index) => index !== DRAGGED)).toEqual(before.filter((_, index) => index !== DRAGGED));
 
       // The table still fills its box: with room the empty column at its right edge took the 40 pixels the column
       // gave up; sideways in its box it stands, the room was never there to take.

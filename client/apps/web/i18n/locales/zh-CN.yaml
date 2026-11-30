@@ -3156,7 +3156,6 @@ agents:
     registry_value: 请发送注册模型的名称和模型。
     rest_end_failed: "无法结束休息。"
     supervisor_add: 请发送主管的名称、显示名称、房间名称、提供商、模型和工作仓库。
-    default_answerer_failed: 无法保存默认回复主管。
     supervisor_default_answerer: "{label} 是默认回复主管，无法删除。请先将其他主管设为默认回复主管，再删除。"
     supervisor_label: 请输入显示名称。
     supervisor_model: 请从有地址的注册模型中选择模型。

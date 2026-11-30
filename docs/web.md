@@ -362,8 +362,10 @@ this rule alone and goes nowhere else.
   for a signed-in person is judged here first, on the sections the account service grants that person
   (`docs/accounts.md`, 「Console sections」): each part of agent management — the supervisors, the roles and a
   role's agents, the repositories, the registered models, the model files — stands under its section; a change
-  needs its own section's write; a read needs the read of a section it stands under, the agent list any agent
-  section and the models and the model files their own alone. The platform administrator and a call carrying
+  needs its own section's write; a read needs the read of a section it stands under, the models and the model files
+  their own alone. A person's own agents ask no section: a list of the supervisors, the roles, their agents or the
+  repositories, which the agency narrows to what the person reaches, and a read or a change of a row filed under their
+  own account, which the agency judges by that account and the delegation chain. The platform administrator and a call carrying
   nobody are not judged. A change of a row an organisation unit owns, or an add naming a unit, asks no section,
   heading the unit being the whole of who may. A refusal is the agency's own shape, 403 `forbidden`, and a
   permission that cannot be read is no access, 503 `access-unchecked`, so the screen says either as it says the
@@ -3675,12 +3677,11 @@ at their own link; agents the node answers none of stand nowhere on it.
     typed again, or a chain put back to the policy's and ordered again, is no change. What the receiver refuses is
     said under the block in the pack's sentence for its code, every field kept as written; the block then reads the
     stages again, so what the save wrote before the refusal stands as saved and the next save sends only the rest.
-- **기본 응답 감독관** stands above the table, a row of its own: the supervisor that answers every room naming none,
-  as the receiver's setting holds it (its `docs/api.md`, 「Supervisors」, `GET` and `PUT /default-answerer`). A list
-  of every supervisor the agency lists, each under its own label with its name under it, and no other entry; the
-  one the setting names now is the one chosen. A choice is saved as it is made, for the administrator, and every
-  screen that tells the default answerer's turns from another's reads it anew; one the receiver refuses goes back to
-  what it holds, its reason said under the row.
+- **No row stands above the table to choose who answers rooms.** A room is answered by the supervisors it names or
+  whose messenger account carries it, and the rooms no other account carries come in through the receiver's own
+  voice, the platform's own BMO, the agent its configuration names (the receiver's `docs/wake.md`, 「Who reaches the
+  session」), which the console reads (`GET /default-answerer`) to tell that BMO's turns from another's and changes
+  nowhere.
 - **감독관 추가** is the tab's 추가: a dialog of 이름, 표시 이름, 방 이름, 공급자, 모델 and 작업 저장소, with 취소 and
   추가, sent as the receiver's `POST /supervisors` adds one (its `docs/api.md`, 「Supervisors」): the receiver makes a
   room of the console's own under 방 이름 that names the new supervisor alone, and the agency registers the supervisor
@@ -9320,9 +9321,18 @@ it, are the account service's word.
 
 ##### 내 BMO
 
-- **It stands for a person who may personalise their BMO** (`docs/accounts.md`, 「A person's BMO profile」) and owns
-  one, read as the view opens, under its heading 내 BMO; for anyone else it stands not at all, and the console's routes
-  behind it refuse with the pack's sentence for `personalize-withheld`.
+- **The reader's agents stand in tables, each of which may stand empty:** their supervisors in the supervisors' table,
+  as 에이전트 관리 stands it but holding their own rows alone, each with its picture, its label and its call names, and
+  no 기본 응답 감독관, rest or roles' agents beside it; and their role agents under it (「내 에이전트」). Every row stands
+  on the settings their organisation handed down as their account was made, and the organisation's permissions decide
+  whether the reader may change, add or remove one. A supervisor's row opens its settings from its more-menu, the
+  same dialog 에이전트 관리 opens; for the reader's own BMO its first tab begins with the profile below, and for any
+  other supervisor with its picture. No block of the BMO stands apart from the table. The console opens the
+  supervisors' list and the reads and changes of a supervisor filed under the reader's account to the reader whatever
+  sections they hold, the agency judging each change by the account it is filed under.
+- **The profile stands for a person who may personalise their BMO** (`docs/accounts.md`, 「A person's BMO profile」) and
+  owns one, read as the dialog opens; for anyone else it stands not at all, and the console's routes behind it refuse
+  with the pack's sentence for `personalize-withheld`.
 - **이름, 부르는 이름 and 페르소나** each stand as a row with what stands now and, muted under it, where it came from:
   직접 정함 or 회사에서 정함, nothing for the deployment's own, whose name wears its `(기본값)` mark. 변경 on the name's
   row opens one form of the three (「Forms」), the call names as on 기본 BMO and 페르소나 a text of several lines held to

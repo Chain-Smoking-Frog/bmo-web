@@ -102,6 +102,10 @@ async function answer(route: Route): Promise<number> {
 
 // Whether the member's sections open a route, read as the middleware reads them.
 function opens(route: Route): boolean {
+  // The supervisors' list is every login's, narrowed by the route to their own and the deployment's, whatever sections
+  // they hold (docs/web.md, the agents tab at the reader's own node).
+  if (route.method === "GET" && route.path === "/api/supervisors") return true;
+
   const opened = openedRoute(route.method, route.path);
 
   if (opened === null || opened.administrator === true) return false;
@@ -267,8 +271,9 @@ describe("a console route as another user meets it", () => {
     expect(await answer({ file: "roles.get", method: "GET", path: "/api/roles" })).toBe(200);
     expect(await answer({ file: "roles.post", method: "POST", path: "/api/roles" })).toBe(200);
     expect(await answer({ file: "roles/[name].delete", method: "DELETE", path: "/api/roles/a-role" })).toBe(200);
-    // The write does not open another part, and the supervisors' read is not the roles'.
-    expect(await answer({ file: "supervisors.get", method: "GET", path: "/api/supervisors" })).toBe(404);
+    // The write does not open another part: a supervisor's change is not the roles', though the supervisors' list is
+    // every login's.
+    expect(await answer({ file: "supervisors/[name].patch", method: "PATCH", path: "/api/supervisors/agent-a" })).toBe(404);
     expect(await answer({ file: "repositories.get", method: "GET", path: "/api/repositories" })).toBe(404);
   });
 

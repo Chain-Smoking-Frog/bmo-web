@@ -23,6 +23,16 @@
     </div>
 
     <div v-show="tab === 'general'" class="flex flex-col gap-8" data-supervisor-tab="general">
+      <!-- Its profile: for the reader's own BMO the name, the call names, the persona and the picture their
+           organisation handed down at sign-up, each changed as far as its permissions allow; for any other supervisor
+           the picture its words stand under. -->
+      <SettingsBmo v-if="ownBmo" data-supervisor-profile />
+      <SettingsGroup v-else-if="facePerson !== null" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
+        <div class="flex flex-col gap-1 py-3">
+          <PictureSetting kind="agent" :subject="facePerson" :avatar="agentAvatar(avatars, supervisor.name, supervisor.label)" />
+        </div>
+      </SettingsGroup>
+
       <SupervisorFields :supervisor="supervisor" @saved="(saved) => (supervisor = saved)" />
 
       <SupervisorSleepFields :name="props.name" />
@@ -61,7 +71,12 @@
 import { useFormSave } from "bmo-ui/app/domain/form-save";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
+import { useSignedUser } from "~/domain/access";
+import { useAvatars } from "~/domain/avatars";
+import { agentAvatar } from "~/domain/room";
+
 import type { SupervisorSettingsView, SupervisorView } from "#shared/axes";
+import type { AgentFace } from "#shared/types";
 import type { SupervisorStagesView } from "#shared/instruction-stages";
 import type { TabsItem } from "@nuxt/ui";
 
@@ -83,6 +98,13 @@ const stages = ref<SupervisorStagesView | null>(null);
 const failed = ref(false);
 const piecesFailed = ref(false);
 const stagesFailed = ref(false);
+const avatars = useAvatars();
+// Whose BMO this is: the reader's own, whose profile they set as their organisation allows, or another's.
+const signedId = useSignedUser();
+const ownBmo = computed(() => supervisor.value !== null && supervisor.value.ownerAccount !== null && signedId.value !== null && String(signedId.value) === String(supervisor.value.ownerAccount));
+// The person number its words stand under, whose picture is its face; none until the receiver names one.
+const { data: faces } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
+const facePerson = computed(() => faces.value.find((face) => face.name === props.name)?.personId ?? null);
 
 // The tabs its fields stand in; the system prompt's only for a supervisor whose turns are made of pieces or a window.
 type Tab = "general" | "prompt" | "draft";
