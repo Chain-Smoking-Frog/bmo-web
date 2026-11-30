@@ -662,6 +662,10 @@
   deployments waiting in the line → 순서 대기. Never 줄 서는 중, 대기열 or 배포 큐 for the line.
 - the minutes between the agency's flushes, each putting every commit 배포 대기 live at once → 일괄 배포 주기, its
   group 배포, its figure followed by 분. Never 플러시, 배포 큐 비우기 or 큐 간격.
+- the spans and sizes of the agency's queue notices → group Job 알림, its rows 대기 항목 표시 수 (개, empty 제한 없음),
+  대기 현황 유지 시간, 알림 재전송 간격, 알림 유예 시간, 대기 Job 재알림 간격, 대기 Job 소유자 알림, 시작 지연 알림 (each
+  초), 배포 지연 알림 (분) and 배포 실패 로그 줄 수 (줄); a figure refused → 최솟값 이상의 정수로 입력해 주세요. Never 큐 알림,
+  스탠딩, 리텔 or 저널 for them.
 - the research unit's words → 리서치, 분류 (a category), 대기열 (its queue), 제외 (dismissing an item), 보류 (a hold on its
   runs), 해당 (a document marked for the owner's word), 브리핑 (a brief), 보안 권고 (an advisory). Never 카테고리, 큐, 기각.
 - set by hand → 수동 지정. Never 손으로 정함.

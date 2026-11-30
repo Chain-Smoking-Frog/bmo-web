@@ -84,6 +84,8 @@
 
     <DeployFlushSetting />
 
+    <NoticeSettingsGroup />
+
     <NoticeSwitchSetting />
   </div>
 </template>

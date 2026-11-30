@@ -3188,6 +3188,8 @@ agents:
     secret_settings_read_failed: プロバイダーのシークレットを読み込めませんでした。
     deploy_flush_read_failed: 一括デプロイの間隔を読み込めませんでした。
     deploy_flush_refused: 1 分以上の整数で入力してください。
+    notice_settings_read_failed: Job 通知の設定を読み込めませんでした。
+    notice_setting_refused: 最小値以上の整数で入力してください。
     stage_chain_missing: このスーパーバイザーが独自に定めた指示ステージはありません。
     stage_in_chain: まだ指示ステージにあるステージです。先に指示ステージから削除してください。
     stage_name_reserved: ラウンドが使う名前のため、ステージ名には使えません。
@@ -3488,6 +3490,29 @@ agents:
     deploy_flush: 一括デプロイの間隔
     deploy_flush_note: デプロイ待ちのコミットを、この間隔ですべてデプロイします。
     deploy_flush_unit: 分
+    notice_standing_most_items: 待機項目の表示数
+    notice_standing_most_items_note: 通知に載せる待機項目の最大数です。
+    notice_standing_fresh_seconds: 待機状況の保持時間
+    notice_standing_fresh_seconds_note: 一度読んだ待機状況をこの時間使い回します。
+    notice_notice_retell_seconds: 通知の再送間隔
+    notice_notice_retell_seconds_note: 同じ通知はこの時間が過ぎてから再送します。
+    notice_notice_owe_grace_seconds: 通知の猶予時間
+    notice_notice_owe_grace_seconds_note: Job の終了や待機の開始から、この時間待って通知します。
+    notice_wait_retell_seconds: 待機 Job の再通知間隔
+    notice_wait_retell_seconds_note: 待機中の Job をこの間隔で再通知します。
+    notice_wait_raise_seconds: 待機 Job のオーナー通知
+    notice_wait_raise_seconds_note: 待機中の Job がこの時間を超えるとオーナーにも通知します。
+    notice_starting_seconds: 開始遅延の通知
+    notice_starting_seconds_note: 開始中の Job がこの時間を超えるともう一度通知します。
+    notice_deploy_stale_minutes: デプロイ遅延の通知
+    notice_deploy_stale_minutes_note: デプロイ待ちのコミットがこの時間を超えると未デプロイとして通知します。
+    notice_deploy_journal_lines: デプロイ失敗ログの行数
+    notice_deploy_journal_lines_note: デプロイ失敗の通知に載せるログの行数です。
+    notice_unit_items: 件
+    notice_unit_seconds: 秒
+    notice_unit_minutes: 分
+    notice_unit_lines: 行
+    notice_no_limit: 制限なし
     key_held: "キーあり · {time}"
     key_missing: キーなし
     stage_text: 内容
@@ -3630,6 +3655,7 @@ agents:
     supervisors_loading: スーパーバイザーを読み込み中…
     secret_settings_loading: プロバイダーのシークレットを読み込み中…
     deploy_flush_loading: 一括デプロイの間隔を読み込み中…
+    notice_settings_loading: Job 通知の設定を読み込み中…
     stages_loading: 指示ステージを読み込み中…
   title:
     provider_add: "プロバイダーを追加"
@@ -3655,6 +3681,7 @@ agents:
     draft: 下書き
     secret_settings: プロバイダーのシークレット
     deploy: デプロイ
+    job_notices: Job 通知
     stage_add: ステージを追加
 gates:
   label:

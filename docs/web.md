@@ -10145,6 +10145,25 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   stands a skeleton row, and a failed read stands its reason with 새로고침 under the heading. The console's
   `GET`/`PUT /api/deploy-flush-minutes`, the administrator's alone, read the minutes and change them, `minutes` a
   number or null; a number that is no whole number is the agency's to refuse.
+- **Job 알림** — the spans and sizes of the agency's queue notices (its `docs/api.md`, 「settings」, the queue notices'
+  spans and sizes; its `docs/agent-control.md`, 「An item's change is told to its orderer」), one row each in this
+  order, each with the number box the 배포 row holds and its unit after the figure: 대기 항목 표시 수
+  (`standingMostItems`, 개), 대기 현황 유지 시간 (`standingFreshSeconds`, 초), 알림 재전송 간격
+  (`noticeRetellSeconds`, 초), 알림 유예 시간 (`noticeOweGraceSeconds`, 초), 대기 Job 재알림 간격
+  (`waitRetellSeconds`, 초), 대기 Job 소유자 알림 (`waitRaiseSeconds`, 초), 시작 지연 알림 (`startingSeconds`, 초),
+  배포 지연 알림 (`deployStaleMinutes`, 분) and 배포 실패 로그 줄 수 (`deployJournalLines`, 줄). Each figure is in the
+  agency's own unit, never converted. A box shows the figure the agency answers in force and saves as the 배포 row's
+  box does: a figure written and left is sent at once, a figure unchanged is not, words that are no figure are written
+  back, and an emptied box hands the agency null, returning the setting to its default, the box then showing what the
+  agency answers. 대기 항목 표시 수 alone answers null for its default, every waiting item listed, so its box then
+  stands empty with 제한 없음 as its placeholder. No `(기본값)` mark stands, as on the 배포 row. The agency's refusal
+  naming a row's field, a figure that is no positive whole number or one below the setting's least, is said in that
+  row's description line by the pack's sentence for a refused figure while its box keeps the figure written; the
+  least is the agency's to say, so the console holds none. While they are first read the group stands skeleton rows,
+  and a failed read stands its reason with 새로고침. The console's `GET /api/notice-settings` and
+  `PUT /api/notice-settings`, the administrator's alone, read every such setting and change one, its `field` and
+  `value` a number or null, answering every setting as the agency then holds it; a field outside the list is refused
+  before the agency is asked. Another setting of the same shape is one more entry in the console's list of them.
 - **알림** — the owner's private chat's two notice switches, the receiver's (its `docs/api.md`, 「Notices」), one row
   each with its switch: 재시작 알림, the going-down line and the notice the service is back, and 휴식 알림, the line
   a rest begins with and the notice of its lifting. Each is on until it is switched off, is set as it is pressed

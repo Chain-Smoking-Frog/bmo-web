@@ -3170,6 +3170,8 @@ agents:
     secret_settings_read_failed: "Couldn't load provider secrets."
     deploy_flush_read_failed: "Couldn't load the batch deploy interval."
     deploy_flush_refused: Enter a whole number of 1 minute or more.
+    notice_settings_read_failed: "Couldn't load the job notice settings."
+    notice_setting_refused: Enter a whole number at or above the minimum.
     stage_chain_missing: This supervisor has no instruction stages of its own.
     stage_in_chain: This stage is still in the instruction stages. Remove it from the instruction stages first.
     stage_name_reserved: "This name is used by rounds and can't be a stage name."
@@ -3470,6 +3472,29 @@ agents:
     deploy_flush: Batch deploy interval
     deploy_flush_note: Every commit waiting to deploy is deployed at this interval.
     deploy_flush_unit: min
+    notice_standing_most_items: Waiting items shown
+    notice_standing_most_items_note: The most waiting items a notice lists.
+    notice_standing_fresh_seconds: Queue standing kept
+    notice_standing_fresh_seconds_note: A standing once read is reused for this long.
+    notice_notice_retell_seconds: Notice resend interval
+    notice_notice_retell_seconds_note: The same notice is sent again only after this long.
+    notice_notice_owe_grace_seconds: Notice grace
+    notice_notice_owe_grace_seconds_note: After a job ends or starts waiting, the notice waits this long.
+    notice_wait_retell_seconds: Waiting job reminder
+    notice_wait_retell_seconds_note: A waiting job is told again at this interval.
+    notice_wait_raise_seconds: Waiting job owner notice
+    notice_wait_raise_seconds_note: A job waiting longer than this is told to the owner too.
+    notice_starting_seconds: Slow start notice
+    notice_starting_seconds_note: A job starting longer than this is told once more.
+    notice_deploy_stale_minutes: Deploy delay notice
+    notice_deploy_stale_minutes_note: A commit waiting to deploy longer than this is told as not live.
+    notice_deploy_journal_lines: Failed deploy log lines
+    notice_deploy_journal_lines_note: The log lines a failed deploy notice carries.
+    notice_unit_items: items
+    notice_unit_seconds: s
+    notice_unit_minutes: min
+    notice_unit_lines: lines
+    notice_no_limit: No limit
     key_held: "Key set · {time}"
     key_missing: No key
     stage_text: Text
@@ -3610,6 +3635,7 @@ agents:
     supervisors_loading: Loading supervisors…
     secret_settings_loading: Loading provider secrets…
     deploy_flush_loading: Loading batch deploy interval…
+    notice_settings_loading: Loading job notice settings…
     stages_loading: Loading instruction stages…
   title:
     provider_add: "Add provider"
@@ -3635,6 +3661,7 @@ agents:
     draft: Draft
     secret_settings: Provider secrets
     deploy: Deploy
+    job_notices: Job notices
     stage_add: Add stage
 gates:
   label:

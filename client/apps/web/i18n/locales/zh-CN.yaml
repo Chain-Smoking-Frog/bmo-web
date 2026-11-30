@@ -3188,6 +3188,8 @@ agents:
     secret_settings_read_failed: 无法加载提供商机密。
     deploy_flush_read_failed: 无法加载批量部署间隔。
     deploy_flush_refused: 请输入不少于 1 分钟的整数。
+    notice_settings_read_failed: 无法加载 Job 通知设置。
+    notice_setting_refused: 请输入不小于最小值的整数。
     stage_chain_missing: 此主管没有单独设定的指令阶段。
     stage_in_chain: 该阶段仍在指令阶段中。请先将其从指令阶段中移除。
     stage_name_reserved: 此名称由轮次使用，不能用作阶段名称。
@@ -3488,6 +3490,29 @@ agents:
     deploy_flush: 批量部署间隔
     deploy_flush_note: 每隔此间隔部署所有待部署的提交。
     deploy_flush_unit: 分钟
+    notice_standing_most_items: 等待项显示数
+    notice_standing_most_items_note: 通知中列出的等待项的最大数量。
+    notice_standing_fresh_seconds: 等待状况保留时间
+    notice_standing_fresh_seconds_note: 读取一次的等待状况在此时间内重复使用。
+    notice_notice_retell_seconds: 通知重发间隔
+    notice_notice_retell_seconds_note: 同一通知需过此时间后才再次发送。
+    notice_notice_owe_grace_seconds: 通知宽限时间
+    notice_notice_owe_grace_seconds_note: Job 结束或开始等待后，等待此时间再通知。
+    notice_wait_retell_seconds: 等待 Job 再通知间隔
+    notice_wait_retell_seconds_note: 按此间隔再次通知等待中的 Job。
+    notice_wait_raise_seconds: 等待 Job 所有者通知
+    notice_wait_raise_seconds_note: 等待中的 Job 超过此时间也会通知所有者。
+    notice_starting_seconds: 启动延迟通知
+    notice_starting_seconds_note: 启动中的 Job 超过此时间会再通知一次。
+    notice_deploy_stale_minutes: 部署延迟通知
+    notice_deploy_stale_minutes_note: 待部署的提交超过此时间会通知未上线。
+    notice_deploy_journal_lines: 部署失败日志行数
+    notice_deploy_journal_lines_note: 部署失败通知附带的日志行数。
+    notice_unit_items: 项
+    notice_unit_seconds: 秒
+    notice_unit_minutes: 分钟
+    notice_unit_lines: 行
+    notice_no_limit: 无限制
     key_held: "已有密钥 · {time}"
     key_missing: 没有密钥
     stage_text: 内容
@@ -3630,6 +3655,7 @@ agents:
     supervisors_loading: 正在加载主管…
     secret_settings_loading: 正在加载提供商机密…
     deploy_flush_loading: 正在加载批量部署间隔…
+    notice_settings_loading: 正在加载 Job 通知设置…
     stages_loading: 正在加载指令阶段…
   title:
     provider_add: "添加提供方"
@@ -3655,6 +3681,7 @@ agents:
     draft: 草稿
     secret_settings: 提供商机密
     deploy: 部署
+    job_notices: Job 通知
     stage_add: 添加阶段
 gates:
   label:

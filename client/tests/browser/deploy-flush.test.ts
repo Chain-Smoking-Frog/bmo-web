@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
-import type { Browser, Page } from "playwright-core";
+import type { Browser, Locator, Page } from "playwright-core";
 import type { DeployFlushView } from "../../apps/web/shared/deploy-flush";
 
 // The deploy queue's flush minutes on the administration screen's providers tab (docs/web.md, 「System and organisation」): one
@@ -81,6 +81,13 @@ async function written(page: Page, words: string, leave: "Enter" | "Tab"): Promi
   await saved;
 }
 
+// What a box shows once the console has written the agency's answer back into it, which follows the response.
+async function shows(box: Locator, words: string): Promise<void> {
+  const handle = await box.elementHandle();
+
+  await box.page().waitForFunction(([input, expected]) => (input as HTMLInputElement).value === expected, [handle, words] as const, { timeout: 10_000 });
+}
+
 describe.skipIf(!origin || !touchReady())("the deploy flush minutes on the providers tab", () => {
   test("show the minutes in force, save a figure as the box is left, say a refusal and return to the agency's own when emptied", async () => {
     const page = await opened({ width: 1280, height: 900 });
@@ -95,16 +102,16 @@ describe.skipIf(!origin || !touchReady())("the deploy flush minutes on the provi
 
       await expect(group.getByText(wording("agents.label.deploy_flush"), { exact: true }).isVisible()).resolves.toBe(true);
       await expect(group.getByText(wording("agents.label.deploy_flush_unit"), { exact: true }).isVisible()).resolves.toBe(true);
-      await expect(boxOf(page).inputValue()).resolves.toBe(String(POLICY));
+      await shows(boxOf(page), String(POLICY));
 
       await written(page, "1440", "Enter");
       expect((await held()).minutes).toBe(1440);
-      await expect(boxOf(page).inputValue()).resolves.toBe("1,440");
+      await shows(boxOf(page), "1,440");
 
       await written(page, "0", "Enter");
       await refusalOf(page).waitFor({ timeout: 10_000 });
       await expect(refusalOf(page).textContent()).resolves.toBe(wording("agents.error.deploy_flush_refused"));
-      await expect(boxOf(page).inputValue()).resolves.toBe("0");
+      await shows(boxOf(page), "0");
       expect((await held()).minutes).toBe(1440);
 
       // Leaving the box after the refusal asks the agency nothing again: the next ask is the emptied box's.
@@ -115,7 +122,7 @@ describe.skipIf(!origin || !touchReady())("the deploy flush minutes on the provi
       await written(page, "", "Tab");
       expect(puts.slice(asked).map((body) => JSON.parse(body))).toEqual([{ minutes: null }]);
       expect((await held()).minutes).toBe(POLICY);
-      await expect(boxOf(page).inputValue()).resolves.toBe(String(POLICY));
+      await shows(boxOf(page), String(POLICY));
       await expect(refusalOf(page).count()).resolves.toBe(0);
 
       // Words that are no figure, and a figure the agency already holds, are written back with nothing sent: the next
@@ -124,12 +131,12 @@ describe.skipIf(!origin || !touchReady())("the deploy flush minutes on the provi
 
       await boxOf(page).fill("an hour");
       await boxOf(page).press("Tab");
-      await expect(boxOf(page).inputValue()).resolves.toBe(String(POLICY));
+      await shows(boxOf(page), String(POLICY));
       await boxOf(page).fill(String(POLICY));
       await boxOf(page).press("Enter");
       await written(page, "90", "Enter");
       expect(puts.slice(before).map((body) => JSON.parse(body))).toEqual([{ minutes: 90 }]);
-      await expect(boxOf(page).inputValue()).resolves.toBe("90");
+      await shows(boxOf(page), "90");
     } finally {
       await page.context().close();
     }

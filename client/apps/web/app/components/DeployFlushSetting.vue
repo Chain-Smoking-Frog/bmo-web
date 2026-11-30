@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { minutesWords, minutesWritten } from "~/domain/deploy-flush";
+import { figureWords, figureWritten } from "~/domain/figure-box";
 
 import type { DeployFlushAsk, DeployFlushView } from "#shared/deploy-flush";
 
@@ -63,7 +63,7 @@ async function read(): Promise<void> {
   reading.value = true;
   try {
     held.value = await $fetch<DeployFlushView>("/api/deploy-flush-minutes");
-    written.value = minutesWords(held.value.minutes);
+    written.value = figureWords(held.value.minutes);
     failure.value = "";
   } catch (error) {
     failure.value = failureText(error, t("agents.error.deploy_flush_read_failed"));
@@ -77,25 +77,25 @@ async function read(): Promise<void> {
 async function save(): Promise<void> {
   if (held.value === null || saving.value || written.value === refused.value) return;
 
-  const asked = minutesWritten(written.value);
+  const asked = figureWritten(written.value);
 
   if (!asked.readable) {
-    written.value = minutesWords(held.value.minutes);
+    written.value = figureWords(held.value.minutes);
     refusal.value = "";
     return;
   }
-  if (asked.minutes !== null && asked.minutes === held.value.minutes) {
-    written.value = minutesWords(held.value.minutes);
+  if (asked.figure !== null && asked.figure === held.value.minutes) {
+    written.value = figureWords(held.value.minutes);
     refusal.value = "";
     return;
   }
 
   saving.value = true;
   try {
-    const body: DeployFlushAsk = { minutes: asked.minutes };
+    const body: DeployFlushAsk = { minutes: asked.figure };
 
     held.value = await $fetch<DeployFlushView>("/api/deploy-flush-minutes", { method: "PUT", body });
-    written.value = minutesWords(held.value.minutes);
+    written.value = figureWords(held.value.minutes);
     refusal.value = "";
     refused.value = null;
   } catch (error) {

@@ -135,6 +135,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["custom-providers", "fixture-password-4303"],
   ["provider-secrets", "fixture-password-3037"],
   ["deploy-flush", "fixture-password-3842"],
+  ["notice-settings", "fixture-password-4519"],
   ["provider-usage", "fixture-password-3768"],
   ["todo-raise", "fixture-password-2871"],
   ["todo-unfinished", "fixture-password-3832"],
@@ -1087,12 +1088,30 @@ const models = new Map<string, Record<string, unknown>>([
   ["model-a", { key: "registered::model-a", name: "model-a", provider: "registered", model: "model-a-7b", cardService: null, roleFiles: false, tier: null, healthy: true, lastAnsweredAt: null, usedBy: ["repository repo-b"] }],
   ["model-b", { key: "registered::model-b", name: "model-b", provider: "registered", model: "model-b-7b", cardService: "service-b", roleFiles: true, tier: null, healthy: false, lastAnsweredAt: null, usedBy: [] }]
 ]);
-// The agency's own settings, so the providers tab reads and changes the secrets its tools read and the deploy queue's
-// flush minutes; a secret whose name starts with `refused-` is refused as the agency refuses a name, and minutes that
-// are no positive whole number as it refuses them, each naming the field it was asked for. The flush minutes set to
-// null read as the policy's own.
+// The agency's own settings, so the providers tab reads and changes the secrets its tools read, the deploy queue's
+// flush minutes and the queue notices' spans and sizes; a secret whose name starts with `refused-` is refused as the
+// agency refuses a name, and a figure that is no positive whole number or one below its least as it refuses them, each
+// naming the field it was asked for. A figure set to null reads as its default.
 const POLICY_FLUSH_MINUTES = 60;
-const agencySettings: Record<string, unknown> = { researchSupervisor: null, downgradeReturn: null, deepseekCardSecret: null, deepseekLoginSecret: null, deployFlushMinutes: POLICY_FLUSH_MINUTES };
+const FIGURE_SETTINGS: Record<string, { byDefault: number | null; least: number }> = {
+  deployFlushMinutes: { byDefault: POLICY_FLUSH_MINUTES, least: 1 },
+  standingMostItems: { byDefault: null, least: 1 },
+  standingFreshSeconds: { byDefault: 300, least: 1 },
+  noticeRetellSeconds: { byDefault: 300, least: 5 },
+  noticeOweGraceSeconds: { byDefault: 120, least: 31 },
+  waitRetellSeconds: { byDefault: 900, least: 1 },
+  waitRaiseSeconds: { byDefault: 3600, least: 1 },
+  startingSeconds: { byDefault: 900, least: 1 },
+  deployStaleMinutes: { byDefault: 360, least: 1 },
+  deployJournalLines: { byDefault: 20, least: 1 }
+};
+const agencySettings: Record<string, unknown> = {
+  researchSupervisor: null,
+  downgradeReturn: null,
+  deepseekCardSecret: null,
+  deepseekLoginSecret: null,
+  ...Object.fromEntries(Object.entries(FIGURE_SETTINGS).map(([field, { byDefault }]) => [field, byDefault]))
+};
 const entries = new Map<string, Record<string, unknown>>([
   ["entry-a", catalogueEntry("entry-a", "engine-a", "model-a")],
   ["entry-b", catalogueEntry("entry-b", "engine-b", "model-b")]
@@ -2004,13 +2023,18 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     if (path === "/settings" && request.method === "PATCH") {
       const body = (await request.json()) as Record<string, unknown>;
 
-      const refused = Object.entries(body).find(([field, value]) =>
-        field === "deployFlushMinutes" ? value !== null && !(Number.isSafeInteger(value) && (value as number) > 0) : typeof value === "string" && value.startsWith("refused-")
-      );
+      const refused = Object.entries(body).find(([field, value]) => {
+        const figure = FIGURE_SETTINGS[field];
+
+        if (figure === undefined) return typeof value === "string" && value.startsWith("refused-");
+        return value !== null && !(Number.isSafeInteger(value) && (value as number) >= figure.least);
+      });
 
       if (refused) return Response.json({ code: "bad-request", error: `${refused[0]} is refused`, field: refused[0] }, { status: 400 });
 
-      Object.assign(agencySettings, body, body.deployFlushMinutes === null ? { deployFlushMinutes: POLICY_FLUSH_MINUTES } : {});
+      for (const [field, value] of Object.entries(body)) {
+        agencySettings[field] = value === null && field in FIGURE_SETTINGS ? FIGURE_SETTINGS[field]!.byDefault : value;
+      }
     }
     if (path === "/settings") return Response.json(agencySettings);
 
