@@ -477,14 +477,19 @@ describe("the detail of a row", () => {
   });
 
   test("scrolls inside itself, so no length of detail pushes it past the window", () => {
-    expect(detailTemplate).toContain("flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain");
-    expect(detailTemplate).toContain(`class="flex min-h-0 flex-1 flex-col gap-2 overscroll-contain px-4 py-3" :class="shownRight === 'talk' ? 'overflow-hidden' : 'overflow-y-auto'"`);
+    // Two columns scroll each on its own; one row of tabs stands in one scroll with the head, the row held to its top.
+    expect(detailTemplate).toContain(`:class="twoColumns ? 'min-h-0 overflow-y-auto overscroll-contain' : ''" data-item-body`);
+    expect(detailTemplate).toContain(`:class="twoColumns ? '' : 'overflow-y-auto overscroll-contain [container-type:size]'" data-item-scroll`);
+    expect(detailTemplate).toContain('<div v-if="!twoColumns" class="sticky top-0 z-10 shrink-0 bg-default" data-item-tabs>');
+    expect(detailTemplate).toContain(`class="flex min-h-0 flex-1 flex-col gap-2 px-4 py-3" :class="[shownRight === 'talk' ? 'overflow-hidden' : twoColumns ? 'overflow-y-auto' : '', twoColumns ? 'overscroll-contain' : '']"`);
+    // The talk takes the scroll's height under the row.
+    expect(detailTemplate).toContain("h-[calc(100cqh-2.5rem)] flex-none");
   });
 
   test("holds no scroll inside its scroll: a report, a note and the talk's column stand whole", () => {
     expect(detailTemplate).not.toContain("max-h-96 overflow-auto");
     expect(detailTemplate).not.toContain("max-h-64 overflow-auto");
-    expect(detailTemplate).toContain('ref="talkList" class="flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain"');
+    expect(detailTemplate).toContain(`ref="talkList" class="flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto" :class="twoColumns ? 'overscroll-contain' : ''"`);
   });
 
   // What is done about an outstanding note is written against the words themselves, so both boxes

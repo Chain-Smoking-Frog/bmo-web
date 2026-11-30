@@ -7198,7 +7198,11 @@ Four bounds keep it from growing forever.
       the row under it. The lines between the parts of a group reach the group's own border.
   - Where the modal is too narrow for two columns the two sets stand as one row of tabs over one scroll, in the same
     order: 결과, 진행, 지시, 요청 원문, 의논, 제어. That row carries the tab names without their icons, so all six fit a
-    phone's width rather than scrolling the last of them out of sight.
+    phone's width rather than scrolling the last of them out of sight. The head, that row and the tab shown stand in
+    the one scroll, so the head scrolls away with the reading and the tab shown takes the whole height under the row:
+    the row holds to the top of the sheet or the modal once it reaches it, and stays there however far the tab is
+    read. 의논 takes exactly that height, its turns scrolling above its box as a room's do, so once the head has
+    scrolled away the talk fills the sheet under the row.
   - Opening an item selects **결과** where it stands and **진행** otherwise, in the left column and in the single row
     alike, and the right column opens on **의논**. The choice is made each time an item is opened, the item just
     closed opened again among them, and never while it stands open: an item that reaches its end while open, or

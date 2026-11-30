@@ -20,13 +20,15 @@
     @close:prevent="void closeGuard.leave()"
   >
     <template #content>
-      <div class="flex h-full min-h-0 flex-col">
+      <!-- Where the tabs stand as one row, the head, the row and the tab shown are one scroll whose row holds to its top,
+           and the scroll is the size container the talk takes its height from (docs/web.md, the TODO modal). -->
+      <div class="flex h-full min-h-0 flex-col" :class="twoColumns ? '' : 'overflow-y-auto overscroll-contain [container-type:size]'" data-item-scroll>
         <!-- The document's head (docs/web.md, the TODO modal), in rows: the close mark on a row of its own at the top, the
              create button before it; the number and the title; the state on a line of its own; and last the run log at
              the left and the form block at the right, the approval line's box and the assignment's side by side. Where
              the dialog is too narrow for the last row's boxes side by side, the run log and the approval box stand one
              over the other, and the assignment heads the manage tab. -->
-        <div class="flex flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
+        <div class="flex shrink-0 flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
           <!-- The close mark comes first among what can be focused, so the dialog opens with the focus on it rather than
                on a field of the box. The dialog's one add, a new item raised out of the unfinished note, belongs to this
                row and stands before it at the row's own button size (docs/web.md, the add that belongs to a row). -->
@@ -114,21 +116,24 @@
         <!-- The body is two parts, each a set of tabs: on the left the result of an item that has ended, what has
              happened to it, what the work is told and the request's own words; on the right the talk about it and
              what he does to it. Where the dialog is narrow the tabs stand as one row over one scroll. -->
-        <div v-if="openedItem !== null" class="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)] lg:grid-rows-[minmax(0,1fr)]">
-          <UTabs
-            v-if="!twoColumns"
-            v-model="singleTab"
-            :items="detailTabs"
-            :content="false"
-            color="neutral"
-            variant="link"
-            size="sm"
-            :class="['h-10 shrink-0 px-2', TAB_ROW_LINE]"
-            :ui="TAB_ROW_UI"
-            :aria-label="$t('todo.aria.item_view')"
-          />
+        <div v-if="openedItem !== null" class="flex flex-1 flex-col lg:min-h-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)] lg:grid-rows-[minmax(0,1fr)]">
+          <!-- The one row holds to the scroll's top once it reaches it. The tabs' own root is positioned for its
+               indicator, so the row is held by a box of its own around it. -->
+          <div v-if="!twoColumns" class="sticky top-0 z-10 shrink-0 bg-default" data-item-tabs>
+            <UTabs
+              v-model="singleTab"
+              :items="detailTabs"
+              :content="false"
+              color="neutral"
+              variant="link"
+              size="sm"
+              :class="['h-10 px-2', TAB_ROW_LINE]"
+              :ui="TAB_ROW_UI"
+              :aria-label="$t('todo.aria.item_view')"
+            />
+          </div>
 
-          <div v-if="twoColumns || leftTabs.some((one) => one.value === singleTab)" class="flex min-h-0 flex-1 flex-col">
+          <div v-if="twoColumns || leftTabs.some((one) => one.value === singleTab)" class="flex flex-1 flex-col" :class="twoColumns ? 'min-h-0' : ''">
             <UTabs
               v-if="twoColumns"
               v-model="leftTab"
@@ -142,7 +147,7 @@
               :aria-label="$t('todo.aria.item_body')"
             />
 
-            <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-3" data-item-body>
+            <div class="flex flex-1 flex-col gap-4 px-4 py-3" :class="twoColumns ? 'min-h-0 overflow-y-auto overscroll-contain' : ''" data-item-body>
               <!-- How the item ended, first where it has ended: every report kept of it, the closing one first, and
                    what it left behind, each whole and never folded, so the item reads as the report of itself. Each
                    report stands in its original with its translation a press away. -->
@@ -317,7 +322,7 @@
                        here (docs/web.md, 「A job standing on a question says so where the owner looks」): the same card the
                        questions window stands, so there is one card to answer with. The chip that asks for it brings it
                        into view. -->
-                  <div v-if="waitingQuestions.length > 0" ref="questionPlace" class="scroll-mt-3" data-item-question>
+                  <div v-if="waitingQuestions.length > 0" ref="questionPlace" :class="twoColumns ? 'scroll-mt-3' : 'scroll-mt-13'" data-item-question>
                     <QuestionAsk :only="openedItem.id" />
                   </div>
 
@@ -533,7 +538,8 @@
 
           <div
             v-if="twoColumns || RIGHT_TABS.some((one) => one.value === singleTab)"
-            class="flex min-h-0 flex-1 flex-col lg:border-s lg:border-default"
+            class="flex flex-col lg:border-s lg:border-default"
+            :class="twoColumns ? 'min-h-0 flex-1' : shownRight === 'talk' ? 'h-[calc(100cqh-2.5rem)] flex-none' : 'flex-1'"
           >
             <UTabs
               v-if="twoColumns"
@@ -550,7 +556,7 @@
 
             <!-- The talk scrolls its own turns above the box it is typed into, so its column does not
                  scroll around it; every other part scrolls with the column. -->
-            <div class="flex min-h-0 flex-1 flex-col gap-2 overscroll-contain px-4 py-3" :class="shownRight === 'talk' ? 'overflow-hidden' : 'overflow-y-auto'">
+            <div class="flex min-h-0 flex-1 flex-col gap-2 px-4 py-3" :class="[shownRight === 'talk' ? 'overflow-hidden' : twoColumns ? 'overflow-y-auto' : '', twoColumns ? 'overscroll-contain' : '']">
 
               <template v-if="shownRight === 'talk'">
               <!-- Talking about this item with the chat agent, and about whatever hangs off it. The chat agent's own
@@ -567,7 +573,7 @@
                      still loading or not read — so the box under them stands on the tab's bottom
                      edge the way a room's box does. The turns stand on the smaller gap and the box
                      on the larger, or the place a turn is written into reads as one more turn. -->
-                <div ref="talkList" class="flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain">
+                <div ref="talkList" class="flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto" :class="twoColumns ? 'overscroll-contain' : ''">
                   <ContentSkeleton
                     v-if="talkLoading && talk.length === 0"
                     :rows="2"
