@@ -8796,9 +8796,11 @@ account's rooms or agents (「Access」).
   not. The tab stands only for a reader it is for, and its routes answer anyone else as if nothing stood there.
 - **The list and the person stand side by side** beside the organisation tree: the list at the left, the person chosen
   at the right, parted by a splitter whose widths this browser keeps, each region scrolling on its own. With nobody
-  chosen the right region says in one line to choose a person. On a narrow screen the list fills the body, and a
-  person chosen opens over it, filling the screen, with a back arrow at its head; the arrow and the back gesture
-  return to the list as it was left, its search, its scroll and the rows already read. While the person covers the
+  chosen the right region says in one line to choose a person. Two regions need the room of two phone screens, 720
+  pixels: where the tab's body is narrower, as it is at a desk's narrowest width beside the organisation tree and the
+  TODO panel, the list fills the body and a person chosen opens over it, filling the body, with a back arrow at its
+  head. On a narrow screen the list fills the body the same way and a person chosen opens over the whole screen. The
+  arrow and the back gesture return to the list as it was left, its search, its scroll and the rows already read. While the person covers the
   list the keyboard does not reach it; a row that held the focus hands it to the person and takes it back as they
   close.
 - **The address carries what is shown:** `?q=` the words, `company=` and `unit=` the node chosen in the tree, `kind=`,

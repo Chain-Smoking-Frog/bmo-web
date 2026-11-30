@@ -127,9 +127,9 @@ async function landed(page: Page, user: string | null, pane: string | null): Pro
   );
 }
 
-// The region the person scrolls in: beside the list at a desk's width, over it on a phone.
-function region(page: Page, width: number): Locator {
-  return width >= 1024 ? page.locator("[data-roster-person-region]") : page.locator("[data-roster-person-sheet] > div");
+// The region the person scrolls in: beside the list where the tab's body holds both, over it where it holds one.
+function region(page: Page): Locator {
+  return page.locator("[data-roster-person-region], [data-roster-person-sheet] > div");
 }
 
 // One of this file's people found by the list's search and chosen.
@@ -206,7 +206,7 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
         await page.setViewportSize({ width, height: 320 });
 
         // The row stays at the top of the region once the head has scrolled away, its hairline from edge to edge.
-        const scroller = region(page, width);
+        const scroller = region(page);
         const stuck = await scroller.evaluate((one) => {
           one.scrollTop = one.scrollHeight;
 
@@ -265,7 +265,7 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
         await opened(page, "roster.label.activity");
 
         // Another person chosen opens at the same tab.
-        if (width < 1024) await page.locator("[data-roster-back]").click();
+        if (await page.locator("[data-roster-person-sheet]").isVisible()) await page.locator("[data-roster-back]").click();
         await find(page, head);
         await landed(page, head, "activity");
         await opened(page, "roster.label.activity");
@@ -383,4 +383,41 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
       }
     }, 120_000);
   }
+
+  // Two regions need 720 pixels of the tab's body: beside the tree and the TODO panel at 1280 the body holds one, and the
+  // person opens over the list within it; at 1920 the person stands beside the list (docs/web.md, the people tab).
+  test("the person's place by the body's width", async () => {
+    for (const width of [1280, 1920]) {
+      const context = await contextFor(ADMINISTRATOR.name, width, 900);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}`, { waitUntil: "load" });
+        await standing(page);
+        await page.locator("[data-roster-person]").first().waitFor({ timeout: 20_000 });
+
+        const laid = await page.evaluate(() => {
+          const body = document.querySelector("[data-roster-body]")!.getBoundingClientRect();
+          const sheet = document.querySelector("[data-roster-person-sheet]")?.getBoundingClientRect() ?? null;
+          const beside = document.querySelector("[data-roster-person-region]")?.getBoundingClientRect() ?? null;
+          const same = sheet !== null && [sheet.left - body.left, sheet.top - body.top, sheet.right - body.right, sheet.bottom - body.bottom].every((gap) => Math.abs(gap) <= 1);
+
+          return { holdsTwo: body.width >= 720, overBody: same, beside: beside !== null && beside.width > 0 };
+        });
+
+        expect({ width, ...laid }).toEqual(width === 1280 ? { width, holdsTwo: false, overBody: true, beside: false } : { width, holdsTwo: true, overBody: false, beside: true });
+
+        if (width === 1280) {
+          // The back arrow returns to the list, which stood beneath as it was.
+          await page.locator("[data-roster-back]").click();
+          await landed(page, null, null);
+          await page.locator("[data-roster-person-sheet]").waitFor({ state: "detached", timeout: 20_000 });
+          await page.locator("[data-roster-list]").waitFor({ timeout: 20_000 });
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }, 120_000);
 });

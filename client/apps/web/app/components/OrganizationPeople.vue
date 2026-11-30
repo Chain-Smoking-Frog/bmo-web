@@ -2,10 +2,10 @@
   <!-- The people tab (docs/web.md, 「System and organisation」, the people tab): the people the reader looks through, found by a
        search on the server and narrowed by four filters, beside the person chosen, two regions across the whole body
        parted by a splitter whose widths this browser keeps. The address carries the words, the filters, the person and their tab.
-       On a narrow screen the list fills the body, its filters in a bottom drawer, and a person chosen opens over it,
-       filling the screen; the back arrow and the back gesture return to the list as it was left, which never goes
-       away beneath. -->
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+       Where the body cannot hold both regions the list fills it and a person chosen opens over it, filling the body,
+       or the whole screen on a narrow one, where the filters stand in a bottom drawer; the back arrow and the back
+       gesture return to the list as it was left, which never goes away beneath. -->
+  <div ref="body" class="relative flex min-h-0 min-w-0 flex-1 flex-col" data-roster-body>
     <USplitter
       id="organization-people-splitter"
       auto-save-id="bmo-organization-people-splitter"
@@ -203,9 +203,16 @@
       </template>
     </USplitter>
 
-    <!-- On a narrow screen the person stands over the list, the whole screen, the list kept beneath as it was and out of
-         the keyboard's reach while it is covered. -->
-    <div v-if="covered && user !== null" ref="sheet" tabindex="-1" class="fixed inset-x-0 z-40 flex flex-col bg-default outline-none" :style="SCREEN_FRAME" data-roster-person-sheet>
+    <!-- Where the body holds one region the person stands over the list, the body or on a narrow screen the whole
+         screen, the list kept beneath as it was and out of the keyboard's reach while it is covered. -->
+    <div
+      v-if="covered && user !== null"
+      ref="sheet"
+      tabindex="-1"
+      :class="['flex flex-col bg-default outline-none', narrow ? 'fixed inset-x-0 z-40' : 'absolute inset-0 z-20']"
+      :style="narrow ? SCREEN_FRAME : undefined"
+      data-roster-person-sheet
+    >
       <div class="min-h-0 flex-1 overflow-y-auto">
         <OrganizationPerson :key="user" :user="user" :listed="listedPerson" back @back="closePerson" @changed="personChanged" @removed="personRemoved" />
       </div>
@@ -271,11 +278,18 @@ const user = computed(() => rosterUserOf(route.query));
 const filtersSet = computed(() => rosterFiltersSet(view.value));
 const filtersOpen = ref(false);
 
+// The tab's body holds the list and the person side by side only with the room of two phone screens; narrower, the
+// list alone fills it and the person opens over it. Until the body is measured it is taken to hold both.
+const TWO_REGIONS_MIN_PX = 720;
+const body = useTemplateRef<HTMLElement>("body");
+const bodyWidth = useWidth(() => body.value, Number.POSITIVE_INFINITY);
+const single = computed(() => narrow.value || bodyWidth.value < TWO_REGIONS_MIN_PX);
+
 // The regions the splitter parts, in hundredths of its width: the list, which can be widened to most of it, and the
-// person; on a phone the list alone, the person over it.
+// person; where the body holds one region, the list alone, the person over it.
 const LIST_REGION: SplitterItem = { slot: "list", minSize: 30, defaultSize: 55, maxSize: 75 };
 const PERSON_REGION: SplitterItem = { slot: "person", minSize: 25 };
-const regions = computed<SplitterItem[]>(() => (narrow.value ? [{ ...LIST_REGION, minSize: 100, defaultSize: 100, maxSize: 100 }] : [LIST_REGION, PERSON_REGION]));
+const regions = computed<SplitterItem[]>(() => (single.value ? [{ ...LIST_REGION, minSize: 100, defaultSize: 100, maxSize: 100 }] : [LIST_REGION, PERSON_REGION]));
 
 const columns = computed<SettingsColumn<RosterPerson>[]>(() => [
   { id: "name", header: t("account.label.full_name"), ceiling: 280 },
@@ -452,10 +466,10 @@ const { adding } = useNextPages({
 
 // --- The person open ---
 
-// On a narrow screen a person chosen covers the list. The focus a row held as it opened them is handed to the person,
+// Where the body holds one region a person chosen covers the list. The focus a row held as it opened them is handed to the person,
 // and taken back by that row as the person closes, however it closed; a person opened otherwise leaves the focus where
 // it falls.
-const covered = computed(() => narrow.value && user.value !== null);
+const covered = computed(() => single.value && user.value !== null);
 // The person's row where the list holds them, which says some of what the person's read will before it does.
 const listedPerson = computed(() => people.value?.find((one) => one.user === user.value) ?? null);
 const sheet = useTemplateRef<HTMLElement>("sheet");
