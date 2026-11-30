@@ -209,25 +209,25 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await tab(page, "agents");
 
       const group = page.locator("[data-composition]");
-      const worker = group.locator('[data-composition-role="worker"]');
+      const worker = group.locator('tr:has([data-composition-role="worker"])');
       const select = worker.locator('button[aria-haspopup="listbox"]');
 
       await worker.waitFor({ timeout: 20_000 });
       expect(await reachable(select)).toBe(true);
       await select.click();
       await page.getByRole("option", { name: wording("org_agents.label.choice_off"), exact: true }).click();
-      await page.waitForFunction((off) => document.querySelector('[data-composition-role="worker"] button[aria-haspopup="listbox"]')?.textContent?.includes(off) === true, wording("org_agents.label.choice_off"), { timeout: 15_000 });
+      await page.waitForFunction((off) => document.querySelector('tr:has([data-composition-role="worker"]) button[aria-haspopup="listbox"]')?.textContent?.includes(off) === true, wording("org_agents.label.choice_off"), { timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
 
       await page.reload({ waitUntil: "load" });
       await standing(page);
-      await page.locator('[data-composition-role="worker"]').waitFor({ timeout: 20_000 });
-      expect(await page.locator('[data-composition-role="worker"]').locator('button[aria-haspopup="listbox"]').textContent()).toContain(wording("org_agents.label.choice_off"));
+      await page.locator('tr:has([data-composition-role="worker"])').waitFor({ timeout: 20_000 });
+      expect(await page.locator('tr:has([data-composition-role="worker"])').locator('button[aria-haspopup="listbox"]').textContent()).toContain(wording("org_agents.label.choice_off"));
 
       // Following above again leaves the role to the platform's own rule, said under its name.
-      await page.locator('[data-composition-role="worker"]').locator('button[aria-haspopup="listbox"]').click();
+      await page.locator('tr:has([data-composition-role="worker"])').locator('button[aria-haspopup="listbox"]').click();
       await page.getByRole("option", { name: wording("org_agents.label.choice_inherit"), exact: true }).click();
-      await page.locator('[data-composition-role="worker"]').getByText(wording("org_agents.label.stands_platform"), { exact: true }).waitFor({ timeout: 15_000 });
+      await page.locator('tr:has([data-composition-role="worker"])').getByText(wording("org_agents.label.stands_platform"), { exact: true }).waitFor({ timeout: 15_000 });
 
       await context.close();
     }, 120_000);
@@ -239,7 +239,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await tab(page, "agents");
 
       // One agent of the builder role, on the role's own agent's road until the unit chooses one.
-      const builder = page.locator('[data-composition-role="builder"]');
+      const builder = page.locator('tr:has([data-composition-role="builder"])');
 
       await builder.waitFor({ timeout: 20_000 });
       expect(await reachable(builder.locator('button[aria-haspopup="listbox"]'))).toBe(true);
@@ -288,7 +288,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       // Put back to following above, for the next width.
       await choose(page, page.locator('[data-org-person-change="roadChoice"] [data-org-person-change-choice]'), wording("org_agents.label.choice_inherit"));
       await page.locator('[data-org-person-change="roadChoice"]').getByText(wording("org_agents.label.manage_stands_allow"), { exact: true }).waitFor({ timeout: 15_000 });
-      await choose(page, page.locator('[data-composition-role="builder"] button[aria-haspopup="listbox"]'), wording("org_agents.label.choice_inherit"));
+      await choose(page, page.locator('tr:has([data-composition-role="builder"]) button[aria-haspopup="listbox"]'), wording("org_agents.label.choice_inherit"));
       await page.locator('[data-composition-agent="builder:0"]').waitFor({ state: "detached", timeout: 15_000 });
 
       await context.close();

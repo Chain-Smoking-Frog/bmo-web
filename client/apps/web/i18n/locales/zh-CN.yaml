@@ -2577,7 +2577,6 @@ org_agents:
     instructions_none: 无指引
     instructions_above: "上级组织的 {count} 条指引优先适用。"
     instructions_note: 此组织及下级组织成员的智能体在所有对话中都会遵循。
-    persona: 适用
     persona_own: 使用人设
     persona_none: 不使用人设
     persona_stands_own: 沿用上级：使用人设
@@ -4551,7 +4550,10 @@ picture:
     cleared: 已恢复为提供方照片。
     saved: 照片已更换。
 bmo_profile:
+  title:
+    signup_supervisors: "注册时的监督者"
   label:
+    from_above: "沿用上级设置"
     platform_default: "全局默认主管"
     inherit_platform: "遵循全局设置"
     follows_platform_allowed: "遵循全局设置：允许"
@@ -4576,6 +4578,7 @@ bmo_profile:
     reset_title: 要重置我的主管吗？
     reset_description: 清除自行设定的名称、称呼、照片和人设，改为遵循公司设置。
   aria:
+    signup_supervisor_edit: "更改监督者的名称和称呼"
     call_name_remove: "删除 {name}"
     tree: 主管设置权限组织架构图
   action:

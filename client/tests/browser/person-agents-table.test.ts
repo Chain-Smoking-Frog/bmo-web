@@ -64,17 +64,19 @@ describe.skipIf(!origin || !touchReady())("a person's agents at their own node",
 
         await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
 
-        const table = page.locator("[data-org-person-supervisors] [data-supervisors-table]");
-        const row = table.locator("tr", { has: page.locator(`text=${OWN_BMO}`) });
+        // Their supervisors and their role agents stand in one table, each row with its instruction cell.
+        const table = page.locator("[data-org-person-agents] [data-own-agents-table]");
+        const row = table.locator("tr", { has: page.locator("text=agent-room-person Dear") });
 
         await row.waitFor({ timeout: 30_000 });
         expect(await row.locator("[data-supervisor-picture]").count()).toBe(1);
-        expect(await page.locator("[data-org-person-supervisors] [data-default-answerer]").count()).toBe(0);
+        expect(await page.locator("[data-org-person-agents] [data-settings-table]").count()).toBe(1);
+        expect(await row.locator("[data-own-instruction]").count()).toBe(1);
         expect(await page.locator("[data-org-person-bmo]").count()).toBe(0);
 
         const menu = row.getByRole("button", { name: wording("common.aria.menu_of", { name: `agent-room-person Dear` }) });
 
-        expect(await reachable(page, `[data-org-person-supervisors] tr:has-text("${OWN_BMO}") button[aria-haspopup]`)).toBe(true);
+        expect(await reachable(page, `[data-org-person-agents] tr:has-text("agent-room-person Dear") button[aria-haspopup]`)).toBe(true);
         await menu.click();
         await page.getByRole("menuitem", { name: wording("agents.action.settings") }).click();
 

@@ -2565,7 +2565,6 @@ org_agents:
     instructions_none: No instructions
     instructions_above: "{count} instructions from the organizations above apply first."
     instructions_note: The agents of people in this organization and the organizations under it follow these in every conversation.
-    persona: Applies
     persona_own: Use the persona
     persona_none: No persona
     persona_stands_own: "Following above: use the persona"
@@ -4529,7 +4528,10 @@ picture:
     cleared: "Reverted to the provider's photo."
     saved: Photo changed.
 bmo_profile:
+  title:
+    signup_supervisors: "Supervisors given at sign-up"
   label:
+    from_above: "As set above"
     platform_default: "Platform default supervisor"
     inherit_platform: "Follow the platform setting"
     follows_platform_allowed: "Allowed by the platform setting"
@@ -4554,6 +4556,7 @@ bmo_profile:
     reset_title: Reset your supervisor?
     reset_description: "Clears the name, call names, photo and persona you set, and follows the company settings."
   aria:
+    signup_supervisor_edit: "Change the supervisor's name and call names"
     call_name_remove: "Remove {name}"
     tree: Supervisor settings permission org chart
   action:

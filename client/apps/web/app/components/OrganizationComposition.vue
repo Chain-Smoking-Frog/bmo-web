@@ -25,41 +25,49 @@
           @update:model-value="(value: unknown) => void delegate(value)"
         />
       </SettingsRow>
-      <template v-for="row in view.roles" :key="row.role">
-        <SettingsRow :label="row.label" :description="row.own === null ? standsLine(row) : ''" :data-composition-role="row.role">
-          <ChoiceSelect
-            :model-value="choiceKey(row.own)"
-            :items="choices"
-            value-key="value"
-            class="w-36"
-            :loading="busy === row.role"
-            :disabled="busy !== '' || !view.writable"
-            :aria-label="$t('org_agents.aria.role_choice', { name: row.label })"
-            @update:model-value="(value: unknown) => void choose(row, value)"
-          />
-        </SettingsRow>
-        <!-- Each agent the unit gives of the role, on its road or on the role's own agent's, its road changed in its
-             own form. -->
-        <template v-if="row.own !== null && 'agents' in row.own">
-          <SettingsRow
-            v-for="(road, index) in roadsOf(row.own)"
-            :key="`${row.role}:${index}`"
-            :label="$t('org_agents.label.composition_agent', { name: row.label, count: index + 1 })"
-            :description="roadLine(road, view.providers, $t('org_agents.label.road_role_default'))"
-            :data-composition-agent="`${row.role}:${index}`"
-          >
-            <UButton
-              color="neutral"
-              variant="outline"
-              :label="$t('account.action.change')"
-              :disabled="busy !== '' || !view.writable"
-              :aria-label="$t('org_agents.aria.composition_road', { name: row.label, count: index + 1 })"
-              data-composition-road
-              @click="openRoad(row, index)"
-            />
-          </SettingsRow>
+      <!-- A row a role: what the unit gives of it, and the road of each agent it gives, each changed in its own form. -->
+      <SettingsTable :data="view.roles" :columns="columns" :row-key="(row: CompositionRoleView) => row.role" data-composition-table>
+        <template #role-cell="{ row }">
+          <span :class="CELL_TEXT" class="ps-4" :data-composition-role="row.original.role">
+            <span class="truncate text-sm font-medium text-highlighted">{{ row.original.label }}</span>
+          </span>
         </template>
-      </template>
+        <template #choice-cell="{ row }">
+          <span :class="CELL_TEXT" class="flex-col items-start justify-center gap-0.5 py-1">
+            <ChoiceSelect
+              :model-value="choiceKey(row.original.own)"
+              :items="choices"
+              value-key="value"
+              size="sm"
+              class="w-36"
+              :loading="busy === row.original.role"
+              :disabled="busy !== '' || !view.writable"
+              :aria-label="$t('org_agents.aria.role_choice', { name: row.original.label })"
+              @update:model-value="(value: unknown) => void choose(row.original, value)"
+            />
+            <span v-if="row.original.own === null" class="text-xs text-muted">{{ standsLine(row.original) }}</span>
+          </span>
+        </template>
+        <template #roads-cell="{ row }">
+          <span :class="CELL_TEXT" class="flex-col items-start justify-center gap-1 py-1">
+            <span v-if="roadsOf(row.original.own).length === 0" class="text-sm text-muted">—</span>
+            <span v-for="(road, index) in roadsOf(row.original.own)" :key="`${row.original.role}:${index}`" class="flex max-w-full" :data-composition-agent="`${row.original.role}:${index}`">
+            <button
+              type="button"
+              class="max-w-full truncate rounded px-1 text-start text-sm text-default hover:bg-elevated disabled:text-muted"
+              :disabled="busy !== '' || !view.writable"
+              :aria-label="$t('org_agents.aria.composition_road', { name: row.original.label, count: index + 1 })"
+              data-composition-road
+              @click="openRoad(row.original, index)"
+            >
+              <span>{{ $t("org_agents.label.composition_agent", { name: row.original.label, count: index + 1 }) }}</span>
+              <span class="text-muted"> · </span>
+              <span>{{ roadLine(road, view.providers, $t("org_agents.label.road_role_default")) }}</span>
+            </button>
+            </span>
+          </span>
+        </template>
+      </SettingsTable>
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-composition-failure>{{ failure }}</p>
       <RoadDialog
         v-if="roadFor !== null"
@@ -82,10 +90,12 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { UNIT_KEY } from "~/domain/organization";
 import { roadLine } from "~/domain/own-agents";
+import { CELL_TEXT } from "~/domain/settings-cells";
 
 import type { Organization } from "~/domain/organization";
 import type { ChainDelegation, CompositionChoice, CompositionRoleView, CompositionView } from "#shared/organisation-supply";
 import type { OwnRoad } from "#shared/own-agents";
+import type { SettingsColumn } from "~/domain/settings-columns";
 
 interface Props {
   // The organisation chosen; the unit read is the one the tree chooses under it, the company itself where none is.
@@ -106,6 +116,11 @@ const unit = computed(() => {
   return Number.isInteger(chosen) && chosen > 0 ? chosen : props.company.id;
 });
 const view = ref<CompositionView | null>(null);
+const columns = computed<SettingsColumn<CompositionRoleView>[]>(() => [
+  { id: "role", header: t("agents.label.column_role") },
+  { id: "choice", header: t("org_agents.title.composition") },
+  { id: "roads", header: t("agents.label.column_road"), ceiling: 420 }
+]);
 const failure = ref("");
 const busy = ref("");
 

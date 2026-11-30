@@ -2577,7 +2577,6 @@ org_agents:
     instructions_none: 指針なし
     instructions_above: "上位組織の指針 {count} 件が先に適用されます。"
     instructions_note: この組織と下位組織の人のエージェントが、すべての会話で従います。
-    persona: 適用
     persona_own: ペルソナを使う
     persona_none: ペルソナなし
     persona_stands_own: 上位に従ってペルソナを使う
@@ -4551,7 +4550,10 @@ picture:
     cleared: 提供元の写真に戻しました。
     saved: 写真を変更しました。
 bmo_profile:
+  title:
+    signup_supervisors: "登録時の監督者"
   label:
+    from_above: "上位の設定に従う"
     platform_default: "全体の既定スーパーバイザー"
     inherit_platform: "全体設定に従う"
     follows_platform_allowed: "全体設定に従い許可"
@@ -4576,6 +4578,7 @@ bmo_profile:
     reset_title: あなたのスーパーバイザーをリセットしますか？
     reset_description: 自分で設定した名前、呼び名、写真、ペルソナを消去し、会社の設定に従います。
   aria:
+    signup_supervisor_edit: "監督者の名前と呼び名を変更"
     call_name_remove: "{name}を削除"
     tree: スーパーバイザー設定権限の組織図
   action:

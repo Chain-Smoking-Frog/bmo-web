@@ -42,23 +42,31 @@
         </div>
         <p v-if="addLine !== null" class="px-4 py-2 text-sm text-muted" data-own-add-decided>{{ addLine }}</p>
         <p v-if="roadLocked !== null" class="px-4 py-2 text-sm text-muted" data-own-road-decided>{{ roadLocked }}</p>
-        <p v-if="agentRows.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("own_agents.label.no_agents") }}</p>
+        <p v-if="rows.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("own_agents.label.no_agents") }}</p>
 
-        <SettingsTable v-else :data="agentRows" :columns="columns" :row-key="(row: AgentRow) => row.agent.name" data-own-agents-table>
+        <SettingsTable v-else :data="rows" :columns="columns" :row-key="rowKey" data-own-agents-table>
           <template #agent-cell="{ row }">
-            <span :class="CELL_TEXT" class="ps-4" :data-own-agent="row.original.agent.name">
-              <span class="truncate text-sm font-medium" :class="row.original.agent.enabled ? 'text-highlighted' : 'text-dimmed'">{{ row.original.agent.name }}</span>
+            <span :class="CELL_TEXT" class="flex-row items-center justify-start gap-2 ps-4" :data-own-agent="row.original.kind === 'agent' ? row.original.agent.name : undefined" :data-own-supervisor="row.original.kind === 'supervisor' ? row.original.supervisor.name : undefined">
+              <UAvatar v-if="row.original.kind === 'supervisor'" v-bind="agentAvatar(avatars, row.original.supervisor.name, row.original.supervisor.label)" size="sm" class="shrink-0" data-supervisor-picture />
+              <span class="truncate text-sm font-medium" :class="rowOn(row.original) ? 'text-highlighted' : 'text-dimmed'">{{ rowName(row.original) }}</span>
             </span>
           </template>
           <template #role-cell="{ row }">
-            <span :class="CELL_TEXT"><span class="truncate text-sm text-toned">{{ row.original.role.label }}</span></span>
+            <span :class="CELL_TEXT"><span class="truncate text-sm text-toned">{{ row.original.kind === "supervisor" ? $t("agents.label.column_supervisor") : row.original.role.label }}</span></span>
           </template>
           <template #origin-cell="{ row }">
-            <span :class="CELL_TEXT"><span class="truncate text-sm text-muted" data-own-agent-origin>{{ originLine(row.original.agent) }}</span></span>
+            <span :class="CELL_TEXT"><span class="truncate text-sm text-muted" data-own-agent-origin>{{ row.original.kind === "supervisor" ? callNamesOf(row.original.supervisor) : originLine(row.original.agent) }}</span></span>
           </template>
           <template #road-cell="{ row }">
+            <SupervisorRoadCell
+              v-if="row.original.kind === 'supervisor'"
+              :road="row.original.supervisor.road"
+              :name="row.original.supervisor.label"
+              :runs-as-owner="row.original.supervisor.runsAsOwner"
+              :save="(road) => changeSupervisor(row.original.kind === 'supervisor' ? row.original.supervisor.name : '', { road })"
+            />
             <button
-              v-if="row.original.agent.held"
+              v-else-if="row.original.agent.held"
               type="button"
               :class="CELL_BUTTON"
               :disabled="busy !== '' || !view.road.allowed"
@@ -73,52 +81,75 @@
           <template #enabled-cell="{ row }">
             <span :class="CELL_TEXT">
               <USwitch
-                v-if="row.original.agent.held"
+                v-if="row.original.kind === 'agent' && row.original.agent.held"
                 :model-value="row.original.agent.enabled"
                 :aria-label="$t('own_agents.aria.switch', { name: row.original.agent.name })"
                 :loading="busy === row.original.agent.name"
                 :disabled="busy !== '' || (row.original.agent.supplied !== null && row.original.agent.enabled && !view.add.allowed)"
                 data-own-agent-switch
-                @update:model-value="(on: boolean) => void change(row.original.agent, { enabled: on })"
+                @update:model-value="(on: boolean) => row.original.kind === 'agent' && void change(row.original.agent, { enabled: on })"
               />
             </span>
           </template>
+          <!-- The reader's own instruction to this agent, its words shown and changed in its own form. -->
+          <template #instruction-cell="{ row }">
+            <button
+              type="button"
+              :class="CELL_BUTTON"
+              :disabled="instructions === null || !instructions.allowed.allowed || savingInstructions"
+              :aria-label="$t('own_agents.aria.instruction', { name: rowName(row.original) })"
+              :data-own-instruction="rowAgentName(row.original)"
+              @click="openInstruction(rowAgentName(row.original))"
+            >
+              <span class="truncate text-sm" :class="instructionOf(row.original) === null ? 'text-muted' : 'text-default'">{{ instructionOf(row.original) ?? $t("org_agents.label.instructions_none") }}</span>
+            </button>
+          </template>
           <template #actions-cell="{ row }">
             <span :class="CELL_TEXT" class="flex-row items-center justify-end gap-1 pe-2">
-              <UButton
-                v-if="row.original.agent.held && holderOf('agent', row.original.agent.name) !== null"
-                size="sm"
-                color="neutral"
-                variant="ghost"
-                :label="$t('attachments.action.open')"
-                :aria-label="$t('attachments.aria.open', { name: row.original.agent.name })"
-                :disabled="busy !== ''"
-                data-own-attachments
-                @click="openAttachments('agent', row.original.agent.name, `${row.original.role.label} · ${row.original.agent.name}`)"
-              />
-              <IconButton
-                v-if="row.original.agent.supplied !== null && row.original.agent.changed"
-                size="sm"
-                icon="i-material-symbols-restart-alt"
-                :label="$t('own_agents.action.back')"
-                :disabled="busy !== ''"
-                data-own-agent-back
-                @click="void back(row.original.agent)"
-              />
-              <IconButton
-                v-if="row.original.agent.supplied === null"
-                size="sm"
-                color="error"
-                icon="i-material-symbols-delete-outline"
-                :label="$t('own_agents.aria.remove', { name: row.original.agent.name })"
-                :disabled="busy !== '' || row.original.agent.carries"
-                data-own-agent-remove
-                @click="void remove(row.original.agent)"
-              />
+              <template v-if="row.original.kind === 'supervisor'">
+                <UDropdownMenu :items="supervisorItems(row.original.supervisor)" :content="{ align: 'end' }">
+                  <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.supervisor.label })" data-own-supervisor-menu />
+                </UDropdownMenu>
+              </template>
+              <template v-else>
+                <UButton
+                  v-if="row.original.agent.held && holderOf('agent', row.original.agent.name) !== null"
+                  size="sm"
+                  color="neutral"
+                  variant="ghost"
+                  :label="$t('attachments.action.open')"
+                  :aria-label="$t('attachments.aria.open', { name: row.original.agent.name })"
+                  :disabled="busy !== ''"
+                  data-own-attachments
+                  @click="row.original.kind === 'agent' && openAttachments('agent', row.original.agent.name, `${row.original.role.label} · ${row.original.agent.name}`)"
+                />
+                <IconButton
+                  v-if="row.original.agent.supplied !== null && row.original.agent.changed"
+                  size="sm"
+                  icon="i-material-symbols-restart-alt"
+                  :label="$t('own_agents.action.back')"
+                  :disabled="busy !== ''"
+                  data-own-agent-back
+                  @click="row.original.kind === 'agent' && void back(row.original.agent)"
+                />
+                <IconButton
+                  v-if="row.original.agent.supplied === null"
+                  size="sm"
+                  color="error"
+                  icon="i-material-symbols-delete-outline"
+                  :label="$t('own_agents.aria.remove', { name: row.original.agent.name })"
+                  :disabled="busy !== '' || row.original.agent.carries"
+                  data-own-agent-remove
+                  @click="row.original.kind === 'agent' && void remove(row.original.agent)"
+                />
+              </template>
             </span>
           </template>
         </SettingsTable>
 
+        <!-- Whether the reader's own BMO keeps its persona, the persona's cell of their supervisors, said once under the
+             table since it is one word of the reader's for every BMO of theirs. -->
+        <div class="px-4"><PersonaChoiceRow /></div>
         <p v-for="role in offRoles" :key="`off:${role.role}`" class="px-4 py-2 text-sm text-muted" :data-own-role-off="role.role">{{ role.label }} · {{ offLine(role) }}</p>
         <p v-if="actionFailure !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error" data-own-agents-failure>{{ actionFailure }}</p>
       </section>
@@ -147,13 +178,10 @@
           </template>
           <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="!instructions.allowed.allowed || savingInstructions" data-own-instruction-change @click="openInstruction(null)" />
         </SettingsRow>
-        <SettingsRow v-for="one in instructions.named" :key="one.name" :label="namedLabel(one)" :data-own-instruction="one.name">
-          <template #description>
-            <span class="line-clamp-3 whitespace-pre-wrap text-sm wrap-anywhere" :class="instructions.agents[one.name] === undefined ? 'text-muted' : 'text-default'">{{ instructions.agents[one.name] ?? $t("org_agents.label.instructions_none") }}</span>
-          </template>
-          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="!instructions.allowed.allowed || savingInstructions" :aria-label="$t('own_agents.aria.instruction', { name: namedLabel(one) })" @click="openInstruction(one.name)" />
-        </SettingsRow>
       </SettingsGroup>
+
+      <SupervisorSettingsDialog v-if="settingsOf !== ''" v-model:open="settingsOpen" :name="settingsOf" :reread="async () => void (await rereadSupervisors())" />
+      <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />
 
       <AttachmentsDialog
         v-if="attachingHolder !== null && attachments !== null"
@@ -197,12 +225,19 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { decidedLine } from "~/domain/chain-decided";
 import { useConfirm } from "~/domain/confirm";
+import { agentSessionItems } from "~/domain/agent-session";
+import { useSignedUser } from "~/domain/access";
+import { useAvatars } from "~/domain/avatars";
+import { refusalOf } from "~/domain/axes";
 import { roadLine } from "~/domain/own-agents";
+import { agentAvatar } from "~/domain/room";
 import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
 
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AttachmentHolder, Attachments } from "#shared/attachments";
 import type { SettingsColumn } from "~/domain/settings-columns";
+import type { AgentSessionAsk } from "~/domain/agent-session";
+import type { RoadView, SupervisorView } from "#shared/axes";
 import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoad, OwnRoleView } from "#shared/own-agents";
 
 const { t } = useI18n();
@@ -236,17 +271,95 @@ async function readInstructions(): Promise<void> {
 }
 
 // Every agent of the reader's, role by role, the seats supplied before their own.
-type AgentRow = { role: OwnRoleView; agent: OwnAgentView };
+type AgentRow = { kind: "agent"; role: OwnRoleView; agent: OwnAgentView };
+type SupervisorRow = { kind: "supervisor"; supervisor: SupervisorView };
+type Row = SupervisorRow | AgentRow;
 
-const agentRows = computed<AgentRow[]>(() => (view.value?.roles ?? []).flatMap((role) => role.agents.map((agent) => ({ role, agent }))));
-const columns = computed<SettingsColumn<AgentRow>[]>(() => [
+// The reader's own supervisors, read from the supervisors' list as filed under their account, then their agents role
+// by role, in one table (docs/web.md, the own agents section).
+const signedId = useSignedUser();
+const { data: listed, refresh: rereadSupervisors } = useFetch<SupervisorView[]>("/api/supervisors", { key: "own-person-supervisors", lazy: true, server: false, default: () => [] });
+const ownSupervisors = computed(() =>
+  (listed.value ?? []).filter((one) => signedId.value !== null && one.ownerAccount !== null && String(one.ownerAccount) === String(signedId.value))
+);
+const avatars = useAvatars();
+const agentRows = computed<AgentRow[]>(() => (view.value?.roles ?? []).flatMap((role) => role.agents.map((agent) => ({ kind: "agent" as const, role, agent }))));
+const rows = computed<Row[]>(() => [...ownSupervisors.value.map((supervisor) => ({ kind: "supervisor" as const, supervisor })), ...agentRows.value]);
+const columns = computed<SettingsColumn<Row>[]>(() => [
   { id: "agent", header: t("agents.label.column_agent") },
   { id: "role", header: t("agents.label.column_role") },
   { id: "origin", header: t("own_agents.label.column_origin") },
   { id: "road", header: t("agents.label.column_road"), ceiling: 320 },
   { id: "enabled", header: t("agents.label.column_enabled") },
+  { id: "instruction", header: t("own_agents.title.instructions"), ceiling: 320 },
   { id: "actions", header: "" }
 ]);
+
+function rowKey(row: Row): string {
+  return row.kind === "supervisor" ? `supervisor:${row.supervisor.name}` : row.agent.name;
+}
+
+function rowAgentName(row: Row): string {
+  return row.kind === "supervisor" ? row.supervisor.name : row.agent.name;
+}
+
+function rowName(row: Row): string {
+  return row.kind === "supervisor" ? row.supervisor.label : row.agent.name;
+}
+
+function rowOn(row: Row): boolean {
+  return row.kind === "supervisor" || row.agent.enabled;
+}
+
+function instructionOf(row: Row): string | null {
+  return instructions.value?.agents[rowAgentName(row)] ?? null;
+}
+
+function callNamesOf(supervisor: SupervisorView): string {
+  return (supervisor.aliases ?? "")
+    .split(/[,\n]/)
+    .map((name) => name.trim())
+    .filter((name) => name !== "")
+    .join(", ");
+}
+
+// A supervisor's road saved whole; the refusal with the field it names.
+async function changeSupervisor(name: string, body: { road: RoadView }): Promise<{ field: string | null; text: string } | null> {
+  try {
+    await $fetch<SupervisorView>(`/api/supervisors/${encodeURIComponent(name)}`, { method: "PATCH", body });
+    await rereadSupervisors();
+
+    return null;
+  } catch (failure) {
+    return refusalOf(t, failure);
+  }
+}
+
+// A supervisor's row menu: its settings, what it is given of the reader's skills and MCP servers, and its session's acts.
+const settingsOf = ref("");
+const settingsOpen = ref(false);
+const sessionAsk = ref<AgentSessionAsk | null>(null);
+const sessionOpen = ref(false);
+
+function supervisorItems(supervisor: SupervisorView): DropdownMenuItem[] {
+  return [
+    {
+      label: t("agents.action.settings"),
+      icon: "i-material-symbols-settings-outline",
+      onSelect: () => {
+        settingsOf.value = supervisor.name;
+        settingsOpen.value = true;
+      }
+    },
+    ...(holderOf("supervisor", supervisor.name) === null
+      ? []
+      : [{ label: t("attachments.action.open"), icon: "i-material-symbols-extension-outline", onSelect: () => openAttachments("supervisor", supervisor.name, supervisor.label) }]),
+    ...agentSessionItems(t, [supervisor.name], null, (ask) => {
+      sessionAsk.value = ask;
+      sessionOpen.value = true;
+    })
+  ];
+}
 const offRoles = computed(() => (view.value?.roles ?? []).filter((role) => role.off));
 
 // The roles an agent may be added to: on, and holding fewer than the most of one role.
@@ -345,9 +458,6 @@ function openAttachments(kind: AttachmentHolder["kind"], name: string, label: st
   attachingLabel.value = label;
   attaching.value = true;
 }
-
-// The reader's supervisor's skills and MCP servers, opened from its row in the supervisors' table.
-defineExpose({ attachSupervisor: (name: string, label: string) => openAttachments("supervisor", name, label) });
 
 // The agent as the agency answered it, in its place.
 function saveHolder(saved: AttachmentHolder): void {

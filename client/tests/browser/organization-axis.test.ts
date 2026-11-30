@@ -226,7 +226,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         await page.goto(`${origin}/organization?company=platform&tab=agents`, { waitUntil: "load" });
         await standing(page);
         await page.locator("[data-org-platform-agents]").waitFor({ timeout: 20_000 });
-        await page.locator("[data-bmo-platform-default]").waitFor({ timeout: 20_000 });
+        await page.locator("[data-signup-supervisors]").waitFor({ timeout: 20_000 });
         await page.locator("[data-org-personalize]").waitFor({ timeout: 20_000 });
         expect(await overflow(page)).toBeLessThanOrEqual(0);
       } finally {
@@ -279,11 +279,11 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
 
         await page.goto(`${origin}/organization?company=${company}&tab=agents`, { waitUntil: "load" });
         await standing(page);
-        await page.locator("[data-org-persona]").waitFor({ timeout: 20_000 });
+        await page.locator("[data-signup-supervisors]").waitFor({ timeout: 20_000 });
 
         await chooseNode(page, `number:${team}`, viewport.phone);
         await page.waitForURL((url) => url.searchParams.get("unit") === String(team), { timeout: 15_000 });
-        await page.locator("[data-org-persona]", { hasText: wording("org_agents.label.decided_named", { name: COMPANY_NAME }) }).waitFor({ timeout: 20_000 });
+        await page.locator("[data-signup-supervisors]", { hasText: wording("org_agents.label.decided_named", { name: COMPANY_NAME }) }).waitFor({ timeout: 20_000 });
         expect(await overflow(page)).toBeLessThanOrEqual(0);
       } finally {
         await call(HEAD.name, `/api/organization/units/${company}/agent-settings`, "PUT", { setting: "persona", delegation: "inherit" });

@@ -5,24 +5,20 @@
        may personalise their BMO: the unit's own row and each person standing in it, each a choice saved as it is made. -->
   <div class="flex flex-col gap-4" data-org-bmo>
     <template v-if="platform">
-      <SettingsGroup :title="$t('bmo_profile.label.platform_default')" data-bmo-platform-default>
-        <template v-if="companyDefault !== null">
-          <SettingsRow :label="$t('bmo_profile.label.name')" :description="nameShown(t, companyDefault.name)" data-bmo-default="name">
-            <UButton color="neutral" variant="outline" :label="$t('account.action.change')" data-bmo-default-change @click="editing = true" />
-          </SettingsRow>
-          <SettingsRow
-            :label="$t('bmo_profile.label.call_names')"
-            :description="companyDefault.callNames.length > 0 ? companyDefault.callNames.join(', ') : $t('bmo_profile.label.no_call_names')"
-            data-bmo-default="call-names"
-          />
-        </template>
-        <p v-else-if="defaultFailure !== ''" role="alert" class="py-3 text-sm text-error">{{ defaultFailure }}</p>
-        <ContentSkeleton v-else :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
-          <div class="flex items-center gap-4 py-3">
-            <SkeletonLine width="w-1/3" />
-          </div>
-        </ContentSkeleton>
-      </SettingsGroup>
+      <OrganizationSignupSupervisors
+        :defaults="companyDefault"
+        :failure="defaultFailure"
+        :editable="true"
+        :picture="null"
+        :persona="props.persona"
+        :persona-items="props.personaItems"
+        :delegation-items="props.delegationItems"
+        :persona-line="props.personaLine"
+        :busy="props.personaBusy"
+        @edit="editing = true"
+        @persona="(value: unknown) => emit('persona', value)"
+        @persona-below="(value: unknown) => emit('personaBelow', value)"
+      />
       <BmoProfileForm
         v-if="companyDefault !== null"
         v-model:open="editing"
@@ -32,7 +28,25 @@
       />
     </template>
 
-    <ContentSkeleton v-else-if="units === null && unitsFailure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
+    <!-- The supervisors a person here is given as they sign up, a row each with what is set of it at this node: the
+         company's default where the reader heads the company, and at a unit what it sets of them. -->
+    <OrganizationSignupSupervisors
+      v-if="!platform && ((mayDefault && node === Number(company)) || props.persona !== null)"
+      :defaults="mayDefault && node === Number(company) ? companyDefault : null"
+      :failure="defaultFailure"
+      :editable="mayDefault && node === Number(company)"
+      :picture="mayDefault && node === Number(company) ? { kind: 'company-bmo', subject: company, avatar: defaultPicture } : null"
+      :persona="props.persona"
+      :persona-items="props.personaItems"
+      :delegation-items="props.delegationItems"
+      :persona-line="props.personaLine"
+      :busy="props.personaBusy"
+      @edit="editing = true"
+      @persona="(value: unknown) => emit('persona', value)"
+      @persona-below="(value: unknown) => emit('personaBelow', value)"
+    />
+
+    <ContentSkeleton v-if="!platform && units === null && unitsFailure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <SkeletonLine width="w-1/3" />
@@ -41,34 +55,12 @@
       </div>
     </ContentSkeleton>
 
-    <div v-else-if="units === null" class="flex flex-col items-end gap-3">
+    <div v-else-if="!platform && units === null" class="flex flex-col items-end gap-3">
       <UAlert class="w-full" color="error" variant="subtle" :description="unitsFailure" />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="unitsPending" @click="refreshUnits()" />
     </div>
 
-    <template v-else-if="company !== ''">
-      <SettingsGroup v-if="mayDefault && node === Number(company)" :title="$t('bmo_profile.label.company_default')">
-        <template v-if="companyDefault !== null">
-          <SettingsRow :label="$t('bmo_profile.label.name')" :description="nameShown(t, companyDefault.name)" data-bmo-default="name">
-            <UButton color="neutral" variant="outline" :label="$t('account.action.change')" data-bmo-default-change @click="editing = true" />
-          </SettingsRow>
-          <SettingsRow
-            :label="$t('bmo_profile.label.call_names')"
-            :description="companyDefault.callNames.length > 0 ? companyDefault.callNames.join(', ') : $t('bmo_profile.label.no_call_names')"
-            data-bmo-default="call-names"
-          />
-          <div class="py-3">
-            <PictureSetting :key="company" kind="company-bmo" :subject="company" :avatar="defaultPicture" />
-          </div>
-        </template>
-        <p v-else-if="defaultFailure !== ''" role="alert" class="py-3 text-sm text-error">{{ defaultFailure }}</p>
-        <ContentSkeleton v-else :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
-          <div class="flex items-center gap-4 py-3">
-            <SkeletonLine width="w-1/3" />
-          </div>
-        </ContentSkeleton>
-      </SettingsGroup>
-
+    <template v-else-if="!platform && company !== ''">
       <SettingsGroup v-if="headsNode" :title="$t('bmo_profile.label.permission')">
         <p v-if="treeFailure !== ''" role="alert" class="py-3 text-sm text-error">{{ treeFailure }}</p>
         <ContentSkeleton v-else-if="tree === null" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
@@ -125,6 +117,7 @@ import { inviteCompanies } from "~/domain/invites";
 import type { PermissionRow } from "~/domain/bmo-profile";
 import type { Organization } from "~/domain/organization";
 import type { CompanyBmoView, OwnBmoParts, PermissionSetting, PermissionTree } from "#shared/bmo-profile";
+import type { PersonaChoice, UnitChainSetting } from "#shared/organisation-agents";
 import type { InviteUnit } from "@web/server-client";
 import type { AvatarProps } from "@nuxt/ui";
 
@@ -134,9 +127,26 @@ interface Props {
   unit?: number;
   // Whether the groups stand for the platform's own link, the administrator's.
   platform?: boolean;
+  // The persona's choice at the node, a cell of the supervisors' row, with its choices and the line under it, as the
+  // agents tab reads and writes it.
+  persona?: UnitChainSetting<PersonaChoice> | null;
+  personaItems?: { value: string; label: string }[];
+  delegationItems?: { value: string; label: string }[];
+  personaLine?: string;
+  personaBusy?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { company: undefined, unit: undefined, platform: false });
+const props = withDefaults(defineProps<Props>(), {
+  company: undefined,
+  unit: undefined,
+  platform: false,
+  persona: null,
+  personaItems: () => [],
+  delegationItems: () => [],
+  personaLine: "",
+  personaBusy: false
+});
+const emit = defineEmits<{ persona: [value: unknown]; personaBelow: [value: unknown] }>();
 const administrator = useAdministrator();
 
 const { t } = useI18n();

@@ -2582,7 +2582,6 @@ org_agents:
     instructions_none: 지침 없음
     instructions_above: "상위 조직 지침 {count}개가 먼저 적용됩니다."
     instructions_note: 이 조직과 하위 조직 사람들의 에이전트가 모든 대화에서 따릅니다.
-    persona: 적용
     persona_own: 페르소나 사용
     persona_none: 페르소나 없음
     persona_stands_own: 위를 따라 페르소나 사용
@@ -4544,7 +4543,10 @@ picture:
     cleared: 제공자 사진으로 되돌렸습니다.
     saved: 사진을 바꿨습니다.
 bmo_profile:
+  title:
+    signup_supervisors: "가입 구성 · 감독관"
   label:
+    from_above: "위 조직 설정을 따름"
     platform_default: "전역 기본 감독관"
     inherit_platform: "전역 설정 따름"
     follows_platform_allowed: "전역 설정을 따라 허용"
@@ -4569,6 +4571,7 @@ bmo_profile:
     reset_title: 내 감독관을 초기화할까요?
     reset_description: 직접 정한 이름, 부르는 이름, 사진, 페르소나를 지우고 회사 설정을 따릅니다.
   aria:
+    signup_supervisor_edit: "감독관 이름과 부르는 이름 변경"
     call_name_remove: "{name} 지우기"
     tree: 감독관 설정 권한 조직도
   action:

@@ -9252,12 +9252,18 @@ it, are the account service's word.
   잠금, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
   value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its
   row (「System and organisation」), and a control the reader may not change stands disabled.
-- **기본 BMO** stands at a company, for the administrator and the company's own heads (`docs/accounts.md`, 「A person's
-  BMO profile」): 이름, the name its people's BMOs stand with, `BMO (기본값)` where none is set; 부르는 이름, the names
-  that call one in a room, or 부르는 이름 없음; and its picture. 변경 on the name's row opens the form of the name and the
-  call names (「Forms」): each call name a chip with its own remove and a field adding the name typed on Enter, a name
-  refused there said under the field, and 저장 at the form's foot open only while one differs. The picture is set in
-  the one shape every picture of the console is set in (「Profile photos」), its way back 사진 지우기.
+- **가입 구성 · 감독관** is a settings table of the supervisors a person under the node is given as they sign up, a row
+  a supervisor, every value of it a cell, so no setting of a supervisor stands in a group of its own: 감독관, its picture
+  and 이름, the name its people's BMOs stand with, `BMO (기본값)` where none is set; 부르는 이름, the names that call one
+  in a room, or —; 페르소나, the persona's choice (`agency.persona`), 위를 따름, 페르소나 사용 or 페르소나 없음, a row
+  following above saying under the choice what it comes to, 페르소나 없음 leaving the agents their name and picture
+  alone; 하위 조직, what the units below may do with that choice; and at the row's end 프로필 사진. The name and the call
+  names are the company's default (`docs/accounts.md`, 「A person's BMO profile」), set for the administrator and the
+  company's own heads at the company; a unit below shows them as 위 조직 설정을 따름 and sets its persona alone. The
+  supervisor's cell pressed opens the form of the name and the call names (「Forms」): each call name a chip with its own remove and a field adding the name typed on Enter, a name
+  refused there said under the field, and 저장 at the form's foot open only while one differs. 프로필 사진 opens a dialog
+  setting the picture in the one shape every picture of the console is set in (「Profile photos」), its way back 사진
+  지우기.
 - **BMO 설정 권한** is who under the node may personalise their BMO, for a reader who heads the node: the unit's own row
   first, then one row for each person standing in it, every row a choice of 허용, 막음 and 상위 조직 따름 — 전역 설정 따름
   on a company, which follows the platform's word — a row that follows saying under its name what it comes to, 상위
@@ -9270,14 +9276,11 @@ it, are the account service's word.
   hold any, since every agent serving a person here is given them all, the outermost first. 변경 opens the form of
   one text of several lines (「Forms」), whose 저장 is open only while it differs; an empty text leaves the unit
   saying none. Then its 하위 조직 row.
-- **페르소나** is the persona's choice (`agency.persona`): its row 적용, a choice of 위를 따름, 페르소나 사용 or 페르소나
-  없음, a row following above saying under its name 위를 따라 페르소나 사용 or 위를 따라 페르소나 없음. 페르소나 없음
-  leaves the agents their name and picture alone. Then its 하위 조직 row.
 - **가입 구성** is the unit's sign-up composition (the agency's `docs/role-agents.md`, 「The agents an account is
   given」 and 「A person's own agents」): the set of agents the unit supplies its people, each role by its label with a
   choice of 위를 따름, 막음, 에이전트 없음 and 에이전트 1 to 3 — the agents a person here is given, which their 설정's 내
-  에이전트 shows as received — and, under a role the unit gives agents of, one row for each agent, `{role} 에이전트 {n}`,
-  with its 공급자 · 모델 on one line, 역할 에이전트를 따름 where it stands on the road of the role's own agent, and 변경
+  에이전트 shows as received —, a settings table of a row a role: 역할, 가입 구성, the choice, and 공급자 · 모델, one line
+  for each agent the unit gives of it, `{role} 에이전트 {n}` with its 공급자 · 모델, 역할 에이전트를 따름 where it stands on the road of the role's own agent, and 변경
   opening the same road form as 내 에이전트's, its first choice 역할 에이전트를 따름 and its models every model the
   provider offers, whether a person's supply carries one being each person's own (`GET
   /api/organization/units/{unit}/composition/models/{provider}`, for a reader of the unit's composition). A number of
@@ -9328,11 +9331,12 @@ it, are the account service's word.
 - **With 플랫폼 전체 chosen, the groups are the platform's own link,** the administrator's: what every company stands on
   where it sets none, read and written on the console's platform routes (`GET` and `PUT
   /api/organization/platform/agent-settings`, `GET` and `PUT /api/organization/platform/agent`).
-  - **전역 기본 BMO**: its 이름 and 부르는 이름, changed in the same form as a company's; no picture stands at the platform,
-    since a picture's bytes are kept under a unit. A saved default is applied at once to every person's BMO.
+  - **가입 구성 · 감독관**: its row's 이름 and 부르는 이름, changed in the same form as a company's, and its 페르소나; no
+    picture stands at the platform, since a picture's bytes are kept under a unit. A saved default is applied at once to
+    every person's BMO.
   - **BMO 설정 권한**: one row, 자기 BMO 설정, a choice of 기본값을 따름, 허용 and 막음, nothing set withholding it, with its
     하위 조직 row.
-  - **조직 지침, 페르소나, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값을 따름 in
+  - **조직 지침, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값을 따름 in
     place of 위를 따름, and no row saying what following comes to; the platform holds no repositories of its own and no
     sign-up composition, its rule being one agent of each role on the road of the role's own agent.
 - **With 나 chosen, the groups are the reader's own link** (the agency's `docs/role-agents.md`, 「A person's own
@@ -9390,12 +9394,14 @@ by the agency for them; the console decides none of it.
   each item saying where it came from; what the reader changes stands over it and is taken back with 되돌리기, so the
   supplied value stands again. Each kind of change is allowed or withheld by the organisation, set by its heads on the
   same tab (개인 설정 허용), allowed where nobody set it, so with nothing set a person may make every change.
-- **The reader's own supervisors stand in the supervisors' table above,** each a row of its own (「내 BMO」), its
-  more-menu holding 스킬·MCP (below), 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or reset」).
-- **에이전트** is a table of the reader's agents role by role, the seats supplied first, in the same settings table as
-  the supervisors' above it: a row an agent, its cells 에이전트 (its name), 역할 (the role's label), 출처, 공급자 · 모델
-  — 요청한 감독관을 따름 for an agent that names none — 사용 and the row's presses at its end. 출처 says where it came
-  from: 받은 에이전트 · and the unit that supplied it, 받은 에이전트 · 기본 for the platform's own rule, 직접 정함 for a
+- **에이전트** is one settings table of every agent of the reader's, which may stand empty: their own supervisors first,
+  then their agents role by role, the seats supplied first. A row's cells are 에이전트 (a supervisor's picture and
+  label, an agent's name), 역할 (감독관 for a supervisor, the role's label for an agent), 출처, 공급자 · 모델 — 요청한
+  감독관을 따름 for an agent that names none —, 사용, 내 지침, the reader's own instruction to that agent, its first line
+  or 지침 없음, pressed to open its form (below), and the row's presses at its end. A supervisor's 출처 is its call names,
+  its road changed in its cell as on the agent management screen, and its more-menu holds 설정, which opens its settings
+  dialog (「내 BMO」), 스킬·MCP (below), 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or reset」). An
+  agent's 출처 says where it came from: 받은 에이전트 · and the unit that supplied it, 받은 에이전트 · 기본 for the platform's own rule, 직접 정함 for a
   seat the reader changed (`· 꺼짐` where they switched it off), 받은 에이전트 · 지금 없음 for a seat that no longer stands,
   and 직접 추가 for an agent of their own. Its controls:
   - **되돌리기**, an icon button on a seat the reader changed or that no longer stands, which puts it back as supplied;
@@ -9417,10 +9423,12 @@ by the agency for them; the console decides none of it.
   alone where the unit cannot be named and 전역 설정으로 정함 for the platform.
 - **조직 지침** follows, read only: every text the organisations above the reader hold, outermost first, each under who
   set it, and a line saying they apply before the reader's own; 조직 지침 없음 where none stands.
-- **내 지침** last: 모든 에이전트, the text every agent of the reader's is given, then one row for each agent — their BMO by
-  its name and each role agent as its role's label and name — with its own text, each 지침 없음 where none stands, and
-  변경 opening a form of one text of several lines held to the agency's ceiling, its count shown under it. 저장 writes the
-  instructions whole. Withheld, the rows stand with 변경 disabled and a line saying `내 지침: 조직이 정함 · {unit}`; what the
+- **페르소나 사용** stands under the table, the reader's one word on whether their own BMO keeps its persona (below,
+  「내 BMO」's 페르소나 사용), as it stands in the BMO's settings dialog too.
+- **내 지침** last: 모든 에이전트, the text every agent of the reader's is given, 지침 없음 where none stands; each agent's
+  own text stands in its row's 내 지침 cell. 변경 and a cell pressed open a form of one text of several lines held to the
+  agency's ceiling, its count shown under it. 저장 writes the instructions whole. Withheld, the row and the cells stand
+  disabled and a line saying `내 지침: 조직이 정함 · {unit}`; what the
   reader wrote stays kept and is given to no agent until it is allowed again.
 - **스킬·MCP**, on each of the reader's supervisors and each agent they hold, opens what that agent is given beyond its
   line, read as the view opens through the console's `GET /api/account/attachments` (the agency's `docs/api.md`,

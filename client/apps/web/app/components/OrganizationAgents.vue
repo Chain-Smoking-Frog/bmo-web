@@ -5,7 +5,20 @@
        composition, what its people may change of the agents it supplies, the nodes it holds and its own repositories,
        each with what the links below may do with it. Each group reads on its own, and each choice is saved as it is made. -->
   <div class="flex flex-col gap-4" data-org-agents>
-    <OrganizationBmo v-if="company !== undefined" :company="company" :unit="unit" />
+    <!-- The supervisors a person here is given, their persona a cell of the table rather than a section of its own. -->
+    <OrganizationBmo
+      v-if="company !== undefined || props.platform"
+      :company="company"
+      :unit="unit"
+      :platform="props.platform"
+      :persona="view?.persona ?? null"
+      :persona-items="personaChoices"
+      :delegation-items="delegations"
+      :persona-line="view?.persona ? personaLine(view.persona) : ''"
+      :persona-busy="busy === 'persona'"
+      @persona="(value: unknown) => void choose('persona', value)"
+      @persona-below="(value: unknown) => void delegate('persona', value)"
+    />
     <!-- The nodes the unit holds, which a head delegates down to a unit they head as well (agency's docs/person-nodes.md,
          「An organisation's nodes」). -->
     <OrganizationUnitNodes v-if="company !== undefined && unit > 0" :unit="unit" />
@@ -44,34 +57,6 @@
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.instructions') })"
             data-org-delegation="instructions"
             @update:model-value="(value: unknown) => void delegate('instructions', value)"
-          />
-        </SettingsRow>
-      </SettingsGroup>
-
-      <SettingsGroup v-if="view.persona !== null" :title="$t('org_agents.title.persona')" data-org-persona>
-        <SettingsRow :label="$t('org_agents.label.persona')" :description="personaLine(view.persona)">
-          <ChoiceSelect
-            :model-value="view.persona.own ?? 'inherit'"
-            :items="personaChoices"
-            value-key="value"
-            class="w-40"
-            :loading="busy === 'persona'"
-            :disabled="busy !== '' || !view.persona.writable"
-            :aria-label="$t('org_agents.label.persona')"
-            data-org-persona-choice
-            @update:model-value="(value: unknown) => void choose('persona', value)"
-          />
-        </SettingsRow>
-        <SettingsRow :label="$t('org_agents.label.below')">
-          <ChoiceSelect
-            :model-value="view.persona.delegation"
-            :items="delegations"
-            value-key="value"
-            class="w-40"
-            :disabled="busy !== '' || !view.persona.writable"
-            :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.persona') })"
-            data-org-delegation="persona"
-            @update:model-value="(value: unknown) => void delegate('persona', value)"
           />
         </SettingsRow>
       </SettingsGroup>
