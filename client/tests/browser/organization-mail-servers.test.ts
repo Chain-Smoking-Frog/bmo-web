@@ -27,6 +27,7 @@ const WIDTHS = [360, 1280] as const;
 let browser: Browser | null = null;
 let cookie = "";
 let headCookie = "";
+let administrator = "";
 let head = "";
 
 async function login(account: { name: string; password: string }): Promise<string> {
@@ -51,7 +52,10 @@ beforeAll(async () => {
 
   cookie = await login(ADMINISTRATOR);
   headCookie = await login(HEAD);
-  head = (await administer<{ user: string; name: string }[]>("/api/users", "GET")).find((one) => one.name === HEAD.name)!.user;
+  const users = await administer<{ user: string; name: string }[]>("/api/users", "GET");
+
+  head = users.find((one) => one.name === HEAD.name)!.user;
+  administrator = users.find((one) => one.name === ADMINISTRATOR.name)!.user;
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 
@@ -61,7 +65,13 @@ afterAll(async () => {
 
 // A unit of the test's own, a company where no parent is named, so each width starts from nothing set.
 async function newUnit(name: string, parent: number | null): Promise<number> {
-  return (await administer<{ id: number }>("/api/organization/units", "POST", { name, parent })).id;
+  const unit = (await administer<{ id: number }>("/api/organization/units", "POST", { name, parent })).id;
+
+  // The administrator reaches a company other than his own only where it made him a head (docs/accounts.md, the
+  // administrator's standing), so he heads each company the test makes.
+  if (parent === null) await administer(`/api/organization/units/${unit}/heads/${encodeURIComponent(administrator)}`, "PUT");
+
+  return unit;
 }
 
 async function contextAt(width: number, signed = cookie): Promise<BrowserContext> {

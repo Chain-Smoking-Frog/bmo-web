@@ -2394,7 +2394,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     }
     // The rooms each account reads by its console memberships: the private room for its account alone, none for any
     // other, so the fixture administrators read the rooms on the listen list as the deployment's (docs/web.md,
-    // 「Access」).
+    // 「Access」); and the two rooms read back to their oldest line, which stand on no listen list, for every account,
+    // since an administrator reads no room that is neither his own nor the deployment's.
     const member = /^\/accounts\/(\d+)\/rooms$/.exec(path);
 
     if (member !== null) {
@@ -2411,7 +2412,9 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
                 : account === overlayAccount
                   ? [OVERLAY_CHAT]
                   : []),
-          ...inviteRoomsOf(account)
+          ...inviteRoomsOf(account),
+          PAST_CHAT,
+          PAGED_CHAT
         ]
       });
     }

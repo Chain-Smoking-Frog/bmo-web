@@ -109,7 +109,12 @@ which stands.
     as it opens, three members online in a room no fixture account stands in: one of the fixture's company, one of it
     who turned their presence off, and one the script moves into a company of its own;
   - in the receiver's stand-in, a room's leaders: none, no account and no unit, for every room it reads, and 404
-    `not-found` for any other, so the fixture administrators read every room as the deployment's;
+    `not-found` for any other, so the fixture administrators read every room as the deployment's; and the two rooms
+    read back to their oldest line, which stand in no room list, among every account's console memberships, since an
+    administrator reads no room that is neither his own nor the deployment's;
+  - in the agency's stand-in, a scoped list asked below a unit spans the units the account service answers under it
+    to the person the console asks for, as the agency reads them, so a company other than that person's own spans
+    only where it made them a head;
   - in the receiver's stand-in, a room of system lines: a person's words, a row kept with the old notice mark under
     a sender the room does not answer as, the service's stop kept as a fixed line, and a session handed over naming a
     supervisor by its key;

@@ -49,7 +49,17 @@ async function newCompany(width: number): Promise<number> {
 
   expect(made.ok).toBe(true);
 
-  return ((await made.json()) as { id: number }).id;
+  const company = ((await made.json()) as { id: number }).id;
+  const users = (await (await fetch(`${origin}/api/users`, { headers: { cookie } })).json()) as { user: string; name: string }[];
+  const self = users.find((one) => one.name === ADMINISTRATOR.name)!.user;
+
+  // The administrator reaches a company other than his own only where it made him a head (docs/accounts.md, the
+  // administrator's standing), so he heads each company the test makes.
+  const headed = await fetch(`${origin}/api/organization/units/${company}/heads/${encodeURIComponent(self)}`, { method: "PUT", headers: { cookie } });
+
+  expect(headed.ok).toBe(true);
+
+  return company;
 }
 
 async function contextAt(width: number): Promise<BrowserContext> {

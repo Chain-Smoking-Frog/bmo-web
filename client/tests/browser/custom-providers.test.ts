@@ -17,6 +17,9 @@ import type { Browser, Page } from "playwright-core";
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "custom-providers", password: "fixture-password-4303" };
 const TAB = "/organization?company=platform&tab=providers";
+// The providers share the supply page with the other supply sections, so their add stands at their own section's
+// head (docs/web.md, 「System and organisation」).
+const PROVIDER_ADD = '[data-organization-section="providers"] [data-section-add]';
 const ADDRESS = "https://engine.example/v1/chat/completions";
 
 let browser: Browser | null = null;
@@ -78,7 +81,7 @@ describe.skipIf(!origin)("a custom provider", () => {
       // A built-in provider is switched alone, with no menu.
       await expect(page.locator('[data-provider="deepseek"]').getByRole("button", { name: wording("common.aria.menu_of", { name: "DeepSeek" }) }).count()).resolves.toBe(0);
 
-      const add = page.locator("[data-tab-add]");
+      const add = page.locator(PROVIDER_ADD);
 
       expect(await add.getAttribute("aria-label")).toBe(wording("agents.title.provider_add"));
       await add.click();
@@ -149,7 +152,7 @@ describe.skipIf(!origin)("a custom provider", () => {
 
     try {
       await open(page, TAB, '[data-provider="deepseek"]');
-      await page.locator("[data-tab-add]").click();
+      await page.locator(PROVIDER_ADD).click();
       await page.getByRole("dialog").getByLabel(wording("agents.label.most_runs_of", { number: 1 })).waitFor();
       expect(await boxesInside(page)).toBe(true);
     } finally {

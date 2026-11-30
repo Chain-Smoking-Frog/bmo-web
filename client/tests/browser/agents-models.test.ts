@@ -44,8 +44,13 @@ async function open(viewport: { width: number; height: number }, phone = false):
   return context;
 }
 
+// The section the agents screen was last opened at: the models and the model files share the supply page with the
+// other supply sections, so each one's add stands at its own section's head (docs/web.md, 「System and organisation」).
+let opened: "models" | "model-files" = "models";
+
 // The agents screen at one of its tabs, read to the end.
 async function agents(page: Page, tab: "models" | "model-files", first: string): Promise<void> {
+  opened = tab;
   await page.goto(`${origin}/organization?company=platform&tab=${tab}`, { waitUntil: "load" });
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await page.locator(first).waitFor({ timeout: 15_000 });
@@ -69,9 +74,13 @@ async function openMenu(page: Page, row: string, name: string): Promise<void> {
   await page.getByRole("menuitem", { name: wording("common.action.edit") }).waitFor();
 }
 
-// The open section's add, standing in the tab row at every width.
+// The open section's add, standing at its section's head at every width.
+function sectionAdd(page: Page) {
+  return page.locator(`[data-organization-section="${opened}"] [data-section-add]`);
+}
+
 async function addFromTabRow(page: Page): Promise<void> {
-  await page.locator("[data-tab-add]").click();
+  await sectionAdd(page).click();
 }
 
 // What stands once a save went through: its box gone and nothing asking to throw changes away (docs/web.md,
@@ -216,7 +225,7 @@ describe.skipIf(!origin || !touchReady())("the agents screen's model sections", 
       expect(measured.status.join("\n")).toContain(wording("agents.label.registry_healthy"));
 
       // The box a create opens is centred and whole, its buttons inside the visible screen.
-      await page.locator("[data-tab-add]").tap();
+      await sectionAdd(page).tap();
 
       const box = await page.getByRole("dialog").boundingBox();
 

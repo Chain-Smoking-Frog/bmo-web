@@ -20,6 +20,9 @@ import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-c
 // what the console's stand-ins do not answer — a supervisor's settings, a machine's reading — through the page's own
 // routes.
 
+// The roles share the agents page with the other agent sections, so their add stands at their own section's head
+// (docs/web.md, 「System and organisation」).
+const ROLE_ADD = '[data-organization-section="roles"] [data-section-add]';
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "opened-with", password: "fixture-password-3376" };
 const RUN = Date.now().toString(36);
@@ -175,12 +178,12 @@ function heldAnswer(change: (body: unknown) => unknown): { armed: { on: boolean 
 // A new record's form opened from a settings tab and closed untouched while the list it read as it opened is held,
 // that read let land only once the form has closed, and what landed drawn in the tab, where the record the change
 // names shows the text `landed`.
-async function addClosedBeforeItsReadLands(page: Page, list: RegExp, change: (body: unknown) => unknown, field: Locator, landed: string): Promise<void> {
+async function addClosedBeforeItsReadLands(page: Page, add: string, list: RegExp, change: (body: unknown) => unknown, field: Locator, landed: string): Promise<void> {
   const held = heldAnswer(change);
 
   await page.context().route(list, held.handle);
   held.armed.on = true;
-  await page.locator("[data-tab-add]").click({ timeout: 30_000 });
+  await page.locator(add).click({ timeout: 30_000 });
   await field.waitFor({ timeout: 10_000 });
   await closesAtOnce(page, field);
   held.armed.on = false;
@@ -469,7 +472,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await visit(page, `/organization?company=platform&tab=roles`);
 
         // A new role's empty form, left as it opened.
-        await page.locator("[data-tab-add]").click({ timeout: 30_000 });
+        await page.locator(ROLE_ADD).click({ timeout: 30_000 });
         await name.waitFor({ timeout: 10_000 });
         await closesAtOnce(page, name);
 
@@ -575,7 +578,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       try {
         await visit(page, `/organization?company=platform&tab=roles`);
         await page.locator("#setting-role-worker").waitFor({ timeout: 20_000 });
-        await addClosedBeforeItsReadLands(page, /\/api\/roles$/, changed, name, skill);
+        await addClosedBeforeItsReadLands(page, ROLE_ADD, /\/api\/roles$/, changed, name, skill);
 
         await page.locator("#setting-role-worker").click({ timeout: 30_000 });
         await description.waitFor({ timeout: 10_000 });
@@ -669,7 +672,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       try {
         await visit(page, `/organization?company=platform&tab=repositories`);
         await page.locator("#setting-repository-repo-a").waitFor({ timeout: 20_000 });
-        await addClosedBeforeItsReadLands(page, /\/api\/repositories$/, changed, preamble, LANDED);
+        await addClosedBeforeItsReadLands(page, "[data-tab-add]", /\/api\/repositories$/, changed, preamble, LANDED);
 
         await page.locator("#setting-repository-repo-a").click({ timeout: 30_000 });
         await preamble.waitFor({ timeout: 10_000 });

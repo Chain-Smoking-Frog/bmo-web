@@ -21,13 +21,14 @@ const HEAD = { name: "person-tabs-head", password: "fixture-password-3364" };
 const SUBJECT = "person-tabs-subject";
 const RUN = Date.now().toString(36);
 
-const ADMINISTRATOR_TABS = ["settings.label.account", "people.label.organization", "settings.label.bmo", "supply.label.tab", "roster.label.activity"];
-const HEAD_TABS = ["settings.label.account", "people.label.organization", "settings.label.bmo"];
+const ADMINISTRATOR_TABS = ["settings.label.account", "people.label.organization", "settings.label.bmo", "settings.label.permissions", "supply.label.tab", "roster.label.activity"];
+const HEAD_TABS = ["settings.label.account", "people.label.organization", "settings.label.bmo", "settings.label.permissions"];
 // Each tab's key in the address, the first standing as none, and what it shows once open.
 const PANES: readonly { key: string | null; label: string; shows: string }[] = [
   { key: null, label: "settings.label.account", shows: "[data-person-account]" },
   { key: "organization", label: "people.label.organization", shows: "[data-roster-history]" },
   { key: "bmo", label: "settings.label.bmo", shows: "[data-person-bmo]" },
+  { key: "permissions", label: "settings.label.permissions", shows: "[data-permissions-table]" },
   { key: "activity", label: "roster.label.activity", shows: "[data-roster-runs], [data-person-activity] p" }
 ];
 
@@ -171,12 +172,12 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
       try {
         const page = await context.newPage();
 
-        // A link to the person's old permissions tab lands on the organisation's permissions tab with them open, and
-        // their sections stand there.
+        // A link to the person's permissions tab opens the people page at their permissions tab (docs/web.md, 「System and
+        // organisation」), and their sections stand there.
         await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}&pane=permissions`, { waitUntil: "load" });
-        await page.waitForURL((url) => url.searchParams.get("tab") === "permissions" && url.searchParams.get("user") === subject, { timeout: 20_000 });
+        await page.waitForURL((url) => url.searchParams.get("tab") === "people" && url.searchParams.get("pane") === "permissions" && url.searchParams.get("user") === subject, { timeout: 20_000 });
 
-        const table = page.locator(`[data-org-permission-person="${subject}"] [data-permissions-table]`);
+        const table = page.locator("[data-permissions-table]");
 
         await table.waitFor({ timeout: 20_000 });
 
@@ -195,7 +196,7 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
           expect((await held()) === stood).toBe(want === before);
         }
 
-        // The person on the people tab, their tabs standing without the sections, read in a window short enough that their
+        // The person on the people tab, their tabs standing with their permissions, read in a window short enough that their
         // account runs past the region.
         await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}`, { waitUntil: "load" });
         await landed(page, subject, null);
@@ -355,11 +356,10 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
       try {
         const page = await context.newPage();
 
-        // The person's old permissions tab leads the head to the organisation's permissions tab with the person open, whose
-        // sections a head sets within their own.
+        // The person's permissions tab opens for the head on the people page, whose sections a head sets within their own.
         await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}&pane=permissions`, { waitUntil: "load" });
-        await page.waitForURL((url) => url.searchParams.get("tab") === "permissions" && url.searchParams.get("user") === subject, { timeout: 20_000 });
-        await page.locator(`[data-org-permission-person="${subject}"] [data-permissions-table]`).waitFor({ timeout: 20_000 });
+        await page.waitForURL((url) => url.searchParams.get("tab") === "people" && url.searchParams.get("pane") === "permissions" && url.searchParams.get("user") === subject, { timeout: 20_000 });
+        await page.locator("[data-permissions-table]").waitFor({ timeout: 20_000 });
 
         // A tab the head may not open is taken off the address, and the person opens at the account tab with no activity tab.
         await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}&pane=activity`, { waitUntil: "load" });
