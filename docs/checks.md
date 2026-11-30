@@ -145,7 +145,11 @@ which stands.
   that is gone. Where it failed to start it does the same. Where the database cannot be dropped it says so and
   exits with a failure, keeping the directory too.
 
-The tests serve the rest of what they measure through the page's own routes. The files run one at a time,
+The tests serve the rest of what they measure through the page's own routes. A change runs the files that test
+what it changed, never every file under `tests/browser/`: the whole set is the batch deployment's to stand for, and
+a run of it holds one console for hours. Where its first files fail the same way, the run stops and that cause is
+found before the rest runs. The console stands on the development server, which holds several gigabytes, so one
+console serves every file of a change and is stopped once they are done. The files run one at a time,
 through the testbed, with the address the script printed:
 
 ```
