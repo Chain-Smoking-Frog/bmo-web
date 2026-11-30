@@ -108,6 +108,8 @@ which stands.
     any account in a sealed room, is refused 403 `private-room` as the receiver refuses it; and, on its event stream
     as it opens, three members online in a room no fixture account stands in: one of the fixture's company, one of it
     who turned their presence off, and one the script moves into a company of its own;
+  - in the receiver's stand-in, a room's leaders: none, no account and no unit, for every room it reads, and 404
+    `not-found` for any other, so the fixture administrators read every room as the deployment's;
   - in the receiver's stand-in, a room of system lines: a person's words, a row kept with the old notice mark under
     a sender the room does not answer as, the service's stop kept as a fixed line, and a session handed over naming a
     supervisor by its key;

@@ -61,9 +61,16 @@ beforeAll(async () => {
   // BMO.
   company = (await administer<{ id: number }>("/api/organization/units", "POST", { name: COMPANY_NAME, parent: null })).id;
   team = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `team-${RUN}`, parent: company })).id;
-  person = (await administer<{ user: string; name: string }[]>("/api/users", "GET")).find((one) => one.name === PERSON.name)!.user;
+  const users = await administer<{ user: string; name: string }[]>("/api/users", "GET");
+  const administrator = users.find((one) => one.name === ADMINISTRATOR.name)!.user;
+
+  person = users.find((one) => one.name === PERSON.name)!.user;
   await administer(`/api/organization/users/${encodeURIComponent(person)}/unit`, "PUT", { unit: team });
+  // A person's permission is set by a head of their unit, the administrator only where he heads it, so he heads the
+  // team for the one write alone.
+  await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(administrator)}`, "PUT");
   await administer(`/api/organization/users/${encodeURIComponent(person)}/agent-permission`, "PUT", { setting: "allow" });
+  await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(administrator)}`, "DELETE");
 
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);

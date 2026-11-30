@@ -2344,6 +2344,17 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       .map((one) => ({ ...one, ...privacyOf(one.id) }));
 
     if (path === "/rooms") return Response.json({ items: every, more: false });
+    // No account and no unit leads a room the stand-in reads, so the fixture administrators read each as the
+    // deployment's; a room the console reads no leaders of counts as led.
+    const led = /^\/rooms\/(-?\d+)\/leaders$/.exec(path);
+
+    if (led !== null) {
+      const id = Number(led[1]);
+
+      if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
+
+      return Response.json({ room: id, leaders: [], units: [] });
+    }
     // The rooms each account reads by its console memberships: the private room for its account alone, none for any
     // other, so the fixture administrators read the rooms on the listen list as the deployment's (docs/web.md,
     // 「Access」).
@@ -2986,9 +2997,30 @@ try {
 
   if (ownBmoPerson === undefined) throw new Error(`${OWN_BMO_PERSON} stands in no users list`);
 
+  // A person's permission is set by a head of their unit, the administrator only where he heads it, so he is made a
+  // head of it for the one write and the grant is taken back after it, leaving every other file the fixture it reads.
+  const ownBmoUnitAnswer = await service(`/users/${ownBmoPerson.user}/unit`);
+
+  if (!ownBmoUnitAnswer.ok) throw new Error(`${OWN_BMO_PERSON}'s unit was refused: ${ownBmoUnitAnswer.status} ${await ownBmoUnitAnswer.text()}`);
+
+  const ownBmoUnit = ((await ownBmoUnitAnswer.json()) as { unit: { id: number } }).unit.id;
+  const administratorUser = users.find((user) => user.name === ACCOUNTS[0]![0])!.user;
+  const unitRead = await service(`/units/${ownBmoUnit}`);
+
+  if (!unitRead.ok) throw new Error(`${OWN_BMO_PERSON}'s unit could not be read: ${unitRead.status} ${await unitRead.text()}`);
+
+  const headedBefore = ((await unitRead.json()) as { heads: (number | string)[] }).heads.some((head) => String(head) === administratorUser);
+  const headed = headedBefore ? null : await service(`/units/${ownBmoUnit}/heads/${administratorUser}`, { method: "PUT" });
+
+  if (headed !== null && !headed.ok) throw new Error(`the head grant for the BMO setting permission was refused: ${headed.status} ${await headed.text()}`);
+
   const allowed = await service(`/users/${ownBmoPerson.user}/agent-permission`, { method: "PUT", body: JSON.stringify({ setting: "allow" }) });
 
   if (!allowed.ok) throw new Error(`the BMO setting permission was refused: ${allowed.status} ${await allowed.text()}`);
+
+  const unheaded = headedBefore ? null : await service(`/units/${ownBmoUnit}/heads/${administratorUser}`, { method: "DELETE" });
+
+  if (unheaded !== null && !unheaded.ok) throw new Error(`the head grant could not be taken back: ${unheaded.status} ${await unheaded.text()}`);
 
   const named = await fetch(`http://127.0.0.1:${serverPort}/users/${ownBmoPerson.user}/agent`, {
     method: "PUT",
@@ -3183,16 +3215,13 @@ try {
   guideAdministrator = users.find((user) => user.name === "guide-admin")?.user ?? null;
 
   // The media room's reader and the sticker room's each have a sender of their own, linked as the administrator links
-  // one.
+  // one, naming himself.
   for (const [name, sender] of [["pictures", PICTURES_SENDER], ["stickers", STICKERS_SENDER]] as const) {
     const reader = users.find((user) => user.name === name);
 
     if (reader === undefined) throw new Error(`${name} stands in no users list`);
 
-    const linked = await fetch(`http://127.0.0.1:${serverPort}/users/${reader.user}/senders/${sender}`, {
-      method: "PUT",
-      headers: { authorization: `Bearer ${TOKEN}`, "owner-role": "administrator" }
-    });
+    const linked = await service(`/users/${reader.user}/senders/${sender}`, { method: "PUT" });
 
     if (!linked.ok) throw new Error(`the ${name} sender link was refused: ${linked.status} ${await linked.text()}`);
   }
