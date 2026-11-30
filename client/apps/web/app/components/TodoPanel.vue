@@ -787,7 +787,7 @@ const summary = computed(() => todoSummary(t, shownBoard.value));
 // sends the line past the next line a carry moves, through the same `saveOrder` a drop lands on. A running line
 // stands at the head of the queue whoever is carried where, so it holds no handle and no key lands on it; it keeps
 // its place in the count all the same, so a job starting or stopping at the head moves no other line's place and
-// draws no other handle again.
+// draws no other handle again; one starting lower down moves only the lines its line passes on its way up.
 const carriedPlaces = computed(
   () => new Map(queueRows.value.flatMap((one, place) => (canDrag(one, view.value, searched.value !== "") ? [[one.id, place] as const] : [])))
 );

@@ -7015,8 +7015,9 @@ Four bounds keep it from growing forever.
   before is not drawn again. It stands inside the moving list's item rather than being it, since the moving list
   draws again every part that is its own item; the item itself carries only the line's frame, the mark of a drag and
   the line's handle. The handle is handed the line's place in the queue, a running line at its head counted as it
-  stands there, so a job starting or stopping moves no other line's place, and a line that moves draws its handle
-  again and not its part. A re-read of the board keeps every item
+  stands there, so a job starting or stopping at the head moves no other line's place, a job starting lower down
+  moves only the lines its line passes on its way to the head, and a line that moves draws its handle again and not
+  its part. A re-read of the board keeps every item
   that came back as it was, and a line found by the same phrase keeps where it was found, so a re-read draws again
   only the lines that changed. The search box keeps what is typed in it to itself and hands the panel the phrase,
   so a keystroke draws the box and no line; the list is drawn again when the answer arrives. On a board of
