@@ -1405,12 +1405,18 @@ async function declarationsAnswer(path: string, request: Request): Promise<Respo
 
   const body = (await request.json()) as Partial<HeldDeclaration>;
   const held = DECLARATIONS[at]!;
+  const changed: HeldDeclaration = {
+    ...held,
+    provider: body.provider === undefined ? held.provider : body.provider,
+    model: body.model === undefined ? held.model : body.model,
+    effort: body.effort === undefined ? held.effort : body.effort,
+    enabled: body.enabled ?? held.enabled,
+    editable: body.editable ?? held.editable
+  };
 
-  for (const key of ["provider", "model", "effort", "enabled", "editable"] as const) {
-    if (key in body) (held as unknown as Record<string, unknown>)[key] = body[key];
-  }
+  DECLARATIONS[at] = changed;
 
-  return Response.json(held);
+  return Response.json(changed);
 }
 
 // The providers the agency's build carries, each declaring its two kinds on the chain as the agency does, and the few
