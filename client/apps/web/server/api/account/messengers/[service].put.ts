@@ -1,12 +1,21 @@
 import { wording } from "#shared/wording";
 
-import { setMessenger } from "../../../utils/account-service";
+import { AccountRefusal, setMessenger } from "../../../utils/account-service";
 import { callerOf } from "../../../utils/organization";
 
 import type { MessengerAccountView } from "../../../utils/account-service";
 
-// The signed-in person's messenger account on one chat service set: their own login, or the one signed in on their
-// node (docs/web.md, 「Settings」, the messengers section).
+// The account service's refusals of an account this screen says in its own words; any other passes as it came.
+const REFUSALS: Record<string, string> = {
+  "not-offered": "messengers.error.not_offered",
+  "unknown-service": "messengers.error.unknown_service",
+  "not-installed": "messengers.error.not_installed",
+  "not-your-node": "messengers.error.not_your_node",
+  "no-node": "messengers.error.no_node"
+};
+
+// The signed-in person's messenger account on one chat service set: their own login, or the one signed in on a node
+// they reach, named or their default (docs/web.md, 「Settings」, the messengers section).
 export default defineEventHandler(async (event): Promise<{ ok: true }> => {
   const signed = await signedInUser(event);
   const service = getRouterParam(event, "service") ?? "";
@@ -16,8 +25,16 @@ export default defineEventHandler(async (event): Promise<{ ok: true }> => {
   if (body?.mode !== "own" && body?.mode !== "node") throw fail(400, wording("messengers.error.bad_mode"));
 
   const handle = typeof body.handle === "string" && body.handle.trim() !== "" ? body.handle.trim() : undefined;
+  const node = body.mode === "node" && typeof body.node === "string" && body.node.trim() !== "" ? body.node.trim() : undefined;
 
-  await setMessenger(signed.id, service, { mode: body.mode, handle }, callerOf(signed));
+  try {
+    await setMessenger(signed.id, service, { mode: body.mode, handle, node }, callerOf(signed));
+  } catch (error) {
+    const line = error instanceof AccountRefusal ? REFUSALS[error.code] : undefined;
+
+    if (line !== undefined && error instanceof AccountRefusal) throw fail(error.status, wording(line, { service }));
+    throw error;
+  }
 
   return { ok: true };
 });

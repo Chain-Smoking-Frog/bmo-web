@@ -79,6 +79,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["room-past", "fixture-password-2943"],
   ["system-lines", "fixture-password-4127"],
   ["pictures", "fixture-password-2262"],
+  ["messenger-nodes", "fixture-password-4010"],
   ["stickers", "fixture-password-3303"],
   ["skeleton259", "fixture-password-259"],
   ["stepper", "fixture-password-2206"],
@@ -3420,6 +3421,22 @@ try {
 
     if (!linked.ok) throw new Error(`the ${name} sender link was refused: ${linked.status} ${await linked.text()}`);
   }
+
+  // The messengers section's reader of nodes stands on a node of their own and is designated onto a second, their
+  // default, as an administrator's binding and a designation leave them (docs/accounts.md, 「Invitations and a
+  // person's machine」); no hub is asked of them.
+  const nodesReader = users.find((user) => user.name === "messenger-nodes");
+
+  if (nodesReader === undefined) throw new Error("messenger-nodes stands in no users list");
+
+  const nodesDb = new SQL(connectionOf(databaseUrl) as SQL.Options);
+
+  await nodesDb.unsafe(
+    `INSERT INTO "user_nodes" ("user_id", "agent", "bound", "is_default", "bound_at")
+     VALUES ($1::bigint, 'node-own', true, false, 1), ($1::bigint, 'node-shared', false, true, 2)`,
+    [nodesReader.user]
+  );
+  await nodesDb.close();
 
   // The system mail set to the stand-in's server, and each account security member's email kept and verified through
   // the link it was mailed.

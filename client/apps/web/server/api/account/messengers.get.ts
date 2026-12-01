@@ -1,14 +1,14 @@
 import { messengersOf } from "../../utils/account-service";
 import { callerOf } from "../../utils/organization";
 
-import type { MessengerView } from "../../utils/account-service";
+import type { MessengersView } from "../../utils/account-service";
 
-// The signed-in person's messenger accounts, each chat service with whether their organisation lets them use it
-// (docs/web.md, 「Settings」, the messengers section).
-export default defineEventHandler(async (event): Promise<{ items: MessengerView[] }> => {
+// The signed-in person's messenger accounts, each chat service with whether their organisation lets them use it, and
+// the nodes an account read through a node may connect from (docs/web.md, 「Settings」, the messengers section).
+export default defineEventHandler(async (event): Promise<MessengersView> => {
   const signed = await signedInUser(event);
 
-  if (signed.id === null) return { items: [] };
+  if (signed.id === null) return { items: [], nodes: [] };
 
-  return { items: await messengersOf(signed.id, callerOf(signed)) };
+  return messengersOf(signed.id, callerOf(signed));
 });

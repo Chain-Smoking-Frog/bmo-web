@@ -2371,7 +2371,7 @@
         "type": "object"
       },
       "MessengerAccount": {
-        "description": "A person's messenger account on one chat service: how they use it, and the handle of their own login where the\nservice shows one.",
+        "description": "A person's messenger account on one chat service: how they use it, the handle of their own login where the\nservice shows one, and, for an account read through a node, the node it connects from.",
         "properties": {
           "handle": {
             "type": [
@@ -2381,6 +2381,12 @@
           },
           "mode": {
             "$ref": "#/components/schemas/MessengerMode"
+          },
+          "node": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2389,12 +2395,28 @@
         "type": "object"
       },
       "MessengerMode": {
-        "description": "How a person uses a chat service (docs/accounts.md, 「A person's messenger accounts」): `own`, their own login on\nit, or `node`, the account already signed in on their own node.",
+        "description": "How a person uses a chat service (docs/accounts.md, 「A person's messenger accounts」): `own`, their own login on\nit, or `node`, the account already signed in on one of their nodes.",
         "enum": [
           "own",
           "node"
         ],
         "type": "string"
+      },
+      "MessengerNode": {
+        "description": "A node a person reaches, which an account read through a node may connect from, and whether it is their default.",
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "node": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "node",
+          "default"
+        ],
+        "type": "object"
       },
       "MessengerRegistration": {
         "description": "The app registration a chat service needs before a person's account reads on it, as the service declares it: where\nit is made and the values it gives, which the person keeps in their secrets.",
@@ -2432,17 +2454,25 @@
         "type": "object"
       },
       "Messengers": {
-        "description": "Every chat service the receiver lists, as a person reads them.",
+        "description": "Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from.",
         "properties": {
           "items": {
             "items": {
               "$ref": "#/components/schemas/Messenger"
             },
             "type": "array"
+          },
+          "nodes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MessengerNode"
+            },
+            "type": "array"
           }
         },
         "required": [
-          "items"
+          "items",
+          "nodes"
         ],
         "type": "object"
       },

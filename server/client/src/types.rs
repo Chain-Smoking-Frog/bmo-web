@@ -1295,7 +1295,7 @@ pub struct Session {
 pub struct Empty {}
 
 /// How a person uses a chat service (docs/accounts.md, 「A person's messenger accounts」): `own`, their own login on
-/// it, or `node`, the account already signed in on their own node.
+/// it, or `node`, the account already signed in on one of their nodes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum MessengerMode {
@@ -1303,14 +1303,24 @@ pub enum MessengerMode {
   Node,
 }
 
-/// A person's messenger account on one chat service: how they use it, and the handle of their own login where the
-/// service shows one.
+/// A person's messenger account on one chat service: how they use it, the handle of their own login where the
+/// service shows one, and, for an account read through a node, the node it connects from.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct MessengerAccount {
   pub mode: MessengerMode,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub handle: Option<String>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub node: Option<String>,
+}
+
+/// A node a person reaches, which an account read through a node may connect from, and whether it is their default.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct MessengerNode {
+  pub node: String,
+  pub default: bool,
 }
 
 /// The app registration a chat service needs before a person's account reads on it, as the service declares it: where
@@ -1345,10 +1355,12 @@ pub struct Messenger {
   pub registration: Option<MessengerRegistration>,
 }
 
-/// Every chat service the receiver lists, as a person reads them.
+/// Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Messengers {
   pub items: Vec<Messenger>,
+  #[serde(default)]
+  pub nodes: Vec<MessengerNode>,
 }
 
 /// The account a person set on a chat service.

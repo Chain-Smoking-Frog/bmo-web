@@ -1057,6 +1057,26 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
 
   assert_eq!((status, &refused["code"]), (StatusCode::FORBIDDEN, &json!("not-offered")), "{refused}");
 
+  // An account read through a node needs a node the person reaches, and takes their own where it names none.
+  let (status, refused) = asked(
+    &tree.app,
+    Method::PUT,
+    &format!("{path}/teams"),
+    Some(json!({ "mode": "node" })),
+    person,
+  )
+  .await;
+
+  assert_eq!((status, &refused["code"]), (StatusCode::CONFLICT, &json!("no-node")), "{refused}");
+
+  tree
+    ._scratch
+    .run(
+      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "bound_at") VALUES ($1::bigint, 'pc-a', true, 1)"#,
+      vec![i64::from(person.0).into()],
+    )
+    .await;
+
   let (status, said) = asked(
     &tree.app,
     Method::PUT,
@@ -1067,6 +1087,7 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
   .await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["account"], json!({ "mode": "node", "node": "pc-a" }));
 
   let (_, listed) = asked(&tree.app, Method::GET, &path, None, person).await;
 
@@ -1077,9 +1098,10 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
         "service": "telegram", "offered": false, "account": null,
         "registration": { "url": "https://my.telegram.org", "fields": ["api_id", "api_hash"] },
       },
-      { "service": "teams", "offered": true, "account": { "mode": "node" } },
+      { "service": "teams", "offered": true, "account": { "mode": "node", "node": "pc-a" } },
     ])
   );
+  assert_eq!(listed["nodes"], json!([{ "node": "pc-a", "default": false }]));
 
   // Nobody else reads or sets them: neither a person of another company, nor the platform administrator while
   // the person's company made him no head of its own unit.
@@ -1108,16 +1130,14 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
 }
 
 // A node the probe finds without the service's app is refused, naming what to install; one that holds it is set.
-struct Holds(bool);
+// Each node it was asked of is kept, in order.
+struct Holds(bool, std::sync::Arc<std::sync::Mutex<Vec<String>>>);
 
 #[async_trait::async_trait]
 impl bmo_web_server::node_probe::NodeProbe for Holds {
-  async fn holds(
-    &self,
-    _node: &str,
-    _account: i32,
-    _probe: &bmo_web_client::ChatNodeProbe,
-  ) -> Option<bool> {
+  async fn holds(&self, node: &str, _account: i32, _probe: &bmo_web_client::ChatNodeProbe) -> Option<bool> {
+    self.1.lock().unwrap().push(node.to_owned());
+
     Some(self.0)
   }
 }
@@ -1232,12 +1252,87 @@ async fn an_account_read_through_the_node_asks_that_the_node_holds_the_service_s
     (false, StatusCode::CONFLICT, json!("not-installed")),
     (true, StatusCode::OK, Value::Null),
   ] {
-    let app =
-      in_force(scratch.service.clone().probing_nodes(std::sync::Arc::new(Holds(held))), TOKEN.into())
-        .await
-        .unwrap();
+    let probed = std::sync::Arc::default();
+    let app = in_force(
+      scratch.service.clone().probing_nodes(std::sync::Arc::new(Holds(held, probed))),
+      TOKEN.into(),
+    )
+    .await
+    .unwrap();
     let (answered, said) = asked(&app, Method::PUT, &path, Some(json!({ "mode": "node" })), person).await;
 
     assert_eq!((answered, said.get("code").cloned().unwrap_or(Value::Null)), (status, code), "{said}");
   }
+}
+
+// An account read through a node connects from the node it names among those the person reaches, their default
+// where it names none, and the probe asks that node (docs/accounts.md, 「A person's messenger accounts」).
+#[tokio::test]
+async fn an_account_read_through_a_node_connects_from_a_node_its_person_reaches_and_their_default_by_itself()
+ {
+  let tree = tree().await;
+  let person = tree.person;
+  let scratch = &tree._scratch;
+
+  *scratch.rooms.chat_services.lock().unwrap() = vec![bmo_web_server::receiver::ChatService {
+    key: "teams".to_owned(),
+    registration: None,
+    node_probe: Some(bmo_web_client::ChatNodeProbe {
+      powershell: Some("exit 0".to_owned()),
+      linux: None,
+      missing: "Microsoft Edge".to_owned(),
+    }),
+  }];
+  scratch
+    .run(
+      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "is_default", "bound_at")
+         VALUES ($1::bigint, 'pc-a', true, false, 1), ($1::bigint, 'pc-b', false, true, 2)"#,
+      vec![i64::from(person.0).into()],
+    )
+    .await;
+
+  let probed = std::sync::Arc::default();
+  let app = in_force(
+    scratch
+      .service
+      .clone()
+      .probing_nodes(std::sync::Arc::new(Holds(true, std::sync::Arc::clone(&probed)))),
+    TOKEN.into(),
+  )
+  .await
+  .unwrap();
+  let path = format!("/users/{}/messengers", person.0);
+  let set = |node: Value| json!({ "mode": "node", "node": node });
+
+  let (status, listed) = asked(&app, Method::GET, &path, None, person).await;
+
+  assert_eq!(status, StatusCode::OK, "{listed}");
+  assert_eq!(
+    listed["nodes"],
+    json!([{ "node": "pc-a", "default": false }, { "node": "pc-b", "default": true }])
+  );
+
+  let (status, said) =
+    asked(&app, Method::PUT, &format!("{path}/teams"), Some(set(Value::Null)), person).await;
+
+  assert_eq!((status, &said["account"]["node"]), (StatusCode::OK, &json!("pc-b")), "{said}");
+
+  let (status, said) =
+    asked(&app, Method::PUT, &format!("{path}/teams"), Some(set(json!("pc-a"))), person).await;
+
+  assert_eq!((status, &said["account"]["node"]), (StatusCode::OK, &json!("pc-a")), "{said}");
+
+  let (status, refused) =
+    asked(&app, Method::PUT, &format!("{path}/teams"), Some(set(json!("pc-z"))), person).await;
+
+  assert_eq!((status, &refused["code"]), (StatusCode::CONFLICT, &json!("not-your-node")), "{refused}");
+  assert_eq!(
+    *probed.lock().unwrap(),
+    ["pc-b", "pc-a"],
+    "the probe asks the node the account connects from"
+  );
+
+  let (_, listed) = asked(&app, Method::GET, &path, None, person).await;
+
+  assert_eq!(listed["items"][0]["account"], json!({ "mode": "node", "node": "pc-a" }));
 }

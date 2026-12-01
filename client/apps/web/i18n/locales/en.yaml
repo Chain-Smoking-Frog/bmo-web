@@ -5394,10 +5394,13 @@ messengers:
     mode_own: "My own sign-in"
     mode_node: "The account signed in on my PC"
     handle: "Account name (optional)"
+    node: "Node to connect {service} from"
+    node_default: "{node} (default)"
   message:
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."
     intro: "Choose the messenger account you use on each chat service. You can set one only on a service your organization allows."
     node_needs: "This messenger must be installed and signed in on your PC."
+    no_node: "You have no node to connect from. An account signed in on a PC needs a node of yours."
   action:
     save: "Save"
     clear: "Remove"
@@ -5409,3 +5412,8 @@ messengers:
     save_failed: "Couldn't save the messenger account."
     no_user: "Only a signed-in user can set messenger accounts."
     bad_mode: "The account must be your own sign-in or the one on your PC."
+    not_offered: "Your organisation doesn't let you use {service}. A head of your unit can allow it in the chat services setting."
+    unknown_service: "{service} isn't among the chat services on offer."
+    not_installed: "The chosen node doesn't have the app {service} needs. Install it, then save again."
+    not_your_node: "The chosen node isn't one you can use. Choose one from the list."
+    no_node: "You have no node to connect from. An account signed in on a PC needs a node of yours."

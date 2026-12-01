@@ -5420,10 +5420,13 @@ messengers:
     mode_own: "我自己的登录"
     mode_node: "我电脑上已登录的账号"
     handle: "账号名称（可选）"
+    node: "{service} 连接所用的节点"
+    node_default: "{node}（默认）"
   message:
     registration: "{service} 需要先注册应用才能读取消息。请在 {url} 创建应用，并把得到的 {fields} 保存到设置中的密钥里。"
     intro: "为每个聊天服务选择你使用的通讯账号。只能在组织允许的服务上设置。"
     node_needs: "你的电脑上必须已安装并登录这个通讯软件。"
+    no_node: "没有可连接的节点。要使用电脑上已登录的账号，需要你自己的节点。"
   action:
     save: "保存"
     clear: "删除"
@@ -5435,3 +5438,8 @@ messengers:
     save_failed: "无法保存通讯账号。"
     no_user: "只有已登录的用户才能设置通讯账号。"
     bad_mode: "账号必须是你自己的登录或电脑上的账号。"
+    not_offered: "你的组织不允许使用 {service}。部门负责人可以在聊天服务设置中允许。"
+    unknown_service: "{service} 不在可用的聊天服务列表中。"
+    not_installed: "所选节点没有安装 {service} 所需的应用。请安装后再保存。"
+    not_your_node: "所选节点不是你可以使用的节点。请从列表中重新选择。"
+    no_node: "没有可连接的节点。要使用电脑上已登录的账号，需要你自己的节点。"

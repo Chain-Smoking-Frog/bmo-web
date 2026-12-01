@@ -1633,12 +1633,14 @@ export { answered as accountAnswered, clientOf as accountClientOf, refusalOf as 
  * receiver lists, whether their organisation lets them use it, and the account they set there. */
 export type MessengerView = Wire["Messenger"];
 export type MessengerAccountView = Wire["MessengerAccount"];
+export type MessengersView = Wire["Messengers"];
 
-/** Every chat service a person reads, with what their organisation lets them use and the account they set. */
-export async function messengersOf(user: UserId | number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<MessengerView[]> {
+/** Every chat service a person reads, with what their organisation lets them use and the account they set, and the
+ * nodes an account of theirs read through a node may connect from. */
+export async function messengersOf(user: UserId | number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<MessengersView> {
   const reply = await sent(options, clientOf(options).GET("/users/{user}/messengers", { params: { path: { user: userPath(user) }, header: profileHeaders(caller) } }));
 
-  return answered(reply).items;
+  return answered(reply);
 }
 
 /** A person's messenger account on a chat service set; refused `not-offered` where their organisation does not let

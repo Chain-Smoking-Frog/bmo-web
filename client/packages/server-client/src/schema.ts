@@ -3000,19 +3000,25 @@ export interface components {
             service: string;
         };
         /**
-         * @description A person's messenger account on one chat service: how they use it, and the handle of their own login where the
-         *     service shows one.
+         * @description A person's messenger account on one chat service: how they use it, the handle of their own login where the
+         *     service shows one, and, for an account read through a node, the node it connects from.
          */
         MessengerAccount: {
             handle?: string | null;
             mode: components["schemas"]["MessengerMode"];
+            node?: string | null;
         };
         /**
          * @description How a person uses a chat service (docs/accounts.md, 「A person's messenger accounts」): `own`, their own login on
-         *     it, or `node`, the account already signed in on their own node.
+         *     it, or `node`, the account already signed in on one of their nodes.
          * @enum {string}
          */
         MessengerMode: "own" | "node";
+        /** @description A node a person reaches, which an account read through a node may connect from, and whether it is their default. */
+        MessengerNode: {
+            default: boolean;
+            node: string;
+        };
         /**
          * @description The app registration a chat service needs before a person's account reads on it, as the service declares it: where
          *     it is made and the values it gives, which the person keeps in their secrets.
@@ -3026,9 +3032,11 @@ export interface components {
             account: components["schemas"]["MessengerAccount"];
             service: string;
         };
-        /** @description Every chat service the receiver lists, as a person reads them. */
+        /** @description Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from. */
         Messengers: {
             items: components["schemas"]["Messenger"][];
+            /** @default [] */
+            nodes: components["schemas"]["MessengerNode"][];
         };
         /** @description Where the account model stands, and why it is not in force where it is not. */
         ModelState: {

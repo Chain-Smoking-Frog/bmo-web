@@ -1,7 +1,7 @@
 //! A person's messenger accounts (docs/accounts.md, 「A person's messenger accounts」): the chat services an
 //! organisation lets its people use, on the delegation chain as `chat.services`, and, for each service a person
-//! is let use, the messenger account they use there, their own login or the one already signed in on their own
-//! node, kept at their own link of the service's `chat.<service>.account`. The service judges an account's value
+//! is let use, the messenger account they use there, their own login or the one already signed in on a node they
+//! reach, kept at their own link of the service's `chat.<service>.account`. The service judges an account's value
 //! before the chain keeps it, so no account stands for a service the person is not let use.
 
 use axum::Json;
@@ -11,7 +11,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::routing::get;
 use bmo_web_client::{
   ChainKind, ChainLevel, ChainMode, ChainPersonWriter, ChainShape, Messenger, MessengerAccount as Account,
-  MessengerSet, Messengers,
+  MessengerNode, MessengerSet, Messengers,
 };
 use serde_json::{Value, json};
 
@@ -123,14 +123,15 @@ pub async fn messengers(service: &Service, user: i32) -> Result<Vec<Messenger>, 
 }
 
 /// A person's account on a chat service set, refused `not-offered` where the chain does not let them use it and
-/// `unknown-service` for a service the receiver does not list.
+/// `unknown-service` for a service the receiver does not list; the account as kept, an account read through a node
+/// naming the node taken, or none where it was taken away.
 pub async fn set(
   service: &Service,
   user: i32,
   chat: &str,
   account: Option<&Account>,
   by: i32,
-) -> Result<(), Refusal> {
+) -> Result<Option<Account>, Refusal> {
   let services = declared(service).await?;
 
   if !services.iter().any(|one| one.key == chat) {
@@ -146,25 +147,17 @@ pub async fn set(
     );
   }
 
-  // An account read through the person's node asks that the node holds the service's app (its declared probe); a
-  // node that answers that it does not is refused, saying what to install, and one that cannot be asked is not.
-  if let Some(account) = account
-    && account.mode == bmo_web_client::MessengerMode::Node
-    && let Some(probe) = services.iter().find(|one| one.key == chat).and_then(|one| one.node_probe.clone())
-  {
-    let node = crate::invites::node_of(&service.db, service.nodes.as_deref(), user).await?.agent;
+  // An account read through a node names one the person reaches, their default where it names none, and asks that
+  // node holds the service's app (its declared probe): a node that answers that it does not is refused, saying what
+  // to install, and one that cannot be asked is not.
+  let account = match account {
+    Some(account) if account.mode == bmo_web_client::MessengerMode::Node => {
+      let node = connecting(&reached(service, user).await?, account.node.as_deref())?;
 
-    match node {
-      None => {
-        return Err(
-          Refusal::new(
-            StatusCode::CONFLICT,
-            "the person has no node of their own to read the account through",
-          )
-          .coded("no-node"),
-        );
-      }
-      Some(node) if service.node_probe.holds(&node, user, &probe).await == Some(false) => {
+      if let Some(probe) =
+        services.iter().find(|one| one.key == chat).and_then(|one| one.node_probe.clone())
+        && service.node_probe.holds(&node, user, &probe).await == Some(false)
+      {
         return Err(
           Refusal::new(
             StatusCode::CONFLICT,
@@ -176,14 +169,66 @@ pub async fn set(
           .coded("not-installed"),
         );
       }
-      Some(_) => {}
-    }
-  }
 
-  let value = account.map(|account| json!(account));
+      Some(Account {
+        node: Some(node),
+        ..account.clone()
+      })
+    }
+    Some(account) => Some(Account {
+      node: None,
+      ..account.clone()
+    }),
+    None => None,
+  };
+
+  let value = account.as_ref().map(|account| json!(account));
   let kind = crate::chain::kind(&service.db, &account_key(chat)).await?;
 
-  crate::chain::put_value(&service.db, &kind, Link::Person(user), value.as_ref(), Some(by)).await
+  crate::chain::put_value(&service.db, &kind, Link::Person(user), value.as_ref(), Some(by)).await?;
+
+  Ok(account)
+}
+
+/// The nodes a person reaches, which an account of theirs read through a node may connect from: their own node, then
+/// each node designated to them, each with whether it is their default.
+async fn reached(service: &Service, user: i32) -> Result<Vec<MessengerNode>, Refusal> {
+  let standing = crate::invites::node_of(&service.db, None, user).await?;
+  let own = standing.agent.map(|node| MessengerNode {
+    node,
+    default: standing.default,
+  });
+  let designated = standing.designations.into_iter().map(|one| MessengerNode {
+    node: one.agent,
+    default: one.default,
+  });
+
+  Ok(own.into_iter().chain(designated).collect())
+}
+
+/// The node an account read through a node connects from: the one it names, which the person must reach, else their
+/// default, else the first they reach; refused `not-your-node` for a node they do not reach and `no-node` where they
+/// reach none.
+fn connecting(nodes: &[MessengerNode], named: Option<&str>) -> Result<String, Refusal> {
+  if let Some(named) = named.map(str::trim).filter(|named| !named.is_empty()) {
+    return match nodes.iter().find(|one| one.node == named) {
+      Some(one) => Ok(one.node.clone()),
+      None => Err(
+        Refusal::new(StatusCode::CONFLICT, format!("the node {named} is none the person reaches"))
+          .coded("not-your-node"),
+      ),
+    };
+  }
+
+  nodes
+    .iter()
+    .find(|one| one.default)
+    .or_else(|| nodes.first())
+    .map(|one| one.node.clone())
+    .ok_or_else(|| {
+      Refusal::new(StatusCode::CONFLICT, "the person reaches no node to read the account through")
+        .coded("no-node")
+    })
 }
 
 // The person a call reads or writes the messenger accounts of: the reader themself, and the platform
@@ -221,6 +266,7 @@ async fn list_route(
 
   Ok(Json(Messengers {
     items: messengers(&service, user).await?,
+    nodes: reached(&service, user).await?,
   }))
 }
 
@@ -232,7 +278,7 @@ async fn put_route(
 ) -> Answer<MessengerSet> {
   let (user, by) = whose(&service, &headers, &user).await?;
 
-  set(&service, user, &chat, Some(&account), by).await?;
+  let account = set(&service, user, &chat, Some(&account), by).await?.unwrap_or(account);
 
   Ok(Json(MessengerSet {
     service: chat,

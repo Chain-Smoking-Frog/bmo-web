@@ -1178,7 +1178,7 @@ section states what each does.
   chat service stands for everyone, so nothing changes for anyone until a value is set.
 - **A person sets, for each chat service they may use, the messenger account they use there:** `own`, their own
   login on the service, with `handle` naming it where the service shows one, or `node`, the account already signed
-  in on their own node, as Teams is used today. It is kept at their own link of `chat.<service>.account`, which this
+  in on one of their nodes, as Teams is used today, with `node` naming the node it connects from. It is kept at their own link of `chat.<service>.account`, which this
   service judges and writes alone: an account for a service the chain does not let the person use is refused
   `not-offered`, naming who lets it, and one for a service the receiver does not list `unknown-service`.
 - **A person's messenger accounts are their own:** the person reads and sets them, and the platform administrator
@@ -1187,12 +1187,18 @@ section states what each does.
   service the receiver lists is answered with whether the person may use it and the account they set there, each
   kind declared afresh as it is read, so a service the receiver comes to list stands at once. A service the receiver lists with an app registration, `registration` with its `url` and
   the `fields` it gives, is answered with it, so the screen says what the person must do before their account reads.
-- **An account read through the person's node asks that the node holds the service's app.** A chat service that
-  reads an account through a node declares its probe, `nodeProbe` (bmo-chat's `docs/contract.md`); setting `node` on
-  it asks the node service to run that probe on the person's own node, as a caller of its runs (`[node_service]`,
-  the node service's `docs/api.md`, 「Runs」). A node whose probe ends 1, saying it does not hold it, is refused 409
-  `not-installed`, naming what to install; a person with no node of their own is refused 409 `no-node`; and where no
-  node service is named, or it cannot be asked, nothing is refused for it.
+- **An account read through a node names the node, which is one of the person's own.** The nodes a person reaches
+  are their own node and each node designated to them (「Invitations and a person's machine」); the list of their messenger accounts answers them
+  as `nodes`, each `node` and whether it is their `default`. Setting `node` names one of them in `node`, and changes
+  it the same way; one that names none takes their default node, else their own, else the first designated, and the
+  account is kept naming the node taken. A node the person does not reach is refused 409 `not-your-node`, and a
+  person who reaches none is refused 409 `no-node`.
+- **An account read through a node asks that the node holds the service's app.** A chat service that reads an
+  account through a node declares its probe, `nodeProbe` (bmo-chat's `docs/contract.md`); setting `node` on it asks
+  the node service to run that probe on the node the account names, as a caller of its runs (`[node_service]`, the
+  node service's `docs/api.md`, 「Runs」). A node whose probe ends 1, saying it does not hold it, is refused 409
+  `not-installed`, naming what to install; and where no node service is named, or it cannot be asked, nothing is
+  refused for it.
 
 ### Phones
 

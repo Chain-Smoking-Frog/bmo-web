@@ -8124,7 +8124,8 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
     messenger accounts」): each chat service the receiver lists stands as a row, one their organisation does not let
     them use marked so and taking nothing; on one it does, a choice of 정하지 않음, 내 로그인, with the account's name
-    beside it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC, then 저장,
+    beside it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC and offers 연결할 노드,
+    a choice of the nodes the reader reaches with their 기본 노드 marked (기본값) and taken until they choose, then 저장,
     and 지우기 where an account stands. A service that declares an app registration says under the choice that the registration comes
     first, where it is made and which values it gives, to be kept in the reader's secrets.
   - **Every section is the reader's own.** The settings hold no door to 시스템 및 조직: a reader's BMO and their agents,
