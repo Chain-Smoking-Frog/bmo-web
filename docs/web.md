@@ -412,6 +412,17 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **A relayed answer whose unit sets no policy may be framed by the console alone.** It carries
   `frame-ancestors 'self'` in place of `'none'`, since a bundle's screen frames what its unit serves — a
   document's preview, a hosted page — and no other site may.
+- **A room's page asked embedded may be framed by the console alone.** `/rooms/{room}?embed=1` carries
+  `frame-ancestors 'self'` in place of `'none'`, so a bundle's screen shows a room beside its own (「A room
+  embedded」); every other page, the same page asked plainly among them, stays `'none'`.
+
+### A room embedded
+
+- **A room's page asked with `embed=1` is drawn bare,** for a bundle's screen to frame beside its own: the
+  conversation, its bars and its input as the room's page draws them, with no sidebar, no TODO panel, no question
+  bar and no title bar actions of the shell. Who may read the room is judged as for the page asked plainly.
+- **What it leads elsewhere opens in the console's own window.** A press on a link to another console page inside
+  the embedded room opens that page in the window the bundle's screen stands in, never inside the frame.
 
 **Once the multi-user model is in force, the sign-in is the account service's**
 (`docs/accounts.md`).

@@ -1,4 +1,6 @@
-import { removeResponseHeader, setResponseHeaders } from "h3";
+import { getRequestURL, removeResponseHeader, setResponseHeader, setResponseHeaders } from "h3";
+
+import { embeddedRoomPage } from "../../app/domain/room-embed";
 
 import type { H3Event } from "h3";
 
@@ -13,10 +15,29 @@ export const CONSOLE_HEADERS = {
   "content-security-policy": "frame-ancestors 'none'"
 } as const;
 
+/** The framing an embedded room's page carries, which the console alone may frame (docs/web.md, 「Access」). */
+export const EMBEDDED_ROOM_FRAMING = "frame-ancestors 'self'";
+
+/** Whether a request asks a room's page embedded (docs/web.md, 「A room embedded」), its path read under the
+ * console's base path. */
+export function embeddedRoom(url: URL, base: string): boolean {
+  const root = base.replace(/\/+$/, "");
+  const path = root !== "" && url.pathname.startsWith(`${root}/`) ? url.pathname.slice(root.length) : url.pathname;
+
+  return embeddedRoomPage(path, url.searchParams.getAll("embed"));
+}
+
+// The console's base path, as the server's settings name it; the root where none is read, as in a test of the hook.
+function consoleBase(): string {
+  return typeof useRuntimeConfig === "function" ? useRuntimeConfig().app.baseURL : "/";
+}
+
 /** Sets the console's lines on an answer as its request arrives, so a line the route sets after — a relayed unit's
- * own — stands in place of the console's. */
+ * own — stands in place of the console's; an embedded room's page may be framed by the console. */
 export function standConsoleHeaders(event: H3Event): void {
   setResponseHeaders(event, CONSOLE_HEADERS);
+
+  if (embeddedRoom(getRequestURL(event), consoleBase())) setResponseHeader(event, "content-security-policy", EMBEDDED_ROOM_FRAMING);
 }
 
 /** Takes off the name of the framework that drew an answer, which the page renderer sets as it draws. */

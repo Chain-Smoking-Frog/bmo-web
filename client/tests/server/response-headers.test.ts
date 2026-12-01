@@ -12,7 +12,7 @@ const globals: Record<string, unknown> = globalThis;
 globalsRestoredAfter(["defineNitroPlugin"]);
 globals.defineNitroPlugin = (plugin: unknown) => plugin;
 
-const { CONSOLE_HEADERS, dropPoweredBy, standConsoleHeaders, standResponseHeaders } = await import("../../apps/web/server/plugins/response-headers");
+const { CONSOLE_HEADERS, EMBEDDED_ROOM_FRAMING, embeddedRoom, dropPoweredBy, standConsoleHeaders, standResponseHeaders } = await import("../../apps/web/server/plugins/response-headers");
 
 const router = createRouter()
   .get(
@@ -39,6 +39,22 @@ describe("the console's answers", () => {
     expect(page.headers.get("x-content-type-options")).toBe("nosniff");
     expect(page.headers.get("referrer-policy")).toBe("same-origin");
     expect(page.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
+  });
+
+  test("let the console alone frame a room's page asked embedded, and no other page", async () => {
+    // A path nothing answers still carries the console's lines, so the framing is read off the request alone.
+    expect((await ask("/rooms/42?embed=1")).headers.get("content-security-policy")).toBe(EMBEDDED_ROOM_FRAMING);
+    expect(EMBEDDED_ROOM_FRAMING).toBe("frame-ancestors 'self'");
+
+    for (const plain of ["/rooms/42", "/rooms/42?embed=0", "/rooms?embed=1", "/rooms/42/files?embed=1", "/people?embed=1"]) {
+      expect((await ask(plain)).headers.get("content-security-policy"), plain).toBe("frame-ancestors 'none'");
+    }
+  });
+
+  test("read a room's page under the console's base path", () => {
+    expect(embeddedRoom(new URL("http://localhost/bmo/rooms/42?embed=1"), "/bmo/")).toBe(true);
+    expect(embeddedRoom(new URL("http://localhost/rooms/42?embed=1"), "/bmo/")).toBe(true);
+    expect(embeddedRoom(new URL("http://localhost/bmo/agents/rooms?embed=1"), "/bmo/")).toBe(false);
   });
 
   test("never say which framework drew them", async () => {
