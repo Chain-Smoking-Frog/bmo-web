@@ -22,15 +22,14 @@ const DEPLOY_LOG_FILE = "deployed.log";
 // two deploys.
 const EXPAND_DIR = "deploy-expand";
 
-// A deploy root's folder name under the folder `DEPLOY_ROOTS_UNDER` names: a unit's own, `bmo-` and its name.
-const UNIT_ROOT = /^bmo-[a-z0-9-]+$/;
-
-// The deploy roots standing in a folder: each `bmo-` folder holding a deployment's record, running or finished, so a
-// unit installed after the setting was written shows as well. None where the folder cannot be read.
+// The deploy roots standing in a folder: each folder of it holding a deployment's record, running or finished, so a
+// unit installed after the setting was written shows as well. The record is what makes a folder a deploy root, the
+// testbed writing it under the root it deploys to and nowhere else, so no folder name is asked. None where the folder
+// cannot be read.
 function rootsUnder(folder: string): string[] {
   try {
     return readdirSync(folder, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && UNIT_ROOT.test(entry.name))
+      .filter((entry) => entry.isDirectory())
       .map((entry) => join(folder, entry.name))
       .filter((root) => existsSync(join(root, RECORD_FILE)) || existsSync(join(root, DEPLOYED_FILE)))
       .sort();
