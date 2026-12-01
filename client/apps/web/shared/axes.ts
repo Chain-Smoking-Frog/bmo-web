@@ -290,10 +290,6 @@ export interface CheckoutView {
   job: { jobId: number | null; itemId: number | null; role: string | null } | null;
 }
 
-// How many support checkouts a repository keeps beside its base (the agency's `docs/repositories.md`): `auto`, a
-// checkout grown whenever a launch finds every one held, or that many fixed, none at 0.
-export type SupportCount = "auto" | number;
-
 // One repository as its row holds it, with its checkouts (the agency's `docs/repositories.md`).
 export interface RepositoryView {
   name: string;
@@ -302,9 +298,8 @@ export interface RepositoryView {
   icon: string | null;
   path: string;
   nodeName: string | null;
-  supportCount: SupportCount;
-  // A folder holding other repositories' checkouts, whose own tree its jobs never write; it takes no support and no
-  // node checkouts.
+  // A folder holding other repositories' checkouts, whose own tree its jobs never write; its jobs stand in the folder,
+  // any number at once, and it takes no node checkouts.
   umbrella: boolean;
   prefixDocuments: string[];
   preamble: string | null;

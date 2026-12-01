@@ -3234,7 +3234,7 @@ agents:
     repository_removal_unconfirmed: 削除する内容を確認してから削除できます。
     repository_removal_read_failed: 削除する内容を確認できませんでした。
     repository_removal_failed: リポジトリを削除できませんでした。
-    umbrella_refused: アンブレラリポジトリには、サポート用チェックアウトとノードチェックアウトを置けません。
+    umbrella_refused: アンブレラリポジトリにはノードチェックアウトを置けません。
     advisor_refused: このモデルでは使えないアドバイザーです。
     session_history_read_failed: セッション履歴を読み込めませんでした。
     supervisors_read_failed: スーパーバイザーを読み込めませんでした。
@@ -3423,7 +3423,6 @@ agents:
     serving: 提供中
     source_fetch: ダウンロード
     source_none: ダウンロード URL なし
-    support_count: サポート用チェックアウトの数
     umbrella: アンブレラリポジトリ
     switch_off: オフ
     switch_on: オン
@@ -3466,7 +3465,7 @@ agents:
     role_prompt: ロールプロンプト
     provider_prompts: プロバイダー別プロンプト
     card_service: カードサービス
-    checkouts_value: "サポート {support} · {held}/{all} 使用中"
+    checkouts_value: "{held}/{all} 使用中"
     checkouts_value_umbrella: "アンブレラリポジトリ · {held}/{all} 使用中"
     column_checkouts: チェックアウト
     repository_removal_checkouts: ともに削除されるチェックアウト
@@ -3614,7 +3613,6 @@ agents:
       スーパーバイザーが回答していたルームは、メッセージや文書も含めてそのまま残ります。'
     node_checkouts_need_here: ノードチェックアウトは、実行ノードがこのデバイスのときだけ置けます。
     umbrella_means: ほかのリポジトリのチェックアウトを入れるフォルダーで、Job はこのフォルダー自体を変更しません。
-    umbrella_no_support: アンブレラリポジトリはサポート用チェックアウトを置きません。
     umbrella_no_node_checkouts: アンブレラリポジトリはノードチェックアウトを置きません。
     generation_resets: "ルームのセッション {n} 件が、次のターンから新しく始まります。"
     log_of_agent: このエージェントのログ

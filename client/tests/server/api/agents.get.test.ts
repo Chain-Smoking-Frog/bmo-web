@@ -74,12 +74,12 @@ standIn("AGENCY", (call) => {
     return answer({
       items: [
         {
-          name: "repo-a", label: "Repository A", icon: null, ownerAccount: null, path: "/srv/repo-a", nodeName: null, supportCount: 0,
+          name: "repo-a", label: "Repository A", icon: null, ownerAccount: null, path: "/srv/repo-a", nodeName: null,
           prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: null,
           checkouts: [{ name: "repo-a", path: "/srv/repo-a", nodeName: null, job: { jobId: 7, itemId: 42, role: "worker" } }, { name: "repo-a-1", path: "/srv/repo-a-1", nodeName: null, job: null }]
         },
         {
-          name: "repo-b", label: "Repository B", icon: null, ownerAccount: OTHER, path: "/srv/repo-b", nodeName: null, supportCount: 0,
+          name: "repo-b", label: "Repository B", icon: null, ownerAccount: OTHER, path: "/srv/repo-b", nodeName: null,
           prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: null, checkouts: []
         }
       ],

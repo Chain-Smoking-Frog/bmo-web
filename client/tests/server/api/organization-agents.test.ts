@@ -105,7 +105,7 @@ const service = standIn(
   { headers: true }
 );
 
-const repository = (name: string, ownerUnit: number | null) => ({ name, label: null, icon: null, ownerAccount: null, ownerUnit, path: `/work/${name}`, nodeName: null, supportCount: "auto", prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null });
+const repository = (name: string, ownerUnit: number | null) => ({ name, label: null, icon: null, ownerAccount: null, ownerUnit, path: `/work/${name}`, nodeName: null, prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null });
 
 const agency = standIn(
   "AGENCY",

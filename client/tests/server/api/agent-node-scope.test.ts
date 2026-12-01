@@ -45,7 +45,7 @@ const ROLE = {
 const IDLE_ROLE = { ...ROLE, name: "idle", code: "idle", label: "Idle" };
 
 const REPOSITORY = {
-  name: "unit-repo", label: null, icon: null, ownerAccount: 9, ownerUnit: 5, path: "/work/unit-repo", nodeName: null, supportCount: "auto",
+  name: "unit-repo", label: null, icon: null, ownerAccount: 9, ownerUnit: 5, path: "/work/unit-repo", nodeName: null,
   umbrella: false, prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, checkouts: []
 };
 

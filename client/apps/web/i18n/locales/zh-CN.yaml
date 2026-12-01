@@ -3234,7 +3234,7 @@ agents:
     repository_removal_unconfirmed: 请先确认要删除的内容，再进行删除。
     repository_removal_read_failed: 无法确认要删除的内容。
     repository_removal_failed: 无法删除仓库。
-    umbrella_refused: 伞形仓库不能设置辅助检出和节点检出。
+    umbrella_refused: 伞形仓库不能设置节点检出。
     advisor_refused: 此顾问不能用于该模型。
     session_history_read_failed: 无法加载会话记录。
     supervisors_read_failed: 无法加载主管。
@@ -3423,7 +3423,6 @@ agents:
     serving: 服务中
     source_fetch: 下载
     source_none: 无下载地址
-    support_count: 辅助检出数
     umbrella: 伞形仓库
     switch_off: 关
     switch_on: 开
@@ -3466,7 +3465,7 @@ agents:
     role_prompt: 角色提示词
     provider_prompts: 各提供商提示词
     card_service: 显卡服务
-    checkouts_value: "辅助 {support} · {held}/{all} 使用中"
+    checkouts_value: "{held}/{all} 使用中"
     checkouts_value_umbrella: "伞形仓库 · {held}/{all} 使用中"
     column_checkouts: 检出
     repository_removal_checkouts: 将一同删除的检出
@@ -3614,7 +3613,6 @@ agents:
       主管回复过的房间，连同消息和文档都会保留。'
     node_checkouts_need_here: 只有执行节点是本设备时，才能设置节点检出。
     umbrella_means: 存放其他仓库检出的文件夹，Job 不会修改该文件夹本身。
-    umbrella_no_support: 伞形仓库不设置辅助检出。
     umbrella_no_node_checkouts: 伞形仓库不设置节点检出。
     generation_resets: "{n} 个房间会话将从下一轮起重新开始。"
     log_of_agent: 此智能体的日志

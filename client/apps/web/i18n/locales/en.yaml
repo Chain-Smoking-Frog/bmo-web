@@ -3216,7 +3216,7 @@ agents:
     repository_removal_unconfirmed: "Read what the removal takes before deleting the repository."
     repository_removal_read_failed: "Couldn't read what the removal would take."
     repository_removal_failed: "Couldn't delete the repository."
-    umbrella_refused: "An umbrella repository can't have support checkouts or node checkouts."
+    umbrella_refused: "An umbrella repository can't have node checkouts."
     advisor_refused: "This advisor can't be used with this model."
     session_history_read_failed: "Couldn't load session history."
     supervisors_read_failed: "Couldn't load supervisors."
@@ -3405,7 +3405,6 @@ agents:
     serving: Serving
     source_fetch: Download
     source_none: No download URL
-    support_count: Support checkouts
     umbrella: Umbrella repository
     switch_off: "Off"
     switch_on: "On"
@@ -3448,7 +3447,7 @@ agents:
     role_prompt: Role prompt
     provider_prompts: Per-provider prompts
     card_service: Card service
-    checkouts_value: "Support {support} · {held}/{all} in use"
+    checkouts_value: "{held}/{all} in use"
     checkouts_value_umbrella: "Umbrella repository · {held}/{all} in use"
     column_checkouts: Checkouts
     repository_removal_checkouts: Checkouts deleted with it
@@ -3594,7 +3593,6 @@ agents:
     supervisor_delete_takes: "Deletes the supervisor's settings, sessions and people records.\nRooms the supervisor answered stay as they are, messages and documents included."
     node_checkouts_need_here: Node checkouts are available only when the execution node is this device.
     umbrella_means: "A folder that holds other repositories' checkouts. Jobs never modify this folder itself."
-    umbrella_no_support: An umbrella repository has no support checkouts.
     umbrella_no_node_checkouts: An umbrella repository has no node checkouts.
     generation_resets: "{n} room sessions will start fresh from the next turn."
     log_of_agent: "This agent's log"

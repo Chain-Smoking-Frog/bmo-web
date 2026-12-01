@@ -95,7 +95,7 @@ import { useIsland } from "bmo-ui/app/domain/island";
 
 import { useAdministrator } from "~/domain/access";
 import { settingsAnchor } from "~/domain/agent-settings";
-import { DEFAULT_SUPPORT_COUNT, markedDefault, providerWord, refusalOf, shortOnProvider, useProviders } from "~/domain/axes";
+import { providerWord, refusalOf, shortOnProvider, useProviders } from "~/domain/axes";
 import { useAgentScope } from "~/domain/agent-scope";
 import { useReadFailure } from "~/domain/events";
 import { countText } from "~/domain/numbers";
@@ -148,26 +148,17 @@ function nodeLabel(name: string): string {
   return nodes.value?.find((node) => node.name === name)?.label ?? name;
 }
 
-// Its support count: auto where the agency grows its support checkouts as launches find them held, or the count fixed;
-// the default marked as such.
-function supportText(repository: RepositoryView): string {
-  const count = repository.supportCount;
-
-  return markedDefault(t, count === "auto" ? t("common.label.auto") : countText(count), count === DEFAULT_SUPPORT_COUNT);
-}
-
 function heldCount(repository: RepositoryView): number {
   return repository.checkouts.filter((one) => one.job !== null).length;
 }
 
-// How many support checkouts stand beside the base, an umbrella saying it is one since it takes none, and how many of
-// all its checkouts a job holds.
+// How many of all its checkouts a job holds, an umbrella saying it is one.
 function checkoutsText(repository: RepositoryView): string {
   const counts = { held: countText(heldCount(repository)), all: countText(repository.checkouts.length) };
 
   if (repository.umbrella) return t("agents.label.checkouts_value_umbrella", counts);
 
-  return t("agents.label.checkouts_value", { support: supportText(repository), ...counts });
+  return t("agents.label.checkouts_value", counts);
 }
 
 // The item and the role of each job holding one of its checkouts.

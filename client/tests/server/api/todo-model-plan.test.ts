@@ -21,7 +21,7 @@ const ROLE = {
   maxConcurrent: 2, followsSupervisor: false, running: 1, waiting: 0, provider: "deepseek" as string | null, waitingFor: null
 };
 const REPOSITORY = (name: string, pin: { provider: string; model: string } | null) => ({
-  name, label: null, icon: null, ownerAccount: null, path: `/srv/${name}`, nodeName: null, supportCount: 0, prefixDocuments: [], preamble: null,
+  name, label: null, icon: null, ownerAccount: null, path: `/srv/${name}`, nodeName: null, prefixDocuments: [], preamble: null,
   rules: null, devCommand: null, pin, downgradeHeal: true, sampling: {}, samplingSettings: [], checkouts: []
 });
 const JOB = (id: number, itemId: number, road: { provider: string; model: string }, chosenBy: string | null, state = "running") => ({

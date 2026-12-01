@@ -26,22 +26,17 @@
         <UInput v-model="form.path" class="w-full font-mono" :disabled="busy" :aria-label="$t('common.label.path')" />
       </UFormField>
 
-      <!-- An umbrella takes no support and no node checkouts: while it stands on, the count stands locked at 0 and no
-           node checkout is added, and the agency's refusal of one left standing is said under the switch. -->
+      <!-- An umbrella takes no node checkouts: while it stands on, no node checkout is added, and the agency's refusal
+           of one left standing is said under the switch. -->
       <UFormField data-repository-umbrella name="umbrella" :error="errorAt('umbrella')" :help="$t('agents.message.umbrella_means')">
         <USwitch v-model="form.umbrella" :label="$t('agents.label.umbrella')" :disabled="busy" />
       </UFormField>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <!-- Named apart from the refusal's field: a control named `nodeName` would stand as the form's own `nodeName`,
-             which the select's list reads to place itself. -->
-        <UFormField :label="$t('agents.label.exec_node')" name="node" :error="errorAt('nodeName')">
-          <ChoiceSelect v-model="form.node" :items="nodeItems" value-key="value" class="w-full" :disabled="busy" :aria-label="$t('agents.label.exec_node')" />
-        </UFormField>
-        <UFormField data-repository-support :label="$t('agents.label.support_count')" name="supportCount" :error="errorAt('supportCount')" :help="form.umbrella ? $t('agents.message.umbrella_no_support') : undefined">
-          <ChoiceSelect v-model="supportCountChoice" :items="supportCountItems" value-key="value" class="w-full" data-support-count :disabled="busy || form.umbrella" :aria-label="$t('agents.label.support_count')" />
-        </UFormField>
-      </div>
+      <!-- Named apart from the refusal's field: a control named `nodeName` would stand as the form's own `nodeName`,
+           which the select's list reads to place itself. -->
+      <UFormField :label="$t('agents.label.exec_node')" name="node" :error="errorAt('nodeName')">
+        <ChoiceSelect v-model="form.node" :items="nodeItems" value-key="value" class="w-full" data-repository-node :disabled="busy" :aria-label="$t('agents.label.exec_node')" />
+      </UFormField>
 
       <!-- The checkouts kept on the work nodes, the list sent whole with the save: one standing keeps its own path, a
            new one names its path or leaves it to the agency's place beside the base. -->
@@ -184,14 +179,13 @@ import { useAgentScope } from "~/domain/agent-scope";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { DEFAULT_DOWNGRADE_HEAL, DEFAULT_SUPPORT_COUNT, JOB_LINE, markedDefault, refusalOf, SUPPORT_COUNT_MOST, useProviderModels, useProviders } from "~/domain/axes";
+import { DEFAULT_DOWNGRADE_HEAL, JOB_LINE, markedDefault, refusalOf, useProviderModels, useProviders } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
 import { generationChange, generationMeaning, settingsDraft } from "~/domain/generation";
 import { movedOrder } from "~/domain/agents";
-import { countText } from "~/domain/numbers";
 
 import type { GenerationSetting } from "#shared/agency";
-import type { NodeCheckoutAsk, ProviderView, RepositoryView, SupportCount, UnitRepositoryDetail, WorkNodeView } from "#shared/axes";
+import type { NodeCheckoutAsk, ProviderView, RepositoryView, UnitRepositoryDetail, WorkNodeView } from "#shared/axes";
 
 interface Props {
   // The repository to edit; none opens the dialog for a new one.
@@ -254,9 +248,6 @@ interface RepositoryForm {
   path: string;
   node: string;
   umbrella: boolean;
-  // The support count as the owner chose it, kept while an umbrella stands, so turning the umbrella off again brings it
-  // back.
-  supportCount: SupportCount;
   prefixDocuments: string[];
   preamble: string;
   rules: string;
@@ -278,7 +269,6 @@ function emptyForm(): RepositoryForm {
     path: "",
     node: HERE,
     umbrella: false,
-    supportCount: DEFAULT_SUPPORT_COUNT,
     prefixDocuments: [],
     preamble: "",
     rules: "",
@@ -298,7 +288,6 @@ function formOf(repository: RepositoryView): RepositoryForm {
     path: repository.path,
     node: repository.nodeName ?? HERE,
     umbrella: repository.umbrella,
-    supportCount: repository.supportCount,
     prefixDocuments: [...repository.prefixDocuments],
     preamble: repository.preamble ?? "",
     rules: repository.rules ?? "",
@@ -326,7 +315,7 @@ const changes = useOpenedWith(() => ({ ...form.value, sampling: generationMeanin
 });
 const complete = computed(() => form.value.name.trim() !== "" && (form.value.pinProvider === ROLE_ORDER || form.value.pinModel !== ""));
 
-const FIELDS = ["name", "label", "path", "umbrella", "nodeName", "supportCount", "nodeCheckouts", "prefixDocuments", "preamble", "rules", "devCommand", "pin", "sampling", "downgradeHeal"];
+const FIELDS = ["name", "label", "path", "umbrella", "nodeName", "nodeCheckouts", "prefixDocuments", "preamble", "rules", "devCommand", "pin", "sampling", "downgradeHeal"];
 
 function errorAt(place: string): string | undefined {
   if (refusal.value === null) return undefined;
@@ -342,33 +331,10 @@ function nodeLabel(name: string): string {
   return nodes.value?.find((node) => node.name === name)?.label ?? name;
 }
 
-// The count a save sends and the select shows: 0 for an umbrella, which takes none, else the count chosen.
-function supportOf(values: RepositoryForm): SupportCount {
-  return values.umbrella ? 0 : values.supportCount;
-}
-
 const nodeCheckoutsHelp = computed(() => {
   if (form.value.umbrella) return t("agents.message.umbrella_no_node_checkouts");
 
   return form.value.node === HERE ? undefined : t("agents.message.node_checkouts_need_here");
-});
-
-// Auto or a fixed count up to the agency's most; a count the repository holds beyond it still stands as its own choice.
-const supportCountItems = computed(() => {
-  const counts = Array.from({ length: SUPPORT_COUNT_MOST + 1 }, (_, count) => count);
-  const held = form.value.supportCount;
-  const values: SupportCount[] = ["auto", ...counts, ...(held === "auto" || counts.includes(held) ? [] : [held])];
-
-  return values.map((value) => ({ label: markedDefault(t, value === "auto" ? t("common.label.auto") : countText(value), value === DEFAULT_SUPPORT_COUNT), value: String(value) }));
-});
-
-// The select holds its choices as text, since the browser's own select under it hands a choice back as text; the form
-// holds the count as a number.
-const supportCountChoice = computed({
-  get: () => String(supportOf(form.value)),
-  set: (choice: string) => {
-    form.value.supportCount = choice === "auto" ? "auto" : Number(choice);
-  }
 });
 
 const nodeItems = computed(() => {
@@ -506,7 +472,6 @@ function body(): Record<string, unknown> {
   if (changed("path") && now.path.trim() !== "") sent.path = now.path.trim();
   if (changed("node")) sent.nodeName = now.node === HERE ? null : now.node;
   if (changed("umbrella")) sent.umbrella = now.umbrella;
-  if (adding.value || supportOf(now) !== supportOf(before)) sent.supportCount = supportOf(now);
   if (changed("prefixDocuments")) sent.prefixDocuments = now.prefixDocuments;
   if (changed("preamble") && (!adding.value || now.preamble.trim() !== "")) sent.preamble = textOrNone(now.preamble);
   if (changed("rules") && (!adding.value || now.rules.trim() !== "")) sent.rules = textOrNone(now.rules.trim());

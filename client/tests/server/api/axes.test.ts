@@ -32,7 +32,7 @@ const AGENT_FOLLOWING = { ...AGENT, name: "worker-03", provider: null, model: nu
 
 ROLE.agents = [AGENT, AGENT_OFF, AGENT_FOLLOWING];
 const REPOSITORY = {
-  name: "repo-a", label: null, icon: null, ownerAccount: null, path: "/srv/repo-a", nodeName: null, supportCount: 1, umbrella: false, prefixDocuments: ["docs/a.md"],
+  name: "repo-a", label: null, icon: null, ownerAccount: null, path: "/srv/repo-a", nodeName: null, umbrella: false, prefixDocuments: ["docs/a.md"],
   preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: { temperature: 0.7, nonsense: "x" },
   samplingSettings: [{ name: "temperature", min: 0, max: 2 }, { name: "top_k", min: 0, max: null, whole: true }, { name: "preserve_thinking", switch: true }, { nothing: true }],
   checkouts: [
@@ -42,9 +42,8 @@ const REPOSITORY = {
     { name: "broken" }
   ]
 };
-// An umbrella, which takes no support checkouts, and a repository that grows its support checkouts as its launches need.
-const UMBRELLA = { ...REPOSITORY, name: "repo-u", supportCount: 0, umbrella: true, checkouts: [REPOSITORY.checkouts[0]] };
-const GROWING = { ...REPOSITORY, name: "repo-g", supportCount: "auto" };
+// An umbrella, which takes no node checkouts.
+const UMBRELLA = { ...REPOSITORY, name: "repo-u", umbrella: true, checkouts: [REPOSITORY.checkouts[0]] };
 // What the agency's removal's first call answers: what the removal would take, the confirmation its second call names
 // and when it lapses (the agency's `docs/repositories.md`, 「Removing a repository」).
 const REMOVAL = {
@@ -128,7 +127,7 @@ const agency = standIn("AGENCY", (call) => {
   // An agency that removed at the first call, answering nothing to confirm: the console has no confirmation to read.
   if (call.path === "/repositories/repo-bare" && call.method === "DELETE") return new Response(null, { status: 204 });
   if (call.path.startsWith("/roles/worker/sessions")) return answer({ items: [{ id: 2, sessionId: "s", path: "/srv/repo-a", provider: "claude-code", model: "m", effort: null, account: null, openedAt: 1, lastAnsweredAt: null, runs: 1, context: { tokens: 10, share: 0.5 }, valid: true }], more: false });
-  if (call.path === "/repositories") return answer({ items: [REPOSITORY, UMBRELLA, GROWING], more: false });
+  if (call.path === "/repositories") return answer({ items: [REPOSITORY, UMBRELLA], more: false });
   if (call.path === "/provider-models/deepseek") {
     return answer({ provider: "deepseek", models: [{ id: "deepseek-v4-pro", efforts: ["low"], inService: true, thinking: true, answerTokens: 8192, contextTokens: 65536 }, { nothing: true }], staleReadAt: null });
   }
@@ -452,7 +451,6 @@ describe("the repositories", () => {
       name: "repo-a",
       label: "repo-a",
       ownLabel: null,
-      supportCount: 1,
       sampling: { temperature: 0.7 },
       samplingSettings: [{ name: "temperature", min: 0, max: 2 }, { name: "top_k", min: 0, max: null, whole: true }, { name: "preserve_thinking", switch: true }],
       checkouts: [
@@ -464,16 +462,16 @@ describe("the repositories", () => {
     expect(got.answer?.[0]?.checkouts).toHaveLength(3);
   });
 
-  test("stand as an umbrella or not, with a support count of a number or auto", async () => {
+  test("stand as an umbrella or not", async () => {
     const got = await asked(repositories, {});
 
-    expect(got.answer?.map((one) => [one.name, one.umbrella, one.supportCount])).toEqual([["repo-a", false, 1], ["repo-u", true, 0], ["repo-g", false, "auto"]]);
+    expect(got.answer?.map((one) => [one.name, one.umbrella])).toEqual([["repo-a", false], ["repo-u", true]]);
   });
 
   test("carry the umbrella switch, and refuse one of another shape before the agency", async () => {
     calls.length = 0;
 
-    const body = { umbrella: true, supportCount: 0 };
+    const body = { umbrella: true };
 
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body })).toMatchObject({ status: 200, answer: { umbrella: true } });
     expect(calls).toMatchObject([{ method: "PATCH", path: "/repositories/repo-a", body }]);
@@ -505,23 +503,6 @@ describe("the repositories", () => {
     expect(calls).toMatchObject([{ method: "PATCH", path: "/repositories/repo-a", body }]);
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body: { nodeCheckouts: [{ path: "/x" }] } })).toMatchObject({ status: 400 });
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body: { sampling: { temperature: "warm" } } })).toMatchObject({ status: 400 });
-  });
-
-  test("carry a support count of auto or a whole number, and refuse one of any other shape before the agency", async () => {
-    for (const supportCount of ["auto", 0, 3] as const) {
-      calls.length = 0;
-
-      const got = await asked(repositoryChange, { params: { name: "repo-a" }, body: { supportCount } });
-
-      expect(got).toMatchObject({ status: 200, answer: { supportCount } });
-      expect(calls).toMatchObject([{ method: "PATCH", path: "/repositories/repo-a", body: { supportCount } }]);
-    }
-
-    calls.length = 0;
-    for (const supportCount of [-1, 1.5, "2", "manual", null]) {
-      expect(await asked(repositoryChange, { params: { name: "repo-a" }, body: { supportCount } })).toMatchObject({ status: 400 });
-    }
-    expect(calls).toHaveLength(0);
   });
 });
 

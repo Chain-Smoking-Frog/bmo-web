@@ -10,7 +10,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { GenerationSetting } from "#shared/agency";
 import type { RefusalBody } from "./unit-answer";
-import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, SupportCount, WorkNodeView } from "#shared/axes";
+import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "#shared/axes";
 
 type Schemas = components["schemas"];
 
@@ -833,14 +833,7 @@ function nodeCheckoutsAsked(value: unknown): NodeCheckoutAsk[] | null {
   return asked.every((one) => one !== null) ? (asked as NodeCheckoutAsk[]) : null;
 }
 
-// A support count as the agency answers or takes it, `auto` or a whole number; null where it is neither. Whether the
-// number stands within the agency's bound is the agency's to say.
-function supportCountOf(value: unknown): SupportCount | null {
-  return value === "auto" || wholeFrom(value, 0) ? value : null;
-}
-
-/** One repository as the screen reads it; a support count that does not read as one stands as `auto`, the agency's
- * default. */
+/** One repository as the screen reads it. */
 export function repositoryViewOf(repository: Repository): RepositoryView {
   return {
     name: repository.name,
@@ -849,7 +842,6 @@ export function repositoryViewOf(repository: Repository): RepositoryView {
     icon: repository.icon,
     path: repository.path,
     nodeName: repository.nodeName,
-    supportCount: supportCountOf(repository.supportCount) ?? "auto",
     umbrella: repository.umbrella,
     prefixDocuments: repository.prefixDocuments,
     preamble: repository.preamble,
@@ -894,14 +886,6 @@ export function repositoryChangeOf(body: unknown, adding: boolean): Schemas["Rep
     if (held[field] !== null && typeof held[field] !== "string") return null;
 
     change[field] = held[field] as string | null;
-  }
-
-  if ("supportCount" in held) {
-    const supportCount = supportCountOf(held.supportCount);
-
-    if (supportCount === null) return null;
-
-    change.supportCount = supportCount;
   }
 
   if ("umbrella" in held) {
@@ -953,7 +937,7 @@ export function repositoryChangeOf(body: unknown, adding: boolean): Schemas["Rep
   return change;
 }
 
-// An umbrella left with a support checkout or a node checkout is refused under its switch in words of its own.
+// An umbrella left with a node checkout is refused under its switch in words of its own.
 const REPOSITORY_FIELDS: Readonly<Record<string, string>> = { umbrella: "agents.error.umbrella_refused" };
 
 export async function addRepository(change: Schemas["RepositoryAsk"], madeFor: H3Event): Promise<RepositoryView> {

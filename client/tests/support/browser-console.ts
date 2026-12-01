@@ -1046,7 +1046,7 @@ function role(name: string, label: string, extra: Record<string, unknown> = {}):
 // One repository as the agency's repository resource serves it, with its checkouts and the job holding one.
 function repository(name: string, label: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    name, label, icon: null, ownerAccount: null, path: `/srv/checkouts/${name}`, nodeName: null, supportCount: "auto", umbrella: false,
+    name, label, icon: null, ownerAccount: null, path: `/srv/checkouts/${name}`, nodeName: null, umbrella: false,
     prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: null,
     samplingSettings: [
       { name: "temperature", min: 0, max: 2 }, { name: "top_p", min: 0, max: 1, aboveMin: true }, { name: "top_k", min: 0, max: null, whole: true },
@@ -1057,13 +1057,12 @@ function repository(name: string, label: string, extra: Record<string, unknown> 
 }
 
 // The repositories the agency keeps: one a job holds a checkout of, with a support checkout and a node checkout; one
-// pinned; one standing on a node; and an umbrella, which takes no support checkouts. A repository added through the
+// pinned; one standing on a node; and an umbrella, which takes no node checkouts. A repository added through the
 // agency's route stands beside them, and a confirmed removal takes it away — the list is what the store holds, read
 // again after each call (tests/browser/agents-repository-removal.test.ts).
 const agencyRepositories = new Map<string, Record<string, unknown>>(
   [
     repository("repo-a", "Repository A", {
-      supportCount: 2,
       prefixDocuments: ["docs/a.md"],
       checkouts: [
         { name: "repo-a", path: "/srv/checkouts/repo-a", nodeName: null, kind: "base", job: { jobId: 7, itemId: 12, role: "worker" } },
@@ -1073,7 +1072,7 @@ const agencyRepositories = new Map<string, Record<string, unknown>>(
     }),
     repository("repo-b", "Repository B", { pin: { provider: "registered", model: "model-a" }, downgradeHeal: false, sampling: { temperature: 0.6, preserve_thinking: true } }),
     repository("repo-c", "Repository C", { nodeName: "node-a" }),
-    repository("repo-u", "Repository U", { supportCount: 0, umbrella: true })
+    repository("repo-u", "Repository U", { umbrella: true })
   ].map((one) => [String(one.name), one] as const)
 );
 
@@ -1989,8 +1988,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       return new Response(null, { status: 204 });
     }
     // A repository's change is answered as the agency keeps it, nothing kept past the answer but a unit's own
-    // repository's, which stands changed; an umbrella left with a support checkout or a node checkout is refused as
-    // the agency refuses it.
+    // repository's, which stands changed; an umbrella left with a node checkout is refused as the agency refuses it.
     if (/^\/repositories\/[^/]+$/.test(path) && request.method === "PATCH") {
       const name = decodeURIComponent(path.slice("/repositories/".length));
       const held = heldRepositories().find((one) => one.name === name) ?? unitRepositories.get(name);
@@ -2000,8 +1998,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       const changed = { ...held, ...((await request.json()) as Record<string, unknown>) };
       const nodeCheckouts = (held.checkouts as { kind: string }[]).some((one) => one.kind === "node");
 
-      if (changed.umbrella === true && (changed.supportCount !== 0 || nodeCheckouts)) {
-        return Response.json({ code: "bad-request", error: "An umbrella takes no support checkouts and no node checkouts.", field: "umbrella" }, { status: 400 });
+      if (changed.umbrella === true && nodeCheckouts) {
+        return Response.json({ code: "umbrella", error: "An umbrella takes no node checkouts.", field: "umbrella" }, { status: 400 });
       }
 
       if (unitRepositories.has(name)) unitRepositories.set(name, changed);
