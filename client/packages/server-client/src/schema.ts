@@ -10438,7 +10438,10 @@ export interface operations {
     };
     secrets: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description True to take the person's own folder, users/<user>/, whatever their standing, a platform administrator's as anyone's: where what is one person's and never the platform's stands, a messenger account's sign-in among it. Absent or false, a platform administrator's call takes the platform's space. */
+                own?: boolean;
+            };
             header: {
                 /** @description The user of the login the call is made for, its id written as a decimal number. */
                 "Owner-Key": string;
@@ -10472,7 +10475,10 @@ export interface operations {
     };
     putSecret: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description True to take the person's own folder, users/<user>/, whatever their standing, a platform administrator's as anyone's: where what is one person's and never the platform's stands, a messenger account's sign-in among it. Absent or false, a platform administrator's call takes the platform's space. */
+                own?: boolean;
+            };
             header: {
                 /** @description The user of the login the call is made for, its id written as a decimal number. */
                 "Owner-Key": string;
@@ -10520,7 +10526,10 @@ export interface operations {
     };
     deleteSecret: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description True to take the person's own folder, users/<user>/, whatever their standing, a platform administrator's as anyone's: where what is one person's and never the platform's stands, a messenger account's sign-in among it. Absent or false, a platform administrator's call takes the platform's space. */
+                own?: boolean;
+            };
             header: {
                 /** @description The user of the login the call is made for, its id written as a decimal number. */
                 "Owner-Key": string;

@@ -5476,6 +5476,7 @@ messengers:
     intro: "Choose the messenger account you use on each chat service. You can set one only on a service your organization allows."
     node_needs: "This messenger must be installed and signed in on your PC."
     no_node: "You have no node to connect from."
+    node_only: "Connects from {node}."
   action:
     keeping_rooms: "Settings"
     keeping_more: "Show more"
@@ -5496,4 +5497,6 @@ messengers:
     unknown_service: "{service} isn't among the chat services on offer."
     not_installed: "The chosen node lacks the app {service} needs."
     not_your_node: "That node isn't one you can use."
+    no_account: "You have no messenger account set on {service}."
+    room_not_yours: "That room isn't on your messenger account."
     no_node: "You have no node to connect from."

@@ -77,6 +77,16 @@ fn described_parameter(name: &str, kind: &str, required: bool, description: &str
   })
 }
 
+/// The `own` parameter of a person's secret routes: their own folder whatever their standing.
+fn own_space() -> Value {
+  described_parameter(
+    "own",
+    "boolean",
+    false,
+    "True to take the person's own folder, users/<user>/, whatever their standing, a platform administrator's as anyone's: where what is one person's and never the platform's stands, a messenger account's sign-in among it. Absent or false, a platform administrator's call takes the platform's space.",
+  )
+}
+
 fn integer_path(name: &str) -> Value {
   json!({
     "name": name,
@@ -1724,7 +1734,7 @@ pub fn openapi() -> Value {
     "secrets",
     "Secret store",
     "Every secret the user's own space holds, by its name, with its size and when it last changed; never a value. Asked by that user alone.",
-    params: vec![string_path("user"), owner_key()],
+    params: vec![string_path("user"), own_space(), owner_key()],
     body: None,
     answers: vec![(200, json_answer::<Secrets>(&mut generator))],
     codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "no-secret-store", "not-in-force", "database", "failed"],
@@ -1737,7 +1747,7 @@ pub fn openapi() -> Value {
     "putSecret",
     "Secret store",
     "Writes a value under a name in the user's own space, atomically and with mode 600, keeping the value it replaces as <name>.previous; the value is text, or base64 where encoding says so; answers the name, its size and its time alone. Asked by that user alone.",
-    params: vec![string_path("user"), string_path("name"), owner_key()],
+    params: vec![string_path("user"), string_path("name"), own_space(), owner_key()],
     body: Some(json!(generator.subschema_for::<SecretAsk>())),
     answers: vec![(200, json_answer::<Secret>(&mut generator)), (201, json_answer::<Secret>(&mut generator))],
     codes: vec!["bad-request", "bad-name", "bad-value", "empty-value", "unauthorized", "forbidden", "not-found", "secret-exists", "not-a-file", "no-secret-store", "not-in-force", "database", "failed"],
@@ -1750,7 +1760,7 @@ pub fn openapi() -> Value {
     "deleteSecret",
     "Secret store",
     "Moves a secret's file in the user's own space to <name>.previous. Asked by that user alone.",
-    params: vec![string_path("user"), string_path("name"), owner_key()],
+    params: vec![string_path("user"), string_path("name"), own_space(), owner_key()],
     body: None,
     answers: vec![(204, no_answer())],
     codes: vec!["bad-name", "unauthorized", "forbidden", "not-found", "not-a-file", "no-secret-store", "not-in-force", "database", "failed"],

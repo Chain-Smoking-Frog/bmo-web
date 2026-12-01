@@ -15,13 +15,14 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::UNIX_EPOCH;
 
 use axum::body::Bytes;
-use axum::extract::{Path as Segment, State};
+use axum::extract::{Path as Segment, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, put};
 use axum::{Json, Router};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use bmo_web_client::{OWNER_KEY, Secret, SecretAsk, SecretEncoding, SecretKind, Secrets};
+use serde::Deserialize;
 use sumida::api::authz::Authz;
 
 use crate::routes::user_in;
@@ -464,10 +465,34 @@ pub fn administrator(headers: &HeaderMap, what: &str) -> Result<(), Refusal> {
   }
 }
 
+/// Which of a person's spaces a call asks, as its query string carries it: `own=true` the person's own folder whatever
+/// their standing, where what is theirs and never the platform's stands, a messenger account's sign-in among it.
+#[derive(Debug, Default, Deserialize)]
+pub struct SpaceAsk {
+  own: Option<String>,
+}
+
+impl SpaceAsk {
+  // Whether the call asks the person's own folder; a value other than `true` or `false` is refused.
+  fn own(&self) -> Result<bool, Refusal> {
+    match self.own.as_deref() {
+      None | Some("false") => Ok(false),
+      Some("true") => Ok(true),
+      Some(_) => Err(Refusal::bad("`own` is true or false")),
+    }
+  }
+}
+
 /// The space the path's user holds, for a call made by that user alone, as the console hands on the login's
-/// user: the platform's where sumida names them a platform administrator now, their own under the people's folder
-/// otherwise. A user the service holds none of is absent.
-async fn space_of(service: &Service, headers: &HeaderMap, user: &str) -> Result<Space, Refusal> {
+/// user: their own under the people's folder where the call asks it, else the platform's where sumida names them a
+/// platform administrator now, and their own otherwise. A user the service holds none of is absent.
+async fn space_of(
+  service: &Service,
+  headers: &HeaderMap,
+  user: &str,
+  ask: &SpaceAsk,
+) -> Result<Space, Refusal> {
+  let own = ask.own()?;
   let user = user_in(user)?;
   let key = headers.get(OWNER_KEY).and_then(|key| key.to_str().ok()).and_then(crate::ids::parsed);
 
@@ -483,6 +508,10 @@ async fn space_of(service: &Service, headers: &HeaderMap, user: &str) -> Result<
 
   if !stands {
     return Err(Refusal::absent(format!("no user {user}")));
+  }
+
+  if own {
+    return Ok(Space::Person(user));
   }
 
   let administrator = Authz::is_superuser(&user_subject(&service.db, user).await?, &service.db).await?;
@@ -656,8 +685,9 @@ pub async fn list(
   State(service): State<Service>,
   headers: HeaderMap,
   Segment(user): Segment<String>,
+  Query(ask): Query<SpaceAsk>,
 ) -> Result<Json<Secrets>, Refusal> {
-  let space = space_of(&service, &headers, &user).await?;
+  let space = space_of(&service, &headers, &user, &ask).await?;
   let store = store_of(&service)?;
   let kinds = secret_kinds::kept(&service.db).await?;
   let secrets = blocking(move || store.list_with_kinds(space, &kinds)).await?;
@@ -671,9 +701,10 @@ pub async fn write(
   State(service): State<Service>,
   headers: HeaderMap,
   Segment((user, name)): Segment<(String, String)>,
+  Query(ask): Query<SpaceAsk>,
   body: Bytes,
 ) -> Result<(StatusCode, Json<Secret>), Refusal> {
-  let space = space_of(&service, &headers, &user).await?;
+  let space = space_of(&service, &headers, &user, &ask).await?;
 
   put_in(&service, space, name, &body).await
 }
@@ -683,8 +714,9 @@ pub async fn delete(
   State(service): State<Service>,
   headers: HeaderMap,
   Segment((user, name)): Segment<(String, String)>,
+  Query(ask): Query<SpaceAsk>,
 ) -> Result<StatusCode, Refusal> {
-  let space = space_of(&service, &headers, &user).await?;
+  let space = space_of(&service, &headers, &user, &ask).await?;
   let store = store_of(&service)?;
 
   blocking(move || store.remove(space, &name)).await?;

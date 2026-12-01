@@ -689,11 +689,11 @@ export type OwnerRole = "administrator" | "member";
  * Every secret a person's own space holds, in the order of their names, asked by that person: `user` is the login's
  * user, handed on in `Owner-Key` and named in the path alike, so no call reaches another person's space.
  */
-export async function listSecrets(user: string, options: ServiceOptions = {}): Promise<KeptSecret[]> {
+export async function listSecrets(user: string, options: ServiceOptions = {}, own = false): Promise<KeptSecret[]> {
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.GET("/users/{user}/secrets", { params: { path: { user }, header: { "Owner-Key": user } } })
+    client.GET("/users/{user}/secrets", { params: { path: { user }, query: own ? { own } : {}, header: { "Owner-Key": user } } })
   );
 
   return answered(reply).secrets.map(({ name, bytes, changedAt, kind }) => ({ name, bytes, changedAt, ...(kind ? { kind } : {}) }));
@@ -719,7 +719,8 @@ export async function keepUnitSecret(unit: number, name: string, value: string, 
 /**
  * A value written under a name in the login's own space, replacing the one the name holds only where `replace` says
  * so, or, with `fields`, its `field=value` lines laid over those the name holds; the name, its size and its time,
- * never the value. A refusal is the server's code, which never carries the value either.
+ * never the value. With `own`, the space is the person's own folder whatever their standing, an administrator's too
+ * (docs/accounts.md, 「The secret store」). A refusal is the server's code, which never carries the value either.
  */
 export async function keepSecret(
   name: string,
@@ -727,13 +728,14 @@ export async function keepSecret(
   replace: boolean,
   user: string,
   options: ServiceOptions = {},
-  fields = false
+  fields = false,
+  own = false
 ): Promise<KeptSecret> {
   const client = clientOf(options);
   const reply = await sent(
     options,
     client.PUT("/users/{user}/secrets/{name}", {
-      params: { path: { user, name }, header: { "Owner-Key": user } },
+      params: { path: { user, name }, query: own ? { own } : {}, header: { "Owner-Key": user } },
       body: { value: file.value, encoding: file.encoding, replace, fields }
     })
   );

@@ -1,9 +1,10 @@
 <template>
-  <!-- Conversation history (docs/web.md, 「Settings」, the messengers section): for the administrator, whose accounts the
-       chat services the receiver carries read, one row a chat service with a switch keeping or not the messages of its
-       rooms that stand on no room list, and, where the service lists its rooms, a per-room button opening the rooms its account is
-       in that were never added, each with its own choice over the service's. Every choice takes effect as it is made;
-       nothing kept before is removed. Anyone else is answered no service and is shown nothing. -->
+  <!-- Conversation history (docs/web.md, 「Settings」, the messengers section): for every reader with a user of the
+       account service, the administrator as anyone, one row for each chat service they set a messenger account on, with
+       a switch keeping or not the messages of the rooms that account reads that stand on no room list, their own choice
+       else the service's, and, where the service lists its rooms, a button opening the rooms of their account there that
+       were never added, each with its own choice over theirs. Every choice takes effect as it is made; nothing kept
+       before is removed. A reader answered no service is shown nothing. -->
   <div v-if="services !== null && services.length > 0" class="flex flex-col gap-2" data-messenger-keeping>
     <SettingsGroup :title="$t('messengers.label.keeping_title')">
       <p class="pb-2 text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.keeping_intro") }}</p>
@@ -14,15 +15,16 @@
         :description="service.keep ? $t('messengers.label.keeping_on') : $t('messengers.label.keeping_off')"
         :data-keeping-service="service.service"
       >
-        <UButton
-          v-if="service.listsRooms"
-          color="neutral"
-          variant="ghost"
-          icon="i-material-symbols-settings-outline"
-          :aria-label="$t('messengers.action.keeping_rooms')"
-          data-keeping-rooms
-          @click="openRooms(service)"
-        />
+        <UTooltip v-if="service.listsRooms" :text="$t('messengers.action.keeping_rooms')">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-material-symbols-settings-outline"
+            :aria-label="$t('messengers.action.keeping_rooms')"
+            data-keeping-rooms
+            @click="openRooms(service)"
+          />
+        </UTooltip>
         <USwitch
           :model-value="service.keep"
           :aria-label="$t('messengers.label.keeping_switch', { service: service.label })"
@@ -139,7 +141,7 @@ async function setService(service: MessengerKeeping, keep: boolean): Promise<voi
   }
 }
 
-// The next page of the service's rooms never added, after the last room the service listed.
+// The next page of the rooms of the reader's account on the service never added, after the last room it listed.
 async function readRooms(): Promise<void> {
   const service = roomsOf.value;
 
@@ -196,4 +198,6 @@ async function setRoom(room: KeepingRoom, value: string): Promise<void> {
 onMounted(() => {
   void read();
 });
+
+defineExpose({ read });
 </script>

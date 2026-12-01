@@ -455,6 +455,42 @@ async fn a_member_writes_into_their_own_space_and_neither_lists_the_other_s() {
   assert_eq!(read(&deployment), json!({ "secrets": [] }));
 }
 
+// "A call that says `own` takes the person's own folder whatever their standing" (docs/accounts.md, 「The secret
+// store」): a platform administrator's messenger sign-in stands in `users/<user>/`, where a chat service reads it, and
+// the platform's space neither holds nor lists it.
+#[tokio::test]
+async fn own_takes_an_administrator_s_own_folder_and_the_platform_s_space_holds_none_of_it() {
+  let (_root, env) = folder();
+  let (_scratch, app, boss, _) = app(&env).await;
+  let ask = json!({ "value": "login=someone\n", "fields": true }).to_string();
+  let named = format!("/users/{boss}/secrets/chat-sign-in?own=true");
+  let (status, made) = asked(&app, Method::PUT, &named, Some(ask), Some(boss)).await;
+
+  assert_eq!(status, StatusCode::CREATED, "{made}");
+  assert_eq!(
+    fs::read_to_string(env.join("users").join(boss.to_string()).join("chat-sign-in")).unwrap(),
+    "login=someone\n"
+  );
+  assert!(!env.join("chat-sign-in").exists());
+
+  let (_, own) =
+    asked(&app, Method::GET, &format!("/users/{boss}/secrets?own=true"), None, Some(boss)).await;
+  let (_, platform) = asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(boss)).await;
+
+  assert_eq!(read(&own)["secrets"][0]["name"], "chat-sign-in");
+  assert_eq!(read(&platform), json!({ "secrets": [] }));
+
+  let (status, _) = asked(&app, Method::DELETE, &named, None, Some(boss)).await;
+
+  assert_eq!(status, StatusCode::NO_CONTENT);
+  assert!(!env.join("users").join(boss.to_string()).join("chat-sign-in").exists());
+
+  let (status, _) =
+    asked(&app, Method::GET, &format!("/users/{boss}/secrets?own=maybe"), None, Some(boss)).await;
+
+  assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
 #[tokio::test]
 async fn every_platform_administrator_holds_the_platform_s_space_while_they_are_one() {
   let (_root, env) = folder();

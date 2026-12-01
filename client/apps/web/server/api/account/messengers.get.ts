@@ -12,11 +12,12 @@ export default defineEventHandler(async (event): Promise<MessengersView & { item
 
   const read = await messengersOf(signed.id, callerOf(signed));
 
-  // Whether the person keeps what a service that signs their account in itself asks of them, read off the names of
-  // their own secrets alone (docs/web.md, 「Settings」, the messengers section).
+  // Whether the person keeps what a service that signs their account in itself asks of them, read off the names in
+  // their own folder of the secret store alone, an administrator's too (docs/web.md, 「Settings」, the messengers
+  // section).
   if (!read.items.some((item) => item.signIn !== undefined && item.signIn !== null)) return read;
 
-  const kept = new Set((await listSecrets(String(signed.id)).catch(() => [])).map((secret) => secret.name));
+  const kept = new Set((await listSecrets(String(signed.id), {}, true).catch(() => [])).map((secret) => secret.name));
 
   return { ...read, items: read.items.map((item) => (item.signIn ? { ...item, signIn: { ...item.signIn, kept: kept.has(item.signIn.secret) } } : item)) };
 });

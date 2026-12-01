@@ -3,10 +3,11 @@
        as a row, with the messenger account the reader uses there, their own login or the one signed in on a node they
        reach; a service their organisation does not let them use is marked so and takes no account. A service it does
        is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
-       their own login, the node it connects from with their default taken until they choose, the guide a service
+       their own login, the node it connects from, chosen only by a reader who reaches several, their default taken
+       until they choose, and named alone where they reach one, the guide a service
        declares, as Telegram's app registration, and the fields the service signs the reader's own account in with,
-       each masked where its name says a credential and never read back. Under them, the administrator alone is shown whether each chat service's
-       rooms not added are kept. -->
+       each masked where its name says a credential and never read back. Under them, the reader is shown whether the
+       rooms their own accounts read that were never added are kept. -->
   <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
     <p class="text-sm text-toned">{{ $t("messengers.message.intro") }}</p>
 
@@ -16,13 +17,15 @@
 
     <SettingsGroup v-else-if="items !== null" data-messenger-rows>
       <SettingsRow v-for="item in items" :key="item.service" :label="roadName(t, item.service)" :description="summary(item)" :data-messenger="item.service">
-        <UButton v-if="item.offered" color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
+        <UTooltip v-if="item.offered" :text="$t('messengers.action.change')">
+          <UButton color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
+        </UTooltip>
       </SettingsRow>
     </SettingsGroup>
 
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
 
-    <SettingsMessengerKeeping />
+    <SettingsMessengerKeeping ref="keeping" />
 
     <SettingsDialog v-model:open="editing" :title="editingItem === null ? '' : roadName(t, editingItem.service)" :dirty="changes">
       <UForm id="messenger-form" :state="draft" class="flex flex-col gap-4" data-messenger-form @submit="save">
@@ -42,7 +45,7 @@
         </UFormField>
 
         <template v-if="draft.mode === 'node'">
-          <UFormField v-if="nodes.length > 0" :label="$t('messengers.label.node_field')" name="node">
+          <UFormField v-if="nodes.length > 1" :label="$t('messengers.label.node_field')" name="node">
             <ChoiceSelect
               v-model="draft.node"
               :items="nodeChoices"
@@ -52,6 +55,7 @@
               data-messenger-node
             />
           </UFormField>
+          <p v-else-if="nodes.length === 1" class="text-sm text-toned" data-messenger-one-node>{{ $t("messengers.message.node_only", { node: draft.node }) }}</p>
           <EmptyState v-else data-messenger-no-node :text="$t('messengers.message.no_node')" />
           <p class="text-sm text-toned whitespace-pre-line">{{ said("needs") }}</p>
         </template>
@@ -125,6 +129,8 @@ const editingItem = ref<Item | null>(null);
 const draft = reactive<{ mode: Mode; handle: string; node: string; signIn: Record<string, string> }>({ mode: "none", handle: "", node: "", signIn: {} });
 const saving = ref(false);
 const refused = ref("");
+// The conversation history group, whose rows are the services the reader set an account on, read again after a save.
+const keeping = useTemplateRef<{ read: () => Promise<void> }>("keeping");
 
 // Closing the dialog with a change in it asks first (docs/web.md, 「Forms」).
 const changes = useOpenedWith(
@@ -211,9 +217,14 @@ function summary(item: Item): string {
   return item.account.node ? t("messengers.label.node_summary", { node: item.account.node }) : t("messengers.label.mode_node");
 }
 
-// The node a draft starts on: the one the account names, else the reader's default, else the first they reach.
+// The node a draft starts on: the one node a reader who reaches one has, else the one the account names, else the
+// reader's default, else the first they reach.
 function startingNode(account: Account | null): string {
-  return account?.node ?? nodes.value.find((one) => one.default)?.node ?? nodes.value[0]?.node ?? "";
+  const [only, ...others] = nodes.value;
+
+  if (only !== undefined && others.length === 0) return only.node;
+
+  return account?.node ?? nodes.value.find((one) => one.default)?.node ?? only?.node ?? "";
 }
 
 function open(item: Item): void {
@@ -255,7 +266,7 @@ async function save(): Promise<void> {
     else await $fetch(path, { method: "PUT", body: { mode: draft.mode, handle: draft.handle, node: draft.mode === "node" ? draft.node : undefined, signIn: draft.signIn } });
 
     editing.value = false;
-    await read();
+    await Promise.all([read(), keeping.value?.read()]);
   } catch (error) {
     refused.value = failureText(error, t("messengers.error.save_failed"));
   } finally {

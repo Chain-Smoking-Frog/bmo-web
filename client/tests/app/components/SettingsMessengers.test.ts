@@ -53,3 +53,22 @@ describe("the messenger dialog's credential", () => {
     expect(asked).toContain('said(editingItem.signIn.kept ? "kept" : "ask")');
   });
 });
+
+// A person's account is read on their one own node, so only a reader who reaches several chooses it (docs/web.md,
+// 「Settings」, the messengers section).
+describe("the messenger dialog's node", () => {
+  const node = component.slice(component.indexOf("<template v-if=\"draft.mode === 'node'\">"), component.indexOf("data-messenger-no-node"));
+
+  test("offers the choice only to a reader who reaches several, names the one node of a reader who reaches one", () => {
+    expect(node).toContain('<UFormField v-if="nodes.length > 1"');
+    expect(node).toContain('v-else-if="nodes.length === 1"');
+    expect(node).toContain('$t("messengers.message.node_only", { node: draft.node })');
+  });
+
+  test("takes the one node a reader reaches, whatever the account named", () => {
+    const starting = component.slice(component.indexOf("function startingNode("), component.indexOf("function open("));
+
+    expect(starting.indexOf("others.length === 0) return only.node")).toBeGreaterThan(-1);
+    expect(starting.indexOf("others.length === 0")).toBeLessThan(starting.indexOf("account?.node"));
+  });
+});

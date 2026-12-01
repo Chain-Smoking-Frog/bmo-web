@@ -458,7 +458,8 @@
   its system card's 소유 → 개인 노드 · {name}, and 개인 노드 alone where the reader cannot read the name. A personal
   node the monitor does not read says on its screen 개인 노드는 모니터링하지 않습니다.
 - the node a messenger account signed in on a PC connects from, in 메신저 계정 → 연결할 노드: `{service}에 연결할 노드`, the
-  reader's own 기본 노드 marked `{node} (기본값)` as every default value is; a reader who reaches none → 연결할 노드가 없어요. Never 접속 기기 or 연결 PC.
+  reader's own 기본 노드 marked `{node} (기본값)` as every default value is; a reader who reaches one, offered no
+  choice → `{node}에서 연결해요`; a reader who reaches none → 연결할 노드가 없어요. Never 접속 기기 or 연결 PC.
 - the credential that opens a person's own account on a chat service whose sign-in BMO cannot walk, asked in 메신저
   계정 → 토큰: its field labelled 토큰, masked as a password's is; the line above the fields says the token is the
   reader's own account's, where they read it themselves, that the service's terms forbid running an account by
@@ -583,7 +584,8 @@
   is the volume word, nor 무시, 차단, 잠금, and never 권한, which named the rights this switch replaced.
 - whether the messages of a room never registered are kept → 기록 for the choice and 저장 for the state, its group
   대화 기록, the room 등록하지 않은 방, a room's own choice 서비스 설정을 따름, 저장 or 저장 안 함 behind the settings
-  icon named 설정. Never 보관 or 수집 for it.
+  icon named 설정; a room the reader's own messenger account does not list → 내 메신저 계정에 없는 방이에요, and a
+  service they set no account on → `{service}에 정한 메신저 계정이 없어요`. Never 보관 or 수집 for it.
 - the sidebar's one entry that brings a room in, however the reader may → 새 채팅. Its menu names each way by what it
   brings: a room added from a chat service → 채팅 서비스 방 추가, its dialog 방 추가; a group room opened in the console →
   콘솔 방 만들기. Never 새 방, 대화 시작, 방 가져오기.

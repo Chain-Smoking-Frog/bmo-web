@@ -8,7 +8,8 @@ import type { Browser, Page } from "playwright-core";
 
 // The settings' messengers section as a hand works it (docs/web.md, 「Settings」, the messengers section): each chat
 // service the receiver lists stands as a row, whose dialog sets the reader's own sign-in with its name or the account
-// signed in on a node they reach, asks before a change is thrown away, and takes the account away again. Where the
+// signed in on a node they reach, chosen only where they reach several, asks before a change is thrown away, and takes
+// the account away again. Where the
 // service declares a credential the reader supplies themselves, the dialog asks it masked, names it by the pack's word
 // for the field, and later says only that a value stands. It drives the console
 // tests/support/browser-console.ts stands up, whose receiver lists the room's record and two chat services, of which the
@@ -20,10 +21,13 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "pictures", password: "fixture-password-2262" };
 // One that stands on a node of its own and is designated onto a second, its default.
 const NODES_ACCOUNT = { name: "messenger-nodes", password: "fixture-password-4010" };
+// One that reaches a single node, which is taken with no choice offered.
+const ONE_NODE_ACCOUNT = { name: "messenger-one-node", password: "fixture-password-4407" };
 
 let browser: Browser | null = null;
 let cookie = "";
 let nodesCookie = "";
+let oneNodeCookie = "";
 
 async function signedIn(account: { name: string; password: string }): Promise<string> {
   const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
@@ -38,6 +42,7 @@ beforeAll(async () => {
 
   cookie = await signedIn(ACCOUNT);
   nodesCookie = await signedIn(NODES_ACCOUNT);
+  oneNodeCookie = await signedIn(ONE_NODE_ACCOUNT);
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 
@@ -205,6 +210,29 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
         await cancel.first().click();
         await untouched.form.waitFor({ state: "detached", timeout: 10_000 });
         expect(await discard.count()).toBe(0);
+
+        const away = await editing(page, service, 0);
+
+        await page.locator("[data-messenger-save]").click();
+        await away.form.waitFor({ state: "detached", timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`connects an account signed in on a PC from the one node a reader reaches, offering no choice, ${width}px wide`, async () => {
+      const { context, page } = await opened(oneNodeCookie, width, height, phone);
+
+      try {
+        const service = phone ? "chat-b" : "chat-a";
+        const { row, form } = await editing(page, service, 2);
+
+        await form.getByText(wording("messengers.message.node_only", { node: "node-alone" }), { exact: true }).waitFor({ timeout: 15_000 });
+        expect(await form.locator("[data-messenger-node]").count()).toBe(0);
+
+        await page.locator("[data-messenger-save]").click();
+        await form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(wording("messengers.label.node_summary", { node: "node-alone" }), { exact: true }).waitFor({ timeout: 15_000 });
 
         const away = await editing(page, service, 0);
 

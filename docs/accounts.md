@@ -1192,6 +1192,10 @@ section states what each does.
   service the receiver lists is answered with whether the person may use it and the account they set there, each
   kind declared afresh as it is read, so a service the receiver comes to list stands at once. A service the receiver lists with an app registration, `registration` with its `url` and
   the `fields` it gives, is answered with it, so the screen says what the person must do before their account reads.
+- **A messenger account and its sign-in are one person's own, never the platform's:** the secret a service declares
+  its sign-in by (its `signIn`, bmo-chat's `docs/contract.md`) is written and read as kept in the person's own
+  folder, `users/<user>/<secret>`, a platform administrator's as anyone's, by the store's routes asked with `own`
+  (「The secret store」), so every person's account is signed in and read the one same way.
 - **An account read through a node names the node, which is one of the person's own.** The nodes a person reaches
   are their own node and each node designated to them (「Invitations and a person's machine」); the list of their messenger accounts answers them
   as `nodes`, each `node` and whether it is their `default`. Setting `node` names one of them in `node`, and changes
@@ -1235,7 +1239,13 @@ section states what each does.
   - **The space follows the administrator's standing,** asked of sumida at each call: a user who stops being a
     platform administrator writes into `users/<user>/` from then on, and what they wrote in `env/` stays the
     platform's, with the administrators who remain; a user made an administrator writes into `env/` from then on,
-    and what stands in their own folder stays there, listed by nobody while they are one.
+    and what stands in their own folder stays there, listed while they are one only by a call of theirs that says
+    `own` (below).
+  - **A call that says `own` takes the person's own folder whatever their standing:** `users/<user>/`, for a
+    platform administrator as for anyone, listed, written and emptied by that user alone as every space is. What
+    is one person's and never the platform's stands there, a messenger account's sign-in among it (「A person's
+    messenger accounts」), since a chat service reads a person's sign-in from `users/<user>/` alone; every other
+    call keeps the space above.
   - **An organisation unit's space is `units/<unit>/` under it,** held by whoever may change the unit's link of
     `secret.kinds` now (「Who changes a link」): a head of the unit, by sumida's `manage` on it, while no link above
     the unit locks that kind. A lock above the unit on `secret.kinds` withholds the unit's space from its heads as it
@@ -1249,7 +1259,8 @@ section states what each does.
     To anyone else a unit of their own company is refused 403, and a unit that does not stand, or stands in
     another company, answers 404 as if it did not stand.
 - **A secret's address** is its space and its name, relative to `env/`: `<name>` for the platform's,
-  `users/<user>/<name>` for a person's and `units/<unit>/<name>` for a unit's.
+  `users/<user>/<name>` for a person's, an administrator's own folder's included, and `units/<unit>/<name>` for a
+  unit's.
 - **Who reads a secret:**
   - **A unit reads the deployment's secrets** by the path its own settings name under `env/`, as it always has.
   - **The administrator's agents** (the supervisor of no account, and the workers and runners it orders) are handed
@@ -1264,7 +1275,8 @@ section states what each does.
     agents stand on their own PC (agency's `docs/person-nodes.md`, 「Which node is a person's」), where the data
     root's credentials are never sent (agency's `docs/work-nodes.md`, 「The link」); so they hand the name to such a
     unit, reached through the tool host's port the link carries back, and never read the file. A unit that comes to
-    need a person's secret adds that reading by this address; none reads a person's space today.
+    need a person's secret adds that reading by this address; a chat service reads a person's messenger sign-in
+    there (「A person's messenger accounts」).
   - **The console and this service never read a value back.**
 - **A person who leaves keeps their space as it stood,** sealed with their other private records (「A person who
   leaves」): their sign-in disabled, nobody lists it, and nothing reads it for them. Deleting the account for good

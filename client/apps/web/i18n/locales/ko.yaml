@@ -5498,6 +5498,7 @@ messengers:
     intro: "채팅 서비스마다 내가 쓰는 메신저 계정을 정해요. 조직이 허용한 서비스만 정할 수 있어요."
     node_needs: "내 PC에 이 메신저가 설치돼 있고 로그인돼 있어야 해요."
     no_node: "연결할 노드가 없어요."
+    node_only: "{node}에서 연결해요."
   action:
     keeping_rooms: "설정"
     keeping_more: "더 보기"
@@ -5518,4 +5519,6 @@ messengers:
     unknown_service: "{service}은(는) 쓸 수 있는 채팅 서비스 목록에 없어요."
     not_installed: "선택한 노드에 {service}에 필요한 앱이 없어요."
     not_your_node: "쓸 수 없는 노드예요."
+    no_account: "{service}에 정한 메신저 계정이 없어요."
+    room_not_yours: "내 메신저 계정에 없는 방이에요."
     no_node: "연결할 노드가 없어요."

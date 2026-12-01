@@ -7,15 +7,16 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import type { Browser, Page } from "playwright-core";
 
 // The rooms not added under the settings' messengers section, as a hand works it (docs/web.md, 「Settings」, the
-// messengers section): for the administrator each chat service the receiver carries stands with a switch keeping or
-// not the messages of its rooms on no list, read back as it was set, and a service that lists its rooms offers a
-// per-room dialog, whose rooms never added each take their own choice. It drives the console tests/support/browser-console.ts
-// stands up, whose receiver lists two chat services and one room of the first that was never added; the suite stands
-// up no console, so there it skips.
+// messengers section): each chat service the reader set a messenger account on stands with a switch keeping or not
+// the messages of the rooms that account reads on no list, their own choice, read back as it was set, and a service
+// that lists its rooms offers a per-room dialog, whose rooms never added each take their own choice. It drives the
+// console tests/support/browser-console.ts stands up, whose receiver lists two chat services and one room of the first
+// that was never added, and whose reader here holds an account on both; the suite stands up no console, so there it
+// skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
-// A platform administrator, whose accounts the chat services the receiver carries read.
-const ACCOUNT = { name: "pictures", password: "fixture-password-2262" };
+// A reader with their own messenger account on both chat services.
+const ACCOUNT = { name: "messenger-keeping", password: "fixture-password-4406" };
 
 // The room of the first chat service that was never added, as the console's stand-in receiver lists it.
 const QUIET_ROOM = -9_002_000_000_009;

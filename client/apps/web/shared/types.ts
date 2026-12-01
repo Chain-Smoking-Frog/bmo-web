@@ -2768,8 +2768,9 @@ export interface RoomAddPage {
   more: boolean;
 }
 
-// Whether a chat service's rooms that stand on no list are kept, as the administrator's messenger accounts show it,
-// and whether the service lists its rooms so one room's choice may be set over it.
+// Whether the rooms the reader's own messenger account on a chat service reads, of those that stand on no list, are
+// kept, their own choice else the service's, and whether the service lists their account's rooms so one room's
+// choice may be set over it.
 export interface MessengerKeeping {
   service: string;
   label: string;
@@ -2777,8 +2778,8 @@ export interface MessengerKeeping {
   listsRooms: boolean;
 }
 
-// A room a chat service's account is in that was never added, with its own keeping choice: null where it follows
-// its service.
+// A room the reader's own messenger account on a chat service is in that was never added, with its own keeping
+// choice: null where it follows the reader's and the service's.
 export interface KeepingRoom {
   id: number;
   title: string | null;

@@ -5502,6 +5502,7 @@ messengers:
     intro: "チャットサービスごとに使うメッセンジャーアカウントを選びます。組織が許可したサービスにだけ設定できます。"
     node_needs: "このメッセンジャーがPCにインストールされ、ログインしている必要があります。"
     no_node: "接続できるノードがありません。"
+    node_only: "{node}から接続します。"
   action:
     keeping_rooms: "設定"
     keeping_more: "もっと見る"
@@ -5522,4 +5523,6 @@ messengers:
     unknown_service: "{service}は利用できるチャットサービスの一覧にありません。"
     not_installed: "選択したノードに{service}に必要なアプリがありません。"
     not_your_node: "使えないノードです。"
+    no_account: "{service}にメッセンジャーアカウントが設定されていません。"
+    room_not_yours: "自分のメッセンジャーアカウントにないルームです。"
     no_node: "接続できるノードがありません。"

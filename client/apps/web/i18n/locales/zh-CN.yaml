@@ -5502,6 +5502,7 @@ messengers:
     intro: "为每个聊天服务选择你使用的通讯账号。只能在组织允许的服务上设置。"
     node_needs: "你的电脑上必须已安装并登录这个通讯软件。"
     no_node: "没有可连接的节点。"
+    node_only: "从 {node} 连接。"
   action:
     keeping_rooms: "设置"
     keeping_more: "显示更多"
@@ -5522,4 +5523,6 @@ messengers:
     unknown_service: "{service} 不在可用的聊天服务列表中。"
     not_installed: "所选节点缺少 {service} 所需的应用。"
     not_your_node: "这不是你可以使用的节点。"
+    no_account: "你没有在 {service} 上设置通讯账号。"
+    room_not_yours: "这个房间不在你的通讯账号中。"
     no_node: "没有可连接的节点。"

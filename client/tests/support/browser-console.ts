@@ -80,6 +80,10 @@ const ACCOUNTS: readonly [string, string][] = [
   ["system-lines", "fixture-password-4127"],
   ["pictures", "fixture-password-2262"],
   ["messenger-nodes", "fixture-password-4010"],
+  // The reader whose own messenger accounts on both chat services keep their rooms never added or not
+  // (tests/browser/settings-messenger-keeping.test.ts), and one who reaches a single node (tests/browser/settings-messengers.test.ts).
+  ["messenger-keeping", "fixture-password-4406"],
+  ["messenger-one-node", "fixture-password-4407"],
   ["stickers", "fixture-password-3303"],
   ["skeleton259", "fixture-password-259"],
   ["stepper", "fixture-password-2206"],
@@ -554,9 +558,9 @@ const LONE_CHAT = 46;
 // is what the receiver's stand-in last did with it.
 const NUMBERED_CHAT = -9_002_000_000_001;
 const numbered: { added: boolean } = { added: false };
-// A room the chat service's account is in that was never added and stands on no list, for the administrator's choice
-// of whether such rooms are kept; and the choices the stand-in keeps, a chat service's and a room's own
-// (the receiver's docs/receiver.md, 「Keeping a room never added」).
+// A room the chat service's account is in that was never added and stands on no list, for a reader's choice of
+// whether such rooms are kept; and the choices the stand-in keeps, each person's own on a chat service, by the
+// service and the account, and a room's own (the receiver's docs/receiver.md, 「Keeping a room never added」).
 const QUIET_CHAT = -9_002_000_000_009;
 const serviceKeeping = new Map<string, boolean>();
 const roomKeeping = new Map<number, boolean>();
@@ -2573,7 +2577,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     }
     const keepingOf = /^\/providers\/(chat-a|chat-b)\/keeping$/.exec(path);
     if (keepingOf !== null) {
-      const service = keepingOf[1]!;
+      const service = `${keepingOf[1]!}:${new URL(request.url).searchParams.get("account") ?? ""}`;
 
       if (request.method === "PUT") {
         const body = (await request.json()) as { keep?: unknown };
@@ -3561,7 +3565,27 @@ try {
      VALUES ($1::bigint, 'node-own', true, false, 1), ($1::bigint, 'node-shared', false, true, 2)`,
     [nodesReader.user]
   );
+  const oneNodeReader = users.find((user) => user.name === "messenger-one-node");
+
+  if (oneNodeReader === undefined) throw new Error("messenger-one-node stands in no users list");
+
+  await nodesDb.unsafe(
+    `INSERT INTO "user_nodes" ("user_id", "agent", "bound", "is_default", "bound_at") VALUES ($1::bigint, 'node-alone', true, true, 1)`,
+    [oneNodeReader.user]
+  );
   await nodesDb.close();
+
+  // The conversation history's reader holds their own messenger account on both chat services, which the rows of the
+  // group are.
+  const keepingReader = users.find((user) => user.name === "messenger-keeping");
+
+  if (keepingReader === undefined) throw new Error("messenger-keeping stands in no users list");
+
+  for (const chat of ["chat-a", "chat-b"]) {
+    const set = await service(`/users/${keepingReader.user}/messengers/${chat}`, { method: "PUT", body: JSON.stringify({ mode: "own" }) });
+
+    if (!set.ok) throw new Error(`the ${chat} account of messenger-keeping was refused: ${set.status} ${await set.text()}`);
+  }
 
   // The system mail set to the stand-in's server, and each account security member's email kept and verified through
   // the link it was mailed.
