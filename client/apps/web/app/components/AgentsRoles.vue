@@ -13,7 +13,7 @@
       :reading="status === 'pending'"
       @retry="refresh()"
     />
-    <p v-else-if="view && view.roles.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_roles") }}</p>
+    <EmptyState v-else-if="view && view.roles.length === 0" class="px-4 py-3" :text="$t('agents.status.no_roles')" />
 
     <SettingsTable v-if="view && view.roles.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="view.roles" :columns="columns" :row-key="(row: RoleView) => row.name">
       <template #role-cell="{ row }">

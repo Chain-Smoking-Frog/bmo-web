@@ -19,7 +19,7 @@
           <SkeletonBar class="h-4 w-16 shrink-0 rounded-md" />
         </div>
       </ContentSkeleton>
-      <SettingsRow v-else-if="ledger.entries.length === 0" :label="$t('supply.label.ledger_none')" />
+      <EmptyState v-else-if="ledger.entries.length === 0" :text="$t('supply.label.ledger_none')" />
       <div v-else>
         <div class="flex flex-col divide-y divide-default">
           <SettingsRow v-for="one in ledger.entries" :key="one.id" :label="$t(one.ownerKind === 'organisation' ? 'supply.label.owner_organisation' : 'supply.label.owner_user') + ' ' + one.ownerId">
@@ -55,7 +55,7 @@
           </div>
         </div>
       </ContentSkeleton>
-      <SettingsRow v-else-if="audit.entries.length === 0" :label="$t('supply.label.audit_none')" />
+      <EmptyState v-else-if="audit.entries.length === 0" :text="$t('supply.label.audit_none')" />
       <div v-else>
         <div class="flex flex-col divide-y divide-default">
           <SettingsRow v-for="one in audit.entries" :key="one.id" :label="one.subject === '' ? kindText(t, one.kind) : `${kindText(t, one.kind)} · ${one.subject}`">

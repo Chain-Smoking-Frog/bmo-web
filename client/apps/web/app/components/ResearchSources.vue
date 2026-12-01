@@ -14,7 +14,7 @@
 
     <DataTableSkeleton v-if="!sources && !error" :headers="tableHeaders(columns)" :rows="3" :label="$t('research.status.sources_loading')" />
 
-    <p v-else-if="sources && sources.length === 0" class="py-4 text-sm text-muted">{{ $t("research.status.no_sources") }}</p>
+    <EmptyState v-else-if="sources && sources.length === 0" class="py-4" :text="$t('research.status.no_sources')" />
 
     <DataTable v-else-if="sources" :data="sources" :columns="columns">
       <template #id-cell="{ row }">

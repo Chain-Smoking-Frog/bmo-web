@@ -19,7 +19,7 @@
       <UButton size="sm" color="neutral" variant="subtle" :loading="props.reading" @click="emit('reread')">{{ $t("common.action.refresh") }}</UButton>
     </div>
 
-    <p v-else-if="props.jobs.length === 0" class="mt-1 text-sm text-muted">{{ $t("todo.status.no_job_yet") }}</p>
+    <EmptyState v-else-if="props.jobs.length === 0" class="mt-1" :text="$t('todo.status.no_job_yet')" />
 
     <ul v-else class="mt-2 flex flex-col">
       <li v-for="one in props.jobs" :key="one.job">

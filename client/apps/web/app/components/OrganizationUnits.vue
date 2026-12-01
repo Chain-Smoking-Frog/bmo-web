@@ -8,7 +8,7 @@
       <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
     </div>
-    <p v-else-if="empty" class="text-sm text-muted">{{ $t("organization.label.none") }}</p>
+    <EmptyState v-else-if="empty" :text="$t('organization.label.none')" />
 
     <ContentSkeleton v-else-if="chosen === null" class="w-full" :label="$t('organization.status.loading')">
       <!-- The unit's head, its heads and its people, each piece at the real one's height; the words that need
@@ -69,7 +69,7 @@
             @update:model-value="(user: unknown) => user && setHead(String(user), true)"
           />
         </template>
-        <SettingsRow v-if="chosen.heads.length === 0" :label="$t('organization.label.no_heads')" />
+        <EmptyState v-if="chosen.heads.length === 0" :text="$t('organization.label.no_heads')" />
         <SettingsRow v-for="head in chosen.heads" :key="head" :label="nameOf(head)" data-unit-head>
           <template #description>
             <span v-if="actingUser === head || postHeads.has(head)" class="flex gap-1">
@@ -92,7 +92,7 @@
         <SettingsRow v-else-if="view.acting" :label="nameOf(view.acting.user)" :description="$t('organization.label.acting_until', { date: lastDay(view.acting.until) })" data-unit-acting-row>
           <UButton color="neutral" variant="outline" :label="$t('organization.action.end_acting')" :aria-label="$t('organization.action.end_acting_of', { name: nameOf(view.acting.user) })" :loading="working === 'acting'" :disabled="busy" data-unit-end-acting @click="endActing" />
         </SettingsRow>
-        <SettingsRow v-else :label="$t('organization.label.acting_none')" />
+        <EmptyState v-else :text="$t('organization.label.acting_none')" />
       </SettingsGroup>
 
       <!-- Several people are chosen at once, a run of them by Shift or a held finger, and moved into another unit
@@ -120,7 +120,7 @@
             <span v-if="selected.size > 0" class="text-sm whitespace-nowrap text-muted tabular-nums" data-unit-chosen-count>{{ $t("organization.label.chosen", { count: countText(selected.size) }) }}</span>
             <UButton class="ms-auto shrink-0" color="neutral" variant="subtle" icon="i-material-symbols-move-item-outline" :label="$t('organization.action.move')" :disabled="selected.size === 0 || busy" data-unit-move @click="openMove" />
           </div>
-          <SettingsRow v-if="chosen.members.length === 0" :label="$t('organization.label.no_members')" />
+          <EmptyState v-if="chosen.members.length === 0" :text="$t('organization.label.no_members')" />
           <div
             v-for="member in chosen.members"
             :key="member"
@@ -173,7 +173,7 @@
           <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-group-add-outline" :label="$t('organization.action.add_post')" :disabled="busy || view === null" data-unit-add-post @click="openPost(null)" />
         </template>
         <div v-if="view === null" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
-        <SettingsRow v-else-if="view.concurrent.length === 0" :label="$t('organization.label.no_posts')" />
+        <EmptyState v-else-if="view.concurrent.length === 0" :text="$t('organization.label.no_posts')" />
         <SettingsRow v-for="post in view?.concurrent ?? []" v-else :key="post.user" :label="nameOf(post.user)" data-unit-post>
           <template #description>
             <span v-if="post.role || post.head" class="flex flex-wrap items-center gap-1">

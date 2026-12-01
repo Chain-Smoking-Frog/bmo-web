@@ -13,9 +13,7 @@
       :reading="status === 'pending'"
       @retry="refresh()"
     />
-    <p v-else-if="shown.length === 0" class="px-4 py-3 text-sm text-muted" data-node-list-empty>
-      {{ nodes.length === 0 ? $t("hardware.label.no_nodes") : $t("hardware.label.no_nodes_found") }}
-    </p>
+    <EmptyState v-else-if="shown.length === 0" class="px-4 py-3" data-node-list-empty :text="nodes.length === 0 ? $t('hardware.label.no_nodes') : $t('hardware.label.no_nodes_found')" />
 
     <SettingsTable v-else layout="fill" :data="shown" :columns="columns" :row-key="(row: MonitorNode) => row.name">
       <template #node-cell="{ row }">

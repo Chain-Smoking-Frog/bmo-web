@@ -25,9 +25,7 @@
 
     <p v-if="seeking" class="text-sm text-muted" role="status">{{ $t("documents.status.seeking") }}</p>
     <p v-else-if="failure !== ''" class="text-sm text-error" role="alert">{{ failure }}</p>
-    <p v-else-if="asked && picks.length === 0" class="text-sm text-muted" role="status">
-      {{ $t("documents.status.no_places_found") }}
-    </p>
+    <EmptyState v-else-if="asked && picks.length === 0" role="status" :text="$t('documents.status.no_places_found')" />
 
     <div v-if="picks.length > 1" class="flex flex-wrap gap-2" :aria-label="$t('documents.label.other_candidates')">
       <UButton

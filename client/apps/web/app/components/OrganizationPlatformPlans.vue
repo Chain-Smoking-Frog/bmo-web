@@ -26,7 +26,7 @@
             <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :aria-label="$t('supply.action.plan_add')" data-plan-add @click="openAdd" />
           </UTooltip>
         </template>
-        <SettingsRow v-if="plans.length === 0" :label="$t('supply.label.plans_none')" />
+        <EmptyState v-if="plans.length === 0" :text="$t('supply.label.plans_none')" />
         <template v-else>
           <SupplyPlanRow v-for="one in plans" :key="one.id" :plan="one">
             <IconButton size="sm" icon="i-material-symbols-edit" :label="$t('common.action.edit')" :disabled="busy !== ''" @click="openEdit(one)" />

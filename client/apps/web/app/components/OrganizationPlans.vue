@@ -22,7 +22,7 @@
             <SkeletonBar class="h-4 w-16 shrink-0" />
           </div>
         </ContentSkeleton>
-        <SettingsRow v-else-if="appliedPlan === null" :label="$t('supply.label.plan_applied_none')" />
+        <EmptyState v-else-if="appliedPlan === null" :text="$t('supply.label.plan_applied_none')" />
         <template v-else>
           <SupplyPlanRow :plan="appliedPlan" data-plans-applied-row />
           <SettingsRow :label="$t('supply.label.plan_term')" data-plans-term>
@@ -44,7 +44,7 @@
 
         <!-- The administrator's: every organisation-scope plan, each with its switch; the plan applied stays shown. -->
         <template v-else-if="plans.catalogue !== null">
-          <SettingsRow v-if="plans.catalogue.length === 0" :label="$t('supply.label.plans_none')" />
+          <EmptyState v-if="plans.catalogue.length === 0" :text="$t('supply.label.plans_none')" />
           <SupplyPlanRow v-for="one in plans.catalogue" :key="one.id" :plan="one" :data-plans-catalogue="one.id">
             <template #under>
               <span v-if="refusals[one.id]" role="alert" class="text-sm break-words text-error">{{ refusals[one.id] }}</span>
@@ -67,7 +67,7 @@
 
         <!-- Anyone else's: the plans the organisation is shown, read only. -->
         <template v-else>
-          <SettingsRow v-if="plans.exposed.length === 0" :label="$t('supply.label.plan_exposed_none')" />
+          <EmptyState v-if="plans.exposed.length === 0" :text="$t('supply.label.plan_exposed_none')" />
           <SupplyPlanRow v-for="one in plans.exposed" :key="one.id" :plan="one" />
         </template>
       </SettingsGroup>
@@ -76,7 +76,7 @@
     <!-- The plan applied, chosen among the plans shown, none first and the plan applied standing among them where it
          is shown no longer; one way through at the foot, open only while the choice differs from what stands. -->
     <SettingsDialog v-model:open="applying" :title="$t('supply.title.plan_applied')" :dirty="applyChanges">
-      <p v-if="planChoices.length === 0" class="text-sm text-muted" data-plans-apply-none>{{ $t("supply.label.plan_exposed_none") }}</p>
+      <EmptyState v-if="planChoices.length === 0" data-plans-apply-none :text="$t('supply.label.plan_exposed_none')" />
       <URadioGroup v-else v-model="choice" :items="choiceItems" :aria-label="$t('supply.title.plan_applied')" data-plans-apply-choices />
       <p v-if="applyFailure !== ''" role="alert" class="text-sm break-words text-error">{{ applyFailure }}</p>
 

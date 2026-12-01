@@ -61,7 +61,7 @@
           <dd class="text-right text-muted tabular-nums">{{ msText(unit.loadMs) }}</dd>
         </div>
       </dl>
-      <p v-else class="text-sm text-muted">{{ $t("cards.status.no_units") }}</p>
+      <EmptyState v-else :text="$t('cards.status.no_units')" />
 
       <dl class="pair-list gap-x-3 gap-y-1 text-sm">
         <dt class="text-muted">{{ $t("cards.label.turn") }}</dt>

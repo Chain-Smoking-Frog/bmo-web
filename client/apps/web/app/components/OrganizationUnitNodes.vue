@@ -24,7 +24,7 @@
       <span class="min-w-0 flex-1 text-sm text-error">{{ readFailure }}</span>
       <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
     </div>
-    <SettingsRow v-else-if="held.length === 0" :label="$t('organization.label.unit_nodes_none')" />
+    <EmptyState v-else-if="held.length === 0" :text="$t('organization.label.unit_nodes_none')" />
     <SettingsRow v-for="one in held ?? []" v-else :key="one.node" :label="labelOf(one.node)" data-unit-node>
       <template v-if="labelOf(one.node) !== one.node" #description>
         <code class="text-sm">{{ one.node }}</code>

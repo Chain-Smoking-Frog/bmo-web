@@ -11,7 +11,7 @@
       <SkeletonBar class="h-3 w-24" />
     </ContentSkeleton>
     <p v-else-if="failed" class="text-sm text-error">{{ $t("room.error.situation_failed") }}</p>
-    <p v-else-if="text === null" class="text-sm text-dimmed">{{ $t("room.status.situation_none") }}</p>
+    <EmptyState v-else-if="text === null" :text="$t('room.status.situation_none')" />
     <div v-else class="flex min-w-0 flex-col gap-2">
       <TranslatedText :text="text">
         <template #default="{ text: standing }">

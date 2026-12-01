@@ -31,7 +31,7 @@
               @click="void markDefault(machine.agent)"
             />
           </template>
-          <span v-else class="text-sm text-muted">{{ $t("organization.label.machine_none") }}</span>
+          <EmptyState v-else :text="$t('organization.label.machine_none')" />
         </div>
 
         <UFormField v-if="administrator" :label="$t('organization.label.machine_name')">
@@ -90,7 +90,7 @@
               />
             </li>
           </ul>
-          <p v-else class="text-sm text-muted">{{ $t("organization.label.designation_none") }}</p>
+          <EmptyState v-else :text="$t('organization.label.designation_none')" />
           <div class="flex items-end gap-2">
             <UFormField :label="$t('organization.label.machine_name')" class="min-w-0 flex-1">
               <UInput v-model="designationName" class="w-full" data-designation-name @keydown.enter.prevent="void designate()" />

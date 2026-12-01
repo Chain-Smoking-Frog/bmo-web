@@ -12,7 +12,7 @@
         <SkeletonLine width="w-1/2" />
       </div>
     </ContentSkeleton>
-    <p v-else-if="items.length === 0" class="text-sm text-muted">{{ $t("agents.status.no_role_sessions") }}</p>
+    <EmptyState v-else-if="items.length === 0" :text="$t('agents.status.no_role_sessions')" />
 
     <ul v-else class="flex min-w-0 flex-col divide-y divide-default">
       <li v-for="session in items" :key="session.id" class="flex min-w-0 flex-col gap-1 py-2" :data-role-session="session.id">

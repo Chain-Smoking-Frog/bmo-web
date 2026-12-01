@@ -15,7 +15,7 @@
 
     <div v-else-if="failure !== null" class="flex h-12 items-center justify-center border-b border-default text-sm text-error">{{ failure }}</div>
 
-    <div v-else-if="extent === null" class="flex h-12 items-center justify-center border-b border-default text-sm text-muted">{{ empty }}</div>
+    <EmptyState v-else-if="extent === null" class="flex h-12 items-center justify-center border-b border-default" :text="empty" />
 
     <div
       v-else

@@ -11,7 +11,7 @@
       <ContentSkeleton v-else-if="read[list.kind] === null" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('catalogue.status.loading')">
         <div class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
       </ContentSkeleton>
-      <SettingsRow v-else-if="shown(list.kind).length === 0" :label="$t(list.none)" />
+      <EmptyState v-else-if="shown(list.kind).length === 0" :text="$t(list.none)" />
       <SettingsRow v-for="entry in shown(list.kind)" v-else :key="entry.key" :label="entry.name" data-catalogue-entry>
         <span class="font-mono text-sm text-muted">{{ entry.key }}</span>
       </SettingsRow>

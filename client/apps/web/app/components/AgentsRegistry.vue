@@ -14,7 +14,7 @@
       :reading="status === 'pending'"
       @retry="refresh()"
     />
-    <p v-else-if="models !== undefined && rows.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_registrations") }}</p>
+    <EmptyState v-else-if="models !== undefined && rows.length === 0" class="px-4 py-3" :text="$t('agents.status.no_registrations')" />
 
     <SettingsTable v-if="models !== undefined && rows.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="rows" :columns="columns" :row-key="(row: RegistryRow) => row.name">
       <template #name-cell="{ row }">

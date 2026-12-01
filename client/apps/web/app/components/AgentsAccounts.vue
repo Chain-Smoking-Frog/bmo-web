@@ -65,7 +65,7 @@
         </div>
       </li>
 
-      <li v-if="shown.length === 0" class="py-3 text-sm text-highlighted">{{ $t("agents.status.no_accounts") }}</li>
+      <li v-if="shown.length === 0"><EmptyState class="py-3" :text="$t('agents.status.no_accounts')" /></li>
     </ol>
 
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>

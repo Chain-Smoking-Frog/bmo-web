@@ -13,7 +13,7 @@
 
     <p v-else-if="failed && lines.length === 0" class="px-4 py-3 text-sm text-error">{{ $t("monitor_logs.error.read_failed") }}</p>
 
-    <BodyLine v-else-if="lines.length === 0 && next === null">{{ logFiltered(filter) ? $t("monitor_logs.status.empty_found") : $t("monitor_logs.status.empty") }}</BodyLine>
+    <BodyLine v-else-if="lines.length === 0 && next === null"><EmptyState :text="logFiltered(filter) ? $t('monitor_logs.status.empty_found') : $t('monitor_logs.status.empty')" /></BodyLine>
 
     <template v-else>
       <div role="list" :aria-label="$t('monitor_logs.aria.list')" class="font-mono text-sm sm:grid sm:grid-cols-[max-content_max-content_minmax(0,1fr)]">

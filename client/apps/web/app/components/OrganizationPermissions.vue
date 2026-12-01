@@ -25,9 +25,9 @@
 
     <FailedRead v-else-if="people === null" class="py-3" :message="failure" :reading="reading" @retry="read" />
 
-    <p v-else-if="people.length === 0" class="py-3 text-sm text-muted" data-org-permissions-none>{{ $t("permissions.label.people_none") }}</p>
+    <EmptyState v-else-if="people.length === 0" class="py-3" data-org-permissions-none :text="$t('permissions.label.people_none')" />
 
-    <p v-else-if="shown.length === 0" class="py-3 text-sm text-muted" data-org-permissions-no-match>{{ $t("permissions.label.people_no_match") }}</p>
+    <EmptyState v-else-if="shown.length === 0" class="py-3" data-org-permissions-no-match :text="$t('permissions.label.people_no_match')" />
 
     <ul v-else class="flex flex-col divide-y divide-default">
       <li v-for="person in shown" :key="person.user" class="flex flex-col" :data-org-permission-person="person.user">

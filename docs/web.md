@@ -2241,10 +2241,21 @@ Four groups.
   headings and counts around it, and a sentence there reads as if the screen were talking.
 - **What is not that line** keeps its sentence: a refusal the bot gave, a reason a thing cannot be read,
   a result the screen states — those are the screen answering, and they end in 니다 as they always did.
-- **A line that is the whole body stands in its middle.** Where the line is all a screen's body or a tab's
-  body holds — its one list standing empty, or the unit it reads not answering — it stands centred in that body
-  across and down, in the quiet colour. A line that stands among other
-  content — an empty list under figures that did land — stays where the list's first row would stand.
+- **One component draws every such line.** It is the layer's `EmptyState` (`bmo-ui`'s
+  `docs/components.md`, "An empty place"), handed the line the pack gives for that place. No screen draws an
+  empty line of its own, and no place stands silently empty; the layer's own pickers — a side list the search
+  left with nothing, a select menu with no choices — draw the same line.
+- **The line stands centred across the width of the container its content would fill,** in the quiet colour,
+  at every width: the list's own box, the panel's, a tab's content, a dialog's pick, a group's row area. It
+  stands where the content would have stood, so the container keeps the place it has among the rest of the
+  screen, and centring is all that changes across that width; a line of words too long for it wraps, and is
+  never cut, since what would be cut is the reason the place is empty. Where the line is all a screen's body
+  or a tab's body holds — its one list standing empty, or the unit it reads not answering — `BodyLine` centres
+  it down as well as across and styles no words of its own.
+- **A value that is none is not an empty place.** A cell, a field or a record's part that holds no value keeps
+  its own word for none, standing where the value would, on the line it belongs to and starting where that
+  line starts. Nor is a prompt one: where an empty place also offers the way to fill it — the desktop app's
+  download beside 「연결된 기기 없음」 — it stays the row it is, its control and all.
 
 ### Changing an order
 

@@ -16,7 +16,7 @@
       </div>
     </ContentSkeleton>
 
-    <p v-else-if="talk !== null && talk.turns.length === 0" class="text-sm text-muted">{{ $t("question.status.no_talk") }}</p>
+    <EmptyState v-else-if="talk !== null && talk.turns.length === 0" :text="$t('question.status.no_talk')" />
 
     <div v-for="turn in talk?.turns ?? []" :key="turn.id" class="flex min-w-0 flex-col gap-1">
       <p class="text-sm font-medium" :class="turn.byAsker ? 'text-warning' : 'text-primary'">{{ speaker(turn) }}</p>

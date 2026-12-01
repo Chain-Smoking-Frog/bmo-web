@@ -64,7 +64,7 @@
             </SettingsGroup>
 
             <SettingsGroup>
-              <p v-if="shown.length === 0" class="py-3 text-sm text-muted" data-catalogue-none>{{ $t("app_catalogue.label.none") }}</p>
+              <EmptyState v-if="shown.length === 0" class="py-3" data-catalogue-none :text="$t('app_catalogue.label.none')" />
 
               <button
                 v-for="app in shown"

@@ -8,7 +8,7 @@
       <ContentSkeleton v-if="providers === undefined" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('agents.status.providers_loading')">
         <div class="flex items-center gap-4 py-3"><SkeletonLine width="w-1/3" /></div>
       </ContentSkeleton>
-      <SettingsRow v-else-if="keyed.length === 0" :label="$t('supply.label.platform_keys_none')" />
+      <EmptyState v-else-if="keyed.length === 0" :text="$t('supply.label.platform_keys_none')" />
       <SettingsRow v-for="one in keyed" v-else :key="one.name" :label="one.label" :data-provider-key="one.keyFile">
         <template #description>
           <span v-if="keyOf(one.keyFile!) !== null" class="break-words text-sm tabular-nums text-muted">{{ $t("agents.label.key_held", { time: formatStamp(Math.floor(keyOf(one.keyFile!)!.changedAt / 1000)) }) }}</span>

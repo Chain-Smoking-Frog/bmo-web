@@ -4,7 +4,7 @@
   <div data-person-bmo>
     <SettingsGroup>
       <FailedRead v-if="bmo.failure.value !== ''" class="py-3" :message="bmo.failure.value" :reading="bmo.reading.value" @retry="bmo.read" />
-      <p v-else-if="bmo.data.value !== null && !bmo.data.value.hasBmo" class="py-3 text-sm text-muted">{{ $t("roster.label.no_bmo") }}</p>
+      <EmptyState v-else-if="bmo.data.value !== null && !bmo.data.value.hasBmo" class="py-3" :text="$t('roster.label.no_bmo')" />
       <PairRows v-else :rows="rows" :skeleton="labels" :label="$t('roster.status.bmo_loading')">
         <template #picture>
           <span class="flex items-center gap-2">

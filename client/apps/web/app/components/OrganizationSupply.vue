@@ -50,7 +50,7 @@
       </SettingsGroup>
 
       <SettingsGroup :title="$t('supply.title.usage')">
-        <SettingsRow v-if="view.usage.length === 0" :label="$t('supply.label.usage_none')" />
+        <EmptyState v-if="view.usage.length === 0" :text="$t('supply.label.usage_none')" />
         <template v-else>
           <SettingsRow v-for="one in view.usage" :key="`${one.user}:${one.source}`" :label="one.user" :description="sourceLabel(t, one.source)">
             <span class="text-sm tabular-nums text-highlighted" data-supply-member-usage>{{ creditsText(t, one.credits) }}</span>

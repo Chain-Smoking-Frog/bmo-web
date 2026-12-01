@@ -11,7 +11,7 @@
       </div>
     </SkeletonStatus>
 
-    <p v-else-if="storage.length === 0" class="text-sm text-muted">{{ $t(UNREAD) }}</p>
+    <EmptyState v-else-if="storage.length === 0" :text="$t(UNREAD)" />
 
     <div v-else class="grid gap-x-8 gap-y-6 @3xl:grid-cols-2">
       <section v-for="device in storage" :key="device.key" class="flex min-w-0 flex-col gap-2" :aria-label="device.name">

@@ -22,7 +22,7 @@
         </ContentSkeleton>
 
         <template v-else-if="stickers !== null">
-          <p v-if="stickers.length === 0" class="px-1 text-sm text-dimmed">{{ $t("room.status.sticker_none") }}</p>
+          <EmptyState v-if="stickers.length === 0" class="px-1" :text="$t('room.status.sticker_none')" />
 
           <div v-else class="grid grid-cols-5 gap-1">
             <UTooltip v-for="emoji in stickers" :key="emoji" :text="$t('room.aria.sticker_send', { emoji })">

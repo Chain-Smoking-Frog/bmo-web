@@ -27,7 +27,7 @@
         <UAlert class="w-full" color="error" variant="subtle" :description="readFailure" />
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="load" />
       </div>
-      <SettingsRow v-else-if="shownInvites.length === 0" :label="$t('invites.label.none')" />
+      <EmptyState v-else-if="shownInvites.length === 0" :text="$t('invites.label.none')" />
       <SettingsRow
         v-for="invite in shownInvites"
         :key="invite.token"

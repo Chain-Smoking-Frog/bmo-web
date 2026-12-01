@@ -48,7 +48,7 @@
           <p v-if="errorAt(row.service, null) !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt(row.service, null) }}</p>
         </li>
       </ul>
-      <p v-else class="text-sm text-toned" data-supervisor-accounts-none>{{ $t("agents.message.bot_accounts_none") }}</p>
+      <EmptyState v-else data-supervisor-accounts-none :text="$t('agents.message.bot_accounts_none')" />
     </template>
 
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>

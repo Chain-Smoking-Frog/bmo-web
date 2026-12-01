@@ -12,7 +12,7 @@
 
     <FailedRead v-else-if="items === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
-    <p v-else-if="items.length === 0" class="py-3 text-sm text-muted" data-admin-promotions-none>{{ $t("app_catalogue.label.no_promotions") }}</p>
+    <EmptyState v-else-if="items.length === 0" class="py-3" data-admin-promotions-none :text="$t('app_catalogue.label.no_promotions')" />
 
     <SettingsRow v-for="item in items ?? []" v-else :key="`${item.company}:${item.id}`" :label="item.title" :data-admin-promotion="item.id">
       <template #description>

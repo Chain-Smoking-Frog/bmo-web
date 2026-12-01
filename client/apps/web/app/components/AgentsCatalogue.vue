@@ -26,7 +26,7 @@
       :reading="false"
       @retry="refresh()"
     />
-    <p v-else-if="catalogue !== undefined && catalogue.entries.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_catalogue") }}</p>
+    <EmptyState v-else-if="catalogue !== undefined && catalogue.entries.length === 0" class="px-4 py-3" :text="$t('agents.status.no_catalogue')" />
 
     <SettingsTable v-if="catalogue !== undefined && catalogue.entries.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="catalogue.entries" :columns="columns" :row-key="(row: CatalogueEntryView) => row.name">
       <template #entry-cell="{ row }">

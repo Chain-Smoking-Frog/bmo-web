@@ -5,7 +5,7 @@
   <section class="flex min-w-0 flex-col gap-3" :aria-label="$t('research.label.tab_topics')" data-research-topics>
     <DataTableSkeleton v-if="!props.loaded" :headers="tableHeaders(columns)" :rows="2" :label="$t('research.status.topics_loading')" />
 
-    <p v-else-if="topics.length === 0" class="py-4 text-sm text-muted">{{ $t("research.status.no_topics") }}</p>
+    <EmptyState v-else-if="topics.length === 0" class="py-4" :text="$t('research.status.no_topics')" />
 
     <DataTable v-else :data="topics" :columns="columns">
       <template #name-cell="{ row }">

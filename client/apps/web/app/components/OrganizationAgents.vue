@@ -175,7 +175,7 @@
         <ContentSkeleton v-else-if="repositories === null" :rows="1" list-class="flex flex-col" :label="$t('org_agents.status.loading')">
           <div class="flex items-center py-3"><SkeletonLine width="w-1/3" /></div>
         </ContentSkeleton>
-        <SettingsRow v-else-if="repositories.length === 0" :label="$t('org_agents.label.repositories_none')" />
+        <EmptyState v-else-if="repositories.length === 0" :text="$t('org_agents.label.repositories_none')" />
         <template v-else>
           <SettingsRow v-for="one in repositories" :key="one.name" :label="one.label ?? one.name" :data-org-repository="one.name">
             <template #description>

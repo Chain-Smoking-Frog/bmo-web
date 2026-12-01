@@ -7,7 +7,7 @@
       <section v-for="group in GROUPS" :key="group" class="flex flex-col gap-2" :data-attachments-group="group" :data-attachments-takes="props.holder.takes[group]">
         <h3 class="text-sm font-semibold text-highlighted">{{ $t(GROUP_WORDS[group].title) }}</h3>
         <p v-if="!props.holder.takes[group]" class="text-sm text-muted" data-attachments-takes-none>{{ $t(GROUP_WORDS[group].takesNone) }}</p>
-        <p v-else-if="props.items[group].length === 0" class="text-sm text-muted" data-attachments-empty>{{ $t(GROUP_WORDS[group].none) }}</p>
+        <EmptyState v-else-if="props.items[group].length === 0" data-attachments-empty :text="$t(GROUP_WORDS[group].none)" />
         <div v-if="props.items[group].length > 0" role="group" :aria-label="$t(GROUP_WORDS[group].title)" class="flex flex-col gap-3">
           <UCheckbox
             v-for="item in props.items[group]"

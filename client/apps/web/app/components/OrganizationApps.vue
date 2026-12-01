@@ -23,7 +23,7 @@
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read()" />
       </div>
 
-      <p v-else-if="rows.length === 0" class="py-3 text-sm text-muted" data-apps-none>{{ $t("apps.label.none") }}</p>
+      <EmptyState v-else-if="rows.length === 0" class="py-3" data-apps-none :text="$t('apps.label.none')" />
 
       <template v-else>
         <div v-for="row in rows" :key="row.app" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :data-app-row="row.app">

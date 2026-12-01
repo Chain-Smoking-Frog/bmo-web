@@ -257,7 +257,7 @@
         >
           <RoomMessageSkeleton />
         </ContentSkeleton>
-        <p v-else-if="days.length === 0 && !roomFeed.failure.value" class="text-center text-sm text-muted">{{ $t("room.status.no_messages") }}</p>
+        <EmptyState v-else-if="days.length === 0 && !roomFeed.failure.value" :text="$t('room.status.no_messages')" />
 
         <!-- The way down floats over the conversation above the input (below, outside the
              scroll); the list's own way down is not used. -->

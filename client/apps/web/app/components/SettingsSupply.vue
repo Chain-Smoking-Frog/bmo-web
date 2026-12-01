@@ -32,7 +32,7 @@
           </UTooltip>
         </template>
 
-        <SettingsRow v-if="shownLogins.length === 0" :label="$t('supply.label.logins_none')" />
+        <EmptyState v-if="shownLogins.length === 0" :text="$t('supply.label.logins_none')" />
         <div v-else class="flex flex-col divide-y divide-default">
           <div v-for="one in shownLogins" :key="one.id" class="flex min-w-0 items-center gap-x-2">
             <SettingsRow class="min-w-0 flex-1" :label="labelOf(one)" :data-supply-login="one.id">
@@ -59,7 +59,7 @@
           </UTooltip>
         </template>
 
-        <SettingsRow v-if="shownKeys.length === 0" :label="$t('supply.label.keys_none')" />
+        <EmptyState v-if="shownKeys.length === 0" :text="$t('supply.label.keys_none')" />
         <div v-else ref="keyList" class="flex flex-col divide-y divide-default">
           <div v-for="(one, index) in shownKeys" :key="one.id" class="flex min-w-0 items-center gap-x-2" :class="keyDrag.mark(index)" :data-order-index="index">
             <OrderHandle :place="index" :drag="keyDrag" :name="one.secret" />
@@ -92,7 +92,7 @@
             </UTooltip>
           </template>
 
-          <SettingsRow v-if="localView.items.length === 0" :label="$t('supply.label.local_ai_none')" />
+          <EmptyState v-if="localView.items.length === 0" :text="$t('supply.label.local_ai_none')" />
           <SettingsRow v-for="one in localView.items" v-else :key="one.name" :label="one.name" :data-supply-local-ai-row="one.name">
             <template #description>
               <span class="flex min-w-0 flex-col text-sm">
@@ -136,7 +136,7 @@
       </SettingsGroup>
 
       <SettingsGroup :title="$t('supply.title.usage')">
-        <SettingsRow v-if="me.usage.length === 0" :label="$t('supply.label.usage_none')" />
+        <EmptyState v-if="me.usage.length === 0" :text="$t('supply.label.usage_none')" />
         <template v-else>
           <SettingsRow v-for="one in me.usage" :key="one.source" :label="sourceLabel(t, one.source)">
             <span class="text-sm tabular-nums text-highlighted" data-supply-usage>{{ creditsText(t, one.credits) }} · {{ costText(one.costMicros) }}</span>

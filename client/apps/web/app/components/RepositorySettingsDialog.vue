@@ -63,7 +63,7 @@
               </UTooltip>
             </li>
           </ul>
-          <p v-else class="text-sm text-muted">{{ $t("agents.status.no_node_checkouts") }}</p>
+          <EmptyState v-else :text="$t('agents.status.no_node_checkouts')" />
           <div v-if="form.node === HERE && !form.umbrella" class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
             <ChoiceSelect
               v-model="addingCheckout.node"

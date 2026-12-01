@@ -262,7 +262,7 @@
         <section v-for="section in (loaded ? sections : [])" :key="section.key" class="mb-4 last:mb-0">
           <p class="px-1 pb-1 text-sm font-medium text-muted">{{ section.label }}</p>
 
-          <p v-if="section.items.length === 0" class="px-1 pb-1 text-sm text-muted">{{ section.empty }}</p>
+          <EmptyState v-if="section.items.length === 0" class="px-1 pb-1" :text="section.empty" />
 
 
           <MovingList class="flex flex-col gap-1">

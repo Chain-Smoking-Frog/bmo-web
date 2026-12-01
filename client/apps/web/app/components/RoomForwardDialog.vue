@@ -14,8 +14,8 @@
         autofocus
       />
 
-      <p v-if="props.rooms.length === 0" class="px-1 py-2 text-sm text-dimmed">{{ $t("room.status.forward_rooms_none") }}</p>
-      <p v-else-if="shown.length === 0" class="px-1 py-2 text-sm text-dimmed">{{ $t("room.status.forward_none") }}</p>
+      <EmptyState v-if="props.rooms.length === 0" class="px-1 py-2" :text="$t('room.status.forward_rooms_none')" />
+      <EmptyState v-else-if="shown.length === 0" class="px-1 py-2" :text="$t('room.status.forward_none')" />
 
       <ul v-else class="flex max-h-80 flex-col overflow-y-auto" :aria-label="$t('room.title.forward')">
         <li v-for="room in shown" :key="room.chatId">

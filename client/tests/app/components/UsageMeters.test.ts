@@ -124,8 +124,8 @@ describe("what the popover holds", () => {
     expect(figures).toContain("windowLabel($t, window)");
     expect(template).not.toContain("usage.label.in_use");
     // An account the agency states no window for says so, and with none at all the panel says there is none.
-    expect(figures).toContain('$t("usage.status.no_info")');
-    expect(template).toContain('$t("usage.status.no_accounts")');
+    expect(figures).toContain("$t('usage.status.no_info')");
+    expect(template).toContain("$t('usage.status.no_accounts')");
   });
 
   // The panel is what the accounts have left and nothing else: no tally of tokens and no list of sessions.

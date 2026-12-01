@@ -12,7 +12,7 @@
       :reading="status === 'pending'"
       @retry="refresh()"
     />
-    <p v-else-if="supervisors !== undefined && supervisors.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_supervisors") }}</p>
+    <EmptyState v-else-if="supervisors !== undefined && supervisors.length === 0" class="px-4 py-3" :text="$t('agents.status.no_supervisors')" />
 
     <!-- The deployment's rest, while it rests, with its end for the administrator. -->
     <RestBand :rest="rest" :now="now" :take="takeRest" />

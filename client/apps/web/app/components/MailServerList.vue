@@ -21,7 +21,7 @@
         </ContentSkeleton>
 
         <template v-else>
-          <SettingsRow v-if="group.servers.length === 0" :label="group.none" :data-mail-none="group.key" />
+          <EmptyState v-if="group.servers.length === 0" :data-mail-none="group.key" :text="group.none" />
           <SettingsRow v-for="server in group.servers" :key="server.id" :label="server.name" :data-mail-server="server.name">
             <!-- A host runs on with no space in it, so it breaks where it must rather than running off a phone's side. -->
             <template #description>

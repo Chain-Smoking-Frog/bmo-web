@@ -55,7 +55,7 @@
       </div>
     </dl>
 
-    <p v-if="props.group.windows.length === 0 && props.group.balance === null" class="text-sm text-muted">{{ $t("usage.status.no_info") }}</p>
+    <EmptyState v-if="props.group.windows.length === 0 && props.group.balance === null" :text="$t('usage.status.no_info')" />
   </div>
 </template>
 

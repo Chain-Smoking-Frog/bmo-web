@@ -13,7 +13,7 @@
       :reading="status === 'pending'"
       @retry="refresh()"
     />
-    <p v-else-if="repositories !== undefined && repositories.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.no_repositories") }}</p>
+    <EmptyState v-else-if="repositories !== undefined && repositories.length === 0" class="px-4 py-3" :text="$t('agents.status.no_repositories')" />
 
     <SettingsTable v-if="repositories !== undefined && repositories.length > 0" layout="fill" :data="repositories" :columns="columns" :row-key="(row: RepositoryView) => row.name">
       <template #repository-cell="{ row }">

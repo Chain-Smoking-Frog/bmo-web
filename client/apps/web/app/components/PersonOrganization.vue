@@ -10,7 +10,7 @@
 
     <template v-if="props.person !== null">
       <SettingsGroup :title="$t('roster.label.posts')" data-roster-posts>
-        <SettingsRow v-if="props.person.posts.length === 0" :label="$t('roster.label.no_posts')" />
+        <EmptyState v-if="props.person.posts.length === 0" :text="$t('roster.label.no_posts')" />
         <SettingsRow v-for="post in props.person.posts" :key="post.unit.id" :label="post.path.map((unit) => unit.name).join(' › ')" data-roster-post-row>
           <template #description>
             <span v-if="post.role || post.head" class="flex flex-wrap items-center gap-1">
@@ -22,7 +22,7 @@
       </SettingsGroup>
 
       <SettingsGroup :title="$t('roster.label.history')" data-roster-history>
-        <SettingsRow v-if="props.person.history.length === 0" :label="$t('roster.label.no_history')" />
+        <EmptyState v-if="props.person.history.length === 0" :text="$t('roster.label.no_history')" />
         <ul v-else class="flex flex-col divide-y divide-default">
           <li v-for="(entry, at) in props.person.history" :key="at" class="flex min-w-0 flex-col gap-1 py-3" data-roster-history-row>
             <span class="text-sm break-words text-highlighted">{{ historyLine(entry) }}</span>

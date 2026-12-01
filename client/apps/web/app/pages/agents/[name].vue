@@ -96,7 +96,7 @@
         <ContentSkeleton v-if="repositoryJob === undefined" :rows="6" listClass="flex flex-col gap-2 px-4 py-3" :label="$t('agents.status.jobs_loading')">
           <SkeletonLine width="w-4/5" />
         </ContentSkeleton>
-        <BodyLine v-else-if="repositoryJob === null">{{ $t("agents.status.no_jobs") }}</BodyLine>
+        <BodyLine v-else-if="repositoryJob === null"><EmptyState :text="$t('agents.status.no_jobs')" /></BodyLine>
         <WorkView
           v-else
           ref="view"

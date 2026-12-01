@@ -19,7 +19,7 @@
 
     <ReadFailure :failure="failure" :message="failed ? $t(words.failed) : ''" :reading="pending" @retry="read()" />
 
-    <p v-if="loaded && rows.length === 0 && !more" class="text-sm text-dimmed" data-room-holding-none>{{ $t(words.none) }}</p>
+    <EmptyState v-if="loaded && rows.length === 0 && !more" data-room-holding-none :text="$t(words.none)" />
 
     <MovingList v-else-if="props.holding === 'media'" tag="div" :class="GRID" data-room-holding-rows>
       <!-- Each square is cut by its own corners; a video's and an animation's stand on black where their shape leaves

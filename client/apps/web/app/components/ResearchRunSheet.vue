@@ -44,7 +44,7 @@
           </section>
 
           <section class="flex min-w-0 flex-col gap-2" :aria-label="$t('research.aria.log')">
-            <p v-if="detail.lines.length === 0" class="text-sm text-muted">{{ $t("research.status.no_log") }}</p>
+            <EmptyState v-if="detail.lines.length === 0" :text="$t('research.status.no_log')" />
 
             <ol v-else class="flex flex-col gap-2">
               <li v-for="line in detail.lines" :key="line.id" class="flex min-w-0 flex-col gap-1 border-b border-default pb-2 last:border-b-0">

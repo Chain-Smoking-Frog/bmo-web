@@ -41,9 +41,7 @@
           <SkeletonLine width="w-1/2" />
         </ContentSkeleton>
 
-        <p v-else-if="rooms !== null && rooms.length === 0" class="text-sm text-toned" data-keeping-rooms-empty>
-          {{ $t("messengers.message.keeping_rooms_empty") }}
-        </p>
+        <EmptyState v-else-if="rooms !== null && rooms.length === 0" data-keeping-rooms-empty :text="$t('messengers.message.keeping_rooms_empty')" />
 
         <SettingsGroup v-else-if="rooms !== null">
           <SettingsRow v-for="room in rooms" :key="room.id" :label="titleOf(room)" :data-keeping-room="room.id">

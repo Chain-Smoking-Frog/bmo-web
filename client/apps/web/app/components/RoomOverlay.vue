@@ -9,11 +9,11 @@
           <div class="flex min-h-5 items-center"><SkeletonBar class="h-4 w-48" /></div>
         </ContentSkeleton>
         <p v-else-if="failed" role="alert" class="text-sm text-error">{{ $t("overlay.error.load_failed") }}</p>
-        <p v-else-if="overlay !== null && overlay.room === null" class="text-sm text-dimmed">{{ $t("overlay.label.none") }}</p>
+        <EmptyState v-else-if="overlay !== null && overlay.room === null" :text="$t('overlay.label.none')" />
 
         <template v-else-if="overlay !== null">
           <div ref="feed" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" data-overlay-feed>
-            <p v-if="messages.length === 0" class="text-sm text-dimmed">{{ $t("overlay.label.empty") }}</p>
+            <EmptyState v-if="messages.length === 0" :text="$t('overlay.label.empty')" />
             <div v-for="message in messages" :key="message.messageId" class="flex min-w-0 flex-col" :class="message.agent === true ? 'items-start' : 'items-end'">
               <span class="text-xs text-muted">{{ message.senderName }}</span>
               <p class="max-w-[85%] rounded-md px-3 py-2 text-sm break-words whitespace-pre-wrap" :class="message.agent === true ? 'bg-elevated text-highlighted' : 'bg-primary/10 text-highlighted'">{{ message.text }}</p>

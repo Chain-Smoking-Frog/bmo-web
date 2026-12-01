@@ -22,7 +22,7 @@
 
     <template v-else>
       <SettingsGroup :title="$t('secrets.label.kept')">
-        <SettingsRow v-if="list.length === 0" :label="$t('secrets.label.none')" data-secrets-none />
+        <EmptyState v-if="list.length === 0" :text="$t('secrets.label.none')" data-secrets-none />
         <SettingsRow
           v-for="secret in sorted"
           :key="secret.name"

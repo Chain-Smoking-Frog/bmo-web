@@ -59,7 +59,7 @@
       <div v-if="view.devices.some((one) => !one.current)" class="flex justify-end py-3">
         <UButton color="error" variant="ghost" :label="$t('security.action.sign_out_others')" :loading="ending === 'others'" :disabled="ending !== null" data-devices-others @click="void endOthers()" />
       </div>
-      <p v-if="view.devices.length === 0" class="py-3 text-sm text-muted">{{ $t("security.message.no_devices") }}</p>
+      <EmptyState v-if="view.devices.length === 0" class="py-3" :text="$t('security.message.no_devices')" />
     </SettingsGroup>
 
     <SettingsGroup v-if="view !== null" :title="$t('security.label.tries')" data-tries>
@@ -68,7 +68,7 @@
           <span class="text-sm tabular-nums" :class="failedTry(one.outcome) ? 'text-error' : 'text-muted'">{{ stamp(one.at) }} · {{ browserLine(one.userAgent) }} · {{ coarseAddress(one.address) }}</span>
         </template>
       </SettingsRow>
-      <p v-if="view.tries.length === 0" class="py-3 text-sm text-muted">{{ $t("security.label.no_tries") }}</p>
+      <EmptyState v-if="view.tries.length === 0" class="py-3" :text="$t('security.label.no_tries')" />
     </SettingsGroup>
 
     <SecondFactorDialog v-model:open="enrolling" :required="enrolAsked" @done="void read()" />

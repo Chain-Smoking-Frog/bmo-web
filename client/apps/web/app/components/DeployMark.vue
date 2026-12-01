@@ -144,7 +144,7 @@
                 </li>
               </ul>
               <p v-if="view.hold.waitingOn === null" class="text-muted">{{ $t("todo.status.unreadable") }}</p>
-              <p v-else-if="view.hold.waitingOn.length === 0" class="text-muted">{{ $t("todo.status.deploy_hold_no_jobs") }}</p>
+              <EmptyState v-else-if="view.hold.waitingOn.length === 0" :text="$t('todo.status.deploy_hold_no_jobs')" />
               <p v-for="line in view.hold.waitingOn ?? []" :key="line" class="font-mono break-words text-muted">{{ line }}</p>
             </div>
             <div v-if="view.hold.breaks === null || view.hold.breaks.length > 0" class="flex flex-col gap-1">
@@ -176,7 +176,7 @@
             <ContentSkeleton v-else-if="log === null" :rows="3" listClass="flex flex-col gap-1" :label="$t('deploy.label.log')">
               <SkeletonLine width="w-full" />
             </ContentSkeleton>
-            <p v-else-if="log.length === 0" class="text-muted">{{ $t("deploy.message.log_empty") }}</p>
+            <EmptyState v-else-if="log.length === 0" :text="$t('deploy.message.log_empty')" />
             <div v-else ref="logBox" class="max-h-60 overflow-y-auto rounded-md bg-muted p-2 font-mono text-sm">
               <p v-for="(line, index) in log" :key="index" class="break-words whitespace-pre-wrap">{{ line.text }}</p>
             </div>

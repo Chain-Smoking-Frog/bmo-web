@@ -39,7 +39,7 @@
 
       <template v-else>
         <SettingsGroup :title="$t('org_memory.label.own')" data-org-memory-own>
-          <SettingsRow v-if="view.own.length === 0" :label="$t('org_memory.label.no_memories')" />
+          <EmptyState v-if="view.own.length === 0" :text="$t('org_memory.label.no_memories')" />
           <SettingsRow v-for="memory in view.own" :key="memory.id" :label="memory.text" data-org-memory-row>
             <template #description>
               <OrganizationMemoryMarks :memory="memory" />
@@ -52,7 +52,7 @@
         </SettingsGroup>
 
         <SettingsGroup :title="$t('org_memory.label.proposals', { count: countText(view.proposals.length) })" data-org-memory-proposals>
-          <SettingsRow v-if="view.proposals.length === 0" :label="$t('org_memory.label.no_proposals')" />
+          <EmptyState v-if="view.proposals.length === 0" :text="$t('org_memory.label.no_proposals')" />
           <SettingsRow v-for="memory in view.proposals" :key="memory.id" :label="memory.text" :description="proposedLine(memory)" data-org-memory-proposal>
             <IconButton icon="i-material-symbols-check" :label="$t('org_memory.action.accept')" :loading="working === `accept:${memory.id}`" :disabled="busy" data-org-memory-accept @click="accept(memory)" />
             <IconButton icon="i-material-symbols-close" color="error" :label="$t('org_memory.action.decline')" :loading="working === `drop:${memory.id}`" :disabled="busy" data-org-memory-decline @click="decline(memory)" />
@@ -60,7 +60,7 @@
         </SettingsGroup>
 
         <SettingsGroup v-if="chosen !== null && chosen.parent !== null" :title="$t('org_memory.label.inherited')" data-org-memory-inherited>
-          <SettingsRow v-if="inheritedCount === 0" :label="$t('org_memory.label.no_inherited')" />
+          <EmptyState v-if="inheritedCount === 0" :text="$t('org_memory.label.no_inherited')" />
           <template v-for="group in view.inherited" :key="group.unit.id">
             <SettingsRow v-for="memory in group.memories" :key="memory.id" :label="memory.text" data-org-memory-inherited-row>
               <template #description>
@@ -98,7 +98,7 @@
             <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="readingWriters" @click="readWriters" />
           </div>
           <template v-else>
-            <SettingsRow v-if="writers.writers.length === 0" :label="$t('org_memory.label.no_writers')" />
+            <EmptyState v-if="writers.writers.length === 0" :text="$t('org_memory.label.no_writers')" />
             <SettingsRow v-for="writer in writers.writers" :key="writer.user" :label="writer.name" data-org-memory-writer>
               <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('org_memory.action.revoke', { name: writer.name })" :loading="working === `revoke:${writer.user}`" :disabled="busy" data-org-memory-revoke @click="revoke(writer.user)" />
             </SettingsRow>

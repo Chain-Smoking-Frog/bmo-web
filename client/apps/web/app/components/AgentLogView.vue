@@ -14,7 +14,7 @@
       <ProgressStepSkeleton />
     </ContentSkeleton>
     <!-- An empty log is the whole of the body, so its line stands in the middle of it. -->
-    <p v-else-if="shownRows.length === 0 && !log.failure.value" class="m-auto text-center text-sm text-muted">{{ $t("agents.status.no_log") }}</p>
+    <EmptyState v-else-if="shownRows.length === 0 && !log.failure.value" class="m-auto" :text="$t('agents.status.no_log')" />
 
     <ContentSkeleton v-if="log.loadingOlder.value" listClass="flex flex-col gap-3" :label="$t('agents.status.older_loading')">
       <ProgressStepSkeleton />

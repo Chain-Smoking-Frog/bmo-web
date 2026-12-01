@@ -64,6 +64,20 @@ export interface Middles {
   centred: boolean;
 }
 
+export interface Centre {
+  at: number;
+  text: string;
+  /** Where the words stand across the screen. */
+  ink: number;
+  /** Where the line's own box stands across the screen. */
+  box: number;
+  /** Where the container the content would fill stands across the screen. */
+  holder: number;
+  /** Whether the line takes that container's whole width. */
+  filled: boolean;
+  centred: boolean;
+}
+
 export interface Clipping {
   at: number;
   text: string;
@@ -140,6 +154,13 @@ let watching: { items: Watched[]; frames: number; frame: number } | null = null;
 
 function round(value: number): number {
   return Math.round(value * 10) / 10;
+}
+
+// A stylesheet length as the pixels it stands for; one that was never set reads as nothing.
+function px(value: string): number {
+  const parsed = Number.parseFloat(value);
+
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function matches(selector: string): HTMLElement[] {
@@ -229,6 +250,41 @@ export function middles(selector: string): Middles {
   });
 
   return { middle, centred: same(middle) };
+}
+
+// Where each match's words actually stand across, beside where the container holding them stands.
+// A line meant to be centred in the space its content would fill is read here and not off its own box:
+// a line that fills the width is centred as a box whether its words are centred in it or not. The
+// container is read as its content box, since that is the room the line was given.
+export function centres(selector: string, within?: string): Centre[] {
+  return matches(selector).filter(seen).slice(0, LIMIT).map((element, at) => {
+    const holder = (within === undefined ? element.parentElement : element.closest(within)) ?? element;
+    const area = holder.getBoundingClientRect();
+    const held = getComputedStyle(holder);
+    const content = {
+      left: area.left + px(held.paddingLeft) + px(held.borderLeftWidth),
+      right: area.right - px(held.paddingRight) - px(held.borderRightWidth)
+    };
+
+    // The words themselves, not the box they were laid out in.
+    const words = document.createRange();
+    words.selectNodeContents(element);
+
+    const ink = words.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    const inkMiddle = round(ink.x + ink.width / 2);
+    const holderMiddle = round((content.left + content.right) / 2);
+
+    return {
+      at,
+      text: label(element),
+      ink: inkMiddle,
+      box: round(box.x + box.width / 2),
+      holder: holderMiddle,
+      filled: Math.abs(box.width - (content.right - content.left)) <= 1,
+      centred: Math.abs(inkMiddle - holderMiddle) <= SLACK
+    };
+  });
 }
 
 // The computed value of the properties asked for, per match. What a rule actually settled on — the
@@ -520,7 +576,7 @@ export function viewport(): Record<string, number> {
 // Puts the whole of it on the page under one name, so that every call after the one that loaded it
 // is a single short line.
 export function install(): string[] {
-  const api = { find, gaps, edges, middles, styles, clipping, contrast, pictures, sharedIds, watch, drift, viewport };
+  const api = { find, gaps, edges, middles, centres, styles, clipping, contrast, pictures, sharedIds, watch, drift, viewport };
 
   Object.assign(globalThis, { measure: api });
 

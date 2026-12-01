@@ -51,7 +51,7 @@
           @default="form = stageToPolicy(form, stage.name)"
           @delete="remove(stage.name)"
         />
-        <li v-if="chained.length === 0" class="text-sm text-dimmed">{{ $t("agents.label.stages_none") }}</li>
+        <li v-if="chained.length === 0"><EmptyState :text="$t('agents.label.stages_none')" /></li>
       </ol>
     </div>
 

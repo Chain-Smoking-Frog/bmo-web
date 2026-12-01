@@ -123,7 +123,7 @@
         {{ $t("research.error.engines_unread", { reason: settings.enginesUnread ?? "" }) }}
       </p>
 
-      <p v-else-if="settings && settings.engines !== null && settings.engines.length === 0" class="px-4 py-4 text-sm text-muted">{{ $t("research.status.no_engines") }}</p>
+      <EmptyState v-else-if="settings && settings.engines !== null && settings.engines.length === 0" class="px-4 py-4" :text="$t('research.status.no_engines')" />
 
       <DataTable v-else-if="settings && settings.engines !== null" data-settings-table :data="settings.engines" :columns="engineColumns">
         <template #name-cell="{ row }">

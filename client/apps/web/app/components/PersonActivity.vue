@@ -14,7 +14,7 @@
           </span>
         </div>
       </ContentSkeleton>
-      <p v-else-if="rooms.data.value.length === 0" class="py-3 text-sm text-muted">{{ $t("roster.label.no_rooms") }}</p>
+      <EmptyState v-else-if="rooms.data.value.length === 0" class="py-3" :text="$t('roster.label.no_rooms')" />
       <ul v-else class="flex flex-col py-1" data-roster-rooms>
         <li v-for="room in rooms.data.value" :key="room.chatId">
           <NuxtLink :to="`/rooms/${room.chatId}`" :class="ROW_LINK">
@@ -45,7 +45,7 @@
           </span>
         </div>
       </ContentSkeleton>
-      <p v-else-if="agents.data.value.length === 0" class="py-3 text-sm text-muted">{{ $t("roster.label.no_agents") }}</p>
+      <EmptyState v-else-if="agents.data.value.length === 0" class="py-3" :text="$t('roster.label.no_agents')" />
       <ul v-else class="flex flex-col py-1" data-roster-agents>
         <li v-for="agent in agents.data.value" :key="agent.name">
           <NuxtLink :to="agentLink(agent.name)" :class="ROW_LINK">
@@ -80,7 +80,7 @@
           <SkeletonLine width="w-1/2" />
         </div>
       </ContentSkeleton>
-      <p v-else-if="sessions.data.value.length === 0" class="py-3 text-sm text-muted">{{ $t("roster.label.no_sessions") }}</p>
+      <EmptyState v-else-if="sessions.data.value.length === 0" class="py-3" :text="$t('roster.label.no_sessions')" />
       <ul v-else class="flex flex-col py-1" data-roster-sessions>
         <li v-for="session in sessions.data.value" :key="session.id" class="py-2" :class="ROW_LINES">
           <span :class="ROW_LINE">
@@ -104,7 +104,7 @@
           <SkeletonLine width="w-1/3" />
         </div>
       </ContentSkeleton>
-      <p v-else-if="runs.data.value.length === 0" class="py-3 text-sm text-muted">{{ $t("roster.label.no_runs") }}</p>
+      <EmptyState v-else-if="runs.data.value.length === 0" class="py-3" :text="$t('roster.label.no_runs')" />
       <ul v-else class="flex flex-col py-1" data-roster-runs>
         <li v-for="run in runs.data.value" :key="run.id">
           <NuxtLink :to="runLink(run)" :class="ROW_LINK">

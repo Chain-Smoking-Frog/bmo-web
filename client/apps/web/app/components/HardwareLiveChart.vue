@@ -13,7 +13,7 @@
       </span>
     </figcaption>
 
-    <div v-if="drawn.length === 0" class="flex h-12 items-center justify-center border-b border-default text-sm text-muted">{{ empty }}</div>
+    <EmptyState v-if="drawn.length === 0" class="flex h-12 items-center justify-center border-b border-default" :text="empty" />
 
     <div
       v-else

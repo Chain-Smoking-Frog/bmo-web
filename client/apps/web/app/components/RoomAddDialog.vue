@@ -7,7 +7,7 @@
        answers with a code is said in the pack's sentence under the form. The dialog keeps no unsaved-changes guard. -->
   <SettingsDialog v-model:open="open" :title="$t('room.title.room_add')">
     <form id="room-add-form" class="flex flex-col gap-4" @submit.prevent="void add()">
-      <p v-if="services !== null && services.length === 0" class="text-sm text-muted">{{ $t("room.status.room_add_no_services") }}</p>
+      <EmptyState v-if="services !== null && services.length === 0" :text="$t('room.status.room_add_no_services')" />
 
       <UFormField
         :label="$t('room.label.room_add_service')"
@@ -24,7 +24,7 @@
         />
       </UFormField>
 
-      <p v-if="service !== null && tabs.length === 0" class="text-sm text-muted">{{ $t("room.message.room_add_nothing") }}</p>
+      <EmptyState v-if="service !== null && tabs.length === 0" :text="$t('room.message.room_add_nothing')" />
 
       <UTabs
         v-if="tabs.length > 1"
@@ -41,7 +41,7 @@
         <ContentSkeleton v-if="roomsReading && rooms.length === 0" :rows="3" listClass="flex flex-col gap-1" :label="$t('room.status.room_add_loading')">
           <SkeletonBar class="h-9 w-full rounded-md" />
         </ContentSkeleton>
-        <p v-else-if="rooms.length === 0 && !roomsReading" class="text-sm text-muted">{{ $t("room.status.room_add_no_rooms") }}</p>
+        <EmptyState v-else-if="rooms.length === 0 && !roomsReading" :text="$t('room.status.room_add_no_rooms')" />
         <ul v-else role="listbox" :aria-label="$t('room.label.room_add_room')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
           <li v-for="room in rooms" :key="room.id" role="option" :aria-selected="room.id === roomId" :aria-disabled="room.added">
             <button
@@ -83,8 +83,8 @@
         <ContentSkeleton v-if="contactsReading && contacts.length === 0" :rows="3" listClass="flex flex-col gap-1" :label="$t('room.status.room_add_contacts_loading')">
           <SkeletonBar class="h-9 w-full rounded-md" />
         </ContentSkeleton>
-        <p v-else-if="contacts.length === 0 && !contactsReading" class="text-sm text-muted">{{ $t("room.status.room_add_no_contacts") }}</p>
-        <p v-else-if="found.length === 0" class="text-sm text-muted">{{ $t("room.status.room_add_no_match") }}</p>
+        <EmptyState v-else-if="contacts.length === 0 && !contactsReading" :text="$t('room.status.room_add_no_contacts')" />
+        <EmptyState v-else-if="found.length === 0" :text="$t('room.status.room_add_no_match')" />
         <ul v-else role="listbox" :aria-multiselectable="service.startsGroups" :aria-label="$t('room.label.room_add_tab_contacts')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
           <li v-for="contact in found" :key="contact.id" role="option" :aria-selected="contactIds.includes(contact.id)" :aria-disabled="!starts">
             <button

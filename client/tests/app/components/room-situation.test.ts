@@ -38,7 +38,7 @@ describe("the room's note as it stands", () => {
   test("says the note, when it changed, and that a room with none has none", () => {
     expect(dialog).toContain('data-situation-note');
     expect(dialog).toContain('$t("room.label.situation_updated"');
-    expect(dialog).toContain('$t("room.status.situation_none")');
+    expect(dialog).toContain("$t('room.status.situation_none')");
     expect(dialog).toContain('$t("room.error.situation_failed")');
   });
 

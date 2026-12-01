@@ -56,7 +56,7 @@
             </ContentSkeleton>
           </template>
           <div v-else-if="people.length === 0" class="flex min-h-0 flex-1 items-center justify-center p-4">
-            <p class="text-sm text-muted" data-roster-empty>{{ $t(view.q === "" && filtersSet === 0 ? "roster.status.none" : "roster.status.no_results") }}</p>
+            <EmptyState data-roster-empty :text="$t(view.q === '' && filtersSet === 0 ? 'roster.status.none' : 'roster.status.no_results')" />
           </div>
 
           <SettingsTable

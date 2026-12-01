@@ -51,7 +51,7 @@
               data-messenger-node
             />
           </UFormField>
-          <p v-else class="text-sm text-toned" data-messenger-no-node>{{ $t("messengers.message.no_node") }}</p>
+          <EmptyState v-else data-messenger-no-node :text="$t('messengers.message.no_node')" />
           <p class="text-sm text-toned">{{ $t("messengers.message.node_needs") }}</p>
         </template>
 

@@ -2,7 +2,7 @@
   <!-- What the settings search found: each result says its section and its row, with the hit
        marked, and a hit only in what the row does not show stands as one line under it. -->
   <div class="flex min-w-0 flex-col py-1">
-    <p v-if="searchPhrase(props.query) !== '' && props.hits.length === 0" class="px-3 py-2 text-sm text-muted">{{ $t("screens.status.no_settings_found") }}</p>
+    <EmptyState v-if="searchPhrase(props.query) !== '' && props.hits.length === 0" class="px-3 py-2" :text="$t('screens.status.no_settings_found')" />
 
     <button
       v-for="(hit, index) in props.hits"

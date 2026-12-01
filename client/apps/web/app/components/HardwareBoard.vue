@@ -6,9 +6,10 @@
       <SkeletonBar v-for="n in 4" :key="n" class="h-5 w-full" />
     </SkeletonStatus>
 
-    <p v-else-if="board.sensors.length === 0 && board.fans.length === 0" class="text-sm text-muted">
-      {{ $t(UNREAD) }}<template v-if="sensorLibrary === 'missing' || sensorLibrary === 'failed'"> · {{ $t("hardware.status.no_sensor_library") }}</template>
-    </p>
+    <EmptyState
+      v-else-if="board.sensors.length === 0 && board.fans.length === 0"
+      :text="$t(UNREAD) + (sensorLibrary === 'missing' || sensorLibrary === 'failed' ? ' · ' + $t('hardware.status.no_sensor_library') : '')"
+    />
 
     <template v-else>
       <HardwareMeters>

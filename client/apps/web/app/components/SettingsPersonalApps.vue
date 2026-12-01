@@ -25,7 +25,7 @@
       <p v-if="apps.items.length > 0 && !apps.reached" class="text-sm text-muted" data-personal-apps-unreached>{{ $t("personal_apps.label.unreached") }}</p>
 
       <SettingsGroup>
-        <p v-if="apps.items.length === 0" class="py-3 text-sm text-muted" data-personal-apps-none>{{ $t("personal_apps.label.none") }}</p>
+        <EmptyState v-if="apps.items.length === 0" class="py-3" data-personal-apps-none :text="$t('personal_apps.label.none')" />
 
         <template v-else>
           <!-- The row's name stands in its description, where it is read in the reader's language as the line under it is. -->

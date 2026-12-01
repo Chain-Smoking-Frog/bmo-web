@@ -17,7 +17,7 @@
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
     </div>
     <template v-else>
-      <SettingsRow v-if="view.memories.length === 0" :label="$t('org_memory.label.no_shared_mine')" />
+      <EmptyState v-if="view.memories.length === 0" :text="$t('org_memory.label.no_shared_mine')" />
       <SettingsRow v-for="memory in view.memories" :key="memory.id" :label="memory.text" :description="formatDateClock(Math.floor(memory.writtenAt / 1000))" data-shared-info-row>
         <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete_info')" :loading="working === `drop:${memory.id}`" :disabled="working !== ''" data-shared-info-delete @click="drop(memory)" />
       </SettingsRow>

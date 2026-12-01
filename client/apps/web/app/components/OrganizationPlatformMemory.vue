@@ -18,7 +18,7 @@
 
     <template v-else>
       <SettingsGroup :title="$t('org_memory.label.base')" data-org-memory-base>
-        <SettingsRow v-if="view.memories.length === 0" :label="$t('org_memory.label.base_none')" />
+        <EmptyState v-if="view.memories.length === 0" :text="$t('org_memory.label.base_none')" />
         <SettingsRow v-for="memory in view.memories" :key="memory.id" :label="memory.text" data-org-memory-row>
           <template #description>
             <OrganizationMemoryMarks :memory="memory" />
@@ -31,7 +31,7 @@
       </SettingsGroup>
 
       <SettingsGroup :title="$t('org_memory.label.review', { count: countText(view.candidates.length) })" data-org-memory-review>
-        <SettingsRow v-if="view.candidates.length === 0" :label="$t('org_memory.label.review_none')" />
+        <EmptyState v-if="view.candidates.length === 0" :text="$t('org_memory.label.review_none')" />
         <div v-for="candidate in view.candidates" :key="candidate.id" class="flex flex-col gap-2 py-3" :data-org-memory-candidate="candidate.id">
           <div class="flex min-w-0 items-start gap-3">
             <div class="flex min-w-0 flex-1 flex-col gap-1">

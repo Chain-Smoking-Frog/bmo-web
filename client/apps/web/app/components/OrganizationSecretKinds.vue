@@ -22,7 +22,7 @@
 
     <template v-else>
       <SettingsGroup>
-        <SettingsRow v-if="kinds.length === 0" :label="$t('secrets.label.kinds_none')" />
+        <EmptyState v-if="kinds.length === 0" :text="$t('secrets.label.kinds_none')" />
         <SettingsRow
           v-for="kind in kinds"
           :key="kind.key"

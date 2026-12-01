@@ -429,7 +429,7 @@
                     </div>
                   </ContentSkeleton>
                   <UButton v-if="noteFailure" class="self-end" size="sm" color="neutral" variant="subtle" @click="loadNotes(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
-                  <p v-if="!notesLoading && addedNotes.length === 0 && !noteFailure" class="text-sm text-muted">{{ $t("todo.status.no_notes") }}</p>
+                  <EmptyState v-if="!notesLoading && addedNotes.length === 0 && !noteFailure" :text="$t('todo.status.no_notes')" />
 
                   <div v-else class="flex flex-col gap-4">
                     <div v-for="added in addedNotes" :key="added.id" class="flex flex-col gap-2">
@@ -587,7 +587,7 @@
                       <SkeletonText :lines="2" size="sm" lastWidth="w-2/3" />
                     </div>
                   </ContentSkeleton>
-                  <p v-else-if="talk.length === 0 && !talkFailure" class="text-sm text-muted">{{ $t("todo.status.no_talk") }}</p>
+                  <EmptyState v-else-if="talk.length === 0 && !talkFailure" :text="$t('todo.status.no_talk')" />
 
                   <div v-for="turn in talk" :key="turn.id">
                     <p class="text-sm font-medium" :class="turn.speaker === 'owner' ? 'text-primary' : 'text-muted'">
@@ -871,7 +871,7 @@
                 </div>
               </div>
 
-              <p v-else class="text-sm text-muted">{{ $t("todo.status.done_nothing_to_do") }}</p>
+              <EmptyState v-else :text="$t('todo.status.done_nothing_to_do')" />
 
               </template>
             </div>

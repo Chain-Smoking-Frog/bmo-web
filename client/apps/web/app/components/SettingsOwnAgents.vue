@@ -55,7 +55,7 @@
         </div>
         <p v-if="addLine !== null" class="px-4 py-2 text-sm text-muted" data-own-add-decided>{{ addLine }}</p>
         <p v-if="roadLocked !== null" class="px-4 py-2 text-sm text-muted" data-own-road-decided>{{ roadLocked }}</p>
-        <p v-if="rows.length === 0" class="px-4 py-3 text-sm text-muted" data-own-agents-empty>{{ $t("own_agents.label.no_agents") }}</p>
+        <EmptyState v-if="rows.length === 0" class="px-4 py-3" data-own-agents-empty :text="$t('own_agents.label.no_agents')" />
 
         <SettingsTable v-else :data="rows" :columns="columns" :row-key="rowKey" data-own-agents-table>
           <template #agent-cell="{ row }">
@@ -176,7 +176,7 @@
         <ContentSkeleton v-else-if="instructions === null" :rows="1" list-class="flex flex-col" :label="$t('own_agents.status.loading')">
           <div class="flex items-center py-3"><SkeletonLine width="w-1/2" /></div>
         </ContentSkeleton>
-        <SettingsRow v-else-if="instructions.organisation.length === 0" :label="$t('own_agents.label.organisation_none')" />
+        <EmptyState v-else-if="instructions.organisation.length === 0" :text="$t('own_agents.label.organisation_none')" />
         <template v-else>
           <SettingsRow v-for="(one, index) in instructions.organisation" :key="index" :label="decidedLine(t, one.by) ?? $t('org_agents.label.decided_unit')">
             <template #description>

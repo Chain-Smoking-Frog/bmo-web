@@ -35,7 +35,7 @@
       </div>
     </SkeletonStatus>
 
-    <p v-else-if="props.view.categories.length === 0" class="py-4 text-sm text-muted">{{ $t("research.status.no_categories") }}</p>
+    <EmptyState v-else-if="props.view.categories.length === 0" class="py-4" :text="$t('research.status.no_categories')" />
 
     <ul v-else class="flex flex-col gap-3">
       <li v-for="category in props.view.categories" :key="category.name" class="flex min-w-0 flex-col gap-1 rounded-md border border-default p-3">

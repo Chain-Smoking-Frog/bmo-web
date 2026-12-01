@@ -22,7 +22,7 @@
           <IconButton size="sm" icon="i-material-symbols-add" :label="$t('skills.action.add')" :disabled="busy !== null" data-skill-add @click="edit(null)" />
         </template>
 
-        <p v-if="skills.skills.length === 0" class="py-3 text-sm text-muted" data-skills-none>{{ $t("skills.label.none") }}</p>
+        <EmptyState v-if="skills.skills.length === 0" class="py-3" data-skills-none :text="$t('skills.label.none')" />
 
         <!-- The row's name stands in its description, where it is read in the reader's language as the line under it is. -->
         <SettingsRow v-for="skill in skills.skills" :key="skill.name" label="" :data-skill="skill.name" :data-skill-origin="skill.origin">

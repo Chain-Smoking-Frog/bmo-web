@@ -13,7 +13,7 @@
         <div class="flex min-h-5 items-center"><SkeletonBar class="h-4 w-full max-w-md" /></div>
       </ContentSkeleton>
       <p v-else-if="output === null" role="alert" class="text-sm text-error" data-background-output-failed>{{ failure }}</p>
-      <p v-else-if="output.lines.length === 0" class="text-sm text-muted" data-background-output-empty>{{ $t("room.message.background_output_empty") }}</p>
+      <EmptyState v-else-if="output.lines.length === 0" data-background-output-empty :text="$t('room.message.background_output_empty')" />
       <div v-else class="flex min-w-0 flex-col gap-2">
         <p v-if="output.more" class="text-sm text-muted tabular-nums" data-background-output-last>
           {{ $t("room.message.background_output_last", { n: countText(output.lines.length) }) }}

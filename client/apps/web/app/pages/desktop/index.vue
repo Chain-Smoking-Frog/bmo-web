@@ -19,7 +19,8 @@
     <template #body>
       <!-- A line that is the whole body stands in its middle: no release published, or the read failed. -->
       <div v-if="state === 'none' || state === 'failed'" class="flex min-h-full flex-col items-center justify-center gap-4 p-4 text-center" data-desktop-state>
-        <p class="text-sm text-muted">{{ state === "none" ? $t("desktop.status.none") : failure }}</p>
+        <EmptyState v-if="state === 'none'" :text="$t('desktop.status.none')" />
+        <p v-else class="text-sm text-muted">{{ failure }}</p>
         <UButton v-if="state === 'failed'" color="neutral" variant="subtle" icon="i-material-symbols-refresh" :loading="reading" :label="$t('common.action.refresh')" @click="read" />
       </div>
 

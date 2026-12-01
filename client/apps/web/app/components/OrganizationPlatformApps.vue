@@ -19,7 +19,7 @@
 
       <FailedRead v-else-if="rows === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
-      <p v-else-if="rows.length === 0" class="py-3 text-sm text-muted" data-apps-none>{{ $t("apps.label.none") }}</p>
+      <EmptyState v-else-if="rows.length === 0" class="py-3" data-apps-none :text="$t('apps.label.none')" />
 
       <template v-else>
         <div v-for="row in rows" :key="row.app" class="flex flex-col" :data-app-row="row.app">

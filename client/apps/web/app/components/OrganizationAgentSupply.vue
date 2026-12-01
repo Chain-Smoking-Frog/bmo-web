@@ -111,7 +111,7 @@
           </UTooltip>
         </template>
         <SettingsRow v-if="!organisationOpen && view.items.length === 0" :label="$t('org_agents.label.keys_closed')" />
-        <SettingsRow v-else-if="view.items.length === 0" :label="$t('org_agents.label.keys_none')" />
+        <EmptyState v-else-if="view.items.length === 0" :text="$t('org_agents.label.keys_none')" />
         <SettingsRow v-for="one in view.items" :key="one.id" :label="one.secret" :data-agent-key="one.secret">
           <template #description>
             <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">

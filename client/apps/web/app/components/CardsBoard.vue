@@ -96,7 +96,7 @@
           <span v-if="ticket.waitS !== null" class="text-muted">{{ $t("cards.status.expected", { t: waitText($t, ticket.waitS) }) }}</span>
         </li>
       </ul>
-      <p v-else class="text-muted">{{ $t("cards.status.no_queue") }}</p>
+      <EmptyState v-else :text="$t('cards.status.no_queue')" />
     </div>
   </section>
 </template>

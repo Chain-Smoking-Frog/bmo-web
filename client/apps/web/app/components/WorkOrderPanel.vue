@@ -107,7 +107,7 @@
       <!-- An order of no stages stands the plan the item's latest job laid out of its own, on the same stepper; a step
            of it opens nothing, since the plan is the job's own work. -->
       <StageStepper v-if="(order === null || steps.length === 0) && planned.length > 0" class="mt-2" :stages="planned" :label="$t('todo.title.coworkers')" data-item-plan />
-      <p v-else-if="order === null || steps.length === 0" class="mt-1 text-sm text-muted">{{ $t("todo.status.no_coworkers") }}</p>
+      <EmptyState v-else-if="order === null || steps.length === 0" class="mt-1" :text="$t('todo.status.no_coworkers')" />
       <template v-else>
       <!-- When the work began and ended, and how long of that it spent running: an order paused
            between the two stamps stood for that time rather than worked it, so what stands as the

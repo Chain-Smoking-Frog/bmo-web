@@ -103,7 +103,7 @@
 
           <p v-if="failed !== ''" class="px-4 py-3 text-sm text-error">{{ failed }}</p>
           <DataTableSkeleton v-else-if="!tablesReady || (page === null && tables.length > 0)" layout="dense" :headers="browseHeaders" :rows="12" :label="$t('db.status.tables_loading')" />
-          <p v-if="tablesReady && tables.length === 0 && !failed" class="px-4 py-3 text-sm text-muted">{{ $t("db.status.no_tables") }}</p>
+          <EmptyState v-if="tablesReady && tables.length === 0 && !failed" class="px-4 py-3" :text="$t('db.status.no_tables')" />
 
           <template v-if="page !== null">
             <DbRows
@@ -117,9 +117,7 @@
               @open="openBrowsedRow"
             />
 
-            <p v-if="page.rows.length === 0" class="px-4 py-3 text-sm text-muted">
-              {{ searched === null ? $t("db.status.no_rows") : $t("db.status.no_rows_found") }}
-            </p>
+            <EmptyState v-if="page.rows.length === 0" class="px-4 py-3" :text="searched === null ? $t('db.status.no_rows') : $t('db.status.no_rows_found')" />
 
             <!-- The paging, flush at the foot of the window whatever the table's length: the four buttons
                  together and the page after them, so the page number changing never moves a button. -->
@@ -172,7 +170,7 @@
           <template v-if="result !== null">
             <DbRows class="min-h-0 flex-1" :columns="resultColumns" :rows="result.rows" @open="openResultRow" />
 
-            <p v-if="result.rows.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("db.status.no_result") }}</p>
+            <EmptyState v-if="result.rows.length === 0" class="px-4 py-3" :text="$t('db.status.no_result')" />
           </template>
         </template>
       </div>

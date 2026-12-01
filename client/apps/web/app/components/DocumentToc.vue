@@ -3,7 +3,7 @@
        rule down its left side as well as by colour, and pressing one goes to it. The list scrolls
        inside itself and keeps the marked heading in view. -->
   <nav :aria-label="props.label ?? $t('common.label.toc')" ref="box" class="relative min-h-0 overflow-y-auto overscroll-contain">
-    <p v-if="props.headings.length === 0" class="px-2 text-sm text-muted">{{ $t("documents.status.no_toc") }}</p>
+    <EmptyState v-if="props.headings.length === 0" class="px-2" :text="$t('documents.status.no_toc')" />
 
     <ol v-else ref="list" class="flex flex-col">
       <li v-for="heading in props.headings" :key="heading.slug">

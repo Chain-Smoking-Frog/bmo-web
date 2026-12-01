@@ -140,8 +140,8 @@
         <ReadFailure v-if="loaded" :failure="readFailure" :message="loadError" :reading="loading" @retry="load()" />
         <!-- A first read that failed is the whole body, so its sentence stands in the body's middle; the clock asks
              again on its own. -->
-        <BodyLine v-if="!loaded && loadError !== ''">{{ loadError }}</BodyLine>
-        <BodyLine v-else-if="loaded && !watch.reachable">{{ $t(SIREN_UNREACHABLE) }}</BodyLine>
+        <BodyLine v-if="!loaded && loadError !== ''"><p class="text-sm text-muted">{{ loadError }}</p></BodyLine>
+        <BodyLine v-else-if="loaded && !watch.reachable"><p class="text-sm text-muted">{{ $t(SIREN_UNREACHABLE) }}</p></BodyLine>
 
         <template v-else-if="loaded || loadError === ''">
           <!-- What the watch is seeing right now: how much new token has gone out in the last
@@ -224,9 +224,9 @@
               <SirenRowSkeleton />
             </ContentSkeleton>
 
-            <p v-else-if="watch.events.length === 0" class="text-sm text-muted">{{ $t("siren.status.no_requests") }}</p>
+            <EmptyState v-else-if="watch.events.length === 0" :text="$t('siren.status.no_requests')" />
 
-            <p v-else-if="shown.length === 0" class="text-sm text-muted">{{ $t("siren.status.no_matching") }}</p>
+            <EmptyState v-else-if="shown.length === 0" :text="$t('siren.status.no_matching')" />
 
             <!-- The list stands its cells in columns of one width down the whole list, so a
                  value is read straight down rather than hunted for on each row. The widths are

@@ -33,7 +33,7 @@
 
     <!-- No members at all, with one line on why where the room's chat service gave none. -->
     <div v-if="loaded && members.length === 0" class="flex flex-col gap-1 text-sm text-dimmed" data-room-members-none>
-      <p>{{ $t("members.label.none") }}</p>
+      <EmptyState :text="$t('members.label.none')" />
       <p v-if="noneReason !== null">{{ noneReason }}</p>
     </div>
 

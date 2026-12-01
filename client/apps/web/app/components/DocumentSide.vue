@@ -4,7 +4,7 @@
     <div class="flex shrink-0 flex-col gap-3 border-b border-default p-3">
       <DocumentSeek :document="props.selected" :heading-text="props.headingText" @go="emit('go', $event)" />
     </div>
-    <p v-if="!props.opened" class="p-3 text-sm text-muted">{{ $t("documents.status.no_toc") }}</p>
+    <EmptyState v-if="!props.opened" class="p-3" :text="$t('documents.status.no_toc')" />
     <DocumentToc v-else class="min-h-0 flex-1 px-1 py-2" :headings="props.headings" :active="props.active" @select="emit('select', $event)" />
   </div>
 </template>

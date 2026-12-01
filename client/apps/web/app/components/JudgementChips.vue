@@ -143,7 +143,7 @@
         </ContentSkeleton>
         <p v-else-if="recordFailure !== null" class="text-sm text-dimmed">{{ recordFailure }}</p>
         <template v-else>
-          <p v-if="timeline.length === 0" class="text-sm text-dimmed">{{ $t("room.status.no_records_left") }}</p>
+          <EmptyState v-if="timeline.length === 0" :text="$t('room.status.no_records_left')" />
 
           <template v-for="(entry, index) in timeline" :key="index">
             <BrainReads v-if="entry.kind === 'reads'" :reads="entry.reads" :chat-id="props.chatId" :agent="done?.agent ?? null" class="w-full" />

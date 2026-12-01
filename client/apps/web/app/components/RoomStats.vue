@@ -84,7 +84,7 @@
         <span class="w-10 text-end text-sm text-dimmed">{{ speakerShare(speaker, stats) }}%</span>
       </div>
 
-      <p v-if="props.stats !== null && stats.top.length === 0" class="text-sm text-dimmed">{{ $t("room.label.no_speakers") }}</p>
+      <EmptyState v-if="props.stats !== null && stats.top.length === 0" :text="$t('room.label.no_speakers')" />
     </section>
 
     <!-- One block to each of the room's agents, headed by its name, since each answers the room from

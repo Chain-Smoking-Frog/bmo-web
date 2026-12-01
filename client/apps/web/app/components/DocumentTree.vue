@@ -24,9 +24,7 @@
     </UInput>
 
     <p v-if="searchFailure !== ''" class="text-sm text-error" role="alert">{{ searchFailure }}</p>
-    <p v-else-if="matches !== null && tree.length === 0" class="text-sm text-muted" role="status">
-      {{ $t("documents.status.no_documents_found") }}
-    </p>
+    <EmptyState v-else-if="matches !== null && tree.length === 0" role="status" :text="$t('documents.status.no_documents_found')" />
     <p v-else-if="matches !== null" class="text-sm tabular-nums text-muted" role="status">
       {{ $t("documents.status.documents_found", { n: countText(matchedDocuments) }) }}
     </p>

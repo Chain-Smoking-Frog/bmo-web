@@ -15,9 +15,7 @@
           <p class="min-w-0 flex-1 text-sm break-words text-error">{{ failure }}</p>
           <UButton class="shrink-0" size="sm" color="neutral" variant="subtle" :label="$t('common.action.refresh')" :loading="loading" @click="load" />
         </div>
-        <p v-if="!loading && turns.length === 0 && failure === ''" class="text-sm text-muted">
-          {{ $t("documents.status.no_talk") }}
-        </p>
+        <EmptyState v-if="!loading && turns.length === 0 && failure === ''" :text="$t('documents.status.no_talk')" />
 
         <ol ref="list" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain" :aria-label="$t('documents.aria.talk_log')">
           <li v-for="turn in turns" :key="turn.id" class="flex flex-col gap-1">

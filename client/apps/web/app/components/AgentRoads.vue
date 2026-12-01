@@ -45,7 +45,7 @@
         </div>
       </template>
     </SortableList>
-    <p v-else class="text-sm text-toned" data-agent-roads-none>{{ $t("agents.message.roads_none") }}</p>
+    <EmptyState v-else data-agent-roads-none :text="$t('agents.message.roads_none')" />
 
     <div class="flex min-w-0 flex-col gap-2 rounded-md border border-dashed border-default p-2" data-agent-road-new>
       <span class="text-sm text-muted">{{ $t("agents.label.road_new") }}</span>

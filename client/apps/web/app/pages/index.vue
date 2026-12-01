@@ -33,7 +33,7 @@
               </div>
             </div>
           </ContentSkeleton>
-          <p v-else-if="rooms.length === 0" class="text-sm text-muted">{{ $t("common.status.no_rooms") }}</p>
+          <EmptyState v-else-if="rooms.length === 0" :text="$t('common.status.no_rooms')" />
 
           <MovingList v-if="roomsShown && rooms.length > 0" class="flex flex-col gap-2">
             <li v-for="room in rooms" :key="room.chatId">

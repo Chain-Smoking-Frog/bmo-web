@@ -35,7 +35,7 @@
         <h3 class="font-medium text-highlighted">{{ unitLabel(one.unit, t) }}</h3>
         <p v-if="one.state === 'unset'" class="text-muted">{{ $t("removal.label.unset") }}</p>
         <p v-else-if="one.state === 'failed'" class="text-error">{{ $t("removal.label.unread") }}</p>
-        <p v-else-if="linesOf(one.counts).length === 0" class="text-muted">{{ $t("removal.label.nothing") }}</p>
+        <EmptyState v-else-if="linesOf(one.counts).length === 0" :text="$t('removal.label.nothing')" />
         <dl v-else class="pair-list gap-x-4 gap-y-1">
           <template v-for="line in linesOf(one.counts)" :key="line.label">
             <dt class="text-muted">{{ line.label }}</dt>

@@ -86,7 +86,7 @@
               </div>
             </SkeletonStatus>
 
-            <p v-else-if="shown.length === 0" class="py-4 text-sm text-muted">{{ $t("research.status.no_items") }}</p>
+            <EmptyState v-else-if="shown.length === 0" class="py-4" :text="$t('research.status.no_items')" />
 
             <ul v-else class="flex flex-col gap-3">
               <li v-for="item in shown" :key="item.id">

@@ -20,7 +20,7 @@
          table's has gone. -->
     <DataTableSkeleton v-if="(!view && !error) || (view && !runsSettled)" :headers="tableHeaders(columns)" :rows="4" :label="$t('agents.status.roles_loading')" />
     <p v-else-if="error && !view" role="alert" class="px-4 py-3 text-sm text-error">{{ failureText(error, $t("agents.error.roles_read_failed")) }}</p>
-    <p v-else-if="runsSettled && rows.length === 0" class="px-4 py-3 text-sm text-muted">{{ $t("agents.status.agents_none") }}</p>
+    <EmptyState v-else-if="runsSettled && rows.length === 0" class="px-4 py-3" :text="$t('agents.status.agents_none')" />
 
     <SettingsTable v-if="runsSettled && rows.length > 0" :data="rows" :columns="columns" :row-key="(row: RoleAgentView) => row.name">
       <template #agent-cell="{ row }">
