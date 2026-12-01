@@ -9,7 +9,8 @@ import type { Browser, Page } from "playwright-core";
 // The settings' messengers section as a hand works it (docs/web.md, 「Settings」, the messengers section): each chat
 // service the receiver lists stands as a row, whose dialog sets the reader's own sign-in with its name or the account
 // signed in on a node they reach, asks before a change is thrown away, and takes the account away again. It drives the console
-// tests/support/browser-console.ts stands up, whose receiver lists three chat services; the suite stands up no
+// tests/support/browser-console.ts stands up, whose receiver lists the room's record and two chat services, of which the
+// section stands the two chats alone — the record road holds no account of a person's; the suite stands up no
 // console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -90,7 +91,7 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
 
       try {
         await page.locator("[data-messenger='chat-a']").waitFor({ timeout: 30_000 });
-        expect(await page.locator("[data-messenger]").count()).toBe(3);
+        expect(await page.locator("[data-messenger]").count()).toBe(2);
 
         // A reader who reaches no node is told so where the account signed in on a PC would connect from.
         const { row, form } = await editing(page, "chat-a", 2);
