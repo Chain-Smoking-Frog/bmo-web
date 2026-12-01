@@ -101,6 +101,18 @@ describe("the stage stepper", () => {
     expect(shown.querySelectorAll("[data-substage]").length).toBe(2);
   });
 
+  test("a reader who cannot see the list is told how many stages the work holds", async () => {
+    const shown = await render(STAGES);
+    const spoken = shown.querySelector("[data-stage-progress]");
+
+    expect(spoken?.getAttribute("role")).toBe("status");
+    expect(spoken?.className).toContain("sr-only");
+    expect(spoken?.textContent).toBe("common.status.stages_total");
+    // It leads the stages it counts, standing beside the list rather than inside it.
+    expect(shown.querySelector("[data-stage-stepper]")?.firstElementChild).toBe(spoken);
+    expect(spoken?.nextElementSibling?.querySelector("[data-item]")).not.toBeNull();
+  });
+
   test("no stage folds and none has a body", async () => {
     const shown = await render(STAGES);
 

@@ -219,6 +219,27 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
         expect(await stepper.locator("[data-stage]").evaluateAll((all) => all.map((one) => one.getAttribute("data-stage")))).toEqual(["done", "done", "running"]);
         expect(await stepper.locator("[data-substage]").count()).toBe(2);
 
+        // What the stepper hands a reader who cannot see it: the console's own name for the list and its count of
+        // stages, and no line naming a current stage, which the stepper keeps none of (docs/web.md,
+        // 「The progress stepper」).
+        const spoken = await stepper.ariaSnapshot();
+
+        expect(spoken).toContain(`group "${wording("agents.title.work_stages")}"`);
+        expect(spoken).toContain(`status: ${wording("common.status.stages_total", { n: 3 })}`);
+        expect(spoken).not.toContain("Step");
+
+        // The line kept for the reader takes no room of its own, and the stages keep the width the place gives them.
+        const laid = await stepper.evaluate((root) => {
+          const said = root.querySelector("[data-stage-progress]")!.getBoundingClientRect();
+          const group = root.querySelector('[data-slot="root"]')!.getBoundingClientRect();
+
+          return { said: [Math.round(said.width), Math.round(said.height)], group: Math.round(group.width), box: Math.round(root.getBoundingClientRect().width), overflow: document.documentElement.scrollWidth - window.innerWidth };
+        });
+
+        expect(laid.said).toEqual([1, 1]);
+        expect(laid.group).toBe(laid.box);
+        expect(laid.overflow).toBeLessThanOrEqual(1);
+
         // A call is one block: its description on top, its command whole under the prompt, no JSON of it.
         const search = page.locator("[data-tool-call]").first();
         const text = await search.innerText();
@@ -256,6 +277,13 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
         const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-stage-stepper]") }).last();
 
         await dialog.locator("[data-stage-stepper]").waitFor({ timeout: 15_000 });
+
+        // The item's progress tab reads its stages the same way, under the name the panel gives the list.
+        const spoken = await dialog.locator("[data-stage-stepper]").ariaSnapshot();
+
+        expect(spoken).toContain(`group "${wording("todo.title.coworkers")}"`);
+        expect(spoken).toContain(`status: ${wording("common.status.stages_total", { n: 3 })}`);
+        expect(spoken).not.toContain("Step");
 
         const tabs = (await dialog.getByRole("tab").allInnerTexts()).map((one) => one.trim());
 

@@ -694,6 +694,8 @@
   value taken out of a line → 가려진 값. Never 카테고리, 레벨, 기록 for the tab, 마스킹.
 - the TODO modal's tab of an item's work steps, its questions and its review → 진행; the tab beside 의논 where the item is
   approved, thrown out, moved in the queue and assigned → 제어. Never 관리 for that tab, nor 보고 턴 or 상태 for the 진행 tab.
+- the stages of one work, said to somebody who cannot see the rail → 전체 {n}단계: the count and nothing else, since
+  no stage of the list is the work's current one. Never {n}개 단계, {n}단계 중, nor a sentence naming a stage in progress.
 - a job's review → 보고 턴; its entries → 검수 시작, 보고, 질의, 답변, 반려, 통과, 소유자 보고, 소유자 결정, 수락; its checks → 약속 이행, 결정 근거. Never 리젝, 거절, 컨펌.
 - a user's job title and contact details → 프로필: 직함, 유선 전화, 휴대전화, 이메일. Never 유선번호, 핸드폰, 메일, and never
   직책 for the free job title, which is 직함.

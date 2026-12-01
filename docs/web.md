@@ -2253,6 +2253,12 @@ Four groups.
   a stage not begun carries none. A plan's step carries no model or time of its own where the plan says none.
 - **A stage of several tasks holds them as sub-stages** — a co-work stage's branches, a research stage's items —
   one line each under the stage, with its dot, its title, its owner, its model and its time.
+- **No step is current, and the list is named by where it stands.** Each step wears its own state, so the stepper
+  keeps none as the work's place. The name a screen reader hears for the list is the place's own — 작업 단계 on the
+  item's 진행 tab, 진행 단계 on a worker's screen — and a line kept for a reader who cannot see the list says how
+  many stages the work holds, `common.status.stages_total`. The stepper's library supplies a progress line naming
+  which step is current, in words of its own; the console's stepper keeps no current step, so that line is kept off
+  what a reader hears.
 - **Pressing a stage or a sub-stage opens it in the work view** (「The work view」 under 「Agent screen」). No step
   folds and no step has a body: the stepper says where the work stands, and the work view is where it is read.
 - **A log is no stepper.** An agent's log stands flat under it, a line after another, and no run is a step.
