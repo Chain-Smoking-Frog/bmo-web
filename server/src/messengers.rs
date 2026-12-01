@@ -166,6 +166,8 @@ pub async fn messengers(service: &Service, user: i32) -> Result<Vec<Messenger>, 
       offered: offered.contains(&one.key),
       account: resolved.value.and_then(|value| serde_json::from_value(value).ok()),
       registration: one.registration,
+      sign_in: one.sign_in,
+      account_ways: one.account_ways,
       service: one.key,
     });
   }
@@ -196,6 +198,23 @@ pub async fn set(
       ))
       .coded("not-offered"),
     );
+  }
+
+  // A way the service does not read an account by is refused; a service naming no way reads both.
+  if let Some(account) = account {
+    let ways = services
+      .iter()
+      .find(|one| one.key == chat)
+      .map(|one| one.account_ways.clone())
+      .unwrap_or_default();
+    let way = match account.mode {
+      bmo_web_client::MessengerMode::Own => "own",
+      bmo_web_client::MessengerMode::Node => "node",
+    };
+
+    if !ways.is_empty() && !ways.iter().any(|one| one == way) {
+      return Err(Refusal::bad(format!("{chat} reads no account by the way `{way}`")).coded("bad-mode"));
+    }
   }
 
   // An account read through a node names one the person reaches, their default where it names none, and asks that

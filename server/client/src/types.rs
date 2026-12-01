@@ -1331,6 +1331,15 @@ pub struct MessengerRegistration {
   pub fields: Vec<String>,
 }
 
+/// What a person's own account signs in with on a chat service that signs it in itself, as the service declares it:
+/// the name of the one secret in the person's own space that holds it and the fields asked of the person, each a
+/// `field=value` line of that secret.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct MessengerSignIn {
+  pub secret: String,
+  pub fields: Vec<String>,
+}
+
 /// How a person's node is asked whether it holds what a chat service reads their account through there, as the
 /// service declares it: a command for each shell a node takes one in, exiting 0 where it does, and what the person
 /// installs where it does not.
@@ -1353,6 +1362,11 @@ pub struct Messenger {
   pub account: Option<MessengerAccount>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub registration: Option<MessengerRegistration>,
+  #[serde(default, rename = "signIn", skip_serializing_if = "Option::is_none")]
+  pub sign_in: Option<MessengerSignIn>,
+  /// The ways the service reads a messenger account, `own` and `node`; none named offers both.
+  #[serde(default, rename = "accountWays", skip_serializing_if = "Vec::is_empty")]
+  pub account_ways: Vec<String>,
 }
 
 /// Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from.

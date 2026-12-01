@@ -55,6 +55,22 @@
           <p class="text-sm text-toned">{{ $t("messengers.message.node_needs") }}</p>
         </template>
 
+        <template v-if="draft.mode !== 'none' && editingItem?.signIn">
+          <p class="text-sm text-toned" data-messenger-sign-in-note>
+            {{ editingItem.signIn.kept ? $t("messengers.message.sign_in_kept") : $t("messengers.message.sign_in_ask") }}
+          </p>
+          <UFormField v-for="field in editingItem.signIn.fields" :key="field" :label="fieldLabel(field)" :name="`signIn.${field}`">
+            <UInput
+              v-model="draft.signIn[field]"
+              :type="field.includes('password') ? 'password' : 'text'"
+              :autocomplete="field.includes('password') ? 'new-password' : 'off'"
+              :placeholder="editingItem.signIn.kept ? $t('messengers.label.sign_in_unchanged') : ''"
+              class="w-full"
+              :data-messenger-sign-in="field"
+            />
+          </UFormField>
+        </template>
+
         <p v-if="editingItem?.registration" class="text-sm text-toned" data-messenger-registration>
           {{ $t("messengers.message.registration", { service: roadName(t, editingItem.service), url: editingItem.registration.url, fields: editingItem.registration.fields.join(", ") }) }}
         </p>
@@ -92,6 +108,10 @@ interface Item {
   offered: boolean;
   account: Account | null;
   registration?: { url: string; fields: string[] } | null;
+  // What the service signs the person's own account in with, and whether the person keeps it already.
+  signIn?: { secret: string; fields: string[]; kept?: boolean } | null;
+  // The ways the service reads an account, `own` and `node`; none named offers both.
+  accountWays?: string[];
 }
 
 type Mode = "own" | "node" | "none";
@@ -103,18 +123,41 @@ const nodes = ref<Node[]>([]);
 const failed = ref("");
 const editing = ref(false);
 const editingItem = ref<Item | null>(null);
-const draft = reactive<{ mode: Mode; handle: string; node: string }>({ mode: "none", handle: "", node: "" });
+const draft = reactive<{ mode: Mode; handle: string; node: string; signIn: Record<string, string> }>({ mode: "none", handle: "", node: "", signIn: {} });
 const saving = ref(false);
 const refused = ref("");
 
 // Closing the dialog with a change in it asks first (docs/web.md, 「Forms」).
-const changes = useOpenedWith(() => ({ mode: draft.mode, handle: draft.mode === "own" ? draft.handle : "", node: draft.mode === "node" ? draft.node : "" }), { open: editing });
+const changes = useOpenedWith(
+  () => ({ mode: draft.mode, handle: draft.mode === "own" ? draft.handle : "", node: draft.mode === "node" ? draft.node : "", signIn: JSON.stringify(draft.signIn) }),
+  { open: editing }
+);
 
-const modes = computed(() => [
-  { label: t("messengers.label.mode_none"), value: "none" },
-  { label: t("messengers.label.mode_own"), value: "own" },
-  { label: t("messengers.label.mode_node"), value: "node" }
-]);
+
+// The pack's words for the sign-in fields a service may declare, by the field's name.
+const FIELD_WORDS: Readonly<Record<string, string>> = {
+  login: "messengers.label.field_login",
+  password: "messengers.label.field_password"
+};
+
+// A sign-in field by the pack's word for it where the pack holds one, else by its name as the service declares it.
+function fieldLabel(field: string): string {
+  const key = Object.hasOwn(FIELD_WORDS, field) ? FIELD_WORDS[field] : undefined;
+
+  return key === undefined ? field : t(key);
+}
+
+// The ways the service being changed reads an account, and none; a service naming no way offers both.
+const modes = computed(() => {
+  const ways = editingItem.value?.accountWays ?? [];
+  const offers = (way: string) => ways.length === 0 || ways.includes(way);
+
+  return [
+    { label: t("messengers.label.mode_none"), value: "none" },
+    ...(offers("own") ? [{ label: t("messengers.label.mode_own"), value: "own" }] : []),
+    ...(offers("node") ? [{ label: t("messengers.label.mode_node"), value: "node" }] : [])
+  ];
+});
 
 const nodeChoices = computed(() =>
   nodes.value.map((one) => ({ label: one.default ? t("messengers.label.node_default", { node: one.node }) : one.node, value: one.node }))
@@ -139,6 +182,7 @@ function open(item: Item): void {
   draft.mode = item.account?.mode ?? "none";
   draft.handle = item.account?.handle ?? "";
   draft.node = startingNode(item.account);
+  draft.signIn = Object.fromEntries((item.signIn?.fields ?? []).map((field) => [field, ""]));
   refused.value = "";
   editing.value = true;
 }
@@ -169,7 +213,7 @@ async function save(): Promise<void> {
     const path = `/api/account/messengers/${encodeURIComponent(service)}`;
 
     if (draft.mode === "none") await $fetch(path, { method: "DELETE" });
-    else await $fetch(path, { method: "PUT", body: { mode: draft.mode, handle: draft.handle, node: draft.mode === "node" ? draft.node : undefined } });
+    else await $fetch(path, { method: "PUT", body: { mode: draft.mode, handle: draft.handle, node: draft.mode === "node" ? draft.node : undefined, signIn: draft.signIn } });
 
     editing.value = false;
     await read();

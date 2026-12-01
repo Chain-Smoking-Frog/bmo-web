@@ -2353,6 +2353,13 @@
               }
             ]
           },
+          "accountWays": {
+            "description": "The ways the service reads a messenger account, `own` and `node`; none named offers both.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "offered": {
             "type": "boolean"
           },
@@ -2368,6 +2375,16 @@
           },
           "service": {
             "type": "string"
+          },
+          "signIn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessengerSignIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2457,6 +2474,25 @@
         "required": [
           "service",
           "account"
+        ],
+        "type": "object"
+      },
+      "MessengerSignIn": {
+        "description": "What a person's own account signs in with on a chat service that signs it in itself, as the service declares it:\nthe name of the one secret in the person's own space that holds it and the fields asked of the person, each a\n`field=value` line of that secret.",
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "fields"
         ],
         "type": "object"
       },

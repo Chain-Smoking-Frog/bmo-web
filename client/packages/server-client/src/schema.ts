@@ -3000,9 +3000,12 @@ export interface components {
          */
         Messenger: {
             account: components["schemas"]["MessengerAccount"] | null;
+            /** @description The ways the service reads a messenger account, `own` and `node`; none named offers both. */
+            accountWays?: string[];
             offered: boolean;
             registration?: components["schemas"]["MessengerRegistration"] | null;
             service: string;
+            signIn?: components["schemas"]["MessengerSignIn"] | null;
         };
         /**
          * @description A person's messenger account on one chat service: how they use it, the handle of their own login where the
@@ -3036,6 +3039,15 @@ export interface components {
         MessengerSet: {
             account: components["schemas"]["MessengerAccount"];
             service: string;
+        };
+        /**
+         * @description What a person's own account signs in with on a chat service that signs it in itself, as the service declares it:
+         *     the name of the one secret in the person's own space that holds it and the fields asked of the person, each a
+         *     `field=value` line of that secret.
+         */
+        MessengerSignIn: {
+            fields: string[];
+            secret: string;
         };
         /** @description Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from. */
         Messengers: {

@@ -5443,6 +5443,9 @@ removal:
     loading: 削除する記録を読み込み中…
 messengers:
   label:
+    field_login: "サインインアカウント（メール）"
+    field_password: "パスワード"
+    sign_in_unchanged: "変更しない"
     keeping_title: "追加していないルーム"
     keeping_switch: "{service}で追加していないルームのメッセージを保存"
     keeping_on: "メッセージを保存します"
@@ -5465,6 +5468,8 @@ messengers:
     node: "{service}に接続するノード"
     node_default: "{node}（デフォルト）"
   message:
+    sign_in_ask: "このサービスにはBMOがあなたのアカウントで直接サインインします。サインイン情報を入力してください。あなたのシークレットにのみ保存され、再表示されません。"
+    sign_in_kept: "サインイン情報はシークレットに保存されています。変更するときだけ全項目を入力し直してください。"
     keeping_intro: "ルーム一覧にないルームのメッセージを保存するかをチャットサービスごとに決めます。保存しないに変えても、保存済みのメッセージはそのまま残ります。"
     keeping_rooms_empty: "追加していないルームはありません。"
     registration: "{service}でメッセージを読むには、先にアプリ登録が必要です。{url}でアプリを作成し、取得した{fields}を設定のシークレットに保存してください。"
@@ -5480,6 +5485,7 @@ messengers:
     keeping_loading: "ルーム一覧を読み込み中"
     loading: "メッセンジャーアカウントを読み込み中"
   error:
+    sign_in_incomplete: "サインイン情報はすべての項目を入力すると保存されます。"
     keeping_failed: "保存設定を変更できませんでした。"
     keeping_rooms_failed: "ルーム一覧を読み込めませんでした。"
     read_failed: "メッセンジャーアカウントを読み込めませんでした。"

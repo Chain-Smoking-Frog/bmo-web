@@ -1183,7 +1183,8 @@ section states what each does.
   login on the service, with `handle` naming it where the service shows one, or `node`, the account already signed
   in on one of their nodes, as Teams is used today, with `node` naming the node it connects from. It is kept at their own link of `chat.<service>.account`, which this
   service judges and writes alone: an account for a service the chain does not let the person use is refused
-  `not-offered`, naming who lets it, and one for a service the receiver does not list `unknown-service`.
+  `not-offered`, naming who lets it, one for a service the receiver does not list `unknown-service`, and one by a way
+  the service does not read an account by, as its `accountWays` names them, `bad-mode`.
 - **A person's messenger accounts are their own:** the person reads and sets them, and the platform administrator
   does for anyone of his own company and for a person of another only where that company made him a head of its own
   unit; anyone else is refused, and a person standing in no company is read and set by themselves alone. Each chat

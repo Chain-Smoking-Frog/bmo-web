@@ -8245,11 +8245,19 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」) saying the account set there, 정하지
     않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`; one their organisation does not let them use
     says 조직에서 허용하지 않음 and offers nothing. On one it does, 변경 opens a dialog of its own, titled by the service,
-    which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음, 내 로그인 with 계정 이름 (선택)
+    which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음 and the ways the service
+    reads an account by, as it declares them (its `accountWays`, both where it names none): 내 로그인 with 계정 이름 (선택)
     under it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC and offers
     연결할 노드, the nodes the reader reaches with their 기본 노드 marked (기본값) and taken until they choose, or says
     연결할 노드가 없어요 where they reach none. A service that declares an app registration says under the choice that the
-    registration comes first, where it is made and which values it gives, to be kept in the reader's secrets. 저장 in the
+    registration comes first, where it is made and which values it gives, to be kept in the reader's secrets. A service that signs a
+    person's own account in itself (its `signIn`, bmo-chat's `docs/contract.md`) asks, under a way other than 정하지
+    않음, for each field it declares, the pack's word for the field where the pack holds one and its name else, a
+    password field masked: a line above them says BMO signs in as the reader with them and keeps them in the reader's
+    own secrets alone, or, once kept, that they are kept and are entered again whole only to change them. 저장 writes
+    them, every field given, as one secret of the reader's own space under the name the service declares, a
+    `field=value` line a field, and refuses a partial set under the form; fields left empty keep what stands. The
+    console never reads a value back, only whether the name stands among the reader's secrets. 저장 in the
     footer sets the account, 정하지 않음 taking it away, and a refusal of the account service stands under the form in the
     pack's words.
   - **추가하지 않은 방 stands under the rows for the administrator alone,** whose accounts the chat services the

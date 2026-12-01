@@ -22,6 +22,10 @@ pub struct ChatService {
   pub registration: Option<bmo_web_client::MessengerRegistration>,
   #[serde(default, rename = "nodeProbe")]
   pub node_probe: Option<bmo_web_client::ChatNodeProbe>,
+  #[serde(default, rename = "signIn")]
+  pub sign_in: Option<bmo_web_client::MessengerSignIn>,
+  #[serde(default, rename = "accountWays")]
+  pub account_ways: Vec<String>,
 }
 
 /// Who leads a room as the receiver answers it: the users who own a supervisor the room names, and the organisation

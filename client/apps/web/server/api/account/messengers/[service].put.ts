@@ -1,6 +1,6 @@
 import { wording } from "#shared/wording";
 
-import { AccountRefusal, setMessenger } from "../../../utils/account-service";
+import { AccountRefusal, keepSecret, messengersOf, setMessenger } from "../../../utils/account-service";
 import { callerOf } from "../../../utils/organization";
 
 import type { MessengerAccountView } from "../../../utils/account-service";
@@ -11,7 +11,8 @@ const REFUSALS: Record<string, string> = {
   "unknown-service": "messengers.error.unknown_service",
   "not-installed": "messengers.error.not_installed",
   "not-your-node": "messengers.error.not_your_node",
-  "no-node": "messengers.error.no_node"
+  "no-node": "messengers.error.no_node",
+  "bad-mode": "messengers.error.bad_mode"
 };
 
 // The signed-in person's messenger account on one chat service set: their own login, or the one signed in on a node
@@ -19,7 +20,7 @@ const REFUSALS: Record<string, string> = {
 export default defineEventHandler(async (event): Promise<{ ok: true }> => {
   const signed = await signedInUser(event);
   const service = getRouterParam(event, "service") ?? "";
-  const body = await readBody<Partial<MessengerAccountView>>(event);
+  const body = await readBody<Partial<MessengerAccountView> & { signIn?: Record<string, unknown> }>(event);
 
   if (signed.id === null) throw fail(403, wording("messengers.error.no_user"));
   if (body?.mode !== "own" && body?.mode !== "node") throw fail(400, wording("messengers.error.bad_mode"));
@@ -29,6 +30,19 @@ export default defineEventHandler(async (event): Promise<{ ok: true }> => {
 
   try {
     await setMessenger(signed.id, service, { mode: body.mode, handle, node }, callerOf(signed));
+
+    // What the service signs the person's own account in with, kept whole in their own secret space under the name it
+    // declares, a `field=value` line a field; a field left empty keeps what stands, so nothing is written unless every
+    // field is given (docs/web.md, 「Settings」, the messengers section).
+    const asked = body.signIn ?? {};
+    const declared = (await messengersOf(signed.id, callerOf(signed))).items.find((item) => item.service === service)?.signIn ?? null;
+    const given = declared === null ? [] : declared.fields.map((field) => [field, typeof asked[field] === "string" ? (asked[field] as string) : ""] as const);
+
+    if (declared !== null && given.some(([, value]) => value !== "")) {
+      if (given.some(([, value]) => value === "" || /[\r\n]/.test(value))) throw fail(400, wording("messengers.error.sign_in_incomplete"));
+
+      await keepSecret(declared.secret, { value: `${given.map(([field, value]) => `${field}=${value}`).join("\n")}\n`, encoding: "text" }, true, String(signed.id));
+    }
   } catch (error) {
     const line = error instanceof AccountRefusal ? REFUSALS[error.code] : undefined;
 

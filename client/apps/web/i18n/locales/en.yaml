@@ -5417,6 +5417,9 @@ removal:
     loading: Loading what would be deleted…
 messengers:
   label:
+    field_login: "Sign-in account (email)"
+    field_password: "Password"
+    sign_in_unchanged: "Unchanged"
     keeping_title: "Rooms not added"
     keeping_switch: "Keep messages of rooms not added on {service}"
     keeping_on: "Messages are kept"
@@ -5439,6 +5442,8 @@ messengers:
     node: "Node to connect {service} from"
     node_default: "{node} (default)"
   message:
+    sign_in_ask: "BMO signs in to this service as you. Enter what you sign in with. It is kept in your own secrets alone and never shown again."
+    sign_in_kept: "Your sign-in is kept in your secrets. Enter every field again only to change it."
     keeping_intro: "Choose for each chat service whether messages of rooms that are not on your room list are kept. Turning it off leaves messages already kept as they are."
     keeping_rooms_empty: "No rooms that are not added."
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."
@@ -5454,6 +5459,7 @@ messengers:
     keeping_loading: "Loading rooms"
     loading: "Loading messenger accounts"
   error:
+    sign_in_incomplete: "Fill in every sign-in field to save it."
     keeping_failed: "Couldn't change the keeping setting."
     keeping_rooms_failed: "Couldn't load the rooms."
     read_failed: "Couldn't load your messenger accounts."

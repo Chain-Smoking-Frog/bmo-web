@@ -1011,6 +1011,8 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
       key: bmo_web_server::messengers::RECORD_ROAD.to_owned(),
       registration: None,
       node_probe: None,
+      sign_in: None,
+      account_ways: Vec::new(),
     },
     bmo_web_server::receiver::ChatService {
       key: "telegram".to_owned(),
@@ -1019,11 +1021,15 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
         fields: vec!["api_id".to_owned(), "api_hash".to_owned()],
       }),
       node_probe: None,
+      sign_in: None,
+      account_ways: Vec::new(),
     },
     bmo_web_server::receiver::ChatService {
       key: "teams".to_owned(),
       registration: None,
       node_probe: None,
+      sign_in: None,
+      account_ways: Vec::new(),
     },
   ];
 
@@ -1161,6 +1167,8 @@ async fn the_administrator_reaches_another_person_s_messengers_only_where_he_hea
     key: "teams".to_owned(),
     registration: None,
     node_probe: None,
+    sign_in: None,
+    account_ways: Vec::new(),
   }];
 
   let path = format!("/users/{}/messengers", person.0);
@@ -1245,6 +1253,8 @@ async fn an_account_read_through_the_node_asks_that_the_node_holds_the_service_s
       linux: None,
       missing: "Microsoft Edge".to_owned(),
     }),
+    sign_in: None,
+    account_ways: Vec::new(),
   }];
   scratch
     .run(
@@ -1289,6 +1299,8 @@ async fn an_account_read_through_a_node_connects_from_a_node_its_person_reaches_
       linux: None,
       missing: "Microsoft Edge".to_owned(),
     }),
+    sign_in: None,
+    account_ways: Vec::new(),
   }];
   scratch
     .run(
@@ -1363,6 +1375,8 @@ async fn the_chat_services_setting_is_declared_as_the_service_stands_where_the_r
     key: "teams".to_owned(),
     registration: None,
     node_probe: None,
+    sign_in: None,
+    account_ways: Vec::new(),
   }];
   bmo_web_server::messengers::declare_at_start(&scratch.service.db, &scratch.rooms).await;
 
@@ -1434,4 +1448,36 @@ async fn a_kind_names_its_subject_by_language_and_is_taken_away_by_its_unit_alon
   assert_eq!(tree.declare(declaration).await.0, StatusCode::OK);
   let said = tree.resolve("test.gone", &format!("unit={}", tree.centre)).await;
   assert_eq!(said["value"], json!(false));
+}
+
+#[tokio::test]
+async fn a_messenger_account_is_set_by_a_way_its_service_reads_and_names_its_sign_in() {
+  let tree = tree().await;
+  let person = tree.person;
+  let path = format!("/users/{}/messengers", person.0);
+
+  *tree._scratch.rooms.chat_services.lock().unwrap() = vec![bmo_web_server::receiver::ChatService {
+    key: "teams".to_owned(),
+    registration: None,
+    node_probe: None,
+    sign_in: Some(bmo_web_client::MessengerSignIn {
+      secret: "teams-sign-in".to_owned(),
+      fields: vec!["login".to_owned(), "password".to_owned()],
+    }),
+    account_ways: vec!["node".to_owned()],
+  }];
+
+  let (status, listed) = asked(&tree.app, Method::GET, &path, None, person).await;
+
+  assert_eq!(status, StatusCode::OK, "{listed}");
+  assert_eq!(listed["items"][0]["accountWays"], json!(["node"]));
+  assert_eq!(
+    listed["items"][0]["signIn"],
+    json!({ "secret": "teams-sign-in", "fields": ["login", "password"] })
+  );
+
+  let (status, said) =
+    asked(&tree.app, Method::PUT, &format!("{path}/teams"), Some(json!({ "mode": "own" })), person).await;
+
+  assert_eq!((status, said["code"].clone()), (StatusCode::BAD_REQUEST, json!("bad-mode")), "{said}");
 }
