@@ -7,8 +7,8 @@ rollback:
   restart_refused: "배포 실패: {commit}로 올린 봇을 systemctl로 다시 띄우지 못했어요."
   not_answering: "배포 실패: {commit}로 올린 봇이 다시 띄운 뒤 {seconds}초 안에 응답하지 않았어요."
   died_after_start: "배포 실패: {commit}로 올린 봇이 응답한 뒤 {seconds}초를 버티지 못하고 멈췄어요."
-  # {detail} is what the archive lacks, with a space before it, or nothing.
-  archive_short: "배포 실패: {commit}의 마이그레이션이 PostgreSQL 데이터베이스를 이 코드의 모양으로 맞추지 못했어요.{detail}"
+  # {detail} is what the database lacks, with a space before it, or nothing.
+  schema_short: "배포 실패: {commit}의 마이그레이션이 PostgreSQL 데이터베이스를 이 코드의 모양으로 맞추지 못했어요.{detail}"
   # Before the deploy tree was flipped: nothing changed, so nothing is rolled back.
   untouched: "배포 트리를 넘기기 전이라 서비스도 배포 트리도 바뀐 것이 없어요. 봇은 이전 코드로 그대로 실행 중이에요."
   answers: "이전 배포 {to}로 되돌렸고, 봇은 다시 응답해요."

@@ -16,6 +16,6 @@ nothing_shown: "{agent} に見せる相談情報がありません: 相談用ル
 unanswered: "ボットが応答しません ({why})"
 untaken: "ボットが受け付けませんでした (HTTP {status})。"
 usage: |-
-  usage: bmo consult room [<ルーム番号 | ルーム名>] [--db <アーカイブ>]
+  usage: bmo consult room [<ルーム番号 | ルーム名>] [--db <データベース>]
          bmo consult say '<発言>' [--reply <メッセージ番号>] [--agent <エージェント>]
-         bmo consult state [--agent <エージェント>] [--db <アーカイブ>]
+         bmo consult state [--agent <エージェント>] [--db <データベース>]

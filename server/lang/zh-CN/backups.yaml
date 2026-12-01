@@ -1,5 +1,5 @@
 # Translation of server/lang/ko/backups.yaml; that file says what each line is for.
-snapshot_usage: "将归档、Brain 和数据根目录存入按小时的槽位 (docs/archive-backup.md)。"
+snapshot_usage: "将数据库、Brain 和数据根目录存入按小时的槽位 (docs/archive-backup.md)。"
 drill_usage:
   - "将最新的每小时快照 (或 --from 目录) 恢复到临时数据库或临时文件，并按清单逐表核对行数。"
   - "--keep 以该名称 (数据库名或文件路径) 保留恢复出的副本。实际恢复步骤见 docs/RUNBOOK.md 「Database」。"

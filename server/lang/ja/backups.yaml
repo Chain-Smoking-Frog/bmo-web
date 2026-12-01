@@ -1,5 +1,5 @@
 # Translation of server/lang/ko/backups.yaml; that file says what each line is for.
-snapshot_usage: "アーカイブ・ブレイン・データルートを時間別スロットに保存する (docs/archive-backup.md)。"
+snapshot_usage: "データベース・ブレイン・データルートを時間別スロットに保存する (docs/archive-backup.md)。"
 drill_usage:
   - "最新の時間別スナップショット (または --from のディレクトリ) を一時 DB か一時ファイルに復元し、マニフェストの表ごとに行数を照合する。"
   - "--keep は復元したコピーをその名前 (DB 名またはファイルパス) で残す。実際の復元手順は docs/RUNBOOK.md 「Database」。"

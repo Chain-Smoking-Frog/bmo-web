@@ -16,6 +16,6 @@ nothing_shown: "没有可向 {agent} 显示的商议信息: 没有商议房间�
 unanswered: "机器人没有响应 ({why})"
 untaken: "机器人未接收 (HTTP {status})。"
 usage: |-
-  usage: bmo consult room [<房间编号 | 房间名称>] [--db <归档>]
+  usage: bmo consult room [<房间编号 | 房间名称>] [--db <数据库>]
          bmo consult say '<内容>' [--reply <消息编号>] [--agent <智能体>]
-         bmo consult state [--agent <智能体>] [--db <归档>]
+         bmo consult state [--agent <智能体>] [--db <数据库>]

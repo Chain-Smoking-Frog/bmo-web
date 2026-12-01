@@ -1,6 +1,6 @@
 # Translated from server/lang/ko/models.yaml; its comments say what each value is.
 usage: |-
-  usage: bmo model [--db <アーカイブ>]
+  usage: bmo model [--db <データベース>]
          bmo model add <名前> --file <ファイル.gguf> --bytes <バイト> --sha256 <ハッシュ> [フィールド…]
          bmo model set <名前> [フィールド…]
          bmo model remove <名前>

@@ -7,8 +7,8 @@ usage:
     Reports the pieces attached, how the two answers' sets relate, how often nothing was picked, the share of answers that could not be read, and the time
     the front end took. The time is wall-clock time with the three gates run side by side.
     --per-cell is how many to sample per room and candidate-count band (default 8).
-    Without --db it reads the archive this machine's data root points to.
-    --route-db is the archive to read the gate routes and the piece table from (default: the same as --db).
+    Without --db it reads the database this machine's data root points to.
+    --route-db is the database to read the gate routes and the piece table from (default: the same as --db).
     --json prints the figures as JSON, and --out <path> writes that JSON to a file: the lines in which a gate tells its own route
     come out on the same stream, so a machine-read answer is safer taken from the file.
   inputs: |-
@@ -20,24 +20,24 @@ usage:
     A line may carry work ({"kind": "job", "title", "instruction", "requester", "requesterId"} or {"kind": "search", "query"}) in place of
     messageIds: it is answered with the knowledge gate's input alone, its lines and narrowing those of the work's own run.
     The pieces named in bodies carry their index description and body as pieces.
-    Asks no model and writes nothing. Without --db it opens the archive this machine's data root points to.
+    Asks no model and writes nothing. Without --db it opens the database this machine's data root points to.
   narrowing: |-
     usage: bmo reference narrowing [--db <address>] [--chat <room>] [--turns <n>] [--json]
 
     Narrows again, with the current piece table, the turns {chat_agent_subject} actually answered (messages with a reference verdict left), and measures per room how many
     remain for each gate. Without --chat it looks at every room with verdicts left; without --turns, the latest 20 turns per room.
-    Without --db it opens the archive this machine's data root points to. --json prints each turn's figures as JSON.
+    Without --db it opens the database this machine's data root points to. --json prints each turn's figures as JSON.
   replay: |-
     usage: bmo reference replay [--db <address>] [--use <turns.jsonl>] [--turns <n>] [--out <path>]
 
     Puts real turns with a use verdict through the current reference route again and prints, per gate, the documents attached and how many of them the answer actually used,
-    side by side with the figures recorded at the time. The gates are actually asked, along the route the --db archive sets.
+    side by side with the figures recorded at the time. The gates are actually asked, along the route the --db database sets.
     --turns is how many turns to sample evenly (default 60); --out is the file to write each turn's result to as JSON.
   roads: |-
     usage: bmo reference roads [--db <address>] [--json]
 
     Compares per room whether the route that reads the piece table and the route that read the index files give the same candidates in the same order.
-    Without --db it opens the archive this machine's data root points to. --json prints the figures as JSON.
+    Without --db it opens the database this machine's data root points to. --json prints the figures as JSON.
   waste: |-
     usage: bmo reference waste [--db <address>] [--use <turns.jsonl>] [--since <YYYY-MM-DD>] [--top <n>] [--json]
 

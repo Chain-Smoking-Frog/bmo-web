@@ -1,4 +1,4 @@
-//! What a search leaves for a person to read (docs/archive.md): its document's head, result and trail, the
+//! What a search leaves for a person to read (bmo-artifact's docs/artifact.md): its document's head, result and trail, the
 //! words each part and field of a result is written as, and the result a page brought in whole is written
 //! as, each line with the `{name}` marks its file names.
 
@@ -78,7 +78,7 @@ pub struct Import {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Search {
-  pub archive_name: String,
+  pub artifact_name: String,
   pub import_query: String,
   pub head: Head,
   pub result: Result,

@@ -1,12 +1,12 @@
-//! What a document the chat agent writes into the archive says of itself (`lang/<language>/archive-docs.yaml`), each line
-//! with the `{name}` marks its file names.
+//! What a document the chat agent writes into the artifact says of itself (`lang/<language>/artifact-docs.yaml`),
+//! each line with the `{name}` marks its file names.
 
 use indexmap::IndexMap;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct ArchiveDocs {
+pub struct ArtifactDocs {
   pub header: Header,
   /// What each kind of document is called, by the kind's name.
   pub kinds: IndexMap<String, String>,
@@ -32,4 +32,4 @@ pub struct Time {
   pub afternoon: String,
 }
 
-crate::part!(pub ARCHIVE_DOCS: ArchiveDocs = "archive-docs");
+crate::part!(pub ARTIFACT_DOCS: ArtifactDocs = "artifact-docs");

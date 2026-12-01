@@ -12,7 +12,7 @@ use serde_json::Value;
 pub mod account_mail;
 pub mod agent_catalogue;
 pub mod agents;
-pub mod archive_docs;
+pub mod artifact_docs;
 pub mod backups;
 pub mod borrow;
 pub mod branch_split;

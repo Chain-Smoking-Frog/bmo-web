@@ -1,10 +1,10 @@
 # Translated from server/lang/ko/machine-stand-in.yaml; its comments say what each value is.
 usage:
-  - "用工作树的发布构建在归档库副本上运行 agent-host 和 mcp-host，加上本机承载量的负载并测量内存。"
-  - "副本建在工作台下，数据库归档库恢复到本机服务器的临时数据库中。结束后全部停止并删除副本。"
+  - "用工作树的发布构建在数据库副本上运行 agent-host 和 mcp-host，加上本机承载量的负载并测量内存。"
+  - "副本建在工作台下，数据库恢复到本机服务器的临时数据库中。结束后全部停止并删除副本。"
   - "--home 指定工作文件夹，--database 指定临时数据库名称。被替换的组达到 300MB 及以上时以 1 退出。"
-copying_file: "正在将归档库文件复制到 SQLite"
-copying_database: "正在以只读方式转储归档库数据库并恢复到临时数据库 {name}"
+copying_file: "正在将数据库文件复制到 SQLite"
+copying_database: "正在以只读方式转储数据库并恢复到临时数据库 {name}"
 swept: "已删除已结束的替身留下的临时数据库 {name}"
 building: "正在生成发布构建"
 placing: "正在部署负载所用的工具：{tools}"

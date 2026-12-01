@@ -14,7 +14,7 @@ pub fn wording_file(language: Language) -> String {
 /// else. A key the language's file lacks is written as the source's.
 pub fn document_wording(language: Language) -> Result<String, String> {
   let parts = [
-    ("archive_docs", "archive-docs", crate::part_texts!("archive-docs")),
+    ("artifact_docs", "artifact-docs", crate::part_texts!("artifact-docs")),
     ("search", "search", crate::part_texts!("search")),
   ];
   let file = parts

@@ -7,8 +7,8 @@ usage:
     输出附加的片段数、两次回答的集合关系、什么都没选的次数、无法读取回答的比例，以及前端
     耗时。耗时是三个门控并行运行的挂钟时间。
     --per-cell 是每个房间和候选数区间抽取的数量（默认 8）。
-    不带 --db 时读取本机数据根目录所指的归档库。
-    --route-db 是读取门控路径和片段表的归档库（默认与 --db 相同）。
+    不带 --db 时读取本机数据根目录所指的数据库。
+    --route-db 是读取门控路径和片段表的数据库（默认与 --db 相同）。
     --json 将数值输出为 JSON，--out <路径> 将该 JSON 写入文件：门控说明自身路径的行
     也从同一出口输出，所以供机器读取的结果用文件接收更可靠。
   inputs: |-
@@ -20,24 +20,24 @@ usage:
     一行可以用作业（{"kind": "job", "title", "instruction", "requester", "requesterId"} 或 {"kind": "search", "query"}）代替
     messageIds：此时只用知识门控的输入来回答，其行和收窄取自该作业自身的运行。
     bodies 中列出的片段会把目录说明和正文放入 pieces。
-    不询问任何模型，也不写入任何内容。不带 --db 时打开本机数据根目录所指的归档库。
+    不询问任何模型，也不写入任何内容。不带 --db 时打开本机数据根目录所指的数据库。
   narrowing: |-
     usage: bmo reference narrowing [--db <地址>] [--chat <房间>] [--turns <数>] [--json]
 
     用当前片段表重新收窄 {chat_agent_subject} 实际回答过的轮次（留有参考判定的消息），按房间测量每个门控
     剩下多少。不带 --chat 时查看所有留有判定的房间，不带 --turns 时每个房间查看最近 20 轮。
-    不带 --db 时打开本机数据根目录所指的归档库。--json 将每轮的数值输出为 JSON。
+    不带 --db 时打开本机数据根目录所指的数据库。--json 将每轮的数值输出为 JSON。
   replay: |-
     usage: bmo reference replay [--db <地址>] [--use <turns.jsonl>] [--turns <数>] [--out <路径>]
 
     把已有使用判定的真实轮次重新放入当前参考路径，按门控输出附加的文档数及其中回答实际使用的
-    数量，并与记录时的数值并列。门控会按 --db 归档库确定的路径真实询问。
+    数量，并与记录时的数值并列。门控会按 --db 数据库确定的路径真实询问。
     --turns 是均匀抽取的轮次数（默认 60），--out 是以 JSON 写入每轮结果的文件。
   roads: |-
     usage: bmo reference roads [--db <地址>] [--json]
 
     按房间对比读取片段表的路径与原先读取目录文件的路径是否以相同顺序给出相同候选。
-    不带 --db 时打开本机数据根目录所指的归档库。--json 将数值输出为 JSON。
+    不带 --db 时打开本机数据根目录所指的数据库。--json 将数值输出为 JSON。
   waste: |-
     usage: bmo reference waste [--db <地址>] [--use <turns.jsonl>] [--since <YYYY-MM-DD>] [--top <数>] [--json]
 

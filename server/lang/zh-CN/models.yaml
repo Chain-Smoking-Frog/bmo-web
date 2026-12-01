@@ -1,6 +1,6 @@
 # Translated from server/lang/ko/models.yaml; its comments say what each value is.
 usage: |-
-  usage: bmo model [--db <归档库>]
+  usage: bmo model [--db <数据库>]
          bmo model add <名称> --file <文件.gguf> --bytes <字节> --sha256 <哈希> [字段…]
          bmo model set <名称> [字段…]
          bmo model remove <名称>

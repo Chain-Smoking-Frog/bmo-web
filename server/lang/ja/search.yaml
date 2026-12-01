@@ -1,10 +1,10 @@
-# What a search leaves for a person to read (docs/archive.md, 「A search's document」, 「A page imported
+# What a search leaves for a person to read (bmo-artifact's docs/artifact.md, 「A page imported
 # whole」): the document `bmo runner search` writes under the runtime data root, and the result a page brought
 # in whole is written as. Each `{name}` is filled in with what it names.
 
 # What the console's collection of documents is called, which the chat's session is told a page brought in whole
 # was kept in.
-archive_name: "アーティファクト"
+artifact_name: "アーティファクト"
 
 # The question a page brought in whole stands under, by the {source} address it was asked from.
 import_query: "原文の取り込み: {source}"

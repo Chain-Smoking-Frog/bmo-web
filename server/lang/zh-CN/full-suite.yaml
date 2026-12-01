@@ -2,7 +2,7 @@
 account: "每天运行一次的完整测试套件{where}{engine}未通过: {verdict}。{files} 可能暴露了选择性运行没跟上的依赖。日志: {log}"
 at_head: "在 main ({head}) 上"
 no_head: "因无法读取 main"
-engine: "以 {engine} 运行归档测试时"
+engine: "以 {engine} 运行数据库测试时"
 files: " 出错的文件: {files}。"
 file: "{file} ({package})"
 joiner: "、"

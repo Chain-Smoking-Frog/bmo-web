@@ -88,7 +88,7 @@
   answered with the sentence (`docs/boundary.md`, 「Fixed lines」).
 - **The document wording files** are rendered from the server's pack, one to a language, each holding every key
   of bmo-artifact's 「Wording」 table and no other, and travel with the server's release.
-  - Its groups are the pack's `archive-docs` part, as `archive_docs`, and its `search` part, as `search`; each
+  - Its groups are the pack's `artifact-docs` part, as `artifact_docs`, and its `search` part, as `search`; each
     holds bmo-artifact's keys under the same names, so a key added to either is a key added to the file.
   - `bmo-web-server wording <folder>` writes them into the folder, each as `documents.<language>.yaml`; the
     server's tests hold every language's keys and each line's marks to bmo-artifact's table, kept beside them as

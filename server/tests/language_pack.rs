@@ -23,7 +23,7 @@ fn every_part_reads_as_its_type() {
   assert!(!agent_catalogue::AGENT_CATALOGUE.roster.kinds.is_empty());
   assert!(!agents::AGENTS.node_checkout.busy.is_empty());
   assert!(!branch_split::BRANCH_SPLIT.clock.hours.is_empty());
-  assert!(!archive_docs::ARCHIVE_DOCS.kinds.is_empty());
+  assert!(!artifact_docs::ARTIFACT_DOCS.kinds.is_empty());
   assert!(job_titles::JOB_TITLES.both.contains("{rank}") && job_titles::JOB_TITLES.both.contains("{role}"));
   assert!(!search::SEARCH.parts.is_empty());
   for field in [
@@ -240,7 +240,7 @@ fn every_part_the_server_reads_reads_in_every_language() {
     assert!(!roads::ROAD_WORDS.in_language(language).telegram.kinds.photo.is_empty());
     assert!(!secret_kinds::SECRET_KINDS.in_language(language).kinds.is_empty());
     assert!(!supervisors::SUPERVISOR_WORDS.in_language(language).engine_error.failed.is_empty());
-    assert!(!archive_docs::ARCHIVE_DOCS.in_language(language).kinds.is_empty());
+    assert!(!artifact_docs::ARTIFACT_DOCS.in_language(language).kinds.is_empty());
     assert!(!search::SEARCH.in_language(language).parts.is_empty());
   }
 }

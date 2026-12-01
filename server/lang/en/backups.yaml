@@ -1,5 +1,5 @@
 # Translation of server/lang/ko/backups.yaml; that file says what each line is for.
-snapshot_usage: "Puts the archive, the Brain and the data root into an hourly slot (docs/archive-backup.md)."
+snapshot_usage: "Puts the database, the Brain and the data root into an hourly slot (docs/archive-backup.md)."
 drill_usage:
   - "Restores the latest hourly snapshot (or the --from directory) into a temporary database or file and checks each table's row count against the manifest."
   - "--keep keeps the restored copy under that name (a database name or a file path). The real restore steps are in docs/RUNBOOK.md 「Database」."

@@ -1,5 +1,5 @@
 //! What words meant for the owner are refused with where they hand them a page hosted outside the chat agent's own
-//! archive (docs/archive.md), with the `{owner}` mark its file names.
+//! artifacts (bmo-artifact's docs/artifact.md), with the `{owner}` mark its file names.
 
 use serde::Deserialize;
 

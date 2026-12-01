@@ -20,7 +20,7 @@ pub struct RollbackWords {
   pub restart_refused: String,
   pub not_answering: String,
   pub died_after_start: String,
-  pub archive_short: String,
+  pub schema_short: String,
   pub untouched: String,
   pub answers: String,
   pub silent: String,

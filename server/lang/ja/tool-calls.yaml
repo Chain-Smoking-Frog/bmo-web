@@ -3,7 +3,7 @@
 # first. Each `{name}` is filled in with what it names; a length of time is the span words' own.
 
 # The item named has no job in the archive; {todo} is its number.
-no_job: "項目 #{todo}の Job がアーカイブにありません。"
+no_job: "項目 #{todo}の Job がデータベースにありません。"
 # No worker runs in the checkout the verb was run from; {here} is that checkout.
 no_worker: "{here}で動いているワーカーが agents 表にありません。--session で記録ファイルを直接指定してください。"
 # A record the worker holds, by its session and model.

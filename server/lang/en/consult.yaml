@@ -16,6 +16,6 @@ nothing_shown: "No consult info to show {agent}: there's no consult room, or it 
 unanswered: "The bot isn't answering ({why})"
 untaken: "The bot didn't accept it (HTTP {status})."
 usage: |-
-  usage: bmo consult room [<room number | room name>] [--db <archive>]
+  usage: bmo consult room [<room number | room name>] [--db <database>]
          bmo consult say '<words>' [--reply <message number>] [--agent <agent>]
-         bmo consult state [--agent <agent>] [--db <archive>]
+         bmo consult state [--agent <agent>] [--db <database>]

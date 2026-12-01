@@ -1,10 +1,10 @@
 # Translated from server/lang/ko/machine-stand-in.yaml; its comments say what each value is.
 usage:
-  - "Runs agent-host and mcp-host from the worktree's release build over a copy of the archive, puts on as much load as the machine carries, and measures memory."
-  - "The copy is made under the workbench, and a database archive is restored into a scratch database on this machine's server. When done, everything is stopped and the copy is deleted."
+  - "Runs agent-host and mcp-host from the worktree's release build over a copy of the database, puts on as much load as the machine carries, and measures memory."
+  - "The copy is made under the workbench, and the database is restored into a scratch database on this machine's server. When done, everything is stopped and the copy is deleted."
   - "--home sets the working folder and --database the scratch database's name. Exits with 1 if the replaced group comes to 300MB or more."
-copying_file: "Copying the archive file to SQLite"
-copying_database: "Dumping the archive database read-only and restoring it into scratch database {name}"
+copying_file: "Copying the database file to SQLite"
+copying_database: "Dumping the database read-only and restoring it into scratch database {name}"
 swept: "Deleted scratch database {name}, left behind by a finished stand-in"
 building: "Making the release builds"
 placing: "Placing the tools the load uses: {tools}"

@@ -1,4 +1,4 @@
-# Translation of server/lang/ko/archive-docs.yaml; that file says what each line is for.
+# Translation of server/lang/ko/artifact-docs.yaml; that file says what each line is for.
 header:
   kind: "- Type: {kind}"
   request: "- Request: {request}"

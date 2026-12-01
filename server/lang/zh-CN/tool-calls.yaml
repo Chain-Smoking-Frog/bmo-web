@@ -3,7 +3,7 @@
 # first. Each `{name}` is filled in with what it names; a length of time is the span words' own.
 
 # The item named has no job in the archive; {todo} is its number.
-no_job: "归档中没有条目 #{todo}的 Job。"
+no_job: "数据库中没有条目 #{todo}的 Job。"
 # No worker runs in the checkout the verb was run from; {here} is that checkout.
 no_worker: "agents 表中没有在 {here} 运行的工作器。请用 --session 直接指定记录文件。"
 # A record the worker holds, by its session and model.

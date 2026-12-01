@@ -1,17 +1,17 @@
 # bmo-artifact's document wording keys, as its docs/api.md 「Wording」 table lists them: one key to a line, then
 # the {name} marks its line is filled in with. The document wording file holds these keys and no other.
-archive_docs.header.kind {kind}
-archive_docs.header.request {request}
-archive_docs.header.written {time}
-archive_docs.header.attached {names}
-archive_docs.kinds.record
-archive_docs.kinds.learning
-archive_docs.kinds.import
-archive_docs.kinds.page
-archive_docs.time.line {year} {month} {day} {half} {hour} {minute}
-archive_docs.time.morning
-archive_docs.time.afternoon
-search.archive_name
+artifact_docs.header.kind {kind}
+artifact_docs.header.request {request}
+artifact_docs.header.written {time}
+artifact_docs.header.attached {names}
+artifact_docs.kinds.record
+artifact_docs.kinds.learning
+artifact_docs.kinds.import
+artifact_docs.kinds.page
+artifact_docs.time.line {year} {month} {day} {half} {hour} {minute}
+artifact_docs.time.morning
+artifact_docs.time.afternoon
+search.artifact_name
 search.import_query {source}
 search.head.untitled {query}
 search.head.query {value}
