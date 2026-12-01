@@ -575,6 +575,18 @@ function open(): void {
     }
   });
 
+  // The console's word that an item's talk moved: the owner's words written, or the chat agent's turn ended. It is
+  // this app's own, so no cursor counts it.
+  source.addEventListener("todo-talk", (message) => {
+    heard = true;
+
+    const todoId = fieldsOf((message as MessageEvent<string>).data)?.todoId;
+
+    if (typeof todoId === "number") {
+      hand({ id: 0, at: Math.floor(Date.now() / 1000), type: "todo-talk", chatId: 0, messageId: null, todoId });
+    }
+  });
+
   // The console's word that a document's translation moved, the translator's own handed on. It is this app's own,
   // so no cursor counts it.
   source.addEventListener("document-translation", (message) => {

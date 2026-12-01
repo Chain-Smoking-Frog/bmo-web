@@ -1407,7 +1407,7 @@ todo:
     bot_refused: bmo-job がリクエストを拒否しました。
     hold_reason_too_long: "保留理由が長すぎます。\n{n} 文字まで入力できます。"
     queue_unknown: 作業を入れるキューがまだ決まっていません。
-    talk_unavailable: この項目にはまだ会話を残せません。
+    talk_owner_only: 項目についての会話は所有者だけが行えます。
     cannot_append: 完了した項目には指示を追加できません。再度開いてから追加してください。
     cannot_finish: すでに完了した項目、Job が実行中の項目、停止・再開待ちの項目は完了にできません。
     cannot_hold: 完了した項目か、すでに保留した項目です。

@@ -1418,7 +1418,7 @@ todo:
     bot_refused: bmo-job이 요청을 거부했습니다.
     hold_reason_too_long: "보류 사유가 너무 깁니다.\n{n}자까지 입력할 수 있습니다."
     queue_unknown: 작업을 넣을 큐가 아직 정해지지 않았습니다.
-    talk_unavailable: 항목에 대한 대화를 아직 남길 수 없습니다.
+    talk_owner_only: 항목에 관한 대화는 소유자만 할 수 있습니다.
     cannot_append: 완료된 항목에는 지시를 추가할 수 없습니다. 다시 연 뒤에 추가해 주세요.
     cannot_finish: 이미 완료됐거나, Job이 실행 중이거나, 중지·재개 대기 중인 항목은 완료 처리할 수 없습니다.
     cannot_hold: 완료된 항목이거나 이미 보류한 항목입니다.

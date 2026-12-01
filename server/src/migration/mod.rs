@@ -11,6 +11,7 @@ use sea_orm_migration::sea_orm::{
 pub mod m20261201_000001_baseline;
 pub mod m20261201_000004_user_nodes_many;
 pub mod m20261201_000005_user_nodes_co_owned;
+pub mod m20261201_000006_item_talk;
 mod secret_kind_seeds;
 
 /// The table the migrator keeps its record in, which is no part of the service's shape.
@@ -23,9 +24,10 @@ pub const BASELINE: &str = m20261201_000001_baseline::NAME;
 pub const FOLDED: [&str; 2] = ["m20261201_000002_no_room_grants", "m20261201_000003_no_object_kinds"];
 
 /// The migrations after the baseline, in the order they run, each with its way up as SQL.
-pub const LATER: [(&str, &str); 2] = [
+pub const LATER: [(&str, &str); 3] = [
   (m20261201_000004_user_nodes_many::NAME, m20261201_000004_user_nodes_many::UP),
   (m20261201_000005_user_nodes_co_owned::NAME, m20261201_000005_user_nodes_co_owned::UP),
+  (m20261201_000006_item_talk::NAME, m20261201_000006_item_talk::UP),
 ];
 
 /// What the baseline no longer makes, taken from an install that still holds it.
@@ -77,6 +79,7 @@ impl MigratorTrait for Migrator {
       Box::new(m20261201_000001_baseline::Migration),
       Box::new(m20261201_000004_user_nodes_many::Migration),
       Box::new(m20261201_000005_user_nodes_co_owned::Migration),
+      Box::new(m20261201_000006_item_talk::Migration),
     ]
   }
 }

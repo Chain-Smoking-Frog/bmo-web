@@ -90,8 +90,8 @@ export interface StreamReader {
   owner: boolean;
 }
 
-/** The console's word that a document's talk moved, which is the owner's talk alone. */
-const DOCUMENT_TALK_WORD = "document-talk";
+/** The console's words that a document's or an item's talk moved, each the owner's talk alone. */
+const OWNER_TALK_WORDS: ReadonlySet<string> = new Set(["document-talk", "todo-talk"]);
 
 /** The relay's filter for the administrator, who reads these rooms (docs/web.md, 「Access」): the deployment's own
  * streams, bmo-job's, the agency's and the voice engine's, pass where a frame is of no room or of one of his, so the
@@ -99,7 +99,7 @@ const DOCUMENT_TALK_WORD = "document-talk";
  * room cannot be told (`UnitFrameRooms`); every event of the bot's that names no room
  * or one of his passes, an event of another room is dropped, and the bot's picture is written again with the turns,
  * the queue and the compactions of his rooms alone. Of the console's own words one naming an account or a login passes
- * only where it is his, and a document's talk only where his account is the owner's; the documents' translations are
+ * only where it is his, and a document's or an item's talk only where his account is the owner's; the documents' translations are
  * of the deployment's documents, which are no account's, and pass. */
 export function administratorStreamFilter(rooms: ReadRooms, reader: StreamReader, reads: UnitRoomReads = unitRoomReads()): RelayFilter {
   const unitRooms = new UnitFrameRooms(reads);
@@ -121,7 +121,7 @@ export function administratorStreamFilter(rooms: ReadRooms, reader: StreamReader
       if (data?.account !== undefined && data.account !== reader.id) return false;
       if (data?.user !== undefined && data.user !== reader.name) return false;
 
-      return event.name !== DOCUMENT_TALK_WORD || reader.owner;
+      return !OWNER_TALK_WORDS.has(event.name) || reader.owner;
     },
     units: true,
     unitFrame: async (frame, signal) => {

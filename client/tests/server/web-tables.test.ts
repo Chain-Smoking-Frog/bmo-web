@@ -1,21 +1,25 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 // The tables the console's tests stand on are the server's own (docs/accounts.md, 「The tables」): every statement
-// of the tests' fixture stands in the server's baseline migration word for word, and the tables whose user defaults
-// to the platform administrator are the ones the data move hands to the user it makes.
+// of the tests' fixture stands word for word in the server's migrations, its baseline or a way up run after it, and
+// the tables whose user defaults to the platform administrator are the ones the data move hands to the user it makes.
 
 const fixture = readFileSync(new URL("../fixtures/web-tables.sql", import.meta.url), "utf8");
 const server = (path: string) => readFileSync(new URL(`../../../server/src/${path}`, import.meta.url), "utf8");
-const baseline = server("migration/baseline.sql");
+// The baseline and every way up after it: the migrations' SQL files but the ways down and what the baseline folded in.
+const migrations = readdirSync(new URL("../../../server/src/migration/", import.meta.url))
+  .filter((file) => file.endsWith(".sql") && !file.endsWith(".down.sql") && file !== "folded.sql")
+  .map((file) => server(`migration/${file}`))
+  .join("\n");
 
 const blocks = fixture.split("\n\n").map((block) => block.trim()).filter((block) => block !== "");
 
-test("every statement the tests run stands in the server's baseline as it is written there", () => {
-  expect(blocks.filter((block) => block.startsWith("CREATE TABLE")).length).toBe(11);
+test("every statement the tests run stands in the server's migrations as it is written there", () => {
+  expect(blocks.filter((block) => block.startsWith("CREATE TABLE")).length).toBe(12);
 
   for (const block of blocks) {
-    expect(baseline.includes(block)).toBe(true);
+    expect(migrations.includes(block)).toBe(true);
   }
 });
 

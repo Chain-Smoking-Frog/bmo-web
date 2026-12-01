@@ -1407,7 +1407,7 @@ todo:
     bot_refused: bmo-job refused the request.
     hold_reason_too_long: "The reason for putting on hold is too long.\nYou can enter up to {n} characters."
     queue_unknown: "The queue for this work hasn't been decided yet."
-    talk_unavailable: "You can't leave a conversation on this item yet."
+    talk_owner_only: Only the owner can talk about an item.
     cannot_append: "You can't add instructions to a completed item. Reopen it first."
     cannot_finish: "An item that's already done, has a Job running, or is waiting to stop or resume can't be marked done."
     cannot_hold: The item is completed or already on hold.

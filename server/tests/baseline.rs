@@ -303,8 +303,12 @@ async fn naming_the_co_owned_mark_keeps_every_machine_and_makes_each_binding_its
   let blank = Blank::new().await;
 
   installed_with(&blank, &[BASELINE]).await;
-  // Every migration but the last runs first, so the rows stand as the one before it left them.
-  Migrator::up(&blank.db, Some(LATER.len() as u32 - 1)).await.unwrap();
+  // Every migration before the co-owned mark runs first, so the rows stand as the one before it left them.
+  let before = LATER
+    .iter()
+    .position(|(name, _)| *name == bmo_web_server::migration::m20261201_000005_user_nodes_co_owned::NAME)
+    .unwrap();
+  Migrator::up(&blank.db, Some(before as u32)).await.unwrap();
   blank
     .db
     .execute_unprepared(

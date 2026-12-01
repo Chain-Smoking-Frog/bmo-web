@@ -1,17 +1,22 @@
 import { TALK_LIMIT } from "#shared/config";
 import { wording } from "#shared/wording";
 
+import { signedInUser } from "../../../utils/accounts";
+import { isOwnerLogin } from "../../../utils/owner";
+
 interface TalkBody {
   text?: unknown;
 }
 
-// One turn of the talk about an item. The unit that kept an item's talk is bmo-job, whose fixed API keeps no talk
-// of an item; the receiver's talks answer one turn and keep none, so a turn cannot be written down and answered as
-// the screen reads it. The words are refused as unavailable (docs/boundary.md, 「Gaps the console meets」).
+// One turn of the talk about an item: the words are written down at once and the chat agent's answer later, and
+// every tab of the owner's hears the talk move. The talk is the owner's private chat, so any other account's words
+// are refused before anything is written (docs/web.md, 「Talking about an item」).
 export default defineEventHandler(async (event): Promise<{ ok: true }> => {
   await requireUserSession(event);
 
-  requireTodoId(event);
+  if (!(await isOwnerLogin(await signedInUser(event)))) throw fail(403, wording("todo.error.talk_owner_only"));
+
+  const id = requireTodoId(event);
   const body = await readBody<TalkBody>(event);
   const text = typeof body?.text === "string" ? body.text.trim() : "";
 
@@ -23,5 +28,11 @@ export default defineEventHandler(async (event): Promise<{ ok: true }> => {
     throw fail(400, wording("common.error.too_long", { n: TALK_LIMIT }));
   }
 
-  throw fail(503, wording("todo.error.talk_unavailable"));
+  const item = await readTodoItem(id);
+
+  if (item === null) throw fail(404, wording("job.error.talk_item_absent"));
+
+  await sayAboutItem(item, text);
+
+  return { ok: true };
 });

@@ -7891,12 +7891,17 @@ Four bounds keep it from growing forever.
   written here attaches to the item as their words as is, while the talk is the place for a conversation with the chat agent about the item. It stands off the words
   above it by the gap this modal keeps between its own sections rather than the one it keeps between two words said, or the place one more
   word is written into reads as one more word already said. The talk's own box stands off its turns the same way, for the same reason.
-- **Talking about an item.** Opening a line opens that item's talk place, 의논, on every item whatever its state. No unit keeps
-  the talk of an item or answers one: bmo-job's fixed API keeps none, and the receiver's talks answer one turn and keep
-  none (`docs/boundary.md`, 「Gaps the console meets」). So the talk reads as having no turns, 대화 없음, and nothing in it is
-  ever answering. A word sent from its box is refused before anything is written, the pack's 「항목에 대한 대화를 아직 남길 수
-  없습니다.」 standing under the box in the error tone, and the words stay in the box to send again; an empty box sends
-  nothing, and a word past the talk's length is refused by its own sentence. The chat agent rewrites no item from here, and
+- **Talking about an item.** Opening a line opens that item's talk place, 의논, on every item whatever its state. The talk
+  is the owner's private chat with the chat agent about the item, kept by the console, since bmo-job keeps no talk of an
+  item: the console's own `todo_talk` (`docs/accounts.md`, 「The tables」) holds the owner's words as soon as they are
+  sent and the chat agent's answer when it comes, by the item's number. A word is handed to the receiver's talk with an
+  `item` topic, the item's number, title and state, and the turns said before it, and the chat agent reads the item
+  itself with its TODO verb; one turn of an item's talk is answered at a time, a word sent while the last is answered
+  is refused by its own sentence, and while one is answered the talk reads as answering. A turn that comes back with
+  nothing leaves the reason under the talk, the words the document talk uses for it. Every tab of the owner's hears the
+  talk move, by the console's own `todo-talk` word; a member's stream carries none of it. Only the owner's account
+  talks: another's word is refused before anything is written, by its own sentence, and the words stay in the box to
+  send again; an empty box sends nothing, and a word past the talk's length is refused by its own sentence. The chat agent rewrites no item from here, and
   approval, hold, discard and order stay with their buttons on 제어.
 - **What can be done with an unfinished-item is right there.** Over an unfinished-item the owner has three acts — mark that unfinished-item
   resolved, stand a new item from it, or leave it. Resolving stands as a button in the unfinished-item cell, and standing a new item is

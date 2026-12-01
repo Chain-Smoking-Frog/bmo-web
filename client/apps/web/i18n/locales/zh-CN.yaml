@@ -1407,7 +1407,7 @@ todo:
     bot_refused: bmo-job 拒绝了请求。
     hold_reason_too_long: "暂缓原因过长。\n最多可输入 {n} 个字符。"
     queue_unknown: 尚未确定放入任务的队列。
-    talk_unavailable: 暂时无法为该条目留下对话。
+    talk_owner_only: 只有所有者可以讨论项目。
     cannot_append: 已完成的条目无法添加指示。请重新打开后再添加。
     cannot_finish: 已完成、Job 正在运行或正在等待停止·恢复的条目无法标记为完成。
     cannot_hold: 该条目已完成或已暂缓。
