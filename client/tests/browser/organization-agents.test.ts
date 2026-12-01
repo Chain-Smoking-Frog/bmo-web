@@ -7,7 +7,7 @@ import { wording } from "../../apps/web/shared/wording";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // An organisation's agents and its own supply (docs/web.md, 「System and organisation」, the agents and supply tabs, and 「The join
-// page」): the supply tab's group of the unit's own supply and its keys, the agents tab's sign-up composition with a road for each agent it gives, and what
+// page」): the supply tab's group of the unit's own supply and its keys, the providers and models its people may use, the agents tab's sign-up composition with a road for each agent it gives, and what
 // its people may change of the agents it supplies. Each is worked as a hand works it at a phone's width and a desk's: what a
 // press lands on is the control it names, nothing runs off the side, and what a press does is read back off the screen
 // after the page is read again.
@@ -198,6 +198,70 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await page.reload({ waitUntil: "load" });
       await standing(page);
       await page.locator(`[data-agent-key="${secret}"]`).waitFor({ timeout: 20_000 });
+
+      await context.close();
+    }, 120_000);
+
+    test(`the company's head closes a provider there and withholds a model of another, a model withheld at the platform standing chosen at ${width}px`, async () => {
+      const context = await contextFor(HEAD.name, width);
+      const page = await context.newPage();
+      const claude = () => page.getByRole("switch", { name: wording("org_agents.aria.source_switch", { name: "Claude Code" }), exact: true });
+      const models = () => page.getByRole("button", { name: wording("org_agents.aria.withheld_models", { name: "DeepSeek" }), exact: true });
+      const written = () => page.waitForResponse((one) => one.url().endsWith("/supply/providers/deepseek") && one.request().method() === "PUT", { timeout: 15_000 });
+      // A model picked or let go in the open list, and the list closed, which writes it.
+      const toggle = async (model: string): Promise<void> => {
+        await models().click();
+        await page.getByRole("listbox").getByRole("option", { name: model }).click();
+
+        const write = written();
+
+        await page.keyboard.press("Escape");
+        expect((await write).ok()).toBe(true);
+      };
+
+      await tab(page, "supply");
+      await page.getByRole("heading", { name: wording("org_agents.title.providers"), exact: true }).waitFor({ timeout: 20_000 });
+
+      // A provider stands offered until a link turns it off; closed at the company, it reads closed once read again.
+      await page.waitForFunction((name) => document.querySelector(`[role="switch"][aria-label="${name}"]`)?.getAttribute("aria-checked") === "true", wording("org_agents.aria.source_switch", { name: "Claude Code" }), { timeout: 15_000 });
+      expect(await models().innerText()).not.toContain("deepseek-v4-pro");
+      expect(await reachable(claude())).toBe(true);
+      await claude().click();
+      await page.waitForFunction((name) => document.querySelector(`[role="switch"][aria-label="${name}"]`)?.getAttribute("aria-checked") === "false", wording("org_agents.aria.source_switch", { name: "Claude Code" }), { timeout: 15_000 });
+
+      // One DeepSeek model withheld at the company through its list; the one the platform withholds stands chosen and
+      // cannot be let go, its line naming who decided it.
+      expect(await reachable(models())).toBe(true);
+      await toggle("deepseek-v4-pro");
+      expect(await overflows(page)).toBe(false);
+
+      await page.reload({ waitUntil: "load" });
+      await standing(page);
+      await page.getByRole("heading", { name: wording("org_agents.title.providers"), exact: true }).waitFor({ timeout: 20_000 });
+      await expect(claude().getAttribute("aria-checked")).resolves.toBe("false");
+      await models().click();
+
+      const list = page.getByRole("listbox");
+      const own = list.getByRole("option", { name: "deepseek-v4-pro" });
+      const above = list.getByRole("option", { name: "deepseek-flash" });
+
+      await expect(own.getAttribute("aria-selected")).resolves.toBe("true");
+      await expect(above.getAttribute("aria-selected")).resolves.toBe("true");
+      // The library's list marks a choice it will not take by its `disabled` mark alone, no `aria-disabled`.
+      await expect(above.getAttribute("data-disabled")).resolves.not.toBeNull();
+      expect(await above.innerText()).toContain(wording("org_agents.label.decided_platform"));
+      expect(await overflows(page)).toBe(false);
+
+      // A press on the platform's model leaves it chosen.
+      await above.click({ force: true });
+      await expect(above.getAttribute("aria-selected")).resolves.toBe("true");
+      await page.keyboard.press("Escape");
+      await list.waitFor({ state: "detached", timeout: 10_000 });
+
+      // Put back as it was, for the next width: the model let go and the provider following above again.
+      await toggle("deepseek-v4-pro");
+      await claude().click();
+      await page.waitForFunction((name) => document.querySelector(`[role="switch"][aria-label="${name}"]`)?.getAttribute("aria-checked") === "true", wording("org_agents.aria.source_switch", { name: "Claude Code" }), { timeout: 15_000 });
 
       await context.close();
     }, 120_000);

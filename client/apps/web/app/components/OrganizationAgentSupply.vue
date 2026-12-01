@@ -1,8 +1,8 @@
 <template>
   <!-- The supply tab's organisation supply (docs/web.md, 「System and organisation」, the supply tab): the unit chosen in the tree,
        the company where none is — whether the platform offers it to the company, whether it and a person's own local
-       AI stand open under the unit, closed here or following above with what the links below may do, and the unit's
-       own keys. A key's value
+       AI stand open under the unit, closed here or following above with what the links below may do, which providers
+       and models its people may use, and the unit's own keys. A key's value
        is typed once into the form and goes to the unit's secret store; a row says of a key its name alone. -->
   <div v-if="!withheld" class="flex flex-col gap-4" data-agent-supply>
     <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
@@ -22,7 +22,7 @@
         <SettingsRow v-if="view.companyOpened !== null" :label="$t('org_agents.label.company_provided')" data-agent-supply-company>
           <USwitch :model-value="view.companyOpened" :loading="busy === 'company'" :disabled="busy !== ''" :aria-label="$t('org_agents.label.company_provided')" @update:model-value="(on: boolean) => void openCompany(on)" />
         </SettingsRow>
-        <SettingsRow v-for="row in view.sources" :key="row.source" :label="sourceName(row.source)" :description="sourceLine(row)" :data-agent-source="row.source">
+        <SettingsRow v-for="row in view.sources" :key="row.source" :label="sourceName(row.source)" :description="flagLine(row)" :data-agent-source="row.source">
           <div class="flex flex-wrap items-center justify-end gap-2">
             <ChoiceSelect
               v-if="row.delegation !== null"
@@ -43,6 +43,65 @@
             />
           </div>
         </SettingsRow>
+      </SettingsGroup>
+
+      <!-- Which providers and which of their models the people under the unit may use: each provider's flag as a source's
+           row stands, and under it the unit's own list of its withheld models, a model a link above withholds standing
+           chosen and disabled with who withholds it. A list is written as it closes changed. -->
+      <SettingsGroup v-if="view.providers.length > 0" :title="$t('org_agents.title.providers')" data-agent-supply-providers>
+        <!-- A provider's two rows are one group: the hairline parts providers, and the list row stands under its
+             switch's row at the gap a row keeps between its name and its control. -->
+        <div v-for="one in view.providers" :key="one.provider" class="flex flex-col" :data-agent-provider-group="one.provider">
+          <SettingsRow
+            v-if="one.offered !== null"
+            :class="one.withheld !== null && one.models.length > 0 ? '!pb-2' : undefined"
+            :label="one.label"
+            :description="flagLine(one.offered)"
+            :data-agent-provider="one.provider"
+          >
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <ChoiceSelect
+                v-if="one.offered.delegation !== null"
+                :model-value="one.offered.delegation"
+                :items="delegations"
+                value-key="value"
+                class="w-40"
+                :disabled="busy !== '' || !one.offered.writable"
+                :aria-label="$t('org_agents.aria.delegation', { name: one.label })"
+                @update:model-value="(value: unknown) => void delegateProvider(one, value)"
+              />
+              <USwitch
+                :model-value="one.offered.stands"
+                :loading="busy === providerBusy(one)"
+                :disabled="busy !== '' || !one.offered.writable || (!one.offered.stands && !one.offered.closedHere)"
+                :aria-label="$t('org_agents.aria.source_switch', { name: one.label })"
+                @update:model-value="(on: boolean) => void closeProvider(one, !on)"
+              />
+            </div>
+          </SettingsRow>
+          <SettingsRow
+            v-if="one.withheld !== null && one.models.length > 0"
+            :class="one.offered === null ? undefined : '!pt-0'"
+            :label="one.offered === null ? `${one.label} · ${$t('org_agents.label.withheld_models')}` : $t('org_agents.label.withheld_models')"
+            :description="one.withheld.lockedBy === null ? undefined : (decidedLine(t, one.withheld.locker) ?? t('org_agents.label.decided_unit'))"
+            :data-agent-withheld="one.provider"
+          >
+            <ChoiceSelect
+              :model-value="chosenModels(one)"
+              :items="modelChoices(one)"
+              value-key="value"
+              multiple
+              class="w-64 max-w-full"
+              :placeholder="$t('org_agents.label.withheld_none')"
+              :ui="{ placeholder: 'text-muted' }"
+              :loading="busy === withheldBusy(one)"
+              :disabled="(busy !== '' && busy !== withheldBusy(one)) || !one.withheld.writable"
+              :aria-label="$t('org_agents.aria.withheld_models', { name: one.label })"
+              @update:model-value="(value: unknown) => takeModels(one, value)"
+              @update:open="(open: boolean) => { if (!open) void writeModels(one); }"
+            />
+          </SettingsRow>
+        </div>
       </SettingsGroup>
 
       <SettingsGroup v-if="view.items !== null" :title="$t('org_agents.title.keys')">
@@ -99,7 +158,7 @@ import { useConfirm } from "~/domain/confirm";
 import { UNIT_KEY } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
-import type { ChainDelegation, SourceKind, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
+import type { ChainDelegation, SourceKind, UnitFlagView, UnitProviderView, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
 
 interface Props {
   // The organisation chosen; the unit read is the one the tree chooses under it, the company itself where none is.
@@ -157,12 +216,78 @@ function sourceName(source: SourceKind): string {
   return t(SOURCE_WORDS[source]);
 }
 
-// What a source's row says under its name: why it stands closed where it does, or that a lock above holds it.
-function sourceLine(row: UnitSourceView): string {
+// What a source's or a provider's row says under its name: why it stands closed where it does, or that a lock above
+// holds it.
+function flagLine(row: UnitFlagView): string {
   if (row.lockedBy !== null) return decidedLine(t, row.locker) ?? t("org_agents.label.decided_unit");
   if (row.stands || row.closedHere) return "";
 
   return t("org_agents.label.not_provided");
+}
+
+// The models a provider's list chooses: those a link above withholds, which stand chosen whatever the unit says,
+// and the unit's own, as the head has chosen them while the list stands open.
+const chosen = ref<Record<string, string[]>>({});
+
+function chosenModels(one: UnitProviderView): string[] {
+  const own = chosen.value[one.provider] ?? one.withheld?.own ?? [];
+
+  return one.models.filter((model) => model.above !== null || own.includes(model.id)).map((model) => model.id);
+}
+
+// A model a link above withholds is chosen and disabled, its line naming who decided it. The library fades a disabled
+// choice, which would sink that line below a readable contrast, so it stands at full strength: its check and its line
+// say it cannot be let go.
+function modelChoices(one: UnitProviderView): { value: string; label: string; description?: string; disabled?: boolean; class?: string }[] {
+  return one.models.map((model) =>
+    model.above === null
+      ? { value: model.id, label: model.id }
+      : { value: model.id, label: model.id, description: decidedLine(t, model.above) ?? undefined, disabled: true, class: "data-disabled:opacity-100" }
+  );
+}
+
+function takeModels(one: UnitProviderView, value: unknown): void {
+  if (Array.isArray(value)) chosen.value = { ...chosen.value, [one.provider]: value.filter((id): id is string => typeof id === "string") };
+}
+
+function providerBusy(one: UnitProviderView): string {
+  return `provider:${one.provider}`;
+}
+
+function withheldBusy(one: UnitProviderView): string {
+  return `withheld:${one.provider}`;
+}
+
+async function closeProvider(one: UnitProviderView, closed: boolean): Promise<void> {
+  await act(providerBusy(one), () => $fetch(`/api/organization/units/${unit.value}/supply/providers/${one.provider}`, { method: "PUT", body: { closed } }));
+}
+
+async function delegateProvider(one: UnitProviderView, value: unknown): Promise<void> {
+  if (typeof value !== "string" || value === one.offered?.delegation) return;
+
+  await act(providerBusy(one), () => $fetch(`/api/organization/units/${unit.value}/supply/providers/${one.provider}`, { method: "PUT", body: { delegation: value as ChainDelegation } }));
+}
+
+// The unit's own list written as its select closes, where it changed: what the head chose that no link above
+// withholds, and what the unit's own list named of the models a link above withholds as well, which the head could not
+// take out here.
+async function writeModels(one: UnitProviderView): Promise<void> {
+  const picked = chosen.value[one.provider];
+  const own = one.withheld?.own ?? [];
+
+  if (picked === undefined) return;
+
+  const above = new Set(one.models.filter((model) => model.above !== null).map((model) => model.id));
+  const withheld = one.models.map((model) => model.id).filter((id) => (above.has(id) ? own.includes(id) : picked.includes(id)));
+  const same = withheld.length === own.length && withheld.every((id) => own.includes(id));
+
+  if (same) {
+    delete chosen.value[one.provider];
+    return;
+  }
+
+  await act(withheldBusy(one), () => $fetch(`/api/organization/units/${unit.value}/supply/providers/${one.provider}`, { method: "PUT", body: { withheld } }));
+  delete chosen.value[one.provider];
 }
 
 function roadName(key: string): string {
@@ -257,6 +382,9 @@ async function add(): Promise<void> {
   await read();
 }
 
-watch(unit, () => void read());
+watch(unit, () => {
+  chosen.value = {};
+  void read();
+});
 onMounted(() => void read());
 </script>

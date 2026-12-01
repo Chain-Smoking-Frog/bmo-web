@@ -10065,6 +10065,23 @@ stands on it.
   unit, or opening it again to follow above, beside its select of what the units below may do with it, as 조직 공급's
   row stands; under a lock above both stand disabled with 조직이 정함 · and the locking unit's name. It stands on this
   tab alone.
+- **모델 제공** is which providers and which of their models the people under the unit may use (the agency's
+  `docs/supply.md`, 「The sources a run walks」), for the unit's heads and the administrator, one group under its own
+  heading. Each provider the build carries stands as a row under its label, its switch the delegation chain's
+  `provider.<code>.offered`, which the agency declares, on unless a link turns it off, beside its select of what the
+  units below may do with it, as 개인 로컬 AI's row stands; where a link above turns it off the row says 제공되지 않음
+  and its switch stands disabled, and under a lock above both stand disabled with 조직이 정함 · and the locking unit's
+  name. Under a provider whose model list is not empty, a row 제외한 모델 (after the provider's label where its
+  switch's row does not stand) holds a select of several of the models it lists, read off the agency's `GET /withheld-models` for the unit: a model a link above
+  withholds stands chosen and disabled with 조직이 정함 · and that link's name (전역 설정으로 정함 for the platform's),
+  since the links' lists add up and none below takes one back, and the unit's own list, the chain's
+  `provider.<code>.withheld-models` at the unit's link, is what the head chooses; 없음 stands where nothing is
+  withheld. The list is written as it closes changed: the agency judges it, and the console writes what it answers on
+  the chain at the unit's link in the reader's name, as it writes the sign-up composition; a list emptied follows
+  above again. Under a lock above the select stands disabled with 조직이 정함 · and the locking unit's name. Each
+  switch, choice and list goes through `PUT /api/organization/units/{unit}/supply/providers/{provider}` and the group
+  is read again; a provider of which the reader holds neither link, or one whose kinds the agency has not declared,
+  stands on no row, and the group stands nowhere when none is left.
 - **조직 공급 키** stands for a head of the unit and the administrator: the unit's own keys and Claude accounts (the
   agency's `docs/supply.md`, 「Organisation supply」), each by its secret's name with its 공급자 and 사용 가능, 키 거부됨
   or 꺼짐, its switch and its delete, asked first. The add at the heading's end opens 조직 공급 키 추가: 공급자 — Claude

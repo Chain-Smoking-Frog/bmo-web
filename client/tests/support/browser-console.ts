@@ -1369,6 +1369,61 @@ async function compositionAnswer(path: string, request: Request): Promise<Respon
   return Response.json({ value: body.value ?? null });
 }
 
+// The providers the agency's build carries, each declaring its two kinds on the chain as the agency does, and the few
+// its stand-in lists models of for the withheld models; every other provider lists none.
+const ARCHIVE_PROVIDERS = ["claude-code", "codex", "openrouter", "registered", "deepseek", "anthropic"] as const;
+const WITHHELD_LISTS: readonly { provider: string; label: string; models: readonly string[] }[] = [
+  { provider: "claude-code", label: "Claude Code", models: ["claude-opus-5-5", "claude-sonnet-5", "claude-haiku-5"] },
+  { provider: "deepseek", label: "DeepSeek", models: ["deepseek-v4-pro", "deepseek-flash"] }
+];
+
+// The models the chain withholds as the agency's stand-in answers them (the agency's `docs/api.md`, withheld models):
+// every listed provider's models with whether a link of the unit's chain names it, read off the account service's
+// chain as the agency reads it, the outermost link naming it its `from`; and a list judged as the agency judges it —
+// each a model the provider lists, named once, in the provider's order — for the console to put on its own chain.
+async function withheldModelsAnswer(path: string, request: Request): Promise<Response | null> {
+  const service = `http://127.0.0.1:${accountServicePort}`;
+
+  if (path === "/withheld-models" && request.method === "GET") {
+    const unit = new URL(request.url).searchParams.get("unit");
+
+    if (unit === null || !/^\d+$/.test(unit)) return Response.json({ code: "bad-request", error: "Name a unit or a person, one of them" }, { status: 400 });
+
+    const providers = await Promise.all(
+      WITHHELD_LISTS.map(async ({ provider, label, models }) => {
+        const resolved = (await (await fetch(`${service}/chain/kinds/provider.${provider}.withheld-models/resolve?unit=${unit}`, { headers: { authorization: `Bearer ${TOKEN}` } })).json()) as {
+          layers?: { link: string; value: { withheld?: unknown } | null }[];
+        };
+        const from = (id: string): string | null => (resolved.layers ?? []).find((layer) => Array.isArray(layer.value?.withheld) && layer.value.withheld.includes(id))?.link ?? null;
+
+        return { provider, label, models: models.map((id) => ({ id, withheld: from(id) !== null, from: from(id) })) };
+      })
+    );
+
+    return Response.json({ subject: `unit:${unit}`, providers });
+  }
+
+  if (path !== "/withheld-models/judge" || request.method !== "POST") return null;
+
+  const body = (await request.json()) as { provider?: unknown; value?: unknown };
+  const listed = ARCHIVE_PROVIDERS.includes(body.provider as never) ? (WITHHELD_LISTS.find((one) => one.provider === body.provider)?.models ?? []) : null;
+
+  if (listed === null) return Response.json({ code: "unknown-provider", error: `No provider named ${JSON.stringify(body.provider)} in this build` }, { status: 422 });
+  if (body.value === null || body.value === undefined) return Response.json({ value: null });
+
+  const asked = (body.value as { withheld?: unknown }).withheld;
+
+  if (typeof body.value !== "object" || !Array.isArray(asked) || asked.some((id) => typeof id !== "string")) {
+    return Response.json({ code: "bad-value", error: 'A list of withheld models is { "withheld": [<model id>, …] }' }, { status: 422 });
+  }
+
+  const unknown = (asked as string[]).find((id) => !listed.includes(id));
+
+  if (unknown !== undefined) return Response.json({ code: "unknown-model", error: `${body.provider} lists no model ${JSON.stringify(unknown)}` }, { status: 404 });
+
+  return Response.json({ value: { withheld: listed.filter((id) => (asked as string[]).includes(id)) } });
+}
+
 // A person's own agents as the agency's stand-in answers them (the agency's `docs/api.md`, 「own-agents」): a worker
 // seat their company supplies, on a road its composition names, and a seeker seat of the platform's own rule; the
 // producer role turned off by the company; adding agents and choosing roads allowed, their own instructions withheld
@@ -1694,6 +1749,10 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     const composition = await compositionAnswer(path, request);
 
     if (composition !== null) return composition;
+
+    const withheld = await withheldModelsAnswer(path, request);
+
+    if (withheld !== null) return withheld;
 
     const own = await ownAgentsAnswer(path, request);
 
@@ -3323,7 +3382,8 @@ try {
   // composition, repository management, personal apps and a person's own local AI (the agency's
   // `policy/organisation.toml`), and the
   // organisation's instructions, the persona's choice and the person's own instructions (its `policy/prompt-layers.toml`),
-  // and what a person may change of the agents supplied to them. Whether organisation supply stands open is the account
+  // and what a person may change of the agents supplied to them, and each provider's two kinds (its `src/chain.rs`).
+  // Whether organisation supply stands open is the account
   // service's own kind, declared as it stands.
   const agencyKinds: readonly { key: string; shape: string; mode: string; levels: readonly string[]; fallback?: unknown; choices?: readonly string[]; rules: boolean; personWriter: string }[] = [
     { key: "personal-apps.make", shape: "flag", mode: "narrowing", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
@@ -3339,7 +3399,12 @@ try {
     { key: "agency.persona", shape: "keys", mode: "nearest", levels: ["platform", "unit", "person"], fallback: ["own"], choices: ["own", "none"], rules: true, personWriter: "both" },
     { key: "agency.own-agents", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
     { key: "agency.road-choice", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
-    { key: "agency.personal-instructions", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" }
+    { key: "agency.personal-instructions", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
+    // Whether each provider may be gone out on under a link, and the models of it withheld there (its `src/chain.rs`).
+    ...ARCHIVE_PROVIDERS.flatMap((code) => [
+      { key: `provider.${code}.offered`, shape: "flag", mode: "narrowing", levels: ["platform", "unit"], fallback: true, rules: true, personWriter: "heads" },
+      { key: `provider.${code}.withheld-models`, shape: "json", mode: "layered", levels: ["platform", "unit", "person"], rules: false, personWriter: "heads" }
+    ])
   ];
 
   for (const { key, shape, mode, levels, fallback, choices = [], rules, personWriter } of agencyKinds) {
@@ -3362,6 +3427,22 @@ try {
 
     if (!declared.ok) throw new Error(`the agency's kind ${key} was refused: ${declared.status} ${await declared.text()}`);
   }
+
+  // One model withheld at the platform's link, written as the console writes a list the agency judged, so a unit's
+  // list stands it chosen and decided above.
+  const platformWithheld = await fetch(`http://127.0.0.1:${serverPort}/chain/kinds/provider.deepseek.withheld-models/links/platform/value`, {
+    method: "PUT",
+    headers: {
+      authorization: `Bearer ${TOKEN}`,
+      "owner-key": users.find((user) => user.name === ACCOUNTS[0]![0])!.user,
+      "owner-role": "administrator",
+      "declared-by": "agency",
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ value: { withheld: ["deepseek-flash"] } })
+  });
+
+  if (!platformWithheld.ok) throw new Error(`the platform's withheld model was refused: ${platformWithheld.status} ${await platformWithheld.text()}`);
 
   // The brain's two layers a reading may leave out, declared as the brain declares them as it stands (its
   // `docs/design.md`, 「The layers a reading takes」): flags narrowing down the chain, read by default.

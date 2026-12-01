@@ -2578,6 +2578,7 @@ org_agents:
     persona: Persona
     repositories: Organization repositories
     repository_add: Add organization repository
+    providers: Model availability
   status:
     loading: Loading agent settings…
   label:
@@ -2637,6 +2638,8 @@ org_agents:
     stands_off: "Blocked, following parent"
     stands_agents: "{count} agents, following parent"
     source_personal_local_ai: "Personal local AI"
+    withheld_models: Excluded models
+    withheld_none: None
   aria:
     composition_road: "Change provider · model of {name} agent {count}"
     source_switch: "Turn on {name}"
@@ -2646,6 +2649,7 @@ org_agents:
     role_choice: "{name} signup setup"
     repository_remove: "Delete {name}"
     repository_settings: "{name} settings"
+    withheld_models: "{name} excluded models"
   message:
     key_remove: Delete this organization supply key?
     key_remove_effect: "Agents working with this key will use another supply source from their next run. The key value stays in the organization's secrets."
@@ -2660,6 +2664,9 @@ org_agents:
     repositories_withheld: "This organization can't add or change repositories."
     repository_name: "A repository name uses lowercase letters, digits and hyphens only."
     repository_path: Check the repository path.
+    unknown_provider: "This provider can't be used right now."
+    unknown_model: "A model the provider doesn't list can't be excluded."
+    bad_withheld: "Couldn't save the excluded models."
 own_agents:
   title:
     agents: "Agents"

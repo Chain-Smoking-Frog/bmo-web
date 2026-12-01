@@ -11,7 +11,8 @@ import { unitNamed } from "./chain-names";
 import type { ChainEntryView, ChainResolutionView } from "./account-service";
 import type { SignedIn } from "./accounts";
 import type { OwnModel, OwnRoad } from "#shared/own-agents";
-import type { ChainDelegation, CompositionChoice, CompositionView, SourceKind, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
+import type { DecidedBy } from "#shared/organisation-agents";
+import type { ChainDelegation, CompositionChoice, CompositionView, SourceKind, UnitFlagView, UnitProviderView, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
 import type { H3Event } from "h3";
 
 // An organisation's supply and agents (docs/web.md, 「System and organisation」, the supply and agents tabs; docs/accounts.md,
@@ -67,6 +68,14 @@ const CODES: Readonly<Record<string, string>> = {
   "access-unchecked": "org_agents.error.unchecked"
 };
 
+// The codes the agency's judge of a list of withheld models answers with besides.
+const WITHHELD_CODES: Readonly<Record<string, string>> = {
+  ...CODES,
+  "unknown-provider": "org_agents.error.unknown_provider",
+  "unknown-model": "org_agents.error.unknown_model",
+  "bad-value": "org_agents.error.bad_withheld"
+};
+
 /** What a call came to, in the pack's words. */
 export function orgAgentsFailure(error: unknown): Error {
   return organizationFailure(error, CODES);
@@ -83,17 +92,16 @@ async function entryOrNone(key: string, link: string, signed: SignedIn): Promise
   }
 }
 
-// A source as it stands at a unit. The administrator on a company that has not made him a head is handed no entry of
-// its link, yet opens a source the platform opens one company at a time: he reads what stands there up its chain,
-// the company's own word on it and on the links below left to its heads.
-async function sourceAt(unit: number, source: SourceKind, company: boolean, signed: SignedIn): Promise<UnitSourceView | null> {
-  const { key, stands, perCompany } = SOURCE_KINDS[source];
+// A narrowing flag as it stands at a unit. The administrator on a company that has not made him a head is handed no
+// entry of its link, yet opens a source the platform opens one company at a time: he reads what stands there up its
+// chain, the company's own word on it and on the links below left to its heads.
+async function flagAt(unit: number, kind: { key: string; stands: (resolved: ChainResolutionView) => boolean; perCompany: boolean }, company: boolean, signed: SignedIn): Promise<UnitFlagView | null> {
+  const { key, stands, perCompany } = kind;
   const link = `unit:${unit}`;
   const [entry, resolved] = await Promise.all([entryOrNone(key, link, signed), resolveChain(key, { unit }, link)]);
 
   if (entry !== null) {
     return {
-      source,
       stands: stands(resolved),
       closedHere: entry.value === false,
       delegation: entry.delegation,
@@ -108,7 +116,6 @@ async function sourceAt(unit: number, source: SourceKind, company: boolean, sign
   const lockedBy = resolved.link?.lockedBy ?? null;
 
   return {
-    source,
     stands: stands(resolved),
     closedHere: resolved.layers.some((layer) => layer.link === link && layer.value === false),
     delegation: null,
@@ -116,6 +123,13 @@ async function sourceAt(unit: number, source: SourceKind, company: boolean, sign
     lockedBy,
     locker: await unitNamed(lockedBy)
   };
+}
+
+// A source as it stands at a unit.
+async function sourceAt(unit: number, source: SourceKind, company: boolean, signed: SignedIn): Promise<UnitSourceView | null> {
+  const flag = await flagAt(unit, SOURCE_KINDS[source], company, signed);
+
+  return flag === null ? null : { source, ...flag };
 }
 
 // Whether the platform's own link opens organisation supply to the company, by a rule naming it.
@@ -151,7 +165,10 @@ export async function unitSupply(event: H3Event, unit: number, company: boolean,
     unit,
     sources,
     companyOpened: company && signed.administrator ? await companyOpened(unit, signed) : null,
-    items: await itemsOf(event, unit)
+    items: await itemsOf(event, unit),
+    // A provider's kinds the agency has not declared, or an agency that answers the reader nothing, leave the group
+    // out rather than the tab.
+    providers: await providersAt(event, unit, signed).catch(() => [])
   };
 }
 
@@ -195,6 +212,87 @@ export async function switchKey(event: H3Event, unit: number, item: string, enab
 /** One of the unit's keys or accounts taken away; the secret stays in the unit's space. */
 export async function removeKey(event: H3Event, unit: number, item: string): Promise<void> {
   await agencyCall(agency(event).DELETE("/organisation-supply/{unit}/{supplyId}", { params: { path: { unit, supplyId: item } } }), { codes: CODES });
+}
+
+/** The chain's kind of whether a provider stands offered under a unit (the agency's `docs/supply.md`, 「The sources a
+ * run walks」): a narrowing flag the agency declares, standing unless a link turns it off. */
+function offeredKind(provider: string): { key: string; stands: (resolved: ChainResolutionView) => boolean; perCompany: boolean } {
+  return { key: `provider.${provider}.offered`, stands: (resolved) => resolved.value !== false, perCompany: false };
+}
+
+/** The chain's kind of the models of a provider withheld under a link, a `json` kind the agency declares and judges. */
+function withheldKind(provider: string): string {
+  return `provider.${provider}.withheld-models`;
+}
+
+/** Whether a word can name a provider in a chain kind's key. */
+export function isProviderCode(value: unknown): value is string {
+  return typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(value);
+}
+
+// The ids a link's withheld-models value names, none where it says nothing.
+function withheldIds(value: unknown): string[] {
+  const said = (value as { withheld?: unknown } | null)?.withheld;
+
+  return Array.isArray(said) ? said.filter((one): one is string => typeof one === "string") : [];
+}
+
+// The providers the build carries as a unit offers them: each one's flag and its models, the agency's word on which
+// the links withhold and from where, and the unit's own list off its link. A provider the reader holds no link of,
+// or whose kinds the agency has not declared, stands on no row.
+async function providersAt(event: H3Event, unit: number, signed: SignedIn): Promise<UnitProviderView[]> {
+  const link = `unit:${unit}`;
+  const stood = await agencyCall(agency(event).GET("/withheld-models", { params: { query: { unit } } }), { codes: CODES });
+  const names = new Map<string, Promise<DecidedBy>>();
+  const named = (from: string): Promise<DecidedBy> => {
+    if (!names.has(from)) names.set(from, unitNamed(from));
+
+    return names.get(from)!;
+  };
+
+  const rows = await Promise.all(
+    stood.providers.map(async (one): Promise<UnitProviderView | null> => {
+      const [offered, entry] = await Promise.all([
+        flagAt(unit, offeredKind(one.provider), false, signed).catch(() => null),
+        entryOrNone(withheldKind(one.provider), link, signed).catch(() => null)
+      ]);
+
+      if (offered === null && entry === null) return null;
+
+      const models = await Promise.all(
+        one.models.map(async (model) => ({ id: model.id, above: model.withheld && model.from !== null && model.from !== link ? await named(model.from) : null }))
+      );
+
+      return {
+        provider: one.provider,
+        label: one.label,
+        offered,
+        models,
+        withheld: entry === null ? null : { own: withheldIds(entry.value), writable: entry.writable, lockedBy: entry.lockedBy ?? null, locker: await unitNamed(entry.lockedBy) }
+      };
+    })
+  );
+
+  return rows.filter((one): one is UnitProviderView => one !== null);
+}
+
+/** A provider closed at the unit, or opened again to follow the link above, its delegation set, and the unit's own
+ * list of its withheld models written, an empty one to follow above. The agency judges the list against the models
+ * the provider lists, and the console writes it on its own chain in the reader's name, as it writes the sign-up
+ * composition. */
+export async function changeUnitProvider(event: H3Event, unit: number, provider: string, change: { closed?: boolean; delegation?: ChainDelegation; withheld?: string[] }, signed: SignedIn): Promise<void> {
+  const link = `unit:${unit}`;
+  const caller = callerOf(signed);
+  const { key } = offeredKind(provider);
+
+  if (change.closed !== undefined) await setChainValue(key, link, change.closed ? false : null, caller);
+  if (change.delegation !== undefined) await setChainDelegation(key, link, change.delegation, caller);
+  if (change.withheld !== undefined) {
+    const value = change.withheld.length === 0 ? null : { withheld: change.withheld };
+    const judged = await agencyCall(agency(event).POST("/withheld-models/judge", { body: { provider, value } }), { codes: WITHHELD_CODES, passStatus: [404, 422] });
+
+    await setChainValue(withheldKind(provider), link, judged.value, caller, { judged: true });
+  }
 }
 
 // A link's own composition value, as the agency writes it.

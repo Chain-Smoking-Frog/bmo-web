@@ -326,6 +326,9 @@
   monthly cap on organisation credits → 월 상한; the platform's own keys → 플랫폼 공급 키, its record of credit movements →
   장부. What the units below may do with a setting → 하위 조직, its choice 위를 따름, 하위 조직 허용 or 하위 조직 잠금,
   the delegation chain's own words; the platform's own choice of no word → 기본값을 따름. Never 소스, 차단.
+- which providers and which of their models a unit's people may use → 모델 제공, each provider's row under its own
+  label; the models a unit holds back from its people → 제외한 모델, none 없음, one a link above holds back standing
+  chosen with 조직이 정함 · `{unit}` as every decided line does. Never 차단, 금지, 블랙리스트, 제한 모델.
 - what the people under a unit may do with personal apps → 개인 앱: 개인 앱 만들기, 네트워크 사용 요청, 비밀 사용 요청,
   공유 대상 (팀, 팀과 상위 조직장, 회사 전체), 공유 버전 승인, 공유 앱 설치; the administrator opening one for a company →
   `이 회사에 {setting} 제공`.

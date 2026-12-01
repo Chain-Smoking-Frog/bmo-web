@@ -30,6 +30,7 @@ supply_closed:
   no_lendable: "No Claude account can be lent to other people's agents right now, so it can't answer. Add your own Claude supply sign-in under Supply in your settings, or ask the platform administrator."
   shared_node: "Your PC is shared with other people, where no lent Claude account is used, so it can't answer. Add your own Claude supply sign-in under Supply in your settings, or ask the platform administrator for a PC of your own."
   owned: "This agent's model belongs to another person, so platform supply can't run it. Change the agent's model."
+  model_withheld: "Your organisation's settings don't allow this agent's model. Change the agent's model, or ask your organisation's administrator."
   refused: "You have no credits left, so it can't answer right now. Check your credits or change the supply order under Supply in your settings."
   ran_out: "The credits ran out partway through the answer, so it stopped. Check your credits or change the supply order under Supply in your settings."
   other: "No supply source is left for this agent, so it can't answer right now. Check Supply in your settings."

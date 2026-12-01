@@ -137,6 +137,7 @@ pub enum SupplyShortfall {
   NoLendable,
   SharedNode,
   Owned,
+  ModelWithheld,
   Refused,
   RanOut,
   /// A reason this pack holds no sentence for, said in the general sentence.
@@ -158,6 +159,7 @@ impl SupplyShortfall {
       Self::NoLendable => &words.no_lendable,
       Self::SharedNode => &words.shared_node,
       Self::Owned => &words.owned,
+      Self::ModelWithheld => &words.model_withheld,
       Self::Refused => &words.refused,
       Self::RanOut => &words.ran_out,
       Self::Other => &words.other,

@@ -84,7 +84,9 @@ which stands.
     streams, the node service's machines and their live readings as a running one answers them, captured and made
     neutral, stamped as they are asked, a unit's own supply kept as the agency keeps it, a unit's own repositories
     added and removed as the agency keeps them, a sign-up composition read off and written onto the account service's
-    chain as the agency does, one fixture member whose runs only their
+    chain as the agency does, the models two providers list, each with whether a unit's chain withholds it and the
+    outermost link naming it, read off that chain as the agency reads it, and a list of them judged as the agency
+    judges it, one fixture member whose runs only their
     own supply can carry, each person's own gateway keys added, listed and taken away as the agency keeps them, a
     person holding one holding supply of their own, every supply source tried answering, another fixture member of
     that kind who may add a local AI of their own, whose local AIs are kept, switched and taken away as the agency
@@ -95,7 +97,9 @@ which stands.
     unit's four removal routes, at the account path it serves, counting and removing a fixed few records of an
     account and of an organisation unit, a kind the packs hold no word for among them, and answering every kind at
     none once removed, so the permanent delete runs through every unit the harness names;
-  - the agency's own kinds on the delegation chain, declared as the agency declares them as it stands;
+  - the agency's own kinds on the delegation chain, declared as the agency declares them as it stands, each
+    provider's `provider.<code>.offered` and `provider.<code>.withheld-models` among them, and one DeepSeek model
+    withheld at the platform's link;
   - in the brain's stand-in for organisations' memories, the org brains made and found by their keys, each keeping
     the memories written into it and moved to `invalidated`, so a page read again shows what a write left, and the
     base standing from the start with one candidate raised from an agent's brain, its source named in its labels,

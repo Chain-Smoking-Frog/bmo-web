@@ -2590,6 +2590,7 @@ org_agents:
     persona: ペルソナ
     repositories: 組織のリポジトリ
     repository_add: 組織のリポジトリを追加
+    providers: モデルの提供
   status:
     loading: エージェント設定を読み込み中…
   label:
@@ -2649,6 +2650,8 @@ org_agents:
     stands_off: 上位に従いブロック
     stands_agents: "上位に従いエージェント {count}"
     source_personal_local_ai: "個人のローカルAI"
+    withheld_models: 除外したモデル
+    withheld_none: なし
   aria:
     composition_road: "{name} エージェント {count} のプロバイダー · モデルを変更"
     source_switch: "{name}をオン"
@@ -2658,6 +2661,7 @@ org_agents:
     role_choice: "{name}の加入時の構成"
     repository_remove: "{name} を削除"
     repository_settings: "{name} 設定"
+    withheld_models: "{name}の除外したモデル"
   message:
     key_remove: この組織の供給キーを削除しますか？
     key_remove_effect: このキーで動作していたエージェントは、次回の実行から別の供給元を使います。キーの値は組織のシークレット保管庫に残ります。
@@ -2672,6 +2676,9 @@ org_agents:
     repositories_withheld: この組織はリポジトリを追加・変更できません。
     repository_name: リポジトリ名には英小文字、数字、ハイフンのみ使えます。
     repository_path: リポジトリのパスを確認してください。
+    unknown_provider: このプロバイダーは現在使用できません。
+    unknown_model: 一覧にないモデルは除外できません。
+    bad_withheld: 除外したモデルを保存できません。
 own_agents:
   title:
     agents: "エージェント"

@@ -2590,6 +2590,7 @@ org_agents:
     persona: 人设
     repositories: 组织仓库
     repository_add: 添加组织仓库
+    providers: 模型提供
   status:
     loading: 正在加载智能体设置…
   label:
@@ -2649,6 +2650,8 @@ org_agents:
     stands_off: 沿用上级，禁止
     stands_agents: "沿用上级，智能体 {count}"
     source_personal_local_ai: "个人本地 AI"
+    withheld_models: 已排除的模型
+    withheld_none: 无
   aria:
     composition_road: "更改 {name} 智能体 {count} 的提供商 · 模型"
     source_switch: "开启{name}"
@@ -2658,6 +2661,7 @@ org_agents:
     role_choice: "{name}加入时配置"
     repository_remove: "删除 {name}"
     repository_settings: "{name} 设置"
+    withheld_models: "{name}已排除的模型"
   message:
     key_remove: 要删除此组织供给密钥吗？
     key_remove_effect: 使用此密钥工作的智能体将从下次运行起改用其他供给来源。密钥值会保留在组织密钥保管库中。
@@ -2672,6 +2676,9 @@ org_agents:
     repositories_withheld: 此组织无法添加或更改仓库。
     repository_name: 仓库名称仅限小写英文字母、数字和连字符。
     repository_path: 请检查仓库路径。
+    unknown_provider: 此提供商目前无法使用。
+    unknown_model: 无法排除列表中没有的模型。
+    bad_withheld: 无法保存已排除的模型。
 own_agents:
   title:
     agents: "智能体"

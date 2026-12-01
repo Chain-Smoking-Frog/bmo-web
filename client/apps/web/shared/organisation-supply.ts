@@ -13,9 +13,8 @@ export type SourceKind = "organisation" | "personal-local-ai";
 /** Whether the links below a unit may change a setting: allowed, locked, or following the link above. */
 export type ChainDelegation = "allow" | "lock" | "inherit";
 
-/** One source as it stands at a unit. */
-export interface UnitSourceView {
-  source: SourceKind;
+/** One flag of the delegation chain that only narrows, as it stands at a unit. */
+export interface UnitFlagView {
   // What stands for the unit: open or closed, read up its chain.
   stands: boolean;
   // The unit's own word: closed here, or null where it follows the link above.
@@ -28,6 +27,38 @@ export interface UnitSourceView {
   // The link whose lock above holds it, where one does, and who that link is.
   lockedBy: string | null;
   locker: DecidedBy;
+}
+
+/** One source as it stands at a unit. */
+export interface UnitSourceView extends UnitFlagView {
+  source: SourceKind;
+}
+
+/** One model a provider lists, as the chain withholds it at a unit: `above` names the link above the unit that
+ * withholds it, null where none does. */
+export interface UnitProviderModel {
+  id: string;
+  above: DecidedBy;
+}
+
+/** The unit's own list of a provider's withheld models. */
+export interface UnitWithheldView {
+  own: string[];
+  // Whether the reader may change the unit's list now, and the link whose lock above holds it, where one does.
+  writable: boolean;
+  lockedBy: string | null;
+  locker: DecidedBy;
+}
+
+/** One provider the build carries, as a unit offers it: whether it stands offered, and the models it withholds. */
+export interface UnitProviderView {
+  provider: string;
+  label: string;
+  // The chain's `provider.<code>.offered` at the unit; null where the reader is handed no entry of it.
+  offered: UnitFlagView | null;
+  models: UnitProviderModel[];
+  // The chain's `provider.<code>.withheld-models` at the unit; null where the reader is handed no entry of it.
+  withheld: UnitWithheldView | null;
 }
 
 /** One key or Claude account of the unit's own supply, by its secret's name. */
@@ -47,6 +78,8 @@ export interface UnitSupplyView {
   companyOpened: boolean | null;
   // The unit's own keys and accounts, null where the reader may not manage them.
   items: UnitSupplyItem[] | null;
+  // The providers and the models the people under the unit may use, each the reader holds a link of.
+  providers: UnitProviderView[];
 }
 
 /** One role of a unit's sign-up composition. */
