@@ -8188,7 +8188,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
     nothing of its own, is not shown 기기, 내 개인 앱 or 내 스킬, what they set standing against that user.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
-    messenger accounts」): each chat service the receiver lists stands as a row saying the account set there, 정하지
+    messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」) saying the account set there, 정하지
     않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`; one their organisation does not let them use
     says 조직에서 허용하지 않음 and offers nothing. On one it does, 변경 opens a dialog of its own, titled by the service,
     which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음, 내 로그인 with 계정 이름 (선택)

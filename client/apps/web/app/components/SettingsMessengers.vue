@@ -14,7 +14,7 @@
     </ContentSkeleton>
 
     <SettingsGroup v-else-if="items !== null" data-messenger-rows>
-      <SettingsRow v-for="item in items" :key="item.service" :label="item.service" :description="summary(item)" :data-messenger="item.service">
+      <SettingsRow v-for="item in items" :key="item.service" :label="roadName(t, item.service)" :description="summary(item)" :data-messenger="item.service">
         <UButton v-if="item.offered" color="neutral" variant="outline" :label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
       </SettingsRow>
     </SettingsGroup>
@@ -23,14 +23,14 @@
 
     <SettingsMessengerKeeping />
 
-    <SettingsDialog v-model:open="editing" :title="editingItem?.service ?? ''" :dirty="changes">
+    <SettingsDialog v-model:open="editing" :title="editingItem === null ? '' : roadName(t, editingItem.service)" :dirty="changes">
       <UForm id="messenger-form" :state="draft" class="flex flex-col gap-4" data-messenger-form @submit="save">
         <UFormField :label="$t('messengers.label.way')" name="mode">
           <ChoiceSelect
             v-model="draft.mode"
             :items="modes"
             value-key="value"
-            :aria-label="$t('messengers.label.mode', { service: editingItem?.service ?? '' })"
+            :aria-label="$t('messengers.label.mode', { service: editingItem === null ? '' : roadName(t, editingItem.service) })"
             class="w-full"
             data-messenger-mode
           />
@@ -46,7 +46,7 @@
               v-model="draft.node"
               :items="nodeChoices"
               value-key="value"
-              :aria-label="$t('messengers.label.node', { service: editingItem?.service ?? '' })"
+              :aria-label="$t('messengers.label.node', { service: editingItem === null ? '' : roadName(t, editingItem.service) })"
               class="w-full"
               data-messenger-node
             />
@@ -56,7 +56,7 @@
         </template>
 
         <p v-if="editingItem?.registration" class="text-sm text-toned" data-messenger-registration>
-          {{ $t("messengers.message.registration", { service: editingItem.service, url: editingItem.registration.url, fields: editingItem.registration.fields.join(", ") }) }}
+          {{ $t("messengers.message.registration", { service: roadName(t, editingItem.service), url: editingItem.registration.url, fields: editingItem.registration.fields.join(", ") }) }}
         </p>
 
         <UAlert v-if="refused !== ''" color="error" variant="subtle" :description="refused" />
@@ -73,6 +73,8 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
+
+import { roadName } from "#shared/roads";
 
 interface Account {
   mode: "own" | "node";
