@@ -24,6 +24,11 @@ export interface StandInUser {
 
 export interface StandInSeed {
   inForce?: boolean;
+  // What the console's own account table holds when the move is asked, counted. The move carries the console's one
+  // account and refuses a console holding more than one (docs/accounts.md, 「The data move」). Where a seed names
+  // none, the test says nothing of that table and the stand-in answers the move as of a console whose accounts are
+  // already the service's.
+  consoleAccountsCount?: () => number | Promise<number>;
   users?: StandInUser[];
   // A user's console sections; a user named in none is given the defaults.
   sections?: StandInSection[];
@@ -300,6 +305,16 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json(state.inForce ? { inForce: true } : { inForce: false, why: "the data move has not been written" });
       }
       if (path === "/accounts/move") {
+        // The move carries one account, so a console whose own table holds another besides it is refused, and
+        // nothing is written.
+        if (seed.consoleAccountsCount !== undefined) {
+          const held = await seed.consoleAccountsCount();
+
+          if (held !== 1) {
+            return refused(409, "conflict", `the console holds ${held} accounts, and the move carries one, the owner's`);
+          }
+        }
+
         moves.push((body ?? {}) as StandInMove);
         // The move written brings the model into force, as the service's own does.
         state.inForce = true;

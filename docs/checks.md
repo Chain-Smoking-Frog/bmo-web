@@ -242,15 +242,30 @@ and no job writes the move or the logins by hand (`docs/accounts.md`, 「The dat
 - **The server is the checkout's own.** Where `BMO_WEB_SERVER_BIN` names no binary, the script builds the server
   crate through the testbed's Cargo verb and runs a copy of the binary it built, kept in its own folder, so a server
   change is checked on the console that stands on it and a later build leaves the running one alone.
-- **The model is brought into force as the service stands.** Where the service answers that the move has not been
-  written, the script makes the console's one account with the `user` script and the administrator flag, then
-  runs the move, which makes that account the platform administrator and links the owner's senders the script
-  names to it, and reads the model in force before anything else stands. A service already in force is left as it
-  stands. A move the service refuses, a console holding more than one account among them, stops the script with
-  the service's words.
+- **The console's own accounts are cleared before the first account is made.** Where the service answers that the
+  move has not been written, the script first empties the console's own account table (`web_users`), because a
+  database that outlives a run keeps a row there for every login an earlier run made, and the move carries one
+  account. Then the script makes the console's one account with the `user` script and the administrator flag and
+  runs the move, which makes that account the platform administrator and links the owner's senders the script names
+  to it, and reads the model in force before anything else stands. A service already in force is left as it stands,
+  its table with it: past the move each account keeps its own row there, for the services of the machine that check
+  the same login against it (`docs/web.md`, 「Access」), and such a row is the account's to keep or lose, never a
+  checking run's to clear. What a screen keeps keyed by a login — a theme, a language, a room's read marks, a push
+  device, a tab's state — stands through the clear, and a later login of the same name reads it again. Every login
+  the clear removed is named on the script's error stream.
+- **The clear reaches the script's own scratch database alone.** The database is the one the script made or was
+  handed as the one it stands its console on, and the script declares it once, where it names its database, through
+  the helper that owns the repository's scratch databases. An address of a server other than this machine's own, or
+  one naming no database, cannot be declared, and so is never cleared. No script that stands a console for checking
+  has any other way to that table, and no code of the console's clears it, so a deployment's console holds its
+  accounts whoever runs a check. The move keeps its own rule over a console holding more than one account
+  (`docs/accounts.md`, 「The data move」): a move the service refuses stops the script with the service's words.
 
-`client/tests/harness-model.test.ts` holds that step to a fresh stand-in account service: its organisation read
-refused `not-in-force` before, answered after, and one already in force given no account and no move.
+`client/tests/harness-model.test.ts` holds that step to a fresh stand-in account service and a scratch database of
+the test server: its organisation read refused `not-in-force` before, answered after, and one already in force given
+no account, no clear and no move; a scratch database holding a login an earlier run left beside the console's own,
+cleared to the one account the move carries; and an address that is no scratch database of this machine refused the
+declaration.
 
 ### A standing dev console
 
@@ -258,9 +273,10 @@ refused `not-in-force` before, answered after, and one already in force given no
 database and a folder that outlive it, so its logins and what was pressed there stay between runs:
 
 - **What it is told:** `BMO_DEV_CONSOLE_DIR`, the folder holding its keys, its logs, the service's secret store and
-  the console's data; `WEB_DATABASE_URL`, its database, made where it does not stand yet; `BMO_DEV_CONSOLE_PORT` and
-  `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console and of the account service; and, where wanted,
-  `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is named, and
+  the console's data; `WEB_DATABASE_URL`, the scratch database it stands its console on, made where it does not
+  stand yet; `BMO_DEV_CONSOLE_PORT` and `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console and of the
+  account service; and, where wanted, `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is
+  named, and
   `BMO_DEV_CONSOLE_OWNER_SENDERS`, the owner's senders the move links, comma separated, none where none are named.
   Every other variable it is started with reaches both processes as it stands: the server's settings as
   `BMO_WEB_SERVER_` variables, the chat agent's name among them, which the server does not stand without, and the

@@ -32,7 +32,7 @@ import { UNREAD_LINE, UNREAD_ROOM } from "./unread-room";
 import { INVITE_ACCOUNTS, INVITE_ROOM, inviteRoom, inviteRoomListed, inviteRoomMade, inviteRoomsOf } from "./invite-room";
 import { SYSTEM_ROOM, systemRoom } from "./system-room";
 import { ASKED_RUN, askedRunLogAnswer } from "./asked-run";
-import { addressOf, BROWSER_CONSOLE_PREFIX, dropScratchDatabase, sweepScratchDatabases } from "./web-database";
+import { addressOf, BROWSER_CONSOLE_PREFIX, dropScratchDatabase, ScratchDatabase, sweepScratchDatabases } from "./web-database";
 import { LABELS } from "./media-labels";
 import { removalAnswer } from "./removal-units";
 
@@ -880,6 +880,9 @@ const servers: { stop: (force?: boolean) => void }[] = [];
 let mailAddress = "";
 const database = `${BROWSER_CONSOLE_PREFIX}${process.pid}`;
 const databaseUrl = addressOf(database);
+// The database this harness makes for its own console and drops again, declared here: what the account model step
+// may clear is limited to it (docs/checks.md, 「The account model on a scratch console」).
+const consoleDatabase = new ScratchDatabase(databaseUrl);
 
 // A port nothing listens on now, taken by listening once and letting go.
 function freePort(): number {
@@ -3243,8 +3246,10 @@ try {
 
   // The account model is brought into force before the fixture's accounts are made, so each login is the
   // service's and a member's sections are read through sumida. The move takes the console's one account as the
-  // platform administrator's, which is why it runs before any other account stands.
+  // platform administrator's, which is why it runs before any other account stands. The database was made for this
+  // run, so the accounts the step clears there are none.
   await bringModelIntoForce(
+    consoleDatabase,
     () => run("bun", ["scripts/user.ts", "set", ACCOUNTS[0]![0], ACCOUNTS[0]![1], "--administrator"], userEnv, CONSOLE_DIR),
     [1],
     { address: `http://127.0.0.1:${serverPort}`, token: TOKEN }

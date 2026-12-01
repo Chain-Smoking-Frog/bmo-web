@@ -29,6 +29,60 @@ export function addressOf(database: string): string {
   return address.toString();
 }
 
+/**
+ * The scratch database a harness stands its console on: the one it made or was handed as its own. A reset of what
+ * a scratch database holds is handed one of these and nothing else, so it can never be pointed at a console the
+ * harness does not stand (docs/checks.md, 「The account model on a scratch console」).
+ *
+ * The type is its own, since its marker field is private: an address read off the environment, or an object
+ * carrying the same words, is not one of these. What it takes is an address naming a database of this machine's
+ * own server, so a harness of this machine resets no database standing on another one, and the declaring script
+ * stops where it stands rather than reaching further.
+ */
+export class ScratchDatabase {
+  // Read by nothing. The type is nominal through this field alone.
+  readonly #declared = true;
+
+  /** The address the console's processes, the account service and the user script are given. */
+  readonly url: string;
+
+  constructor(url: string) {
+    const address = readAddress(url);
+
+    if (address === null) throw new Error("a scratch database's address is a database address");
+    if (databaseOf(address) === "") throw new Error("a scratch database's address names no database");
+    if (!standsHere(address)) throw new Error(`a scratch database stands on this machine's own server, not ${address.host}`);
+
+    this.url = url;
+  }
+}
+
+/** The address the words make, or null where they make none. The words never come back in a refusal, since an
+ * address may carry a password. */
+function readAddress(url: string): URL | null {
+  try {
+    return new URL(url);
+  } catch {
+    return null;
+  }
+}
+
+/** The database an address names, empty where it names none. */
+function databaseOf(address: URL): string {
+  return decodeURIComponent(address.pathname.replace(/^\//, ""));
+}
+
+/**
+ * Whether an address's server is this machine's own: a socket path, or a loopback host. The address of a
+ * PostgreSQL server names its socket or host in a `host` parameter, which is what the console's own connection
+ * reads in place of the address's host.
+ */
+function standsHere(address: URL): boolean {
+  const server = (address.searchParams.get("host") ?? address.hostname).replace(/^\[|\]$/g, "");
+
+  return server === "" || server.startsWith("/") || server === "localhost" || server === "::1" || server.startsWith("127.");
+}
+
 let made = 0;
 
 /** What a test file's database is named by: this prefix, the process that made it and a count. */

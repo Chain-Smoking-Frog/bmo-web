@@ -17,6 +17,7 @@ import { connectionOf } from "../../apps/web/server/utils/db";
 import { bringModelIntoForce, serverBinary } from "./account-model";
 import { WatchedChildren } from "./children";
 import { inMemoryScope } from "./dev-scope";
+import { ScratchDatabase } from "./web-database";
 
 const CLIENT = new URL("../..", import.meta.url).pathname;
 const CONSOLE_DIR = join(CLIENT, "apps/web");
@@ -44,6 +45,11 @@ const ownerSenders = (process.env.BMO_DEV_CONSOLE_OWNER_SENDERS ?? "")
   .map((one) => one.trim())
   .filter((one) => one !== "")
   .map(Number);
+
+// The database this script stands its console on, declared once here: what the account model step may clear is
+// limited to it, and a database of another machine stops the script before it makes anything (docs/checks.md,
+// 「The account model on a scratch console」).
+const scratch = new ScratchDatabase(databaseUrl);
 
 mkdirSync(folder, { recursive: true, mode: 0o700 });
 
@@ -148,6 +154,7 @@ try {
   const password = kept("login.password");
 
   await bringModelIntoForce(
+    scratch,
     () => run("bun", ["scripts/user.ts", "set", login, password, "--administrator"], consoleEnv, CONSOLE_DIR),
     ownerSenders,
     { address: serverAddress, token }
