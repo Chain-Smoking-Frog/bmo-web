@@ -277,6 +277,13 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
 
       await add.waitFor({ timeout: 20_000 });
       expect(await reachable(add)).toBe(true);
+
+      // The line above the table keeps its width: at a phone's it stands over the add press, never squeezed beside it.
+      const note = await page.locator("[data-declarations-note]").boundingBox();
+      const pressed = await add.boundingBox();
+
+      expect(note !== null && pressed !== null).toBe(true);
+      if (width < 640) expect(note!.y + note!.height).toBeLessThanOrEqual(pressed!.y + 1);
       await add.click();
       await page.getByRole("menuitem", { name: "Worker", exact: true }).click();
 

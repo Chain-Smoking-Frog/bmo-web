@@ -14,8 +14,9 @@
       </div>
     </ContentSkeleton>
     <template v-else>
-      <div class="flex min-h-12 items-center justify-between gap-2">
-        <p class="min-w-0 text-sm text-muted">{{ $t("org_agents.label.declarations_note") }}</p>
+      <!-- The line stands over the add press at a phone's width, beside it from a tablet's. -->
+      <div class="flex min-h-12 flex-col items-end gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="w-full min-w-0 text-sm text-muted sm:w-auto" data-declarations-note>{{ $t("org_agents.label.declarations_note") }}</p>
         <UDropdownMenu v-if="view.writable" :items="addItems" :content="{ align: 'end' }" :disabled="busy !== ''">
           <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :label="$t('org_agents.action.declare')" :loading="busy === 'add'" :disabled="busy !== ''" data-declaration-add />
         </UDropdownMenu>
