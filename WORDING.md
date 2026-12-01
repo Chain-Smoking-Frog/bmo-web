@@ -257,6 +257,12 @@
   거부할까요, the pair the desktop app's pairing takes (below); why it was refused → 사유 (선택) as the field and
   `거부 사유: {reason}` where it is shown; the 담당자's tab of waiting bookings → 요청: 승인 대기 중인 요청이 없습니다.
   Never 허용, 거절, 반려, which stays a job review's word, nor 신청 for a booking that waits.
+- a project, the space one undertaking is carried on in → 프로젝트: 프로젝트, 새 프로젝트, 내 프로젝트, 참여 중, 조직 프로젝트;
+  its people → 멤버 (멤버 추가, 멤버 제거), a unit joined whole → 참여 조직; what it links → 항목 (항목 연결, 연결 해제), its
+  groups → 구역; what it is → 맥락; where it ends → 프로젝트 목표, what it must reach now → 단기목표; a problem it tracks →
+  이슈 (열림, 진행 중, 해결됨, 닫힘; 심각도 낮음, 보통, 높음, 긴급); its queue's items → 할 일, raised with 올리기; the agents
+  a member keeps for it alone → 에이전트, set by 지정 and taken back by 지정 해제. Retiring one → 보관, bringing it back →
+  복원. Never 워커 for its agents, 초대 for adding a member, 빼기 for taking one out, 과제 or 태스크 for a TODO.
 - the theater → 극장: 작품 (a title), 에피소드, 보관함 (the screen of titles), 내 극장, 조직 극장, 플레이리스트, 이어 보기,
   자막, 자막 굽기, 라이브러리 (a folder registered), 색인 and 재색인 (a scan), 업로드, 대사. Its player's play
   modes → 일반 모드, 영화관 모드, 전체 화면; the control between the first two names the mode a press goes to,
