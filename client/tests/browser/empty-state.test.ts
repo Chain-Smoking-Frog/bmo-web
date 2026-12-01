@@ -92,67 +92,69 @@ function sharedMiddle(page: Page, selector: string): Promise<boolean> {
   return page.evaluate((selector) => (window as Window & Partial<Measured>).measure!.middles(selector).centred, selector);
 }
 
-for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
-  test(`centres the line an empty skills group says, across its own box, ${width}px`, async () => {
-    const { page, close } = await opened(width, height, phone, { "/api/account/personal-skills": { skills: [] } });
-    const line = "[data-skills-none]";
+describe.skipIf(!origin || !touchReady())("the one line an empty place says", () => {
+  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
+    test(`centres the line an empty skills group says, across its own box, ${width}px`, async () => {
+      const { page, close } = await opened(width, height, phone, { "/api/account/personal-skills": { skills: [] } });
+      const line = "[data-skills-none]";
 
-    try {
-      await page.goto(`${origin}/?settings=skills`, { waitUntil: "load" });
-      await page.locator(line).waitFor({ timeout: 30_000 });
+      try {
+        await page.goto(`${origin}/?settings=skills`, { waitUntil: "load" });
+        await page.locator(line).waitFor({ timeout: 30_000 });
 
-      expect((await page.textContent(line))?.trim()).toBe(wording("skills.label.none"));
+        expect((await page.textContent(line))?.trim()).toBe(wording("skills.label.none"));
 
-      await measured(page);
+        await measured(page);
 
-      const one = (await centres(page, line, null))[0]!;
+        const one = (await centres(page, line, null))[0]!;
 
-      // The line takes the whole width of the row area its rows would have filled, and its words stand
-      // in the middle of that width, not at its start.
-      expect(one.filled).toBe(true);
-      expect(one.centred).toBe(true);
+        // The line takes the whole width of the row area its rows would have filled, and its words stand
+        // in the middle of that width, not at its start.
+        expect(one.filled).toBe(true);
+        expect(one.centred).toBe(true);
 
-      const shape = (await shapes(page, line, ["font-size", "text-align"]))[0]!;
+        const shape = (await shapes(page, line, ["font-size", "text-align"]))[0]!;
 
-      expect(shape["font-size"]).toBe("14px");
-      expect(shape["text-align"]).toBe("center");
+        expect(shape["font-size"]).toBe("14px");
+        expect(shape["text-align"]).toBe("center");
 
-      // One line, quiet enough to read, and nothing cut off the end of it.
-      expect((await ratios(page, line))[0]!.ratio).toBeGreaterThanOrEqual(MUTED_RATIO);
-      expect((await cut(page, line))[0]!.clipped).toBe(false);
+        // One line, quiet enough to read, and nothing cut off the end of it.
+        expect((await ratios(page, line))[0]!.ratio).toBeGreaterThanOrEqual(MUTED_RATIO);
+        expect((await cut(page, line))[0]!.clipped).toBe(false);
 
-      // The screen never runs sideways for the line, at a phone's width included.
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    } finally {
-      await close();
-    }
-  }, BROWSER_HOOK_MS);
+        // The screen never runs sideways for the line, at a phone's width included.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      } finally {
+        await close();
+      }
+    }, BROWSER_HOOK_MS);
 
-  test(`stands the line that is all the desktop page holds in its middle, ${width}px`, async () => {
-    const { page, close } = await opened(width, height, phone, { "/api/desktop/release": { release: null } });
-    const body = "[data-desktop-state]";
-    const line = `${body} [data-empty-state]`;
+    test(`stands the line that is all the desktop page holds in its middle, ${width}px`, async () => {
+      const { page, close } = await opened(width, height, phone, { "/api/desktop/release": { release: null } });
+      const body = "[data-desktop-state]";
+      const line = `${body} [data-empty-state]`;
 
-    try {
-      await page.goto(`${origin}/desktop`, { waitUntil: "load" });
-      await page.locator(line).waitFor({ timeout: 30_000 });
+      try {
+        await page.goto(`${origin}/desktop`, { waitUntil: "load" });
+        await page.locator(line).waitFor({ timeout: 30_000 });
 
-      expect((await page.textContent(line))?.trim()).toBe(wording("desktop.status.none"));
+        expect((await page.textContent(line))?.trim()).toBe(wording("desktop.status.none"));
 
-      await measured(page);
+        await measured(page);
 
-      const one = (await centres(page, line, body))[0]!;
+        const one = (await centres(page, line, body))[0]!;
 
-      expect(one.filled).toBe(true);
-      expect(one.centred).toBe(true);
+        expect(one.filled).toBe(true);
+        expect(one.centred).toBe(true);
 
-      // A line that is all the body holds stands in its middle, down as well as across.
-      expect(await sharedMiddle(page, `${body}, ${line}`)).toBe(true);
+        // A line that is all the body holds stands in its middle, down as well as across.
+        expect(await sharedMiddle(page, `${body}, ${line}`)).toBe(true);
 
-      expect((await cut(page, line))[0]!.clipped).toBe(false);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    } finally {
-      await close();
-    }
-  }, BROWSER_HOOK_MS);
-}
+        expect((await cut(page, line))[0]!.clipped).toBe(false);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      } finally {
+        await close();
+      }
+    }, BROWSER_HOOK_MS);
+  }
+});
