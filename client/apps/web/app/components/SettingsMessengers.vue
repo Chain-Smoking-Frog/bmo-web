@@ -9,7 +9,7 @@
        each masked where its name says a credential and never read back. Under them, the reader is shown whether the
        rooms their own accounts read that were never added are kept. -->
   <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
-    <p class="text-sm text-toned">{{ $t("messengers.message.intro") }}</p>
+    <p class="text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.intro") }}</p>
 
     <ContentSkeleton v-if="items === null && failed === ''" :rows="2" :label="$t('messengers.status.loading')">
       <SkeletonLine width="w-1/2" />
@@ -44,20 +44,23 @@
           <UInput v-model="draft.handle" class="w-full" data-messenger-handle />
         </UFormField>
 
+        <!-- The node and what must stand on it are one group, held at the gap a field keeps to its help. -->
         <template v-if="draft.mode === 'node'">
-          <UFormField v-if="nodes.length > 1" :label="$t('messengers.label.node_field')" name="node">
-            <ChoiceSelect
-              v-model="draft.node"
-              :items="nodeChoices"
-              value-key="value"
-              :aria-label="$t('messengers.label.node', { service: editingItem === null ? '' : roadName(t, editingItem.service) })"
-              class="w-full"
-              data-messenger-node
-            />
-          </UFormField>
-          <p v-else-if="nodes.length === 1" class="text-sm text-toned" data-messenger-one-node>{{ $t("messengers.message.node_only", { node: draft.node }) }}</p>
-          <EmptyState v-else data-messenger-no-node :text="$t('messengers.message.no_node')" />
-          <p class="text-sm text-toned whitespace-pre-line">{{ said("needs") }}</p>
+          <div class="flex flex-col gap-2" data-messenger-node-group>
+            <UFormField v-if="nodes.length > 1" :label="$t('messengers.label.node_field')" name="node">
+              <ChoiceSelect
+                v-model="draft.node"
+                :items="nodeChoices"
+                value-key="value"
+                :aria-label="$t('messengers.label.node', { service: editingItem === null ? '' : roadName(t, editingItem.service) })"
+                class="w-full"
+                data-messenger-node
+              />
+            </UFormField>
+            <p v-else-if="nodes.length === 1" class="text-sm text-toned" data-messenger-one-node>{{ $t("messengers.message.node_only", { node: draft.node }) }}</p>
+            <EmptyState v-else data-messenger-no-node :text="$t('messengers.message.no_node')" />
+            <p class="text-sm text-toned whitespace-pre-line" data-messenger-node-needs>{{ said("needs") }}</p>
+          </div>
         </template>
 
         <template v-if="draft.mode !== 'none' && editingItem?.signIn">

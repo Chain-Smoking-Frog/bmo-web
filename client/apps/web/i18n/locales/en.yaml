@@ -5473,7 +5473,7 @@ messengers:
     keeping_intro: "Choose whether messages of rooms you have not registered are recorded too.\nTurning it off leaves messages already kept as they are."
     keeping_rooms_empty: "No rooms that are not registered."
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."
-    intro: "Choose the messenger account you use on each chat service. You can set one only on a service your organization allows."
+    intro: "You can set an account only on a service your organization allows."
     node_needs: "This messenger must be installed and signed in on your PC."
     no_node: "You have no node to connect from."
     node_only: "Connects from {node}."
@@ -5484,10 +5484,12 @@ messengers:
     save: "Save"
   status:
     keeping_loading: "Loading rooms"
+    keeping_services_loading: "Loading conversation history settings"
     loading: "Loading messenger accounts"
   error:
     sign_in_one_line: "Each sign-in field takes one line."
     keeping_failed: "Couldn't change the keeping setting."
+    keeping_read_failed: "Couldn't load the conversation history settings."
     keeping_rooms_failed: "Couldn't load the rooms."
     read_failed: "Couldn't load your messenger accounts."
     save_failed: "Couldn't save the messenger account."

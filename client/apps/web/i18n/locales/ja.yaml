@@ -5499,7 +5499,7 @@ messengers:
     keeping_intro: "登録していないルームのメッセージも記録するかを設定します。\n保存しないに変えても、保存済みのメッセージはそのまま残ります。"
     keeping_rooms_empty: "登録していないルームはありません。"
     registration: "{service}でメッセージを読むには、先にアプリ登録が必要です。{url}でアプリを作成し、取得した{fields}を設定のシークレットに保存してください。"
-    intro: "チャットサービスごとに使うメッセンジャーアカウントを選びます。組織が許可したサービスにだけ設定できます。"
+    intro: "組織が許可したサービスにだけ設定できます。"
     node_needs: "このメッセンジャーがPCにインストールされ、ログインしている必要があります。"
     no_node: "接続できるノードがありません。"
     node_only: "{node}から接続します。"
@@ -5510,10 +5510,12 @@ messengers:
     save: "保存"
   status:
     keeping_loading: "ルーム一覧を読み込み中"
+    keeping_services_loading: "会話の記録を読み込み中"
     loading: "メッセンジャーアカウントを読み込み中"
   error:
     sign_in_one_line: "サインイン情報は各項目を1行で入力してください。"
     keeping_failed: "保存設定を変更できませんでした。"
+    keeping_read_failed: "会話の記録を読み込めませんでした。"
     keeping_rooms_failed: "ルーム一覧を読み込めませんでした。"
     read_failed: "メッセンジャーアカウントを読み込めませんでした。"
     save_failed: "メッセンジャーアカウントを保存できませんでした。"

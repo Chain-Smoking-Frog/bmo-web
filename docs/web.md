@@ -8303,7 +8303,8 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     person's account is read on their one own node, so the node is chosen only by a reader who reaches several: to
     them it offers 연결할 노드, the nodes they reach with their 기본 노드 marked (기본값) and taken until they choose;
     to one who reaches a single node it offers no choice, takes that node and names it on a muted line (`{node}에서
-    연결해요`); and to one who reaches none it says 연결할 노드가 없어요. That stands under the sentence that says what must stand on that node for the
+    연결해요`); and to one who reaches none it says 연결할 노드가 없어요. Under that, held to it at the gap a field keeps
+    to its help line so the two read as one group, stands the sentence that says what must stand on that node for the
     account to work there — the pack's own for the service where it holds one, named after the service, and the
     general one else, which says the messenger is installed and signed in there. A service that declares an app registration says under the choice that the
     registration comes first, where it is made and which values it gives, to be kept in the reader's secrets. A service that signs a
@@ -8331,8 +8332,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     accounts are read the one same way on their own node, so the choice is their own, read and set on the receiver
     naming them as `account`; the service's own choice is never set here. A muted line says, on two lines, that it
     chooses whether rooms never registered are recorded too and that turning it off leaves what was kept before as it
-    is. Each chat service on which the reader set a messenger account, read as the rows above read their accounts, is
-    a row under its name, its line 메시지를 저장해요 or 메시지를 저장하지 않아요, and a switch that sets their choice
+    is. While the group's first read goes, its title and that line stand and a skeleton of one row holds the rows'
+    place; a first read that failed says why there, with 새로고침 to read again. Each chat service on which the reader
+    set a messenger account, read as the rows above read their accounts, is a row under its name, its line 메시지를 저장해요 or 메시지를 저장하지 않아요, and a switch that sets their choice
     as it is switched, the service's own showing where they set none. A service that lists its rooms also offers a
     settings icon named 설정, opening a dialog titled by the service listing the rooms of the reader's own messenger
     account on it (the receiver's `accountId`) that were never added, page by page with 더 보기, each a row under its

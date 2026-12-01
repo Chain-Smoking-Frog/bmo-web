@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
-import type { Browser, Page } from "playwright-core";
+import type { Browser, Locator, Page } from "playwright-core";
 
 // The settings' messengers section as a hand works it (docs/web.md, 「Settings」, the messengers section): each chat
 // service the receiver lists stands as a row, whose dialog sets the reader's own sign-in with its name or the account
@@ -58,6 +58,14 @@ async function reached(page: Page, selector: string): Promise<boolean> {
 
     return top !== null && (top === element || element.contains(top));
   });
+}
+
+// The space between what stands for the node in the dialog and the line under it saying what the node needs.
+async function gapUnder(form: Locator, selector: string): Promise<number> {
+  const above = await form.locator(selector).boundingBox();
+  const needs = await form.locator("[data-messenger-node-needs]").boundingBox();
+
+  return Math.round(needs!.y - (above!.y + above!.height));
 }
 
 describe.skipIf(!origin || !touchReady())("the settings' messengers section", () => {
@@ -179,8 +187,10 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
         const { row, form } = await editing(page, service, 2);
         const node = form.locator("[data-messenger-node]");
 
-        // The choice of nodes stands with the reader's default taken, marked as the default value.
+        // The choice of nodes stands with the reader's default taken, marked as the default value, and what the node
+        // needs stands under it at a field's gap to its help, one group with it.
         await node.waitFor({ timeout: 15_000 });
+        expect(await gapUnder(form, "[data-messenger-node]")).toBe(8);
         expect((await node.textContent())?.trim()).toBe(wording("messengers.label.node_default", { node: "node-shared" }));
         await node.click();
         await page.getByRole("option", { name: "node-own", exact: true }).click();
@@ -229,6 +239,7 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
 
         await form.getByText(wording("messengers.message.node_only", { node: "node-alone" }), { exact: true }).waitFor({ timeout: 15_000 });
         expect(await form.locator("[data-messenger-node]").count()).toBe(0);
+        expect(await gapUnder(form, "[data-messenger-one-node]")).toBe(8);
 
         await page.locator("[data-messenger-save]").click();
         await form.waitFor({ state: "detached", timeout: 15_000 });

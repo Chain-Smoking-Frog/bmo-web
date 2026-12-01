@@ -69,6 +69,56 @@ describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () =>
     await page.locator(selector).first().click();
   }
 
+  test("keeps the group's place while it is first read, says a failed read there, and stands no group for no service", async () => {
+    const { context, page } = await opened(1280, 900, false);
+    const group = page.locator("[data-messenger-keeping]");
+
+    try {
+      // Held until the skeleton is seen standing under the group's title and line, then answered as it would be.
+      let release = () => {};
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      await page.route("**/api/account/messengers/keeping", async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+      await group.locator("[data-keeping-loading]").waitFor({ timeout: 30_000 });
+      expect(await group.getByText(wording("messengers.label.keeping_title"), { exact: true }).count()).toBe(1);
+
+      // Each sentence of the group's line stands on a line of its own.
+      const intro = group.locator("p").first();
+
+      expect(await intro.evaluate((element) => (element as HTMLElement).innerText.trim().split("\n"))).toEqual(
+        wording("messengers.message.keeping_intro").split("\n")
+      );
+      release();
+      await group.locator("[data-keeping-service]").first().waitFor({ timeout: 15_000 });
+      expect(await group.locator("[data-keeping-loading]").count()).toBe(0);
+
+      // A first read that failed for no reason given says so in the rows' place, in the pack's words.
+      await page.unroute("**/api/account/messengers/keeping");
+      await page.route("**/api/account/messengers/keeping", (route) =>
+        route.fulfill({ status: 502, contentType: "application/json", body: "{}" })
+      );
+      await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+      await group.locator("[data-keeping-failed]").getByText(wording("messengers.error.keeping_read_failed"), { exact: true }).waitFor({ timeout: 30_000 });
+      expect(await group.locator("[data-keeping-loading]").count()).toBe(0);
+      expect(await group.locator("[data-keeping-service]").count()).toBe(0);
+
+      // A reader answered no service is shown no group at all.
+      await page.unroute("**/api/account/messengers/keeping");
+      await page.route("**/api/account/messengers/keeping", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+      await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+      await page.locator("[data-messenger='chat-a']").waitFor({ timeout: 30_000 });
+      await group.waitFor({ state: "detached", timeout: 15_000 });
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
     test(`switches a chat service's rooms not added off and on, read back as set, ${width}px wide`, async () => {
       const { context, page } = await opened(width, height, phone);
@@ -119,6 +169,13 @@ describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () =>
 
         await choice.waitFor({ timeout: 15_000 });
         expect((await choice.textContent())?.trim()).toBe(wording("messengers.label.room_keep_follow"));
+
+        // The choice is as wide as its words, so none of it is cut at a phone's width.
+        const cut = await choice.evaluate((element) =>
+          [element, ...element.querySelectorAll("*")].filter((one) => one.scrollWidth > one.clientWidth).map((one) => one.outerHTML.slice(0, 80))
+        );
+
+        expect(cut).toEqual([]);
 
         await choice.scrollIntoViewIfNeeded();
         await choice.click();
