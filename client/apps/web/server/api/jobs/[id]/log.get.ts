@@ -24,6 +24,15 @@ export default defineEventHandler(async (event): Promise<AgentLogPage> => {
   const query = getQuery(event);
   const before = readCursor(query.before);
   const after = readCursor(query.after);
+  // The stretch of the job's log a screen stands within, where it stands at one stage of a job that ran several
+  // (docs/web.md, 「The co-work step dialog」). Either end may be left out, and neither is a moment the reader made up.
+  const from = readMoment(query.from);
+  const to = readMoment(query.to);
 
-  return await readJobLog(jobId, { ...(before === null ? {} : { before }), ...(after === null ? {} : { after }) }, readLimit(query.limit));
+  return await readJobLog(
+    jobId,
+    { ...(before === null ? {} : { before }), ...(after === null ? {} : { after }) },
+    readLimit(query.limit),
+    from === null && to === null ? null : { from, to }
+  );
 });

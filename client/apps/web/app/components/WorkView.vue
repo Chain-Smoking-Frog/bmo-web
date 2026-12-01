@@ -111,7 +111,11 @@
       </section>
     </div>
 
-    <AgentLogView ref="log" :name="props.agent" :place="props.place" :end="props.end" :live="props.live" :only="props.only" @rows="rows = $event" @lines="lines = $event" />
+    <!-- The log, or whatever the screen holding the view puts where the log would stand: a co-work step the work
+         has not come to has no lines of its own, and says so here (docs/web.md, 「The co-work step dialog」). -->
+    <slot name="log">
+      <AgentLogView ref="log" :name="props.agent" :place="props.place" :end="props.end" :live="props.live" :only="props.only" @rows="rows = $event" @lines="lines = $event" />
+    </slot>
 
     <WorkTaskDialog
       v-if="order !== null && job?.todoId != null"

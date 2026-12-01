@@ -15,6 +15,7 @@ import {
   taskCounts,
   taskHeading,
   taskLabel,
+  taskLogOf,
   taskModelLine,
   taskPlace,
   taskSeconds,
@@ -368,5 +369,39 @@ describe("a builder turn's answer", () => {
     expect(readBuilderResult("Done. {not json}")).toBeNull();
     expect(readBuilderResult("{broken")).toBeNull();
     expect(readBuilderResult(null)).toBeNull();
+  });
+});
+
+// Where one task's log stands in the work view: the co-work step dialog opens there, keeps the lines to the
+// stretch the item's review says the task left, and says a step the work has not come to has no log at all.
+describe("where a task's log stands", () => {
+  test("at its job, kept to the stretch the review says its stage left", () => {
+    expect(taskLogOf(task({ jobId: 12, logStretch: { from: 900, to: 1_200 } }))).toEqual({ place: { job: 12, from: 900, to: 1_200 }, only: null, notStarted: false });
+  });
+
+  test("with an open side where the review knows only where the stage began, or only where it ended", () => {
+    expect(taskLogOf(task({ jobId: 12, logStretch: { from: 900, to: null } }))).toEqual({ place: { job: 12, from: 900, to: null }, only: null, notStarted: false });
+    expect(taskLogOf(task({ jobId: 12, logStretch: { from: null, to: 1_200 } }))).toEqual({ place: { job: 12, from: null, to: 1_200 }, only: null, notStarted: false });
+  });
+
+  test("at its job whole where the review says nothing of when its turns stood", () => {
+    expect(taskLogOf(task({ jobId: 12, logStretch: { from: null, to: null } }))).toEqual({ place: { job: 12, from: null, to: null }, only: null, notStarted: false });
+    expect(taskLogOf(task({ jobId: 12 }))).toEqual({ place: { job: 12 }, only: null, notStarted: false });
+  });
+
+  test("at the run the bot named where no job reached the task, kept to that name", () => {
+    expect(taskLogOf(task({ jobId: null, unit: "unit-a" }))).toEqual({ place: { run: "unit-a" }, only: "unit-a", notStarted: false });
+  });
+
+  test("nowhere at all, and said to have not started, for a step the work has not come to", () => {
+    expect(taskLogOf(task({ state: "pending", jobId: null, unit: null }))).toEqual({ place: null, only: null, notStarted: true });
+  });
+
+  test("unplaced rather than called unstarted for a running task no job has been named for", () => {
+    expect(taskLogOf(task({ state: "running", jobId: null, unit: null }))).toEqual({ place: null, only: null, notStarted: false });
+  });
+
+  test("and nowhere for no task at all", () => {
+    expect(taskLogOf(null)).toEqual({ place: null, only: null, notStarted: false });
   });
 });

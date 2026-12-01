@@ -6,7 +6,7 @@ import { agency, agencyCall } from "./agency";
 import { unitFetch } from "./units";
 
 import type { LogLine } from "@agency/client";
-import type { AgentLogClock, AgentLogClockEvent, AgentLogLine, AgentLogPage, AgentLogPatch, AgentLogState, AgentLogTool } from "#shared/types";
+import type { AgentLogClock, AgentLogClockEvent, AgentLogLine, AgentLogPage, AgentLogPatch, AgentLogState, AgentLogTool, LogStretch } from "#shared/types";
 
 // An agent's log as the agency's fixed API holds it (the agency's `docs/api.md`, 「log-lines」): every line the agent
 // left, across its runs, oldest line first. A screen opens on the agent's newest page, goes back by the id of the
@@ -14,7 +14,9 @@ import type { AgentLogClock, AgentLogClockEvent, AgentLogLine, AgentLogPage, Age
 // room where one is named (the agency's `GET /log/agents/{agentName}/lines`). One run's own lines are read from the
 // same log narrowed to that run, where a screen stands at a run (the agency's `GET /log-lines`): forward from its start
 // or from a line, which is all that read answers, and its newest lines, or the lines before one of it, out of the
-// agent's log with the run's lines kept (docs/web.md, 「Where the log comes from」).
+// agent's log with the run's lines kept. Where a screen stands at one stage of a job that ran several, the job's
+// lines are narrowed further still, to a stretch of them told in moments, which the console turns into line ids of
+// its own (docs/web.md, 「Where the log comes from」).
 
 // The most lines one read of the agency answers.
 const AGENCY_PAGE = 500;
@@ -181,28 +183,96 @@ export async function readRunBack(run: string, before: number | null, limit: num
 }
 
 /** One page of one job's log, oldest line first: its newest page where the reader holds no line, the job's lines
- * before the oldest line held, or the lines that landed after the newest one.
+ * before the oldest line held, or the lines that landed after the newest one. Where `stretch` is given, only the lines
+ * written inside it answer, and no page waits on the side the stretch closes.
  *
  * The job is the one name that reaches a job's lines whole: they carry their job and stand under the agent that did
  * the work, while the run ledger holds a row per turn under a name built from the checkout, and a screen can be
  * standing under the checkout, the role or the agent alike (docs/web.md, 「Where the log comes from」). */
-export async function readJobLog(jobId: number, read: AgentLogRead, limit: number): Promise<AgentLogPage> {
+export async function readJobLog(jobId: number, read: AgentLogRead, limit: number, stretch?: LogStretch | null): Promise<AgentLogPage> {
   // An id of nought names no line, so asking after it is the read from the job's first line, not the newest page.
   const after = read.after === undefined || read.after < 0 ? null : read.after;
   const before = read.before === undefined || read.before <= 0 ? null : read.before;
+  // A stretch is told in moments and the agency narrows a job's lines by line id alone, so each end is turned
+  // into the line it stands at: the first line at or after the opening moment, and the first line past the close.
+  const first = stretch === undefined || stretch === null || stretch.from === null ? 0 : await firstLineAt(jobId, stretch.from);
+  const past = stretch === undefined || stretch === null || stretch.to === null ? ABOVE_EVERY_LINE : await firstLineAt(jobId, stretch.to + 1);
   const page = await agencyCall(
     agency().GET("/log-lines", {
       params: {
         query: {
           jobId,
           limit: Math.min(limit, AGENCY_PAGE),
-          ...(after === null ? { before: before ?? ABOVE_EVERY_LINE } : { after })
+          ...(after === null ? { before: Math.min(before ?? ABOVE_EVERY_LINE, past) } : { after: Math.max(after, first - 1) })
         }
       }
     })
   );
 
-  return { lines: page.items.map(asLine), hasMore: page.more };
+  const held = page.items.map(asLine).filter((line) => line.id >= first && line.id < past);
+  const oldest = held[0];
+  const newest = held[held.length - 1];
+
+  // What waits beyond the page is what the agency has beyond it, kept to the side the read was asked towards and
+  // to the stretch it was asked within.
+  const beyond = after === null ? oldest !== undefined && oldest.id > first : newest !== undefined && newest.id + 1 < past;
+
+  return { lines: held, hasMore: page.more && beyond };
+}
+
+// The job's line ids a stretch of its log has been turned into, kept across reads: a line once written is never
+// rewritten nor removed, so the first line at or after a moment already written stands at that id for good.
+const MOST_STRETCH_LINES = 400;
+const stretchLines = new Map<string, number>();
+
+/** The id of the job's first line written at or after `at`, in unix seconds: one past its newest line where none
+ * is written yet, which says the stretch holds no line so far and is no answer to keep. */
+async function firstLineAt(jobId: number, at: number): Promise<number> {
+  const asked = `${jobId}|${at}`;
+  const kept = stretchLines.get(asked);
+
+  if (kept !== undefined) return kept;
+
+  const target = at * 1000;
+  const first = await oneLine(jobId, { after: 0 });
+
+  if (first === null) return ABOVE_EVERY_LINE;
+  if (first.at >= target) return keepStretch(asked, first.id);
+
+  const newest = await oneLine(jobId, { before: ABOVE_EVERY_LINE });
+
+  if (newest === null || newest.at < target) return (newest?.id ?? first.id) + 1;
+
+  // Every line of the job at or below `low` was written before the moment, and `high` stands at one written at or
+  // after it. Each read of one line answers which side of the moment the job's newest line below the middle stands,
+  // and the stretch between them halves.
+  let low = first.id;
+  let high = newest.id;
+
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    const below = await oneLine(jobId, { before: middle + 1 });
+
+    if (below !== null && below.at >= target) high = below.id;
+    else low = middle;
+  }
+
+  return keepStretch(asked, high);
+}
+
+// One line of a job's log: its first line past `after`, or its newest line below `before`.
+async function oneLine(jobId: number, ask: { after: number } | { before: number }): Promise<LogLine | null> {
+  const page = await agencyCall(agency().GET("/log-lines", { params: { query: { jobId, limit: 1, ...ask } } }));
+
+  return page.items[0] ?? null;
+}
+
+function keepStretch(asked: string, line: number): number {
+  if (stretchLines.size >= MOST_STRETCH_LINES) stretchLines.delete(stretchLines.keys().next().value!);
+
+  stretchLines.set(asked, line);
+
+  return line;
 }
 
 // Where a page of an agent's log is read from: no place is its newest page.

@@ -5,7 +5,7 @@ import { AGENT_LOG_OPENING_SIZE, AGENT_LOG_PAGE_SIZE } from "../../../apps/web/s
 
 import { computed, ref } from "vue";
 
-import { answerText, buildLog, GENERIC_TOOL_ICON, kindLook, knownKind, logFigures, lineLook, resultPreview, toolArguments, toolCall, toolChip, useAgentLog } from "../../../apps/web/app/domain/log";
+import { answerText, buildLog, GENERIC_TOOL_ICON, kindLook, knownKind, logFigures, lineLook, resultPreview, scopeOfPlace, toolArguments, toolCall, toolChip, useAgentLog } from "../../../apps/web/app/domain/log";
 
 import type { AgentLogKind, AgentLogLine, AgentLogPage, AgentLogState } from "../../../apps/web/shared/types";
 import KO from "../../fixtures/app/domain/log.test.ko.json";
@@ -479,5 +479,26 @@ describe("a whole agent log opening at its end", () => {
 
     expect(asked.map((query) => query.limit)).toEqual([AGENT_LOG_OPENING_SIZE, AGENT_LOG_PAGE_SIZE]);
     expect(AGENT_LOG_OPENING_SIZE).toBeLessThan(AGENT_LOG_PAGE_SIZE);
+  });
+});
+
+// What a screen's place in a log asks the read for (docs/web.md, 「Where the log comes from」): the job, the run,
+// or the moment, and the stretch of a job's lines a screen standing at one stage of it is held within.
+describe("the scope a place names", () => {
+  test("is the job alone, and the stretch beside it where the place carries one", () => {
+    expect(scopeOfPlace({ job: 12 }, null)).toEqual({ job: 12 });
+    expect(scopeOfPlace({ job: 12, from: 900, to: 1_200 }, null)).toEqual({ job: 12, from: 900, to: 1_200 });
+  });
+
+  test("leaves an end the place holds nothing to ask for", () => {
+    expect(scopeOfPlace({ job: 12, from: 900, to: null }, null)).toEqual({ job: 12, from: 900 });
+    expect(scopeOfPlace({ job: 12, from: null, to: 1_200 }, null)).toEqual({ job: 12, to: 1_200 });
+    expect(scopeOfPlace({ job: 12, from: null, to: null }, null)).toEqual({ job: 12 });
+  });
+
+  test("names no job, and keeps the run the view stands at, for every other place", () => {
+    expect(scopeOfPlace({ run: "unit-a" }, "unit-a")).toEqual({ run: "unit-a" });
+    expect(scopeOfPlace({ at: 5_000, chat: 7 }, null)).toEqual({ run: null });
+    expect(scopeOfPlace(null, "unit-a")).toEqual({ run: "unit-a" });
   });
 });

@@ -946,6 +946,11 @@ for it, and no file or table of that unit is read meanwhile.
   the work, and may hold no ledger row at all while its turn has published none, so a job's log is read by
   `GET /log-lines?jobId=` and its line, prompt and figures by `GET /jobs/{jobId}`: neither the checkout the ledger
   names the run for nor the seat's own name is a key a screen can hold on to across a job's turns.
+- **No moment narrows a job's lines.** `GET /log-lines` is narrowed by `jobId`, `runId` or `agentName`, by `kinds`,
+  by `before` or `after` a line id and by a `limit`, and by no span of time; `GET /log/agents/{agentName}/lines?at=`
+  does take a moment and holds no job in the read. So where a screen stands at one stage of a job that carried
+  several, its route is given the stage's two moments, and the console server seeks the two lines that stretch
+  stands between out of the job's own line ids (`docs/web.md`, 「Where the log comes from」).
 - **A repository's own log.** The agency writes a run's log under the supervisor or the role it is for, never under
   a repository, so a repository's screen reads its jobs from `GET /jobs?repositoryName=` — a checkout's own name is
   no filter there, so its repository is asked for and that checkout's jobs kept — and the log of a job by its job,
@@ -954,7 +959,9 @@ for it, and no file or table of that unit is read meanwhile.
   narrowed by a repository: a job whose checkout no repository holds any longer answers no repository, and a
   repository filter would drop it. Which job carried a stage of an item's work order is not part of the order's
   tasks; it is the `ref` of the item's review entries under that stage, `job:<jobId>`, which the agency writes as
-  it moves the job through its stages (the agency's `docs/job-review.md`).
+  it moves the job through its stages (the agency's `docs/job-review.md`). Which moment that turn stood is tied to
+  it by the same entries' `createdAt` — the entry reporting a stage closes its turn, and the one before it opened
+  the next — since the run ledger's rows carry a turn's unit and its span and never a stage.
 - **What a job has called and spent so far.** The agency's `GET /jobs` answers a job's usage only once its turn
   has ended, and no count of its calls. Each line of a job's run keeps the metadata its writer filed, and a line a
   model's request produced carries that request's id and its usage there, the same usage on every line of one

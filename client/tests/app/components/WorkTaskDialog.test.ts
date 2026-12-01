@@ -50,12 +50,23 @@ describe("what the dialog shows of a task", () => {
   });
 
   test("stands the task in the work view, at its job where it has one and its run otherwise, and draws nothing where none is open", () => {
-    expect(source).toContain(':place="taskPlace"');
-    expect(source).toContain('task.value.jobId !== null ? { job: task.value.jobId } : task.value.unit === null ? null : { run: task.value.unit }');
-    expect(source).toContain(':only="taskOnly"');
+    expect(source).toContain(':place="taskLog.place"');
+    expect(source).toContain("const taskLog = computed(() => taskLogOf(task.value));");
+    expect(source).toContain(':only="taskLog.only"');
     expect(source).toContain("<template #order>");
     expect(source).toContain('<template v-if="hasDetail" #result>');
     expect(source).toContain("step: WorkStep | null");
+  });
+});
+
+// A job that carried several stages wrote all of them into one log, so a step reads its own part of it and nothing
+// of the stages beside it, and a step the work has not come to has no part at all (docs/web.md,
+// 「The co-work step dialog」).
+describe("the log one step of a work order shows", () => {
+  test("says the step has not started where its log would stand, and holds no job line above it", () => {
+    expect(source).toContain('<template v-if="taskLog.notStarted" #log>');
+    expect(source).toContain(`<EmptyState class="px-4 py-4 sm:px-6" :text="$t('todo.status.stage_no_log')" />`);
+    expect(source).toContain(':job="!taskLog.notStarted"');
   });
 });
 

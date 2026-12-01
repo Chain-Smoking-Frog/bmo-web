@@ -1949,6 +1949,14 @@ export interface AgentLogPatch {
   tooLarge: boolean;
 }
 
+// A stretch of a log, told in the unix seconds this console keeps. Either end stands null where nothing bounds
+// that side: a stretch that opens where the turn before it reported and runs on, or one that opens at the log's
+// first line and closes where it reported.
+export interface LogStretch {
+  from: number | null;
+  to: number | null;
+}
+
 export interface AgentLogPage {
   lines: AgentLogLine[];
   // Whether another page waits on the side this one was read towards: older lines for the page
@@ -2570,6 +2578,10 @@ export interface WorkTask {
   retry?: { freshSession?: true; model?: string };
   unit: string | null;
   jobId: number | null;
+  // Which part of that job's log this task's own lines stand in, read off the moments the item's review says
+  // the job's turns reported (docs/web.md, 「The co-work step dialog」). Nothing where the review names no job
+  // for the task, and an end left null stands for the job's own start or for a turn still running.
+  logStretch?: LogStretch | null;
   startedAt: number | null;
   // The durable FIFO request for a branch model slot. Waiting tasks keep it across bot restarts;
   // the same token becomes their lease before launch and is cleared only after a terminal fact.

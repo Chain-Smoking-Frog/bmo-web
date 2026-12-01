@@ -2,7 +2,7 @@ import { job, jobCall } from "./job";
 import { readTodoReviews } from "./todos";
 
 import type { Task, WorkOrder as JobWorkOrder } from "bmo-job-client";
-import type { WorkOrder, WorkOrderView, WorkTask } from "#shared/types";
+import type { LogStretch, TodoReview, WorkOrder, WorkOrderView, WorkTask } from "#shared/types";
 
 // One item's work order as bmo-job's fixed API reads it (bmo-job's `docs/api.md`, 「Work orders」): its purpose,
 // directive, steps and state, and the tasks the steps are broken into. The console's own order carries far more —
@@ -10,6 +10,9 @@ import type { WorkOrder, WorkOrderView, WorkTask } from "#shared/types";
 // so those stand empty (docs/boundary.md, 「Gaps the console meets」).
 
 function taskOf(task: Task, review: StageReview): WorkTask {
+  const running = task.state === "current";
+  const jobId = review.jobs.get(task.stage) ?? (running ? review.newestJob : null);
+
   return {
     id: String(task.id),
     title: task.title,
@@ -20,7 +23,8 @@ function taskOf(task: Task, review: StageReview): WorkTask {
     attempt: 1,
     rejections: review.rejections.get(task.stage) ?? 0,
     unit: null,
-    jobId: review.jobs.get(task.stage) ?? (task.state === "current" ? review.newestJob : null),
+    jobId,
+    logStretch: jobId === null ? null : logStretchOf(review.marks, task.stage, jobId, running),
     startedAt: null,
     result: null,
     artifact: null,
@@ -58,29 +62,50 @@ interface StageReview {
   rejections: ReadonlyMap<number, number>;
   jobs: ReadonlyMap<number, number>;
   newestJob: number | null;
+  // Every entry of the review, in the order it was written, which holds when each of a job's turns reported.
+  marks: readonly TodoReview[];
 }
 
-const NO_REVIEW: StageReview = { rejections: new Map(), jobs: new Map(), newestJob: null };
+const NO_REVIEW: StageReview = { rejections: new Map(), jobs: new Map(), newestJob: null, marks: [] };
 
 // A review that cannot be read says nothing, since the order stands without it.
 async function reviewByStage(todoId: number): Promise<StageReview> {
-  const rejections = new Map<number, number>();
-  const jobs = new Map<number, number>();
-  let newestJob: number | null = null;
+  let marks: TodoReview[];
 
   try {
-    // The entries come in the order they were written, so a later one names a newer job.
-    for (const entry of await readTodoReviews(todoId)) {
-      if (entry.kind === "rejection" && entry.stage !== null) rejections.set(entry.stage, (rejections.get(entry.stage) ?? 0) + 1);
-      if (entry.job === null) continue;
-      if (entry.stage !== null) jobs.set(entry.stage, entry.job);
-      newestJob = entry.job;
-    }
+    marks = await readTodoReviews(todoId);
   } catch {
     return NO_REVIEW;
   }
 
-  return { rejections, jobs, newestJob };
+  const rejections = new Map<number, number>();
+  const jobs = new Map<number, number>();
+  let newestJob: number | null = null;
+
+  // The entries come in the order they were written, so a later one names a newer job.
+  for (const entry of marks) {
+    if (entry.kind === "rejection" && entry.stage !== null) rejections.set(entry.stage, (rejections.get(entry.stage) ?? 0) + 1);
+    if (entry.job === null) continue;
+    if (entry.stage !== null) jobs.set(entry.stage, entry.job);
+    newestJob = entry.job;
+  }
+
+  return { rejections, jobs, newestJob, marks };
+}
+
+// The part of its job's log one stage's own lines stand in. A job moves through its stages one turn at a time and
+// reports at the end of each turn, so the reports written under one job, in the order they were written, are where
+// that job's log falls into stages. A stage's lines open where the report before its own landed — the entry naming
+// the job started where its turn was the job's first — and close where its own landed. Its side closes nowhere while
+// the stage is the turn the job stands in, and opens nowhere where the review entered no moment for the job, which
+// leaves the job's whole log (docs/web.md, 「The co-work step dialog」).
+function logStretchOf(marks: readonly TodoReview[], stage: number, jobId: number, running: boolean): LogStretch {
+  const reports = marks.filter((one) => one.job === jobId && one.kind === "report");
+  const own = reports.findLastIndex((one) => one.stage === stage);
+  const started = marks.find((one) => one.job === jobId && one.kind === "opened");
+  const edge = own < 0 ? reports.at(-1) : reports[own - 1];
+
+  return { from: (edge ?? started)?.at ?? null, to: own < 0 || running ? null : reports[own]!.at };
 }
 
 /** One item's work order as bmo-job reads it, or null where there is no such item. */

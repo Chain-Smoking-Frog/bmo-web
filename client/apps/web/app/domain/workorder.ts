@@ -5,6 +5,7 @@ import { runSeconds, taskRun, taskStartSeconds } from "#shared/work-time";
 import type { WorkRun } from "#shared/work-time";
 import { ranModel, ranModelText } from "#shared/ran-model";
 import type { WorkOrder, WorkTask } from "#shared/types";
+import type { LogPlace } from "./log";
 import type { Stage } from "./stepper";
 import type { WorkOrderView } from "#shared/types";
 import type { Translate } from "#shared/wording";
@@ -263,6 +264,40 @@ export function taskSeconds(task: WorkTask, ended: Readonly<Record<string, numbe
   const end = ended[task.id];
 
   return start === null || end === undefined ? null : end - start;
+}
+
+// Where one task's log stands (docs/web.md, 「The co-work step dialog」). A task the work reached opens at its job,
+// kept to the stretch of that job's lines the item's review says the task left; one that ran outside a job opens at
+// the run the bot named, kept to that name; and one no work has reached has no lines to open at all, which the
+// dialog says in words rather than filling the place with whatever else its worker has been writing.
+export interface TaskLog {
+  place: LogPlace | null;
+  // The one run's name the lines are kept to, where the place names a run rather than a job.
+  only: string | null;
+  // Whether nothing has run for the task, so it left no line anywhere.
+  notStarted: boolean;
+}
+
+export function taskLogOf(task: WorkTask | null): TaskLog {
+  if (task === null) {
+    return { place: null, only: null, notStarted: false };
+  }
+
+  if (task.jobId !== null) {
+    const stretch = task.logStretch;
+
+    return {
+      place: { job: task.jobId, ...(stretch === undefined || stretch === null ? {} : { from: stretch.from, to: stretch.to }) },
+      only: null,
+      notStarted: false
+    };
+  }
+
+  if (task.unit !== null) {
+    return { place: { run: task.unit }, only: task.unit, notStarted: false };
+  }
+
+  return { place: null, only: null, notStarted: task.state === "pending" };
 }
 
 // The order's whole span: when it began, when it ended — null until the order is done — and how

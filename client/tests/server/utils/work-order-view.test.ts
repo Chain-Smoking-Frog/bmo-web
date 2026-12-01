@@ -16,6 +16,25 @@ const tasks = [
   { id: 11, itemId: 7, stage: 3, title: third, state: "waiting", assigneeName: null, changedAt: 1_790_000_000_000 }
 ];
 
+// An item one job carries through four stages, its second stage under way. Its review entries stand as the agency
+// writes them: the job named once at its start under its first stage, and once at the end of every turn that
+// reported, each moment in the milliseconds the job service keeps.
+const AT = 1_800_000_000_000;
+const four = ["Read the ground", "Dig", "Set", "Check the work"];
+const fourTasks = four.map((title, index) => ({
+  id: 20 + index,
+  itemId: 8,
+  stage: index + 1,
+  title,
+  state: index === 0 ? "done" : index === 1 ? "current" : "waiting",
+  assigneeName: null,
+  changedAt: AT
+}));
+
+function mark(id: number, kind: string, stage: number | null, job: number, at: number): Record<string, unknown> {
+  return { id, itemId: 8, ref: `job:${job}`, stage, round: 1, kind, body: "", actorName: "agency", labels: {}, createdAt: at };
+}
+
 standIn("JOB", (asked: Asked) => {
   const path = new URL(asked.path, "http://job").pathname;
 
@@ -32,6 +51,31 @@ standIn("JOB", (asked: Asked) => {
         { id: 4, itemId: 7, ref: "job:2", stage: 1, round: 1, kind: "opened", body: "", actorName: "agency", labels: {}, createdAt: 4 },
         { id: 5, itemId: 7, ref: "item:7", stage: 3, round: 1, kind: "ruling", body: "later", actorName: "agent-a", labels: {}, createdAt: 5 }
       ],
+      more: false
+    });
+  }
+
+  if (path === "/items/8/work-order") {
+    return answer({ itemId: 8, purpose: "Four stages", directive: "Do it in order", steps: four, state: "running", changedAt: AT });
+  }
+  if (path === "/items/8/work-order/tasks") return answer({ items: fourTasks, more: false });
+  if (path === "/items/8/reviews") {
+    return answer({
+      items: [mark(1, "opened", 1, 4, AT), mark(2, "report", 1, 4, AT + 600_000), mark(3, "pass", 1, 4, AT + 610_000), mark(4, "question", null, 4, AT + 620_000)],
+      more: false
+    });
+  }
+
+  // A job the review named without entering a moment of its own: the order knows where the work ran, not when.
+  if (path === "/items/9/work-order") {
+    return answer({ itemId: 9, purpose: "One stage", directive: "Do it", steps: [first], state: "running", changedAt: AT });
+  }
+  if (path === "/items/9/work-order/tasks") {
+    return answer({ items: [{ id: 30, itemId: 9, stage: 1, title: first, state: "done", assigneeName: null, changedAt: AT }], more: false });
+  }
+  if (path === "/items/9/reviews") {
+    return answer({
+      items: [{ id: 1, itemId: 9, ref: "job:6", stage: 1, round: 1, kind: "question", body: "where", actorName: "agency", labels: {}, createdAt: AT }],
       more: false
     });
   }
@@ -68,5 +112,26 @@ describe("an item's fixed work order", () => {
       ['todo.label.step_stage_place{"n":2,"of":3}', second, "running"],
       ['todo.label.step_stage_place{"n":3,"of":3}', third, "pending"]
     ]);
+  });
+
+  test("holds each stage of a job that ran several to its own stretch of that job's log", async () => {
+    const order = await readWorkOrder(8);
+
+    expect(order?.tasks.map((task) => task.jobId)).toEqual([4, 4, null, null]);
+    // The entry naming the job started opens the stage that reported, which closes where its own report landed;
+    // the stage under way opens where the report before it landed and closes nowhere; and a stage no job reached
+    // holds no stretch at all.
+    expect(order?.tasks.map((task) => task.logStretch)).toEqual([
+      { from: 1_800_000_000, to: 1_800_000_600 },
+      { from: 1_800_000_600, to: null },
+      null,
+      null
+    ]);
+  });
+
+  test("leaves a job whole that the review named without a moment of its own", async () => {
+    const order = await readWorkOrder(9);
+
+    expect(order?.tasks.map((task) => task.logStretch)).toEqual([{ from: null, to: null }]);
   });
 });

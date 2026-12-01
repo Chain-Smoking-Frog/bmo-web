@@ -36,9 +36,10 @@
             v-if="task && props.agent !== null"
             :key="task.id"
             :agent="props.agent"
-            :place="taskPlace"
-            :only="taskOnly"
+            :place="taskLog.place"
+            :only="taskLog.only"
             :run="taskRun"
+            :job="!taskLog.notStarted"
             :stepper="false"
           >
             <template #order>
@@ -61,6 +62,12 @@
                 <p class="text-sm font-medium text-muted">{{ $t("todo.label.skipped_at", { time: formatStamp(Math.floor(task.skip.at / 1000)) }) }}</p>
                 <p class="text-sm whitespace-pre-wrap break-words">{{ task.skip.why }}</p>
               </template>
+            </template>
+
+            <!-- A step the work has not come to has left no line of its own. Where its log would stand stands that
+                 word, rather than the worker's other work read over the step. -->
+            <template v-if="taskLog.notStarted" #log>
+              <EmptyState class="px-4 py-4 sm:px-6" :text="$t('todo.status.stage_no_log')" />
             </template>
           </WorkView>
 
@@ -109,12 +116,11 @@
 import { UDrawer, UModal } from "#components";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { formatStamp, spanClock } from "bmo-ui/app/domain/time";
-import { readBuilderResult, stepHeading, stepModelLine, taskHeading, taskModelLine, taskSeconds, taskStateIcon, taskVerbs } from "~/domain/workorder";
+import { readBuilderResult, stepHeading, stepModelLine, taskHeading, taskLogOf, taskModelLine, taskSeconds, taskStateIcon, taskVerbs } from "~/domain/workorder";
 
 import { jobRunNameOf } from "#shared/run-name";
 
 import type { TaskVerb, WorkStep } from "~/domain/workorder";
-import type { LogPlace } from "~/domain/log";
 import type { WorkOrder } from "#shared/types";
 import type { WorkOrderView } from "#shared/types";
 
@@ -148,13 +154,10 @@ const took = computed(() => (task.value === null ? null : taskSeconds(task.value
 // The task's run, named the way every screen names a run: by its job, which is what the name the task carries is
 // built from. Its log opens at the job, so every turn of it is read and not only the turn the ledger holds a row for.
 const taskRun = computed(() => (task.value === null ? "" : task.value.unit ?? (task.value.jobId === null ? "" : jobRunNameOf(task.value.jobId))));
-// A task read by its job needs no line filter beside it: the job is what its own lines carry. A task read by the
-// run name the bot gave it keeps that name as its filter, since the log it opens in holds other runs' lines too.
-const taskOnly = computed<string | null>(() => (task.value === null ? null : task.value.jobId !== null ? null : task.value.unit));
-
-const taskPlace = computed<LogPlace | null>(() =>
-  task.value === null ? null : task.value.jobId !== null ? { job: task.value.jobId } : task.value.unit === null ? null : { run: task.value.unit }
-);
+// Where this task's log stands: at its job, kept to the stretch of that job's lines the item's review says its
+// stage left; at the run the bot named, where no job reached the task; or nowhere, for a step the work has not
+// come to.
+const taskLog = computed(() => taskLogOf(task.value));
 
 const narrow = useNarrow();
 

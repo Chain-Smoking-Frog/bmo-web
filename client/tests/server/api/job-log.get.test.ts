@@ -87,6 +87,10 @@ const agency = standIn("AGENCY", (one) => {
 // The paths the agency was asked, the read of whose agent this is — which the route asks before any other — apart.
 const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => (path.split("?")[0] ?? "") !== "/supervisors");
 
+// The calls among them that are none of the console's own hunt for where the job stood at a moment: each probe of
+// that hunt asks `limit=1` and nothing beside it.
+const pageReads = (): string[] => askedPaths().filter((path) => !(path.includes("limit=1&") || path.endsWith("limit=1")));
+
 const log = await routeOf<AgentLogPage>("../../apps/web/server/api/jobs/[id]/log.get");
 
 describe("a job's own log", () => {
@@ -144,6 +148,61 @@ describe("a job's own log", () => {
   test("answers as no job for a number the agency holds none of, and refuses a number that is none", async () => {
     expect((await asked(log, { params: { id: "91" } })).status).toBe(404);
     expect((await asked(log, { params: { id: "not-a-job" } })).status).toBe(400);
+  });
+});
+
+// One stage's part of a job that ran several, held between the two moments the item's review says its turn stood
+// between (docs/web.md, 「The co-work step dialog」). The stand-in's lines are written one second apart from
+// 1_790_000_000, so line 2_021 stands at 1_790_000_020 and the stretch 1_790_000_020 to 1_790_000_024 holds five.
+describe("a job's log held to a stretch of it", () => {
+  const FROM = 1_790_000_020;
+  const TO = 1_790_000_024;
+
+  test("opens on its first line, and says no newer line waits past its last", async () => {
+    agency.asked.length = 0;
+
+    const read = await asked(log, { params: { id: "77" }, query: { limit: 50, after: 0, from: FROM, to: TO } });
+
+    expect(read.answer?.lines.map((line) => line.id)).toEqual([2_021, 2_022, 2_023, 2_024, 2_025]);
+    expect(read.answer?.hasMore).toBe(false);
+    // What the agency is asked with is a line id and never a moment, which it cannot narrow a job by. The job is
+    // read first, to hold the reader to the agent its lines stand under.
+    expect(pageReads()).toEqual(["/jobs/77", "/log-lines?jobId=77&limit=50&after=2020"]);
+  });
+
+  test("brings nothing to a reader standing on its last line, though the job has written past it", async () => {
+    const read = await asked(log, { params: { id: "77" }, query: { limit: 20, after: 2_025, from: FROM, to: TO } });
+
+    expect(read.answer?.lines).toEqual([]);
+    expect(read.answer?.hasMore).toBe(false);
+  });
+
+  test("keeps the newest page it opens on, asked with no cursor at all, within the stretch", async () => {
+    const read = await asked(log, { params: { id: "77" }, query: { limit: 10, from: 1_790_000_055, to: 1_790_000_059 } });
+
+    expect(read.answer?.lines.map((line) => line.id)).toEqual([2_056, 2_057, 2_058, 2_059, 2_060]);
+    expect(read.answer?.hasMore).toBe(false);
+  });
+
+  test("reads back no further than where it opens", async () => {
+    const read = await asked(log, { params: { id: "77" }, query: { limit: 5, before: 2_030, from: FROM, to: TO } });
+
+    expect(read.answer?.lines.map((line) => line.id)).toEqual([2_021, 2_022, 2_023, 2_024, 2_025]);
+    expect(read.answer?.hasMore).toBe(false);
+  });
+
+  test("answers nothing at all, and no page waiting, for a stretch the job has not reached", async () => {
+    const read = await asked(log, { params: { id: "77" }, query: { limit: 20, after: 0, from: 1_790_000_900 } });
+
+    expect(read.answer?.lines).toEqual([]);
+    expect(read.answer?.hasMore).toBe(false);
+  });
+
+  test("runs a stretch with no close on to the job's newest line", async () => {
+    const read = await asked(log, { params: { id: "77" }, query: { limit: 5, after: 0, from: 1_790_000_057 } });
+
+    expect(read.answer?.lines.map((line) => line.id)).toEqual([2_058, 2_059, 2_060]);
+    expect(read.answer?.hasMore).toBe(false);
   });
 });
 
