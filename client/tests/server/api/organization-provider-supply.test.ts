@@ -121,7 +121,7 @@ const headed = (provider: string, body: unknown): RouteEvent => ({ params: { uni
 
 describe("the supply tab's providers and models", () => {
   test("stand per provider: its flag as the unit holds it, the models a link above withholds named by that link, and the unit's own list", async () => {
-    const view = await supply({ params: { unit: String(UNIT) }, query: { company: "false" }, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } } as unknown as RouteEvent);
+    const view = await supply(({ params: { unit: String(UNIT) }, query: { company: "false" }, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } }) as RouteEvent);
 
     expect(view.providers).toEqual([
       {
