@@ -1741,6 +1741,9 @@ todo:
     done_nothing_to_do: 完了した項目のため、やることなし
     item_loading: 項目を読み込み中…
     item_missing: "#{id} の項目なし"
+    job_ended: 終了
+    job_running: 実行中
+    job_stopped: 停止
     list_refreshing: 一覧を更新中…
     loading: TODO を読み込み中…
     more_done_loading: 完了項目をさらに読み込み中…
@@ -1762,6 +1765,7 @@ todo:
     conversation: やり取りした会話
     coworkers: 作業段階
     instruction_as_said: 指示の原文
+    job_record: Job 記録
     notes: 追加指示
     questions: Job の質問
     run_log: 実行履歴

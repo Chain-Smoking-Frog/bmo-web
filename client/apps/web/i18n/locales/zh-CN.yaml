@@ -1741,6 +1741,9 @@ todo:
     done_nothing_to_do: 已完成的条目，无需操作
     item_loading: 正在加载条目…
     item_missing: "没有条目 #{id}"
+    job_ended: 已结束
+    job_running: 运行中
+    job_stopped: 已停止
     list_refreshing: 正在刷新列表…
     loading: 正在加载 TODO…
     more_done_loading: 正在加载更多已完成条目…
@@ -1762,6 +1765,7 @@ todo:
     conversation: 往来对话
     coworkers: 工作阶段
     instruction_as_said: 指示原文
+    job_record: Job 记录
     notes: 追加指示
     questions: Job 的问题
     run_log: 运行记录

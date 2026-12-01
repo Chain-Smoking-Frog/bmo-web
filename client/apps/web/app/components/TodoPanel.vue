@@ -386,7 +386,7 @@
 
   <!-- One row's detail, over the list rather than inside it. Every panel holds one, so what is
        typed into it lives as long as the panel does; only the panel a person is reading draws it. -->
-  <TodoItemDetail ref="detail" :shows="showsDetail" :item="readingItem" :panel="shared" @close="dismiss" @log="(item) => void openJobLog(item)" />
+  <TodoItemDetail ref="detail" :shows="showsDetail" :item="readingItem" :panel="shared" @close="dismiss" @log="(item) => void openJobLog(item)" @job-log="openItemJobLog" />
 
 </template>
 
@@ -454,6 +454,7 @@ import type {
   ItemTestbedTurn,
   QueuePauseChanged,
   RoomSummary,
+  ItemJob,
   ItemRuns,
   StatusView,
   TodoAction,
@@ -1264,6 +1265,15 @@ async function openJobLog(item: TodoItem): Promise<void> {
   } catch (error) {
     island.fail(error, t("todo.error.job_read_failed", { id: item.id }));
   }
+}
+
+// One job that carried the item the detail reads, opened at its own log whatever state the item stands in: the job
+// is what its lines carry, so nothing live need be looked up (docs/web.md, the TODO modal's job record).
+function openItemJobLog(job: ItemJob): void {
+  logAgent.value = job.agent;
+  logRun.value = { run: job.run, item: readingItem.value?.id ?? null, agent: job.agent };
+  logPlace.value = { job: job.job };
+  logOpen.value = true;
 }
 
 // Words added from the menu.

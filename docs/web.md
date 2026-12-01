@@ -7196,7 +7196,7 @@ Four bounds keep it from growing forever.
       open under the note and its title box holding the typing; the cell stands no button of its own for it. A resolved note carries
       when it was resolved and why under a line in the same cell, not in a cell of its own.
     - **진행** always stands, right after 결과, its label carrying the same badge of times sent back as the line. It
-      holds, in this order, the item's **작업 단계**, the question its job waits on, the 병합 card, what each of its
+      holds, in this order, the item's **작업 단계**, its **Job 기록**, the question its job waits on, the 병합 card, what each of its
       questions became, and every entry of the item's 보고 턴, the newest first
       (bmo-job's `docs/api.md`, 「Reviews」): the worker's 보고, the chat agent's 질의 and the worker's 답변, 반려
       with its reason, 통과 with the check it passed, 오너 보고 and 오너 결정, 수락 and 검수 시작, each headed by its
@@ -7336,7 +7336,7 @@ Four bounds keep it from growing forever.
   work order of stages whose job laid out a plan of its own — the newest plan its latest job wrote with its plan tool,
   as the work view reads it (「The work view」 under 「Agent screen」) — stands that plan's steps on the same stepper,
   each with its state, read again every few seconds while the job runs (「실행 기록」 below); a step of it opens nothing, since the plan is
-  the job's own work and its log is where it is read. Each step of an item's work order is one of the stages
+  the job's own work and that job's log is opened from **Job 기록** (below). Each step of an item's work order is one of the stages
   its orderer set, in their order, so a step is named by its place among them — **단계 1/3** — and titled by
   the step's own words; no step is named as a kind of work, since the stages are the orderer's and the
   orderer's words say what each one does. The order's progress line names the same: 단계 and how many of the
@@ -7349,6 +7349,17 @@ Four bounds keep it from growing forever.
   A step whose work its review sent back carries how many times as a chip on a row under its name, **반려 n회**: the rejection entries of
   the item's review written under that step's stage (bmo-job's `docs/api.md`, 「Reviews」), so a step handed over
   again after a later stage sent the work back to it says so.
+  A step names the job it ran in, so its log is read from the co-work step dialog whatever state the item stands in,
+  done and dropped among them: the newest job the item's review entries under that step's stage name
+  (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」), or, for the step now running before any entry
+  stands under it, the item's newest job. A step no job has reached names none and opens no log.
+- **Job 기록** stands on the 진행 tab under the 작업 단계: every job that carried the item, newest first, in every state
+  the item stands in, done and dropped among them, since a finished item's work is read here and nowhere else. Each
+  is one line: how it stands as a mark (실행 중, 끝남 or 중지됨), its run's name (`job-<번호>`), the agent that did the
+  work, when it started and how long it ran, the time standing under the name where the row is too narrow for both.
+  Pressing a line opens that job's log at the job (「Where the log comes from」), the same dialog the line's Job 로그
+  opens. An item no job has carried says 아직 실행된 Job 없음, and where the jobs cannot be read the list says 읽지 못함
+  with 새로고침.
 - **Boxes grow with their text.** On a phone no box in the modal has a ceiling, so the modal's own scroll is never caught
   by a box; on a wide screen a box stops at a ceiling and scrolls inside, and the talk's box always does, since the talk
   above it must stay in view.
@@ -7986,7 +7997,8 @@ Four bounds keep it from growing forever.
   opens it again, a dropped line aside: the 미결 reads unresolved until that line too is done (「미결 해소」 below).
   The lines raised from a note are the items whose `from-todo` label names its item, read by bmo-job's `label` filter.
 - In the head, the **실행 기록** cell stands how long the work took as a bar. What it counts is read from the agency's jobs
-  of the item on its worker (its `GET /jobs`), as the dialog opens, as a job of it starts, every few seconds while it runs,
+  of the item, asked by the item's number alone (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」), so a
+  job whose checkout no repository holds any longer counts with the rest, as the dialog opens, as a job of it starts, every few seconds while it runs,
   and once more when it ends: how many ran it, their time, and of the latest job its
   start and end as its record holds them, its tool calls and tokens as its line counts them, and, from its own lines,
   the road it answered on and the plan it laid out. The latest job is the one of the item that started last, picked

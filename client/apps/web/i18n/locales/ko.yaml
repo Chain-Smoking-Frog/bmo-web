@@ -1754,6 +1754,9 @@ todo:
     done_nothing_to_do: 완료된 항목이라 할 일 없음
     item_loading: 항목 불러오는 중…
     item_missing: "#{id}번 항목 없음"
+    job_ended: 끝남
+    job_running: 실행 중
+    job_stopped: 중지됨
     list_refreshing: 목록 갱신 중…
     loading: TODO 불러오는 중…
     more_done_loading: 완료 항목 더 불러오는 중…
@@ -1775,6 +1778,7 @@ todo:
     conversation: 오간 대화
     coworkers: 작업 단계
     instruction_as_said: 지시 원문
+    job_record: Job 기록
     notes: 추가 지시
     questions: Job의 질문
     run_log: 실행 기록

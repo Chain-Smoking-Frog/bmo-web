@@ -585,6 +585,14 @@ export async function reportsOfItem(todoId: number): Promise<Report[]> {
   return (await jobCall(job().GET("/items/{itemId}/reports", { params: { path: { itemId: todoId } } }))).items;
 }
 
+// The job a review entry examines: the agency writes its entries' reference as `job:<jobId>` (the agency's
+// `docs/job-review.md`); any other reference names no job.
+function reviewedJob(ref: string | null): number | null {
+  const named = /^job:(\d+)$/.exec(ref ?? "");
+
+  return named === null ? null : Number(named[1]);
+}
+
 /** An item's review as the dialog reads it, every entry in the order it was written, afresh. */
 export async function readTodoReviews(todoId: number): Promise<TodoReview[]> {
   const entries: TodoReview[] = [];
@@ -604,6 +612,7 @@ export async function readTodoReviews(todoId: number): Promise<TodoReview[]> {
         body: entry.body,
         actor: entry.actorName,
         check: entry.labels.check ?? null,
+        job: reviewedJob(entry.ref),
         at: Math.floor(entry.createdAt / 1000),
       });
     }

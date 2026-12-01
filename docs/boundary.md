@@ -935,6 +935,11 @@ for it, and no file or table of that unit is read meanwhile.
   a repository, so a repository's screen reads its jobs from `GET /jobs?repositoryName=` — a checkout's own name is
   no filter there, so its repository is asked for and that checkout's jobs kept — and the log of a job by its job,
   and holds no log of the repository across its jobs.
+- **An item's jobs, and the job a stage ran in.** An item's jobs are read by `GET /jobs?itemId=` alone, never
+  narrowed by a repository: a job whose checkout no repository holds any longer answers no repository, and a
+  repository filter would drop it. Which job carried a stage of an item's work order is not part of the order's
+  tasks; it is the `ref` of the item's review entries under that stage, `job:<jobId>`, which the agency writes as
+  it moves the job through its stages (the agency's `docs/job-review.md`).
 - **What a job has called and spent so far.** The agency's `GET /jobs` answers a job's usage only once its turn
   has ended, and no count of its calls. Each line of a job's run keeps the metadata its writer filed, and a line a
   model's request produced carries that request's id and its usage there, the same usage on every line of one

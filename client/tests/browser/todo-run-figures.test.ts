@@ -55,7 +55,8 @@ function job(finishedAt: number | null, tools: number, outputTokens: number): Jo
 }
 
 function runs(latest: JobLine): ItemRuns {
-  return { attempts: 1, seconds: latest.finishedAt === null ? null : latest.finishedAt - latest.startedAt, ranOn: null, plan: [], latest };
+  return { attempts: 1, seconds: latest.finishedAt === null ? null : latest.finishedAt - latest.startedAt, ranOn: null, plan: [], latest,
+    jobs: [{ job: latest.job, run: latest.run, agent: latest.agent, state: latest.finishedAt === null ? "running" : "ended", startedAt: latest.startedAt, finishedAt: latest.finishedAt }] };
 }
 
 let browser: Browser | null = null;

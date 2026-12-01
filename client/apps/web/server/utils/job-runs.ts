@@ -9,7 +9,7 @@ import { planOf } from "../../app/domain/tool-view";
 
 import type { Job as AgencyJob } from "@agency/client";
 import type { H3Event } from "h3";
-import type { ItemRuns, JobLine, JobPrompt, JobRecord, LiveRun, RanOn } from "#shared/types";
+import type { ItemJob, ItemRuns, JobLine, JobPrompt, JobRecord, LiveRun, RanOn } from "#shared/types";
 import type { RunFigures } from "./run-tally";
 
 // A worker's job and the jobs that have just run, as the agency's fixed API reads them (the agency's `docs/api.md`,
@@ -251,23 +251,38 @@ function roadOf(text: string): RanOn | null {
   }
 }
 
+// One job of an item as its line in the item's job record reads it: under way while its turn or its review goes on.
+function itemJobOf(job: AgencyJob): ItemJob {
+  return {
+    job: job.id,
+    run: jobRunName(job),
+    agent: job.agentName ?? job.workerName ?? job.roleName ?? "",
+    state: isJobUnderWay(job.state) ? "running" : job.state === "stopped" ? "stopped" : "ended",
+    startedAt: seconds(job.startedAt),
+    finishedAt: job.endedAt === null ? null : seconds(job.endedAt)
+  };
+}
+
 /**
- * The jobs of an item on its worker, read from the agency: how many ran it and for how long, and of its latest — the
- * item's own job that started last — its line, the road it answered on and the newest plan it laid out of its own
- * (docs/web.md, the TODO modal's state tab). A job's lines stand under the worker it ran on.
+ * The jobs of an item, read from the agency: how many ran it and for how long, every one of them, and of its latest —
+ * the item's own job that started last — its line, the road it answered on and the newest plan it laid out of its own
+ * (docs/web.md, the TODO modal's state tab and its job record). They are asked by the item's number alone: a job whose
+ * checkout no repository holds any longer names no repository, so narrowing by one would lose it (docs/boundary.md,
+ * 「An item's jobs, and the job a stage ran in」).
  */
-export async function itemRunsOf(worker: string | null, todoId: number): Promise<ItemRuns> {
-  // The item's own jobs, asked by its number, on its worker where it names one; each is held to the item as well.
-  const query = worker === null ? { itemId: todoId, limit: 50 } : { itemId: todoId, repositoryName: worker, limit: 50 };
+export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
+  const query = { itemId: todoId, limit: 50 };
   const jobs = (await agencyCall(agency().GET("/jobs", { params: { query } }))).items.filter((one) => one.itemId === todoId);
   const ended = jobs.filter((one) => one.endedAt !== null);
-  const latest = [...jobs].sort((one, other) => other.startedAt - one.startedAt)[0];
+  const newestFirst = [...jobs].sort((one, other) => other.startedAt - one.startedAt);
+  const latest = newestFirst[0];
   const runs: ItemRuns = {
     attempts: jobs.length,
     seconds: ended.length === 0 ? null : ended.reduce((sum, one) => sum + ((one.endedAt ?? one.startedAt) - one.startedAt) / 1000, 0),
     ranOn: null,
     plan: [],
-    latest: null
+    latest: null,
+    jobs: newestFirst.map(itemJobOf)
   };
 
   if (latest === undefined) return runs;

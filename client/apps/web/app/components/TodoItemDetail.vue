@@ -318,6 +318,8 @@
               <section v-else-if="shownLeft === 'progress'" class="flex min-w-0 flex-col gap-3" :aria-label="$t('todo.label.progress')">
                   <WorkOrderPanel part="steps" :todo-id="openedItem.id" :title="openedItem.title" :instruction="openedItem.instruction" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" :plan="itemRuns?.plan ?? []" />
 
+                  <TodoJobRecord :jobs="itemJobs" :now="now" :reading="runsReading" @open="(job: ItemJob) => emit('job-log', job)" @reread="void readRuns()" />
+
                   <!-- The question its job waits on the owner's answer to, first of what the tab reads and answered
                        here (docs/web.md, 「A job standing on a question says so where the owner looks」): the same card the
                        questions window stands, so there is one card to answer with. The chip that asks for it brings it
@@ -941,6 +943,7 @@ import type { ApprovalCell, TodoActFields } from "~/domain/todos";
 import type { SelectMenuItem } from "@nuxt/ui";
 import type { Ref } from "vue";
 import type {
+  ItemJob,
   ItemRuns,
   JobLine,
   JobQuestion,
@@ -988,6 +991,8 @@ const emit = defineEmits<{
   close: [];
   // The job log of the running item, which the panel opens.
   log: [item: TodoItem];
+  // The log of one job that carried the item, whatever state the item stands in, which the panel opens.
+  "job-log": [job: ItemJob];
 }>();
 
 const { opened, busy, board, questions, now, rooms, act, reload, fetchStray } = props.panel;
@@ -1068,6 +1073,8 @@ const openedStop = computed(() => (openedItem.value === null ? null : stopDetail
 // seconds while it runs, and once more as it ends, so the line stands the ended job's own figures and its end
 // (docs/web.md, the TODO modal's state tab).
 const itemRuns = ref<ItemRuns | null>(null);
+const runsFailed = ref(false);
+const runsReading = ref(false);
 const RUNS_READ_MS = 3000;
 
 async function readRuns(): Promise<void> {
@@ -1075,17 +1082,33 @@ async function readRuns(): Promise<void> {
 
   if (item === null) return;
 
-  try {
-    const read = await $fetch<ItemRuns>(`/api/todos/${item.id}/runs`, { query: item.worker === null ? {} : { worker: item.worker } });
+  runsReading.value = true;
 
-    if (openedItem.value?.id === item.id) itemRuns.value = read;
+  try {
+    const read = await $fetch<ItemRuns>(`/api/todos/${item.id}/runs`);
+
+    if (openedItem.value?.id === item.id) {
+      itemRuns.value = read;
+      runsFailed.value = false;
+    }
   } catch {
-    // A read that fails leaves the record as it stood.
+    // A read that fails leaves the record as it stood; the job record says so only where nothing was read yet.
+    if (openedItem.value?.id === item.id) runsFailed.value = true;
+  } finally {
+    runsReading.value = false;
   }
 }
 
+// The jobs the job record lists: undefined while the first read is out, null where nothing could be read.
+const itemJobs = computed<ItemJob[] | null | undefined>(() => {
+  if (itemRuns.value !== null) return itemRuns.value.jobs;
+
+  return runsFailed.value ? null : undefined;
+});
+
 watch(() => openedItem.value?.id ?? null, (id) => {
   itemRuns.value = null;
+  runsFailed.value = false;
   if (id !== null) void readRuns();
 }, { immediate: true });
 usePolling(() => {

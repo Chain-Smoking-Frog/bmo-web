@@ -70,6 +70,19 @@ export interface ItemRuns {
   // Its latest job, where one ran as a run of its own, as a job line reads it: the agent it ran as and the run to open
   // its log at, when it started and ended, its tool calls and its tokens.
   latest: JobLine | null;
+  // Every job that carried it, newest first, each a line whose log opens at the job.
+  jobs: ItemJob[];
+}
+
+// One job that carried an item, as its record reads it: the run it is named by, the agent its lines stand under, how it
+// stands, and when it started and ended (epoch seconds).
+export interface ItemJob {
+  job: number;
+  run: string;
+  agent: string;
+  state: "running" | "ended" | "stopped";
+  startedAt: number;
+  finishedAt: number | null;
 }
 
 export interface RanOn {
@@ -671,6 +684,8 @@ export interface TodoReview {
   body: string;
   actor: string;
   check: string | null;
+  // The job whose work the entry examines, as the agency names it in the entry's reference; null where it names none.
+  job: number | null;
   at: number;
 }
 

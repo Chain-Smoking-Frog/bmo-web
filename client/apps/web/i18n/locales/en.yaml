@@ -1737,6 +1737,9 @@ todo:
     done_nothing_to_do: "Completed item, nothing to do"
     item_loading: Loading item…
     item_missing: "No item #{id}"
+    job_ended: Ended
+    job_running: Running
+    job_stopped: Stopped
     list_refreshing: Refreshing list…
     loading: Loading TODO…
     more_done_loading: Loading more completed items…
@@ -1758,6 +1761,7 @@ todo:
     conversation: Conversation
     coworkers: Work stages
     instruction_as_said: Original instruction
+    job_record: Jobs
     notes: Added instructions
     questions: "Job's questions"
     run_log: Run history

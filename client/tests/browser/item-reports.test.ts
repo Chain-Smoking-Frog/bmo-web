@@ -44,9 +44,9 @@ const REPORTS: TodoReport[] = [
   { id: 1, kind: "progress", body: PROGRESS, actor: "worker-b", at: NOW - 1_200 }
 ];
 const REVIEWS: TodoReview[] = [
-  { id: 1, kind: "report", stage: null, round: 1, body: "First report of the work.", actor: "worker-b", check: null, at: NOW - 1_000 },
-  { id: 2, kind: "rejection", stage: null, round: 1, body: "The check was not run.", actor: "chat", check: null, at: NOW - 900 },
-  { id: 3, kind: "report", stage: null, round: 2, body: "Second report of the work.", actor: "worker-b", check: null, at: NOW - 700 }
+  { id: 1, kind: "report", stage: null, round: 1, body: "First report of the work.", actor: "worker-b", check: null, job: null, at: NOW - 1_000 },
+  { id: 2, kind: "rejection", stage: null, round: 1, body: "The check was not run.", actor: "chat", check: null, job: null, at: NOW - 900 },
+  { id: 3, kind: "report", stage: null, round: 2, body: "Second report of the work.", actor: "worker-b", check: null, job: null, at: NOW - 700 }
 ];
 
 function item(): TodoItem {
