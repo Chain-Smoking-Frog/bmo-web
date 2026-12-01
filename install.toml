@@ -91,7 +91,7 @@ default = "http://127.0.0.1:{{port.web.console}}/bmo/"
 # and never by accident.
 [[input]]
 name = "web.listen-host"
-what = "The address the console listens on: 127.0.0.1, where this machine and a reverse proxy standing on it alone reach the console; the address this machine holds on the network the proxy stands on, where the proxy stands on another host; the wildcard 0.0.0.0, which answers every address the machine holds and leaves the console's reach to the machine's firewall."
+what = "The address the console listens on: 127.0.0.1, where this machine and a reverse proxy standing on it alone reach the console; the address this machine holds on the network the proxy stands on, where the proxy stands on another host, which answers that address alone, so loopback stops answering and any unit that reaches the console at 127.0.0.1 needs the wildcard or a proxy standing on this machine; the wildcard 0.0.0.0, which answers every address the machine holds and leaves the console's reach to the machine's firewall."
 file = "install/inputs/web.listen-host"
 default = "127.0.0.1"
 

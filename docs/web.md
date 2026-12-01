@@ -11813,8 +11813,9 @@ journalctl --user -u <unit> -f
 - The app listens at the address and the port its settings name, with every path under its base path. The
   install names the loopback address, so on a fresh machine the console answers the machine itself and a
   reverse proxy standing on it alone. Where the proxy stands on another host, the install is told which
-  address that proxy reaches this machine at, and the console answers that one. An environment naming no
-  address leaves the server answering every address the machine holds.
+  address that proxy reaches this machine at, and the console answers that one — that address alone, so a
+  unit that reaches the console at the loopback address needs the wildcard, or a proxy standing on this
+  machine. An environment naming no address leaves the server answering every address the machine holds.
 - Outside, the deployment's reverse proxy hands the console's public address to that address and port. The
   proxy must not strip the path but hand the base path as is, and must flow the event stream without buffering
   so it is not broken.
