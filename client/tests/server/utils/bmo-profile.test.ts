@@ -124,6 +124,19 @@ describe("a company's default applied to a person's BMO", () => {
     expect(writes(agency).filter(([, path]) => path === "/supervisors/u12/settings")).toEqual([]);
   });
 
+  // A supervisor added under the account by a name of its own is no account's own BMO (docs/accounts.md, 「A person's
+  // BMO profile」): it keeps its call names whatever the profile says.
+  test("touches no other supervisor the account owns, only the u-named one it was given", async () => {
+    fresh();
+    supervisors = [{ ...own("Another", "Another"), name: "agent-b" }];
+    profile = standing();
+
+    await standOwnBmo(12, { profile: true });
+
+    expect(writes(agency)).toEqual([]);
+    expect(writes(receiver)).toEqual([]);
+  });
+
   test("touches no supervisor of no account", async () => {
     fresh();
     supervisors = [{ ...own("Agent A"), name: "agent-a", ownerAccount: null }];

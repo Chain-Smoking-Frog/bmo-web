@@ -87,7 +87,9 @@ async function logged(user: number, what: string, act: () => Promise<unknown>): 
  */
 export async function standOwnBmo(user: number, options: { before?: string; profile?: boolean } = {}): Promise<void> {
   const page = await agencyCall(agency().GET("/supervisors"));
-  const own = page.items.find((supervisor) => supervisorOwner(supervisor) === user);
+  // The account's own BMO is the one it was given, `u<user>`; another supervisor it owns keeps its own name and call
+  // names (docs/accounts.md, 「A person's BMO profile」).
+  const own = page.items.find((supervisor) => supervisor.name === `u${user}` && supervisorOwner(supervisor) === user);
 
   if (own === undefined) return;
 
