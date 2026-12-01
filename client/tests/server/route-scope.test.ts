@@ -175,6 +175,10 @@ describe("a console route as another user meets it", () => {
       { file: "account/personal-skills/[name].get", method: "GET", path: "/api/account/personal-skills/notes" },
       { file: "account/personal-skills/[name].put", method: "PUT", path: "/api/account/personal-skills/notes" },
       { file: "account/personal-skills/[name].delete", method: "DELETE", path: "/api/account/personal-skills/notes" },
+      { file: "account/messengers.get", method: "GET", path: "/api/account/messengers" },
+      { file: "account/messengers/keeping.get", method: "GET", path: "/api/account/messengers/keeping" },
+      { file: "account/messengers/[service].put", method: "PUT", path: "/api/account/messengers/teams" },
+      { file: "account/messengers/[service].delete", method: "DELETE", path: "/api/account/messengers/teams" },
       { file: "account/attachments.get", method: "GET", path: "/api/account/attachments" },
       { file: "account/attachments/[kind]/[name].put", method: "PUT", path: "/api/account/attachments/agent/agent-a" },
       { file: "organization/units/[unit]/apps/[app]/recall.post", method: "POST", path: "/api/organization/units/1/apps/app-a/recall" }

@@ -57,6 +57,11 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "POST", path: /^\/api\/auth\/(?:password-resets|email-verifications)\/[^/]+$/, scope: "user" },
   // One's own account's security: every signed-in login keeps their own (docs/web.md, 「Settings」, the account section's security).
   { method: "GET", path: /^\/api\/account\/security$/, scope: "user" },
+  // A person's own messenger accounts, and the rooms not added beneath them, which answer anyone but the
+  // administrator none (docs/web.md, 「Settings」, the messengers section).
+  { method: "GET", path: /^\/api\/account\/messengers(?:\/keeping)?$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/account\/messengers\/[^/]+$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/account\/messengers\/[^/]+$/, scope: "user" },
   { method: "POST", path: /^\/api\/account\/(?:email-verification|second-factor|second-factor\/confirm|second-factor\/off|recovery-codes|devices\/others)$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/account\/devices\/\d+$/, scope: "user" },
   // A person's account security read, their password and second factor reset, and whether a node asks a second factor:
