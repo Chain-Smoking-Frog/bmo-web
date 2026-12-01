@@ -17,6 +17,9 @@ import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorsView
 const globals: Record<string, unknown> = globalThis;
 
 let named = ["agent-a"];
+// The voice the receiver names for the room's named supervisors: the owner's account, or the record's in a room on the
+// record alone.
+let namedVoice = "owner-account";
 let ownerVoice: { code: string; provider: string; label: string; reason: string | null } | null = null;
 
 const agency = standIn("AGENCY", (one) =>
@@ -45,7 +48,7 @@ const receiver = standIn("RECEIVER", (one) => {
       default: "agent-a",
       voice: "agent-a",
       items: [
-        ...named.map((name) => ({ agentName: name, defaultAnswerer: name === "agent-a", named: true, byAccount: false, on: true, voice: "owner-account" })),
+        ...named.map((name) => ({ agentName: name, defaultAnswerer: name === "agent-a", named: true, byAccount: false, on: true, voice: namedVoice })),
         { agentName: "agent-d", defaultAnswerer: false, named: false, byAccount: true, on: false, voice: "own-account" }
       ],
       more: false,
@@ -107,6 +110,12 @@ describe("a room's supervisors", () => {
     ownerVoice = { code: "room-read-only", provider: "service-a", label: "Service A", reason: null };
     expect((await asked(read, { params: { chatId: "-7" } })).answer?.ownerVoice?.why).toBe("read-only");
     ownerVoice = null;
+  });
+
+  test("says a supervisor of a room on the record alone answers as itself", async () => {
+    namedVoice = "record";
+    expect((await asked(read, { params: { chatId: "-7" } })).answer?.standing[0]?.voice).toBe("record");
+    namedVoice = "owner-account";
   });
 
   test("stands every supervisor in the room with how it stands and the account it answers in, each by its label", async () => {

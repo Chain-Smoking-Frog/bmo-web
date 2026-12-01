@@ -510,7 +510,7 @@
 - the one view a room's name opens, of what the room is and what it holds → 방 정보; its tabs → 대화상대, 미디어,
   파일, 링크, 음악, 음성, 상황, 세션 정보, 채팅 서비스. Never 방 설정, 채팅방 정보, 방 서랍.
 - the account a room's supervisor answers in → 봇으로 답함 where its own bot account is in the room, 내 계정으로 답함
-  where it is not; where the person's account cannot answer the room either → 답할 수 없음, and the reason as one line
+  where it is not, 자기 이름으로 답함 in a room on the console's record alone, where no chat account carries it; where the person's account cannot answer the room either → 답할 수 없음, and the reason as one line
   naming the chat service: {service}에서 내 계정으로 보낼 수 없어서, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다, or
   {service}에서 이 방은 내 계정으로 읽기만 하는 방이라, …. A room has no mode for this: never 아바타 모드, 기록 전용 or a
   switch for it.

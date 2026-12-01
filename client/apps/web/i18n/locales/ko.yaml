@@ -690,6 +690,7 @@ room:
     answers_by_owner: 내 계정으로 답함
     answers_none: 답할 수 없음
     bot_in_room: "이 방에 봇이 있음 · 봇으로 답함"
+    answers_as_itself: 자기 이름으로 답함
     supervisor_add: 감독관 추가
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"

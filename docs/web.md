@@ -6557,9 +6557,11 @@ Four bounds keep it from growing forever.
   called in by its own account being one of the room's members (the receiver's `docs/wake.md`, 「Who reaches the
   session」), as the receiver answers them (`GET /rooms/{roomId}/answerers`).
   - **Each row says the account it answers in:** 이 방에 봇이 있음 · 봇으로 답함 where its own account is in the room,
-    named or not, and 내 계정으로 답함 where it is named and answers in the owner's own account behind its name tag. No
-    supervisor's words go out in another supervisor's account: the default answerer's own account is the chat
-    service's, and every other one whose own account is not in the room answers in the owner's.
+    named or not, 내 계정으로 답함 where it is named and answers in the owner's own account behind its name tag, and
+    자기 이름으로 답함 in a room on the console's record alone, where no chat account carries its words (the
+    receiver's `record` voice). No supervisor's words go out in another supervisor's account: the default answerer's
+    own account is the chat service's, and every other one whose own account is not in the room answers in the
+    owner's.
   - **Where the owner's account cannot answer the room,** the receiver's `ownerVoice` says why (its `docs/api.md`,
     「Rooms」): the chat service's mode for the owner's account does not stand, or the room is read in the owner's
     account alone. A named row that would answer there in the owner's account then says it cannot answer and why,

@@ -683,6 +683,7 @@ room:
     answers_by_owner: Answers as you
     answers_none: Can't answer
     bot_in_room: "Its bot is in this room · Answers as its bot"
+    answers_as_itself: Answers as itself
     supervisor_add: Add a supervisor
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"

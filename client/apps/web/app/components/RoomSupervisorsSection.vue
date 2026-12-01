@@ -108,8 +108,9 @@ const ownerVoiceText = computed(() => {
 });
 
 // The account a standing supervisor answers in: its bot where the bot is in the room, its own account, the owner's,
-// or none where the owner's cannot answer.
+// or none where the owner's cannot answer; in a room on the console's record alone, its own name.
 function voiceKey(supervisor: RoomSupervisorStanding): string {
+  if (supervisor.voice === "record") return "room.label.answers_as_itself";
   if (supervisor.byAccount) return "room.label.bot_in_room";
   if (supervisor.voice === "own-account") return "room.label.answers_by_bot";
 

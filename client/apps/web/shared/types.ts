@@ -2848,14 +2848,15 @@ export interface RoomOwnerVoice {
 
 // A supervisor standing in a room (the receiver's `docs/wake.md`, 「Who reaches the session」): its name and label,
 // whether the room names it, whether its own account is one of the room's members, whether it answers there, and
-// the account its words go out in.
+// the account its words go out in: its own, the owner's, or none in a room on the console's record alone, where its
+// words stand under its own name.
 export interface RoomSupervisorStanding {
   name: string;
   label: string;
   named: boolean;
   byAccount: boolean;
   on: boolean;
-  voice: "own-account" | "owner-account";
+  voice: "own-account" | "owner-account" | "record";
 }
 
 // A supervisor turned off or on in a room, as the receiver now holds it.

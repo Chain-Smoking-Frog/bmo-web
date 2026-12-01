@@ -46,7 +46,7 @@ export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsVi
     named: answerer.named,
     byAccount: answerer.byAccount,
     on: answerer.on,
-    voice: answerer.voice === "own-account" ? "own-account" : "owner-account"
+    voice: answerer.voice === "own-account" || answerer.voice === "record" ? answerer.voice : "owner-account"
   }));
   const standing = new Set(standingSupervisors.map((one) => one.name));
   const candidates: RoomSupervisorOption[] = [];
