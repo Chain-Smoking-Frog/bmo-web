@@ -12,7 +12,7 @@ import type { RoomAdded } from "../../../apps/web/shared/types";
 // account is the deployment's own: the owner's sender stands linked to it.
 
 const OWNER_SENDER = 900;
-const GROUP = { provider: "service-a", contactIds: [51, 52], mode: "record-only", title: "Plans" };
+const GROUP = { provider: "service-a", contactIds: [51, 52], title: "Plans" };
 
 const agency = standIn("AGENCY", (call) => {
   if (call.path === "/supervisors") {
@@ -36,7 +36,7 @@ const receiver = standIn("RECEIVER", (call) => {
   if (call.method === "GET" && call.path === "/owner") return answer({ room: -1, senderId: OWNER_SENDER });
 
   if (call.method === "POST" && call.path === "/rooms") {
-    return answer({ id: 7, title: "Plans", messageCount: 0, lastMessageAt: null, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: null, mode: "record-only" }, 201);
+    return answer({ id: 7, title: "Plans", messageCount: 0, lastMessageAt: null, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: null, added: true }, 201);
   }
 
   if (call.method === "PUT" && call.path === "/rooms/7/supervisors") {
@@ -89,7 +89,7 @@ describe("a group room's supervisor", () => {
   test("stands on no one-to-one, which names none", async () => {
     receiver.asked.length = 0;
 
-    const read = await asked(add, { body: { provider: "service-a", contactId: 51, mode: "record-only", supervisor: "agent-a" } });
+    const read = await asked(add, { body: { provider: "service-a", contactId: 51, supervisor: "agent-a" } });
 
     expect([read.status, read.message]).toEqual([400, wording("room.error.room_add_supervisor")]);
     expect(receiver.asked).toEqual([]);

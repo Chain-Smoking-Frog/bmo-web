@@ -1,23 +1,14 @@
 import { agency, agencyCall } from "./agency";
-import { receiver, receiverCall, receiverRoute } from "./receiver";
+import { chatRoadName, receiver, receiverCall } from "./receiver";
 
-import type { RoomSupervisorOption, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
+import type { RoomOwnerVoice, RoomSupervisorOption, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
 
-// The supervisors an avatar room may call (docs/web.md, the room screen's chat services): the list the room stands on
-// and the ones it may still be told to call. The candidates are the supervisors the agency registers less the agents
-// already standing in the room, which is the receiver's own test — the room's record holds their lines, answered as
-// `standingAgents` of its registration — since an agent answering there already is no choice to make. A name the room
-// carries though it stands there is left out of the candidates and kept by the row, which offers what the room holds
-// beside what it may take.
-//
-// The room's list and its mode come from the published client; only `standingAgents` is asked on the receiver's
-// address, the pack this console installs not naming it yet (docs/boundary.md, 「Gaps the console meets」). An agency
-// that does not answer is a failure the row says, not an empty choice.
-
-/** Who stands in a room, as its registration answers it: the agents whose own words its record holds. */
-interface StandingRegistration {
-  standingAgents?: unknown;
-}
+// The supervisors a room names and the ones it may still be told to call (docs/web.md, the room screen's members tab):
+// the list the room stands on, the supervisors standing in it as the receiver answers them, and the candidates, the
+// supervisors the agency registers less the ones standing there, since one answering there already is no choice to
+// make. Beside them, why a supervisor whose own account is not in the room cannot answer it in the owner's account,
+// where it cannot (the receiver's `ownerVoice`). An agency that does not answer is a failure the row says, not an
+// empty choice.
 
 /** The names an answer holds in a list, each trimmed, none empty, none twice. */
 function names(held: unknown): string[] {
@@ -33,11 +24,17 @@ function names(held: unknown): string[] {
   ];
 }
 
+/** Why the owner's account cannot answer the room, as the receiver's `ownerVoice` says it, by the chat service's name. */
+function ownerVoiceOf(blocked: { code: string; provider: string } | null | undefined): RoomOwnerVoice | null {
+  if (blocked === null || blocked === undefined) return null;
+
+  return { why: blocked.code === "room-read-only" ? "read-only" : "service-down", service: chatRoadName(blocked.provider) };
+}
+
 /** The room's list of supervisors and the candidates to choose among, for the administrator who reads it. */
-export async function roomSupervisors(roomId: number, by: string): Promise<RoomSupervisorsView> {
-  const [room, registration, supervisors, answerers] = await Promise.all([
+export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsView> {
+  const [room, supervisors, answerers] = await Promise.all([
     receiverCall(receiver().GET("/rooms/{roomId}", { params: { path: { roomId } } })),
-    receiverRoute<StandingRegistration>(`/rooms/${roomId}/registration?${new URLSearchParams({ by })}`),
     agencyCall(agency().GET("/supervisors")),
     receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))
   ]);
@@ -51,7 +48,7 @@ export async function roomSupervisors(roomId: number, by: string): Promise<RoomS
     on: answerer.on,
     voice: answerer.voice === "own-account" ? "own-account" : "owner-account"
   }));
-  const standing = new Set([...names(registration.standingAgents), ...standingSupervisors.map((one) => one.name)]);
+  const standing = new Set(standingSupervisors.map((one) => one.name));
   const candidates: RoomSupervisorOption[] = [];
 
   for (const supervisor of supervisors.items) {
@@ -62,5 +59,5 @@ export async function roomSupervisors(roomId: number, by: string): Promise<RoomS
     candidates.push({ name, label: supervisor.label?.trim() || name });
   }
 
-  return { supervisors: names(room.supervisors), candidates, standing: standingSupervisors };
+  return { supervisors: names(room.supervisors), candidates, standing: standingSupervisors, ownerVoice: ownerVoiceOf(answerers.ownerVoice) };
 }

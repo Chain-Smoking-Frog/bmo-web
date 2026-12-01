@@ -112,15 +112,15 @@ standIn("RECEIVER", (call) => {
   if (call.path === "/supervisors/agent-a/rooms") {
     return answer({ items: [{ id: 42, title: null, named: false, alone: true }, { id: -7, title: "Room", named: false, alone: true }, { id: -9, title: "Theirs", named: false, alone: true }], more: false });
   }
-  // A room added in a mode and one the owner allowed are the deployment's, no account leading either; -9 is another
+  // A room added and one the owner allowed are the deployment's, no account leading either; -9 is another
   // account's private room.
   if (/^\/rooms\/-?\d+\/leaders$/.test(call.path)) return answer({ leaders: [] });
   if (call.path === "/rooms" || call.path.startsWith("/rooms?")) {
     return answer({
       items: [
-        { id: 42, title: null, mode: "talk", listened: false, privateOf: null, sealed: false, senders: [], supervisors: [] },
-        { id: -7, title: "Room", mode: null, listened: true, privateOf: null, sealed: false, senders: [], supervisors: [] },
-        { id: -9, title: "Theirs", mode: "talk", listened: false, privateOf: OTHER, sealed: false, senders: [], supervisors: [] }
+        { id: 42, title: null, added: true, listened: false, privateOf: null, sealed: false, senders: [], supervisors: [] },
+        { id: -7, title: "Room", added: false, listened: true, privateOf: null, sealed: false, senders: [], supervisors: [] },
+        { id: -9, title: "Theirs", added: true, listened: false, privateOf: OTHER, sealed: false, senders: [], supervisors: [] }
       ],
       more: false
     });

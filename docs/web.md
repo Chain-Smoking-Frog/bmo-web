@@ -463,12 +463,12 @@ console page. No answer says which framework drew it. Strict transport is the re
   so the BMOs of the people the platform holds never crowd them. Looking up a person, and what is theirs, is 시스템 및
   조직's 사용자 tab (「사용자」).
   - **A room is the reader's own** where they read it by their account, the three below; **a room is the
-    deployment's** where it is no account's and no unit's: it was added from 추가 (it carries a mode) or the owner allowed it with
+    deployment's** where it is no account's and no unit's: it was added from 추가 (the receiver reads it `added`) or the owner allowed it with
     his allow command (it is listened), no account and no organisation unit leads it (the receiver names no leader for
     it, its `GET /rooms/{roomId}/leaders`, and no unit, where its answer names units; otherwise none of the supervisors
     the room names is filed under a unit, as the agency's supervisors say), and it is neither another account's private
     room nor sealed. A room whose leaders, or whose supervisors' units, cannot be read is taken as led. A company's room
-    led by its own account's or its unit's supervisor is that account's or that unit's, whatever mode it was added in,
+    led by its own account's or its unit's supervisor is that account's or that unit's, however it was added,
     and none of the deployment's. The
     administrator's rooms, read and listed alike, are his own and the deployment's; a member's are their own.
   - **An agent is the reader's own** where the account it is filed under is theirs: a supervisor by
@@ -531,17 +531,17 @@ console page. No answer says which framework drew it. Strict transport is the re
   said in the pack's sentence for it.
 - **A change in another account's private room or a sealed one is refused 403** to whoever reaches it but its own
   account: saying, attaching, a voice note, a sticker, a reaction, an edit, a pin of a message or of the room, a
-  delete, a forward out of it or into it, reading a line aloud, its picture, its mode and changing its members.
+  delete, a forward out of it or into it, reading a line aloud, its picture and changing its members.
 - **The room screen stands read-only in a room its reader may not change,** as it does for a reader whose rooms section
   only reads, by the room list's word of which rooms the reader may change: no box
-  to write in and no act on a message, no pin or removal in the room's menu, no picture, avatar mode or list of
+  to write in and no act on a message, no pin or removal in the room's menu, no picture or list of
   supervisors in 방 정보 (its 영구 삭제 aside, 「방 정보」),
   nobody to let in, and no such room to forward a message into. Nothing on the screen says why.
 - **Every change the console makes in a room for a person names the account it is made as,** so the receiver refuses
   a change in another account's private room or a sealed one by its own rule and the console's refusal is a second
   line before it:
   the words, files and voice notes, the reactions, edits, pins, deletes, stickers, forwards, a line read aloud, the
-  room's pin, its picture, its mode, a group's own supervisor, the room's whole list of supervisors,
+  room's pin, its picture, a group's own supervisor, the room's whole list of supervisors,
   its removal and its members. A read
   mark is the console's own row and reaches the receiver as nothing. The account whose private room it is changes it as any member does a room, its
   members alone being the receiver's to keep as they stand. A console login standing before the account model writes
@@ -1824,14 +1824,14 @@ Four groups.
   - **채팅 서비스 방 추가 adds a room** for the administrator, in a dialog of choices made in
     turn, each offered by what the chat service declares and never by its name (the receiver's `docs/api.md`,
     「Rooms」):
-    - **A chat service:** every one the receiver names that takes a mode. One that neither lists its account's rooms (`listsRooms`) nor its contacts
+    - **A chat service:** every one the receiver names, its own record left out. One that neither lists its account's rooms (`listsRooms`) nor its contacts
       (`listsContacts`) is still offered, and says in one sentence that nothing can be added from it here.
     - **A room, in one of two tabs.** 기존 방, where the service lists its rooms, holds them page by page, the
       next page read as the reader reaches the list's end inside its own scroll — skeleton rows where it will land
       while it comes, and 방 목록 끝 once a list that took more than one page has no more — each
-      with its title or number and kind; a room the receiver already holds is marked, by the mode it stands in
-      whether an addition or the room information set it (and not chosen again) and as 이미 있는 방 where it stands
-      in no mode. 새 대화, where the service lists
+      with its title or number and kind; a room the receiver already holds is marked, as 이미 추가한 방 where it was
+      added (and not chosen again) and as 이미 있는 방 where the receiver holds it otherwise. 새 대화, where the
+      service lists
       its contacts, holds every contact with a search over their names, each marked 사람 or 봇 and, where the
       account already has a one-to-one with it, marked as that room is. The contacts are the signed-in person's
       own account's: the listing and a start from it name that person's user id as the account they are for
@@ -1845,10 +1845,11 @@ Four groups.
       one-to-one where the service starts one (`startsChats`); where it starts groups (`startsGroups`), several may be
       chosen, and a group's name is then asked. A service that lists contacts but starts neither shows them and
       says that it starts no conversation. A tab the service does not offer does not stand.
-    - **A title** that may be left empty, which a group needs. The reader chooses no mode: the room is added
-      `avatar` where the service's `roomModes` offer it and the room's own modes, where the service states them,
-      hold `human-avatar`, and `record-only` otherwise. Who answers it is the supervisors standing in it, which its
-      members tab shows and sets (「대화상대」).
+    - **A title** that may be left empty, which a group needs. Nothing else is chosen: who answers the room is the
+      supervisors standing in it, each in its own bot account where that is in the room and in the owner's account
+      where it is not (the receiver's `docs/receiver.md`, 「A room's chat providers」), which its members tab shows
+      and sets (「대화상대」). A room to be kept and never answered is taken off the receiver's listen list, which
+      no screen here writes.
     - **A group's supervisor,** where several contacts are chosen and the service starts groups: 그룹 감독관, one
       of the signed-in person's own supervisors or 감독관 없음, said under the choice. The group carries only that
       supervisor, never another person's; added with none it carries none, and the default answerer answers it.
@@ -1857,8 +1858,7 @@ Four groups.
     a group's chosen supervisor is named on it as it stands, and a naming the receiver refuses leaves the group standing without one. A refusal the receiver
     answers with a code is said in the pack's sentence under the dialog: a service
     that lists no rooms or no contacts, a conversation of a kind the service does not start, a contact it does
-    not know, a start it refused, a room the service does not know, an avatar mode the service does not hold
-    active, a room already added, a service that did not answer; and a group's supervisor that is not the
+    not know, a start it refused, a room the service does not know, a room already added, a service that did not answer; and a group's supervisor that is not the
     signed-in person's own is refused before the receiver is asked. The dialog keeps no unsaved-changes guard: it
     opens, lists, adds and closes, and closing it asks nothing whatever was chosen.
   - **A room carries how many of its messages the reader has not read**, as a number at the line's end
@@ -4607,8 +4607,8 @@ Four bounds keep it from growing forever.
   server's answer, carried on each message, and never a name the screen compares: the server asks the receiver,
   once for each sender on a page, whether a message of that sender's is one an agent filed. So a row standing for a
   turn and the answer that takes its place wear one look, whichever agent answers.
-  - **An answer sent in the owner's own account wears the agent's face.** A room answered in a chat service's
-    `human-avatar` voice has the agent's words go out under the owner's account there, so the archive files them
+  - **An answer sent in the owner's own account wears the agent's face.** An agent whose own bot account is
+    not in a room answers it in the chat service's `human-avatar` voice, its words going out under the owner's account, so the archive files them
     under the owner's number and name. A send the receiver archived itself names the agent whose words they are and
     the voice it went out in (`human-avatar`, `human-reader` or the agent's own `bot-account`; the receiver's
     `docs/api.md`, 「Messages」). The row of a send in a person's account wears that agent's name — its label in the
@@ -6542,7 +6542,14 @@ Four bounds keep it from growing forever.
   called in by its own account being one of the room's members (the receiver's `docs/wake.md`, 「Who reaches the
   session」), as the receiver answers them (`GET /rooms/{roomId}/answerers`).
   - **Each row says the account it answers in:** 봇으로 답함 where its own account is in the room, 내 계정으로 답함
-    where it is named and answers in the owner's own account behind its name tag.
+    where it is named and answers in the owner's own account behind its name tag. No supervisor's words go out in
+    another supervisor's account: the default answerer's own account is the chat service's, and every other one
+    whose own account is not in the room answers in the owner's.
+  - **Where the owner's account cannot answer the room,** the receiver's `ownerVoice` says why (its `docs/api.md`,
+    「Rooms」): the chat service's mode for the owner's account does not stand, or the room is read in the owner's
+    account alone. A named row that would answer there in the owner's account then says it cannot answer and why,
+    instead of 내 계정으로 답함, and the select below offers no supervisor whose own account is not in the room: each
+    stands in it disabled, the same reason under the select. Nothing is refused for it; the reason is shown.
   - **Each row carries its switch,** on while the supervisor answers there, and turning it off has it answer
     nothing in the room while it stays, its account a member still (the receiver's
     `PUT /rooms/{roomId}/supervisors/{supervisorName}/answering`); the switch waits while it is written and stands
@@ -6551,7 +6558,8 @@ Four bounds keep it from growing forever.
     `PUT /rooms/{roomId}/supervisors`). A supervisor standing by its account has none: it leaves when its account is
     taken out of the room on its chat service, and a line under its row says so.
   - **감독관 추가 under the rows names one more,** a select of the supervisors the agency registers less the ones
-    standing in the room, each by its label with its name under it; choosing one writes the room's names with it.
+    standing in the room, any of them, each by its label with its name under it; choosing one writes the room's names
+    with it.
     In a room a chat service carries, where the owner's account can invite a supervisor's own account, the
     supervisor answers through it once invited there; otherwise it answers in the owner's own account.
   - **A line under the section says the rule:** a room's supervisors are the ones named here and the ones whose own
@@ -11573,6 +11581,7 @@ The console reads its settings from its environment: the units' addresses and to
 
 | Name | Meaning |
 |---|---|
+| `HOST` | The address the built server listens on; with none set, every address the machine holds |
 | `PORT` | The port the built server listens on |
 | `NUXT_SESSION_PASSWORD` | The key sealing the login cookie. 32 characters or more. Changing it logs everyone out |
 | `WEB_DATABASE_URL` | The server's PostgreSQL database, where the console's own tables stand (「Tables」) |
@@ -11767,9 +11776,9 @@ The console stands as the systemd user unit this repository's `deploy/` holds, `
   `env/web.toml`, which each release links to as `server/settings.local.toml` (`docs/boundary.md`, 「Settings」), and
   the console's environment as `env/web-console.env`, which each release links to as `client/apps/web/console.env`
   and the console's unit reads; the build reads it too, since the base path is fixed as the console is built, so it
-  is written as plain `KEY=value` lines, the keys `client/apps/web/.env.example` lists. The ports, the base path and
-  the public name are among them. A deployment finding either file missing is refused, and neither unit starts
-  without its own.
+  is written as plain `KEY=value` lines, the keys `client/apps/web/.env.example` lists. The listen address, the
+  ports, the base path and the public name are among them, the listen address named by the install. A deployment
+  finding either file missing is refused, and neither unit starts without its own.
 
 - **A stop waits for each process to end.** Both units end on the stop systemd sends — the server once the
   requests it holds have answered, the console once its relays are told of the restart and its close hooks have
@@ -11801,9 +11810,14 @@ journalctl --user -u <unit> -f
 
 ## Where it opens
 
-- The app listens on the port its settings name, with every path under its base path. Outside, the deployment's
-  reverse proxy hands the console's public address to this port. The proxy must not strip the path but hand the base
-  path as is, and must flow the event stream without buffering so it is not broken.
+- The app listens at the address and the port its settings name, with every path under its base path. The
+  install names the loopback address, so on a fresh machine the console answers the machine itself and a
+  reverse proxy standing on it alone. Where the proxy stands on another host, the install is told which
+  address that proxy reaches this machine at, and the console answers that one. An environment naming no
+  address leaves the server answering every address the machine holds.
+- Outside, the deployment's reverse proxy hands the console's public address to that address and port. The
+  proxy must not strip the path but hand the base path as is, and must flow the event stream without buffering
+  so it is not broken.
 - The proxy must also keep an idle connection open for a long time, for the event stream.
 
 ## The worker's run mode and messages

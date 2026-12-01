@@ -37,9 +37,9 @@ const row = (id: string) => ({
 // Two messengers that read a room's past back, and one that lists rooms but reads nothing back, each by what it
 // declares it performs.
 const listed = [
-  { key: "provider-a", label: "Provider A", can: ["text", "history"], listsRooms: true, listsContacts: false, startsChats: false, startsGroups: false, roomModes: [] },
-  { key: "provider-b", label: "Provider B", can: ["text", "photo"], listsRooms: true, listsContacts: false, startsChats: false, startsGroups: false, roomModes: [] },
-  { key: "provider-c", label: "Provider C", can: ["history", "text"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, roomModes: [] }
+  { key: "provider-a", label: "Provider A", can: ["text", "history"], listsRooms: true, listsContacts: false, startsChats: false, startsGroups: false },
+  { key: "provider-b", label: "Provider B", can: ["text", "photo"], listsRooms: true, listsContacts: false, startsChats: false, startsGroups: false },
+  { key: "provider-c", label: "Provider C", can: ["history", "text"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false }
 ];
 
 const receiver = standIn("RECEIVER", (one) => {

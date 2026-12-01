@@ -2,7 +2,9 @@
   <!-- The supervisors that answer a room, at the head of the room information's members tab for the owner in a room he
        may change (docs/web.md, the room screen's members tab): every supervisor standing in the room, named by it or called
        in by its own account being one of its members, each with the account it answers in and its switch; a named
-       one is taken out by its remove button, and the add select names one more. -->
+       one is taken out by its remove button, and the add select names one more. Where the owner's account cannot
+       answer the room, a supervisor whose own account is not in it says it cannot answer, every candidate stands
+       disabled, and one line says why. -->
   <section class="mb-4 flex min-w-0 flex-col gap-2" data-room-supervisors :aria-busy="saving">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("room.label.supervisors") }}</h3>
 
@@ -20,7 +22,7 @@
             <div class="flex min-w-0 flex-1 flex-col">
               <span class="truncate text-sm text-highlighted">{{ supervisor.label }}</span>
               <span class="text-sm text-muted" data-room-supervisor-voice>
-                {{ $t(supervisor.voice === "own-account" ? "room.label.answers_by_bot" : "room.label.answers_by_owner") }}
+                {{ $t(voiceKey(supervisor)) }}
               </span>
             </div>
             <UButton
@@ -57,6 +59,7 @@
         data-room-supervisor-add
         @update:model-value="(name: string) => void setNamed([...view!.supervisors, name])"
       />
+      <p v-if="ownerVoiceText !== ''" class="text-sm text-toned" data-room-owner-voice>{{ ownerVoiceText }}</p>
       <p class="text-sm text-toned">{{ $t("room.message.supervisors_room_rule") }}</p>
     </template>
 
@@ -68,7 +71,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorsView } from "#shared/types";
+import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
 
 interface Props {
   chatId: number;
@@ -83,8 +86,27 @@ const view = ref<RoomSupervisorsView | null>(null);
 const saving = ref(false);
 const failed = ref("");
 
-// The supervisors the room may still name, each by its label with its name under it.
-const addable = computed(() => (view.value?.candidates ?? []).map((one) => ({ label: one.label, value: one.name, description: one.name })));
+// The supervisors the room may still name, each by its label with its name under it. None of them has its own account
+// in the room, so each would answer in the owner's account, and stands disabled where that account cannot answer.
+const addable = computed(() =>
+  (view.value?.candidates ?? []).map((one) => ({ label: one.label, value: one.name, description: one.name, disabled: view.value?.ownerVoice != null }))
+);
+
+// Why the owner's account cannot answer the room, by the chat service's name; empty where it can.
+const ownerVoiceText = computed(() => {
+  const blocked = view.value?.ownerVoice;
+
+  if (blocked == null) return "";
+
+  return t(blocked.why === "read-only" ? "room.message.owner_voice_read_only" : "room.message.owner_voice_down", { service: blocked.service });
+});
+
+// The account a standing supervisor answers in: its own bot, the owner's, or none where the owner's cannot answer.
+function voiceKey(supervisor: RoomSupervisorStanding): string {
+  if (supervisor.voice === "own-account") return "room.label.answers_by_bot";
+
+  return view.value?.ownerVoice == null ? "room.label.answers_by_owner" : "room.label.answers_none";
+}
 
 async function read(): Promise<void> {
   try {

@@ -104,8 +104,7 @@
 - the supervisor that answers every room naming none → 기본 응답 감독관; the supervisor a search or browse run no
   supervisor delegated writes its brain for → 리서치 감독관; the supervisor a group room is added with, one of the
   person adding it owns or 감독관 없음 → 그룹 감독관.
-- the supervisors a room names, which answer it and, in an avatar room, are the whole of who its words may call
-  there → 부를 수 있는 감독관; the agents already answering in the room are said to be there already (이미 이 방에서
+- the supervisors a room names, which answer it → 부를 수 있는 감독관; the agents already answering in the room are said to be there already (이미 이 방에서
   답하고 있는 감독관은 여기에 고를 수 없습니다) and never offered as choices. Never 호출할 수 있는 감독관; 호출 stays the
   mention's never-word.
 - a person's own supervisor, as it is titled → `{name}의 감독관`, the person's name with 감독관, or with the name its
@@ -501,16 +500,19 @@
   관리하는 사람; a refusal for anyone else → 이 방을 관리하는 사람만 할 수 있습니다. Never 방장, 리더, 소유자.
 - the one view a room's name opens, of what the room is and what it holds → 방 정보; its tabs → 대화상대, 미디어,
   파일, 링크, 음악, 음성, 상황, 세션 정보, 채팅 서비스. Never 방 설정, 채팅방 정보, 방 서랍.
-- a room in the mode where its supervisors answer as the person's own account → 아바타 모드, its line on → 이 방에서
-  감독관이 내 계정으로 대신 답합니다, off → 기록만 하고 답하지 않습니다; where the mode cannot apply nothing of it is shown.
-  Never 모드가 없습니다 or any line explaining its absence, and never the on-line naming one supervisor, which is one
-  person's supervisor rather than every room's.
+- the account a room's supervisor answers in → 봇으로 답함 where its own bot account is in the room, 내 계정으로 답함
+  where it is not; where the person's account cannot answer the room either → 답할 수 없음, and the reason as one line
+  naming the chat service: {service}에서 내 계정으로 보낼 수 없어서, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다, or
+  {service}에서 이 방은 내 계정으로 읽기만 하는 방이라, …. A room has no mode for this: never 아바타 모드, 기록 전용 or a
+  switch for it.
 - who may call their own supervisor into a room is no setting: every member may, so no screen names a 호출 권한 or 호출
-  허용. Letting a member in that fails to give that right → 이 방에서 자기 감독관을 부를 수 있게 하지 못했습니다. A room
-  standing in 아바타 모드 names the supervisors its own words may call (부를 수 있는 감독관 above): that is the room's
-  choice of agents, never a person's right, and it is never worded as 권한.
+  허용. Letting a member in that fails to give that right → 이 방에서 자기 감독관을 부를 수 있게 하지 못했습니다. The
+  supervisors a room names (부를 수 있는 감독관 above) are the room's choice of agents, never a person's right, and they
+  are never worded as 권한.
 - a room's chat service, fixed as the room is added → 채팅 서비스는 방을 추가할 때 정해지고, 그 뒤로는 바꿀 수
   없습니다. Never a switch or 켜기/끄기 for a chat service in 방 정보.
+- a chat service's room already held, in the list a room is added from → 이미 추가한 방 where it was added, 이미 있는
+  방 where the console holds it otherwise.
 - a chat road a room is on, as 채팅 서비스 and the console name it → the receiver's own record 대화 기록, each chat
   service by its exact official name in that language (Telegram, 카카오톡, Microsoft Teams, Discord), never a nickname
   such as 팀즈, and one the pack has no name for →

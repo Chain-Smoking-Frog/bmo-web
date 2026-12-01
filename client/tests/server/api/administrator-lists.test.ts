@@ -7,19 +7,18 @@ import { answer, standIn } from "../../support/units";
 import type { ListedRoom } from "../../../apps/web/shared/types";
 
 // The administrator reads his own rooms and the deployment's and no other (docs/web.md, 「Access」): his room list
-// holds his own rooms and the deployment's — added in a mode or allowed by the owner, and led by no account — and never
-// another account's private room, a room only another account reads, a room an account leads whatever mode it was
+// holds his own rooms and the deployment's — added or allowed by the owner, and led by no account — and never
+// another account's private room, a room only another account reads, a room an account leads however it was
 // added in, or a sealed one, each of which answers him by its address as if it did not stand. A member's list is the rooms they read, as before. A room message rings only the devices of an account whose list
 // holds the room.
 
 const ADMIN = 1;
 const MEMBER = 2;
 
-// The administrator's own console room; a room added in a mode and one the owner allowed, the deployment's; the
-// member's private room with their BMO and a room they opened; a sealed room added in a mode; a group room added in a
-// mode that the member's BMO leads, and one added in a mode whose leaders the receiver cannot answer.
+// The administrator's own console room; a room added and one the owner allowed, the deployment's; the
+// member's private room with their BMO and a room they opened; a sealed room added; a group room added that the member's BMO leads, and one added whose leaders the receiver cannot answer.
 const OWN = -11;
-const IN_MODE = -12;
+const ADDED_ROOM = -12;
 const ALLOWED = -13;
 const MEMBER_PRIVATE = -21;
 const MEMBER_ROOM = -22;
@@ -28,14 +27,14 @@ const LED = -24;
 const LEADERS_UNREAD = -25;
 
 const ROOMS = [
-  { id: OWN, mode: null, listened: false, supervisors: ["agent-a"], privateOf: null, sealed: false },
-  { id: IN_MODE, mode: "talk", listened: false, supervisors: [], privateOf: null, sealed: false },
-  { id: ALLOWED, mode: null, listened: true, supervisors: [], privateOf: null, sealed: false },
-  { id: MEMBER_PRIVATE, mode: "talk", listened: false, supervisors: ["u2"], privateOf: MEMBER, sealed: false },
-  { id: MEMBER_ROOM, mode: null, listened: false, supervisors: ["u2"], privateOf: null, sealed: false },
-  { id: SEALED, mode: "talk", listened: false, supervisors: [], privateOf: null, sealed: true },
-  { id: LED, mode: "talk", listened: true, supervisors: ["u2"], privateOf: null, sealed: false },
-  { id: LEADERS_UNREAD, mode: "talk", listened: false, supervisors: [], privateOf: null, sealed: false }
+  { id: OWN, added: false, listened: false, supervisors: ["agent-a"], privateOf: null, sealed: false },
+  { id: ADDED_ROOM, added: true, listened: false, supervisors: [], privateOf: null, sealed: false },
+  { id: ALLOWED, added: false, listened: true, supervisors: [], privateOf: null, sealed: false },
+  { id: MEMBER_PRIVATE, added: true, listened: false, supervisors: ["u2"], privateOf: MEMBER, sealed: false },
+  { id: MEMBER_ROOM, added: false, listened: false, supervisors: ["u2"], privateOf: null, sealed: false },
+  { id: SEALED, added: true, listened: false, supervisors: [], privateOf: null, sealed: true },
+  { id: LED, added: true, listened: true, supervisors: ["u2"], privateOf: null, sealed: false },
+  { id: LEADERS_UNREAD, added: true, listened: false, supervisors: [], privateOf: null, sealed: false }
 ].map((room) => ({ ...room, title: `room ${room.id}`, ownerRoom: false, pinned: false, senders: [], messageCount: 1, lastMessageAt: 1_700_000_000_000 }));
 
 const MEMBERSHIPS: Record<number, number[]> = { [ADMIN]: [OWN], [MEMBER]: [MEMBER_PRIVATE, MEMBER_ROOM] };
@@ -103,7 +102,7 @@ describe("the administrator's room list", () => {
   test("holds his own rooms and the deployment's, and no room of another account's nor a sealed one", async () => {
     session = AS_ADMIN;
 
-    expect(await listed()).toEqual([OWN, IN_MODE, ALLOWED]);
+    expect(await listed()).toEqual([OWN, ADDED_ROOM, ALLOWED]);
   });
 
   test("is all he reads: every room left out of it answers him by its address as if it did not stand", async () => {
@@ -135,13 +134,13 @@ describe("a room message rings", () => {
     const heard = async (room: number) => [await hearers.hears(`account-${ADMIN}`, room), await hearers.hears(`account-${MEMBER}`, room)];
 
     expect(await heard(OWN)).toEqual([true, false]);
-    expect(await heard(IN_MODE)).toEqual([true, false]);
+    expect(await heard(ADDED_ROOM)).toEqual([true, false]);
     expect(await heard(MEMBER_PRIVATE)).toEqual([false, true]);
     expect(await heard(MEMBER_ROOM)).toEqual([false, true]);
   });
 
   test("a console login the account service does not name as the administrator", async () => {
-    expect(await hearers.hears("console-login", IN_MODE)).toBe(true);
+    expect(await hearers.hears("console-login", ADDED_ROOM)).toBe(true);
     expect(await hearers.hears("console-login", MEMBER_ROOM)).toBe(false);
   });
 });

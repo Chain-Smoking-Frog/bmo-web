@@ -9,14 +9,15 @@ import { answer, standIn } from "../../support/units";
 import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorsView } from "../../../apps/web/shared/types";
 
 // A room's supervisors: read off the room as the receiver holds it, with the ones it may still be told to call —
-// every supervisor the agency registers less the agents already standing in the room — and written whole as the
+// every supervisor the agency registers less the agents already standing in the room — with why one whose own account
+// is not in the room cannot answer it in the owner's account, where it cannot, and written whole as the
 // administrator's account, the receiver's own name order answered back; an empty list is the setting left unset, and
 // a name the agency does not register is said by the pack's sentence for the receiver's code.
 
 const globals: Record<string, unknown> = globalThis;
 
 let named = ["agent-a"];
-let standing = ["agent-a", "agent-c"];
+let ownerVoice: { code: string; provider: string; label: string; reason: string | null } | null = null;
 
 const agency = standIn("AGENCY", (one) =>
   one.path === "/supervisors"
@@ -38,10 +39,6 @@ const receiver = standIn("RECEIVER", (one) => {
   // No room here is anyone's private room; a private room's refusal stands in room-private.test.ts.
   if (/^\/rooms\/-?\d+$/.test(path)) return answer({ id: Number(path.split("/")[2]), title: null, privateOf: null, supervisors: named });
 
-  if (path === "/rooms/-7/registration") {
-    return answer({ room: -7, mode: "avatar", providers: ["service-a"], chosen: true, answerers: {}, standingAgents: standing, readOnly: false, readOnlyBy: [] });
-  }
-
   // The supervisors standing in the room: the one it names, in the owner's account, and one by its own account, off.
   if (path === "/rooms/-7/answerers") {
     return answer({
@@ -51,7 +48,8 @@ const receiver = standIn("RECEIVER", (one) => {
         ...named.map((name) => ({ agentName: name, defaultAnswerer: name === "agent-a", named: true, byAccount: false, on: true, voice: "owner-account" })),
         { agentName: "agent-d", defaultAnswerer: false, named: false, byAccount: true, on: false, voice: "own-account" }
       ],
-      more: false
+      more: false,
+      ownerVoice
     });
   }
 
@@ -85,13 +83,30 @@ describe("a room's supervisors", () => {
 
   test("offers every registered supervisor less the agents standing in the room, each by its label", async () => {
     named = ["agent-a"];
-    standing = ["agent-a", "agent-c"];
     agency.asked.length = 0;
 
-    // agent-c stands in the room and is named by nobody, and agent-d stands by its own account, so neither is
-    // offered; agent-b carries no label and is offered by its name.
-    expect((await asked(read, { params: { chatId: "-7" } })).answer?.candidates).toEqual([{ name: "agent-b", label: "agent-b" }]);
+    // agent-a is named and agent-d stands by its own account, so neither is offered; agent-b carries no label and is
+    // offered by its name.
+    expect((await asked(read, { params: { chatId: "-7" } })).answer?.candidates).toEqual([
+      { name: "agent-b", label: "agent-b" },
+      { name: "agent-c", label: "Agent C" }
+    ]);
     expect(agency.asked.map((one) => one.path)).toEqual(["/supervisors"]);
+  });
+
+  test("says why the owner's account cannot answer the room, by the chat service's name, and nothing where it can", async () => {
+    ownerVoice = null;
+    expect((await asked(read, { params: { chatId: "-7" } })).answer?.ownerVoice).toBeNull();
+
+    ownerVoice = { code: "owner-voice-inactive", provider: "service-a", label: "Service A", reason: "not signed in" };
+    expect((await asked(read, { params: { chatId: "-7" } })).answer?.ownerVoice).toEqual({
+      why: "service-down",
+      service: wording("room.label.road_other", { key: "service-a" })
+    });
+
+    ownerVoice = { code: "room-read-only", provider: "service-a", label: "Service A", reason: null };
+    expect((await asked(read, { params: { chatId: "-7" } })).answer?.ownerVoice?.why).toBe("read-only");
+    ownerVoice = null;
   });
 
   test("stands every supervisor in the room with how it stands and the account it answers in, each by its label", async () => {

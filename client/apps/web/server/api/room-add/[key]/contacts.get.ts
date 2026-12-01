@@ -31,5 +31,5 @@ export default defineEventHandler(async (event): Promise<RoomAddContactPage> => 
     })
   );
 
-  return { items: page.items.map((contact) => ({ id: contact.id, name: contact.name, kind: contact.kind, roomId: contact.roomId ?? null, held: contact.held, mode: contact.mode ?? null })), more: page.more };
+  return { items: page.items.map((contact) => ({ id: contact.id, name: contact.name, kind: contact.kind, roomId: contact.roomId ?? null, held: contact.held, added: contact.added })), more: page.more };
 });

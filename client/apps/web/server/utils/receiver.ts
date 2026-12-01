@@ -8,7 +8,7 @@ import { exactJson, exactJsonText } from "./exact-json";
 import { unitAt, unitFetch } from "./units";
 import { answered } from "./unit-answer";
 
-import type { ExactMessageId, FileLimit, RoomHolding, RoomMode, RoomProvidersView } from "#shared/types";
+import type { ExactMessageId, FileLimit, RoomHolding, RoomProvidersView } from "#shared/types";
 import type { components, paths } from "@bmo/receiver-client/schema";
 import type { WithExactIds } from "./exact-json";
 import type { UnitAnswerCall } from "./unit-answer";
@@ -125,16 +125,11 @@ export const RECEIVER_CODES: Readonly<Record<string, string>> = {
   // Adding a room from a chat service's account.
   "rooms-unlisted": "room.error.room_add_unlisted",
   "room-unknown": "room.error.room_add_unknown",
-  "avatar-unsupported": "room.error.room_add_avatar",
   "room-added": "room.error.room_add_added",
   "contacts-unlisted": "room.error.room_add_contacts_unlisted",
   "chats-unstarted": "room.error.room_add_unstarted",
   "contact-unknown": "room.error.room_add_contact_unknown",
   "start-refused": "room.error.room_add_start_refused",
-  // A room's mode, set by the administrator.
-  "no-chat-service": "room.error.mode_no_chat_service",
-  "avatar-unoffered": "room.error.room_add_avatar",
-  "room-takes-no-avatar": "room.error.mode_takes_no_avatar",
   // A signed-in person's act on a message.
   "no-caller": "room.error.no_caller",
   "message-unknown": "room.error.message_unknown",
@@ -303,27 +298,9 @@ export async function roomFileLimit(roomId: number): Promise<FileLimit | null> {
   return { bytes: limit.bytes, by: chatRoadName(limit.provider) };
 }
 
-/** The mode a registration answer names, null where it names none the console knows. */
-export function modeOf(registration: unknown): RoomMode | null {
-  const mode: unknown = typeof registration === "object" && registration !== null ? Reflect.get(registration, "mode") : null;
-
-  return mode === "avatar" || mode === "record-only" ? mode : null;
-}
-
-/** A room's chat providers as its dialog reads them: the ones the room is on, each by its name in the pack, and
- * whether one of them offers the avatar mode. */
+/** A room's chat providers as its dialog reads them: the ones the room is on, each by its name in the pack. */
 export async function roomProviders(roomId: number): Promise<RoomProvidersView> {
-  const asking = receiver();
-  const [listed, room] = await Promise.all([
-    receiverCall(asking.GET("/providers")),
-    receiverCall(asking.GET("/rooms/{roomId}/providers", { params: { path: { roomId } } }))
-  ]);
-  const roads = room.providers;
+  const room = await receiverCall(receiver().GET("/rooms/{roomId}/providers", { params: { path: { roomId } } }));
 
-  const offersAvatar = new Set(listed.items.filter((provider) => provider.roomModes.includes("avatar")).map((provider) => provider.key));
-
-  return {
-    on: roads.map((key) => ({ key, label: chatRoadName(key) })),
-    avatarOffered: roads.some((key) => offersAvatar.has(key))
-  };
+  return { on: room.providers.map((key) => ({ key, label: chatRoadName(key) })) };
 }

@@ -86,6 +86,15 @@ what = "The console's public address as a browser opens it, its scheme, host and
 file = "install/inputs/web.public-address"
 default = "http://127.0.0.1:{{port.web.console}}/bmo/"
 
+# The address the console listens on, which is not the public address above: a machine whose reverse proxy stands on
+# another host names the address that proxy reaches it at, so the console is reached across the network on purpose
+# and never by accident.
+[[input]]
+name = "web.listen-host"
+what = "The address the console listens on: 127.0.0.1, where this machine and a reverse proxy standing on it alone reach the console; the address this machine holds on the network the proxy stands on, where the proxy stands on another host; the wildcard 0.0.0.0, which answers every address the machine holds and leaves the console's reach to the machine's firewall."
+file = "install/inputs/web.listen-host"
+default = "127.0.0.1"
+
 # Where the other units reach the server.
 [[value]]
 name = "web.address"
@@ -135,6 +144,7 @@ dir = "{{data_root}}/env"
 [[settings]]
 file = "env/web-console.env"
 text = '''
+HOST={{input.web.listen-host}}
 PORT={{port.web.console}}
 BMO_WEB_BASE_URL=/bmo/
 NUXT_SESSION_PASSWORD={{token.web.session}}
@@ -153,6 +163,14 @@ BMO_WEB_SERVER_DIR={{prefix}}/bmo-web/deploy/server
 DEPLOY_ROOTS={{prefix}}/bmo-cli:{{prefix}}/bmo-pocket:{{prefix}}/bmo-testbed:{{prefix}}/bmo-web:{{prefix}}/bmo-job:{{prefix}}/bmo-brain:{{prefix}}/bmo-cache-warmer:{{prefix}}/bmo-agency:{{prefix}}/bmo-receiver:{{prefix}}/bmo-gate:{{prefix}}/bmo-explorer:{{prefix}}/bmo-telegram:{{prefix}}/bmo-discord:{{prefix}}/bmo-artifact:{{prefix}}/bmo-note:{{prefix}}/bmo-calendar:{{prefix}}/bmo-drive:{{prefix}}/bmo-mail:{{prefix}}/bmo-remote:{{prefix}}/bmo-review:{{prefix}}/bmo-research:{{prefix}}/bmo-node:{{prefix}}/bmo-arbiter:{{prefix}}/bmo-voice:{{prefix}}/bmo-eye:{{prefix}}/bmo-face:{{prefix}}/bmo-voc:{{prefix}}/bmo-cache-siren:{{prefix}}/bmo-theater:{{prefix}}/jake-hub
 DEPLOY_ROOTS_UNDER={{prefix}}
 '''
+
+# The same key as a line, so that an install whose console environment already stands is brought into line with a
+# fresh one: a settings file that stands is never rewritten, while a line is added where its file holds no line of
+# that key. A machine that already names its own listen address keeps what it names.
+[[line]]
+file = "env/web-console.env"
+key = "HOST"
+value = "{{input.web.listen-host}}"
 
 # The server's address and token for the units that ask the account service and read them from this file, the
 # agency among them.
@@ -244,9 +262,18 @@ done = '''grep -q '^BMO_MCP_HOST_SOCKET=' "$BMO_DATA_DIR/env/web-console.env"'''
 
 [[verify]]
 id = "console-answers"
-what = "the console answers at its own port under its base path"
+what = "the console answers at the address and port its environment names, under its base path"
 run = '''
 set -eu
-port="$(sed -n 's/^PORT=//p' "$BMO_DATA_DIR/env/web-console.env" | tail -n 1)"
-curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/bmo/" | grep -qE '^(2|3)[0-9][0-9]$'
+env="$BMO_DATA_DIR/env/web-console.env"
+field() { sed -n "s/^$1=//p" "$env" | tail -n 1; }
+# An environment naming no listen address leaves the console answering every address the machine holds,
+# loopback among them, so loopback is what is asked. An address holding a colon is bracketed, as an IPv6
+# address in a URL is written.
+host="$(field HOST)"
+host="${host:-127.0.0.1}"
+case "$host" in
+  *:*) host="[$host]" ;;
+esac
+curl -s -o /dev/null -w '%{http_code}' "http://$host:$(field PORT)/bmo/" | grep -qE '^(2|3)[0-9][0-9]$'
 '''

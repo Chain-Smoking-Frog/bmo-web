@@ -4,7 +4,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
-// A room added from a chat service (the receiver's docs/api.md, 「Rooms」): the services that take a mode with what
+// A room added from a chat service (the receiver's docs/api.md, 「Rooms」): every chat service with what
 // each lists and starts, a page of one service's rooms with the ones the receiver holds, a page of its contacts,
 // and the add itself, from a room or from a conversation started, each refusal said in the pack's sentence for
 // its code. The administrator the routes stand in is the owner, whose account is the deployment's own: the owner's sender
@@ -22,9 +22,9 @@ const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/providers") {
     return answer({
       items: [
-        { key: "service-a", label: "Service A", listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false, roomModes: ["record-only", "avatar"] },
-        { key: "service-b", label: "Service B", listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, roomModes: ["avatar", "record-only"] },
-        { key: "record", label: "Record", listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, roomModes: [] }
+        { key: "service-a", label: "Service A", listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false },
+        { key: "service-b", label: "Service B", listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false },
+        { key: "record", label: "Record", listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false }
       ],
       more: false
     });
@@ -33,9 +33,9 @@ const receiver = standIn("RECEIVER", (call) => {
   if (call.path.startsWith("/providers/service-a/rooms")) {
     return answer({
       items: [
-        { id: 7, title: "room-a", kind: "group", privateTo: null, held: false, mode: null },
-        { id: 8, title: null, kind: "owner", privateTo: 3, held: true, mode: "avatar", modes: ["human-reader"] },
-        { id: 9, title: "room-c", kind: "group", privateTo: null, held: true, mode: null }
+        { id: 7, title: "room-a", kind: "group", privateTo: null, held: false, added: false },
+        { id: 8, title: null, kind: "owner", privateTo: 3, held: true, added: true },
+        { id: 9, title: "room-c", kind: "group", privateTo: null, held: true, added: false }
       ],
       more: true
     });
@@ -44,8 +44,8 @@ const receiver = standIn("RECEIVER", (call) => {
   if (call.path.startsWith("/providers/service-a/contacts")) {
     return answer({
       items: [
-        { id: 51, name: "Contact One", kind: "person", roomId: 9, held: true, mode: null },
-        { id: 52, name: "Helper", kind: "bot", roomId: null, held: false, mode: null }
+        { id: 51, name: "Contact One", kind: "person", roomId: 9, held: true, added: false },
+        { id: 52, name: "Helper", kind: "bot", roomId: null, held: false, added: false }
       ],
       more: false
     });
@@ -62,7 +62,7 @@ const receiver = standIn("RECEIVER", (call) => {
 
     const id = typeof call.body?.contactId === "number" ? call.body.contactId : 7;
 
-    return answer({ id, title: id === 7 ? "room-a" : "Contact", messageCount: 0, lastMessageAt: null, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: null, mode: "record-only" }, 201);
+    return answer({ id, title: id === 7 ? "room-a" : "Contact", messageCount: 0, lastMessageAt: null, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: null, added: true }, 201);
   }
 
   return answer({ code: "not-found", error: "no route" }, 404);
@@ -74,10 +74,10 @@ const contacts = await routeOf<unknown>("../../apps/web/server/api/room-add/[key
 const add = await routeOf<unknown>("../../apps/web/server/api/rooms.post");
 
 describe("adding a room", () => {
-  test("offers every service that takes a mode, by its name in the pack, with what it lists and starts, the record left out", async () => {
+  test("offers every chat service, by its name in the pack, with what it lists and starts, the record left out", async () => {
     expect((await asked(services, {})).answer).toEqual([
-      { key: "service-a", label: wording("room.label.road_other", { key: "service-a" }), modes: ["record-only", "avatar"], listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false },
-      { key: "service-b", label: wording("room.label.road_other", { key: "service-b" }), modes: ["avatar", "record-only"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false }
+      { key: "service-a", label: wording("room.label.road_other", { key: "service-a" }), listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false },
+      { key: "service-b", label: wording("room.label.road_other", { key: "service-b" }), listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false }
     ]);
   });
 
@@ -86,9 +86,9 @@ describe("adding a room", () => {
 
     expect(read.answer).toEqual({
       items: [
-        { id: 7, title: "room-a", kind: "group", held: false, mode: null, modes: null },
-        { id: 8, title: null, kind: "owner", held: true, mode: "avatar", modes: ["human-reader"] },
-        { id: 9, title: "room-c", kind: "group", held: true, mode: null, modes: null }
+        { id: 7, title: "room-a", kind: "group", held: false, added: false },
+        { id: 8, title: null, kind: "owner", held: true, added: true },
+        { id: 9, title: "room-c", kind: "group", held: true, added: false }
       ],
       more: true
     });
@@ -100,8 +100,8 @@ describe("adding a room", () => {
 
     expect(read.answer).toEqual({
       items: [
-        { id: 51, name: "Contact One", kind: "person", roomId: 9, held: true, mode: null },
-        { id: 52, name: "Helper", kind: "bot", roomId: null, held: false, mode: null }
+        { id: 51, name: "Contact One", kind: "person", roomId: 9, held: true, added: false },
+        { id: 52, name: "Helper", kind: "bot", roomId: null, held: false, added: false }
       ],
       more: false
     });
@@ -116,26 +116,26 @@ describe("adding a room", () => {
     expect(read.message).toBe(wording("room.error.room_add_contacts_unlisted"));
   });
 
-  test("adds a room with its mode and an empty title left out, and answers the room's number", async () => {
-    const read = await asked(add, { body: { provider: "service-a", roomId: 7, mode: "record-only", title: "  " } });
+  test("adds a room with an empty title left out, and answers the room's number", async () => {
+    const read = await asked(add, { body: { provider: "service-a", roomId: 7, title: "  " } });
 
     expect(read.answer).toEqual({ chatId: 7, title: "room-a" });
-    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, mode: "record-only", title: null });
+    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, title: null });
   });
 
   test("starts a one-to-one with a contact in the deployment's own account for the owner and answers the room it came to", async () => {
-    const read = await asked(add, { body: { provider: "service-a", contactId: 52, mode: "record-only", title: "" } });
+    const read = await asked(add, { body: { provider: "service-a", contactId: 52, title: "" } });
 
     expect(read.answer).toEqual({ chatId: 52, title: "Contact" });
-    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52, mode: "record-only" });
+    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52 });
   });
 
   test("hands a group's contacts and name on, and says a kind of start the service does not make", async () => {
-    const read = await asked(add, { body: { provider: "service-a", contactIds: [51, 52], mode: "record-only", title: " Plans " } });
+    const read = await asked(add, { body: { provider: "service-a", contactIds: [51, 52], title: " Plans " } });
 
     expect(read.status).toBe(409);
     expect(read.message).toBe(wording("room.error.room_add_unstarted"));
-    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactIds: [51, 52], mode: "record-only", title: "Plans" });
+    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactIds: [51, 52], title: "Plans" });
   });
 
   test("names no account for a person the model gives no user, so the service answers its own", async () => {
@@ -148,8 +148,8 @@ describe("adding a room", () => {
       await asked(contacts, { params: { key: "service-a" }, query: { limit: "200" } });
       expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/contacts?limit=200");
 
-      await asked(add, { body: { provider: "service-a", contactId: 52, mode: "record-only" } });
-      expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52, mode: "record-only" });
+      await asked(add, { body: { provider: "service-a", contactId: 52 } });
+      expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52 });
     } finally {
       globals.requireAdministrator = administrator;
     }
@@ -168,8 +168,8 @@ describe("adding a room", () => {
       await asked(contacts, { params: { key: "service-a" }, query: { limit: "200" } });
       expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/contacts?limit=200&accountId=6");
 
-      await asked(add, { body: { provider: "service-a", contactId: 52, mode: "record-only" } });
-      expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52, mode: "record-only", accountId: 6 });
+      await asked(add, { body: { provider: "service-a", contactId: 52 } });
+      expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52, accountId: 6 });
     } finally {
       globals.requireAdministrator = administrator;
       globals.signedInUser = signed;
@@ -177,8 +177,8 @@ describe("adding a room", () => {
   });
 
   test("says a room already added and a contact the service does not know in the pack's sentences", async () => {
-    const added = await asked(add, { body: { provider: "service-a", roomId: 8, mode: "avatar" } });
-    const unknown = await asked(add, { body: { provider: "service-a", contactId: 99, mode: "record-only" } });
+    const added = await asked(add, { body: { provider: "service-a", roomId: 8 } });
+    const unknown = await asked(add, { body: { provider: "service-a", contactId: 99 } });
 
     expect([added.status, added.message]).toEqual([409, wording("room.error.room_add_added")]);
     expect([unknown.status, unknown.message]).toEqual([409, wording("room.error.room_add_contact_unknown")]);
@@ -188,12 +188,12 @@ describe("adding a room", () => {
     const before = receiver.asked.length;
 
     for (const body of [
-      { provider: "service-a", roomId: 7, mode: "loud" },
-      { provider: "service-a", mode: "record-only" },
-      { provider: "service-a", roomId: 7, contactId: 52, mode: "record-only" },
-      { provider: "service-a", contactIds: [51], mode: "record-only", title: "  " },
-      { provider: "service-a", contactIds: [], mode: "record-only", title: "Plans" },
-      { provider: "service-a", contactIds: ["51"], mode: "record-only", title: "Plans" }
+      { provider: 7, roomId: 7 },
+      { provider: "service-a" },
+      { provider: "service-a", roomId: 7, contactId: 52 },
+      { provider: "service-a", contactIds: [51], title: "  " },
+      { provider: "service-a", contactIds: [], title: "Plans" },
+      { provider: "service-a", contactIds: ["51"], title: "Plans" }
     ]) {
       expect((await asked(add, { body })).status).toBe(400);
     }

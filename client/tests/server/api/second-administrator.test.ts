@@ -31,7 +31,7 @@ const HIGH = "3973025898369060353";
 
 const PRIVATE_OF: Record<number, number> = { [OWNER_CHAT]: BOSS, [PRIVATE]: MEMBER };
 const privacy = (room: number) => ({ privateOf: PRIVATE_OF[room] ?? null, sealed: false });
-const marks = (room: number) => ({ mode: null, listened: room === GROUP });
+const marks = (room: number) => ({ added: false, listened: room === GROUP });
 
 // Whom the account service names a platform administrator: the move's administrator and one the account command made.
 const administrators = new Set([BOSS, SECOND]);

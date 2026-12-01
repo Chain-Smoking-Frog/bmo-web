@@ -609,10 +609,8 @@ room:
     removal_infrastructure: 这是配置中写明的运维房间，无法删除。
     removal_not_administrator: 仅管理员可以删除房间登记。
     removal_owners_chat: 这是管理员自己的私人聊天，无法删除。
-    mode_no_chat_service: 此房间未连接任何聊天服务，无法开启代答模式。
     supervisors_read_failed: 无法加载房间主管。
     supervisors_save_failed: 无法更改房间主管。
-    mode_takes_no_avatar: 此房间的聊天服务不接收回复，无法开启代答模式。
     removal_read_failed: 无法加载要删除的记录。
     removal_seeded_room: 这是主管配置指定的房间，无法删除。
     reply_missing: 记录中没有要回复的消息。
@@ -633,7 +631,6 @@ room:
     room_add_refused: 要添加的房间无效。
     room_add_unlisted: 此聊天服务不提供房间列表。
     room_add_unknown: 聊天服务不认识此房间。
-    room_add_avatar: 此聊天服务不支持代答模式。
     room_add_added: 此房间已添加。
     room_add_failed: 无法添加房间。
     room_add_rooms_failed: 无法加载房间列表。
@@ -684,6 +681,7 @@ room:
   label:
     answers_by_bot: 用其机器人回复
     answers_by_owner: 用我的账号回复
+    answers_none: 无法回复
     supervisor_add: 添加主管
     presence_away: 离开
     presence_last_seen: "最近在线 {ago}前"
@@ -845,11 +843,10 @@ room:
     road_too_large: 因超出大小被拒
     road_unavailable: 无
     road_outcome_other: "其他结果"
-    room_add_held_avatar: 代答模式
-    room_add_held_record_only: 仅记录
     room_add_group_title: 群组名称
     room_add_has_chat: 有对话
     room_add_held: 已有的房间
+    room_add_held_added: 已添加
     room_add_kind_bot: 机器人
     room_add_kind_group: 群组
     room_add_kind_owner: 个人
@@ -954,6 +951,8 @@ room:
   message:
     supervisor_by_account: 它因自己的账号在房间里而回复。要移除它，请在聊天软件中将该账号移出。
     supervisors_room_rule: 此房间的主管是这里指定的主管，以及自己的账号在房间里的主管。聊天软件的群聊房间若两者都没有，则无人回复。
+    owner_voice_down: "{service}无法用我的账号发送，因此此房间里没有自己机器人账号的主管无法回复。"
+    owner_voice_read_only: "{service}只用我的账号读取此房间，因此此房间里没有自己机器人账号的主管无法回复。"
     delete_ask: 要删除此消息吗？
     delete_note: 消息内容会被删除，但其位置会保留。
     forwarded: "已转发到{room}房间。"

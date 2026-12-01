@@ -609,10 +609,8 @@ room:
     removal_infrastructure: 設定に記載された運用ルームのため削除できません。
     removal_not_administrator: ルームの登録を削除できるのは管理者だけです。
     removal_owners_chat: 管理者自身の個人チャットのため削除できません。
-    mode_no_chat_service: どのチャットサービスにもつながっていないルームのため、アバターモードをオンにできません。
     supervisors_read_failed: ルームのスーパーバイザーを読み込めませんでした。
     supervisors_save_failed: ルームのスーパーバイザーを変更できませんでした。
-    mode_takes_no_avatar: このルームはチャットサービスが返信を受け付けないため、アバターモードをオンにできません。
     removal_read_failed: 削除する記録を読み込めませんでした。
     removal_seeded_room: スーパーバイザーの設定で決められたルームのため削除できません。
     reply_missing: 返信先のメッセージが記録にありません。
@@ -633,7 +631,6 @@ room:
     room_add_refused: 追加するルームが正しくありません。
     room_add_unlisted: このチャットサービスはルーム一覧を提供していません。
     room_add_unknown: チャットサービスが認識していないルームです。
-    room_add_avatar: このチャットサービスではアバターモードを使えません。
     room_add_added: すでに追加したルームです。
     room_add_failed: ルームを追加できませんでした。
     room_add_rooms_failed: ルーム一覧を読み込めませんでした。
@@ -684,6 +681,7 @@ room:
   label:
     answers_by_bot: ボットで応答
     answers_by_owner: 自分のアカウントで応答
+    answers_none: 応答できません
     supervisor_add: 監督者を追加
     presence_away: 離席中
     presence_last_seen: "最終アクセス {ago}前"
@@ -845,11 +843,10 @@ room:
     road_too_large: サイズ超過で拒否
     road_unavailable: なし
     road_outcome_other: "その他の結果"
-    room_add_held_avatar: アバターモード
-    room_add_held_record_only: 記録のみ
     room_add_group_title: グループ名
     room_add_has_chat: 会話あり
     room_add_held: 追加済みのルーム
+    room_add_held_added: 追加済み
     room_add_kind_bot: ボット
     room_add_kind_group: グループ
     room_add_kind_owner: 個人
@@ -954,6 +951,8 @@ room:
   message:
     supervisor_by_account: 自分のアカウントがルームにいるため応答します。外すにはメッセンジャーでそのアカウントを退出させてください。
     supervisors_room_rule: このルームの監督者は、ここで指定した監督者と、自分のアカウントがルームにいる監督者です。メッセンジャーのグループルームにどちらもいなければ、誰も応答しません。
+    owner_voice_down: "{service}では自分のアカウントで送れないため、このルームにボットアカウントがない監督者は応答できません。"
+    owner_voice_read_only: "{service}ではこのルームを自分のアカウントで読むだけのため、このルームにボットアカウントがない監督者は応答できません。"
     delete_ask: このメッセージを削除しますか？
     delete_note: メッセージの内容は消えますが、その場所は残ります。
     forwarded: "{room}ルームに転送しました。"

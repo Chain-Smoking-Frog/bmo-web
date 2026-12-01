@@ -609,10 +609,8 @@ room:
     removal_infrastructure: "This is an operations room named in the configuration, so it can't be deleted."
     removal_not_administrator: Only an administrator can delete a room registration.
     removal_owners_chat: "This is the administrator's own private chat, so it can't be deleted."
-    mode_no_chat_service: "This room isn't connected to any chat service, so avatar mode can't be turned on."
     supervisors_read_failed: "Couldn't load the room's supervisors."
     supervisors_save_failed: "Couldn't change the room's supervisors."
-    mode_takes_no_avatar: "This room's chat service doesn't take replies, so avatar mode can't be turned on."
     removal_read_failed: "Couldn't load the records to delete."
     removal_seeded_room: "This room is set by a supervisor's configuration, so it can't be deleted."
     reply_missing: "The message to reply to isn't in the records."
@@ -633,7 +631,6 @@ room:
     room_add_refused: "The room to add isn't valid."
     room_add_unlisted: "This chat service doesn't provide a room list."
     room_add_unknown: "The chat service doesn't know this room."
-    room_add_avatar: "Avatar mode isn't available on this chat service."
     room_add_added: This room has already been added.
     room_add_failed: "Couldn't add the room."
     room_add_rooms_failed: "Couldn't load the room list."
@@ -684,6 +681,7 @@ room:
   label:
     answers_by_bot: Answers as its bot
     answers_by_owner: Answers as you
+    answers_none: Can't answer
     supervisor_add: Add a supervisor
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"
@@ -845,11 +843,10 @@ room:
     road_too_large: Refused as too large
     road_unavailable: Unavailable
     road_outcome_other: "Other result"
-    room_add_held_avatar: Avatar mode
-    room_add_held_record_only: Record only
     room_add_group_title: Group name
     room_add_has_chat: Has a conversation
     room_add_held: Room already added
+    room_add_held_added: Added already
     room_add_kind_bot: Bot
     room_add_kind_group: Group
     room_add_kind_owner: Private
@@ -954,6 +951,8 @@ room:
   message:
     supervisor_by_account: It answers because its own account is in the room. To remove it, take that account out in the messenger.
     supervisors_room_rule: "This room's supervisors are the ones named here and the ones whose own accounts are in it. A messenger group room with neither is answered by nobody."
+    owner_voice_down: "{service} can't send as you, so a supervisor without its own bot in this room can't answer here."
+    owner_voice_read_only: "{service} only reads this room through your account, so a supervisor without its own bot in this room can't answer here."
     delete_ask: Delete this message?
     delete_note: "The message's words are removed, and its place stays."
     forwarded: "Forwarded to the {room} room."

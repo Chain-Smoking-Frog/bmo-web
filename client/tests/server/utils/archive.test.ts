@@ -119,11 +119,11 @@ const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "
 const keptFile = (place: number, kind: string, name: string, type: string | null, size: number | null, kept = true) => ({ place, kind, name, type, size, kept });
 
 function room(id: number, over: Record<string, unknown> = {}): Record<string, unknown> {
-  return { id, title: null, messageCount: 1, lastMessageAt: 1, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: 0, mode: null, listened: false, ...over };
+  return { id, title: null, messageCount: 1, lastMessageAt: 1, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: 0, added: false, listened: false, ...over };
 }
 
 // The receiver's room list, one room for each mark of a room added, one a chat service merely numbered and one the
-// owner's words stand in with no mode, which a test adds and removes as the receiver's own routes would.
+// owner's words stand in never added, which a test adds and removes as the receiver's own routes would.
 const numbered = room(-20, { title: "Numbered", lastMessageAt: 150_000 });
 // The owner's sender is 5, as the stand-in's `/owner` names it.
 const spoken = room(-21, { title: "Spoken", lastMessageAt: 50_000, senders: [9, 5] });
@@ -135,7 +135,7 @@ const rooms: Record<string, unknown>[] = [
   room(-11, { messageCount: 1, lastMessageAt: 300_000, ownerRoom: true }),
   spoken,
   room(-22, { title: "Listened", lastMessageAt: 40_000, listened: true }),
-  room(-23, { title: "Added", lastMessageAt: 30_000, mode: "record-only" })
+  room(-23, { title: "Added", lastMessageAt: 30_000, added: true })
 ];
 
 const receiver = standIn("RECEIVER", (one) => {
@@ -280,31 +280,31 @@ describe("the rooms", () => {
     expect(await roomTitleOf(-7)).toBe("Room A");
   });
 
-  test("stand only once added: the owner's private chat always, a room his words stand in not until it carries a mode", async () => {
+  test("stand only once added: the owner's private chat always, a room his words stand in not until it is added", async () => {
     const listed = async () => (await listRooms()).map((one) => one.chatId);
 
     expect(await listed()).toContain(-11);
     expect(await listed()).not.toContain(-21);
 
-    spoken.mode = "avatar";
+    spoken.added = true;
     expect(await listed()).toEqual([5, -7, -11, -21, -22, -23]);
 
-    spoken.mode = null;
+    spoken.added = false;
   });
 
-  test("a room a chat service merely numbered comes in once the add flow gives it a mode, and leaves once removed", async () => {
+  test("a room a chat service merely numbered comes in once the add flow adds it, and leaves once removed", async () => {
     const listed = async () => (await listRooms()).map((one) => one.chatId);
 
     expect(await listed()).not.toContain(-20);
 
-    numbered.mode = "record-only";
+    numbered.added = true;
     expect(await listed()).toEqual([5, -20, -7, -11, -22, -23]);
 
     rooms.splice(rooms.indexOf(numbered), 1);
     expect(await listed()).toEqual([5, -7, -11, -22, -23]);
 
     rooms.splice(1, 0, numbered);
-    numbered.mode = null;
+    numbered.added = false;
   });
 
   test("the owner's private chat is the room the receiver names, and their one-to-one is called by the person it is with", async () => {

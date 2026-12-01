@@ -616,10 +616,8 @@ room:
     removal_infrastructure: 설정에 적힌 운영 방이라 지울 수 없습니다.
     removal_not_administrator: 플랫폼 관리자만 방 등록을 지울 수 있습니다.
     removal_owners_chat: 플랫폼 관리자 자신의 개인 채팅이라 지울 수 없습니다.
-    mode_no_chat_service: 어느 채팅 서비스에도 이어지지 않은 방이라 아바타 모드를 켤 수 없습니다.
     supervisors_read_failed: 방의 감독관 목록을 불러오지 못했습니다.
     supervisors_save_failed: 방의 감독관 목록을 바꾸지 못했습니다.
-    mode_takes_no_avatar: 이 방은 채팅 서비스가 답을 받지 않는 방이라 아바타 모드를 켤 수 없습니다.
     removal_read_failed: 삭제할 기록을 불러오지 못했습니다.
     removal_seeded_room: 감독관 설정이 정해 둔 방이라 지울 수 없습니다.
     reply_missing: 답장할 메시지가 기록에 없습니다.
@@ -640,7 +638,6 @@ room:
     room_add_refused: 추가할 방이 올바르지 않습니다.
     room_add_unlisted: 이 채팅 서비스는 방 목록을 알려 주지 않습니다.
     room_add_unknown: 채팅 서비스가 모르는 방입니다.
-    room_add_avatar: 이 채팅 서비스에서는 아바타 모드를 쓸 수 없습니다.
     room_add_added: 이미 추가한 방입니다.
     room_add_failed: 방을 추가하지 못했습니다.
     room_add_rooms_failed: 방 목록을 불러오지 못했습니다.
@@ -691,6 +688,7 @@ room:
   label:
     answers_by_bot: 봇으로 답함
     answers_by_owner: 내 계정으로 답함
+    answers_none: 답할 수 없음
     supervisor_add: 감독관 추가
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"
@@ -852,11 +850,10 @@ room:
     road_too_large: 크기 초과로 거부
     road_unavailable: 없음
     road_outcome_other: "기타 결과"
-    room_add_held_avatar: 아바타 모드
-    room_add_held_record_only: 기록 전용
     room_add_group_title: 그룹 이름
     room_add_has_chat: 대화 있음
     room_add_held: 이미 있는 방
+    room_add_held_added: 이미 추가한 방
     room_add_kind_bot: 봇
     room_add_kind_group: 그룹
     room_add_kind_owner: 개인
@@ -961,6 +958,8 @@ room:
   message:
     supervisor_by_account: 자기 계정이 방에 있어서 답합니다. 빼려면 메신저에서 그 계정을 내보내세요.
     supervisors_room_rule: 이 방의 감독관은 여기서 지정한 감독관과 자기 계정이 방에 있는 감독관입니다. 메신저 그룹방에 둘 다 없으면 아무도 답하지 않습니다.
+    owner_voice_down: "{service}에서 내 계정으로 보낼 수 없어서, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다."
+    owner_voice_read_only: "{service}에서 이 방은 내 계정으로 읽기만 하는 방이라, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다."
     delete_ask: 이 메시지를 삭제할까요?
     delete_note: 메시지의 말은 지워지고, 있던 자리는 남습니다.
     forwarded: "{room} 방으로 전달했습니다."

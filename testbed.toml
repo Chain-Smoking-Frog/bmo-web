@@ -88,8 +88,8 @@ command = "bun build scripts/user.ts --target bun --outfile \"$(git rev-parse --
 # The repository's own deploy tree, and the data root it shares with the services that read its files. The
 # server's settings stand under the data root as env/web.toml, which each release links to as the server's
 # settings.local.toml, and the console's environment as env/web-console.env, which each release links to beside the
-# console (docs/web.md, 「Running as a service」). The ports, the base path and the public name are among them, and
-# none is written here.
+# console (docs/web.md, 「Running as a service」). The listen address, the ports, the base path and the public name
+# are among them, and none is written here.
 [deploy]
 root = "~/.local/share/bmo-web"
 link = "deploy"

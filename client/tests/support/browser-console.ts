@@ -545,10 +545,10 @@ const STICKER_CHAT = 45;
 const LONE_CHAT = 46;
 // A room a chat service numbered and listed, which the owner speaks in but never added, allowed or gave an agent: the
 // console leaves it out of the room list until it is added from the room add dialog, and once its registration is removed
-// it is a room never added again, so a file adding and removing it runs again on the same console. Its mode is what
-// the receiver's stand-in last added it in.
+// it is a room never added again, so a file adding and removing it runs again on the same console. Whether it is added
+// is what the receiver's stand-in last did with it.
 const NUMBERED_CHAT = -9_002_000_000_001;
-const numbered: { mode: string | null } = { mode: null };
+const numbered: { added: boolean } = { added: false };
 // Two rooms of more than two pages, read back to their oldest line: one a chat service numbers past 2^53, a thousand
 // apart as such a service spaces its numbers, on that service, which reads a room's past back, and on a second, which
 // reads nothing back; and one numbered from 1 on the second alone. Each answers a page by the place its cursor stands in the line, as the receiver does,
@@ -2264,7 +2264,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // from it stands on the listen list, so each stands in the room list as an added room.
     const room = {
       id: OWNER_CHAT, title: null, messageCount: 0, lastMessageAt: null, pinned: false, senders: [],
-      supervisors: [], ownerRoom: true, registered: true, workRoom: OWNER_CHAT, mode: null, listened: true
+      supervisors: [], ownerRoom: true, registered: true, workRoom: OWNER_CHAT, added: false, listened: true
     };
     // Another account's private room with its own BMO, two lines said in it, which the administrator reads alone.
     const privateRoom = {
@@ -2472,42 +2472,42 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       return Response.json(loneLine.find((one) => one.id === id) ?? loneLine[0]);
     }
 
-    const listed = { ...room, id: NUMBERED_CHAT, title: "numbered-room", ownerRoom: false, listened: false, workRoom: NUMBERED_CHAT, lastMessageAt: LINE_AT - 100, messageCount: 1, senders: [1], mode: numbered.mode };
+    const listed = { ...room, id: NUMBERED_CHAT, title: "numbered-room", ownerRoom: false, listened: false, workRoom: NUMBERED_CHAT, lastMessageAt: LINE_AT - 100, messageCount: 1, senders: [1], added: numbered.added };
 
     // The one chat service rooms are added from, listing its account's rooms and the contacts of the account a listing
-    // names, taking the record-only mode and reading a room's past back; and a second that does none of it, which the
+    // names and reading a room's past back; and a second that does none of it, which the
     // rooms read back to their oldest line are on. The room's record stands first, as the receiver lists it, under its
     // own English label, which the console never shows.
     if (path === "/providers") {
       return Response.json({
         items: [
-          { key: "record", label: "the room's record", can: ["text", "photo", "document"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, roomModes: [] },
-          { key: "chat-a", label: "Chat A", can: ["text", "history"], listsRooms: true, listsContacts: true, startsChats: false, startsGroups: false, roomModes: ["record-only"] },
-          { key: "chat-b", label: "Chat B", can: ["text"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, roomModes: [], fileBytes: CHAT_B_FILE_BYTES }
+          { key: "record", label: "the room's record", can: ["text", "photo", "document"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false },
+          { key: "chat-a", label: "Chat A", can: ["text", "history"], listsRooms: true, listsContacts: true, startsChats: false, startsGroups: false },
+          { key: "chat-b", label: "Chat B", can: ["text"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, fileBytes: CHAT_B_FILE_BYTES }
         ],
         more: false
       });
     }
     if (path === "/providers/chat-a/rooms") {
-      return Response.json({ items: [{ id: NUMBERED_CHAT, title: "numbered-room", kind: "group", privateTo: null, held: true, mode: numbered.mode }], more: false });
+      return Response.json({ items: [{ id: NUMBERED_CHAT, title: "numbered-room", kind: "group", privateTo: null, held: true, added: numbered.added }], more: false });
     }
     // Its one contact is named by the account the listing was asked for, so a screen shows whose contacts it read.
     if (path === "/providers/chat-a/contacts") {
       const account = new URL(request.url).searchParams.get("accountId");
 
-      return Response.json({ items: [{ id: 61, name: account === null ? "contact-of-service" : `contact-of-account-${account}`, kind: "person", roomId: null, held: false, mode: null }], more: false });
+      return Response.json({ items: [{ id: 61, name: account === null ? "contact-of-service" : `contact-of-account-${account}`, kind: "person", roomId: null, held: false, added: false }], more: false });
     }
     if (path === "/rooms" && request.method === "POST") {
-      const body = (await request.json()) as { roomId?: number; mode?: string };
+      const body = (await request.json()) as { roomId?: number };
 
       if (body.roomId !== NUMBERED_CHAT) return Response.json({ code: "room-unknown", error: "the service does not hold the room" }, { status: 409 });
-      if (numbered.mode !== null) return Response.json({ code: "room-added", error: "the room is added" }, { status: 409 });
-      numbered.mode = body.mode ?? "record-only";
+      if (numbered.added) return Response.json({ code: "room-added", error: "the room is added" }, { status: 409 });
+      numbered.added = true;
 
-      return Response.json({ ...listed, mode: numbered.mode }, { status: 201 });
+      return Response.json({ ...listed, added: true }, { status: 201 });
     }
     if (path === `/rooms/${NUMBERED_CHAT}` && request.method === "DELETE") {
-      numbered.mode = null;
+      numbered.added = false;
 
       return Response.json({ goes: [], stays: [], pictures: [], settings: [], folders: [], warned: [], units: [], taken: [], cleared: [], holders: [], couldNot: [] });
     }
@@ -2538,17 +2538,6 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
 
       return Response.json({ accounts: [] });
-    }
-    // A listed room's registration, as the room's supervisors read it: kept as a record alone, read by no chat service in
-    // the owner's account, and naming no answerer of its own.
-    const registered = /^\/rooms\/(-?\d+)\/registration$/.exec(path);
-
-    if (registered !== null && request.method === "GET" && Number(registered[1]) !== INVITE_ROOM) {
-      const id = Number(registered[1]);
-
-      if (!every.some((one) => one.id === id)) return Response.json({ code: "not-found", error: `no room ${id}` }, { status: 404 });
-
-      return Response.json({ room: id, mode: "record-only", providers: ["record"], chosen: true, answerers: [], readOnly: false, readOnlyBy: [] });
     }
     // The rooms each account reads by its console memberships: the private room for its account alone, none for any
     // other, so the fixture administrators read the rooms on the listen list as the deployment's (docs/web.md,

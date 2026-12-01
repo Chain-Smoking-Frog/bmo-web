@@ -35,7 +35,7 @@ const PRIVATE_OF: Record<number, number> = { [PRIVATE]: OWNER, [OWN_CHAT]: ADMIN
 const LINKED = async () => ({ account: ADMINISTRATOR, linked: true });
 const UNLINKED = async () => ({ account: ADMINISTRATOR, linked: false });
 const privacy = (room: number) => ({ privateOf: PRIVATE_OF[room] ?? null, sealed: room === SEALED });
-const marks = (room: number) => ({ mode: null, listened: room === GROUP });
+const marks = (room: number) => ({ added: false, listened: room === GROUP });
 // The administrator's console memberships, his own private chat among them.
 const ADMINISTRATORS_ROOMS = [OWN_CHAT, LEFT];
 

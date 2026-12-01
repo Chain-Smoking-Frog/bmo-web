@@ -73,7 +73,7 @@ const receiver = Bun.serve({
           senders: id === -200 || id === BY_SUPERVISOR || id === BY_RECEIVER ? [5] : [member],
           supervisors: id === BY_SUPERVISOR ? ["agent-unit"] : [],
           ownerRoom: id === member,
-          mode: null,
+          added: false,
           listened: id === -200 || id === BY_SUPERVISOR || id === BY_RECEIVER,
           registered: true,
           workRoom: 0,

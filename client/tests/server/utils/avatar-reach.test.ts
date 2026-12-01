@@ -10,7 +10,7 @@ import { answer, standIn } from "../../support/units";
 // share one of those rooms with, their own identities and the chat agents they see, and nothing of another company;
 // the administrator judged alike, with the platform's own people besides. Two companies stand: in A the member (60)
 // and a colleague (62), with the member's own BMO's private room and a group room both are members of, led by the
-// member's BMO; in B another person (61) with their own BMO's private room. The deployment's room, added in a mode and
+// member's BMO; in B another person (61) with their own BMO's private room. The deployment's room, added and
 // led by no account, holds a person linked to no account, and another such person stands in no room. The receiver
 // keeps a picture of every room and every person; the deployment's BMO speaks in both private rooms, and an agent of
 // B's unit, filed under the unit and no account, speaks in the other person's room.
@@ -45,11 +45,11 @@ const service = standInAccountService({
 });
 
 const rooms = [
-  { id: MEMBERS_ROOM, senders: [MEMBERS_SENDER, MEMBERS_BMO, DEPLOYMENTS_BMO], privateOf: MEMBER, mode: null, leaders: [MEMBER] },
-  // The colleague was let in and has said nothing yet. The room was added in a mode, and an account leads it.
-  { id: GROUP, senders: [MEMBERS_SENDER], privateOf: null, mode: "talk", leaders: [MEMBER] },
-  { id: STRANGERS_ROOM, senders: [STRANGERS_SENDER, STRANGERS_BMO, STRANGERS_UNITS_AGENT, DEPLOYMENTS_BMO], privateOf: STRANGER, mode: null, leaders: [STRANGER] },
-  { id: DEPLOYMENTS_ROOM, senders: [NOBODYS_SENDER, DEPLOYMENTS_BMO], privateOf: null, mode: "talk", leaders: [] }
+  { id: MEMBERS_ROOM, senders: [MEMBERS_SENDER, MEMBERS_BMO, DEPLOYMENTS_BMO], privateOf: MEMBER, added: false, leaders: [MEMBER] },
+  // The colleague was let in and has said nothing yet. The room was added, and an account leads it.
+  { id: GROUP, senders: [MEMBERS_SENDER], privateOf: null, added: true, leaders: [MEMBER] },
+  { id: STRANGERS_ROOM, senders: [STRANGERS_SENDER, STRANGERS_BMO, STRANGERS_UNITS_AGENT, DEPLOYMENTS_BMO], privateOf: STRANGER, added: false, leaders: [STRANGER] },
+  { id: DEPLOYMENTS_ROOM, senders: [NOBODYS_SENDER, DEPLOYMENTS_BMO], privateOf: null, added: true, leaders: [] }
 ];
 const accounts = new Map<number, number[]>([
   [MEMBERS_ROOM, [MEMBER]],
@@ -84,7 +84,7 @@ standIn("RECEIVER", (asked) => {
         senders: room.senders,
         supervisors: [],
         ownerRoom: false,
-        mode: room.mode,
+        added: room.added,
         listened: false,
         registered: true,
         workRoom: 0,

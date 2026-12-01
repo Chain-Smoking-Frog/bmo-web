@@ -58,7 +58,7 @@ export function inviteRoomListed<Room extends object>(room: Room) {
   const last = held.line.at(-1);
 
   return {
-    ...room, id: INVITE_ROOM, title: "invite-room", ownerRoom: false, workRoom: INVITE_ROOM, listened: false, mode: null,
+    ...room, id: INVITE_ROOM, title: "invite-room", ownerRoom: false, workRoom: INVITE_ROOM, listened: false, added: false,
     // A room opened in the console names its opener's own BMO as the supervisor that answers it; until the accounts
     // stand the room names none, and no list holds it.
     supervisors: held.ids.has(INVITE_ACCOUNTS.opener.name) ? [`u${idOf(INVITE_ACCOUNTS.opener.name)}`] : [],

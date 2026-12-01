@@ -2,8 +2,8 @@
   <!-- A room added from a chat service (docs/web.md, 「Sidebar」): choices made in turn, each offered by what the
        service declares and never by its name — the service, a room of its account or a conversation started with
        its contacts, which are the signed-in person's own account's and say so, and a title that may be left empty.
-       The room is added answered where the service answers in the person's own account, and kept for the record
-       alone where it does not; who answers it is the supervisors its members tab stands. A group names its supervisor, one of the signed-in person's own or none. A refusal the receiver
+       Nothing else is chosen: who answers the room is the supervisors its members tab stands, each in its own bot
+       account where that is in the room and in the owner's account where it is not. A group names its supervisor, one of the signed-in person's own or none. A refusal the receiver
        answers with a code is said in the pack's sentence under the form. The dialog keeps no unsaved-changes guard. -->
   <SettingsDialog v-model:open="open" :title="$t('room.title.room_add')">
     <form id="room-add-form" class="flex flex-col gap-4" @submit.prevent="void add()">
@@ -43,12 +43,12 @@
         </ContentSkeleton>
         <p v-else-if="rooms.length === 0 && !roomsReading" class="text-sm text-muted">{{ $t("room.status.room_add_no_rooms") }}</p>
         <ul v-else role="listbox" :aria-label="$t('room.label.room_add_room')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
-          <li v-for="room in rooms" :key="room.id" role="option" :aria-selected="room.id === roomId" :aria-disabled="room.mode !== null">
+          <li v-for="room in rooms" :key="room.id" role="option" :aria-selected="room.id === roomId" :aria-disabled="room.added">
             <button
               type="button"
               class="flex w-full flex-col gap-1 px-3 py-2 text-start text-sm transition-colors enabled:hover:bg-elevated disabled:opacity-60"
               :class="room.id === roomId ? 'bg-elevated' : ''"
-              :disabled="room.mode !== null"
+              :disabled="room.added"
               @click="chooseRoom(room)"
             >
               <span class="flex w-full min-w-0 items-center gap-3">
@@ -138,7 +138,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useFootInView } from "bmo-ui/app/domain/foot";
 import { useNextPages } from "bmo-ui/app/domain/next-pages";
 
-import type { RoomAddCandidate, RoomAddContact, RoomAddContactPage, RoomAddMode, RoomAddPage, RoomAddService, RoomAdded } from "#shared/types";
+import type { RoomAddCandidate, RoomAddContact, RoomAddContactPage, RoomAddPage, RoomAddService, RoomAdded } from "#shared/types";
 import type { SupervisorView } from "#shared/axes";
 
 type Tab = "rooms" | "contacts";
@@ -173,7 +173,6 @@ const contactsReading = ref(false);
 const contactsFailed = ref("");
 const contactIds = ref<number[]>([]);
 const search = ref("");
-const mode = ref<RoomAddMode | undefined>(undefined);
 const title = ref("");
 const supervisors = ref<SupervisorView[]>([]);
 const supervisorName = ref<string>(NONE);
@@ -196,7 +195,7 @@ const starts = computed(() => service.value !== null && (service.value.startsCha
 // Several contacts chosen, or one where only groups are started, make a group.
 const group = computed(() => tab.value === "contacts" && (contactIds.value.length > 1 || (contactIds.value.length === 1 && !service.value?.startsChats)));
 const chosen = computed(() => (tab.value === "rooms" ? roomId.value !== null : contactIds.value.length > 0));
-const ready = computed(() => serviceKey.value !== undefined && chosen.value && mode.value !== undefined && (!group.value || title.value.trim() !== ""));
+const ready = computed(() => serviceKey.value !== undefined && chosen.value && (!group.value || title.value.trim() !== ""));
 const found = computed(() => {
   const asked = search.value.trim().toLocaleLowerCase();
 
@@ -204,9 +203,7 @@ const found = computed(() => {
 
   return [...matching].sort((one, other) => one.name.localeCompare(other.name));
 });
-// The modes the service offers, an avatar only where the room itself holds the service's avatar mode.
 const chosenRoom = computed(() => (tab.value === "rooms" ? (rooms.value.find((room) => room.id === roomId.value) ?? null) : null));
-const offeredModes = computed(() => (service.value?.modes ?? []).filter((one) => one !== "avatar" || chosenRoom.value?.modes == null || chosenRoom.value.modes.includes("human-avatar")));
 // A group names the signed-in person's own supervisor or none: the supervisors the agency files under their account,
 // and no other person's.
 const ownSupervisors = computed(() => {
@@ -249,10 +246,9 @@ function contactKindLabel(kind: string): string {
   return kind;
 }
 
-// A room the receiver already holds: by the mode it stands in, whether an addition or the room information set it,
-// and as held where it stands in no mode.
-function heldLabel(room: { held: boolean; mode: RoomAddMode | null }): string | null {
-  if (room.mode !== null) return t(room.mode === "avatar" ? "room.label.room_add_held_avatar" : "room.label.room_add_held_record_only");
+// A room the receiver already holds: as added where it was added, and as held where it stands otherwise.
+function heldLabel(room: { held: boolean; added: boolean }): string | null {
+  if (room.added) return t("room.label.room_add_held_added");
 
   return room.held ? t("room.label.room_add_held") : null;
 }
@@ -300,7 +296,6 @@ watch(serviceKey, () => {
   contactIds.value = [];
   contactsFailed.value = "";
   search.value = "";
-  mode.value = undefined;
   title.value = "";
   failed.value = "";
   tab.value = tabs.value[0]?.value ?? "rooms";
@@ -313,7 +308,6 @@ watch(serviceKey, () => {
 watch(tab, () => {
   roomId.value = null;
   contactIds.value = [];
-  mode.value = undefined;
   title.value = "";
 });
 
@@ -383,17 +377,10 @@ async function readContacts(): Promise<void> {
   }
 }
 
-// The room is added answered where the service answers it in the person's own account, and for the record alone
-// where it does not; the reader chooses nothing, since the supervisors standing in the room say who answers it.
-function settleMode(): void {
-  mode.value = offeredModes.value.includes("avatar") ? "avatar" : offeredModes.value[0];
-}
-
 function chooseRoom(room: RoomAddCandidate): void {
-  if (room.mode !== null) return;
+  if (room.added) return;
 
   roomId.value = room.id;
-  settleMode();
 }
 
 // A contact chosen or let go: one at a time where the service starts no group, several where it does.
@@ -405,12 +392,10 @@ function chooseContact(contact: RoomAddContact): void {
   } else {
     contactIds.value = service.value?.startsGroups ? [...contactIds.value, contact.id] : [contact.id];
   }
-
-  settleMode();
 }
 
 async function add(): Promise<void> {
-  if (!ready.value || serviceKey.value === undefined || mode.value === undefined) return;
+  if (!ready.value || serviceKey.value === undefined) return;
 
   busy.value = true;
   failed.value = "";
@@ -420,7 +405,7 @@ async function add(): Promise<void> {
   const supervisor = group.value && supervisorName.value !== NONE ? { supervisor: supervisorName.value } : {};
 
   try {
-    const added = await $fetch<RoomAdded>("/api/rooms", { method: "POST", body: { provider: serviceKey.value, mode: mode.value, title: title.value, ...chosenRoomOrContacts, ...supervisor } });
+    const added = await $fetch<RoomAdded>("/api/rooms", { method: "POST", body: { provider: serviceKey.value, title: title.value, ...chosenRoomOrContacts, ...supervisor } });
 
     emit("added", added);
     open.value = false;

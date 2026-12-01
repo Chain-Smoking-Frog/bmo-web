@@ -2726,32 +2726,25 @@ export interface RoomRemovalPreview {
 // A room's chat providers as its dialog reads them (docs/web.md, the room screen's chat providers): every provider
 // the receiver names, by its key and its own label, the keys the room is on in order, and whether that list was set
 // or is the one the receiver reads off where the room stands.
-// A chat service a room may be added from, as the room-add dialog offers it: its key and label and the modes a
-// room on it may be added in (the receiver's `docs/api.md`, 「Rooms」).
-// A chat service a room may be added from: what it lists and starts, and the modes a room on it may take.
+// A chat service a room may be added from, as the room-add dialog offers it: its key and label, and what it lists
+// and starts (the receiver's `docs/api.md`, 「Rooms」).
 export interface RoomAddService {
   key: string;
   label: string;
-  modes: RoomAddMode[];
   listsRooms: boolean;
   listsContacts: boolean;
   startsChats: boolean;
   startsGroups: boolean;
 }
 
-export type RoomAddMode = "avatar" | "record-only";
-
-// One room of a chat service's account, with the mode it was added in, or null where it was never added.
+// One room of a chat service's account, with whether the receiver holds it and whether it was added.
 export interface RoomAddCandidate {
   id: number;
   title: string | null;
   kind: string;
   // Whether the receiver already holds the room, added or not.
   held: boolean;
-  mode: RoomAddMode | null;
-  // The chat service's own modes for the room, where it states them; an avatar is offered only where they hold
-  // `human-avatar`.
-  modes: string[] | null;
+  added: boolean;
 }
 
 export interface RoomAddPage {
@@ -2760,14 +2753,14 @@ export interface RoomAddPage {
 }
 
 // One contact of a chat service's account, with the one-to-one the account already has with it, whether the
-// receiver holds that room, and the mode it was added in.
+// receiver holds that room, and whether it was added.
 export interface RoomAddContact {
   id: number;
   name: string;
   kind: string;
   roomId: number | null;
   held: boolean;
-  mode: RoomAddMode | null;
+  added: boolean;
 }
 
 export interface RoomAddContactPage {
@@ -2800,12 +2793,10 @@ export interface AttachLimits {
 }
 
 // A room's chat services as the room information shows them, for the administrator alone (docs/web.md, the room
-// screen's chat services): the providers the room stands on, in the receiver's order, each by its name in the pack,
-// and whether one of them offers the avatar mode. Which services carry an added room is fixed as it is added, so
-// nothing here changes them.
+// screen's chat services): the providers the room stands on, in the receiver's order, each by its name in the pack.
+// Which services carry an added room is fixed as it is added, so nothing here changes them.
 export interface RoomProvidersView {
   on: { key: string; label: string }[];
-  avatarOffered: boolean;
 }
 
 // One thing that waits for a room (docs/web.md, the room screen's list of what waits): an asynchronous call the tool
@@ -2828,8 +2819,6 @@ export interface BackgroundView {
   calls: BackgroundCall[];
 }
 
-export type RoomMode = "avatar" | "record-only";
-
 // One supervisor a room may be told to call, by its registration name and the name it is called by on screen.
 export interface RoomSupervisorOption {
   name: string;
@@ -2837,15 +2826,24 @@ export interface RoomSupervisorOption {
 }
 
 // The supervisors a room names, as the receiver holds them, in name order, with the ones it may still be told to
-// call: who answers the room and, in an avatar room, the whole of who its words may call. Empty is the setting left
-// unset, which hands the room to the default answerer. The candidates are the supervisors the deployment registers
-// less the agents already standing in the room, whose own lines its record holds; a name the room carries anyway
-// stands among the choices, so an edit never drops one unseen.
+// call: who answers the room. Empty is the setting left unset, which hands the room to the default answerer. The
+// candidates are the supervisors the deployment registers less the ones already standing in the room.
 export interface RoomSupervisorsView {
   supervisors: string[];
   candidates: RoomSupervisorOption[];
   // Every supervisor standing in the room, named or by its own account, the ones turned off among them.
   standing: RoomSupervisorStanding[];
+  // Why a supervisor whose own account is not in the room cannot answer it in the owner's account, or null where it
+  // can (the receiver's `ownerVoice`).
+  ownerVoice: RoomOwnerVoice | null;
+}
+
+// Why the owner's account cannot answer a room on one of its chat services, by the service's name in the pack:
+// the service's mode for the owner's account does not stand, or the service reads the room in the owner's account
+// alone.
+export interface RoomOwnerVoice {
+  why: "service-down" | "read-only";
+  service: string;
 }
 
 // A supervisor standing in a room (the receiver's `docs/wake.md`, 「Who reaches the session」): its name and label,

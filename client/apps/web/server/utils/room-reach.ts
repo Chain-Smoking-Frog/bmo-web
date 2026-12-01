@@ -225,22 +225,22 @@ export class LiveRooms {
   }
 }
 
-/** What of a room tells whether it bears the deployment's marks: the mode it was added in from the add dialog, none
- * where it was not, and whether the owner allowed it with his allow command. */
+/** What of a room tells whether it bears the deployment's marks: whether it was added from the add dialog, and
+ * whether the owner allowed it with his allow command. */
 export interface DeploymentMarks {
-  mode: string | null;
+  added: boolean;
   listened: boolean;
 }
 
-/** Whether a room bears the deployment's marks: added in a mode or allowed by the owner's allow command, and neither
+/** Whether a room bears the deployment's marks: added from a chat service or allowed by the owner's allow command, and neither
  * someone's private room nor sealed. Whether it is the deployment's asks besides that no account leads it. */
 export function bearsDeploymentMarks(room: DeploymentMarks, privacy: RoomPrivacy): boolean {
-  return (room.mode !== null || room.listened) && privacy.privateOf === null && !privacy.sealed;
+  return (room.added || room.listened) && privacy.privateOf === null && !privacy.sealed;
 }
 
 /** The rooms the administrator reads (docs/web.md, 「Access」): his own and the deployment's, and no other. A room is
  * the deployment's where it bears the deployment's marks and no account or unit leads it, so a company's room led by
- * its own account's or unit's supervisor is none of the deployment's whatever mode it was added in. Kept a short while
+ * its own account's or unit's supervisor is none of the deployment's however it was added. Kept a short while
  * for the login and the receiver it was read of, since every request of a screen asks again, and forgotten wherever a
  * change of the rooms an account reads is said. */
 export async function administratorsRooms(signed: SignedIn, now: number = Date.now()): Promise<ReadonlySet<number>> {
