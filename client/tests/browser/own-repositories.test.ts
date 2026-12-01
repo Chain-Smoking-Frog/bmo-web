@@ -1,0 +1,86 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { chromium } from "playwright-core";
+
+import { BROWSER_HOOK_MS, touchReady } from "./touch";
+
+import type { Browser, Locator, Page } from "playwright-core";
+
+// The reader's own repositories (docs/web.md, 「Settings」, the own repositories), worked by hand at a desk's width and a phone's:
+// at the reader's own node the agents tab lists the repositories of their account, and its add, open while the
+// chain lets them, adds one in their name, which then stands in the list. Every press lands on the control it says.
+// It drives the console tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
+
+const origin = process.env.BMO_CONSOLE_TEST_URL;
+const ACCOUNT = { name: "own-repositories", password: "fixture-password-4139" };
+const TEST_MS = 120_000;
+
+let browser: Browser | null = null;
+let cookie = "";
+
+beforeAll(async () => {
+  if (!origin || !touchReady()) return;
+
+  const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ACCOUNT) });
+
+  expect(login.ok).toBe(true);
+  cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+  browser = await chromium.launch();
+}, BROWSER_HOOK_MS);
+
+afterAll(async () => {
+  await browser?.close();
+}, BROWSER_HOOK_MS);
+
+async function signedIn(viewport: { width: number; height: number }): Promise<Page> {
+  const phone = viewport.width < 600;
+  const context = await browser!.newContext({ viewport, hasTouch: phone, isMobile: phone });
+  const [name, value] = cookie.split("=");
+
+  await context.addCookies([{ name: name!, value: value!, url: origin! }]);
+
+  return context.newPage();
+}
+
+// Pressed as a hand presses it: in view, inside the screen's width, nothing standing over its centre.
+async function press(page: Page, control: Locator, phone: boolean): Promise<void> {
+  await control.scrollIntoViewIfNeeded();
+
+  const box = (await control.boundingBox())!;
+
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  const covered = await control.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    return top === null || element === top || element.contains(top) ? null : top.outerHTML.slice(0, 200);
+  });
+
+  expect(covered).toBeNull();
+  if (phone) await control.tap();
+  else await control.click();
+}
+
+describe.skipIf(!origin || !touchReady())("the reader's own repositories", () => {
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 360, height: 780 }]) {
+    const phone = viewport.width < 600;
+
+    test(`a repository of the reader's own is added and stands in the list, ${viewport.width}px wide`, async () => {
+      const page = await signedIn(viewport);
+      const name = `mine-${viewport.width}`;
+
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+
+      const group = page.locator("[data-own-repositories]");
+
+      await group.waitFor();
+      await press(page, page.locator("[data-own-repository-add]"), phone);
+      await page.locator("[data-own-repository-name]").fill(name);
+      await page.locator("[data-own-repository-path]").fill(`/srv/checkouts/${name}`);
+      await press(page, page.locator("button[form='own-repository-form']"), phone);
+      await page.locator(`[data-own-repository="${name}"]`).waitFor();
+      await page.close();
+    }, TEST_MS);
+  }
+});

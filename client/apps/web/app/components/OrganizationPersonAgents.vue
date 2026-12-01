@@ -6,5 +6,6 @@
        with the reader's own instruction to it. The table may stand empty. -->
   <div class="flex flex-col gap-6" data-org-person-agents>
     <SettingsOwnAgents />
+    <SettingsOwnRepositories />
   </div>
 </template>

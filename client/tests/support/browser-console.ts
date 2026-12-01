@@ -175,6 +175,8 @@ const ACCOUNTS: readonly [string, string][] = [
   ["browser-language", "fixture-password-4402"],
   ["shared-info", "fixture-password-4113"],
   ["own-agents", "fixture-password-4114"],
+  // The member who adds a repository of their own (tests/browser/own-repositories.test.ts).
+  ["own-repositories", "fixture-password-4139"],
   // The administrator whose own node holds no agent at all (tests/browser/own-agents-empty.test.ts).
   ["own-agents-none", "fixture-password-4116"],
   ["session-acts", "fixture-password-4115"],
@@ -1921,9 +1923,13 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     if (path === "/repositories" && request.method === "POST") {
       const body = (await request.json()) as { name: string; label: string | null; path: string; ownerUnit?: number | null };
 
-      // An add naming no unit is the platform's own row, filed under no account (the agency's `docs/api.md`,
-      // 「Who a caller acts for」); one naming a unit stands under it.
-      const added = repository(body.name, body.label ?? body.name, body.ownerUnit === undefined || body.ownerUnit === null ? { path: body.path, label: body.label } : { path: body.path, ownerUnit: body.ownerUnit, label: body.label });
+      // An add naming no unit is the caller's own row: one carrying a person's key, whatever role it names, filed under
+      // their account, the administrator's and the platform's under none (the agency's `docs/api.md`, 「Who a caller
+      // acts for」); one naming a unit stands under it.
+      const caller = request.headers.get("owner-key");
+      const member = caller !== null && caller !== "" && caller !== String(adminUser);
+      const own = member ? { ownerAccount: Number(caller) } : {};
+      const added = repository(body.name, body.label ?? body.name, body.ownerUnit === undefined || body.ownerUnit === null ? { path: body.path, label: body.label, ...own } : { path: body.path, ownerUnit: body.ownerUnit, label: body.label });
 
       (body.ownerUnit === undefined || body.ownerUnit === null ? agencyRepositories : unitRepositories).set(body.name, added);
 

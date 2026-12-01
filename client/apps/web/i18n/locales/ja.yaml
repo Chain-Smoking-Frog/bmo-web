@@ -2033,6 +2033,8 @@ permissions:
     write_of: "{name}の編集"
 organization:
   label:
+    choose_description: "設定する会社または組織を選んでください"
+    organization: "組織"
     group_organization: 組織
     group_agents: エージェント
     group_services: サービス
@@ -2103,6 +2105,7 @@ organization:
     post_unit: 組織
     post_head: 組織長を兼任
   title:
+    choose: "組織を選択"
     mark_left: 退会処理しますか？
     unbind: "{name}のデバイス接続を解除しますか？"
     end_acting: 職務代行を解除しますか？
@@ -2582,6 +2585,8 @@ guide:
     local_key: キーファイル名が正しくありません。
 org_agents:
   title:
+    own_repositories: "自分のリポジトリ"
+    own_repository_add: "リポジトリを追加"
     person_changes: "個人設定の許可"
     keys: 組織の供給キー
     composition: 加入時の構成
@@ -2594,6 +2599,8 @@ org_agents:
   status:
     loading: エージェント設定を読み込み中…
   label:
+    own_repositories_none: "自分のリポジトリはありません"
+    own_repositories_withheld: "組織が制限しています"
     personalize: "自分のスーパーバイザーの設定"
     choice_default: "既定値に従う"
     road_role_default: "ロールのエージェントに従う"

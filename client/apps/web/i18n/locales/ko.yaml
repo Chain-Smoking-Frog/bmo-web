@@ -2052,6 +2052,8 @@ permissions:
     write_of: "{name} 쓰기"
 organization:
   label:
+    choose_description: "설정할 회사나 조직을 고르세요"
+    organization: "조직"
     group_organization: 조직
     group_agents: 에이전트
     group_services: 서비스
@@ -2122,6 +2124,7 @@ organization:
     post_unit: 조직
     post_head: 조직장 겸임
   title:
+    choose: "조직 선택"
     mark_left: 탈퇴 처리할까요?
     unbind: "{name} 기기 연결을 해제할까요?"
     end_acting: 직무대행을 해제할까요?
@@ -2587,6 +2590,8 @@ guide:
     local_key: 키 파일 이름이 맞지 않습니다.
 org_agents:
   title:
+    own_repositories: "내 저장소"
+    own_repository_add: "저장소 추가"
     person_changes: "개인 설정 허용"
     keys: 조직 공급 키
     composition: 가입 구성
@@ -2599,6 +2604,8 @@ org_agents:
   status:
     loading: 에이전트 설정 불러오는 중…
   label:
+    own_repositories_none: "내 저장소 없음"
+    own_repositories_withheld: "조직이 막음"
     personalize: "자기 감독관 설정"
     choice_default: "기본값을 따름"
     road_role_default: "역할 에이전트를 따름"

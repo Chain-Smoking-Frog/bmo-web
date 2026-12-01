@@ -38,7 +38,7 @@ afterAll(async () => {
 
 // The settings tree, opened from its button on a phone.
 async function settingsTree(page: Page, phone: boolean): Promise<Locator> {
-  if (phone) await page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1).tap();
+  if (phone) await page.locator("[data-organization-head] [data-choice-sidebar-open]").first().tap();
 
   const tree = page.locator(`[data-choice-tree][aria-label="${wording("organization.label.settings_list")}"]`).last();
 

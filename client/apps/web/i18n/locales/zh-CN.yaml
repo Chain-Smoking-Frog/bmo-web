@@ -2033,6 +2033,8 @@ permissions:
     write_of: "写入{name}"
 organization:
   label:
+    choose_description: "选择要设置的公司或组织"
+    organization: "组织"
     group_organization: 组织
     group_agents: 智能体
     group_services: 服务
@@ -2103,6 +2105,7 @@ organization:
     post_unit: 组织
     post_head: 兼任负责人
   title:
+    choose: "选择组织"
     mark_left: 要办理离职吗？
     unbind: "要断开{name}的设备连接吗？"
     end_acting: 要解除代理职务吗？
@@ -2582,6 +2585,8 @@ guide:
     local_key: 密钥文件名无效。
 org_agents:
   title:
+    own_repositories: "我的仓库"
+    own_repository_add: "添加仓库"
     person_changes: "个人设置许可"
     keys: 组织供给密钥
     composition: 加入时配置
@@ -2594,6 +2599,8 @@ org_agents:
   status:
     loading: 正在加载智能体设置…
   label:
+    own_repositories_none: "没有自己的仓库"
+    own_repositories_withheld: "组织已禁止"
     personalize: "自己的主管设置"
     choice_default: "遵循默认值"
     road_role_default: "跟随角色智能体"

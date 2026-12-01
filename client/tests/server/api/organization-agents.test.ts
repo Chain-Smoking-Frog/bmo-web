@@ -110,7 +110,8 @@ const repository = (name: string, ownerUnit: number | null) => ({ name, label: n
 const agency = standIn(
   "AGENCY",
   (call) => {
-    if (call.method === "GET" && call.path === "/repositories") return answer({ items: [repository("team-tools", UNIT), repository("platform-tools", null), repository("other-team", 99)], more: false });
+    if (call.method === "GET" && call.path === "/repositories")
+      return answer({ items: [repository("team-tools", UNIT), repository("platform-tools", null), repository("other-team", 99), { ...repository("mine", null), ownerAccount: Number(MEMBER) }], more: false });
     if (call.method === "POST" && call.path === "/repositories") return answer(repository(String(call.body?.name), UNIT), 201);
     // A repository's removal takes the agency's two calls: the read names no confirmation, takes nothing away and
     // answers what the removal would take with the confirmation its second call names.
@@ -134,6 +135,8 @@ const addRepository = await routeOf(`${api}/organization/units/[unit]/repositori
 const removalRead = await routeOf(`${api}/organization/units/[unit]/repositories/[name]/removal.get`);
 const removeRepository = await routeOf(`${api}/organization/units/[unit]/repositories/[name].delete`);
 const persona = await routeOf(`${api}/account/agent-persona.get`);
+const ownRepositories = await routeOf(`${api}/account/own-repositories.get`);
+const addOwnRepository = await routeOf(`${api}/account/own-repositories.post`);
 const setPersona = await routeOf(`${api}/account/agent-persona.put`);
 
 const writes = () => service.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body, call.headers?.["owner-key"]]);
@@ -265,6 +268,28 @@ describe("the organisation's agent settings", () => {
 });
 
 describe("a person's own reading of the chain", () => {
+  // A person's own repositories (docs/web.md, 「Settings」, the own repositories): their account's rows, and the add while the
+  // chain's repository management stands allowed for them, asked in their name with no owner named.
+  test("lists the reader's own repositories, says whether the chain lets them add one, and adds it in their name", async () => {
+    reader = MEMBER;
+    agency.asked.length = 0;
+    personal["repositories.manage"] = { kind: "repositories.manage", subject: `person:${MEMBER}`, path: [], layers: [], value: false, from: null };
+
+    expect(await ownRepositories({} as RouteEvent)).toEqual({ items: [{ name: "mine", label: null, path: "/work/mine" }], mayAdd: false });
+
+    personal["repositories.manage"] = { kind: "repositories.manage", subject: `person:${MEMBER}`, path: [], layers: [], value: true, from: null };
+
+    expect(((await ownRepositories({} as RouteEvent)) as { mayAdd: boolean }).mayAdd).toBe(true);
+
+    await addOwnRepository({ body: { name: "my-site", label: "", path: " /work/my-site " }, context: { agencyOwner: { "owner-key": MEMBER, "owner-role": "member" } } } as RouteEvent);
+
+    const added = agency.asked.find((call) => call.method === "POST")!;
+
+    expect(added.body).toEqual({ name: "my-site", label: null, path: "/work/my-site" });
+    expect(added.headers?.["owner-key"]).toBe(MEMBER);
+    delete personal["repositories.manage"];
+  });
+
   test("names the unit whose lock decides their persona, and its lock refuses their own word", async () => {
     reader = MEMBER;
 

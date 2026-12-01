@@ -5,10 +5,10 @@ import type { Page } from "playwright-core";
 // The platform screen's pages the node holds, in the settings tree's order (docs/web.md, 「System and organisation」):
 // a branch the tree stands closed is opened by its chevron as a hand opens it, and the pages are read off the rows,
 // a branch's own row being no page. On a narrow screen the tree stands in a drawer, which is opened from the head
-// row's second button and closed again once read.
+// row's button and closed again once read.
 export async function platformTabs(page: Page): Promise<string[]> {
   const tree = page.locator(`[data-choice-tree][aria-label="${wording("organization.label.settings_list")}"]`).last();
-  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").first();
 
   await headStands(page);
 
@@ -50,7 +50,7 @@ async function headStands(page: Page): Promise<void> {
       const shown = (one: Element | null | undefined) => one instanceof HTMLElement && one.offsetParent !== null;
       const openers = document.querySelectorAll("[data-organization-head] [data-choice-sidebar-open]");
 
-      return shown(document.querySelector("[data-organization-page-title]")) || shown(openers[1]);
+      return shown(document.querySelector("[data-organization-page-title]")) || shown(openers[0]);
     },
     null,
     { timeout: 20_000 }
@@ -66,7 +66,7 @@ export async function sectionsShown(page: Page): Promise<string[]> {
 // button in the head row where they stand in drawers.
 export async function pageOpen(page: Page): Promise<string> {
   const title = page.locator("[data-organization-page-title]");
-  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").first();
 
   await headStands(page);
 
@@ -76,7 +76,7 @@ export async function pageOpen(page: Page): Promise<string> {
 // A page chosen in the settings tree as a hand chooses it: its drawer opened first on a narrow screen, the branch
 // holding it opened by its chevron where it stands closed, and its row pressed.
 export async function choosePage(page: Page, name: string): Promise<void> {
-  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").first();
 
   await headStands(page);
 

@@ -11,7 +11,7 @@ import { ownerKeyOf } from "./owner-key";
 import type { ChainEntryView, ChainResolutionView } from "./account-service";
 import type { SignedIn } from "./accounts";
 import type { RepositoryRemovalView } from "#shared/axes";
-import type { AgentSettingKey, OwnPersona, PersonaChoice, UnitAgentSettings, UnitChainSetting, UnitInstructions, UnitRepository } from "#shared/organisation-agents";
+import type { AgentSettingKey, OwnPersona, OwnRepositories, PersonaChoice, UnitAgentSettings, UnitChainSetting, UnitInstructions, UnitRepository } from "#shared/organisation-agents";
 import type { ChainDelegation } from "#shared/organisation-supply";
 import type { H3Event } from "h3";
 
@@ -213,6 +213,30 @@ export async function removeUnitRepository(event: H3Event, unit: number, name: s
   await requireUnitRepository(unit, name, signed);
 
   await removeRepository(name, confirmation, event);
+}
+
+// --- A person's own repositories ---
+
+/** The repositories filed under the signed-in reader's account, read from the agency as the deployment's own, and
+ * whether the chain's repository management stands allowed for them (docs/web.md, 「Settings」, the own repositories). */
+export async function ownRepositories(signed: SignedIn): Promise<OwnRepositories> {
+  const person = ownerKeyOf(signed);
+
+  if (person === null) throw fail(404, wording("org_agents.error.forbidden"));
+
+  const [list, resolved] = await Promise.all([agencyCall(agency().GET("/repositories"), {}), resolveChain(KINDS.repositories, { person }, `person:${person}`)]);
+  const account = Number(person);
+
+  return {
+    items: list.items.filter((one) => one.ownerAccount === account).map((one) => ({ name: one.name, label: one.label, path: one.path })),
+    mayAdd: flagOf(resolved.value) ?? true
+  };
+}
+
+/** A repository added under the reader's own account, in the reader's name: the agency judges whether the chain lets
+ * them. */
+export async function addOwnRepository(event: H3Event, ask: { name: string; label: string | null; path: string }): Promise<void> {
+  await agencyCall(agency(event).POST("/repositories", { body: { name: ask.name, label: ask.label, path: ask.path } }), { codes: REPOSITORY_CODES, fields: REPOSITORY_FIELDS });
 }
 
 // --- A person's own reading of the chain ---

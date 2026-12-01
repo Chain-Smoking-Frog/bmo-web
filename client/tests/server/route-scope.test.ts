@@ -149,6 +149,22 @@ describe("a console route as another user meets it", () => {
     }
   });
 
+  // What a person shares of themselves with their organisation, and their own repositories, are theirs to read and
+  // change whatever sections they hold (docs/web.md, 「Settings」).
+  test("a member reaches what they share of themselves and their own repositories", async () => {
+    session = { user: { name: "member", id: 2 }, sid: "bmo.sid=member", administrator: false };
+
+    for (const route of [
+      { file: "organization/memory/own.get", method: "GET", path: "/api/organization/memory/own" },
+      { file: "organization/memory/own.post", method: "POST", path: "/api/organization/memory/own" },
+      { file: "organization/memory/own/[memory].delete", method: "DELETE", path: "/api/organization/memory/own/7" },
+      { file: "account/own-repositories.get", method: "GET", path: "/api/account/own-repositories" },
+      { file: "account/own-repositories.post", method: "POST", path: "/api/account/own-repositories" }
+    ]) {
+      expect({ route: route.file, status: await answer(route) }).toEqual({ route: route.file, status: 200 });
+    }
+  });
+
   // docs/accounts.md, 「Who changes a link」: the account service decides who writes which link of the delegation chain,
   // so the console's scope lets every member ask for a unit's apps and their own, and their company's catalogue of shared
   // apps, whatever sections they hold.

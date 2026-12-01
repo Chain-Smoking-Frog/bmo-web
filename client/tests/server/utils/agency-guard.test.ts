@@ -77,6 +77,13 @@ describe("the agency guard", () => {
     expect(await judged("GET", "/supervisors/agent-a", failing)).toMatchObject({ status: 503, code: "access-unchecked" });
   });
 
+  test("a person's own repository add asks no section, the agency judging it by the chain", async () => {
+    expect(await judged("POST", "/repositories", reads({}), MEMBER, { name: "my-repo", path: "/work/my-repo" })).toBeNull();
+    expect(await judged("POST", "/repositories", reads({}), MEMBER, { name: "my-repo", ownerAccount: 7 })).toBeNull();
+    expect(await judged("POST", "/repositories", reads({}), MEMBER, { name: "their-repo", ownerAccount: 8 })).toMatchObject({ status: 403 });
+    expect(await judged("POST", "/role-agents", reads({}), MEMBER, { name: "mine", role: "worker" })).toMatchObject({ status: 403 });
+  });
+
   test("a unit's row, or an add naming a unit, asks no section", async () => {
     expect(await judged("PATCH", "/repositories/unit-repo", reads({}, ["/repositories/unit-repo"]))).toBeNull();
     expect(await judged("POST", "/repositories", reads({}), MEMBER, { name: "unit-repo", ownerUnit: 12 })).toBeNull();

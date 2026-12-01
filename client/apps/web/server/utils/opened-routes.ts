@@ -148,6 +148,10 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // The reader's own agents and instructions: every signed-in login asks for their own, the agency judging by the
   // delegation chain what they may change (docs/web.md, 「System and organisation」, the agents tab at the reader's own node).
   { method: "GET", path: /^\/api\/account\/(?:own-agents|own-instructions)$/, scope: "user" },
+  // The reader's own repositories, and an add of one, which the agency judges by the delegation chain (docs/web.md,
+  // 「Settings」, the own repositories).
+  { method: "GET", path: /^\/api\/account\/own-repositories$/, scope: "user" },
+  { method: "POST", path: /^\/api\/account\/own-repositories$/, scope: "user" },
   { method: "GET", path: /^\/api\/account\/own-agents\/models\/[^/]+$/, scope: "user" },
   { method: "POST", path: /^\/api\/account\/own-agents(?:\/[^/]+\/back)?$/, scope: "user" },
   { method: "PATCH", path: /^\/api\/account\/own-agents\/[^/]+$/, scope: "user" },
@@ -207,7 +211,11 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "PUT", path: /^\/api\/organization\/companies\/\d+\/(?:roles|unit-kinds)$/, scope: "user" },
   // A unit's org memory, its proposals and who may write it: every signed-in login asks, and the account service says
   // whom each unit's memory is written by and who grants it (docs/accounts.md, 「A unit's org memory」).
-  { method: "GET", path: /^\/api\/organization\/memory\/(?:units|\d+(?:\/writers)?)$/, scope: "user" },
+  { method: "GET", path: /^\/api\/organization\/memory\/(?:units|own|\d+(?:\/writers)?)$/, scope: "user" },
+  // What a person shares of themselves with their organisation, read, added and taken back by that person alone
+  // (docs/web.md, 「Settings」; docs/accounts.md, 「A unit's org memory」).
+  { method: "POST", path: /^\/api\/organization\/memory\/own$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/organization\/memory\/own\/\d+$/, scope: "user" },
   { method: "POST", path: /^\/api\/organization\/memory\/\d+(?:\/\d+\/accept)?$/, scope: "user" },
   { method: "PATCH", path: /^\/api\/organization\/memory\/\d+\/\d+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/organization\/memory\/\d+\/\d+$/, scope: "user" },

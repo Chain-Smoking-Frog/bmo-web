@@ -370,7 +370,9 @@ this rule alone and goes nowhere else.
   needs its own section's write; a read needs the read of a section it stands under, the models and the model files
   their own alone. A person's own agents ask no section: a list of the supervisors, the roles, their agents or the
   repositories, which the agency narrows to what the person reaches, and a read or a change of a row filed under their
-  own account, which the agency judges by that account and the delegation chain. The platform administrator and a call carrying
+  own account, which the agency judges by that account and the delegation chain; so does an add of a repository naming
+  no unit and no other account, which the agency files under the person's own and judges by the chain's 저장소 관리
+  (「Settings」, 내 저장소). The platform administrator and a call carrying
   nobody are not judged. A change of a row an organisation unit owns, or an add naming a unit, asks no section,
   heading the unit being the whole of who may. A refusal is the agency's own shape, 403 `forbidden`, and a
   permission that cannot be read is no access, 503 `access-unchecked`, so the screen says either as it says the
@@ -611,7 +613,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   adder's own name, `u<user>`, filed under their own account; a supervisor under any other name — another
   account's BMO, a retired one's, whose name is guessable — is the administrator's act, and the add carries the
   signed-in login's `Owner-Key` and `Owner-Role` so the receiver judges the same.
-- **A unit's head adds a supervisor of the unit.** An add made with a unit chosen on the organisation tree files the
+- **A unit's head adds a supervisor of the unit.** An add made with a unit chosen in the organisation dialog files the
   supervisor under that unit, under any name but a person's own `u<user>`, and filed under no account. The console's
   server takes it only from one who heads the unit — whom the delegation chain answers the unit's link of
   `agency.unit-resources.manage`, the agency's head check for a unit's resources — or the administrator, and hands
@@ -8697,41 +8699,34 @@ dialog's (「Settings」); the reader's own agents, supply, apps and secrets are
 플랫폼 for every reader who holds such a link (「Sidebar」). The research supervisor stands with the research unit's
 settings on the research screen (「Research screen」).
 
-- **It stands at `/organization`: one tree of the organisations at its left, the node chosen at its right.**
-  - **The organisation tree** is a region of its own: a search box at its head, then every company the reader may
-    set anything in at its top level, in the tree's order whichever read named it, and each company's units under
-    it, every unit under its parent, nested as deep as the units are. The administrator's tree holds every unit; a
-    member's holds the companies where they head a unit, hold a part of the supply — its policy and credits, or its
-    plan — write a unit's org memory, or head the company itself, and under each the units they may invite into and
-    the units whose org memory they write, each under its parent where the parent stands among them and under its
-    company otherwise. Only the top level carries a mark: a company leads with a building, and every unit under it
-    stands as its name alone, with no mark, its depth told by its indentation and its branch's chevron. Above the companies stand
-    the link nodes, each a link of the chain of its own and holding nothing under it: first 나, the reader's own
-    link, led by a person, in the tree of every reader with a user of the account service; then 플랫폼 전체, the
-    platform itself, led by a globe, in the administrator's tree alone. What a unit is called —
-    본부, 센터, 팀, 파트 — is its name alone (`docs/accounts.md`, 「Companies and organisation units」); a unit
-    carrying a kind wears it as a small neutral badge after its name, in its company's words.
+- **It stands at `/organization`: a scope bar at its head, the node chosen under it.**
+  - **The scope bar** stands under the title bar across the screen, one row of the link nodes and the organisation:
+    first 나, the reader's own link, led by a person, for every reader with a user of the account service; then 플랫폼
+    전체, the platform itself, led by a globe, for the administrator alone; then 조직, led by a building, which names
+    the company or the unit chosen where one is. The one chosen stands pressed. 나 and 플랫폼 전체 are chosen by their
+    press; 조직 opens the organisation dialog.
+  - **The organisation dialog** (조직 선택) holds a search box at its head and the organisation tree under it: every
+    company the reader may set anything in at its top level, in the tree's order whichever read named it, and each
+    company's units under it, every unit under its parent, nested as deep as the units are, every branch open. The
+    administrator's tree holds every unit; a member's holds the companies where they head a unit, hold a part of the
+    supply — its policy and credits, or its plan — write a unit's org memory, or head the company itself, and under
+    each the units they may invite into and the units whose org memory they write, each under its parent where the
+    parent stands among them and under its company otherwise. Only the top level carries a mark: a company leads with
+    a building, and every unit under it stands as its name alone, its depth told by its indentation. What a unit is
+    called — 본부, 센터, 팀, 파트 — is its name alone (`docs/accounts.md`, 「Companies and organisation units」); a unit
+    carrying a kind wears it as a small neutral badge after its name, in its company's words. The search narrows the
+    tree as it is typed to the nodes whose name holds the words, each standing in its place under the nodes over it,
+    and with nothing matching says 찾은 조직 없음. A press on a node chooses it and closes the dialog. The administrator
+    finds 회사 추가 at the search's right end, which opens a form of one name and makes a new company; a member finds no
+    add.
   - **Choosing a node is a step of the history** and stands in the address: a company as `?company=` and its
     number, a unit as `?unit=` and its number beside its company's `?company=`, the reader's own as `?company=me`
     and the platform as `?company=platform`, so a shared link opens the same node. Where the address names no
     company, or one the reader may not set — the platform for a member among them — the first company is chosen
     with no step, and 나 where the reader sets no company; where it names no unit of the company chosen's tree, the
     company itself is chosen. The node chosen stays as the reader moves between tabs.
-  - **The tree is bmo-ui's side tree** (`ChoiceTree`, bmo-ui's `docs/components.md`, 「Choosing from a side
-    tree」), the one 일정 관리's organisation tree stands on. Every node above the one chosen stands open and
-    marked, and the node chosen open; a branch opens and closes by the chevron at its row's end, whose tooltip
-    says 확장 or 축소, or by the arrow keys, and a press on the rest of a row chooses it alone. The search narrows the tree as it is typed to the nodes
-    whose name or kind holds the words, each standing in its place with the nodes over it open, and with nothing
-    matching says 찾은 조직 없음. The administrator finds 회사 추가 at the search's right end, which opens a form of one
-    name and makes a new company; a member finds no add.
-  - **The tree and the node chosen are regions side by side,** parted by a splitter whose hairline is dragged to
-    widen either, the width kept in this browser, each scrolling on its own. While the organisations are first read
-    the tree keeps its place with a skeleton of its rows. On a narrow screen the node chosen fills the body, and the
-    tree opens as a bottom drawer from the first button of the head row (below), which carries the node's name, a
-    name cut short reading whole in its tooltip; choosing a node there closes the drawer, and opening or closing a
-    branch leaves it open.
   - **A reader with no node to set** — no organisation, and no user of their own — is shown 설정할 조직 없음 alone,
-    with no list and no tab. A reader with a user and no organisation is shown the tree of 나 alone, chosen.
+    with no bar and no tab. A reader with a user and no organisation is shown 나 alone on the bar, chosen.
   - **A link naming a person but no organisation** — a person's tab from before the list, the console search's
     person — opens the organisation that person stands in.
 - **`/admin` is the old administrator screen's address, and it opens this screen on its platform half.** The
@@ -8739,11 +8734,10 @@ settings on the research screen (「Research screen」).
   `providers`, `secret-kinds` and `mail` their own tabs, `apps` 앱·도구·스킬, `plans` and `credits` 공급, and a key
   naming none 공급자. A member asking any address under `/admin` lands on the screen as it stands for them, their
   first organisation chosen and the first tab they open, as a link naming a node they may not set always does.
-- **Inside the node chosen, a page of settings chosen from a second tree.** Beside the organisation tree stands the
-  settings tree, the same side tree (`ChoiceTree`) with a splitter of its own and its own width kept in this browser,
-  so the screen stands as three regions: the nodes, the settings of the node chosen, and the page open. On a narrow
-  screen the page fills the body and the settings tree opens as a bottom drawer of its own from the head row's second
-  button. The tree holds the node's pages in this order and under these branches: 조직 — 조직도, 사용자, 직책·종류 and
+- **Inside the node chosen, a page of settings chosen from a settings tree.** Under the scope bar stands the settings
+  tree, bmo-ui's side tree (`ChoiceTree`) with a splitter and its own width kept in this browser, so the screen stands
+  as two regions: the settings of the node chosen, and the page open. On a narrow screen the page fills the body and
+  the settings tree opens as a bottom drawer from the head row's first button. The tree holds the node's pages in this order and under these branches: 조직 — 조직도, 사용자, 직책·종류 and
   초대; 에이전트 — 에이전트, 저장소 and 조직 기억; 모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and
   메일; and 비밀, a page on its own. A branch leads with its icon and holds its pages, which stand by their names alone;
   a page standing on its own leads with its icon. A page stands where the node holds at least one of its sections and
@@ -8929,9 +8923,6 @@ settings on the research screen (「Research screen」).
     dialog at either step writes nothing. Once written, the dialog closes, the choice is given up and the units
     are read again. A refusal is said in the dialog and nobody is moved; where someone moved a person meanwhile,
     the units are read again and the dialog says to look again.
-  - On a wide screen a person's row is carried by the pointer onto a unit of the organisation tree, taking the people chosen
-    with it, or the person alone where they are not chosen; the unit under the pointer stands lit, and the drop
-    opens the same dialog at its second step, that unit as where they go and each a 구성원, 뒤로 changing either.
   - The machine mark opens the person's machine in a dialog: the machine their account is bound to and whether it
     is connected, and while it is, how — 데스크탑 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
     기기 이름, or to a fresh name where it is left empty, and as a machine several accounts own together where 여러
@@ -9001,10 +8992,10 @@ account's rooms or agents (「Access」).
   own unit; and a member who heads a company, the company's own unit, over the companies they head
   (`docs/accounts.md`, 「The people roster」). A head of a unit below a company does not. The tab stands only for a
   reader it is for, and its routes answer anyone else as if nothing stood there.
-- **The list and the person stand side by side** beside the organisation tree: the list at the left, the person chosen
+- **The list and the person stand side by side** beside the settings tree: the list at the left, the person chosen
   at the right, parted by a splitter whose widths this browser keeps, each region scrolling on its own. With nobody
   chosen the right region says in one line to choose a person. Two regions need the room of two phone screens, 720
-  pixels: where the tab's body is narrower, as it is at a desk's narrowest width beside the organisation tree and the
+  pixels: where the tab's body is narrower, as it is at a desk's narrowest width beside the settings tree and the
   TODO panel, the list fills the body and a person chosen opens over it, filling the body, with a back arrow at its
   head. On a narrow screen the list fills the body the same way and a person chosen opens over the whole screen. The
   arrow and the back gesture return to the list as it was left, its search, its scroll and the rows already read. While the person covers the
@@ -9643,6 +9634,16 @@ by the agency for them; the console decides none of it.
   /api/account/attachments/{kind}/{name}`, `kind` `supervisor` or `agent`, and closes the dialog; the agency's refusal
   that the line takes none of a kind is said in the form by that kind's sentence, the choice kept. An agent the agency
   names no holder for carries no 스킬·MCP, and a read that failed leaves every agent without one.
+- **내 저장소** is the repositories filed under the reader's own account, whose agents alone work on them (the agency's
+  `docs/repositories.md`, 「Who may add and change a repository」): one row each by its 표시 이름, its name where it has
+  none, with its path in the monospace face under it, 내 저장소 없음 where there is none, read through `GET
+  /api/account/own-repositories`, which answers the rows and whether the delegation chain's 저장소 관리
+  (`repositories.manage`) stands allowed for the reader. **저장소 추가** at the heading's end stands open while it does,
+  disabled with 조직이 막음 under the heading where it does not, and opens the form 조직 저장소 추가 opens — 이름, 표시 이름
+  and 경로 — whose 추가 asks the agency in the reader's name, through `POST /api/account/own-repositories`, to add it
+  under their account; the agency judges whether the chain lets them, its refusal said in the form. A head allows or
+  withholds it for a unit and for each person below it with that unit's 저장소 관리 (「System and organisation」, the
+  agents tab).
 - **A change reaches the agents at once:** a road and a switch at the agent's next run, instructions at each agent's next
   turn, an attached skill or MCP server at the agent's next turn. A read that failed says its reason with 새로고침, and a refused act is said under the list, which is read again.
 

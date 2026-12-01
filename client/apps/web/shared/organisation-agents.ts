@@ -59,6 +59,13 @@ export interface UnitRepository {
   path: string;
 }
 
+/** The repositories filed under the reader's own account, and whether the chain's repository management stands
+ * allowed for them, so they may add one (docs/web.md, 「Settings」, the own repositories). */
+export interface OwnRepositories {
+  items: UnitRepository[];
+  mayAdd: boolean;
+}
+
 /** Who decided a setting standing for a person: a unit above, by its name where it is one the person stands under, the
  * platform, or nobody where the default stands. */
 export type DecidedBy = { by: "unit"; name: string | null } | { by: "platform" } | null;

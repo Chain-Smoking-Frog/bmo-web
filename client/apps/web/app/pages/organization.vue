@@ -13,30 +13,36 @@
     </template>
 
     <template #body>
-      <!-- The organisations in bmo-ui's side tree (docs/web.md, 「System and organisation」), the open tab taking people carried
-           onto a unit of it where it takes any. With none to set, no tree and no tab: the words saying so alone, and the
-           administrator's add of a company beside them, so the first is made there. -->
-      <ChoiceTree
-        :listed="!none"
-        :label="$t('organization.label.list')"
-        :nodes="nodes"
-        :chosen="chosenNode"
-        save-id="bmo-organization-list-splitter"
-        :failure="organizations.failure.value"
-        :reading="organizations.reading.value"
-        :no-match-text="$t('organization.label.list_no_match')"
-        opener-in-body
-        :drop-types="treeDrop?.types ?? []"
-        :drop-takes="(key: string | number) => (typeof key === 'number' && treeDrop?.takes(key)) || false"
-        @choose="choose"
-        @retry="organizations.refresh"
-        @drop="(key: string | number, event: DragEvent) => typeof key === 'number' && treeDrop?.onto(key, event)"
-      >
-        <template v-if="administrator" #actions>
-          <IconButton size="sm" :icon="TAB_ADD_ICON" :label="$t('organization.action.add_company')" data-organization-add @click="openAdd" />
-        </template>
+      <!-- What the screen sets (docs/web.md, 「System and organisation」): the reader's own; the platform's, for the
+           administrator; and an organisation, a company or a unit chosen in its own dialog, the bar naming the one chosen. With
+           none to set, no bar and no tab: the words saying so alone, and the administrator's add of a company beside
+           them, so the first is made there. -->
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div v-if="!none" :class="['flex min-h-12 shrink-0 items-center gap-1 overflow-x-auto px-2 sm:px-4 [scrollbar-width:none]', TAB_ROW_LINE]" role="toolbar" :aria-label="$t('organization.label.list')" data-organization-scope>
+            <UButton
+              v-for="linked in linkNodesFor(reach)"
+              :key="linked"
+              :color="link === linked ? 'primary' : 'neutral'"
+              :variant="link === linked ? 'soft' : 'ghost'"
+              :icon="LINK_NODES[linked].icon"
+              :label="$t(LINK_NODES[linked].label)"
+              :aria-pressed="link === linked"
+              :data-organization-scope-node="linked"
+              @click="choose(linked)"
+            />
+            <UButton
+              :color="link === null && chosen !== null ? 'primary' : 'neutral'"
+              :variant="link === null && chosen !== null ? 'soft' : 'ghost'"
+              icon="i-material-symbols-domain"
+              :label="link === null && chosen !== null ? chosenName : $t('organization.label.organization')"
+              trailing-icon="i-material-symbols-unfold-more"
+              :aria-pressed="link === null && chosen !== null"
+              class="min-w-0"
+              data-organization-scope-node="organization"
+              @click="picking = true"
+            />
+          </div>
 
-        <template #default="{ opener }">
           <div v-if="none" class="mx-auto flex w-full max-w-3xl items-center gap-2 p-4" data-organization-none>
             <p class="min-w-0 flex-1 text-sm text-muted">{{ $t("organization.label.list_none") }}</p>
           </div>
@@ -61,7 +67,6 @@
                   <!-- The head row: on a phone the two trees' buttons, the node's then the page's; the page's name; the
                        agent sections' search where the page holds one; and the add of a page of one section. -->
                   <div :class="['flex min-h-12 shrink-0 items-center gap-x-2 ps-2 pe-4 sm:ps-4', TAB_ROW_LINE, OPENER_GIVES_WAY]" data-organization-head>
-                    <component :is="opener" />
                     <component :is="pageOpener" />
                     <h2 v-if="!narrow" class="min-w-0 flex-1 truncate text-sm font-semibold text-highlighted" data-organization-page-title>{{ pageName }}</h2>
                     <span v-else class="flex-1" />
@@ -171,8 +176,9 @@
               </template>
             </ChoiceTree>
           </section>
-        </template>
-      </ChoiceTree>
+      </div>
+
+      <OrganizationPicker v-model:open="picking" :nodes="pickerNodes" :chosen="link === null ? chosenNode : null" :administrator="administrator" @choose="choose" @add="openAdd" />
 
       <!-- The same search as a modal where the row has no room for the box. -->
       <SettingsDialog v-model:open="searchOpen" :title="$t('agents.placeholder.find_settings')">
@@ -218,7 +224,6 @@ import {
   chosenOrganization,
   companyOfNode,
   linkChosen,
-  linkNode,
   linkNodesFor,
   organizationLinkAddress,
   organizationAddress,
@@ -344,13 +349,11 @@ const link = computed<LinkNode | null>(() => {
 const chosenNode = computed(() => link.value ?? chosenUnit.value?.id ?? chosen.value?.id ?? null);
 const chosenName = computed(() => (link.value !== null ? t(LINK_NODES[link.value].label) : (chosenUnit.value?.name ?? chosen.value?.name)));
 
-// The tree's nodes: the link nodes the reader's tree holds, then the organisations, each company's units under it;
-// none until both are read.
-const nodes = computed(() => {
-  if (listed.value === null || treeUnits.value === null) return null;
-
-  return [...linkNodesFor(reach.value).map((node) => linkNode(node, t)), ...organizationNodes(listed.value, treeUnits.value)];
-});
+// The organisations the picker offers, each company's units under it; none until both are read. The reader's own and
+// the platform's stand on the scope bar beside it.
+const pickerNodes = computed(() => (listed.value === null || treeUnits.value === null ? null : organizationNodes(listed.value, treeUnits.value)));
+// Whether the organisation picker stands open.
+const picking = ref(false);
 
 // Each tab says which readers it stands for; who reads is known at once for the administrator, and for a member once
 // the people roster and the supply read have said whether they cover the organisation chosen. Until then the row
@@ -634,9 +637,6 @@ function refFor(key: string): (one: unknown) => void {
 function addOf(key: string): SectionAdd | null {
   return sectionAdd(made.get(key));
 }
-
-// What a section of the page open takes carried onto a unit of the tree, where one takes anything.
-const treeDrop = computed(() => (page.value?.sections ?? []).map((one) => made.get(one.value)?.treeDrop ?? null).find((one) => one !== null) ?? null);
 
 // On a phone the tree's button shares the tab row with the tabs, the agent tabs' search and the open tab's add, and
 // the button is drawn by the tree, so it is told there: it gives way to its own name, which reads whole in its

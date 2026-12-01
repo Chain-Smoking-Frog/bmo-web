@@ -216,9 +216,9 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
         await page.locator(`[data-secret-space="${team}"] [data-secrets-none], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
 
-        // In the tree only the top level carries a mark: the company leads with its building, the team under it stands
-        // as its name alone.
-        if (phone) await page.locator("[data-choice-sidebar-open]").first().click();
+        // In the organisation dialog only the top level carries a mark: the company leads with its building, the team
+        // under it stands as its name alone.
+        await press(page, page.locator("[data-organization-scope-node='organization']"), phone);
 
         const companyRow = page.locator(`[role=treeitem]:has([data-choice-tree-row="number:${company}"])`).first();
         const teamRow = page.locator(`[role=treeitem]:has([data-choice-tree-row="number:${team}"])`).last();
@@ -227,10 +227,8 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         expect(await companyRow.locator("[data-choice-tree-icon]").count()).toBeGreaterThanOrEqual(1);
         expect(await teamRow.locator("[data-choice-tree-icon]").count()).toBe(0);
 
-        if (phone) {
-          await page.keyboard.press("Escape");
-          await page.locator("[data-choice-tree-row]").first().waitFor({ state: "hidden", timeout: 10_000 });
-        }
+        await page.keyboard.press("Escape");
+        await page.locator("[data-organization-picker]").waitFor({ state: "hidden", timeout: 10_000 });
 
         await press(page, page.locator("[data-tab-add]"), phone);
         await page.locator("[data-secret-form]").waitFor({ timeout: 10_000 });

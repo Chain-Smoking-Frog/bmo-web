@@ -2029,6 +2029,8 @@ permissions:
     write_of: "Write {name}"
 organization:
   label:
+    choose_description: "Pick the company or unit to set"
+    organization: "Organisation"
     group_organization: Organization
     group_agents: Agents
     group_services: Services
@@ -2099,6 +2101,7 @@ organization:
     post_unit: Organization
     post_head: Also head
   title:
+    choose: "Choose an organisation"
     mark_left: Mark as left?
     unbind: "Disconnect {name}'s machine?"
     end_acting: End the acting role?
@@ -2570,6 +2573,8 @@ guide:
     local_key: The key file name is not valid.
 org_agents:
   title:
+    own_repositories: "My repositories"
+    own_repository_add: "Add repository"
     person_changes: "Personal changes"
     keys: Organization supply keys
     composition: Signup setup
@@ -2582,6 +2587,8 @@ org_agents:
   status:
     loading: Loading agent settings…
   label:
+    own_repositories_none: "No repositories of your own"
+    own_repositories_withheld: "Withheld by your organisation"
     personalize: "Own supervisor settings"
     choice_default: "Follow the default"
     road_role_default: "Follow the role agent"

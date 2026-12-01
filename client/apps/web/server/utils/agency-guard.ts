@@ -13,7 +13,9 @@
 //
 // A person's own agents ask no section either: a list read, which the agency narrows to the rows the person reaches,
 // and a read or a change of a row filed under their own account, which the agency judges by that account and the
-// delegation chain, so a person sets their own agents at their own node whatever sections they hold.
+// delegation chain, so a person sets their own agents at their own node whatever sections they hold. So does an add of
+// a repository naming no unit and no other account, which the agency files under the person's own and judges by the
+// chain's repository management.
 
 import type { AgentSection } from "#shared/sections";
 import type { SectionRow } from "#shared/sections";
@@ -28,17 +30,19 @@ interface Part {
   unitOwned: boolean;
   // The body field an add names its unit by.
   unitField: string | null;
+  // Whether an add naming no unit and no other account is the person's own, which no section decides.
+  ownAdd: boolean;
 }
 
 const EVERY: readonly AgentSection[] = ["supervisors", "roles", "repositories", "models", "model-files"];
 
 const PARTS: readonly Part[] = [
-  { root: "/supervisors", section: "supervisors", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit" },
-  { root: "/roles", section: "roles", readUnder: EVERY, unitOwned: false, unitField: null },
-  { root: "/role-agents", section: "roles", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit" },
-  { root: "/repositories", section: "repositories", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit" },
-  { root: "/models", section: "models", readUnder: ["models"], unitOwned: true, unitField: "unit" },
-  { root: "/model-catalogue", section: "model-files", readUnder: ["model-files"], unitOwned: false, unitField: null }
+  { root: "/supervisors", section: "supervisors", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit", ownAdd: false },
+  { root: "/roles", section: "roles", readUnder: EVERY, unitOwned: false, unitField: null, ownAdd: false },
+  { root: "/role-agents", section: "roles", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit", ownAdd: false },
+  { root: "/repositories", section: "repositories", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit", ownAdd: true },
+  { root: "/models", section: "models", readUnder: ["models"], unitOwned: true, unitField: "unit", ownAdd: false },
+  { root: "/model-catalogue", section: "model-files", readUnder: ["model-files"], unitOwned: false, unitField: null, ownAdd: false }
 ];
 
 /** The part a path stands under, none for a route of another kind. */
@@ -89,6 +93,7 @@ export async function guardAgencyCall(call: GuardedCall, owner: GuardedOwner, re
   const write = !READS.has(call.method.toUpperCase());
 
   if (write && (await unitsChange(part, call, reads))) return null;
+  if (write && ownAdd(part, call, owner.key)) return null;
 
   let rows: SectionRow[];
 
@@ -122,6 +127,16 @@ async function ownCall(part: Part, call: GuardedCall, write: boolean, reads: Gua
   if (rest.length === 0) return !write && part.readUnder === EVERY;
 
   return await reads.rowIsOwn(part.root, decodeURIComponent(rest[0]!));
+}
+
+// Whether a change is the person's own add: one at the part's root naming no unit and no account but their own.
+function ownAdd(part: Part, call: GuardedCall, key: string): boolean {
+  if (!part.ownAdd || call.method.toUpperCase() !== "POST" || call.path !== part.root) return false;
+
+  const unit = part.unitField === null ? undefined : call.body?.[part.unitField];
+  const account = call.body?.ownerAccount;
+
+  return (unit === undefined || unit === null) && (account === undefined || account === null || String(account) === key);
 }
 
 // Whether a change is a unit's: an add naming a unit in its body, or a change of a row a unit owns.
