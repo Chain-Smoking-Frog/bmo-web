@@ -419,7 +419,9 @@
   Never 내리기, 올리기.
 - fold (a work order) → 종료. 접기 is only ever a panel folding away, and is written as below.
 - file, stand up (an item) → 만들기: 항목 만들기, 만든 항목, 만들지 못했습니다. Never 세우기, 올리기.
-- ask (a job's question) → 질문, 질문하다: Job의 질문. Never 물다, 물어본 것, 묻기.
+- ask (a job's question) → 질문, 질문하다: Job의 질문, and 질문 #{number} for one asked with no item; answering it →
+  답하기, {number}번으로 답을 보냈습니다, 이대로 답을 보냈습니다, 답을 보내지 못했습니다; none left → 기다리는 질문이
+  없습니다. Never 물다, 물어본 것, 묻기, nor 응답 for the answer.
 - a TODO item whose job waits on a question put to the owner → 답변 대기: the chip on its row and in the opened item,
   and the choice of the TODO filter's 질문 condition; the head's count pressed → 답변 대기 항목만 보기. Never 질문에
   답을 기다리는 중, 결정 대기, which reads as 결재 대기 at a glance, nor 응답 대기.

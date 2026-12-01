@@ -17,12 +17,13 @@
   >
     <UIcon name="i-material-symbols-contact-support-outline" class="size-4 shrink-0 text-warning" />
 
-    <!-- The question is written in the job's own words and the room it was asked in opens from the
+    <!-- The question is written in the job's own words and the window it is answered in opens from the
          button, so the bar shows as much of it as it has room for and sends the reader there. The
          words that say a job is asking stand where there is room for them; on a phone the mark and
          the colour say it, and the width goes to the question itself and the item it belongs to. -->
     <p class="min-w-0 flex-1 truncate text-sm">
-      <span class="font-medium text-warning"><span class="hidden sm:inline">{{ $t("question.label.asked_prefix") }}</span> <ItemTip :id="card.todoId" press /> ·</span>
+      <span v-if="card.hasItem" class="font-medium text-warning"><span class="hidden sm:inline">{{ $t("question.label.asked_prefix") }}</span> <ItemTip :id="card.todoId" press /> ·</span>
+      <span v-else class="font-medium text-warning"><span class="hidden sm:inline">{{ $t("question.title.window") }} ·</span></span>
       <MarkdownText :text="card.question" kind="line" class="text-highlighted" />
     </p>
 
@@ -32,19 +33,56 @@
 
     <UBadge v-if="waiting > 1" color="warning" variant="subtle" size="sm" :label="`+${waiting - 1}`" />
 
-    <UButton :to="where" size="sm" color="neutral" variant="outline" class="shrink-0" :label="$t('common.action.open')" />
+    <!-- It opens the window every time: unfolded where it was folded, and reached where the screen stands
+         elsewhere. It reads the questions first, so one settled meanwhile is said rather than opened onto. -->
+    <UButton
+      size="sm"
+      color="neutral"
+      variant="outline"
+      class="shrink-0"
+      :label="$t('common.action.open')"
+      :loading="opening"
+      @click="openWindow"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { useOpenQuestions } from "~/domain/questions";
+import { useIsland } from "bmo-ui/app/domain/island";
+import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
 
 // The one waiting longest is the one on the strip: a job has been standing still behind it the
 // longest, and its deadline is the nearest. The rest are counted rather than listed, because the
 // place the strip leads to has all of them standing open.
 const { t } = useI18n();
-const { open, where } = useOpenQuestions(t);
+const { open, where, reload } = useOpenQuestions(t);
+const unfolded = useQuestionsUnfolded();
+const island = useIsland(t);
+const route = useRoute();
+const opening = ref(false);
 
 const card = computed(() => open.value[0] ?? null);
 const waiting = computed(() => open.value.length);
+
+async function openWindow(): Promise<void> {
+  opening.value = true;
+
+  try {
+    await reload();
+  } finally {
+    opening.value = false;
+  }
+
+  const room = where.value;
+
+  if (open.value.length === 0 || room === null) {
+    island.say({ key: "questions-none-waiting", tone: "info", title: t("question.message.none_waiting") });
+
+    return;
+  }
+
+  unfolded.value = true;
+
+  if (route.path !== room) await navigateTo(room);
+}
 </script>

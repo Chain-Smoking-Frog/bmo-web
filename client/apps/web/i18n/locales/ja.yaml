@@ -433,11 +433,16 @@ question:
     asked_by: "{asker} · {since}前"
     asked_prefix: Job からの質問 · 項目
     job: "Job #{id}"
+    question: "質問 #{id}"
     talk: 相談
     recommended: （推奨）
     recommended_words: "推奨回答:"
     summary: "質問{n}件"
     why: "質問の理由:"
+  message:
+    answered_with: "{number}番で回答しました"
+    answered_as_written: 入力どおり回答しました
+    none_waiting: 待っている質問はありません
   placeholder:
     own_answer: 選択肢にない回答（入力した内容を Job がそのまま読みます）
     talk: Job へのメッセージ

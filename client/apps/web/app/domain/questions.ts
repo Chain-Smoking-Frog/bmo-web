@@ -27,6 +27,9 @@ export interface QuestionOption {
 export interface QuestionCard {
   id: number;
   todoId: number;
+  // Whether an item asked it. A question asked with no item, a machine's approval among them, names itself by its own
+  // number instead (docs/web.md, 「The questions window」).
+  hasItem: boolean;
   // Who asked and how long ago, in one line under the job and item that asked.
   asked: string;
   question: string;
@@ -69,6 +72,7 @@ export function questionCard(t: Translate, question: JobQuestion, now: number = 
   return {
     id: question.id,
     todoId: question.todoId,
+    hasItem: question.todoId > 0,
     asked: t("question.label.asked_by", { asker: question.asker, since: elapsedText(t, now - question.askedAt) }),
     question: question.question,
     why: question.why,
@@ -198,19 +202,30 @@ export interface OpenQuestions {
   // Where the answering is done, for the row that is waiting longest, or nothing where none is.
   where: ComputedRef<string | null>;
   reload: () => Promise<void>;
+  // Takes a question this tab has just answered off every screen at once, whatever a read still on its way says.
+  answered: (id: number) => void;
 }
 
 interface QuestionsState {
   all: Ref<JobQuestion[]>;
   now: Ref<number>;
   ownerChatId: Ref<number | null>;
+  // The questions this tab has answered that the last read still listed: a read started before the answer was written
+  // brings the question back as open, and it must not stand on the screen again for it.
+  answered: Ref<number[]>;
 }
 
 let state: QuestionsState | null = null;
 
 export function useOpenQuestions(t: Translate): OpenQuestions {
   const held = hold();
-  const open = computed(() => openQuestions(t, held.all.value, held.now.value));
+  const open = computed(() =>
+    openQuestions(
+      t,
+      held.all.value.filter((question) => !held.answered.value.includes(question.id)),
+      held.now.value
+    )
+  );
 
   // Each caller listens for itself. The listening is what dies with a screen that goes, so the
   // strip over every screen keeps hearing after a page under it has been replaced; the reading
@@ -229,7 +244,16 @@ export function useOpenQuestions(t: Translate): OpenQuestions {
       return open.value.length === 0 || chatId === null ? null : roomRoute(chatId);
     }),
     reload,
+    answered: (id) => {
+      if (!held.answered.value.includes(id)) held.answered.value = [...held.answered.value, id];
+    }
   };
+}
+
+// Whether the questions window stands unfolded, for the whole tab: the window folds and unfolds it, and the question
+// bar's open button unfolds it from wherever the reader stands.
+export function useQuestionsUnfolded(): Ref<boolean> {
+  return useState<boolean>("questions-window-unfolded", () => true);
 }
 
 // One reading, however many are asking for it. A read already on its way is joined rather than
@@ -252,7 +276,11 @@ async function read(): Promise<void> {
 
   try {
     // A read that brought the questions back as they were hands the screens nothing new to draw.
-    held.all.value = sameKept(held.all.value, await $fetch<JobQuestion[]>("/api/questions"));
+    const listed = await $fetch<JobQuestion[]>("/api/questions");
+
+    held.all.value = sameKept(held.all.value, listed);
+    // An answered question a read no longer lists has left for good, so it is no longer held off.
+    held.answered.value = held.answered.value.filter((id) => listed.some((question) => question.id === id));
   } catch {
     // Nothing is said about a read that failed: the next word from the bot asks again, and what
     // is on the screen is still the last thing the archive said.
@@ -271,6 +299,7 @@ function hold(): QuestionsState {
     all: ref<JobQuestion[]>([]),
     now: ref(toUnixSeconds(Date.now())),
     ownerChatId: ref<number | null>(null),
+    answered: ref<number[]>([])
   };
 
   state = made;
@@ -325,6 +354,11 @@ export function questionReply(picked: number | null, words: string): QuestionRep
   }
 
   return said === "" ? null : { answer: said };
+}
+
+// What the message pill says once an answer was taken: the number it was sent with, or that the written words went.
+export function questionSentText(t: Translate, reply: QuestionReply): string {
+  return reply.chosen === undefined ? t("question.message.answered_as_written") : t("question.message.answered_with", { number: reply.chosen + 1 });
 }
 
 // What the one button under a question says it will do. It names what is set rather than the act,

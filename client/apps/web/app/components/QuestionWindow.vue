@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { useOpenQuestions } from "~/domain/questions";
+import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
 
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 
@@ -52,7 +52,11 @@ const { open, where } = useOpenQuestions(t);
 const waiting = computed(() => open.value.length);
 // Whether an answer that came too late is still to be read, which keeps the window standing after its question went.
 const held = ref(false);
-const unfolded = ref(true);
+// Kept for the whole tab, so the question bar's open button unfolds it from wherever it is pressed. The room opening
+// with questions waiting stands it unfolded.
+const unfolded = useQuestionsUnfolded();
+
+unfolded.value = true;
 
 // A question that was not there before unfolds the window again: a job has just stopped on the other side, and a
 // folded pill is easy to pass by. The questions it already held change nothing of how the reader left it.

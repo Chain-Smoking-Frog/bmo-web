@@ -433,11 +433,16 @@ question:
     asked_by: "{asker} · {since} ago"
     asked_prefix: Job question · item
     job: "Job #{id}"
+    question: "Question #{id}"
     talk: Discussion
     recommended: (recommended)
     recommended_words: "Recommended answer:"
     summary: "{n} questions"
     why: "Why it asks:"
+  message:
+    answered_with: "Answered with {number}"
+    answered_as_written: Answered as written
+    none_waiting: No questions waiting
   placeholder:
     own_answer: An answer not among the options (the Job reads what you type as is)
     talk: Message to the Job

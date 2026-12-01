@@ -439,11 +439,16 @@ question:
     asked_by: "{asker} · {since} 전"
     asked_prefix: Job의 질문 · 항목
     job: "Job #{id}"
+    question: "질문 #{id}"
     talk: 의논
     recommended: (추천)
     recommended_words: "추천 답:"
     summary: "질문 {n}건"
     why: "질문 이유:"
+  message:
+    answered_with: "{number}번으로 답을 보냈습니다"
+    answered_as_written: 이대로 답을 보냈습니다
+    none_waiting: 기다리는 질문이 없습니다
   placeholder:
     own_answer: 선택지에 없는 답 (직접 입력하면 Job이 그대로 읽습니다)
     talk: Job에게 보낼 메시지

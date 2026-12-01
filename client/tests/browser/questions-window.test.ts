@@ -93,6 +93,10 @@ interface Stand {
   settledElsewhere: Set<number>;
   // The seconds each stopped question had left, as bmo-job keeps them; one stopped with none kept has none.
   left: Map<number, number>;
+  // Whether the read after the next answer is served the list as it stood before it, as a read started before the
+  // answer was written answers.
+  staleAfterAnswer?: boolean;
+  stale?: JobQuestion[] | null;
 }
 
 // The wait a question is asked with where its asker names none, which bmo-job counts again for one opened with no
@@ -145,6 +149,12 @@ async function open(viewport: { width: number; height: number }, scheme: (typeof
       const body = route.request().postDataJSON() as Record<string, unknown>;
 
       stand.sent.push({ path: "questions", body });
+
+      if (stand.staleAfterAnswer === true) {
+        stand.staleAfterAnswer = false;
+        stand.stale = stand.questions;
+      }
+
       stand.questions = stand.questions.filter((question) => question.id !== body.id);
 
       if (stand.settledElsewhere.has(Number(body.id))) {
@@ -154,7 +164,11 @@ async function open(viewport: { width: number; height: number }, scheme: (typeof
       return await route.fulfill({ json: { ok: true } });
     }
 
-    return await route.fulfill({ json: stand.questions });
+    const served = stand.stale ?? stand.questions;
+
+    stand.stale = null;
+
+    return await route.fulfill({ json: served });
   });
   await context.route(api("question-pause"), async (route) => {
     const body = route.request().postDataJSON() as { id: number; paused: boolean };
@@ -954,3 +968,108 @@ describe.skipIf(!origin || !touchReady())("the questions window's pill dragged l
   }, TEST_MS);
 });
 
+// Answering and opening again (docs/web.md, 「The questions window」 and 「The question bar says it over every
+// administrator screen」): an answer taken says so and leaves the window at once, and the bar's open button opens the
+// window every time it is pressed.
+describe.skipIf(!origin || !touchReady())("answering and opening the questions window", () => {
+  const CLOSE = wording("common.action.close");
+  const OPEN = wording("common.action.open");
+  const card = (page: Page, id: number) => page.locator(`section[aria-label="${wording("question.label.question", { id })}"]`);
+  const openButton = (page: Page) => page.getByRole("button", { name: OPEN, exact: true });
+
+  async function fold(page: Page): Promise<void> {
+    await page.getByRole("button", { name: CLOSE, exact: true }).filter({ visible: true }).first().click();
+  }
+
+  for (const viewport of [DESK, PHONE]) {
+    test(`says an answer was sent and takes the question off at once, ${viewport.width}`, async () => {
+      const stand = stood();
+      const words = { todoId: 0, question: "Run this command on the node node-a?" };
+
+      // Two questions asked with no item and the same words, told apart by their own numbers.
+      stand.questions = [asked(11, 0, words), asked(12, 0, words)];
+      stand.staleAfterAnswer = true;
+
+      const context = await open(viewport, "light", stand);
+      const page = await context.newPage();
+
+      try {
+        await openRoom(page);
+        await card(page, 11).waitFor({ timeout: 30_000 });
+        expect(await card(page, 11).getByText(wording("question.label.question", { id: 11 }), { exact: true }).count()).toBe(1);
+        expect(await card(page, 12).count()).toBe(1);
+
+        // Answered with a choice: the read right after it still lists the question, which leaves all the same.
+        await card(page, 11).getByRole("button", { name: /^1\. / }).click();
+        await card(page, 11).getByRole("button", { name: wording("question.action.answer_with", { number: 1 }) }).click();
+        await page.getByText(wording("question.message.answered_with", { number: 1 })).waitFor({ timeout: 10_000 });
+        await card(page, 11).waitFor({ state: "detached", timeout: 10_000 });
+        expect(await card(page, 12).count()).toBe(1);
+        expect(await page.getByText(wording("question.error.answer_failed")).count()).toBe(0);
+        await shoot(page, `${viewport.width}-answered`);
+
+        // The last answered in its own words: the window goes, and the pill still says the answer went.
+        await card(page, 12).getByRole("textbox").fill("Run it once the build is idle");
+        await card(page, 12).getByRole("button", { name: wording("question.action.answer_as_written") }).click();
+        await page.locator(WINDOW).waitFor({ state: "detached", timeout: 10_000 });
+        await page.getByText(wording("question.message.answered_as_written")).waitFor({ timeout: 10_000 });
+        expect(stand.sent.filter((sent) => sent.path === "questions").map((sent) => sent.body)).toEqual([
+          { id: 11, chosen: 0 },
+          { id: 12, answer: "Run it once the build is idle" }
+        ]);
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+
+    test(`opens the window from the bar every time, ${viewport.width}`, async () => {
+      const stand = stood();
+
+      stand.questions = [asked(21, 0)];
+
+      const context = await open(viewport, "light", stand);
+      const page = await context.newPage();
+
+      try {
+        await openRoom(page);
+        await card(page, 21).waitFor({ timeout: 30_000 });
+
+        // The window first stands under the room's top bar, so nothing of it covers the bar's open button.
+        const button = await openButton(page).boundingBox();
+        const covered = await page.evaluate(
+          ([x, y]) => document.elementFromPoint(x!, y!)?.closest("button")?.textContent?.trim() ?? null,
+          [button!.x + button!.width / 2, button!.y + button!.height / 2]
+        );
+
+        expect(covered).toBe(OPEN);
+
+        // Folded and opened from the bar, twice over: the screen stays where it is.
+        for (let round = 0; round < 2; round++) {
+          await fold(page);
+          await card(page, 21).waitFor({ state: "hidden", timeout: 10_000 });
+          await openButton(page).click();
+          await card(page, 21).waitFor({ state: "visible", timeout: 10_000 });
+        }
+
+        expect(new URL(page.url()).pathname).toEndWith(`/rooms/${owner}`);
+
+        // From another screen it reaches the room with the window open.
+        await fold(page);
+        await page.goto(`${origin}/`, { waitUntil: "load" });
+        await openButton(page).click();
+        await card(page, 21).waitFor({ state: "visible", timeout: 30_000 });
+        expect(new URL(page.url()).pathname).toEndWith(`/rooms/${owner}`);
+        await shoot(page, `${viewport.width}-opened-from-bar`);
+
+        // Settled meanwhile: the press says nothing waits, and the bar goes.
+        await fold(page);
+        stand.questions = [];
+        await openButton(page).click();
+        await page.getByText(wording("question.message.none_waiting")).waitFor({ timeout: 10_000 });
+        await openButton(page).waitFor({ state: "detached", timeout: 10_000 });
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+  }
+});

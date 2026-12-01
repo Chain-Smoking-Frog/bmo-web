@@ -7749,6 +7749,13 @@ Four bounds keep it from growing forever.
   - **It exists only while a question waits,** or while an answer that came too late is still to be read, and it is nothing at all
     otherwise. It stands unfolded when the room opens with questions waiting, and a question that was not there before unfolds it
     again where it was folded, since a job has just stopped on the other side.
+  - **An answer sent says so.** The moment the reply is taken, the question leaves the window, a re-read that has not
+    caught up with it notwithstanding, and the message pill says 답을 보냈습니다 with the number it was sent with, or 이대로
+    답을 보냈습니다 for written words, the question's first line under it. Only a reply that was refused stands in the
+    window, in the error colour, saying what the refusal said. The last question answered takes the window away and the
+    pill still says so.
+  - **It first stands under the room's top bar.** It is stood up once the room's input bar is drawn, so its first
+    place is read from the conversation it stands beside rather than from the whole screen.
   - **Its title bar** says 「Job의 질문」 with how many wait, and ends with 닫기, which folds it. The questions stand in it as one
     list, the one whose wait ends first at its head, each parted from the next by a line; the window's body is their one scroll.
   - **On a wide screen it is a window the owner moves and sizes.** He drags its title bar with a pointer or a finger, or moves it
@@ -7809,9 +7816,15 @@ Four bounds keep it from growing forever.
   ran out on the recommendation.
 - **The question bar says it over every administrator screen.** While a question waits, a band in the warning colour
   stands over the screen with the question waiting longest — its item, its words on one line, its time left and what
-  the silence settles, and how many more wait — and, at its right end, a small 열기 button that opens the owner's own
-  room, where the card is answered. The band is a line that states, not a press: only the button leads anywhere, and
+  the silence settles, and how many more wait — and, at its right end, a small 열기 button that opens the questions
+  window, where the card is answered. The band is a line that states, not a press: only the button leads anywhere, and
   its hover and press colour the button's own rounded shape, never the band. Its items share one centre line.
+  - **열기 opens the window every time it is pressed.** It reads the questions again first; where one still waits it
+    unfolds the window, folded or not, and goes to the owner's own room where the screen stands elsewhere, and where
+    none waits any longer the message pill says 기다리는 질문이 없습니다 and the band goes.
+  - **A question asked with no item names itself by its own number.** The band then says 「Job의 질문」 before the
+    question, with no item, and the window's card heads with 질문 #{number}, so two questions with the same words are
+    told apart.
 - **The recommendation is the job's own, and the card draws it as the job gives it.** A question carries the answer the
   job would take by itself and one line saying why. Where that answer is one of the choices, only that choice wears the
   (추천) mark; where it is words the choices do not hold, no choice wears it and the card shows those words on a line of

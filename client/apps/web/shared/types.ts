@@ -921,7 +921,8 @@ export type QuestionSettler = "owner" | "recommendation";
 // still while it is open, which is why the console shows it rather than leaving it to the chat.
 export interface JobQuestion {
   id: number;
-  // The item the asking job is a run of. A question is read back with its item afterwards.
+  // The item the asking job is a run of, or 0 for a question asked with no item. A question is read back with its item
+  // afterwards.
   todoId: number;
   // Who asked: the name the asking run gave, which its talk turns carry too.
   asker: string;

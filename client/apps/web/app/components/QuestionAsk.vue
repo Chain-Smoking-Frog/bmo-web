@@ -31,13 +31,15 @@
     <section
       v-for="card in shown"
       :key="card.id"
-      :aria-label="$t('question.label.asked', { id: card.todoId })"
+      :aria-label="card.hasItem ? $t('question.label.asked', { id: card.todoId }) : $t('question.label.question', { id: card.id })"
       :class="props.listed ? 'p-4' : 'rounded-md border border-warning bg-warning/10 p-2'"
     >
-      <!-- Which job and item asks, by its number and its title; who asked and how long ago under it. -->
-      <ItemTip :id="card.todoId" eager as="p" class="text-sm font-medium break-words text-warning">
+      <!-- Which job and item asks, by its number and its title; who asked and how long ago under it. A question asked
+           with no item names itself by its own number, so two with the same words are told apart. -->
+      <ItemTip v-if="card.hasItem" :id="card.todoId" eager as="p" class="text-sm font-medium break-words text-warning">
         <template #default="{ item }">{{ $t("question.label.job", { id: card.todoId }) }}<template v-if="item !== null"> · {{ item.title }}</template></template>
       </ItemTip>
+      <p v-else class="text-sm font-medium break-words text-warning">{{ $t("question.label.question", { id: card.id }) }}</p>
 
       <p class="mt-1 text-sm text-muted">{{ card.asked }}</p>
 
@@ -175,7 +177,8 @@
 <script setup lang="ts">
 import { ANSWER_LIMIT } from "#shared/config";
 import { failureText } from "bmo-ui/app/domain/errors";
-import { questionReply, questionSendLabel, useOpenQuestions, useOpenTalks } from "~/domain/questions";
+import { useIsland } from "bmo-ui/app/domain/island";
+import { questionReply, questionSendLabel, questionSentText, useOpenQuestions, useOpenTalks } from "~/domain/questions";
 
 import type { QuestionCard } from "~/domain/questions";
 
@@ -196,7 +199,8 @@ const props = withDefaults(defineProps<Props>(), { only: null, listed: false });
 // Whether an answer that came too late stands to be read, so what holds this place keeps it standing for it.
 const emit = defineEmits<{ failure: [held: boolean] }>();
 
-const { open, reload } = useOpenQuestions(t);
+const { open, reload, answered } = useOpenQuestions(t);
+const island = useIsland(t);
 
 // The cards this place stands: the whole strip's, or the one item's where it was given.
 const shown = computed(() => (props.only === null ? open.value : open.value.filter((card) => card.todoId === props.only)));
@@ -288,6 +292,15 @@ async function send(card: QuestionCard): Promise<void> {
     questionFailure.value = null;
     delete words.value[card.id];
     unpick(card);
+    // The reply was taken: the question leaves every screen now, and the pill says what went, since the window it
+    // was answered in may go with it.
+    answered(card.id);
+    island.say({
+      key: `question-sent-${card.id}`,
+      tone: "success",
+      title: questionSentText(t, reply),
+      description: card.question.split("\n")[0] ?? null
+    });
   } catch (error) {
     // The chat, or its time running out on the recommendation, got there first. The refusal says what it was
     // settled on, and the re-read below takes the settled question off the card.

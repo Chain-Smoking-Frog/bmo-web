@@ -303,9 +303,10 @@ describe("where a question is answered", () => {
   });
 
   // The strip stands over every screen so that a question is never missed; what it is for is
-  // getting him to the one place the answering is done.
+  // getting him to the one place the answering is done, the window unfolded there however he left it.
   test("and the strip over every screen leads to that one place", () => {
-    expect(bar).toContain(":to=\"where\"");
+    expect(bar).toContain("navigateTo(room)");
+    expect(bar).toContain("unfolded.value = true");
     expect(ask.includes("roomRoute")).toBe(false);
   });
 
@@ -316,7 +317,7 @@ describe("where a question is answered", () => {
 
     expect(strip).not.toContain("<NuxtLink");
     expect(strip).not.toContain("hover:");
-    expect(strip).toMatch(/<UButton :to="where" [^>]*:label="\$t\('common\.action\.open'\)"/);
+    expect(strip).toMatch(/<UButton[^>]*:label="\$t\('common\.action\.open'\)"[^>]*@click="openWindow"/);
   });
 });
 

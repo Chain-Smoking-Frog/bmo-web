@@ -484,8 +484,10 @@
        conversation nor the box he writes in gives up height to it (docs/web.md, 「The questions window」). It is his own
        chat that a question is put to, so it stands here and only here: the queue beside this room is where the work is
        read. It first stands within the conversation, under the top bar and over the input bar, for the owner's login alone,
-       who alone answers it: another administrator reading his chat sees no window. -->
-  <QuestionWindow v-if="ownsTodo && owner.owner" :area="questionArea" :foot="footHeight" />
+       who alone answers it: another administrator reading his chat sees no window. It is stood up once the input bar is
+       drawn, since its first place is read from the conversation's top bar and input bar, and placed before them it
+       would stand against the whole screen, over the question bar. -->
+  <QuestionWindow v-if="ownsTodo && owner.owner && writable" :area="questionArea" :foot="footHeight" />
 
   <!-- A message the reader's own edited: its words in a box, saved to the record (docs/web.md, the room screen's
        message menu). -->
