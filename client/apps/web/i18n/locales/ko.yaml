@@ -4775,8 +4775,25 @@ app_catalogue:
     promotion_line: "{company} · {by} · {time}"
     no_promotions: 요청 없음
     unit_door: "조직 → 앱·도구·스킬에서 켜고 잠그고 회수합니다."
+    kind_persona: 페르소나
+    kind_memory_pack: 기억 묶음
+    kind_system_prompt: 시스템 프롬프트
+    kind_tool: 툴
+    built_in: 빌트인
+    built_in_off: 빌트인 (꺼짐)
+    publisher: 게시자
+    repository: 저장소
+    files: 파일
+    git_ref: 참조
+    contributions: 기여
+    requires: 요구
+    dependencies: 의존 확장 기능
+    pinned: 고정된 판
+    versions: 판 이력
+    version_now: 사용 중
   placeholder:
     search: 앱 찾기
+    github_url: "github.com/주인/저장소 또는 주인/저장소{'@'}판"
   action:
     install: 설치
     update: 업데이트
@@ -4789,6 +4806,11 @@ app_catalogue:
     seen: 모두 확인
     open: 보기
     translate: 다른 언어 채우기
+    from_github: 저장소에서 설치
+    read_github: 저장소 읽기
+    install_github: 설치
+    turn_on: 켜기
+    turn_off: 끄기
   title:
     install: 앱을 설치할까요?
     update: 앱을 업데이트할까요?
@@ -4803,6 +4825,16 @@ app_catalogue:
     install_mcp: MCP 서버를 설치할까요?
     update_mcp: MCP 서버를 업데이트할까요?
     share_skill: 스킬 공유
+    install_from_github: GitHub 저장소에서 설치
+    install_github: 이 확장 기능을 설치할까요?
+    install_persona: 페르소나를 설치할까요?
+    update_persona: 페르소나를 업데이트할까요?
+    install_prompt: 시스템 프롬프트를 설치할까요?
+    update_prompt: 시스템 프롬프트를 업데이트할까요?
+    install_pack: 기억 묶음을 설치할까요?
+    update_pack: 기억 묶음을 업데이트할까요?
+    turn_off: 이 확장 기능을 끌까요?
+    turn_on: 이 확장 기능을 켤까요?
   message:
     install_effect: "내 PC가 원본을 받아 빌드합니다.\n데이터는 내 PC에만 쌓입니다."
     update_effect: "새 버전을 받아 빌드합니다."
@@ -4815,10 +4847,18 @@ app_catalogue:
     install_skill_effect: "플랫폼에 보관됩니다.\n내가 붙인 에이전트만 이 스킬을 씁니다."
     install_mcp_effect: "내 PC에 설치합니다.\n내가 붙인 에이전트만 이 MCP 서버의 도구를 씁니다."
     shared_skill: "{app} 스킬을 공유했습니다."
+    github_scope: github.com 저장소만 설치할 수 있습니다. 설치하기 전에 이 확장 기능이 어디에 무엇을 넣는지 보여 드립니다.
+    install_github_effect: 확장 기능이 이 계정에만 설치되고 지금 이 판으로 고정됩니다.
+    install_persona_effect: 이 계정이 쓰는 에이전트의 페르소나에 추가되고, 이 항목을 삭제하면 사라집니다.
+    install_prompt_effect: 이 계정의 지시 층에 추가되고, 이 항목을 삭제하면 사라집니다.
+    install_pack_effect: 이 계정이 쓰는 에이전트의 브레인에 기억으로 남고, 이 항목을 삭제하면 사라집니다.
+    turn_off_effect: 이 서비스가 내는 툴이 이 계정의 에이전트에게서 멀어지고 화면도 닫힙니다. 다시 켤 수 있습니다.
+    turn_on_effect: 이 확장 기능이 이 계정에 다시 섭니다.
   status:
     loading: 스토어 불러오는 중…
   error:
     read_failed: 스토어를 불러오지 못했습니다.
+    github_failed: 저장소를 읽지 못했습니다.
     act_failed: 요청을 처리하지 못했습니다.
     source_failed: 원본을 불러오지 못했습니다.
     share_failed: 공유하지 못했습니다.

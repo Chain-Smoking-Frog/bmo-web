@@ -55,6 +55,10 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     descriptions: {},
     machine: [],
     server: null,
+    extension: null,
+    builtIn: false,
+    on: null,
+    origin: null,
     maker: "17",
     owner: "17",
     targets: [{ team: true }, { heads: true }],
@@ -79,7 +83,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     installed: null,
     updateWaiting: false,
     permissionsGrown: false,
-    may: { install: true, update: false, uninstall: false, clone: false, withdraw: false, approve: false, promote: false, recall: ["unit:40"], turnOn: ["unit:40"], translate: false, text: false },
+    may: { install: true, update: false, uninstall: false, clone: false, withdraw: false, approve: false, promote: false, recall: ["unit:40"], turnOn: ["unit:40"], turnOnOwn: false, translate: false, text: false },
     ...more
   };
 }
@@ -415,7 +419,7 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         // Each row says its kind, by its icon and its word.
         await expect(row("17-weekly").locator("[data-catalogue-app-kind='app']").textContent()).resolves.toContain(wording("app_catalogue.label.kind_app"));
         await expect(row("17-notes").locator("[data-catalogue-app-kind='skill']").textContent()).resolves.toContain(wording("app_catalogue.label.kind_skill"));
-        await expect(row("17-tickets").locator("[data-catalogue-app-icon='mcp']").count()).resolves.toBe(1);
+        await expect(row("17-tickets").locator("[data-catalogue-mark-icon='mcp']").count()).resolves.toBe(1);
 
         // The kind filter leaves the skills, then the MCP servers, then everything again.
         const kindTo = async (word: string) => {

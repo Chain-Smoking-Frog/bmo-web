@@ -12,9 +12,12 @@ import type { AgencyCall } from "./agency";
 import type {
   Catalogue,
   CatalogueApp,
+  CatalogueExtension,
   CatalogueKind,
   CatalogueLesson,
   CatalogueNotice,
+  CatalogueOrigin,
+  CataloguePreview,
   CataloguePromotion,
   CatalogueServer,
   CatalogueSource,
@@ -133,6 +136,49 @@ function lessonsOf(value: unknown): CatalogueLesson[] {
   });
 }
 
+// An extension manifest as the agency answers it: what a screen shows the item by and what it says it contributes.
+// None where the item carries no manifest, as every item shared before the store opened did.
+function extensionOf(value: unknown): CatalogueExtension | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+
+  const raw = value as Record<string, unknown>;
+  const lists: Record<string, string[]> = {};
+
+  for (const [point, named] of Object.entries((raw.contributes ?? {}) as Record<string, unknown>)) {
+    if (Array.isArray(named)) lists[point] = named.filter((one): one is string => typeof one === "string");
+  }
+
+  return {
+    publisher: word(raw.publisher),
+    version: word(raw.version),
+    iconSvg: word(raw.iconSvg),
+    iconName: word(raw.iconName),
+    categories: Array.isArray(raw.categories) ? raw.categories.filter((one): one is string => typeof one === "string") : [],
+    repository: word(raw.repository),
+    engines: Object.fromEntries(Object.entries((raw.engines ?? {}) as Record<string, unknown>).filter(([, one]) => typeof one === "string")) as Record<string, string>,
+    dependencies: Array.isArray(raw.dependencies) ? raw.dependencies.filter((one): one is string => typeof one === "string") : [],
+    contributes: lists
+  };
+}
+
+// Where an item was installed from a repository, as the agency answers it; null for an item a person shared.
+function originOf(value: unknown): CatalogueOrigin | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+
+  const raw = value as Record<string, unknown>;
+  const repository = word(raw.repository);
+
+  if (repository === null) return null;
+
+  return {
+    repository,
+    gitRef: word(raw.gitRef) ?? "HEAD",
+    commit: word(raw.commit) ?? "",
+    upstream: word(raw.upstream),
+    waiting: raw.waiting === true
+  };
+}
+
 /** A shared item as the agency answers it, read with what a record written before the catalogue held kinds,
  * languages and memory packs lacks: an app, its maker's text alone, nothing the reader may translate, no server and
  * no lessons. */
@@ -149,9 +195,13 @@ export function catalogueAppOf(value: CatalogueApp): CatalogueApp {
     descriptions: texts(raw.descriptions),
     machine: Array.isArray(raw.machine) ? raw.machine.filter((one): one is string => typeof one === "string") : [],
     server: kind === "mcp" ? catalogueServerOf(raw.server) : null,
+    extension: extensionOf(raw.extension),
+    builtIn: raw.builtIn === true,
+    on: typeof raw.on === "boolean" ? raw.on : null,
+    origin: originOf(raw.origin),
     memories: lessonsOf(raw.memories),
     versions: (Array.isArray(raw.versions) ? raw.versions : []).map((one) => ({ ...one, memories: lessonsOf((one as Partial<CatalogueVersion>).memories) })),
-    may: { ...value.may, translate: may.translate === true, text: may.text === true }
+    may: { ...value.may, translate: may.translate === true, text: may.text === true, turnOnOwn: may.turnOnOwn === true }
   };
 }
 
@@ -247,6 +297,57 @@ export function appActHandler(act: Exclude<CatalogueAct, "uninstall" | "unit">) 
 
     return await actOnApp(await signedInUser(event), id, act, body, getQuery(event).company);
   });
+}
+
+/** What an item of a GitHub repository is, read and shown with nothing kept: the store's own reading of its manifest,
+ * its contributions and its README, which the person confirms before anything is installed (agency's `docs/api.md`,
+ * 「catalogue」). */
+export async function previewGithub(signed: SignedIn, url: string, asked?: unknown): Promise<CataloguePreview> {
+  const body = { url };
+  const read = await agencyRoute<CataloguePreview>(
+    "POST",
+    withQuery(`/catalogue/${accountOf(signed)}/github/preview`, await companyQuery(signed, asked)),
+    body,
+    CALL
+  );
+
+  return {
+    ...read,
+    gitRef: typeof read.gitRef === "string" && read.gitRef !== "" ? read.gitRef : null,
+    readme: typeof read.readme === "string" ? read.readme : null,
+    fileCount: typeof read.fileCount === "number" ? read.fileCount : 0,
+    memories: lessonsOf(read.memories),
+    extension: extensionOf(read.extension),
+    permissions: {
+      network: Array.isArray(read.permissions?.network) ? read.permissions.network : [],
+      secrets: Array.isArray(read.permissions?.secrets) ? read.permissions.secrets : []
+    }
+  };
+}
+
+/** An item of a GitHub repository installed for the reader, pinned to the commit it was read at. */
+export async function installGithub(signed: SignedIn, url: string, language: string | null, asked?: unknown): Promise<CatalogueApp> {
+  const body = { url, language: language ?? undefined };
+  const read = await agencyRoute<CatalogueApp>(
+    "POST",
+    withQuery(`/catalogue/${accountOf(signed)}/github/install`, await companyQuery(signed, asked)),
+    body,
+    CALL
+  );
+
+  return catalogueAppOf(read);
+}
+
+/** A built-in extension switched off or on for the reader, or for a unit they head. */
+export async function switchBuiltin(signed: SignedIn, name: string, on: boolean, unit: number | null, asked?: unknown): Promise<CatalogueApp> {
+  const read = await agencyRoute<CatalogueApp>(
+    "POST",
+    withQuery(`/catalogue/${accountOf(signed)}/builtins/${encodeURIComponent(name)}`, await companyQuery(signed, asked)),
+    { on, unit: unit ?? undefined },
+    CALL
+  );
+
+  return catalogueAppOf(read);
 }
 
 /** The reader's looking at what was shared with them kept. */

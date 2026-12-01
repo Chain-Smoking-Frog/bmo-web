@@ -21,6 +21,16 @@
               class="min-w-0 sm:flex-1"
               data-catalogue-search
             />
+            <UButton
+              color="neutral"
+              variant="outline"
+              icon="i-material-symbols-add-circle-outline"
+              :label="$t('app_catalogue.action.from_github')"
+              class="justify-center sm:shrink-0"
+              data-catalogue-github
+              @click="githubOpen = true"
+            />
+
             <div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
               <ChoiceSelect
                 v-model="filter"
@@ -75,7 +85,7 @@
                 @click="open(app.id)"
               >
                 <UTooltip :text="$t(KIND_WORDS[app.kind])">
-                  <UIcon :name="KIND_ICONS[app.kind]" class="size-5 shrink-0 text-muted" :aria-label="$t(KIND_WORDS[app.kind])" role="img" :data-catalogue-app-icon="app.kind" />
+                  <CatalogueItemMark :app="app" :label="$t(KIND_WORDS[app.kind])" />
                 </UTooltip>
                 <span class="flex min-w-0 flex-1 flex-col">
                   <!-- The app's state stands right after its name, where the eye reading the name meets it. -->
@@ -97,7 +107,12 @@
                     </template>
                   </span>
                 </span>
-                <span class="w-16 shrink-0 text-end text-sm tabular-nums text-muted" :aria-label="$t('app_catalogue.label.installs')" data-catalogue-app-installs>{{ app.installs.toLocaleString() }}</span>
+                <!-- A built-in is installed by nobody, so it carries no count. -->
+                <span
+                  class="w-16 shrink-0 text-end text-sm tabular-nums text-muted"
+                  :aria-label="app.builtIn ? undefined : $t('app_catalogue.label.installs')"
+                  data-catalogue-app-installs
+                >{{ app.builtIn ? "" : app.installs.toLocaleString() }}</span>
                 <UIcon name="i-material-symbols-chevron-right" class="size-5 shrink-0 text-muted" />
               </button>
             </SettingsGroup>
@@ -106,6 +121,7 @@
       </div>
 
       <CatalogueAppDialog v-if="chosen !== null && catalogue !== null" v-model:open="dialogOpen" :app="chosen" :catalogue="catalogue" @changed="changed" />
+      <CatalogueGithubDialog v-model:open="githubOpen" :company="catalogue?.company ?? null" @installed="changed" />
     </template>
   </UDashboardPanel>
 </template>
@@ -113,7 +129,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { CATALOGUE_FILTERS, FILTER_WORDS, KIND_FILTERS, KIND_ICONS, KIND_WORDS, NOTICE_WORDS, appLine, filteredApps, shownText, stateMarks } from "~/domain/app-catalogue";
+import { CATALOGUE_FILTERS, FILTER_WORDS, KIND_FILTERS, KIND_WORDS, NOTICE_WORDS, appLine, filteredApps, shownText, stateMarks } from "~/domain/app-catalogue";
 import { useAutoTranslate } from "~/domain/text-reading";
 
 import type { CatalogueFilter, KindFilter } from "~/domain/app-catalogue";
@@ -135,6 +151,7 @@ const filter = ref<CatalogueFilter>("all");
 const kind = ref<KindFilter>("all");
 const chosenId = ref<string | null>(null);
 const dialogOpen = ref(false);
+const githubOpen = ref(false);
 
 const filterItems = computed(() => CATALOGUE_FILTERS.map((value) => ({ value, label: t(FILTER_WORDS[value]) })));
 const kindItems = computed(() => KIND_FILTERS.map((value) => ({ value, label: t(KIND_WORDS[value]) })));

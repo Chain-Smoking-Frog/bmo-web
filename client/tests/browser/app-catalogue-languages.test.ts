@@ -57,6 +57,10 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     descriptions: {},
     machine: [],
     server: null,
+    extension: null,
+    builtIn: false,
+    on: null,
+    origin: null,
     maker: "17",
     owner: "17",
     targets: [{ team: true }],
@@ -72,7 +76,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     installed: null,
     updateWaiting: false,
     permissionsGrown: false,
-    may: { install: true, update: false, uninstall: false, clone: false, withdraw: false, approve: false, promote: false, recall: [], turnOn: [], translate: false, text: false },
+    may: { install: true, update: false, uninstall: false, clone: false, withdraw: false, approve: false, promote: false, recall: [], turnOn: [], turnOnOwn: false, translate: false, text: false },
     ...more
   };
 }

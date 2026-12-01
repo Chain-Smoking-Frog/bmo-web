@@ -1,0 +1,345 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { chromium } from "playwright-core";
+
+import { wording } from "../../apps/web/shared/wording";
+import { BROWSER_HOOK_MS, touchReady } from "./touch";
+
+// A screen test drives a browser: a row read, a dialog opened, a question answered and the act asked of
+// the console again, which is further than a test body is given by default.
+const BROWSER_TEST_MS = 45_000;
+
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
+import type { Catalogue, CatalogueApp, CataloguePreview } from "../../apps/web/shared/app-catalogue";
+import type { PermissionReach } from "../../apps/web/shared/app-permissions";
+
+// The store's extensions (docs/web.md, 「App catalogue」): an item whose manifest gives it a mark, a publisher, a
+// category and contributions, shown in its row and in its details with the guide its bundle carries; a built-in
+// extension of the platform's own, listed with its built-in mark, switched off for the reader rather than deleted; and
+// an item installed from a GitHub repository, read first, its contribution list shown, then installed under a
+// confirmation. The console's own routes are served through the page, standing for the agency. It drives the console
+// tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
+
+const origin = process.env.BMO_CONSOLE_TEST_URL;
+const ACCOUNT = { name: "app-catalogue", password: "fixture-password-4103" };
+
+let browser: Browser | null = null;
+let cookie = "";
+
+beforeAll(async () => {
+  if (!origin || !touchReady()) return;
+
+  const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ACCOUNT) });
+
+  expect(login.ok).toBe(true);
+  cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+  browser = await chromium.launch();
+}, BROWSER_HOOK_MS);
+
+afterAll(async () => {
+  await browser?.close();
+}, BROWSER_HOOK_MS);
+
+const SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><rect width=\"20\" height=\"20\" rx=\"4\" fill=\"#22c55e\"/></svg>";
+
+function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueApp {
+  return {
+    id,
+    key: `shared-3-${id}`,
+    kind: "app",
+    name: id.split("-")[1]!,
+    title,
+    description: `${title} does its one thing.`,
+    language: "en",
+    titles: {},
+    descriptions: {},
+    machine: [],
+    server: null,
+    extension: null,
+    builtIn: false,
+    on: null,
+    origin: null,
+    maker: "17",
+    owner: "17",
+    targets: [{ team: true }],
+    version: "1763900000000-b2c3d4",
+    versions: [
+      {
+        version: "1763900000000-b2c3d4",
+        sharedAt: 1_763_900_000_000,
+        sourceHash: "ab".repeat(32),
+        permissions: { network: [], secrets: [] },
+        memories: [],
+        review: { state: "written", report: "It reads nothing beyond its own data.", at: 1_763_900_100_000 }
+      }
+    ],
+    permissions: { network: [], secrets: [] },
+    memories: [],
+    review: { state: "written", report: "It reads nothing beyond its own data.", at: 1_763_900_100_000 },
+    approval: { required: false, approved: false },
+    installs: 12,
+    withdrawn: null,
+    promotion: null,
+    installed: null,
+    updateWaiting: false,
+    permissionsGrown: false,
+    may: { install: true, update: false, uninstall: false, clone: false, withdraw: false, approve: false, promote: false, recall: [], turnOn: [], turnOnOwn: false, translate: false, text: false },
+    ...more
+  };
+}
+
+function catalogue(apps: CatalogueApp[], reach: PermissionReach = { network: true, secrets: true, held: [] }): Catalogue {
+  return {
+    company: "3",
+    ceiling: ["team", "heads"],
+    apps,
+    notices: [],
+    seenAt: null,
+    reach,
+    people: { "17": "Maker One" },
+    units: { "40": "Unit Forty" }
+  };
+}
+
+// Pressed as a hand presses it, once a confirmation that closed has faded away: the control in view, the point at its
+// centre holding the control itself, then a tap on a phone and a click at a desk.
+async function press(page: Page, control: Locator, phone: boolean): Promise<void> {
+  await page.waitForFunction(() => document.querySelector("[data-slot='overlay'][data-state='closed']") === null, undefined, { timeout: 10_000 });
+  await control.scrollIntoViewIfNeeded();
+
+  const box = (await control.boundingBox())!;
+  const viewport = page.viewportSize()!;
+
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+
+  const covered = await control.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    return top === null || element === top || element.contains(top) ? null : top.outerHTML.slice(0, 300);
+  });
+
+  expect(covered).toBeNull();
+  if (phone) await control.tap();
+  else await control.click();
+}
+
+async function contextAt(width: number, height: number, phone: boolean): Promise<BrowserContext> {
+  const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
+  const at = cookie.indexOf("=");
+
+  await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+  return context;
+}
+
+describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
+  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
+    const manifest = {
+      publisher: "team-tools",
+      version: "1.2.0",
+      iconSvg: SVG,
+      iconName: null,
+      categories: ["tool", "skill"],
+      repository: "https://github.com/team-tools/weekly",
+      engines: { bmo: ">=1.0" },
+      dependencies: ["ahas.calendar"],
+      contributes: { tools: ["tool.toml"], skills: [] as string[] }
+    };
+
+    test(`shows an extension's own mark, publisher, contributions and guide, ${width}px wide`, async () => {
+      const context = await contextAt(width, height, phone);
+      const weekly = app("17-weekly", "Weekly summary", { extension: manifest, kind: "skill", installs: 0 });
+
+      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+
+        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([weekly]) });
+        if (request.method() === "GET" && path === "/17-weekly/source") {
+          return await route.fulfill({ json: { version: weekly.version, sourceHash: "ab".repeat(32), files: { "README.md": "# Weekly\n\nSums the week up.\n", "SKILL.md": "---\nname: weekly\ndescription: Notes.\n---\n\nRead the notes.\n" } } });
+        }
+
+        return await route.fulfill({ json: weekly });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/store`, { waitUntil: "load" });
+
+        const row = page.locator("[data-catalogue-app='17-weekly']");
+
+        await row.waitFor({ timeout: 30_000 });
+        // The item's own SVG stands as a picture, and its publisher instead of its maker.
+        expect(await row.locator("[data-catalogue-mark-svg]").count()).toBe(1);
+        expect(await row.getByAltText("").first().getAttribute("src")).toContain("data:image/svg+xml");
+        expect(await row.locator("[data-catalogue-app-line]").innerText()).toContain(manifest.publisher);
+        // The category the manifest filed it under is what the kind filter reads.
+        expect(await row.locator("[data-catalogue-app-kind]").innerText()).toContain(wording("app_catalogue.label.kind_skill"));
+
+        await row.click();
+
+        const dialog = page.locator("[data-catalogue-dialog]");
+
+        await dialog.waitFor({ timeout: 10_000 });
+        expect(await dialog.locator("[data-catalogue-contributions] [data-catalogue-contribution='tools']").innerText()).toContain("tool.toml");
+        expect(await dialog.locator("[data-catalogue-requires]").innerText()).toContain(manifest.dependencies[0]!);
+        expect(await dialog.locator("[data-catalogue-properties]").innerText()).toContain(wording("app_catalogue.label.publisher"));
+
+        await page.locator("[data-catalogue-source-open]").click();
+
+        const guide = dialog.locator("[data-catalogue-readme]");
+
+        await guide.waitFor({ timeout: 10_000 });
+        expect(await guide.innerText()).toContain("Sums the week up.");
+        expect(await dialog.locator("[data-catalogue-file]").first().innerText()).toContain("SKILL.md");
+      } finally {
+        await context.close();
+      }
+    }, BROWSER_TEST_MS);
+
+    test(`lists a built-in extension and switches it off for the reader, ${width}px wide`, async () => {
+      const context = await contextAt(width, height, phone);
+      const asked: string[] = [];
+      let note = app("bmo-note", "Notes", {
+        kind: "app",
+        builtIn: true,
+        on: true,
+        name: "note",
+        key: "note",
+        maker: "note",
+        owner: "note",
+        targets: [],
+        installs: 0,
+        extension: { ...manifest, publisher: "bmo", repository: "https://github.com/ahas/bmo-note", contributes: { apps: ["note"], memory_packs: ["note.when"] } },
+        may: { install: false, update: false, uninstall: false, clone: false, withdraw: false, approve: false, promote: false, recall: [], turnOn: [], turnOnOwn: true, translate: false, text: false }
+      });
+
+      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+
+        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([note]) });
+
+        asked.push(`${request.method()} ${path} ${request.postData() ?? ""}`.trim());
+
+        if (path === "/builtins/note") {
+          note = { ...note, on: (JSON.parse(request.postData() ?? "{}") as { on?: boolean }).on === true };
+
+          return await route.fulfill({ json: note });
+        }
+
+        return await route.fulfill({ json: note });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/store`, { waitUntil: "load" });
+
+        const row = page.locator("[data-catalogue-app='bmo-note']");
+
+        await row.waitFor({ timeout: 30_000 });
+        expect(await row.locator("[data-catalogue-mark='built-in']").count()).toBe(1);
+        expect(await row.locator("[data-catalogue-app-installs]").innerText()).toBe("");
+
+        await row.click();
+
+        const dialog = page.locator("[data-catalogue-dialog]");
+
+        await dialog.waitFor({ timeout: 10_000 });
+        // A built-in is never installed nor deleted: only its switch stands in the foot.
+        expect(await page.locator("[data-catalogue-install]").count()).toBe(0);
+        expect(await page.locator("[data-catalogue-menu]").count()).toBe(0);
+
+        await press(page, page.locator("[data-catalogue-builtin]"), phone);
+
+        const asking = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.title.turn_off") });
+
+        await asking.waitFor({ timeout: 10_000 });
+        expect(await asking.innerText()).toContain(wording("app_catalogue.message.turn_off_effect"));
+        await press(page, asking.getByRole("button", { name: wording("app_catalogue.action.turn_off") }), phone);
+
+        expect(asked).toEqual(["POST /builtins/note {\"on\":false}"]);
+      } finally {
+        await context.close();
+      }
+    }, BROWSER_TEST_MS);
+
+    test(`reads a GitHub repository, shows what it contributes and installs it, ${width}px wide`, async () => {
+      const context = await contextAt(width, height, phone);
+      const asked: string[] = [];
+      const shown: CataloguePreview = {
+        repository: "https://github.com/team/minutes",
+        gitRef: "v1.2.0",
+        commit: "0123456789abcdef0123456789abcdef01234567",
+        fileCount: 4,
+        readme: "# Minutes\n\nTurns a meeting's recording into a note.\n",
+        kind: "skill",
+        name: "minutes",
+        title: { en: "Minutes" },
+        description: { en: "Turns a recording into a note." },
+        language: "en",
+        permissions: { network: [], secrets: [] },
+        memories: [],
+        extension: { ...manifest, publisher: "team", repository: "https://github.com/team/minutes", contributes: { skills: ["SKILL.md"], memory_packs: ["memory.toml"] } }
+      };
+      const installed = app("17-minutes", "Minutes", { kind: "skill", extension: shown.extension, origin: { repository: shown.repository, gitRef: "v1.2.0", commit: shown.commit, upstream: shown.commit, waiting: false }, installed: { version: "v1.2.0", how: "self" } });
+
+      await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname.replace(/^.*\/api\/account\/app-catalogue/, "");
+
+        if (request.method() === "GET" && path === "") return await route.fulfill({ json: catalogue([]) });
+
+        asked.push(`${request.method()} ${path}`.trim());
+
+        if (path === "/github/preview") return await route.fulfill({ json: shown });
+        if (path === "/github/install") return await route.fulfill({ json: installed });
+
+        return await route.fulfill({ json: installed });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/store`, { waitUntil: "load" });
+
+        // The list read from the stand-in is the sign the console answers for the page itself: the door stands in
+        // the document as it arrives, and pressing it before the console takes it over asks nothing of anybody.
+        await page.locator("[data-catalogue-none]").waitFor({ timeout: 30_000 });
+        await press(page, page.locator("[data-catalogue-github]"), phone);
+
+        const dialog = page.locator("[data-catalogue-github-form]");
+
+        await dialog.waitFor({ timeout: 10_000 });
+        expect(await page.locator("[data-catalogue-github-install]").isDisabled()).toBe(true);
+
+        await page.locator("[data-catalogue-github-url]").fill("github.com/team/minutes@v1.2.0");
+        await page.locator("[data-catalogue-github-read]").click();
+
+        const preview = page.locator("[data-catalogue-github-preview]");
+
+        await preview.waitFor({ timeout: 30_000 });
+        expect(await preview.locator("[data-catalogue-github-contribution='skills']").innerText()).toContain("SKILL.md");
+        expect(await preview.locator("[data-catalogue-github-contribution='memory_packs']").count()).toBe(1);
+        expect(await preview.innerText()).toContain("minutes@0123456789ab");
+        expect(await preview.innerText()).toContain("Turns a meeting's recording into a note.");
+
+        await press(page, page.locator("[data-catalogue-github-install]"), phone);
+
+        const ask = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.message.install_github_effect") });
+
+        await ask.waitFor({ timeout: 10_000 });
+        await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install_github") }), phone);
+        // The door stands in the page whatever the dialog does; only the form it opened goes away.
+        await page.waitForFunction(() => document.querySelector("[data-catalogue-github-form]") === null, undefined, { timeout: 10_000 });
+
+        expect(asked).toContain("POST /github/preview");
+        expect(asked).toContain("POST /github/install");
+      } finally {
+        await context.close();
+      }
+    }, BROWSER_TEST_MS);
+  }
+});

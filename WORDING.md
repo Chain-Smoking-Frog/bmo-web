@@ -149,14 +149,25 @@
   회수; the reviewer's text → 검토 보고서 (검토 중 while it is written); a head's consent → 승인 (승인 대기); the request to
   ship it for every company → 플랫폼 앱 요청; what it asks for → 요구 권한; the lessons a version leaves in its holders'
   agents' brains → 기억 묶음, never 메모리 팩, 기억 꾸러미. Never 스토어, 마켓, 배포 for a share, 철회, 롤백.
-- the three kinds the 스토어 shares → 종류: 앱, 스킬 and MCP, every kind at once in its filter → 모든 종류 (MCP 서버 in a
-  sentence and a heading, as 이 MCP 서버의 도구);
+- the kinds the 스토어 shares → 종류: 앱, 스킬, MCP, 페르소나, 기억 묶음, 시스템 프롬프트 and 툴, every kind at once in its
+  filter → 모든 종류 (MCP 서버 in a sentence and a heading, as 이 MCP 서버의 도구);
   a skill asking for nothing → 권한 없음, under it 붙인 에이전트에게만 지침으로 쓰입니다; how an MCP server connects → 연결,
   its 방식 원격 or 내 PC에서 실행, its 주소, 인증 (없음, Bearer 토큰, `{header} 헤더`), 비밀 and 명령; an item's text filled in
   the other languages by the translator → 다른 언어 채우기, and text a translation wrote → 번역기로 번역됨. Never 기계 번역
-  (기계 is a machine, 「기기」), 자동 번역 for the stored text (that is the browser's own reading on view), 플러그인, 확장.
+  (기계 is a machine, 「기기」), 자동 번역 for the stored text (that is the browser's own reading on view), 플러그인.
   A name read in the reader's language where no line has room for 원문 보기 — a 내 앱 row of the sidebar — keeps the
   maker's in its tooltip as `원문: {name}`.
+- what the 스토어 lists as one published thing, whoever published it → 확장 기능 (its install and switch ask as
+  이 확장 기능을 설치할까요?, 이 확장 기능을 끌까요?), the platform's own services among them → 빌트인 (서 있는 대로 선 채
+  꺼지지 않음을 빌트인, its switch pulled → 빌트인 (꺼짐)), other extensions it needs → 의존 확장 기능; who published it →
+  게시자, where its source stands → 저장소, what it puts into the platform → 기여, what it needs → 요구, the version an
+  install fixed it at → 고정된 판, the versions the shelf holds → 판 이력, the one the reader holds → 사용 중. 확장 기능 is
+  what a shelf item is, and never 플러그인; 확장 and 축소 stay the words of the control that opens and puts
+  a thing away, so a store line never says 확장 alone.
+- an item installed by its address → 저장소에서 설치 (its dialog → GitHub 저장소에서 설치), reading it before anything is
+  kept → 저장소 읽기, what it files under → 종류, how many hold it → {count}명 설치, its own mark beside its name → its
+  icon, shown without a name of its own; a repository that has moved past the pinned commit → 업데이트 있음, the same word
+  a newer shared version earns.
 - the language the console speaks to an account → 언어: 언어, 화면과 알림에 쓰는 언어, 언어를 저장하지 못했습니다, 없는 언어입니다.
   Never 말 for it.
 - a person's skills kept at home → 내 스킬 (its settings section), 스킬 없음, 새 스킬, 스킬 편집; its parts → 이름, 설명 (what

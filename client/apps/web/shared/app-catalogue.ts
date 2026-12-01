@@ -18,9 +18,9 @@ export const SHARE_SCOPES = ["team", "heads", "company"] as const;
 
 export type ShareScope = (typeof SHARE_SCOPES)[number];
 
-/** The kinds of item the catalogue shares: a personal app, a skill an agent reads, and an MCP server (bmo-pocket's
- * `docs/catalogue.md`); a record naming none is an app. */
-export const CATALOGUE_KINDS = ["app", "skill", "mcp"] as const;
+/** The kinds of item the catalogue shares: a personal app, a skill an agent reads, an MCP server, a persona, a
+ * system prompt and a memory pack (bmo-pocket's `docs/catalogue.md`); a record naming none is an app. */
+export const CATALOGUE_KINDS = ["app", "skill", "mcp", "persona", "system-prompt", "memory-pack"] as const;
 
 export type CatalogueKind = (typeof CATALOGUE_KINDS)[number];
 
@@ -29,6 +29,33 @@ export const TEXT_LOCALES = ["ko", "en", "ja", "zh-CN"] as const;
 
 /** What an app's version asks for beyond its own data. */
 export type CataloguePermissions = AppPermissions;
+
+/** What an extension manifest says of an item: who publishes it, the icon it is shown by, what it is filed under,
+ * where its source stands, what it needs, and what it contributes and to which point (bmo-pocket's
+ * `docs/catalogue.md`, 「The extension manifest」). Its texts stand as the item's own title and description. */
+export interface CatalogueExtension {
+  publisher: string | null;
+  version: string | null;
+  // The icon's SVG text, and the icon the screen draws by name where the item carries no file of its own.
+  iconSvg: string | null;
+  iconName: string | null;
+  categories: string[];
+  repository: string | null;
+  engines: Record<string, string>;
+  dependencies: string[];
+  // What it contributes, by contribution point: each a list of its bundle's paths or, of a built-in, its names.
+  contributes: Record<string, string[]>;
+}
+
+/** Where the store installed an item from a GitHub repository: the address, the ref it followed, the commit its
+ * version was pinned to, what the store last saw standing there, and whether that makes an update wait. */
+export interface CatalogueOrigin {
+  repository: string;
+  gitRef: string;
+  commit: string;
+  upstream: string | null;
+  waiting: boolean;
+}
 
 /** A version's review report: pending, written with its text, or failed with why. */
 export interface CatalogueReview {
@@ -68,6 +95,8 @@ export interface CatalogueMay {
   promote: boolean;
   recall: string[];
   turnOn: string[];
+  // Whether the reader switches the entry off and on for themselves: a built-in's own switch.
+  turnOnOwn: boolean;
   // Whether the reader may fill the other languages' text by the translator, and correct one locale's text: the maker,
   // the owner and a head of the maker's unit.
   translate: boolean;
@@ -91,6 +120,15 @@ export interface CatalogueApp {
   // How an MCP item is reached, as the agency reads it off its newest version's `mcp.toml`; null for any other kind,
   // and for an MCP item whose manifest the agency could not read.
   server: CatalogueServer | null;
+  // The newest version's extension manifest, null where it carries none.
+  extension: CatalogueExtension | null;
+  // Whether the platform's own service declared this entry as a built-in extension, which nobody installs.
+  builtIn: boolean;
+  // For a built-in, whether its app stands on for the reader; null for every other entry, whose standing is told by
+  // its `installed` copy.
+  on: boolean | null;
+  // Where a repository install came from, null for an item a person shared.
+  origin: CatalogueOrigin | null;
   maker: string;
   owner: string;
   targets: CatalogueTarget[];
@@ -130,6 +168,25 @@ export interface Catalogue {
   // The names of the makers and the units the reader's controls name, by id.
   people: Record<string, string>;
   units: Record<string, string>;
+}
+
+/** What the store shows of a repository before it installs anything: where it read the item from, what the item is,
+ * and its README where the repository carries one. The texts stand as the item writes them — one string, or the text
+ * of each locale it is written in. */
+export interface CataloguePreview {
+  repository: string;
+  gitRef: string | null;
+  commit: string;
+  fileCount: number;
+  readme: string | null;
+  kind: CatalogueKind;
+  name: string;
+  title: string | Record<string, string>;
+  description: string | Record<string, string>;
+  language: string | null;
+  permissions: CataloguePermissions;
+  memories: CatalogueLesson[];
+  extension: CatalogueExtension | null;
 }
 
 /** A version's source, every file by its path. */

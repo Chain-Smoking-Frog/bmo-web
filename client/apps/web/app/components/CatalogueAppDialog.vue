@@ -70,6 +70,29 @@
         </div>
       </SettingsGroup>
 
+      <!-- What the item puts into the platform, by the point it reaches: the list a reader confirms an install
+           against, and the way a built-in service says where it reaches. -->
+      <SettingsGroup v-if="contributionRows.length > 0" :title="$t('app_catalogue.label.contributions')" data-catalogue-contributions>
+        <SettingsRow v-for="one in contributionRows" :key="one.point" :label="$t(pointWord(one.point))" :data-catalogue-contribution="one.point">
+          <span class="min-w-0 break-words text-sm text-muted">{{ one.said }}</span>
+        </SettingsRow>
+      </SettingsGroup>
+
+      <!-- The other extensions it needs and the platform it needs, kept as its manifest wrote them. -->
+      <SettingsGroup v-if="requirementRows.length > 0" :title="$t('app_catalogue.label.requires')" data-catalogue-requires>
+        <SettingsRow v-for="one in requirementRows" :key="one.label" :label="one.label">
+          <span class="min-w-0 break-words font-mono text-sm text-muted">{{ one.value }}</span>
+        </SettingsRow>
+      </SettingsGroup>
+
+      <!-- Every version the catalogue holds, newest last, each when it was shared: the history of an item a reader
+           weighs an update against. -->
+      <SettingsGroup v-if="props.app.versions.length > 1" :title="$t('app_catalogue.label.versions')" data-catalogue-versions>
+        <SettingsRow v-for="one in versionRows" :key="one.version" :label="one.version" :description="one.at" :data-catalogue-version="one.version">
+          <span v-if="one.now" class="text-sm text-primary">{{ $t("app_catalogue.label.version_now") }}</span>
+        </SettingsRow>
+      </SettingsGroup>
+
       <SettingsGroup :title="$t('app_catalogue.label.review')" data-catalogue-review>
         <div class="min-w-0 py-3" data-catalogue-review-text>
           <TranslatedText v-if="props.app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
@@ -91,7 +114,11 @@
           />
         </div>
         <div v-else class="flex min-w-0 flex-col gap-4 py-3">
-          <div v-for="(text, path) in source.files" :key="path" class="flex min-w-0 flex-col gap-2" :data-catalogue-file="path">
+          <!-- The item's own guide, read as it is written rather than as a file listing. -->
+          <div v-if="readme !== null" class="flex min-w-0 flex-col gap-2" data-catalogue-readme>
+            <MarkdownText :text="readme" kind="document" class="min-w-0" />
+          </div>
+          <div v-for="(text, path) in otherFiles" :key="path" class="flex min-w-0 flex-col gap-2" :data-catalogue-file="path">
             <span class="font-mono text-sm text-highlighted">{{ path }}</span>
             <MarkdownText :text="sourceBlock(String(path), text)" class="min-w-0 overflow-x-auto" />
           </div>
@@ -99,9 +126,20 @@
       </SettingsGroup>
     </div>
 
-    <template v-if="props.app.may.install || props.app.may.update" #footer>
+    <template v-if="props.app.may.install || props.app.may.update || props.app.may.turnOnOwn" #footer>
       <UButton v-if="props.app.may.install" :label="$t('app_catalogue.action.install')" :loading="busy === 'install'" :disabled="busy !== null" data-catalogue-install @click="void install()" />
-      <UButton v-else :label="$t('app_catalogue.action.update')" :loading="busy === 'update'" :disabled="busy !== null" data-catalogue-update @click="void update()" />
+      <UButton v-else-if="props.app.may.update" :label="$t('app_catalogue.action.update')" :loading="busy === 'update'" :disabled="busy !== null" data-catalogue-update @click="void update()" />
+      <!-- A built-in is never uninstalled: the reader stands it off for themselves, or on again. -->
+      <UButton
+        v-if="props.app.may.turnOnOwn"
+        :color="props.app.on === false ? 'neutral' : 'error'"
+        :variant="props.app.may.update || props.app.may.install ? 'outline' : 'subtle'"
+        :label="$t(props.app.on === false ? 'app_catalogue.action.turn_on' : 'app_catalogue.action.turn_off')"
+        :loading="busy === 'builtin'"
+        :disabled="busy !== null"
+        data-catalogue-builtin
+        @click="void switchBuiltin()"
+      />
     </template>
   </SettingsDialog>
 </template>
@@ -111,7 +149,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { useConfirm } from "~/domain/confirm";
-import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, lessonsText, personName, shownText, sourceBlock } from "~/domain/app-catalogue";
+import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, contributionLines, lessonsText, personName, pointWord, shownText, sourceBlock } from "~/domain/app-catalogue";
 import { permissionText } from "~/domain/app-permissions";
 import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 
@@ -212,16 +250,56 @@ function targetWord(target: CatalogueTarget): string {
 
 const properties = computed(() => {
   const latest = props.app.versions.at(-1);
+  const one = props.app.extension;
 
   return [
     { label: t("app_catalogue.label.kind"), value: t(KIND_WORDS[props.app.kind]) },
-    { label: t("app_catalogue.label.maker"), value: personName(props.catalogue, props.app.maker) },
-    { label: t("app_catalogue.label.version"), value: props.app.version, mono: true },
+    // Who stands behind an item: the publisher its manifest names, else the person who made it — a built-in's own
+    // service being named by the store rather than as a maker.
+    ...(props.app.builtIn ? [] : [{ label: t("app_catalogue.label.maker"), value: personName(props.catalogue, props.app.maker) }]),
+    ...(one === null || one.publisher === null ? [] : [{ label: t("app_catalogue.label.publisher"), value: one.publisher }]),
+    ...(props.app.builtIn ? [] : [{ label: t("app_catalogue.label.version"), value: props.app.version, mono: true }]),
     ...(latest ? [{ label: t("app_catalogue.label.shared"), value: formatStamp(Math.floor(latest.sharedAt / 1000)) }] : []),
-    { label: t("app_catalogue.label.installs"), value: t("app_catalogue.label.installs_count", { count: props.app.installs.toLocaleString() }) },
-    { label: t("app_catalogue.label.targets"), value: props.app.targets.map(targetWord).join(", ") }
+    ...(props.app.builtIn ? [] : [{ label: t("app_catalogue.label.installs"), value: t("app_catalogue.label.installs_count", { count: props.app.installs.toLocaleString() }) }]),
+    ...(props.app.targets.length === 0 ? [] : [{ label: t("app_catalogue.label.targets"), value: props.app.targets.map(targetWord).join(", ") }]),
+    ...(one?.repository ? [{ label: t("app_catalogue.label.repository"), value: one.repository, mono: true }] : []),
+    ...(props.app.origin === null ? [] : [{ label: t("app_catalogue.label.pinned"), value: props.app.origin.commit.slice(0, 12), mono: true }])
   ];
 });
+
+// What the item contributes, one row per point it names.
+const contributionRows = computed(() => contributionLines(props.app.extension?.contributes ?? {}));
+
+// What the extension needs: other extensions it names and the platform it is written for.
+const requirementRows = computed(() => {
+  const one = props.app.extension;
+
+  if (one === null) return [];
+
+  return [
+    ...(one.dependencies.length === 0 ? [] : [{ label: t("app_catalogue.label.dependencies"), value: one.dependencies.join(", ") }]),
+    ...Object.entries(one.engines).map(([engine, range]) => ({ label: engine, value: range }))
+  ];
+});
+
+// Every version the catalogue holds, oldest first, each with the day it was shared and which one the reader holds.
+const versionRows = computed(() =>
+  props.app.versions.map((one) => ({
+    version: one.version,
+    at: formatStamp(Math.floor(one.sharedAt / 1000)),
+    now: one.version === props.app.installed?.version
+  }))
+);
+
+// The item's own guide among its files, shown as a document; the rest stay a listing.
+const readme = computed(() => {
+  const files = source.value?.files ?? {};
+
+  return Object.entries(files).find(([path]) => path.toLowerCase() === "readme.md")?.[1] ?? null;
+});
+const otherFiles = computed(() =>
+  Object.fromEntries(Object.entries(source.value?.files ?? {}).filter(([path]) => path.toLowerCase() !== "readme.md"))
+);
 
 // The acts beside the install and the update, in a menu of their own: those the agency lets the reader take.
 const menu = computed(() => {
@@ -284,8 +362,10 @@ async function act(kind: string, body: Record<string, unknown> = {}, path = kind
 function asksEffect(effect: string): string {
   const permissions = props.app.kind === "skill" ? t("app_catalogue.label.skill_permissions") : permissionText(t, props.app.permissions, props.catalogue.reach);
   const lessons = props.app.memories.length === 0 ? [] : ["", t("app_catalogue.label.memories"), ...props.app.memories.map((lesson) => lesson.text)];
+  const places = contributionLines(props.app.extension?.contributes ?? {});
+  const contributed = places.length === 0 ? [] : ["", t("app_catalogue.label.contributions"), ...places.map((one) => `${t(pointWord(one.point))}: ${one.said}`)];
 
-  return [t("app_catalogue.label.permissions"), permissions, ...lessons, "", effect].join("\n");
+  return [t("app_catalogue.label.permissions"), permissions, ...contributed, ...lessons, "", effect].join("\n");
 }
 
 async function install(): Promise<void> {
@@ -293,6 +373,38 @@ async function install(): Promise<void> {
   const asked = { title: t(asks.install), item: shownTitle.value, effect: asksEffect(t(asks.installEffect)), confirm: t("app_catalogue.action.install") };
 
   if (await confirm(asked)) await act("install");
+}
+
+// A built-in stood off for the reader, or on again: its app's own setting on the delegation chain, which gates its
+// screen and withholds its tools the way every other app's switch does.
+async function switchBuiltin(): Promise<void> {
+  const on = props.app.on === false;
+  const asked = {
+    title: t(on ? "app_catalogue.title.turn_on" : "app_catalogue.title.turn_off"),
+    item: shownTitle.value,
+    effect: t(on ? "app_catalogue.message.turn_on_effect" : "app_catalogue.message.turn_off_effect"),
+    confirm: t(on ? "app_catalogue.action.turn_on" : "app_catalogue.action.turn_off")
+  };
+
+  if (!(await confirm(asked))) return;
+
+  busy.value = "builtin";
+  refusal.value = "";
+
+  try {
+    emit(
+      "changed",
+      await $fetch<CatalogueApp>(`/api/account/app-catalogue/builtins/${encodeURIComponent(props.app.name)}`, {
+        method: "POST",
+        query: { company: props.catalogue.company },
+        body: { on }
+      })
+    );
+  } catch (error) {
+    refusal.value = failureText(error, t("app_catalogue.error.act_failed"));
+  } finally {
+    busy.value = null;
+  }
 }
 
 async function update(): Promise<void> {

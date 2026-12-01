@@ -4780,8 +4780,25 @@ app_catalogue:
     promotion_line: "{company} · {by} · {time}"
     no_promotions: 没有申请
     unit_door: "在 组织 → 应用·工具·技能 中开启、锁定和收回。"
+    kind_persona: 角色设定
+    kind_memory_pack: 记忆包
+    kind_system_prompt: 系统提示
+    kind_tool: 工具
+    built_in: 内置
+    built_in_off: 内置（已关闭）
+    publisher: 发布者
+    repository: 仓库
+    files: 文件
+    git_ref: 引用
+    contributions: 提供内容
+    requires: 依赖要求
+    dependencies: 依赖的扩展
+    pinned: 固定的版本
+    versions: 版本历史
+    version_now: 使用中
   placeholder:
     search: 查找应用
+    github_url: "github.com/用户/仓库 或 用户/仓库{'@'}版本"
   action:
     install: 安装
     update: 更新
@@ -4794,6 +4811,11 @@ app_catalogue:
     seen: 全部已读
     open: 查看
     translate: 补全其他语言
+    from_github: 从仓库安装
+    read_github: 读取仓库
+    install_github: 安装
+    turn_on: 启用
+    turn_off: 禁用
   title:
     install: 要安装此应用吗？
     update: 要更新此应用吗？
@@ -4808,6 +4830,16 @@ app_catalogue:
     install_mcp: 要安装该 MCP 服务器吗?
     update_mcp: 要更新该 MCP 服务器吗?
     share_skill: 共享技能
+    install_from_github: 从 GitHub 仓库安装
+    install_github: 要安装此扩展吗？
+    install_persona: 要安装此角色设定吗？
+    update_persona: 要更新此角色设定吗？
+    install_prompt: 要安装此系统提示吗？
+    update_prompt: 要更新此系统提示吗？
+    install_pack: 要安装此记忆包吗？
+    update_pack: 要更新此记忆包吗？
+    turn_off: 要禁用此扩展吗？
+    turn_on: 要启用此扩展吗？
   message:
     install_effect: "你的 PC 会获取源代码并构建。\n数据只保存在你的 PC 上。"
     update_effect: "会获取新版本并构建。"
@@ -4820,10 +4852,18 @@ app_catalogue:
     install_skill_effect: "它保存在平台中。\n只有你附加的智能体会使用此技能。"
     install_mcp_effect: "将安装到你的电脑上。\n只有你附加的智能体会使用此 MCP 服务器的工具。"
     shared_skill: "已共享 {app} 技能。"
+    github_scope: 仅支持安装 github.com 的仓库。安装前会先显示此扩展将内容添加到何处。
+    install_github_effect: 仅为此账户安装此扩展，并固定在此版本。
+    install_persona_effect: 将添加到此账户所用智能体的角色设定，删除此项目后消失。
+    install_prompt_effect: 将添加到此账户的指令层，删除此项目后消失。
+    install_pack_effect: 将作为记忆写入此账户所用智能体的大脑，删除此项目后消失。
+    turn_off_effect: 此服务提供的工具将从此账户的智能体处隐藏，界面也会关闭。您可以重新启用。
+    turn_on_effect: 此扩展将在此账户重新启用。
   status:
     loading: 正在加载应用商店…
   error:
     read_failed: 无法加载应用商店。
+    github_failed: 无法读取仓库。
     act_failed: 无法处理请求。
     source_failed: 无法加载源代码。
     share_failed: 无法共享。

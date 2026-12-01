@@ -4756,8 +4756,25 @@ app_catalogue:
     promotion_line: "{company} · {by} · {time}"
     no_promotions: No requests
     unit_door: "Turned on, locked and recalled on Organization → Apps, tools & skills."
+    kind_persona: Persona
+    kind_memory_pack: Memory pack
+    kind_system_prompt: System prompt
+    kind_tool: Tool
+    built_in: Built-in
+    built_in_off: Built-in (off)
+    publisher: Publisher
+    repository: Repository
+    files: Files
+    git_ref: Ref
+    contributions: Contributions
+    requires: Requires
+    dependencies: Dependent extensions
+    pinned: Pinned version
+    versions: Version history
+    version_now: In use
   placeholder:
     search: Find an app
+    github_url: "github.com/owner/repo or owner/repo{'@'}ref"
   action:
     install: Install
     update: Update
@@ -4770,6 +4787,11 @@ app_catalogue:
     seen: Mark all read
     open: View
     translate: Fill other languages
+    from_github: Install from a repository
+    read_github: Read the repository
+    install_github: Install
+    turn_on: Turn on
+    turn_off: Turn off
   title:
     install: Install the app?
     update: Update the app?
@@ -4784,6 +4806,16 @@ app_catalogue:
     install_mcp: Install the MCP server?
     update_mcp: Update the MCP server?
     share_skill: Share skill
+    install_from_github: Install from a GitHub repository
+    install_github: Install this extension?
+    install_persona: Install this persona?
+    update_persona: Update this persona?
+    install_prompt: Install this system prompt?
+    update_prompt: Update this system prompt?
+    install_pack: Install this memory pack?
+    update_pack: Update this memory pack?
+    turn_off: Turn this extension off?
+    turn_on: Turn this extension on?
   message:
     install_effect: "Your PC fetches the source and builds it.\nIts data stays on your PC."
     update_effect: "Your PC fetches the new version and builds it."
@@ -4796,10 +4828,18 @@ app_catalogue:
     install_skill_effect: "It is kept on the platform.\nOnly the agents you attach it to use it."
     install_mcp_effect: "It is installed on your PC.\nOnly the agents you attach it to use its tools."
     shared_skill: "{app} skill shared."
+    github_scope: Only repositories of github.com can be installed. What the extension puts where is shown before it is installed.
+    install_github_effect: The extension is installed for this account alone and pinned to this version.
+    install_persona_effect: It is added to the persona of the agents this account uses, and goes when the item is removed.
+    install_prompt_effect: It is added to this account's instruction layer, and goes when the item is removed.
+    install_pack_effect: It is left in the brains of the agents this account uses, and goes when the item is removed.
+    turn_off_effect: The service's tools are withheld from this account's agents and its screen is closed. It can be turned on again.
+    turn_on_effect: The extension stands for this account again.
   status:
     loading: Loading the store…
   error:
     read_failed: The store could not be loaded.
+    github_failed: The repository could not be read.
     act_failed: The request could not be done.
     source_failed: The source could not be loaded.
     share_failed: The app could not be shared.
