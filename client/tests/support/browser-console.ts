@@ -2557,7 +2557,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
         items: [
           { key: "record", label: "the room's record", can: ["text", "photo", "document"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false },
           { key: "chat-a", label: "Chat A", can: ["text", "history"], listsRooms: true, listsContacts: true, startsChats: false, startsGroups: false },
-          { key: "chat-b", label: "Chat B", can: ["text"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, fileBytes: CHAT_B_FILE_BYTES }
+          { key: "chat-b", label: "Chat B", can: ["text"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, fileBytes: CHAT_B_FILE_BYTES, signIn: { secret: "chat-b-sign-in", fields: ["login", "code"] } }
         ],
         more: false
       });

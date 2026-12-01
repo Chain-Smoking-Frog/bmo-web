@@ -5462,6 +5462,8 @@ messengers:
   label:
     field_login: "登录账号（邮箱）"
     field_password: "密码"
+    field_phone: "手机号（含国家区号）"
+    field_code: "登录验证码"
     sign_in_unchanged: "不更改"
     keeping_title: "对话记录"
     keeping_switch: "记录{service}中未登记聊天室的消息"
@@ -5485,8 +5487,8 @@ messengers:
     node: "{service} 连接所用的节点"
     node_default: "{node}（默认）"
   message:
-    sign_in_ask: "BMO 会用你的账号直接登录此服务。请输入登录信息。仅保存在你的密钥中，不会再显示。"
-    sign_in_kept: "登录信息已保存在你的密钥中。只有更改时才需重新填写所有字段。"
+    sign_in_ask: "BMO 会用你的账号直接登录此服务。\n请输入登录信息。\n仅保存在你的密钥中，不会再显示。"
+    sign_in_kept: "登录信息已保存在你的密钥中。\n只需填写要更改的字段，其他字段保持不变。"
     keeping_intro: "设置是否也记录未登记聊天室的消息。\n改为不保存后，已保存的消息仍会保留。"
     keeping_rooms_empty: "没有未登记的聊天室。"
     registration: "{service} 需要先注册应用才能读取消息。请在 {url} 创建应用，并把得到的 {fields} 保存到设置中的密钥里。"
@@ -5502,7 +5504,7 @@ messengers:
     keeping_loading: "正在加载聊天室"
     loading: "正在加载通讯账号"
   error:
-    sign_in_incomplete: "需要填写所有登录字段才能保存。"
+    sign_in_one_line: "每个登录字段只能填写一行。"
     keeping_failed: "无法更改保存设置。"
     keeping_rooms_failed: "无法加载聊天室。"
     read_failed: "无法加载通讯账号。"

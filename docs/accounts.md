@@ -1283,6 +1283,10 @@ section states what each does.
   is replaced only where the call says so; the value replaced stays as `<name>.previous`, mode 600. It answers the
   name, the size and the time alone. The value comes as text, or as base64 where the call says so, so a file that is
   not text is written as its own bytes.
+  A call that says `fields` writes a value of `field=value` lines over the lines that stand: each line given replaces
+  the line of the same field, the field being what comes before its first `=`, every other line stands as it was,
+  and a field the name did not hold is added after them; a name that holds nothing yet takes the lines given.
+  Such a call replaces what stands whatever `replace` says, and refuses a value that is not text.
 - **`DELETE /users/{user}/secrets/{name}`** moves the file to `<name>.previous`, in place of any earlier one.
 - **No route reads a value back.** The value goes into the file and nowhere else: the server logs no request and no
   body, and no answer, refusal or line on its error stream carries it.

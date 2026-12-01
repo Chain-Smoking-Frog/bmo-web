@@ -8290,9 +8290,11 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     person's own account in itself (its `signIn`, bmo-chat's `docs/contract.md`) asks, under a way other than 정하지
     않음, for each field it declares, the pack's word for the field where the pack holds one and its name else, a
     password field masked: a line above them says BMO signs in as the reader with them and keeps them in the reader's
-    own secrets alone, or, once kept, that they are kept and are entered again whole only to change them. 저장 writes
-    them, every field given, as one secret of the reader's own space under the name the service declares, a
-    `field=value` line a field, and refuses a partial set under the form; fields left empty keep what stands. The
+    own secrets alone, or, once kept, that they are kept and that only a field typed changes. 저장 writes the fields
+    given, a `field=value` line a field, over the secret of the reader's own space under the name the service
+    declares (the account service's secret write with `fields`), so a field left empty keeps what it holds and a
+    service that asks for one value later, a login code, takes it typed alone; with no field given nothing is
+    written. The
     console never reads a value back, only whether the name stands among the reader's secrets. 저장 in the
     footer sets the account, 정하지 않음 taking it away, and a refusal of the account service stands under the form in the
     pack's words.

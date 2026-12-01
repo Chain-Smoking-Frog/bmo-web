@@ -708,7 +708,7 @@ export async function keepUnitSecret(unit: number, name: string, value: string, 
     options,
     clientOf(options).PUT("/units/{unit}/secrets/{name}", {
       params: { path: { unit: String(unit), name }, header: { "Owner-Key": caller.key } },
-      body: { value, encoding: "text", replace: true }
+      body: { value, encoding: "text", replace: true, fields: false }
     })
   );
   const kept = answered(reply);
@@ -718,22 +718,23 @@ export async function keepUnitSecret(unit: number, name: string, value: string, 
 
 /**
  * A value written under a name in the login's own space, replacing the one the name holds only where `replace` says
- * so; the name, its size and its time, never the value. A refusal is the server's code, which never carries the
- * value either.
+ * so, or, with `fields`, its `field=value` lines laid over those the name holds; the name, its size and its time,
+ * never the value. A refusal is the server's code, which never carries the value either.
  */
 export async function keepSecret(
   name: string,
   file: SecretFile,
   replace: boolean,
   user: string,
-  options: ServiceOptions = {}
+  options: ServiceOptions = {},
+  fields = false
 ): Promise<KeptSecret> {
   const client = clientOf(options);
   const reply = await sent(
     options,
     client.PUT("/users/{user}/secrets/{name}", {
       params: { path: { user, name }, header: { "Owner-Key": user } },
-      body: { value: file.value, encoding: file.encoding, replace }
+      body: { value: file.value, encoding: file.encoding, replace, fields }
     })
   );
   const kept = answered(reply);
@@ -772,7 +773,7 @@ export async function writeUnitSecret(unit: number, name: string, file: SecretFi
     options,
     clientOf(options).PUT("/units/{unit}/secrets/{name}", {
       params: { path: { unit: String(unit), name }, header: { "Owner-Key": caller.key } },
-      body: { value: file.value, encoding: file.encoding, replace }
+      body: { value: file.value, encoding: file.encoding, replace, fields: false }
     })
   );
   const kept = answered(reply);

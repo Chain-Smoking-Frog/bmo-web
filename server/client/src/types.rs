@@ -532,7 +532,8 @@ pub enum SecretEncoding {
 }
 
 /// A value written under a name, replacing the one the name holds only where `replace` says so; `encoding` says
-/// how the value carries its bytes, text where it is absent.
+/// how the value carries its bytes, text where it is absent. With `fields` the value's `field=value` lines are laid
+/// over the lines the name holds, each replacing the line of its field and every other line standing.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct SecretAsk {
   pub value: String,
@@ -540,6 +541,8 @@ pub struct SecretAsk {
   pub replace: bool,
   #[serde(default)]
   pub encoding: SecretEncoding,
+  #[serde(default)]
+  pub fields: bool,
 }
 
 // The value never reaches a log line through a debug print.
@@ -550,6 +553,7 @@ impl std::fmt::Debug for SecretAsk {
       .field("value", &format_args!("({} bytes)", self.value.len()))
       .field("replace", &self.replace)
       .field("encoding", &self.encoding)
+      .field("fields", &self.fields)
       .finish()
   }
 }

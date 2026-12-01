@@ -120,6 +120,50 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
       }
     }, 120_000);
 
+    test(`keeps a sign-in one field at a time, each sentence of its note on a line of its own, ${width}px wide`, async () => {
+      const { context, page } = await opened(cookie, width, height, phone);
+
+      try {
+        const first = await editing(page, "chat-b", 1);
+        const note = first.form.locator("[data-messenger-sign-in-note]");
+
+        await first.form.locator("[data-messenger-handle]").fill(`signer-${width}`);
+        await note.waitFor({ timeout: 15_000 });
+
+        // The note asks for the sign-in, or says it is kept where an earlier width kept one, a sentence a line.
+        const lines = await note.evaluate((element) => (element as HTMLElement).innerText.trim().split("\n"));
+        const asked = wording("messengers.message.sign_in_ask").split("\n");
+
+        expect(lines).toEqual(lines[0] === asked[0] ? asked : wording("messengers.message.sign_in_kept").split("\n"));
+        await first.form.getByText(wording("messengers.label.field_code"), { exact: true }).waitFor({ timeout: 10_000 });
+
+        // One field typed alone is kept, where the form once asked for every field.
+        await first.form.locator("[data-messenger-sign-in='login']").fill("someone");
+        await page.locator("[data-messenger-save]").click();
+        await first.form.waitFor({ state: "detached", timeout: 15_000 });
+
+        // Opened again, the note says it is kept, and a later value, a login code, goes in alone.
+        const later = await editing(page, "chat-b", 1);
+        const kept = later.form.locator("[data-messenger-sign-in-note]");
+
+        await kept.getByText(wording("messengers.message.sign_in_kept").split("\n")[0]!).waitFor({ timeout: 15_000 });
+        expect(await kept.evaluate((element) => (element as HTMLElement).innerText.trim().split("\n"))).toEqual(
+          wording("messengers.message.sign_in_kept").split("\n")
+        );
+        await later.form.locator("[data-messenger-handle]").fill(`signer-${width}`);
+        await later.form.locator("[data-messenger-sign-in='code']").fill("12345");
+        await page.locator("[data-messenger-save]").click();
+        await later.form.waitFor({ state: "detached", timeout: 15_000 });
+
+        const away = await editing(page, "chat-b", 0);
+
+        await page.locator("[data-messenger-save]").click();
+        await away.form.waitFor({ state: "detached", timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
     test(`connects an account signed in on a PC from the node chosen, its default until then, ${width}px wide`, async () => {
       const { context, page } = await opened(nodesCookie, width, height, phone);
 

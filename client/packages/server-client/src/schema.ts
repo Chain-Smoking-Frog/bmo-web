@@ -3640,11 +3640,14 @@ export interface components {
         };
         /**
          * @description A value written under a name, replacing the one the name holds only where `replace` says so; `encoding` says
-         *     how the value carries its bytes, text where it is absent.
+         *     how the value carries its bytes, text where it is absent. With `fields` the value's `field=value` lines are laid
+         *     over the lines the name holds, each replacing the line of its field and every other line standing.
          */
         SecretAsk: {
             /** @default text */
             encoding: components["schemas"]["SecretEncoding"];
+            /** @default false */
+            fields: boolean;
             /** @default false */
             replace: boolean;
             value: string;

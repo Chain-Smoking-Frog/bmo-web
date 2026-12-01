@@ -94,6 +94,32 @@ impl Space {
   }
 }
 
+/// The `field=value` lines of `given` laid over those of `standing`: each given line replaces the standing line of
+/// its field, the field being what comes before its first `=`, every other standing line stays where it was, and a
+/// field `standing` did not hold is added after them, each line ended by a newline.
+pub fn fields_laid_over(standing: &str, given: &str) -> String {
+  let field = |line: &str| line.split_once('=').map(|(field, _)| field.trim().to_owned());
+  let mut given: Vec<(Option<String>, &str)> = given
+    .lines()
+    .filter(|line| !line.trim().is_empty())
+    .map(|line| (field(line), line))
+    .collect();
+  let mut lines = Vec::new();
+
+  for line in standing.lines() {
+    let replacing =
+      field(line).and_then(|named| given.iter().position(|(other, _)| other.as_ref() == Some(&named)));
+
+    match replacing {
+      Some(at) => lines.push(given.remove(at).1),
+      None => lines.push(line),
+    }
+  }
+
+  lines.extend(given.into_iter().map(|(_, line)| line));
+  lines.iter().map(|line| format!("{line}\n")).collect()
+}
+
 /// What a write did: made a name, or replaced the value one held.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Written {
@@ -380,6 +406,26 @@ impl Store {
     Ok((kept(name.to_owned(), &written), what))
   }
 
+  /// The `field=value` lines of `given` laid over the lines the secret under `name` holds (docs/accounts.md, 「The
+  /// secret store」): each given line replaces the line of its field, every other line stands, and a field the
+  /// secret did not hold is added after them; a name that holds nothing yet takes the lines given.
+  pub fn laid_over(&self, space: Space, name: &str, given: &[u8]) -> Result<Vec<u8>, Refusal> {
+    space.takes(name)?;
+
+    let text = |bytes: &[u8]| {
+      String::from_utf8(bytes.to_vec())
+        .map_err(|_| Refusal::bad("a value of fields is not text").coded("not-text"))
+    };
+    let given = text(given)?;
+    let standing = match fs::read(space.folder(&self.folder).join(name)) {
+      Ok(bytes) => text(&bytes)?,
+      Err(why) if why.kind() == std::io::ErrorKind::NotFound => String::new(),
+      Err(why) => return Err(failed("the value standing cannot be read", &why)),
+    };
+
+    Ok(fields_laid_over(&standing, &given).into_bytes())
+  }
+
   /// The secret under `name` in a space moved to `<name>.previous`, in place of any earlier one.
   pub fn remove(&self, space: Space, name: &str) -> Result<(), Refusal> {
     space.takes(name)?;
@@ -591,7 +637,12 @@ async fn put_in(
 
   offered_kind(service, space, &value).await?;
 
-  let (kept, written) = blocking(move || store.put(space, &name, &value, ask.replace)).await?;
+  let (kept, written) = blocking(move || {
+    let value = if ask.fields { store.laid_over(space, &name, &value)? } else { value };
+
+    store.put(space, &name, &value, ask.replace || ask.fields)
+  })
+  .await?;
   let status = match written {
     Written::Made => StatusCode::CREATED,
     Written::Replaced => StatusCode::OK,

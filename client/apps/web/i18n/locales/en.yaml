@@ -5436,6 +5436,8 @@ messengers:
   label:
     field_login: "Sign-in account (email)"
     field_password: "Password"
+    field_phone: "Phone number (with country code)"
+    field_code: "Login code"
     sign_in_unchanged: "Unchanged"
     keeping_title: "Conversation history"
     keeping_switch: "Record messages of rooms not registered on {service}"
@@ -5459,8 +5461,8 @@ messengers:
     node: "Node to connect {service} from"
     node_default: "{node} (default)"
   message:
-    sign_in_ask: "BMO signs in to this service as you. Enter what you sign in with. It is kept in your own secrets alone and never shown again."
-    sign_in_kept: "Your sign-in is kept in your secrets. Enter every field again only to change it."
+    sign_in_ask: "BMO signs in to this service as you.\nEnter what you sign in with.\nIt is kept in your own secrets alone and never shown again."
+    sign_in_kept: "Your sign-in is kept in your secrets.\nEnter only a field you change; the others keep what they hold."
     keeping_intro: "Choose whether messages of rooms you have not registered are recorded too.\nTurning it off leaves messages already kept as they are."
     keeping_rooms_empty: "No rooms that are not registered."
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."
@@ -5476,7 +5478,7 @@ messengers:
     keeping_loading: "Loading rooms"
     loading: "Loading messenger accounts"
   error:
-    sign_in_incomplete: "Fill in every sign-in field to save it."
+    sign_in_one_line: "Each sign-in field takes one line."
     keeping_failed: "Couldn't change the keeping setting."
     keeping_rooms_failed: "Couldn't load the rooms."
     read_failed: "Couldn't load your messenger accounts."

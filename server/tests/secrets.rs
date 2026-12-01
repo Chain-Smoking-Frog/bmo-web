@@ -767,3 +767,31 @@ async fn a_lock_on_secret_kinds_above_a_unit_withholds_its_space_from_its_heads(
 
   assert_eq!(asked(&app, Method::GET, &listed, None, Some(head)).await.0, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn a_write_of_fields_lays_each_line_over_its_own_and_keeps_the_rest() {
+  let (_root, env) = folder();
+  let (_scratch, app, boss, _) = app(&env).await;
+  let named = format!("/users/{boss}/secrets/chat-sign-in");
+  let fields = |value: &str| Some(json!({ "value": value, "fields": true }).to_string());
+
+  let (status, made) =
+    asked(&app, Method::PUT, &named, fields("phone=+100\npassword=a=b\n"), Some(boss)).await;
+
+  assert_eq!(status, StatusCode::CREATED, "{made}");
+
+  // A later write of one field replaces that line alone, whatever `replace` says, and adds a field not held.
+  let (status, laid) =
+    asked(&app, Method::PUT, &named, fields("code=12345\npassword=c\n"), Some(boss)).await;
+
+  assert_eq!(status, StatusCode::OK, "{laid}");
+  assert!(!laid.contains("12345"));
+  assert_eq!(
+    fs::read_to_string(env.join("chat-sign-in")).unwrap(),
+    "phone=+100\npassword=c\ncode=12345\n"
+  );
+  assert_eq!(
+    fs::read_to_string(env.join("chat-sign-in.previous")).unwrap(),
+    "phone=+100\npassword=a=b\n"
+  );
+}

@@ -56,7 +56,7 @@
         </template>
 
         <template v-if="draft.mode !== 'none' && editingItem?.signIn">
-          <p class="text-sm text-toned" data-messenger-sign-in-note>
+          <p class="text-sm text-toned whitespace-pre-line" data-messenger-sign-in-note>
             {{ editingItem.signIn.kept ? $t("messengers.message.sign_in_kept") : $t("messengers.message.sign_in_ask") }}
           </p>
           <UFormField v-for="field in editingItem.signIn.fields" :key="field" :label="fieldLabel(field)" :name="`signIn.${field}`">
@@ -137,7 +137,9 @@ const changes = useOpenedWith(
 // The pack's words for the sign-in fields a service may declare, by the field's name.
 const FIELD_WORDS: Readonly<Record<string, string>> = {
   login: "messengers.label.field_login",
-  password: "messengers.label.field_password"
+  password: "messengers.label.field_password",
+  phone: "messengers.label.field_phone",
+  code: "messengers.label.field_code"
 };
 
 // A sign-in field by the pack's word for it where the pack holds one, else by its name as the service declares it.

@@ -4179,11 +4179,15 @@
         "type": "object"
       },
       "SecretAsk": {
-        "description": "A value written under a name, replacing the one the name holds only where `replace` says so; `encoding` says\nhow the value carries its bytes, text where it is absent.",
+        "description": "A value written under a name, replacing the one the name holds only where `replace` says so; `encoding` says\nhow the value carries its bytes, text where it is absent. With `fields` the value's `field=value` lines are laid\nover the lines the name holds, each replacing the line of its field and every other line standing.",
         "properties": {
           "encoding": {
             "$ref": "#/components/schemas/SecretEncoding",
             "default": "text"
+          },
+          "fields": {
+            "default": false,
+            "type": "boolean"
           },
           "replace": {
             "default": false,
@@ -4196,7 +4200,8 @@
         "required": [
           "value",
           "replace",
-          "encoding"
+          "encoding",
+          "fields"
         ],
         "type": "object"
       },
