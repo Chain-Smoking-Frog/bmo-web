@@ -12,16 +12,15 @@ import type { ChainEntryView, ChainResolutionView } from "./account-service";
 import type { SignedIn } from "./accounts";
 import type { OwnModel, OwnRoad } from "#shared/own-agents";
 import type { DecidedBy } from "#shared/organisation-agents";
-import type { ChainDelegation, CompositionChoice, CompositionView, SourceKind, UnitFlagView, UnitProviderView, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
+import type { ChainDelegation, DeclarationsView, SourceKind, UnitFlagView, UnitProviderView, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
 import type { H3Event } from "h3";
 
 // An organisation's supply and agents (docs/web.md, 「System and organisation」, the supply and agents tabs; docs/accounts.md,
 // 「Organisation supply」; the agency's `docs/supply.md`, 「Organisation supply」, and `docs/role-agents.md`, 「The agents
-// an account is given」): whether organisation supply stands open is the account service's kind and the sign-up
-// composition the agency's, both on the
-// delegation chain, read and written on the chain's own routes as the signed-in login, so who writes a link and a
-// lock above it are the account service's word; a unit's own keys and its composition are the agency's, asked as the
-// signed-in login. A key's value goes from the form into the unit's space of the secret store and nowhere else.
+// an account is given」): whether organisation supply stands open is the account service's kind on the delegation
+// chain, read and written on the chain's own routes as the signed-in login, so who writes a link and a lock above it
+// are the account service's word; a unit's own keys and its declarations are the agency's, asked as the signed-in
+// login. A key's value goes from the form into the unit's space of the secret store and nowhere else.
 
 // What organisation supply resolves to for a unit: open only on the platform's own word for it, and no link below
 // closing it, as the agency reads it.
@@ -42,9 +41,6 @@ const SOURCE_KINDS: Readonly<Record<SourceKind, { key: string; stands: (resolved
 /** What a unit opens or closes on the chain. */
 export const SOURCES: readonly SourceKind[] = ["organisation", "personal-local-ai"];
 
-/** The chain's kind of the sign-up composition. */
-const COMPOSITION_KIND = "signup.composition";
-
 const DELEGATIONS: readonly ChainDelegation[] = ["allow", "lock", "inherit"];
 
 /** Whether a word is a delegation. */
@@ -64,7 +60,8 @@ const CODES: Readonly<Record<string, string>> = {
   "organisation-supply-closed": "org_agents.error.closed",
   conflict: "org_agents.error.taken",
   "unknown-road": "org_agents.error.unknown_road",
-  "bad-composition": "org_agents.error.bad_composition",
+  "unprocessable-entity": "org_agents.error.bad_declaration",
+  "unknown-role": "org_agents.error.bad_declaration",
   "access-unchecked": "org_agents.error.unchecked"
 };
 
@@ -278,8 +275,7 @@ async function providersAt(event: H3Event, unit: number, signed: SignedIn): Prom
 
 /** A provider closed at the unit, or opened again to follow the link above, its delegation set, and the unit's own
  * list of its withheld models written, an empty one to follow above. The agency judges the list against the models
- * the provider lists, and the console writes it on its own chain in the reader's name, as it writes the sign-up
- * composition. */
+ * the provider lists, and the console writes it on its own chain in the reader's name. */
 export async function changeUnitProvider(event: H3Event, unit: number, provider: string, change: { closed?: boolean; delegation?: ChainDelegation; withheld?: string[] }, signed: SignedIn): Promise<void> {
   const link = `unit:${unit}`;
   const caller = callerOf(signed);
@@ -295,100 +291,106 @@ export async function changeUnitProvider(event: H3Event, unit: number, provider:
   }
 }
 
-// A link's own composition value, as the agency writes it.
-interface CompositionValue {
-  roles?: Record<string, { off?: boolean; agents?: { provider?: unknown; model?: unknown; effort?: unknown }[] }>;
+// The fields of a declaration the console reads off the agency's agent view.
+interface HeldDeclaration {
+  name: string;
+  role: string;
+  provider?: string | null;
+  model?: string | null;
+  effort?: string | null;
+  enabled: boolean;
+  editable: boolean;
 }
 
-// One agent's road as a composition holds it, none for the road of the role's own agent.
-function compositionRoad(said: { provider?: unknown; model?: unknown; effort?: unknown } | undefined): OwnRoad | null {
-  if (typeof said?.provider !== "string" || typeof said.model !== "string") return null;
-
-  return { provider: said.provider, model: said.model, effort: typeof said.effort === "string" ? said.effort : null };
+/** What one declaration's change names: its road, none to follow the asker, whether it is on, and whether its people
+ * may change the agents given of it. */
+export interface DeclarationChange {
+  road?: OwnRoad | null;
+  enabled?: boolean;
+  editable?: boolean;
 }
 
-// A role's word as a link's composition holds it.
-function choiceOf(said: NonNullable<CompositionValue["roles"]>[string] | undefined): CompositionChoice | null {
-  if (said === undefined) return null;
-  if (said.off === true) return { off: true };
-  if (Array.isArray(said.agents)) return { agents: said.agents.length, roads: said.agents.map(compositionRoad) };
+// A change as the agency's agent fields take it.
+function declarationBody(change: DeclarationChange): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
 
-  return null;
+  if (change.road !== undefined) {
+    body.provider = change.road?.provider ?? null;
+    body.model = change.road?.model ?? null;
+    body.effort = change.road?.effort ?? null;
+    if (change.road !== null) Object.assign(body, { thinking: null, answerTokens: null, advisor: null });
+  }
+  if (change.enabled !== undefined) body.enabled = change.enabled;
+  if (change.editable !== undefined) body.editable = change.editable;
+
+  return body;
 }
 
-/** A unit's sign-up composition: what stands for each role there and the unit's own word on it. */
-export async function unitComposition(event: H3Event, unit: number, signed: SignedIn): Promise<CompositionView> {
-  const [stood, roles, entry, providers] = await Promise.all([
-    agencyCall(agency(event).GET("/signup-composition", { params: { query: { unit } } }), { codes: CODES }),
+// The agency's read of a link's declarations: a unit's, or the platform's where none is named.
+function declarationsPath(unit: number | null): string {
+  return unit === null ? "/declarations" : `/declarations?unit=${unit}`;
+}
+
+/** A link's declarations — a unit's, or the platform's where `unit` is null —: the agents it declares for its people,
+ * the roles one may be made of and the providers a road may name, asked of the agency as the signed-in login, which
+ * answers whether they speak for the link. */
+export async function linkDeclarations(event: H3Event, unit: number | null): Promise<DeclarationsView> {
+  const [held, roles, providers] = await Promise.all([
+    agencyRoute<{ writable: boolean; items: HeldDeclaration[] }>("GET", declarationsPath(unit), undefined, { codes: CODES }, event),
     agencyCall(agency(event).GET("/roles"), { codes: CODES }),
-    entryOrNone(COMPOSITION_KIND, `unit:${unit}`, signed),
     agencyCall(agency().GET("/providers")).then((page) => page.items.filter(standsOnItsOwnRoad))
   ]);
-
-  if (entry === null) throw fail(403, wording("org_agents.error.forbidden"));
-
-  const own = ((entry.value ?? {}) as CompositionValue).roles ?? {};
-  const held = new Map(roles.roles.map((role) => [role.name, role]));
+  const byName = new Map(roles.roles.map((role) => [role.name, role]));
 
   return {
     unit,
-    roles: stood.roles.map((role) => ({
-      role: role.role,
-      label: held.get(role.role)?.label ?? role.role,
-      line: held.get(role.role)?.line ?? "",
-      off: role.off,
-      agents: role.agents === null || role.agents === undefined ? null : role.agents.length,
-      own: choiceOf(own[role.role])
+    roles: roles.roles.map((role) => ({ name: role.name, label: role.label ?? role.name, line: role.line ?? "" })),
+    items: held.items.map((row) => ({
+      name: row.name,
+      role: row.role,
+      roleLabel: byName.get(row.role)?.label ?? row.role,
+      line: byName.get(row.role)?.line ?? "",
+      road: typeof row.provider === "string" && typeof row.model === "string" ? { provider: row.provider, model: row.model, effort: row.effort ?? null } : null,
+      enabled: row.enabled,
+      editable: row.editable
     })),
-    // The unit's road chooser offers what the provider list carries; whose own switch or chain closes a provider is
-    // each person's standing, which no unit-wide setting names here, so none stands marked off.
+    // The road chooser offers what the provider list carries; whose own switch or chain closes a provider is each
+    // person's standing, which no unit-wide setting names here, so none stands marked off.
     providers: providers.filter((one) => one.enabled).map((one) => ({ name: one.name, label: one.label, lines: one.lines, off: null, offBy: null })),
-    delegation: entry.delegation,
-    writable: entry.writable,
-    lockedBy: entry.lockedBy ?? null,
-    locker: await unitNamed(entry.lockedBy)
+    writable: held.writable
   };
 }
 
-/** The models a road of a unit's composition may name on one provider, for a reader who reads the unit's composition:
- * every model the provider offers, whether a person's supply carries it being each person's own. */
-export async function compositionModels(unit: number, provider: string, signed: SignedIn): Promise<OwnModel[]> {
-  if ((await entryOrNone(COMPOSITION_KIND, `unit:${unit}`, signed)) === null) throw fail(403, wording("org_agents.error.forbidden"));
+/** An agent of `role` declared for a link's people, its people free to change what they are given of it. */
+export async function declare(event: H3Event, unit: number | null, role: string): Promise<void> {
+  await agencyRoute("POST", "/declarations", { unit, role, editable: true }, { codes: CODES, passStatus: [422] }, event);
+}
+
+/** A link's declaration changed; the agency lays a fixed one's change on every agent given of it. */
+export async function changeDeclaration(event: H3Event, unit: number | null, name: string, change: DeclarationChange): Promise<void> {
+  await unitHolds(event, unit, name);
+  await agencyRoute("PATCH", `/declarations/${encodeURIComponent(name)}`, declarationBody(change), { codes: CODES, passStatus: [422] }, event);
+}
+
+/** A link's declaration removed; the agents given of it stay their people's. */
+export async function removeDeclaration(event: H3Event, unit: number | null, name: string): Promise<void> {
+  await unitHolds(event, unit, name);
+  await agencyRoute("DELETE", `/declarations/${encodeURIComponent(name)}`, undefined, { codes: CODES }, event);
+}
+
+// The refusal of a declaration the link the path names does not hold, so a page of one link changes none of another.
+async function unitHolds(event: H3Event, unit: number | null, name: string): Promise<void> {
+  const held = await agencyRoute<{ items: HeldDeclaration[] }>("GET", declarationsPath(unit), undefined, { codes: CODES }, event);
+
+  if (!held.items.some((row) => row.name === name)) throw fail(404, wording("org_agents.error.forbidden"));
+}
+
+/** The models a road of a link's declaration may name on one provider, for a reader who reads the link's
+ * declarations: every model the provider offers, whether a person's supply carries it being each person's own. */
+export async function declarationModels(event: H3Event, unit: number | null, provider: string): Promise<OwnModel[]> {
+  await agencyRoute("GET", declarationsPath(unit), undefined, { codes: CODES }, event);
 
   const read = await readProviderModels(provider);
 
   return read.models.map((one) => ({ id: one.id, efforts: one.efforts, inService: one.inService, supplied: true }));
-}
-
-/** A unit's word on one role written, none to follow above, and the composition's delegation set. The agency judges
- * and writes the composition whole on the chain in the reader's name. */
-export async function changeComposition(event: H3Event, unit: number, change: { role?: string; choice?: CompositionChoice | null; delegation?: ChainDelegation }, signed: SignedIn): Promise<void> {
-  if (change.role !== undefined) {
-    const entry = await chainEntry(COMPOSITION_KIND, `unit:${unit}`, callerOf(signed));
-    const roles = { ...(((entry.value ?? {}) as CompositionValue).roles ?? {}) };
-
-    if (change.choice === null || change.choice === undefined) {
-      delete roles[change.role];
-    } else if ("off" in change.choice) {
-      roles[change.role] = { off: true };
-    } else {
-      const roads = change.choice.roads;
-
-      roles[change.role] = { agents: Array.from({ length: change.choice.agents }, (_, index) => {
-        const road = roads[index] ?? null;
-
-        return road === null ? {} : { provider: road.provider, model: road.model, ...(road.effort === null ? {} : { effort: road.effort }) };
-      }) };
-    }
-
-    const value = Object.keys(roles).length === 0 ? null : { roles };
-
-    // The agency judges the value against the roles it holds, and the console writes it on its own chain, which the
-    // agency asks again when it next reads the composition.
-    const judged = await agencyRoute<{ value: unknown }>("POST", "/signup-composition/judge", { value }, { codes: CODES });
-
-    await setChainValue(COMPOSITION_KIND, `unit:${unit}`, judged.value, callerOf(signed), { judged: true });
-  }
-
-  if (change.delegation !== undefined) await setChainDelegation(COMPOSITION_KIND, `unit:${unit}`, change.delegation, callerOf(signed));
 }

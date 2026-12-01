@@ -91,11 +91,14 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // decides who writes which link of the delegation chain (docs/accounts.md, 「Who changes a link」).
   { method: "GET", path: /^\/api\/organization\/units\/\d+\/apps$/, scope: "user" },
   { method: "PUT", path: /^\/api\/organization\/units\/\d+\/apps\/[^/]+$/, scope: "user" },
-  // An organisation's agents — its supply sources, the providers and models its people may use, its own keys and its
-  // sign-up composition: every signed-in login asks, and the account service and the agency decide who heads what (docs/web.md, 「System and organisation」).
-  { method: "GET", path: /^\/api\/organization\/units\/\d+\/(?:supply|composition)$/, scope: "user" },
-  { method: "GET", path: /^\/api\/organization\/units\/\d+\/composition\/models\/[^/]+$/, scope: "user" },
-  { method: "PUT", path: /^\/api\/organization\/units\/\d+\/(?:composition|supply\/company|supply\/sources\/[a-z-]+|supply\/providers\/[a-z0-9-]+)$/, scope: "user" },
+  // An organisation's agents — its supply sources, the providers and models its people may use, its own keys and the
+  // agents it declares for its people: every signed-in login asks, and the account service and the agency decide who heads what (docs/web.md, 「System and organisation」).
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/(?:supply|declarations)$/, scope: "user" },
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/declarations\/models\/[^/]+$/, scope: "user" },
+  { method: "POST", path: /^\/api\/organization\/units\/\d+\/declarations$/, scope: "user" },
+  { method: "PATCH", path: /^\/api\/organization\/units\/\d+\/declarations\/[^/]+$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/declarations\/[^/]+$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/units\/\d+\/(?:supply\/company|supply\/sources\/[a-z-]+|supply\/providers\/[a-z0-9-]+)$/, scope: "user" },
   { method: "POST", path: /^\/api\/organization\/units\/\d+\/supply\/keys$/, scope: "user" },
   { method: "PATCH", path: /^\/api\/organization\/units\/\d+\/supply\/keys\/[^/]+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/supply\/keys\/[^/]+$/, scope: "user" },

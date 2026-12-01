@@ -114,7 +114,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
       await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
       await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 15_000 });
-      // The supervisors' own table, named by its mark: the sign-up composition's table stands above it on the tab.
+      // The supervisors' own table, named by its mark: the declarations' table stands above it on the tab.
       // The supervisors' own table, the first of the tab's; the draft tables under it are tables of their own.
       const heads = page.locator("[data-supervisors-table]").locator("thead > tr > th");
       const widths = async (): Promise<number[]> =>

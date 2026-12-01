@@ -1,8 +1,8 @@
 <template>
   <!-- The organisation screen's agents tab (docs/web.md, 「System and organisation」, the agents tab): every setting of the
        delegation chain about the agents of the people under the node chosen in the tree — a unit, the company where none
-       is, or the platform's own link — its people's BMOs, its instructions, its persona's choice, its sign-up
-       composition, what its people may change of the agents it supplies, the nodes it holds and its own repositories,
+       is, or the platform's own link — its people's BMOs, its instructions, its persona's choice, the agents it
+       declares for its people, what its people may change of the agents it supplies, the nodes it holds and its own repositories,
        each with what the links below may do with it. Each group reads on its own, and each choice is saved as it is made. -->
   <div class="flex flex-col gap-4" data-org-agents>
     <!-- The supervisors a person here is given, their persona a cell of the table rather than a section of its own. -->
@@ -96,7 +96,7 @@
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-org-agents-refusal>{{ failure }}</p>
     </template>
 
-    <OrganizationComposition v-if="company !== undefined" :company="company" />
+    <OrganizationDeclarations v-if="company !== undefined || props.platform" :company="company" :platform="props.platform" />
 
     <!-- What the unit's people may change of the agents it supplies, each allowed, withheld or following above, with what
          the units below may do with it beside it. -->

@@ -2587,12 +2587,14 @@ guide:
     local_model: モデル名を確認してください。
     local_key: キーファイル名が正しくありません。
 org_agents:
+  action:
+    declare: "エージェントを追加"
   title:
+    declarations: "メンバーに配るエージェント"
     own_repositories: "自分のリポジトリ"
     own_repository_add: "リポジトリを追加"
     person_changes: "個人設定の許可"
     keys: 組織の供給キー
-    composition: 加入時の構成
     key_add: 組織の供給キーを追加
     instructions: 組織の指針
     persona: ペルソナ
@@ -2602,12 +2604,14 @@ org_agents:
   status:
     loading: エージェント設定を読み込み中…
   label:
+    declarations_note: "この組織の下の各メンバーは、ここで決めたエージェントを1つずつ受け取ります。ここで決めた役割は、上位の組織とプラットフォームの設定の代わりに使われます。"
+    declarations_none: "決めたエージェントはありません"
+    column_enabled: "使用"
+    column_editable: "メンバーの変更を許可"
     own_repositories_none: "自分のリポジトリはありません"
     own_repositories_withheld: "組織が制限しています"
     personalize: "自分のスーパーバイザーの設定"
     choice_default: "既定値に従う"
-    road_role_default: "ロールのエージェントに従う"
-    composition_agent: "{name} エージェント {count}"
     person_change_instructions: "自分の指示"
     person_change_road: "プロバイダー · モデルの選択"
     person_change_agents: "エージェントの追加・オフ"
@@ -2654,21 +2658,18 @@ org_agents:
     status_off: オフ
     choice_inherit: 上位に従う
     choice_off: ブロック
-    choice_none: エージェントなし
-    choice_agents: "エージェント {count}"
-    stands_platform: プラットフォームのルールに従う
-    stands_off: 上位に従いブロック
-    stands_agents: "上位に従いエージェント {count}"
     source_personal_local_ai: "個人のローカルAI"
     withheld_models: 除外したモデル
     withheld_none: なし
   aria:
-    composition_road: "{name} エージェント {count} のプロバイダー · モデルを変更"
+    declaration_road: "{name} のプロバイダー · モデルを変更"
+    declaration_switch: "{name} をオン"
+    declaration_editable: "{name} のメンバーの変更を許可"
+    declaration_remove: "{name} を削除"
     source_switch: "{name}をオン"
     delegation: "{name}の下位組織への委任"
     key_switch: "{name}をオン"
     key_remove: "{name}を削除"
-    role_choice: "{name}の加入時の構成"
     repository_remove: "{name} を削除"
     repository_settings: "{name} 設定"
     withheld_models: "{name}の除外したモデル"
@@ -2676,12 +2677,12 @@ org_agents:
     key_remove: この組織の供給キーを削除しますか？
     key_remove_effect: このキーで動作していたエージェントは、次回の実行から別の供給元を使います。キーの値は組織のシークレット保管庫に残ります。
   error:
+    bad_declaration: "エージェントを保存できませんでした。"
     locked: 上位組織でロックされているため変更できません。
     forbidden: この組織のエージェントを設定する権限がありません。
     closed: 組織供給が提供されていないため、キーを追加できません。
     taken: 同じ名前の組織の供給キーがすでにあります。
     unknown_road: このプロバイダーは現在使用できません。
-    bad_composition: 加入時の構成を保存できません。
     unchecked: 権限を確認できませんでした。しばらくしてからもう一度お試しください。
     repositories_withheld: この組織はリポジトリを追加・変更できません。
     repository_name: リポジトリ名には英小文字、数字、ハイフンのみ使えます。

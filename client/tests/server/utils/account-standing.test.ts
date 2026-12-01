@@ -167,7 +167,7 @@ describe("an account made ready", () => {
     // their login.
     expect(added[0]?.body).toEqual({ name: "u9", label: ownTitles("member-a").label, room: ownTitles("member-a").room, provider: "codex", model: "model-a", repository: null, ownerAccount: 9, sessionScope: "agent" });
 
-    // The agents are the agency's to make, by the composition the delegation chain resolves for the person: the
+    // The agents are the agency's to make, off the declarations standing for the person: the
     // console asks once and adds none of its own.
     expect(agency.asked.filter((call) => call.method === "POST").map((call) => call.path)).toEqual(["/composed-agents/9"]);
   });

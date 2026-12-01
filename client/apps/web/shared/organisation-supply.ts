@@ -82,30 +82,29 @@ export interface UnitSupplyView {
   providers: UnitProviderView[];
 }
 
-/** One role of a unit's sign-up composition. */
-export interface CompositionRoleView {
+/** One agent a unit declares for its people (the agency's `docs/role-agents.md`, 「The agents an account is given」):
+ * each person under the unit is given one agent of it, carrying its settings. */
+export interface DeclarationView {
+  name: string;
   role: string;
-  label: string;
-  // The line its runs go out on, which a road's provider must carry.
+  roleLabel: string;
+  // The line its role's runs go out on, which a road's provider must carry.
   line: string;
-  // What stands for the unit: off, or the agents given; `agents` null for the platform's own rule.
-  off: boolean;
-  agents: number | null;
-  // The unit's own word on the role, none where it follows above.
-  own: CompositionChoice | null;
+  // Its road, none where the agents given of it follow the supervisor that asks them.
+  road: OwnRoad | null;
+  enabled: boolean;
+  // Whether the people given an agent of it may change that agent; a fixed one's changes reach every agent given of it.
+  editable: boolean;
 }
 
-/** A unit's word on a role: off, or its agents, each on its road or, null, on the road of the role's own agent. */
-export type CompositionChoice = { off: true } | { agents: number; roads: (OwnRoad | null)[] };
-
-/** A unit's sign-up composition (`GET /api/organization/units/{unit}/composition`). */
-export interface CompositionView {
-  unit: number;
-  roles: CompositionRoleView[];
+/** A link's declarations (`GET /api/organization/units/{unit}/declarations`, and the platform's under
+ * `/api/organization/platform/declarations`), `unit` null for the platform's. */
+export interface DeclarationsView {
+  unit: number | null;
+  // The roles a declaration may be made of, each with the line its runs go out on.
+  roles: { name: string; label: string; line: string }[];
+  items: DeclarationView[];
   // The providers a road may name, each with the lines its program carries.
   providers: OwnProvider[];
-  delegation: ChainDelegation;
   writable: boolean;
-  lockedBy: string | null;
-  locker: DecidedBy;
 }

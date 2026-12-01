@@ -338,9 +338,9 @@
   없음, the add 서버 추가, a row's 수정 and 삭제, the form's title 서버 수정; the form's fields 프로토콜, 호스트, 포트, 보안 (TLS,
   STARTTLS or 암호화 없음), 인증서 이름 and 로그인 방식 (계정 로그인 or 로그인 없음); its check 연결 테스트, saying 연결됨 or 연결
   안 됨; the accounts standing on a server 계정 `{n}`개. Never 수신 서버, 발신 서버, 메일 호스트, 접속 테스트.
-- the agents a person is given as their account is made ready → 가입 구성: each role 위를 따름, 막음, 에이전트 없음 or
-  에이전트 `{n}`, a following role saying 플랫폼 규칙을 따름, 위를 따라 막음 or 위를 따라 에이전트 `{n}`. Never 초기 설정,
-  온보딩.
+- the agents a unit or the platform declares for its people, each person given one of each → 구성원에게 주는 에이전트,
+  its columns 사용 and 구성원 수정 허용, its add 에이전트 추가, none declared 정한 에이전트 없음. Never 가입 구성, 선언,
+  초기 설정, 온보딩, 템플릿.
 - the platform itself as a node of the organisation tree, above every company → 전체. Never 플랫폼 전체, 전체 플랫폼,
   시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's settings tree holds only
   the pages that set that link, so no sentence saying a page has nothing to set there stands anywhere on the screen.
@@ -362,8 +362,7 @@
   organisation turned off → 쓸 수 없는 역할; a model their supply cannot run → 공급 없음. Their own instructions → 내 지침,
   for every agent 모든 에이전트. Never 커스텀 에이전트, 개인화, 기본 에이전트 for a supplied one.
 - what a unit's people may change of the agents it supplies → 개인 설정 허용, its rows 에이전트 추가·끄기, 공급자 · 모델 선택
-  and 내 지침, each 위를 따름, 허용 or 막음; one agent of a role in 가입 구성 → `{role} 에이전트 {n}`, its road the role's own
-  agent's → 역할 에이전트를 따름. Never 권한 위임, 사용자 설정 허용.
+  and 내 지침, each 위를 따름, 허용 or 막음. Never 권한 위임, 사용자 설정 허용.
 - whether a unit's people add and change repositories → 저장소 관리, its choices 위를 따름, 허용, 막음; the repositories
   a unit owns → 조직 저장소, 조직 저장소 추가, 조직 저장소 없음. Never 레포 권한.
 - a setting a unit above or the platform decided or locks, wherever a lock or a decision shows — a person's own row, a

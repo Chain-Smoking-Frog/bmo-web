@@ -19,7 +19,7 @@ export { ownTitles, type OwnTitles } from "./bmo-profile";
  * An account made ready, given its own BMO and its agents (docs/web.md, 「The join page」): a supervisor of the account
  * on the provider and model of the default answerer's road, titled by the person's name, its identity on the record
  * road named by the name it is shown by and linked to it (docs/accounts.md, 「Users and senders」), the agents its
- * sign-up composition gives it, and its machine as the node its runs stand on. The BMO and the agents are made once, the identity is the
+ * declarations give it, and its machine as the node its runs stand on. The BMO and the agents are made once, the identity is the
  * same one every time, and the BMO's titles and the node are set every time; a part that cannot be made is written to
  * the log and the rest goes on.
  */
@@ -109,8 +109,8 @@ function nameOf(user: number, person: { name: string; fullName: string } | null)
 }
 
 async function standAgents(user: number): Promise<void> {
-  // The agency makes them as the sign-up composition the delegation chain resolves for the person says, the platform's
-  // own rule — one agent for every role with an agent of no account, on its road and settings — where nothing is set
-  // (the agency's `docs/role-agents.md`, 「The agents an account is given」).
+  // The agency makes them off the declarations of the nearest link of the person's path declaring each role, the
+  // platform's last — one agent of each that is on, carrying its road and settings (the agency's
+  // `docs/role-agents.md`, 「The agents an account is given」).
   await agencyCall(agency().POST("/composed-agents/{ownerAccount}", { params: { path: { ownerAccount: user } } }));
 }

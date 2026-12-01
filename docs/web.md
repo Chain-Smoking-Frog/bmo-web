@@ -365,8 +365,7 @@ this rule alone and goes nowhere else.
 - **The agency keeps no copy of the organisation.** What it needs of the organisation and the delegation chain — who
   heads a unit, the units under it, a setting's value for a person or a unit — it asks the account service when a
   judgement needs it, the account service being its authority in this deployment; the console writes nothing into
-  the agency for it. A value the agency judges but does not write — a sign-up composition, a person's own
-  instructions — the console writes on its chain once the agency's judging route has answered it.
+  the agency for it. A value the agency judges but does not write — a person's own instructions — the console writes on its chain once the agency's judging route has answered it.
 - **Who may reach agent management is the console's to judge, before a call goes out.** The console is the one way
   in for a person, and the agency answers whoever its token lets in, so every call the console makes on the agency
   for a signed-in person is judged here first, on the sections the account service grants that person
@@ -9386,10 +9385,10 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 - **An account made ready is given its own BMO and its agents,** by the console's server as the account turns
   active, each once: a supervisor of the account, named `u<user>` and titled by the person's name, on the provider
   and model of the road of the supervisor that answers rooms naming none, with a console room of its own and one
-  session across its rooms; and the agents its sign-up composition gives it, which the agency makes as the
-  delegation chain resolves the composition for the person (the agency's `docs/role-agents.md`, 「The agents an
-  account is given」) — with nothing set anywhere, for every role that has an agent of no account, one agent of the
-  account on that agent's road and settings, switched on. An account that already holds a supervisor, or an agent of
+  session across its rooms; and the agents the declarations standing for it give, which the agency makes off the
+  declarations of the nearest link of the person's path declaring each role, the platform's last (the agency's
+  `docs/role-agents.md`, 「The agents an account is given」) — one agent of each declaration that is on, carrying its
+  road and settings, switched on. An account that already holds a supervisor, or an agent of
   a role, is given none again there. The machine the account is bound to is set as the node its runs stand on in agency,
   at every proof that answers it active (`docs/accounts.md`, 「Invitations and a person's machine」). A part that
   cannot be made is written to the console's log and the account stands ready all the same.
@@ -9540,20 +9539,22 @@ it, are the account service's word.
   hold any, since every agent serving a person here is given them all, the outermost first. 변경 opens the form of
   one text of several lines (「Forms」), whose 저장 is open only while it differs; an empty text leaves the unit
   saying none. Then its 하위 조직 row.
-- **가입 구성** is the unit's sign-up composition (the agency's `docs/role-agents.md`, 「The agents an account is
-  given」 and 「A person's own agents」): the set of agents the unit supplies its people, each role by its label with a
-  choice of 위를 따름, 막음, 에이전트 없음 and 에이전트 1 to 3 — the agents a person here is given, which their 설정's 내
-  에이전트 shows as received —, a settings table of a row a role: 역할, 가입 구성, the choice, and 공급자 · 모델, one line
-  for each agent the unit gives of it, `{role} 에이전트 {n}` with its 공급자 · 모델, 역할 에이전트를 따름 where it stands on the road of the role's own agent, and 변경
-  opening the same road form as 내 에이전트's, its first choice 역할 에이전트를 따름 and its models every model the
-  provider offers, whether a person's supply carries one being each person's own (`GET
-  /api/organization/units/{unit}/composition/models/{provider}`, for a reader of the unit's composition). A number of
-  agents changed keeps the roads of the seats it keeps. A role following above says under its name what that
-  comes to: 플랫폼 규칙을 따름 (one agent on the road of the role's own agent), 위를 따라 막음 or 위를 따라 에이전트 `{n}`. A choice is saved as it is made, through
-  the agency's composition route in the reader's name, and the group read again; a refusal is said under the group.
-  A first row, 하위 조직, is what the units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금, written on
-  the delegation chain; under a lock above the choices stand disabled with 조직이 정함 · and the locking unit's name. A head reads and writes their own units',
-  the administrator only those he heads.
+- **구성원에게 주는 에이전트** is the unit's declarations (the agency's `docs/role-agents.md`, 「The agents an account
+  is given」 and 「A person's own agents」): the agents the unit declares for its people, each person under it given one
+  agent of each — which their 설정's 내 에이전트 shows as received —, a role the unit declares taking the place of what
+  the units above and the platform declare of it, and a role it declares none of left to them. A line says so above a
+  settings table in the same columns as 내 에이전트's: 에이전트, the declaration's name; 역할; 공급자 · 모델, 요청한 감독관을
+  따름 where it names none, and its press opening the same road form as 내 에이전트's, its models every model the provider
+  offers, whether a person's supply carries one being each person's own (`GET
+  /api/organization/units/{unit}/declarations/models/{provider}`); 사용, its switch, a role whose every declaration here
+  is off standing off for the unit's people; 구성원 수정 허용, on by default, whose off makes the agents given of it the
+  unit's to change alone, each change of it laid on every one of them; and its delete press, the agents given of it
+  staying their people's. 에이전트 추가 above the table opens a menu of the roles, each press declaring one agent of it.
+  Each change is saved as it is made, through the agency's declarations routes in the reader's name (`GET` and `POST
+  /api/organization/units/{unit}/declarations`, `PATCH` and `DELETE …/declarations/{name}`), and the group read again;
+  a refusal is said under the group. A reader the agency answers as not speaking for the unit — its heads, the
+  administrator and the platform speak for it — reads the table with every press disabled, or is told 이 조직의
+  에이전트를 설정할 권한이 없습니다 where they may not read it.
 - **개인 설정 허용** is what the unit's people may change of the agents it supplies, each a flag of the delegation chain
   the agency declares (the agency's `docs/role-agents.md`, 「A person's own agents」, and `docs/prompt-layers.md`, 「The
   person's instructions」), one row each: 에이전트 추가·끄기 (`agency.own-agents`), adding agents of their own and switching a
@@ -9590,8 +9591,9 @@ it, are the account service's word.
   and says its reason with 새로고침 where its read failed, and a refusal of a choice is said under its group, the
   choice going back to what stands.
 - **A change reaches the agents at once:** the instructions and the persona at each person's next turn, what the people
-  may change at their next change; the composition is what each person's 내
-  에이전트 reads as received from then on, and what a new account is given as it is made ready.
+  may change at their next change; the declarations are what each person's 내 에이전트 reads as received from then on,
+  and what a new account is given as it is made ready, and a change of a declaration its people may not change is laid
+  on every agent given of it.
 - **With 플랫폼 전체 chosen, the groups are the platform's own link,** the administrator's: what every company stands on
   where it sets none, read and written on the console's platform routes (`GET` and `PUT
   /api/organization/platform/agent-settings`, `GET` and `PUT /api/organization/platform/agent`).
@@ -9601,8 +9603,9 @@ it, are the account service's word.
   - **BMO 설정 권한**: one row, 자기 BMO 설정, a choice of 기본값을 따름, 허용 and 막음, nothing set withholding it, with its
     하위 조직 row.
   - **조직 지침, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값을 따름 in
-    place of 위를 따름, and no row saying what following comes to; the platform holds no repositories of its own and no
-    sign-up composition, its rule being one agent of each role on the road of the role's own agent.
+    place of 위를 따름, and no row saying what following comes to; the platform holds no repositories of its own.
+  - **구성원에게 주는 에이전트** as a unit's group stands, its declarations the platform's own: what a person is given of a
+    role no unit of their path declares, read and changed on `/api/organization/platform/declarations`.
 - **With 나 chosen, the groups are the reader's own link** (the agency's `docs/role-agents.md`, 「A person's own
   agents」, and `docs/prompt-layers.md`, 「The person's instructions」): their BMO, where they may personalise it and own
   one, then their own agents and instructions, below.
@@ -9654,7 +9657,7 @@ by the agency for them; the console decides none of it.
   view of a company or a unit, for the reader who heads it; and the platform's is the view of 플랫폼 전체, the
   administrator's alone.
 - **The model is the organisation's set and the person's layer over it.** What the reader's company and units supply —
-  the agents of each role and their roads, set on 플랫폼's 에이전트 tab as 가입 구성, and their 조직 지침 — stands first,
+  the agents of each role and their roads, declared on 플랫폼's 에이전트 tab as 구성원에게 주는 에이전트, and their 조직 지침 — stands first,
   each item saying where it came from; what the reader changes stands over it and is taken back with 되돌리기, so the
   supplied value stands again. Each kind of change is allowed or withheld by the organisation, set by its heads on the
   same tab (개인 설정 허용), allowed where nobody set it, so with nothing set a person may make every change.
@@ -10166,7 +10169,7 @@ stands on it.
   since the links' lists add up and none below takes one back, and the unit's own list, the chain's
   `provider.<code>.withheld-models` at the unit's link, is what the head chooses; 없음 stands where nothing is
   withheld. The list is written as it closes changed: the agency judges it, and the console writes what it answers on
-  the chain at the unit's link in the reader's name, as it writes the sign-up composition; a list emptied follows
+  the chain at the unit's link in the reader's name; a list emptied follows
   above again. Under a lock above the select stands disabled with 조직이 정함 · and the locking unit's name. Each
   switch, choice and list goes through `PUT /api/organization/units/{unit}/supply/providers/{provider}` and the group
   is read again; a provider of which the reader holds neither link, or one whose kinds the agency has not declared,

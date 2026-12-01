@@ -2575,12 +2575,14 @@ guide:
     local_model: Check the model name.
     local_key: The key file name is not valid.
 org_agents:
+  action:
+    declare: "Add agent"
   title:
+    declarations: "Agents given to people"
     own_repositories: "My repositories"
     own_repository_add: "Add repository"
     person_changes: "Personal changes"
     keys: Organization supply keys
-    composition: Signup setup
     key_add: Add organization supply key
     instructions: Organization instructions
     persona: Persona
@@ -2590,12 +2592,14 @@ org_agents:
   status:
     loading: Loading agent settings…
   label:
+    declarations_note: "Each person under this organization is given one of each agent declared here. A role declared here takes the place of what the organizations above and the platform declare."
+    declarations_none: "No agents declared"
+    column_enabled: "On"
+    column_editable: "People may change"
     own_repositories_none: "No repositories of your own"
     own_repositories_withheld: "Withheld by your organisation"
     personalize: "Own supervisor settings"
     choice_default: "Follow the default"
-    road_role_default: "Follow the role agent"
-    composition_agent: "{name} agent {count}"
     person_change_instructions: "My instructions"
     person_change_road: "Choose provider · model"
     person_change_agents: "Add and turn off agents"
@@ -2642,21 +2646,18 @@ org_agents:
     status_off: "Off"
     choice_inherit: Follow parent
     choice_off: Blocked
-    choice_none: No agents
-    choice_agents: "{count} agents"
-    stands_platform: Follows platform rules
-    stands_off: "Blocked, following parent"
-    stands_agents: "{count} agents, following parent"
     source_personal_local_ai: "Personal local AI"
     withheld_models: Excluded models
     withheld_none: None
   aria:
-    composition_road: "Change provider · model of {name} agent {count}"
+    declaration_road: "Change provider · model of {name}"
+    declaration_switch: "Turn on {name}"
+    declaration_editable: "Let people change {name}"
+    declaration_remove: "Delete {name}"
     source_switch: "Turn on {name}"
     delegation: "{name} delegation to sub-organizations"
     key_switch: "Turn on {name}"
     key_remove: "Delete {name}"
-    role_choice: "{name} signup setup"
     repository_remove: "Delete {name}"
     repository_settings: "{name} settings"
     withheld_models: "{name} excluded models"
@@ -2664,12 +2665,12 @@ org_agents:
     key_remove: Delete this organization supply key?
     key_remove_effect: "Agents working with this key will use another supply source from their next run. The key value stays in the organization's secrets."
   error:
+    bad_declaration: "Couldn't save the agent."
     locked: "Locked by a parent organization and can't be changed."
     forbidden: "You don't have permission to set up this organization's agents."
     closed: "Organization supply isn't provided, so keys can't be added."
     taken: An organization supply key with the same name already exists.
     unknown_road: "This provider can't be used right now."
-    bad_composition: "Couldn't save the signup setup."
     unchecked: "Couldn't check permissions. Try again in a moment."
     repositories_withheld: "This organization can't add or change repositories."
     repository_name: "A repository name uses lowercase letters, digits and hyphens only."

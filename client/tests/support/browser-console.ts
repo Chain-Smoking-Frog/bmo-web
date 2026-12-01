@@ -1345,33 +1345,72 @@ async function organisationSupplyAnswer(path: string, request: Request): Promise
   return null;
 }
 
-// The sign-up composition as the agency's stand-in answers it: what stands read off the account service's chain as
-// the agency reads it, and a composition judged as any composition of known roles and answered for the console to put on
-// its own chain (the agency's `docs/role-agents.md`, 「The agents an account is given」).
-async function compositionAnswer(path: string, request: Request): Promise<Response | null> {
-  const service = `http://127.0.0.1:${accountServicePort}`;
+// The declarations as the agency's stand-in keeps them (the agency's `docs/api.md`, 「declarations」): each link's —
+// a unit's, or the platform's where none is named — added, changed and removed, every caller answered as speaking
+// for the link, a new one named as the agency names it and its people free to change what they are given.
+interface HeldDeclaration {
+  name: string;
+  role: string;
+  ownerUnit: number | null;
+  provider: string | null;
+  model: string | null;
+  effort: string | null;
+  enabled: boolean;
+  editable: boolean;
+}
 
-  if (path === "/signup-composition" && request.method === "GET") {
-    const unit = new URL(request.url).searchParams.get("unit");
-    const resolved = (await (await fetch(`${service}/chain/kinds/signup.composition/resolve?unit=${unit}`, { headers: { authorization: `Bearer ${TOKEN}` } })).json()) as {
-      layers: { link: string; value: { roles?: Record<string, { off?: boolean; agents?: unknown[] }> } }[];
-    };
-    const roles = ROLES.map((role) => {
-      const said = resolved.layers.map((layer) => ({ link: layer.link, word: layer.value.roles?.[role.name as string] })).filter((one) => one.word !== undefined);
-      const agents = said.filter((one) => Array.isArray(one.word!.agents)).at(-1);
+const DECLARATIONS: HeldDeclaration[] = [];
 
-      return { role: role.name, off: said.some((one) => one.word!.off === true), agents: agents?.word!.agents ?? null, from: agents?.link ?? null };
-    });
+async function declarationsAnswer(path: string, request: Request): Promise<Response | null> {
+  if (path === "/declarations") {
+    if (request.method === "GET") {
+      const named = new URL(request.url).searchParams.get("unit");
+      const unit = named === null ? null : Number(named);
 
-    return Response.json({ subject: `unit:${unit}`, roles, own: null });
+      return Response.json({ link: unit === null ? "platform" : `unit:${unit}`, writable: true, items: DECLARATIONS.filter((one) => one.ownerUnit === unit) });
+    }
+    if (request.method !== "POST") return null;
+
+    const body = (await request.json()) as { unit?: number | null; role?: string; editable?: boolean };
+    const role = ROLES.find((one) => one.name === body.role);
+
+    if (role === undefined) return Response.json({ code: "unknown-role", error: `No role is named ${body.role}` }, { status: 422 });
+
+    const unit = body.unit ?? null;
+    const base = unit === null ? `${role.name}-p` : `${role.name}-n${unit}`;
+    let name = base;
+
+    for (let index = 2; DECLARATIONS.some((one) => one.name === name); index += 1) name = `${base}-${index}`;
+
+    const made: HeldDeclaration = { name, role: role.name as string, ownerUnit: unit, provider: null, model: null, effort: null, enabled: true, editable: body.editable ?? true };
+
+    DECLARATIONS.push(made);
+
+    return Response.json(made, { status: 201 });
   }
 
-  if (path !== "/signup-composition/judge" || request.method !== "POST") return null;
+  const named = path.match(/^\/declarations\/([^/]+)$/);
 
-  // A composition is judged here and answered as it stands; the console writes it on its own chain.
-  const body = (await request.json()) as { value: unknown };
+  if (named === null) return null;
 
-  return Response.json({ value: body.value ?? null });
+  const at = DECLARATIONS.findIndex((one) => one.name === decodeURIComponent(named[1]!));
+
+  if (at < 0) return Response.json({ code: "not-found", error: "No declaration is named so" }, { status: 404 });
+  if (request.method === "DELETE") {
+    DECLARATIONS.splice(at, 1);
+
+    return new Response(null, { status: 204 });
+  }
+  if (request.method !== "PATCH") return null;
+
+  const body = (await request.json()) as Partial<HeldDeclaration>;
+  const held = DECLARATIONS[at]!;
+
+  for (const key of ["provider", "model", "effort", "enabled", "editable"] as const) {
+    if (key in body) (held as unknown as Record<string, unknown>)[key] = body[key];
+  }
+
+  return Response.json(held);
 }
 
 // The providers the agency's build carries, each declaring its two kinds on the chain as the agency does, and the few
@@ -1430,7 +1469,7 @@ async function withheldModelsAnswer(path: string, request: Request): Promise<Res
 }
 
 // A person's own agents as the agency's stand-in answers them (the agency's `docs/api.md`, 「own-agents」): a worker
-// seat their company supplies, on a road its composition names, and a seeker seat of the platform's own rule; the
+// seat their company declares, on a road its declaration names, and a seeker seat the platform declares; the
 // producer role turned off by the company; adding agents and choosing roads allowed, their own instructions withheld
 // by the company, a unit the account service does not hold. Every change is kept in the stand-in for the next read.
 const OWN = {
@@ -1751,9 +1790,9 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
     if (organisationSupply !== null) return organisationSupply;
 
-    const composition = await compositionAnswer(path, request);
+    const declarations = await declarationsAnswer(path, request);
 
-    if (composition !== null) return composition;
+    if (declarations !== null) return declarations;
 
     const withheld = await withheldModelsAnswer(path, request);
 
@@ -3386,8 +3425,8 @@ try {
     if (!declared.ok) throw new Error(`the app kind ${key} was refused: ${declared.status} ${await declared.text()}`);
   }
 
-  // The agency's own kinds on the delegation chain, declared as the agency declares them as it stands: the sign-up
-  // composition, repository management, personal apps and a person's own local AI (the agency's
+  // The agency's own kinds on the delegation chain, declared as the agency declares them as it stands: repository
+  // management, personal apps and a person's own local AI (the agency's
   // `policy/organisation.toml`), and the
   // organisation's instructions, the persona's choice and the person's own instructions (its `policy/prompt-layers.toml`),
   // and what a person may change of the agents supplied to them, and each provider's two kinds (its `src/chain.rs`).
@@ -3401,7 +3440,6 @@ try {
     { key: "personal-apps.share-review", shape: "flag", mode: "nearest", levels: ["platform", "unit"], fallback: false, rules: true, personWriter: "heads" },
     { key: "personal-apps.install", shape: "flag", mode: "narrowing", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
     { key: "supply.personal-local-ai", shape: "flag", mode: "narrowing", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
-    { key: "signup.composition", shape: "json", mode: "nearest", levels: ["platform", "unit", "person"], rules: false, personWriter: "heads" },
     { key: "repositories.manage", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
     { key: "agency.org-instructions", shape: "text", mode: "layered", levels: ["platform", "unit"], rules: false, personWriter: "heads" },
     { key: "agency.persona", shape: "keys", mode: "nearest", levels: ["platform", "unit", "person"], fallback: ["own"], choices: ["own", "none"], rules: true, personWriter: "both" },

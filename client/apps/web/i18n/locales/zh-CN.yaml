@@ -2587,12 +2587,14 @@ guide:
     local_model: 请检查模型名称。
     local_key: 密钥文件名无效。
 org_agents:
+  action:
+    declare: "添加智能体"
   title:
+    declarations: "分配给成员的智能体"
     own_repositories: "我的仓库"
     own_repository_add: "添加仓库"
     person_changes: "个人设置许可"
     keys: 组织供给密钥
-    composition: 加入时配置
     key_add: 添加组织供给密钥
     instructions: 组织指引
     persona: 人设
@@ -2602,12 +2604,14 @@ org_agents:
   status:
     loading: 正在加载智能体设置…
   label:
+    declarations_note: "该组织下的每个成员都会获得这里设定的每个智能体各一个。这里设定的角色会取代上级组织和平台的设定。"
+    declarations_none: "未设定智能体"
+    column_enabled: "启用"
+    column_editable: "允许成员修改"
     own_repositories_none: "没有自己的仓库"
     own_repositories_withheld: "组织已禁止"
     personalize: "自己的主管设置"
     choice_default: "遵循默认值"
-    road_role_default: "跟随角色智能体"
-    composition_agent: "{name} 智能体 {count}"
     person_change_instructions: "我的指示"
     person_change_road: "选择提供商 · 模型"
     person_change_agents: "添加和关闭智能体"
@@ -2654,21 +2658,18 @@ org_agents:
     status_off: 已关闭
     choice_inherit: 沿用上级
     choice_off: 禁止
-    choice_none: 无智能体
-    choice_agents: "智能体 {count}"
-    stands_platform: 遵循平台规则
-    stands_off: 沿用上级，禁止
-    stands_agents: "沿用上级，智能体 {count}"
     source_personal_local_ai: "个人本地 AI"
     withheld_models: 已排除的模型
     withheld_none: 无
   aria:
-    composition_road: "更改 {name} 智能体 {count} 的提供商 · 模型"
+    declaration_road: "更改 {name} 的提供方 · 模型"
+    declaration_switch: "开启 {name}"
+    declaration_editable: "允许成员修改 {name}"
+    declaration_remove: "删除 {name}"
     source_switch: "开启{name}"
     delegation: "{name}下级组织委托"
     key_switch: "开启{name}"
     key_remove: "删除{name}"
-    role_choice: "{name}加入时配置"
     repository_remove: "删除 {name}"
     repository_settings: "{name} 设置"
     withheld_models: "{name}已排除的模型"
@@ -2676,12 +2677,12 @@ org_agents:
     key_remove: 要删除此组织供给密钥吗？
     key_remove_effect: 使用此密钥工作的智能体将从下次运行起改用其他供给来源。密钥值会保留在组织密钥保管库中。
   error:
+    bad_declaration: "无法保存智能体。"
     locked: 已被上级组织锁定，无法更改。
     forbidden: 你没有设置此组织智能体的权限。
     closed: 未提供组织供给，无法添加密钥。
     taken: 已存在同名的组织供给密钥。
     unknown_road: 此提供商目前无法使用。
-    bad_composition: 无法保存加入时配置。
     unchecked: 无法确认权限。请稍后重试。
     repositories_withheld: 此组织无法添加或更改仓库。
     repository_name: 仓库名称仅限小写英文字母、数字和连字符。

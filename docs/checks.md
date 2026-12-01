@@ -83,8 +83,7 @@ which stands.
     to, a road owned whole by that fixture account and another the platform's, an empty TODO board and silent event
     streams, the node service's machines and their live readings as a running one answers them, captured and made
     neutral, stamped as they are asked, a unit's own supply kept as the agency keeps it, a unit's own repositories
-    added and removed as the agency keeps them, a sign-up composition read off and written onto the account service's
-    chain as the agency does, the models two providers list, each with whether a unit's chain withholds it and the
+    added and removed as the agency keeps them, a unit's declarations kept as the agency keeps them, the models two providers list, each with whether a unit's chain withholds it and the
     outermost link naming it, read off that chain as the agency reads it, and a list of them judged as the agency
     judges it, one fixture member whose runs only their
     own supply can carry, each person's own gateway keys added, listed and taken away as the agency keeps them, a

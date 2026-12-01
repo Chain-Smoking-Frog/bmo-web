@@ -7,13 +7,13 @@ import { wording } from "../../apps/web/shared/wording";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // An organisation's agents and its own supply (docs/web.md, 「System and organisation」, the agents and supply tabs, and 「The join
-// page」): the supply tab's group of the unit's own supply and its keys, the providers and models its people may use, the agents tab's sign-up composition with a road for each agent it gives, and what
+// page」): the supply tab's group of the unit's own supply and its keys, the providers and models its people may use, the agents tab's declarations with a road for each agent it declares, and what
 // its people may change of the agents it supplies. Each is worked as a hand works it at a phone's width and a desk's: what a
 // press lands on is the control it names, nothing runs off the side, and what a press does is read back off the screen
 // after the page is read again.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, whose
-// agency stand-in keeps a unit's keys and puts a composition on the account service's chain as the agency does.
+// agency stand-in keeps a unit's keys and its declarations as the agency does.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "org-agents", password: "fixture-password-3901" };
@@ -266,59 +266,72 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await context.close();
     }, 120_000);
 
-    test(`a role turned off in the sign-up composition stays off when the tab is read again at ${width}px`, async () => {
+    test(`a declared agent switched off and fixed stays so when the tab is read again, and goes when removed at ${width}px`, async () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
       await tab(page, "agents");
 
-      const group = page.locator("[data-composition]");
-      const worker = group.locator('tr:has([data-composition-role="worker"])');
-      const select = worker.locator('button[aria-haspopup="listbox"]');
+      // An agent of the worker role declared for the unit's people, from the add menu.
+      const add = page.locator("[data-declaration-add]");
 
-      await worker.waitFor({ timeout: 20_000 });
-      expect(await reachable(select)).toBe(true);
-      await select.click();
-      await page.getByRole("option", { name: wording("org_agents.label.choice_off"), exact: true }).click();
-      await page.waitForFunction((off) => document.querySelector('tr:has([data-composition-role="worker"]) button[aria-haspopup="listbox"]')?.textContent?.includes(off) === true, wording("org_agents.label.choice_off"), { timeout: 15_000 });
+      await add.waitFor({ timeout: 20_000 });
+      expect(await reachable(add)).toBe(true);
+      await add.click();
+      await page.getByRole("menuitem", { name: "Worker", exact: true }).click();
+
+      const row = page.locator('tr:has([data-declaration^="worker-"])');
+
+      await row.waitFor({ timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
+
+      // Switched off, and its people no longer free to change what they are given of it.
+      const on = row.locator("[data-declaration-switch]");
+      const editable = row.locator("[data-declaration-editable]");
+
+      expect(await reachable(on)).toBe(true);
+      await on.click();
+      await page.waitForFunction(() => document.querySelector('tr:has([data-declaration^="worker-"]) [data-declaration-switch]')?.getAttribute("aria-checked") === "false", null, { timeout: 15_000 });
+      expect(await reachable(editable)).toBe(true);
+      await editable.click();
+      await page.waitForFunction(() => document.querySelector('tr:has([data-declaration^="worker-"]) [data-declaration-editable]')?.getAttribute("aria-checked") === "false", null, { timeout: 15_000 });
 
       await page.reload({ waitUntil: "load" });
       await standing(page);
-      await page.locator('tr:has([data-composition-role="worker"])').waitFor({ timeout: 20_000 });
-      expect(await page.locator('tr:has([data-composition-role="worker"])').locator('button[aria-haspopup="listbox"]').textContent()).toContain(wording("org_agents.label.choice_off"));
 
-      // Following above again leaves the role to the platform's own rule, said under its name.
-      await page.locator('tr:has([data-composition-role="worker"])').locator('button[aria-haspopup="listbox"]').click();
-      await page.getByRole("option", { name: wording("org_agents.label.choice_inherit"), exact: true }).click();
-      await page.locator('tr:has([data-composition-role="worker"])').getByText(wording("org_agents.label.stands_platform"), { exact: true }).waitFor({ timeout: 15_000 });
+      const kept = page.locator('tr:has([data-declaration^="worker-"])');
+
+      await kept.waitFor({ timeout: 20_000 });
+      await expect(kept.locator("[data-declaration-switch]").getAttribute("aria-checked")).resolves.toBe("false");
+      await expect(kept.locator("[data-declaration-editable]").getAttribute("aria-checked")).resolves.toBe("false");
+
+      // Removed, for the next width.
+      expect(await reachable(kept.locator("[data-declaration-remove]"))).toBe(true);
+      await kept.locator("[data-declaration-remove]").click();
+      await kept.waitFor({ state: "detached", timeout: 15_000 });
 
       await context.close();
     }, 120_000);
 
-    test(`the unit gives a role's agent on a road of its own and withholds a change its people may make at ${width}px`, async () => {
+    test(`the unit declares a role's agent on a road of its own and withholds a change its people may make at ${width}px`, async () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
       await tab(page, "agents");
 
-      // One agent of the builder role, on the role's own agent's road until the unit chooses one.
-      const builder = page.locator('tr:has([data-composition-role="builder"])');
+      // An agent of the builder role, following the asker until the unit chooses its road.
+      const add = page.locator("[data-declaration-add]");
 
-      await builder.waitFor({ timeout: 20_000 });
-      expect(await reachable(builder.locator('button[aria-haspopup="listbox"]'))).toBe(true);
+      await add.waitFor({ timeout: 20_000 });
+      await add.click();
+      await page.getByRole("menuitem", { name: "Builder", exact: true }).click();
 
-      // No agent first, so the one given next starts on the role's own agent's road whatever an earlier run left.
-      await choose(page, builder.locator('button[aria-haspopup="listbox"]'), wording("org_agents.label.choice_none"));
-      await page.locator('[data-composition-agent="builder:0"]').waitFor({ state: "detached", timeout: 15_000 });
-      await choose(page, builder.locator('button[aria-haspopup="listbox"]'), wording("org_agents.label.choice_agents", { count: 1 }));
+      const seat = page.locator('tr:has([data-declaration^="builder-"])');
 
-      const seat = page.locator('[data-composition-agent="builder:0"]');
-
-      await seat.getByText(wording("org_agents.label.road_role_default"), { exact: true }).waitFor({ timeout: 15_000 });
+      await seat.getByText(wording("agents.label.agent_follows"), { exact: true }).waitFor({ timeout: 15_000 });
 
       // Its road chosen in the road's own form, read back off the row.
-      const change = seat.locator("[data-composition-road]");
+      const change = seat.locator("[data-declaration-road-change]");
 
       expect(await reachable(change)).toBe(true);
       await change.click();
@@ -346,14 +359,14 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await standing(page);
       await page.locator('[data-org-person-change="roadChoice"]').waitFor({ timeout: 20_000 });
       expect(await page.locator('[data-org-person-change="roadChoice"] [data-org-person-change-choice]').textContent()).toContain(wording("org_agents.label.choice_off"));
-      await page.locator('[data-composition-agent="builder:0"]').getByText("Claude Code · claude-opus-5-5", { exact: true }).waitFor({ timeout: 15_000 });
+      await page.locator('tr:has([data-declaration^="builder-"])').getByText("Claude Code · claude-opus-5-5", { exact: true }).waitFor({ timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
 
       // Put back to following above, for the next width.
       await choose(page, page.locator('[data-org-person-change="roadChoice"] [data-org-person-change-choice]'), wording("org_agents.label.choice_inherit"));
       await page.locator('[data-org-person-change="roadChoice"]').getByText(wording("org_agents.label.manage_stands_allow"), { exact: true }).waitFor({ timeout: 15_000 });
-      await choose(page, page.locator('tr:has([data-composition-role="builder"]) button[aria-haspopup="listbox"]'), wording("org_agents.label.choice_inherit"));
-      await page.locator('[data-composition-agent="builder:0"]').waitFor({ state: "detached", timeout: 15_000 });
+      await page.locator('tr:has([data-declaration^="builder-"]) [data-declaration-remove]').click();
+      await page.locator('tr:has([data-declaration^="builder-"])').waitFor({ state: "detached", timeout: 15_000 });
 
       await context.close();
     }, 120_000);
