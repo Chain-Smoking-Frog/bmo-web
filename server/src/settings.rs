@@ -29,7 +29,7 @@ pub struct Settings {
   /// The node service, asked as a caller whether a person's node holds a chat service's app; nothing set here asks
   /// nothing and refuses nothing for it (docs/accounts.md, 「A person's messenger accounts」).
   #[serde(default)]
-  pub node_service: Unit,
+  pub node_service: NodeService,
   /// Nothing set here leaves system mail not set up (docs/accounts.md, 「The platform's own mail」).
   #[serde(default)]
   pub mail: Mail,
@@ -196,6 +196,17 @@ pub struct Sessions {
 pub struct Unit {
   pub base: Option<String>,
   pub token: Option<String>,
+}
+
+/// The node service the server calls, and the node it keeps for this machine.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct NodeService {
+  pub base: Option<String>,
+  pub token: Option<String>,
+  /// The node the node service keeps for the machine the deployment runs on, which the platform administrator
+  /// reaches as a node of his own; none where the deployment names none (docs/accounts.md, 「A person's messenger
+  /// accounts」).
+  pub this_machine: Option<String>,
 }
 
 impl Settings {

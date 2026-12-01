@@ -261,7 +261,8 @@ pub async fn set(
 }
 
 /// The nodes a person reaches, which an account of theirs read through a node may connect from: their own node, then
-/// each node designated to them, each with whether it is their default.
+/// each node designated to them, each with whether it is their default, and for the platform administrator the node
+/// the deployment's machine is kept as last, his own machine, which is no hub's and his alone.
 async fn reached(service: &Service, user: i32) -> Result<Vec<MessengerNode>, Refusal> {
   let standing = crate::invites::node_of(&service.db, None, user).await?;
   let own = standing.agent.map(|node| MessengerNode {
@@ -272,8 +273,30 @@ async fn reached(service: &Service, user: i32) -> Result<Vec<MessengerNode>, Ref
     node: one.agent,
     default: one.default,
   });
+  let mut nodes: Vec<MessengerNode> = own.into_iter().chain(designated).collect();
 
-  Ok(own.into_iter().chain(designated).collect())
+  if let Some(machine) = &service.this_machine
+    && administrator(service).await? == Some(user)
+    && !nodes.iter().any(|one| &one.node == machine)
+  {
+    nodes.push(MessengerNode {
+      node: machine.clone(),
+      default: false,
+    });
+  }
+
+  Ok(nodes)
+}
+
+/// The platform administrator's user, the one the data move made the administrator; none where none stands.
+async fn administrator(service: &Service) -> Result<Option<i32>, Refusal> {
+  let row = crate::one(&service.db, r#"SELECT "bmo_administrator"() AS "id""#, vec![]).await?;
+
+  Ok(
+    row
+      .and_then(|row| row.try_get::<Option<i64>>("", "id").ok().flatten())
+      .and_then(|id| i32::try_from(id).ok()),
+  )
 }
 
 /// The node an account read through a node connects from: the one it names, which the person must reach, else their

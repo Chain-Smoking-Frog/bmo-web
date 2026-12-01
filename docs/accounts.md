@@ -1197,7 +1197,11 @@ section states what each does.
   folder, `users/<user>/<secret>`, a platform administrator's as anyone's, by the store's routes asked with `own`
   (「The secret store」), so every person's account is signed in and read the one same way.
 - **An account read through a node names the node, which is one of the person's own.** The nodes a person reaches
-  are their own node and each node designated to them (「Invitations and a person's machine」); the list of their messenger accounts answers them
+  are their own node and each node designated to them (「Invitations and a person's machine」), and the platform
+  administrator reaches besides them, last and never his default by itself, the node the node service keeps for the
+  machine the deployment runs on, named by `[node_service]`'s `this_machine`: his own machine, which is no hub's, so
+  an account of his read there needs no PC of his to stand. Nobody else reaches it, and where the setting names
+  none it is nobody's node here. The list of their messenger accounts answers them
   as `nodes`, each `node` and whether it is their `default`. Setting `node` names one of them in `node`, and changes
   it the same way; one that names none takes their default node, else their own, else the first designated, and the
   account is kept naming the node taken. A node the person does not reach is refused 409 `not-your-node`, and a

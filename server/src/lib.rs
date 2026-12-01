@@ -98,6 +98,9 @@ pub struct Service {
   pub agency: Arc<dyn agency::Agency>,
   /// What a person's node is asked of whether it holds a chat service's app; nothing where no node service is named.
   pub node_probe: Arc<dyn node_probe::NodeProbe>,
+  /// The node the node service keeps for the machine the deployment runs on, which the platform administrator
+  /// reaches as a node of his own; none where the settings name none.
+  pub this_machine: Option<String>,
   /// The owner's time zone, which a fixed line naming a moment tells it in; UTC until it is set.
   pub zone: chrono_tz::Tz,
   /// bmo-mail, which the platform's own mail goes through; one that sends nothing where the settings name none.
@@ -135,6 +138,12 @@ impl Service {
   /// The same service asking `probe` whether a person's node holds a chat service's app.
   pub fn probing_nodes(mut self, probe: Arc<dyn node_probe::NodeProbe>) -> Self {
     self.node_probe = probe;
+    self
+  }
+
+  /// The same service knowing `node` as the node the deployment's machine is kept as.
+  pub fn on_this_machine(mut self, node: Option<String>) -> Self {
+    self.this_machine = node.map(|node| node.trim().to_owned()).filter(|node| !node.is_empty());
     self
   }
 

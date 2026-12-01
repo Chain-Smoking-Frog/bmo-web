@@ -1283,6 +1283,48 @@ async fn an_account_read_through_the_node_asks_that_the_node_holds_the_service_s
 }
 
 // An account read through a node connects from the node it names among those the person reaches, their default
+// The platform administrator reaches the node the deployment's machine is kept as, beside his own, and reads an
+// account through it; nobody else reaches it (docs/accounts.md, 「A person's messenger accounts」).
+#[tokio::test]
+async fn the_administrator_reaches_the_deployment_s_own_machine_as_a_node_and_nobody_else_does() {
+  let tree = tree().await;
+  let (person, admin) = (tree.person, tree.admin);
+  let scratch = &tree._scratch;
+
+  *scratch.rooms.chat_services.lock().unwrap() = vec![bmo_web_server::receiver::ChatService {
+    key: "telegram".to_owned(),
+    registration: None,
+    node_probe: None,
+    sign_in: None,
+    account_ways: vec!["node".to_owned()],
+  }];
+
+  let app = in_force(scratch.service.clone().on_this_machine(Some("this-box".to_owned())), TOKEN.into())
+    .await
+    .unwrap();
+  let mine = format!("/users/{}/messengers", admin.0);
+  let (status, listed) = asked(&app, Method::GET, &mine, None, admin).await;
+
+  assert_eq!(status, StatusCode::OK, "{listed}");
+  assert_eq!(listed["nodes"], json!([{ "node": "this-box", "default": false }]));
+
+  let set = json!({ "mode": "node", "node": "this-box" });
+  let (status, said) =
+    asked(&app, Method::PUT, &format!("{mine}/telegram"), Some(set.clone()), admin).await;
+
+  assert_eq!((status, &said["account"]["node"]), (StatusCode::OK, &json!("this-box")), "{said}");
+
+  let theirs = format!("/users/{}/messengers", person.0);
+  let (status, listed) = asked(&app, Method::GET, &theirs, None, person).await;
+
+  assert_eq!(status, StatusCode::OK, "{listed}");
+  assert_eq!(listed["nodes"], json!([]));
+
+  let (status, refused) = asked(&app, Method::PUT, &format!("{theirs}/telegram"), Some(set), person).await;
+
+  assert_eq!((status, &refused["code"]), (StatusCode::CONFLICT, &json!("not-your-node")), "{refused}");
+}
+
 // where it names none, and the probe asks that node (docs/accounts.md, 「A person's messenger accounts」).
 #[tokio::test]
 async fn an_account_read_through_a_node_connects_from_a_node_its_person_reaches_and_their_default_by_itself()
