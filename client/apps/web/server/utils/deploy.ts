@@ -6,7 +6,7 @@ import { deployPhase, readDeployProgress } from "#shared/deploy-progress";
 import { holdOf, readDeployHold } from "./todos";
 
 import type { DeployCommit, DeployEnd, DeployLogLine, DeployRunView, DeployView, DeployWaiting } from "#shared/types";
-import type { DeployProgress } from "#shared/deploy-progress";
+import type { DeployProgress, ProcessStands } from "#shared/deploy-progress";
 
 // The deployment as the title bar reads it (docs/web.md, 「Deployment in the title bar」): the testbed's progress
 // record (the testbed's `docs/deploy.md`, 「What a deployment says of itself as it runs」) of every unit whose deploy
@@ -47,8 +47,84 @@ export function deployRoots(environment: Record<string, string | undefined> = pr
   return roots.filter((root, at) => roots.findIndex((other) => resolve(other) === resolve(root)) === at);
 }
 
-/** Whether a process still runs, by asking the kernel whether it could be signalled. */
-export function processAlive(pid: number): boolean {
+// The state the kernel says a process stands in once it has ended and nothing has collected it: its number is
+// still there, and its work is not.
+const UNCOLLECTED = "Z";
+
+// Where the kernel's line for a process carries the kernel's own moment for its start, counted among the
+// fields after its name, which begin with its state.
+const START_TICKS = 19;
+
+// What the machine says of a process it still describes: its state and the kernel's own moment for its start,
+// in clock ticks since the boot. Nothing the runtime holds reads the machine's process record, so its line is
+// counted as `proc(5)` lays it out: the second field is the process's name in parentheses and may itself hold
+// spaces or parentheses, so what follows it is counted from the last closing parenthesis.
+function kernelRecord(pid: number): { state: string; startTicks: string } | null {
+  let line: string;
+
+  try {
+    line = readFileSync(`/proc/${pid}/stat`, "utf8");
+  } catch {
+    return null;
+  }
+
+  const named = line.lastIndexOf(")");
+
+  if (named < 0) return null;
+
+  const fields = line.slice(named + 1).trim().split(/\s+/);
+  const state = fields[0];
+  const startTicks = fields[START_TICKS];
+
+  return state === undefined || startTicks === undefined ? null : { state, startTicks };
+}
+
+// The machine's boot, which every mark of this boot begins with; it cannot change while the console server
+// runs, so it is read once. Empty where the machine does not name it.
+let boot: string | null = null;
+
+function bootMark(): string {
+  if (boot !== null) return boot;
+
+  try {
+    boot = readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim();
+  } catch {
+    boot = "";
+  }
+
+  return boot;
+}
+
+/** The machine's mark for a process of this number — its boot and the kernel's own moment for its start, in one
+ * string, as the testbed writes it into a progress record — or null where none stands for it. */
+export function processMark(pid: number): string | null {
+  const seen = kernelRecord(pid);
+
+  return seen === null || seen.state === UNCOLLECTED ? null : `${bootMark()} ${seen.startTicks}`;
+}
+
+/**
+ * Whether the process a progress record names is still the one that wrote it (the testbed's `docs/testbed.md`,
+ * 「A holder that dies lets go」). The machine gives a number out again once its process goes, so where the
+ * record carries the machine's mark for its process the mark answers and the number alone never does: a number
+ * the machine has since handed to another process, or to one that has ended and waits to be collected, is a run
+ * that has gone, and its record is cut off. Where the machine will not describe the number at all the record
+ * keeps its process, since a run the console cannot read is nobody's to cut, and a record carrying no mark —
+ * one an earlier testbed began — is read by its number alone.
+ */
+export function processStands(pid: number, mark: string | null): boolean {
+  if (pid <= 0) return false;
+
+  const seen = kernelRecord(pid);
+
+  if (seen === null) return numberStands(pid);
+  if (seen.state === UNCOLLECTED) return false;
+
+  return mark === null || `${bootMark()} ${seen.startTicks}` === mark;
+}
+
+/** Whether a process of this number is there to be signalled at all, whoever it belongs to. */
+function numberStands(pid: number): boolean {
   try {
     process.kill(pid, 0);
 
@@ -77,9 +153,9 @@ export function readDeployReadings(roots: readonly string[] = deployRoots()): De
  * The run the mark stands: a run under way before any that ended, the one begun last where several run at once;
  * with none under way, the one that ended last, a run cut off counting as ended at its record's last write.
  */
-export function shownReading(readings: readonly DeployReading[], alive: (pid: number) => boolean = processAlive): DeployReading {
+export function shownReading(readings: readonly DeployReading[], stands: ProcessStands = processStands): DeployReading {
   const held = readings.filter((reading) => reading.record !== null);
-  const running = held.filter((reading) => deployPhase(reading.record!, alive) === "running");
+  const running = held.filter((reading) => deployPhase(reading.record!, stands) === "running");
   const endOf = (reading: DeployReading): number => reading.record!.ending?.at ?? reading.writtenAt ?? reading.record!.startedAt;
   const latest = (pool: DeployReading[], when: (reading: DeployReading) => number): DeployReading | undefined =>
     pool.reduce<DeployReading | undefined>((best, one) => (best === undefined || when(one) > when(best) ? one : best), undefined);
@@ -88,10 +164,10 @@ export function shownReading(readings: readonly DeployReading[], alive: (pid: nu
 }
 
 /** Every run under way, each read with the commits it brings live: several units deploy at once. */
-export function runningDeployRuns(readings: readonly DeployReading[], alive: (pid: number) => boolean = processAlive): DeployRunView[] {
+export function runningDeployRuns(readings: readonly DeployReading[], stands: ProcessStands = processStands): DeployRunView[] {
   return readings
-    .filter((reading) => reading.record !== null && deployPhase(reading.record, alive) === "running")
-    .map((reading) => deployRunView(reading.record!, reading.writtenAt, reading.unitName, alive, readDeployCommits(reading)));
+    .filter((reading) => reading.record !== null && deployPhase(reading.record, stands) === "running")
+    .map((reading) => deployRunView(reading.record!, reading.writtenAt, reading.unitName, stands, readDeployCommits(reading)));
 }
 
 export function readDeployReading(path: string | null): Omit<DeployReading, "unitName"> {
@@ -329,8 +405,8 @@ export function runEnd(record: DeployProgress, phase: DeployRunView["phase"], st
 }
 
 /** The run as a tab reads it. A run cut off ends at the record's last write, the latest moment known of it. */
-export function deployRunView(record: DeployProgress, writtenAt: number | null, unitName: string | null, alive: (pid: number) => boolean = processAlive, brings: DeployCommit[] = [], stopAsked: (unit: string) => boolean = unitStopAsked): DeployRunView {
-  const phase = deployPhase(record, alive);
+export function deployRunView(record: DeployProgress, writtenAt: number | null, unitName: string | null, stands: ProcessStands = processStands, brings: DeployCommit[] = [], stopAsked: (unit: string) => boolean = unitStopAsked): DeployRunView {
+  const phase = deployPhase(record, stands);
 
   return {
     unitName,
@@ -361,10 +437,10 @@ export interface DeployDetail {
  * that one goes, what goes live, how far it is or how it ended — nor the hold or the line, and reads only the
  * release, for the new-version mark (docs/web.md, 「Access」).
  */
-export function deployViewFor(reading: DeployReading, release: string, detail: DeployDetail | null, alive: (pid: number) => boolean = processAlive, stopAsked: (unit: string) => boolean = unitStopAsked): DeployView {
+export function deployViewFor(reading: DeployReading, release: string, detail: DeployDetail | null, stands: ProcessStands = processStands, stopAsked: (unit: string) => boolean = unitStopAsked): DeployView {
   if (detail === null) return { release, detailed: false, run: null, hold: null };
 
-  const run = reading.record === null ? null : deployRunView(reading.record, reading.writtenAt, reading.unitName, alive, detail.brings, stopAsked);
+  const run = reading.record === null ? null : deployRunView(reading.record, reading.writtenAt, reading.unitName, stands, detail.brings, stopAsked);
 
   return { release, detailed: true, run, runs: detail.runs, line: detail.line, hold: detail.hold };
 }

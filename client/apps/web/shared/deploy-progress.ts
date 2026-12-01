@@ -54,6 +54,9 @@ export interface DeployProgress {
   unit: string | null;
   /** The process of the run that began the record. */
   pid: number;
+  /** The machine's mark for that process: its boot and the kernel's own moment for its start, in one string.
+   * Null where the record carries none, which is a record an earlier testbed began. */
+  processStart: string | null;
   /** The commit going live, once it is known. */
   commit: string | null;
   /** When the run began, in milliseconds. */
@@ -136,6 +139,7 @@ export function readDeployProgress(text: string | null): DeployProgress | null {
   return {
     unit: typeof said.unit === "string" ? said.unit : null,
     pid: said.pid,
+    processStart: typeof said.processStart === "string" ? said.processStart : null,
     commit: typeof said.commit === "string" ? said.commit : null,
     startedAt: said.startedAt,
     plan: Array.isArray(said.plan) ? said.plan.filter(isStage) : [],
@@ -152,9 +156,13 @@ export function readDeployProgress(text: string | null): DeployProgress | null {
   };
 }
 
+/** Whether the process a record names is still the one that wrote it: its number, and the machine's mark the
+ * record carries for it — null where the record was begun before marks stood. */
+export type ProcessStands = (pid: number, mark: string | null) => boolean;
+
 /** Where a record stands for a reader: running, ended, or cut off — unended with its process gone. */
-export function deployPhase(record: DeployProgress, alive: (pid: number) => boolean): "running" | "ended" | "cut" {
+export function deployPhase(record: DeployProgress, stands: ProcessStands): "running" | "ended" | "cut" {
   if (record.ending !== null) return "ended";
 
-  return alive(record.pid) ? "running" : "cut";
+  return stands(record.pid, record.processStart) ? "running" : "cut";
 }

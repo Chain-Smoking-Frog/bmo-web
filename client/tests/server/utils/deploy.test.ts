@@ -32,12 +32,13 @@ standIn("JOB", (one) => (one.path.startsWith("/queues")
     })
   : answer({ code: "not_found" }, 404)));
 
-const { deployRoots, deployViewFor, readDeployCommits, readDeployHoldRow, readDeployReading, readDeployReadings, readWaitingBrings, runningDeployRuns, shownReading } = await import("../../../apps/web/server/utils/deploy");
+const { deployRoots, deployViewFor, processMark, processStands, readDeployCommits, readDeployHoldRow, readDeployReading, readDeployReadings, readWaitingBrings, runningDeployRuns, shownReading } = await import("../../../apps/web/server/utils/deploy");
 const { deployLineOf, readDeployLine } = await import("../../../apps/web/server/utils/deploy-line");
 
 const record: DeployProgress = {
   unit: "deploy-unit-a",
   pid: 42,
+  processStart: "11111111-2222-3333-4444-555555555555 4242",
   commit: "c".repeat(40),
   startedAt: 1_000,
   plan: ["backup", "restart", "after"],
@@ -95,6 +96,17 @@ describe("the record", () => {
     expect(readDeployReading(null)).toEqual({ record: null, writtenAt: null });
     expect(readDeployReading(join(scratch, "missing.json")).record).toBeNull();
     expect(readDeployReading(broken).record).toBeNull();
+  });
+
+  test("keeps the machine's mark for the process that began it, and stands without one where an earlier testbed wrote it", () => {
+    const marked = join(scratch, "marked.json");
+    const earlier = join(scratch, "earlier.json");
+
+    writeFileSync(marked, JSON.stringify(record));
+    writeFileSync(earlier, JSON.stringify({ unit: record.unit, pid: record.pid, startedAt: record.startedAt, stages: record.stages }));
+
+    expect(readDeployReading(marked).record?.processStart).toBe(record.processStart);
+    expect(readDeployReading(earlier).record).toMatchObject({ pid: record.pid, processStart: null });
   });
 
   test("leaves off a stage it does not know rather than the record", () => {
@@ -265,6 +277,47 @@ describe("the run the mark stands", () => {
 
     expect(runs.map((one) => one.unitName)).toEqual(["unit-a", "unit-b"]);
     expect(runs.every((one) => one.phase === "running")).toBe(true);
+  });
+});
+
+// The machine gives a number out again once its process goes, so the mark a record carries for its process, not
+// the number alone, is what says whether the run behind it still stands (the testbed's `docs/testbed.md`,
+// 「A holder that dies lets go」). Each reading here asks the machine itself, the way the console server does.
+describe("whether the run behind a record still stands", () => {
+  const detail = { hold: null, brings: [], runs: [], line: [] };
+  const other = "11111111-2222-3333-4444-555555555555 1";
+  const gone = 2_147_483_647;
+
+  const reading = (over: Partial<DeployProgress>) => ({ unitName: "unit-a", record: { ...record, pid: process.pid, processStart: null, ...over }, writtenAt: 3_000 });
+  const runOf = (over: Partial<DeployProgress>) => deployViewFor(reading(over), "r1", detail, processStands, () => false).run;
+
+  test("a record carrying the machine's own mark for its process reads as running", () => {
+    const own = processMark(process.pid);
+
+    // The mark is the machine's boot beside the kernel's moment for the start, which is what the reading needs.
+    expect(own).toMatch(/ \d+$/);
+    expect(runOf({ processStart: own })).toMatchObject({ phase: "running", end: null });
+  });
+
+  test("a number the machine has handed to another process ends the run it was written for", () => {
+    // The number stands — it is this test's own process — but carries another process than the record's, which
+    // is what a run whose process went and whose number came round again leaves behind.
+    expect(runOf({ processStart: other })).toMatchObject({ phase: "cut", endedAt: 3_000, end: "failed" });
+    expect(runningDeployRuns([reading({ processStart: other })])).toEqual([]);
+  });
+
+  test("a run whose number came round again stands no dead deployment on the bar", () => {
+    // The dead run began last, so the bar would stand it on its number alone; the live one began first.
+    const dead = { ...reading({ processStart: other, startedAt: 9_000 }), unitName: "unit-a", writtenAt: 9_000 };
+    const live = { ...reading({ processStart: processMark(process.pid), startedAt: 1_000 }), unitName: "unit-b", writtenAt: 1_000 };
+
+    expect(shownReading([dead, live]).unitName).toBe("unit-b");
+    expect(runningDeployRuns([dead, live]).map((one) => one.unitName)).toEqual(["unit-b"]);
+  });
+
+  test("a record an earlier testbed began is read by its number alone, standing or gone", () => {
+    expect(runOf({})).toMatchObject({ phase: "running" });
+    expect(runOf({ pid: gone })).toMatchObject({ phase: "cut", end: "failed" });
   });
 });
 

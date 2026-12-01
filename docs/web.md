@@ -1469,6 +1469,19 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   deployment's record, running or finished, `deploy-progress.json` under each — the record is what makes a folder a
   deploy root, whatever it is called — so a deployment of any unit shows, one installed after the setting was written
   among them; a console that lists none stands no run.
+  - **A run stands while the machine still has the process that wrote its record.** The record names that
+    process by the machine's mark for it — the machine's boot and the kernel's own moment for its start, beside
+    its number (the testbed's `docs/deploy.md`, 「What a deployment says of itself as it runs」) — and the console
+    makes the same mark for the number the record holds and asks whether they read alike. A number the machine
+    has since handed to another process, or to one that has ended and stands only because nothing has collected
+    it, is a run that has gone, and its record reads cut off and ends at its last write; the dead run stands no
+    「배포 중」 on the bar, whatever the later process of that number is doing. A record carrying no mark — one an
+    earlier testbed began — is read by its number alone, and where the machine will not describe a number at all
+    the run keeps its process, since a run the console cannot read is nobody's to cut. Because a deployment
+    carries a record on only while the run that began it stands, the run that follows a gone one begins a record
+    of its own and never closes the cut-off one (the testbed's `docs/deploy.md`, 「What a deployment says of
+    itself as it runs」); the console ends a cut-off run as it ends any run whose process went — withdrawn where
+    its unit was stopped on request, failed otherwise.
   - **Which run stands.** A run under way stands before any that has ended, the one begun last where
     several run at once; with none under way, the one that ended last. For the administrator the run is
     named by its unit, the deploy root's own folder name, at the head of what the mark says after its
