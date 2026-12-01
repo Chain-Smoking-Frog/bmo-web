@@ -1937,9 +1937,11 @@ Four groups.
   naming no agent (the agency's `docs/agents.md`, 「Two axes」). Choosing an entry shows that agent's screen
   (「Agent screen」). Nothing here is held by this app: a supervisor, a role or a repository the owner adds stands
   here the moment the agency lists it, under its own label. Each entry stands as 「Profile photos」 says — a
-  supervisor as its face, a role with the role mark, a repository with the repository mark. Of the agents and
-  repositories, only the reader's own and the deployment's stand (「Access」).
-  - **감독관** — every supervisor the agency's `GET /supervisors` lists that is the reader's own or the deployment's,
+  supervisor as its face, a role with the role mark, a repository with the repository mark. Of the supervisors only
+  the reader's own account's stand, and of a role agent and a repository the deployment's beside their own
+  (「Access」).
+  - **감독관** — every supervisor the agency's `GET /supervisors` lists that the reader's account is filed as the
+    owner of,
     side by side, each under its own label. Under
     each stand the rooms it answers, one entry per room, as the receiver names them (its `docs/api.md`,
     「Supervisors」, `GET /supervisors/{name}/rooms`): every room whose `supervisors` names it, and for the default
@@ -12123,10 +12125,11 @@ journalctl --user -u <unit> -f
 - **A reader sees the pictures of what they share, and no other.** Every reader, the administrator alike, sees those
   of the rooms they read (「Access」) and of the people they share one of those rooms with — every sender that has
   stood in it and every account that is its member, by the identities linked to it — beside their own identities and
-  the person number each chat agent they see speaks under, their own and the deployment's, an agent filed under no
-  account and no unit (「Access」), an agent filed under a person of a unit the reader heads, or of a unit below one
+  the person number each chat agent they see speaks under, the ones filed under their own account and those filed
+  under a person of a unit they head, or of a unit below one
   (the account service's unit check), and an agent of an organisation unit seen as the unit's people are, through the
-  rooms it speaks in; the administrator sees besides the platform's own people, a person linked to no account and speaking
+  rooms it speaks in — never an agent the agency files under neither an account nor a unit, which is nobody's
+  (「Access」); the administrator sees besides the platform's own people, a person linked to no account and speaking
   for no account's or unit's agent. The list leaves every other picture out, and a picture asked for by
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
   the number it is kept under, reaches a member. What a reader shares is read again at most every thirty seconds.
