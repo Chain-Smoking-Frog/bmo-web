@@ -646,7 +646,7 @@ Each goes to the unit's base address with that unit's token as a bearer, as the 
 | the agency | read an agent's label | `GET /supervisors/{supervisorName}`, answered its row's `label` | the name an agent a fixed line names stands as (「Fixed lines」); a refusal, no answer within three seconds or no label names it by its key |
 | the agency | read whom the supervisors are filed under | `GET /supervisors`, answered `items`, each its `name`, `ownerAccount` and `ownerUnit` | the units leading a room whose leaders' answer names none: a supervisor carrying a unit and no account (「Checks」, the entry check); not asked where the answer names units, and a refusal or no answer counts the room as led |
 | the agency | read a person's personal supply roads | `GET /personal-supply`, answered `people` | whose personal supply an administrator's read of `GET /supply/user/{user}` names, asked as the server's own call naming no person, which the agency answers with every person's roads |
-| bmo-mail, at `mail.base` with `mail.token` | list the outgoing servers it keeps for the platform | `GET /outgoing-servers`, answered `items`: each `id`, `name`, `host` | the choice of the system mail's server on the 시스템 및 조직 screen's 메일 tab with the platform chosen (`docs/accounts.md`, 「The platform's own mail」) |
+| bmo-mail, at `mail.base` with `mail.token` | list the outgoing servers it keeps for the platform | `GET /outgoing-servers`, answered `items`: each `id`, `name`, `host` | the choice of the system mail's server on the 플랫폼 screen's 메일 tab with the platform chosen (`docs/accounts.md`, 「The platform's own mail」) |
 | bmo-mail, the same way | send one system mail | `POST /system-mails` (`server`, the server's number as bmo-mail names it, which the service keeps and answers as a string; `from`, `fromName`, `secret` or null, `to`, `subject`, `text`, `html`, `kind`), answered `sent` true; a refusal in its common shape, `code` and `error` | a reset link, an email's verification, a test and a security notice; the secret named is read by bmo-mail off the data root's `env/`, and its value never travels |
 | the jake hub, at its loopback control address with its control token | read the attached agents | `GET /status` | whether a bound machine is attached, as a node read, a proof and a pairing answer it |
 | the jake hub, the same way | revoke a machine name | `POST /revoke?agent=<name>`, answered `ok`, `agent`, `left` | a machine taken away from the account bound to it, once no account holds its name |
@@ -911,7 +911,7 @@ for it, and no file or table of that unit is read meanwhile.
   empty with `(기본값)` as its placeholder (「The default among choices」 in `docs/web.md`).
 - **Whose flush minutes are in force.** The agency's `GET /settings` answers `deployFlushMinutes` as the minutes in
   force, the owner's where they are set and its policy's otherwise, and no route says which, nor what the policy's
-  are. So the 시스템 및 조직 screen's 공급자 tab shows the 일괄 배포 주기 figure with no `(기본값)` mark, and an emptied box
+  are. So the 플랫폼 screen's 공급자 tab shows the 일괄 배포 주기 figure with no `(기본값)` mark, and an emptied box
   hands the agency null to return to its own (`docs/web.md`, 「System and organisation」).
 - **The queue notices' settings.** The installed agency client names none of the queue notices' spans and sizes on
   `/settings`, so the console server reads each off the answer by its field, a field the answer lacks read as none, and

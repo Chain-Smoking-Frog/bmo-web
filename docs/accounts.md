@@ -334,7 +334,7 @@ section states what each does.
 
 - **Agent management's screen opens on any one of its parts the reader may read,** and each tab on its own
   part alone. Its shared reads — the agent list, a provider's models, the provider switches and the fallback,
-  an agent's face and tool marks — open on any part read; the provider switches are changed on the 공급자 tab of the 시스템 및 조직 screen with the platform
+  an agent's face and tool marks — open on any part read; the provider switches are changed on the 공급자 tab of the 플랫폼 screen with the platform
   chosen, and the fallback on its 공급 tab with the platform chosen, which only the administrator opens. An agent's own page stands under the three parts
   whose rows open it: the supervisors, the roles and the repositories.
 
@@ -436,7 +436,7 @@ section states what each does.
     unit of every company, himself among those he names, so a new company gets its first head from him; a company's
     own unit, which has none above it, gets its heads from him alone;
   - anyone else is refused 403 `forbidden`, and a call whose `Owner-Key` names no user of the deployment alike.
-- **The console's 시스템 및 조직 screen,** its 조직도 tab, draws the units as a tree and does each of these for
+- **The console's 플랫폼 screen,** its 조직도 tab, draws the units as a tree and does each of these for
   the administrator (`docs/web.md`, 「조직도」).
 
 ### Roles and unit kinds
@@ -1658,7 +1658,7 @@ Each is declared by the module that uses it, as the service stands, under the un
   is resolved and answered, a `reserve` is accepted at the full size and opens no sumida hold, nothing is ever
   refused, and so a run is never stopped by supply. `capture` and `release` still answer taken, still move
   their reservation's state, and still write `supply_costs`; the wallets and quotas stand untouched. Turning
-  `enforce` on is the owner's call, made on the 시스템 및 조직's 공급 tab with the platform chosen, with `PUT /supply/platform`.
+  `enforce` on is the owner's call, made on the 플랫폼's 공급 tab with the platform chosen, with `PUT /supply/platform`.
 - **Registration:** as the server starts, where its settings name the agency, it answers `PUT
   /hooks/supply` at the agency with its own address plus `/supply/hook` as the `url` and its own token as the
   `token`, the same tolerance the receiver declaration has — a start where the agency is unknown or refuses
@@ -1752,7 +1752,7 @@ under its token; the console is the one caller, and a browser reaches none of th
 
 - **The platform sends mail of its own** — reset links, an email's verification, security notices — through
   bmo-mail, which keeps the mail servers as records many accounts choose from. The administrator sets the system mail
-  on the 시스템 및 조직 screen's 메일 tab with the platform chosen (`docs/web.md`, 「메일」): one of the outgoing server records bmo-mail keeps for the platform, the sender's address and name, and
+  on the 플랫폼 screen's 메일 tab with the platform chosen (`docs/web.md`, 「메일」): one of the outgoing server records bmo-mail keeps for the platform, the sender's address and name, and
   the name of a secret in the platform's space of the secret store (「The secret store」) of the kind `account-login`,
   whose `USERNAME` and `PASSWORD` the server is signed in with.
 - **The system mail stands on the delegation chain,** as the setting kind `mail.system` (「The kinds the service's
@@ -1852,7 +1852,7 @@ under its token; the console is the one caller, and a browser reaches none of th
   leaves」).
 - **An organisation asks a second factor of its people** by the chain's kind `account.second-factor-required`, a
   flag, nearest link first, at the platform, a company and a unit (「The delegation chain」); the console sets it on
-  the 시스템 및 조직's 보안 tab. A person it holds for who holds none is answered `enrol` at each sign-in, which the console leads
+  the 플랫폼's 보안 tab. A person it holds for who holds none is answered `enrol` at each sign-in, which the console leads
   to the enrolment.
 
 ### Sessions and devices

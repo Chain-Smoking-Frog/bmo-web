@@ -604,7 +604,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   server takes it only from one who heads the unit — whom the delegation chain answers the unit's link of
   `agency.unit-resources.manage`, the agency's head check for a unit's resources — or the administrator, and hands
   the receiver the unit, which it passes on to the agency; anyone else is refused before anything is asked.
-- **A person's sections are set on 시스템 및 조직's 권한,** with the person's unit chosen (「권한」): a table of the console's
+- **A person's sections are set on 플랫폼's 권한,** with the person's unit chosen (「권한」): a table of the console's
   sections with a switch for its read and one for its write, by the administrator for anyone and by a head for the
   people under the units they head, within the sections the head holds; a change is saved as it is made, and a write
   turns its read on. A platform administrator's table stands with every switch on and no change to make: they pass
@@ -630,7 +630,7 @@ nothing.
   stand, and a member opens every one of them whose section they read, each screen holding back by itself what
   is the administrator's alone, as the research screen's 리서치 감독관. A screen whose address names no section
   opens to a member only where it says a member may: the store (「App catalogue」), the settings sections their
-  account reads and 시스템 및 조직's 초대 where they head a unit. Beside them stand the rooms they may read, and the screens units bring whose
+  account reads and 플랫폼's 초대 where they head a unit. Beside them stand the rooms they may read, and the screens units bring whose
   manifest's role is `member` and whose section the administrator has left read — and, where the manifest asks
   for the owner key, only when their login has a user.
 - **What a tab knows of its reader belongs to the login it was read for.** The screens they may open (「Screens a
@@ -1378,7 +1378,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   that does not scroll is drawn where nothing can reach it.
 - **It leads to the accounts.** The panel's own heading carries the way to the Claude 계정 list,
   where the logins and their switches are — what the figures are read against, and the
-  only place any of it is changed. The way is 시스템 및 조직's 공급 with 플랫폼 전체 chosen, at its Claude 계정 group,
+  only place any of it is changed. The way is 플랫폼's 공급 with 플랫폼 전체 chosen, at its Claude 계정 group,
   `/organization?company=platform&tab=supply#accounts`, which opens with that group brought to the top of the body
   (「System and organisation」, 「공급」). The figures stand for the administrator alone (「The title bar」), the one reader that node
   opens to, so no member meets a way that would take them home.
@@ -1613,8 +1613,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     receiver's `picture-forbidden` said in the pack's sentence;
   - **one's own,** in 설정 › 계정, 프로필 사진: the sender linked to the account, the owner's for the administrator.
   Two more stand in the same shape but are kept by the account service rather than the receiver (`docs/accounts.md`,
-  「A person's BMO profile」): a company's default for its people's BMOs, on 시스템 및 조직's 에이전트 at the company, its way back 사진 지우기, and
-  one's own BMO's, on 시스템 및 조직's 에이전트 at 나, its way back 회사 사진으로 되돌리기. Neither is a receiver's picture until the
+  「A person's BMO profile」): a company's default for its people's BMOs, on 플랫폼's 에이전트 at the company, its way back 사진 지우기, and
+  one's own BMO's, on 플랫폼's 에이전트 at 나, its way back 회사 사진으로 되돌리기. Neither is a receiver's picture until the
   console's server applies it to a person's BMO (「A person's BMO profile on the agency and the receiver」).
   Each is one shape: the picture standing now, 사진 고르기 picking a file, the picked one shown in its place with
   저장 and 취소, and 제공자 사진으로 되돌리기, which drops the console's picture so the provider's stands again (the
@@ -1703,7 +1703,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   - **It finds the people of the reader's organisation as well,** of every company the account service reaches
     for the platform administrator, each row carrying the person's unit. The account service answers them as
     typing stops, by name, organisation and job title, and by the contact details the reader may see
-    (`docs/accounts.md`, 「The people directory」); a result opens that person's page. A reader who opens 시스템 및 조직's
+    (`docs/accounts.md`, 「The people directory」); a result opens that person's page. A reader who opens 플랫폼's
     사용자 tab finds there instead every person that tab reaches, by its search (「사용자」), and a result opens the
     person on that tab. An empty box lists no people, and an answer to words already typed past is dropped.
   - The typed phrase is matched through the console's shared list search, the same way every list matches.
@@ -1728,16 +1728,16 @@ Four groups.
   스토어 every person opens; **애플리케이션**,
   every other screen a unit brings; and **내 앱**, the reader's own screens.
   - **시스템 서비스** holds the console's own cache siren, DB, document viewer,
-    리서치, monitor, 시스템 및 조직 and 스토어 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
+    리서치, monitor, 플랫폼 and 스토어 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
     code review's, BMO's face (비모 얼굴), the tool host's (도구) and the remote
     machines' (원격) among them.
-  - **시스템 및 조직** is one entry of 시스템 서비스, the screen of the platform's settings and the organisation
+  - **플랫폼** is one entry of 시스템 서비스, the screen of the platform's settings and the organisation
     (「System and organisation」), which leads to the screen and is lit
     on any of its tabs; the screen's tabs are its own tab row's, never entries of the sidebar. The entry stands for the
     administrator, and for every member with a user of the account service, the screen holding that reader's own link of
     the delegation chain whether or not they head a unit; a reader with no such user is listed no entry, having nothing
     to set anywhere on the screen. A member who opens no other administrator service meets 시스템 서비스 under its heading
-    with 시스템 및 조직 and 스토어 in it.
+    with 플랫폼 and 스토어 in it.
   - **스토어** is one entry of 시스템 서비스 that stands for every person with a user of the account service, so every
     such person meets 시스템 서비스 under its heading with 스토어 in it.
   - **애플리케이션** holds every screen a unit brings that names no other section: mail, 파일,
@@ -1778,8 +1778,8 @@ Four groups.
   - **Each section is a group of the sidebar's own,** parted from the next by the same space the sidebar leaves
     between the rooms and the agents, and named by its heading as a navigation landmark. Folded to icons, the
     headings go as every heading does, and that space alone parts the sections.
-  - Cache siren, DB, document viewer, agent management, 리서치, monitor and 시스템 및 조직 are the console's own and
-    stand unless the deployment's features leave one out (「The console's features」), the 시스템 및 조직 entry standing
+  - Cache siren, DB, document viewer, agent management, 리서치, monitor and 플랫폼 are the console's own and
+    stand unless the deployment's features leave one out (「The console's features」), the 플랫폼 entry standing
     in the administrator's shell whatever the features say; the screens units bring stand only while their unit answers its manifest, under the manifest's
     own name and icon (「Screens a unit brings」). The monitor's second tab is the card board, `/cards` leading
     there; `/live` leads to agent management's 에이전트 tab (「에이전트」).
@@ -3117,7 +3117,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   - **It is no machine binding.** The ownership is the node service's own word on a machine, what its screens show and
     filter by and never who reaches it (bmo-node's `docs/nodes.md`, 「A node's ownership」); whose runs stand on a
     person's PC is the account's binding to its machine, which the account service keeps and the agency records,
-    set by 기기 연결 on 시스템 및 조직 and by the person's own 기기 (`docs/accounts.md`, 「Invitations and a person's machine」).
+    set by 기기 연결 on 플랫폼 and by the person's own 기기 (`docs/accounts.md`, 「Invitations and a person's machine」).
     The two are different relations kept in different units, so each is set where it stands and neither writes the
     other; a machine bound by an invitation joins the node list already marked personal by its name.
 - **A node is taken off the list at the foot of its own monitor,** by the administrator: a 노드 삭제 section under
@@ -4046,7 +4046,7 @@ at their own link; agents the node answers none of stand nowhere on it.
 
 - **The providers,** their switches and the custom providers' forms with their addresses and their models, are the
   공급자 tab of the administrator's platform settings with 플랫폼 전체 chosen (「System and organisation」, 「공급자」), and
-  the Claude accounts 시스템 및 조직's 공급 with
+  the Claude accounts 플랫폼's 공급 with
   플랫폼 전체 chosen (「System and organisation」, 「공급」), since they are no supervisor's, role's or repository's.
 - **The research unit's settings and the research supervisor** are the research screen's 설정 tab (「Research
   screen」).
@@ -8136,7 +8136,7 @@ The settings are one large dialog over whatever screen is open, opened by 설정
 sidebar's foot (「Sidebar」). They hold what a person sets for themselves alone: their account and their machine, the
 apps and the skills their own BMO made on it, what this browser shows them, and the voice briefing, which is spoken to
 the administrator alone and so is theirs to switch. What is set for other people, and what is set for the reader's own
-link of the delegation chain — their agents, their secrets, their supply and their apps — stands on 시스템 및 조직
+link of the delegation chain — their agents, their secrets, their supply and their apps — stands on 플랫폼
 (「System and organisation」), which the sidebar lists for every reader who holds such a link; what is set for the platform
 itself stands on that screen at the platform node (「공급자」, 「비밀 종류」, 「메일」), the administrator's alone. What the
 research unit's runs are held to stands on the research screen (「Research
@@ -8171,9 +8171,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     page by page with 더 보기, each a row under its title, 이름 없는 방 where it has none, with a choice of 서비스 설정을
     따름, 저장 or 저장 안 함 that takes effect as it is made; a room added stands in no such list, since an added room is
     kept whatever is chosen. A reader who is not the administrator is shown no such group.
-  - **Every section is the reader's own.** The settings hold no door to 시스템 및 조직: a reader's BMO and their agents,
+  - **Every section is the reader's own.** The settings hold no door to 플랫폼: a reader's BMO and their agents,
     their own logins, keys and the order their runs fall through, the apps turned on for them and their own secret
-    space all stand on the matching tab of 시스템 및 조직 at 나, and the sidebar's 시스템 및 조직 entry leads them to the screen
+    space all stand on the matching tab of 플랫폼 at 나, and the sidebar's 플랫폼 entry leads them to the screen
     (「System and organisation」). The console search finds each of those tabs as it finds every screen's.
   - A section's content stands in groups under small headings, each group a column of rows parted by
     hairlines. A row carries its name and, where the name needs it, one muted line under it at the
@@ -8190,7 +8190,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   `personal-apps`, `skills`, `theme`, `palette`, `notifications`, `briefing` — on any address of the console opens the
   dialog at that section, gone into on a narrow screen, and at the first section the reader may open where the key
   names none of them. A member sent on from an address they may not open to their own home is sent with the key, so
-  the dialog opens there. A key that names none of the dialog's sections but a tab of 시스템 및 조직 — `secrets`, `supply`
+  the dialog opens there. A key that names none of the dialog's sections but a tab of 플랫폼 — `secrets`, `supply`
   and `apps` among its own keys, and `organization`, `invites`, `permissions`, `providers`, `secret-kinds` and `mail` —
   takes the reader to that tab instead, a platform tab choosing the platform node as 「System and organisation」 says, as
   do `agent` and `own-agents`, which lead to the agents tab keeping the node the address named, and `research` leads to
@@ -8300,7 +8300,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   as it opens and back to the row as it closes. Once taken away the section is read again and says 연결된 기기 없음. A
   refusal is said under the row's name in the error colour.
 - A person connects their machine through the desktop app; connecting an account to another machine and taking
-  another person's machine away are the administrator's, on 시스템 및 조직 (「System and organisation」).
+  another person's machine away are the administrator's, on 플랫폼 (「System and organisation」).
 - A read that fails says so in the section with 새로고침.
 
 #### 데스크톱
@@ -8349,11 +8349,11 @@ platform administrator, the folder every unit reads the deployment's secrets fro
 `env/users/<user>/` for anyone else. From then on an agent or a unit's settings is given the name alone. Each
 person sees their own space and nobody else's, the administrator included.
 
-- **The list of a space, with its add, its replace and its delete, stands on 시스템 및 조직's 비밀 보관함** at 나, the
+- **The list of a space, with its add, its replace and its delete, stands on 플랫폼's 비밀 보관함** at 나, the
   administrator's own space standing at 플랫폼 전체 (「System and organisation」, 「비밀 보관함」); the settings dialog holds no section
-  for it, and the sidebar's 시스템 및 조직 entry leads there. The secret form (below) is the one that list, the composer's
+  for it, and the sidebar's 플랫폼 entry leads there. The secret form (below) is the one that list, the composer's
   clip and an agent's request open.
-- The kinds the form asks in are the deployment's, kept on the 시스템 및 조직 비밀 종류 tab with 플랫폼 전체 chosen
+- The kinds the form asks in are the deployment's, kept on the 플랫폼 비밀 종류 tab with 플랫폼 전체 chosen
   (「System and organisation」, 「비밀 종류」); a unit's space is offered only the kinds its chain leaves it
   (「System and organisation」, 「비밀 보관함」).
 - **The secret form** is one dialog (「Forms」), whichever way it opens: 종류, 이름, the kind's fields and 저장 at its
@@ -8425,7 +8425,7 @@ person sees their own space and nobody else's, the administrator included.
     a message read in by opening the room, paging or going to it opens nothing.
   - **A save answers the room.** A save from a request opened over a room's screen puts the pack's line naming the
     secret and its kind in that room, by the room's own road as words typed there, and the request's card then
-    reads 저장됨. A save from the composer leaves its chip (「첨부」), and one from 시스템 및 조직's 비밀 보관함 puts nothing in any
+    reads 저장됨. A save from the composer leaves its chip (「첨부」), and one from 플랫폼's 비밀 보관함 puts nothing in any
     room.
 - **The value goes nowhere but the store.** It is never put in the address, the tab's kept state, the browser's
   storage, a draft (「Unsent words」), the outbox, a chip or a line put in a room; a kind holds its fields' shapes and
@@ -8436,7 +8436,7 @@ person sees their own space and nobody else's, the administrator included.
   already shows.
 - **Each person's own.** The console's routes for the store act on the signed-in login's own space alone, handing each
   call on with the login's user, which the server holds to the space's own; no route names another person's space,
-  so not even the administrator reads one. A unit's space is reached through the unit's own routes on 시스템 및 조직, which
+  so not even the administrator reads one. A unit's space is reached through the unit's own routes on 플랫폼, which
   the server holds to whoever may change the unit's link of `secret.kinds` now (「System and organisation」, 「비밀
   보관함」). A login with no user is
   shown neither the section, the clip's 비밀 nor the form, and the routes answer it as if nothing stood there
@@ -8561,7 +8561,7 @@ their own skills alone; whether they may make one is the delegation chain's `per
 
 ### System and organisation
 
-시스템 및 조직 is the screen of what is set for the platform itself and of the organisations and the people in
+플랫폼 is the screen of what is set for the platform itself and of the organisations and the people in
 them. An organisation, a company at the top of the tree of units, is chosen first; everything else is set inside the
 one chosen: its units and who stands in them, every person looked up one at a time, the invitations into its units,
 its people's BMOs and their agents, its apps, its secrets, its org memory, its people's console sections, its supply
@@ -8583,7 +8583,7 @@ another screen reaches the same setting it is a door to this one (「App catalog
 (「Settings」). What this browser
 shows a person, the apps and the skills their own BMO made on their PC, and the voice briefing are the settings
 dialog's (「Settings」); the reader's own agents, supply, apps and secrets are set here, at 나, and the sidebar lists
-시스템 및 조직 for every reader who holds such a link (「Sidebar」). The research supervisor stands with the research unit's
+플랫폼 for every reader who holds such a link (「Sidebar」). The research supervisor stands with the research unit's
 settings on the research screen (「Research screen」).
 
 - **It stands at `/organization`: one tree of the organisations at its left, the node chosen at its right.**
@@ -8666,7 +8666,7 @@ settings on the research screen (「Research screen」).
   the node chosen, the company itself where a company is chosen; none of them chooses an organisation or a unit of its
   own.
   The console search finds each section as it finds every screen's tab, opening its page; the sidebar lists the
-  screen as one entry, 시스템 및 조직, among the 시스템 서비스, and the pages stand in the settings tree alone
+  screen as one entry, 플랫폼, among the 시스템 서비스, and the pages stand in the settings tree alone
   (「Sidebar」).
 - **With a link node chosen, the pages hold only the sections declaring a view of that link.** A link of the chain
   offers what its sections can set there and nothing else: each section declares the links it holds a view of — the
@@ -8699,7 +8699,7 @@ settings on the research screen (「Research screen」).
   screen's 설정 tab, `briefing` to the settings dialog's 보이스브리핑 over this screen. The address is replaced
   rather than stepped, so the back gesture does not return to the old key.
 - **Who opens it.** The administrator opens every tab, the platform's three among them; 공급자, 비밀 종류 and 메일 stand
-  for the administrator alone, at the platform node and nowhere else. The sidebar lists 시스템 및 조직 among the
+  for the administrator alone, at the platform node and nowhere else. The sidebar lists 플랫폼 among the
   시스템 서비스 for the administrator and for every member with a user of the account service, the screen holding 나,
   that reader's own link, for each of them (「Sidebar」). A member who heads a unit may invite into it
   (`docs/accounts.md`, 「Invitations and a
@@ -9477,7 +9477,7 @@ by the agency for them; the console decides none of it.
   view of a company or a unit, for the reader who heads it; and the platform's is the view of 플랫폼 전체, the
   administrator's alone.
 - **The model is the organisation's set and the person's layer over it.** What the reader's company and units supply —
-  the agents of each role and their roads, set on 시스템 및 조직's 에이전트 tab as 가입 구성, and their 조직 지침 — stands first,
+  the agents of each role and their roads, set on 플랫폼's 에이전트 tab as 가입 구성, and their 조직 지침 — stands first,
   each item saying where it came from; what the reader changes stands over it and is taken back with 되돌리기, so the
   supplied value stands again. Each kind of change is allowed or withheld by the organisation, set by its heads on the
   same tab (개인 설정 허용), allowed where nobody set it, so with nothing set a person may make every change.
@@ -10305,7 +10305,7 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 The 스토어: what people of the reader's company share (the agency's `docs/person-nodes.md`, 「Shared apps」), of three kinds —
 a personal app another person's BMO made on their PC, a skill, the instructions an agent reads kept at home, and an MCP
 server, put on a PC as a personal app is and reaching a remote server or running one there. The reader installs one for
-themselves, a head turns it on for a unit and recalls it there on 시스템 및 조직's 앱·도구·스킬 (「앱·도구·스킬」); a skill and an
+themselves, a head turns it on for a unit and recalls it there on 플랫폼's 앱·도구·스킬 (「앱·도구·스킬」); a skill and an
 MCP server reach only the agents the reader attaches them to (「내 에이전트」). Every mechanism below holds for every kind
 unless it says otherwise. Nothing of another company stands in it. It stands at `/store` in the sidebar's 시스템
 서비스 as 스토어, its entry opening it there, and opens to every person with a user of the account service, a member in
@@ -10316,7 +10316,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **Every reader reads their own company's catalogue,** the administrator theirs as any member does: the console's
   server names the administrator's home company to the agency on every read and act of theirs, since the agency
   answers the administrator's account an empty catalogue where no company is named. Another company's shared apps
-  are turned on and recalled for its units on 시스템 및 조직's 앱·도구·스킬 at that company's nodes (「앱·도구·스킬」), and recalled
+  are turned on and recalled for its units on 플랫폼's 앱·도구·스킬 at that company's nodes (「앱·도구·스킬」), and recalled
   everywhere at 플랫폼 전체; no second choice of an organisation stands here.
 - **A search and two filters stand over the list,** on one row at a desk and the filters on a row of their own under the
   search on a phone: 앱 찾기, matching an item's title, its description and its name, the maker's and those of the
@@ -10374,7 +10374,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
     reader's PC, its data staying there, and 공유 중단, the owner's or the maker's, saying nobody installs it from then
     and every copy goes on. Each but 승인 and 다른 언어 채우기 asks first, and a lock of the organisation's refuses 복제 and
     삭제.
-  - **조직에서 설정**, for a head: one row naming the nearest unit they head on their path with 열기, a door to 시스템 및 조직's
+  - **조직에서 설정**, for a head: one row naming the nearest unit they head on their path with 열기, a door to 플랫폼's
     앱·도구·스킬 at that unit, the dialog closing as it is followed, where the app is turned on, locked and recalled for a
     unit like every other app (「앱·도구·스킬」).
   - A refusal is said in the dialog under the acts, and every act answers the app as it then stands.
@@ -11344,7 +11344,7 @@ title bar」), its people directory and the members of the reader's company.
     they may not open does (「Access」).
   - **Where an app is turned on and off** is 「System and organisation」's 앱·도구·스킬 tab alone, one node of the tree at a time: the
     platform, with its recall, a company or a unit and those under it, and the reader's own at 나, which the sidebar's
-    시스템 및 조직 entry leads a reader to. The apps and the skills their own BMO made, with their share into the company's
+    플랫폼 entry leads a reader to. The apps and the skills their own BMO made, with their share into the company's
     catalogue, stay in the settings dialog's 내 개인 앱 and 내 스킬 (「Settings」).
 - **A screen's module is loaded the first time its path is opened.** The browser reads the module through the
   relay and, before it runs, points every import of a shared library at the console's own copy. A file of the
@@ -11689,20 +11689,20 @@ data root's `env/console-features.toml`, from the preset installed and the units
 
 | Feature | What it leaves out where it is `false` |
 |---|---|
-| `organizations` | For members: the 시스템 및 조직 screen's sidebar entry, search entries, tabs and address, and their `/admin` with it; and the 스토어 screen for every reader |
-| `research` | The 리서치 screen, and the research section on 시스템 및 조직's 권한 |
-| `siren` | The cache siren screen, and its section on 시스템 및 조직's 권한 |
-| `monitor` | The monitor screen with its card board, and its section on 시스템 및 조직's 권한 |
+| `organizations` | For members: the 플랫폼 screen's sidebar entry, search entries, tabs and address, and their `/admin` with it; and the 스토어 screen for every reader |
+| `research` | The 리서치 screen, and the research section on 플랫폼's 권한 |
+| `siren` | The cache siren screen, and its section on 플랫폼's 권한 |
+| `monitor` | The monitor screen with its card board, and its section on 플랫폼's 권한 |
 
 - **A feature the file does not name stands,** and so does every feature where no file is named, where the file does
   not stand or where it does not read: a console is whole unless a deployment says otherwise.
 - **The file is read again at each read of the features,** which every page asks for once as it is drawn, so a
   feature turned on or off reaches each page at its next load with no restart.
 - **A feature left out leaves out what leads to it, and the address with it:** its screen stands in neither the
-  sidebar, the search nor 시스템 및 조직's 권한, and a page asked at its address, the card board's among the
+  sidebar, the search nor 플랫폼's 권한, and a page asked at its address, the card board's among the
   monitor's, goes to the console's front door, whoever asks. Nothing of a unit's own screen is a feature: a screen a
   unit brings stands while its unit answers its manifest.
-- **`organizations` holds no grip on the administrator:** with it off the 시스템 및 조직 screen stands in the
+- **`organizations` holds no grip on the administrator:** with it off the 플랫폼 screen stands in the
   administrator's shell as an entry and as an address, its platform tabs — 공급자, 비밀 종류 and 메일 — among the
   screen's, since what is set for the platform itself must stay settable wherever the deployment reaches; the feature
   leaves the screen out of a member's reach alone.
@@ -11722,7 +11722,7 @@ The install is the client workspace's one install, for the console and its packa
 
 The first account cannot be made in the browser. The command below makes an account, and overwrites the password
 for an existing name. A person who forgot their password asks for a link on the login screen, and the administrator
-or the person's heads reset it from 시스템 및 조직's 사용자 (「Pages with no sign-in」, 「사용자」); the command restores a password
+or the person's heads reset it from 플랫폼's 사용자 (「Pages with no sign-in」, 「사용자」); the command restores a password
 from the machine where neither can, the administrator's own among them.
 
 ```
