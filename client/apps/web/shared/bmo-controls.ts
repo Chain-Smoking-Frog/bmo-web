@@ -17,8 +17,8 @@ export const CONTROL_OUTLINE = 3.5;
 // the same hue at a lower lightness, so the outline sets it off from the mint without a black edge.
 export const CONTROL_PAINT: Readonly<Record<ControlName, { fill: string; outline: string }>> = {
   cross: { fill: "#f9e000", outline: "#a68800" },
-  triangle: { fill: "#6dcdf7", outline: "#086791" },
-  green: { fill: "#5db851", outline: "#346d2c" },
+  triangle: { fill: "#00b4ff", outline: "#0074a6" },
+  green: { fill: "#66e01a", outline: "#3f9e00" },
   red: { fill: "#ef3538", outline: "#a50d10" }
 };
 

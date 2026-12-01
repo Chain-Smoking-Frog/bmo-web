@@ -1122,8 +1122,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 ### The console's pictures
 
 - **Every icon of the console is the mascot's controls,** its trademark, never its whole figure: the yellow cross pad
-  (`#f9e000`) at the left, and at the right the blue triangle (`#6dcdf7`), the small green button
-  (`#5db851`) at the triangle's lower right and the large red one (`#ef3538`) under both, at the sizes
+  (`#f9e000`) at the left, and at the right the blue triangle (`#00b4ff`), the small green button
+  (`#66e01a`) at the triangle's lower right and the large red one (`#ef3538`) under both, at the sizes
   they have on the mascot's front. The installed app's icons, the tab's icons, the home-screen icon, the account
   picture, the notification's small picture and the console's mark are
   all of them.
@@ -1151,8 +1151,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   one, and no shape is rendered with smoothing turned off, so every edge, the 16-pixel tab icon's and the
   notification's small picture's included, is antialiased rather than stepped.
 - **Each control is outlined in a darker shade of its own colour, never in black:** the same hue at a lower
-  lightness, dark yellow round the cross pad (`#a68800`), dark blue round the triangle (`#086791`), dark
-  green round the green button (`#346d2c`) and dark red round the red one (`#a50d10`). Each control's
+  lightness, dark yellow round the cross pad (`#a68800`), dark blue round the triangle (`#0074a6`), dark
+  green round the green button (`#3f9e00`) and dark red round the red one (`#a50d10`). Each control's
   outline colour stands beside its own colour in the shared module.
 - **Each icon in colour is the controls on the mascot's body mint (`#5fbb9c`),** the colour the face project
   samples off the official design's pictures (the face unit's documents, 「The colours」); the console's

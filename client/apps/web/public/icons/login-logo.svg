@@ -7,7 +7,7 @@
   <path d="M 114 120 C 117 131, 149 131, 152 120" fill="none" stroke="#12201f" stroke-width="4" stroke-linecap="round"/>
   <rect x="31" y="197" width="144" height="15" rx="2" fill="#0b2c2a"/>
   <circle cx="209" cy="205" r="8" fill="#3850a8" stroke="#12201f" stroke-width="3.5"/>
-  <polygon points="61,220.25 79,220.25 79,238.25 97,238.25 97,256.25 79,256.25 79,274.25 61,274.25 61,256.25 43,256.25 43,238.25 61,238.25" fill="#f9e000" stroke="#a68800" stroke-width="3.5" stroke-linejoin="round"/><polygon points="181,240.25 164,266.25 198,266.25" fill="#6dcdf7" stroke="#086791" stroke-width="3.5" stroke-linejoin="round"/><circle cx="222" cy="268.25" r="10" fill="#5db851" stroke="#346d2c" stroke-width="3.5"/><circle cx="187" cy="298.25" r="19" fill="#ef3538" stroke="#a50d10" stroke-width="3.5"/>
+  <polygon points="61,220.25 79,220.25 79,238.25 97,238.25 97,256.25 79,256.25 79,274.25 61,274.25 61,256.25 43,256.25 43,238.25 61,238.25" fill="#f9e000" stroke="#a68800" stroke-width="3.5" stroke-linejoin="round"/><polygon points="181,240.25 164,266.25 198,266.25" fill="#00b4ff" stroke="#0074a6" stroke-width="3.5" stroke-linejoin="round"/><circle cx="222" cy="268.25" r="10" fill="#66e01a" stroke="#3f9e00" stroke-width="3.5"/><circle cx="187" cy="298.25" r="19" fill="#ef3538" stroke="#a50d10" stroke-width="3.5"/>
   <rect x="43" y="308" width="26" height="11" rx="5.5" fill="#1a163f"/>
   <rect x="86" y="308" width="26" height="11" rx="5.5" fill="#1a163f"/>
   </g>
