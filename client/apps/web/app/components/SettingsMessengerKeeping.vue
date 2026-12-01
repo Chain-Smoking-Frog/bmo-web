@@ -1,12 +1,12 @@
 <template>
-  <!-- Rooms not added (docs/web.md, 「Settings」, the messengers section): for the administrator, whose accounts the
+  <!-- Conversation history (docs/web.md, 「Settings」, the messengers section): for the administrator, whose accounts the
        chat services the receiver carries read, one row a chat service with a switch keeping or not the messages of its
        rooms that stand on no room list, and, where the service lists its rooms, a per-room button opening the rooms its account is
        in that were never added, each with its own choice over the service's. Every choice takes effect as it is made;
        nothing kept before is removed. Anyone else is answered no service and is shown nothing. -->
   <div v-if="services !== null && services.length > 0" class="flex flex-col gap-2" data-messenger-keeping>
     <SettingsGroup :title="$t('messengers.label.keeping_title')">
-      <p class="pb-2 text-sm text-toned">{{ $t("messengers.message.keeping_intro") }}</p>
+      <p class="pb-2 text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.keeping_intro") }}</p>
       <SettingsRow
         v-for="service in services"
         :key="service.service"
@@ -17,8 +17,9 @@
         <UButton
           v-if="service.listsRooms"
           color="neutral"
-          variant="outline"
-          :label="$t('messengers.action.keeping_rooms')"
+          variant="ghost"
+          icon="i-material-symbols-settings-outline"
+          :aria-label="$t('messengers.action.keeping_rooms')"
           data-keeping-rooms
           @click="openRooms(service)"
         />

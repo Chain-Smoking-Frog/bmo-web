@@ -15,7 +15,7 @@
 
     <SettingsGroup v-else-if="items !== null" data-messenger-rows>
       <SettingsRow v-for="item in items" :key="item.service" :label="roadName(t, item.service)" :description="summary(item)" :data-messenger="item.service">
-        <UButton v-if="item.offered" color="neutral" variant="outline" :label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
+        <UButton v-if="item.offered" color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
       </SettingsRow>
     </SettingsGroup>
 

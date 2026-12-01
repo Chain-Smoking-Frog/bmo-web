@@ -574,8 +574,9 @@
   이 사람 말로는 깨우지 않기 and is named for the member `{name} 말로는 깨우지 않기`; the act is 깨우다 and its
   denial 깨우지 않기, and the setting is 깨우지 않기 설정 (바꾸지 못했습니다 in every inflection). Never 음소거, which
   is the volume word, nor 무시, 차단, 잠금, and never 권한, which named the rights this switch replaced.
-- whether the messages of a room never added are kept → 저장, its group 추가하지 않은 방, a room's own choice 서비스 설정을
-  따름, 저장 or 저장 안 함 under 방별 설정. Never 보관, 수집, 기록 for it.
+- whether the messages of a room never registered are kept → 기록 for the choice and 저장 for the state, its group
+  대화 기록, the room 등록하지 않은 방, a room's own choice 서비스 설정을 따름, 저장 or 저장 안 함 behind the settings
+  icon named 설정. Never 보관 or 수집 for it.
 - the sidebar's one entry that brings a room in, however the reader may → 새 채팅. Its menu names each way by what it
   brings: a room added from a chat service → 채팅 서비스 방 추가, its dialog 방 추가; a group room opened in the console →
   콘솔 방 만들기. Never 새 방, 대화 시작, 방 가져오기.

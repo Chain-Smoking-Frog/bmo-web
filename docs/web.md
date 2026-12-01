@@ -8259,7 +8259,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
     messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」) saying the account set there, 정하지
     않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`; one their organisation does not let them use
-    says 조직에서 허용하지 않음 and offers nothing. On one it does, 변경 opens a dialog of its own, titled by the service,
+    says 조직에서 허용하지 않음 and offers nothing. On one it does, a pencil icon named 변경 opens a dialog of its own, titled by the service,
     which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음 and the ways the service
     reads an account by, as it declares them (its `accountWays`, both where it names none): 내 로그인 with 계정 이름 (선택)
     under it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC and offers
@@ -8275,12 +8275,12 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     console never reads a value back, only whether the name stands among the reader's secrets. 저장 in the
     footer sets the account, 정하지 않음 taking it away, and a refusal of the account service stands under the form in the
     pack's words.
-  - **추가하지 않은 방 stands under the rows for the administrator alone,** whose accounts the chat services the
+  - **대화 기록 stands under the rows for the administrator alone,** whose accounts the chat services the
     receiver carries read: whether each service keeps the messages of its rooms that stand on no room list (the
-    receiver's `docs/receiver.md`, 「Keeping a room never added」). A muted line says that turning it off leaves what
-    was kept before as it is. Each chat service is a row under its name, its line 메시지를 저장해요 or 메시지를 저장하지
+    receiver's `docs/receiver.md`, 「Keeping a room never added」). A muted line says, on two lines, that it chooses
+    whether rooms never registered are recorded too and that turning it off leaves what was kept before as it is. Each chat service is a row under its name, its line 메시지를 저장해요 or 메시지를 저장하지
     않아요, and a switch that sets it as it is switched, kept on where nothing was set. A service that lists its rooms
-    also offers 방별 설정, a dialog titled by the service listing the rooms its account is in that were never added,
+    also offers a settings icon named 설정, opening a dialog titled by the service listing the rooms its account is in that were never added,
     page by page with 더 보기, each a row under its title, 이름 없는 방 where it has none, with a choice of 서비스 설정을
     따름, 저장 or 저장 안 함 that takes effect as it is made; a room added stands in no such list, since an added room is
     kept whatever is chosen. A reader who is not the administrator is shown no such group.
