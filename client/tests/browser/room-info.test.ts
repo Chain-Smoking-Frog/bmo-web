@@ -26,10 +26,16 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "room-info", password: "fixture-password-3755" };
 const RECORD_CHAT = -9_000_000_000_099;
 
-const MEMBERS = { members: [{ person: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, grants: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayGrant: false } satisfies RoomMembersView;
+const MEMBERS = { members: [{ person: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false } satisfies RoomMembersView;
 
 // A one-pixel picture, for the media tab's square.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+
+// A control pressed the way the width's reader presses it: a finger on a phone, a pointer elsewhere.
+async function press(target: import("playwright-core").Locator, phone: boolean): Promise<void> {
+  if (phone) await target.tap();
+  else await target.click();
+}
 
 // What `read` answers once it holds, read again until it does or the time is up.
 async function until<T>(read: () => Promise<T>, holds: (value: T) => boolean, ms = 10_000): Promise<T> {
@@ -133,7 +139,9 @@ async function roomOpen(width: number, height: number, phone: boolean, setUp: Ro
   const page = await context.newPage();
   let answered: Record<RoomHolding, RoomHoldingPage[]> | null = null;
 
-  await page.route(`**/api/rooms/${RECORD_CHAT}/members`, (route) => route.fulfill({ json: MEMBERS }));
+  await page.route(`**/api/rooms/${RECORD_CHAT}/members`, (route) => route.fulfill({
+    json: setUp.services ? { ...MEMBERS, entry: { letIn: false, takeOut: false, messenger: true, leaves: true } } : MEMBERS
+  }));
   if (setUp.services) {
     const services = setUp.services;
 
@@ -339,7 +347,7 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
       }
     }, 90_000);
 
-    test(`lists the room's supervisors at the head of the members tab, turns one off, takes a named one out and names another, ${width}px wide`, async () => {
+    test(`lists the room's supervisors at the head of the members tab, turns one off, takes a named one out and names another through the add-dialog, ${width}px wide`, async () => {
       const services: NonNullable<RoomSetUp["services"]> = {
         providers: { on: [PROVIDER_A] },
         supervisors: ["agent-a"],
@@ -371,20 +379,34 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
         await until(async () => await switching.getAttribute("aria-checked"), (checked) => checked === "false");
         expect(services.turned).toEqual([{ name: "agent-c", on: false }]);
 
-        // The remove button writes the names without it; the add select writes them with the one chosen.
+        // The remove button writes the names without it; the add writes them with the one chosen.
         await named.locator("[data-room-supervisor-remove]").click();
         await named.waitFor({ state: "detached", timeout: 10_000 });
         expect(services.writes).toEqual([[]]);
 
-        // The add select shows the one whose bot is in the room with its mark, and never lets it be chosen.
-        await section.locator("[data-room-supervisor-add]").click();
+        // No supervisor is added in the section itself: one more is called in on the tab's add-dialog, which a
+        // messenger's room opens for the administrator with supervisors alone to choose, and shows the one whose bot
+        // is in the room with its mark, never chosen.
+        expect(await section.locator("[data-room-supervisor-add]").count()).toBe(0);
+        await press(sheet.locator("[data-room-let-in]"), phone);
+        const dialog = page.getByRole("dialog", { name: wording("members.title.let_in") });
+
+        await dialog.waitFor({ timeout: 10_000 });
+        expect(await dialog.locator("[data-let-in-messenger]").innerText()).toBe(wording("members.label.messenger_room"));
+        await press(dialog.getByLabel(wording("members.label.choice"), { exact: true }).first(), phone);
+        if (phone) await press(page.locator("[data-reka-popper-content-wrapper] input").first(), phone);
 
         const withBot = page.getByRole("option").filter({ hasText: "Agent C" });
 
+        await withBot.waitFor({ timeout: 10_000 });
         expect(await withBot.innerText()).toContain(wording("room.label.bot_in_room"));
-        // The select menu marks a choice it will not take with `data-disabled`.
+        // A list marks a choice it will not take with `data-disabled`.
         expect(await withBot.getAttribute("data-disabled")).not.toBeNull();
-        await page.getByRole("option").filter({ hasText: "Agent B" }).click();
+        await press(page.getByRole("option").filter({ hasText: "Agent B" }).first(), phone);
+        await page.keyboard.press("Escape");
+        await dialog.locator("[data-let-in-chosen]").filter({ hasText: "Agent B" }).waitFor({ timeout: 10_000 });
+        await press(dialog.getByRole("button", { name: wording("common.action.add"), exact: true }), phone);
+        await dialog.waitFor({ state: "hidden", timeout: 30_000 });
         await section.locator('[data-room-supervisor="agent-b"]').waitFor({ timeout: 10_000 });
         expect(services.writes!.at(-1)).toEqual(["agent-b"]);
       } finally {
@@ -414,14 +436,23 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
         expect(await section.locator('[data-room-supervisor="agent-c"] [data-room-supervisor-voice]').innerText()).toBe(wording("room.label.bot_in_room"));
         expect(await section.locator("[data-room-owner-voice]").innerText()).toBe(wording("room.message.owner_voice_down", { service: PROVIDER_A.label }));
 
-        // Every candidate stands in the select disabled, and choosing one writes nothing.
-        await section.locator("[data-room-supervisor-add]").click();
+        // No supervisor is named on the section itself: the candidates stand on the tab's add-dialog, every one of
+        // them disabled while the owner's account cannot answer, with the same reason under the field, and nothing
+        // is written.
+        await press(sheet.locator("[data-room-let-in]"), phone);
+        const dialog = page.getByRole("dialog", { name: wording("members.title.let_in") });
+
+        await dialog.waitFor({ timeout: 10_000 });
+        expect(await dialog.locator("[data-let-in-owner-voice]").innerText()).toBe(wording("room.message.owner_voice_down", { service: PROVIDER_A.label }));
+        await press(dialog.getByLabel(wording("members.label.choice"), { exact: true }).first(), phone);
 
         const options = page.getByRole("option");
 
         await options.first().waitFor({ timeout: 10_000 });
         expect(await options.evaluateAll((all) => all.every((one) => one.getAttribute("aria-disabled") === "true" || one.hasAttribute("data-disabled")))).toBe(true);
         await page.keyboard.press("Escape");
+        await press(dialog.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
         expect(services.writes).toEqual([]);
       } finally {
         await close();

@@ -684,7 +684,6 @@ room:
     answers_none: 无法回复
     bot_in_room: "此房间有其机器人 · 用机器人回复"
     answers_as_itself: 以自己的名义回复
-    supervisor_add: 添加主管
     presence_away: 离开
     presence_last_seen: "最近在线 {ago}前"
     presence_online: 在线
@@ -2345,11 +2344,9 @@ members:
     person: 人员
     unit: 组织
     unit_people: "{count} 名成员"
-    choice: 人员·组织
-    find: 按姓名或组织搜索
-    rights: 权限
-    right_let_in: 添加成员
-    right_take_out: 移出
+    choice: 成员
+    find: 按姓名、组织或主管搜索
+    no_wake: 不因TA的消息唤醒
   status:
     loading: 正在加载成员…
   action:
@@ -2365,12 +2362,11 @@ members:
     entry_failed: 无法更改成员。
     entry_forbidden: 你没有在此房间添加或移出成员的权限。
     entry_unknown: 找不到该人员。
-    grant_failed: 无法授予权限。
-    grant_revoke_failed: 无法撤销权限。
-    grant_forbidden: 你没有在此房间授予或撤销成员权限的权限。
+    mute_failed: 无法更改不唤醒设置。
+    mute_forbidden: 你没有在此房间更改不唤醒设置的权限。
+    mute_owner: 不能为平台管理者设置不唤醒。
   aria:
-    right_let_in: "{name} 的添加成员权限"
-    right_take_out: "{name} 的移出成员权限"
+    no_wake: 不因{name}的消息唤醒
 room_info:
   title:
     sheet: 房间信息

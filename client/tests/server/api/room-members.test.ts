@@ -87,16 +87,16 @@ describe("a room's members", () => {
 
     expect((await asked(read, { params: { chatId: String(ROOM) } })).answer).toEqual({
       members: [
-        { person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, grants: null },
-        { person: UNKNOWN, name: "member-b", status: null, account: null, inConsole: false, grants: null },
-        { person: GRANTED, name: "member-c", status: null, account: null, inConsole: false, grants: null },
-        { person: null, name: "member-d", status: "status-d", account: null, inConsole: false, grants: null },
-        { person: null, name: "person-12", status: null, account: "12", inConsole: true, grants: null }
+        { person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: null },
+        { person: UNKNOWN, name: "member-b", status: null, account: null, inConsole: false, muted: null },
+        { person: GRANTED, name: "member-c", status: null, account: null, inConsole: false, muted: null },
+        { person: null, name: "member-d", status: "status-d", account: null, inConsole: false, muted: null },
+        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null }
       ],
       chatMembers: "listed",
       // A messenger carries the room: its people are let in there, never here.
       entry: { letIn: false, takeOut: true, messenger: true, leaves: true },
-      mayGrant: false
+      mayMute: false
     });
     // One lookup for every member with a number, and none for the member without one or the row with no name; then
     // the name of the one account let in that the chat service does not list. The reader's own standing and entry
@@ -117,17 +117,17 @@ describe("a room's members", () => {
   test("of a room no chat service carries are its accounts alone, each by its person's name, its login where none stands", async () => {
     expect((await asked(read, { params: { chatId: "-12" } })).answer).toEqual({
       members: [
-        { person: null, name: "person-12", status: null, account: "12", inConsole: true, grants: null },
-        { person: null, name: "account-13", status: null, account: "13", inConsole: true, grants: null }
+        { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null },
+        { person: null, name: "account-13", status: null, account: "13", inConsole: true, muted: null }
       ],
       chatMembers: "no-service",
       entry: { letIn: true, takeOut: true, messenger: false, leaves: true },
-      mayGrant: false
+      mayMute: false
     });
   });
 
   test("of a room whose chat service lists no members are its accounts alone, none here, with no refusal, and a messenger's to let people in", async () => {
-    expect((await asked(read, { params: { chatId: "-9" } })).answer).toEqual({ members: [], chatMembers: "unlisted", entry: { letIn: false, takeOut: true, messenger: true, leaves: true }, mayGrant: false });
+    expect((await asked(read, { params: { chatId: "-9" } })).answer).toEqual({ members: [], chatMembers: "unlisted", entry: { letIn: false, takeOut: true, messenger: true, leaves: true }, mayMute: false });
   });
 
   test("say the receiver's refusal by the pack's sentence for its code, and ask the account service nothing", async () => {

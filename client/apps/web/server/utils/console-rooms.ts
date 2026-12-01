@@ -1,3 +1,4 @@
+import { memberMuteKey } from "#shared/member-mute";
 import { wording } from "#shared/wording";
 
 import { linkSender, listUsers, shownName, userOf } from "./account-service";
@@ -9,7 +10,7 @@ import { streamedForm } from "./streamed-forms";
 
 import type { SignedIn } from "./accounts";
 import type { SpooledFile } from "./streamed-forms";
-import type { ExactMessageId, RoomGrants, RoomRight } from "#shared/types";
+import type { ExactMessageId } from "#shared/types";
 
 // The rooms of the console (docs/web.md, 「Access」 and the room screen's section on opening a room and letting people
 // in): a room's members are accounts, kept by the receiver, and each account speaks there under an identity of its own
@@ -163,41 +164,45 @@ export async function takeOutOfRoom(room: number, account: string, by: string): 
   await receiverRoute(`/rooms/${room}/accounts/${account}?by=${encodeURIComponent(by)}`, { method: "DELETE" }, CHANGES);
 }
 
-/** The rights one member holds, and whether the account asking for them may write them. */
-export interface RoomGrantsRead extends RoomGrants {
+/** Whether one member is muted in a room, and whether the account asking may write the mutes there. */
+export interface RoomMuteRead {
+  muted: boolean;
   mayWrite: boolean;
 }
 
-// The receiver refuses a grants change to a reader whose standing in the room does not reach it, which is the
-// sentence the members tab says a refused right change in.
-const GRANTS = { ...CHANGES, codes: { "not-room-leader": "members.error.grant_forbidden" } };
+// The receiver refuses a mute change to a reader whose standing in the room does not reach it, and refuses any
+// writing of the owner's, which are the sentences the members tab says a refused mute change in.
+const MUTES = { ...CHANGES, codes: { "not-room-leader": "members.error.mute_forbidden", "owner-not-muted": "members.error.mute_owner" } };
 
-/** One member's rights in a room, and whether `by` may write them, as the receiver answers them. */
-export async function roomAccountGrants(room: number, account: string, by: string): Promise<RoomGrantsRead> {
-  const said = await receiverRoute<{ letIn?: unknown; takeOut?: unknown; mayWrite?: unknown } | null>(
-    `/rooms/${room}/accounts/${account}/grants?${new URLSearchParams({ by })}`
-  );
+/** One member's mute, and whether `by` may write mutes in the room, read at the receiver's route the caller names
+ * (`roomMuteRoute` gives it). */
+export async function roomMute(at: string, by: string): Promise<RoomMuteRead> {
+  const said = await receiverRoute<{ muted?: unknown; mayWrite?: unknown } | null>(`${at}?${new URLSearchParams({ by })}`);
 
-  return { letIn: said?.letIn === true, takeOut: said?.takeOut === true, mayWrite: said?.mayWrite === true };
+  return { muted: said?.muted === true, mayWrite: said?.mayWrite === true };
 }
 
-/** A member's right in a room given to them by `by`, the receiver keeping it beside the membership; the member's
- * rights as they now stand. Whose standing in the room reaches writing them is the receiver's own word, refused in the
- * pack's sentence. */
-export async function grantRoomRight(room: number, account: string, by: string, right: RoomRight): Promise<RoomGrants> {
-  const said = await receiverRoute<{ letIn?: unknown; takeOut?: unknown } | null>(
-    `/rooms/${room}/accounts/${account}/grants`,
-    { method: "PUT", body: { by: Number(by), right } },
-    GRANTS
-  );
+/** A member muted in a room by `by` at the route the caller names — the receiver wakes no supervisor on their words
+ * there — the mute as it now stands. Whose standing in the room reaches writing mutes, and that the owner is muted
+ * nowhere, is the receiver's own word, refused in the pack's sentence. */
+export async function muteRoomMember(at: string, by: string): Promise<boolean> {
+  const said = await receiverRoute<{ muted?: unknown } | null>(at, { method: "PUT", body: { by: Number(by) } }, MUTES);
 
-  return { letIn: said?.letIn === true, takeOut: said?.takeOut === true };
+  return said?.muted === true;
 }
 
-/** A member's right in a room taken away from them by `by`; the receiver puts its row down, as it does for a
- * membership. */
-export async function revokeRoomRight(room: number, account: string, by: string, right: RoomRight): Promise<void> {
-  await receiverRoute(`/rooms/${room}/accounts/${account}/grants?${new URLSearchParams({ by, right })}`, { method: "DELETE" }, GRANTS);
+/** A member's mute in a room taken away by `by` at the route the caller names; the receiver puts its row down, as it
+ * does for a membership. */
+export function unmuteRoomMember(at: string, by: string): Promise<void> {
+  return receiverRoute(`${at}?${new URLSearchParams({ by })}`, { method: "DELETE" }, MUTES);
+}
+
+/** Where the receiver keeps one member's mute in a room, none where the member has no number of their own to mute
+ * (`#shared/member-mute` says which number that is). */
+export function roomMuteRoute(room: number, member: { account: string | null; person: number | null }): string | null {
+  const key = memberMuteKey(member);
+
+  return key === null ? null : `/rooms/${room}/${key.family}/${key.key}/mutes`;
 }
 
 /** A room on the record alone, opened by an account: titled as asked, answered by the supervisor named, the account its

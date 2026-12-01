@@ -3,9 +3,9 @@
        may change (docs/web.md, the room screen's members tab): every supervisor standing in the room, named by it or called
        in by its own account being one of its members, each with the account it answers in and its switch; a named
        one whose bot is not in the room is taken out by its remove button, one whose bot is there is held by the bot
-       and says so, and the add select names one more, showing the ones whose bots are in the room unchosen. Where the
-       owner's account cannot answer the room, a supervisor whose own account is not in it says it cannot answer,
-       every candidate stands disabled, and one line says why. -->
+       and says so, and one more is called in on the add-dialog of this tab. Where the owner's account cannot answer
+       the room, a supervisor whose own account is not in it says it cannot answer, and one line under the rows says
+       why. -->
   <section class="mb-4 flex min-w-0 flex-col gap-2" data-room-supervisors :aria-busy="saving">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("room.label.supervisors") }}</h3>
 
@@ -48,18 +48,10 @@
         </li>
       </ul>
 
-      <ChoiceSelect
-        v-if="addable.length > 0"
-        :model-value="undefined"
-        :items="addable"
-        value-key="value"
-        :placeholder="$t('room.label.supervisor_add')"
-        :aria-label="$t('room.label.supervisor_add')"
-        :disabled="saving"
-        class="w-full sm:w-64"
-        data-room-supervisor-add
-        @update:model-value="(name: string) => void setNamed([...view!.supervisors, name])"
-      />
+      <!-- A supervisor is called in on the add-dialog of this tab, not here (docs/web.md, the room screen's section
+           on opening a room and letting people in); this section answers who stands and turns each one off and on.
+           Where the owner's account cannot answer the room, that is said here for the rows and again on the dialog,
+           whose candidates are the same ones. -->
       <p v-if="ownerVoiceText !== ''" class="text-sm text-toned" data-room-owner-voice>{{ ownerVoiceText }}</p>
       <p class="text-sm text-toned">{{ $t("room.message.supervisors_room_rule") }}</p>
     </template>
@@ -86,17 +78,6 @@ const { t } = useI18n();
 const view = ref<RoomSupervisorsView | null>(null);
 const saving = ref(false);
 const failed = ref("");
-
-// The supervisors the room may still name, each by its label with its name under it, then the ones whose bots are in
-// the room and not named, shown with their mark and never chosen: inviting the bot is what called them. None of the
-// candidates has its own account in the room, so each would answer in the owner's account, and stands disabled where
-// that account cannot answer.
-const addable = computed(() => [
-  ...(view.value?.candidates ?? []).map((one) => ({ label: one.label, value: one.name, description: one.name, disabled: view.value?.ownerVoice != null })),
-  ...(view.value?.standing ?? [])
-    .filter((one) => one.byAccount && !one.named)
-    .map((one) => ({ label: one.label, value: one.name, description: t("room.label.bot_in_room"), disabled: true }))
-]);
 
 // Why the owner's account cannot answer the room, by the chat service's name; empty where it can.
 const ownerVoiceText = computed(() => {

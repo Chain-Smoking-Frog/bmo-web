@@ -1,22 +1,24 @@
+import { memberMuteKey } from "#shared/member-mute";
 import { wording } from "#shared/wording";
 
 import { AccountRefusal, AccountServiceDown, senderLinks, shownName, userOf } from "./account-service";
-import { roomAccountGrants, roomAccounts } from "./console-rooms";
+import { roomAccounts, roomMute, roomMuteRoute } from "./console-rooms";
 import { fail } from "./fail";
+import { ownerSender } from "./owner";
 import { RECEIVER_CODES } from "./receiver";
 import { roomEntry } from "./room-entry";
 import { unitFetch } from "./units";
 
 import type { SignedIn } from "./accounts";
-import type { RoomChatMembers, RoomEntry, RoomGrants, RoomMember, RoomMembersView } from "#shared/types";
-import type { RoomGrantsRead } from "./console-rooms";
+import type { RoomChatMembers, RoomEntry, RoomMember, RoomMembersView } from "#shared/types";
+import type { RoomMuteRead } from "./console-rooms";
 
 // A room's members (docs/web.md, the room screen's members entry; docs/boundary.md, 「Calls the console makes」), by
 // either road: the receiver's list of them as the chat service carrying the room read it, with the account service's
 // word on which of their person numbers is a console user, and the accounts let into the room in the console. The
 // receiver's published document carries neither route, so each call is made on the receiver's address as every unit
-// call is, and its answer is read field by field. Beside them stand the rights each account holds in the room, which
-// only a reader who may change them is told.
+// call is, and its answer is read field by field. Beside them stands the do-not-wake mute of each member who has a
+// number of their own in the room, which only a reader who may change it is told.
 
 // The receiver's refusal of the members read that is a failure, with the pack's key for the sentence a person reads;
 // every other code is said as every receiver route says it.
@@ -31,8 +33,8 @@ const NO_CHAT_MEMBERS: Readonly<Record<string, Exclude<RoomChatMembers, "listed"
   "members-unlisted": "unlisted"
 };
 
-// A member as the two roads give them, before what they may do in the room is read beside them.
-type ListedMember = Omit<RoomMember, "grants">;
+// A member as the two roads give them, before their mute is read beside them.
+type ListedMember = Omit<RoomMember, "muted">;
 type ReadMember = Omit<ListedMember, "account" | "inConsole">;
 
 /** What a room's chat service gave of its members: its list, and whether it gave one. */
@@ -151,63 +153,95 @@ export async function roomMembers(roomId: number): Promise<{ members: ListedMemb
   };
 }
 
-// What a reader may change of the room's people, and what each account among them is allowed to do there.
-interface MemberRights {
-  mayGrant: boolean;
-  byAccount: Map<string, RoomGrants>;
+// What a reader may change of the room's people, and which of them stand muted there, by the route the receiver
+// keeps each one's mute under.
+interface MemberMutes {
+  mayMute: boolean;
+  byRoute: Map<string, boolean>;
 }
 
-function noRights(): MemberRights {
-  return { mayGrant: false, byAccount: new Map() };
+function noMutes(): MemberMutes {
+  return { mayMute: false, byRoute: new Map() };
 }
 
-// One member's rights as the receiver answers them, or none where it could not be asked: a route it does not serve
-// yet, a row it does not hold, a receiver that does not answer. Nothing is then said of a member's rights and no
-// control stands for them (docs/boundary.md, 「Gaps the console meets」), the same rule every permission check of the
-// room's people follows: a check that cannot be made offers nothing.
-function readRights(room: number, account: string, by: string): Promise<RoomGrantsRead | null> {
-  return roomAccountGrants(room, account, by).catch(() => null);
+// Where one member's mute stands, as the road names it: the family the receiver keeps it under and the number it
+// keys it by there (`#shared/member-mute`), or none where the member has no number of their own to mute.
+function muteKey(member: ListedMember): string | null {
+  const key = memberMuteKey(member);
+
+  return key === null ? null : `${key.family}/${key.key}`;
 }
 
-/** What the reader may hand a member, and what each account among the room's people already holds. The receiver keeps
- * these beside the membership and says of its own accord whether the asking login writes them (docs/web.md, the room
- * screen's members entry), so it is asked only where the room's people are this login's to change in the console at
- * all and it stands as an account. One member's read carries the answer for every member, so the rest are asked only
- * where the first says the login writes here. */
-async function memberRights(signed: SignedIn, roomId: number, members: readonly ListedMember[], entry: RoomEntry): Promise<MemberRights> {
-  const accounts = [...new Set(members.flatMap((member) => member.account ?? []))];
+// The numbers the owner stands under in a room: his sender on the record road, whose words every room hears, and the
+// account linked to it where one stands. The receiver mutes him nowhere, so a mute read of either would say no more
+// than that, and a row that can only be refused is never offered (docs/web.md, the room screen's members entry).
+async function ownerMuteKeys(): Promise<Set<string>> {
+  const sender = await ownerSender();
 
-  // Where the check of the room's people offers this login nothing, they are not its to change in the console at all:
-  // a private room, a sealed one, a login standing before the account model or writing nowhere here, one whose company
-  // is not the room's. A member's rights are no business of such a reader, and the receiver is not asked.
-  if (signed.id === null || accounts.length === 0 || !(entry.letIn || entry.takeOut)) return noRights();
+  if (sender === null) return new Set();
+
+  const keys = new Set<string>([`members/${sender}`]);
+  const [linked] = await senderLinks([sender]).catch(() => []);
+
+  if (linked !== undefined) keys.add(`accounts/${linked.user}`);
+
+  return keys;
+}
+
+// One member's mute as the receiver answers it, or none where it could not be read: a route it does not serve
+// yet, a receiver that does not answer. Nothing is then said of that member and no control stands for them
+// (docs/boundary.md, 「Gaps the console meets」), the same rule every check of the room's people follows: a check
+// that cannot be made offers nothing.
+function askMute(at: string, by: string): Promise<RoomMuteRead | null> {
+  return roomMute(at, by).catch(() => null);
+}
+
+/** What the reader may set of the room's people, and whose words already stand held back from waking there. The
+ * mute is the receiver's own setting and the receiver says of its own accord whether the asking login writes it
+ * (docs/web.md, the room screen's members entry), so the console asks wherever a room stands open to a login that
+ * has an account of its own — a private room, a sealed one and a login standing before the account model are asked
+ * nothing. One member's read carries the answer for every member, since it turns on the asking account and not on
+ * the member, so the rest are asked only where the first says the login writes here. */
+async function memberMutes(signed: SignedIn, roomId: number, members: readonly ListedMember[], entry: RoomEntry): Promise<MemberMutes> {
+  const keyed = [...new Set(members.flatMap((member) => (muteKey(member) === null ? [] : [member])))];
+
+  if (signed.id === null || keyed.length === 0 || !entry.leaves) return noMutes();
+
+  const owner = await ownerMuteKeys();
+  const routes = [...new Set(keyed.filter((member) => !owner.has(muteKey(member)!)).flatMap((member) => roomMuteRoute(roomId, member) ?? []))];
+
+  if (routes.length === 0) return noMutes();
 
   const by = String(signed.id);
-  const first = await readRights(roomId, accounts[0]!, by);
+  const first = await askMute(routes[0]!, by);
 
-  if (first === null || !first.mayWrite) return noRights();
+  if (first === null || !first.mayWrite) return noMutes();
 
-  const held = new Map<string, RoomGrants>([[accounts[0]!, { letIn: first.letIn, takeOut: first.takeOut }]]);
-  const rest = await Promise.all(accounts.slice(1).map((account) => readRights(roomId, account, by)));
+  const held = new Map<string, boolean>([[routes[0]!, first.muted]]);
+  const rest = await Promise.all(routes.slice(1).map((at) => askMute(at, by)));
 
   for (const [place, one] of rest.entries()) {
-    if (one !== null) held.set(accounts[place + 1]!, { letIn: one.letIn, takeOut: one.takeOut });
+    if (one !== null) held.set(routes[place + 1]!, one.muted);
   }
 
-  return { mayGrant: true, byAccount: held };
+  return { mayMute: true, byRoute: held };
 }
 
-/** A room's members with what its chat service gave of them, what the reader may do to its people, and the rights each
- * account among them holds where the reader may change them. */
+/** A room's members with what its chat service gave of them, what the reader may do to its people, and whose words
+ * stand held back from waking a supervisor there where the reader may change it. */
 export async function roomMembersView(signed: SignedIn, roomId: number): Promise<RoomMembersView> {
   const listed = roomMembers(roomId);
   const [{ members, chatMembers }, entry] = await Promise.all([listed, roomEntry(signed, roomId, listed)]);
-  const rights = await memberRights(signed, roomId, members, entry);
+  const mutes = await memberMutes(signed, roomId, members, entry);
 
   return {
-    members: members.map((member) => ({ ...member, grants: member.account === null ? null : (rights.byAccount.get(member.account) ?? null) })),
+    members: members.map((member) => {
+      const at = roomMuteRoute(roomId, member);
+
+      return { ...member, muted: at === null ? null : (mutes.byRoute.get(at) ?? null) };
+    }),
     chatMembers,
     entry,
-    mayGrant: rights.mayGrant
+    mayMute: mutes.mayMute
   };
 }

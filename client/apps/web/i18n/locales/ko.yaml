@@ -691,7 +691,6 @@ room:
     answers_none: 답할 수 없음
     bot_in_room: "이 방에 봇이 있음 · 봇으로 답함"
     answers_as_itself: 자기 이름으로 답함
-    supervisor_add: 감독관 추가
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"
     presence_online: 온라인
@@ -2354,11 +2353,9 @@ members:
     person: 사람
     unit: 조직
     unit_people: "구성원 {count}명"
-    choice: 사람·조직
-    find: 이름이나 조직으로 찾기
-    rights: 권한
-    right_let_in: 대화상대 추가
-    right_take_out: 내보내기
+    choice: 대화상대
+    find: 이름·조직·감독관으로 찾기
+    no_wake: 이 사람 말로는 깨우지 않기
   status:
     loading: 대화상대 불러오는 중…
   action:
@@ -2374,12 +2371,11 @@ members:
     entry_failed: 대화상대를 바꾸지 못했습니다.
     entry_forbidden: 이 방에 대화상대를 추가하거나 내보낼 권한이 없습니다.
     entry_unknown: 그 사람을 찾을 수 없습니다.
-    grant_failed: 권한을 부여하지 못했습니다.
-    grant_revoke_failed: 권한을 해제하지 못했습니다.
-    grant_forbidden: 이 방에서 대화상대에게 권한을 부여하거나 해제할 권한이 없습니다.
+    mute_failed: 깨우지 않기 설정을 바꾸지 못했습니다.
+    mute_forbidden: 이 방에서 깨우지 않기 설정을 바꿀 권한이 없습니다.
+    mute_owner: 플랫폼 관리자에게는 깨우지 않기 설정을 할 수 없습니다.
   aria:
-    right_let_in: "{name} 대화상대 추가 권한"
-    right_take_out: "{name} 내보내기 권한"
+    no_wake: "{name} 말로는 깨우지 않기"
 room_info:
   title:
     sheet: 방 정보

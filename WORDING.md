@@ -551,7 +551,7 @@
   타이핑 중, 작성 중, 쓰는 중, and never a count of people in place of their names.
 - letting an account into a room → 대화상대 추가: 대화상대 추가, 추가했습니다, 추가하지 못했습니다; two people at once →
   `{first}님, {second}님을 대화상대로 추가했습니다`, more at once → `{name}님 외 {n}명을 대화상대로 추가했습니다`, an organisation's people → `{unit}을(를) 대화상대로 추가했습니다`, the particle the name's last sound takes; the
-  picker's field that finds both → 사람·조직, 이름이나 조직으로 찾기. Never 초대, which is the link that makes an account,
+  picker's field that finds them, organisations and supervisors among them → 대화상대, 이름·조직·감독관으로 찾기. Never 초대, which is the link that makes an account,
   nor 들이기, 입장, and never 일괄 추가 or 단체 초대 for letting several in.
 - a person coming into a room by themselves, as a chat service tells it → 들어오기: `{names}이 들어왔습니다`, every
   person named as `{name}님` and the names joined by a comma, `{first}님, {second}님이 들어왔습니다`; people another
@@ -559,9 +559,10 @@
   가입, and never a count of people in place of their names.
 - taking a member out of a room → 내보내기: 내보내기, 내보냈습니다, 내보내지 못했습니다; a member taking themselves
   out → 나가기: 나가기, 나갔습니다, 나가지 못했습니다. Never 강퇴, 추방, 퇴장.
-- what a member may do to a room's people besides being one → 대화상대 권한: the group's word 권한, each right named by
-  the act it is (대화상대 추가, 내보내기), the acts 권한 부여 and 권한 해제, each in every inflection (부여했습니다,
-  해제하지 못했습니다). Never 허가, 접근 권한, 위임, and never a name for a right beyond the act it is.
+- a member's words held back from waking a supervisor in the room → 이 사람 말로는 깨우지 않기: the switch wears
+  이 사람 말로는 깨우지 않기 and is named for the member `{name} 말로는 깨우지 않기`; the act is 깨우다 and its
+  denial 깨우지 않기, and the setting is 깨우지 않기 설정 (바꾸지 못했습니다 in every inflection). Never 음소거, which
+  is the volume word, nor 무시, 차단, 잠금, and never 권한, which named the rights this switch replaced.
 - the sidebar's one entry that brings a room in, however the reader may → 새 채팅. Its menu names each way by what it
   brings: a room added from a chat service → 채팅 서비스 방 추가, its dialog 방 추가; a group room opened in the console →
   콘솔 방 만들기. Never 새 방, 대화 시작, 방 가져오기.

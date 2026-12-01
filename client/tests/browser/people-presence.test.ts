@@ -109,7 +109,7 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
   }, BROWSER_HOOK_MS);
 
   test("a person's page carries the presence of the reader's company's person alone", async () => {
-    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayGrant: false });
+    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false });
 
     try {
       const page = await opened.newPage();
@@ -136,8 +136,8 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
   }, BROWSER_HOOK_MS);
 
   test("the members sheet draws the dot and the words on the reader's company's person alone", async () => {
-    const member = (who: Who) => ({ person: null, name: NAMES[who], status: null, account: ids[who], inConsole: true, grants: null });
-    const opened = await context({ members: [member("here"), member("hidden"), member("other")], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayGrant: false });
+    const member = (who: Who) => ({ person: null, name: NAMES[who], status: null, account: ids[who], inConsole: true, muted: null });
+    const opened = await context({ members: [member("here"), member("hidden"), member("other")], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false });
 
     try {
       const page = await opened.newPage();
@@ -158,7 +158,7 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
   }, BROWSER_HOOK_MS);
 
   test("the let-in picker draws the dot and the words on the reader's company's person alone", async () => {
-    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: true, takeOut: false, messenger: false, leaves: true }, mayGrant: false });
+    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: true, takeOut: false, messenger: false, leaves: true }, mayMute: false });
 
     try {
       const page = await opened.newPage();
@@ -166,9 +166,12 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
 
       await sheet(page);
       await page.locator("[data-room-let-in]").click();
-      // The field is typed in once the dialog stands, as its opening moves the focus into it.
-      await page.getByRole("dialog", { name: wording("members.title.let_in") }).waitFor({ timeout: 10_000 });
-      await page.getByLabel(wording("members.label.choice")).first().click();
+      // The field is typed in once the dialog stands, as its opening moves the focus into it. The field's word is a
+      // part of the add's, so the dialog holds the search.
+      const dialog = page.getByRole("dialog", { name: wording("members.title.let_in") });
+
+      await dialog.waitFor({ timeout: 10_000 });
+      await dialog.getByLabel(wording("members.label.choice"), { exact: true }).first().click();
       await page.keyboard.type("presence-");
       await option("hidden").waitFor({ timeout: 30_000 });
       await option("here").filter({ hasText: wording("room.label.presence_online") }).waitFor({ timeout: 30_000 });

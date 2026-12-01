@@ -684,7 +684,6 @@ room:
     answers_none: Can't answer
     bot_in_room: "Its bot is in this room · Answers as its bot"
     answers_as_itself: Answers as itself
-    supervisor_add: Add a supervisor
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"
     presence_online: Online
@@ -2333,11 +2332,9 @@ members:
     person: Person
     unit: Organization
     unit_people: "{count} members"
-    choice: "People & organizations"
-    find: Search by name or organization
-    rights: Permissions
-    right_let_in: Add members
-    right_take_out: Remove
+    choice: Members
+    find: Search by name, organization or supervisor
+    no_wake: Don't wake on this member's words
   status:
     loading: Loading members…
   action:
@@ -2353,12 +2350,11 @@ members:
     entry_failed: "Couldn't change members."
     entry_forbidden: "You don't have permission to add or remove members in this room."
     entry_unknown: "That person couldn't be found."
-    grant_failed: "Couldn't grant the permission."
-    grant_revoke_failed: "Couldn't revoke the permission."
-    grant_forbidden: "You don't have permission to grant or revoke member permissions in this room."
+    mute_failed: "Couldn't change the don't-wake setting."
+    mute_forbidden: "You don't have permission to change the don't-wake setting in this room."
+    mute_owner: "The don't-wake setting can't be made for the platform administrator."
   aria:
-    right_let_in: "Permission to add members for {name}"
-    right_take_out: "Permission to remove members for {name}"
+    no_wake: "Don't wake on {name}'s words"
 room_info:
   title:
     sheet: Room info

@@ -6565,8 +6565,9 @@ Four bounds keep it from growing forever.
   - **Where the owner's account cannot answer the room,** the receiver's `ownerVoice` says why (its `docs/api.md`,
     「Rooms」): the chat service's mode for the owner's account does not stand, or the room is read in the owner's
     account alone. A named row that would answer there in the owner's account then says it cannot answer and why,
-    instead of 내 계정으로 답함, and the select below offers no supervisor whose own account is not in the room: each
-    stands in it disabled, the same reason under the select. Nothing is refused for it; the reason is shown.
+    instead of 내 계정으로 답함, and 대화상대 추가 offers no supervisor whose own account is not in the room: every
+    candidate stands in the dialog's select disabled, the same reason under it. Nothing is refused for it; the reason
+    is shown.
   - **Each row carries its switch,** on while the supervisor answers there, and turning it off has it answer
     nothing in the room while it stays, its account a member still (the receiver's
     `PUT /rooms/{roomId}/supervisors/{supervisorName}/answering`); the switch waits while it is written and stands
@@ -6575,9 +6576,9 @@ Four bounds keep it from growing forever.
     `PUT /rooms/{roomId}/supervisors`). A supervisor whose own account is in the room has none, named or not: inviting
     its bot is what called it, so it is held by the bot rather than by the room's names, and a short line under its
     row says that to stop it the bot is taken out of the room on the messenger.
-  - **감독관 추가 under the rows names one more,** a select of the supervisors the agency registers less the ones
-    standing in the room, any of them, each by its label with its name under it; choosing one writes the room's names
-    with it. A supervisor whose bot is in the room and that the room does not name stands in it too but cannot be
+  - **No supervisor is added here.** The section shows who stands in the room, what account each answers in, and
+    its switch, and takes a named one out; one more is called in on 대화상대 추가 (「방 만들기와 대화상대 추가」), where a
+    supervisor whose bot is in the room and that the room does not name stands in the choice too but cannot be
     chosen, marked 이 방에 봇이 있음 · 봇으로 답함.
     In a room a chat service carries, where the owner's account can invite a supervisor's own account, the
     supervisor answers through it once invited there; otherwise it answers in the owner's own account.
@@ -6607,23 +6608,28 @@ Four bounds keep it from growing forever.
   (「Person's page」) for a reader who may read the account section; for anyone else it carries the mark alone.
 - **A member the platform does not know stands as a member alone:** their face, name and status line, with no
   mark and nothing guessed from their name or anything else.
-- **A member's rights in the room stand under their row**, on the member's own column: what they may do to the room's
-  people besides being one, each right wearing its own act's word beside its switch and the pair under the word 권한.
-  The receiver keeps these beside the membership and says of its own accord whose standing in the room writes them —
-  the administrator, the room's leader or a head of the leader's unit, and nobody else (`docs/boundary.md`, 「Calls
-  the console makes」). The console asks one member's read before the rest, since that read carries the answer for
-  every member, and asks nowhere the room's people are not its to change in the console. A reader told it writes
-  nothing here sees the list without the controls, never a control that refuses, and a member the console does not
-  know as an account carries none, nor does the reader's own row, nor any row of a room a messenger carries, whose
-  people the messenger keeps. Every switch is named for the member whose right it stands.
-- **A right is given or taken back as it is pressed, and the switch stands as the answer says.** Giving one is a
-  change to that member's rights route and taking one back its removal, each naming the right and made as the signed-in
-  account; the receiver keeps it beside the membership and answers the member's rights as they now stand, and a
-  refusal puts the switch back and is said in the tab's band by the pack's sentence for its code. What the member may
-  then do is the receiver's and the account service's word, not the screen's: membership stays the call right, and
-  every member who writes in the room lets people in as before, so what is granted is added to what the entry check
-  answers for that person and takes nothing away. Where a member's rights cannot be read at all — no route for them
-  yet, no row, or no answer — no rights and no controls stand anywhere, and the list itself stands as it would.
+- **A do-not-wake switch stands under each member's row**, on the member's own column, wearing the words 이 사람
+  말로는 깨우지 않기. It is the receiver's mute of that member in that room: while it stands, the receiver wakes no
+  supervisor on the member's words there, though the words are still kept and read (the receiver's `docs/rooms.md`,
+  「Mute」). It is the receiver's own setting, no chat service's, so it stands in every room the tab reads — one a
+  messenger carries and one the console made alike; what the messenger still keeps is its people, not this switch.
+  The receiver says of its own accord whose standing in the room writes it — the administrator, the room's leader or
+  a head of the leader's unit, and nobody else (`docs/boundary.md`, 「Gaps the console meets」). The console asks one
+  member's read before the rest, since that read carries the answer for every member, and asks nowhere a room is
+  private or sealed. A reader told it writes nothing here sees the list without the controls, never a control that
+  refuses, and the reader's own row carries none. The owner's row carries none either: the receiver mutes him
+  nowhere, so the console asks no mute for the number the receiver names as his. A row stands with the switch only
+  where its member has a number of their own for the receiver to mute: a chat service's member by the person number
+  the room's lines carry them under,
+  a console member by the number the receiver files that account's words under, which the receiver makes where it is
+  missing. Where no mute read can be made at all — no route for it yet, or no answer — no switch stands anywhere, and
+  the list itself stands as it would. Every switch is named for the member whose word it stills.
+- **The switch is set as it is pressed, and stands as the answer says.** Muting a member puts that member's mute
+  route and unmuting takes it back, each made as the signed-in account; the receiver answers the member's mute as it
+  now stands, and a refusal puts the switch back and is said in the tab's band by the pack's sentence for its code.
+  What the mute holds back is the receiver's word, not the screen's: the member stays a member, keeps the call right
+  and everything the entry check answers for them, and only the waking of a supervisor on their words in that room
+  goes. The owner is muted nowhere, and a writing aimed at him is refused.
 - **A refusal stands in the tab's error band,** with the refresh that reads again, and the room stands as it
   was. The receiver's `members-unheld`, a chat service that could not read the room's members, is said by the pack's
   own sentence, 채팅 서비스에서 이 방의 대화상대를 읽지 못했습니다; every other code by the sentence every receiver
@@ -6646,25 +6652,33 @@ Four bounds keep it from growing forever.
   leader's unit and its leader is the opener (`docs/accounts.md`, 「A room's callers」). A reader with no BMO of their
   own is told so and nothing is made; the console goes to the room once it stands.
 - **People are let in only in a room the console made.** A room a messenger carries — any chat service on its list
-  beside the record — takes its people from that messenger: its 대화상대 tab and its menu offer no 대화상대 추가, the tab
-  says in its place 대화상대는 메신저에서 직접 추가합니다, and the console's server refuses a letting in there however it is
+  beside the record — takes its people from that messenger: its dialog shows no people to choose and says in their
+  place 대화상대는 메신저에서 직접 추가합니다, and the console's server refuses a letting in there however it is
   asked. A room whose list of chat services cannot be read offers no letting in either.
-- **대화상대 추가 lets people in, several at once.** Every reader who may write in the room may let people in: each
+- **대화상대 추가 lets people in and calls supervisors in, several at once.** The dialog is open to a reader where it
+  holds something for him to add: people, where every reader who may write in the room may let them in — each
   member, the administrator among them, whose rooms section writes, in any room the console made but a private room
-  or a sealed one, as the account service answers it (`POST /checks/entry`, letting in; `docs/accounts.md`, 「A room's callers」).
-  The 대화상대 tab carries it for such a reader, and so does the room's menu, so it is found from the room's own
-  screen: the menu's entry opens 방 정보 on its 대화상대 tab with the dialog standing over it, the room's people
-  behind it. Which of the two the reader may do, letting in and taking out, the console's server reads as the room's
-  screen opens and as the tab reads its members. The dialog holds one select of several values, the console's one
-  select, and 추가. Its people road is the account service's own word for the people this reader may let into this
-  room (`docs/accounts.md`, 「A room's callers」), not the reader's directory at large: opened, the list stands those
+  or a sealed one, as the account service answers it (`POST /checks/entry`, letting in; `docs/accounts.md`, 「A room's callers」);
+  and supervisors, for the administrator in a room he may change, in a room a messenger carries as in one the console
+  made, since calling a supervisor in is the receiver's own writing and no messenger's. The 대화상대 tab carries it for
+  such a reader, and so does the room's menu, so it is found from the room's own screen: the menu's entry opens 방
+  정보 on its 대화상대 tab with the dialog standing over it, the room's people behind it. Which of the two the reader
+  may do, letting in and taking out, the console's server reads as the room's screen opens and as the tab reads its
+  members. The dialog holds one select of several values, the console's one select, and 추가. Its people road is
+  the account service's own word for the people this reader may let into this room, not the reader's directory at
+  large (`docs/accounts.md`, 「A room's callers」): opened, the list stands those
   people whole, the room's members left out, so an empty list means the reader may let nobody in and never that a
   narrower set was searched; typing narrows those people by the words and finds beside them the organisations of
-  the reader's company.
-  - What the search found stands in two groups under their headings, 사람 and then 조직, an organisation with the
+  the reader's company and the supervisors the room may still call in, every group matched on the words its rows
+  show.
+  - What the search found stands in groups under their headings — 사람, then 조직, then, for the administrator who
+    sees supervisors in the dialog, 감독관 — an organisation with the
     names of the organisations above it and 구성원 and its count. Each pressed joins the choice, which stands in the
     field as a chip each, an organisation's wearing its mark; pressing a chosen one again lets it go. A person
-    already a member is not offered.
+    already a member is not offered. The supervisors offered are the ones the agency registers less the ones
+    standing in the room, each by its label with its name under it, as the receiver's answerers say who stands
+    (「대화상대」). Where a messenger carries the room the dialog holds no people and no organisations at all: the
+    people guide line stands in their place, and the choice is supervisors alone.
   - The words searched for are marked where a row shows them, as every list's search marks them (「List search」), and a
     row found by what it does not show — a person's title, rank, position, duty or contact, an organisation's short
     name — names that field at the end of the line under it, the match marked.
@@ -6679,6 +6693,11 @@ Four bounds keep it from growing forever.
     and the people chosen beside them who are not among its people (`POST /rooms/{roomId}/accounts`). The receiver
     writes one line for each call into the room: who let the organisation in, or who let whom in, the first person
     named and the rest counted. An organisation or a choice of people with nobody new in it is not told at all.
+  - The supervisors chosen go last, once the people are in: the room's names are written whole with them added, as
+    the administrator's account writes them wherever a supervisor is called in (`PUT /rooms/{roomId}/supervisors`;
+    「대화상대」), and a room's names left as they stand write nothing. A refusal of the people stops the whole add
+    before any name is written; a refusal of the names is said in the dialog with the people already let in. Neither
+    writes any room line for a supervisor — a named supervisor is no person let in.
   - Closing the dialog while it holds a choice asks first whether to throw it away, as every form's dialog does;
     one holding nothing closes at once.
   - Membership is each person's call right from then on, with nothing else written (the account service's

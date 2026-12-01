@@ -1160,9 +1160,10 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
     // The reader's own BMO beside the room, a private conversation over it, where the console's server says this room
     // carries it (docs/web.md, the room screen's overlay).
     ...(overlayStands.value ? [{ label: t("room.action.overlay"), icon: "i-material-symbols-chat-bubble-outline", onSelect: () => { overlayOpen.value = true; } }] : []),
-    // Letting people in, for a reader who may, over the room's people (docs/web.md, the room screen's section on opening
-    // a room and letting people in).
-    ...(writable.value && entry.value.letIn ? [{ label: t("members.action.let_in"), icon: "i-material-symbols-person-add-outline", onSelect: openLetIn }] : []),
+    // Adding to the room's people, for a reader the dialog would hold something for: people where the room's check
+    // lets them in, supervisors where the administrator may change the room, which stands also where a messenger
+    // carries it (docs/web.md, the room screen's section on opening a room and letting people in).
+    ...(writable.value && (entry.value.letIn || (entry.value.messenger && manages.value)) ? [{ label: t("members.action.let_in"), icon: "i-material-symbols-person-add-outline", onSelect: openLetIn }] : []),
     { label: t("room.action.choose_messages"), icon: "i-material-symbols-checklist", onSelect: startSelecting },
     { label: t("room.action.copy_all"), icon: "i-material-symbols-content-copy-outline", onSelect: () => void copyAll() },
     // The pinned order is one list for every reader, so only the administrator sets it (docs/web.md, the room

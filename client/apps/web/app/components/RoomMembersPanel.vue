@@ -2,16 +2,18 @@
   <!-- A room's members, the room information's members tab (docs/web.md, the room screen's members entry), by either road: each with their face, their name
        and the status line their chat service read, and the mark of a console user, pressed through to that person's
        page, on a member the account service knows as an account. A member it does not know stands as a member alone.
-       A reader who may let people in adds them, the room's menu opening the same dialog over this tab, and a member let
-       in in the console leaves, or is taken out by a reader who may take members out, from their row (the room
-       screen's section on opening a room and letting people in). Under a member the console knows as an account stands
-       what that member may do to the room's people besides being one, which a reader the receiver would take such a
-       writing from sets there, and nobody else sees. -->
+       A reader who may let people in, or call supervisors in where a messenger carries the room, opens the dialog over
+       this tab, the room's menu opening the same one, and a member let in in the console leaves, or is taken out by a
+       reader who may take members out, from their row (the room screen's section on opening a room and letting people
+       in). Under each member who has a number of their own in the room stands the do-not-wake switch the receiver
+       keeps, which a reader the receiver would take such a writing from sets there, and nobody else sees — in a
+       messenger's room as in one the console made, since it is the receiver's own setting. -->
   <div class="flex min-w-0 flex-col">
-    <RoomSupervisorsSection v-if="props.manages" :chat-id="props.chatId" />
-    <!-- A room a messenger carries takes its people from the messenger, which this line says in place of the add. -->
+    <RoomSupervisorsSection v-if="props.manages" :key="supervisorStamp" :chat-id="props.chatId" />
+    <!-- A room a messenger carries takes its people from the messenger, which this line says beside the add, which
+         there stands only to call supervisors in. -->
     <p v-if="loaded && entry.messenger" class="mb-2 text-sm text-muted" data-room-messenger-members>{{ $t("members.label.messenger_room") }}</p>
-    <div v-else-if="loaded && entry.letIn" class="mb-2 flex justify-end">
+    <div v-if="loaded && addsSomething" class="mb-2 flex justify-end">
       <UButton size="sm" icon="i-material-symbols-person-add-outline" :label="$t('members.action.let_in')" data-room-let-in @click="letInOpen = true" />
     </div>
 
@@ -73,40 +75,47 @@
             @click="void takeOut(member.account)"
           />
         </div>
-        <!-- What this member may do to the room's people beyond what being a member gives them, which a reader who
-             may hand it out sets here: each right's own word beside its switch, the change going as it is made and
-             standing as the receiver keeps it. The line stands under the member it names, on the member's own
-             column, and only where the receiver would take this reader's writing of it. -->
+        <!-- Whether this member's words may wake a supervisor in the room: the receiver's mute, stood here in a
+             messenger's room as in one the console made, the change going as it is made and standing as the receiver
+             keeps it. The line stands under the member it names, on the member's own column, where the member has a
+             number of their own to mute, the reader's own row never carries one, and only the receiver would take
+             this reader's writing of it. -->
         <div
-          v-if="mayGrant && member.grants !== null && member.account !== mine && !entry.messenger"
-          class="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2 pl-13"
-          role="group"
-          :aria-label="$t('members.label.rights')"
-          data-member-rights
+          v-if="mayMute && member.muted !== null && !(member.account !== null && member.account === mine)"
+          class="flex items-center gap-2 pb-2 pl-13"
+          data-member-no-wake
         >
-          <span class="text-sm text-muted">{{ $t("members.label.rights") }}</span>
-          <span v-for="offered in RIGHTS" :key="offered.right" class="flex items-center gap-2" :data-member-right="offered.right">
-            <span class="text-sm text-toned">{{ $t(offered.label) }}</span>
-            <USwitch
-              :model-value="member.grants?.[offered.key] === true"
-              :aria-label="$t(offered.aria, { name: member.name })"
-              :loading="granting === `${member.account}:${offered.key}`"
-              :disabled="granting !== ''"
-              @update:model-value="(on: boolean) => void setRight(member, offered, on)"
-            />
-          </span>
+          <span class="text-sm text-toned">{{ $t("members.label.no_wake") }}</span>
+          <USwitch
+            :model-value="member.muted === true"
+            :aria-label="$t('members.aria.no_wake', { name: member.name })"
+            :loading="muting === mutePath(member)"
+            :disabled="muting !== ''"
+            data-member-mute
+            @update:model-value="(on: boolean) => void setMute(member, on)"
+          />
         </div>
       </li>
     </ul>
     <p v-if="actFailure !== ''" role="alert" class="mt-2 text-sm text-error">{{ actFailure }}</p>
     <!-- The dialog floats over the screen wherever it is written; it stands inside the tab so the tab is one element,
          which the room information shows and hides whole. -->
-    <RoomLetInDialog v-model:open="letInOpen" :chat-id="props.chatId" :title="props.title" :members="memberAccounts" @added="void read()" />
+    <RoomLetInDialog
+      v-model:open="letInOpen"
+      :chat-id="props.chatId"
+      :title="props.title"
+      :members="memberAccounts"
+      :messenger="entry.messenger"
+      :can-call-in="props.manages === true"
+      @added="void onAdded($event)"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+
+import { memberMuteKey } from "#shared/member-mute";
 
 import { useReadFailure } from "~/domain/events";
 import { useSignedUser } from "~/domain/access";
@@ -117,15 +126,7 @@ import { mayRead } from "#shared/sections";
 
 import type { AvatarIndex } from "~/domain/avatars";
 import type { MemberPresence } from "~/domain/presence";
-import type { RoomChatMembers, RoomEntry, RoomGrants, RoomMember, RoomMembersView, RoomRight } from "#shared/types";
-
-// One right of a member, with its words on the row and the key the receiver keeps it under.
-interface OfferedRight {
-  right: RoomRight;
-  key: keyof RoomGrants;
-  label: string;
-  aria: string;
-}
+import type { RoomChatMembers, RoomEntry, RoomMember, RoomMembersView } from "#shared/types";
 
 interface Props {
   chatId: number;
@@ -155,17 +156,26 @@ const mayOpenPeople = computed<boolean>(() => props.administrator || mayRead(acc
 
 const members = ref<RoomMember[]>([]);
 const entry = ref<RoomEntry>({ letIn: false, takeOut: false, messenger: false, leaves: false });
-// Whether this reader may hand a member the rights of letting people in and taking members out, as the receiver says
-// it beside the rights themselves.
-const mayGrant = ref(false);
+// Whether this reader may set members' do-not-wake mutes in the room, as the receiver says it beside the mutes
+// themselves.
+const mayMute = ref(false);
 const chatMembers = ref<RoomChatMembers>("listed");
 
-// The two rights of the room's people a manager may hand out, each with the words it wears on the row and the key the
-// routes name it by.
-const RIGHTS: readonly OfferedRight[] = [
-  { right: "let-in", key: "letIn", label: "members.label.right_let_in", aria: "members.aria.right_let_in" },
-  { right: "take-out", key: "takeOut", label: "members.label.right_take_out", aria: "members.aria.right_take_out" }
-];
+// The add stands where the dialog would hold something for this reader: people where the room's check lets them in,
+// supervisors where the reader is the administrator in a room he may change, which stands also in a messenger's
+// room, whose people the messenger keeps and whose supervisors the receiver lets in.
+const addsSomething = computed<boolean>(() => loaded.value && (entry.value.letIn || (entry.value.messenger && props.manages === true)));
+
+// The supervisors section, mounted again whenever the add has written its names, so it stands as the receiver
+// holds the room now.
+const supervisorStamp = ref(0);
+
+// Something the add wrote: the people always, and the supervisors section too where their names went.
+function onAdded(changedSupervisors: boolean): void {
+  if (changedSupervisors) supervisorStamp.value++;
+
+  void read();
+}
 
 // Why a room with no members has none of its chat service's, where its chat service gave none.
 const noneReason = computed<string | null>(() => {
@@ -178,11 +188,11 @@ const noneReason = computed<string | null>(() => {
       return null;
   }
 });
-// The dialog that lets people in, which the room's menu opens too.
+// The dialog that lets people in and calls supervisors in, which the room's menu opens too.
 const letInOpen = defineModel<boolean>("letIn", { default: false });
 const busy = ref<string | null>(null);
-// The right change under way, by its member and right, so no second one is written beside it.
-const granting = ref("");
+// The mute change under way, by the member whose row carries it, so no second one is written beside it.
+const muting = ref("");
 const actFailure = ref("");
 const signedUser = useSignedUser();
 const mine = computed<string | null>(() => (signedUser.value === null ? null : String(signedUser.value)));
@@ -215,7 +225,7 @@ async function read(): Promise<void> {
     if (mine !== generation) return;
     members.value = answer.members;
     entry.value = answer.entry;
-    mayGrant.value = answer.mayGrant;
+    mayMute.value = answer.mayMute;
     chatMembers.value = answer.chatMembers;
     loaded.value = true;
   } catch (error) {
@@ -247,39 +257,40 @@ async function takeOut(account: string): Promise<void> {
   }
 }
 
-// One member's right in the room given or taken back. The switch stands as it was pressed while the write runs and as
+// Where a member's do-not-wake mute stands on this console's road, none where the member has no number of their own
+// to mute — the same pair of roads the server reads the mute under (`#shared/member-mute`).
+function mutePath(member: RoomMember): string {
+  const key = memberMuteKey(member);
+
+  return key === null ? "" : `/api/rooms/${props.chatId}/${key.family}/${key.key}/mutes`;
+}
+
+// One member muted or let speak again in the room. The switch stands as it was pressed while the write runs and as
 // the receiver answers it once the write is through; a refusal puts it back and is said under the list, which stands
 // as it was.
-async function setRight(member: RoomMember, offered: OfferedRight, on: boolean): Promise<void> {
-  const stood = member.grants;
+async function setMute(member: RoomMember, on: boolean): Promise<void> {
+  const at = mutePath(member);
+  const stood = member.muted;
 
-  if (member.account === null || stood === null || granting.value !== "") return;
+  if (at === "" || stood === null || muting.value !== "") return;
 
-  const account = member.account;
-  const at = `/api/rooms/${props.chatId}/accounts/${account}/grants`;
-
-  member.grants = heldAs(stood, offered.key, on);
-  granting.value = `${account}:${offered.key}`;
+  member.muted = on;
+  muting.value = at;
   actFailure.value = "";
 
   try {
     if (on) {
-      member.grants = await $fetch<RoomGrants>(at, { method: "PUT", body: { right: offered.right } });
+      member.muted = (await $fetch<{ muted: boolean }>(at, { method: "PUT" })).muted;
     } else {
-      await $fetch(at, { method: "DELETE", query: { right: offered.right } });
-      member.grants = heldAs(stood, offered.key, false);
+      await $fetch(at, { method: "DELETE" });
+      member.muted = false;
     }
   } catch (error) {
-    member.grants = stood;
-    actFailure.value = failureText(error, t(on ? "members.error.grant_failed" : "members.error.grant_revoke_failed"));
+    member.muted = stood;
+    actFailure.value = failureText(error, t("members.error.mute_failed"));
   } finally {
-    granting.value = "";
+    muting.value = "";
   }
-}
-
-// What a member holds with one right stood as given or taken back.
-function heldAs(held: RoomGrants, key: keyof RoomGrants, on: boolean): RoomGrants {
-  return key === "letIn" ? { ...held, letIn: on } : { ...held, takeOut: on };
 }
 
 const failure = useReadFailure({
