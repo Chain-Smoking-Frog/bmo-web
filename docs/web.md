@@ -248,9 +248,8 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
 ## Motion
 
 - **A fade is for a thing that comes and goes on its own over the screen** — the message pill's words,
-  a popover, a menu, a dialog and its shade, a tooltip — and for the first page read into an empty moving
-  list, and for nothing else. Any other item of a list never fades, and neither does the content of a page, a
-  panel or a tab as it is replaced.
+  a popover, a menu, a dialog and its shade, a tooltip — and for nothing else. An item of a list never fades,
+  and neither does the content of a page, a panel or a tab as it is replaced.
 - **One screen moves along one axis at a time.** A fade never runs on the same screen as a slide, a
   scroll or items changing places, and nothing slides sideways while something beside it moves up
   or down.
@@ -298,6 +297,13 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
     nothing where it lands, one that goes folds its height to nothing where it stood, and the
     items around it close up as it does — the list's own gap between items included, so nothing
     jumps at the end. What the item shows is laid out at its full size throughout and only clipped.
+  - A list read in is a list that stands, not items added to it. The first page read into a list that held
+    none and the next page an endless scroll or a load-more button puts at its end stand where they land from
+    their first frame, with no unfolding, no sliding and no fade, filling the place the skeleton held, so the
+    layout does not move as a list is read; this holds at every width, a phone's included. Items unfold and
+    fold only where a person or an event adds to or takes from the list while it is read: one put before or
+    between items already standing, and every item that comes in the same change as one that goes, as a
+    filter or a search changing what the list holds does.
   - Every item moves at once, at `unfold`, eased by `move`: no item waits for the one before it.
   - Items are keyed by their own lasting id, never by position.
   - The TODO panel's sections, the room lists on the home and room-list screens and the sidebar's
@@ -312,8 +318,7 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
     row as it is first drawn shows its lines at once.
   - A list whose every item is an arrival of its own — the lines a TODO row carries, a silent turn's line and the
     reason under it — fills by unfolding (`MovingList`'s `filling` set to `unfolds`): an item that comes unfolds
-    even where it lands at the list's end or into a list that stood empty, and never fades in as a page read in
-    does.
+    even where it lands at the list's end or into a list that stood empty, where a page read in would stand.
 - **The TODO panel's state tabs move the list as one panel sideways** (`TabSlide`). The list under
   the tabs is one panel keyed by its tab, and the new tab's panel comes in from the side its tab
   stands on in the tab order while the old one leaves to the other side, both together, at `unfold`
