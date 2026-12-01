@@ -8,14 +8,14 @@ rollback:
   not_answering: "배포 실패: {commit}로 올린 봇이 다시 띄운 뒤 {seconds}초 안에 응답하지 않았어요."
   died_after_start: "배포 실패: {commit}로 올린 봇이 응답한 뒤 {seconds}초를 버티지 못하고 멈췄어요."
   # {detail} is what the archive lacks, with a space before it, or nothing.
-  archive_short: "배포 실패: {commit}의 마이그레이션이 PostgreSQL 아카이브를 이 코드의 모양으로 맞추지 못했어요.{detail}"
+  archive_short: "배포 실패: {commit}의 마이그레이션이 PostgreSQL 데이터베이스를 이 코드의 모양으로 맞추지 못했어요.{detail}"
   # Before the deploy tree was flipped: nothing changed, so nothing is rolled back.
   untouched: "배포 트리를 넘기기 전이라 서비스도 배포 트리도 바뀐 것이 없어요. 봇은 이전 코드로 그대로 실행 중이에요."
   answers: "이전 배포 {to}로 되돌렸고, 봇은 다시 응답해요."
   silent: "이전 배포 {to}로 되돌렸지만 봇이 여전히 응답하지 않아요. 봇은 내려가 있어요."
   # Why nothing was rolled back, followed by the line after them.
   first: "이전에 올라간 커밋이 없어 되돌리지 못했어요."
-  before_start: "시작 전 명령이 아카이브를 새 코드에 맞춰 바꿔서 자동으로 되돌리지 않았어요. docs/deploy.md의 Restoring이 되돌리는 길이에요."
+  before_start: "시작 전 명령이 데이터베이스를 새 코드에 맞춰 바꿔서 자동으로 되돌리지 않았어요. docs/deploy.md의 Restoring이 되돌리는 길이에요."
   tree: "배포 트리를 되돌리지 못했어요: {detail}"
   bot_down: "봇은 내려가 있어요."
   # Where the cause is read: {cause} is a journal command, or the line below.
@@ -109,15 +109,15 @@ backlog:
   bot_down: "봇이 떠 있지 않아({why}) 밀린 커밋 {count}개를 올리지 않았다. 커밋은 그대로 기다리고, 봇이 다시 서면 bmo deploy backlog를 다시 실행한다."
   # What a batch that takes something away is said to take, joined with ", ".
   taken:
-    breaks_unread: "아카이브 모양을 옮기는 커밋({commits})이 옛 코드가 읽는 것을 걷는지 읽지 못해"
-    breaks: "아카이브 모양을 옮기는 커밋({commits})이 옛 코드가 읽는 것을 걷어({breaks})"
+    breaks_unread: "데이터베이스 모양을 옮기는 커밋({commits})이 옛 코드가 읽는 것을 걷는지 읽지 못해"
+    breaks: "데이터베이스 모양을 옮기는 커밋({commits})이 옛 코드가 읽는 것을 걷어({breaks})"
     moved_unread: "배치가 코드 파일을 지우거나 옮기는지 읽지 못해"
     moved: "배치가 먼저 뜬 프로세스가 아직 import할 수 있는 코드 파일을 지우거나 옮겨({files})"
   # Why the deployment waits for a job at work, or lets it go on; {place} is where the job works, and
   # {release} the release it reads its code from.
   gap:
-    breaks_unread: "아카이브 모양을 옮기는 커밋이 옛 러너가 읽는 것을 걷는지 읽지 못했다"
-    breaks_every_runner: "아카이브 모양을 옮기는 커밋이 모든 러너가 읽는 것을 걷는다"
+    breaks_unread: "데이터베이스 모양을 옮기는 커밋이 옛 러너가 읽는 것을 걷는지 읽지 못했다"
+    breaks_every_runner: "데이터베이스 모양을 옮기는 커밋이 모든 러너가 읽는 것을 걷는다"
     moved_unread: "배치가 지우거나 옮기는 코드 파일을 읽지 못했다"
     processes_unread: "Job의 프로세스가 어느 릴리스의 코드를 읽는지 읽지 못했다"
     pinned: "릴리스 {release}에 고정된 Job이라, 배포 트리가 옮겨 가도 제 코드를 그대로 읽는다"

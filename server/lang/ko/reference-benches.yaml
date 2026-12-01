@@ -10,8 +10,8 @@ usage:
     붙는 조각 수, 두 답의 집합 관계, 아무것도 고르지 않은 횟수, 답을 읽지 못한 비율, 그리고 앞단에
     걸린 시간을 낸다. 시간은 세 게이트를 나란히 실행한 벽시계다.
     --per-cell 은 방과 후보 수 구간마다 몇 개를 뽑을지다(기본 8).
-    --db 없이는 이 기계의 데이터 루트가 가리키는 아카이브를 읽는다.
-    --route-db 는 게이트 경로와 조각 표를 읽을 아카이브다(기본은 --db 와 같은 것).
+    --db 없이는 이 기계의 데이터 루트가 가리키는 데이터베이스를 읽는다.
+    --route-db 는 게이트 경로와 조각 표를 읽을 데이터베이스다(기본은 --db 와 같은 것).
     --json 은 수치를 JSON으로 내놓고, --out <경로> 는 그 JSON을 파일에 쓴다: 게이트가 제 길을
     말하는 줄이 같은 출구로 나오므로, 기계가 읽을 답은 파일로 받는 편이 확실하다.
   inputs: |-
@@ -23,24 +23,24 @@ usage:
     A line may carry work ({"kind": "job", "title", "instruction", "requester", "requesterId"} or {"kind": "search", "query"}) in place of
     messageIds: it is answered with the knowledge gate's input alone, its lines and narrowing those of the work's own run.
     bodies 에 적은 조각은 목차 설명과 본문을 pieces 로 싣는다.
-    아무 모델에도 묻지 않고 아무것도 쓰지 않는다. --db 없이는 이 기계의 데이터 루트가 가리키는 아카이브를 연다.
+    아무 모델에도 묻지 않고 아무것도 쓰지 않는다. --db 없이는 이 기계의 데이터 루트가 가리키는 데이터베이스를 연다.
   narrowing: |-
     usage: bmo reference narrowing [--db <주소>] [--chat <방>] [--turns <수>] [--json]
 
     {chat_agent_subject} 실제로 답한 턴(참조 판정이 남은 메시지)을 지금의 조각 표로 다시 좁혀, 게이트마다 몇 개가
     남는지 방별로 잰다. --chat 없이는 판정이 남은 모든 방을, --turns 없이는 방마다 최근 20턴을 본다.
-    --db 없이는 이 기계의 데이터 루트가 가리키는 아카이브를 연다. --json 은 턴마다의 수치를 JSON 으로 낸다.
+    --db 없이는 이 기계의 데이터 루트가 가리키는 데이터베이스를 연다. --json 은 턴마다의 수치를 JSON 으로 낸다.
   replay: |-
     usage: bmo reference replay [--db <주소>] [--use <turns.jsonl>] [--turns <수>] [--out <경로>]
 
     사용 판정이 난 실제 턴을 지금의 참조 길에 다시 넣어, 게이트마다 붙은 문서 수와 그중 답이 실제로 쓴
-    수를 기록 당시와 나란히 낸다. 게이트는 --db 아카이브가 정한 길로 실제로 물어진다.
+    수를 기록 당시와 나란히 낸다. 게이트는 --db 데이터베이스가 정한 길로 실제로 물어진다.
     --turns 는 고르게 뽑을 턴 수(기본 60), --out 은 턴마다의 결과를 JSON 으로 쓸 파일이다.
   roads: |-
     usage: bmo reference roads [--db <주소>] [--json]
 
     조각 표를 읽는 길과 목차 파일을 읽던 길이 같은 후보를 같은 순서로 내놓는지 방마다 견준다.
-    --db 없이는 이 기계의 데이터 루트가 가리키는 아카이브를 연다. --json 은 수치를 JSON 으로 낸다.
+    --db 없이는 이 기계의 데이터 루트가 가리키는 데이터베이스를 연다. --json 은 수치를 JSON 으로 낸다.
   waste: |-
     usage: bmo reference waste [--db <주소>] [--use <turns.jsonl>] [--since <YYYY-MM-DD>] [--top <수>] [--json]
 

@@ -840,7 +840,7 @@ room:
     record_watch: 워치
     record_watch_numbered: "워치 #{id}"
     recording: "녹음 중 {time}"
-    removal_copies: 아카이브 사본
+    removal_copies: 아티팩트 사본
     removal_documents: brain 문서
     removal_failures: 삭제하지 못함
     removal_folders: 폴더

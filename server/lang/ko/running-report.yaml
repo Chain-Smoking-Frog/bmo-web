@@ -136,8 +136,8 @@ deployment:
   cut: "배포가 도중에 끊겼습니다. 배포 트리는 {commit} 「{subject}」에 {ago} 깔렸는데, 봇은 그 뒤로 시작되지 않아 {bot}."
   bot_old: "그 전 코드로 실행 중입니다"
   bot_down: "멈춰 있습니다"
-  cut_ahead: "배포가 도중에 끊겼습니다. 배포 트리의 코드가 아카이브보다 앞서 있습니다."
-  schema: "아카이브 스키마 버전 {stored} · 배포 트리의 코드가 요구하는 버전 {needs}. 배포 트리의 스크립트가 아카이브를 열지 못합니다."
+  cut_ahead: "배포가 도중에 끊겼습니다. 배포 트리의 코드가 데이터베이스보다 앞서 있습니다."
+  schema: "데이터베이스 스키마 버전 {stored} · 배포 트리의 코드가 요구하는 버전 {needs}. 배포 트리의 스크립트가 데이터베이스를 열지 못합니다."
   redeploy: "끝내려면: {tree}/bin/bmo deploy commit --commit {commit} --then '<왜>' (같은 커밋을 다시 깔고 봇을 그 위에서 시작합니다)"
   backlog: "끝내려면: {tree}/bin/bmo deploy backlog ({pending} 지우지 않은 채 기다리고 있어, 다시 실행하면 끝까지 올라갑니다)."
   backlog_unread: "밀린 커밋이"
@@ -247,7 +247,7 @@ pending:
   ahead: "배포를 기다리는 커밋은 없지만 main이 라이브 커밋보다 {count}개 앞서 있습니다. 대기 목록에 오르지 않은 커밋이라 bmo deploy backlog로는 올라가지 않으니 bmo deploy main --then '<왜>'로 올립니다."
   ahead_commit: "- {commit} 「{subject}」"
   ahead_unread: "main이 라이브 커밋보다 앞서 있는지 읽지 못했습니다."
-  urgent: "즉시 올려야 할 커밋이 있습니다. 스키마가 배포된 것보다 앞서 있어 체크아웃의 스크립트가 아카이브를 열지 못합니다."
+  urgent: "즉시 올려야 할 커밋이 있습니다. 스키마가 배포된 것보다 앞서 있어 체크아웃의 스크립트가 데이터베이스를 열지 못합니다."
 
 # 「[작업 지시서]」: an order's state, phase and the {stage} of {stages} it stands at with its {title}, why it
 # stopped and why it holds its checkout, its place in the queue, and each task's state and round.

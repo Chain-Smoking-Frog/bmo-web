@@ -833,7 +833,7 @@ room:
     record_watch: 监视
     record_watch_numbered: "监视 #{id}"
     recording: "正在录音 {time}"
-    removal_copies: 归档副本
+    removal_copies: 制品副本
     removal_documents: brain 文档
     removal_failures: 未能删除
     removal_folders: 文件夹

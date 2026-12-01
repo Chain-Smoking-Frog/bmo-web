@@ -833,7 +833,7 @@ room:
     record_watch: Watch
     record_watch_numbered: "Watch #{id}"
     recording: "Recording {time}"
-    removal_copies: Archive copies
+    removal_copies: Artifact copies
     removal_documents: brain documents
     removal_failures: "Couldn't delete"
     removal_folders: Folders

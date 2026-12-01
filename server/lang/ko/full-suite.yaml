@@ -8,7 +8,7 @@ account: "하루 한 번 실행되는 전체 스위트가 {where}{engine} 통과
 at_head: "main({head})에서"
 no_head: "main을 읽지 못해"
 # The engine a pass ran the archive's tests on.
-engine: " 아카이브 테스트를 {engine}로 돌려"
+engine: " 데이터베이스 테스트를 {engine}로 돌려"
 # The failing files, each {file} with its {package}, joined by `joiner`.
 files: " 깨진 파일: {files}."
 file: "{file} ({package})"

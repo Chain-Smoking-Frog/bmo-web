@@ -3,7 +3,7 @@
 
 # How the verb is run, said where it was run otherwise.
 usage: |-
-  usage: bmo model [--db <아카이브>]
+  usage: bmo model [--db <데이터베이스>]
          bmo model add <이름> --file <파일.gguf> --bytes <바이트> --sha256 <해시> [필드…]
          bmo model set <이름> [필드…]
          bmo model remove <이름>

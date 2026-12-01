@@ -3,7 +3,7 @@
 # filled in with what it names.
 
 # Under `usage: bmo backup snapshot`.
-snapshot_usage: "아카이브·브레인·데이터 루트를 시간별 슬롯에 담는다(docs/archive-backup.md)."
+snapshot_usage: "데이터베이스·브레인·데이터 루트를 시간별 슬롯에 담는다(docs/archive-backup.md)."
 # Under `usage: bmo backup drill [--from <directory>] [--keep <database | file>]`, one line to an entry.
 drill_usage:
   - "최신 시간별 스냅숏(또는 --from 디렉터리)을 임시 DB나 임시 파일에 복원해 매니페스트의 표마다 행 수와 맞춰 본다."

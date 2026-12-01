@@ -26,6 +26,6 @@ nothing_shown: "{agent}에게 보일 상의 정보가 없어요: 상의용 방�
 unanswered: "봇이 답하지 않습니다 ({why})"
 untaken: "봇이 받지 않았습니다 (HTTP {status})."
 usage: |-
-  usage: bmo consult room [<방 번호 | 방 이름>] [--db <아카이브>]
+  usage: bmo consult room [<방 번호 | 방 이름>] [--db <데이터베이스>]
          bmo consult say '<말>' [--reply <메시지 번호>] [--agent <에이전트>]
-         bmo consult state [--agent <에이전트>] [--db <아카이브>]
+         bmo consult state [--agent <에이전트>] [--db <데이터베이스>]

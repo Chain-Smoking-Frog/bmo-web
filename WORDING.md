@@ -332,7 +332,7 @@
 - what the people under a unit may do with personal apps → 개인 앱: 개인 앱 만들기, 네트워크 사용 요청, 비밀 사용 요청,
   공유 대상 (팀, 팀과 상위 조직장, 회사 전체), 공유 버전 승인, 공유 앱 설치; the administrator opening one for a company →
   `이 회사에 {setting} 제공`.
-- where a company's archive documents are kept → 아티팩트 저장: its tab and form; the place → 저장 위치, the local place 이 서버
+- where a company's artifact documents are kept → 아티팩트 저장: its tab and form; the place → 저장 위치, the local place 이 서버
   and a SharePoint library SharePoint, a following unit's 위를 따라 `{place}`; SharePoint's settings 사이트 ID, 드라이브 ID, 폴더
   and 토큰 계정, an unnamed account 문서 주인. Never 스토리지, 보관소.
 - the mail servers a node offers its people → 메일 서버: its groups 받는 서버 and 보내는 서버, none 받는 서버 없음 or 보내는 서버
@@ -690,6 +690,7 @@
   deployments waiting in the line → 순서 대기. Never 줄 서는 중, 대기열 or 배포 큐 for the line.
 - the minutes between the agency's flushes, each putting every commit 배포 대기 live at once → 일괄 배포 주기, its
   group 배포, its figure followed by 분. Never 플러시, 배포 큐 비우기 or 큐 간격.
+- the database the deploy, backup, restore and bench lines speak of → 데이터베이스. Never 아카이브.
 - the spans and sizes of the agency's queue notices → group Job 알림, its rows 대기 항목 표시 수 (개, empty 제한 없음),
   대기 현황 유지 시간, 알림 재전송 간격, 알림 유예 시간, 대기 Job 재알림 간격, 대기 Job 소유자 알림, 시작 지연 알림 (each
   초), 배포 지연 알림 (분) and 배포 실패 로그 줄 수 (줄); a figure refused → 최솟값 이상의 정수로 입력해 주세요. Never 큐 알림,
@@ -734,10 +735,12 @@
   deciding alone → 전결 권한. Never 위임 규칙, 결재 규칙, 조건.
 - the unit a two-phase request arrives at → 처리 조직; the units a letter goes to → 수신처; the unit a document is drafted in →
   기안 조직. Never 처리 부서, 수신 부서, 기안 부서: a unit is 조직.
-- a completed document filed in the archive → 아카이브 등록. Never 보관, which is retiring a thing.
-- the kinds an archive (아티팩트) document is filed as, 리서치, 기록, 학습자료, 원문 and 페이지 → 카테고리: 카테고리, 모든 카테고리,
+- the platform's document service, its screen and what a removal counts of it → 아티팩트: 아티팩트, 아티팩트 사본. Never
+  아카이브.
+- a completed document filed in the artifact service → 아티팩트 등록. Never 보관, which is retiring a thing.
+- the kinds an artifact document is filed as, 리서치, 기록, 학습자료, 원문 and 페이지 → 카테고리: 카테고리, 모든 카테고리,
   each opening its list; a document's category label, the filer's own word for the work that made it → 분류: 분류, 모든 분류.
-  Never 종류 for an archive document's kind: the owner's own choice of the word. The archive's front page → 최신 문서, 많이 본
+  Never 종류 for an artifact document's kind: the owner's own choice of the word. The artifact's front page → 최신 문서, 많이 본
   문서 with its span 최근 7일 and 최근 7일 동안 읽은 문서 없음 for none, the documents the reader read last → 최근 본 문서
   with 최근 7일 동안 본 문서 없음 for none, 카테고리 with 전체 first; a row's link to its whole
   list → 모두 보기.

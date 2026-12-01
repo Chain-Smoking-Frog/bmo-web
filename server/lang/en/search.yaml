@@ -4,7 +4,7 @@
 
 # What the console's collection of documents is called, which the chat's session is told a page brought in whole
 # was kept in.
-archive_name: "Archive"
+archive_name: "Artifact"
 
 # The question a page brought in whole stands under, by the {source} address it was asked from.
 import_query: "Import original: {source}"

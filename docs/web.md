@@ -2397,7 +2397,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
     in colour, so the text a copy or a selection takes is the text as written.
 - **A diagram block is drawn as its diagram.** A fenced block whose language is `mermaid` is not code but a
   picture: it stands with no copy button and is drawn by Mermaid (12, the `neo` look) as the diagram it
-  describes, in every place above that has blocks — the 아카이브 and its share page above all.
+  describes, in every place above that has blocks — the 아티팩트 and its share page above all.
   - Mermaid is several megabytes and most texts carry none, so it comes down in its own chunk the first time a
     diagram is drawn, never before.
   - It is drawn in the console's own typeface, after that typeface has loaded, so the boxes are sized for the
@@ -2454,7 +2454,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 - **There is one renderer.** Every place uses the same renderer and the same formatting. The formatting's look
   is written by the console itself with its own tokens and monospace face, so it reads the same in light and
   dark. A search's findings stand at a reading scale of their
-  own (「아카이브 screen」), and other places' body follows that place's letter size and colour with
+  own (「Archive screen」), and other places' body follows that place's letter size and colour with
   narrow gaps between paragraphs. A code block is scrolled sideways in a document, and so is a block in other
   places' body whose fence names a language other than plain text: code keeps its lines as written, as a
   message's code does on a phone. A block there with no language, or one naming plain text or markdown
@@ -2476,7 +2476,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 - **A hit is marked where it stands.** The matched part of every shown text is highlighted.
 - **A hit only in hidden data is said under the line.** When nothing the line shows matched, one line under it names
   the field it matched in and the words around the hit.
-- **Where it is used.** The TODO panel reads it in full, and so do agent management's settings search and the 아카이브 list. The
+- **Where it is used.** The TODO panel reads it in full, and so do agent management's settings search and the 아티팩트 list. The
   document viewer's tree and its found lines, the DB screen's cells
   and agent management's tables mark their hits with it.
 
@@ -2629,7 +2629,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 - **Properties are the last of the group.** What a file or document is — its path, kind, writer, size,
   language, commit — does not stand above the body. The properties action opens it: a popover on the button that
   asked on a wide screen, a sheet from the bottom on a narrow one, which Back closes. The document viewer, the
-  code screen and a document of the 아카이브 use it.
+  code screen and a document of the 아티팩트 use it.
 - **View switching.** A view that is on or off — a translation — is a toggle in the toolbar. A choice of three or
   more ways of reading one thing — rendering, source, split — is a switch whose choices share its width equally,
   standing in the toolbar; two peer views of a file under a tab bar — rendering and code — stand as that switch at

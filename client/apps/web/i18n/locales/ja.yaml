@@ -833,7 +833,7 @@ room:
     record_watch: ウォッチ
     record_watch_numbered: "ウォッチ #{id}"
     recording: "録音中 {time}"
-    removal_copies: アーカイブのコピー
+    removal_copies: アーティファクトのコピー
     removal_documents: brain ドキュメント
     removal_failures: 削除できなかったもの
     removal_folders: フォルダー
