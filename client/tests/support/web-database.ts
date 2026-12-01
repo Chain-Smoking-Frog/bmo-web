@@ -1,5 +1,7 @@
 import { afterAll } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
 import { SQL } from "bun";
 
@@ -35,9 +37,10 @@ export function addressOf(database: string): string {
  * harness does not stand (docs/checks.md, 「The account model on a scratch console」).
  *
  * The type is its own, since its marker field is private: an address read off the environment, or an object
- * carrying the same words, is not one of these. What it takes is an address naming a database of this machine's
- * own server, so a harness of this machine resets no database standing on another one, and the declaring script
- * stops where it stands rather than reaching further.
+ * carrying the same words, is not one of these. What it takes is an address naming a database of this machine's own
+ * server that is no database the deployed console holds, so a harness of this machine resets no database standing on
+ * another one and none holding a live console's accounts, and the declaring script stops where it stands rather than
+ * reaching further.
  */
 export class ScratchDatabase {
   // Read by nothing. The type is nominal through this field alone.
@@ -50,8 +53,18 @@ export class ScratchDatabase {
     const address = readAddress(url);
 
     if (address === null) throw new Error("a scratch database's address is a database address");
-    if (databaseOf(address) === "") throw new Error("a scratch database's address names no database");
+
+    const database = databaseOf(address);
+
+    if (database === "") throw new Error("a scratch database's address names no database");
     if (!standsHere(address)) throw new Error(`a scratch database stands on this machine's own server, not ${address.host}`);
+
+    // The live console's own database sits on this machine's server beside the scratch ones, so standing here is no
+    // warrant: its name, read off the deployment's settings, is refused on its own.
+    const held = deployedConsoleDatabases();
+    const live = databasesIn(address).find((name) => held.includes(name));
+
+    if (live !== undefined) throw new Error(`a scratch database is never the deployed console's own database ${live}`);
 
     this.url = url;
   }
@@ -81,6 +94,103 @@ function standsHere(address: URL): boolean {
   const server = (address.searchParams.get("host") ?? address.hostname).replace(/^\[|\]$/g, "");
 
   return server === "" || server.startsWith("/") || server === "localhost" || server === "::1" || server.startsWith("127.");
+}
+
+/** The data root a deployment's settings stand under: `BMO_DATA_DIR`, else the deployment's own under the home
+ * folder, empty where the machine's home is unknown. The account service's verbs read the same variable. */
+function dataRoot(): string {
+  const named = process.env.BMO_DATA_DIR?.trim() ?? "";
+
+  if (named !== "") return named;
+
+  const home = homedir();
+
+  return home === "" ? "" : join(home, ".local/share/bmo/data");
+}
+
+/** Every database an address reaches: the one its path names, and one a `dbname` parameter names over it, which a
+ * connection handed the address as it stands may read in place of the path. */
+function databasesIn(address: URL): string[] {
+  const over = address.searchParams.get("dbname")?.trim() ?? "";
+
+  return over === "" ? [databaseOf(address)] : [databaseOf(address), decodeURIComponent(over)];
+}
+
+/** Every database the words carry, none where they make no address. */
+function databasesOfUrl(url: string): string[] {
+  const read = readAddress(url);
+
+  return read === null ? [] : databasesIn(read);
+}
+
+// The console's environment holds plain `KEY=value` lines (docs/web.md, 「Running as a service」). A value is taken
+// verbatim after its first `=`, since a dotenv reader or a shell would reinterpret a `#`, a quote or a `$` in it, and
+// where a key stands on several lines the last one is what the deployment reads. Only the file is read, never the
+// process's own variable of the same name: a harness holds `WEB_DATABASE_URL` for the scratch database it stands.
+function environmentDatabases(text: string): string[] {
+  let value = "";
+
+  for (const line of text.split(/\r?\n/)) {
+    const at = line.indexOf("=");
+
+    if (at <= 0 || line.trimStart().startsWith("#")) continue;
+    if (line.slice(0, at).trim() === "WEB_DATABASE_URL") value = line.slice(at + 1).trim();
+  }
+
+  return databasesOfUrl(value);
+}
+
+/** The databases the server's settings' `[database] url` carries, read through the runtime's own TOML reader. */
+function serverDatabases(text: string): string[] {
+  const held = (value: unknown, key: string): unknown => (typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined);
+  const url = held(held(Bun.TOML.parse(text), "database"), "url");
+
+  return typeof url === "string" ? databasesOfUrl(url) : [];
+}
+
+/**
+ * The databases one of the deployment's settings names, where the file stands. A setting that stands nowhere names
+ * no deployed console, since none is installed on the machine. One that stands and cannot be read, or carries no
+ * database, is a deployment nobody can tell the bounds of, so nothing is declared while it stands; the file's own
+ * words never come into a refusal, since it holds tokens.
+ */
+function deployedDatabases(what: string, file: string, read: (text: string) => string[]): string[] {
+  const root = dataRoot();
+
+  if (root === "") return [];
+
+  const path = join(root, file);
+
+  if (!existsSync(path)) return [];
+
+  let text: string;
+
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    throw new Error(`the scratch declaration cannot read ${what}, so no scratch database can be declared`);
+  }
+
+  let named: string[];
+
+  try {
+    named = read(text);
+  } catch {
+    throw new Error(`${what} cannot be read as its own shape, so no scratch database can be declared`);
+  }
+
+  if (named.length === 0) throw new Error(`${what} names no database, so no scratch database can be declared`);
+
+  return named;
+}
+
+/** Every database the deployment's own web settings name for the console it runs, which a checking harness never
+ * clears. */
+function deployedConsoleDatabases(): string[] {
+  return [
+    ...deployedDatabases("the console's environment", "env/web-console.env", environmentDatabases),
+    ...deployedDatabases("the server's settings", "env/web.toml", serverDatabases)
+  ];
 }
 
 let made = 0;

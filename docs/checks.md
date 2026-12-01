@@ -250,8 +250,8 @@ and no job writes the move or the logins by hand (`docs/accounts.md`, 「The dat
   to it, and reads the model in force before anything else stands. A service already in force is left as it stands,
   its table with it: past the move each account keeps its own row there, for the services of the machine that check
   the same login against it (`docs/web.md`, 「Access」), and such a row is the account's to keep or lose, never a
-  checking run's to clear. What a screen keeps keyed by a login — a theme, a language, a room's read marks, a push
-  device, a tab's state — stands through the clear, and a later login of the same name reads it again. Every login
+  checking run's to clear. What a screen keeps keyed by a login (a theme, a language, a room's read marks, a push
+  device, a tab's state) stands through the clear, and a later login of the same name reads it again. Every login
   the clear removed is named on the script's error stream.
 - **The clear reaches the script's own scratch database alone.** The database is the one the script made or was
   handed as the one it stands its console on, and the script declares it once, where it names its database, through
@@ -260,12 +260,24 @@ and no job writes the move or the logins by hand (`docs/accounts.md`, 「The dat
   has any other way to that table, and no code of the console's clears it, so a deployment's console holds its
   accounts whoever runs a check. The move keeps its own rule over a console holding more than one account
   (`docs/accounts.md`, 「The data move」): a move the service refuses stops the script with the service's words.
+- **The declaration keeps the live console's own database out.** Standing on this machine is no warrant, since the
+  machine's own server holds the live console's database beside the scratch ones. So an address naming a database
+  the deployment's own web settings name cannot be declared either, whether it names that database in its path or in
+  a `dbname` parameter, which a connection reads off the address where the address carries no `host` of its own.
+  Those settings are the console's environment and the server's settings, both under the data root's `env/`, and the
+  declaration reads them the way the repository reads them, so no database name stands written into a checking
+  script. The name alone decides, since a database stood for checking is never given the name the live console
+  holds. The refusal holds by itself: a database is kept
+  out by its name whether or not the deployment's move has been written. Where no such setting stands to be read, no
+  console is deployed on that machine and the declaration has nothing of its own to refuse. A setting that stands and
+  cannot be read, or holds no database, is a deployment nobody can tell the bounds of, and nothing is declared while
+  it stands.
 
 `client/tests/harness-model.test.ts` holds that step to a fresh stand-in account service and a scratch database of
 the test server: its organisation read refused `not-in-force` before, answered after, and one already in force given
 no account, no clear and no move; a scratch database holding a login an earlier run left beside the console's own,
 cleared to the one account the move carries; and an address that is no scratch database of this machine refused the
-declaration.
+declaration, including the database a deployment's settings name, held for the test in a data root of its own.
 
 ### A standing dev console
 
