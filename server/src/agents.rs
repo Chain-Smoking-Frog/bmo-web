@@ -300,6 +300,7 @@ pub fn default_kinds() -> [ChainKind; 3] {
     unit_permission: crate::units::HEADS.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   };
 
   [
@@ -530,6 +531,7 @@ pub fn personalize_kind() -> ChainKind {
     unit_permission: crate::units::HEADS.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 
@@ -553,6 +555,7 @@ pub fn given_kind() -> ChainKind {
     unit_permission: crate::units::HEADS.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 

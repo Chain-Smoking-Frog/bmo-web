@@ -21,7 +21,7 @@ use crate::{Refusal, Service};
 pub fn routes() -> Router<Service> {
   Router::new()
     .route("/chain/kinds", get(kinds_route))
-    .route("/chain/kinds/{key}", get(kind_route).put(declare_route))
+    .route("/chain/kinds/{key}", get(kind_route).put(declare_route).delete(withdraw_route))
     .route("/chain/kinds/{key}/resolve", get(resolve_route))
     .route("/chain/kinds/{key}/links/{link}", get(entry_route).delete(clear_route))
     .route("/chain/kinds/{key}/links/{link}/value", put(value_route))
@@ -57,6 +57,27 @@ async fn declare_route(
   }
 
   Ok(Json(super::declare(&service.db, &declared).await?))
+}
+
+/// `DELETE /chain/kinds/{key}`: the kind taken away by the unit `Declared-By` names, which must be the one that
+/// declared it.
+async fn withdraw_route(
+  State(service): State<Service>,
+  Segment(key): Segment<String>,
+  headers: HeaderMap,
+) -> Result<StatusCode, Refusal> {
+  let declared_by = headers
+    .get("declared-by")
+    .and_then(|value| value.to_str().ok())
+    .map(str::trim)
+    .filter(|value| !value.is_empty())
+    .ok_or_else(|| {
+      Refusal::bad("a kind is taken away by the unit that declared it, named in `Declared-By`")
+    })?;
+
+  super::withdraw(&service.db, &key, declared_by).await?;
+
+  Ok(StatusCode::NO_CONTENT)
 }
 
 async fn resolve_route(

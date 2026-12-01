@@ -9645,6 +9645,12 @@ through routes of the same set naming the platform in the unit's place, the admi
   - **하위 조직 잠금**, the same icon button as a unit's, locking the app's on for every company, unit and person.
   - **긴급 회수**, an icon button in the error colour, below. While the app is recalled, 회수 해제, an icon button,
     stands in its place, and 켬 or 끔 and 하위 조직 잠금 stand disabled.
+  - **Whom its rules offer it to,** where the platform's rules name units: one muted line under the state line,
+    `{units}에만 제공` for the units a rule offers it to and `{units} 제외` for those a rule withholds it from, each by
+    the unit's name and parted by a middle dot where both stand, so an app offered to one company alone reads as such
+    whatever its 제공 switch says for everyone else.
+  - **An app is named by its screen's title,** else by the name its publisher declared with its settings in the
+    console's language (`docs/accounts.md`, 「The delegation chain」), else by its key.
   - The platform's rules for one unit are written on that unit's own row, by its 제공 switch; a rule naming a person
     or a group, which no screen writes, is kept as it stands and shown nowhere.
 - **긴급 회수 turns the app off everywhere at once:** the platform's link of its on holds 끔 and a lock, so every

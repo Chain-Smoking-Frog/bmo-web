@@ -37,6 +37,7 @@ fn kind(shape: ChainShape, mode: ChainMode, rules: bool, default: Option<Value>)
     unit_permission: "manage".to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 
@@ -1368,4 +1369,69 @@ async fn the_chat_services_setting_is_declared_as_the_service_stands_where_the_r
   let (status, kind) = tree.ask(Method::GET, "/chain/kinds/chat.services", None, admin).await;
 
   assert_eq!((status, &kind["choices"]), (StatusCode::OK, &json!(["teams"])), "{kind}");
+}
+
+#[tokio::test]
+async fn a_kind_names_its_subject_by_language_and_is_taken_away_by_its_unit_alone() {
+  let tree = tree().await;
+  let declaration = json!({
+    "key": "test.gone", "declaredBy": "unit-a", "shape": "flag", "mode": "nearest",
+    "default": false, "rules": true, "levels": ["platform", "unit", "person"],
+    "titles": { "ja": "Gone app", "en": "An app to go" },
+  });
+
+  let (status, said) = tree.declare(declaration.clone()).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["titles"], json!({ "en": "An app to go", "ja": "Gone app" }));
+
+  for titles in [json!({ "xx": "name" }), json!({ "ko": " " })] {
+    let mut bad = declaration.clone();
+    bad["titles"] = titles.clone();
+    let (status, said) = tree.declare(bad).await;
+    assert_eq!((status, said["code"].clone()), (StatusCode::BAD_REQUEST, json!("bad-kind")), "{titles}");
+  }
+
+  let link = format!("unit:{}", tree.centre);
+  let (status, said) = tree
+    .ask(
+      Method::PUT,
+      &format!("/chain/kinds/test.gone/links/{link}/value"),
+      Some(json!({ "value": true })),
+      tree.centre_head,
+    )
+    .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  let withdraw = |declarer: Option<&'static str>| {
+    let mut request = Request::builder()
+      .method(Method::DELETE)
+      .uri("/chain/kinds/test.gone")
+      .header("x-real-ip", "127.0.0.1")
+      .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"));
+
+    if let Some(declarer) = declarer {
+      request = request.header("declared-by", declarer);
+    }
+
+    request.body(Body::empty()).unwrap()
+  };
+
+  for (declarer, status) in [
+    (None, StatusCode::BAD_REQUEST),
+    (Some("unit-b"), StatusCode::FORBIDDEN),
+    (Some("unit-a"), StatusCode::NO_CONTENT),
+    (Some("unit-a"), StatusCode::NOT_FOUND),
+  ] {
+    let answer = tree.app.clone().oneshot(withdraw(declarer)).await.unwrap();
+
+    assert_eq!(answer.status(), status, "{declarer:?}");
+  }
+
+  let (status, said) = tree.ask(Method::GET, "/chain/kinds/test.gone", None, tree.person).await;
+  assert_eq!((status, said["code"].clone()), (StatusCode::NOT_FOUND, json!("no-such-kind")));
+
+  // Declared again, it starts with no entry of what was taken away.
+  assert_eq!(tree.declare(declaration).await.0, StatusCode::OK);
+  let said = tree.resolve("test.gone", &format!("unit={}", tree.centre)).await;
+  assert_eq!(said["value"], json!(false));
 }

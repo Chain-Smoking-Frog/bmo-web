@@ -4620,6 +4620,8 @@ bmo_profile:
 # section of 설정): an app's state, where it comes from, the lock and the offer, and the refusals.
 apps:
   label:
+    offered_only: "{units}에만 제공"
+    withheld_from: "{units} 제외"
     personal_make: "개인 앱 만들기"
     personal_network: "네트워크 사용 요청"
     personal_secrets: "비밀 사용 요청"

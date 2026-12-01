@@ -4602,6 +4602,8 @@ bmo_profile:
     failed: "Couldn't save the supervisor settings."
 apps:
   label:
+    offered_only: "Offered only to {units}"
+    withheld_from: "Not offered to {units}"
     personal_make: "Make personal apps"
     personal_network: "Ask to use the network"
     personal_secrets: "Ask to use secrets"

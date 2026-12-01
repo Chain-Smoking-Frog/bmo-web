@@ -121,7 +121,8 @@ export interface paths {
         /** Declares a setting kind, or declares it again by the unit that declared it; a shape or mode changed while an entry stands is refused. */
         put: operations["declareChainKind"];
         post?: never;
-        delete?: never;
+        /** A setting kind taken away by the unit that declared it, named in Declared-By, with every link's entry and rule of it. */
+        delete: operations["withdrawChainKind"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2515,6 +2516,10 @@ export interface components {
              */
             rules: boolean;
             shape: components["schemas"]["ChainShape"];
+            /** @description The name a screen shows what the kind is about by, by language (`docs/accounts.md`, 「The delegation chain」). */
+            titles?: {
+                [key: string]: string;
+            };
             /**
              * @description The sumida organisation permission that lets a person write a unit's link.
              * @default manage
@@ -4905,6 +4910,38 @@ export interface operations {
             };
         };
     };
+    withdrawChainKind: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The unit that declared the kind: the one that judged the json value it writes, or the one taking the kind away. */
+                "Declared-By"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, no-such-kind, kind-declared-elsewhere, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
     chainEntry: {
         parameters: {
             query?: never;
@@ -5057,7 +5094,7 @@ export interface operations {
             header: {
                 /** @description The user of the login the call is made for, its id written as a decimal number. */
                 "Owner-Key": string;
-                /** @description The unit that declared the kind, which judged the json value it writes. */
+                /** @description The unit that declared the kind: the one that judged the json value it writes, or the one taking the kind away. */
                 "Declared-By"?: string;
             };
             path: {

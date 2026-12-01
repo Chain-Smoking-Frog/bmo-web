@@ -65,14 +65,16 @@ export function companyApps<T>(apps: ReadonlyMap<string, T>, company: number | n
   }));
 }
 
-/** An app as its screen names it: the title its bundle's words give and its icon, or none where no screen of it is
- * attached. */
-export function appName(app: string): AppName {
+/** An app as its screen names it: the title its bundle's words give and its icon, else the name its publisher
+ * declared with its settings in the console's language (docs/accounts.md, 「The delegation chain」), or none. */
+export function appName(app: string, kind?: ChainKindView): AppName {
   const bundle = attachedService(app);
   const words = bundle?.words[consoleLocale()] ?? bundle?.words[WORDING_LANGUAGE];
   const title = bundle === null || words === undefined ? undefined : wordAt(words as Record<string, unknown>, bundle.manifest.title.split("."));
+  const titles = kind?.titles ?? {};
+  const declared = titles[consoleLocale()] ?? titles[WORDING_LANGUAGE] ?? Object.values(titles)[0] ?? null;
 
-  return { app, title: typeof title === "string" && title !== "" ? title : null, icon: bundle?.manifest.icon ?? null };
+  return { app, title: typeof title === "string" && title !== "" ? title : declared, icon: bundle?.manifest.icon ?? null };
 }
 
 /** The apps in the order of the names a reader reads them by. */
@@ -139,7 +141,7 @@ export async function ownApps(signed: SignedIn): Promise<OwnApp[]> {
       const stands = said(on);
       const decider = decideLink(onKind, link, on);
 
-      return { ...appName(app), on: stands, own: on.from === link ? ownWord(on.value) : null, decided: await unitNamed(decider) };
+      return { ...appName(app, onKind), on: stands, own: on.from === link ? ownWord(on.value) : null, decided: await unitNamed(decider) };
     })
   );
 
@@ -164,7 +166,7 @@ export async function setOwnApp(signed: SignedIn, app: string, on: boolean | nul
 export async function unitApps(unit: number, signed: SignedIn): Promise<UnitApp[]> {
   const caller = callerOf(signed);
   const link = `unit:${unit}`;
-  const [declared, view] = await Promise.all([declaredApps(), unitView(unit)]);
+  const [declared, view] = await Promise.all([declaredAppKinds(), unitView(unit)]);
   const apps = companyApps(declared, view.company.id);
   const items = [...apps.keys()].some((app) => sharedAppCompany(app) !== null) ? await sharedItems(signed, view.company.id) : new Map<string, CatalogueApp>();
   const rows = await Promise.all(
@@ -184,7 +186,7 @@ export async function unitApps(unit: number, signed: SignedIn): Promise<UnitApp[
       const offer = signed.administrator ? { offer: ownWord(platform?.rules.find((rule) => rule.who === link)?.value) } : {};
 
       const item = items.get(app);
-      const named = appName(app);
+      const named = appName(app, settings.get("on"));
 
       return {
         ...named,
@@ -279,12 +281,18 @@ export async function platformApps(signed: SignedIn): Promise<PlatformApp[]> {
 
       const [on, offer] = await Promise.all([chainEntry(onKind.key, PLATFORM, caller), offerKind === undefined ? null : chainEntry(offerKind.key, PLATFORM, caller)]);
 
+      const ruled = async (value: boolean): Promise<string[]> =>
+        (await Promise.all((offer?.rules ?? []).filter((rule) => rule.value === value).map(async (rule) => await unitNamed(rule.who))))
+          .flatMap((named) => (named !== null && named.by === "unit" && named.name !== null ? [named.name] : []));
+
       return {
-        ...appName(app),
+        ...appName(app, onKind),
         offered: offerKind === undefined || offer === null ? null : platformWord(offerKind, offer),
         on: platformWord(onKind, on),
         locks: on.delegation === "lock",
-        recalled: recalled(on)
+        recalled: recalled(on),
+        offeredTo: await ruled(true),
+        withheldFrom: await ruled(false)
       };
     })
   );

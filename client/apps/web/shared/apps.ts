@@ -76,6 +76,10 @@ export interface PlatformApp extends AppName {
   locks: boolean;
   // Whether it is recalled: off under the platform's lock.
   recalled: boolean;
+  // The units the platform's rules offer it to, and those they withhold it from, by name, apart from what stands
+  // where no rule says otherwise.
+  offeredTo: string[];
+  withheldFrom: string[];
 }
 
 /** A change of the platform's own word on an app: whether it is offered and whether it is on, each true or false, or

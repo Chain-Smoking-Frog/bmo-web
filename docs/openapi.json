@@ -648,6 +648,13 @@
           "shape": {
             "$ref": "#/components/schemas/ChainShape"
           },
+          "titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The name a screen shows what the kind is about by, by language (`docs/accounts.md`, 「The delegation chain」).",
+            "type": "object"
+          },
           "unitPermission": {
             "default": "manage",
             "description": "The sumida organisation permission that lets a person write a unit's link.",
@@ -7409,6 +7416,61 @@
       }
     },
     "/chain/kinds/{key}": {
+      "delete": {
+        "operationId": "withdrawChainKind",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The unit that declared the kind: the one that judged the json value it writes, or the one taking the kind away.",
+            "in": "header",
+            "name": "Declared-By",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, no-such-kind, kind-declared-elsewhere, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A setting kind taken away by the unit that declared it, named in Declared-By, with every link's entry and rule of it.",
+        "tags": [
+          "The delegation chain"
+        ],
+        "x-codes": [
+          "bad-request",
+          "no-such-kind",
+          "kind-declared-elsewhere",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
       "get": {
         "operationId": "chainKind",
         "parameters": [
@@ -7866,7 +7928,7 @@
             }
           },
           {
-            "description": "The unit that declared the kind, which judged the json value it writes.",
+            "description": "The unit that declared the kind: the one that judged the json value it writes, or the one taking the kind away.",
             "in": "header",
             "name": "Declared-By",
             "required": false,

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { appTitle, choiceWord, flagChoices, ON_WORDS, ownAppLine, platformAppLine, unitAppChoice, unitAppChoices, unitAppLine, wordFor } from "../../../apps/web/app/domain/apps";
+import { appTitle, choiceWord, flagChoices, ON_WORDS, ownAppLine, platformAppLine, platformOfferLine, unitAppChoice, unitAppChoices, unitAppLine, wordFor } from "../../../apps/web/app/domain/apps";
 
 import type { OwnApp, PlatformApp, UnitApp } from "../../../apps/web/shared/apps";
 
@@ -54,7 +54,9 @@ const PLATFORM: PlatformApp = {
   offered: { value: true, own: null, declared: true },
   on: { value: true, own: null, declared: true },
   locks: false,
-  recalled: false
+  recalled: false,
+  offeredTo: [],
+  withheldFrom: []
 };
 
 test("the platform's row says whether it sets the app itself or follows what its publisher declared, a recall before all", () => {
@@ -63,6 +65,14 @@ test("the platform's row says whether it sets the app itself or follows what its
   expect(platformAppLine(t, { ...PLATFORM, offered: { value: false, own: false, declared: true } })).toBe("apps.label.own");
   expect(platformAppLine(t, { ...PLATFORM, offered: null })).toBe("apps.label.follows_declared");
   expect(platformAppLine(t, { ...PLATFORM, recalled: true, locks: true, on: { value: false, own: false, declared: true } })).toBe("apps.label.recalled");
+});
+
+test("the platform's row says whom its rules offer the app to and withhold it from, and nothing where none does", () => {
+  expect(platformOfferLine(t, PLATFORM)).toBeNull();
+  expect(platformOfferLine(t, { ...PLATFORM, offeredTo: ["Company A"] })).toBe('apps.label.offered_only {"units":"Company A"}');
+  expect(platformOfferLine(t, { ...PLATFORM, offeredTo: ["Company A", "Unit B"], withheldFrom: ["Company C"] })).toBe(
+    'apps.label.offered_only {"units":"Company A, Unit B"} · apps.label.withheld_from {"units":"Company C"}'
+  );
 });
 
 test("a flag's choices hold the real values alone, the default marked, and choosing it takes the word away", () => {

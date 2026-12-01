@@ -330,6 +330,7 @@ pub fn policy_kind() -> ChainKind {
     unit_permission: CREDIT.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 
@@ -350,6 +351,7 @@ pub fn own_kind() -> ChainKind {
     unit_permission: CREDIT.to_owned(),
     person_writer: ChainPersonWriter::Own,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 
@@ -369,6 +371,7 @@ pub fn allowance_kind() -> ChainKind {
     unit_permission: CREDIT.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 
@@ -392,6 +395,7 @@ pub fn organisation_kind() -> ChainKind {
     unit_permission: crate::units::HEADS.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 

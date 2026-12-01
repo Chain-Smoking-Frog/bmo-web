@@ -125,6 +125,9 @@ pub struct ChainKind {
   /// (`docs/accounts.md`, 「Resolution」).
   #[serde(default)]
   pub person_raises: bool,
+  /// The name a screen shows what the kind is about by, by language (`docs/accounts.md`, 「The delegation chain」).
+  #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+  pub titles: std::collections::BTreeMap<String, String>,
 }
 
 /// Every kind declared.

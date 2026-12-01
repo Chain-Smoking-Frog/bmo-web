@@ -134,7 +134,7 @@ fn declared_by() -> Value {
     "name": "Declared-By",
     "in": "header",
     "required": false,
-    "description": "The unit that declared the kind, which judged the json value it writes.",
+    "description": "The unit that declared the kind: the one that judged the json value it writes, or the one taking the kind away.",
     "schema": { "type": "string" },
   })
 }
@@ -1897,6 +1897,19 @@ pub fn openapi() -> Value {
     body: Some(json!(generator.subschema_for::<ChainKind>())),
     answers: vec![(200, json_answer::<ChainKind>(&mut generator))],
     codes: vec!["bad-request", "bad-kind", "kind-declared-elsewhere", "kind-in-use", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/chain/kinds/{key}",
+    "withdrawChainKind",
+    "The delegation chain",
+    "A setting kind taken away by the unit that declared it, named in Declared-By, with every link's entry and rule of it.",
+    params: vec![string_path("key"), declared_by()],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "no-such-kind", "kind-declared-elsewhere", "unauthorized", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );

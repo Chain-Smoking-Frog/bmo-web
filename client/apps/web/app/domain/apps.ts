@@ -83,6 +83,17 @@ export function wordFor(chosen: boolean, marked: boolean): boolean | null {
 
 /** How an app stands at the platform's own link, in one line: recalled, the platform's own word on either kind, or
  * the values its publisher declared. */
+/** Whom the platform's rules offer the app to and withhold it from, apart from what stands where no rule says
+ * otherwise; none where no rule names a unit. */
+export function platformOfferLine(t: Translate, row: PlatformApp): string | null {
+  const said = [
+    ...(row.offeredTo.length > 0 ? [t("apps.label.offered_only", { units: row.offeredTo.join(", ") })] : []),
+    ...(row.withheldFrom.length > 0 ? [t("apps.label.withheld_from", { units: row.withheldFrom.join(", ") })] : [])
+  ];
+
+  return said.length === 0 ? null : said.join(" · ");
+}
+
 export function platformAppLine(t: Translate, row: PlatformApp): string {
   if (row.recalled) return t("apps.label.recalled");
   if (row.on.own !== null || (row.offered?.own ?? null) !== null) return t("apps.label.own");

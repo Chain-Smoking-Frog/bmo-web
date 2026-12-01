@@ -29,6 +29,7 @@
               <div class="flex min-w-0 flex-col">
                 <HintTip :text="appTitle(row)" cut press data-app-title :class="['block min-w-0 truncate text-sm text-highlighted', row.title === null ? 'font-mono' : '']">{{ appTitle(row) }}</HintTip>
                 <span :class="['text-sm', row.recalled ? 'text-error' : 'text-muted']" data-app-state>{{ platformAppLine(t, row) }}</span>
+                <span v-if="platformOfferLine(t, row) !== null" class="break-words text-sm text-muted" data-app-offered-to>{{ platformOfferLine(t, row) }}</span>
               </div>
             </div>
 
@@ -110,7 +111,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { APP_ICON, appTitle, flagChoices, ON_WORDS, platformAppLine, wordFor } from "~/domain/apps";
+import { APP_ICON, appTitle, flagChoices, ON_WORDS, platformAppLine, platformOfferLine, wordFor } from "~/domain/apps";
 
 import type { PlatformApp, PlatformAppChange } from "#shared/apps";
 

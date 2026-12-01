@@ -50,6 +50,7 @@ pub fn services_kind(choices: Vec<String>) -> ChainKind {
     unit_permission: crate::units::HEADS.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 
@@ -70,6 +71,7 @@ pub fn account_kind(service: &str) -> ChainKind {
     unit_permission: crate::units::HEADS.to_owned(),
     person_writer: ChainPersonWriter::Both,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 

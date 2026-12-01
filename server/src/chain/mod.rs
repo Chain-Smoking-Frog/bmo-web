@@ -14,7 +14,7 @@ use bmo_web_client::{
   ChainDelegation, ChainKind, ChainLayer, ChainLevel, ChainMode, ChainPersonWriter, ChainResolution,
   ChainShape,
 };
-use sea_orm::ConnectionTrait;
+use sea_orm::{ConnectionTrait, TransactionTrait};
 use serde_json::Value;
 use sumida::api::authz::Authz;
 
@@ -722,6 +722,14 @@ fn judged(kind: &ChainKind) -> Result<(), Refusal> {
   if let Some(default) = &kind.default {
     fits(kind, default).map_err(bad_kind)?;
   }
+  for (locale, title) in &kind.titles {
+    if crate::lang::Language::coded(locale).is_none() {
+      return Err(bad_kind(format!("`{locale}` is no locale the packs hold")));
+    }
+    if title.trim().is_empty() || title.chars().count() > 80 {
+      return Err(bad_kind("a title is a name of 1 to 80 characters"));
+    }
+  }
 
   Ok(())
 }
@@ -732,6 +740,33 @@ fn kind_of(row: &sea_orm::QueryResult) -> Result<ChainKind, Refusal> {
   serde_json::from_str(&text).map_err(|why| {
     Refusal::new(StatusCode::INTERNAL_SERVER_ERROR, format!("a stored declaration is no kind: {why}"))
   })
+}
+
+/// A kind taken away by the unit that declared it, with every link's entry and every rule of it; 404
+/// `no-such-kind` where none is, 403 `kind-declared-elsewhere` where another unit declared it.
+pub async fn withdraw<C: ConnectionTrait + TransactionTrait>(
+  db: &C,
+  key: &str,
+  declared_by: &str,
+) -> Result<(), Refusal> {
+  let standing = kind(db, key).await?;
+
+  if standing.declared_by != declared_by {
+    return Err(
+      Refusal::new(StatusCode::FORBIDDEN, format!("`{key}` is declared by `{}`", standing.declared_by))
+        .coded("kind-declared-elsewhere"),
+    );
+  }
+
+  let tx = db.begin().await?;
+
+  for table in ["chain_rules", "chain_links"] {
+    run(&tx, &format!(r#"DELETE FROM "{table}" WHERE "kind" = $1"#), vec![key.into()]).await?;
+  }
+  run(&tx, r#"DELETE FROM "chain_kinds" WHERE "key" = $1"#, vec![key.into()]).await?;
+  tx.commit().await?;
+
+  Ok(())
 }
 
 /// The kind declared under `key`; 404 `no-such-kind` where none is.

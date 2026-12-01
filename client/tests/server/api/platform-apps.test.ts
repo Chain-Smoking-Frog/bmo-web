@@ -83,7 +83,9 @@ describe("the platform's apps", () => {
         offered: { value: false, own: null, declared: false },
         on: { value: true, own: null, declared: true },
         locks: false,
-        recalled: false
+        recalled: false,
+        offeredTo: [],
+        withheldFrom: []
       }
     ]);
   });

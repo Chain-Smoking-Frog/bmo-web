@@ -1363,10 +1363,15 @@ section states what each does.
   - `personRaises`: whether a person's own link may only raise the value, `false` where none is named
     (「Resolution」). A `flag` under `nearest` alone; any other declaration of it is refused 400
     `bad-kind`. It says nothing about who may write the link: `personWriter` stands, and a link the rule binds is
-    written as any other and answered as it then stands.
+    written as any other and answered as it then stands;
+  - `titles`: the name a screen shows what the kind is about by, by language, each key a locale the language packs
+    hold and each value a non-empty name of at most 80 characters, or none, where a screen names it otherwise.
 - **A declaration out of that shape is refused 400 `bad-kind`.** One that changes the shape or the mode of a kind
   some link holds an entry of, or takes away a choice a stored value names, is refused 409 `kind-in-use`; anything
   else of a declaration may change.
+- **The unit that declared a kind takes it away** with `DELETE /chain/kinds/{key}`, naming itself in `Declared-By`,
+  once what the kind set out stands no longer: the kind goes with every link's value, delegation and rule of it,
+  so nothing of it is read again. Any other unit is refused 403 `kind-declared-elsewhere`.
 - **A `json` kind's value is written by its consumer alone.** The service cannot judge such a value, so the chain's
   own write of a value refuses it 409 `consumer-written`; the consumer judges it on its own routes and writes it on
   the chain from there: this service's own consumers in place, a unit through the chain's route in the person's name,

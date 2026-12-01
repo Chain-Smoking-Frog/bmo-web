@@ -271,6 +271,7 @@ pub fn system_kind() -> ChainKind {
     unit_permission: crate::units::HEADS.to_owned(),
     person_writer: ChainPersonWriter::Heads,
     person_raises: false,
+    titles: Default::default(),
   }
 }
 
