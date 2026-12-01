@@ -471,6 +471,7 @@ room:
     agent_waiting_engine: "{subject}正在等待使用同一模型的 Job 结束"
     situation_loading: 正在加载情况笔记…
     situation_none: 无情况笔记
+    background_output_loading: "正在加载输出…"
     agent_waiting_engine_item: "{subject}正在等待使用同一模型的 #{item} Job 结束"
     agent_writing: "{subject}正在撰写回复"
     step_thinking: 正在思考
@@ -623,6 +624,11 @@ room:
     no_account: 需要使用账号登录。
     private_room: 无法更改他人的私人房间。
     not_room_leader: 只有管理此房间的人才能执行此操作。
+    background_gone: "该项已结束或不在此房间中。"
+    background_stop_failed: "无法停止。"
+    background_turn_working: "主管正在回答，现在无法停止。\n请在回答结束后重试。"
+    background_no_output: "没有输出。"
+    background_output_failed: "无法加载输出。"
     open_title: 请输入房间名称。
     open_no_bmo: 你没有自己的主管，无法创建房间。
     open_failed: 无法创建房间。
@@ -679,6 +685,11 @@ room:
     quote_collapse: 收起引用
     to_latest: 跳到最新消息
     unpin: 取消置顶
+    background_stop: "停止"
+    background_release: "解除"
+    background_output: "查看输出"
+    background_output_all: "完整日志"
+    background_item: "查看 Job"
   label:
     answers_by_bot: 用其机器人回复
     answers_by_owner: 用我的账号回复
@@ -758,6 +769,7 @@ room:
     background_shell: Shell 命令
     background_subagent: 子智能体
     background_watch: 监视
+    background_job: "Job"
     supervisors: 主管
     earlier_count: "更早{n}条"
     edited: 已编辑
@@ -967,8 +979,17 @@ room:
     removal_goes: 删除后，下列记录和文件将一并删除，且无法恢复。
     background_every_minutes: "每{n}分钟检查一次"
     background_every_seconds: "每{n}秒检查一次"
-    background_since: "自{time}起"
     background_until: "{time}提醒"
+    background_running: "运行中 {time}"
+    background_starting: "启动中 {time}"
+    background_reviewing: "审核中 {time}"
+    background_stop_program: "将通过结束该主管的程序来停止。\n该主管在所有房间中进行中的子智能体和 Shell 命令也会一并结束。"
+    background_stopped: "已停止。"
+    background_released: "已解除。"
+    background_ended_with: "一并结束：{names}"
+    background_already_ended: "已经结束。"
+    background_output_last: "最后 {n} 行"
+    background_output_empty: "暂无输出。"
     removal_refused: 此房间的登记无法删除。
     removal_stays: 在此房间创建的条目、Job、Job 提问、搜索和用量将保留。
     room_removed: 此房间的登记已删除，已跳转到首页。
@@ -981,6 +1002,9 @@ room:
     room_add_group: "将与{n}人创建新群组。"
     room_add_supervisor: 从你自己的主管中选择；不选择则以无主管状态添加。
   title:
+    background_stop: "要停止此工作吗?"
+    background_release: "要解除此监视吗?"
+    background_output: "输出"
     remove_registration: 删除房间登记
     edit_message: 编辑消息
     forward: 转发消息

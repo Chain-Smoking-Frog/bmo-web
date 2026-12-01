@@ -1,11 +1,17 @@
+import { CONTROL_UNREACHABLE } from "#shared/config";
+import { wording } from "#shared/wording";
+
+import { fail } from "./fail";
+import { ownerChat } from "./owner";
 import { OWNER_ROLE_HEADER } from "./owner-key";
 import { unitAt, unitHeaders } from "./units";
 
-import type { BackgroundCall } from "#shared/types";
+import type { BackgroundSource } from "./room-background";
+import type { BackgroundCall, BackgroundStopped } from "#shared/types";
 
-// The tool host's console face (bmo-pocket's `docs/api.md`, 「The console face」), read under its console token as
-// the administrator: the asynchronous calls it keeps running, which the room screen's list of what waits shows
-// (docs/web.md, the room screen's list of what waits).
+// The tool host's console face (bmo-pocket's `docs/api.md`, 「The console face」), asked under its console token as the
+// administrator: the asynchronous calls it keeps running, which the room screen's list of what is under way shows,
+// and the cancel of one (docs/web.md, the room screen's list of what is under way).
 
 // The tool whose calls are the agents' reminders and watches; any other tool's call stands by its own name.
 const WAIT_TOOL = "bmo/wait";
@@ -78,6 +84,49 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
     everySeconds: watches ? (number(argument("every")) ?? 60) : null,
     until: until === null || Number.isNaN(until) ? null : until,
     agent: text(field(call, "agent")),
-    startedAt
+    startedAt,
+    status: "running",
+    stop: "alone",
+    output: false,
+    item: null
   };
 }
+
+/** Cancels one running call on the console face, the agent that set it woken with the cancel as with any end: the
+ * call in what ended, or nothing where it had already ended. An id the tool host does not hold is refused 404. */
+export async function cancelCall(call: BackgroundCall, reason: string): Promise<BackgroundStopped> {
+  const unit = unitAt("POCKET");
+
+  if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
+
+  const answered = await fetch(`${unit.address}/uses/${encodeURIComponent(call.id)}/cancel`, {
+    method: "POST",
+    headers: { ...unitHeaders(unit), [OWNER_ROLE_HEADER]: "administrator", "content-type": "application/json" },
+    body: JSON.stringify({ reason })
+  }).catch(() => null);
+
+  if (answered === null) throw fail(503, wording(CONTROL_UNREACHABLE));
+  if (answered.status === 404) throw fail(404, wording("room.error.background_gone"));
+  if (!answered.ok) throw fail(502, wording("room.error.background_stop_failed"));
+
+  const kept: unknown = await answered.json().catch(() => null);
+  const cancelled = typeof kept === "object" && kept !== null && Reflect.get(kept, "state") === "cancelled";
+
+  return { ended: cancelled ? [{ id: call.id, kind: call.kind, tool: call.tool, note: call.note }] : [] };
+}
+
+/** The tool host's calls as a source of a room's list of what is under way: those whose wake is for the room, a call
+ * naming no room standing in the owner's private chat where its wake goes, each stopped by its cancel. */
+export const toolHostCalls: BackgroundSource = {
+  async read(room) {
+    const calls = await runningCalls();
+
+    if (calls === null) return null;
+
+    // A call naming no room wakes in the owner's private chat; asked only where some call names none.
+    const ownersChat = calls.some((call) => typeof call !== "object" || call === null || typeof Reflect.get(call, "room") !== "number") ? await ownerChat() : null;
+
+    return calls.map((call) => backgroundCall(call, room, ownersChat)).filter((call): call is BackgroundCall => call !== null);
+  },
+  stop: cancelCall
+};

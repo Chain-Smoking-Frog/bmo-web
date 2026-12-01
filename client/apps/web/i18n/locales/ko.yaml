@@ -478,6 +478,7 @@ room:
     agent_waiting_engine: "{subject} 같은 모델을 쓰는 Job이 끝나기를 기다리는 중"
     situation_loading: 상황 노트 불러오는 중…
     situation_none: 상황 노트 없음
+    background_output_loading: "출력 불러오는 중…"
     agent_waiting_engine_item: "{subject} 같은 모델을 쓰는 #{item} Job이 끝나기를 기다리는 중"
     agent_writing: "{subject} 답을 쓰는 중"
     step_thinking: 생각하는 중
@@ -630,6 +631,11 @@ room:
     no_account: 계정으로 로그인해야 합니다.
     private_room: 다른 사람의 개인 대화방은 바꿀 수 없습니다.
     not_room_leader: 이 방을 관리하는 사람만 할 수 있습니다.
+    background_gone: "이미 끝났거나 이 방에 없는 항목입니다."
+    background_stop_failed: "중지하지 못했습니다."
+    background_turn_working: "감독관이 답하는 중이라 지금은 중지할 수 없습니다.\n답이 끝난 뒤 다시 시도해 주세요."
+    background_no_output: "출력이 없습니다."
+    background_output_failed: "출력을 불러오지 못했습니다."
     open_title: 방 이름을 입력해 주세요.
     open_no_bmo: 나만의 감독관이 없어 방을 만들 수 없습니다.
     open_failed: 방을 만들지 못했습니다.
@@ -686,6 +692,11 @@ room:
     quote_collapse: 인용 축소
     to_latest: 최신 메시지로
     unpin: 고정 해제
+    background_stop: "중지"
+    background_release: "해제"
+    background_output: "출력 보기"
+    background_output_all: "전체 로그"
+    background_item: "Job 보기"
   label:
     answers_by_bot: 봇으로 답함
     answers_by_owner: 내 계정으로 답함
@@ -765,6 +776,7 @@ room:
     background_shell: 셸 명령
     background_subagent: 서브에이전트
     background_watch: 감시
+    background_job: "Job"
     supervisors: 감독관
     earlier_count: "이전 {n}개"
     edited: 수정됨
@@ -974,8 +986,17 @@ room:
     removal_goes: 삭제하면 아래 기록과 파일이 함께 삭제되며 복원할 수 없습니다.
     background_every_minutes: "{n}분마다 확인"
     background_every_seconds: "{n}초마다 확인"
-    background_since: "{time}부터"
     background_until: "{time}에 알림"
+    background_running: "실행 중 {time}"
+    background_starting: "시작 중 {time}"
+    background_reviewing: "검토 중 {time}"
+    background_stop_program: "이 감독관의 프로그램을 끝내서 중지합니다.\n모든 방에서 이 감독관이 진행 중인 서브에이전트와 셸 명령도 함께 끝납니다."
+    background_stopped: "중지했습니다."
+    background_released: "해제했습니다."
+    background_ended_with: "함께 끝남: {names}"
+    background_already_ended: "이미 끝난 항목입니다."
+    background_output_last: "마지막 {n}줄"
+    background_output_empty: "아직 출력이 없습니다."
     removal_refused: 이 방은 등록을 삭제할 수 없습니다.
     removal_stays: 이 방에서 만든 항목, Job, Job의 질문, 검색, 사용량은 남습니다.
     room_removed: 이 방의 등록이 삭제되어 홈으로 이동했습니다.
@@ -988,6 +1009,9 @@ room:
     room_add_group: "{n}명과 새 그룹을 만듭니다."
     room_add_supervisor: 내 감독관 가운데에서 고르며, 고르지 않으면 감독관 없이 추가됩니다.
   title:
+    background_stop: "진행 중인 작업을 중지할까요?"
+    background_release: "감시를 해제할까요?"
+    background_output: "출력"
     remove_registration: 방 등록 삭제
     edit_message: 메시지 수정
     forward: 메시지 전달

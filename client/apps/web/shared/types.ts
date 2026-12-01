@@ -1158,7 +1158,7 @@ export type BotEventType =
   // agency publishes it: what the agent lists and the agents' state read again on.
   | "agency-catalogue"
   // Background work a supervisor's program runs for a room began or ended, as the agency publishes it: what the room's
-  // list of what waits reads again on. It names the room it was launched in, nought for none.
+  // list of what is under way reads again on. It names the room it was launched in, nought for none.
   | "agency-background"
   // Somebody started or stopped writing in a room, as the receiver tells it with no id (docs/web.md, 「Presence and
   // typing」). A tab holds it apart from the numbered events: `TypingEvent`.
@@ -2838,24 +2838,48 @@ export interface RoomProvidersView {
   on: { key: string; label: string }[];
 }
 
-// One thing that waits for a room (docs/web.md, the room screen's list of what waits): an asynchronous call the tool
-// host keeps running with its wake for the room — a watch with how often its check runs, a reminder with the moment it
-// waits for, or any other call by its tool's name — or background work a supervisor's program still runs for the room,
-// a subagent, a shell command, or any other kind by the name the program gives it as its `tool`; the note it was set
-// or launched with, the agent it wakes, and when it started, in epoch milliseconds.
+// One thing under way for a room (docs/web.md, the room screen's list of what is under way): an asynchronous call the tool host keeps running with its
+// wake for the room — a watch with how often its check runs, a reminder with the moment it waits for, or any other call
+// by its tool's name — background work a supervisor's program still runs for the room, a subagent, a shell command, or
+// any other kind by the name the program gives it as its `tool`; or a job the room launched that is still under way.
+// Its id is unique within its source and names it to the room's acts. It carries the note it was set or launched with,
+// the agent it wakes or runs on, when it started, in epoch milliseconds, how it stands, and what may be done to it.
 export interface BackgroundCall {
   id: string;
-  kind: "watch" | "reminder" | "call" | "subagent" | "shell";
+  kind: "watch" | "reminder" | "call" | "subagent" | "shell" | "job";
   tool: string;
   note: string | null;
   everySeconds: number | null;
   until: number | null;
   agent: string | null;
   startedAt: number;
+  // Running for a call and background work; a job's own state while it is under way.
+  status: "running" | "starting" | "reviewing";
+  // Whether it may be stopped, and what a stop ends: the line alone, or the supervisor's program with every background
+  // task of that supervisor, in every room; null where nothing stops it from here.
+  stop: "alone" | "program" | null;
+  // Whether what it wrote may be read.
+  output: boolean;
+  // The item a job works on, where the reader may open it on the TODO panel; its title where it could be read.
+  item: { id: number; title: string | null } | null;
 }
 
 export interface BackgroundView {
   calls: BackgroundCall[];
+}
+
+// What a stop ended, as the list named each before it ended: the line asked first, then whatever its end took with it,
+// the other background tasks of a supervisor whose program ended among them.
+export interface BackgroundStopped {
+  ended: Pick<BackgroundCall, "id" | "kind" | "tool" | "note">[];
+}
+
+// What background work wrote, its last lines or the whole of it: whether lines stand before those given, and whether it
+// still runs.
+export interface BackgroundOutput {
+  lines: string[];
+  more: boolean;
+  running: boolean;
 }
 
 // One supervisor a room may be told to call, by its registration name and the name it is called by on screen.

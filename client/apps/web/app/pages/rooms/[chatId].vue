@@ -93,9 +93,9 @@
                   <UButton icon="i-material-symbols-more-vert" color="neutral" variant="ghost" class="ms-1" :aria-label="$t('common.action.more')" data-room-menu />
                 </UTooltip>
               </UDropdownMenu>
-              <!-- What an agent left waiting for this room, for the administrator alone (docs/web.md, the room screen's
-                   list of what waits). -->
-              <RoomBackground v-if="administrator" v-model:open="backgroundOpen" v-model:count="backgroundCount" :chat-id="chatId" />
+              <!-- What is under way for this room, for the administrator and whoever governs the room (docs/web.md,
+                   the room screen's list of what is under way). -->
+              <RoomBackground v-if="administrator || governs" v-model:open="backgroundOpen" v-model:count="backgroundCount" :chat-id="chatId" />
               <!-- The room's pinned messages, one press a message, newest first (docs/web.md, 「What was done to a
                    message」). Only the window's time left stands after it, so the message it names changing moves no
                    button. -->
@@ -1144,16 +1144,16 @@ const overlayStands = computed<boolean>(() => roomOverlay.value.stands);
 
 const narrow = useNarrow();
 const short = useTitleBarShort();
-// What waits for this room: whether its list stands open, and how many, for the menu's entry on a narrow screen.
+// What is under way for this room: whether its list stands open, and how many, for the menu's entry on a narrow screen.
 const backgroundOpen = ref(false);
 const backgroundCount = ref(0);
 const menuItems = computed<DropdownMenuItem[][]>(() => [
   [
     // On a short bar the pinned button stands here, first, and on a narrow screen what waits after it, so the bar
-    // keeps room for the room's name (docs/web.md, 「What was done to a message」 and the room screen's list of what
-    // waits).
+    // keeps room for the room's name (docs/web.md, 「What was done to a message」 and the room screen's list of what is
+    // under way).
     ...(short.value && pinnedShown.value !== null ? [{ label: t("room.label.pinned_count", { n: countText(pins.value.length) }), icon: "i-material-symbols-keep", onSelect: stepPinned }] : []),
-    ...(narrow.value && backgroundCount.value > 0
+    ...(narrow.value && (administrator.value || governs.value) && backgroundCount.value > 0
       ? [{ label: t("room.label.background_count", { n: countText(backgroundCount.value) }), icon: "i-material-symbols-pending-actions", onSelect: () => { backgroundOpen.value = true; } }]
       : []),
     { label: t("room.action.find"), icon: "i-material-symbols-search", onSelect: openFind },

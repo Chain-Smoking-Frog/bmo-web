@@ -14,9 +14,9 @@ declare global {
   }
 }
 
-// A supervisor's background work in the room's list of what waits (docs/web.md, the room screen's list of what waits):
-// a subagent still running after the turn that launched it stands as a line of its own — its kind's word, the description it
-// was launched with, the supervisor and since when — and it leaves the open list once the agency says it ended, without
+// A supervisor's background work in the room's list of what is under way (docs/web.md, the room screen's list of what
+// is under way): a subagent still running after the turn that launched it stands as a line of its own — its kind's word,
+// the description it was launched with, the supervisor, how long it has run and what may be done to it — and it leaves the open list once the agency says it ended, without
 // a reload and before the minute's read: the lines left close up and the list stays open, and the last line's end closes
 // the list and takes its button away. Read at a desk's width and a phone's, where the list opens from the room's menu,
 // in the light theme and the dark, every word of a line at 4.5:1 or better on the list's ground.
@@ -75,7 +75,8 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
     reducedMotion: "reduce"
   });
   const at = cookie.indexOf("=");
-  const launchedAt = Date.now() - 120_000;
+  // Two days, three hours and a half before, so how long it has run reads the same for the whole test.
+  const launchedAt = Date.now() - ((2 * 24 + 3) * 60 + 30) * 60_000;
   const ended = new Set<string>();
   let reads = 0;
 
@@ -89,8 +90,8 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
     await route.fulfill({
       json: {
         calls: [
-          { id: "background-work:a1", kind: "subagent", tool: "subagent", note: DESCRIPTION, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt },
-          { id: "background-work:b2", kind: "shell", tool: "shell", note: COMMAND, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt + 60_000 }
+          { id: "background-work:a1", kind: "subagent", tool: "subagent", note: DESCRIPTION, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt, status: "running", stop: "program", output: true, item: null },
+          { id: "background-work:b2", kind: "shell", tool: "shell", note: COMMAND, everySeconds: null, until: null, agent: "agent-a", startedAt: launchedAt + 60_000, status: "running", stop: "alone", output: true, item: null }
         ].filter((call) => !ended.has(call.id.replace("background-work:", "")))
       }
     });
@@ -131,7 +132,7 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
 
 // The list opened, from its own button on a wide screen and from the room's menu on a phone; a press made before the
 // page's handlers land is lost, so it is opened again a bounded number of times.
-async function openList(page: Page, phone: boolean): Promise<void> {
+async function openList(page: Page, phone: boolean, count = 2): Promise<void> {
   const opener = phone ? page.locator("[data-title-bar] [data-room-menu]") : page.locator("[data-room-background]");
   const line = page.locator("[data-room-background-list] li");
 
@@ -140,7 +141,7 @@ async function openList(page: Page, phone: boolean): Promise<void> {
   for (let tries = 0; tries < 3 && !(await line.first().isVisible()); tries += 1) {
     if (tries > 0) await page.keyboard.press("Escape");
     await opener.click().catch(() => undefined);
-    if (phone) await page.getByRole("menuitem", { name: wording("room.label.background_count", { n: "2" }), exact: true }).click({ timeout: 10_000 }).catch(() => undefined);
+    if (phone) await page.getByRole("menuitem", { name: wording("room.label.background_count", { n: String(count) }), exact: true }).click({ timeout: 10_000 }).catch(() => undefined);
     await line.first().waitFor({ timeout: 5_000 }).catch(() => undefined);
   }
 
@@ -150,7 +151,7 @@ async function openList(page: Page, phone: boolean): Promise<void> {
 describe.skipIf(!origin || !touchReady())("a supervisor's background work in the room", () => {
   for (const viewport of WIDTHS) {
     for (const scheme of SCHEMES) {
-      test(`stands running work with its description and start, and lets each go as the agency says it ended, ${viewport.width}px wide, ${scheme}`, async () => {
+      test(`stands running work with its description, how long it has run and its acts, and lets each go as the agency says it ended, ${viewport.width}px wide, ${scheme}`, async () => {
         const room = await open(viewport, scheme);
         const page = await room.context.newPage();
 
@@ -166,27 +167,28 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
           // Each part of the line as it reads: the head's words, what it is and whose it is, then the note and the foot.
           const parts = await line.first().evaluate((entry) => {
             const read = (part: Element | null) => ({ text: (part as HTMLElement | null)?.innerText.trim() ?? "", size: part === null ? "" : getComputedStyle(part).fontSize });
-            const head = entry.querySelector(":scope > span");
+            const head = entry.querySelector("[data-background-head]");
 
             return {
               // The gap inside one line and the gap between two lines.
-              gaps: [getComputedStyle(entry).rowGap, getComputedStyle(entry.parentElement!).rowGap],
+              gaps: [getComputedStyle(entry.querySelector("[data-background-body]")!).rowGap, getComputedStyle(entry.parentElement!).rowGap],
               head: [...(head?.children ?? [])].map(read),
               note: read(entry.querySelector("[data-background-note]")),
-              foot: read(entry.querySelector(":scope > span:last-child"))
+              foot: read(entry.querySelector("[data-background-state]")),
+              acts: [...entry.querySelectorAll("[data-background-acts] button")].map((button) => button.getAttribute("aria-label"))
             };
           });
           expect(parts.head.map((part) => part.text)).toEqual([wording("room.label.background_subagent"), "agent-a"]);
           expect(parts.note.text).toBe(DESCRIPTION);
-          // The moment it was launched, on the clock the console shows every time in.
-          const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(room.launchedAt);
-
-          expect(parts.foot.text).toBe(wording("room.message.background_since", { time: clock }));
+          // How long it has run, counted from its launch.
+          expect(parts.foot.text.replace(/\s/g, "")).toBe(wording("room.message.background_running", { time: wording("common.label.days_hours", { d: "2", h: 3 }) }).replace(/\s/g, ""));
+          // What it wrote may be read, and it may be stopped.
+          expect(parts.acts).toEqual([wording("room.action.background_output"), wording("room.action.background_stop")]);
           // Every line of the entry is drawn at the caption size, 14px.
           expect([...parts.head, parts.note, parts.foot].map((part) => part.size)).toEqual(["14px", "14px", "14px", "14px"]);
           expect(parts.gaps).toEqual(["4px", "8px"]);
           expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(scheme === "dark");
-          for (const read of await contrast(page, "[data-room-background-list] li > span > span, [data-background-note], [data-room-background-list] li > span:last-child")) {
+          for (const read of await contrast(page, "[data-background-head] > span, [data-background-note], [data-background-state]")) {
             expect({ text: read.text, enough: read.ratio >= 4.5 }).toEqual({ text: read.text, enough: true });
           }
           // A shell command launched with a command stands it whole as its note, wrapped rather than cut.
@@ -225,5 +227,105 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
         }
       }, 120_000);
     }
+  }
+
+  // The acts a line offers, driven: a shell's output opens on its last lines and reads the whole log in their place, a
+  // subagent's stop asks first, saying that the supervisor's program ends with it, and goes through only once asked
+  // through, and a job's link opens its item on the TODO panel. On a phone the output opens as a drawer that Back closes.
+  for (const viewport of WIDTHS) {
+    test(`acts on its lines: reads a shell's output, stops a subagent once asked, opens a job's item, ${viewport.width}px wide`, async () => {
+      const room = await open(viewport, "light");
+      const asked = { output: [] as string[], stops: [] as string[] };
+
+      // Registered after the room's own routes, so these answer first: a job joins the list, and the output and the
+      // stop answer as the console's server would.
+      await room.context.route(new RegExp(`/api/rooms/${CHAT}/background$`), (route) =>
+        route.fulfill({
+          json: {
+            calls: [
+              { id: "background-work:a1", kind: "subagent", tool: "subagent", note: DESCRIPTION, everySeconds: null, until: null, agent: "agent-a", startedAt: room.launchedAt, status: "running", stop: "program", output: true, item: null },
+              { id: "background-work:b2", kind: "shell", tool: "shell", note: COMMAND, everySeconds: null, until: null, agent: "agent-a", startedAt: room.launchedAt + 60_000, status: "running", stop: "alone", output: true, item: null },
+              { id: "job:7", kind: "job", tool: "job", note: null, everySeconds: null, until: null, agent: "worker-a", startedAt: room.launchedAt + 120_000, status: "running", stop: "alone", output: false, item: { id: 77, title: "Check the archive" } }
+            ]
+          }
+        })
+      );
+      await room.context.route(new RegExp(`/api/rooms/${CHAT}/background/[^/]+/output`), (route) => {
+        const all = new URL(route.request().url()).searchParams.has("all");
+
+        asked.output.push(all ? "all" : "last");
+        return route.fulfill({ json: all ? { lines: ["first line", "middle line", "last line"], more: false, running: true } : { lines: ["last line"], more: true, running: true } });
+      });
+      await room.context.route(new RegExp(`/api/rooms/${CHAT}/background/[^/]+/stop`), (route) => {
+        asked.stops.push(decodeURIComponent(new URL(route.request().url()).pathname.split("/").at(-2)!));
+        return route.fulfill({ json: { ended: [{ id: "background-work:a1", kind: "subagent", tool: "subagent", note: DESCRIPTION }, { id: "background-work:b2", kind: "shell", tool: "shell", note: COMMAND }] } });
+      });
+
+      const page = await room.context.newPage();
+      const line = page.locator("[data-room-background-list] li");
+      // The list opened again where an act closed it.
+      const reopen = async (): Promise<void> => {
+        if (!(await line.first().isVisible())) await openList(page, viewport.phone, 3);
+      };
+
+      try {
+        await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
+        await openList(page, viewport.phone, 3);
+        await line.nth(2).waitFor({ timeout: 5_000 });
+
+        // A job stands its item and offers its link and its stop, and no output.
+        expect(await line.nth(2).locator("[data-background-item]").innerText()).toBe("#77 Check the archive");
+        expect(await line.nth(2).locator("[data-background-acts] [aria-label]").evaluateAll((acts) => acts.map((act) => act.getAttribute("aria-label")))).toEqual([
+          wording("room.action.background_item"),
+          wording("room.action.background_stop")
+        ]);
+
+        // The shell's output: its last lines first, said as the last of more, then the whole log in their place.
+        await line.nth(1).locator("[data-background-output]").click();
+        const lines = page.locator("[data-background-output-lines]");
+
+        await lines.waitFor({ timeout: 10_000 });
+        expect(await lines.innerText()).toBe("last line");
+        expect(await page.locator("[data-background-output-last]").innerText()).toBe(wording("room.message.background_output_last", { n: "1" }));
+        await page.locator("[data-background-output-all]").click();
+        await page.waitForFunction(() => document.querySelector("[data-background-output-lines]")?.textContent === "first line\nmiddle line\nlast line", null, { timeout: 10_000 });
+        expect(asked.output).toEqual(["last", "all"]);
+        // Its whole log asked for, the button that asks for it goes, and the read again stays while the work runs.
+        expect(await page.locator("[data-background-output-all]").count()).toBe(0);
+        expect(await page.locator("[data-background-output-refresh]").isVisible()).toBe(true);
+
+        // It closes, by Back on a phone, by Escape on a desk, leaving the room where it stood.
+        if (viewport.phone) await page.goBack();
+        else await page.keyboard.press("Escape");
+        await lines.waitFor({ state: "detached", timeout: 10_000 });
+        expect(new URL(page.url()).pathname).toBe(new URL(`${origin}/rooms/${CHAT}`).pathname);
+
+        // The subagent's stop asks first, saying the supervisor's program ends with it; cancelled, nothing is stopped.
+        await reopen();
+        await line.first().locator("[data-background-stop]").click();
+        const question = page.getByRole("alertdialog").or(page.getByRole("dialog")).filter({ hasText: wording("room.title.background_stop") });
+
+        await question.waitFor({ timeout: 10_000 });
+        expect((await question.innerText()).replace(/\s/g, "")).toContain(wording("room.message.background_stop_program").replace(/\s/g, ""));
+        await question.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();
+        await question.waitFor({ state: "detached", timeout: 10_000 });
+        expect(asked.stops).toEqual([]);
+
+        // Asked through, it stops that line alone and says what ended with it.
+        await reopen();
+        await line.first().locator("[data-background-stop]").click();
+        await question.waitFor({ timeout: 10_000 });
+        await question.getByRole("button", { name: wording("room.action.background_stop"), exact: true }).click();
+        await page.getByText(wording("room.message.background_ended_with", { names: `${wording("room.label.background_shell")} · ${COMMAND}` }), { exact: false }).waitFor({ timeout: 10_000 });
+        expect(asked.stops).toEqual(["background-work:a1"]);
+
+        // The job's link opens its item on the TODO panel.
+        await reopen();
+        await line.nth(2).locator("[data-background-open-item]").click();
+        await page.waitForURL((url) => url.searchParams.get("todo") === "77", { timeout: 10_000 });
+      } finally {
+        await room.context.close();
+      }
+    }, 120_000);
   }
 });

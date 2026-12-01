@@ -471,6 +471,7 @@ room:
     agent_waiting_engine: "{subject}が同じモデルを使う Job の終了を待っています"
     situation_loading: 状況ノートを読み込み中…
     situation_none: 状況ノートなし
+    background_output_loading: "出力を読み込み中…"
     agent_waiting_engine_item: "{subject}が同じモデルを使う #{item} の Job の終了を待っています"
     agent_writing: "{subject}が返信を書いています"
     step_thinking: 考え中
@@ -623,6 +624,11 @@ room:
     no_account: アカウントでログインする必要があります。
     private_room: 他の人の個人ルームは変更できません。
     not_room_leader: このルームを管理している人だけができます。
+    background_gone: "すでに終了したか、このルームにない項目です。"
+    background_stop_failed: "停止できませんでした。"
+    background_turn_working: "スーパーバイザーが回答中のため、今は停止できません。\n回答が終わってからもう一度お試しください。"
+    background_no_output: "出力がありません。"
+    background_output_failed: "出力を読み込めませんでした。"
     open_title: ルーム名を入力してください。
     open_no_bmo: 自分のスーパーバイザーがないため、ルームを作成できません。
     open_failed: ルームを作成できませんでした。
@@ -679,6 +685,11 @@ room:
     quote_collapse: 引用を折りたたむ
     to_latest: 最新のメッセージへ
     unpin: 固定を解除
+    background_stop: "停止"
+    background_release: "解除"
+    background_output: "出力を表示"
+    background_output_all: "全体ログ"
+    background_item: "Job を表示"
   label:
     answers_by_bot: ボットで応答
     answers_by_owner: 自分のアカウントで応答
@@ -758,6 +769,7 @@ room:
     background_shell: シェルコマンド
     background_subagent: サブエージェント
     background_watch: 監視
+    background_job: "Job"
     supervisors: 監督者
     earlier_count: "以前の{n}件"
     edited: 編集済み
@@ -967,8 +979,17 @@ room:
     removal_goes: 削除すると、以下の記録とファイルも一緒に削除され、復元できません。
     background_every_minutes: "{n}分ごとに確認"
     background_every_seconds: "{n}秒ごとに確認"
-    background_since: "{time}から"
     background_until: "{time}に通知"
+    background_running: "実行中 {time}"
+    background_starting: "開始中 {time}"
+    background_reviewing: "レビュー中 {time}"
+    background_stop_program: "このスーパーバイザーのプログラムを終了して停止します。\nすべてのルームで、このスーパーバイザーが進行中のサブエージェントとシェルコマンドも一緒に終了します。"
+    background_stopped: "停止しました。"
+    background_released: "解除しました。"
+    background_ended_with: "一緒に終了: {names}"
+    background_already_ended: "すでに終了しています。"
+    background_output_last: "最後の{n}行"
+    background_output_empty: "まだ出力がありません。"
     removal_refused: このルームは登録を削除できません。
     removal_stays: このルームで作成した項目、Job、Job の質問、検索、使用量は残ります。
     room_removed: このルームの登録が削除されたため、ホームに移動しました。
@@ -981,6 +1002,9 @@ room:
     room_add_group: "{n}人と新しいグループを作成します。"
     room_add_supervisor: 自分のスーパーバイザーの中から選びます。選ばない場合はスーパーバイザーなしで追加されます。
   title:
+    background_stop: "この作業を停止しますか?"
+    background_release: "監視を解除しますか?"
+    background_output: "出力"
     remove_registration: ルームの登録を削除
     edit_message: メッセージを編集
     forward: メッセージを転送

@@ -471,6 +471,7 @@ room:
     agent_waiting_engine: "{subject} is waiting for a Job on the same model to finish"
     situation_loading: Loading situation note…
     situation_none: No situation note
+    background_output_loading: "Loading output…"
     agent_waiting_engine_item: "{subject} is waiting for Job #{item} on the same model to finish"
     agent_writing: "{subject} is writing a reply"
     step_thinking: Thinking
@@ -623,6 +624,11 @@ room:
     no_account: You need to sign in with an account.
     private_room: "You can't change another person's private room."
     not_room_leader: Only someone who manages this room can do that.
+    background_gone: "It has already ended or isn't in this room."
+    background_stop_failed: "Couldn't stop it."
+    background_turn_working: "The supervisor is answering, so it can't be stopped now.\nTry again once the answer ends."
+    background_no_output: "There is no output."
+    background_output_failed: "Couldn't load the output."
     open_title: Enter a room name.
     open_no_bmo: "You don't have your own supervisor, so you can't create a room."
     open_failed: "Couldn't create the room."
@@ -679,6 +685,11 @@ room:
     quote_collapse: Collapse quote
     to_latest: Jump to latest
     unpin: Unpin
+    background_stop: "Stop"
+    background_release: "Release"
+    background_output: "View output"
+    background_output_all: "Full log"
+    background_item: "View Job"
   label:
     answers_by_bot: Answers as its bot
     answers_by_owner: Answers as you
@@ -758,6 +769,7 @@ room:
     background_shell: Shell command
     background_subagent: Subagent
     background_watch: Watch
+    background_job: "Job"
     supervisors: Supervisors
     earlier_count: "{n} earlier"
     edited: Edited
@@ -967,8 +979,17 @@ room:
     removal_goes: "Deleting removes the records and files below with it, and they can't be restored."
     background_every_minutes: "Checks every {n} min"
     background_every_seconds: "Checks every {n}s"
-    background_since: "Since {time}"
     background_until: "Notifies at {time}"
+    background_running: "Running {time}"
+    background_starting: "Starting {time}"
+    background_reviewing: "In review {time}"
+    background_stop_program: "This stops it by ending the supervisor's program.\nEvery subagent and shell command that supervisor has in progress, in every room, ends with it."
+    background_stopped: "Stopped."
+    background_released: "Released."
+    background_ended_with: "Also ended: {names}"
+    background_already_ended: "It had already ended."
+    background_output_last: "Last {n} lines"
+    background_output_empty: "No output yet."
     removal_refused: "This room's registration can't be deleted."
     removal_stays: "Items, Jobs, Job questions, searches and usage made from this room stay."
     room_removed: "This room's registration was deleted, so you've been moved to Home."
@@ -981,6 +1002,9 @@ room:
     room_add_group: "Creates a new group with {n} people."
     room_add_supervisor: "Choose from your own supervisors; if you choose none, the room is added without a supervisor."
   title:
+    background_stop: "Stop this work?"
+    background_release: "Release this watch?"
+    background_output: "Output"
     remove_registration: Delete room registration
     edit_message: Edit message
     forward: Forward message

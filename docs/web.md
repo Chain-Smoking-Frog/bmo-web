@@ -535,9 +535,10 @@ console page. No answer says which framework drew it. Strict transport is the re
   administrator in a room no account and no unit leads. It is false in another account's private room and in a
   sealed one, which nobody governs from the console, and false wherever any of those reads cannot be made, so no
   control stands on a guess. A console login standing before the account model is the deployment acting as itself
-  and governs every room it reads. Governing a room gives the reader three controls and nothing else: the delete of
-  any message in it (the room screen's 메시지 메뉴), its picture (「Profile photos」) and, for the administrator alone, its
-  removal (「방 등록 삭제」). Each stands only where the reader governs the room, whatever the reader's standing
+  and governs every room it reads. Governing a room gives the reader four controls and nothing else: the delete of
+  any message in it (the room screen's 메시지 메뉴), its picture (「Profile photos」), its 진행 중 list with what the list
+  acts on (「진행 중」, which the administrator holds in every room he reads besides) and, for the administrator alone,
+  its removal (「방 등록 삭제」). Each stands only where the reader governs the room, whatever the reader's standing
   elsewhere, and a refusal the receiver still gives, `not-room-leader`, `picture-forbidden` or `private-room`, is
   said in the pack's sentence for it.
 - **A change in another account's private room or a sealed one is refused 403** to whoever reaches it but its own
@@ -6540,37 +6541,73 @@ Four bounds keep it from growing forever.
 
 #### 진행 중
 
-- **The top bar carries 진행 중 for the administrator alone, where something set for this room waits:** the
-  tool host's asynchronous calls that stand running with their wake for this room (the tool host's
-  `GET /uses`, read on its console face) — a watch an agent set, a reminder, a call still running — and the
-  background work a supervisor's program still runs for this room after the turn that launched it, a subagent or
-  a shell command (the agency's `GET /background-work`, by the room). A call that names
-  no room wakes in the owner's private chat, as the receiver queues a wake naming none, so it stands there; background
-  work launched in no room stands nowhere, since its end wakes no room. It stands as a
+- **The top bar carries 진행 중 for the administrator and for whoever governs the room (「Access」), where something
+  set for this room is under way,** as the room's own list of background work, the way a coding agent lists its
+  background tasks. It holds three sources:
+  - the tool host's asynchronous calls that stand running with their wake for this room (the tool host's
+    `GET /uses`, read on its console face): a watch an agent set, a reminder, a call still running;
+  - the background work a supervisor's program still runs for this room after the turn that launched it, a
+    subagent or workflow, or a shell command or other long command (the agency's `GET /background-work`, by the room);
+  - the jobs launched from this room that are still under way, starting, running or under review (the agency's
+    `GET /jobs`, by the room and running).
+
+  A call that names no room wakes in the owner's private chat, as the receiver queues a wake naming none, so it
+  stands there; background work launched in no room stands nowhere, since its end wakes no room. It stands as a
   button with how many right after the room's menu, before the pinned button and the window's clock, and nowhere
-  while none waits.
-- **On a narrow screen it folds into the room's menu,** as an entry after the pinned one naming how many wait, and the
-  entry opens the same list as a drawer from the screen's foot, so the bar keeps room for the room's name. On a
-  wide screen it keeps its button however short the bar stands (「The title bar」), since its list opens over it.
-- **Pressing it opens a list, one line a call, oldest first:** what it is — 감시 for a watch, with how often its
-  check runs, 알림 for a reminder, with the moment it waits for, 서브에이전트 for a background subagent, 셸 명령 for a
-  background shell command, and the tool's own name for any other call — the note it was set with, the agent it
-  wakes, and since when it has stood. A call with no note stands its tool's name alone. Background work's note is
-  the description it was launched with, and its moment the turn's end that launched it, as the agency writes its
-  launch down; a shell command launched with no description stands its command as its note. The note is the agent's own words, a wake's instruction among them, so it stands in its original with its
-  translation in its place, each note under a line of its own (「The original, and its translation in its place」
-  under 「TODO 패널」); what the call is, the agent and the times are the console's own words and stay as they are.
-- **It is read as the screen opens, again every minute while the screen stands, and each time the list opens,**
-  so a watch that held, or a reminder whose moment came, leaves the list without a reload. It is read again too as
-  the agency says background work of this room began or ended (`background-work.created`, `background-work.ended`),
-  so a subagent stands from the end of the turn that launched it and leaves the list as it ends, whatever ended it;
-  how it ended is the supervisor's to tell the room, in the answer its end wakes. A line that comes or goes while the
-  list stands open unfolds or folds where it stands, the others closing up, and the button's count turns as it
-  changes (「Motion」); where the last line goes, the list closes and keeps what it showed until it is off the screen,
-  and the button goes with it.
-- **Nothing here acts:** a call is stopped by the agent that set it, and the list only shows what waits. A tool
-  host or an agency that cannot be read leaves its part of the list away, and the button stands on the other's;
-  with neither read, the button is away, as one with nothing waiting is.
+  while nothing is under way. The administrator holds it in every room he reads; anyone else holds it in a room they
+  govern and may change, and the console's server refuses the list and every act on it to anyone else, with the
+  sentence a room's governing refusal takes (이 방을 관리하는 사람만 할 수 있습니다.).
+- **On a narrow screen it folds into the room's menu,** as an entry after the pinned one naming how many are under
+  way, and the entry opens the same list as a drawer from the screen's foot, so the bar keeps room for the room's
+  name. On a wide screen it keeps its button however short the bar stands (「The title bar」), since its list opens
+  over it.
+- **Pressing it opens a list, one line a thing under way, oldest first.** Each line says what it is — 감시 for a watch,
+  with how often its check runs, 알림 for a reminder, with the moment it waits for, 서브에이전트 for a background
+  subagent, 셸 명령 for a background shell command, Job for a job, and the tool's or the kind's own name for any other
+  call or background work — after a mark of its state, which turns while it runs; the agent it wakes or runs on; at
+  the head's right end its state with how long it has stood, counted from its start and moving on while the list
+  stands open (실행 중 for what runs; 시작 중 or 검토 중 for a job starting or under its orderer's review); and under
+  them the note it was set with. A call with no note stands its tool's name alone.
+  Background work's note is the description it was launched with, and its start the turn's end that launched it, as
+  the agency writes its launch down; a shell command launched with no description stands its command as its note. A
+  job's note is its item, `#{number}` with the item's title, where the reader may open that item on the TODO panel
+  (the administrator, a reader of the live section, or a member whose own supervisor filed it); for anyone else the
+  job stands with no item. The note is the agent's own words, a wake's instruction among them, so it stands in its
+  original with its translation in its place, each note under a line of its own (「The original, and its translation
+  in its place」 under 「TODO 패널」); what the line is, the agent, the state and the times are the console's own words
+  and stay as they are.
+- **Each line carries what may be done to it, as small icon buttons at its right end:**
+  - **중지** (**해제** for a watch) ends it. It asks first in the question dialog, naming the line, its way through the
+    act's own word. A call is cancelled on the tool host (`POST /uses/{id}/cancel`), and the agent that set it is
+    woken with the cancel as with any end. A job is stopped on the agency by its state (`PATCH /jobs/{jobId}`,
+    `stopped`). Background work is stopped through the agency's verb for it (`POST /background-work/{task}/stop`),
+    never by ending a process from the console: a shell command on a local place ends alone, while a subagent or any
+    other kind ends only with the supervisor's program, which ends every background task of that supervisor with it,
+    in every room, so its question says so before it is asked through. The agency refuses that end while the
+    supervisor carries a turn (`turn-working`), said in the pack's sentence for it. Once it ends, a notice says what
+    ended, naming the other tasks the program took with it.
+  - **출력 보기**, on background work alone, opens what it wrote (the agency's `GET /background-work/{task}/output`): its
+    last lines, in a fixed-width face, standing at the newest of them, in a dialog of their own, which on a narrow
+    screen opens as a drawer from the screen's foot in the place of the list's, one drawer standing at a time. **전체 로그** reads the whole of it in their place, and
+    **새로고침** reads it again while the work runs. Work that has written nothing says so in one line; once the work
+    has ended and left the room's list, what it wrote is no longer read from here.
+  - **Job 보기**, on a job whose item the reader may open, opens the TODO panel at that item (`?todo={number}`).
+- **Whoever stands the list may act on every line of it.** The console's server reads the room's list again for each
+  act and refuses a line the room's list does not hold (404), so an act reaches only what is under way in this room;
+  each source answers its own act, and the console decides nothing of what a stop means beyond which unit's verb it
+  is. After an act the list is read again.
+- **It is read as the screen opens, again every minute while the screen stands, and each time the list opens,** so a
+  watch that held, a reminder whose moment came or a job that ended leaves the list without a reload. For the
+  administrator, whose stream carries the agency's events, it is read again too as the agency says background work of
+  this room began or ended (`background-work.created`, `background-work.ended`), so a subagent stands from the end of
+  the turn that launched it and leaves the list as it ends, whatever ended it; a member's stream carries none of the
+  agency's events, so for anyone else who governs the room those wait on the minute's read and the list's opening. How
+  it ended is the supervisor's to tell the room, in the answer its end wakes. A line
+  that comes or goes while the list stands open unfolds or folds where it stands, the others closing up, and the
+  button's count turns as it changes (「Motion」); where the last line goes, the list closes and keeps what it showed
+  until it is off the screen, and the button goes with it.
+- **A unit that cannot be read leaves its part of the list away,** and the button stands on the others'; with none
+  read, the button is away, as one with nothing under way is.
 
 #### 내 BMO와 따로 말하기
 

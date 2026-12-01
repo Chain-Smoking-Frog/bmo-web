@@ -212,8 +212,12 @@
   (`program.files`), never translated. Never 도구 한도, 허용 도구 목록.
 - the operating system's user a program runs as → 시스템 사용자: 소유자의 시스템 사용자. Never 계정 for it, which stays
   for a login. The folder the units keep their data under → 데이터 루트. Never 데이터 폴더, 루트 폴더.
-- what an agent left waiting for a room → 진행 중: a watch → 감시, a reminder → 알림, a supervisor's background subagent →
-  서브에이전트, its background shell command → 셸 명령. Never 하위 에이전트, 백그라운드 작업 or 쉘.
+- what an agent left under way for a room → 진행 중: a watch → 감시, a reminder → 알림, a supervisor's background subagent →
+  서브에이전트, its background shell command → 셸 명령, a job the room launched → Job; how long one has run → `실행 중
+  {time}`, a job's `시작 중 {time}` or `검토 중 {time}`. Ending one → 중지, and a watch → 해제, the question 진행 중인 작업을
+  중지할까요? or 감시를 해제할까요?, done 중지했습니다 or 해제했습니다, with `함께 끝남: {names}` for what ended with it;
+  what it wrote → 출력, opened by 출력 보기, its last lines `마지막 {n}줄` and the whole of it 전체 로그; its item → Job
+  보기. Never 하위 에이전트, 백그라운드 작업, 쉘, 잡, 멈추기, 종료 or 킬.
 - the answers one turn of a round wrote, before the one it went on with → 쓴 답, each opened by 받은 말 (words handed
   over) or 작업 알림 (the program's own notice); never 판, which reads as 판정.
 - a round's record on its answer → 판정 기록: 판정 기록, 기록, 펼치기, 접기. The one press carrying the turn's

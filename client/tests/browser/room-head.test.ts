@@ -10,7 +10,7 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 // The room's head: the menu button's own box stands 8px from the end of the room's name, the gap every heading row
 // keeps between its title and its button (docs/web.md, the room screen's measures, 「Picture, name and menu」), and the
 // note a call waiting in the room was set with stands in its original with its translation in its place (docs/web.md,
-// the room screen's list of what waits and 「The original, and its translation in its place」). Each is read at a
+// the room screen's list of what is under way and 「The original, and its translation in its place」). Each is read at a
 // desk's width and a phone's, in the light theme and the dark. A group room carrying every button of its own — the
 // menu, the waiting calls, the pinned button and the window's time left — while a deployment runs stands them on the
 // bar's one line beside a name still read, the time left last of them. The bar folds by its own width (docs/web.md,
@@ -80,7 +80,7 @@ async function open(viewport: { width: number; height: number; phone: boolean },
     route.fulfill({
       json: {
         calls: [
-          { id: "call-a", kind: "reminder", tool: "bmo/remind", note: NOTE, everySeconds: null, until: Date.now() + 3_600_000, agent: "agent-a", startedAt: Date.now() - 60_000 }
+          { id: "call-a", kind: "reminder", tool: "bmo/remind", note: NOTE, everySeconds: null, until: Date.now() + 3_600_000, agent: "agent-a", startedAt: Date.now() - 60_000, status: "running", stop: "alone", output: false, item: null }
         ]
       }
     })
@@ -142,7 +142,7 @@ describe.skipIf(!origin || !touchReady())("the room's head", () => {
 
           expect((await note.innerText()).trim()).toBe(NOTE);
           // Every line of the entry, the reading's own among them, is drawn at the caption size, 14px.
-          expect(await page.locator("[data-room-background-list] li").first().evaluate((entry) => [...entry.querySelectorAll("[data-reading], [data-background-note], li > span")].map((line) => getComputedStyle(line).fontSize))).toEqual(["14px", "14px", "14px", "14px"]);
+          expect(await page.locator("[data-room-background-list] li").first().evaluate((entry) => [...entry.querySelectorAll("[data-reading], [data-background-note], [data-background-head], [data-background-state]")].map((line) => getComputedStyle(line).fontSize))).toEqual(["14px", "14px", "14px", "14px"]);
           await page.locator("[data-room-background-list] [data-reading-translate]").click();
           await page.locator("[data-room-background-list] [data-reading-original]").waitFor({ timeout: 20_000 });
           expect((await note.innerText()).trim()).toBe(READING);
