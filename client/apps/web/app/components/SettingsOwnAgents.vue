@@ -60,7 +60,7 @@
         <SettingsTable v-else :data="rows" :columns="columns" :row-key="rowKey" data-own-agents-table>
           <template #agent-cell="{ row }">
             <span :class="CELL_TEXT" class="flex-row items-center justify-start gap-2 ps-4" :data-own-agent="row.original.kind === 'agent' ? row.original.agent.name : undefined" :data-own-supervisor="row.original.kind === 'supervisor' ? row.original.supervisor.name : undefined">
-              <UAvatar v-if="row.original.kind === 'supervisor'" v-bind="agentAvatar(avatars, row.original.supervisor.name, row.original.supervisor.label)" size="sm" class="shrink-0" data-supervisor-picture />
+              <ProfilePhoto v-if="row.original.kind === 'supervisor'" :face="agentAvatar(avatars, row.original.supervisor.name, row.original.supervisor.label)" :name="row.original.supervisor.label" size="sm" class="shrink-0" data-supervisor-picture />
               <span class="truncate text-sm font-medium" :class="rowOn(row.original) ? 'text-highlighted' : 'text-dimmed'">{{ rowName(row.original) }}</span>
             </span>
           </template>

@@ -29,7 +29,7 @@
             class="flex items-start gap-3 rounded-lg border border-default px-4 py-3 transition-colors hover:bg-elevated active:bg-accented"
             :to="`/rooms/${room.chatId}`"
           >
-            <UAvatar v-bind="{ ...roomFace(pictures, room), chip: presenceChip(roomPresence(present.presence.get(room.chatId), present.me)) }" size="sm" />
+            <ProfilePhoto :face="{ ...roomFace(pictures, room), chip: presenceChip(roomPresence(present.presence.get(room.chatId), present.me)) }" :name="room.title" size="sm" />
             <p class="min-w-0 grow truncate text-sm font-medium">{{ room.title }}</p>
             <!-- While somebody writes in the room, a still mark after its name (docs/web.md, 「Presence and typing」). -->
             <UIcon

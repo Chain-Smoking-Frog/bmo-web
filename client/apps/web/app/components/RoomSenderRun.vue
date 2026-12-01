@@ -25,28 +25,11 @@
            is the input bar's measured height, so the photo is held its own step above the bar's top
            edge and follows it as the bar grows. The photo is the conversation's face measure across,
            which the tail's arc is drawn round. -->
+      <!-- The face, and the press that opens its picture whole, stand in the one profile-photo component. -->
       <div class="pointer-events-auto sticky bottom-(--chat-face-gap)">
-        <!-- A face with a picture behind it opens that picture whole. -->
-        <UTooltip v-if="props.avatar.src" :text="$t('room.aria.avatar_enlarge', { name: props.senderName })">
-          <button
-            type="button"
-            class="flex shrink-0 cursor-zoom-in rounded-full transition-shadow hover:ring-2 hover:ring-primary/40 active:ring-2 active:ring-primary/60"
-            :aria-label="$t('room.aria.avatar_enlarge', { name: props.senderName })"
-            @click.stop="faceOpen = true"
-          >
-            <UAvatar v-bind="props.avatar" size="md" class="size-(--chat-face)" />
-          </button>
-        </UTooltip>
-        <UAvatar v-else v-bind="props.avatar" size="md" class="size-(--chat-face)" />
+        <ProfilePhoto :face="props.avatar" :name="props.senderName" size="md" class="size-(--chat-face)" />
       </div>
     </div>
-
-    <ImageViewer
-      v-if="props.avatar?.src"
-      v-model:open="faceOpen"
-      :src="props.avatar.src"
-      :title="$t('room.label.avatar_of', { name: props.senderName })"
-    />
   </div>
 </template>
 
@@ -68,7 +51,6 @@ interface Props {
 const props = defineProps<Props>();
 
 const root = useTemplateRef<HTMLElement>("root");
-const faceOpen = ref(false);
 
 // How far the run reaches below its last bubble — that row's own padding and the chip line under
 // it — so the photo's foot is level with the bubble's. It is read off the run as it lays out, and

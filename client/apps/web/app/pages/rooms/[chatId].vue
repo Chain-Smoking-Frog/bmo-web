@@ -49,16 +49,8 @@
                  (docs/web.md, 「Presence and typing」). Its press reaches a little past the dot, so a finger finds it. -->
             <template #leading>
               <span class="relative me-2 flex shrink-0" data-room-mark>
-                <button
-                  v-if="roomAvatar.src"
-                  type="button"
-                  class="flex shrink-0 cursor-zoom-in rounded-full transition-shadow hover:ring-2 hover:ring-primary/40 active:ring-2 active:ring-primary/60"
-                  :aria-label="$t('room.aria.avatar_enlarge', { name: title })"
-                  @click="roomFaceOpen = true"
-                >
-                  <UAvatar v-bind="roomAvatar" size="2xs" />
-                </button>
-                <UAvatar v-else v-bind="roomAvatar" size="2xs" />
+                <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
+                <ProfilePhoto :face="roomAvatar" :name="title" size="2xs" />
                 <UTooltip v-if="presenceHere.best !== null" :text="presenceLine ?? undefined" :disabled="presenceLine === null">
                   <button
                     type="button"
@@ -70,7 +62,6 @@
                   />
                 </UTooltip>
               </span>
-              <ImageViewer v-if="roomAvatar.src" v-model:open="roomFaceOpen" :src="roomAvatar.src" :title="$t('room.label.avatar_of', { name: title })" />
               <RoomPictureViewer ref="pictureViewer" :chat-id="chatId" @show="showInMessage" />
             </template>
 
@@ -137,7 +128,6 @@
                 :manages="manages"
                 :removable="removable"
                 :picture-settable="governs && roomAgent === null"
-                @enlarge="roomFaceOpen = true"
                 @left="void roomLeft()"
                 @remove="removalOpen = true"
                 @show="showInMessage"
@@ -1061,7 +1051,6 @@ const presenceDot = computed<string>(() =>
   presenceHere.value.best === "away" ? "bg-warning hover:bg-warning/75 active:bg-warning/60" : "bg-success hover:bg-success/75 active:bg-success/60"
 );
 const presenceLine = computed<string | null>(() => presenceWords(t, presenceHere.value, presenceNow.value * 1000));
-const roomFaceOpen = ref(false);
 
 // Every picture of the feed opens in the room's own viewer, which walks the whole room's pictures.
 const pictureViewer = useTemplateRef<{ show: (messageId: ExactMessageId, title: string) => Promise<void> }>("pictureViewer");

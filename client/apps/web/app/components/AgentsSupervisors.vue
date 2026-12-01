@@ -27,7 +27,7 @@
           :class="CELL_TEXT"
           class="flex-row items-start justify-start gap-2 ps-4 transition-colors hover:bg-elevated active:bg-accented"
         >
-          <UAvatar v-bind="agentAvatar(avatars, row.original.name, row.original.label)" size="sm" class="shrink-0" data-supervisor-picture />
+          <ProfilePhoto :face="agentAvatar(avatars, row.original.name, row.original.label)" :name="row.original.label" size="sm" class="shrink-0" data-supervisor-picture />
           <span class="flex min-w-0 flex-col">
             <SearchText class="truncate text-sm font-medium text-highlighted" :text="row.original.label" :query="props.query" />
             <SearchText class="truncate font-mono text-sm text-muted" :text="row.original.name" :query="props.query" />

@@ -20,10 +20,20 @@ Object.assign(globalThis, { computed });
 const Line = ((await import(appFile("components", "RoomMemberLine.vue"))) as { default: Component }).default;
 const sheet = await Bun.file(appFile("components", "RoomMembersPanel.vue")).text();
 
+// The avatar the member line's face is drawn in. The line hands its face to the one profile-photo component, so the
+// picture or letter the line computes stands under that component here as the avatar it hands the same face.
 const UAvatar = defineComponent({
   props: { alt: { type: String, default: "" }, text: { type: String, default: "" }, src: { type: String, default: "" } },
   setup(props) {
     return () => h("span", { "data-avatar": props.src !== "" ? props.src : props.text });
+  }
+});
+const ProfilePhoto = defineComponent({
+  props: { face: { type: Object, required: true }, name: { type: String, default: "" } },
+  setup(props) {
+    const face = props.face as { src?: string; text?: string };
+
+    return () => h(UAvatar, { src: face.src ?? "", text: face.text ?? "" });
   }
 });
 const UBadge = defineComponent({
@@ -37,6 +47,7 @@ async function rendered(member: RoomMember, avatars: AvatarIndex = new Map(), pr
   const app = createSSRApp({ render: () => h(Line, { member, avatars, presence }) });
 
   app.component("UAvatar", UAvatar);
+  app.component("ProfilePhoto", ProfilePhoto);
   app.component("UBadge", UBadge);
   app.config.globalProperties.$t = (key: string) => wording(key);
 

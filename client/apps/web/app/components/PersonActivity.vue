@@ -18,7 +18,7 @@
       <ul v-else class="flex flex-col py-1" data-roster-rooms>
         <li v-for="room in rooms.data.value" :key="room.chatId">
           <NuxtLink :to="`/rooms/${room.chatId}`" :class="ROW_LINK">
-            <UAvatar v-bind="avatarFor(avatars, 'room', room.chatId, room.title)" size="md" class="shrink-0" />
+            <ProfilePhoto :face="avatarFor(avatars, 'room', room.chatId, room.title)" :name="room.title" size="md" class="shrink-0" />
             <span :class="ROW_LINES">
               <span :class="ROW_LINE">
                 <HintTip :text="room.title" cut press class="min-w-0 flex-1 truncate text-highlighted">{{ room.title }}</HintTip>

@@ -7,7 +7,7 @@
            bar holds the agent's name and mark alone (docs/web.md, 「The title bar」). -->
       <ConsoleTitleBar :title="meta.label" :icon="wearsFace(meta) ? undefined : meta.icon">
         <template v-if="wearsFace(meta)" #leading>
-          <AgentMark :agent="meta" size="2xs" class="me-1.5" />
+          <AgentMark :agent="meta" size="2xs" enlarge class="me-1.5" />
         </template>
       </ConsoleTitleBar>
 

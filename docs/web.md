@@ -1627,9 +1627,18 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   carries the sender's photo. So even when an answer or message actually arrives, the photo does not change
   and the line does not shift. If the chat agent has never spoken in that room and there is no photo to choose, it
   stands as its letter, as every chat agent does.
-- **A photo opens whole when pressed.** A face beside a bubble and the room's photo in the room header are each
-  a button that opens that very picture large, in the same viewer; the header's is the room's own picture. A room or a face standing as its letter has no
-  picture to open and is no button.
+- **A photo opens whole when pressed, and one component stands it.** One component draws every profile photo the
+  console stands itself — a room's, a person's or a chat agent's face, wherever it stands — and carries the press that
+  opens that very picture large, in the same viewer: in a room's bar and 방 정보's head, beside a bubble, in a room's
+  대화상대 list, in the room list and the home screen, on an agent's own mark or a supervisor's cell, and on a profile's
+  picture. The press reaches no further than the face: on a row that opens something of its own, the words still open
+  that, and the picture is its own control. Where the face is only the row's handle to open a room or an agent — the
+  sidebar's rooms and agents, a row folded to its picture alone — the row's press stands and the photo opens nothing,
+  for the room's or the agent's own screen already opens it whole and a second press would only fight the row. A room or
+  a face standing as its letter has no picture to open and is no button either. And where a photo stands inside one
+  control whose whole area is a single act — a picker's row, a choice among mentions, the picture inside its own
+  setting, the faces a reaction chip or a typing picture groups — that control's press stands and the photo opens
+  nothing. No screen draws a profile photo another way.
 - **How a photo is fetched is each chat service's own matter.** A chat service reaches its platform's pictures by
   whatever account sees them, follows their changes and hands them to the receiver, and opening a screen never
   calls a chat service or its platform. The address the screen calls a photo by carries the time it was last

@@ -8,7 +8,7 @@
       <PairRows v-else :rows="rows" :skeleton="labels" :label="$t('roster.status.bmo_loading')">
         <template #picture>
           <span class="flex items-center gap-2">
-            <UAvatar v-if="picture !== null" :src="picture" :alt="$t('bmo_profile.label.picture')" size="md" />
+            <ProfilePhoto v-if="picture !== null" :face="{ src: picture, alt: $t('bmo_profile.label.picture') }" :name="bmoName" size="md" data-bmo-picture />
             <BmoMark v-else class="size-8" />
             <span v-if="picture === null" class="text-highlighted">{{ $t("bmo_profile.label.default_value", { value: $t("account.label.bmo_name") }) }}</span>
           </span>
@@ -49,6 +49,9 @@ const labels = computed<PairSkeleton[]>(() => [
 ]);
 
 const picture = computed(() => (bmo.data.value?.picture === true ? `${base.value}/bmo/picture` : null));
+
+// Whose picture it is, for the label of the press that opens it whole.
+const bmoName = computed(() => (bmo.data.value === null ? "" : nameShown(t, bmo.data.value.standing.name.value)));
 
 const rows = computed<PairRow[] | null>(() => {
   const one = bmo.data.value;

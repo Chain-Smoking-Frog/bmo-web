@@ -41,7 +41,7 @@
                 class="flex items-start gap-3 rounded-lg border border-default px-4 py-3 transition-colors hover:bg-elevated active:bg-accented"
                 :to="`/rooms/${room.chatId}`"
               >
-                <UAvatar v-bind="roomFace(avatars, room)" size="sm" />
+                <ProfilePhoto :face="roomFace(avatars, room)" :name="room.title" size="sm" />
                 <!-- A room is its name here as everywhere else; its number is in the address
                      for anyone who needs it. Under the name stand the figures of the session
                      that serves it. -->
@@ -72,7 +72,7 @@
                 class="flex items-start gap-3 rounded-lg border border-default px-4 py-3 transition-colors hover:bg-elevated active:bg-accented"
                 :to="`/agents/${agent.name}`"
               >
-                <AgentMark :agent="agent" class="mt-0.5 text-dimmed" />
+                <AgentMark :agent="agent" enlarge class="mt-0.5 text-dimmed" />
                 <div class="flex min-w-0 grow flex-col gap-1">
                   <p class="truncate text-sm font-medium">{{ agent.label }}</p>
                   <p class="truncate text-sm text-muted">{{ subtitle(agent) }}</p>

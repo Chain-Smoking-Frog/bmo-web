@@ -15,17 +15,8 @@
   >
     <template #title>
       <span class="flex min-w-0 items-center gap-3">
-        <button
-          v-if="props.avatar.src"
-          type="button"
-          class="flex shrink-0 cursor-zoom-in rounded-full transition-shadow hover:ring-2 hover:ring-primary/40 active:ring-2 active:ring-primary/60"
-          :aria-label="$t('room.aria.avatar_enlarge', { name: props.title })"
-          data-room-info-picture
-          @click="emit('enlarge')"
-        >
-          <UAvatar v-bind="props.avatar" size="md" />
-        </button>
-        <UAvatar v-else v-bind="props.avatar" size="md" />
+        <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
+        <ProfilePhoto :face="props.avatar" :name="props.title" size="md" data-room-info-picture />
         <span class="min-w-0 truncate">{{ props.title }}</span>
         <!-- The chat services carrying the room, for the owner, each one small label by the road's word. -->
         <UBadge v-for="road in roads" :key="road.key" :label="road.label" color="neutral" variant="subtle" class="shrink-0" data-room-road-label />
@@ -161,7 +152,7 @@ const open = defineModel<boolean>("open", { required: true });
 const tab = defineModel<RoomInfoTab>("tab", { required: true });
 // The members tab's dialog that lets people in, which the room's menu opens over the tab.
 const letIn = defineModel<boolean>("letIn", { default: false });
-const emit = defineEmits<{ enlarge: []; left: []; show: [messageId: ExactMessageId]; remove: [] }>();
+const emit = defineEmits<{ left: []; show: [messageId: ExactMessageId]; remove: [] }>();
 
 const { t } = useI18n();
 const narrow = useNarrow();

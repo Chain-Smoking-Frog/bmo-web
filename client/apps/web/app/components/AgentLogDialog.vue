@@ -6,7 +6,7 @@
     <template #content>
       <div class="flex h-full min-h-0 flex-col">
         <div class="flex items-center gap-2 border-b border-default px-4 py-3" data-log-head>
-          <AgentMark :agent="meta" size="3xs" icon-class="size-4" class="text-dimmed" />
+          <AgentMark :agent="meta" size="3xs" icon-class="size-4" enlarge class="text-dimmed" />
           <p class="min-w-0 truncate text-sm font-medium text-highlighted" data-log-title>{{ shell.title }}</p>
 
           <!-- The run's one name with its item and its agent beside it: the same run the pane, the place and the

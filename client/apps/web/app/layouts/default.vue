@@ -88,7 +88,18 @@
                stays seen inside it; the line's end keeps a role's count of its runs and the chevron alone. -->
           <template #item-leading="{ item, ui, active }">
             <SidebarBusyMark v-if="item.avatar || item.icon" :busy="item.busy === true" :folded="collapsed">
-              <UAvatar v-if="item.avatar" :size="ui.linkLeadingAvatarSize() as AvatarProps['size']" v-bind="item.avatar" data-slot="linkLeadingAvatar" :class="ui.linkLeadingAvatar({ active })" />
+              <!-- An agent's face is drawn by the one profile-photo component, held no press here: the row opens the
+                   agent, and on the agent's own screen its bar already opens the picture; a name stands the busy turn
+                   inside it (docs/web.md, 「Profile photos」). -->
+              <ProfilePhoto
+                v-if="item.avatar"
+                :face="item.avatar"
+                :name="String(item.label)"
+                :enlarge="false"
+                :size="(ui.linkLeadingAvatarSize() as AvatarProps['size'])"
+                data-slot="linkLeadingAvatar"
+                :class="ui.linkLeadingAvatar({ active })"
+              />
               <UIcon v-else-if="item.icon" :name="item.icon" data-slot="linkLeadingIcon" :class="ui.linkLeadingIcon({ active })" />
             </SidebarBusyMark>
           </template>
