@@ -43,10 +43,10 @@ function tagOf(mark: string, within: string = template): string {
   return within.slice(opened, within.indexOf(">", opened) + 1);
 }
 
-// The row itself, and not the list around it: a row being carried by a drag wears an opacity of
-// its own elsewhere in this file, and reading the whole template would let that mark answer for
-// a question it is not the answer to.
-const row = tagOf('v-for="item in section.items"');
+// The row itself, and not the list around it: the shared sortable list draws each item through its row slot, and
+// the row is the one element that slot draws, so reading the whole template would let a mark of the list answer
+// for a question it is not the answer to.
+const row = tagOf(':data-todo-id="item.id"');
 
 // An order holding its worker's checkout and unable to use it puts what is in the way on the row,
 // in the runner's own words. The panel never works one out of its own, so the line reads the
@@ -64,7 +64,7 @@ describe("a row of the list", () => {
   test("there is a template to read, so nothing below passes on an empty string", () => {
     expect(template.length).toBeGreaterThan(500);
     expect(rowTemplate).toContain('<SearchText :text="stateLabel($t, item)" :query="query" />');
-    expect(row).toContain("<li");
+    expect(row).toContain("<div");
   });
 
   test("is read at the same brightness whether it is done or not", () => {
@@ -128,13 +128,14 @@ describe("a row of the list", () => {
   });
 
   // A row is drawn again only when what it is handed changed (docs/web.md, the TODO panel's section). The moving
-  // list redraws every part that is its own item, so the row's part stands inside the item rather than being it.
+  // list redraws every part that is its own item, so the row's part stands inside the item's row slot rather than
+  // being the item.
   test("holds its part inside the moving list's item, never as the item itself", () => {
-    const item = template.indexOf('v-for="item in section.items"');
+    const slot = template.indexOf('<template #row="{ item, index }">');
     const rowPart = template.indexOf("<TodoRow\n");
 
-    expect(row.startsWith("<li")).toBe(true);
-    expect({ afterItem: rowPart > item, insideItem: rowPart < template.indexOf("</li>", item) }).toEqual({ afterItem: true, insideItem: true });
+    expect(template.lastIndexOf("<SortableList", slot)).toBeGreaterThan(-1);
+    expect({ afterSlot: rowPart > slot, insideSlot: rowPart < template.indexOf("</template>", slot) }).toEqual({ afterSlot: true, insideSlot: true });
     expect(tagOf("<TodoRow\n")).not.toContain("v-for");
     expect(rowTemplate).not.toContain("<li");
   });

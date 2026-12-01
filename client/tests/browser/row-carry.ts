@@ -17,29 +17,30 @@ export async function centre(locator: Locator): Promise<TouchPoint> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-// A point a quarter of an element's height past its centre, up (-1) or down (1): a carried item lands on a place once
-// its own middle has passed that place's middle, so a carry aimed here lands there and one aimed at the centre may not.
 // Waits a bounded while until nothing on the page is moving, a spinner turning without end aside: a dialog or a sheet
 // sliding in moves the rows a carry aims at, and a finger landing on a list that scrolled a moment ago is stopping it
-// rather than holding a row (bmo-ui's long press), so the last scroll has to lie a little behind too.
+// rather than holding a row (bmo-ui's long press), so the last scroll has to lie a little behind too. The time of the
+// last scroll is kept on the document's root, where both page functions read it.
 export async function standingStill(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const at = window as unknown as { lastScroll?: number };
+    const root = document.documentElement;
 
-    if (at.lastScroll !== undefined) return;
+    if (root.dataset.lastScroll !== undefined) return;
 
-    at.lastScroll = 0;
-    document.addEventListener("scroll", () => (at.lastScroll = performance.now()), { capture: true, passive: true });
+    root.dataset.lastScroll = "0";
+    document.addEventListener("scroll", () => (root.dataset.lastScroll = String(performance.now())), { capture: true, passive: true });
   });
   await page.waitForFunction(
     () =>
-      performance.now() - ((window as unknown as { lastScroll?: number }).lastScroll ?? 0) > 200 &&
+      performance.now() - Number(document.documentElement.dataset.lastScroll ?? 0) > 200 &&
       document.getAnimations().every((one) => one.playState !== "running" || one.effect?.getComputedTiming().endTime === Infinity),
     null,
     { timeout: 10_000 }
   );
 }
 
+// A point a quarter of an element's height past its centre, up (-1) or down (1): a carried item lands on a place once
+// its own middle has passed that place's middle, so a carry aimed here lands there and one aimed at the centre may not.
 export async function past(locator: Locator, way: -1 | 1): Promise<TouchPoint> {
   const box = await locator.boundingBox();
 
