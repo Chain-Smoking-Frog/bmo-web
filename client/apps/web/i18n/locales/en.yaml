@@ -688,6 +688,8 @@ room:
     presence_last_seen: "Last seen {ago} ago"
     presence_online: Online
     presence_online_count: "{n} online"
+    thinking: Thinking…
+    thinking_names: "{names} thinking…"
     typing: Typing…
     typing_names: "{names} typing…"
     typing_unnamed: Someone

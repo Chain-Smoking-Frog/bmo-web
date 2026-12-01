@@ -345,6 +345,16 @@
             </template>
           </template>
 
+          <!-- What the room's agents are thinking while more than one of them thinks: the one line the
+               conversation's foot stands under the running rows, their faces overlapped the typing
+               picture's way, pressed to read each one's thinking (docs/web.md, the room screen's
+               thinking line). It unfolds into its foot place and folds out of it as the thinking turns
+               come and go. Who writes stands over the input bar, a display of its own; the two never
+               merge. -->
+          <MovingList tag="div" filling="unfolds" class="flex flex-col">
+            <RoomThinkingLine v-if="thinkingAgents.length > 0" key="thinking" class="mt-4" :agents="thinkingAgents" :open="thinkingOpen" @toggle="toggleThinking" />
+          </MovingList>
+
           <ContentSkeleton v-if="roomFeed.loadingNewer.value" listClass="flex flex-col gap-(--chat-message-gap)" :label="$t('room.status.later_loading')">
           <RoomMessageSkeleton />
           </ContentSkeleton>
@@ -568,6 +578,7 @@ import {
   keptRows,
   pendingItems,
   quoteText,
+  runFeedKey,
   runItem,
   runPlace,
   senderRuns,
@@ -583,7 +594,7 @@ import { SCROLL_BOTTOM_THRESHOLD_PX, SCROLL_TOP_THRESHOLD_PX } from "~/domain/po
 import { formatClock, toUnixSeconds, useNowSeconds } from "bmo-ui/app/domain/time";
 import { presenceWords, roomPresence, TYPING_BAND_PX, usePresence, useTypingTeller } from "~/domain/presence";
 import { imageUrl } from "~/domain/urls";
-import { outcomeLine } from "~/domain/working";
+import { outcomeLine, thinkingGroup } from "~/domain/working";
 import { newestSkipped, skipReasonLine, useLatestSkipReason, useSkipReasons } from "~/domain/skip-reasons";
 import { readerLanguage } from "~/domain/text-reading";
 import { groupRoom, listeningRuns, shownOutcome, useRoomWindow } from "~/domain/room-window";
@@ -606,7 +617,7 @@ import type {
   Situation,
   SkipReason
 } from "#shared/types";
-import type { DropdownMenuItem } from "@nuxt/ui";
+import type { AvatarProps, DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 import type { ComposedMessage, PickedFile } from "~/domain/attachments";
@@ -615,6 +626,7 @@ import type { RunState } from "~/domain/events";
 import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
 import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker, StoodTurn } from "~/domain/room";
 import type { MentionAgent } from "~/domain/mentions";
+import type { ThinkingAgent, ThinkingTurn } from "~/domain/working";
 import type { AttachLimits, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomOverlay, RoomPast } from "#shared/types";
 import type { Point, Rect } from "~/domain/flight";
 
@@ -1302,23 +1314,55 @@ useBackClose(selecting, () => stopSelecting());
 // What the row waiting on the chat agent wears: the picture the chat agent's own answer will wear in this room.
 const botFace = computed(() => botAvatar(roomFeed.messages.value, avatars.value));
 
+// The name and face a running row wears: the default answerer's are the ones its answer will wear in
+// this room; any other supervisor's are its own, the label the agents table gives it and the face its
+// answers wear, whatever number its words stand under here.
+function runShown(run: RunState): { speaker: Speaker; avatar: AvatarProps } {
+  const other = otherAnswererOf(run.speaker);
+
+  return other === undefined
+    ? { speaker: botSpeaker(roomFeed.messages.value), avatar: botFace.value }
+    : { speaker: { id: other.id, name: agentLabel(t, other.name) }, avatar: agentAvatar(avatars.value, other.name) };
+}
+
+// What the room's one thinking line holds while two or more agents think at once: each thinking turn
+// with the name and face its row wears and the block its preview would stand there (docs/web.md, the
+// room screen's thinking line). While it holds them, their rows stand no preview of their own.
+const thinkingTurns = computed<readonly ThinkingTurn[]>(() => thinkingGroup(runs.value));
+const thinkingAgents = computed<readonly ThinkingAgent[]>(() =>
+  thinkingTurns.value.map((turn) => {
+    const shown = runShown(turn.run);
+
+    return { key: runFeedKey(turn.run), name: shown.speaker.name, face: shown.avatar, text: turn.text };
+  })
+);
+const thinkingKeys = computed<ReadonlySet<string>>(() => new Set(thinkingTurns.value.map((turn) => runFeedKey(turn.run))));
+
+// Whether the thinking line's agents stand spread under it, and the press that spreads and puts them
+// away — with the reader's place held, so one standing at the room's end follows the growth (docs/web.md,
+// the room screen's thinking line).
+const thinkingOpen = ref(false);
+
+function toggleThinking(): void {
+  void keepFeedStill(() => {
+    thinkingOpen.value = !thinkingOpen.value;
+  });
+}
+
 // The turns still running, each as a row of this conversation. A row is built the way every other
 // row is and handed to the same component, which is what keeps the answer's own coordinates from
 // moving when it takes the row's place. A turn of a supervisor other than the default answerer wears
 // that supervisor's own name and picture, which its answer will wear too, and stands beside the default answerer's
 // where both answer at once; its name
 // is the label the agents table gives it. While the chat agent only listens in a group room its row stands holding
-// no turn.
+// no turn. A turn whose thinking the room lines up on its thinking line says so on its row, which then
+// stands no preview.
 const turnRows = computed<FeedItem[]>(() =>
   [...runs.value, ...listeningRuns(runs.value, listeningWindow.value)].map((run) => {
-    const other = otherAnswererOf(run.speaker);
+    const shown = runShown(run);
+    const item = runItem(run, shown.speaker, shown.avatar);
 
-    if (other === undefined) return runItem(run, botSpeaker(roomFeed.messages.value), botFace.value);
-
-    const shown = { id: other.id, name: agentLabel(t, other.name) };
-
-    // The supervisor's own face, the one its answers wear, whatever number its words stand under here.
-    return runItem(run, shown, agentAvatar(avatars.value, other.name));
+    return thinkingKeys.value.has(item.key) ? { ...item, thinkingGrouped: true } : item;
   })
 );
 // A row gives its place to its turn's answer the moment the answer is in the feed, by whichever read.

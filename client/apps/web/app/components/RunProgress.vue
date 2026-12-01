@@ -35,11 +35,13 @@
          what the turn is doing now — thinking, writing, a named tool in use, or the Job it waits on. The row's own
          header already names the agent, so no name column stands beside it, and nothing on it presses or folds: the
          verdict chips under the row open the whole of what the turn did. Under it stand the turn's last call, one
-         line that turns like a page as a new call comes, and the last thinking block's tail, streamed in. -->
+         line that turns like a page as a new call comes, and the last thinking block's tail, streamed in — that
+         tail only while the room stands no thinking line, which takes it off the rows of every agent thinking at
+         once (docs/web.md, the room screen's thinking line). -->
     <ItemTip v-else :id="waitingItem" as="div" class="flex min-w-0 flex-col gap-1 text-sm leading-(--chat-meta-line)">
       <UChatShimmer data-state :text="state" class="min-w-0 whitespace-normal break-keep wrap-anywhere" />
       <LastAction v-if="last !== null" :action="last" :at="lastAt" />
-      <ThinkingPreview v-if="thinking !== null" :text="thinking" />
+      <ThinkingPreview v-if="thinking !== null && !props.thinkingGrouped" :text="thinking" />
     </ItemTip>
   </div>
 </template>
@@ -52,9 +54,12 @@ import type { RunState } from "~/domain/events";
 
 interface Props {
   run: RunState;
+  // Whether the room stands this turn's thinking on its thinking line rather than under this row
+  // (docs/web.md, the room screen's thinking line).
+  thinkingGrouped?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { thinkingGrouped: false });
 
 const { t } = useI18n();
 // The line names whoever this row is the turn of, which is the name the answer will stand under.

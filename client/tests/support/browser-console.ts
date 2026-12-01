@@ -153,6 +153,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["console-load", "fixture-password-3127"],
   ["deploy-truth", "fixture-password-3187"],
   ["room-presence", "fixture-password-3124"],
+  ["room-thinking", "fixture-password-3130"],
   ["room-bottom", "fixture-password-3188"],
   ["people-presence", "fixture-password-3293"],
   ["sidebar-agent-rows", "fixture-password-3165"],

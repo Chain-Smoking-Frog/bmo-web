@@ -688,6 +688,8 @@ room:
     presence_last_seen: "最終アクセス {ago}前"
     presence_online: オンライン
     presence_online_count: "オンライン {n}人"
+    thinking: 思考中…
+    thinking_names: "{names}が思考中…"
     typing: 入力中…
     typing_names: "{names}が入力中…"
     typing_unnamed: 誰か

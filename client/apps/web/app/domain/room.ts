@@ -325,6 +325,9 @@ export interface FeedItem {
   // and not either state's, so nothing about the row moves when the turn's row becomes the
   // answer's.
   run: RunState | null;
+  // Whether this turn's thinking stands on the room's thinking line rather than under its own row
+  // (docs/web.md, the room screen's thinking line). Absent on every row that is not a grouped turn's.
+  thinkingGrouped?: boolean;
   // How many of the chat agent's turns read this message last and ended in silence. The room stands a line
   // for them under the row, which is not a row of its own and nothing chooses or copies.
   skipped: number;
@@ -1407,6 +1410,14 @@ export function botAvatar(messages: readonly ArchivedMessage[], avatars: AvatarI
   return said === undefined ? agentAvatar(avatars, defaultAnswererName()) : faceOf(said, avatars);
 }
 
+// The key a room's running row stands under for its turn's whole life, one to a speaker: two
+// supervisors' turns can stand in the same room at once, and the default answerer's row is one key
+// whether it holds a turn or only listens, so a turn beginning changes the row in place. The room's
+// thinking line finds the turns it holds by this key (docs/web.md, the room screen's thinking line).
+export function runFeedKey(run: RunState): string {
+  return `turn:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`;
+}
+
 // The row a room stands while its own turn runs. It is a feed row like any other and is drawn by
 // the one component the messages are drawn by: what it holds is the turn rather than words, and
 // everything around what it holds — the side, the picture, the header, the chip line — is the
@@ -1414,9 +1425,7 @@ export function botAvatar(messages: readonly ArchivedMessage[], avatars: AvatarI
 // moving, which is the whole reason the turn is handed over as a row at all.
 export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): FeedItem {
   return {
-    // One running row to a speaker: two supervisors' can stand in the same room at once. The default answerer's row
-    // is one key whether it holds a turn or only listens, so a turn beginning changes the row in place.
-    key: `turn:${otherAnswererOf(run.speaker) === undefined ? "bmo" : runKey(run.speaker)}`,
+    key: runFeedKey(run),
     messageId: null,
     senderId: speaker.id,
     senderName: speaker.name,

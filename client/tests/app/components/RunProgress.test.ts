@@ -45,7 +45,7 @@ describe("what the block stands while a turn runs", () => {
   test("the run's last call stands under the state, and the last thinking block's tail under the call", () => {
     const state = at("<UChatShimmer data-state");
     const call = at('<LastAction v-if="last !== null" :action="last" :at="lastAt" />');
-    const thinking = at('<ThinkingPreview v-if="thinking !== null" :text="thinking" />');
+    const thinking = at('<ThinkingPreview v-if="thinking !== null && !props.thinkingGrouped" :text="thinking" />');
 
     expect(state).toBeLessThan(call);
     expect(call).toBeLessThan(thinking);
@@ -115,6 +115,18 @@ describe("what the block stands while a turn runs", () => {
     expect(block).not.toContain("<UButton");
   });
 
+  test("the thinking steps off the row while the room's thinking line holds the turn", () => {
+    // The line takes the preview off the rows of every agent thinking at once (docs/web.md, the room
+    // screen's thinking line); the state and the last call stand whatever it holds.
+    expect(template).toContain('<ThinkingPreview v-if="thinking !== null && !props.thinkingGrouped" :text="thinking" />');
+    expect(source).toContain("thinkingGrouped?: boolean;");
+    expect(source).toContain("withDefaults(defineProps<Props>(), { thinkingGrouped: false })");
+    const state = at("<UChatShimmer data-state");
+    const call = at('<LastAction v-if="last !== null"');
+
+    expect(state).toBeLessThan(call);
+  });
+
   test("the count of what the turn was handed is still there", () => {
     expect(template).toContain(":figures=\"received.figures\"");
     expect(source).toContain("receivedLine(props.run.received, step.value)");
@@ -167,12 +179,13 @@ describe("the row the running turn is handed to", () => {
     expect(page).toContain("atFoot(t, days.value, roomFeed.newer.value ? [] : runRows.value)");
     expect(page).toContain("senderRuns(day.items, `day:${day.key}`)");
     expect(page).toContain('<RoomMessage\n                  v-for="(item, at) in run.rows"');
-    expect(row).toContain('<RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" />');
+    expect(row).toContain('<RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" :thinking-grouped="props.item.thinkingGrouped === true" />');
   });
 
   test("is built the way every other row of the feed is", () => {
     expect(feed).toContain("export function runItem(");
-    expect(page).toContain("runItem(run, botSpeaker(roomFeed.messages.value), botFace.value)");
+    expect(page).toContain("const item = runItem(run, shown.speaker, shown.avatar);");
+    expect(page).toContain("{ speaker: botSpeaker(roomFeed.messages.value), avatar: botFace.value }");
   });
 
   test("holds no message, so nothing a message answers to is said to it", () => {

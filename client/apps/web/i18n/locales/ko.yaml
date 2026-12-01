@@ -695,6 +695,8 @@ room:
     presence_last_seen: "최근 접속 {ago} 전"
     presence_online: 온라인
     presence_online_count: "온라인 {n}명"
+    thinking: 생각 중…
+    thinking_names: "{names} 생각 중…"
     typing: 입력 중…
     typing_names: "{names} 입력 중…"
     typing_unnamed: 누군가

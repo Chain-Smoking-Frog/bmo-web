@@ -235,7 +235,7 @@
                       <!-- A row standing for a turn still running holds what that turn is at; every
                            other row holds what was said. Nothing around the two differs, because
                            there is nothing around them but this one row. -->
-                      <RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" />
+                      <RunProgress v-if="props.item.run !== null" class="min-w-0 max-w-full grow" :run="props.item.run" :thinking-grouped="props.item.thinkingGrouped === true" />
 
                       <!-- What the room actually said is marked as words. With a mouse, dragging across
                            them selects them; with a finger, they are selected by holding them once their

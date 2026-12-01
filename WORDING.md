@@ -549,6 +549,10 @@
 - somebody writing in a room now → 입력 중: 입력 중… after the writers' faces, and every writer named before it,
   `{names} 입력 중…`, the names joined by a comma; a writer the room names nobody for is 누군가 among them. Never
   타이핑 중, 작성 중, 쓰는 중, and never a count of people in place of their names.
+- several agents of a room thinking at once → 생각 중: the room's thinking line says 생각 중… after the thinking
+  agents' faces, and every one of them named before it, `{names} 생각 중…`, the names joined by a comma; the press
+  that opens and puts away the agents' own thinking says 확장 and 축소, as the in-place pair below. Never 추론 중,
+  리즈닝, and never a count of agents in place of their names.
 - letting an account into a room → 대화상대 추가: 대화상대 추가, 추가했습니다, 추가하지 못했습니다; two people at once →
   `{first}님, {second}님을 대화상대로 추가했습니다`, more at once → `{name}님 외 {n}명을 대화상대로 추가했습니다`, an organisation's people → `{unit}을(를) 대화상대로 추가했습니다`, the particle the name's last sound takes; the
   picker's field that finds them, organisations and supervisors among them → 대화상대, 이름·조직·감독관으로 찾기. Never 초대, which is the link that makes an account,

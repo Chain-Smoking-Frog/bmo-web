@@ -8,8 +8,9 @@ import { toolFace } from "./spans";
 import { timerClock } from "bmo-ui/app/domain/time";
 
 import type { AgentLogLine, RunProgress, TurnAction, TurnReceived, TurnSpeaker } from "#shared/types";
+import type { AvatarProps } from "@nuxt/ui";
 import type { ComputedRef } from "vue";
-import type { PipelineStep, RoomOutcome } from "./events";
+import type { PipelineStep, RoomOutcome, RunState } from "./events";
 import type { ContextStateLook, KindLook, ToolChip } from "./log";
 import type { FigureLine } from "./numbers";
 import type { SpendChip } from "./turns";
@@ -347,6 +348,38 @@ export function thinkingShown(elapsedMs: number, from: number, length: number): 
 // stood where the new block grows that one, else nothing, since another block starts from its own head.
 export function thinkingResumeFrom(before: string, shown: number, now: string): number {
   return now.startsWith(before.slice(0, shown)) && shown <= now.length ? shown : 0;
+}
+
+// One running turn whose thinking block stands, with the block whole: the room decides from these
+// whether the thinking lines up on its one thinking line (docs/web.md, the room screen's thinking
+// line). The screen names the turn and gives it its face, where it reads every row's.
+export interface ThinkingTurn {
+  run: RunState;
+  text: string;
+}
+
+// Who stands on the room's thinking line: its row's key, the name and face that row wears, and the
+// block its thinking stands there.
+export interface ThinkingAgent {
+  key: string;
+  name: string;
+  face: AvatarProps;
+  text: string;
+}
+
+// The thinking the room lines up on one line: every running turn whose thinking block stands, in the
+// order the room stands the turns, and none while fewer than two of them think — with one, the
+// preview stands on its own row as ever (docs/web.md, the room screen's thinking line).
+export function thinkingGroup(runs: readonly RunState[]): readonly ThinkingTurn[] {
+  const thinking: ThinkingTurn[] = [];
+
+  for (const run of runs) {
+    const text = thinkingBlock(run.progress);
+
+    if (text !== null) thinking.push({ run, text });
+  }
+
+  return thinking.length >= 2 ? thinking : [];
 }
 
 // What a running turn is at, in the pack's words (docs/web.md, the room screen's running line): the state's detail,

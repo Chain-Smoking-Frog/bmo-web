@@ -6252,17 +6252,41 @@ Four bounds keep it from growing forever.
     in from the right, as a page turns. A reader who asked for less movement sees the new line take the place at
     once.
   - **The turn's last thinking block stands under the call as a two-line preview,** where the bot's picture
-    carries one (the receiver's `docs/messages.md`, 「A working turn's thinking」): the block as the run wrote it,
-    its line breaks kept, in the muted ink. The preview is the block's tail, its last two lines, and the block
-    streams into it: the words come in quickly, a few characters a frame, and the preview keeps its foot on the
-    newest of them, so what was written last is always the two lines in view. A block that grows the one before
-    it goes on from where the preview stands; another block starts from nothing. A reader who asked for less
-    movement sees the tail standing at once.
+    carries one (the receiver's `docs/messages.md`, 「A working turn's thinking」) and the room stands it on the
+    turn's own row: the block as the run wrote it, its line breaks kept, in the muted ink. The preview is the
+    block's tail, its last two lines, and the block streams into it: the words come in quickly, a few characters a
+    frame, and the preview keeps its foot on the newest of them, so what was written last is always the two lines
+    in view. A block that grows the one before it goes on from where the preview stands; another block starts from
+    nothing. A reader who asked for less movement sees the tail standing at once.
     - Nothing on it is pressed or scrolled by hand, so a finger moving the conversation passes over it.
     - A picture carrying none stands nothing there, and neither does one whose block holds an answer mark
       (「Nothing of the answer stands before it is sent」). The preview goes with the rest of the running block when
       the answer takes the row's place. Thinking is never a message of the room and wears no chip or label of its
       own.
+    - The preview stands on the row while the thinking turns of the room are none or one. Two or more stand on the
+      room's thinking line instead (below), which takes the previews off the rows it holds.
+  - **The room's thinking line** — while two or more of the room's running turns each carry a thinking block, the
+    room stands one line of its own at the conversation's foot, under the running rows and above what else stands
+    at the foot: the thinking agents' faces as one overlapping series, the typing picture's way (「Presence and
+    typing」), then 생각 중…. It is the agents' thinking, not the people's writing: the typing picture says who
+    writes and this line says what the agents think, and the two are separate displays, never merged into one.
+    - **It presses,** as every standing indicator must. It is the way to the thinking it names: a press puts the
+      agents' thinking under the line, one block to an agent — its face and name above the two-line preview that
+      block would stand on its own row, streamed the same way — and a press again takes them away. The faces and
+      the blocks keep the order the turns began. The whole line is the press, it wears the chip line's own resting
+      and open colours under a pointer, and its accessible name carries the expand word with it as every press
+      that opens a region does.
+    - **Every thinking agent is named,** in a tooltip on the line and in its accessible name, the whole list of
+      names before 생각 중…, as on the typing picture, with its cap of faces and the 외 {n} count past them; the
+      tooltip and the name hold none of the count. The faces and names are the ones the agents' running rows wear.
+    - **Agents come and go on the line as long as the room has two thinking.** A face joining or leaving moves the
+      faces by place alone, as a moving list does, and a block joining or leaving the opened line unfolds and folds
+      in place; the line itself unfolds into the conversation's foot when the second thinking turn arrives and
+      folds out of it when the last pair leaves. A reader standing at the room's end follows the line's and the
+      opened blocks' growth; a reader elsewhere in the conversation keeps their place.
+    - **The preview returns to the row** once the room is down to one thinking turn: the line folds away and that
+      block stands under its own row again as above. A turn ending takes its block off the line with the rest of
+      its running block; nothing of the line is kept after the room stops thinking.
   - **The state names the tool as a person calls it** — 셸, 읽기, 편집, 웹 · web_search — and never by the name the
     CLI sends; a tool the vocabulary does not carry stands under the name it came with. A phase whose stream named
     no tool says 툴 사용 중. A supervisor's turn whose engine a Job holds names the item whose Job it waits on until
@@ -11196,7 +11220,9 @@ in a table.
     above the input bar as in the owner's own private chat.
     The band is a bar at the screen's foot to the briefing's player, which stands above it, so the two never
     overlap at any width. The picture is not dragged and leads nowhere: a pointer resting on it or a tap brings
-    up its tooltip, and the band around it takes no press.
+    up its tooltip, and the band around it takes no press. What the room's agents are thinking is no part of it:
+    that stands on the room's thinking line in the conversation (the room screen's running line), a display of its
+    own, and the two never merge.
   - **It comes and goes by fading,** having no press behind it, and a reader who asked for less motion sees it
     stand and go at once.
 - **Nothing else moves the screen's layout.** The typing band alone takes room, and only while its picture stands;

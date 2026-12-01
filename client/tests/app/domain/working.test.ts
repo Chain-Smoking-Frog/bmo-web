@@ -5,9 +5,10 @@ import { wording } from "../../../apps/web/shared/wording";
 
 import { holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { GENERIC_TOOL_ICON } from "../../../apps/web/app/domain/log";
-import { actionLook, brainActions, listeningLines, windowClockLines, outcomeLine, phaseLook, progressLines, receivedLine, saidLines, subjectOf, THINKING_STREAM, thinkingBlock, thinkingResumeFrom, thinkingShown, lastAction, stateLine, turnActions, turnName } from "../../../apps/web/app/domain/working";
+import { actionLook, brainActions, listeningLines, windowClockLines, outcomeLine, phaseLook, progressLines, receivedLine, saidLines, subjectOf, THINKING_STREAM, thinkingBlock, thinkingGroup, thinkingResumeFrom, thinkingShown, lastAction, stateLine, turnActions, turnName } from "../../../apps/web/app/domain/working";
 
 import type { AgentLogLine, AgentSummary, RunProgress, TurnAction } from "../../../apps/web/shared/types";
+import type { RunState } from "../../../apps/web/app/domain/events";
 
 import KO from "../../fixtures/app/domain/working.test.ko.json";
 
@@ -422,5 +423,46 @@ describe("what a turn read from the brain", () => {
     ];
 
     expect(brainActions(actions).map((action) => action.name)).toEqual(["doc-a", "mcp__bmo__brain_recall", "bmo/brain_list", "shell"]);
+  });
+});
+
+describe("the thinking the room lines up on one line", () => {
+  function running(speaker: string | null, thinking: string | null, over: Partial<RunState> = {}): RunState {
+    return {
+      messageId: null,
+      startedAt: 1_788_000_000,
+      received: null,
+      progress: speaker === null ? null : { ...progress(), thinking },
+      ...(speaker === null || speaker === undefined ? {} : { speaker: { id: -1, name: speaker } }),
+      ...over
+    };
+  }
+
+  test("nothing stands where no turn carries a block, and one block stands on its own row", () => {
+    expect(thinkingGroup([])).toEqual([]);
+    expect(thinkingGroup([running("agent-a", null), running("agent-b", "  \n")])).toEqual([]);
+    // One thinking turn is not a line: its preview stands on its row as ever.
+    expect(thinkingGroup([running("agent-a", "weighing it")])).toEqual([]);
+  });
+
+  test("two and more stand on the line, in the order the room stands the turns, each block trimmed whole", () => {
+    const first = running("agent-a", "\n weighing the plan \n");
+    const second = running("agent-b", "second thinking");
+
+    const group = thinkingGroup([running(null, null), first, running("agent-c", null), second]);
+
+    expect(group.map((turn) => turn.run)).toEqual([first, second]);
+    expect(group.map((turn) => turn.text)).toEqual(["weighing the plan", "second thinking"]);
+  });
+
+  test("a block holding a mark of the answer is no thinking to stand, and the listening row thinks nothing", () => {
+    // A draft of the message is drawn nowhere (docs/web.md), so it joins no line either — and a room
+    // left with one real block is a room of one: no line.
+    const draft = running("agent-a", "<<SEND>> the draft");
+    const listening = running(null, null, { listening: { closesAt: 1_788_000_060 } });
+
+    expect(thinkingGroup([draft, running("agent-b", "real thinking")])).toEqual([]);
+    expect(thinkingGroup([listening, running("agent-a", "one thinks")])).toEqual([]);
+    expect(thinkingGroup([listening, running("agent-a", "one"), running("agent-b", "two")]).map((turn) => turn.text)).toEqual(["one", "two"]);
   });
 });

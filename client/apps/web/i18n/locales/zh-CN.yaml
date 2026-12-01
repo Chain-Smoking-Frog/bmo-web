@@ -688,6 +688,8 @@ room:
     presence_last_seen: "最近在线 {ago}前"
     presence_online: 在线
     presence_online_count: "{n}人在线"
+    thinking: 正在思考…
+    thinking_names: "{names}正在思考…"
     typing: 正在输入…
     typing_names: "{names}正在输入…"
     typing_unnamed: 有人
