@@ -682,6 +682,7 @@ room:
     answers_by_bot: 用其机器人回复
     answers_by_owner: 用我的账号回复
     answers_none: 无法回复
+    bot_in_room: "此房间有其机器人 · 用机器人回复"
     supervisor_add: 添加主管
     presence_away: 离开
     presence_last_seen: "最近在线 {ago}前"
@@ -949,8 +950,8 @@ room:
     draft_outcome_no_verdict: 无理由跳过
     draft_slow: 耗时较长的轮次
   message:
-    supervisor_by_account: 它因自己的账号在房间里而回复。要移除它，请在聊天软件中将该账号移出。
-    supervisors_room_rule: 此房间的主管是这里指定的主管，以及自己的账号在房间里的主管。聊天软件的群聊房间若两者都没有，则无人回复。
+    supervisor_by_account: "邀请其机器人进房间即召唤了它。要让它停止回复，请在聊天软件中将机器人移出房间。"
+    supervisors_room_rule: "此房间由机器人在房间里的主管以及这里指定的主管回复：机器人在时用机器人回复，否则用你的账号回复。聊天软件的房间若两者都没有，则无人回复。"
     owner_voice_down: "{service}无法用我的账号发送，因此此房间里没有自己机器人账号的主管无法回复。"
     owner_voice_read_only: "{service}只用我的账号读取此房间，因此此房间里没有自己机器人账号的主管无法回复。"
     delete_ask: 要删除此消息吗？
@@ -3065,6 +3066,9 @@ agents:
     call_names_of: "{name} 的称呼"
     road_remove: "移除路径 {road}"
     road_account: "路径 {road} 的账号"
+    bot_account_clear: "清除 {service} 机器人账号"
+    bot_account_number: "{service} 账号编号"
+    bot_account_secret: "{service} 密钥名称"
     heal_of: "解除 {name} 的降级"
     node_checkout_node: 放置节点检出的节点
     node_checkout_path: 节点检出路径
@@ -3186,6 +3190,8 @@ agents:
     advisor_refused: 此顾问不能用于该模型。
     session_history_read_failed: 无法加载会话记录。
     supervisors_read_failed: 无法加载主管。
+    bot_accounts_read_failed: "无法加载机器人账号。"
+    bot_account_incomplete: "请同时填写账号编号和密钥名称。"
     secret_settings_read_failed: 无法加载提供商机密。
     deploy_flush_read_failed: 无法加载批量部署间隔。
     deploy_flush_refused: 请输入不少于 1 分钟的整数。
@@ -3435,6 +3441,9 @@ agents:
     description: 说明
     display_name: 显示名称
     name_tag: "名牌"
+    bot_accounts: "机器人账号"
+    bot_account_number: "账号编号"
+    bot_account_secret: "密钥名称"
     name_tag_default: "🤖 {name}"
     model_superseded: 上一代
     models_stale: "{time} 读取的列表"
@@ -3537,6 +3546,9 @@ agents:
     account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
     account_workspace_hint: "留空时，请求记在该密钥的默认工作区。"
     roads_none: "没有路径。"
+    bot_accounts_none: "没有可设置机器人账号的聊天服务。"
+    bot_account_number_help: "房间成员列表中显示的编号"
+    bot_account_secret_help: "令牌在密钥保管库中保存的名称"
     name_tag_hint: "用你的账号代为回答时加在回答前面。留空则使用默认值。"
     provider_key_hint: "已保存的密钥不再显示；保存新的会替换它。"
     provider_key_saved: "密钥已保存。"
@@ -3660,6 +3672,7 @@ agents:
     session_history_loading: 正在加载会话记录…
     session_valid: 有效
     supervisors_loading: 正在加载主管…
+    bot_accounts_loading: "正在加载机器人账号…"
     secret_settings_loading: 正在加载提供商机密…
     deploy_flush_loading: 正在加载批量部署间隔…
     notice_settings_loading: 正在加载 Job 通知设置…

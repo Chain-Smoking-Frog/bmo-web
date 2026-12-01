@@ -356,9 +356,9 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
 
         await named.waitFor({ timeout: 10_000 });
 
-        // Each row says the account it answers in, and the one its own account called in says how it leaves.
+        // Each row says the account it answers in, and the one its bot called in is marked so and says how it leaves.
         expect(await named.locator("[data-room-supervisor-voice]").innerText()).toBe(wording("room.label.answers_by_owner"));
-        expect(await byAccount.locator("[data-room-supervisor-voice]").innerText()).toBe(wording("room.label.answers_by_bot"));
+        expect(await byAccount.locator("[data-room-supervisor-voice]").innerText()).toBe(wording("room.label.bot_in_room"));
         await byAccount.getByText(wording("room.message.supervisor_by_account"), { exact: true }).waitFor({ timeout: 10_000 });
         expect(await byAccount.locator("[data-room-supervisor-remove]").count()).toBe(0);
         await section.getByText(wording("room.message.supervisors_room_rule"), { exact: true }).waitFor({ timeout: 10_000 });
@@ -376,7 +376,14 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
         await named.waitFor({ state: "detached", timeout: 10_000 });
         expect(services.writes).toEqual([[]]);
 
+        // The add select shows the one whose bot is in the room with its mark, and never lets it be chosen.
         await section.locator("[data-room-supervisor-add]").click();
+
+        const withBot = page.getByRole("option").filter({ hasText: "Agent C" });
+
+        expect(await withBot.innerText()).toContain(wording("room.label.bot_in_room"));
+        // The select menu marks a choice it will not take with `data-disabled`.
+        expect(await withBot.getAttribute("data-disabled")).not.toBeNull();
         await page.getByRole("option").filter({ hasText: "Agent B" }).click();
         await section.locator('[data-room-supervisor="agent-b"]').waitFor({ timeout: 10_000 });
         expect(services.writes!.at(-1)).toEqual(["agent-b"]);
@@ -404,7 +411,7 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
 
         // The named one would answer in the owner's account, which cannot answer here; the one with its own bot still can.
         expect(await named.locator("[data-room-supervisor-voice]").innerText()).toBe(wording("room.label.answers_none"));
-        expect(await section.locator('[data-room-supervisor="agent-c"] [data-room-supervisor-voice]').innerText()).toBe(wording("room.label.answers_by_bot"));
+        expect(await section.locator('[data-room-supervisor="agent-c"] [data-room-supervisor-voice]').innerText()).toBe(wording("room.label.bot_in_room"));
         expect(await section.locator("[data-room-owner-voice]").innerText()).toBe(wording("room.message.owner_voice_down", { service: PROVIDER_A.label }));
 
         // Every candidate stands in the select disabled, and choosing one writes nothing.

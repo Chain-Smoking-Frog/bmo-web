@@ -682,6 +682,7 @@ room:
     answers_by_bot: Answers as its bot
     answers_by_owner: Answers as you
     answers_none: Can't answer
+    bot_in_room: "Its bot is in this room · Answers as its bot"
     supervisor_add: Add a supervisor
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"
@@ -949,8 +950,8 @@ room:
     draft_outcome_no_verdict: Passed without a reason
     draft_slow: Slow turn
   message:
-    supervisor_by_account: It answers because its own account is in the room. To remove it, take that account out in the messenger.
-    supervisors_room_rule: "This room's supervisors are the ones named here and the ones whose own accounts are in it. A messenger group room with neither is answered by nobody."
+    supervisor_by_account: "Inviting its bot called it here. To stop it answering, take the bot out of the room in the messenger."
+    supervisors_room_rule: "This room is answered by the supervisors whose bots are in it and the ones named here: as the bot where its bot is here, otherwise in your own account. A messenger room with neither is answered by nobody."
     owner_voice_down: "{service} can't send as you, so a supervisor without its own bot in this room can't answer here."
     owner_voice_read_only: "{service} only reads this room through your account, so a supervisor without its own bot in this room can't answer here."
     delete_ask: Delete this message?
@@ -3047,6 +3048,9 @@ agents:
     call_names_of: "Call names of {name}"
     road_remove: "Remove road {road}"
     road_account: "Account of road {road}"
+    bot_account_clear: "Clear the {service} bot account"
+    bot_account_number: "{service} account number"
+    bot_account_secret: "{service} secret name"
     heal_of: "Restore {name} from demotion"
     node_checkout_node: Node to hold the node checkout
     node_checkout_path: Node checkout path
@@ -3168,6 +3172,8 @@ agents:
     advisor_refused: "This advisor can't be used with this model."
     session_history_read_failed: "Couldn't load session history."
     supervisors_read_failed: "Couldn't load supervisors."
+    bot_accounts_read_failed: "Couldn't load the bot accounts."
+    bot_account_incomplete: "Fill in both the account number and the secret name."
     secret_settings_read_failed: "Couldn't load provider secrets."
     deploy_flush_read_failed: "Couldn't load the batch deploy interval."
     deploy_flush_refused: Enter a whole number of 1 minute or more.
@@ -3417,6 +3423,9 @@ agents:
     description: Description
     display_name: Display name
     name_tag: "Name tag"
+    bot_accounts: "Bot accounts"
+    bot_account_number: "Account number"
+    bot_account_secret: "Secret name"
     name_tag_default: "🤖 {name}"
     model_superseded: Previous generation
     models_stale: "List read at {time}"
@@ -3519,6 +3528,9 @@ agents:
     account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
     account_workspace_hint: "Left empty, its requests are spent in the key's default workspace."
     roads_none: "No roads."
+    bot_accounts_none: "No chat service to hold a bot account on."
+    bot_account_number_help: "The number a room's member list shows"
+    bot_account_secret_help: "The name its token is saved under in the secret store"
     name_tag_hint: "Goes before its answers when it replies from your own account. Leave it empty to use the default."
     provider_key_hint: "A saved key is never shown again; saving a new one replaces it."
     provider_key_saved: "The key is saved."
@@ -3640,6 +3652,7 @@ agents:
     session_history_loading: Loading session history…
     session_valid: Valid
     supervisors_loading: Loading supervisors…
+    bot_accounts_loading: "Loading bot accounts…"
     secret_settings_loading: Loading provider secrets…
     deploy_flush_loading: Loading batch deploy interval…
     notice_settings_loading: Loading job notice settings…

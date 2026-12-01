@@ -105,8 +105,11 @@
   supervisor delegated writes its brain for → 리서치 감독관; the supervisor a group room is added with, one of the
   person adding it owns or 감독관 없음 → 그룹 감독관.
 - the supervisors a room names, which answer it → 부를 수 있는 감독관; the agents already answering in the room are said to be there already (이미 이 방에서
-  답하고 있는 감독관은 여기에 고를 수 없습니다) and never offered as choices. Never 호출할 수 있는 감독관; 호출 stays the
-  mention's never-word.
+  답하고 있는 감독관은 여기에 고를 수 없습니다) and never offered as choices, except one whose bot is in the room, shown
+  but not chosen, marked 이 방에 봇이 있음 · 봇으로 답함. Never 호출할 수 있는 감독관; 호출 stays the mention's never-word.
+- a supervisor's own account on a chat service, one to a service → 봇 계정: 봇 계정, its 계정 번호 (the number a room's
+  대화상대 show it under) and its 비밀 이름 (the saved secret it signs in with); one whose bot is in a room → 이 방에 봇이
+  있음 · 봇으로 답함, stopped by 메신저에서 봇을 방에서 내보내세요. Never 봇 토큰 for the secret's name, 봇 아이디, 봇 ID.
 - a person's own supervisor, as it is titled → `{name}의 감독관`, the person's name with 감독관, or with the name its
   profile stands with where a company or the person set one (`{name}의 Dear`); its private room → the person's name
   alone, `{name}`. The person's name stands there, the login only where none stands; never the login with 감독관 beside

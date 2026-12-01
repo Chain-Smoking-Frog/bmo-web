@@ -682,6 +682,7 @@ room:
     answers_by_bot: ボットで応答
     answers_by_owner: 自分のアカウントで応答
     answers_none: 応答できません
+    bot_in_room: "このルームにボットがいます · ボットで応答"
     supervisor_add: 監督者を追加
     presence_away: 離席中
     presence_last_seen: "最終アクセス {ago}前"
@@ -949,8 +950,8 @@ room:
     draft_outcome_no_verdict: 理由なしで見送り
     draft_slow: 時間のかかったターン
   message:
-    supervisor_by_account: 自分のアカウントがルームにいるため応答します。外すにはメッセンジャーでそのアカウントを退出させてください。
-    supervisors_room_rule: このルームの監督者は、ここで指定した監督者と、自分のアカウントがルームにいる監督者です。メッセンジャーのグループルームにどちらもいなければ、誰も応答しません。
+    supervisor_by_account: "ボットをルームに招待したため応答します。応答をやめさせるには、メッセンジャーでボットをルームから退出させてください。"
+    supervisors_room_rule: "このルームでは、ボットがルームにいるスーパーバイザーと、ここで指定したスーパーバイザーが応答します。ボットがいればボットで、いなければあなたのアカウントで応答し、メッセンジャーのルームにどちらもいなければ、誰も応答しません。"
     owner_voice_down: "{service}では自分のアカウントで送れないため、このルームにボットアカウントがない監督者は応答できません。"
     owner_voice_read_only: "{service}ではこのルームを自分のアカウントで読むだけのため、このルームにボットアカウントがない監督者は応答できません。"
     delete_ask: このメッセージを削除しますか？
@@ -3065,6 +3066,9 @@ agents:
     call_names_of: "{name}の呼び名"
     road_remove: "{road} の経路を外す"
     road_account: "{road} の経路のアカウント"
+    bot_account_clear: "{service} のボットアカウントを消去"
+    bot_account_number: "{service} のアカウント番号"
+    bot_account_secret: "{service} のシークレット名"
     heal_of: "{name} の降格を解除"
     node_checkout_node: ノードチェックアウトを置くノード
     node_checkout_path: ノードチェックアウトのパス
@@ -3186,6 +3190,8 @@ agents:
     advisor_refused: このモデルでは使えないアドバイザーです。
     session_history_read_failed: セッション履歴を読み込めませんでした。
     supervisors_read_failed: スーパーバイザーを読み込めませんでした。
+    bot_accounts_read_failed: "ボットアカウントを読み込めませんでした。"
+    bot_account_incomplete: "アカウント番号とシークレット名を両方入力してください。"
     secret_settings_read_failed: プロバイダーのシークレットを読み込めませんでした。
     deploy_flush_read_failed: 一括デプロイの間隔を読み込めませんでした。
     deploy_flush_refused: 1 分以上の整数で入力してください。
@@ -3435,6 +3441,9 @@ agents:
     description: 説明
     display_name: 表示名
     name_tag: "ネームタグ"
+    bot_accounts: "ボットアカウント"
+    bot_account_number: "アカウント番号"
+    bot_account_secret: "シークレット名"
     name_tag_default: "🤖 {name}"
     model_superseded: 旧世代
     models_stale: "{time} に読み込んだ一覧"
@@ -3537,6 +3546,9 @@ agents:
     account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
     account_workspace_hint: "空のままにすると、キーの既定のワークスペースで使います。"
     roads_none: "経路がありません。"
+    bot_accounts_none: "ボットアカウントを置けるチャットサービスがありません。"
+    bot_account_number_help: "ルームのメンバー一覧に表示される番号"
+    bot_account_secret_help: "シークレット保管庫にトークンを保存した名前"
     name_tag_hint: "あなたのアカウントで代わりに答えるとき、答えの前に付きます。空にすると既定値を使います。"
     provider_key_hint: "保存したキーは再び表示しません。新しく保存すると置き換わります。"
     provider_key_saved: "キーを保存しました。"
@@ -3660,6 +3672,7 @@ agents:
     session_history_loading: セッション履歴を読み込み中…
     session_valid: 有効
     supervisors_loading: スーパーバイザーを読み込み中…
+    bot_accounts_loading: "ボットアカウントを読み込み中…"
     secret_settings_loading: プロバイダーのシークレットを読み込み中…
     deploy_flush_loading: 一括デプロイの間隔を読み込み中…
     notice_settings_loading: Job 通知の設定を読み込み中…

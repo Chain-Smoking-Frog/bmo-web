@@ -141,6 +141,28 @@ export interface SupervisorView {
   foldRatio: number;
 }
 
+// A supervisor's own account on one chat service (the agency's `docs/supervisors.md`, 「Its accounts on chat
+// services」): the number a room's members show it under and the name of the saved secret its sign-in is kept in,
+// never the secret's value.
+export interface SupervisorAccountView {
+  number: string;
+  secret: string;
+}
+
+// One chat service's row of a supervisor's bot accounts: the service's key, its name in the pack, and the account the
+// supervisor holds there, none where it holds none.
+export interface SupervisorAccountRow {
+  service: string;
+  label: string;
+  account: SupervisorAccountView | null;
+}
+
+// A supervisor's bot accounts as its settings read them: every chat service the receiver lists, in its order, then
+// each one the supervisor holds an account on that the receiver no longer lists.
+export interface SupervisorAccountsView {
+  items: SupervisorAccountRow[];
+}
+
 // One bundle a role may give, by its name and the words the screen says it in.
 export interface RoleBundleView {
   name: string;

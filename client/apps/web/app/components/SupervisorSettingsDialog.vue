@@ -35,6 +35,8 @@
 
       <SupervisorFields :supervisor="supervisor" @saved="(saved) => (supervisor = saved)" />
 
+      <SupervisorAccounts :name="props.name" />
+
       <SupervisorSleepFields :name="props.name" />
     </div>
 

@@ -2,9 +2,10 @@
   <!-- The supervisors that answer a room, at the head of the room information's members tab for the owner in a room he
        may change (docs/web.md, the room screen's members tab): every supervisor standing in the room, named by it or called
        in by its own account being one of its members, each with the account it answers in and its switch; a named
-       one is taken out by its remove button, and the add select names one more. Where the owner's account cannot
-       answer the room, a supervisor whose own account is not in it says it cannot answer, every candidate stands
-       disabled, and one line says why. -->
+       one whose bot is not in the room is taken out by its remove button, one whose bot is there is held by the bot
+       and says so, and the add select names one more, showing the ones whose bots are in the room unchosen. Where the
+       owner's account cannot answer the room, a supervisor whose own account is not in it says it cannot answer,
+       every candidate stands disabled, and one line says why. -->
   <section class="mb-4 flex min-w-0 flex-col gap-2" data-room-supervisors :aria-busy="saving">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("room.label.supervisors") }}</h3>
 
@@ -26,7 +27,7 @@
               </span>
             </div>
             <UButton
-              v-if="supervisor.named"
+              v-if="supervisor.named && !supervisor.byAccount"
               size="sm"
               variant="ghost"
               color="neutral"
@@ -43,7 +44,7 @@
               @update:model-value="(on: boolean) => void setAnswering(supervisor.name, on)"
             />
           </div>
-          <p v-if="supervisor.byAccount && !supervisor.named" class="text-sm text-toned">{{ $t("room.message.supervisor_by_account") }}</p>
+          <p v-if="supervisor.byAccount" class="text-sm text-toned">{{ $t("room.message.supervisor_by_account") }}</p>
         </li>
       </ul>
 
@@ -86,11 +87,16 @@ const view = ref<RoomSupervisorsView | null>(null);
 const saving = ref(false);
 const failed = ref("");
 
-// The supervisors the room may still name, each by its label with its name under it. None of them has its own account
-// in the room, so each would answer in the owner's account, and stands disabled where that account cannot answer.
-const addable = computed(() =>
-  (view.value?.candidates ?? []).map((one) => ({ label: one.label, value: one.name, description: one.name, disabled: view.value?.ownerVoice != null }))
-);
+// The supervisors the room may still name, each by its label with its name under it, then the ones whose bots are in
+// the room and not named, shown with their mark and never chosen: inviting the bot is what called them. None of the
+// candidates has its own account in the room, so each would answer in the owner's account, and stands disabled where
+// that account cannot answer.
+const addable = computed(() => [
+  ...(view.value?.candidates ?? []).map((one) => ({ label: one.label, value: one.name, description: one.name, disabled: view.value?.ownerVoice != null })),
+  ...(view.value?.standing ?? [])
+    .filter((one) => one.byAccount && !one.named)
+    .map((one) => ({ label: one.label, value: one.name, description: t("room.label.bot_in_room"), disabled: true }))
+]);
 
 // Why the owner's account cannot answer the room, by the chat service's name; empty where it can.
 const ownerVoiceText = computed(() => {
@@ -101,8 +107,10 @@ const ownerVoiceText = computed(() => {
   return t(blocked.why === "read-only" ? "room.message.owner_voice_read_only" : "room.message.owner_voice_down", { service: blocked.service });
 });
 
-// The account a standing supervisor answers in: its own bot, the owner's, or none where the owner's cannot answer.
+// The account a standing supervisor answers in: its bot where the bot is in the room, its own account, the owner's,
+// or none where the owner's cannot answer.
 function voiceKey(supervisor: RoomSupervisorStanding): string {
+  if (supervisor.byAccount) return "room.label.bot_in_room";
   if (supervisor.voice === "own-account") return "room.label.answers_by_bot";
 
   return view.value?.ownerVoice == null ? "room.label.answers_by_owner" : "room.label.answers_none";

@@ -3551,6 +3551,21 @@ archive and this week's tokens remain. That is all that can actually be known th
   at most forty characters. The field stands empty where none is set, its placeholder the default the receiver
   makes of the label, `🤖 <label>`, and a line under it says what it is for; emptied and saved, it goes back to that
   default.
+- **A supervisor's own settings hold its 봇 계정** (the agency's `docs/supervisors.md`, 「Its accounts on chat
+  services」), laid out as a person's 메신저 계정 are (「Settings」): one supervisor to many accounts, one to a chat
+  service. Each chat service the receiver lists (`GET /providers`) stands as a row under its name in the pack, and
+  one the supervisor holds an account on that the receiver no longer lists stands after them, so it can still be
+  removed. A row holds the account's 계정 번호, the number a room's 대화상대 show it under, and its 비밀 이름, the
+  name of the saved secret its sign-in is kept in, each saying so in a short line under the field; the value itself
+  is never typed or shown here. A room whose 대화상대 hold one of the accounts is answered through it, and one
+  holding none in the owner's own account behind the 이름표 (「대화상대」).
+  - **The rows wait for the dialog's one save,** as its other fields do, so closing it with a row changed asks
+    first. On the save a row that held none and now names both is stood (`PUT`), one whose number or secret
+    changed sends only what changed (`PATCH`), and one emptied or taken away by its 지우기 button is removed
+    (`DELETE`); a row with only one of the two filled is refused under the field left empty before anything is
+    sent. A refusal of the agency naming a field is said under that field of the row, every row kept as written.
+  - The agent's own verbs on the same accounts are the agency's (its `docs/api.md`), so the console and an agent
+    change one list.
 - **A supervisor stands on one road** (the agency's `docs/supervisors.md` and `docs/provider-order.md`): a
   provider, a model on it, an effort, thinking, on the registry's provider an answer ceiling, and, on a provider
   that takes one, an advisor: a second model the road's own model consults when it chooses. Every turn of it goes
@@ -6541,10 +6556,10 @@ Four bounds keep it from growing forever.
   the word 감독관, each a row with its face and label: every supervisor standing in the room, named by the room or
   called in by its own account being one of the room's members (the receiver's `docs/wake.md`, 「Who reaches the
   session」), as the receiver answers them (`GET /rooms/{roomId}/answerers`).
-  - **Each row says the account it answers in:** 봇으로 답함 where its own account is in the room, 내 계정으로 답함
-    where it is named and answers in the owner's own account behind its name tag. No supervisor's words go out in
-    another supervisor's account: the default answerer's own account is the chat service's, and every other one
-    whose own account is not in the room answers in the owner's.
+  - **Each row says the account it answers in:** 이 방에 봇이 있음 · 봇으로 답함 where its own account is in the room,
+    named or not, and 내 계정으로 답함 where it is named and answers in the owner's own account behind its name tag. No
+    supervisor's words go out in another supervisor's account: the default answerer's own account is the chat
+    service's, and every other one whose own account is not in the room answers in the owner's.
   - **Where the owner's account cannot answer the room,** the receiver's `ownerVoice` says why (its `docs/api.md`,
     「Rooms」): the chat service's mode for the owner's account does not stand, or the room is read in the owner's
     account alone. A named row that would answer there in the owner's account then says it cannot answer and why,
@@ -6555,15 +6570,18 @@ Four bounds keep it from growing forever.
     `PUT /rooms/{roomId}/supervisors/{supervisorName}/answering`); the switch waits while it is written and stands
     as the receiver answers.
   - **A named supervisor's row carries 빼기,** which writes the room's names without it (the receiver's
-    `PUT /rooms/{roomId}/supervisors`). A supervisor standing by its account has none: it leaves when its account is
-    taken out of the room on its chat service, and a line under its row says so.
+    `PUT /rooms/{roomId}/supervisors`). A supervisor whose own account is in the room has none, named or not: inviting
+    its bot is what called it, so it is held by the bot rather than by the room's names, and a short line under its
+    row says that to stop it the bot is taken out of the room on the messenger.
   - **감독관 추가 under the rows names one more,** a select of the supervisors the agency registers less the ones
     standing in the room, any of them, each by its label with its name under it; choosing one writes the room's names
-    with it.
+    with it. A supervisor whose bot is in the room and that the room does not name stands in it too but cannot be
+    chosen, marked 이 방에 봇이 있음 · 봇으로 답함.
     In a room a chat service carries, where the owner's account can invite a supervisor's own account, the
     supervisor answers through it once invited there; otherwise it answers in the owner's own account.
-  - **A line under the section says the rule:** a room's supervisors are the ones named here and the ones whose own
-    accounts are in it, and a chat service's group room with neither is answered by nobody.
+  - **A line under the section says the rule:** a room's supervisors are the ones whose bots are in it and the ones
+    named here; one with its bot there answers as the bot, any other in the owner's own account, and a chat
+    service's room with neither is answered by nobody.
   - A refusal is said under the section by the pack's sentence for the receiver's code, and every row stands as the
     receiver last answered.
 - **A room's members are accounts, by either road** (`STRUCTURE.md`, 「Accounts, companies and units」): the

@@ -287,6 +287,85 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       }
     }, 90_000);
 
+    // A supervisor's bot accounts wait for the dialog's one save (docs/web.md, the supervisor's bot accounts): one row to each
+    // chat service, a half-written row refused under its empty field before anything is sent, and on the save a new
+    // row stood, a changed one changed by what changed and an emptied one removed.
+    test(`a supervisor's bot accounts are saved with the dialog, each row as the agency takes it, at ${width}px`, async () => {
+      const context = await contextAt(width, height);
+      const page = await context.newPage();
+      const address = `/api/supervisors/${SUPERVISOR.name}/accounts`;
+      const sent: { method: string; path: string; body: unknown }[] = [];
+      let rows = [
+        { service: "service-a", label: "Service A", account: null as { number: string; secret: string } | null },
+        { service: "service-b", label: "Service B", account: { number: "200", secret: "secret-b" } as { number: string; secret: string } | null },
+        { service: "service-c", label: "Service C", account: { number: "300", secret: "secret-c" } as { number: string; secret: string } | null }
+      ];
+
+      await context.route(`**${address}**`, async (route) => {
+        const request = route.request();
+        // The console may stand under a base path, so the part after the accounts address is read wherever it stands.
+        const pathname = new URL(request.url()).pathname;
+        const path = pathname.slice(pathname.indexOf(address) + address.length);
+
+        if (request.method() !== "GET") {
+          const body = request.postDataJSON() as { number?: string; secret?: string } | null;
+          const service = decodeURIComponent(path.slice(1));
+
+          sent.push({ method: request.method(), path, body });
+          rows = rows.map((row) => (row.service !== service ? row : { ...row, account: request.method() === "DELETE" ? null : { number: "", secret: "", ...row.account, ...body } }));
+        }
+
+        return await route.fulfill({ json: { items: rows } });
+      });
+
+      try {
+        await visit(page, `/organization?company=platform&tab=supervisors`);
+        await page.getByRole("button", { name: wording("common.aria.menu_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
+        await page.getByRole("menuitem", { name: wording("agents.action.settings") }).click();
+
+        const section = page.getByRole("dialog").locator("[data-supervisor-accounts]");
+        const number = (service: string) => section.getByRole("textbox", { name: wording("agents.aria.bot_account_number", { service }), exact: true });
+        const secret = (service: string) => section.getByRole("textbox", { name: wording("agents.aria.bot_account_secret", { service }), exact: true });
+
+        await number("Service C").waitFor({ timeout: 15_000 });
+        expect(await section.locator("[data-supervisor-account]").count()).toBe(3);
+        expect(await secret("Service B").inputValue()).toBe("secret-b");
+
+        // A row written makes the dialog ask before it closes, and Back on the question keeps it open as written.
+        await number("Service A").fill("100");
+        await saveIs(page, "enabled");
+        await page.keyboard.press("Escape");
+
+        const question = page.getByRole("alertdialog").or(page.getByRole("dialog", { name: wording("common.title.discard_changes") }));
+
+        await question.waitFor({ timeout: 10_000 });
+        await page.goBack();
+        await question.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await number("Service A").inputValue()).toBe("100");
+
+        // A row with its number alone is refused under its secret's name, and nothing is sent.
+        await saveButton(page).click();
+        await section.getByText(wording("agents.error.bot_account_incomplete"), { exact: true }).waitFor({ timeout: 10_000 });
+        expect(sent).toEqual([]);
+
+        // Filled whole, one changed and one taken away by its clear button, the save sends each row's own call.
+        await secret("Service A").fill("secret-a");
+        await secret("Service B").fill("secret-z");
+        await section.getByRole("button", { name: wording("agents.aria.bot_account_clear", { service: "Service C" }), exact: true }).click();
+        const removed = page.waitForResponse((response) => response.request().method() === "DELETE" && response.url().endsWith(`${address}/service-c`), { timeout: 10_000 });
+
+        await saveButton(page).click();
+        await removed;
+        expect(sent).toEqual([
+          { method: "PUT", path: "/service-a", body: { number: "100", secret: "secret-a" } },
+          { method: "PATCH", path: "/service-b", body: { secret: "secret-z" } },
+          { method: "DELETE", path: "/service-c", body: null }
+        ]);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+
     test(`a supervisor's name tag shows its default until one is written, and a written one is saved trimmed, at ${width}px`, async () => {
       const context = await contextAt(width, height);
       const page = await context.newPage();
