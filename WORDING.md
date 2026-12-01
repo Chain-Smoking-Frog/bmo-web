@@ -457,6 +457,11 @@
   node the monitor does not read says on its screen 개인 노드는 모니터링하지 않습니다.
 - the node a messenger account signed in on a PC connects from, in 메신저 계정 → 연결할 노드: `{service}에 연결할 노드`, the
   reader's own 기본 노드 marked `{node} (기본값)` as every default value is; a reader who reaches none → 연결할 노드가 없어요. Never 접속 기기 or 연결 PC.
+- the credential that opens a person's own account on a chat service whose sign-in BMO cannot walk, asked in 메신저
+  계정 → 토큰: its field labelled 토큰, masked as a password's is; the line above the fields says the token is the
+  reader's own account's, where they read it themselves, that the service's terms forbid running an account by
+  program and can end the account for it, and that connecting such an account is the reader's own decision. Never
+  계정 열쇠, API 키, 시크릿 키, nor 봇 토큰, which names the supervisor's own secret.
 - the nodes an organisation unit holds, for its people to be designated onto → 조직 노드: 조직 노드, 조직 노드 없음, 노드
   추가, `{name} 노드 제거`. Never 부서 노드, 팀 노드, 조직 기기.
 - the console's desktop app → 데스크탑 앱; its pairing with an account → 앱 연결: 앱 연결, 연결 코드, 승인, 거부,

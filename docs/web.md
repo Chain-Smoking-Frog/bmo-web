@@ -8285,15 +8285,23 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     reads an account by, as it declares them (its `accountWays`, both where it names none): 내 로그인 with 계정 이름 (선택)
     under it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC and offers
     연결할 노드, the nodes the reader reaches with their 기본 노드 marked (기본값) and taken until they choose, or says
-    연결할 노드가 없어요 where they reach none. A service that declares an app registration says under the choice that the
+    연결할 노드가 없어요 where they reach none, under the sentence that says what must stand on that node for the
+    account to work there — the pack's own for the service where it holds one, named after the service, and the
+    general one else, which says the messenger is installed and signed in there. A service that declares an app registration says under the choice that the
     registration comes first, where it is made and which values it gives, to be kept in the reader's secrets. A service that signs a
     person's own account in itself (its `signIn`, bmo-chat's `docs/contract.md`) asks, under a way other than 정하지
     않음, for each field it declares, the pack's word for the field where the pack holds one and its name else, a
-    password field masked: a line above them says BMO signs in as the reader with them and keeps them in the reader's
-    own secrets alone, or, once kept, that they are kept and that only a field typed changes. 저장 writes the fields
-    given, a `field=value` line a field, over the secret of the reader's own space under the name the service
-    declares (the account service's secret write with `fields`), so a field left empty keeps what it holds and a
-    service that asks for one value later, a login code, takes it typed alone; with no field given nothing is
+    field naming a password or a token masked: a line above them says what the service does with them, in the pack's
+    own sentence for the service where it holds one, named after the service, and else the general one, which says
+    BMO signs in as the reader with them and keeps them in the reader's own secrets alone; once kept, the same pair
+    of sentences says they are kept and that only a field typed changes. Every sentence of that line, and of the line
+    naming what must stand on the node, is read on a line of its own. A service whose account is opened by a token the
+    reader supplies rather than a sign-in BMO walks has its own sentence, because it signs in as nobody: Discord's
+    says the token is the reader's own account's, where it is read from, that Discord's terms forbid automating a user
+    account and can end one for it, and that connecting an account of that kind is the reader's own decision. 저장
+    writes the fields given, a `field=value` line a field, over the secret of the reader's own space under the name
+    the service declares (the account service's secret write with `fields`), so a field left empty keeps what it holds
+    and a service that asks for one value later, a login code, takes it typed alone; with no field given nothing is
     written. The
     console never reads a value back, only whether the name stands among the reader's secrets. 저장 in the
     footer sets the account, 정하지 않음 taking it away, and a refusal of the account service stands under the form in the

@@ -5460,6 +5460,7 @@ removal:
     loading: 正在加载要删除的记录…
 messengers:
   label:
+    field_token: "令牌"
     field_login: "登录账号（邮箱）"
     field_password: "密码"
     field_phone: "手机号（含国家区号）"
@@ -5489,6 +5490,9 @@ messengers:
   message:
     sign_in_ask: "BMO 会用你的账号直接登录此服务。\n请输入登录信息。\n仅保存在你的密钥中，不会再显示。"
     sign_in_kept: "登录信息已保存在你的密钥中。\n只需填写要更改的字段，其他字段保持不变。"
+    discord_ask: "BMO 不会替你登录 Discord：请输入你自己使用的 Discord 账户的令牌。\n你可以在 Discord 的开发者工具里，把它读作你的账户发出的请求的 authorization 值。\nDiscord 条款禁止自动化用户账户，违规可能被终止账户，所以是否连接你自己的账户由你自己决定。\n你输入的令牌仅保存在你的密钥中，不会再显示。"
+    discord_kept: "你的 Discord 令牌已保存在你的密钥中。\n只有在要更换它时才重新输入。"
+    discord_needs: "Discord 不需要在那台节点上安装或登录：它用你在这里设定的令牌从那里连接 Discord。"
     keeping_intro: "设置是否也记录未登记聊天室的消息。\n改为不保存后，已保存的消息仍会保留。"
     keeping_rooms_empty: "没有未登记的聊天室。"
     registration: "{service} 需要先注册应用才能读取消息。请在 {url} 创建应用，并把得到的 {fields} 保存到设置中的密钥里。"

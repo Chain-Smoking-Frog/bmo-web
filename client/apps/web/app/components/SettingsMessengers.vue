@@ -3,8 +3,9 @@
        as a row, with the messenger account the reader uses there, their own login or the one signed in on a node they
        reach; a service their organisation does not let them use is marked so and takes no account. A service it does
        is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
-       their own login, the node it connects from with their default taken until they choose, and the guide a service
-       declares, as Telegram's app registration. Under them, the administrator alone is shown whether each chat service's
+       their own login, the node it connects from with their default taken until they choose, the guide a service
+       declares, as Telegram's app registration, and the fields the service signs the reader's own account in with,
+       each masked where its name says a credential and never read back. Under them, the administrator alone is shown whether each chat service's
        rooms not added are kept. -->
   <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
     <p class="text-sm text-toned">{{ $t("messengers.message.intro") }}</p>
@@ -52,18 +53,16 @@
             />
           </UFormField>
           <EmptyState v-else data-messenger-no-node :text="$t('messengers.message.no_node')" />
-          <p class="text-sm text-toned">{{ $t("messengers.message.node_needs") }}</p>
+          <p class="text-sm text-toned whitespace-pre-line">{{ said("needs") }}</p>
         </template>
 
         <template v-if="draft.mode !== 'none' && editingItem?.signIn">
-          <p class="text-sm text-toned whitespace-pre-line" data-messenger-sign-in-note>
-            {{ editingItem.signIn.kept ? $t("messengers.message.sign_in_kept") : $t("messengers.message.sign_in_ask") }}
-          </p>
+          <p class="text-sm text-toned whitespace-pre-line" data-messenger-sign-in-note>{{ said(editingItem.signIn.kept ? "kept" : "ask") }}</p>
           <UFormField v-for="field in editingItem.signIn.fields" :key="field" :label="fieldLabel(field)" :name="`signIn.${field}`">
             <UInput
               v-model="draft.signIn[field]"
-              :type="field.includes('password') ? 'password' : 'text'"
-              :autocomplete="field.includes('password') ? 'new-password' : 'off'"
+              :type="held(field) ? 'password' : 'text'"
+              :autocomplete="held(field) ? 'new-password' : 'off'"
               :placeholder="editingItem.signIn.kept ? $t('messengers.label.sign_in_unchanged') : ''"
               class="w-full"
               :data-messenger-sign-in="field"
@@ -139,8 +138,46 @@ const FIELD_WORDS: Readonly<Record<string, string>> = {
   login: "messengers.label.field_login",
   password: "messengers.label.field_password",
   phone: "messengers.label.field_phone",
-  code: "messengers.label.field_code"
+  code: "messengers.label.field_code",
+  token: "messengers.label.field_token"
 };
+
+// A field whose value is a credential as much as a name is: shown as dots, and typed again to be changed.
+function held(field: string): boolean {
+  return field.includes("password") || field.includes("token");
+}
+
+// What the dialog may have words of its own for: the sign-in note before the fields, the same note once the
+// values are kept, and what has to stand on the node for a node account to work.
+type Said = "ask" | "kept" | "needs";
+
+// The general sentence for each, which the pack's own for a service stands in front of where it holds one.
+const GENERAL: Record<Said, string> = {
+  ask: "messengers.message.sign_in_ask",
+  kept: "messengers.message.sign_in_kept",
+  needs: "messengers.message.node_needs"
+};
+
+// The sentences a service has words of its own for, by the service's key. A service opened by a value the reader
+// supplies, rather than by a sign-in walked for them and an app installed where it connects, has its own to say
+// so: Discord's asks for the account's token and says what automating one costs.
+const SERVICE_WORDS: Readonly<Record<string, Record<Said, string>>> = {
+  discord: {
+    ask: "messengers.message.discord_ask",
+    kept: "messengers.message.discord_kept",
+    needs: "messengers.message.discord_needs"
+  }
+};
+
+// One sentence of the dialog, in the pack's words for the service being changed where the pack holds any and the
+// general ones else.
+function said(kind: Said): string {
+  const service = editingItem.value?.service;
+  const words = service === undefined || !Object.hasOwn(SERVICE_WORDS, service) ? undefined : SERVICE_WORDS[service];
+  const own = words === undefined ? undefined : words[kind];
+
+  return own === undefined ? t(GENERAL[kind]) : t(own);
+}
 
 // A sign-in field by the pack's word for it where the pack holds one, else by its name as the service declares it.
 function fieldLabel(field: string): string {

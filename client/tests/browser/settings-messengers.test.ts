@@ -8,7 +8,9 @@ import type { Browser, Page } from "playwright-core";
 
 // The settings' messengers section as a hand works it (docs/web.md, 「Settings」, the messengers section): each chat
 // service the receiver lists stands as a row, whose dialog sets the reader's own sign-in with its name or the account
-// signed in on a node they reach, asks before a change is thrown away, and takes the account away again. It drives the console
+// signed in on a node they reach, asks before a change is thrown away, and takes the account away again. Where the
+// service declares a credential the reader supplies themselves, the dialog asks it masked, names it by the pack's word
+// for the field, and later says only that a value stands. It drives the console
 // tests/support/browser-console.ts stands up, whose receiver lists the room's record and two chat services, of which the
 // section stands the two chats alone — the record road holds no account of a person's; the suite stands up no
 // console, so there it skips.
@@ -205,6 +207,51 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
         expect(await discard.count()).toBe(0);
 
         const away = await editing(page, service, 0);
+
+        await page.locator("[data-messenger-save]").click();
+        await away.form.waitFor({ state: "detached", timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`asks a service's own credential as a secret and says it stands once set, ${width}px wide`, async () => {
+      const { context, page } = await opened(cookie, width, height, phone);
+
+      try {
+        const { form } = await editing(page, "chat-b", 1);
+        const note = form.locator("[data-messenger-sign-in-note]");
+        const field = form.locator("[data-messenger-sign-in='token']");
+
+        await field.waitFor({ timeout: 15_000 });
+
+        // The field is named by the pack's word for a token, and shown as the secret it is.
+        expect(await form.locator("label").filter({ hasText: wording("messengers.label.field_token") }).count()).toBe(1);
+        expect(await field.getAttribute("type")).toBe("password");
+        expect(await field.getAttribute("autocomplete")).toBe("new-password");
+
+        // What the dialog says above the field is the pack's sentence for the service where it holds one and the
+        // general one else: this service has none of its own, and the reader keeps no value for it yet.
+        const kept = (await field.getAttribute("placeholder")) === wording("messengers.label.sign_in_unchanged");
+
+        expect((await note.textContent())?.trim()).toBe(wording(kept ? "messengers.message.sign_in_kept" : "messengers.message.sign_in_ask"));
+
+        await field.fill(`tester-token-${width}`);
+        await page.locator("[data-messenger-save]").click();
+        await form.waitFor({ state: "detached", timeout: 15_000 });
+
+        // Opened again on a fresh page, the value is not read back: only that it stands, and what it takes to change it.
+        await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+        const again = await editing(page, "chat-b", 1);
+        const held = again.form.locator("[data-messenger-sign-in='token']");
+
+        await held.waitFor({ timeout: 15_000 });
+        expect(await held.getAttribute("placeholder")).toBe(wording("messengers.label.sign_in_unchanged"));
+        expect(await held.inputValue()).toBe("");
+        expect((await again.form.locator("[data-messenger-sign-in-note]").textContent())?.trim()).toBe(wording("messengers.message.sign_in_kept"));
+
+        // The account taken away leaves the dialog asking nobody; the secret stays the reader's own.
+        const away = await editing(page, "chat-b", 0);
 
         await page.locator("[data-messenger-save]").click();
         await away.form.waitFor({ state: "detached", timeout: 15_000 });
