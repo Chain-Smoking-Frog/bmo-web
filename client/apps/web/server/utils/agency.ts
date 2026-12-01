@@ -13,6 +13,7 @@ import { answered } from "./unit-answer";
 import type { AgencyClient, AgencyFetch } from "@agency/client";
 import type { H3Event } from "h3";
 import type { RefusalBody, UnitAnswerCall, UnitResult } from "./unit-answer";
+import { roadFetch } from "./road";
 
 // The agency's fixed API as its published package states it (the agency's `docs/api.md`, 「The control port」):
 // JSON in camelCase, a page for a list, and a refusal answered with the status's kebab-case code and an English
@@ -79,7 +80,7 @@ async function rowOf(root: string, name: string): Promise<Record<string, unknown
 
   if (unit === null) return {};
 
-  const answer = await fetch(`${unit.address}${root}/${encodeURIComponent(name)}`, { headers: { ...unitHeaders(unit), accept: "application/json" } }).catch(() => null);
+  const answer = await roadFetch(`${unit.address}${root}/${encodeURIComponent(name)}`, { headers: { ...unitHeaders(unit), accept: "application/json" } }).catch(() => null);
   const row: unknown = answer?.ok === true ? await answer.json().catch(() => null) : null;
 
   return row !== null && typeof row === "object" ? (row as Record<string, unknown>) : {};
@@ -112,7 +113,7 @@ function carryingOwnerOf(event: H3Event): AgencyFetch {
 
     for (const [name, value] of Object.entries(owner)) headers.set(name, value);
 
-    return await fetch(new Request(request, { headers }));
+    return await roadFetch(new Request(request, { headers }));
   };
 }
 
@@ -125,7 +126,9 @@ export function agency(madeFor?: H3Event): AgencyClient {
 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
-  return agencyClient(unit.address, unit.token ?? "", madeFor === undefined ? undefined : carryingOwnerOf(madeFor));
+  // A call made for nobody signed in still travels the road; one made for a person carries the road
+  // and the owner's headers.
+  return agencyClient(unit.address, unit.token ?? "", madeFor === undefined ? roadFetch : carryingOwnerOf(madeFor));
 }
 
 /**
@@ -139,7 +142,7 @@ export async function agencyRoute<T>(method: "GET" | "POST" | "PUT" | "PATCH" | 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
   const owner = madeFor === undefined ? {} : await ownerOf(madeFor);
-  const asked = fetch(`${unit.address}${path}`, {
+  const asked = roadFetch(`${unit.address}${path}`, {
     method,
     headers: { ...unitHeaders(unit), ...owner, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
     body: body === undefined ? undefined : JSON.stringify(body)

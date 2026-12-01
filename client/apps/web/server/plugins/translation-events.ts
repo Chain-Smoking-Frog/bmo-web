@@ -1,6 +1,7 @@
 import { createParser } from "eventsource-parser";
 
 import { unitAt, unitHeaders } from "../utils/units";
+import { roadFetch } from "../utils/road";
 
 // The translator's word that a document's translation moved, handed to every open tab as the console's own
 // `document-translation` (`docs/documents-viewer.md`, 「Asking to be taken somewhere, and reading a translation」):
@@ -21,7 +22,7 @@ async function follow(stopping: () => boolean, aborted: AbortSignal): Promise<vo
     if (unit === null) return;
 
     try {
-      const response = await fetch(`${unit.address}/events`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal: aborted });
+      const response = await roadFetch(`${unit.address}/events`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal: aborted });
 
       if (!response.ok || response.body === null) throw new Error(String(response.status));
 

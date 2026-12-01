@@ -39,8 +39,13 @@ impl AccountClient {
       return Err(format!("{base} is no base address"));
     }
 
+    // The road is the base's: the account service's socket where one answers beside the port of its
+    // address on this machine, the address itself everywhere else.
+    let http = bmo_app_transport::apply(Client::builder(), base.as_str())
+      .build()
+      .expect("a client with no TLS always builds");
     Ok(Self {
-      http: Client::new(),
+      http,
       base,
       token: token.into(),
     })

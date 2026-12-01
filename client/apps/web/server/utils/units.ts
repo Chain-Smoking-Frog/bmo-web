@@ -2,6 +2,7 @@ import { CONTROL_UNREACHABLE } from "#shared/config";
 import { wording } from "#shared/wording";
 
 import { exactJson } from "./exact-json";
+import { roadFetch } from "./road";
 
 // Where another unit is reached (docs/boundary.md, 「Settings」): each by the base address and the token its
 // settings name, `<NAME>_ADDRESS` and `<NAME>_TOKEN` in the console's environment. A caller names the unit it
@@ -63,7 +64,7 @@ export async function unitFetch<T>(name: string, path: string, init?: RequestIni
   let response: Response;
 
   try {
-    response = await fetch(`${unit.address}${path}`, {
+    response = await roadFetch(`${unit.address}${path}`, {
       ...init,
       headers: { ...unitHeaders(unit), ...((init?.headers as Record<string, string> | undefined) ?? {}) }
     });
@@ -123,7 +124,7 @@ export async function unitBytes(name: string, path: string, asked: UnitBytes = {
   let response: Response;
 
   try {
-    response = await fetch(`${unit.address}${path}`, { method: asked.method ?? "GET", headers: { ...unitHeaders(unit), ...asked.headers }, body: asked.body });
+    response = await roadFetch(`${unit.address}${path}`, { method: asked.method ?? "GET", headers: { ...unitHeaders(unit), ...asked.headers }, body: asked.body });
   } catch {
     throw fail(503, wording(CONTROL_UNREACHABLE));
   }
@@ -217,7 +218,7 @@ export async function unitReachable(name: string): Promise<boolean> {
   if (unit === null) return false;
 
   try {
-    const response = await fetch(`${unit.address}/health`, { headers: unitHeaders(unit) });
+    const response = await roadFetch(`${unit.address}/health`, { headers: unitHeaders(unit) });
 
     return response.ok;
   } catch {

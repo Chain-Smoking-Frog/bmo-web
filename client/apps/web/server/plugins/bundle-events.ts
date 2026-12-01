@@ -16,6 +16,7 @@ import type { NoticeWords } from "../utils/bundle-notices";
 import type { StreamDuty } from "../utils/bundle-streams";
 import type { AttachedBundle } from "../utils/console-manifests";
 import type { NoticeHearers } from "../utils/notice-hearers";
+import { roadFetch } from "../utils/road";
 
 // A console bundle's event stream, followed by the console's server (docs/web.md, 「Notifications」 and 「Sidebar」;
 // bmo-ui's `docs/console-bundles.md`, 「Notices」 and the sidebar count): every event whose kind the manifest names
@@ -46,7 +47,7 @@ async function follow(attached: AttachedBundle, duty: StreamDuty, words: NoticeW
       // Nobody is signed in to this read, so it is the platform's: the move's administrator's owner key, in the
       // administrator's role.
       const owner = await moveAdministratorKey();
-      const response = await fetch(`${unit.address}/events`, {
+      const response = await roadFetch(`${unit.address}/events`, {
         headers: { ...unitHeaders(unit), ...(owner === null ? {} : { [OWNER_KEY_HEADER]: owner }), [OWNER_ROLE_HEADER]: "administrator", accept: "text/event-stream" },
         signal: letGo
       });

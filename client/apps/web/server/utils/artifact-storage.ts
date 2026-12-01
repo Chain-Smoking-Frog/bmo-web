@@ -10,6 +10,7 @@ import { unitAt, unitHeaders } from "./units";
 import type { SignedIn } from "./accounts";
 import type { ChainDelegation } from "#shared/organisation-supply";
 import type { StoragePlaceView, StorageValue, UnitStorageView } from "#shared/artifact-storage";
+import { roadFetch } from "./road";
 
 // Where a company's documents are kept (docs/web.md, 「System and organisation」, the storage tab; bmo-artifact's
 // `docs/api.md`, 「Storage places」): the setting `artifact.storage` is bmo-artifact's kind on the delegation chain. Its
@@ -61,7 +62,7 @@ async function artifactCall<T>(path: string, signed: SignedIn, init: { method?: 
   let response: Response;
 
   try {
-    response = await fetch(`${artifact.address}${path}`, {
+    response = await roadFetch(`${artifact.address}${path}`, {
       method: init.method ?? "GET",
       headers: {
         ...ownerHeaders(signed),

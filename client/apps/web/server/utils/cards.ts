@@ -1,6 +1,7 @@
 import { unitAt, unitFetch, unitHeaders } from "./units";
 
 import type { CardNode, CardProcess, CardsState, CardTicket, CardUnit, CardView, UnitDetail, UnitKind } from "#shared/cards";
+import { roadFetch } from "./road";
 
 // The card master's picture as the monitor screen's services tab reads it (docs/web.md, 「Monitor's services tab」),
 // from the master at the address `ARBITER_ADDRESS` names (bmo-arbiter's `docs/api.md`, 「What the master serves」):
@@ -206,5 +207,5 @@ export async function cardsStream(signal: AbortSignal): Promise<Response | null>
 
   if (unit === null) return null;
 
-  return await fetch(`${unit.address}/events?kinds=cluster.changed`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal });
+  return await roadFetch(`${unit.address}/events?kinds=cluster.changed`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal });
 }

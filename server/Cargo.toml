@@ -22,6 +22,7 @@ path = "src/bin/bmo-web.rs"
 test = false
 
 [dependencies]
+bmo-app-transport = { workspace = true, features = ["serve"] }
 # The migrations' own macro.
 async-trait = "0.1.92"
 # The service's own contract: its bodies as types, its OpenAPI document, and one call for each route.

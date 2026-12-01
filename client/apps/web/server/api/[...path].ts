@@ -14,6 +14,7 @@ import { ownerHeaders } from "../utils/owner-key";
 import { personalName, personalPageService, readerScreen, relayPersonal } from "../utils/personal-screens";
 import { requestStream } from "../utils/streamed-forms";
 import { unitAt } from "../utils/units";
+import { roadFetch } from "../utils/road";
 
 // One service's own paths, handed on whole (bmo-ui's `docs/console-bundles.md`, 「How a bundle mounts」;
 // `docs/boundary.md`, 「Calls the console makes」): a console bundle's screens call their service at the
@@ -192,7 +193,7 @@ async function relayed(event: H3Event): Promise<Response> {
   let response: Response;
 
   try {
-    response = await fetch(`${unit.address}/${rest}${queryOf(event)}`, { method, headers, body, duplex: "half", signal: waiting.signal } as RequestInit);
+    response = await roadFetch(`${unit.address}/${rest}${queryOf(event)}`, { method, headers, body, duplex: "half", signal: waiting.signal } as RequestInit);
   } catch {
     throw fail(503, wording(CONTROL_UNREACHABLE));
   }

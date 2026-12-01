@@ -12,6 +12,7 @@ publish.workspace = true
 autotests = false
 
 [dependencies]
+bmo-app-transport.workspace = true
 reqwest.workspace = true
 schemars = "1.2.3"
 serde = { version = "1.0.228", features = ["derive"] }

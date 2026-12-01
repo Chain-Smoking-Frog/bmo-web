@@ -3,6 +3,8 @@
 // session routes under `/sumida`, which take the session cookie instead. The service holds the decisions;
 // this module only asks, through the client generated from the service's OpenAPI document.
 
+import { roadFetch } from "./road";
+
 import {
   accountServiceClient,
   type AccountServiceClient,
@@ -171,7 +173,7 @@ export async function renderedLine(line: KeptLine, language: string, options: Se
   // The line is another unit's, its code one the service may hold no sentence for and answers refused, so it is
   // handed on as it was kept rather than built to the codes the generated client's description lists.
   try {
-    const response = await fetch(`${address}/words/render`, {
+    const response = await roadFetch(`${address}/words/render`, {
       method: "POST",
       headers: { authorization: `Bearer ${options.token ?? process.env.WEB_SERVER_TOKEN ?? ""}`, "content-type": "application/json" },
       body: JSON.stringify({ ...line.fields, code: line.code, language })
@@ -1342,7 +1344,7 @@ async function pictureCall(path: string, caller: ProfileCaller, init: { method: 
   let response: Response;
 
   try {
-    response = await fetch(`${address}${path}`, {
+    response = await roadFetch(`${address}${path}`, {
       method: init.method,
       headers: {
         authorization: `Bearer ${options.token ?? process.env.WEB_SERVER_TOKEN ?? ""}`,

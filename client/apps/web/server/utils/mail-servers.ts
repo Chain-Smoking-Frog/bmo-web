@@ -10,6 +10,7 @@ import { unitAt, unitHeaders } from "./units";
 import type { SignedIn } from "./accounts";
 import type { ChainDelegation } from "#shared/organisation-supply";
 import type { MailAuth, MailLink, MailProtocol, MailSecurity, MailServerFields, MailServerTestView, MailServerView, MailServersView } from "#shared/mail-servers";
+import { roadFetch } from "./road";
 
 // The mail servers a node offers the people under it (docs/web.md, 「System and organisation」, the mail servers tab; bmo-mail's
 // `docs/api.md`, 「Servers」): bmo-mail's records, reached with the console's credential for the mail screen,
@@ -104,7 +105,7 @@ async function mailCall<T>(path: string, signed: SignedIn, init: { method?: stri
   let response: Response;
 
   try {
-    response = await fetch(`${mail.address}${path}`, {
+    response = await roadFetch(`${mail.address}${path}`, {
       method: init.method ?? "GET",
       headers: {
         ...ownerHeaders(signed),

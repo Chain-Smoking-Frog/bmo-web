@@ -9,6 +9,7 @@ import { unitAt, unitFetch, unitHeaders } from "./units";
 import type { AgencyCall } from "./agency";
 import type { H3Event } from "h3";
 import type { UnitCall } from "./units";
+import { roadFetch } from "./road";
 
 // The supply routes as the console reaches them (docs/web.md, the supply sections). The account service holds the
 // policy, the caps, the usage and the balances, at its `/supply/...` routes; a person's own logins and keys stand at
@@ -88,7 +89,7 @@ export async function supplyAgency<T>(event: H3Event, method: "GET" | "POST" | "
 
   const signed = await signedInUser(event);
   const asPerson = ownerHeaders({ ...signed, administrator: false });
-  const asked = fetch(`${unit.address}${path}`, {
+  const asked = roadFetch(`${unit.address}${path}`, {
     method,
     headers: { ...unitHeaders(unit), ...asPerson, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
     body: body === undefined ? undefined : JSON.stringify(body)

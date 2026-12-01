@@ -5,6 +5,7 @@ import { unitHeaders } from "./units";
 
 import type { AttachedBundle } from "./console-manifests";
 import type { ShareHead } from "bmo-ui/shared/console-manifest";
+import { roadFetch } from "./road";
 
 // A share page's head (docs/web.md, 「Screens a unit brings」; bmo-ui's `docs/console-bundles.md`, 「Share pages」): the
 // server asks the bundle's unit for what a share address reads as before it is opened, and writes it into the shell it
@@ -42,7 +43,7 @@ export async function askedShareHead({ bundle, token }: ShareAddress, language: 
   let response: Response;
 
   try {
-    response = await fetch(`${bundle.unit.address}${path}?${new URLSearchParams({ [SHARE_HEAD_LANGUAGE_QUERY]: language })}`, {
+    response = await roadFetch(`${bundle.unit.address}${path}?${new URLSearchParams({ [SHARE_HEAD_LANGUAGE_QUERY]: language })}`, {
       headers: { ...unitHeaders(bundle.unit), accept: "application/json" }
     });
   } catch {

@@ -20,7 +20,8 @@ fn root() -> &'static Path {
 
 /// The only `bmo-*` packages anything here may depend on: the base libraries and the published clients of the
 /// units the console calls (docs/boundary.md).
-const ALLOWED: [&str; 7] = [
+const ALLOWED: [&str; 8] = [
+  "bmo-app-transport",
   "bmo-chat",
   "bmo-chat-client",
   "bmo-ui",

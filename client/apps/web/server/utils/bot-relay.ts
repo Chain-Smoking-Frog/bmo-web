@@ -9,6 +9,7 @@ import { holdRelay } from "./relays";
 import { consoleFrame, frameEvent, KEEPALIVE_FRAME, RelayOutput, rewrittenFrame } from "./sse-frames";
 
 import type { ConsoleEvent } from "./console-events";
+import { roadFetch } from "./road";
 
 // What one relay passes on: which of the receiver's whole events, and which of the console's own. The
 // console's stream passes all of both; a listener's stream passes only what it plays and stops. A relay may
@@ -213,7 +214,7 @@ async function readStream(name: string, path: string, signal: AbortSignal, chunk
 
   if (unit === null) throw new Error(`${name} has no address`);
 
-  const upstream = await fetch(`${unit.address}${path}`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal });
+  const upstream = await roadFetch(`${unit.address}${path}`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal });
 
   if (!upstream.ok || upstream.body === null) {
     if (upstream.status !== 503 && refusalsWritten.get(name) !== upstream.status) {

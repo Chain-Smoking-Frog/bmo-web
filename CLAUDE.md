@@ -15,11 +15,12 @@ is a placeholder.
   make it wrong or incomplete repairs it first, stating what is true now, and the code is then written to
   match. `docs/boundary.md` states every route this repository serves, every call it makes on another unit
   and every code it answers with; `docs/inventory.md` states where each member of the old repository stands.
-- **No `bmo-*` dependency but the base libraries** `bmo-chat`, `bmo-chat-client`, `bmo-ui` and `bmo-text`, the published clients of the units the console calls (`@agency/client`,
+- **No `bmo-*` dependency but the base libraries** `bmo-app-transport`, `bmo-chat`, `bmo-chat-client`,
+  `bmo-ui` and `bmo-text`, the published clients of the units the console calls (`@agency/client`,
   `bmo-job-client` and `@bmo/receiver-client`), and the repository's own crates
   `bmo-web-server` and `bmo-web-client`. Each of those clients is installed as the vendored tarball under
-  `client/vendor/`. Another unit is reached over HTTP at the address a setting names; its code, its tables and
-  its files are never read. A helper an old shared package held is copied in. The testbed's dependency sweep and
+  `client/vendor/`. Another unit is reached over HTTP at the address a setting names, on the road the
+  transport gives it; its code, its tables and its files are never read. A helper an old shared package held is copied in. The testbed's dependency sweep and
   the repository's own tests fail on any other.
 - **A base never knows its consumers.** The account service, the language packs and the console's shell supply
   the mechanism and a safe default; no code here names the unit or agent that calls it, and nothing branches

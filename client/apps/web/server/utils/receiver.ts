@@ -5,6 +5,7 @@ import { roadName } from "#shared/roads";
 import { wording } from "#shared/wording";
 
 import { exactJson, exactJsonText } from "./exact-json";
+import { roadFetch } from "./road";
 import { unitAt, unitFetch } from "./units";
 import { answered } from "./unit-answer";
 
@@ -176,6 +177,8 @@ export function receiver(): ReceiverClient {
 
   return createClient<ExactPaths>({
     baseUrl: unit.address,
+    // The client is asked over the road the transport gives the receiver unit.
+    fetch: roadFetch,
     bodySerializer: (body: unknown) => (body instanceof FormData ? body : exactJsonText(body, BODY_IDS)),
     ...(unit.token === null ? {} : { headers: { Authorization: `Bearer ${unit.token}` } })
   });

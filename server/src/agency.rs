@@ -50,10 +50,15 @@ impl AgencyClient {
       return Err(format!("the agency's address {base} is not an http: address"));
     }
 
+    let base = base.trim_end_matches('/').to_owned();
+    // The road is the base's: the agency's socket where one answers beside the port of its address on
+    // this machine, the address itself everywhere else.
     Ok(Self {
-      base: base.trim_end_matches('/').to_owned(),
+      http: bmo_app_transport::apply(reqwest::Client::builder(), &base)
+        .build()
+        .expect("a client with no TLS always builds"),
+      base,
       token: token.to_owned(),
-      http: reqwest::Client::new(),
     })
   }
 }

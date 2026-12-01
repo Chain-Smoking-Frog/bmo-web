@@ -5,6 +5,7 @@ import { EVENT_IDS, exactMessage } from "../utils/receiver";
 import { roomHearers } from "../utils/room-hearers";
 
 import type { BotEvent, ExactMessageId } from "#shared/types";
+import { roadFetch } from "../utils/road";
 
 // The console's own ear on the receiver, held open for as long as this server runs. Every screen
 // reads the receiver's stream to keep itself current; this reads the same stream to ring the
@@ -108,7 +109,7 @@ export default defineNitroPlugin((nitro) => {
     }
 
     const asked = `/events?after=${lastId}${run === null ? "" : `&run=${encodeURIComponent(run)}`}`;
-    const response = await fetch(`${unit.address}${asked}`, {
+    const response = await roadFetch(`${unit.address}${asked}`, {
       headers: { ...unitHeaders(unit), accept: "text/event-stream" }
     });
 

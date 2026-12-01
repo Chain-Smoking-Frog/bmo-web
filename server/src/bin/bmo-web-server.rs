@@ -231,7 +231,8 @@ async fn serve(settings: Settings) -> Result<(), String> {
     }
   });
 
-  axum::serve(listener, app)
+  // Both roads answer this router: the address configured, and the machine's socket beside its port.
+  bmo_app_transport::serving(listener, app)
     .with_graceful_shutdown(stopped())
     .await
     .map_err(|why| why.to_string())?;

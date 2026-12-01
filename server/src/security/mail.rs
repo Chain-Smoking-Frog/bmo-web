@@ -116,13 +116,18 @@ impl MailClient {
       return Err(format!("bmo-mail's address {base} is not an http: address"));
     }
 
+    let base = base.trim_end_matches('/').to_owned();
+    // The road is the base's: bmo-mail's socket where one answers beside its port on this machine.
+    let http = bmo_app_transport::apply(
+      reqwest::Client::builder().timeout(std::time::Duration::from_secs(60)),
+      &base,
+    )
+    .build()
+    .map_err(|why| why.to_string())?;
     Ok(Self {
-      base: base.trim_end_matches('/').to_owned(),
+      base,
       token: token.to_owned(),
-      http: reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(60))
-        .build()
-        .map_err(|why| why.to_string())?,
+      http,
     })
   }
 }

@@ -1,6 +1,7 @@
 import { agencyClient } from "@agency/client";
 
 import { unitAt } from "./units";
+import { roadFetch } from "./road";
 
 // Whether a person must set up a login of their own before they start (docs/web.md, 「The join page」; the agency's
 // `docs/supply.md`, 「The sources a person's chain leaves open」): asked of the agency in the person's name, their
@@ -17,7 +18,7 @@ export async function agentLoginNeeded(user: number): Promise<boolean> {
     headers.set("Owner-Key", String(user));
     headers.set("Owner-Role", "member");
 
-    return await fetch(new Request(request, { headers }));
+    return await roadFetch(new Request(request, { headers }));
   });
 
   try {

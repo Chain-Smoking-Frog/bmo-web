@@ -1,5 +1,7 @@
 import { jobClient } from "bmo-job-client";
 
+import { roadFetch } from "./road";
+
 import { CONTROL_UNREACHABLE } from "#shared/config";
 import { wording } from "#shared/wording";
 
@@ -25,7 +27,8 @@ export function job(): JobClient {
 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
-  return jobClient(unit.address, unit.token ?? "");
+  // The vendored client is asked over the road the transport gives the job unit.
+  return jobClient(unit.address, unit.token ?? "", roadFetch);
 }
 
 /** One call on bmo-job, its refusals said in the pack's words. */

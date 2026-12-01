@@ -14,6 +14,7 @@ import { unitAt, unitHeaders } from "./units";
 import type { RemovalUnits, ServiceOptions } from "./account-service";
 import type { AccountRemoval, UnitRemoval } from "@web/server-client";
 import type { RemovalCounts, RemovalFailure, RemovalOutcome, RemovalStep, RemovalUnitCount } from "#shared/removal";
+import { roadFetch } from "./road";
 
 /** One content unit the cascade asks: its name, the key its result is kept under; the settings prefix its address
  * and token stand under; the path its account removal stands at; and whether it reads the administrator from the
@@ -103,7 +104,7 @@ async function unitCall(unit: ContentUnit, context: RemovalContext, method: "GET
   let response: Response;
 
   try {
-    response = await fetch(`${address.address}${path}`, { method, headers });
+    response = await roadFetch(`${address.address}${path}`, { method, headers });
   } catch (error) {
     return { state: "failed", failure: { status: null, code: null }, said: error instanceof Error ? error.message : null };
   }

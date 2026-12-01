@@ -4,6 +4,7 @@ import { unitHeaders } from "./units";
 
 import type { SignedIn } from "./accounts";
 import type { AttachedBundle } from "./console-manifests";
+import { roadFetch } from "./road";
 
 // The sidebar counts the bundles declare (docs/web.md, 「Sidebar」; bmo-ui's `docs/console-bundles.md`, the sidebar
 // count), read by the console as itself: from its own server, at each unit's own address, with the unit's token and
@@ -33,7 +34,7 @@ export function countedFor(signed: SignedIn, bundles: readonly AttachedBundle[])
  * Reads every count a reader's screens declare, side by side, and answers each that answered. A unit that does not
  * answer, refuses, or answers no count at its field is left out, so the sidebar keeps the count it last drew.
  */
-export async function readSidebarCounts(signed: SignedIn, bundles: readonly AttachedBundle[], fetcher: typeof fetch = fetch): Promise<SidebarCounts> {
+export async function readSidebarCounts(signed: SignedIn, bundles: readonly AttachedBundle[], fetcher: (input: string | URL | Request, init?: RequestInit) => Promise<Response> = roadFetch): Promise<SidebarCounts> {
   const counts: SidebarCounts = {};
 
   await Promise.all(

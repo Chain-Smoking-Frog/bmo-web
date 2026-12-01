@@ -8,6 +8,7 @@ import { unitAt, unitHeaders } from "./units";
 
 import type { BackgroundSource } from "./room-background";
 import type { BackgroundCall, BackgroundStopped } from "#shared/types";
+import { roadFetch } from "./road";
 
 // The tool host's console face (bmo-pocket's `docs/api.md`, 「The console face」), asked under its console token as the
 // administrator: the asynchronous calls it keeps running, which the room screen's list of what is under way shows,
@@ -23,7 +24,7 @@ export async function runningCalls(): Promise<unknown[] | null> {
   if (unit === null) return null;
 
   try {
-    const answered = await fetch(`${unit.address}/uses?state=running`, {
+    const answered = await roadFetch(`${unit.address}/uses?state=running`, {
       headers: { ...unitHeaders(unit), [OWNER_ROLE_HEADER]: "administrator" }
     });
 
@@ -99,7 +100,7 @@ export async function cancelCall(call: BackgroundCall, reason: string): Promise<
 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
-  const answered = await fetch(`${unit.address}/uses/${encodeURIComponent(call.id)}/cancel`, {
+  const answered = await roadFetch(`${unit.address}/uses/${encodeURIComponent(call.id)}/cancel`, {
     method: "POST",
     headers: { ...unitHeaders(unit), [OWNER_ROLE_HEADER]: "administrator", "content-type": "application/json" },
     body: JSON.stringify({ reason })

@@ -37,15 +37,20 @@ pub struct NodeService {
 
 impl NodeService {
   pub fn new(base: &str, token: &str) -> Result<Self, Refusal> {
-    Ok(Self {
-      base: base.trim_end_matches('/').to_owned(),
-      token: token.to_owned(),
-      http: reqwest::Client::builder().timeout(Duration::from_secs(60)).build().map_err(|why| {
+    let base = base.trim_end_matches('/').to_owned();
+    // The road is the base's: the node service's socket where one answers beside its port here.
+    let http = bmo_app_transport::apply(reqwest::Client::builder().timeout(Duration::from_secs(60)), &base)
+      .build()
+      .map_err(|why| {
         Refusal::new(
           axum::http::StatusCode::INTERNAL_SERVER_ERROR,
           format!("the node service's client: {why}"),
         )
-      })?,
+      })?;
+    Ok(Self {
+      token: token.to_owned(),
+      base,
+      http,
     })
   }
 }

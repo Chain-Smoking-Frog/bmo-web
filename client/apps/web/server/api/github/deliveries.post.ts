@@ -3,6 +3,8 @@
 // with GitHub's own headers and the agency's token, and the agency's answer is handed back: whether a delivery is
 // GitHub's is the agency's to say, by its signature, and this app judges nothing of it.
 
+import { roadFetch } from "../../utils/road";
+
 /** The most a delivery may carry; GitHub's are far below it for the events the agency reads. */
 const DELIVERY_MAX_BYTES = 1024 * 1024;
 
@@ -43,7 +45,7 @@ export default defineEventHandler(async (event) => {
   // The delivery waits for the agency's answer however long it takes; GitHub's own ten seconds are GitHub's, and a
   // delivery GitHub stopped waiting on still reaches the agency whole.
   try {
-    answer = await fetch(`${unit.address}/github/deliveries`, { method: "POST", headers, body: new Uint8Array(body) });
+    answer = await roadFetch(`${unit.address}/github/deliveries`, { method: "POST", headers, body: new Uint8Array(body) });
   } catch {
     console.info(`github delivery ${delivery} (${kind}): the agency did not answer`);
     throw createError({ statusCode: 502, statusMessage: "Bad Gateway" });

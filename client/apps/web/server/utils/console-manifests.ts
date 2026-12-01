@@ -8,6 +8,7 @@ import type { SignedIn } from "./accounts";
 import type { UnitAddress } from "./units";
 import type { ConsoleScreen } from "#shared/console-bundles";
 import type { ConsoleManifest, ConsoleRole, ConsoleWords } from "bmo-ui/shared/console-manifest";
+import { roadFetch } from "./road";
 
 // The console bundles the units bring (docs/web.md, 「Screens a unit brings」; bmo-ui's `docs/console-bundles.md`):
 // every unit the settings name is asked for its manifest, and a unit whose manifest reads, on a release inside the
@@ -79,7 +80,7 @@ async function answered(unit: UnitAddress, path: string): Promise<unknown> {
   let response: Response;
 
   try {
-    response = await fetch(`${unit.address}${path}`, { headers: { ...unitHeaders(unit), accept: "application/json" } });
+    response = await roadFetch(`${unit.address}${path}`, { headers: { ...unitHeaders(unit), accept: "application/json" } });
   } catch {
     return undefined;
   }

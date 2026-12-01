@@ -3,6 +3,7 @@ import { createParser } from "eventsource-parser";
 import { builtConsole } from "../utils/build";
 import { finishesALine, oneAtATime, settleRaisedNotes } from "../utils/note-settling";
 import { unitAt, unitHeaders } from "../utils/units";
+import { roadFetch } from "../utils/road";
 
 // The console's own ear on bmo-job's item changes, held open for as long as this server runs, to resolve an unfinished
 // note once the lines raised from it are done, whatever page is open or none (docs/web.md, the TODO panel's section,
@@ -34,7 +35,7 @@ export default defineNitroPlugin((nitro) => {
     if (unit === null) throw new Error("bmo-job's address is not set");
 
     const asked = `/events?kinds=item.changed${after > 0 ? `&after=${after}${run === null ? "" : `&run=${encodeURIComponent(run)}`}` : ""}`;
-    const response = await fetch(`${unit.address}${asked}`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal: aborted.signal });
+    const response = await roadFetch(`${unit.address}${asked}`, { headers: { ...unitHeaders(unit), accept: "text/event-stream" }, signal: aborted.signal });
 
     if (response.status === 410) {
       after = 0;
