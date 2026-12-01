@@ -15,8 +15,11 @@ use bmo_web_client::{
 };
 use serde_json::{Value, json};
 
+use sea_orm::ConnectionTrait;
+
 use crate::chain::{Link, Subject};
 use crate::readers::{Reader, reader};
+use crate::receiver::Receiver;
 use crate::routes::{Answer, Body, user_in};
 use crate::units::{company_of, unit_of_user};
 use crate::{Refusal, Service};
@@ -72,16 +75,45 @@ pub fn account_kind(service: &str) -> ChainKind {
 
 /// The kinds declared for the chat services the receiver lists now: their offer and an account kind for each.
 async fn declared(service: &Service) -> Result<Vec<crate::receiver::ChatService>, Refusal> {
-  let services = service.receiver.chat_services().await?;
+  declare(&service.db, service.receiver.as_ref()).await
+}
+
+async fn declare<C: ConnectionTrait>(
+  db: &C,
+  receiver: &dyn Receiver,
+) -> Result<Vec<crate::receiver::ChatService>, Refusal> {
+  let services = receiver.chat_services().await?;
   let keys: Vec<String> = services.iter().map(|one| one.key.clone()).collect();
 
-  crate::chain::declare(&service.db, &services_kind(keys)).await?;
+  crate::chain::declare(db, &services_kind(keys)).await?;
 
   for one in &services {
-    crate::chain::declare(&service.db, &account_kind(&one.key)).await?;
+    crate::chain::declare(db, &account_kind(&one.key)).await?;
   }
 
   Ok(services)
+}
+
+/// The kinds of the chat services the receiver lists, declared as the service stands, so a unit's head may narrow
+/// them before anyone reads their messenger accounts; a receiver that cannot be asked then leaves them to the first
+/// read, and the journal says so.
+pub async fn declare_at_start<C: ConnectionTrait>(db: &C, receiver: &dyn Receiver) {
+  // A receiver that lists no chat service gives the setting nothing to choose among, so nothing is declared.
+  match receiver.chat_services().await {
+    Ok(services) if services.is_empty() => {}
+    Ok(_) => {
+      if let Err(why) = declare(db, receiver).await {
+        eprintln!(
+          "bmo-web-server: the chat services' chain kinds were not declared as the service stood: {why}"
+        );
+      }
+    }
+    Err(why) => {
+      eprintln!(
+        "bmo-web-server: the chat services' chain kinds wait for the first read of messenger accounts: {why}"
+      );
+    }
+  }
 }
 
 /// The chat services a person is let use, as the chain resolves them for them.

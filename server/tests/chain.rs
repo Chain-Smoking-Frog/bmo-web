@@ -1336,3 +1336,30 @@ async fn an_account_read_through_a_node_connects_from_a_node_its_person_reaches_
 
   assert_eq!(listed["items"][0]["account"], json!({ "mode": "node", "node": "pc-a" }));
 }
+
+// The chat services' setting stands as the service starts once the receiver lists a service, so a unit's head may
+// narrow it before anyone reads their messenger accounts; a receiver listing none declares nothing
+// (docs/accounts.md, 「A person's messenger accounts」).
+#[tokio::test]
+async fn the_chat_services_setting_is_declared_as_the_service_stands_where_the_receiver_lists_a_service() {
+  let tree = tree().await;
+  let scratch = &tree._scratch;
+  let admin = tree.admin;
+
+  bmo_web_server::messengers::declare_at_start(&scratch.service.db, &scratch.rooms).await;
+
+  let (status, _) = tree.ask(Method::GET, "/chain/kinds/chat.services", None, admin).await;
+
+  assert_eq!(status, StatusCode::NOT_FOUND, "a receiver listing no service declares nothing");
+
+  *scratch.rooms.chat_services.lock().unwrap() = vec![bmo_web_server::receiver::ChatService {
+    key: "teams".to_owned(),
+    registration: None,
+    node_probe: None,
+  }];
+  bmo_web_server::messengers::declare_at_start(&scratch.service.db, &scratch.rooms).await;
+
+  let (status, kind) = tree.ask(Method::GET, "/chain/kinds/chat.services", None, admin).await;
+
+  assert_eq!((status, &kind["choices"]), (StatusCode::OK, &json!(["teams"])), "{kind}");
+}

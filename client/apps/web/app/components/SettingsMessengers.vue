@@ -1,84 +1,75 @@
 <template>
-  <!-- The messengers section (docs/web.md, 「Settings」, the messengers section): every chat service the receiver lists,
-       with the messenger account the reader uses there, their own login or the one signed in on a node they reach,
-       chosen among their nodes with their default taken until they choose, set on a
-       service their organisation lets them use; a service it does not is shown as such and takes no account. A service
-       whose pack holds a guide shows it, as Telegram's app registration does. -->
-  <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving !== ''">
+  <!-- The messengers section (docs/web.md, 「Settings」, the messengers section): every chat service the receiver lists
+       as a row, with the messenger account the reader uses there, their own login or the one signed in on a node they
+       reach; a service their organisation does not let them use is marked so and takes no account. A service it does
+       is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
+       their own login, the node it connects from with their default taken until they choose, and the guide a service
+       declares, as Telegram's app registration. -->
+  <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
     <p class="text-sm text-toned">{{ $t("messengers.message.intro") }}</p>
 
     <ContentSkeleton v-if="items === null && failed === ''" :rows="2" :label="$t('messengers.status.loading')">
       <SkeletonLine width="w-1/2" />
     </ContentSkeleton>
 
-    <ul v-else-if="items !== null" class="flex flex-col divide-y divide-default" data-messenger-rows>
-      <li v-for="item in items" :key="item.service" class="flex min-w-0 flex-col gap-2 py-3" :data-messenger="item.service">
-        <div class="flex min-h-12 min-w-0 items-center gap-2">
-          <span class="min-w-0 flex-1 truncate text-sm text-highlighted">{{ item.service }}</span>
-          <span v-if="!item.offered" class="text-sm text-muted" data-messenger-not-offered>{{ $t("messengers.label.not_offered") }}</span>
-        </div>
+    <SettingsGroup v-else-if="items !== null" data-messenger-rows>
+      <SettingsRow v-for="item in items" :key="item.service" :label="item.service" :description="summary(item)" :data-messenger="item.service">
+        <UButton v-if="item.offered" color="neutral" variant="outline" :label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
+      </SettingsRow>
+    </SettingsGroup>
 
-        <template v-if="item.offered">
+    <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
+
+    <SettingsDialog v-model:open="editing" :title="editingItem?.service ?? ''" :dirty="changes">
+      <UForm id="messenger-form" :state="draft" class="flex flex-col gap-4" data-messenger-form @submit="save">
+        <UFormField :label="$t('messengers.label.way')" name="mode">
           <ChoiceSelect
-            :model-value="drafts[item.service]?.mode ?? 'none'"
+            v-model="draft.mode"
             :items="modes"
             value-key="value"
-            :aria-label="$t('messengers.label.mode', { service: item.service })"
-            :disabled="saving !== ''"
-            class="w-full sm:w-72"
+            :aria-label="$t('messengers.label.mode', { service: editingItem?.service ?? '' })"
+            class="w-full"
             data-messenger-mode
-            @update:model-value="(mode: string) => choose(item.service, mode)"
           />
-          <UInput
-            v-if="drafts[item.service]?.mode === 'own'"
-            v-model="drafts[item.service]!.handle"
-            :placeholder="$t('messengers.label.handle')"
-            :aria-label="$t('messengers.label.handle')"
-            class="w-full sm:w-72"
-            data-messenger-handle
-          />
-          <template v-if="drafts[item.service]?.mode === 'node'">
+        </UFormField>
+
+        <UFormField v-if="draft.mode === 'own'" :label="$t('messengers.label.handle_name')" name="handle" :hint="$t('common.label.optional')">
+          <UInput v-model="draft.handle" class="w-full" data-messenger-handle />
+        </UFormField>
+
+        <template v-if="draft.mode === 'node'">
+          <UFormField v-if="nodes.length > 0" :label="$t('messengers.label.node_field')" name="node">
             <ChoiceSelect
-              v-if="nodes.length > 0"
-              :model-value="drafts[item.service]!.node"
+              v-model="draft.node"
               :items="nodeChoices"
               value-key="value"
-              :aria-label="$t('messengers.label.node', { service: item.service })"
-              :disabled="saving !== ''"
-              class="w-full sm:w-72"
+              :aria-label="$t('messengers.label.node', { service: editingItem?.service ?? '' })"
+              class="w-full"
               data-messenger-node
-              @update:model-value="(node: string) => (drafts[item.service]!.node = node)"
             />
-            <p v-else class="text-sm text-toned" data-messenger-no-node>{{ $t("messengers.message.no_node") }}</p>
-            <p class="text-sm text-toned">{{ $t("messengers.message.node_needs") }}</p>
-          </template>
-          <p v-if="item.registration" class="text-sm text-toned" data-messenger-registration>
-            {{ $t("messengers.message.registration", { service: item.service, url: item.registration.url, fields: item.registration.fields.join(", ") }) }}
-          </p>
-          <div class="flex justify-end gap-2">
-            <UButton size="sm" :label="$t('messengers.action.save')" :disabled="saving !== ''" data-messenger-save @click="void save(item.service)" />
-            <UButton
-              v-if="item.account !== null"
-              size="sm"
-              variant="ghost"
-              color="neutral"
-              :label="$t('messengers.action.clear')"
-              :disabled="saving !== ''"
-              data-messenger-clear
-              @click="void clear(item.service)"
-            />
-          </div>
+          </UFormField>
+          <p v-else class="text-sm text-toned" data-messenger-no-node>{{ $t("messengers.message.no_node") }}</p>
+          <p class="text-sm text-toned">{{ $t("messengers.message.node_needs") }}</p>
         </template>
-      </li>
-    </ul>
 
-    <p v-if="saving !== ''" role="status" class="sr-only">{{ $t("messengers.status.saving") }}</p>
-    <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
+        <p v-if="editingItem?.registration" class="text-sm text-toned" data-messenger-registration>
+          {{ $t("messengers.message.registration", { service: editingItem.service, url: editingItem.registration.url, fields: editingItem.registration.fields.join(", ") }) }}
+        </p>
+
+        <UAlert v-if="refused !== ''" color="error" variant="subtle" :description="refused" />
+      </UForm>
+
+      <template #footer="{ close }">
+        <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
+        <UButton type="submit" form="messenger-form" :label="$t('messengers.action.save')" :loading="saving" :disabled="saving || !changes.dirty.value" data-messenger-save />
+      </template>
+    </SettingsDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 interface Account {
   mode: "own" | "node";
@@ -98,20 +89,21 @@ interface Item {
   registration?: { url: string; fields: string[] } | null;
 }
 
-interface Draft {
-  mode: "own" | "node" | "none";
-  handle: string;
-  // The node an account read through a node connects from; the reader's default where they choose none.
-  node: string;
-}
+type Mode = "own" | "node" | "none";
 
 const { t } = useI18n();
 
 const items = ref<Item[] | null>(null);
 const nodes = ref<Node[]>([]);
-const drafts = reactive<Record<string, Draft>>({});
-const saving = ref("");
 const failed = ref("");
+const editing = ref(false);
+const editingItem = ref<Item | null>(null);
+const draft = reactive<{ mode: Mode; handle: string; node: string }>({ mode: "none", handle: "", node: "" });
+const saving = ref(false);
+const refused = ref("");
+
+// Closing the dialog with a change in it asks first (docs/web.md, 「Forms」).
+const changes = useOpenedWith(() => ({ mode: draft.mode, handle: draft.mode === "own" ? draft.handle : "", node: draft.mode === "node" ? draft.node : "" }), { open: editing });
 
 const modes = computed(() => [
   { label: t("messengers.label.mode_none"), value: "none" },
@@ -123,9 +115,27 @@ const nodeChoices = computed(() =>
   nodes.value.map((one) => ({ label: one.default ? t("messengers.label.node_default", { node: one.node }) : one.node, value: one.node }))
 );
 
+// What a row says of its service: that the organisation does not let the reader use it, or the account set there.
+function summary(item: Item): string {
+  if (!item.offered) return t("messengers.label.not_offered");
+  if (item.account === null) return t("messengers.label.mode_none");
+  if (item.account.mode === "own") return item.account.handle ? t("messengers.label.own_summary", { handle: item.account.handle }) : t("messengers.label.mode_own");
+
+  return item.account.node ? t("messengers.label.node_summary", { node: item.account.node }) : t("messengers.label.mode_node");
+}
+
 // The node a draft starts on: the one the account names, else the reader's default, else the first they reach.
 function startingNode(account: Account | null): string {
   return account?.node ?? nodes.value.find((one) => one.default)?.node ?? nodes.value[0]?.node ?? "";
+}
+
+function open(item: Item): void {
+  editingItem.value = item;
+  draft.mode = item.account?.mode ?? "none";
+  draft.handle = item.account?.handle ?? "";
+  draft.node = startingNode(item.account);
+  refused.value = "";
+  editing.value = true;
 }
 
 async function read(): Promise<void> {
@@ -134,51 +144,34 @@ async function read(): Promise<void> {
 
     nodes.value = read.nodes;
     items.value = read.items;
-    for (const item of read.items)
-      drafts[item.service] = { mode: item.account?.mode ?? "none", handle: item.account?.handle ?? "", node: startingNode(item.account) };
     failed.value = "";
   } catch (error) {
     failed.value = failureText(error, t("messengers.error.read_failed"));
   }
 }
 
-function choose(service: string, mode: string): void {
-  const draft = drafts[service];
+// The draft saved, a way of none taking the account away; the dialog closes and the section is read again as it
+// stands, or stays open with the refusal under the form.
+async function save(): Promise<void> {
+  const service = editingItem.value?.service;
 
-  if (draft !== undefined && (mode === "own" || mode === "node" || mode === "none")) draft.mode = mode;
-}
+  if (service === undefined || !changes.dirty.value) return;
 
-// The draft saved, a mode of none taking the account away, then the section read again as it stands.
-async function save(service: string): Promise<void> {
-  const draft = drafts[service];
-
-  if (draft === undefined) return;
-  if (draft.mode === "none") return clear(service);
-
-  saving.value = service;
-  failed.value = "";
+  saving.value = true;
+  refused.value = "";
 
   try {
-    await $fetch(`/api/account/messengers/${encodeURIComponent(service)}`, { method: "PUT", body: { mode: draft.mode, handle: draft.handle, node: draft.mode === "node" ? draft.node : undefined } });
+    const path = `/api/account/messengers/${encodeURIComponent(service)}`;
+
+    if (draft.mode === "none") await $fetch(path, { method: "DELETE" });
+    else await $fetch(path, { method: "PUT", body: { mode: draft.mode, handle: draft.handle, node: draft.mode === "node" ? draft.node : undefined } });
+
+    editing.value = false;
     await read();
   } catch (error) {
-    failed.value = failureText(error, t("messengers.error.save_failed"));
+    refused.value = failureText(error, t("messengers.error.save_failed"));
   } finally {
-    saving.value = "";
-  }
-}
-
-async function clear(service: string): Promise<void> {
-  saving.value = service;
-  failed.value = "";
-
-  try {
-    await $fetch(`/api/account/messengers/${encodeURIComponent(service)}`, { method: "DELETE" });
-    await read();
-  } catch (error) {
-    failed.value = failureText(error, t("messengers.error.save_failed"));
-  } finally {
-    saving.value = "";
+    saving.value = false;
   }
 }
 

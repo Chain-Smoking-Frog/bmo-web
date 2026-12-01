@@ -1,13 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
+import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, Page } from "playwright-core";
 
 // The settings' messengers section as a hand works it (docs/web.md, 「Settings」, the messengers section): each chat
-// service the receiver lists stands as a row, the reader chooses their own sign-in on one with its name and saves it,
-// the row reads it back after a reload, and the account is taken away again. It drives the console
+// service the receiver lists stands as a row, whose dialog sets the reader's own sign-in with its name or the account
+// signed in on a node they reach, asks before a change is thrown away, and takes the account away again. It drives the console
 // tests/support/browser-console.ts stands up, whose receiver lists three chat services; the suite stands up no
 // console, so there it skips.
 
@@ -52,94 +53,116 @@ async function reached(page: Page, selector: string): Promise<boolean> {
 }
 
 describe.skipIf(!origin || !touchReady())("the settings' messengers section", () => {
+  // A page of the settings at the messengers section, signed in by a cookie, at a width.
+  async function opened(signed: string, width: number, height: number, phone: boolean) {
+    const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
+    const at = signed.indexOf("=");
+
+    await context.addCookies([{ name: signed.slice(0, at), value: signed.slice(at + 1), url: origin! }]);
+
+    const page = await context.newPage();
+
+    await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+
+    return { context, page };
+  }
+
+  // The row's dialog opened, and the way of the account chosen in it by its place in the list.
+  async function editing(page: Page, service: string, way: number) {
+    const row = page.locator(`[data-messenger='${service}']`);
+
+    await row.locator("[data-messenger-edit]").waitFor({ timeout: 30_000 });
+    expect(await reached(page, `[data-messenger='${service}'] [data-messenger-edit]`)).toBe(true);
+    await row.locator("[data-messenger-edit]").click();
+
+    const form = page.locator("[data-messenger-form]");
+
+    await form.waitFor({ timeout: 15_000 });
+    await form.locator("[data-messenger-mode]").click();
+    await page.getByRole("option").nth(way).click();
+
+    return { row, form };
+  }
+
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
     test(`sets one's own sign-in on a chat service, reads it back and takes it away, ${width}px wide`, async () => {
-      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
-      const at = cookie.indexOf("=");
-
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+      const { context, page } = await opened(cookie, width, height, phone);
 
       try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
-
-        const row = page.locator("[data-messenger='chat-a']");
-
-        await row.waitFor({ timeout: 30_000 });
+        await page.locator("[data-messenger='chat-a']").waitFor({ timeout: 30_000 });
         expect(await page.locator("[data-messenger]").count()).toBe(3);
 
-        await row.locator("[data-messenger-mode]").scrollIntoViewIfNeeded();
-        expect(await reached(page, "[data-messenger='chat-a'] [data-messenger-mode]")).toBe(true);
-        await row.locator("[data-messenger-mode]").click();
+        // A reader who reaches no node is told so where the account signed in on a PC would connect from.
+        const { row, form } = await editing(page, "chat-a", 2);
+
+        await form.locator("[data-messenger-no-node]").waitFor({ timeout: 15_000 });
+        expect(await form.locator("[data-messenger-node]").count()).toBe(0);
+
+        await form.locator("[data-messenger-mode]").click();
         await page.getByRole("option").nth(1).click();
-        await row.locator("[data-messenger-handle]").fill(`tester-${width}`);
-        expect(await reached(page, "[data-messenger='chat-a'] [data-messenger-save]")).toBe(true);
-        await row.locator("[data-messenger-save]").click();
-        await row.locator("[data-messenger-clear]").waitFor({ timeout: 15_000 });
+        await form.locator("[data-messenger-handle]").fill(`tester-${width}`);
+        await page.locator("[data-messenger-save]").click();
+        await form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(`tester-${width}`).waitFor({ timeout: 15_000 });
 
-        // Read back on a fresh open, as it stands on the account service; the dialog takes its address's section
-        // once, so the page is opened at it again rather than reloaded.
+        // Read back on a fresh open, as it stands on the account service.
         await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
-        await row.locator("[data-messenger-handle]").waitFor({ timeout: 30_000 });
-        expect(await row.locator("[data-messenger-handle]").inputValue()).toBe(`tester-${width}`);
+        await row.getByText(`tester-${width}`).waitFor({ timeout: 30_000 });
 
-        await row.locator("[data-messenger-clear]").click();
-        await row.locator("[data-messenger-clear]").waitFor({ state: "detached", timeout: 15_000 });
-        expect(await row.locator("[data-messenger-handle]").count()).toBe(0);
+        const again = await editing(page, "chat-a", 0);
+
+        await page.locator("[data-messenger-save]").click();
+        await again.form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(wording("messengers.label.mode_none"), { exact: true }).waitFor({ timeout: 15_000 });
       } finally {
         await context.close();
       }
     }, 120_000);
-  }
 
-  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
     test(`connects an account signed in on a PC from the node chosen, its default until then, ${width}px wide`, async () => {
-      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
-      const at = nodesCookie.indexOf("=");
-
-      await context.addCookies([{ name: nodesCookie.slice(0, at), value: nodesCookie.slice(at + 1), url: origin! }]);
+      const { context, page } = await opened(nodesCookie, width, height, phone);
 
       try {
-        const page = await context.newPage();
         const service = phone ? "chat-b" : "chat-a";
-        const row = page.locator(`[data-messenger='${service}']`);
+        const { row, form } = await editing(page, service, 2);
+        const node = form.locator("[data-messenger-node]");
 
-        await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
-        await row.waitFor({ timeout: 30_000 });
-        await row.locator("[data-messenger-mode]").click();
-        await page.getByRole("option").nth(2).click();
-
-        // The choice of nodes stands with the reader's default taken, marked beside its name.
-        const node = row.locator("[data-messenger-node]");
-
+        // The choice of nodes stands with the reader's default taken, marked as the default value.
         await node.waitFor({ timeout: 15_000 });
-        const chosen = (await node.textContent())?.trim() ?? "";
-
-        expect(chosen.startsWith("node-shared")).toBe(true);
-        expect(chosen).not.toBe("node-shared");
-        expect(await reached(page, `[data-messenger='${service}'] [data-messenger-node]`)).toBe(true);
-        // The actions stand at the right end of the row, as wide as their own words.
-        const edges = await row.evaluate((element) => {
-          const save = element.querySelector("[data-messenger-save]")!.getBoundingClientRect();
-
-          return { row: element.getBoundingClientRect().right, save: save.right };
-        });
-
-        expect(Math.abs(edges.row - edges.save)).toBeLessThanOrEqual(1);
-
+        expect((await node.textContent())?.trim()).toBe(wording("messengers.label.node_default", { node: "node-shared" }));
         await node.click();
         await page.getByRole("option", { name: "node-own", exact: true }).click();
-        await row.locator("[data-messenger-save]").click();
-        await row.locator("[data-messenger-clear]").waitFor({ timeout: 15_000 });
 
-        // Read back on a fresh open: the account connects from the node chosen.
-        await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
-        await node.waitFor({ timeout: 30_000 });
+        // Closing with the change asks, the way back keeps it, and the save sets it.
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+        const cancel = page.getByRole("button", { name: wording("common.action.cancel"), exact: true });
+
+        await cancel.first().click();
+        await discard.waitFor({ timeout: 10_000 });
+        await page.getByRole("button", { name: wording("common.action.cancel"), exact: true }).last().click();
+        await discard.waitFor({ state: "hidden", timeout: 10_000 });
         expect((await node.textContent())?.trim()).toBe("node-own");
 
-        await row.locator("[data-messenger-clear]").click();
-        await row.locator("[data-messenger-clear]").waitFor({ state: "detached", timeout: 15_000 });
+        // The footer's action stands at its right end.
+        const save = page.locator("[data-messenger-save]");
+        const edges = await save.evaluate((element) => ({ save: element.getBoundingClientRect().right, footer: element.parentElement!.getBoundingClientRect().right }));
+
+        expect(Math.abs(edges.footer - edges.save)).toBeLessThanOrEqual(1);
+        await save.click();
+        await form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(wording("messengers.label.node_summary", { node: "node-own" }), { exact: true }).waitFor({ timeout: 15_000 });
+
+        // Opened and closed untouched, it asks nothing; then the account is taken away.
+        const untouched = await editing(page, service, 2);
+
+        await cancel.first().click();
+        await untouched.form.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await discard.count()).toBe(0);
+
+        const away = await editing(page, service, 0);
+
+        await page.locator("[data-messenger-save]").click();
+        await away.form.waitFor({ state: "detached", timeout: 15_000 });
       } finally {
         await context.close();
       }

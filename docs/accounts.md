@@ -1173,7 +1173,9 @@ section states what each does.
 ### A person's messenger accounts
 
 - **An organisation names the chat services its people may use** on the chain's `chat.services`: the platform's
-  link keeps every chat service the receiver lists (its `GET /providers`), a unit's head narrows them for the unit
+  link keeps every chat service the receiver lists (its `GET /providers`, read as the service starts and on every
+  read of a person's messenger accounts, which declare the setting and each service's account kind afresh), a
+  unit's head narrows them for the unit
   and the units below it, and a rule sets them apart for a person or a group. Until a link narrows them, every
   chat service stands for everyone, so nothing changes for anyone until a value is set.
 - **A person sets, for each chat service they may use, the messenger account they use there:** `own`, their own

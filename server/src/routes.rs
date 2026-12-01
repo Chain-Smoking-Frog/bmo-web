@@ -74,6 +74,12 @@ pub async fn stand(
   // system mail moves once off the settings row it stood in before the chain.
   crate::secret_kinds::sync_chain(&db).await?;
   crate::security::mail::seed_once(&db).await?;
+  // The chat services' kinds stand once the receiver answers, without holding the service's start on it.
+  {
+    let (db, receiver) = (db.clone(), receiver.clone());
+
+    tokio::spawn(async move { crate::messengers::declare_at_start(&db, receiver.as_ref()).await });
+  }
 
   Ok(Service {
     db,

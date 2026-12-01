@@ -637,7 +637,7 @@ Each goes to the unit's base address with that unit's token as a bearer, as the 
 | Unit | Call | Route | Why |
 |---|---|---|---|
 | the node service | ask a person's node whether it holds a chat service's app | `POST /nodes/{nodeName}/runs`, as a caller | a messenger account read through the node (docs/accounts.md, 「A person's messenger accounts」) |
-| the receiver | read the chat services | `GET /providers` | the choices of `chat.services` and the accounts a person sets (docs/accounts.md, 「A person's messenger accounts」) |
+| the receiver | read the chat services, as the service starts and on each read of messenger accounts | `GET /providers` | the choices of `chat.services` and the accounts a person sets (docs/accounts.md, 「A person's messenger accounts」) |
 | the receiver | read a room's leaders | `GET /rooms/{chat}/leaders`, answered `leaders` and, where the receiver names them, `units` | whether the one acting may let a person into a room (「Checks」, the entry check) |
 | the receiver | read the supervisors a room names | `GET /rooms/{chat}`, answered `supervisors` | the units leading a room whose leaders' answer names none (「Checks」, the entry check) |
 | the receiver | read a room's console members | `GET /rooms/{chat}/accounts`, answered `accounts`, each its `account` | whether the one letting a person in is a member of the room (「Checks」, the entry check) |

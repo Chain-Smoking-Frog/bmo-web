@@ -8122,12 +8122,16 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
     nothing of its own, is not shown 기기, 내 개인 앱 or 내 스킬, what they set standing against that user.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
-    messenger accounts」): each chat service the receiver lists stands as a row, one their organisation does not let
-    them use marked so and taking nothing; on one it does, a choice of 정하지 않음, 내 로그인, with the account's name
-    beside it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC and offers 연결할 노드,
-    a choice of the nodes the reader reaches with their 기본 노드 marked (기본값) and taken until they choose, then 저장,
-    and 지우기 where an account stands. A service that declares an app registration says under the choice that the registration comes
-    first, where it is made and which values it gives, to be kept in the reader's secrets.
+    messenger accounts」): each chat service the receiver lists stands as a row saying the account set there, 정하지
+    않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`; one their organisation does not let them use
+    says 조직에서 허용하지 않음 and offers nothing. On one it does, 변경 opens a dialog of its own, titled by the service,
+    which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음, 내 로그인 with 계정 이름 (선택)
+    under it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC and offers
+    연결할 노드, the nodes the reader reaches with their 기본 노드 marked (기본값) and taken until they choose, or says
+    연결할 노드가 없어요 where they reach none. A service that declares an app registration says under the choice that the
+    registration comes first, where it is made and which values it gives, to be kept in the reader's secrets. 저장 in the
+    footer sets the account, 정하지 않음 taking it away, and a refusal of the account service stands under the form in the
+    pack's words.
   - **Every section is the reader's own.** The settings hold no door to 시스템 및 조직: a reader's BMO and their agents,
     their own logins, keys and the order their runs fall through, the apps turned on for them and their own secret
     space all stand on the matching tab of 시스템 및 조직 at 나, and the sidebar's 시스템 및 조직 entry leads them to the screen
