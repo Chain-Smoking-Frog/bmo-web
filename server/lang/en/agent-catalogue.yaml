@@ -19,9 +19,6 @@ agents:
   system-documents:
     label: "System document classifier"
     aliases: ["reference classifier", "system document classifier", "system reference gate", "lore gate"]
-  room-rules:
-    label: "Room rule classifier"
-    aliases: ["reference classifier", "room rule classifier", "room rule gate", "rulebook classifier"]
   library-knowledge:
     label: "Library knowledge classifier"
     aliases: ["reference classifier", "library knowledge classifier", "library gate", "knowledge document classifier"]

@@ -3333,7 +3333,6 @@ agents:
     context_memory: 记忆
     context_person: 人物簿
     context_room: 房间上下文
-    context_rule: 规则
     context_situation: 情境规则
     context_tokens: "上下文 {tokens}"
     credential: 凭据

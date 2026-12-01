@@ -35,10 +35,12 @@ export const STAGES: readonly StageMeta[] = [
   { slug: "wording-again", label: "room.label.stage_wording_again", answer: true },
   { slug: "output-format", label: "gates.label.output_format", answer: true },
   { slug: "system-documents", label: "gates.label.system_documents" },
-  { slug: "room-rules", label: "gates.label.room_rules" },
   { slug: "library-knowledge", label: "gates.label.library_knowledge" },
   { slug: "situation-rules", label: "gates.label.situation_rules" },
   { slug: "room-memories", label: "gates.label.room_memories" },
+  // The gate that picked the room's own rules, which went with the rules themselves. Nothing records
+  // under this name any more and the turns that did are still read, so it keeps its name here.
+  { slug: "room-rules", label: "gates.label.room_rules" },
   // The one gate that picked every kind of reference before the three did. Nothing records under
   // this name any more and the turns that did are still read, so it keeps its name here.
   { slug: "classifier", label: "gates.label.classifier" },

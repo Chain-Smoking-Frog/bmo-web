@@ -3315,7 +3315,6 @@ agents:
     context_memory: Memories
     context_person: People book
     context_room: Room context
-    context_rule: Rules
     context_situation: Situation rules
     context_tokens: "Context {tokens}"
     credential: Credential

@@ -34,7 +34,7 @@ describe("the openings a page's judgements wear", () => {
   });
 
   test("a judgement that came with its round's offers from the gate keeps them beside the instructions", async () => {
-    const offers = [{ stage: "room-rules", held: 15, asked: 12, kept: { item: 0, keyword: 1, word: 11, person: 0, recent: 2 }, capped: 0, rules: null }];
+    const offers = [{ stage: "situation-rules", held: 15, asked: 12, kept: { item: 0, keyword: 1, word: 11, person: 0, recent: 2 }, capped: 0, rules: null }];
     const carried = { ...judgement(1, "round:-7:1:1"), opening: { instructions: [], offers } };
 
     expect((await withOpenings(-7, [carried]))[0]?.opening).toEqual({ instructions: opening.instructions, offers });

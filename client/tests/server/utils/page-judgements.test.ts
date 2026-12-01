@@ -55,12 +55,12 @@ const judgement = (id: number, messageId: number | null, gateName: string, verdi
 // Newest first, as the gate pages them.
 const held = [
   judgement(907, null, "send", "SENT", AT + 60_500),
-  { ...judgement(906, null, "chat", "REPLY", AT + 58_000), detail: "the stage's own words", offers: [{ gateName: "room-rules", held: 15, asked: 12, kept: { item: 0, keyword: 1, word: 11, person: 0, recent: 2 }, capped: 0, rules: null }] },
+  { ...judgement(906, null, "chat", "REPLY", AT + 58_000), detail: "the stage's own words", offers: [{ gateName: "situation-rules", held: 15, asked: 12, kept: { item: 0, keyword: 1, word: 11, person: 0, recent: 2 }, capped: 0, rules: null }] },
   judgement(905, null, "sanitizer", "CLEAN", AT + 30_000, null),
   judgement(904, -998, "system-documents", "SKIP: no candidates", AT + 5_000),
   judgement(903, null, "people-search", "SKIP", AT + 4_000, "round:other"),
-  judgement(902, 31, "room-rules", "SKIP", AT + 2_000, null),
-  judgement(901, 31, "room-rules", "PASS", AT - 3_600_000, null)
+  judgement(902, 31, "situation-rules", "SKIP", AT + 2_000, null),
+  judgement(901, 31, "situation-rules", "PASS", AT - 3_600_000, null)
 ];
 
 // The quiet instruction that opened the round its answer's verdicts belong to.
@@ -113,7 +113,7 @@ describe("a page's verdicts", () => {
       [907, "33", "send", Math.floor((AT + 60_500) / 1000)],
       [906, "33", "chat", Math.floor((AT + 58_000) / 1000)],
       [904, "-998", "system-documents", Math.floor((AT + 5_000) / 1000)],
-      [902, "31", "room-rules", Math.floor((AT + 2_000) / 1000)]
+      [902, "31", "situation-rules", Math.floor((AT + 2_000) / 1000)]
     ]);
     expect(receiver.asked.length).toBeGreaterThan(0);
   });
@@ -156,7 +156,7 @@ describe("a page's verdicts", () => {
     expect(chat?.detail).toBe("the stage's own words");
     expect(chat?.opening).toEqual({
       instructions: [OPENED],
-      offers: [{ stage: "room-rules", held: 15, asked: 12, kept: { item: 0, keyword: 1, word: 11, person: 0, recent: 2 }, capped: 0, rules: null }]
+      offers: [{ stage: "situation-rules", held: 15, asked: 12, kept: { item: 0, keyword: 1, word: 11, person: 0, recent: 2 }, capped: 0, rules: null }]
     });
   });
 });

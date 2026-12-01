@@ -3333,7 +3333,6 @@ agents:
     context_memory: 記憶
     context_person: 人物帳
     context_room: ルームのコンテキスト
-    context_rule: ルール
     context_situation: 状況ルール
     context_tokens: "コンテキスト {tokens}"
     credential: 認証情報

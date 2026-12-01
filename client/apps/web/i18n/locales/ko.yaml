@@ -3330,7 +3330,6 @@ agents:
     context_memory: 기억
     context_person: 인물북
     context_room: 방 컨텍스트
-    context_rule: 룰
     context_situation: 상황 규칙
     context_tokens: "컨텍스트 {tokens}"
     credential: 자격 증명

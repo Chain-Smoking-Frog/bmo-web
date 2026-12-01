@@ -149,13 +149,13 @@ describe("what opened a turn", () => {
     ({ stage, held: 20, asked, kept: { item: 0, keyword: asked, word: 2, person: 0, recent: 1 }, capped: 0, rules });
   const opening: RoundOpening = {
     instructions: [{ id: 5, sort: "run_state", summary: "#12 · queue-waiting", createdAt: 1 }],
-    offers: [offer("people-search", 0, ["item"]), offer("room-rules", 3, null), offer("library-knowledge", 0, null)],
+    offers: [offer("people-search", 0, ["item"]), offer("room-memories", 3, null), offer("library-knowledge", 0, null)],
   };
   const judgement = (id: number, stage: string, round: string | null, opened: RoundOpening | null = opening): Judgement =>
     ({ id, chatId: -1, messageId: "7", stage, verdict: KO.line_128, detail: null, createdAt: 100, round, ...(opened === null ? {} : { opening: opened }) });
 
   test("stands each turn's cards together under the one opening, in the order they stand", () => {
-    const turns = openedTurns([judgement(1, "people-search", "r1"), judgement(2, "room-rules", "r1"), judgement(3, "chat", "r2", null), judgement(4, "chat", null)]);
+    const turns = openedTurns([judgement(1, "people-search", "r1"), judgement(2, "room-memories", "r1"), judgement(3, "chat", "r2", null), judgement(4, "chat", null)]);
 
     expect(turns.map((turn) => [turn.key, turn.judgements.map((one) => one.id), turn.opening === opening])).toEqual([
       ["r1", [1, 2], true],
@@ -170,9 +170,9 @@ describe("what opened a turn", () => {
   });
 
   test("a gate's card carries what each of its rules kept where its round's record holds a row for it, and none where not", () => {
-    expect(keptOffer(judgement(2, "room-rules", "r1"))).toEqual({ item: 0, keyword: 3, word: 2, person: 0, recent: 1 });
+    expect(keptOffer(judgement(2, "room-memories", "r1"))).toEqual({ item: 0, keyword: 3, word: 2, person: 0, recent: 1 });
     expect(keptOffer(judgement(5, "situation-rules", "r1"))).toBeNull();
-    expect(keptOffer(judgement(6, "room-rules", "r2", null))).toBeNull();
+    expect(keptOffer(judgement(6, "room-memories", "r2", null))).toBeNull();
   });
 
   test("an instruction's sort reads in the owner's words, an unknown one as another instruction with its key for the tooltip, and none as a quiet instruction", () => {
@@ -214,7 +214,7 @@ describe("what opened a turn", () => {
   });
 
   test("and a gate that was asked, or left no offer, says nothing of it", () => {
-    expect(narrowedOffer(judgement(1, "room-rules", "r1"))).toBeNull();
+    expect(narrowedOffer(judgement(1, "room-memories", "r1"))).toBeNull();
     expect(narrowedOffer(judgement(2, "situation-rules", "r1"))).toBeNull();
     expect(narrowedOffer(judgement(3, "people-search", "r1", null))).toBeNull();
   });
@@ -297,7 +297,7 @@ describe("where each verdict stands", () => {
       at(2, "10", "draft", "ROUND 1 final: answered"),
       at(3, "10", "chat", "REPLY: hi"),
       at(4, "11", "send", "SENT"),
-      at(5, "11", "room-rules", "SKIP: no candidates"),
+      at(5, "11", "room-memories", "SKIP: no candidates"),
       at(6, "11", "output-format", "FOLD")
     ]);
 
@@ -311,7 +311,7 @@ describe("where each verdict stands", () => {
   });
 
   test("words a verdict for a person, never in the gate's own tokens", () => {
-    const words = (verdict: string, stage = "room-rules") => verdictWords(wording, at(1, "10", stage, verdict));
+    const words = (verdict: string, stage = "room-memories") => verdictWords(wording, at(1, "10", stage, verdict));
 
     expect(words("SKIP: no candidates").words).toBe(wording("room.label.verdict_no_candidates"));
     expect(words("NONE").words).toBe(wording("room.label.verdict_none"));

@@ -1866,7 +1866,6 @@ export type AgentLogContext =
   | "memory"
   | "person"
   | "document"
-  | "rule"
   | "situation"
   | "knowledge"
   | "archive";

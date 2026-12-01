@@ -110,7 +110,6 @@ const CONTEXT_LABELS: Record<AgentLogContext, string> = {
   memory: "agents.label.context_memory",
   person: "agents.label.context_person",
   document: "agents.label.context_document",
-  rule: "agents.label.context_rule",
   situation: "agents.label.context_situation",
   knowledge: "agents.label.context_knowledge",
   archive: "agents.label.context_archive"

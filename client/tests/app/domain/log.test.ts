@@ -114,7 +114,6 @@ describe("how a line is shown", () => {
       ["memory", KO.line_117],
       ["person", KO.line_118],
       ["document", KO.line_119],
-      ["rule", KO.line_120],
       ["situation", KO.line_121],
       ["knowledge", KO.line_122],
       ["archive", KO.line_123]

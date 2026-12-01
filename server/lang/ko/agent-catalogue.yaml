@@ -25,9 +25,6 @@ agents:
   system-documents:
     label: "시스템 문서 분류기"
     aliases: ["참조 분류기", "시스템 문서 분류기", "시스템 참조 게이트", "로어 판단 게이트"]
-  room-rules:
-    label: "방 규칙 분류기"
-    aliases: ["참조 분류기", "방 규칙 분류기", "방 규칙 게이트", "룰북 분류기"]
   library-knowledge:
     label: "서고 지식 분류기"
     aliases: ["참조 분류기", "서고 지식 분류기", "서고 게이트", "지식 문서 분류기"]

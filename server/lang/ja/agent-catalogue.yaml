@@ -19,9 +19,6 @@ agents:
   system-documents:
     label: "システム文書分類"
     aliases: ["参照分類", "システム文書分類", "システム参照ゲート", "ロア判定ゲート"]
-  room-rules:
-    label: "ルーム規則分類"
-    aliases: ["参照分類", "ルーム規則分類", "ルーム規則ゲート", "ルールブック分類"]
   library-knowledge:
     label: "書庫知識分類"
     aliases: ["参照分類", "書庫知識分類", "書庫ゲート", "知識文書分類"]

@@ -19,9 +19,6 @@ agents:
   system-documents:
     label: "系统文档分类器"
     aliases: ["参考分类器", "系统文档分类器", "系统参考关卡", "设定判定关卡"]
-  room-rules:
-    label: "房间规则分类器"
-    aliases: ["参考分类器", "房间规则分类器", "房间规则关卡", "规则手册分类器"]
   library-knowledge:
     label: "书库知识分类器"
     aliases: ["参考分类器", "书库知识分类器", "书库关卡", "知识文档分类器"]
