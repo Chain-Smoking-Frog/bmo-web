@@ -1156,8 +1156,10 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   outline colour stands beside its own colour in the shared module.
 - **Each icon in colour is the controls on the mascot's body mint (`#5fbb9c`),** the colour the face project
   samples off the official design's pictures (the face unit's documents, 「The colours」); the console's
-  themes carry no mint of the mascot's own. The green and the blue differ from the mint by little more than hue,
-  and the darker outline is what keeps them apart from it at every size.
+  themes carry no mint of the mascot's own. The triangle's blue is as bright as the mint and differs from
+  it by hue and saturation alone, so its outline carries the separation; the green button's lime is lighter
+  than the mint as well as a different hue, so it reads apart from the body on its own. Where an icon's
+  size blends a control's edge into the body, the darker outline is what sets it off there.
   - The app's icon, shown uncut at 512 and 192, as the tab's icon at 32 and 16 and as the console's mark,
     is a rounded square of the mint, its corners rounded by 22.5% of its side and transparent outside
     them, with the controls in it. The controls are wider than tall, so each frame sizes them by their
