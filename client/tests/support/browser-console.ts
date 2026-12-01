@@ -997,13 +997,23 @@ function supervisor(name: string, label: string, extra: Record<string, unknown> 
 const supervisorChanges = new Map<string, Record<string, unknown>>();
 
 // The supervisors the stand-in holds: the default answerer, whose turns its window makes, and a supervisor of the room
-// scope, whose turns its settings' pieces make, each with what the tests changed of it.
-function heldSupervisor(name: string): Record<string, unknown> {
+// scope, whose turns its settings' pieces make, each with what the tests changed of it. They are the deployment's own,
+// which the agency files under the administrator's account (its `docs/role-agents.md`, 「What an agent is」); every
+// fixture login is a platform administrator, so each is filed under the administrator asking, the first fixture
+// account where the read names none.
+function heldSupervisor(name: string, request?: Request): Record<string, unknown> {
   const base = name === "agent-c"
     ? supervisor("agent-c", "Agent C", { foldRatio: 0.85, provider: "deepseek", model: "deepseek-v4-pro", effort: null })
     : supervisor(name, name === "agent-a" ? "Agent A" : name, { sessionScope: "agent", turnShape: "window" });
 
-  return { ...base, ...supervisorChanges.get(name) };
+  return { ...base, ownerAccount: administratorAsking(request), ...supervisorChanges.get(name) };
+}
+
+// The administrator a read is made for: the account its `Owner-Key` names, else the first fixture account.
+function administratorAsking(request?: Request): number | null {
+  const key = request?.headers.get("owner-key") ?? null;
+
+  return key !== null && /^[1-9][0-9]*$/.test(key) ? Number(key) : adminUser;
 }
 
 // A supervisor's change as the agency takes it (its docs/api.md, 「supervisors」): a body naming an order, a quota share
@@ -1015,13 +1025,13 @@ async function changeSupervisor(name: string, request: Request): Promise<Respons
 
   if (gone !== undefined) return Response.json({ code: "unknown-field", field: gone, error: `The field ${gone} is not taken.` }, { status: 400 });
 
-  const held = heldSupervisor(name);
+  const held = heldSupervisor(name, request);
   const roadMoved = ("provider" in body && body.provider !== held.provider) || ("model" in body && body.model !== held.model);
   const dropped = roadMoved ? { effort: null, thinking: null, answerTokens: null, advisor: null } : {};
 
   supervisorChanges.set(name, { ...supervisorChanges.get(name), ...dropped, ...body });
 
-  return Response.json(heldSupervisor(name));
+  return Response.json(heldSupervisor(name, request));
 }
 
 // A role's agents as the agency's role resource serves them: `count` seats of the role on one road, or on none where
@@ -1934,7 +1944,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       const asker = request.headers.get("owner-key");
       const ownRoom = ownBmoAccount !== null && (asker === null || asker === String(ownBmoAccount)) ? [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })] : [];
 
-      return Response.json({ items: [heldSupervisor("agent-a"), heldSupervisor("agent-c"), ...owned, ...ownRoom], more: false });
+      return Response.json({ items: [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request), ...owned, ...ownRoom], more: false });
     }
     // One agent of a role changed as the agency changes it: a label another agent is shown by or keyed as, case
     // aside, refused 409 `label-taken` with no field, every other field laid over the seat (the agency's
@@ -2103,7 +2113,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
         return Response.json(supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount }));
       }
 
-      return request.method === "PATCH" ? await changeSupervisor(name, request) : Response.json(heldSupervisor(name));
+      return request.method === "PATCH" ? await changeSupervisor(name, request) : Response.json(heldSupervisor(name, request));
     }
     if (/^\/supervisors\/[^/]+\/road$/.test(path)) {
       const name = decodeURIComponent(path.slice("/supervisors/".length, -"/road".length));
