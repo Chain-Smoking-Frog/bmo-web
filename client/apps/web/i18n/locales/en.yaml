@@ -2549,7 +2549,7 @@ guide:
     step_connect_key: Enter the provider's key once to keep it in your secrets.
     step_connect_local: Register a local AI by its OpenAI-compatible address.
     step_test: Test whether the chosen supply answers now.
-    step_machine: Connect your PC so the supervisor works on it.
+    step_machine: Connect your PC so the supervisor can run commands and move files on it.
     step_model: Choose the provider and model of the supervisor that answers rooms naming no one.
     step_company: Name the company at the top of the organization chart.
     step_talk: Send your supervisor a first message.

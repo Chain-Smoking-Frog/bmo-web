@@ -2561,7 +2561,7 @@ guide:
     step_connect_key: 输入一次提供方密钥，保存到密钥库。
     step_connect_local: 通过 OpenAI 兼容地址注册本地 AI。
     step_test: 测试所选供给现在是否响应。
-    step_machine: 连接你的电脑，让主管在上面工作。
+    step_machine: 连接你的电脑，让主管可以在上面运行命令并收发文件。
     step_model: 选择回答未指定对象的会话的主管的提供方和模型。
     step_company: 设置组织架构最上层的公司名称。
     step_talk: 给你的主管发送第一条消息。
