@@ -87,12 +87,14 @@
 - **A fixed line** is rendered by `POST /words/render`: a code and its fields, in the language the request names,
   answered with the sentence (`docs/boundary.md`, 「Fixed lines」).
 - **The document wording files** are rendered from the server's pack, one to a language, each holding every key
-  of bmo-artifact's 「Wording」 table and no other, and travel with the server's release.
-  - Its groups are the pack's `artifact-docs` part, as `artifact_docs`, and its `search` part, as `search`; each
-    holds bmo-artifact's keys under the same names, so a key added to either is a key added to the file.
+  of bmo-artifact's document wording, the keys its English default holds (bmo-artifact's `docs/api.md`, 「The
+  document wording」), and no other, and travel with the server's release.
+  - A file is the pack's `document-wording` part whole: its keys are bmo-artifact's under the same names, so a key
+    bmo-artifact adds is a key added to the part, and a key the part holds beyond them stops bmo-artifact from
+    starting.
   - `bmo-web-server wording <folder>` writes them into the folder, each as `documents.<language>.yaml`; the
-    server's tests hold every language's keys and each line's marks to bmo-artifact's table, kept beside them as
-    a fixture.
+    server's tests hold every language's keys and each line's marks to bmo-artifact's keys, kept beside them as a
+    fixture.
   - Each deployment writes them into the release, `documents.ko.yaml` among them, the path bmo-artifact's
     `[wording] file` names through the deploy tree (`docs/boundary.md`, 「The document wording file」).
 

@@ -609,14 +609,15 @@ locks against its value is refused 403 `locked-by-platform`.
 ### The document wording file
 
 The server's release carries the document wording files, one to each language of the pack, and bmo-artifact's
-`[wording] file` setting names one of them: every key of the artifact's 「Wording」 table, rendered from the server's
-pack in that language, a key the language lacks in the Korean, and no other key (`docs/language-pack.md`, 「What
-other units read」). The server's binary writes them, `bmo-web-server wording <folder>`, from the pack alone and
-with no settings, each as `documents.<language>.yaml`, and the release ships the files it writes: each deployment
-writes them before the flip at the top of the release, so `documents.ko.yaml`, `documents.en.yaml`,
-`documents.ja.yaml` and `documents.zh-CN.yaml` stand under `~/.local/share/bmo-web/deploy/` through the deploy
-tree, the Korean one at the path bmo-artifact's deployment sets as its `[wording] file`. bmo-artifact reads the
-file as it starts, so a release that changes the pack reaches it at bmo-artifact's next start.
+`[wording] file` setting names one of them: every key of the artifact's document wording (its `docs/api.md`, 「The
+document wording」), rendered from the server's pack in that language, a key the language lacks in the Korean, and
+no other key (`docs/language-pack.md`, 「What other units read」). The server's binary writes them,
+`bmo-web-server wording <folder>`, from the pack alone and with no settings, each as `documents.<language>.yaml`,
+and the release ships the files it writes: each deployment writes them before the flip at the top of the release,
+so `documents.ko.yaml`, `documents.en.yaml`, `documents.ja.yaml` and `documents.zh-CN.yaml` stand under
+`~/.local/share/bmo-web/deploy/` through the deploy tree, and bmo-artifact's deployment sets the one in its
+documents' language as its `[wording] file`. bmo-artifact reads the file as it starts and refuses to start on one
+holding a key it does not read, so a release that changes the pack reaches it at bmo-artifact's next start.
 
 ### sumida's own routes
 

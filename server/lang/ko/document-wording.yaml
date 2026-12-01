@@ -1,0 +1,7 @@
+# The document wording bmo-artifact reads (docs/language-pack.md, 「What other units read」): its keys and no
+# other, written whole as the language's documents.<language>.yaml. Each `{name}` is filled in with what it names.
+
+# What an imported page's document says of itself beside the page's own words.
+import:
+  # A figure of the page that could not be kept, by its number {n} and its {caption}.
+  missing: "그림 {n}({caption})을 캡처하지 못해 원래 주소만 남았다."
