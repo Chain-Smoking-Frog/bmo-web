@@ -2,8 +2,8 @@
   <!-- The desktop section (docs/web.md, 「Settings」, the desktop section): the desktop app's own settings, read from
        the app through its bridge each time the section opens and changed through it one at a time. Only the switches
        the app's platform offers are handed over, and only those the console has words for are drawn; under them the
-       server the app connects to, changed through its own form, and the update channel, each where the app hands
-       one over. A switch takes effect as it is turned and the channel as it is chosen; a change the app refuses goes
+       server the app connects to, changed through its own form, the version of the app running and the update
+       channel, each where the app hands one over. A switch takes effect as it is turned and the channel as it is chosen; a change the app refuses goes
        back, with the reason under its name. -->
   <div class="flex flex-col gap-3" data-desktop-settings>
     <div v-if="view?.unreadable" role="alert" class="flex flex-col gap-1 text-sm text-error" data-desktop-unreadable>
@@ -47,6 +47,9 @@
             :disabled="Boolean(view.unreadable) || changing !== null"
             @click="openServer()"
           />
+        </SettingsRow>
+        <SettingsRow v-if="view.version" :label="$t('desktop.label.app_version')" data-desktop-version>
+          <span class="font-mono text-sm text-muted" data-desktop-version-value>{{ view.version }}</span>
         </SettingsRow>
         <SettingsRow v-if="channel !== null" :label="$t('desktop.label.update_channel')" data-desktop-channel>
           <template #description>

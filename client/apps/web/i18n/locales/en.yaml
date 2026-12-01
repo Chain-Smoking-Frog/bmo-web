@@ -2928,6 +2928,8 @@ desktop:
     start_at_sign_in: Start at sign-in
     start_in_tray: Start in tray
     keep_awake: Prevent sleep
+    use_installed_agent: "Use the installed Jake"
+    app_version: "App version"
     update_channel: Update channel
     channel_stable: Stable
     channel_preview: Preview
@@ -2953,6 +2955,7 @@ desktop:
     close_to_tray: "When off, closing the window quits the app."
     start_in_tray: "When starting at sign-in, the window isn't opened."
     keep_awake: "The PC won't go to sleep while an agent is running."
+    use_installed_agent: "Where Jake is installed on this PC on its own, that Jake serves it and the built-in agent stays off. Turned off, the built-in agent runs beside the installed Jake."
     update_channel: Preview also takes versions published ahead of Stable, and Nightly the builds made every day as well, so either may not work properly.
     unsigned: "The installer isn't code-signed, so Windows may warn you the first time you run it.\nIf Windows protected your PC appears, select More info, then Run anyway to install."
   status:

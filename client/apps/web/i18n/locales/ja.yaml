@@ -2944,6 +2944,8 @@ desktop:
     start_at_sign_in: ログイン時に起動
     start_in_tray: トレイで起動
     keep_awake: スリープを防止
+    use_installed_agent: "インストール済みの Jake を使う"
+    app_version: "アプリのバージョン"
     update_channel: 更新チャネル
     channel_stable: 安定版
     channel_preview: プレビュー
@@ -2969,6 +2971,7 @@ desktop:
     close_to_tray: オフにすると、ウィンドウを閉じたときにアプリを終了します。
     start_in_tray: ログイン時に起動するとき、ウィンドウを開きません。
     keep_awake: エージェントの実行中は PC がスリープしません。
+    use_installed_agent: "この PC に Jake が別途インストールされていれば、その Jake を使い内蔵エージェントは起動しません。オフにすると内蔵エージェントがインストール済みの Jake と一緒に動きます。"
     update_channel: プレビューは安定版より先に公開されるバージョンを、ナイトリーは毎日作られるビルドまで受け取るため、正しく動作しないことがあります。
     unsigned: 'コード署名のないインストーラーのため、初回実行時に Windows が警告することがあります。
 

@@ -2944,6 +2944,8 @@ desktop:
     start_at_sign_in: 登录时启动
     start_in_tray: 启动到托盘
     keep_awake: 防止休眠
+    use_installed_agent: "使用已安装的 Jake"
+    app_version: "应用版本"
     update_channel: 更新渠道
     channel_stable: 稳定版
     channel_preview: 预览版
@@ -2969,6 +2971,7 @@ desktop:
     close_to_tray: 关闭后，关闭窗口时将退出应用。
     start_in_tray: 登录时启动不会打开窗口。
     keep_awake: 智能体运行期间，电脑不会进入休眠。
+    use_installed_agent: "此电脑另外安装了 Jake 时使用该 Jake，不启动内置代理。关闭后内置代理与已安装的 Jake 一起运行。"
     update_channel: 预览版会收到早于稳定版发布的版本，每夜版还会收到每天构建的版本，因此可能无法正常运行。
     unsigned: '此安装程序没有代码签名，首次运行时 Windows 可能会发出警告。
 

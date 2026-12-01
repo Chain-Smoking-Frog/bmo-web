@@ -39,6 +39,8 @@ export interface DesktopSettings {
   updateChannel?: string;
   // The server the app connects to, its console's address, where the app hands one over.
   consoleUrl?: string | null;
+  // The version of the app running, where the app hands one over.
+  version?: string;
   // Why the app cannot change its settings file, where it cannot.
   unreadable: string | null;
   windowControls: WindowControls;
@@ -62,7 +64,8 @@ export const DESKTOP_SWITCH_WORDS = {
   closeToTray: { label: "desktop.label.close_to_tray", hint: "desktop.message.close_to_tray" },
   startAtSignIn: { label: "desktop.label.start_at_sign_in", hint: null },
   startInTray: { label: "desktop.label.start_in_tray", hint: "desktop.message.start_in_tray" },
-  keepAwake: { label: "desktop.label.keep_awake", hint: "desktop.message.keep_awake" }
+  keepAwake: { label: "desktop.label.keep_awake", hint: "desktop.message.keep_awake" },
+  useInstalledAgent: { label: "desktop.label.use_installed_agent", hint: "desktop.message.use_installed_agent" }
 } as const satisfies Record<string, { label: string; hint: string | null }>;
 
 export type DesktopSwitchKey = keyof typeof DESKTOP_SWITCH_WORDS;

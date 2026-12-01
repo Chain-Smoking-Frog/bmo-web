@@ -8437,7 +8437,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   - 창을 닫으면 트레이로 이동, with the line that turning it off quits the app when the window is closed;
   - 로그인할 때 시작;
   - 트레이에서 시작, with the line that starting at sign-in then opens no window;
-  - 절전 모드 방지, with the line that the PC does not sleep while the agent runs.
+  - 절전 모드 방지, with the line that the PC does not sleep while the agent runs;
+  - 설치된 Jake 사용, with the line that a Jake installed on the PC on its own then serves it and the built-in agent
+    stays off, and that turned off the built-in agent runs beside it (jake's `docs/desktop.md`, 「One agent per name」).
   A switch the console has no words for is not drawn.
 - **Under the switches, BMO 서버** shows the server the app connects to, its console's address in the monospace face
   as the row's line, where the app hands one over, and 변경 opens its form (「Forms」): 서버 변경, one field, BMO 서버
@@ -8448,7 +8450,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   변경하지 못했습니다 in the form in the error colour, the app's reason under it, and the form stays open; an address
   taken shows 앱을 다시 시작합니다 in the form while the app starts again on the new server, and the form holds
   still until the window goes. An address the app already runs on closes the form with nothing changed.
-- **Under the server, 업데이트 채널** chooses where the app's updates come from (jake's `docs/desktop.md`, 「The
+- **Under the server, 앱 버전** shows the version of the app running, as the app hands it over; an app that hands
+  none over shows no such row.
+- **Under it, 업데이트 채널** chooses where the app's updates come from (jake's `docs/desktop.md`, 「The
   update channel」), a segmented control of the three channels the app takes, in the app's order, its real values
   with the default marked: 안정판 (기본값), the stable releases alone; 프리뷰, the alphas, betas and release
   candidates as well; and 나이틀리, every build, the day's build between releases among them. The line under its
