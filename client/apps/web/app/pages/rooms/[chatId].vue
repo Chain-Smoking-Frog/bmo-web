@@ -620,7 +620,6 @@ import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AgentSessionAsk } from "~/domain/agent-session";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 import type { ComposedMessage, PickedFile } from "~/domain/attachments";
-import type { AvatarIndex } from "~/domain/avatars";
 import type { RoomInfoTab } from "~/domain/room-info";
 import type { RunState } from "~/domain/events";
 import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
@@ -1049,8 +1048,8 @@ const judged = computed<Set<ExactMessageId>>(() => judgedNow(chatId, queued.valu
 // picture the receiver keeps for it; an agent's private room is its agent's name and face (docs/web.md, 「An agent's
 // private room stands as its agent」).
 const title = computed<string>(() => roomsInitial.value ? t("room.status.room_loading") : roomTitle(t, rooms.value, chatId));
-// The index names every room and person, so a member's feed draws its faces by their initials.
-const avatars = administrator.value ? useAgentAvatars() : computed<AvatarIndex>(() => new Map());
+// The pictures the reader sees, every chat agent's face laid in (docs/web.md, 「Profile photos」).
+const avatars = useAgentAvatars();
 const roomAgent = computed<string | null>(() => rooms.value.find((room) => room.chatId === chatId)?.agent ?? null);
 const roomAvatar = computed(() => roomFace(avatars.value, { chatId, title: title.value, agent: roomAgent.value }));
 // The room's people's presence, on the head's picture and in words (docs/web.md, 「Presence and typing」).

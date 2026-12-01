@@ -18,6 +18,9 @@ import { answer, standIn } from "../../support/units";
 const MEMBER = 60;
 const COLLEAGUE = 62;
 const STRANGER = 61;
+// A head of the unit the other person stands in, who shares no room with them.
+const HEAD = 63;
+const STRANGERS_UNIT = 7;
 const MEMBERS_ROOM = -9_000_000_000_124;
 const GROUP = -9_000_000_000_300;
 const STRANGERS_ROOM = -9_000_000_000_200;
@@ -40,8 +43,11 @@ const service = standInAccountService({
     { id: 1, name: "boss", administrator: true },
     { id: MEMBER, name: "member", senders: [MEMBERS_SENDER, MEMBERS_OTHER_SENDER] },
     { id: STRANGER, name: "stranger", senders: [STRANGERS_SENDER] },
-    { id: COLLEAGUE, name: "colleague", senders: [COLLEAGUES_SENDER] }
-  ]
+    { id: COLLEAGUE, name: "colleague", senders: [COLLEAGUES_SENDER] },
+    { id: HEAD, name: "head" }
+  ],
+  units: { [STRANGER]: STRANGERS_UNIT },
+  heads: { [HEAD]: [STRANGERS_UNIT] }
 });
 
 const rooms = [
@@ -191,6 +197,18 @@ describe("the profile pictures a member sees", () => {
     expect(await status("person", STRANGERS_UNITS_AGENT)).toBe(404);
   });
 
+});
+
+describe("the profile pictures a head of a unit sees", () => {
+  beforeEach(() => {
+    signedAs(HEAD, "head");
+  });
+
+  test("hold the face of an agent filed under a person of the unit, and nothing else of that person", async () => {
+    expect(await subjects()).toEqual([`person ${DEPLOYMENTS_BMO}`, `person ${STRANGERS_BMO}`].sort());
+    expect(await status("person", STRANGERS_SENDER)).toBe(404);
+    expect(await status("room", STRANGERS_ROOM)).toBe(404);
+  });
 });
 
 describe("the profile pictures the administrator sees", () => {

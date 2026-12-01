@@ -703,9 +703,10 @@ nothing.
   administrator's standing lost or gained, ends the stream, and so does a read of the rooms that cannot be made,
   since rooms that cannot be confirmed are no rooms to hear. From then on the stream carries nothing of any room, and
   the browser opens it again under what stands now.
-- **Nothing on a member's room asks after the bot itself, its owner or the pictures index.** Whether
-  the bot answers moves only the box to write in, whose room it is only the administrator's tools,
-  and the index names every room and person; a member's feed draws every face by its initials.
+- **Nothing on a member's room asks after the bot itself or its owner.** Whether the bot answers moves
+  only the box to write in, and whose room it is only the administrator's tools. A member's sidebar, room list and
+  room draw the faces the pictures index and the agent faces answer them (「Profile photos」), every chat agent's face
+  laid in as the administrator's are; what the index leaves out stands as its letter.
 - **On the account, a member changes their name, password, job title and contact details and sees and revokes
   their phones.**
   The notifications, the app download and the voice briefing are the administrator's, and the
@@ -11897,8 +11898,9 @@ journalctl --user -u <unit> -f
   of the rooms they read (「Access」) and of the people they share one of those rooms with — every sender that has
   stood in it and every account that is its member, by the identities linked to it — beside their own identities and
   the person number each chat agent they see speaks under, their own and the deployment's, an agent filed under no
-  account and no unit (「Access」), an agent of an organisation unit seen as the unit's people are, through the rooms
-  it speaks in; the administrator sees besides the platform's own people, a person linked to no account and speaking
+  account and no unit (「Access」), an agent filed under a person of a unit the reader heads, or of a unit below one
+  (the account service's unit check), and an agent of an organisation unit seen as the unit's people are, through the
+  rooms it speaks in; the administrator sees besides the platform's own people, a person linked to no account and speaking
   for no account's or unit's agent. The list leaves every other picture out, and a picture asked for by
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
   the number it is kept under, reaches a member. What a reader shares is read again at most every thirty seconds.

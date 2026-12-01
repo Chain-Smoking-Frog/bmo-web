@@ -52,13 +52,11 @@
 </template>
 
 <script setup lang="ts">
-import { useAdministrator } from "~/domain/access";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
 import { presenceChip, roomPresence, typingPeople, useRoomsPresent } from "~/domain/presence";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import type { RoomSummary } from "#shared/types";
-import type { AvatarIndex } from "~/domain/avatars";
 
 // The rooms the one signed in may read, and a member's home (docs/web.md, 「Access」): each room's
 // name, how many messages it holds and when the last was said, read off the room list alone so
@@ -78,7 +76,6 @@ const rooms = computed<RoomSummary[]>(() => data.value ?? []);
 // Who is here and who writes in each room, as the stream tells it.
 const present = useRoomsPresent();
 
-// The pictures are read off a route a member is not opened to, so for a member every room wears its
-// letter. Who is signed in does not change while the page stands, so the read is asked or not once.
-const pictures = useAdministrator().value ? useAgentAvatars() : computed<AvatarIndex>(() => new Map());
+// The pictures the reader sees, every chat agent's face laid in (docs/web.md, 「Profile photos」).
+const pictures = useAgentAvatars();
 </script>

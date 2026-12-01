@@ -116,10 +116,10 @@ import { useReadScreenNames } from "~/domain/own-screen-readings";
 import { useConsoleFeatures } from "~/domain/console-features";
 import { SIDEBAR_GROUP, SIDEBAR_WIDTH } from "~/domain/sidebar-width";
 import { useSidebarUnread } from "~/domain/sidebar-unread";
+import { useAgentAvatars } from "~/domain/agent-face";
 import { accessOf, homeFor } from "#shared/sections";
 
 import type { NavigationMenuItem } from "@nuxt/ui";
-import type { AvatarIndex } from "~/domain/avatars";
 import type { ReadNameSection } from "~/domain/own-screen-names";
 import type { RoomAdded } from "#shared/types";
 
@@ -153,10 +153,11 @@ const reading = useRoomReading();
 // Who is here and who writes in each room, as the stream tells it (docs/web.md, 「Presence and typing」).
 const present = useRoomsPresent();
 
-// The pictures are read off a route a member is not opened to, so every room wears its letter.
-const pictures: AvatarIndex = new Map();
+// The pictures the reader sees, every chat agent's face laid in, so an agent's private room wears its agent's face
+// (docs/web.md, 「Profile photos」).
+const pictures = useAgentAvatars();
 
-const roomEntries = computed<NavigationMenuItem[]>(() => roomItems(t, rooms.value, pictures, route.path, sidebarFolded.value, reading.value, present.value));
+const roomEntries = computed<NavigationMenuItem[]>(() => roomItems(t, rooms.value, pictures.value, route.path, sidebarFolded.value, reading.value, present.value));
 
 // The screens this reader may open: the console's own whose section their permission reads, and the screens units
 // bring whose manifest opens to them (docs/web.md, 「Access」). A screen unit-brought and not one of the console's

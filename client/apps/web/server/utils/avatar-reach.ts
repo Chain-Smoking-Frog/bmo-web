@@ -1,4 +1,4 @@
-import { senderLinks, userOf } from "./account-service";
+import { checkUnit, homeUnit, senderLinks, userOf } from "./account-service";
 import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
 import { agentFaces } from "./agent-faces";
@@ -16,8 +16,8 @@ import type { H3Event } from "h3";
 // Whose profile pictures a signed-in user sees (docs/web.md, 「Profile photos」): the pictures of what they share and
 // nothing else — the rooms they read (「Access」), the people who share one of those rooms with them, as a sender who
 // has stood in it or an account that is its member, their own identities, and the chat agents they see, their own and
-// the deployment's, those filed under no account and no unit; a unit's agent is seen as the unit's people are, through
-// the rooms it speaks in. The administrator is judged alike, and sees besides the platform's own people, those linked
+// the deployment's, those filed under no account and no unit, and those filed under a person of a unit they head; a
+// unit's agent is seen as the unit's people are, through the rooms it speaks in. The administrator is judged alike, and sees besides the platform's own people, those linked
 // to no account and speaking for no account's or unit's agent. A picture outside it answers as if it did not stand, so
 // nobody learns another company's people or rooms from the list of pictures.
 
@@ -42,9 +42,20 @@ async function sendersOf(account: number): Promise<readonly number[]> {
   return (await userOf(account).catch(() => null))?.senders ?? [];
 }
 
+// Whether `head` heads the unit `person` stands in, or a unit above it, as the account service's unit check says; not
+// where either cannot be read, so no picture is shown on a guess.
+async function headsPersonOf(head: number, person: number): Promise<boolean> {
+  const unit = await homeUnit(String(person)).catch(() => null);
+
+  if (unit === null) return false;
+
+  return await checkUnit(unit.unit.id, head).catch(() => false);
+}
+
 /** The people `account` shares something with: every sender that has stood in a room of `rooms`, the identities of
  * every account a member of one of them, its own identities, and the person number each chat agent it sees speaks
- * under — the supervisors filed under it and those filed under no account and no unit. */
+ * under — the supervisors filed under it, those filed under no account and no unit, and those filed under a person
+ * of a unit it heads. */
 export async function peopleSeenBy(account: number, rooms: ReadonlySet<number>): Promise<ReadonlySet<number>> {
   const [listed, supervisors, faces, own] = await Promise.all([
     receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => []),
@@ -70,11 +81,18 @@ export async function peopleSeenBy(account: number, rooms: ReadonlySet<number>):
     for (const sender of await sendersOf(member)) people.add(sender);
   }
 
-  const seen = new Set(
-    supervisors
-      .filter((supervisor) => supervisorOwner(supervisor) === account || !filed(supervisor))
-      .map((supervisor) => supervisor.name)
-  );
+  const seen = new Set<string>();
+  const headed = new Map<number, Promise<boolean>>();
+
+  for (const supervisor of supervisors) {
+    const owner = supervisorOwner(supervisor);
+
+    if (owner === account || !filed(supervisor)) seen.add(supervisor.name);
+    else if (owner !== null) {
+      if (!headed.has(owner)) headed.set(owner, headsPersonOf(account, owner));
+      if (await headed.get(owner)!) seen.add(supervisor.name);
+    }
+  }
 
   for (const face of faces) {
     if (seen.has(face.name) && face.personId !== null) people.add(face.personId);

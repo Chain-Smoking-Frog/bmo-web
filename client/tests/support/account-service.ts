@@ -31,6 +31,11 @@ export interface StandInSeed {
   hub?: string[];
   // The machine names whose revoke the hub refuses.
   refusedRevokes?: string[];
+  // The unit each user stands in, by the user's id, its company the unit's own number; a user named in none stands in
+  // no unit.
+  units?: Record<number, number>;
+  // The units each user heads, by the user's id; the unit check passes a head of the unit asked about alone.
+  heads?: Record<number, number[]>;
 }
 
 /** One section's permission as the stand-in keeps it, by the user's id. */
@@ -259,6 +264,20 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       }
 
       if (path === "/health") return json({ ok: true, version: "0.0.0", inForce: state.inForce });
+      const unitOf = /^\/users\/([^/]+)\/unit$/.exec(path);
+      if (unitOf !== null && request.method === "GET") {
+        const unit = seed.units?.[Number(unitOf[1])];
+
+        if (unit === undefined) return json({ code: "not-found", error: "the user stands in no unit" }, 404);
+
+        return json({ user: unitOf[1], unit: { id: unit, name: `unit ${unit}` }, company: { id: unit, name: `company ${unit}` }, path: [] });
+      }
+      if (path === "/checks/unit" && request.method === "POST") {
+        const asked = body as { unit?: number; user?: string } | null;
+        const allowed = (seed.heads?.[Number(asked?.user)] ?? []).includes(Number(asked?.unit));
+
+        return json({ allowed, grant: `organization:${asked?.unit}#manage`, user: asked?.user ?? null });
+      }
 
       const resolved = /^\/chain\/kinds\/([^/]+)\/resolve$/.exec(path);
 
