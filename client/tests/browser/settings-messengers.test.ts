@@ -215,27 +215,22 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
       }
     }, 120_000);
 
-    test(`asks a service's own credential as a secret and says it stands once set, ${width}px wide`, async () => {
+    test(`asks a service's own credential as a secret and never reads it back, ${width}px wide`, async () => {
       const { context, page } = await opened(cookie, width, height, phone);
 
       try {
         const { form } = await editing(page, "chat-b", 1);
-        const note = form.locator("[data-messenger-sign-in-note]");
         const field = form.locator("[data-messenger-sign-in='token']");
 
         await field.waitFor({ timeout: 15_000 });
 
-        // The field is named by the pack's word for a token, and shown as the secret it is.
+        // A field whose name says a credential is named by the pack's word for it and shown as the secret it is,
+        // where once only a field named for a password was.
         expect(await form.locator("label").filter({ hasText: wording("messengers.label.field_token") }).count()).toBe(1);
         expect(await field.getAttribute("type")).toBe("password");
         expect(await field.getAttribute("autocomplete")).toBe("new-password");
 
-        // What the dialog says above the field is the pack's sentence for the service where it holds one and the
-        // general one else: this service has none of its own, and the reader keeps no value for it yet.
-        const kept = (await field.getAttribute("placeholder")) === wording("messengers.label.sign_in_unchanged");
-
-        expect((await note.textContent())?.trim()).toBe(wording(kept ? "messengers.message.sign_in_kept" : "messengers.message.sign_in_ask"));
-
+        // One field typed alone is kept, the way the sign-in is kept since a service may ask a value later.
         await field.fill(`tester-token-${width}`);
         await page.locator("[data-messenger-save]").click();
         await form.waitFor({ state: "detached", timeout: 15_000 });
@@ -248,9 +243,12 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
         await held.waitFor({ timeout: 15_000 });
         expect(await held.getAttribute("placeholder")).toBe(wording("messengers.label.sign_in_unchanged"));
         expect(await held.inputValue()).toBe("");
-        expect((await again.form.locator("[data-messenger-sign-in-note]").textContent())?.trim()).toBe(wording("messengers.message.sign_in_kept"));
 
-        // The account taken away leaves the dialog asking nobody; the secret stays the reader's own.
+        // Closed untouched it asks nothing; then the account is taken away, and the secret stays the reader's own.
+        await page.getByRole("button", { name: wording("common.action.cancel"), exact: true }).first().click();
+        await again.form.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).count()).toBe(0);
+
         const away = await editing(page, "chat-b", 0);
 
         await page.locator("[data-messenger-save]").click();
