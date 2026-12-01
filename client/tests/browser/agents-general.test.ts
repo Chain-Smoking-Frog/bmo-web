@@ -1017,8 +1017,10 @@ describe.skipIf(!origin || !touchReady())("a repository's prefix document carrie
       const finger = await fingerOn(page);
       let list = await openPrefixDocuments(page);
 
-      // A finger held on the handle lifts the row and carries it rather than scrolling the dialog.
-      await prefixHandle(list, "docs/a.md").scrollIntoViewIfNeeded();
+      // A finger held on the handle lifts the row and carries it rather than scrolling the dialog. The handle is
+      // brought to the dialog's middle first: held at the edge of the box that scrolls the list, the list scrolls
+      // under the finger as a carry near that edge does, and the rows would no longer stand where the finger goes.
+      await prefixHandle(list, "docs/a.md").evaluate((handle) => handle.scrollIntoView({ block: "center" }));
       await standingStill(page);
       await finger.swipe(await centre(prefixHandle(list, "docs/a.md")), await past(list.locator("[data-prefix-document]").nth(2), 1), { holdMs: 700, steps: 14, restMs: 200 });
       expect(await until(async () => await prefixOrder(list), (now) => now[2] === "docs/a.md")).toEqual(["docs/b.md", "docs/c.md", "docs/a.md"]);
