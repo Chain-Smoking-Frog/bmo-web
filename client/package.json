@@ -10,7 +10,7 @@
     "check": "bun run typecheck && bun test"
   },
   "dependencies": {
-    "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261201.2.tgz"
+    "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261201.6.tgz"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "20.14.5",

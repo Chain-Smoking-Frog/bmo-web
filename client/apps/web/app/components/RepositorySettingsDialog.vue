@@ -91,23 +91,32 @@
 
       <!-- The documents a run's prefix carries in this repository, in order, sent whole. -->
       <UFormField :label="$t('agents.label.prefix_documents')" name="prefixDocuments" :error="errorAt('prefixDocuments')">
-        <!-- A document is carried by its handle to another place in the order — by the mouse, the pen and the
-             finger, or by the handle's arrow keys once it holds the focus. -->
-        <div ref="prefixList" class="flex flex-col gap-2">
-          <div
-            v-for="(path, at) in form.prefixDocuments"
-            :key="`${at}:${path}`"
-            data-prefix-document
-            :data-order-index="at"
-            class="flex min-w-0 items-center gap-1 rounded-md"
-            :class="prefixDrag.mark(at)"
+        <!-- The documents stand in the layer's sortable list: a document is carried by its handle, lifted and
+             following the pointer while the others slide to make room, or with the handle focused Space or Enter
+             picks it up and sets it down, the arrows move it a place and Escape puts it back. Where it lands is a
+             change of the form. -->
+        <div class="flex flex-col gap-2">
+          <SortableList
+            v-if="prefixItems.length > 0"
+            :items="prefixItems"
+            :item-key="(one: PrefixItem) => one.key"
+            :item-label="(one: PrefixItem) => one.path"
+            :disabled="busy"
+            tag="div"
+            item-tag="div"
+            list-class="flex flex-col gap-2"
+            @move="(from: number, to: number) => movePrefix(from, to)"
           >
-            <OrderHandle :place="at" :drag="prefixDrag" :name="path" />
-            <span class="min-w-0 flex-1 truncate font-mono text-sm">{{ path }}</span>
-            <UTooltip :text="$t('agents.aria.prefix_document_remove', { path })">
-              <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.prefix_document_remove', { path })" @click="dropPrefix(at)" />
-            </UTooltip>
-          </div>
+            <template #row="{ item: one, index: at }">
+              <div data-prefix-document class="flex min-w-0 items-center gap-1">
+                <SortableHandle :index="at" />
+                <span class="min-w-0 flex-1 truncate font-mono text-sm">{{ one.path }}</span>
+                <UTooltip :text="$t('agents.aria.prefix_document_remove', { path: one.path })">
+                  <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :disabled="busy" :aria-label="$t('agents.aria.prefix_document_remove', { path: one.path })" @click="dropPrefix(at)" />
+                </UTooltip>
+              </div>
+            </template>
+          </SortableList>
           <div class="flex min-w-0 items-center gap-2">
             <UInput v-model="addingPrefix" class="min-w-0 flex-1 font-mono" :disabled="busy" :aria-label="$t('agents.aria.prefix_document_path')" @keydown.enter.prevent="addPrefix" />
             <UTooltip :text="$t('agents.action.prefix_document_add')">
@@ -180,7 +189,6 @@ import { sameValue } from "~/domain/form-values";
 import { generationChange, generationMeaning, settingsDraft } from "~/domain/generation";
 import { movedOrder } from "~/domain/agents";
 import { countText } from "~/domain/numbers";
-import { useRowDrag } from "~/domain/row-drag";
 
 import type { GenerationSetting } from "#shared/agency";
 import type { NodeCheckoutAsk, ProviderView, RepositoryView, SupportCount, UnitRepositoryDetail, WorkNodeView } from "#shared/axes";
@@ -421,14 +429,29 @@ function addPrefix(): void {
   addingPrefix.value = "";
 }
 
-const prefixList = ref<HTMLElement | null>(null);
-const prefixDrag = useRowDrag({
-  list: prefixList,
-  ready: () => !busy.value,
-  drop: (from, to) => {
-    form.value.prefixDocuments = movedOrder(form.value.prefixDocuments, from, to);
-  }
+// A prefix document as its list stands it: the path, and a key that lasts while it moves. The same path may stand
+// twice, and equal paths are one document to the order, so a path's key counts the equal ones above it.
+interface PrefixItem {
+  path: string;
+  key: string;
+}
+
+const prefixItems = computed<PrefixItem[]>(() => {
+  const seen = new Map<string, number>();
+
+  return form.value.prefixDocuments.map((path) => {
+    const nth = seen.get(path) ?? 0;
+
+    seen.set(path, nth + 1);
+
+    return { path, key: `${nth}:${path}` };
+  });
 });
+
+// The list's items are the documents in their order, so a move's places are the documents' own.
+function movePrefix(from: number, to: number): void {
+  form.value.prefixDocuments = movedOrder(form.value.prefixDocuments, from, to);
+}
 
 function dropPrefix(at: number): void {
   form.value.prefixDocuments = form.value.prefixDocuments.filter((_, index) => index !== at);

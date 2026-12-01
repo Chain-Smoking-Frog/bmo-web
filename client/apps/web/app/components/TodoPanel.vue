@@ -265,49 +265,53 @@
           <EmptyState v-if="section.items.length === 0" class="px-1 pb-1" :text="section.empty" />
 
 
-          <MovingList class="flex flex-col gap-1">
-            <!-- A row is two columns: the handle's own, which every row keeps whether or not it can be carried, and
-                 the content, whose lines all start on one edge. What it holds is a part of its own inside the moving
-                 list's item, drawn again only when what it is handed changed (docs/web.md, the TODO panel's section).
-                 A row off screen skips its styling and layout until it comes near, so a change over the whole page, a
-                 menu standing over it among them, costs the rows in view alone (docs/web.md, 「Floating things」); the
-                 clip that skipping brings leaves more room outside the row than the keyboard's ring takes, its width
-                 and its gap, as a plain length: the browser takes no sum there. -->
-            <li
-              v-for="item in section.items"
-              :key="item.id"
-              :data-todo-id="item.id"
-              class="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-1 rounded-lg border py-2 ps-1 pe-2 transition-colors hover:bg-elevated/50 [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem] [overflow-clip-margin:0.5rem]"
-              :class="rowMark(item.id)"
-            >
-              <!-- The handle is the only thing that starts a drag: a press anywhere else on the row opens it, and a
-                   touch anywhere else on the panel scrolls it. The handle alone takes the browser's own touch gestures
-                   off, so a finger that starts here carries the row instead of scrolling; once it holds the focus, its
-                   arrow keys carry the row one place too, as on every other ordered list. The arrows in the opened row
-                   do the same thing. It stands beside the row's part rather than in it: its place shifts as lines
-                   move in the queue, and that draws the moved lines' handles again, not their rows. -->
-              <div class="row-span-6 flex justify-center">
-                <OrderHandle
-                  :place="carriedPlaces.get(item.id) ?? null"
-                  :drag="queueHandle"
-                  :name="`#${item.id}`"
-                  :data-drag-handle="carriedPlaces.has(item.id) ? '' : undefined"
+          <!-- Every section is the layer's sortable list, and in the waiting queue a line that waits is carried by its
+               handle: lifted where it stands, following the pointer while the lines it passes slide to make room, the
+               panel creeping at its edges, a finger by the console's one long press, and Space or Enter, the arrows and
+               Escape from the keyboard (docs/web.md, 「Changing an order」). A running line stands at the head of the
+               queue whoever is carried where, so it holds no handle and nothing lands on it, and no line of another
+               section moves. A row is two columns: the handle's own, which every row keeps whether or not it can be
+               carried, and the content, whose lines all start on one edge. What it holds is a part of its own inside
+               the list's item, drawn again only when what it is handed changed (docs/web.md, the TODO panel's
+               section). A row off screen skips its styling and layout until it comes near, so a change over the whole
+               page, a menu standing over it among them, costs the rows in view alone (docs/web.md, 「Floating
+               things」); the clip that skipping brings leaves more room outside the row than the keyboard's ring takes,
+               its width and its gap, as a plain length: the browser takes no sum there. -->
+          <SortableList
+            :items="section.items"
+            :item-key="(one: TodoItem) => one.id"
+            :item-label="(one: TodoItem) => `#${one.id}`"
+            :movable="(one: TodoItem) => section.key === 'queue' && carriedLines.has(one.id)"
+            :disabled="saving"
+            list-class="flex flex-col gap-1"
+            @carry="(on: boolean) => (carrying = on)"
+            @move="(from: number, to: number) => moveLine(from, to)"
+          >
+            <template #row="{ item, index }">
+              <div
+                :data-todo-id="item.id"
+                class="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-1 rounded-lg border border-default py-2 ps-1 pe-2 transition-colors hover:bg-elevated/50 [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem] [overflow-clip-margin:0.5rem]"
+              >
+                <!-- The handle is the only thing that starts a carry: a press anywhere else on the row opens it, and a
+                     touch anywhere else on the panel scrolls it. -->
+                <div class="row-span-6 flex justify-center">
+                  <SortableHandle :index="index" :data-drag-handle="carriedLines.has(item.id) && section.key === 'queue' ? '' : undefined" />
+                </div>
+                <TodoRow
+                  :item="item"
+                  :query="searched"
+                  :narrow="narrow"
+                  :ways-live="itemWaysLive(deployView, item)"
+                  :testbed-turn="testbedTurns.get(item.id) ?? null"
+                  :questions="askedOf.get(item.id) ?? null"
+                  :match="rowMatches.get(item.id) ?? null"
+                  :rooms="roomNames"
+                  @open="toggle"
+                  @question="openQuestion"
                 />
               </div>
-              <TodoRow
-                :item="item"
-                :query="searched"
-                :narrow="narrow"
-                :ways-live="itemWaysLive(deployView, item)"
-                :testbed-turn="testbedTurns.get(item.id) ?? null"
-                :questions="askedOf.get(item.id) ?? null"
-                :match="rowMatches.get(item.id) ?? null"
-                :rooms="roomNames"
-                @open="toggle"
-                @question="openQuestion"
-              />
-            </li>
-          </MovingList>
+            </template>
+          </SortableList>
 
           <!-- The foot of the finished list. Reaching it is what asks for the next page, so the
                list carries on for as long as he keeps scrolling; when there is no more, it says
@@ -423,8 +427,6 @@ import {
   busyKey,
   canDrag,
   clampPanelWidth,
-  EDGE_STEP_MS,
-  edgeScrollStep,
   filterCount,
   filterLabel,
   PANEL_MAX_WIDTH,
@@ -446,7 +448,6 @@ import {
   patchedBoard,
   sameItemsKept
 } from "~/domain/todos";
-import { movedEnoughToDrag, movedRowPlace, rowAtPoint, startsRowDrag } from "~/domain/row-drag";
 
 import type {
   DeployView,
@@ -464,7 +465,6 @@ import type {
 } from "#shared/types";
 import type { SearchMatch } from "bmo-ui/shared/search";
 import type { RowVerb, TodoActFields, TodoConditions, TodoFilter } from "~/domain/todos";
-import type { DragPoint, RowBox, RowHandle } from "~/domain/row-drag";
 import { jobRunNameOf } from "#shared/run-name";
 import type { RunIdentity } from "#shared/run-name";
 import type { LogPlace } from "~/domain/log";
@@ -624,21 +624,13 @@ const { view, setView } = useTodoView();
 
 const dragging = ref(false);
 
-// Which row is being carried by its handle, which row it is over, and whether an order is on its
-// way to the bot. The panel does not re-read while any of that is going on: a re-read in the
-// middle of it would put the rows back in the order the table still has, taking the drag or the
-// half-saved order with it.
-const held = ref<number | null>(null);
-const over = ref<number | null>(null);
+// Whether a line is being carried by its handle, and whether an order is on its way to the bot.
+// The panel does not re-read while either is going on: a re-read in the middle of it would put the
+// rows back in the order the table still has, taking the carry or the half-saved order with it.
+const carrying = ref(false);
 const saving = ref(false);
 // A press on the auto-progression switch that has not come back yet.
 const switching = ref(false);
-
-// The press a handle is under, until it lets go: where it went down, where it is now, and what
-// it is held on. Nothing here is on the screen, so it is not reactive — what the screen shows of
-// a drag is held and over. The timer beside it is the list creeping at an edge.
-let press: { id: number; pointer: number; from: DragPoint; at: DragPoint; handle: HTMLElement } | null = null;
-let drift: ReturnType<typeof setInterval> | null = null;
 
 // The scrolling part of the panel, which is where its rows are and nobody else's.
 const listRoot = ref<HTMLElement | null>(null);
@@ -782,57 +774,17 @@ const searchTallyLine = computed(() =>
 const queueRows = computed(() => sections.value.find((section) => section.key === "queue")?.items ?? []);
 const summary = computed(() => todoSummary(t, shownBoard.value));
 
-// The handles of the queue lines stand on the console's one handle. The panel carries its lines by id and keeps
-// its own press machine — a queue longer than the panel creeps at its edges — so what it hands the handles is
-// their part of it: a place is a line's standing in the queue, a press starts the carry below, and an arrow key
-// sends the line past the next line a carry moves, through the same `saveOrder` a drop lands on. A running line
-// stands at the head of the queue whoever is carried where, so it holds no handle and no key lands on it; it keeps
-// its place in the count all the same, so a job starting or stopping at the head moves no other line's place and
-// draws no other handle again; one starting lower down moves only the lines its line passes on its way up.
-const carriedPlaces = computed(
-  () => new Map(queueRows.value.flatMap((one, place) => (canDrag(one, view.value, searched.value !== "") ? [[one.id, place] as const] : [])))
-);
-const driven = ref<number | null>(null);
+// The queue lines a carry moves: a waiting line, where the view shows every line an order could move. A running
+// line stands at the head of the queue whoever is carried where, so it holds no handle and nothing lands on it.
+const carriedLines = computed(() => new Set(queueRows.value.filter((one) => canDrag(one, view.value, searched.value !== "")).map((one) => one.id)));
 
-// The nearest line a carry moves from a place, the way an arrow key points, or none at the end of the queue.
-function carriedFrom(place: number, key: string): number | null {
-  const rows = queueRows.value;
+// A line set down at another place in the queue, by where it stood and where it landed among the queue's lines.
+function moveLine(from: number, to: number): Promise<void> | undefined {
+  const moved = queueRows.value[from];
+  const onto = queueRows.value[to];
 
-  for (let to = movedRowPlace(place, key, rows.length); to !== null; to = movedRowPlace(to, key, rows.length)) {
-    if (carriedPlaces.value.has(rows[to]!.id)) return to;
-  }
-
-  return null;
+  return moved === undefined || onto === undefined ? undefined : saveOrder(moved.id, onto.id);
 }
-
-const queueHandle: RowHandle = {
-  driven,
-  onHandleDown: (place, event) => {
-    const one = queueRows.value[place];
-
-    if (one === undefined) return;
-
-    // The pointer takes the line from the keyboard, and the pointer's own hand keeps the focus.
-    driven.value = null;
-    onHandleDown(one.id, event);
-  },
-  onHandleKey: (place, event) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-
-    // The panel's own scroll would otherwise move under the row.
-    event.preventDefault();
-
-    const to = carriedFrom(place, event.key);
-    const one = queueRows.value[place];
-    const onto = to === null ? undefined : queueRows.value[to];
-
-    if (to === null || one === undefined || onto === undefined) return;
-
-    // The line comes to rest where the one it passed stood.
-    driven.value = to;
-    void saveOrder(one.id, onto.id);
-  }
-};
 
 // Dragging the edge: leftward widens, and the width is written down as it settles.
 function onDragStart(event: PointerEvent): void {
@@ -942,7 +894,7 @@ async function loadMore(): Promise<void> {
 
   // Nothing is fetched while a row is in the air or an order is on its way: rows arriving below
   // would move the ground under a drag, and the read would race the order being saved.
-  if (next === null || loadingMore.value || pending.value || held.value !== null || saving.value) {
+  if (next === null || loadingMore.value || pending.value || carrying.value || saving.value) {
     return;
   }
 
@@ -1367,175 +1319,6 @@ async function sendAppend(): Promise<void> {
   }
 }
 
-// Carrying a row by its handle. It is one press for the mouse, the pen and the finger alike:
-// the browser's own drag-and-drop never fires for a touch, so nothing here is built on it. The
-// press is held until it has travelled far enough to be a drag, so a tap on a handle is a tap.
-function onHandleDown(id: number, event: PointerEvent): void {
-  if (!startsRowDrag(event)) {
-    return;
-  }
-
-  // Without this the press takes the text beside it with it, and a mouse starts selecting.
-  event.preventDefault();
-
-  const handle = event.currentTarget as HTMLElement;
-  const from = { x: event.clientX, y: event.clientY };
-
-  press = { id, pointer: event.pointerId, from, at: from, handle };
-
-  try {
-    // Held on the handle, so a drag that wanders off it — over the rows, out of the panel — goes
-    // on being reported to the handle rather than to whatever it is passing over.
-    handle.setPointerCapture(event.pointerId);
-  } catch {
-    // A pointer the browser will not let us hold is still one we can follow while it is down.
-  }
-
-  handle.addEventListener("pointermove", onHandleMove);
-  handle.addEventListener("pointerup", onHandleUp);
-  handle.addEventListener("pointercancel", onHandleCancel);
-}
-
-function onHandleMove(event: PointerEvent): void {
-  if (press === null || event.pointerId !== press.pointer) {
-    return;
-  }
-
-  press.at = { x: event.clientX, y: event.clientY };
-
-  if (held.value === null && !movedEnoughToDrag(press.from, press.at)) {
-    return;
-  }
-
-  held.value = press.id;
-  over.value = rowAtPoint(queueBoxes(), press.at.y);
-  creep();
-}
-
-// A queue longer than the panel is walked through by carrying a row to an edge and holding it
-// there, the way a list scrolls under a drag anywhere else. The row under the pointer is asked
-// again on every step, since it is the rows that are moving and not the hand.
-function creep(): void {
-  const root = listRoot.value;
-
-  if (root === null || press === null) {
-    return;
-  }
-
-  const box = root.getBoundingClientRect();
-  const step = edgeScrollStep(box, press.at.y);
-
-  if (step === 0) {
-    stopCreep();
-
-    return;
-  }
-
-  if (drift !== null) {
-    return;
-  }
-
-  drift = setInterval(() => {
-    if (press === null || held.value === null || listRoot.value === null) {
-      stopCreep();
-
-      return;
-    }
-
-    const now = edgeScrollStep(listRoot.value.getBoundingClientRect(), press.at.y);
-
-    if (now === 0) {
-      stopCreep();
-
-      return;
-    }
-
-    listRoot.value.scrollTop += now;
-    over.value = rowAtPoint(queueBoxes(), press.at.y);
-  }, EDGE_STEP_MS);
-}
-
-function stopCreep(): void {
-  if (drift !== null) {
-    clearInterval(drift);
-    drift = null;
-  }
-}
-
-// Letting go on a row is the drop. A press that never became a drag lets go of nothing, and a
-// pointer the browser takes away — a gesture the system claimed, a window that went — is the
-// same as letting go over nothing.
-function onHandleUp(event: PointerEvent): void {
-  const dragged = held.value;
-  const onto = dragged === null ? null : rowAtPoint(queueBoxes(), event.clientY);
-
-  endPress();
-
-  if (dragged !== null && onto !== null && onto !== dragged) {
-    void saveOrder(dragged, onto);
-  }
-}
-
-function onHandleCancel(): void {
-  endPress();
-}
-
-function endPress(): void {
-  const current = press;
-
-  stopCreep();
-  press = null;
-  held.value = null;
-  over.value = null;
-
-  if (current === null) {
-    return;
-  }
-
-  current.handle.removeEventListener("pointermove", onHandleMove);
-  current.handle.removeEventListener("pointerup", onHandleUp);
-  current.handle.removeEventListener("pointercancel", onHandleCancel);
-
-  if (current.handle.hasPointerCapture(current.pointer)) {
-    current.handle.releasePointerCapture(current.pointer);
-  }
-}
-
-// Where this panel's queue rows stand at this moment. Its own rows alone: the drawer and the
-// column beside the room are the same panel twice over, and both are in the page at once.
-function queueBoxes(): RowBox[] {
-  const root = listRoot.value;
-
-  if (root === null) {
-    return [];
-  }
-
-  const shown = new Set(queueRows.value.map((item) => item.id));
-  const boxes: RowBox[] = [];
-
-  for (const row of root.querySelectorAll<HTMLElement>("[data-todo-id]")) {
-    const id = Number(row.dataset.todoId);
-
-    if (shown.has(id)) {
-      const box = row.getBoundingClientRect();
-
-      boxes.push({ id, top: box.top, bottom: box.bottom });
-    }
-  }
-
-  return boxes;
-}
-
-// What the screen says while a row is in the air: the row being carried, and the row it would
-// drop onto.
-function rowMark(id: number): string {
-  if (held.value === id) {
-    return "border-dashed border-primary opacity-50";
-  }
-
-  return over.value === id && held.value !== null ? "border-primary bg-primary/10" : "border-default";
-}
-
 // Dropping on a row puts the dragged one ahead of it coming up and behind it going down. The
 // whole new order is what the bot is asked for, the rows stand in it at once, and a refusal —
 // the queue having moved under the drag — puts them back exactly where they were. A drop that
@@ -1615,7 +1398,7 @@ useLiveRefresh(
   {
     // A job the agency ends takes a reporting row to the finished ones, so its end is news for the rows too.
     on: ["todo", "work-order", "worker-run"],
-    busy: () => held.value !== null || saving.value
+    busy: () => carrying.value || saving.value
   }
 );
 
@@ -1695,8 +1478,6 @@ onMounted(() => {
     if (searching !== null) {
       clearTimeout(searching);
     }
-
-    stopCreep();
   });
 });
 </script>

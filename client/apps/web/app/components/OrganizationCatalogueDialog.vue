@@ -1,29 +1,34 @@
 <template>
   <!-- One of a company's own lists written whole (docs/web.md, 「System and organisation」, the roles and kinds tab): every entry a
-       row of its key and its name, carried to another place by its handle, taken away by its mark, and added at the
-       foot; a key saved before stands read-only, since other units name the entry by it. Nothing is written until its
-       one save. -->
+       row of its key and its name, taken away by its mark, and added at the foot; a key saved before stands
+       read-only, since other units name the entry by it. The rows stand in the layer's sortable list: a row is carried
+       by its handle, lifted and following the pointer while the others slide to make room, or with the handle focused
+       Space or Enter picks it up and sets it down, the arrows move it a place and Escape puts it back. Nothing is
+       written until its one save. -->
   <SettingsDialog v-model:open="open" :title="props.title" :dirty="changes">
     <UForm id="catalogue-form" :state="rows" class="flex flex-col gap-4" @submit="save">
-      <div ref="list" class="flex flex-col gap-2" data-catalogue-rows>
-        <div v-for="(row, at) in rows" :key="row.id" :data-order-index="at" class="flex min-w-0 items-center gap-2 rounded-md" :class="drag.mark(at)" data-catalogue-row>
-          <UTooltip :text="$t('catalogue.action.drag')">
-            <span
-              class="flex size-8 shrink-0 cursor-grab touch-none select-none items-center justify-center text-muted transition-colors hover:text-highlighted active:text-primary"
-              role="img"
-              :aria-label="$t('catalogue.action.drag')"
-              @pointerdown="drag.onHandleDown(at, $event)"
-            >
-              <UIcon name="i-material-symbols-drag-indicator" class="size-5" />
-            </span>
-          </UTooltip>
-          <UInput v-model="row.key" class="w-24 min-w-0 shrink sm:w-32" :disabled="row.saved" :aria-label="$t('catalogue.label.key')" :placeholder="$t('catalogue.label.key')" data-catalogue-key />
-          <UInput v-model="row.name" class="min-w-0 flex-1" :aria-label="$t('catalogue.label.name')" :placeholder="$t('catalogue.label.name')" data-catalogue-name />
-          <UTooltip :text="$t('catalogue.action.remove', { name: row.name || row.key })">
-            <UButton color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('catalogue.action.remove', { name: row.name || row.key })" data-catalogue-remove @click="rows.splice(at, 1)" />
-          </UTooltip>
-        </div>
-      </div>
+      <SortableList
+        :items="rows"
+        :item-key="(row: Row) => row.id"
+        :item-label="(row: Row) => row.name || row.key"
+        :disabled="busy"
+        tag="div"
+        item-tag="div"
+        list-class="flex flex-col gap-2"
+        data-catalogue-rows
+        @move="(from: number, to: number) => moveRow(from, to)"
+      >
+        <template #row="{ item: row, index: at }">
+          <div class="flex min-w-0 items-center gap-2" data-catalogue-row>
+            <SortableHandle :index="at" />
+            <UInput :model-value="row.key" class="w-24 min-w-0 shrink sm:w-32" :disabled="row.saved" :aria-label="$t('catalogue.label.key')" :placeholder="$t('catalogue.label.key')" data-catalogue-key @update:model-value="(key: string) => (row.key = key)" />
+            <UInput :model-value="row.name" class="min-w-0 flex-1" :aria-label="$t('catalogue.label.name')" :placeholder="$t('catalogue.label.name')" data-catalogue-name @update:model-value="(name: string) => (row.name = name)" />
+            <UTooltip :text="$t('catalogue.action.remove', { name: row.name || row.key })">
+              <UButton color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('catalogue.action.remove', { name: row.name || row.key })" data-catalogue-remove @click="rows.splice(at, 1)" />
+            </UTooltip>
+          </div>
+        </template>
+      </SortableList>
       <div class="flex justify-end">
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-add" :label="$t('catalogue.action.add')" data-catalogue-add @click="addRow" />
       </div>
@@ -42,7 +47,6 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { movedOrder } from "~/domain/agents";
-import { useRowDrag } from "~/domain/row-drag";
 
 /** One entry of a list as it is written: its key and its name. */
 export interface CatalogueEntry {
@@ -90,14 +94,10 @@ function addRow(): void {
   rows.value.push({ key: "", name: "", id: made++, saved: false });
 }
 
-const list = useTemplateRef<HTMLElement>("list");
-const drag = useRowDrag({
-  list,
-  ready: () => !busy.value,
-  drop: (from, to) => {
-    rows.value = movedOrder(rows.value, from, to);
-  }
-});
+// The list's items are the rows themselves, so a move's places are the rows' own.
+function moveRow(from: number, to: number): void {
+  rows.value = movedOrder(rows.value, from, to);
+}
 
 // The list written whole; a refusal keeps every row as written, with the reason under it.
 async function save(): Promise<void> {

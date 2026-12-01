@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium, devices } from "playwright-core";
 
-import { carryByMouse, centre, rowMarks } from "./row-carry";
+import { carryByMouse, carryMarks, centre, leaveFocus, past, pickUp } from "./row-carry";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
@@ -10,7 +10,11 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 // A supervisor's instruction stages stand in its own settings dialog as its draft block (docs/web.md, 「Agent
 // management screen」, the settings dialog's draft block): the chain in order, the catalogue's other stages under it, a
 // stage added, its text edited, taken out of the chain, put back to the policy's, and one save at the dialog's foot
-// that sends only what changed. The agents tab holds none of it. It drives the console tests/support/browser-console.ts
+// that sends only what changed. The agents tab holds none of it. The chain is the layer's sortable list (「Changing an
+// order」): a stage carried by the mouse lifts while the stages it passes slide to make room, the keys pick one up
+// with Space, move it with the arrows and set it down with Space, the focus resting on its handle, and Escape puts a
+// carried stage back without closing the dialog; a finger carries one by a long press on its handle. The order a
+// carry leaves goes out with the form's one save. It drives the console tests/support/browser-console.ts
 // stands up, serving the supervisor's stages through the page's own route; the suite stands up no console, so there it
 // skips.
 
@@ -102,7 +106,7 @@ async function names(list: Locator): Promise<string[]> {
 }
 
 function handleOf(chain: Locator, name: string): Locator {
-  return chain.locator(`[data-stage="${name}"]`).getByRole("button", { name: wording("common.aria.reorder_named", { name }), exact: true });
+  return chain.locator(`[data-stage="${name}"]`).getByRole("button", { name: wording("common.aria.move_named", { name }), exact: true });
 }
 
 // Which element the keyboard answers now: the handle names itself by the row it carries.
@@ -156,7 +160,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's draft block", () => {
       await chain.locator('[data-stage="review"] textarea').fill("whether the brain's terms are used");
       await chain.getByRole("button", { name: wording("agents.aria.stage_out", { name: "review" }) }).click();
       expect(await until(async () => await names(rest), (now) => now.includes("review"))).toEqual(["review", "sources"]);
-      expect(await names(chain)).toEqual(["tone"]);
+      expect(await until(async () => await names(chain), (now) => now.length === 1)).toEqual(["tone"]);
 
       expect(await until(async () => await save.isDisabled(), (disabled) => !disabled)).toBe(false);
       await save.click();
@@ -233,9 +237,10 @@ describe.skipIf(!origin || !touchReady())("a supervisor's draft block", () => {
 const ORDERED = { ...VIEW, source: "set", stages: ["review", "sources", "tone"], texts: [...TEXTS, { name: "tone", text: "whether the tone fits", source: "set", policyText: null }] };
 
 describe.skipIf(!origin || !touchReady())("an instruction stage carried by its handle", () => {
-  test("with the mouse lands where its row is lit, and the order saved stands after a reload", async () => {
+  test("with the mouse and the keys lands where it is set down, Escape puts it back, and the order saved stands after a reload", async () => {
     const context = await signedIn({ viewport: { width: 1280, height: 900 } });
     const { saves } = await keptStages(context, ORDERED);
+    const named = wording("common.aria.move_named", { name: "tone" });
 
     try {
       const page = await context.newPage();
@@ -247,12 +252,13 @@ describe.skipIf(!origin || !touchReady())("an instruction stage carried by its h
       // The chain stands low in the dialog's own scroll; a mouse presses only what is on the screen.
       await chain.scrollIntoViewIfNeeded();
 
-      // `tone` carried up onto `review`: while held, it stands marked as held and `review`'s row is lit where it lands.
-      const marks = await carryByMouse(page, await centre(handleOf(chain, "tone")), await centre(chain.locator('[data-stage="review"]')), async () => await rowMarks(chain));
+      // `tone` carried up past `review`: while held it alone stands carried, lifted above its own place, and the two
+      // stages it passed have slid down to make room.
+      const held = await carryByMouse(page, await centre(handleOf(chain, "tone")), await past(chain.locator('[data-stage="review"]'), -1), async () => await carryMarks(chain, { carried: [2], shifts: [1, 1, -1] }));
 
-      expect(marks).toEqual({ held: [2], over: [0] });
-      expect(await names(chain)).toEqual(["tone", "review", "sources"]);
-      expect(await rowMarks(chain)).toEqual({ held: [], over: [] });
+      expect(held).toEqual({ carried: [2], shifts: [1, 1, -1] });
+      expect(await until(async () => await names(chain), (now) => now[0] === "tone")).toEqual(["tone", "review", "sources"]);
+      expect(await carryMarks(chain, { carried: [], shifts: [0, 0, 0] })).toEqual({ carried: [], shifts: [0, 0, 0] });
 
       // A press on a handle that lets go where it went down moves nothing.
       const still = await centre(handleOf(chain, "sources"));
@@ -260,13 +266,30 @@ describe.skipIf(!origin || !touchReady())("an instruction stage carried by its h
       await carryByMouse(page, still, still, async () => null);
       expect(await names(chain)).toEqual(["tone", "review", "sources"]);
 
-      // The handle's arrow keys carry its stage one place and the focus comes to rest on it there, so
-      // the keys go on answering: down from the first place and back up, the order landing as it stood.
-      await handleOf(chain, "tone").press("ArrowDown");
+      // Space picks `tone` up and the arrow moves it a place, the order standing as it was until Space sets it down;
+      // the focus rests on its handle where it lands.
+      await handleOf(chain, "tone").focus();
+      await page.keyboard.press("Space");
+      expect(await until(async () => await handleOf(chain, "tone").getAttribute("aria-pressed"), (pressed) => pressed === "true")).toBe("true");
+      await page.keyboard.press("ArrowDown");
+      expect(await carryMarks(chain, { carried: [0], shifts: [1, -1, 0] })).toEqual({ carried: [0], shifts: [1, -1, 0] });
+      expect(await names(chain)).toEqual(["tone", "review", "sources"]);
+      await page.keyboard.press("Space");
       expect(await until(async () => await names(chain), (now) => now.join(",") === "review,tone,sources")).toEqual(["review", "tone", "sources"]);
-      expect(await until(async () => await focused(page), (label) => label === wording("common.aria.reorder_named", { name: "tone" }))).toBe(wording("common.aria.reorder_named", { name: "tone" }));
+      expect(await until(async () => await focused(page), (label) => label === named)).toBe(named);
 
+      // Escape puts a carried stage back where it stood, and the dialog around the chain stays open.
+      await page.keyboard.press("Space");
       await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Escape");
+      expect(await carryMarks(chain, { carried: [], shifts: [0, 0, 0] })).toEqual({ carried: [], shifts: [0, 0, 0] });
+      expect(await names(chain)).toEqual(["review", "tone", "sources"]);
+      expect(await page.locator("[data-supervisor-stages]").count()).toBe(1);
+
+      // From the handle still focused, the keys carry it back up to the head.
+      await page.keyboard.press("Space");
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Space");
       expect(await until(async () => await names(chain), (now) => now.join(",") === "tone,review,sources")).toEqual(["tone", "review", "sources"]);
 
       await page.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
@@ -283,7 +306,50 @@ describe.skipIf(!origin || !touchReady())("an instruction stage carried by its h
     }
   }, 120_000);
 
-  test("with a finger on a phone lands where it is let go", async () => {
+  test("carried away and back holds no change and closes asking nothing, and carried away asks before it is thrown away", async () => {
+    const context = await signedIn({ viewport: { width: 1280, height: 900 } });
+    const { saves } = await keptStages(context, ORDERED);
+    const discard = (page: Page): Locator => page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+
+    try {
+      const page = await context.newPage();
+      let chain = (await openBlock(page)).locator("[data-stage-chain]");
+
+      // `review` carried down a place and set down, then carried back up and set down: the chain stands as it opened,
+      // so Escape closes the dialog asking nothing.
+      await pickUp(handleOf(chain, "review"));
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Space");
+      expect(await until(async () => await names(chain), (now) => now.join(",") === "sources,review,tone")).toEqual(["sources", "review", "tone"]);
+      await pickUp(handleOf(chain, "review"));
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Space");
+      expect(await until(async () => await names(chain), (now) => now.join(",") === "review,sources,tone")).toEqual(["review", "sources", "tone"]);
+      await leaveFocus(page);
+      await page.keyboard.press("Escape");
+      await page.locator("[data-supervisor-stages]").waitFor({ state: "detached", timeout: 10_000 });
+      expect(await discard(page).count()).toBe(0);
+
+      // Carried down and left there, closing asks; Back on the question keeps the dialog and the order the carry left.
+      chain = (await openBlock(page)).locator("[data-stage-chain]");
+      await pickUp(handleOf(chain, "review"));
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Space");
+      expect(await until(async () => await names(chain), (now) => now.join(",") === "sources,review,tone")).toEqual(["sources", "review", "tone"]);
+      await leaveFocus(page);
+      await page.keyboard.press("Escape");
+      await discard(page).waitFor({ timeout: 10_000 });
+      await page.keyboard.press("Escape");
+      await discard(page).waitFor({ state: "detached", timeout: 10_000 });
+      expect(await page.locator("[data-supervisor-stages]").count()).toBe(1);
+      expect(await names(chain)).toEqual(["sources", "review", "tone"]);
+      expect(saves).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  test("with a finger on a phone lifts by a long press on its handle and lands where it is let go", async () => {
     const context = await signedIn({ ...devices["Pixel 5"] });
     const { saves } = await keptStages(context, ORDERED);
 
@@ -292,10 +358,10 @@ describe.skipIf(!origin || !touchReady())("an instruction stage carried by its h
       const finger = await fingerOn(page);
       const chain = (await openBlock(page)).locator("[data-stage-chain]");
 
-      // A finger on the handle carries the row rather than scrolling the dialog.
+      // A finger held on the handle lifts the row and carries it rather than scrolling the dialog.
       await handleOf(chain, "review").scrollIntoViewIfNeeded();
-      await finger.swipe(await centre(handleOf(chain, "review")), await centre(chain.locator('[data-stage="tone"]')), { steps: 12 });
-      expect(await names(chain)).toEqual(["sources", "tone", "review"]);
+      await finger.swipe(await centre(handleOf(chain, "review")), await past(chain.locator('[data-stage="tone"]'), 1), { holdMs: 700, steps: 14, restMs: 200 });
+      expect(await until(async () => await names(chain), (now) => now[2] === "review")).toEqual(["sources", "tone", "review"]);
 
       await page.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
       expect(await until(async () => saves.length, (count) => count > 0)).toBe(1);

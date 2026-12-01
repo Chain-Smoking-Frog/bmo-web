@@ -2259,24 +2259,30 @@ Four groups.
 
 ### Changing an order
 
-- **Where a list stands an order the reader changes, the order is changed from the handle at each row's left** —
-  the one handle (`OrderHandle`) every such list of the console stands on: the reader's own **공급 순서**, the supply
-  policy form, the platform's **Claude 계정**, a reader's **공급 로그인** and **공급 키**, a repository's **프리픽스
-  문서**, a supervisor's **지시 단계**, and the queue lines of the TODO panel. What a row is stays at the row's end:
-  its switch, its menu, its own controls. The reader's gateway keys are ordered within their provider alone, and a
-  key is carried no other provider's place. The handle stands compact, its 16px mark in a 24px box, the least a
-  finger presses (`bmo-ui`'s `docs/components.md`), so a row keeps the density it had before the lists shared it.
-- **The handle carries its row by either hand.** The pointer catches it and sets it down on another row's place.
-  Once the handle holds the keyboard's focus, its arrow keys move the row one place up or down, and the row keeps
-  the focus as it lands, so the keys go on answering from there. Its name says which row it carries, and its
-  tooltip the keys that carry it.
+- **Where a list stands an order the reader changes, it is the layer's sortable list** (`SortableList`, bmo-ui's
+  `docs/components.md`, 「Sortable lists」), carried by the drag handle at each row's left (`SortableHandle`): the
+  reader's own **공급 순서** and **공급 키**, the supply policy form, a repository's **프리픽스 문서**, a supervisor's
+  **지시 단계**, an organisation's catalogue, a row's **경로**, and the queue lines of the TODO panel. What a row is
+  stays at the row's end: its switch, its menu, its own controls. The reader's gateway keys are ordered within their
+  provider alone, and a key is carried no other provider's place. The handle stands compact, its 16px mark in a 24px
+  box, the least a finger presses, so a row keeps the density it has without one.
+- **The row is carried the way a sortable list carries everywhere.** A mouse or a pen picks it up once a press on
+  the handle has travelled a few pixels, a finger by the console's one long press on it. The row lifts where it
+  stands with a shadow and follows the pointer, its own place left an empty gap of its height; the rows it passes
+  slide all at once, the same length, so the gap stands where it would land. Let go over the list, it settles into
+  the gap and the order is saved; let go outside the list, or Escape, and it flies back and nothing is saved, and
+  that Escape closes no dialog around the list. Carried to the edge of the box that scrolls the list, the box
+  scrolls along. Once the handle holds the keyboard's focus, Space or Enter picks the row up, the arrow keys move it
+  a place at a time with the others sliding, Space or Enter sets it down and Escape puts it back; the handle keeps
+  the focus where the row lands, and each step is said to a reader of the screen. Its name says which row it carries.
 - **A row whose place is settled stands no handle, only the room one would take,** so the rows' names start on one
-  line down the list; where nothing in the group may be carried at all, the room goes with the handles.
-- **A carry and a key-move both send the whole order as it lands,** wherever that list keeps it: the account
-  service for a person's own supply order, the agency for the platform's Claude accounts and the logins and keys a
-  person brings, the form's one save for a supply policy, a repository's prefix documents and a supervisor's
-  stage chain, the bot for a queue line of the TODO panel. A write the service refuses leaves the order as it
-  stood.
+  line down the list; where nothing in the group may be carried at all, the room goes with the handles. Such a row
+  never slides and nothing lands on it, and it stands before or after the rows that move, never between them.
+- **A set-down sends the whole order as it lands,** wherever that list keeps it: the account service for a person's
+  own supply order, the agency for the platform's Claude accounts, the logins and keys a person brings and a row's
+  roads, the form's one save for a supply policy, a repository's prefix documents, a supervisor's stage chain and
+  an organisation's catalogue, the bot for a queue line of the TODO panel. The rows stand in the new order while the
+  write is on its way; a write the service refuses puts them back where they stood.
 
 ### The progress stepper
 
@@ -3734,10 +3740,8 @@ at their own link; agents the node answers none of stand nowhere on it.
   for follows the receiver's policy, and the block's title then carries `(기본값)`.
   - **지시 단계** is the chain in order: each stage a row of its handle, its place, its name with `(기본값)` after one
     whose text is the policy's, and its text on one line; then a press that takes it out of the chain, an icon
-    with its tooltip. A stage is carried by its handle to another stage's place — by the pointer, the pen and the
-    finger, or by the handle's arrow keys once it holds the focus (「Changing an order」); one carried by the
-    pointer lands on the place of the stage whose row stands lit under it, and one let go where it went down, or
-    over no stage, stays where it was. A chain with no stage says 지시 단계 없음, and its message then goes out
+    with its tooltip. A stage is carried by its handle to another stage's place, by the pointer, the pen, the finger
+    or the keys (「Changing an order」); one let go where it went down, or outside the list, stays where it was. A chain with no stage says 지시 단계 없음, and its message then goes out
     unchecked.
   - **사용하지 않는 단계** follows where the catalogue holds stages the chain does not name, each the same line with a
     press that adds it at the chain's end.
@@ -4025,8 +4029,7 @@ at their own link; agents the node answers none of stand nowhere on it.
     for a repository already made, and only while its base stands on this machine; a removal the agency refuses
     while a job holds the checkout says the pack's sentence under the field.
   - **프리픽스 문서** lists the documents a run's prefix carries in this repository, in order, each a path relative to
-    the checkout or absolute under the umbrella, each carried by its handle to another place — by the pointer or by
-    its arrow keys (「Changing an order」) — or taken out; a path field and an add button
+    the checkout or absolute under the umbrella, each carried by its handle to another place (「Changing an order」) or taken out; a path field and an add button
     under them put one at the end. The list is sent whole; an empty list is none.
   - **머리말** is multi-line text standing before every job's prompt in this repository, up to 8,000 characters; **개발
     서버 명령** one shell line, up to 1,000 characters. Both empty are none.
@@ -7979,17 +7982,17 @@ Four bounds keep it from growing forever.
   carried, so the number, title, state and everything else of every line start on one left edge. On a phone the item number
   stands on a line of its own above the title, so the title has the width. A line's state tag wears the state's mark beside
   its word.
-- **Drag to reorder.** A line waiting in the queue carries the console's one handle in that left column (「Changing an
-  order」). Grabbing the handle and placing over another line goes to that
-  place — dragging up stands before the placed line, down after it. Mouse, pen or finger grabs by one thing, so it drags by hand on phone and
-  tablet too, and once a handle holds the focus its arrow keys carry its line one place and the focus lands with it,
-  the same write reaching the bot. Only **대기** lines carry a handle. A running line is already launched work so its standing place decides nothing, a 완료 보고 중 line
+- **Drag to reorder.** A line waiting in the queue carries the console's drag handle in that left column, and the
+  queue is the layer's sortable list (「Changing an order」): the lifted line follows the pointer while the lines it
+  passes slide to make room, and set down it takes the gap's place, the whole order reaching the bot. Mouse, pen or
+  finger carries it, so it drags by hand on phone and tablet too, and the keys carry it once its handle holds the
+  focus. A queue longer than the panel scrolls along while a line is carried to its edge, and the panel reads the
+  board again only once no line is carried and no order is on its way. Only **대기** lines carry a handle. A running line is already launched work so its standing place decides nothing, a 완료 보고 중 line
   is finished work standing in the queue while the report goes out, and a complete line and an awaiting-approval line are not in the queue in the
   first place — an unapproved request has no place in the order until approval. The arrow buttons in the modal stay.
 - **The only place to drag is the one handle.** Pressing elsewhere on a line does not drag but opens that item's modal, and a finger sweeping
   outside the handle scrolls the panel like any list. Only a finger starting on the handle lifts a line without scrolling. Pressing and releasing
-  in place is not a drag — a line lifts only on the slightest move, so tapping the handle saves nothing. While a line is lifted the dragged line
-  stands a dim dotted line, and the drop place a thick border.
+  in place is not a drag — a line lifts only once the press travels, or a finger holds, so tapping the handle saves nothing.
 - **When there is no drag at all.** A handle stands only under the 전체 or the 대기 tab, with no condition and no search.
   The 대기 tab hides only the lines that are not waiting — a running line, which the order pins to the front whatever is
   saved, and a 완료 보고 중 line, which the order leaves out — so every line an order could move is on screen, and what is
@@ -10085,7 +10088,7 @@ stands on it.
   or 상한 없음, and 편집 opens the form on it while 정책 삭제, asked first, takes it away so the unit follows the
   unit above again. The form is the unit's policy written whole: a switch on each source it may set as it allows —
   개인 공급, 전역 공급, 조직 크레딧, 개인 크레딧 —, the order of those allowed carried by the handle at each source's
-  left, by the pointer or by its arrow keys, with 중단 standing last and unasked for, and 월 상한. A source the
+  left (「Changing an order」), with 중단 standing last and unasked for, and 월 상한. A source the
   platform makes available to no layer below — off, and not left to a
   person's own setting — stands with its switch off and disabled and 전역 설정으로 꺼짐 under it, as the person's own
   supply stands a source the platform locks; the unit read names what the platform makes available. The platform's
@@ -10334,8 +10337,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   switch there, and 개인 크레딧 its 월 상한. 조직 공급 stands among the sources where the platform offers it to the
   reader's company — in the order while it stands open, its switch disabled and its handle carrying it nowhere,
   since the account service places it before every platform source; among the closed rows, with its reason, where
-  a unit or the allowance closes it: each usable source a row behind the handle that carries it — by the pointer,
-  or by its arrow keys once the handle holds the focus — and its switch, and a source the reader themselves closed
+  a unit or the allowance closes it: each usable source a row behind the handle that carries it (「Changing an order」)
+  and its switch, and a source the reader themselves closed
   stands among them with its switch off, ready back in; a source a layer above closes stands greyed under them
   all, its reason in one line — 계획에
   없음, 조직에서 막힘 or 플랫폼 관리자가 막힘 — and it carries no control, a write that opened it back standing refused 403

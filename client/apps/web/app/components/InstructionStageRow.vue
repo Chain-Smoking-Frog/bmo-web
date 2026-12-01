@@ -1,15 +1,16 @@
 <template>
   <!-- One stage of a supervisor's catalogue in its draft block (docs/web.md, 「Agent management screen」, the settings
        dialog's draft block): its name, the default's mark after one whose text is the policy's, and its text on one
-       line, pressed open into a box under it. A stage of the chain stands its place and the handle that carries it —
-       by the pointer, the pen and the finger, or by its arrow keys once it holds the focus — and a press that takes it
-       out of the chain; one outside the chain stands a press that adds it at the chain's end. A stage the console
-       added is deleted, and one whose text the console changed is put back to the policy's text, from under its box.
-       The form that holds the row saves it. -->
-  <li class="flex min-w-0 flex-col rounded-md" :data-stage="props.stage.name" :data-order-index="props.place ?? undefined">
+       line, pressed open into a box under it. A stage of the chain stands the handle its chain's sortable list carries it
+       by (lifted and following the pointer while the other stages slide to make room; Space or Enter picks it up and
+       sets it down, the arrows move it a place, Escape puts it back), its place, and a press that takes it out of the
+       chain; while the form is busy the handle stands as its empty room. One outside the chain stands a press that
+       adds it at the chain's end. A stage the console added is deleted, and one whose text the console changed is put
+       back to the policy's text, from under its box. The form that holds the row saves it. -->
+  <div class="flex min-w-0 flex-col rounded-md" :data-stage="props.stage.name">
     <div class="flex min-h-10 min-w-0 items-center gap-1">
       <template v-if="props.place !== null">
-        <OrderHandle :place="props.disabled ? null : props.place" :drag="props.drag" :name="props.stage.name" />
+        <SortableHandle :index="props.disabled ? undefined : props.place" />
         <span class="w-5 shrink-0 text-end text-sm text-dimmed tabular-nums">{{ countText(props.place + 1) }}</span>
       </template>
 
@@ -53,7 +54,7 @@
         <UButton v-else :label="$t('agents.action.stage_to_default')" color="neutral" variant="ghost" size="sm" :disabled="props.disabled" data-stage-to-default @click="emit('default')" />
       </div>
     </div>
-  </li>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -62,14 +63,11 @@ import { STAGE_TEXT_MAX, stageTextFault, stageTextSet } from "~/domain/instructi
 import { countText } from "~/domain/numbers";
 
 import type { InstructionStageView } from "#shared/instruction-stages";
-import type { RowHandle } from "~/domain/row-drag";
 
 interface Props {
   stage: InstructionStageView;
-  // Its place in the chain from 0, or null for a stage outside it.
+  // Its place in the chain from 0, which is its index in the chain's sortable list, or null for a stage outside it.
   place?: number | null;
-  // The carry the chain's rows move by, read only where the row stands in the chain.
-  drag: RowHandle;
   opened: boolean;
   disabled?: boolean;
 }

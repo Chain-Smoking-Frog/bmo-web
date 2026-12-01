@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { carryByMouse, centre, rowMarks } from "./row-carry";
+import { carryByMouse, carryMarks, centre, leaveFocus, past, pickUp } from "./row-carry";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { choosePage, platformTabs } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
@@ -14,10 +14,12 @@ import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-c
 // button at the start of the tab row carrying the node's name; moving between tabs keeps the node; and a member is
 // listed the companies where they head a unit or hold a part of the supply, with the units they head under them. Its plans tab applies one of the
 // plans shown and switches which are shown; its supply tab's policy form stands a source the platform has off with its
-// switch disabled; the platform's policy form says what a person's own setting may change; the providers tab says
+// switch disabled and carries an allowed source by its handle, by the mouse or by the keys (Space, an arrow, Space),
+// the order going out with the form's save; the platform's policy form says what a person's own setting may change; the providers tab says
 // whose a gateway road and a Claude account are; the platform's ledger and audit stand last, one at a time by their
 // switch, and read their next page as its end comes into view, a failed page read again from its retry; and the
-// reader's own supply tab stands what the platform locks. Each is read at a desk's width and a phone's.
+// reader's own supply tab stands what the platform locks, and carries a source the order leaves to the reader, the
+// rows it passes sliding to make room while the mouse holds it, the order written as it is set down. Each is read at a desk's width and a phone's.
 //
 // The account service's plan, unit supply, supply reach, platform and personal supply routes are answered by a
 // stand-in on the page, so what they hold is the test's own; the organisations are the console's own, made for this
@@ -504,7 +506,19 @@ async function supplyStandIn(page: Page, unit: number): Promise<{ writes: unknow
 describe.skipIf(!origin || !touchReady())("the supply tab", () => {
   // Where the allowed sources stand in the form's order, and the handle that carries one of them.
   const allowedOrder = async (dialog: Locator): Promise<string[]> => (await dialog.locator("[data-supply-policy-row]").evaluateAll((held) => held.map((one) => one.getAttribute("data-supply-policy-row")!))).filter((one) => one === "personal" || one === "org_credits");
-  const carried = (dialog: Locator, word: string) => dialog.getByRole("button", { name: wording("common.aria.reorder_named", { name: wording(word) }), exact: true });
+  const carried = (dialog: Locator, word: string) => dialog.getByRole("button", { name: wording("common.aria.move_named", { name: wording(word) }), exact: true });
+  // The allowed sources' order once it stands as `want`, read again a bounded while, since a set-down lands a frame on.
+  const allowedSettles = async (dialog: Locator, want: string[]): Promise<string[]> => {
+    const end = Date.now() + 10_000;
+    let now = await allowedOrder(dialog);
+
+    while (now.join(",") !== want.join(",") && Date.now() < end) {
+      await new Promise((next) => setTimeout(next, 100));
+      now = await allowedOrder(dialog);
+    }
+
+    return now;
+  };
 
   // The policy form the unit's own, opened from its heading.
   async function openPolicy(page: Page): Promise<Locator> {
@@ -582,7 +596,8 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         expect(held!.x).toBeLessThan(named!.x);
 
         await dialog.locator('[data-supply-policy-row="personal"]').scrollIntoViewIfNeeded();
-        await carryByMouse(page, await centre(carried(dialog, "supply.label.source_personal")), await centre(dialog.locator('[data-supply-policy-row="org_credits"]')), async () => null);
+        await carryByMouse(page, await centre(carried(dialog, "supply.label.source_personal")), await past(dialog.locator('[data-supply-policy-row="org_credits"]'), 1), async () => null);
+        await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null, null, { timeout: 10_000 });
         expect(await allowedOrder(dialog)).toEqual(["org_credits", "personal"]);
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -595,7 +610,7 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
       }
     }, 120_000);
 
-    test(`moves an allowed source one place on the arrow keys its handle answers, and saves it with the policy, at ${width}px`, async () => {
+    test(`carries an allowed source a place on the keys its handle answers, closes asking nothing once it is carried back, asks while it stands moved, and saves it with the policy, at ${width}px`, async () => {
       const context = await contextFor(ADMINISTRATOR.name, width, height);
 
       try {
@@ -603,13 +618,47 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         const { writes, refusals } = await supplyStandIn(page, beta);
 
         await open(page, `/organization?company=${beta}&tab=supply`);
-        const dialog = await openPolicy(page);
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+        let dialog = await openPolicy(page);
 
-        await carried(dialog, "supply.label.source_personal").press("ArrowDown");
+        // Opened and closed untouched, it asks nothing.
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await discard.count()).toBe(0);
+
+        // Carried down a place and set down, then carried back up and set down: the order stands as the form opened
+        // with it, so Escape closes it asking nothing.
+        dialog = await openPolicy(page);
+        await pickUp(carried(dialog, "supply.label.source_personal"));
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Space");
+        expect(await allowedSettles(dialog, ["org_credits", "personal"])).toEqual(["org_credits", "personal"]);
+        await pickUp(carried(dialog, "supply.label.source_personal"));
+        await page.keyboard.press("ArrowUp");
+        await page.keyboard.press("Space");
+        expect(await allowedSettles(dialog, ["personal", "org_credits"])).toEqual(["personal", "org_credits"]);
+        await leaveFocus(page);
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await discard.count()).toBe(0);
+
+        // Picked up with Space, down a place with the arrow, and down once more: the allowed sources end there, the
+        // sources switched off after them being no place it lands on, so it holds; Space sets it down.
+        dialog = await openPolicy(page);
+        await pickUp(carried(dialog, "supply.label.source_personal"));
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Space");
+        await page.waitForFunction(() => document.querySelector('[data-sortable-handle][aria-pressed="true"]') === null, null, { timeout: 10_000 });
         expect(await allowedOrder(dialog)).toEqual(["org_credits", "personal"]);
 
-        // The end of the order holds: the source standing last has nowhere to go down to, and the form keeps the one change it has.
-        await carried(dialog, "supply.label.source_personal").press("ArrowDown");
+        // Closed with the order changed, it asks; Back on the question keeps the form and the order the carry left.
+        await leaveFocus(page);
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await dialog.locator('[data-supply-policy-row="personal"]').count()).toBe(1);
         expect(await allowedOrder(dialog)).toEqual(["org_credits", "personal"]);
 
         await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
@@ -945,9 +994,9 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply order", () =>
 
   const sourceRow = (page: Page, name: string) => page.locator(`[data-supply-source="${name}"]`);
   // The handle that carries one source's row, named for the source it carries.
-  const carried = (page: Page, word: string) => page.getByRole("button", { name: wording("common.aria.reorder_named", { name: wording(word) }), exact: true });
-  // The box the order's rows stand in, which holds the places a carry reads.
-  const orderGroup = async (page: Page): Promise<Locator> => await page.locator("[data-order-index]").first().locator("xpath=..");
+  const carried = (page: Page, word: string) => page.getByRole("button", { name: wording("common.aria.move_named", { name: wording(word) }), exact: true });
+  // The sortable list the order's rows stand in.
+  const orderList = (page: Page): Locator => page.locator("[data-sortable-list]", { has: page.locator("[data-supply-source]") });
   // The group holding the source rows, named by its own heading.
   // The group's own heading: the section a source row stands in, which the section around the whole panel is not.
   const groupName = async (page: Page): Promise<string> => (await page.locator("[data-supply-source]").first().locator("xpath=ancestor::section[1]").locator("h3").innerText()).trim();
@@ -971,8 +1020,9 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply order", () =>
         expect(rows).toEqual(["personal", "org_credits", "personal_credits", "cap", "stop", "global"]);
 
         // One handle stands, on each source the reader places; the end of the fall, what a layer closed and the cap
-        // stand its room and no handle, so three rows carry a place.
-        expect(await page.locator("[data-order-index]").count()).toBe(3);
+        // stand its room and no handle.
+        expect(await orderList(page).locator("[data-sortable-handle]").count()).toBe(3);
+        expect(await orderList(page).locator("[data-sortable-room]").count()).toBe(3);
         for (const word of ["supply.label.source_personal", "supply.label.source_org_credits", "supply.label.source_personal_credits"] as const) {
           expect(await carried(page, word).count()).toBe(1);
         }
@@ -984,12 +1034,14 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply order", () =>
         expect(places.map((x) => Math.round(x))).toEqual(places.map(() => Math.round(places[0]!)));
         expect(places[0]).toBeLessThan(firstRow!.x);
 
-        // Carried down onto the next source: while it is held it stands marked as the one held and the row it would
-        // land on lit, and the whole order as it lands is what the write carries.
+        // Carried down past the next source: while it is held it alone stands carried, below its own place, and the
+        // source it passed has slid up to make room, the rows that never move standing still; the whole order as it
+        // lands is what the write carries.
         const moved = page.waitForResponse((response) => response.url().endsWith("/api/supply/me") && response.request().method() === "PUT");
-        const marks = await carryByMouse(page, await centre(carried(page, "supply.label.source_personal")), await centre(sourceRow(page, "org_credits")), async () => await rowMarks(await orderGroup(page)));
+        const want = { carried: [0], shifts: [1, -1, 0, 0, 0] };
+        const held = await carryByMouse(page, await centre(carried(page, "supply.label.source_personal")), await past(sourceRow(page, "org_credits"), 1), async () => await carryMarks(orderList(page), want));
 
-        expect(marks).toEqual({ held: [0], over: [1] });
+        expect(held).toEqual(want);
         await moved;
         expect({ refusals, write: writes.at(-1) }).toEqual({ refusals: [], write: { order: ["org_credits", "personal", "personal_credits"], off: ["personal_credits"], on: ["global"], personalCreditCredits: null } });
       } finally {
@@ -997,7 +1049,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply order", () =>
       }
     }, 120_000);
 
-    test(`carries a source one place on the arrow keys its handle answers, at ${width}px`, async () => {
+    test(`carries a source a place on the keys its handle answers, at ${width}px`, async () => {
       const context = await contextFor(MEMBER.name, width, height);
 
       try {
@@ -1010,7 +1062,10 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply order", () =>
 
         const moved = page.waitForResponse((response) => response.url().endsWith("/api/supply/me") && response.request().method() === "PUT");
 
-        await carried(page, "supply.label.source_personal").press("ArrowDown");
+        await carried(page, "supply.label.source_personal").focus();
+        await page.keyboard.press("Space");
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("Space");
         await moved;
         expect({ refusals, write: writes.at(-1) }).toEqual({ refusals: [], write: { order: ["org_credits", "personal", "personal_credits"], off: ["personal_credits"], on: ["global"], personalCreditCredits: null } });
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -1030,9 +1085,9 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply order", () =>
         await open(page, "/organization?company=me&tab=supply");
         await sourceRow(page, "personal").waitFor({ timeout: 20_000 });
 
-        // The group takes the sources' own name, and no arrow and no end of the fall stands anywhere.
+        // The group takes the sources' own name, and no handle, no handle's room and no end of the fall stands anywhere.
         expect(await groupName(page)).toBe(wording("supply.title.sources"));
-        expect(await page.locator("[data-supply-source]").getByRole("button", { name: /./ }).count()).toBe(0);
+        expect(await orderList(page).locator("[data-sortable-handle], [data-sortable-room]").count()).toBe(0);
         expect(await sourceRow(page, "stop").count()).toBe(0);
         const rows = await page.locator("[data-supply-source], [data-supply-cap]").evaluateAll((held) => held.map((one) => one.getAttribute("data-supply-source") ?? "cap"));
 

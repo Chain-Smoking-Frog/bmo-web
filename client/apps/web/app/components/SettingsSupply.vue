@@ -59,22 +59,39 @@
           </UTooltip>
         </template>
 
+        <!-- The keys stand grouped by provider in the layer's sortable list, and a key moves among its own provider's
+             keys alone: carried by its handle, lifted and following the pointer while the others slide to make room,
+             or with the handle focused Space or Enter picks it up and sets it down, the arrows move it a place and
+             Escape puts it back. Where it lands is written at once. -->
         <EmptyState v-if="shownKeys.length === 0" :text="$t('supply.label.keys_none')" />
-        <div v-else ref="keyList" class="flex flex-col divide-y divide-default">
-          <div v-for="(one, index) in shownKeys" :key="one.id" class="flex min-w-0 items-center gap-x-2" :class="keyDrag.mark(index)" :data-order-index="index">
-            <OrderHandle :place="index" :drag="keyDrag" :name="one.secret" />
-            <SettingsRow class="min-w-0 flex-1" :label="one.secret" :data-supply-key="one.secret">
-              <template #description>
-                <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">
-                  <span class="text-muted">{{ roadLabel(t, one.road) }}</span>
-                  <span :class="keyStatus(t, one).tone">{{ keyStatus(t, one).label }}</span>
-                </span>
-              </template>
-              <IconButton size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy !== ''" @click="removeKey(one)" />
-              <USwitch :model-value="one.enabled" :loading="busy === `key:${one.id}`" :disabled="busy !== ''" :aria-label="$t('supply.aria.key_switch', { name: one.secret })" @update:model-value="(on: boolean) => void setKey(one, on)" />
-            </SettingsRow>
-          </div>
-        </div>
+        <SortableList
+          v-else
+          :items="shownKeys"
+          :item-key="(one: PersonalSupplyKey) => one.id"
+          :item-label="(one: PersonalSupplyKey) => one.secret"
+          :group-of="(one: PersonalSupplyKey) => one.road"
+          :disabled="busy !== ''"
+          tag="div"
+          item-tag="div"
+          list-class="flex flex-col divide-y divide-default"
+          @move="(from: number, to: number) => moveKeyPlace(from, to)"
+        >
+          <template #row="{ item: one, index }">
+            <div class="flex min-w-0 items-center gap-x-2">
+              <SortableHandle :index="index" />
+              <SettingsRow class="min-w-0 flex-1" :label="one.secret" :data-supply-key="one.secret">
+                <template #description>
+                  <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">
+                    <span class="text-muted">{{ roadLabel(t, one.road) }}</span>
+                    <span :class="keyStatus(t, one).tone">{{ keyStatus(t, one).label }}</span>
+                  </span>
+                </template>
+                <IconButton size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy !== ''" @click="removeKey(one)" />
+                <USwitch :model-value="one.enabled" :loading="busy === `key:${one.id}`" :disabled="busy !== ''" :aria-label="$t('supply.aria.key_switch', { name: one.secret })" @update:model-value="(on: boolean) => void setKey(one, on)" />
+              </SettingsRow>
+            </div>
+          </template>
+        </SortableList>
       </SettingsGroup>
 
       <!-- The reader's own local AIs: servers their own PC reaches, each tried from that PC before it is kept. -->
@@ -109,30 +126,46 @@
 
       <!-- The order, or the sources where the chain has settled their order: each source the reader may shape stands
            behind the handle that carries it and its switch, one the platform locks with its switch disabled and the
-           words saying so, the end of the fall last, and the sources a later layer closes greyed under them all with
-           their reason — each keeping the room a handle would take. The personal credits' monthly cap stands under
-           their row. -->
+           words saying so, the end of the fall last, and the sources a later layer closed greyed under them all with
+           their reason. The rows stand in the layer's sortable list: a source the reader shapes is carried by its
+           handle, lifted and following the pointer while the others slide to make room, or with the handle focused
+           Space or Enter picks it up and sets it down, the arrows move it a place and Escape puts it back, and where
+           it lands is written at once. The personal credits' monthly cap stands under their row inside the same item,
+           so it travels with them. Where the order is the reader's, every row that moves nothing keeps the room a
+           handle would take; where it is not, no row stands a handle or its room. -->
       <SettingsGroup :title="$t(orderOverridable ? 'supply.title.order' : 'supply.title.sources')">
-        <div ref="sourceList" class="flex flex-col divide-y divide-default">
-          <template v-for="(row, index) in shownRows" :key="row.source">
-            <div class="flex min-w-0 items-center gap-x-2" :class="sourceDrag.mark(index)" :data-order-index="carried(row) ? index : undefined">
-              <OrderHandle v-if="orderOverridable" :place="carried(row) ? index : null" :drag="sourceDrag" :name="sourceLabel(t, row.source)" />
-              <SettingsRow class="min-w-0 flex-1" :label="sourceLabel(t, row.source)" :class="row.kind === 'closed' ? 'opacity-60' : ''" :data-supply-source="row.source" :data-supply-locked="row.locked ? '' : undefined">
-                <template #description>
-                  <span v-if="row.reason !== null" class="text-sm text-muted">{{ sourceReasonText(t, row.reason) }}</span>
-                  <span v-else-if="row.kind === 'live' && row.locked" class="text-sm text-muted">{{ $t("supply.label.locked") }}</span>
-                </template>
-                <USwitch v-if="row.kind === 'live'" :model-value="row.on" :loading="busy === `source:${row.source}`" :disabled="busy !== '' || row.locked" :aria-label="$t('supply.aria.source_switch', { name: sourceLabel(t, row.source) })" @update:model-value="(on: boolean) => void setSource(row.source, on)" />
-              </SettingsRow>
-            </div>
-            <div v-if="row.source === 'personal_credits' && row.kind === 'live'" class="flex min-w-0 items-center gap-x-2">
-              <OrderHandle v-if="orderOverridable" :place="null" :drag="sourceDrag" :name="$t('supply.label.monthly_cap')" />
-              <SettingsRow class="min-w-0 flex-1" :label="$t('supply.label.monthly_cap')" :description="$t('supply.label.personal_credit_cap_note')" data-supply-cap>
-                <UInput v-model="capWords" class="w-32 text-end tabular-nums" inputmode="numeric" :placeholder="$t('supply.label.cap_none')" :aria-label="$t('supply.label.personal_credit_cap')" :disabled="busy !== ''" @keyup.enter="saveCap" @blur="saveCap" />
-              </SettingsRow>
+        <SortableList
+          :items="shownRows"
+          :item-key="(row: OrderRow) => row.source"
+          :item-label="(row: OrderRow) => sourceLabel(t, row.source)"
+          :movable="carried"
+          :disabled="busy !== ''"
+          tag="div"
+          item-tag="div"
+          list-class="flex flex-col divide-y divide-default"
+          @move="(from: number, to: number) => moveSource(from, to)"
+        >
+          <template #row="{ item: row, index }">
+            <div class="flex min-w-0 flex-col divide-y divide-default">
+              <div class="flex min-w-0 items-center gap-x-2">
+                <SortableHandle v-if="orderOverridable" :index="index" />
+                <SettingsRow class="min-w-0 flex-1" :label="sourceLabel(t, row.source)" :class="row.kind === 'closed' ? 'opacity-60' : ''" :data-supply-source="row.source" :data-supply-locked="row.locked ? '' : undefined">
+                  <template #description>
+                    <span v-if="row.reason !== null" class="text-sm text-muted">{{ sourceReasonText(t, row.reason) }}</span>
+                    <span v-else-if="row.kind === 'live' && row.locked" class="text-sm text-muted">{{ $t("supply.label.locked") }}</span>
+                  </template>
+                  <USwitch v-if="row.kind === 'live'" :model-value="row.on" :loading="busy === `source:${row.source}`" :disabled="busy !== '' || row.locked" :aria-label="$t('supply.aria.source_switch', { name: sourceLabel(t, row.source) })" @update:model-value="(on: boolean) => void setSource(row.source, on)" />
+                </SettingsRow>
+              </div>
+              <div v-if="row.source === 'personal_credits' && row.kind === 'live'" class="flex min-w-0 items-center gap-x-2">
+                <SortableHandle v-if="orderOverridable" />
+                <SettingsRow class="min-w-0 flex-1" :label="$t('supply.label.monthly_cap')" :description="$t('supply.label.personal_credit_cap_note')" data-supply-cap>
+                  <UInput v-model="capWords" class="w-32 text-end tabular-nums" inputmode="numeric" :placeholder="$t('supply.label.cap_none')" :aria-label="$t('supply.label.personal_credit_cap')" :disabled="busy !== ''" @keyup.enter="saveCap" @blur="saveCap" />
+                </SettingsRow>
+              </div>
             </div>
           </template>
-        </div>
+        </SortableList>
       </SettingsGroup>
 
       <SettingsGroup :title="$t('supply.title.usage')">
@@ -229,7 +262,6 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { useConfirm } from "~/domain/confirm";
 import { movedOrder } from "~/domain/agents";
 import { PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
-import { useRowDrag } from "~/domain/row-drag";
 import { costText, creditsText, keyStatus, loginStatus, meSetting, movedSourceOrder, orderIsOverridable, orderRows, roadLabel, sourceLabel, sourceReasonText, SUPPLY_ROADS } from "~/domain/supply";
 
 import { loginNumbers, loginText, nextLoginNumber } from "#shared/claude-logins";
@@ -526,25 +558,20 @@ async function addKey(): Promise<void> {
   }
 }
 
-// Keys stand grouped by provider and are ordered within their provider alone: a carry that would land a
-// key among another provider's keys is no move at all, and gives the keyboard's place back unread.
-const keyList = ref<HTMLElement | null>(null);
-const keyDrag = useRowDrag({ list: keyList, ready: () => busy.value === "", drop: (from, to) => moveKeyPlace(from, to) });
-
-function moveKeyPlace(from: number, to: number): void {
+// Keys stand grouped by provider and are ordered within their provider alone; the list lands a key only among its
+// own provider's keys, so a move's two places, in the keys as they stand, are both of the moved key's provider. The
+// answer is the write and the read back, and the list keeps the new order standing until it settles.
+function moveKeyPlace(from: number, to: number): Promise<void> | undefined {
   const rows = shownKeys.value;
   const moved = rows[from];
   const onto = rows[to];
 
-  if (moved === undefined || onto === undefined || moved.road !== onto.road) {
-    keyDrag.driven.value = null;
-    return;
-  }
+  if (moved === undefined || onto === undefined) return undefined;
 
   const road = rows.filter((other) => other.road === moved.road);
   const placed = movedOrder(road, road.findIndex((other) => other.id === moved.id), road.findIndex((other) => other.id === onto.id));
 
-  void moveKeyTo(moved, placed.findIndex((other) => other.id === moved.id) + 1);
+  return moveKeyTo(moved, placed.findIndex((other) => other.id === moved.id) + 1);
 }
 
 // The agency rewrites a key's whole road-order on a place change, so the keys are read back after one.
@@ -601,14 +628,11 @@ const orderOverridable = computed(() => (me.value === null ? false : orderIsOver
 const shownRows = computed(() => (orderOverridable.value ? rows.value : rows.value.filter((one) => one.kind !== "stop")));
 
 // Which rows the reader carries: the sources they shape, which stand first and hold the places a carry moves among
-// them. Everything else under them — the end of the fall, what a later layer closed, the cap — keeps its place.
+// them. Everything else under them — the end of the fall, what a later layer closed — keeps its place, and the cap
+// moves with the personal credits' row it stands in.
 function carried(row: OrderRow): boolean {
   return orderOverridable.value && row.kind === "live";
 }
-
-// The order's rows are carried one at a time and the whole order is written where one lands.
-const sourceList = ref<HTMLElement | null>(null);
-const sourceDrag = useRowDrag({ list: sourceList, ready: () => busy.value === "", drop: (from, to) => void moveSource(from, to) });
 
 // Every write carries the section's whole setting, and the view the service answers with stands in its place; a
 // refusal says its own sentence under the groups and nothing moved.
@@ -625,6 +649,8 @@ async function saveSetting(setting: SupplyMeSetting, mark = "setting"): Promise<
   }
 }
 
+// The order's rows are carried one at a time and the whole order is written where one lands. A move's places are in
+// the rows as they stand, which are the order's own: the sources the reader shapes stand first.
 async function moveSource(from: number, to: number): Promise<void> {
   await saveSetting(meSetting(rows.value, me.value?.personalCreditCredits ?? null, { order: movedSourceOrder(rows.value, from, to) }));
 }

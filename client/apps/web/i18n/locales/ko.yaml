@@ -204,7 +204,6 @@ common:
     pinned_named: "{name} 고정됨"
     play_named: "{name} 재생"
     player_named: "{name} 플레이어"
-    reorder_named: "{name} 순서 변경"
     search_named: "{name} 검색"
     search_scope: 찾을 범위
     share_address: 공유 링크 주소
@@ -2310,7 +2309,6 @@ catalogue:
     edit: 편집
     add: 추가
     remove: "{name} 삭제"
-    drag: 순서 변경
   status:
     loading: 목록 불러오는 중…
   error:

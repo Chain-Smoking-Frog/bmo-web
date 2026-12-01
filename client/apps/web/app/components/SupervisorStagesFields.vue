@@ -33,44 +33,55 @@
         </div>
       </form>
 
-      <!-- The chain: each stage carried by its handle to another stage's place, by the mouse, the pen and the
-           finger, or by the handle's arrow keys once it holds the focus. -->
-      <ol ref="rows" class="flex flex-col gap-1" :aria-labelledby="chainId" data-stage-chain>
-        <InstructionStageRow
-          v-for="(stage, index) in chained"
-          :key="stage.name"
-          v-model:text="stage.text"
-          :class="drag.mark(index)"
-          :stage="stage"
-          :place="index"
-          :drag="drag"
-          :opened="opened === stage.name"
-          :disabled="busy"
-          @toggle="toggle(stage.name)"
-          @out="form = { ...form, stages: withoutStage(form.stages, stage.name) }"
-          @default="form = stageToPolicy(form, stage.name)"
-          @delete="remove(stage.name)"
-        />
-        <li v-if="chained.length === 0"><EmptyState :text="$t('agents.label.stages_none')" /></li>
-      </ol>
+      <!-- The chain, in the layer's sortable list: a stage is carried by its handle, lifted and following the pointer
+           while the other stages slide to make room, or with the handle focused Space or Enter picks it up and sets it
+           down, the arrows move it a place and Escape puts it back. Where it lands is a change of the form. -->
+      <SortableList
+        v-if="chained.length > 0"
+        :items="chained"
+        :item-key="(stage: InstructionStageView) => stage.name"
+        :item-label="(stage: InstructionStageView) => stage.name"
+        :disabled="busy"
+        tag="ol"
+        list-class="flex flex-col gap-1"
+        role="group"
+        :aria-labelledby="chainId"
+        data-stage-chain
+        @move="(from: number, to: number) => (form = { ...form, stages: placedStage(form.stages, from, to) })"
+      >
+        <template #row="{ item: stage, index }">
+          <InstructionStageRow
+            :text="stage.text"
+            :stage="stage"
+            :place="index"
+            :opened="opened === stage.name"
+            :disabled="busy"
+            @update:text="(text: string) => (stage.text = text)"
+            @toggle="toggle(stage.name)"
+            @out="form = { ...form, stages: withoutStage(form.stages, stage.name) }"
+            @default="form = stageToPolicy(form, stage.name)"
+            @delete="remove(stage.name)"
+          />
+        </template>
+      </SortableList>
+      <EmptyState v-else :text="$t('agents.label.stages_none')" data-stage-chain />
     </div>
 
     <div v-if="unchained.length > 0" class="flex min-w-0 flex-col gap-1">
       <h4 :id="restId" class="flex min-h-8 items-center text-sm font-medium text-highlighted">{{ $t("agents.label.stages_unused") }}</h4>
       <ul class="flex flex-col gap-1" :aria-labelledby="restId" data-stage-rest>
-        <InstructionStageRow
-          v-for="stage in unchained"
-          :key="stage.name"
-          v-model:text="stage.text"
-          :stage="stage"
-          :drag="drag"
-          :opened="opened === stage.name"
-          :disabled="busy"
-          @toggle="toggle(stage.name)"
-          @in="form = { ...form, stages: withStage(form.stages, stage.name) }"
-          @default="form = stageToPolicy(form, stage.name)"
-          @delete="remove(stage.name)"
-        />
+        <li v-for="stage in unchained" :key="stage.name">
+          <InstructionStageRow
+            v-model:text="stage.text"
+            :stage="stage"
+            :opened="opened === stage.name"
+            :disabled="busy"
+            @toggle="toggle(stage.name)"
+            @in="form = { ...form, stages: withStage(form.stages, stage.name) }"
+            @default="form = stageToPolicy(form, stage.name)"
+            @delete="remove(stage.name)"
+          />
+        </li>
       </ul>
     </div>
 
@@ -100,7 +111,6 @@ import {
   withoutStage,
   withStage
 } from "~/domain/instruction-stages";
-import { useRowDrag } from "~/domain/row-drag";
 
 import type { InstructionStageView, SupervisorStagesView } from "#shared/instruction-stages";
 import type { StagesForm } from "~/domain/instruction-stages";
@@ -124,9 +134,6 @@ const own = computed(() => chainOwn(form.value, props.view.policy));
 // The chain's stages in its order, and the catalogue's others in the catalogue's order.
 const chained = computed<InstructionStageView[]>(() => form.value.stages.flatMap((name) => form.value.texts.filter((one) => one.name === name)));
 const unchained = computed<InstructionStageView[]>(() => form.value.texts.filter((one) => !form.value.stages.includes(one.name)));
-
-const rows = ref<HTMLElement | null>(null);
-const drag = useRowDrag({ list: rows, ready: () => !busy.value, drop: (from, to) => (form.value = { ...form.value, stages: placedStage(form.value.stages, from, to) }) });
 
 // Whether every text may be sent as it stands.
 const sound = computed(() => form.value.texts.every((one) => stageTextFault(t, one.text) === null));

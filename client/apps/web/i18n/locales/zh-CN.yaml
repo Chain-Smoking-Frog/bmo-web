@@ -203,7 +203,6 @@ common:
     pinned_named: "{name}已置顶"
     play_named: "播放{name}"
     player_named: "{name}播放器"
-    reorder_named: "重新排序{name}"
     search_named: "搜索{name}"
     search_scope: 搜索范围
     share_address: 共享链接地址
@@ -2299,7 +2298,6 @@ catalogue:
     edit: 编辑
     add: 添加
     remove: "删除{name}"
-    drag: 调整顺序
   status:
     loading: 正在加载列表…
   error:

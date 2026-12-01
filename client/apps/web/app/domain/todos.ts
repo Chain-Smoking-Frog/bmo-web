@@ -1110,35 +1110,6 @@ export function queueSection(board: TodoBoard): TodoItem[] {
   return queueWith(board.queue, reportingOf(board));
 }
 
-// How near an edge a held row has to come before the list creeps, and how far it creeps in one
-// step at the very edge. A queue longer than the panel is moved through by carrying a row to the
-// edge and waiting, which is what a list does under a drag anywhere else.
-export const EDGE_BAND_PX = 56;
-export const EDGE_STEP_PX = 14;
-export const EDGE_STEP_MS = 16;
-
-// How far the list should creep in one step while a row is held at that height: nothing while
-// the row is being carried through the middle, a step up or down that grows as the edge is
-// neared, and the whole step where the pointer has left the list altogether.
-export function edgeScrollStep(box: { top: number; bottom: number }, y: number): number {
-  const above = y - box.top;
-  const below = box.bottom - y;
-
-  if (above < EDGE_BAND_PX) {
-    return -step(above);
-  }
-
-  if (below < EDGE_BAND_PX) {
-    return step(below);
-  }
-
-  return 0;
-}
-
-function step(near: number): number {
-  return Math.max(1, Math.round(EDGE_STEP_PX * (1 - Math.max(0, near) / EDGE_BAND_PX)));
-}
-
 // The queue's ids in the order a drop leaves them in: dragging a row up puts it ahead of the row
 // it was dropped on, dragging it down puts it behind that row, and dropping it on itself moves
 // nothing. The pin is applied last, so a row aimed at the pinned one, or anywhere above it,

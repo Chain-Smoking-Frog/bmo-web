@@ -3,7 +3,7 @@ import { chromium, devices } from "playwright-core";
 
 import { platformTabs, sectionsShown } from "./platform-tabs";
 import { wording } from "../../apps/web/shared/wording";
-import { carryByMouse, centre, rowMarks } from "./row-carry";
+import { carryByMouse, carryMarks, centre, leaveFocus, past, pickUp, standingStill } from "./row-carry";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -869,25 +869,25 @@ async function keptPrefixDocuments(context: BrowserContext, documents: string[])
   return { saves };
 }
 
-// `repo-a`'s dialog opened from its row, and its list of prefix documents.
+// `repo-a`'s dialog opened from its row, and the sortable list its prefix documents stand in.
 async function openPrefixDocuments(page: Page): Promise<Locator> {
   await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
   await page.locator("#setting-repository-repo-a").click({ timeout: 15_000 });
 
-  const first = page.getByRole("dialog").locator("[data-prefix-document]").first();
+  const dialog = page.getByRole("dialog");
 
-  await first.waitFor({ timeout: 15_000 });
+  await dialog.locator("[data-prefix-document]").first().waitFor({ timeout: 15_000 });
 
-  return first.locator("..");
+  return dialog.locator("[data-sortable-list]", { has: page.locator("[data-prefix-document]") });
 }
 
 async function prefixOrder(list: Locator): Promise<string[]> {
   return await list.locator("[data-prefix-document]").evaluateAll((rows) => rows.map((row) => row.querySelector(".font-mono")!.textContent!.trim()));
 }
 
-// The handle of the row standing the document at `at`, named for the path it carries.
+// The handle of the row standing a document, named for the path it carries.
 function prefixHandle(list: Locator, path: string): Locator {
-  return list.getByRole("button", { name: wording("common.aria.reorder_named", { name: path }), exact: true });
+  return list.getByRole("button", { name: wording("common.aria.move_named", { name: path }), exact: true });
 }
 
 // Which element the keyboard answers.
@@ -905,10 +905,15 @@ async function savedAndReread(page: Page, saves: Record<string, unknown>[]): Pro
   return await openPrefixDocuments(page);
 }
 
+// A repository's prefix documents are the layer's sortable list in its settings dialog (docs/web.md, 「Changing an
+// order」): the mouse carries a document up, the others sliding to make room while it is held; the keys pick one up
+// with Space, move it with the arrows and set it down with Space, the focus resting on its handle; a finger carries
+// one by a long press on its handle. The order a carry leaves goes out with the dialog's one save and stands after a
+// reload.
 describe.skipIf(!origin || !touchReady())("a repository's prefix document carried by its handle", () => {
   const DOCUMENTS = ["docs/a.md", "docs/b.md", "docs/c.md"];
 
-  test("with the mouse lands where its row is lit, and the order saved stands after a reload", async () => {
+  test("with the mouse and the keys lands where it is set down, and the order saved stands after a reload", async () => {
     const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
     const at = cookie.indexOf("=");
 
@@ -922,20 +927,26 @@ describe.skipIf(!origin || !touchReady())("a repository's prefix document carrie
 
       expect(await prefixOrder(list)).toEqual(DOCUMENTS);
 
-      // The last carried up onto the first: while held it stands marked and the first's row is lit where it lands.
-      const marks = await carryByMouse(page, await centre(prefixHandle(list, "docs/c.md")), await centre(list.locator("[data-prefix-document]").first()), async () => await rowMarks(list));
+      // The last carried up past the first: while held it alone stands carried, lifted above its own place, and the
+      // two documents it passed have slid down to make room.
+      const held = await carryByMouse(page, await centre(prefixHandle(list, "docs/c.md")), await past(list.locator("[data-prefix-document]").first(), -1), async () => await carryMarks(list, { carried: [2], shifts: [1, 1, -1] }));
 
-      expect(marks).toEqual({ held: [2], over: [0] });
-      expect(await prefixOrder(list)).toEqual(["docs/c.md", "docs/a.md", "docs/b.md"]);
-      expect(await rowMarks(list)).toEqual({ held: [], over: [] });
+      expect(held).toEqual({ carried: [2], shifts: [1, 1, -1] });
+      expect(await until(async () => await prefixOrder(list), (now) => now[0] === "docs/c.md")).toEqual(["docs/c.md", "docs/a.md", "docs/b.md"]);
+      expect(await carryMarks(list, { carried: [], shifts: [0, 0, 0] })).toEqual({ carried: [], shifts: [0, 0, 0] });
 
-      // The handle's arrow keys carry one place too, and the focus comes to rest on the row it lands, so the
-      // next key answers from there: `docs/b.md` up onto `docs/c.md`'s place and back down where it stood.
-      await prefixHandle(list, "docs/b.md").press("ArrowUp");
+      // The keys carry one place too: `docs/b.md` picked up, moved up onto `docs/a.md`'s place and set down, the focus
+      // resting on its handle, so the next keys answer from there and carry it back down where it stood.
+      await prefixHandle(list, "docs/b.md").focus();
+      await page.keyboard.press("Space");
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Space");
       expect(await until(async () => await prefixOrder(list), (now) => now[1] === "docs/b.md")).toEqual(["docs/c.md", "docs/b.md", "docs/a.md"]);
-      expect(await until(async () => await focused(page), (label) => label === wording("common.aria.reorder_named", { name: "docs/b.md" }))).toBe(wording("common.aria.reorder_named", { name: "docs/b.md" }));
+      expect(await until(async () => await focused(page), (label) => label === wording("common.aria.move_named", { name: "docs/b.md" }))).toBe(wording("common.aria.move_named", { name: "docs/b.md" }));
 
+      await page.keyboard.press("Space");
       await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Space");
       expect(await until(async () => await prefixOrder(list), (now) => now[2] === "docs/b.md")).toEqual(["docs/c.md", "docs/a.md", "docs/b.md"]);
 
       list = await savedAndReread(page, saves);
@@ -946,7 +957,54 @@ describe.skipIf(!origin || !touchReady())("a repository's prefix document carrie
     }
   }, 120_000);
 
-  test("with a finger on a phone lands where it is let go, and the order saved stands after a reload", async () => {
+  test("carried away and back holds no change and closes asking nothing, and carried away asks before it is thrown away", async () => {
+    const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+    const at = cookie.indexOf("=");
+
+    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+    const { saves } = await keptPrefixDocuments(context, DOCUMENTS);
+    const discard = (page: Page): Locator => page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+
+    try {
+      const page = await context.newPage();
+      let list = await openPrefixDocuments(page);
+
+      // `docs/a.md` carried down a place and set down, then carried back up and set down: the documents stand as the
+      // dialog opened with them, so Escape closes it asking nothing.
+      await pickUp(prefixHandle(list, "docs/a.md"));
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Space");
+      expect(await until(async () => await prefixOrder(list), (now) => now[1] === "docs/a.md")).toEqual(["docs/b.md", "docs/a.md", "docs/c.md"]);
+      await pickUp(prefixHandle(list, "docs/a.md"));
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Space");
+      expect(await until(async () => await prefixOrder(list), (now) => now[0] === "docs/a.md")).toEqual(DOCUMENTS);
+      await leaveFocus(page);
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+      expect(await discard(page).count()).toBe(0);
+
+      // Carried down and left there, closing asks; Back on the question keeps the dialog and the order the carry left.
+      list = await openPrefixDocuments(page);
+      await pickUp(prefixHandle(list, "docs/a.md"));
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Space");
+      expect(await until(async () => await prefixOrder(list), (now) => now[1] === "docs/a.md")).toEqual(["docs/b.md", "docs/a.md", "docs/c.md"]);
+      await leaveFocus(page);
+      await page.keyboard.press("Escape");
+      await discard(page).waitFor({ timeout: 10_000 });
+      await page.keyboard.press("Escape");
+      await discard(page).waitFor({ state: "detached", timeout: 10_000 });
+      expect(await list.locator("[data-prefix-document]").count()).toBe(3);
+      expect(await prefixOrder(list)).toEqual(["docs/b.md", "docs/a.md", "docs/c.md"]);
+      expect(saves).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  test("with a finger on a phone lifts by a long press on its handle, lands where it is let go, and the order saved stands after a reload", async () => {
     const context = await browser!.newContext({ ...devices["Pixel 5"], serviceWorkers: "block", reducedMotion: "reduce" });
     const at = cookie.indexOf("=");
 
@@ -959,10 +1017,11 @@ describe.skipIf(!origin || !touchReady())("a repository's prefix document carrie
       const finger = await fingerOn(page);
       let list = await openPrefixDocuments(page);
 
-      // A finger on the handle carries the row rather than scrolling the dialog.
+      // A finger held on the handle lifts the row and carries it rather than scrolling the dialog.
       await prefixHandle(list, "docs/a.md").scrollIntoViewIfNeeded();
-      await finger.swipe(await centre(prefixHandle(list, "docs/a.md")), await centre(list.locator("[data-prefix-document]").nth(2)), { steps: 12 });
-      expect(await prefixOrder(list)).toEqual(["docs/b.md", "docs/c.md", "docs/a.md"]);
+      await standingStill(page);
+      await finger.swipe(await centre(prefixHandle(list, "docs/a.md")), await past(list.locator("[data-prefix-document]").nth(2), 1), { holdMs: 700, steps: 14, restMs: 200 });
+      expect(await until(async () => await prefixOrder(list), (now) => now[2] === "docs/a.md")).toEqual(["docs/b.md", "docs/c.md", "docs/a.md"]);
 
       list = await savedAndReread(page, saves);
       expect(saves).toEqual([{ prefixDocuments: ["docs/b.md", "docs/c.md", "docs/a.md"] }]);
@@ -1128,14 +1187,17 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
         expect(await section.locator("[data-agent-road-account]").count()).toBe(2);
 
         // The second carried above the first by its handle: sent at once as one move, and the list stands so.
+        // The finger is put on the page before anything is measured: opening it moves the page a hair, and a finger
+        // landing on a list that has just moved is stopping it rather than holding a row.
+        const finger = phone ? await fingerOn(page) : null;
+
+        await standingStill(page);
         const handles = section.locator("[data-sortable-handle]");
         const from = (await handles.nth(1).boundingBox())!;
         const onto = (await section.locator("[data-sortable-item]").first().boundingBox())!;
 
-        if (phone) {
-          const finger = await fingerOn(page);
-
-          await finger.swipe({ x: from.x + from.width / 2, y: from.y + from.height / 2 }, { x: from.x + from.width / 2, y: onto.y + 4 }, { holdMs: 450, steps: 12, restMs: 250 });
+        if (finger !== null) {
+          await finger.swipe({ x: from.x + from.width / 2, y: from.y + from.height / 2 }, { x: from.x + from.width / 2, y: onto.y + 4 }, { holdMs: 700, steps: 12, restMs: 250 });
         } else {
           await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
           await page.mouse.down();

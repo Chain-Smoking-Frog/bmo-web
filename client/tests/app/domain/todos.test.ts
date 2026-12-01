@@ -32,9 +32,6 @@ import {
   filterCount,
   queueSection,
   canBottom,
-  EDGE_BAND_PX,
-  EDGE_STEP_PX,
-  edgeScrollStep,
   filterLabel,
   isTodoFilter,
   jobGoingOn,
@@ -74,7 +71,6 @@ import {
   jobRecordLine,
   readableSource,
 } from "../../../apps/web/app/domain/todos";
-import { DRAG_START_PX, movedEnoughToDrag, rowAtPoint, startsRowDrag } from "../../../apps/web/app/domain/row-drag";
 import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
 
 import type { RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
@@ -1051,70 +1047,6 @@ describe("the row a job is going on for standing first", () => {
       expect(board.queue[0]?.id).toBe(3);
       expect(board.queue[0]?.priority).toBe(1);
     }
-  });
-});
-
-describe("the press that carries a row", () => {
-  // Three rows of the same height standing one under the other, with the panel's own gap between
-  // them, as the queue's boxes are read off the screen.
-  const boxes = [
-    { id: 1, top: 100, bottom: 140 },
-    { id: 2, top: 144, bottom: 184 },
-    { id: 3, top: 188, bottom: 228 }
-  ];
-
-  // The scrolling part of the panel those rows stand in.
-  const list = { top: 100, bottom: 700 };
-
-  test("a press that never moves far enough is not a drag", () => {
-    expect(movedEnoughToDrag({ x: 40, y: 120 }, { x: 40, y: 120 })).toBe(false);
-    expect(movedEnoughToDrag({ x: 40, y: 120 }, { x: 43, y: 123 })).toBe(false);
-  });
-
-  test("a press that moves past the threshold is one", () => {
-    expect(movedEnoughToDrag({ x: 40, y: 120 }, { x: 40, y: 120 + DRAG_START_PX })).toBe(true);
-    expect(movedEnoughToDrag({ x: 40, y: 120 }, { x: 40, y: 60 })).toBe(true);
-    expect(movedEnoughToDrag({ x: 40, y: 120 }, { x: 12, y: 120 })).toBe(true);
-  });
-
-  test("only the main button of the leading pointer starts one", () => {
-    expect(startsRowDrag({ button: 0, isPrimary: true })).toBe(true);
-    expect(startsRowDrag({ button: 2, isPrimary: true })).toBe(false);
-    expect(startsRowDrag({ button: 1, isPrimary: true })).toBe(false);
-    expect(startsRowDrag({ button: 0, isPrimary: false })).toBe(false);
-  });
-
-  test("a point that falls on no row picks nothing", () => {
-    expect(rowAtPoint(boxes, 40)).toBeNull();
-    expect(rowAtPoint(boxes, 142)).toBeNull();
-    expect(rowAtPoint(boxes, 400)).toBeNull();
-    expect(rowAtPoint([], 120)).toBeNull();
-  });
-
-  test("a point on a row picks that row", () => {
-    expect(rowAtPoint(boxes, 100)).toBe(1);
-    expect(rowAtPoint(boxes, 139)).toBe(1);
-    expect(rowAtPoint(boxes, 160)).toBe(2);
-    expect(rowAtPoint(boxes, 227)).toBe(3);
-  });
-
-  test("a row carried through the middle of the list does not move it", () => {
-    expect(edgeScrollStep(list, 400)).toBe(0);
-    expect(edgeScrollStep(list, 100 + EDGE_BAND_PX)).toBe(0);
-    expect(edgeScrollStep(list, 700 - EDGE_BAND_PX)).toBe(0);
-  });
-
-  test("a row carried to an edge makes the list creep that way, faster the nearer it is", () => {
-    expect(edgeScrollStep(list, 690)).toBeGreaterThan(0);
-    expect(edgeScrollStep(list, 699)).toBeGreaterThan(edgeScrollStep(list, 690));
-    expect(edgeScrollStep(list, 700)).toBe(EDGE_STEP_PX);
-    expect(edgeScrollStep(list, 110)).toBeLessThan(0);
-    expect(edgeScrollStep(list, 100)).toBe(-EDGE_STEP_PX);
-  });
-
-  test("a row carried off the ends of the list creeps at the full step", () => {
-    expect(edgeScrollStep(list, 20)).toBe(-EDGE_STEP_PX);
-    expect(edgeScrollStep(list, 900)).toBe(EDGE_STEP_PX);
   });
 });
 

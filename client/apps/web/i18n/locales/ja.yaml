@@ -203,7 +203,6 @@ common:
     pinned_named: "{name}を固定中"
     play_named: "{name}を再生"
     player_named: "{name}のプレーヤー"
-    reorder_named: "{name}の順序を変更"
     search_named: "{name}を検索"
     search_scope: 検索範囲
     share_address: 共有リンクのアドレス
@@ -2299,7 +2298,6 @@ catalogue:
     edit: 編集
     add: 追加
     remove: "{name}を削除"
-    drag: 並べ替え
   status:
     loading: 一覧を読み込み中…
   error:

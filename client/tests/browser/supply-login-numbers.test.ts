@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { carryByMouse, centre } from "./row-carry";
+import { carryMarks } from "./row-carry";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
@@ -12,7 +12,8 @@ import type { Browser, Locator, Page, Route } from "playwright-core";
 // the screen numbers the logins of one account against each other from 01 and names them in the console's own words.
 // A reader's own list is read at their node, the platform's at the platform node, and a new sign-in's box is titled by the
 // number the name the agency answered gives the login among the reader's own. The identifiers the agency answers with
-// are what the rows are keyed by and what every write carries, unchanged. Read at a desk's width and a phone's.
+// are what the rows are keyed by and what every write carries, unchanged. Read at a desk's width and a phone's. The
+// reader's own gateway keys are carried on the keys inside their provider alone, and the logins stand no handle.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -199,10 +200,11 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
   }
 });
 
-// The reader's own gateway keys are carried on the console's one handle (docs/web.md, 「Changing an order」): the
-// handle's arrow keys move its row one place, the focus coming to rest on the row it lands. A key stands among its
-// provider's keys alone, so a press that would land one on another provider's row moves nothing and writes nothing.
-// The logins hold no order and no handle, since each road names the account it goes out on.
+// The reader's own gateway keys are the layer's sortable list, grouped by provider (docs/web.md, 「Changing an
+// order」): with a key's handle focused, Space picks it up, the arrows move it a place and Space sets it down, the
+// place it lands written at once. A key moves among its provider's keys alone, so an arrow toward another provider's
+// row holds it where it stands, and setting it down there writes nothing. The logins hold no order and no handle,
+// since each road names the account it goes out on.
 describe.skipIf(!origin || !touchReady())("the reader's own supply rows carried by their handle", () => {
   const KEYS = [
     { id: "key-codex-1", road: "codex", secret: "codex-a", place: 1, enabled: true, refusedAt: null, addedAt: 1_700_000_000 },
@@ -210,7 +212,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply rows carried 
     { id: "key-deep-1", road: "deepseek", secret: "deepseek-a", place: 1, enabled: true, refusedAt: null, addedAt: 1_700_000_002 },
   ];
 
-  test("moves a key on the arrow keys its handle answers, holds it inside its provider, and gives a login no handle", async () => {
+  test("carries a key on the keys its handle answers, holds it inside its provider, and gives a login no handle", async () => {
     const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
 
     try {
@@ -243,22 +245,32 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply rows carried 
       await page.locator("[data-supply-login]").first().waitFor({ timeout: 30_000 });
       await page.locator("[data-supply-key]").first().waitFor({ timeout: 30_000 });
 
-      const handle = (name: string) => page.getByRole("button", { name: wording("common.aria.reorder_named", { name }), exact: true });
+      const handle = (name: string) => page.getByRole("button", { name: wording("common.aria.move_named", { name }), exact: true });
       const rowsStood = (selector: string, attr: string, want: string) => page.waitForFunction(([selector, attr, want]: [string, string, string]) => [...document.querySelectorAll(selector)].map((one) => one.getAttribute(attr)).join(",") === want, [selector, attr, want] as [string, string, string], { timeout: 20_000 });
+
+      const keyList = page.locator("[data-sortable-list]", { has: page.locator("[data-supply-key]") });
 
       expect(await handle(numbered("01")).count()).toBe(0);
 
-      // The deepseek key stands first among its own and last among the rows: pressed up it would land on a codex
-      // row, which is no move — nothing shifts and nothing is written.
-      await handle("deepseek-a").press("ArrowUp");
+      // The deepseek key stands alone in its provider and last among the rows: picked up, the arrow up toward a codex
+      // row holds it where it stands, and set down there it has not moved, so nothing is written.
+      await handle("deepseek-a").focus();
+      await page.keyboard.press("Space");
+      await page.keyboard.press("ArrowUp");
+      expect(await carryMarks(keyList, { carried: [2], shifts: [0, 0, 0] })).toEqual({ carried: [2], shifts: [0, 0, 0] });
+      await page.keyboard.press("Space");
+      expect(await carryMarks(keyList, { carried: [], shifts: [0, 0, 0] })).toEqual({ carried: [], shifts: [0, 0, 0] });
       expect(await page.locator("[data-supply-key]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-supply-key")!))).toEqual(["codex-a", "codex-b", "deepseek-a"]);
       expect(keyWrites).toEqual([]);
 
-      // Within its provider the same key moves like every other row: down onto its fellow's place, the provider's
-      // whole order rewritten by the answer.
+      // Within its provider a key moves like every other row: picked up, down onto its fellow's place and set down,
+      // the provider's whole order rewritten by the answer. The one write that lands is this key's alone.
       const keyRead = page.waitForResponse((one) => one.url().endsWith("/api/supply/personal") && one.request().method() === "GET");
 
-      await handle("codex-a").press("ArrowDown");
+      await handle("codex-a").focus();
+      await page.keyboard.press("Space");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Space");
       await keyRead;
       await rowsStood("[data-supply-key]", "data-supply-key", "codex-b,codex-a,deepseek-a");
       expect(keyWrites).toEqual([{ id: "key-codex-1", place: 2 }]);

@@ -2,9 +2,9 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { contrast } from "./contrast";
-import { centre } from "./row-carry";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { pageOpen, platformTabs } from "./platform-tabs";
+import { leaveFocus, pickUp } from "./row-carry";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -816,4 +816,83 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
       }
     }, 120_000);
   }
+});
+
+// A company's catalogue list is the layer's sortable list inside its form (docs/web.md, 「Changing an order」): an entry
+// carried a place and back leaves nothing to ask on close, one standing moved asks, the question's way back keeps the
+// form with the order as it stands, and the save writes that order. The company's lists are served to the page here.
+describe.skipIf(!origin || !touchReady())("a company's catalogue carried in its form", () => {
+  test("closes asking nothing once an entry is carried back, asks while it stands moved, and saves the order", async () => {
+    // The member heads the company, which is what opens its catalogue to them.
+    await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(member)}`, "PUT");
+
+    const context = await contextFor(MEMBER.name, 1280, 900, "light");
+    const kinds = [
+      { key: "team", name: "Team" },
+      { key: "group", name: "Group" },
+      { key: "office", name: "Office" }
+    ];
+    const writes: unknown[] = [];
+
+    await context.route(/\/api\/organization\/companies\/[^/]+\/(unit-kinds|roles)$/, async (route) => {
+      if (route.request().method() === "PUT") {
+        writes.push(route.request().postDataJSON());
+        await route.fulfill({ json: {} });
+
+        return;
+      }
+
+      await route.fulfill({ json: route.request().url().endsWith("/roles") ? [] : kinds });
+    });
+
+    try {
+      const page = await context.newPage();
+      const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+      const names = async (): Promise<string[]> => await page.locator("[data-catalogue-row] [data-catalogue-name]").evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
+      const handle = (name: string): Locator => page.getByRole("button", { name: wording("common.aria.move_named", { name }), exact: true });
+      const carry = async (name: string, key: "ArrowUp" | "ArrowDown"): Promise<void> => {
+        await pickUp(handle(name));
+        await handle(name).press(key);
+        await handle(name).press("Space");
+      };
+      const open = async (): Promise<void> => {
+        // The kinds stand second, after the roles.
+        await page.locator("[data-organization-column]").getByText(wording("catalogue.label.kinds"), { exact: true }).waitFor({ timeout: 20_000 });
+        await page.locator("[data-catalogue-edit]").nth(1).click();
+        await page.locator("[data-catalogue-rows]").waitFor({ timeout: 20_000 });
+      };
+
+      await page.goto(`${origin}/organization?tab=catalogue`, { waitUntil: "load" });
+      await standing(page);
+      await open();
+      expect(await names()).toEqual(["Team", "Group", "Office"]);
+
+      // Carried a place and back, the form holds no change, and closing it asks nothing.
+      await carry("Team", "ArrowDown");
+      expect(await names()).toEqual(["Group", "Team", "Office"]);
+      await carry("Team", "ArrowUp");
+      expect(await names()).toEqual(["Team", "Group", "Office"]);
+      await leaveFocus(page);
+      await page.keyboard.press("Escape");
+      await page.locator("[data-catalogue-rows]").waitFor({ state: "hidden", timeout: 10_000 });
+      expect(await discard.count()).toBe(0);
+
+      // Standing moved, closing asks; the question's way back keeps the form and the order, and the save writes it.
+      await open();
+      await carry("Team", "ArrowDown");
+      expect(await names()).toEqual(["Group", "Team", "Office"]);
+      await leaveFocus(page);
+      await page.keyboard.press("Escape");
+      await discard.waitFor({ timeout: 10_000 });
+      await page.keyboard.press("Escape");
+      await discard.waitFor({ state: "hidden", timeout: 10_000 });
+      expect(await page.locator("[data-catalogue-rows]").count()).toBe(1);
+      expect(await names()).toEqual(["Group", "Team", "Office"]);
+      await page.locator("[data-catalogue-save]").click();
+      await page.waitForFunction(() => document.querySelector("[data-catalogue-rows]") === null, null, { timeout: 10_000 });
+      expect(writes).toEqual([{ kinds: [{ key: "group", name: "Group" }, { key: "team", name: "Team" }, { key: "office", name: "Office" }] }]);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 });
