@@ -21,7 +21,7 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
 - **No screen stands for a feature nothing serves.** A screen is the console's own, reading the units it calls,
   or a unit's own, loaded from the manifest the unit answers; a unit that answers none brings no entry, no route
   and no page.
-- **The mail, files, archive, code review and remote access screens are their units' own,** each a console
+- **The mail, files, artifact, code review and remote access screens are their units' own,** each a console
   bundle loaded from its unit's manifest, whose calls this app relays (「Screens a unit brings」). A bundle's
   share page, below its screen path at `share/`, is the one screen outside the login, and GitHub's deliveries the
   one call (「Access」).
@@ -86,7 +86,7 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
   edge. So the box fills the screen — up to the TODO panel on the right in a room screen — and what
   stands inside it stops at 768.
   - Which box carries the scroll differs per screen. On list screens (home, cache siren,
-    research, archive, search list) the panel body flows as is; on agent management the section box under the tab
+    research, artifact, search list) the panel body flows as is; on agent management the section box under the tab
     row flows; on room, gate and agent-log screens the container
     inside the body holds the width and the body flows; on the DB screen the body releases the width and
     the table box flows within itself horizontally and vertically. Either way the flowing box fills the
@@ -922,7 +922,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     unit's screens too, so an input menu on a bundle's screen is named the same way.
 - **A key is `<domain>.<role>.<key>`, in lower snake case.**
   - The domain is the screen or the feature the words belong to — `todo`, `research`, `agents`,
-    `archive`, `live`, `siren`, `usage`, `app` and their kin. A word two or more domains share stands once under `common`.
+    `documents`, `live`, `siren`, `usage`, `app` and their kin. A word two or more domains share stands once under `common`.
   - The role is one of `title`, `label`, `action`, `placeholder`, `aria`, `status`, `message`,
     `error`.
   - A value is read by the vue-i18n engine: a value is filled with `{name}`, a count with `{n}`, and a
@@ -2319,16 +2319,16 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 - **A job's question** — the question and its reason on a question card, and the question bar's question over
   every screen.
 - **Gate screen** — the gate's answer.
-- **Archive screen** — a document's findings.
+- **Artifact screen** — a document's findings.
 - **Document viewer** — the markdown documents the chat agent reads, their translation, and the turns of talk about a
   passage.
 - **Code review** — markdown files and review thread turns.
 
 - **Some places stand literal.** A machine-written value, or a place whose job is to show what was sent as it
   was — a tool call's arguments and a tool result, an agent log's start line, a work order's and a task's
-  failure reason, a verdict's one word, the DB screen's cells, the text of a page the archive saved, a test
+  failure reason, a verdict's one word, the DB screen's cells, the text of a page the artifact saved, a test
   sentence put into the gate screen, and a line cut to one line (a summary's head, a stage label).
-- **There are four readings.** Text from the archive treats one line break as a line break — a report or a
+- **There are four readings.** Text from the artifact treats one line break as a line break — a report or a
   conversation is text written a line at a time. HTML written in it is not parsed into tags but shown as
   literal characters — an angle bracket a model wrote or words someone sent do not become an element inside
   the console. Image syntax does not load the image but stands as a link to its address, so one line someone
@@ -2338,11 +2338,11 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
   image stand as their own characters. The question bar's line is read, not pressed — its one way to the
   question is the 열기 button at its end — so a link standing among the question's words would be a second
   press hidden inside a line that offers none. Written HTML shown as
-  characters is the same as archive text. A search's findings read like archive text but the two differ: the
+  characters is the same as artifact text. A search's findings read like artifact text but the two differ: the
   voyager's structural lines stand as headings and labels, and an image stands as an image, not a link. But
   that image does not call the outside address as is; only when it is an image recorded in that search record
   does it point at the copy the console server fetched. An image at an address not in the record stands as a
-  link, as in archive text. The rule that an image stands as a link elsewhere is unchanged. A document
+  link, as in artifact text. The rule that an image stands as a link elsewhere is unchanged. A document
   viewer's document is line-wrapped by hand, so continued lines merge into one paragraph, and written HTML
   stands as characters and images as links. A library document is what an editor transcribed from a room's
   conversation, so that one address someone wrote does not call the browser that opened the console out to an
@@ -2454,7 +2454,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 - **There is one renderer.** Every place uses the same renderer and the same formatting. The formatting's look
   is written by the console itself with its own tokens and monospace face, so it reads the same in light and
   dark. A search's findings stand at a reading scale of their
-  own (「Archive screen」), and other places' body follows that place's letter size and colour with
+  own (「Artifact screen」), and other places' body follows that place's letter size and colour with
   narrow gaps between paragraphs. A code block is scrolled sideways in a document, and so is a block in other
   places' body whose fence names a language other than plain text: code keeps its lines as written, as a
   message's code does on a phone. A block there with no language, or one naming plain text or markdown
@@ -2867,8 +2867,8 @@ archive and this week's tokens remain. That is all that can actually be known th
   against that run's one session. The reason the siren attached to that request also stands, translated into Korean on
   this screen — a session's first request, a model switch, compaction, cache lifetime passed, the prefix moved.
 - **Rolling to the end attaches more.** The list loads sixty at a time newest first, and reaching the end appends the
-  next page. With no more it ends 「끝」, and while loading a placeholder stands there — the same footing as the archive
-  screen. But the way it asks differs. The watch does not pile up the past but holds a ring of the
+  next page. With no more it ends 「끝」, and while loading a placeholder stands there — the same footing as the
+  artifact screen. But the way it asks differs. The watch does not pile up the past but holds a ring of the
   last few hundred and serves from its end, so there is no cursor to page back by. So one more page here is **asking for
   more**, and what comes back is always the whole list as of now. If as many came as asked, there is more behind, and if
   fewer than asked came, the ring ended there and there is no more to ask. The ring size is the ceiling, so no more than
@@ -6840,7 +6840,7 @@ Four bounds keep it from growing forever.
   `not-room-leader`, which the dialog says in the pack's sentence.
 - **It opens a dialog that reads what the removal would take before anything is written:**
   - what goes, as a name and value list (「Name and value lists」): the count of each kind of record,
-    the folders with their files, the brain's documents of the room and the archive copies that hold
+    the folders with their files, the brain's documents of the room and the artifact copies that hold
     it;
   - what stays: the items, jobs, job questions and searches filed from the room, and its usage;
   - the warnings: each supervisor the room names, the open items and questions filed there,
@@ -6852,8 +6852,8 @@ Four bounds keep it from growing forever.
 - **Otherwise the foot carries 취소 and 삭제,** and 삭제 is on only once the list is read. Pressed, it
   asks no further, and the dialog turns into what the removal took, with anything it could not remove: each by its
   path in the pack's sentence for the kind the receiver gives it (`RemovalLeft`), outside the data folder or not
-  removed, and one of a kind the pack holds no sentence for as something that could not be removed. An archive copy
-  that could not be read says so in the pack's words. No sentence of the receiver's stands in the dialog.
+  removed, and one of a kind the pack holds no sentence for as something that could not be removed. An artifact
+  copy that could not be read says so in the pack's words. No sentence of the receiver's stands in the dialog.
 - **The `room-removed` event closes the room everywhere:** the sidebar drops the room, and a room
   screen open on it, on this device or another, goes to the home screen with a notice that the room's
   registration was removed. A screen whose own removal dialog stands open goes once the dialog is

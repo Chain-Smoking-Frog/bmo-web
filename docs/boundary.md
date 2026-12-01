@@ -1080,7 +1080,7 @@ for it, and no file or table of that unit is read meanwhile.
   Nor does it name the worker it runs on: the console's order names none, and a task's work view stands on the
   item's own worker, the built-in worker where the item names none.
 - **A room removal's counts.** The receiver answers a removal's preview and what it took in its own shape; the
-  console's rows, settings and archive copies are no part of that answer, so they stand empty.
+  console's rows, settings and artifact copies are no part of that answer, so they stand empty.
 - **The store's kinds, skills and attachments.** The agency's catalogue, personal-apps, personal-skills and attachments
   routes are asked on the agency's address as every unit call is made, outside its published client, and their answers
   are read field by field (`docs/web.md`, 「App catalogue」, 「내 개인 앱」, 「내 스킬」 and 「내 에이전트」): a shared item's
