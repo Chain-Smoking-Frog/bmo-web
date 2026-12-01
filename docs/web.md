@@ -8236,9 +8236,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   the dialog's left under the title 설정, each section one line of an icon and its name; the open one
   is marked. The section's own name heads the right, with the dialog's close mark at its right end,
   and its content scrolls under it.
-  - The sections are 계정, 기기, 데스크톱, 내 개인 앱, 메신저 계정, 내 스킬, 테마, 대화방, 알림 and 보이스브리핑. A member is shown 계정,
-    기기, 내 개인 앱, 메신저 계정, 내 스킬, 테마 and 대화방; 데스크톱 stands for any reader, but only in the desktop
-    app's window (「데스크톱」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
+  - The sections are 계정, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 내 스킬, 테마, 대화방, 알림 and 보이스브리핑. A member is shown 계정,
+    기기, 내 개인 앱, 메신저 계정, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
+    app's window (「데스크탑」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
     nothing of its own, is not shown 기기, 내 개인 앱 or 내 스킬, what they set standing against that user.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
@@ -8376,7 +8376,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   the hub holds it now and whether agency's record names it as the account's node (`docs/accounts.md`, 「Invitations
   and a person's machine」): 연결 대기 중 while the hub holds it not, 연결 확인 중 while the hub holds it and agency's
   record does not name it yet, and 연결됨 once it does or where agency cannot be read; while it says 연결 확인 중 the
-  section reads the machine again every few seconds until it says something else; 연결 방식, 데스크톱 앱 or 설치형 프로그램 while the hub holds it and
+  section reads the machine again every few seconds until it says something else; 연결 방식, 데스크탑 앱 or 설치형 프로그램 while the hub holds it and
   `—` while it does not; and 연결한 날짜, the moment the account was connected to it, 기록 없음 where none was
   recorded. While it is read, the names stand and the values wait as bars.
 - **공동 소유** stands under the list while a machine is connected, a switch with the line that other accounts can
@@ -8386,7 +8386,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   where none is marked, marking the one chosen the default at once (`PUT /api/me/machine/nodes/<name>/default`).
   Agency judges each in the reader's name, and a machine the hub does not hold yet is the administrator's alone; a
   refusal is said under the rows in the error colour, naming who may.
-- **No machine says 연결된 기기 없음,** with one line that opening the desktop app connects one and 데스크톱 앱 leading to
+- **No machine says 연결된 기기 없음,** with one line that opening the desktop app connects one and 데스크탑 앱 leading to
   the download page (「The desktop app's download page」).
 - **기기 연결 해제 takes the reader's own machine away:** a settings row under the list while a machine is connected,
   its 연결 해제 a ghost button in the error colour (`DELETE /api/me/machine`, the reader's own machine alone;
@@ -8401,7 +8401,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   another person's machine away are the administrator's, on 플랫폼 (「System and organisation」).
 - A read that fails says so in the section with 새로고침.
 
-#### 데스크톱
+#### 데스크탑
 
 - **It stands only while the console runs in the desktop app's window,** told by the app's bridge answering
   (「The desktop app's window」); in a browser it is no section, and its key opens the first section instead.
@@ -8920,7 +8920,7 @@ settings on the research screen (「Research screen」).
     with it, or the person alone where they are not chosen; the unit under the pointer stands lit, and the drop
     opens the same dialog at its second step, that unit as where they go and each a 구성원, 뒤로 changing either.
   - The machine mark opens the person's machine in a dialog: the machine their account is bound to and whether it
-    is connected, and while it is, how — 데스크톱 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
+    is connected, and while it is, how — 데스크탑 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
     기기 이름, or to a fresh name where it is left empty, and as a machine several accounts own together where 여러
     계정이 공동 소유하는 기기 is turned on; a machine not yet connected shows its one-line installs, Linux or WSL and Windows,
     each with its copy mark, which copies and turns to a check as the join page's does (「The join page」), and is
@@ -9249,7 +9249,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   invitation was made with for the person to correct; the page does not take the account without it. 아이디 and
   비밀번호 follow, the login taken by the rule the sign-in reads it by (`docs/accounts.md`, 「Users and senders」) and refused
   with that rule's words where it falls outside it. A call that gives no name, as a script may, leaves the account the invitation's name.
-- **The account made, the page connects the person's machine, one of two ways, as two tabs:** 데스크톱 앱으로 시작
+- **The account made, the page connects the person's machine, one of two ways, as two tabs:** 데스크탑 앱으로 시작
   and jake 명령으로 시작 (`docs/accounts.md`, 「Invitations and a person's machine」). The desktop tab stands first and
   is chosen, where the desktop app's release read (「The desktop app's download page」) answers a release; where it
   answers none, or cannot be read, the jake tab is chosen, and the desktop tab still pairs an app already installed:
@@ -9258,7 +9258,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   list. Both lead to the one wait and the one end: the page asks every few seconds whether the machine has attached,
   설치했어요, 확인하기 asks at once, and attached, the account is ready and the page leads to the login, whichever
   tab connected it.
-  - **데스크톱 앱으로 시작** holds three steps. First the download: the release's installer for the reader's own
+  - **데스크탑 앱으로 시작** holds three steps. First the download: the release's installer for the reader's own
     platform, as the browser names it, as the primary button, and every other platform's first installer beside
     it as a quieter one, each named by its platform and format, so a person who opened the link on a phone can
     fetch the PC's installer too. Then opening the app: where it asks for 「BMO 서버 주소」, the console's own
@@ -9350,7 +9350,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 
 #### The desktop app's download page
 
-- **`/desktop` is where a signed-in person downloads the desktop app,** reached from 데스크톱 앱 in the user menu
+- **`/desktop` is where a signed-in person downloads the desktop app,** reached from 데스크탑 앱 in the user menu
   (「Sidebar」) and from the pairing page opened with no code. It opens to every signed-in person whatever sections
   they hold, on the shell as a screen with no place of its own in the sidebar, so its own row under the title bar
   holds the way back.
@@ -10503,7 +10503,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **The console knows it runs in the desktop app by the app's bridge alone** (jake's `docs/desktop.md`, 「The
   window and what the console may call」): once, as a page is first drawn in the browser, it asks the bridge for
   the app's settings, and a page the bridge answers stands in the app's window. A browser has no bridge, so nothing
-  of the app is drawn there: no 데스크톱 section, no controls, no room kept for them. Nothing is read from the user
+  of the app is drawn there: no 데스크탑 section, no controls, no room kept for them. Nothing is read from the user
   agent, and a server render draws nothing of the app.
 - **The bridge is the app's commands the app grants the console's address,** and the console calls nothing else:
   `settings`, which reads the app's settings, the server's address among them, and who draws the window's
@@ -10529,7 +10529,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
     console lays a thin bar over the page's top edge: the window's title at its left, read from the window as it
     changes, which is where the app's pairing code stands, the controls at its right where the console draws them,
     and the room left at its left where the system's stand, the whole bar the drag region.
-- `client/tests/browser/desktop-window.test.ts` stands the bridge in for the app and holds the 데스크톱 section,
+- `client/tests/browser/desktop-window.test.ts` stands the bridge in for the app and holds the 데스크탑 section,
   its switches, its server and its update channel, the user menu's entry, the drag region, the controls and the room kept for
   them to whether it answers, at a desk's width and a phone's.
 

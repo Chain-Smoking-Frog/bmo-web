@@ -114,7 +114,7 @@
   profile stands with where a company or the person set one (`{name}의 Dear`); its private room → the person's name
   alone, `{name}`. The person's name stands there, the login only where none stands; never the login with 감독관 beside
   a name, nor 비서, 개인 감독관 or 전용 감독관. The person themselves calls it 내 감독관, and its group on 플랫폼's 에이전트 at 나 is
-  내 감독관. An agent is never called BMO, which is the product's name alone: BMO 서버, BMO 데스크톱 앱.
+  내 감독관. An agent is never called BMO, which is the product's name alone: BMO 서버, BMO 데스크탑 앱.
 - the names that call a supervisor in a room → 부르는 이름: 부르는 이름, 부르는 이름 없음, 추가할 이름. Never 호출 이름, 웨이크
   워드, 별칭; 호출 stays the mention's never-word.
 - a company's default for its people's supervisors → 기본 감독관, the platform's → 전역 기본 감독관; who may set their own
@@ -442,7 +442,7 @@
   already has an agent → 이 PC를 다른 계정과 공동 소유하기, 공동 소유 요청, 기기 공동 소유 요청; deciding it → 승인, 거절. A machine the hub holds that agency has not yet
   taken as the account's node → 연결 확인 중. An account designated onto a further machine beside its own → 추가 연결:
   추가 연결된 기기, 추가 연결, 추가 연결 해제. The machine an approval connects → 연결할 기기;
-  when the account was connected to it → 연결한 날짜; how its program is connected → 연결 방식, 데스크톱 앱 or
+  when the account was connected to it → 연결한 날짜; how its program is connected → 연결 방식, 데스크탑 앱 or
   설치형 프로그램 for one installed by its command; the machines in a person's own settings → 설정의 기기. Never 에이전트
   for the installed program, which stays a role's seat, nor 페어링 날짜 or 설치 방식.
 - a node, one machine of the node service's list → 노드: 노드, 노드 삭제, 노드 없음, 찾은 노드 없음. Whether it is the platform's or a
@@ -456,18 +456,18 @@
   reader's own 기본 노드 marked `{node} (기본값)` as every default value is; a reader who reaches none → 연결할 노드가 없어요. Never 접속 기기 or 연결 PC.
 - the nodes an organisation unit holds, for its people to be designated onto → 조직 노드: 조직 노드, 조직 노드 없음, 노드
   추가, `{name} 노드 제거`. Never 부서 노드, 팀 노드, 조직 기기.
-- the console's desktop app → 데스크톱 앱; its pairing with an account → 앱 연결: 앱 연결, 연결 코드, 승인, 거부,
+- the console's desktop app → 데스크탑 앱; its pairing with an account → 앱 연결: 앱 연결, 연결 코드, 승인, 거부,
   승인했습니다, 거부했습니다, 연결하는 중, 연결됨. The app's own window → 앱 창, and the line at its top that shows the
   code → 제목 표시줄, as Windows names it. Never 데스크탑, 페어링, 허용 or 거절, nor 타이틀 바 or 창 제목.
-- the app's download page → 데스크톱 앱: a version published → 버전, when it was → 공개일, none yet → 공개된 버전 없음;
+- the app's download page → 데스크탑 앱: a version published → 버전, when it was → 공개일, none yet → 공개된 버전 없음;
   an installer → 설치 파일, or its format's own name, AppImage, deb 패키지; a file's size → 크기, written `{size}
   ({bytes}바이트)`; its digest → SHA-256; the steps of using it → 사용 방법. A warning Windows shows is named by the
   words Windows itself shows: Windows의 PC 보호, 추가 정보, 실행. Never 인스톨러, 셋업 파일, 릴리스, 배포일 or 해시값.
-- the join page's two ways to connect the machine → 데스크톱 앱으로 시작 and jake 명령으로 시작, as tabs; their steps →
+- the join page's two ways to connect the machine → 데스크탑 앱으로 시작 and jake 명령으로 시작, as tabs; their steps →
   앱 다운로드, 앱 열기, 연결 코드 입력, with 연결 as the code's button; an installer offered by its platform →
   `{platform} {format}`, as `Windows 설치 파일`. The installed program on the desktop app's own page → 설치된 jake, and
   moving to the app's own agent → 내장 에이전트로 전환. Never 설치 프로그램으로 시작, 커맨드, 페어링 or 바꾸기.
-- the app's own settings, in the console's settings → 데스크톱, the section's name, as the owner named it: its switches
+- the app's own settings, in the console's settings → 데스크탑, the section's name, as the owner named it: its switches
   are 잠금 중 원격 제어 유지, 창을 닫으면 트레이로 이동, 로그인할 때 시작, 트레이에서 시작 and 절전 모드 방지, the app's
   tray → 트레이 and its file → 설정 파일. Never 데탑, 시스템 트레이, 알림 영역 or 슬립.
 - the deployment the desktop app connects to → BMO 서버, its console's address → BMO 서버 주소; changing it →

@@ -1915,7 +1915,7 @@ settings:
     bmo: 감독관
     providers: 공급자
     machine: 기기
-    desktop: 데스크톱
+    desktop: 데스크탑
     secrets: 비밀 보관함
     personal_apps: 내 개인 앱
     skills: 내 스킬
@@ -2448,7 +2448,7 @@ join:
     full_name: 이름
     linux: Linux·WSL
     windows: Windows
-    tab_desktop: "데스크톱 앱으로 시작"
+    tab_desktop: "데스크탑 앱으로 시작"
     tab_jake: "jake 명령으로 시작"
     installer: "{platform} {format}"
     step_download: "앱 다운로드"
@@ -2471,23 +2471,23 @@ join:
     used: 이미 사용된 초대입니다.
     created: "계정을 만들었습니다.\n이 계정을 쓸 PC를 연결하면 계정이 활성화됩니다."
     install: "이 계정을 쓸 PC에서 아래 명령 중 하나를 실행해 jake를 설치합니다."
-    desktop_download: "이 계정을 쓸 PC에 BMO 데스크톱 앱을 설치합니다."
+    desktop_download: "이 계정을 쓸 PC에 BMO 데스크탑 앱을 설치합니다."
     desktop_open: "설치한 앱을 엽니다. 앱이 BMO 서버 주소를 물으면 아래 주소를 입력합니다."
     desktop_code: "앱 창 맨 위 제목 표시줄에 보이는 연결 코드를 입력하고 연결을 누릅니다."
-    desktop_unavailable: "데스크톱 앱 설치 파일은 아직 받을 수 없습니다.\n이 PC에 앱이 이미 설치되어 있으면 아래 단계로 연결합니다."
+    desktop_unavailable: "데스크탑 앱 설치 파일은 아직 받을 수 없습니다.\n이 PC에 앱이 이미 설치되어 있으면 아래 단계로 연결합니다."
     desktop_connecting: "앱 연결을 승인했습니다. 앱이 연결하는 중입니다…"
-    one_agent: "jake를 설치한 PC에서 데스크톱 앱을 열면 앱은 설치된 jake를 그대로 쓰며, 둘이 함께 켜지지 않습니다."
+    one_agent: "jake를 설치한 PC에서 데스크탑 앱을 열면 앱은 설치된 jake를 그대로 쓰며, 둘이 함께 켜지지 않습니다."
     signed_in_as: "지금 {name} 계정으로 로그인되어 있습니다.\n새 계정으로 로그인하면 이 계정은 로그아웃됩니다."
     waiting: 기기 연결을 기다리는 중입니다…
     active: "기기가 연결되어 계정이 활성화되었습니다.\n이제 로그인할 수 있습니다."
     agent_login: "기기가 연결되어 계정이 활성화되었습니다.\n이 조직에서는 내 로그인이나 키로만 에이전트가 일합니다.\n로그인하면 시작 안내에서 먼저 연결합니다."
     one_jake: "한 PC에는 jake를 하나만 연결할 수 있습니다. 이 PC에 이미 jake가 있으면 설치는 아무것도 바꾸지 않고 멈추며, 그 jake의 이름을 알려 줍니다. 그때는 아래 「이 PC를 다른 계정과 공동 소유하기」에 그 이름을 입력합니다."
-    share_line: "이 PC에 이미 다른 계정의 jake나 데스크톱 앱이 연결되어 있으면, 이 계정도 그 PC를 공동 소유할 수 있습니다."
+    share_line: "이 PC에 이미 다른 계정의 jake나 데스크탑 앱이 연결되어 있으면, 이 계정도 그 PC를 공동 소유할 수 있습니다."
     share_help: "설치가 멈추며 알려 준 jake 이름을 입력합니다.\n이 브라우저가 그 PC의 계정으로 로그인되어 있으면 바로 연결되고, 아니면 그 PC에 연결된 계정이 승인한 뒤 연결됩니다."
     share_asked: "{machine} 공동 소유를 요청했습니다.\n그 PC에 연결된 계정이 승인하면 이 계정도 그 PC의 공동 소유자가 됩니다."
     share_bound: "{machine}에 연결했습니다."
     share_refused: "{machine} 공동 소유 요청이 거절되었습니다.\n다른 이름으로 다시 요청하거나 초대한 사람에게 문의해야 합니다."
-    open_app: "이 PC에 BMO 데스크톱 앱이 설치되어 있으면 앱이 열리고, 서버 주소와 연결 코드는 앱이 알아서 처리합니다."
+    open_app: "이 PC에 BMO 데스크탑 앱이 설치되어 있으면 앱이 열리고, 서버 주소와 연결 코드는 앱이 알아서 처리합니다."
     app_not_opened: "앱이 열리지 않았습니다. 아직 설치하지 않았다면 아래에서 내려받아 설치합니다."
   error:
     full_name_empty: 이름을 입력해 주세요.
@@ -2553,7 +2553,7 @@ guide:
     no_roads: 고를 수 있는 공급자가 없습니다.
     no_room: 내 감독관의 대화방이 아직 없습니다.
     first_words: 안녕! 넌 나를 위해 뭘 할 수 있어?
-    desktop_unavailable: "데스크톱 앱 설치 파일은 아직 받을 수 없습니다.\n이 PC에 앱이 이미 설치되어 있으면 아래 단계로 연결하고, 아니면 나중에 설정의 기기에서 연결할 수 있습니다."
+    desktop_unavailable: "데스크탑 앱 설치 파일은 아직 받을 수 없습니다.\n이 PC에 앱이 이미 설치되어 있으면 아래 단계로 연결하고, 아니면 나중에 설정의 기기에서 연결할 수 있습니다."
     step_welcome: 감독관이 나를 위해 일하도록 필요한 것을 차례로 설정합니다.
     step_supply_optional: "조직이 에이전트 공급을 맡고 있습니다.\n내 Claude 로그인이나 키를 함께 둘 수 있습니다."
     step_supply_required: "이 조직에서는 내 로그인이나 키로만 에이전트가 일합니다.\n먼저 하나를 연결해야 합니다."
@@ -2833,7 +2833,7 @@ org_mail:
     failed: 메일 서버를 설정하지 못했습니다.
 pairing:
   title:
-    page: 데스크톱 앱 연결
+    page: 데스크탑 앱 연결
     confirm: 이 앱을 내 계정에 연결할까요?
   label:
     code: 연결 코드
@@ -2842,18 +2842,18 @@ pairing:
     machines_link: 설정의 기기
   action:
     approve: 승인
-    download: 데스크톱 앱 다운로드
+    download: 데스크탑 앱 다운로드
     refuse: 거부
   message:
-    lead_app: 이 PC의 BMO 데스크톱 앱을 내 계정에 연결합니다.
-    lead_link: BMO 데스크톱 앱을 내 계정에 연결합니다.
+    lead_app: 이 PC의 BMO 데스크탑 앱을 내 계정에 연결합니다.
+    lead_link: BMO 데스크탑 앱을 내 계정에 연결합니다.
     compare_app: "이 창 맨 위 제목 표시줄에도 연결 코드가 표시됩니다.\n두 코드가 같을 때만 승인해야 합니다."
-    compare_link: "데스크톱 앱 창 맨 위 제목 표시줄의 연결 코드와 같을 때만 승인해야 합니다.\n다른 사람에게 받은 링크라면 승인하면 안 됩니다."
+    compare_link: "데스크탑 앱 창 맨 위 제목 표시줄의 연결 코드와 같을 때만 승인해야 합니다.\n다른 사람에게 받은 링크라면 승인하면 안 됩니다."
     machine_effect: 승인하면 내 계정의 작업이 앱이 설치된 PC에서 실행될 수 있습니다.
     effect: "이 연결 코드를 보여 주는 앱이 {machine} 기기로 연결됩니다.\n앱 창 제목 표시줄의 코드와 같을 때만 승인해야 합니다."
     effect_new: "이 연결 코드를 보여 주는 앱이 새로 만든 내 기기로 연결됩니다.\n앱 창 제목 표시줄의 코드와 같을 때만 승인해야 합니다."
     machines: "연결된 기기는 {link}에서 볼 수 있습니다."
-    sign_in: 데스크톱 앱을 연결하려면 로그인해야 합니다.
+    sign_in: 데스크탑 앱을 연결하려면 로그인해야 합니다.
     sign_in_invited: "초대 링크로 가입하는 중이라면 이 창 제목 표시줄의 연결 코드를 초대 페이지에 입력합니다."
     connecting: 앱이 연결하는 중입니다…
     connected: 앱이 연결되었습니다.
@@ -2876,7 +2876,7 @@ machines:
     name: 기기 이름
     state: 상태
     kind: 연결 방식
-    desktop: 데스크톱 앱
+    desktop: 데스크탑 앱
     installed: 설치형 프로그램
     co_owned: "공동 소유 기기"
     co_owned_switch: "공동 소유"
@@ -2887,13 +2887,13 @@ machines:
   title:
     unbind: "{name} 기기 연결을 해제할까요?"
   action:
-    desktop: 데스크톱 앱
+    desktop: 데스크탑 앱
     unbind: 기기 연결 해제
     unbind_confirm: 연결 해제
   message:
-    none: 데스크톱 앱을 열면 이 계정에 기기를 연결할 수 있습니다.
+    none: 데스크탑 앱을 열면 이 계정에 기기를 연결할 수 있습니다.
     unbind: 이 계정의 감독관과 에이전트는 더 이상 이 기기에서 실행되지 않습니다.
-    unbind_desktop: 데스크톱 앱의 연결도 끊기므로, 다시 쓰려면 앱을 다시 연결해야 합니다.
+    unbind_desktop: 데스크탑 앱의 연결도 끊기므로, 다시 쓰려면 앱을 다시 연결해야 합니다.
     unbind_installed: 이 기기의 설치형 프로그램은 제거되므로, 다시 쓰려면 다시 설치해야 합니다.
   status:
     loading: 기기 불러오는 중…
@@ -2908,7 +2908,7 @@ machines:
     unbind_failed: 기기 연결을 해제하지 못했습니다.
 desktop:
   title:
-    page: 데스크톱 앱
+    page: 데스크탑 앱
     server: 서버 변경
   label:
     preview: "베타"
@@ -2948,7 +2948,7 @@ desktop:
     server_change: 서버를 변경하면 앱을 다시 시작하고 새 서버에서 앱 연결을 다시 합니다.
     server_restarting: 앱을 다시 시작합니다.
     step_install: 설치 파일을 다운로드해 설치합니다.
-    step_open: 데스크톱 앱을 열면 앱 창 제목 표시줄에 연결 코드가 표시되고 앱 연결 페이지가 열립니다.
+    step_open: 데스크탑 앱을 열면 앱 창 제목 표시줄에 연결 코드가 표시되고 앱 연결 페이지가 열립니다.
     step_approve: 앱 연결 페이지의 연결 코드가 앱 창 제목 표시줄의 코드와 같은지 확인하고 승인합니다.
     keep_control_while_locked: 끄면 PC가 잠겨 있는 동안 에이전트 연결을 끊습니다.
     close_to_tray: 끄면 창을 닫을 때 앱을 종료합니다.
@@ -2957,12 +2957,12 @@ desktop:
     update_channel: 프리뷰는 안정판보다 먼저 공개하는 버전을, 나이틀리는 매일 만드는 빌드까지 받아 제대로 동작하지 않을 수 있습니다.
     unsigned: "코드 서명이 없는 설치 파일이라 Windows가 처음 실행할 때 경고할 수 있습니다.\nWindows의 PC 보호 창이 나오면 추가 정보를 누르고 실행을 누르면 설치됩니다."
   status:
-    loading: 데스크톱 앱 정보 불러오는 중…
+    loading: 데스크탑 앱 정보 불러오는 중…
     none: 공개된 버전 없음
-    settings_loading: 데스크톱 앱 설정 불러오는 중…
+    settings_loading: 데스크탑 앱 설정 불러오는 중…
   error:
-    unreadable: 데스크톱 앱 정보를 불러오지 못했습니다.
-    settings_failed: 데스크톱 앱 설정을 불러오지 못했습니다.
+    unreadable: 데스크탑 앱 정보를 불러오지 못했습니다.
+    settings_failed: 데스크탑 앱 설정을 불러오지 못했습니다.
     settings_unreadable: 설정 파일을 읽을 수 없어 변경할 수 없습니다.
     change_failed: 변경하지 못했습니다.
 secrets:
