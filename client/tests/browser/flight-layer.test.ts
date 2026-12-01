@@ -73,15 +73,18 @@ async function topmost(selector: string): Promise<"flight" | "itself" | "other">
   }, selector);
 }
 
+// Each test drives a live Chromium over CDP, so it is given the minute a browser body needs rather than
+// the default five seconds, which a machine busy with other work cannot always grant a single frame read.
 describe.skipIf(!ready)("a message's flight in Chromium", () => {
   test("is drawn over the conversation's rows", async () => {
     expect(await topmost('[data-row="one"]')).toBe("flight");
-  });
+  }, 60000);
 
   test.each(["top bar", "input bar", "way down", "day mark", "notice", "tooltip", "menu", "popover", "dialog", "drawer", "sidebar"])(
     "passes under the %s",
     async (kind) => {
       expect(await topmost(`[data-overlay="${kind}"]`)).toBe("itself");
-    }
+    },
+    60000
   );
 });

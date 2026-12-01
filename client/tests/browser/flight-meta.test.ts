@@ -110,6 +110,8 @@ async function fly(): Promise<Flown> {
   });
 }
 
+// Each test drives a live Chromium over CDP, so it is given the minute a browser body needs rather than
+// the default five seconds, which a machine busy with other work cannot always grant a single frame read.
 describe.skipIf(!ready)("a sent message's flight in Chromium", () => {
   test("carries the meta line where it stands on arrival, on the ground, on every frame, and lays nothing out as it moves", async () => {
     const before = await layouts();
@@ -128,9 +130,9 @@ describe.skipIf(!ready)("a sent message's flight in Chromium", () => {
     // The flight is laid out as it is put down and as it is taken away, and moved by transform alone in
     // between, however many frames it runs.
     expect(laidOut).toBeLessThanOrEqual(3);
-  });
+  }, 60000);
 
   test("is put in the place the layer keeps for it, beside no row", async () => {
     expect((await fly()).host).toBe(true);
-  });
+  }, 60000);
 });
