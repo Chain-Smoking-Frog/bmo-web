@@ -1004,7 +1004,13 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
   let person = tree.person;
   let path = format!("/users/{}/messengers", person.0);
 
+  // The receiver lists its own record road beside the chat services; nobody holds a messenger account on it.
   *tree._scratch.rooms.chat_services.lock().unwrap() = vec![
+    bmo_web_server::receiver::ChatService {
+      key: bmo_web_server::messengers::RECORD_ROAD.to_owned(),
+      registration: None,
+      node_probe: None,
+    },
     bmo_web_server::receiver::ChatService {
       key: "telegram".to_owned(),
       registration: Some(bmo_web_client::MessengerRegistration {

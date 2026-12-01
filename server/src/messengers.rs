@@ -82,7 +82,7 @@ async fn declare<C: ConnectionTrait>(
   db: &C,
   receiver: &dyn Receiver,
 ) -> Result<Vec<crate::receiver::ChatService>, Refusal> {
-  let services = receiver.chat_services().await?;
+  let services = chat_services(receiver).await?;
   let keys: Vec<String> = services.iter().map(|one| one.key.clone()).collect();
 
   crate::chain::declare(db, &services_kind(keys)).await?;
@@ -94,12 +94,29 @@ async fn declare<C: ConnectionTrait>(
   Ok(services)
 }
 
+/// The key the receiver names the road it keeps itself by: the record every room stands on, which is no chat service
+/// and on which nobody holds a messenger account.
+pub const RECORD_ROAD: &str = "record";
+
+/// The chat services the receiver lists, its own record road left out (docs/accounts.md, 「A person's messenger
+/// accounts」).
+async fn chat_services(receiver: &dyn Receiver) -> Result<Vec<crate::receiver::ChatService>, Refusal> {
+  Ok(
+    receiver
+      .chat_services()
+      .await?
+      .into_iter()
+      .filter(|one| one.key != RECORD_ROAD)
+      .collect(),
+  )
+}
+
 /// The kinds of the chat services the receiver lists, declared as the service stands, so a unit's head may narrow
 /// them before anyone reads their messenger accounts; a receiver that cannot be asked then leaves them to the first
 /// read, and the journal says so.
 pub async fn declare_at_start<C: ConnectionTrait>(db: &C, receiver: &dyn Receiver) {
   // A receiver that lists no chat service gives the setting nothing to choose among, so nothing is declared.
-  match receiver.chat_services().await {
+  match chat_services(receiver).await {
     Ok(services) if services.is_empty() => {}
     Ok(_) => {
       if let Err(why) = declare(db, receiver).await {
