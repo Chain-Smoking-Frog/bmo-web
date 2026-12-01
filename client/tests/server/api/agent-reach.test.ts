@@ -8,8 +8,10 @@ import type { RouteEvent } from "../../support/nitro";
 
 // Whose agents a person reads (docs/web.md, 「Access」): an agent's log, its turns, its job lines and its own settings
 // quote what was said in its rooms, a person's private room among them, so a reader other than the administrator reads
-// the agents their own account owns alone — their own BMO and a role agent standing as theirs — and every other agent
-// answers them as if it did not stand, nothing of it asked. The administrator reads every agent's.
+// the agents their own account is filed as the owner of alone — their own BMO and a role agent standing as theirs —
+// and every other agent answers them as if it did not stand, nothing of it asked. The administrator reads every agent
+// that has an owner, and a supervisor the agency files under neither an account nor a unit answers even them as
+// absent, since it is nobody's (docs/accounts.md, 「Whose BMO a supervisor is」).
 // Whose agent it is, and what a supervisor's page reads, is asked of the agency as the member signed in
 // (docs/boundary.md, 「Calls the console makes」).
 
@@ -28,9 +30,17 @@ const agency = standIn("AGENCY", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
   if (path === "/supervisors") {
-    // The member's own BMO stands under no owner, as one given before the receiver passed the account on does, and
-    // another under a name that only looks like a person's.
-    return answer({ items: [{ name: `u${MEMBER}`, ownerAccount: null }, { name: "u5", ownerAccount: 5 }, { name: "agent-a", ownerAccount: null }, { name: `u0${MEMBER}`, ownerAccount: null }], more: false });
+    // The member's own BMO as the agency files it, another account's, one filed under an organisation unit, and one
+    // the agency files under neither owner — which only looks like a person's BMO by its name.
+    return answer({
+      items: [
+        { name: `u${MEMBER}`, ownerAccount: MEMBER },
+        { name: "u5", ownerAccount: 5 },
+        { name: "agent-a", ownerAccount: null, ownerUnit: 3 },
+        { name: `u0${MEMBER}`, ownerAccount: null, ownerUnit: null }
+      ],
+      more: false
+    });
   }
   if (path === "/roles") return answer({ roles: [{ name: "worker", agents: [{ name: `worker-u${MEMBER}`, ownerAccount: String(MEMBER) }, { name: "worker-u5", ownerAccount: "5" }] }], bundles: [], lines: [] });
   // A run named `run-of-u5` is the other account's BMO's.
@@ -82,7 +92,7 @@ describe("an agent's reads, for a member", () => {
     });
   }
 
-  test("open their own BMO's log, an ownerless `u<user>` of theirs among them, and their own role agent's", async () => {
+  test("open their own BMO's log and their own role agent's", async () => {
     asMember();
 
     const log = READS[0]!.handler;
@@ -124,27 +134,41 @@ describe("an agent's page, asked of the agency", () => {
 });
 
 describe("an agent's reads, for the administrator", () => {
-  test("open every agent's log, and a run by its name", async () => {
+  test("open every agent the agency files under an account or a unit, and a run by its name", async () => {
     session = { user: { name: "boss" } };
     agency.asked.length = 0;
 
-    expect((await asked(READS[0]!.handler, { params: { name: "u5" } })).status).toBe(200);
+    for (const agent of ["u5", "agent-a"]) {
+      expect((await asked(READS[0]!.handler, { params: { name: agent } })).status).toBe(200);
+    }
+
     expect((await asked(READS[0]!.handler, { params: { name: "u5" }, query: { run: "run-of-u5" } })).answer).not.toMatchObject({ unavailable: true });
   });
-});
 
-describe("a supervisor standing under no owner", () => {
-  test("is the BMO of the account its name `u<user>` names, and of nobody where the name is anything else", async () => {
-    const { supervisorOwner } = await import("../../../apps/web/server/utils/axes");
+  test("answer a supervisor filed under neither an account nor a unit as absent, asking nothing of it", async () => {
+    session = { user: { name: "boss" } };
+    agency.asked.length = 0;
 
-    expect(supervisorOwner({ name: "u7", ownerAccount: null })).toBe(7);
-    expect(supervisorOwner({ name: "u7", ownerAccount: 9 })).toBe(9);
-
-    for (const name of ["u07", "u7x", "u0", "u", "agent-a", "xu7"]) expect(supervisorOwner({ name, ownerAccount: null })).toBeNull();
+    expect((await asked(READS[0]!.handler, { params: { name: `u0${MEMBER}` } })).status).toBe(404);
+    expect(reads()).toEqual([]);
   });
 });
 
-describe("an ownerless BMO's reads, for another account", () => {
+describe("whose a supervisor is, read off the agency's filing", () => {
+  test("is its account's, else the unit it is filed under's, else nobody's, its name deciding nothing", async () => {
+    const { supervisorOwner } = await import("../../../apps/web/server/utils/agent-ownership");
+
+    expect(supervisorOwner({ name: "agent-a", ownerAccount: 9 })).toEqual({ of: "account", id: 9 });
+    expect(supervisorOwner({ name: "agent-a", ownerAccount: "9" })).toEqual({ of: "account", id: 9 });
+    expect(supervisorOwner({ name: "agent-a", ownerAccount: null, ownerUnit: 3 })).toEqual({ of: "unit", id: 3 });
+
+    for (const row of [{ name: "u7", ownerAccount: null }, { name: "u07" }, { name: "agent-a", ownerUnit: null }]) {
+      expect(supervisorOwner(row)).toBeNull();
+    }
+  });
+});
+
+describe("an account's own BMO's reads, for another account", () => {
   test("answer as absent", async () => {
     session = { user: { name: "member-8", id: 8 }, sid: "bmo.sid=member-8", administrator: false };
     agency.asked.length = 0;

@@ -54,13 +54,15 @@ delete of an account or a unit.
 
 ## Who may act
 
-- **Only the owner's supervisors reach the verbs on the agent road.** The tool's entries ask the capability
-  `accounts.manage`, one of the capabilities that operate the platform, which agency writes into the record of a
-  supervisor of no account or of the administrator's account alone (agency's `docs/person-nodes.md`, 「Who reaches
-  a node」). The tool refuses a record that does not hold it, saying that a person changes their own account and
+- **Only the platform's own supervisors reach the verbs on the agent road.** The tool's entries ask the capability
+  `accounts.manage`, one of the capabilities that operate the platform, which agency writes into the record of the
+  administrator's own supervisors alone (agency's `docs/person-nodes.md`, 「Who reaches a node」; its
+  `docs/agent-ownership.md`, 「What the supervisor's row carries」). The tool refuses a record that does not hold it,
+  saying that a person changes their own account and
   their units in the console's organisation and account screens, and that the owner's supervisor may be asked.
 - **Every step acts as the administrator's account,** the move's administrator (`docs/accounts.md`, 「The platform
-  administrators」), named in `Owner-Key`, as an agent of no account acts as that account toward every unit. The
+  administrators」), named in `Owner-Key`, as the platform's own supervisors act toward every unit (the agency's
+  `docs/agent-ownership.md`, 「What the supervisor's row carries」). The
   account service judges that user as it judges the console's login, by what sumida stands them now
   (「The platform administrators」). The call claims `Owner-Role: administrator` only while `GET /users/{user}`
   answers that user a platform administrator, so a user whose standing was taken away claims none.

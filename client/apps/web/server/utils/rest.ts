@@ -1,4 +1,4 @@
-import { filedUnder, listedRole, listedSupervisors } from "./agent-ownership";
+import { filedAccount, listedRole, listedSupervisors } from "./agent-ownership";
 
 import type { H3Event } from "h3";
 import type { NoticeSwitchesView, RestEndView, RestView } from "#shared/rest";
@@ -39,7 +39,7 @@ async function closedSupervisors(event: H3Event, reader: number | null): Promise
 async function closedAgents(event: H3Event, reader: number | null): Promise<string[]> {
   const answer = await agencyCall(agency(event).GET("/roles"));
 
-  return answer.roles.flatMap((role) => listedRole(role, reader).agents.filter((agent) => agent.provider === RESTING_PROVIDER && filedUnder(agent) === null).map((agent) => agent.name));
+  return answer.roles.flatMap((role) => listedRole(role, reader).agents.filter((agent) => agent.provider === RESTING_PROVIDER && filedAccount(agent) === null).map((agent) => agent.name));
 }
 
 async function restViewOf(event: H3Event, read: WireRest): Promise<RestView> {

@@ -491,12 +491,18 @@ console page. No answer says which framework drew it. Strict transport is the re
     administrator's rooms, read and listed alike, are his own and the deployment's; a member's are their own.
   - **An agent is the reader's own** where the account it is filed under is theirs: a supervisor by
     `docs/accounts.md`, 「Whose BMO a supervisor is」, a role agent and a repository by the `ownerAccount` the
-    agency answers for it. **An agent is the deployment's** where it is filed under no account. Every list and
-    every choice of agents the console draws holds the reader's own and the deployment's alone, for every reader
-    alike: the sidebar's 감독관, 역할 and 저장소 branches and the rooms and runs under them, agent management's
-    에이전트 and 저장소 tabs and a role's agents, the home screen's lines, the search palette, the choices of
-    기본 응답 감독관 and 리서치 감독관, and an item's 에이전트 on the TODO panel. A session list follows its agent: a
-    supervisor's room sessions and a role's sessions stand only where the agent does.
+    agency answers for it. **A role agent or a repository is the deployment's** where it is filed under no account.
+    **A supervisor is filed under an account or under an organisation unit,** and never under neither: a reader's
+    lists hold the supervisors filed under their own account, and a unit's supervisors stand only in the unit-scoped
+    reads of the system and organisation screen, which the agency narrows to the readers who reach that unit
+    (「System and organisation」, the agent tabs). A supervisor the agency files under neither is nobody's: it stands
+    in no list, and every route naming it answers as if it did not stand, a platform administrator's among them.
+    Every list and every choice of agents the console draws holds the reader's own and, of a role agent and a
+    repository, the deployment's alone, for every reader alike: the sidebar's 감독관, 역할 and 저장소 branches and
+    the rooms and runs under them, agent management's 에이전트 and 저장소 tabs and a role's agents, the home screen's
+    lines, the search palette, the choices of 기본 응답 감독관 and 리서치 감독관, and an item's 에이전트 on the TODO
+    panel. A session list follows its agent: a supervisor's room sessions and a role's sessions stand only where the
+    agent does.
   - **Whose a room or an agent is is judged on the console's server,** where every list is read, so a tab is never
     handed another account's rows to hide. The rooms under a supervisor are those of the reader's room list.
   - **Another account's conversation moves nothing on his screens.** His stream carries the rooms he reads alone
@@ -592,7 +598,8 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **Agent management's five parts are sections of their own.** A reader sees only the tabs they may read, and
   every route a tab reads or changes is held to that tab's part; a provider's models and an agent's tool marks open
   on any part read. The agent list and each agent's face are every signed-in login's, narrowed to their own agents
-  and the deployment's, so every screen names and draws an agent whatever parts its reader holds. The provider switches and the fallback are the settings
+  and, of a role agent and a repository, the deployment's, so every screen names and draws an agent whatever parts
+  its reader holds. The provider switches and the fallback are the settings
   dialog's, which only the administrator opens. An agent's own page opens on a read of the supervisors, the
   roles or the repositories, and its stop, its settings and the box that launches work stand only where that
   part writes.
@@ -600,7 +607,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   administrator's.** They quote what was said in the agent's rooms, a person's private room with their own BMO
   among them, so a reader other than the administrator reads them of the agents their own account owns alone —
   their own BMO and a role agent standing as theirs, as the agency names each agent's owner account — whatever
-  sections they hold, and a run named by its id is read only where it is that agent's.
+  sections they hold, and a run named by its id is read only where it is that agent's. A supervisor the agency files
+  under neither an account nor a unit is read by nobody, the administrator among them: it is no one's to answer for,
+  and it answers as if it did not stand (`docs/accounts.md`, 「Whose BMO a supervisor is」).
   - Whatever of a job is read by its number — its log, its line, its work order and its spend — is held to one
     judge: the reader must see the job at all, which the agency answers for the reader alone, and then may read the
     agent its lines stand under. A job is never reached through the checkout its run ledger names, which is no
@@ -612,8 +621,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   runs for another account is not.
 - **A supervisor is changed and removed by its owner and the administrator alone.** A member whose supervisors
   section writes changes the fields, the settings and the draft of their own account's BMO, and removes it, by the
-  same judge of whose BMO a supervisor is (`docs/accounts.md`, 「Whose BMO a supervisor is」); every other supervisor
-  answers them as if it did not stand.
+  same judge of whose a supervisor is (`docs/accounts.md`, 「Whose BMO a supervisor is」); every other supervisor
+  answers them as if it did not stand, and one filed under neither account nor unit answers everyone so, the
+  administrator included.
 - **A member adds their own BMO alone.** A supervisor added by anyone but the administrator stands under the
   adder's own name, `u<user>`, filed under their own account; a supervisor under any other name — another
   account's BMO, a retired one's, whose name is guessable — is the administrator's act, and the add carries the
@@ -1618,9 +1628,10 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 - **An agent's private room stands as its agent.** A room the receiver names someone's private room (its
   `privateOf`), and the owner's private chat, is named and drawn by the agent that answers it wherever a room
   stands: the sidebar and its search, the room list, the home screen, the agents' lists, a notification, the room's
-  bar and 방 정보's head. Its name is the one the agent answers to in the room: for a person's own BMO the name its
-  profile stands with (`docs/accounts.md`, 「A person's BMO profile」), the pack's word for a BMO where the profile
-  names none, and for an agent of no account its label; never a label made with the person's name. In a person's own
+  bar and 방 정보's head. Its name is the one the agent answers to in the room: for the agent the room's own account
+  holds, the name that account's BMO profile stands with (`docs/accounts.md`, 「A person's BMO profile」), the pack's
+  word for a BMO where the profile names none, and for an agent that account holds not, its label; never a label made
+  with the person's name. In a person's own
   BMO's room that agent's own rows stand under the same name. The owner's private chat is answered by the supervisor
   it names, else the default answerer, and keeps the name the console calls its chat agent by: that supervisor's own
   label, the chat agent's label the settings name only where it has none, so the room and the agent's row read alike. Its face is the one
@@ -9397,7 +9408,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   「A person's BMO profile」): the name into the agency's label, as `{person}의 {name}`, the person's name with the
   profile's name, BMO where the deployment's stands; the call names into the call names the agency keeps for the
   supervisor; the person's own persona into the agency's persona setting for it; and the picture into the receiver's
-  picture for the agent. The owner's own BMO and every supervisor of no account are never touched.
+  picture for the agent. The owner's own BMO and every supervisor that is not the account's own are never touched.
 - **The label, the call names and the private room's title follow at every moment the person's name may have moved:**
   as the account is made ready, at every sign-in and as the person's name is saved, and with the profile whenever it
   moves. Each is written only where it differs, and the label and the title only where the console made them (the

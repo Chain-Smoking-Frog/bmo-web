@@ -15,13 +15,17 @@ Object.assign(globalThis, await import("../../../apps/web/server/utils/rest"));
 
 const UNTIL = 1_800_000_000;
 const ROAD = { provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null };
+// The reader's own account, whose supervisors the rest's closed list is read for.
+const READER = 1;
 const SUPERVISOR = {
-  name: "agent-a", label: null, ownerAccount: null, aliases: null, icon: null, sessionScope: "agent", turnShape: "window", brainFolder: null,
+  name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", turnShape: "window", brainFolder: null,
   repository: null, ...ROAD, warming: {}, foldRatio: 0.8, gates: null, voice: null, sampling: null, seeded: false, resetPoint: null
 };
 // A supervisor on another provider, which answers through the rest, and one filed under another account.
 const OTHER_ROAD = { ...SUPERVISOR, name: "agent-b", provider: "deepseek", model: "deepseek-v4-pro" };
 const ANOTHERS = { ...SUPERVISOR, name: "agent-c", ownerAccount: 7 };
+// A supervisor the agency files under neither an account nor a unit: it stands in no list, so no reader's rest names it.
+const FILED_NOWHERE = { ...SUPERVISOR, name: "agent-d", ownerAccount: null, ownerUnit: null };
 const AGENT = {
   name: "worker-01", role: "worker", ...ROAD, enabled: true, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null,
   skills: null, followsSupervisor: false, carries: false
@@ -48,7 +52,7 @@ const agency = standIn("AGENCY", (call) => {
 
     return answer({ ...rest, ended: was });
   }
-  if (call.path === "/supervisors") return answer({ items: [SUPERVISOR, OTHER_ROAD, ANOTHERS], more: false });
+  if (call.path === "/supervisors") return answer({ items: [SUPERVISOR, OTHER_ROAD, ANOTHERS, FILED_NOWHERE], more: false });
   if (call.path.startsWith("/supervisors/") && call.path.endsWith("/road")) {
     const name = decodeURIComponent(call.path.split("/")[2] ?? "");
     const answers = name === "agent-b" || !rest.resting;

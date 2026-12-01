@@ -3,26 +3,28 @@ import { wording } from "#shared/wording";
 import { checkUnit, rosterPerson } from "./account-service";
 import { signedInUser } from "./accounts";
 import { agency, agencyCall, agencyRoute } from "./agency";
-import { supervisorOwner } from "./axes";
+import { supervisorOwner } from "./agent-ownership";
 import { callerOf } from "./organization";
 import { receiverRoute } from "./receiver";
 
 import type { SessionActOutcome } from "#shared/types";
 import type { SignedIn } from "./accounts";
+import type { SupervisorOwner } from "./agent-ownership";
 import type { H3Event } from "h3";
 
 // A supervisor's session handed over or reset from the console (docs/web.md, 「A supervisor's session handed over or
-// reset」). The console's server judges who may before any unit is asked: the administrator on every supervisor, a
-// person on the supervisors filed under their account, and a head on those filed under a person standing in a unit
-// they head or below it, as the account service's unit check answers; anyone else is answered as if the agent did
-// not stand. The units are then asked as the deployment's own. Both acts touch the session alone, never a room's
-// record.
+// reset」). The console's server judges who may before any unit is asked: the administrator on every supervisor that
+// has an owner, a person on the supervisors filed under their account, and a head on those filed under a person
+// standing in a unit they head or below it, as the account service's unit check answers; anyone else is answered as
+// if the agent did not stand, and so is every reader of a supervisor the agency files under neither an account nor a
+// unit, whose session no one is asked to act on (docs/accounts.md, 「Whose BMO a supervisor is」). The units are then
+// asked as the deployment's own. Both acts touch the session alone, never a room's record.
 
-/** A supervisor as an ask on its session reads it: its name, the account it is filed under and where it keeps its
+/** A supervisor as an ask on its session reads it: its name, whom the agency files it under and where it keeps its
  * session — one across its rooms (`agent`) or one in each room (`room`). */
 export interface SessionSupervisor {
   name: string;
-  owner: number | null;
+  owner: SupervisorOwner;
   scope: "agent" | "room";
 }
 
@@ -40,13 +42,15 @@ export async function sessionSupervisors(): Promise<SessionSupervisor[]> {
   }));
 }
 
-/** Whether the signed-in reader may hand over or reset the session of a supervisor filed under `owner`. */
-export async function maySessionAct(signed: SignedIn, owner: number | null): Promise<boolean> {
+/** Whether the signed-in reader may hand over or reset the session of a supervisor filed under `owner`. A supervisor
+ * filed under nobody has no one whose session is asked about. */
+export async function maySessionAct(signed: SignedIn, owner: SupervisorOwner): Promise<boolean> {
+  if (owner === null) return false;
   if (signed.administrator) return true;
-  if (signed.id === null || owner === null) return false;
-  if (owner === signed.id) return true;
+  if (signed.id === null || owner.of !== "account") return false;
+  if (owner.id === signed.id) return true;
 
-  const person = await rosterPerson(owner, callerOf(signed)).catch(() => null);
+  const person = await rosterPerson(owner.id, callerOf(signed)).catch(() => null);
 
   if (person === null) return false;
 

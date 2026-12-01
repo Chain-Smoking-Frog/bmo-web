@@ -3,7 +3,7 @@ import { wording } from "#shared/wording";
 
 import { standingBmoOf } from "./account-service";
 import { agency, agencyCall } from "./agency";
-import { supervisorOwner } from "./axes";
+import { filedAccount } from "./agent-ownership";
 import { defaultAnswerer } from "./owner";
 import { receiverRoute } from "./receiver";
 
@@ -11,8 +11,9 @@ import type { RoomAgent } from "#shared/types";
 
 // The agent a private room stands as (docs/web.md, 「An agent's private room stands as its agent」): the owner's
 // private chat as the supervisor that answers it, under the name the console calls its chat agent, and every other
-// private room as the supervisor that answers it, under the name that agent answers to there. A person's own BMO answers to the name its profile stands with, never to a label made with
-// the person's name; an agent of no account to its label. The receiver's own title for the room is left as it is.
+// private room as the supervisor that answers it, under the name that agent answers to there. A person's own BMO
+// answers to the name its profile stands with, never to a label made with the person's name; an agent the room's own
+// account does not hold to its label. The receiver's own title for the room is left as it is.
 
 /** What the receiver says of a room that tells whose private room it is and who answers it. */
 export interface AnsweredRoom {
@@ -21,32 +22,43 @@ export interface AnsweredRoom {
   supervisors: readonly string[];
 }
 
-/** A supervisor as the agency lists it, as much of it as names it. */
+/** A supervisor as the agency lists it, as much of it as names it and says what account it is filed under. */
 export interface NamedSupervisor {
   name: string;
   label?: string | null;
   ownerAccount?: number | null;
 }
 
+/** The answering agent of a room, and the account that holds it as its own where the room's own account is filed as
+ * its owner — the one account whose BMO profile names the room. */
+export interface AnsweringAgent {
+  agent: NamedSupervisor;
+  heldBy: number | null;
+}
+
 /** The answering agent a room stands as, before its name is read: for the owner's private chat the supervisor it
  * names, else the default answerer, else the chat agent the settings name, called by that supervisor's own label and
  * by the chat agent's label the settings name only where it has none, as its row in the sidebar is; the
- * supervisor that answers any other private room, the one the room's account owns first; none for any other room. */
-export function answeringAgent(room: AnsweredRoom, owner: number | null, supervisors: readonly NamedSupervisor[], answerer: string | null = null): NamedSupervisor | null {
+ * supervisor that answers any other private room, the one the room's account is filed as the owner of first, and
+ * none for any other room. */
+export function answeringAgent(room: AnsweredRoom, owner: number | null, supervisors: readonly NamedSupervisor[], answerer: string | null = null): AnsweringAgent | null {
   if (owner !== null && room.id === owner) {
     const chat = chatAgent();
     const name = room.supervisors[0] ?? answerer ?? (chat.name === "" ? null : chat.name);
     const own = supervisors.find((supervisor) => supervisor.name === name)?.label?.trim() ?? "";
     const label = own !== "" ? own : chat.label;
 
-    return name === null ? null : { name, label };
+    return name === null ? null : { agent: { name, label }, heldBy: null };
   }
 
   if (room.privateOf === null) return null;
 
   const answering = room.supervisors.map((name) => supervisors.find((supervisor) => supervisor.name === name) ?? { name });
+  const held = answering.find((supervisor) => filedAccount(supervisor) === room.privateOf) ?? null;
 
-  return answering.find((supervisor) => supervisorOwner(supervisor) === room.privateOf) ?? answering[0] ?? null;
+  const agent = held ?? answering[0];
+
+  return agent === undefined ? null : { agent, heldBy: held === null ? null : room.privateOf };
 }
 
 /** The name a person's own BMO answers to: the name its profile stands with, the pack's word for a BMO where the
@@ -67,13 +79,15 @@ async function listedSupervisors(): Promise<NamedSupervisor[]> {
   }
 }
 
-async function nameOf(agent: NamedSupervisor): Promise<string> {
-  const account = supervisorOwner(agent);
+// The name a room's answering agent is read by: where the room's own account holds it, the name that account's BMO
+// profile stands with; where it holds it not, the agent's own label or its registration name.
+async function nameOf(answer: AnsweringAgent): Promise<string> {
+  const { agent, heldBy } = answer;
 
-  if (account === null) return agent.label?.trim() || agent.name;
+  if (heldBy === null) return agent.label?.trim() || agent.name;
 
-  const standing = await standingBmoOf(account).catch((error: unknown) => {
-    console.error(`account ${account}: its BMO's profile could not be read for its room's name: ${String(error)}`);
+  const standing = await standingBmoOf(heldBy).catch((error: unknown) => {
+    console.error(`account ${heldBy}: its BMO's profile could not be read for its room's name: ${String(error)}`);
 
     return null;
   });
@@ -90,9 +104,9 @@ export async function roomAgents(rooms: readonly AnsweredRoom[], owner: number |
   const [supervisors, answerer] = await Promise.all([listedSupervisors(), answered.some((room) => room.id === owner) ? defaultAnswerer() : null]);
   const named = await Promise.all(
     answered.map(async (room) => {
-      const agent = answeringAgent(room, owner, supervisors, answerer);
+      const answer = answeringAgent(room, owner, supervisors, answerer);
 
-      return agent === null ? [] : [[room.id, { name: agent.name, title: await nameOf(agent) }] as const];
+      return answer === null ? [] : [[room.id, { name: answer.agent.name, title: await nameOf(answer) }] as const];
     })
   );
 

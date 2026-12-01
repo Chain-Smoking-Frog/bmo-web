@@ -129,6 +129,10 @@ const JOB_OF_RUN = new Map([JOB, EARLIER_JOB].map((job) => [job.ledger, job.id])
 const agency = standIn("AGENCY", (call) => {
   const url = new URL(call.path, "http://agency");
 
+  // Whose each agent is, read before any agent's log: the console's own supervisor, and the seat and role agents the
+  // runs below name, which stand among the role agents rather than here.
+  if (url.pathname === "/supervisors") return answer({ items: [{ name: "agent-a", label: "Agent A", ownerAccount: 1 }], more: false });
+
   if (url.pathname === "/runs") {
     const named = url.searchParams.get("names");
 
@@ -155,9 +159,13 @@ const agency = standIn("AGENCY", (call) => {
   return answer({ items: found.slice(0, limit).map((one) => ({ ...one, runId })), more: found.length > limit });
 });
 
-// The paths the agency was asked, the run's own one-line reads apart from every other read.
+// The paths the agency was asked, the read of whose agent this is — which every agent's read asks before it — apart.
+function askedPaths(): string[] {
+  return agency.asked.map((one) => one.path).filter((path) => (path.split("?")[0] ?? "") !== "/supervisors");
+}
+
 function readsOf(): { probes: string[]; others: string[] } {
-  const paths = agency.asked.map((one) => one.path);
+  const paths = askedPaths();
   const probe = (path: string): boolean => path.startsWith("/log-lines?") && path.endsWith("&limit=1");
 
   return { probes: paths.filter(probe), others: paths.filter((path) => !probe(path)) };
@@ -173,7 +181,7 @@ describe("an agent's log across its runs", () => {
     expect(page.lines.map((one) => one.id)).toEqual([4, 5]);
     expect(page.hasMore).toBe(true);
     expect(page.hasOlder).toBeUndefined();
-    expect(agency.asked.map((one) => one.path)).toEqual([`${AGENT_LINES}?limit=2`]);
+    expect(askedPaths()).toEqual([`${AGENT_LINES}?limit=2`]);
   });
 
   test("goes back by the id of the oldest line the reader holds", async () => {
@@ -183,7 +191,7 @@ describe("an agent's log across its runs", () => {
 
     expect(page.lines.map((one) => one.id)).toEqual([1, 3]);
     expect(page.hasMore).toBe(false);
-    expect(agency.asked.map((one) => one.path)).toEqual([`${AGENT_LINES}?limit=10&before=4`]);
+    expect(askedPaths()).toEqual([`${AGENT_LINES}?limit=10&before=4`]);
   });
 
   test("follows the id of the newest line the reader holds, across runs", async () => {
@@ -193,7 +201,7 @@ describe("an agent's log across its runs", () => {
 
     expect(page.lines.map((one) => one.id)).toEqual([4, 5]);
     expect(page.hasMore).toBe(false);
-    expect(agency.asked.map((one) => one.path)).toEqual([`${AGENT_LINES}?limit=10&after=3`]);
+    expect(askedPaths()).toEqual([`${AGENT_LINES}?limit=10&after=3`]);
   });
 
   test("opens at a moment, in the seconds the console keeps, narrowed to the room the link names", async () => {
@@ -204,7 +212,7 @@ describe("an agent's log across its runs", () => {
     expect(page.lines.map((one) => one.id)).toEqual([3, 4]);
     expect(page.hasOlder).toBe(true);
     expect(page.hasMore).toBe(true);
-    expect(agency.asked.map((one) => one.path)).toEqual([`${AGENT_LINES}?limit=10&at=1790000000000&chat=90000001`]);
+    expect(askedPaths()).toEqual([`${AGENT_LINES}?limit=10&at=1790000000000&chat=90000001`]);
   });
 
   test("a moment that is no moment opens the newest page rather than failing it", async () => {
@@ -213,7 +221,7 @@ describe("an agent's log across its runs", () => {
     const page = (await asked(handler, { params: { name: "agent-a" }, query: { at: "soon" } })).answer!;
 
     expect(page.lines.map((one) => one.id)).toEqual([1, 3, 4, 5]);
-    expect(agency.asked.map((one) => one.path)).toEqual([`${AGENT_LINES}?limit=30`]);
+    expect(askedPaths()).toEqual([`${AGENT_LINES}?limit=30`]);
   });
 
   test("a reader holding no line yet is handed the newest page", async () => {
@@ -222,7 +230,7 @@ describe("an agent's log across its runs", () => {
     const page = (await asked(handler, { params: { name: "agent-a" }, query: { after: "0" } })).answer!;
 
     expect(page.lines.map((one) => one.id)).toEqual([1, 3, 4, 5]);
-    expect(agency.asked.map((one) => one.path)).toEqual([`${AGENT_LINES}?limit=30`]);
+    expect(askedPaths()).toEqual([`${AGENT_LINES}?limit=30`]);
   });
 });
 
@@ -237,7 +245,7 @@ describe("an agent's log read by its run from its start", () => {
     expect(page.hasMore).toBe(false);
     // Nothing of the agent's stands before the log's own first line.
     expect(page.hasOlder).toBe(false);
-    expect(agency.asked.map((one) => one.path)).toEqual([
+    expect(askedPaths()).toEqual([
       "/runs?names=run-a&limit=1",
       "/log-lines?runId=7&after=0&limit=1",
       "/log-lines?runId=7&agentName=agent-a&after=0&limit=500",
@@ -265,7 +273,7 @@ describe("an agent's log read by its run from its start", () => {
 
     expect(page.lines.map((one) => one.id)).toEqual([5]);
     expect(page.hasOlder).toBe(true);
-    expect(agency.asked.at(-1)?.path).toBe(`${AGENT_LINES}?before=5&limit=1`);
+    expect(askedPaths().at(-1)).toBe(`${AGENT_LINES}?before=5&limit=1`);
   });
 
   test("answers as unavailable for a run the agency holds none of, asking nothing more", async () => {
@@ -274,7 +282,7 @@ describe("an agent's log read by its run from its start", () => {
     const page = (await asked(handler, { params: { name: "agent-a" }, query: { run: "run-gone", after: "0" } })).answer!;
 
     expect(page).toEqual({ lines: [], hasMore: false, unavailable: true });
-    expect(agency.asked.map((one) => one.path)).toEqual(["/runs?names=run-gone&limit=1"]);
+    expect(askedPaths()).toEqual(["/runs?names=run-gone&limit=1"]);
   });
 });
 
@@ -296,7 +304,7 @@ describe("an agent's log read by its run from its newest line", () => {
     expect(page.lines.map((one) => one.id)).toEqual(idsOf(LONG).slice(-50));
     expect(page.lines.every((one) => one.run === LONG.name)).toBe(true);
     expect(page.hasMore).toBe(true);
-    expect(agency.asked.map((one) => one.path)).toEqual([
+    expect(askedPaths()).toEqual([
       `/runs?names=${LONG.name}&limit=1`,
       `/log-lines?runId=${LONG.id}&after=0&limit=1`,
       `${CODER_LINES_PATH}?limit=500`
@@ -376,7 +384,7 @@ describe("a job's log read by its run", () => {
     expect(page.lines.map((one) => one.id)).toEqual(job.slice(-50));
     expect(page.lines.every((one) => one.run === JOB.run && one.agent === SEAT)).toBe(true);
     expect(page.hasMore).toBe(true);
-    expect(agency.asked.map((one) => one.path)).toEqual([
+    expect(askedPaths()).toEqual([
       `/runs?names=${JOB.run}&limit=1`,
       `/log-lines?runId=${JOB.ledger}&after=0&limit=1`,
       `${SEAT_LINES_PATH}?limit=500`
@@ -397,7 +405,7 @@ describe("a job's log read by its run", () => {
 
     expect(page.lines[0]?.id).toBe(5_401);
     expect(page.hasOlder).toBe(true);
-    expect(agency.asked.at(-1)?.path).toBe(`${SEAT_LINES_PATH}?before=5401&limit=1`);
+    expect(askedPaths().at(-1)).toBe(`${SEAT_LINES_PATH}?before=5401&limit=1`);
   });
 });
 

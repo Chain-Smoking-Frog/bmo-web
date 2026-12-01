@@ -120,7 +120,8 @@ const agency = standIn("AGENCY", (asked) => {
 
   return answer({
     items: [
-      { name: "bmo", label: "BMO", ownerAccount: null },
+      // The platform's own supervisor, which the agency files under the administrator's account.
+      { name: "bmo", label: "BMO", ownerAccount: 1 },
       { name: "u60", label: "member's BMO", ownerAccount: MEMBER },
       { name: "u61", label: "stranger's BMO", ownerAccount: STRANGER },
       { name: "team-b", label: "B's team agent", ownerAccount: null, ownerUnit: 5 }
@@ -205,7 +206,7 @@ describe("the profile pictures a head of a unit sees", () => {
   });
 
   test("hold the face of an agent filed under a person of the unit, and nothing else of that person", async () => {
-    expect(await subjects()).toEqual([`person ${DEPLOYMENTS_BMO}`, `person ${STRANGERS_BMO}`].sort());
+    expect(await subjects()).toEqual([`person ${STRANGERS_BMO}`]);
     expect(await status("person", STRANGERS_SENDER)).toBe(404);
     expect(await status("room", STRANGERS_ROOM)).toBe(404);
   });

@@ -270,14 +270,17 @@ section states what each does.
 
 ### Whose BMO a supervisor is
 
-- **A supervisor is the BMO of the account the agency files it under** (its `ownerAccount`). Where the agency names
-  none and the supervisor's name is exactly a person's BMO's, `u<user>` — the user's id as a decimal number with no
-  leading zero — it is that user's: the BMOs accounts were given before the receiver passed the account on to the
-  agency stand registered under no owner, and the agency takes no owner onto a standing registration. Any other
-  supervisor naming no owner is nobody's, the administrator's.
-- **Everything that asks whose BMO a supervisor is reads it so:** a person's own agents and the log and turns they
-  read, the BMO beside a group room, the supervisor a group room may name, and whether an account made ready already
-  has its BMO, so a `u<user>` standing under no owner is not added again.
+- **A supervisor is the BMO of the account the agency files it under** (its `ownerAccount`). Where it names no account
+  and names a unit instead, the supervisor is that unit's (its `ownerUnit`) and no person's. Nothing else decides
+  whose a supervisor is: its name, a person's BMO's `u<user>` among them, decides nothing, and the agency's settling
+  files every row standing under neither under the administrator's account (its `docs/agent-ownership.md`, 「What the
+  supervisor's row carries」).
+- **A supervisor the agency files under neither account nor unit is nobody's, and no act is taken up for it.** It
+  stands in no list of the console's, and every route naming it answers as if it did not stand — to a platform
+  administrator as to anyone else; the agency likewise refuses such a row its turns rather than run it as anyone's.
+- **Everything that asks whose a supervisor is reads it so:** a person's own agents and the log and turns they read,
+  the BMO beside a group room, the supervisor a group room may name, whose profile picture a reader sees, and whether
+  an account made ready already holds a supervisor of its own, so an account standing with one is given none again.
 
 ### The owner's account
 
@@ -616,7 +619,7 @@ section states what each does.
   here. The account's own BMO is the supervisor the account owns (「Whose BMO a supervisor is」) that it was given as
   it was made ready, named `u<user>`, the one a person calls 내 BMO. Any other supervisor the account owns — one added
   under it by its own name — keeps the name, the call names and the picture it stands with, as the owner's own BMO,
-  the supervisor that answers rooms naming none, and every supervisor of no account do.
+  the supervisor that answers rooms naming none, and a supervisor filed under an organisation unit do.
 - **The service is where the profile is decided.** It keeps a company's default, each person's own choice and who
   may make one, and answers the profile that stands for a person. The agency keeps the supervisor's label and call
   names, and the receiver its picture, as the console applies them from this answer (`docs/web.md`,
@@ -1267,9 +1270,9 @@ section states what each does.
   unit's.
 - **Who reads a secret:**
   - **A unit reads the deployment's secrets** by the path its own settings name under `env/`, as it always has.
-  - **The administrator's agents** (the supervisor of no account, and the workers and runners it orders) are handed
-    a name and read it in `env/`, where the chat agent's request names it (agency's chat procedure 「Asking for a
-    secret」).
+  - **The platform's own agents** — a supervisor filed under the administrator's account, and the workers and runners
+    it orders — are handed a name and read it in `env/`, where the chat agent's request names it (agency's chat
+    procedure 「Asking for a secret」).
   - **An agent filed under an organisation unit** — agency's supervisor or seat row carrying the unit and no
     account — is handed its names from `units/<unit>/` instead: its run opens on this machine as an
     administrator's does, but the space resolved for it is the unit's, so it reaches its unit's keys and login

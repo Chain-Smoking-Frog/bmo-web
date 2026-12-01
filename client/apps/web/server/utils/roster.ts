@@ -4,8 +4,7 @@ import { ROSTER_ROLES, ROSTER_STATES } from "#shared/roster";
 import { AccountRefusal, rosterPerson } from "./account-service";
 import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
-import { filedUnder } from "./agent-ownership";
-import { supervisorOwner } from "./axes";
+import { filedAccount } from "./agent-ownership";
 import { fail } from "./fail";
 import { callerOf, organizationFailure } from "./organization";
 
@@ -88,7 +87,7 @@ export async function personsAgents(account: number): Promise<string[]> {
   ]);
 
   return [
-    ...supervisors.filter((supervisor) => supervisorOwner(supervisor) === account).map((supervisor) => supervisor.name),
-    ...roles.flatMap((role) => (role.agents ?? []).filter((agent) => filedUnder(agent) === account).map((agent) => agent.name))
+    ...supervisors.filter((supervisor) => filedAccount(supervisor) === account).map((supervisor) => supervisor.name),
+    ...roles.flatMap((role) => (role.agents ?? []).filter((agent) => filedAccount(agent) === account).map((agent) => agent.name))
   ];
 }

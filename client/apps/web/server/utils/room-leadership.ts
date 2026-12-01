@@ -1,6 +1,6 @@
 import { receiver, receiverCall } from "./receiver";
 import { agency, agencyCall } from "./agency";
-import { supervisorOwner } from "./axes";
+import { supervisorOwner } from "./agent-ownership";
 
 // Who leads a room, as the receiver reads its leaders (the receiver's `docs/receiver.md`, 「Who governs a room」): the
 // accounts owning a supervisor that answers it, and the organisation units leading it, those the receiver's answer
@@ -16,7 +16,7 @@ export interface RoomLeadership {
   unitsKnown: boolean;
 }
 
-/** The supervisors' units the agency files each under, of those filed under a unit and no account; null where the
+/** The units the agency files each supervisor under, of those it files under a unit and no account; null where the
  * agency cannot say. */
 export type SupervisorUnits = ReadonlyMap<string, number> | null;
 
@@ -24,7 +24,13 @@ export async function supervisorUnits(): Promise<SupervisorUnits> {
   try {
     const { items } = await agencyCall(agency().GET("/supervisors"));
 
-    return new Map(items.flatMap((one) => (one.ownerUnit === null || one.ownerUnit === undefined || supervisorOwner(one) !== null ? [] : [[one.name, one.ownerUnit] as const])));
+    return new Map(
+      items.flatMap((one) => {
+        const owner = supervisorOwner(one);
+
+        return owner !== null && owner.of === "unit" ? [[one.name, owner.id] as const] : [];
+      })
+    );
   } catch {
     return null;
   }

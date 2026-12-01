@@ -9,9 +9,10 @@ import { answer, standIn } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
 
 // A supervisor changed or removed (docs/web.md, 「Access」): a member whose supervisors section writes passes the route
-// scope, and then changes or removes their own account's BMO alone — one the agency files under them, or their own
-// `u<user>` standing under no owner — every other answering them as if it did not stand, nothing of it asked. The
-// administrator changes and removes any.
+// scope, and then changes or removes their own account's BMO alone — one the agency files under them — every other
+// answering them as if it did not stand, nothing of it asked. The administrator changes and removes every supervisor
+// the agency files under an account or a unit, and one filed under neither answers even them as absent
+// (docs/accounts.md, 「Whose BMO a supervisor is」).
 
 const MEMBER = 7;
 
@@ -26,12 +27,17 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-// The member's own BMO stands under no owner, as one given before the receiver passed the account on does; another
-// account's is filed under it.
+// The member's own BMO as the agency files it, another account's, one filed under an organisation unit, and one filed
+// under neither owner, whose name only looks like a person's BMO's.
 const agency = standIn("AGENCY", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
-  if (path === "/supervisors") return answer({ items: [{ name: `u${MEMBER}`, ownerAccount: null }, { name: "u5", ownerAccount: 5 }, { name: "agent-a", ownerAccount: null }], more: false });
+  if (path === "/supervisors") {
+    return answer({
+      items: [{ name: `u${MEMBER}`, ownerAccount: MEMBER }, { name: "u5", ownerAccount: 5 }, { name: "agent-a", ownerAccount: null, ownerUnit: 3 }, { name: `u0${MEMBER}`, ownerAccount: null, ownerUnit: null }],
+      more: false
+    });
+  }
 
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
@@ -76,7 +82,7 @@ describe("a supervisor changed or removed by a member whose supervisors section 
   service.sections.set(MEMBER, new Map([["supervisors", { read: true, write: true }]]));
 
   for (const change of CHANGES) {
-    test(`is refused as absent where it is another account's or nobody's: ${change.name}`, async () => {
+    test(`is refused as absent where it is another account's, a unit's or nobody's: ${change.name}`, async () => {
       session = { user: { name: "member", id: MEMBER }, sid: "bmo.sid=member", administrator: false };
       agency.asked.length = 0;
       receiver.asked.length = 0;
@@ -88,7 +94,7 @@ describe("a supervisor changed or removed by a member whose supervisors section 
       expect(made()).toEqual([]);
     });
 
-    test(`passes where it is their own BMO, standing under no owner: ${change.name}`, async () => {
+    test(`passes where their own account is filed as the owner of it: ${change.name}`, async () => {
       session = { user: { name: "member", id: MEMBER }, sid: "bmo.sid=member", administrator: false };
 
       expect(await answered(change, `u${MEMBER}`)).not.toBe(404);
@@ -101,5 +107,14 @@ describe("a supervisor changed or removed by the administrator", () => {
     session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
 
     expect(await answered(CHANGES[1]!, "u5")).toBe(200);
+  });
+
+  test("is refused as absent where the agency files the supervisor under neither an account nor a unit", async () => {
+    session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
+    agency.asked.length = 0;
+    receiver.asked.length = 0;
+
+    expect(await answered(CHANGES[1]!, `u0${MEMBER}`)).toBe(404);
+    expect(made()).toEqual([]);
   });
 });

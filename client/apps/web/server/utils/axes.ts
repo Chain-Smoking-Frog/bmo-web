@@ -2,6 +2,7 @@ import { standsOnItsOwnRoad } from "#shared/axes";
 import { wording } from "#shared/wording";
 
 import { agency, agencyAnswer, agencyCall, agencyRoute } from "./agency";
+import { filedAccount, supervisorOwner } from "./agent-ownership";
 import { defaultAnswerer, ownerStanding } from "./owner";
 import { bundleWordOf, providerLabelOf, roadReasonOf } from "./agency-words";
 
@@ -161,24 +162,6 @@ export async function readProviderModels(name: string): Promise<ProviderModelsVi
   return { provider: answer.provider, models: answer.models.flatMap(providerModelOf), staleReadAt: number(answer.staleReadAt) };
 }
 
-// A person's own BMO's name: `u<user>`, the user's id written as a decimal number with no leading zero (docs/accounts.md,
-// 「Invitations and a person's machine」).
-const PERSONS_BMO = /^u([1-9][0-9]*)$/;
-
-/**
- * The account a supervisor is the BMO of (docs/accounts.md, 「Whose BMO a supervisor is」): the account the agency
- * files it under where it names one; else, where its name is exactly a person's BMO's, `u<user>`, that user, since the
- * BMOs a person's account was given before the receiver passed the account on to the agency stand there under no
- * owner; else nobody's, which is the administrator's.
- */
-export function supervisorOwner(supervisor: { name: string; ownerAccount?: number | null }): number | null {
-  if (supervisor.ownerAccount !== undefined && supervisor.ownerAccount !== null) return supervisor.ownerAccount;
-
-  const user = PERSONS_BMO.exec(supervisor.name)?.[1];
-
-  return user === undefined ? null : Number(user);
-}
-
 /** The owner's account, as the console's account standing names it; none where it cannot be told. */
 async function ownersAccount(): Promise<number | null> {
   return ownerStanding().then((standing) => standing.account, () => null);
@@ -207,7 +190,7 @@ export function supervisorViewOf(supervisor: Supervisor, answerer: string | null
   return {
     name: supervisor.name,
     label: supervisor.label ?? supervisor.name,
-    ownerAccount: supervisorOwner(supervisor),
+    ownerAccount: filedAccount(supervisor),
     runsAsOwner: runsAsOwner(supervisor, owner),
     icon: supervisor.icon,
     aliases: supervisor.aliases,
@@ -255,7 +238,9 @@ export async function readSupervisors(madeFor?: H3Event, scope?: OwnerParams): P
     ownersAccount()
   ]);
 
-  return page.items.map((supervisor) => supervisorViewOf(supervisor, answerer, owner));
+  // A supervisor the agency files under neither an account nor a unit is nobody's, so no list of the console's
+  // offers it, and no screen opens it (docs/accounts.md, 「Whose BMO a supervisor is」).
+  return page.items.filter((supervisor) => supervisorOwner(supervisor) !== null).map((supervisor) => supervisorViewOf(supervisor, answerer, owner));
 }
 
 export async function readSupervisor(name: string, madeFor: H3Event): Promise<SupervisorView> {
@@ -264,15 +249,16 @@ export async function readSupervisor(name: string, madeFor: H3Event): Promise<Su
   return supervisorViewOf(supervisor, answerer, owner);
 }
 
-/** The supervisors the account owns, by name and label, in the agency's order: the first is the account's own BMO. */
+/** The supervisors the account is filed as the owner of, by name and label, in the agency's order: the first is the
+ * account's own BMO. */
 export async function supervisorsOwnedBy(account: number): Promise<{ name: string; label: string }[]> {
   const page = await agencyCall(agency().GET("/supervisors"));
 
-  return page.items.filter((supervisor) => supervisorOwner(supervisor) === account).map((supervisor) => ({ name: supervisor.name, label: supervisor.label ?? supervisor.name }));
+  return page.items.filter((supervisor) => filedAccount(supervisor) === account).map((supervisor) => ({ name: supervisor.name, label: supervisor.label ?? supervisor.name }));
 }
 
 /**
- * Whether the agency registers `name` and the login account `account` owns it (the agency's
+ * Whether the agency registers `name` and the login account `account` is filed as its owner (the agency's
  * `docs/agent-ownership.md`): a group room names only its creator's supervisor, and none another person's.
  */
 export async function supervisorOwnedBy(name: string, account: number | null): Promise<boolean> {
@@ -280,7 +266,7 @@ export async function supervisorOwnedBy(name: string, account: number | null): P
 
   const page = await agencyCall(agency().GET("/supervisors"));
 
-  return page.items.some((supervisor) => supervisor.name === name && supervisorOwner(supervisor) === account);
+  return page.items.some((supervisor) => supervisor.name === name && filedAccount(supervisor) === account);
 }
 
 /** A supervisor's change as a screen sent it, each field of its own shape; null where the body names none. */

@@ -1,7 +1,8 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 import { asked, routeOf } from "../../support/nitro";
+import { standInAccountService } from "../../support/account-service";
 import { answer, standIn } from "../../support/units";
 
 import type { AgentList } from "../../../apps/web/shared/types";
@@ -9,12 +10,26 @@ import type { AgentList } from "../../../apps/web/shared/types";
 // The agent list as the agency answers it: its supervisors with the rooms the receiver names for each, its roles with the runs
 // their slots hold now, its repositories with their checkouts, and the line a job goes out on. An agency that does not
 // answer leaves the list empty and says so. The gate order is the gate unit's, which is not split, so none stands
-// beside the list; the supervisor the receiver's default answerer setting names does. Of the supervisors, the role
-// agents with their runs and the repositories, only the reader's own and the deployment's stand, and under a supervisor
-// only the rooms the reader's room list holds (docs/web.md, 「Access」): the reader here is the administrator, and account
+// beside the list; the supervisor the receiver's default answerer setting names does. Of the supervisors only the
+// reader's own stand, and of the role agents with their runs and the repositories the reader's own and the
+// deployment's, and under a supervisor only the rooms the reader's room list holds (docs/web.md, 「Access」): the
+// reader here is the administrator, whose own account the platform's supervisor stands under, and account
 // 5 is another person's.
 
 const OTHER = 5;
+const ADMIN = 1;
+
+// The account service the console asks who the reader is: one platform administrator, holding no sender of their own.
+const service = standInAccountService({ users: [{ id: ADMIN, name: "boss", administrator: true }] });
+
+process.env.WEB_SERVER_ADDRESS = service.address;
+process.env.WEB_SERVER_TOKEN = service.token;
+
+afterAll(() => {
+  service.stop();
+  delete process.env.WEB_SERVER_ADDRESS;
+  delete process.env.WEB_SERVER_TOKEN;
+});
 
 let agencyAnswers = true;
 
@@ -37,7 +52,7 @@ standIn("AGENCY", (call) => {
     return answer({
       items: [
         {
-          name: "agent-a", label: "Agent A", ownerAccount: null, aliases: null, icon: "i-material-symbols-mark-a", sessionScope: "agent",
+          name: "agent-a", label: "Agent A", ownerAccount: ADMIN, aliases: null, icon: "i-material-symbols-mark-a", sessionScope: "agent",
           turnShape: "window", brainFolder: null, repository: null, warming: {}, foldRatio: 0.8, gates: null, voice: null,
           sampling: null, provider: "codex", model: "model-a", effort: "high", thinking: null, answerTokens: null
         },

@@ -2,7 +2,7 @@ import { checkUnit, homeUnit, senderLinks, userOf } from "./account-service";
 import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
 import { agentFaces } from "./agent-faces";
-import { supervisorOwner } from "./axes";
+import { supervisorOwner } from "./agent-ownership";
 import { roomAccounts } from "./console-rooms";
 import { receiver, receiverCall } from "./receiver";
 import { onRoomReachChange, readableRooms } from "./room-reach";
@@ -16,8 +16,11 @@ import type { H3Event } from "h3";
 // Whose profile pictures a signed-in user sees (docs/web.md, 「Profile photos」): the pictures of what they share and
 // nothing else — the rooms they read (「Access」), the people who share one of those rooms with them, as a sender who
 // has stood in it or an account that is its member, their own identities, and the chat agents they see, their own and
-// the deployment's, those filed under no account and no unit, and those filed under a person of a unit they head; a
-// unit's agent is seen as the unit's people are, through the rooms it speaks in. The administrator is judged alike, and sees besides the platform's own people, those linked
+// those filed under a person of a unit they head; a unit's agent is seen as the unit's people are, through the rooms
+// it speaks in, and another account's agent, the platform's own among them, is seen in the same way, as a sender that
+// has stood in a room the reader reads. An agent the agency files under neither an account nor a unit is seen
+// nowhere: it is nobody's, and its picture is not asked for (docs/accounts.md, 「Whose BMO a supervisor is」). The
+// administrator is judged alike, and sees besides the platform's own people, those linked
 // to no account and speaking for no account's or unit's agent. A picture outside it answers as if it did not stand, so
 // nobody learns another company's people or rooms from the list of pictures.
 
@@ -32,9 +35,10 @@ export interface AvatarReach {
 const KEPT_MS = 30_000;
 const kept = new Map<number, { at: number; rooms: string; people: Promise<ReadonlySet<number>> }>();
 
-// Whether a supervisor is filed under someone, an account or an organisation unit, so it is none of the deployment's.
-function filed(supervisor: { name: string; ownerAccount?: number | null; ownerUnit?: number | null }): boolean {
-  return supervisorOwner(supervisor) !== null || (supervisor.ownerUnit ?? null) !== null;
+// Whether the agency files a supervisor under someone, an account or an organisation unit. One it files under neither
+// is nobody's: it is the platform's own no more than anyone else's.
+function filed(supervisor: object): boolean {
+  return supervisorOwner(supervisor) !== null;
 }
 
 // The senders an account's identities are, none where the account service does not answer.
@@ -54,8 +58,7 @@ async function headsPersonOf(head: number, person: number): Promise<boolean> {
 
 /** The people `account` shares something with: every sender that has stood in a room of `rooms`, the identities of
  * every account a member of one of them, its own identities, and the person number each chat agent it sees speaks
- * under — the supervisors filed under it, those filed under no account and no unit, and those filed under a person
- * of a unit it heads. */
+ * under — the supervisors filed under its account, and those filed under a person of a unit it heads. */
 export async function peopleSeenBy(account: number, rooms: ReadonlySet<number>): Promise<ReadonlySet<number>> {
   const [listed, supervisors, faces, own] = await Promise.all([
     receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => []),
@@ -87,11 +90,16 @@ export async function peopleSeenBy(account: number, rooms: ReadonlySet<number>):
   for (const supervisor of supervisors) {
     const owner = supervisorOwner(supervisor);
 
-    if (owner === account || !filed(supervisor)) seen.add(supervisor.name);
-    else if (owner !== null) {
-      if (!headed.has(owner)) headed.set(owner, headsPersonOf(account, owner));
-      if (await headed.get(owner)!) seen.add(supervisor.name);
+    // An agent filed under nobody is seen nowhere, and a unit's is seen as the unit's people are, through the rooms
+    // it speaks in.
+    if (owner === null || owner.of !== "account") continue;
+    if (owner.id === account) {
+      seen.add(supervisor.name);
+      continue;
     }
+
+    if (!headed.has(owner.id)) headed.set(owner.id, headsPersonOf(account, owner.id));
+    if (await headed.get(owner.id)!) seen.add(supervisor.name);
   }
 
   for (const face of faces) {

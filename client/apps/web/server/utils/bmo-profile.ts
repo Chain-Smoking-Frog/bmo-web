@@ -2,7 +2,7 @@ import { wording } from "#shared/wording";
 
 import { bmoPictureOf, shownName, standingBmoOf, userOf } from "./account-service";
 import { agency, agencyCall } from "./agency";
-import { supervisorOwner } from "./axes";
+import { filedAccount } from "./agent-ownership";
 import { OWNER_ROLE_HEADER } from "./owner-key";
 import { receiver, receiverCall, receiverRoute } from "./receiver";
 
@@ -89,7 +89,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
   const page = await agencyCall(agency().GET("/supervisors"));
   // The account's own BMO is the one it was given, `u<user>`; another supervisor it owns keeps its own name and call
   // names (docs/accounts.md, 「A person's BMO profile」).
-  const own = page.items.find((supervisor) => supervisor.name === `u${user}` && supervisorOwner(supervisor) === user);
+  const own = page.items.find((supervisor) => supervisor.name === `u${user}` && filedAccount(supervisor) === user);
 
   if (own === undefined) return;
 

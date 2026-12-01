@@ -1,5 +1,6 @@
 import { permissionTreeOf, standingBmoOf } from "../../../../utils/account-service";
-import { roadOf, supervisorOwner } from "../../../../utils/axes";
+import { filedAccount } from "../../../../utils/agent-ownership";
+import { roadOf } from "../../../../utils/axes";
 import { callerOf } from "../../../../utils/organization";
 import { rosterFailure, rosterPersonAsked } from "../../../../utils/roster";
 
@@ -18,7 +19,7 @@ export default defineEventHandler(async (event): Promise<RosterBmo> => {
       permissionTreeOf(person.unit.id, caller).catch(() => null),
       agencyCall(agency().GET("/supervisors")).then((page) => page.items)
     ]);
-    const own = supervisors.find((supervisor) => supervisorOwner(supervisor) === Number(person.user)) ?? null;
+    const own = supervisors.find((supervisor) => filedAccount(supervisor) === Number(person.user)) ?? null;
     const { own: _own, ...shown } = standing;
 
     return {

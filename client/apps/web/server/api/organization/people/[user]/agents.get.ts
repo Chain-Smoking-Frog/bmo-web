@@ -1,5 +1,5 @@
-import { filedUnder } from "../../../../utils/agent-ownership";
-import { roadOf, supervisorOwner } from "../../../../utils/axes";
+import { filedAccount } from "../../../../utils/agent-ownership";
+import { roadOf } from "../../../../utils/axes";
 import { rosterPersonForAdministrator } from "../../../../utils/roster";
 
 import type { RosterAgent } from "#shared/roster";
@@ -16,11 +16,11 @@ export default defineEventHandler(async (event): Promise<RosterAgent[]> => {
 
   return [
     ...supervisors
-      .filter((supervisor) => supervisorOwner(supervisor) === account)
+      .filter((supervisor) => filedAccount(supervisor) === account)
       .map((supervisor): RosterAgent => ({ name: supervisor.name, label: supervisor.label ?? supervisor.name, kind: "supervisor", role: null, road: roadOf(supervisor), enabled: true })),
     ...roles.flatMap((role) =>
       (role.agents ?? [])
-        .filter((agent) => filedUnder(agent) === account)
+        .filter((agent) => filedAccount(agent) === account)
         .map((agent): RosterAgent => ({ name: agent.name, label: agent.name, kind: "role", role: role.name, road: roadOf(agent), enabled: agent.enabled }))
     )
   ];

@@ -69,6 +69,9 @@ const RUN_LINES: Record<string, unknown>[] = [
 const agency = standIn("AGENCY", (one) => {
   const url = new URL(one.path, "http://agency");
 
+  // Whose agent the read is for: every name here is a worker's seat, not a supervisor.
+  if (url.pathname === "/supervisors") return answer({ items: [], more: false });
+
   if (url.pathname === "/log-lines") {
     const after = Number(url.searchParams.get("after") ?? "0");
     // A screen asks the same lines by the job that left them or by the run they were written under; here each job's
@@ -150,6 +153,9 @@ const jobs = standIn("JOB", (one) => (
     : answer({ code: "not-found", error: "no route" }, 404)
 ));
 
+// The paths the agency was asked, the read of whose agent this is — which the route asks before any other — apart.
+const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => (path.split("?")[0] ?? "") !== "/supervisors");
+
 const line = await routeOf<{ job: JobLine | null }>("../../apps/web/server/api/agents/[name]/job.get");
 const prompt = await routeOf<{ prompt: JobPrompt | null }>("../../apps/web/server/api/agents/[name]/job-prompt.get");
 const status = await routeOf<StatusView>("../../apps/web/server/api/status.get");
@@ -160,7 +166,7 @@ describe("a worker's job line", () => {
 
     const read = await asked(line, { params: { name: "worker-b" }, query: { run: "job-unit-1" } });
 
-    expect(agency.asked.map((one) => one.path)).toEqual(["/jobs?repositoryName=worker-b&limit=50", "/log-lines?jobId=8&after=0&limit=500"]);
+    expect(askedPaths()).toEqual(["/jobs?repositoryName=worker-b&limit=50", "/log-lines?jobId=8&after=0&limit=500"]);
     expect(read.answer).toEqual({
       job: {
         job: 8,
@@ -192,7 +198,7 @@ describe("a worker's job line", () => {
 
     expect(second?.tools).toBe(2);
     expect(second?.spent).toEqual({ inputTokens: 6, outputTokens: 375, cacheReadTokens: 3_000, cacheWriteTokens: 30 });
-    expect(agency.asked.map((one) => one.path).filter((path) => path.startsWith("/log-lines"))).toEqual([
+    expect(askedPaths().filter((path) => path.startsWith("/log-lines"))).toEqual([
       "/log-lines?jobId=12&after=0&limit=500",
       "/log-lines?jobId=12&after=4&limit=500"
     ]);
@@ -208,14 +214,14 @@ describe("a worker's job line", () => {
     agency.asked.length = 0;
 
     expect((await asked(line, { params: { name: "worker-c" } })).answer).toEqual({ job: null });
-    expect(agency.asked.map((one) => one.path)).toEqual(["/jobs?repositoryName=worker-c&limit=50", "/repositories", "/jobs?roleName=worker-c&limit=50"]);
+    expect(askedPaths()).toEqual(["/jobs?repositoryName=worker-c&limit=50", "/repositories", "/jobs?roleName=worker-c&limit=50"]);
   });
 
   test("refuses a name no agent can have, without asking the agency", async () => {
     agency.asked.length = 0;
 
     expect(await asked(line, { params: { name: "../workers" } })).toMatchObject({ status: 400 });
-    expect(agency.asked).toEqual([]);
+    expect(askedPaths()).toEqual([]);
   });
 });
 
@@ -226,7 +232,7 @@ describe("the prompt of that job", () => {
     expect((await asked(prompt, { params: { name: "worker-b" }, query: { run: "job-unit-1" } })).answer).toEqual({
       prompt: { text: "the prompt as read", english: "the prompt as handed" }
     });
-    expect(agency.asked.map((one) => one.path)).toEqual(["/jobs?repositoryName=worker-b&limit=50", "/jobs/8/prompt"]);
+    expect(askedPaths()).toEqual(["/jobs?repositoryName=worker-b&limit=50", "/jobs/8/prompt"]);
     expect((await asked(prompt, { params: { name: "worker-c" } })).answer).toEqual({ prompt: null });
   });
 });

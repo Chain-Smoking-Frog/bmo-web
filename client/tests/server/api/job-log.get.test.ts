@@ -57,6 +57,9 @@ const JOB = {
 const agency = standIn("AGENCY", (one) => {
   const url = new URL(one.path, "http://agency");
 
+  // Whose agent the read is for: the names here are seats, not supervisors.
+  if (url.pathname === "/supervisors") return answer({ items: [], more: false });
+
   if (url.pathname === "/jobs/77") return answer(JOB);
 
   if (url.pathname === "/log-lines") {
@@ -81,6 +84,9 @@ const agency = standIn("AGENCY", (one) => {
   return answer({ code: "not-found", error: "no route" }, 404);
 });
 
+// The paths the agency was asked, the read of whose agent this is — which the route asks before any other — apart.
+const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => (path.split("?")[0] ?? "") !== "/supervisors");
+
 const log = await routeOf<AgentLogPage>("../../apps/web/server/api/jobs/[id]/log.get");
 
 describe("a job's own log", () => {
@@ -89,7 +95,7 @@ describe("a job's own log", () => {
 
     const read = await asked(log, { params: { id: "77" }, query: { limit: 20 } });
 
-    expect(agency.asked.map((one) => one.path)).toEqual(["/jobs/77", `/log-lines?jobId=77&limit=20&before=${Number.MAX_SAFE_INTEGER}`]);
+    expect(askedPaths()).toEqual(["/jobs/77", `/log-lines?jobId=77&limit=20&before=${Number.MAX_SAFE_INTEGER}`]);
     expect(read.answer?.lines.map((line) => line.id)).toEqual(ids(40, 20));
     expect(read.answer?.hasMore).toBe(true);
     expect(read.answer?.unavailable).toBeUndefined();
@@ -104,7 +110,7 @@ describe("a job's own log", () => {
 
     const back = await asked(log, { params: { id: "77" }, query: { limit: 5, before: oldest.id } });
 
-    expect(agency.asked.map((one) => one.path)).toEqual(["/jobs/77", `/log-lines?jobId=77&limit=5&before=${oldest.id}`]);
+    expect(askedPaths()).toEqual(["/jobs/77", `/log-lines?jobId=77&limit=5&before=${oldest.id}`]);
     expect(back.answer?.lines.map((line) => line.id)).toEqual([0, 1, 2, 3, 4].map((step) => oldest.id - 5 + step));
   });
 
@@ -114,7 +120,7 @@ describe("a job's own log", () => {
     const read = await asked(log, { params: { id: "77" }, query: { limit: 5, after: 0 } });
 
     // An id of nought names no line: this is the read from the start, not the newest page asked another way.
-    expect(agency.asked.map((one) => one.path)).toEqual(["/jobs/77", "/log-lines?jobId=77&limit=5&after=0"]);
+    expect(askedPaths()).toEqual(["/jobs/77", "/log-lines?jobId=77&limit=5&after=0"]);
     expect(read.answer?.lines.map((line) => line.id)).toEqual([2_001, 2_002, 2_003, 2_004, 2_005]);
   });
 
@@ -128,7 +134,7 @@ describe("a job's own log", () => {
 
       const read = await asked(log, { params: { id: "77" }, query: { limit: 50, after: newest } });
 
-      expect(agency.asked.map((one) => one.path)).toEqual(["/jobs/77", `/log-lines?jobId=77&limit=50&after=${newest}`]);
+      expect(askedPaths()).toEqual(["/jobs/77", `/log-lines?jobId=77&limit=50&after=${newest}`]);
       expect(read.answer?.lines.map((line) => line.id)).toEqual([2_100]);
     } finally {
       LINES.pop();

@@ -58,6 +58,16 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
+// The agency, asked whose each supervisor is before either route acts (docs/accounts.md, 「Whose BMO a supervisor
+// is」): both stand under the reader's own account.
+standIn("AGENCY", (one) => {
+  if ((one.path.split("?")[0] ?? "") === "/supervisors") {
+    return answer({ items: [{ name: "agent-a", label: "Agent A", ownerAccount: 1 }, { name: "agent-b", label: "Agent B", ownerAccount: 1 }], more: false });
+  }
+
+  return answer({ code: "no-route", error: "no route" }, 404);
+});
+
 const read = await routeOf<SupervisorStagesView>("../../apps/web/server/api/supervisors/[name]/instruction-stages.get");
 const save = await routeOf<SupervisorStagesView>("../../apps/web/server/api/supervisors/[name]/instruction-stages.patch");
 

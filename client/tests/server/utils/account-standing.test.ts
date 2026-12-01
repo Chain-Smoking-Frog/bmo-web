@@ -20,7 +20,9 @@ import { wording } from "../../../apps/web/shared/wording";
 // person's machine」), and a node agency refuses leaves the account ready. A node the node service lists late is asked
 // again until agency takes it, for a bounded while, and agency's record says whether it landed.
 
-const ANSWERER = { name: "agent-a", label: "Agent A", ownerAccount: null, provider: "codex", model: "model-a", effort: "high", thinking: "off", answerTokens: null, warming: {} };
+// The platform's own supervisor, which the agency files under the administrator's account (the agency's
+// `docs/agent-ownership.md`, 「What the supervisor's row carries」).
+const ANSWERER = { name: "agent-a", label: "Agent A", ownerAccount: 1, provider: "codex", model: "model-a", effort: "high", thinking: "off", answerTokens: null, warming: {} };
 const AGENT = { name: "worker-01", role: "worker", ownerAccount: null, provider: "deepseek", model: "model-w", effort: "high", thinking: null, answerTokens: null, enabled: true, keepsCache: true, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null, followsSupervisor: false, carries: false, roads: [] };
 const role = (name: string, agents: unknown[]) => ({ name, code: name, label: name, prompt: null, description: null, bundles: [], skills: null, line: "worker", agents, maxConcurrent: agents.length, followsSupervisor: false, running: 0, waiting: 0, provider: null, waitingFor: null });
 
@@ -211,14 +213,16 @@ describe("an account made ready", () => {
     }
   });
 
-  test("an account whose BMO `u<user>` stands under no owner, as one given before the receiver passed the account on, is given none again", async () => {
+  // A row named `u9` the agency files under nobody is account 9's by nothing but its name (docs/accounts.md,
+  // 「Whose BMO a supervisor is」), so it is not a supervisor of the account's, and the account is given one.
+  test("a `u<user>` row the agency files under neither owner is not the account's, whose name is asked for all the same", async () => {
     supervisors = [ANSWERER, { ...ANSWERER, name: "u9", ownerAccount: null }];
     receiver.asked.length = 0;
 
     try {
       await standAccount(9);
 
-      expect(receiver.asked.filter((call) => call.method === "POST" && call.path === "/supervisors")).toHaveLength(0);
+      expect(receiver.asked.filter((call) => call.method === "POST" && call.path === "/supervisors").map((call) => call.body?.name)).toEqual(["u9"]);
     } finally {
       supervisors = [ANSWERER];
     }

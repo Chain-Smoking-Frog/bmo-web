@@ -5,7 +5,8 @@ import { listedSupervisors } from "../utils/agent-ownership";
 import type { AgentFace } from "#shared/types";
 
 // The person number each chat agent's words stand under, by which every screen draws that agent's face (docs/web.md,
-// 「Profile photos」): every signed-in login's, of the supervisors their lists hold, their own and the deployment's.
+// 「Profile photos」): every signed-in login's, of the supervisors their lists hold, which are the ones their own
+// account is filed as the owner of, and for the administrator of every agent.
 export default defineEventHandler(async (event): Promise<AgentFace[]> => {
   const signed = await signedInUser(event);
   const faces = await agentFaces();

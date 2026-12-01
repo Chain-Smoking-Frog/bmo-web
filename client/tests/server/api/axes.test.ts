@@ -12,8 +12,10 @@ import type { ProviderModelsView, ProviderView, RepositoryRemovalView, Repositor
 // only where its body reads as one.
 
 const ENTRY = { provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null };
+// The reader's own account, which the two supervisors the lists below hold are filed under.
+const READER = 1;
 const SUPERVISOR = {
-  name: "agent-a", label: null, ownerAccount: null, aliases: null, icon: null, sessionScope: "agent", turnShape: "window",
+  name: "agent-a", label: null, ownerAccount: READER, aliases: null, icon: null, sessionScope: "agent", turnShape: "window",
   brainFolder: null, repository: "repo-a", ...ENTRY, warming: { "claude-code": true, deepseek: "yes" }, foldRatio: 0.8, gates: null, voice: null,
   sampling: null, seeded: false, resetPoint: null
 };
@@ -77,11 +79,14 @@ standIn("WEB_SERVER", (call) => {
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
 
-// Supervisors filed under the owner's account, under another account, and under none while named as a person's BMO.
+
+// Supervisors filed under the owner's account, under another account, and under an organisation unit and no account,
+// beside one the agency files under neither owner, which stands in no list and opens nowhere.
 const FILED = [
   { ...SUPERVISOR, name: "agent-c", ownerAccount: OWNER_ACCOUNT },
   { ...SUPERVISOR, name: "agent-d", ownerAccount: 7 },
-  { ...SUPERVISOR, name: "u7", ownerAccount: null }
+  { ...SUPERVISOR, name: "unit-a", ownerAccount: null, ownerUnit: 4 },
+  { ...SUPERVISOR, name: "stray", ownerAccount: null, ownerUnit: null }
 ];
 
 const agency = standIn("AGENCY", (call) => {
@@ -147,7 +152,10 @@ const agency = standIn("AGENCY", (call) => {
 
   return answer({ code: "not-found", error: "no such route" }, 404);
 });
+// What the agency stand-in recorded, cleared before each case; `made` reads it without the read of whose supervisors
+// are whose, which every guarded supervisor route asks before it changes anything.
 const calls = agency.asked;
+const made = () => calls.filter((one) => !(one.method === "GET" && (one.path.split("?")[0] ?? "") === "/supervisors"));
 
 const supervisors = await routeOf<SupervisorView[]>("../../apps/web/server/api/supervisors.get");
 const supervisorChange = await routeOf<SupervisorView>("../../apps/web/server/api/supervisors/[name].patch");
@@ -174,7 +182,7 @@ describe("the supervisors", () => {
 
     expect(got.status).toBe(200);
     expect(got.answer?.[0]).toEqual({
-      name: "agent-a", label: "agent-a", ownerAccount: null, runsAsOwner: true, icon: null, aliases: null, nameTag: null, sessionScope: "agent", turnShape: "window", defaultAnswerer: false,
+      name: "agent-a", label: "agent-a", ownerAccount: 1, runsAsOwner: false, icon: null, aliases: null, nameTag: null, sessionScope: "agent", turnShape: "window", defaultAnswerer: false,
       seeded: false, repository: "repo-a", road: ENTRY, roads: [], warming: { "claude-code": true }, foldRatio: 0.8
     });
   });
@@ -183,21 +191,24 @@ describe("the supervisors", () => {
     expect((await asked(supervisors, {})).answer?.[1]).toMatchObject({ name: "agent-b", road: null });
   });
 
-  // Every account's supervisors except the reader's own and the deployment's stay out of the list the route answers
-  // (docs/web.md, 「Access」); the reader here is account 1, the owner's account another.
-  test("are listed for the reader as their own and the deployment's alone", async () => {
+  // Every supervisor but the reader's own account's stays out of the list the route answers, a unit's and one filed
+  // under neither owner among them (docs/web.md, 「Access」); the reader here is account 1, the owner's account another.
+  test("are listed for the reader as their own account's alone", async () => {
     expect(((await asked(supervisors, {})).answer ?? []).map((one) => one.name)).toEqual(["agent-a", "agent-b"]);
   });
 
-  // Read as the agency lists them all, the route's own list being the reader's (above).
-  test("run as the owner's own user where the agency files them under no account or the owner's, a person's BMO's name aside", async () => {
+  // Read as the agency lists them all, the route's own list being the reader's (above): a supervisor filed under
+  // neither an account nor a unit stands in no read of the console's, and a person's BMO's name says nothing of whose
+  // the row is.
+  test("run as the owner's own user where the agency files them under no account or the owner's", async () => {
     const { readSupervisors } = await import("../../../apps/web/server/utils/axes");
     const got = await readSupervisors();
 
+    expect(got.map((one) => one.name)).toEqual(["agent-a", "agent-b", "agent-c", "agent-d", "unit-a"]);
     expect(got.slice(2).map((one) => ({ name: one.name, ownerAccount: one.ownerAccount, runsAsOwner: one.runsAsOwner }))).toEqual([
       { name: "agent-c", ownerAccount: OWNER_ACCOUNT, runsAsOwner: true },
       { name: "agent-d", ownerAccount: 7, runsAsOwner: false },
-      { name: "u7", ownerAccount: 7, runsAsOwner: true }
+      { name: "unit-a", ownerAccount: null, runsAsOwner: true }
     ]);
   });
 
@@ -208,27 +219,27 @@ describe("the supervisors", () => {
     const got = await asked(supervisorChange, { params: { name: "agent-a" }, body: { road } });
 
     expect(got).toMatchObject({ status: 200, answer: { road } });
-    expect(calls).toEqual([{ method: "PATCH", path: "/supervisors/agent-a", body: road }]);
+    expect(made()).toEqual([{ method: "PATCH", path: "/supervisors/agent-a", body: road }]);
   });
 
   test("carry a change the body names, and refuse a body naming none or a road of another shape", async () => {
     calls.length = 0;
 
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { foldRatio: 0.7, warming: { deepseek: true } } })).toMatchObject({ status: 200 });
-    expect(calls).toMatchObject([{ method: "PATCH", path: "/supervisors/agent-a", body: { foldRatio: 0.7, warming: { deepseek: true } } }]);
+    expect(made()).toMatchObject([{ method: "PATCH", path: "/supervisors/agent-a", body: { foldRatio: 0.7, warming: { deepseek: true } } }]);
 
     // A name tag is carried trimmed, and an emptied one goes back to the default as null.
     calls.length = 0;
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { nameTag: " \u{1F916} Agent A " } })).toMatchObject({ status: 200 });
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { nameTag: "  " } })).toMatchObject({ status: 200 });
-    expect(calls.map((call) => call.body)).toEqual([{ nameTag: "\u{1F916} Agent A" }, { nameTag: null }]);
+    expect(made().map((call) => call.body)).toEqual([{ nameTag: "\u{1F916} Agent A" }, { nameTag: null }]);
 
     calls.length = 0;
 
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: {} })).toMatchObject({ status: 400, message: wording("common.error.bad_action") });
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { road: { provider: "deepseek" } } })).toMatchObject({ status: 400 });
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { order: [ENTRY], quotaShare: 0.5, active: null } })).toMatchObject({ status: 400 });
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
   });
 
   test("carry the advisor a road names, and say one refused in its own words under the advisor", async () => {
@@ -241,7 +252,7 @@ describe("the supervisors", () => {
       message: wording("agents.error.advisor_refused"),
       data: { field: "advisor" }
     });
-    expect(calls).toEqual([{ method: "PATCH", path: "/supervisors/agent-b", body: road }]);
+    expect(made()).toEqual([{ method: "PATCH", path: "/supervisors/agent-b", body: road }]);
   });
 });
 
@@ -278,7 +289,7 @@ describe("the roles", () => {
 
     expect((await asked(roleChange, { params: { name: "worker" }, body: { skills: [" skill-a "] } })).status).toBe(200);
     expect((await asked(roleChange, { params: { name: "worker" }, body: { skills: null } })).status).toBe(200);
-    expect(calls.map((call) => call.body)).toEqual([{ skills: ["skill-a"] }, { skills: null }]);
+    expect(made().map((call) => call.body)).toEqual([{ skills: ["skill-a"] }, { skills: null }]);
 
     for (const skills of ["skill-a", [3], [""]]) expect(await asked(roleChange, { params: { name: "worker" }, body: { skills } })).toMatchObject({ status: 400 });
   });
@@ -293,14 +304,14 @@ describe("the roles", () => {
     expect((await asked(roleChange, { params: { name: "worker" }, body: { providerPrompts: { "claude-code": "text-b", codex: "  " } } })).status).toBe(200);
     // A new role is sent only the texts written.
     expect((await asked(roleAdd, { body: { name: "role-b", label: "role-b", bundles: [], line: "worker", providerPrompts: { codex: "text-c", deepseek: null } } })).status).toBe(200);
-    expect(calls.map((call) => call.body?.providerPrompts)).toEqual([{ "claude-code": "text-b", codex: null }, { codex: "text-c" }]);
+    expect(made().map((call) => call.body?.providerPrompts)).toEqual([{ "claude-code": "text-b", codex: null }, { codex: "text-c" }]);
 
     calls.length = 0;
 
     for (const providerPrompts of [["text"], null, { codex: 3 }]) {
       expect(await asked(roleChange, { params: { name: "worker" }, body: { providerPrompts } })).toMatchObject({ status: 400 });
     }
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
   });
 
   test("carry whether a role's agents follow their asker, off where the agency names none, and refuse one that is no switch", async () => {
@@ -309,12 +320,12 @@ describe("the roles", () => {
     calls.length = 0;
 
     expect(await asked(roleChange, { params: { name: "worker" }, body: { followsAsker: true } })).toMatchObject({ status: 200 });
-    expect(calls).toEqual([{ method: "PATCH", path: "/roles/worker", body: { followsAsker: true } }]);
+    expect(made()).toEqual([{ method: "PATCH", path: "/roles/worker", body: { followsAsker: true } }]);
 
     calls.length = 0;
 
     for (const followsAsker of [null, "on", 1]) expect(await asked(roleChange, { params: { name: "worker" }, body: { followsAsker } })).toMatchObject({ status: 400 });
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
   });
 
   test("refuse a change of another shape before it goes, and a new role missing what the agency requires", async () => {
@@ -322,7 +333,7 @@ describe("the roles", () => {
 
     expect(await asked(roleChange, { params: { name: "worker" }, body: { line: 3 } })).toMatchObject({ status: 400 });
     expect(await asked(roleAdd, { body: { name: "role-b", label: "Role B", bundles: [] } })).toMatchObject({ status: 400 });
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
   });
 
   test("carry no road and no setting of an agent's: an order, a cap, a forced provider, a sessions setting or a threshold sent for a role goes nowhere", async () => {
@@ -330,16 +341,16 @@ describe("the roles", () => {
 
     expect(await asked(roleChange, { params: { name: "worker" }, body: { maxConcurrent: 1 } })).toMatchObject({ status: 400 });
     expect(await asked(roleChange, { params: { name: "worker" }, body: { order: [ENTRY], active: null } })).toMatchObject({ status: 400 });
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
 
     expect(await asked(roleChange, { params: { name: "worker" }, body: { sessions: "fresh", foldRatio: 0.5 } })).toMatchObject({ status: 400 });
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
 
     expect(await asked(roleChange, { params: { name: "worker" }, body: { line: "search", sessions: "fresh", order: [ENTRY], maxConcurrent: 1 } })).toMatchObject({ status: 200 });
-    expect(calls).toMatchObject([{ method: "PATCH", path: "/roles/worker", body: { line: "search" } }]);
-    expect(calls[0]?.body).not.toHaveProperty("sessions");
-    expect(calls[0]?.body).not.toHaveProperty("order");
-    expect(calls[0]?.body).not.toHaveProperty("maxConcurrent");
+    expect(made()).toMatchObject([{ method: "PATCH", path: "/roles/worker", body: { line: "search" } }]);
+    expect(made()[0]?.body).not.toHaveProperty("sessions");
+    expect(made()[0]?.body).not.toHaveProperty("order");
+    expect(made()[0]?.body).not.toHaveProperty("maxConcurrent");
   });
 });
 
@@ -352,7 +363,7 @@ describe("a role's agents", () => {
       answer: { name: "worker-04", role: "worker", provider: "deepseek", model: "deepseek-v4-pro", effort: null, followsSupervisor: false }
     });
     expect(await asked(agentAdd, { body: { role: "worker" } })).toMatchObject({ status: 200, answer: { name: "worker-04" } });
-    expect(calls).toMatchObject([
+    expect(made()).toMatchObject([
       { method: "POST", path: "/role-agents", body: { role: "worker", provider: "deepseek", model: "deepseek-v4-pro", effort: null } },
       { method: "POST", path: "/role-agents", body: { role: "worker" } }
     ]);
@@ -372,7 +383,7 @@ describe("a role's agents", () => {
       status: 200,
       answer: { prompt: null, bundles: ["web.read"], skills: null, keepsCache: true }
     });
-    expect(calls).toMatchObject([
+    expect(made()).toMatchObject([
       { method: "PATCH", path: "/role-agents/worker-01", body: { enabled: false } },
       { method: "PATCH", path: "/role-agents/worker-01", body: { sessions: "fresh", foldRatio: 0.5 } },
       { method: "PATCH", path: "/role-agents/worker-01", body: { advisor: "word-a" } },
@@ -385,12 +396,12 @@ describe("a role's agents", () => {
 
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { followsAsker: false } })).toMatchObject({ status: 200, answer: { followsAsker: false } });
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { followsAsker: null } })).toMatchObject({ status: 200, answer: { followsAsker: null } });
-    expect(calls.map((call) => call.body)).toEqual([{ followsAsker: false }, { followsAsker: null }]);
+    expect(made().map((call) => call.body)).toEqual([{ followsAsker: false }, { followsAsker: null }]);
 
     calls.length = 0;
 
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { followsAsker: "off" } })).toMatchObject({ status: 400 });
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
   });
 
   test("refuse a body of another shape before it goes", async () => {
@@ -402,7 +413,7 @@ describe("a role's agents", () => {
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { bundles: [3] } })).toMatchObject({ status: 400 });
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { sessions: "sometimes" } })).toMatchObject({ status: 400 });
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { advisor: 3 } })).toMatchObject({ status: 400 });
-    expect(calls).toEqual([]);
+    expect(made()).toEqual([]);
   });
 
   test("say a refused advisor in its own words under the advisor, and another refused value in the common words", async () => {
@@ -421,7 +432,7 @@ describe("a role's agents", () => {
 
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { label: " Agent A " } })).toMatchObject({ status: 200, answer: { name: "worker-01", label: "Agent A" } });
     expect(await asked(agentChange, { params: { name: "worker-01" }, body: { label: "" } })).toMatchObject({ status: 200, answer: { label: null } });
-    expect(calls.map((call) => call.body)).toEqual([{ label: "Agent A" }, { label: null }]);
+    expect(made().map((call) => call.body)).toEqual([{ label: "Agent A" }, { label: null }]);
     expect(await asked(agentChange, { params: { name: "worker-03" }, body: { label: "Agent A" } })).toMatchObject({
       status: 409,
       message: wording("agents.error.agent_label_taken"),
@@ -474,11 +485,11 @@ describe("the repositories", () => {
     const body = { umbrella: true };
 
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body })).toMatchObject({ status: 200, answer: { umbrella: true } });
-    expect(calls).toMatchObject([{ method: "PATCH", path: "/repositories/repo-a", body }]);
+    expect(made()).toMatchObject([{ method: "PATCH", path: "/repositories/repo-a", body }]);
 
     calls.length = 0;
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body: { umbrella: "yes" } })).toMatchObject({ status: 400 });
-    expect(calls).toHaveLength(0);
+    expect(made()).toHaveLength(0);
   });
 
   test("say an umbrella's refusal in its own words under the switch, and another field's in the common words", async () => {
@@ -500,7 +511,7 @@ describe("the repositories", () => {
     const body = { nodeCheckouts: [{ nodeName: "node-a", path: null }, { nodeName: "node-c", path: "~/repo-a" }], sampling: { temperature: null, top_k: 40 } };
 
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body })).toMatchObject({ status: 200 });
-    expect(calls).toMatchObject([{ method: "PATCH", path: "/repositories/repo-a", body }]);
+    expect(made()).toMatchObject([{ method: "PATCH", path: "/repositories/repo-a", body }]);
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body: { nodeCheckouts: [{ path: "/x" }] } })).toMatchObject({ status: 400 });
     expect(await asked(repositoryChange, { params: { name: "repo-a" }, body: { sampling: { temperature: "warm" } } })).toMatchObject({ status: 400 });
   });
@@ -527,14 +538,14 @@ describe("a repository's removal", () => {
       expiresAt: 1_800_000_000_000
     });
     // The read is the removal's first call, naming no confirmation, which is why it answers 428 and takes nothing.
-    expect(calls).toMatchObject([{ method: "DELETE", path: "/repositories/repo-a" }]);
+    expect(made()).toMatchObject([{ method: "DELETE", path: "/repositories/repo-a" }]);
   });
 
   test("removes at the call naming the confirmation the read answered, and answers nothing", async () => {
     calls.length = 0;
 
     expect(await asked(repositoryRemove, { params: { name: "repo-a" }, query: { confirmation: " live " } })).toMatchObject({ status: 200, answer: null });
-    expect(calls).toMatchObject([{ method: "DELETE", path: "/repositories/repo-a?confirmation=live" }]);
+    expect(made()).toMatchObject([{ method: "DELETE", path: "/repositories/repo-a?confirmation=live" }]);
   });
 
   test("refuses a removal asked with no confirmation at all, asking the agency nothing", async () => {
@@ -544,7 +555,7 @@ describe("a repository's removal", () => {
       expect(await asked(repositoryRemove, { params: { name: "repo-a" }, query })).toMatchObject({ status: 400, message: wording("agents.error.repository_removal_unconfirmed") });
     }
 
-    expect(calls).toHaveLength(0);
+    expect(made()).toHaveLength(0);
   });
 
   test("says a confirmation that no longer stands for this removal as its own refusal, not a saved failure", async () => {
@@ -593,7 +604,7 @@ describe("a supervisor's rooms and its road", () => {
     const got = await asked(supervisorRoad, { params: { name: "agent-a" } });
 
     expect(got.answer).toEqual({ answers: false, reason: "The provider's quota is spent." });
-    expect(calls).toMatchObject([{ method: "GET", path: "/supervisors/agent-a/road" }]);
+    expect(made()).toMatchObject([{ method: "GET", path: "/supervisors/agent-a/road" }]);
   });
 });
 
