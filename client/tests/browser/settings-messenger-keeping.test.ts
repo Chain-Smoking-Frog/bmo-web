@@ -1,0 +1,141 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { chromium } from "playwright-core";
+
+import { wording } from "../../apps/web/shared/wording";
+import { BROWSER_HOOK_MS, touchReady } from "./touch";
+
+import type { Browser, Page } from "playwright-core";
+
+// The rooms not added under the settings' messengers section, as a hand works it (docs/web.md, 「Settings」, the
+// messengers section): for the administrator each chat service the receiver carries stands with a switch keeping or
+// not the messages of its rooms on no list, read back as it was set, and a service that lists its rooms offers a
+// per-room dialog, whose rooms never added each take their own choice. It drives the console tests/support/browser-console.ts
+// stands up, whose receiver lists two chat services and one room of the first that was never added; the suite stands
+// up no console, so there it skips.
+
+const origin = process.env.BMO_CONSOLE_TEST_URL;
+// A platform administrator, whose accounts the chat services the receiver carries read.
+const ACCOUNT = { name: "pictures", password: "fixture-password-2262" };
+
+// The room of the first chat service that was never added, as the console's stand-in receiver lists it.
+const QUIET_ROOM = -9_002_000_000_009;
+
+let browser: Browser | null = null;
+let cookie = "";
+
+beforeAll(async () => {
+  if (!origin || !touchReady()) return;
+
+  const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ACCOUNT) });
+
+  expect(login.ok).toBe(true);
+  cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+  browser = await chromium.launch();
+}, BROWSER_HOOK_MS);
+
+afterAll(async () => {
+  await browser?.close();
+}, BROWSER_HOOK_MS);
+
+// Whether nothing stands over the middle of what a finger presses.
+async function reached(page: Page, selector: string): Promise<boolean> {
+  return page.locator(selector).first().evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+
+    return top !== null && (top === element || element.contains(top));
+  });
+}
+
+describe.skipIf(!origin || !touchReady())("the settings' rooms not added", () => {
+  async function opened(width: number, height: number, phone: boolean) {
+    const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
+    const at = cookie.indexOf("=");
+
+    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+    const page = await context.newPage();
+
+    await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+
+    return { context, page };
+  }
+
+  // Scrolls a control into view and checks that a finger reaches it before pressing it.
+  async function press(page: Page, selector: string): Promise<void> {
+    await page.locator(selector).first().scrollIntoViewIfNeeded();
+    expect(await reached(page, selector)).toBe(true);
+    await page.locator(selector).first().click();
+  }
+
+  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
+    test(`switches a chat service's rooms not added off and on, read back as set, ${width}px wide`, async () => {
+      const { context, page } = await opened(width, height, phone);
+      const service = phone ? "chat-b" : "chat-a";
+      const row = `[data-keeping-service='${service}']`;
+      const toggle = `${row} [data-keeping-switch]`;
+
+      try {
+        await page.locator(row).waitFor({ timeout: 30_000 });
+        expect(await page.locator("[data-keeping-service]").count()).toBe(2);
+        expect(await page.locator(`[data-keeping-service='chat-b'] [data-keeping-rooms]`).count()).toBe(0);
+        await page.locator(row).getByText(wording("messengers.label.keeping_on"), { exact: true }).waitFor();
+
+        await press(page, toggle);
+        await page.locator(row).getByText(wording("messengers.label.keeping_off"), { exact: true }).waitFor({ timeout: 15_000 });
+
+        // Read back on a fresh open, as the receiver holds it.
+        await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+        await page.locator(row).getByText(wording("messengers.label.keeping_off"), { exact: true }).waitFor({ timeout: 30_000 });
+        expect(await page.locator(toggle).getAttribute("aria-checked")).toBe("false");
+
+        await press(page, toggle);
+        await page.locator(row).getByText(wording("messengers.label.keeping_on"), { exact: true }).waitFor({ timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`sets a room never added to its own choice and back to its service's, ${width}px wide`, async () => {
+      // The room starts following its service, whatever an earlier run left on the console.
+      const reset = await fetch(`${origin}/api/account/messengers/chat-a/rooms/${QUIET_ROOM}/keeping`, {
+        method: "PUT",
+        headers: { cookie, "content-type": "application/json" },
+        body: JSON.stringify({ keep: null })
+      });
+
+      expect(reset.ok).toBe(true);
+
+      const { context, page } = await opened(width, height, phone);
+
+      try {
+        await page.locator("[data-keeping-service='chat-a'] [data-keeping-rooms]").waitFor({ timeout: 30_000 });
+        await press(page, "[data-keeping-service='chat-a'] [data-keeping-rooms]");
+
+        const list = page.locator("[data-keeping-room-list]");
+        const quiet = list.locator("[data-keeping-room]").filter({ hasText: "quiet-room" });
+        const choice = quiet.locator("[data-keeping-room-choice]");
+
+        await choice.waitFor({ timeout: 15_000 });
+        expect((await choice.textContent())?.trim()).toBe(wording("messengers.label.room_keep_follow"));
+
+        await choice.scrollIntoViewIfNeeded();
+        await choice.click();
+        await page.getByRole("option", { name: wording("messengers.label.room_keep_off"), exact: true }).click();
+        await quiet.getByText(wording("messengers.label.room_keep_off"), { exact: true }).waitFor({ timeout: 15_000 });
+
+        // Closed and opened again, the list reads the choice back as the receiver holds it.
+        await page.getByRole("button", { name: wording("common.action.close"), exact: true }).last().click();
+        await list.waitFor({ state: "detached", timeout: 15_000 });
+        await press(page, "[data-keeping-service='chat-a'] [data-keeping-rooms]");
+        await quiet.getByText(wording("messengers.label.room_keep_off"), { exact: true }).waitFor({ timeout: 15_000 });
+
+        await choice.click();
+        await page.getByRole("option", { name: wording("messengers.label.room_keep_follow"), exact: true }).click();
+        await quiet.getByText(wording("messengers.label.room_keep_follow"), { exact: true }).waitFor({ timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+  }
+});

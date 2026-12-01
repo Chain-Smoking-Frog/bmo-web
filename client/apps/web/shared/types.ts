@@ -2752,6 +2752,30 @@ export interface RoomAddPage {
   more: boolean;
 }
 
+// Whether a chat service's rooms that stand on no list are kept, as the administrator's messenger accounts show it,
+// and whether the service lists its rooms so one room's choice may be set over it.
+export interface MessengerKeeping {
+  service: string;
+  label: string;
+  keep: boolean;
+  listsRooms: boolean;
+}
+
+// A room a chat service's account is in that was never added, with its own keeping choice: null where it follows
+// its service.
+export interface KeepingRoom {
+  id: number;
+  title: string | null;
+  keep: boolean | null;
+}
+
+// A page of those rooms; `next` is the number the next page is read after, the last room the service listed.
+export interface KeepingRoomPage {
+  items: KeepingRoom[];
+  more: boolean;
+  next: number | null;
+}
+
 // One contact of a chat service's account, with the one-to-one the account already has with it, whether the
 // receiver holds that room, and whether it was added.
 export interface RoomAddContact {

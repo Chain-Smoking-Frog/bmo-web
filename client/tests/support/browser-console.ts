@@ -550,6 +550,12 @@ const LONE_CHAT = 46;
 // is what the receiver's stand-in last did with it.
 const NUMBERED_CHAT = -9_002_000_000_001;
 const numbered: { added: boolean } = { added: false };
+// A room the chat service's account is in that was never added and stands on no list, for the administrator's choice
+// of whether such rooms are kept; and the choices the stand-in keeps, a chat service's and a room's own
+// (the receiver's docs/receiver.md, 「Keeping a room never added」).
+const QUIET_CHAT = -9_002_000_000_009;
+const serviceKeeping = new Map<string, boolean>();
+const roomKeeping = new Map<number, boolean>();
 // Two rooms of more than two pages, read back to their oldest line: one a chat service numbers past 2^53, a thousand
 // apart as such a service spaces its numbers, on that service, which reads a room's past back, and on a second, which
 // reads nothing back; and one numbered from 1 on the second alone. Each answers a page by the place its cursor stands in the line, as the receiver does,
@@ -2490,7 +2496,37 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       });
     }
     if (path === "/providers/chat-a/rooms") {
-      return Response.json({ items: [{ id: NUMBERED_CHAT, title: "numbered-room", kind: "group", privateTo: null, held: true, added: numbered.added }], more: false });
+      return Response.json({
+        items: [
+          { id: NUMBERED_CHAT, title: "numbered-room", kind: "group", privateTo: null, held: true, added: numbered.added, keep: roomKeeping.get(NUMBERED_CHAT) ?? null },
+          { id: QUIET_CHAT, title: "quiet-room", kind: "group", privateTo: null, held: false, added: false, keep: roomKeeping.get(QUIET_CHAT) ?? null }
+        ],
+        more: false
+      });
+    }
+    const keepingOf = /^\/providers\/(chat-a|chat-b)\/keeping$/.exec(path);
+    if (keepingOf !== null) {
+      const service = keepingOf[1]!;
+
+      if (request.method === "PUT") {
+        const body = (await request.json()) as { keep?: unknown };
+
+        if (typeof body.keep !== "boolean") return Response.json({ code: "bad-request", error: "keep is true or false." }, { status: 400 });
+        serviceKeeping.set(service, body.keep);
+      }
+
+      return Response.json({ keep: serviceKeeping.get(service) ?? true });
+    }
+    const roomKeepingOf = /^\/rooms\/(-?\d+)\/keeping$/.exec(path);
+    if (roomKeepingOf !== null && request.method === "PUT") {
+      const room = Number(roomKeepingOf[1]);
+      const body = (await request.json()) as { keep?: unknown };
+
+      if (body.keep === null) roomKeeping.delete(room);
+      else if (typeof body.keep === "boolean") roomKeeping.set(room, body.keep);
+      else return Response.json({ code: "bad-request", error: "keep is true, false or null." }, { status: 400 });
+
+      return Response.json({ keep: roomKeeping.get(room) ?? null });
     }
     // Its one contact is named by the account the listing was asked for, so a screen shows whose contacts it read.
     if (path === "/providers/chat-a/contacts") {

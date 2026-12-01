@@ -4,7 +4,8 @@
        reach; a service their organisation does not let them use is marked so and takes no account. A service it does
        is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
        their own login, the node it connects from with their default taken until they choose, and the guide a service
-       declares, as Telegram's app registration. -->
+       declares, as Telegram's app registration. Under them, the administrator alone is shown whether each chat service's
+       rooms not added are kept. -->
   <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
     <p class="text-sm text-toned">{{ $t("messengers.message.intro") }}</p>
 
@@ -19,6 +20,8 @@
     </SettingsGroup>
 
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
+
+    <SettingsMessengerKeeping />
 
     <SettingsDialog v-model:open="editing" :title="editingItem?.service ?? ''" :dirty="changes">
       <UForm id="messenger-form" :state="draft" class="flex flex-col gap-4" data-messenger-form @submit="save">

@@ -5384,6 +5384,15 @@ removal:
     loading: Loading what would be deleted…
 messengers:
   label:
+    keeping_title: "Rooms not added"
+    keeping_switch: "Keep messages of rooms not added on {service}"
+    keeping_on: "Messages are kept"
+    keeping_off: "Messages are not kept"
+    room_keep: "Keep messages of {room}"
+    room_keep_follow: "Follow the service"
+    room_keep_on: "Keep"
+    room_keep_off: "Don't keep"
+    untitled_room: "Untitled room"
     way: "Account type"
     handle_name: "Account name"
     node_field: "Node to connect from"
@@ -5397,16 +5406,23 @@ messengers:
     node: "Node to connect {service} from"
     node_default: "{node} (default)"
   message:
+    keeping_intro: "Choose for each chat service whether messages of rooms that are not on your room list are kept. Turning it off leaves messages already kept as they are."
+    keeping_rooms_empty: "No rooms that are not added."
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."
     intro: "Choose the messenger account you use on each chat service. You can set one only on a service your organization allows."
     node_needs: "This messenger must be installed and signed in on your PC."
     no_node: "You have no node to connect from."
   action:
+    keeping_rooms: "Per room"
+    keeping_more: "Show more"
     change: "Change"
     save: "Save"
   status:
+    keeping_loading: "Loading rooms"
     loading: "Loading messenger accounts"
   error:
+    keeping_failed: "Couldn't change the keeping setting."
+    keeping_rooms_failed: "Couldn't load the rooms."
     read_failed: "Couldn't load your messenger accounts."
     save_failed: "Couldn't save the messenger account."
     no_user: "Only a signed-in user can set messenger accounts."

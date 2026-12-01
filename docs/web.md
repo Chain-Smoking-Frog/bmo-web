@@ -8153,6 +8153,15 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     registration comes first, where it is made and which values it gives, to be kept in the reader's secrets. 저장 in the
     footer sets the account, 정하지 않음 taking it away, and a refusal of the account service stands under the form in the
     pack's words.
+  - **추가하지 않은 방 stands under the rows for the administrator alone,** whose accounts the chat services the
+    receiver carries read: whether each service keeps the messages of its rooms that stand on no room list (the
+    receiver's `docs/receiver.md`, 「Keeping a room never added」). A muted line says that turning it off leaves what
+    was kept before as it is. Each chat service is a row under its name, its line 메시지를 저장해요 or 메시지를 저장하지
+    않아요, and a switch that sets it as it is switched, kept on where nothing was set. A service that lists its rooms
+    also offers 방별 설정, a dialog titled by the service listing the rooms its account is in that were never added,
+    page by page with 더 보기, each a row under its title, 이름 없는 방 where it has none, with a choice of 서비스 설정을
+    따름, 저장 or 저장 안 함 that takes effect as it is made; a room added stands in no such list, since an added room is
+    kept whatever is chosen. A reader who is not the administrator is shown no such group.
   - **Every section is the reader's own.** The settings hold no door to 시스템 및 조직: a reader's BMO and their agents,
     their own logins, keys and the order their runs fall through, the apps turned on for them and their own secret
     space all stand on the matching tab of 시스템 및 조직 at 나, and the sidebar's 시스템 및 조직 entry leads them to the screen

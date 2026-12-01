@@ -5406,6 +5406,15 @@ removal:
     loading: 삭제할 기록 불러오는 중…
 messengers:
   label:
+    keeping_title: "추가하지 않은 방"
+    keeping_switch: "{service}에서 추가하지 않은 방의 메시지 저장"
+    keeping_on: "메시지를 저장해요"
+    keeping_off: "메시지를 저장하지 않아요"
+    room_keep: "{room} 메시지 저장"
+    room_keep_follow: "서비스 설정을 따름"
+    room_keep_on: "저장"
+    room_keep_off: "저장 안 함"
+    untitled_room: "이름 없는 방"
     way: "계정 방식"
     handle_name: "계정 이름"
     node_field: "연결할 노드"
@@ -5419,16 +5428,23 @@ messengers:
     node: "{service}에 연결할 노드"
     node_default: "{node} (기본값)"
   message:
+    keeping_intro: "대화방 목록에 없는 방의 메시지를 저장할지 채팅 서비스마다 정해요. 저장하지 않게 바꿔도 이미 저장된 메시지는 그대로 남아요."
+    keeping_rooms_empty: "추가하지 않은 방이 없어요."
     registration: "{service}은(는) 메시지를 읽으려면 앱 등록이 먼저 필요해요. {url}에서 앱을 만들고, 받은 {fields}를 설정의 비밀 보관함에 저장하세요."
     intro: "채팅 서비스마다 내가 쓰는 메신저 계정을 정해요. 조직이 허용한 서비스만 정할 수 있어요."
     node_needs: "내 PC에 이 메신저가 설치돼 있고 로그인돼 있어야 해요."
     no_node: "연결할 노드가 없어요."
   action:
+    keeping_rooms: "방별 설정"
+    keeping_more: "더 보기"
     change: "변경"
     save: "저장"
   status:
+    keeping_loading: "방 목록을 불러오는 중"
     loading: "메신저 계정을 불러오는 중"
   error:
+    keeping_failed: "저장 설정을 바꾸지 못했어요."
+    keeping_rooms_failed: "방 목록을 불러오지 못했어요."
     read_failed: "메신저 계정을 불러오지 못했어요."
     save_failed: "메신저 계정을 저장하지 못했어요."
     no_user: "로그인한 사용자만 메신저 계정을 정할 수 있어요."
