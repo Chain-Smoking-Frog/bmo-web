@@ -1,11 +1,11 @@
 import { afterAll } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { SQL } from "bun";
 
 import { closeWebSql, connectionOf } from "../../apps/web/server/utils/db";
+import { CONSOLE_ENVIRONMENT_FILE, dataRoot, environmentValues } from "./data-root";
 
 // A database of the server's shape for a console test (docs/accounts.md, 「The tables」): a fresh PostgreSQL
 // database on the test server, holding the console's own tables as the server's baseline migration makes them,
@@ -96,18 +96,6 @@ function standsHere(address: URL): boolean {
   return server === "" || server.startsWith("/") || server === "localhost" || server === "::1" || server.startsWith("127.");
 }
 
-/** The data root a deployment's settings stand under: `BMO_DATA_DIR`, else the deployment's own under the home
- * folder, empty where the machine's home is unknown. The account service's verbs read the same variable. */
-function dataRoot(): string {
-  const named = process.env.BMO_DATA_DIR?.trim() ?? "";
-
-  if (named !== "") return named;
-
-  const home = homedir();
-
-  return home === "" ? "" : join(home, ".local/share/bmo/data");
-}
-
 /** Every database an address reaches: the one its path names, and one a `dbname` parameter names over it, which a
  * connection handed the address as it stands may read in place of the path. */
 function databasesIn(address: URL): string[] {
@@ -123,21 +111,11 @@ function databasesOfUrl(url: string): string[] {
   return read === null ? [] : databasesIn(read);
 }
 
-// The console's environment holds plain `KEY=value` lines (docs/web.md, 「Running as a service」). A value is taken
-// verbatim after its first `=`, since a dotenv reader or a shell would reinterpret a `#`, a quote or a `$` in it, and
-// where a key stands on several lines the last one is what the deployment reads. Only the file is read, never the
-// process's own variable of the same name: a harness holds `WEB_DATABASE_URL` for the scratch database it stands.
+// The databases the deployment's console environment names for the console it runs. Only the file is read here, never
+// the process's own variable of the same name: a harness always holds `WEB_DATABASE_URL` for the scratch database it
+// stands, so the process's words could never say which database the deployment holds.
 function environmentDatabases(text: string): string[] {
-  let value = "";
-
-  for (const line of text.split(/\r?\n/)) {
-    const at = line.indexOf("=");
-
-    if (at <= 0 || line.trimStart().startsWith("#")) continue;
-    if (line.slice(0, at).trim() === "WEB_DATABASE_URL") value = line.slice(at + 1).trim();
-  }
-
-  return databasesOfUrl(value);
+  return databasesOfUrl(environmentValues(text)["WEB_DATABASE_URL"] ?? "");
 }
 
 /** The databases the server's settings' `[database] url` carries, read through the runtime's own TOML reader. */
@@ -188,7 +166,7 @@ function deployedDatabases(what: string, file: string, read: (text: string) => s
  * clears. */
 function deployedConsoleDatabases(): string[] {
   return [
-    ...deployedDatabases("the console's environment", "env/web-console.env", environmentDatabases),
+    ...deployedDatabases("the console's environment", CONSOLE_ENVIRONMENT_FILE, environmentDatabases),
     ...deployedDatabases("the server's settings", "env/web.toml", serverDatabases)
   ];
 }

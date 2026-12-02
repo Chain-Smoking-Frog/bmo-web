@@ -16,6 +16,7 @@ import { SQL } from "bun";
 import { connectionOf } from "../../apps/web/server/utils/db";
 import { bringModelIntoForce, serverBinary } from "./account-model";
 import { WatchedChildren } from "./children";
+import { deploymentSettings } from "./data-root";
 import { inMemoryScope } from "./dev-scope";
 import { ScratchDatabase } from "./web-database";
 
@@ -26,6 +27,11 @@ const SERVER_DIR = join(CLIENT, "../server");
 // How long each process is given to answer once started; the development server bundles every library first.
 const SERVER_ANSWERS_S = 30;
 const CONSOLE_ANSWERS_S = 240;
+
+// What this console needs in order to translate the way the deployed console does: the gate's address and the token
+// it is called with, and the console's own settings naming the translator a screen asks (`docs/boundary.md`,
+// 「Settings」). The values are the deployment's, read where it keeps them; none is written here.
+const GATE_SETTINGS = ["GATE_ADDRESS", "GATE_TOKEN", "NUXT_PUBLIC_BMO_UI_TRANSLATOR_SERVICE", "NUXT_PUBLIC_BMO_UI_TRANSLATOR_PATH"];
 
 function required(name: string): string {
   const value = process.env[name]?.trim() ?? "";
@@ -140,8 +146,13 @@ try {
   await answering("the account service", `${serverAddress}/health`, SERVER_ANSWERS_S);
 
   // The console's own environment, with the server's beside it, since the account command the console and the user
-  // script run reads the settings the service was started on.
+  // script run reads the settings the service was started on. The gate comes from the deployment's own console
+  // environment, so a screen asked of this console reaches the translator the live console reaches (`docs/checks.md`,
+  // 「A standing dev console」); a gate the caller named with a value stands over the file's, and no value read there
+  // is ever printed.
+  const gate = deploymentSettings(GATE_SETTINGS);
   const consoleEnv = {
+    ...gate,
     WEB_DATA_DIR: join(folder, "data"),
     NUXT_SESSION_PASSWORD: process.env.NUXT_SESSION_PASSWORD?.trim() || kept("session.key"),
     ...serverEnv,
@@ -151,6 +162,11 @@ try {
     BMO_WEB_SERVER_BIN: binary,
     BMO_WEB_SERVER_DIR: SERVER_DIR
   };
+
+  if ((gate.GATE_ADDRESS ?? process.env.GATE_ADDRESS ?? "").trim() === "") {
+    console.error("no gate reaches this dev console, so its screens ask no translation");
+  }
+
   const password = kept("login.password");
 
   await bringModelIntoForce(

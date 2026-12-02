@@ -1,12 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { listUsers } from "../apps/web/server/utils/account-service";
 import { useWebSql } from "../apps/web/server/utils/db";
 import { bringModelIntoForce } from "./support/account-model";
 import { standInAccountService, type StandIn } from "./support/account-service";
-import { scratchDir } from "./support/scratch";
+import { withDeployedSettings } from "./support/deployed-settings";
 import { ScratchDatabase, scratchWebDatabase } from "./support/web-database";
 
 // The account model on a console stood for checking (docs/checks.md, 「The account model on a scratch console」): a
@@ -174,26 +172,3 @@ describe("a scratch database's declaration", () => {
     });
   });
 });
-
-/**
- * Runs the checks with a deployment's settings stood in a data root of their own, so the declaration reads what to
- * keep out of a file the test wrote and nothing of the machine's own. `BMO_DATA_DIR` is the only setting moved, and
- * is put back however it stood.
- */
-function withDeployedSettings(files: Record<string, string>, checks: () => void): void {
-  const root = scratchDir("bmo-web-deployed-settings");
-  const stood = process.env.BMO_DATA_DIR;
-
-  mkdirSync(join(root, "env"), { recursive: true });
-
-  for (const [name, text] of Object.entries(files)) writeFileSync(join(root, "env", name), text, { mode: 0o600 });
-
-  process.env.BMO_DATA_DIR = root;
-
-  try {
-    checks();
-  } finally {
-    if (stood === undefined) delete process.env.BMO_DATA_DIR;
-    else process.env.BMO_DATA_DIR = stood;
-  }
-}

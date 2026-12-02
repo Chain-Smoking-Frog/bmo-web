@@ -294,6 +294,21 @@ database and a folder that outlive it, so its logins and what was pressed there 
   `BMO_WEB_SERVER_` variables, the chat agent's name among them, which the server does not stand without, and the
   console's base path, build folder, allowed hosts and public names as the console's own (`docs/web.md`,
   「Settings」).
+- **The gate it translates through:** the gate's address and the token it is called with, and the console's own
+  settings naming the translator a screen asks, are read at the moment the console stands from the deployment's
+  console environment under the data root's `env/` — the file the console's own unit reads (`docs/web.md`,
+  「Running as a service」) — so a store row or a document read asked of a dev console reaches the translator the live
+  console reaches, and its screens ask it at all. Where the caller named a gate with a value, that gate stands over
+  the file's; a caller that named one empty named nothing, since whoever means this console to reach no gate moves
+  `BMO_DATA_DIR` aside rather than blanking a key. Where the machine holds no such file, or it names no gate, the
+  console stands asking no translation, and the script says so once. No value of that file is printed, copied into the
+  checkout, or written to a file a check writes.
+- **The start guide a fixture login is held to:** a dev console that reaches the deployment's units answers the guide's
+  question as the live console does, so a login the `user` script made without the administrator flag is a member
+  whose own supply is required and holds none on, and every screen asked of it opens to the start guide rather than to
+  its own address (`docs/web.md`, 「The start guide」). A console-driven file whose fixture is such a login is driven
+  against this console with that login made with the `--administrator` flag; a wait for a row of the screen reads as
+  the guide holding it long before it reads as a unit that is not reached.
 - **What it starts:** the account service on the checkout's own build, migrated and brought into force as
   「The account model on a scratch console」 says, the first account's password made once into `login.password` in
   its folder, then the console's development server.
