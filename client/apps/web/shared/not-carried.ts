@@ -1,11 +1,17 @@
 import { roadName } from "./roads";
+import { fileSizeText } from "./file-sizes";
 
 import type { NotCarried } from "./types";
 import type { Translate } from "./wording";
 
 // What the console says of a message, or of an act on one, that a room's chat service did not take (docs/web.md, the room
 // screen's section on a message being sent): the service by its name and why in the pack's words, read off the receiver's
-// `reason` and `code` (its `docs/api.md`, 「Messages」). The service's own sentence is its English and is never shown.
+// `reason` and `code` (its `docs/api.md`, 「Messages」), and which of the message's files did not go, named and measured.
+// The service's own sentence is its English and is never shown.
+
+// How many of the files that did not go are named before the rest are counted, so the line a phone shows stays one
+// line's length however many files a message carried.
+const NAMED_MOST = 3;
 
 // The pack's words for each way a thing did not go, by the receiver's reason.
 const REASONS: Readonly<Record<string, string>> = {
@@ -20,6 +26,7 @@ const REFUSALS: Readonly<Record<string, string>> = {
   "account-unavailable": "room.error.carry_account_off",
   gone: "room.error.carry_gone",
   "not-found": "room.error.carry_gone",
+  partly: "room.error.carry_partly",
   "read-only": "room.error.carry_read_only",
   "speaker-not-allowed": "room.error.carry_no_account",
   "speaker-unnumbered": "room.error.carry_no_account",
@@ -40,9 +47,35 @@ export function carryReason(say: Translate, one: NotCarried): string {
   return say(worded(REASONS, one.reason) ?? worded(REFUSALS, one.code) ?? "room.error.carry_refused");
 }
 
-/** That a message did not go to a chat service, or to any where no service carries the room. */
+/** Which files of the message did not go, in the reader's language: each named, with its size where one is known,
+ * the first few by name and the rest counted. Undefined where the service named no file. */
+export function carryFiles(say: Translate, one: NotCarried): string | undefined {
+  const held = one.files ?? [];
+
+  if (held.length === 0) {
+    return undefined;
+  }
+
+  const named = held.slice(0, NAMED_MOST).map((file) => (file.bytes === undefined ? file.name : `${file.name} (${fileSizeText(file.bytes)})`));
+  const left = held.length - named.length;
+
+  if (left > 0) {
+    named.push(say("room.error.carry_files_more", { n: left }));
+  }
+
+  return say("room.error.carry_files", { names: named.join(", ") });
+}
+
+/** That a message did not go to a chat service, or to any where no service carries the room. Where the service took
+ * the message and left files of it out, the mark says so, since the words did go. */
 export function undeliveredTitle(say: Translate, one: NotCarried): string {
-  return one.provider === "" ? say("room.status.undelivered_any") : say("room.status.undelivered", { name: roadName(say, one.provider) });
+  if (one.provider === "") {
+    return say("room.status.undelivered_any");
+  }
+
+  const name = roadName(say, one.provider);
+
+  return say(one.code === "partly" ? "room.status.undelivered_partly" : "room.status.undelivered", { name });
 }
 
 /** The chat services an act on a message did not reach, as one line. */

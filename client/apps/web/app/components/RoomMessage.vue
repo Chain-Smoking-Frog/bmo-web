@@ -503,7 +503,7 @@ import { messageLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
 
 import { fileSizeText } from "#shared/file-sizes";
-import { carryReason, undeliveredTitle } from "#shared/not-carried";
+import { carryFiles, carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
@@ -818,12 +818,17 @@ const markWord = computed<string>(() => t(mark.value === null || mark.value === 
 // Why a failed message did not go, as its send answered for it: a file's own reason where it was one of several.
 const failedReason = computed<string>(() => props.item.pending?.reason ?? t("common.error.not_sent"));
 
-// A message the record holds that a chat service did not take names each such service, and is pressed for why.
+// A message the record holds that a chat service did not take names each such service, and is pressed for why, and
+// for which of its files did not go (docs/web.md, the room screen's section on a message being sent). The files are
+// one line however many a message carried, and that line breaks rather than widening the menu past the screen.
 const undeliveredWord = computed<string>(() => (props.item.undelivered ?? []).map((one) => undeliveredTitle(t, one)).join(", "));
 const undeliveredItems = computed<DropdownMenuItem[][]>(() =>
   (props.item.undelivered ?? []).map((one) => [
     { type: "label", label: undeliveredTitle(t, one) },
-    { type: "label", label: carryReason(t, one), class: "font-normal text-muted" }
+    { type: "label", label: carryReason(t, one), class: "font-normal text-muted whitespace-normal break-words" },
+    ...(carryFiles(t, one) === undefined
+      ? []
+      : [{ type: "label" as const, label: carryFiles(t, one)!, class: "font-normal text-muted whitespace-normal break-words" }])
   ])
 );
 

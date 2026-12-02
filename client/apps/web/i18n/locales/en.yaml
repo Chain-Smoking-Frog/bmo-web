@@ -505,6 +505,7 @@ room:
     not_sent: Not sent
     undelivered: "Not sent to {name}"
     undelivered_any: Not sent to a messenger
+    undelivered_partly: "Partly sent to {name}"
     nothing_after: No messages after that day
     outcome_run_failed: "{name}'s run failed."
     outcome_run_cut: "{name}'s run was cut and will carry on."
@@ -578,10 +579,13 @@ room:
     reaction_failed: "Couldn't add the reaction."
     act_not_carried: "{names} didn't take this change."
     carry_account_off: Your messenger account isn't connected.
+    carry_files: "Files that did not go: {names}"
+    carry_files_more: "+{n} more"
     carry_gone: The messenger doesn't have that message.
     carry_no_account: No messenger account can send this as you.
     carry_no_road: No messenger is connected to this room.
     carry_no_service: This messenger isn't connected.
+    carry_partly: The messenger took the message without some of its files.
     carry_read_only: This room is read-only.
     carry_refused: The messenger refused it.
     carry_too_large: It's larger than the messenger accepts.

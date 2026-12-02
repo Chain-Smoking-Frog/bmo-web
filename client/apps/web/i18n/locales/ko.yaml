@@ -512,6 +512,7 @@ room:
     not_sent: 보내지 못함
     undelivered: "{name}에 보내지 못함"
     undelivered_any: 메신저에 보내지 못함
+    undelivered_partly: "{name}에 일부만 보내짐"
     nothing_after: 그날 이후 대화 없음
     outcome_run_failed: "{name}의 실행이 실패했습니다."
     outcome_run_cut: "{name}의 실행이 중단되었습니다. 이어서 진행합니다."
@@ -585,10 +586,13 @@ room:
     reaction_failed: 반응을 남기지 못했습니다.
     act_not_carried: "{names}에는 반영하지 못했습니다."
     carry_account_off: 내 메신저 계정이 연결되어 있지 않습니다.
+    carry_files: "보내지 못한 파일: {names}"
+    carry_files_more: "외 {n}개"
     carry_gone: 메신저에 그 메시지가 없습니다.
     carry_no_account: 내 이름으로 보낼 메신저 계정이 없습니다.
     carry_no_road: 이 방에 연결된 메신저가 없습니다.
     carry_no_service: 이 메신저가 연결되어 있지 않습니다.
+    carry_partly: "메시지는 보냈지만 파일은 함께 보내지 못했습니다."
     carry_read_only: 읽기만 할 수 있는 방입니다.
     carry_refused: 메신저가 거부했습니다.
     carry_too_large: 메신저가 받는 크기보다 큽니다.

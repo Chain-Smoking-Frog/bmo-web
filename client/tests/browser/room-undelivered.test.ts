@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { fileSizeText } from "../../apps/web/shared/file-sizes";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { ArchivedMessage } from "../../apps/web/shared/types";
@@ -26,7 +27,23 @@ const said = (messageId: string, text: string, more: Partial<ArchivedMessage> = 
 const LINE: ArchivedMessage[] = [
   said("9000", "went"),
   said("9001", "did not go", { undelivered: [{ provider: "telegram", reason: "refused", code: "read-only" }] }),
-  said("9002", "no road", { undelivered: [{ provider: "", reason: "no-road", code: null }] })
+  said("9002", "no road", { undelivered: [{ provider: "", reason: "no-road", code: null }] }),
+  said("9003", "words went, files did not", {
+    // The service took the message and left four files out; the record names them and measures what it was told.
+    undelivered: [
+      {
+        provider: "teams",
+        reason: "refused",
+        code: "partly",
+        files: [
+          { name: "holiday.png", bytes: 3 * 1024 * 1024 },
+          { name: "notes.txt" },
+          { name: "sheet.pdf", bytes: 2048 },
+          { name: "plan.docx", bytes: 1024 }
+        ]
+      }
+    ]
+  })
 ];
 
 const SCREENS = [
@@ -105,6 +122,44 @@ describe.skipIf(!origin || !touchReady())("a message a chat service did not take
         }
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(screen.viewport.width);
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+
+    test(`names the files a service left out on ${screen.name}`, async () => {
+      const { context, page } = await opened(screen.viewport);
+
+      try {
+        const mark = page.locator('[data-message="m9003"] [data-send-undelivered]');
+
+        // The words went, so the mark says the send was part only, and the menu says which files did not go.
+        const title = wording("room.status.undelivered_partly", { name: wording("room.label.road_teams") });
+        const files = wording("room.error.carry_files", {
+          // Each file that did not go, named, with the size the console itself measures where the record holds one.
+          names: `holiday.png (${fileSizeText(3 * 1024 * 1024)}), notes.txt, sheet.pdf (${fileSizeText(2048)}), ${wording("room.error.carry_files_more", { n: 1 })}`
+        });
+
+        expect(await mark.getAttribute("aria-label")).toBe(title);
+
+        await mark.click();
+
+        const menu = page.getByRole("menu");
+
+        await menu.waitFor();
+        expect((await menu.innerText()).split("\n").map((line) => line.trim()).filter(Boolean)).toEqual([
+          title,
+          wording("room.error.carry_partly"),
+          files
+        ]);
+
+        const box = (await menu.boundingBox())!;
+
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(screen.viewport.width);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(screen.viewport.width);
+        await page.keyboard.press("Escape");
+        await menu.waitFor({ state: "detached" });
       } finally {
         await context.close();
       }

@@ -76,6 +76,19 @@ const drawn = [
 const held = [
   message(70, { room: -17, undelivered: [{ provider: "telegram", reason: "refused", code: "read-only", detail: "The bot is not in this room." }] }),
   message(71, { room: -17, undelivered: [{ provider: "", reason: "no-road", code: null, detail: null }] }),
+  // One that took the words and left two files out: what did not go stands as data of its own.
+  message(73, {
+    room: -17,
+    undelivered: [
+      {
+        provider: "teams",
+        reason: "refused",
+        code: "partly",
+        detail: "Microsoft Teams took the message without: holiday.png, notes.txt.",
+        files: [{ name: "holiday.png", bytes: 3145728 }, { name: "notes.txt" }]
+      }
+    ]
+  }),
   message(72, { room: -17, undelivered: [] })
 ];
 // In the owner's own account: an answer the receiver named the agent and the voice on, one it named in the agent's own
@@ -506,6 +519,14 @@ describe("a page of a room", () => {
     expect((await readMessagePage(-17, null, 50)).messages.map((one) => one.undelivered)).toEqual([
       [{ provider: "telegram", reason: "refused", code: "read-only" }],
       [{ provider: "", reason: "no-road", code: null }],
+      [
+        {
+          provider: "teams",
+          reason: "refused",
+          code: "partly",
+          files: [{ name: "holiday.png", bytes: 3145728 }, { name: "notes.txt" }]
+        }
+      ],
       undefined
     ]);
   });

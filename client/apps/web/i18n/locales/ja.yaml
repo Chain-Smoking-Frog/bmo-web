@@ -505,6 +505,7 @@ room:
     not_sent: 送信できませんでした
     undelivered: "{name}に送信できませんでした"
     undelivered_any: メッセンジャーに送信できませんでした
+    undelivered_partly: "{name}に一部送信済み"
     nothing_after: その日以降の会話なし
     outcome_run_failed: "{name}の実行が失敗しました。"
     outcome_run_cut: "{name}の実行が中断されました。続きから再開します。"
@@ -578,10 +579,13 @@ room:
     reaction_failed: リアクションできませんでした。
     act_not_carried: "{names}には反映できませんでした。"
     carry_account_off: 自分のメッセンジャーアカウントが接続されていません。
+    carry_files: "送信できなかったファイル: {names}"
+    carry_files_more: "他 {n} 件"
     carry_gone: メッセンジャーにそのメッセージがありません。
     carry_no_account: 自分の名前で送信できるメッセンジャーアカウントがありません。
     carry_no_road: このルームに接続されたメッセンジャーがありません。
     carry_no_service: このメッセンジャーは接続されていません。
+    carry_partly: "メッセージは送信されましたが、一部のファイルは送信できませんでした。"
     carry_read_only: 閲覧専用のルームです。
     carry_refused: メッセンジャーに拒否されました。
     carry_too_large: メッセンジャーが受け付けるサイズを超えています。
