@@ -131,6 +131,7 @@
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
+import { placeWords } from "#shared/queue-standing";
 import { useAgentScope } from "~/domain/agent-scope";
 import { defaultThreshold, fractionOf, keyBeside, markedDefault, percentOf, providerWord, refusalOf, sessionsText, shownName, useProviders } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
@@ -235,11 +236,19 @@ const changes = useOpenedWith(() => form.value, { open, ready: () => agent.value
 const sessionItems = computed(() => (["keep", "fresh"] as const).map((value) => ({ value, label: sessionsText(t, value) })));
 
 // The two places this screen gives a seat of its own; a project's seat stands in its project's place already, and
-// only the project moves it.
-const placeItems = computed(() => [
-  { value: "todo", label: t("agents.label.place_global") },
-  { value: "", label: t("agents.label.place_none") }
-]);
+// only the project moves it. That place is listed among the choices in the console's own words, so the field
+// shows a value in words even while it stands read-only, and never the key behind it.
+const placeItems = computed(() => {
+  const items = [
+    { value: "todo", label: t("agents.label.place_global") },
+    { value: "", label: t("agents.label.place_none") }
+  ];
+  const held = agent.value?.place ?? null;
+
+  if (held !== null && held !== "todo") items.unshift({ value: held, label: placeWords(t, held) });
+
+  return items;
+});
 const placeable = computed(() => agent.value === null || agent.value.place === null || agent.value.place === "todo");
 
 // The threshold the provider of the road written declares, which an empty box stands for; the box writes its unit

@@ -3,6 +3,7 @@ import { shownInside, spanFace } from "./spans";
 import { formatStamp, remainingText, spanClock, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
+import { standingLine } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
 import { tokenText } from "./usage";
 import { itemRanModel } from "#shared/ran-model";
@@ -10,7 +11,7 @@ import { shortModel } from "#shared/model-short";
 import { todoModelPlan } from "./todo-models";
 
 import type { SearchField } from "bmo-ui/shared/search";
-import type { ItemTestbedTurn, JobChosenBy, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
+import type { ItemTestbedTurn, JobChosenBy, QueueReason, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
 import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
 
@@ -1460,7 +1461,10 @@ export function todoSearchFields(
   t: Translate,
   item: TodoItem,
   rooms: RoomSummary[],
-  now: number = toUnixSeconds(Date.now())
+  now: number = toUnixSeconds(Date.now()),
+  // Why this row is not starting, as the queue's standing read it; its words stand on the row, so the search
+  // reaches them the same way it reaches every other line shown there.
+  standing: QueueReason | null = null
 ): SearchField[] {
   const pending = todoState(item) === "pending";
 
@@ -1479,6 +1483,7 @@ export function todoSearchFields(
     { label: t("todo.label.drop_reason"), text: item.dropReason, shown: true },
     { label: t("todo.label.notices_reason"), text: item.noticesOff?.reason ?? null, shown: true },
     { label: t("todo.label.field_waiting"), text: waitingLine(t, item, now), shown: true },
+    { label: t("todo.label.field_standing"), text: standingLine(t, standing), shown: true },
     { label: t("todo.label.field_deploy_waits"), text: deployWaitsLine(t, item), shown: true },
     { label: t("todo.label.field_merged"), text: item.mergedInto === null ? null : t("todo.label.field_merged_into", { id: item.mergedInto }), shown: true },
     {

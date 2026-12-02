@@ -1586,6 +1586,7 @@ todo:
     field_unfinished: 待决事项
     field_question: 问题
     field_waiting: 等待
+    field_standing: 队列状态
     field_worker: 仓库
     agent_unnamed: 未指定
     model_unnamed: 未指定

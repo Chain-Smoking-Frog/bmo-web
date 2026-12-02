@@ -1597,6 +1597,7 @@ todo:
     field_unfinished: 미결
     field_question: 질문
     field_waiting: 대기
+    field_standing: 대기열 사정
     field_worker: 저장소
     agent_unnamed: 미지정
     model_unnamed: 미지정

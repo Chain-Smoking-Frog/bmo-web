@@ -3819,8 +3819,11 @@ at their own link; agents the node answers none of stand nowhere on it.
     to」), and under that **why it is not asking** where the agency's queue standing gives a reason this pack has
     words for — `서버 동접 한계 도달` where every run its model's server serves is at work already (the agency's
     `docs/agent-control.md`, 「A seat whose engine is full asks for nothing」); a seat the standing says nothing of,
-    or says in a code with no words here yet, carries no such line; a project's place is the project's own to give
-    and is changed there, and the agent's own dialog holds the choice for the two this screen gives; 상태, what it is doing now (「What each agent is doing now」
+    or says in a code with no words here yet, carries no such line, and the open tab's search marks these lines
+    where it marks the name; a project's place is the project's own to give
+    and is changed there, and the agent's own dialog holds the choice for the two this screen gives, saying the
+    seat's place in these same words — a project's among them, where that field stands closed to this screen;
+    상태, what it is doing now (「What each agent is doing now」
     below); 역할, its role; 공급자 · 모델, its road — its provider's word, its model and its effort — or 요청한 감독관을 따름
     for an agent that names no road;
   - **its own settings, each a cell that saves it** through `PATCH /role-agents/{name}`: 세션, 유지 or 새로,
@@ -7578,6 +7581,10 @@ Four bounds keep it from growing forever.
     seat's ask stands open, `지정한 조건 대기` while what a `wait` answer named has not come, and `지금 시작 가능` where a
     free agent could take it and none has asked yet. The agency's own sentence is never shown: it is English of the
     agency's, and a code the console has no words for yet is left unsaid, so a line with nothing to say shows nothing.
+    The board's search reaches these words as it reaches every text the row shows: the console server reads the
+    standing beside the items it narrows, so a word read on a row is a way to the row. The testbed command line
+    below is outside the search on purpose, being the machine's live queue; this phrase is the console's own and
+    stands until the reason changes.
     A stopped
     item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's

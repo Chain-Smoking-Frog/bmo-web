@@ -1586,6 +1586,7 @@ todo:
     field_unfinished: 未決事項
     field_question: 質問
     field_waiting: 待機
+    field_standing: キューの状況
     field_worker: リポジトリ
     agent_unnamed: 未指定
     model_unnamed: 未指定

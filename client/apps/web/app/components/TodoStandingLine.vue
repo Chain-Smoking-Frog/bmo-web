@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { standingBlocks, standingLine } from "~/domain/queue-standing";
+import { standingBlocks, standingLine } from "#shared/queue-standing";
 
 import type { QueueReason } from "#shared/types";
 

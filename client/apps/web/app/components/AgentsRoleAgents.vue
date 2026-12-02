@@ -40,10 +40,10 @@
             </span>
             <!-- The place it takes work of its own from, which is where its rest switch belongs: the supervisors'
                  queue, one project, or none, which leaves it the runs that name it alone. -->
-            <span class="truncate text-sm text-muted" data-agent-place>{{ placeText(row.original.place) }}</span>
+            <SearchText class="truncate text-sm text-muted" :text="placeText(row.original.place)" :query="props.query" data-agent-place />
             <!-- Why this seat asks for nothing of its own, where the agency's standing says it in a code this pack
                  has words for: its server holding every run its model serves. -->
-            <span v-if="seatStandingText(row.original.name) !== null" class="truncate text-sm text-muted" data-agent-standing>{{ seatStandingText(row.original.name) }}</span>
+            <SearchText v-if="seatStandingText(row.original.name) !== null" class="truncate text-sm text-muted" :text="seatStandingText(row.original.name) ?? ''" :query="props.query" data-agent-standing />
           </span>
         </button>
       </template>
@@ -139,7 +139,8 @@ import { useAgentScope } from "~/domain/agent-scope";
 import { useAgentRuns } from "~/domain/agent-runs";
 import { runDoing, runsOfAgent, STATE_CEILING } from "~/domain/agent-state";
 import { defaultThreshold, fractionOf, keyBeside, percentOf, roadText, sessionsText, shownName, thresholdText, useProviders } from "~/domain/axes";
-import { standingLine, useQueueStanding } from "~/domain/queue-standing";
+import { placeWords, standingLine } from "#shared/queue-standing";
+import { useQueueStanding } from "~/domain/queue-standing";
 import { useConfirm } from "~/domain/confirm";
 import { usePolling } from "~/domain/polling";
 import { restMarkOf } from "~/domain/rest";
@@ -261,13 +262,9 @@ function seatStandingText(name: string): string | null {
 
 // The place the seat takes work of its own from, said on its row: the supervisors' queue, one project by its
 // number — all this screen is given of it — or none, which leaves it the runs that name it alone. Its switch of
-// rest stands in its own column, and the place itself is chosen in the agent's own settings.
+// rest stands in its own column, and the place itself is chosen in the agent's own settings, in the same words.
 function placeText(place: string | null): string {
-  if (place === null) return t("agents.label.place_none");
-  if (place === "todo") return t("agents.label.place_global");
-  const project = place.match(/^project-(\d+)$/);
-
-  return project === null ? place : t("agents.label.place_project", { id: project[1] });
+  return placeWords(t, place);
 }
 
 const columns = computed<SettingsColumn<RoleAgentView>[]>(() => [

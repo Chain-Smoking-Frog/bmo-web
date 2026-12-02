@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
+import { wording } from "../../../apps/web/shared/wording";
 import "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
@@ -63,7 +64,8 @@ const held = {
   reports: new Map<number, Record<string, unknown>[]>(),
   queues: [{ name: "default", state: "open", holds: [] as Record<string, unknown>[], leasedCount: 0, openCount: 0, changedAt: 0 }],
   jobs: [] as { id?: number; itemId: number; state: string; heldFor: string | null; agentName?: string | null }[],
-  questions: [] as { id: number; itemId: number | null; addressee: "person" | "supervisor"; state: string }[]
+  questions: [] as { id: number; itemId: number | null; addressee: "person" | "supervisor"; state: string }[],
+  standing: null as { subject: string; code: string; source: string; since: number }[] | null
 };
 
 function stand(items: Item[]): void {
@@ -103,9 +105,14 @@ const job = standIn("JOB", (asked: Asked) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-// The agency answers the jobs under way, its `running` filter asking for those starting, running or reviewing.
+// The agency answers the jobs under way, its `running` filter asking for those starting, running or reviewing,
+// and the queue's standing with the reasons the test lays down.
 const agency = standIn("AGENCY", (asked: Asked) => {
   const url = new URL(asked.path, "http://agency");
+
+  if (url.pathname === "/queue/standing") {
+    return held.standing === null ? answer({ code: "no-route", error: "no route" }, 404) : answer({ readAt: 1_790_000_000_000, reasons: held.standing });
+  }
 
   if (url.pathname !== "/jobs") return answer({ code: "no-route", error: "no route" }, 404);
 
@@ -116,6 +123,7 @@ const agency = standIn("AGENCY", (asked: Asked) => {
 
 afterEach(() => {
   held.jobs = [];
+  held.standing = null;
 });
 
 const { readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
@@ -641,6 +649,17 @@ describe("the board narrowed", () => {
     expect(ids(board.queue)).toEqual([1]);
     expect(ids(board.done)).toEqual([3]);
     expect(board.doneTotal).toBe(1);
+  });
+
+  // A word read on a row is searchable (docs/web.md, the TODO panel's section): the reason the queue's standing
+  // puts on the row is the console's own fixed phrase, so the search reads it the row reads it.
+  test("by a search, over the reason the queue's standing says on the row", async () => {
+    stand([item(1), item(2)]);
+    held.standing = [{ subject: "item:1", code: "server-concurrency", source: "system", since: 1_790_000_000 }];
+
+    const board = await readTodoBoard({ query: wording("todo.label.standing_server") });
+
+    expect(ids(board.queue)).toEqual([1]);
   });
 });
 
