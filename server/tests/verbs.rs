@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
+use crate::support::secret_store::Secrets;
 use crate::support::{OWNER, Scratch, console_hash, ready};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::routes::in_force;
-use bmo_web_server::secrets::Store;
 use bmo_web_server::users::set_sign_in;
 use bmo_web_server::verbs::command::{asked, command, noun_lines};
 use bmo_web_server::verbs::tool::{Handed, answer};
@@ -17,14 +17,14 @@ use serde_json::{Map, Value, json};
 const TOKEN: &str = "the server's token";
 
 /// The service stood on a scratch database with the move written, a company the administrator heads, a person
-/// standing in it, and a secret store in a folder of its own.
+/// standing in it, and a secret store stood in on loopback.
 struct Stood {
   scratch: Scratch,
   web: Web,
   administrator: i64,
   company: i64,
   person: i64,
-  _store: tempfile::TempDir,
+  _secrets: Secrets,
 }
 
 async fn stood() -> Stood {
@@ -68,9 +68,9 @@ async fn stood() -> Stood {
     )
     .await;
 
-  let store = tempfile::tempdir().unwrap();
+  let secrets = Secrets::standing().await;
   let mut service = scratch.service.clone();
-  service.secrets = Some(Arc::new(Store::at(store.path().join("env"))));
+  service.secrets = Some(Arc::new(secrets.client()));
   let app = in_force(service, TOKEN.into()).await.unwrap();
   let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
   let address = format!("http://{}", listener.local_addr().unwrap());
@@ -83,7 +83,7 @@ async fn stood() -> Stood {
     administrator,
     company,
     person,
-    _store: store,
+    _secrets: secrets,
   }
 }
 

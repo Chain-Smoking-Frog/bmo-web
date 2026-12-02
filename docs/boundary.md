@@ -398,9 +398,18 @@ The service's own (`docs/accounts.md`, 「Account security」). `holder` is the 
 - **Every route of the store is the space's own person's:** it takes the login's user in `Owner-Key`, the user the
   console hands on for the login it acts for (「Calls the console makes」), and refuses 403 `forbidden` a call whose
   key is not the path's `{user}`, or that names none, whatever its `Owner-Role`.
-- **The store is the folder the server's `secrets.dir` setting names,** the data root's `env/`, where every unit
-  reads a secret by its file name (`docs/accounts.md`, 「The secret store」). A server whose setting names no folder
-  answers 503 `no-secret-store`.
+- **The store is bmo-secret,** reached over HTTP at `secrets.base` with `secrets.token` as its bearer, and it keeps
+  the data root's `env/` as one file under each name, where every unit reads a secret by its file name
+  (`docs/accounts.md`, 「The secret store」; bmo-secret's `docs/api.md`). Where the settings name no store, every route
+  of the store answers 503 `no-secret-store`.
+- **What a call hands the store.** The space's key: the store's own folder for the platform's space, `users/<user>`
+  for a person's and an administrator's own, `units/<unit>` for a unit's, percent-encoded as one path segment so the
+  `/` between its parts travels as `%2F`; and the name, as one segment likewise. The store never interprets a key:
+  whose space is whose is judged here, before the call is made.
+- **What an answer hands back.** For a listed secret the store answers `name`, `bytes`, `changedAt` and, for a file
+  whose every line is read as a key, that file's `keys`; the server answers `name`, `bytes`, `changedAt` and the
+  `kind` it reads off those keys, and never the keys. A write's answer is the name, its size and its time. No answer
+  carries a value, and no route asks the store for one.
 - **A person's space** is `env/` itself, the platform's, for every platform administrator, as sumida names them
   at the call, and `env/users/<user>/` for any other user, `<user>` the path's decimal id; a user the service holds
   none of is refused 404. A call that says `own=true` takes `env/users/<user>/` whatever the user's standing, an
@@ -408,23 +417,31 @@ The service's own (`docs/accounts.md`, 「Account security」). `holder` is the 
   sign-in among it. A secret's address is its name in the platform's space and `users/<user>/<name>` in anyone
   else's and in an administrator's own folder, relative to `env/`.
 - **A name is a plain file name:** one or more of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_` and `-`, at most 200 bytes,
-  beginning with no dot and not ending in `.previous`; any other is refused 400 `bad-name`. A name that stands in the
-  folder as anything but a regular file, a folder or a link among them, is refused 409 `not-a-file`, and so is one
-  whose `.previous` stands so.
+  beginning with no dot and not ending in the suffix the store keeps a value before under (bmo-secret's
+  `docs/store.md`, 「The name of a secret」). The store refuses any other 400 `bad-name`, and a name standing as
+  anything but a regular file 409 `not-a-file`. In the platform's space the server itself refuses `users` and `units`
+  400 `bad-name`, those folders being where every other space stands.
 - **A value is never answered.** No route reads a value back: the list carries names, sizes, times and kinds, and a write
   answers the name, its size and its time. A refusal never carries the value either; a body that does not read as
   `value`, `replace?` and `encoding?` is refused 400 `bad-request` naming the shape asked for, never what was sent,
-  and an empty value 400 `empty-value`.
+  and an empty value 400 `empty-value`, named by the store.
 - **`encoding` says how `value` carries its bytes:** `text`, where it is absent, writes the value's own UTF-8 bytes;
   `base64` writes the bytes the value decodes to under the standard alphabet, so a file that is not text reaches
-  the store unchanged. A value that does not decode is refused 400 `bad-value`, naming nothing of it.
-- **A write is atomic.** The value is written as it was sent, whole, to a hidden file beside the name with mode
-  600, and moved onto the name; the value it replaces stays as `<name>.previous`, mode 600, in place of any earlier
-  one. A delete moves the file to `<name>.previous` the same way. A folder that does not stand yet is made, mode
-  700.
-- **What is listed** is the space's regular files whose names are names as above; a `.previous` file, a hidden
-  file and anything not a regular file are not, so another person's space never stands in the platform's
-  list. A space whose folder does not stand yet lists none.
+  the store unchanged. The value is handed on as it was sent. A value that does not decode is refused 400 `bad-value`,
+  naming nothing of it.
+- **A write is the store's,** taking the value whole and replacing a name that stands only where the call says so, the
+  value it replaces kept aside under the name; a delete takes the secret away the same way, and a folder that does not
+  stand yet is made by the first write (bmo-secret's `docs/store.md`). A write that says `fields` lays its
+  `field=value` lines over the lines the name holds and is refused 400 `not-text` where the value, or what stands, is
+  not text.
+- **What is listed** is the space's regular files whose names the store takes, in the order of their names; a value kept
+  before, a hidden file and anything not a regular file are not, so another person's space never stands in the
+  platform's list. A space whose folder does not stand yet lists none.
+- **What the store refuses, the server refuses in its place,** under the same status, code and sentence: `bad-space`,
+  `bad-name`, `empty-value`, `bad-value`, `not-text`, `not-found`, `secret-exists`, `not-a-file`, `not-a-folder` and
+  `name-is-a-folder`, and `failed` where the store could not do the thing. Where the store answers nothing, or refuses
+  for its own bearer rather than the call's (`unauthorized`, `forbidden`, `root-space`), the server answers 502
+  `upstream-failed`: no store refusal of its own credential is ever a caller's refusal here.
 - **The store's routes answer 503 `not-in-force`** while the account model is not in force, as every route of the
   server's own does.
 
@@ -657,10 +674,18 @@ socket of this machine's port contract stands.
 | bmo-mail, at `mail.base` with `mail.token` | list the outgoing servers it keeps for the platform | `GET /outgoing-servers`, answered `items`: each `id`, `name`, `host` | the choice of the system mail's server on the 플랫폼 screen's 메일 tab with the platform chosen (`docs/accounts.md`, 「The platform's own mail」) |
 | bmo-mail, the same way | send one system mail | `POST /system-mails` (`server`, the server's number as bmo-mail names it, which the service keeps and answers as a string; `from`, `fromName`, `secret` or null, `to`, `subject`, `text`, `html`, `kind`), answered `sent` true; a refusal in its common shape, `code` and `error` | a reset link, an email's verification, a test and a security notice; the secret named is read by bmo-mail off the data root's `env/`, and its value never travels |
 | the jake hub, at its loopback control address with its control token | read the attached agents | `GET /status` | whether a bound machine is attached, as a node read, a proof and a pairing answer it |
+| bmo-secret, at `secrets.base` with `secrets.token` | list a space's secrets | `GET /spaces/{spaceKey}/secrets`, answered `secrets`, each its `name`, `bytes`, `changedAt` and, for a file whose lines all carry an `=`, its `keys` | the store's list routes (「The secret store」), which answer the kind read off those keys and never the keys |
+| bmo-secret, the same way | write a value under a name | `PUT /spaces/{spaceKey}/secrets/{name}` (`value`, `replace?`, `encoding?`, `fields?`), answered `name`, `bytes`, `changedAt` | the store's write routes; the key is the percent-encoded space key this service chose, the `/` between its parts as `%2F` |
+| bmo-secret, the same way | take a secret away | `DELETE /spaces/{spaceKey}/secrets/{name}` | the store's delete routes |
+| bmo-secret, the same way | count what a space holds | `GET /spaces/{key}`, answered `key` and `files` | what a permanent delete read says the removal would take (「Permanent delete」) |
+| bmo-secret, the same way | remove a space whole | `DELETE /spaces/{key}`, answered `key` and the count removed | the space taken with the account or the unit it belongs to; the platform's space is never asked for removal |
 | the jake hub, the same way | revoke a machine name | `POST /revoke?agent=<name>`, answered `ok`, `agent`, `left` | a machine taken away from the account bound to it, once no account holds its name |
 
 - **A call that does not reach the receiver** is a failure of the call: an entry check answers 502
   `upstream-failed`.
+- **A call on bmo-secret** carries its token as its bearer and hands the space key this service judged; the store
+  judges nothing beyond its files. A call that does not reach it, or that it refuses for its own bearer, is 502
+  `upstream-failed`, and where the settings name no store every route of the store answers 503 `no-secret-store`.
 - **A call on the agency** carries the agency's token as its bearer. A registration that does not land is
   said on the service's error stream, and the service stands: the agency's rule for no registration is that
   a person's run takes personal supply alone, and the service registers again at its next start. A read of a
@@ -811,7 +836,7 @@ answers on, and `WEB_TOKEN`, `server.token`, mode 600.
 | server | `names.chat_agent` | the name the chat agent goes by in a room, which a fixed line says it as; the server does not stand without one, and a deployment must set it |
 | server | `time.zone` | the owner's time zone, an IANA name, the zone the console shows every time in, which a fixed line naming a moment tells it in (「Fixed lines」); `settings.toml` names `Asia/Seoul`, UTC stands where none is set, and the server does not stand on a name that reads as no zone |
 | server | `jake.hub_url`, `jake.install_base`, `jake.agent_key`, `jake.control`, `jake.control_token`, `jake.stream_ports` | the jake hub an invited machine attaches to, the folder its install scripts are served under, the key its credentials are made with, the hub's loopback control address and token the service asks which machines are attached, and the ports an invited machine's agent lets the hub stream to, which its one-line installs name: SSH's and the two of agency's link to a person's PC (agency's `policy/person-nodes.toml`), none leaving the agent's own default; with none of the first five, no invitation is made and every machine reads as gone |
-| server | `secrets.dir` | the folder the secret store writes, the data root's `env/`, the platform's space every platform administrator holds and the folder every other person's stands under; a leading `~/` stands for the home of the user the server runs as, and `settings.toml` names the data root's `env/` under it |
+| server | `secrets.base` and `secrets.token` | bmo-secret, the secret store (`docs/accounts.md`, 「The secret store」): its loopback address and the bearer its settings name for this service, set together or not at all; with neither the store is asked nothing and every route of the store answers 503 `no-secret-store` |
 | server | `mail.base`, `mail.token` or `mail.token_file` | bmo-mail, which the platform's own mail goes through (`docs/accounts.md`, 「The platform's own mail」), and the credential bmo-mail's settings name for the account service's system sends (its `system_mail.token`), given as itself or as the file holding it, the data root's `env/mail-system.token` on a deployment, read as the service starts and never said; a file that cannot be read stops the settings check; the address and a credential set together or not at all; with neither, system mail is not set up and every act that would send one offers the handed link in its place |
 | console | `HOST` | the address the console listens on; with none set, every address the machine holds, so a deployment names the loopback address where nothing outside the machine is to reach the console, and the address a reverse proxy on another host reaches it at where one stands |
 | console | `PORT` | the port the console listens on |

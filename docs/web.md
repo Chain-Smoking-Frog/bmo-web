@@ -8556,9 +8556,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 
 The way a person hands their own agents and units a secret — an API key, a token, a password — without the value
 passing through a room, a transcript or a log. A value saved here is a file in the reader's own secret space,
-written by the server's secret store (`docs/accounts.md`, 「The secret store」): the data root's `env/` for the
-platform administrator, the folder every unit reads the deployment's secrets from by file name, and
-`env/users/<user>/` for anyone else. From then on an agent or a unit's settings is given the name alone. Each
+written through the server into the deployment's secret store (`docs/accounts.md`, 「The secret store」): the data
+root's `env/` for the platform administrator, the folder every unit reads the deployment's secrets from by file name,
+and `env/users/<user>/` for anyone else. From then on an agent or a unit's settings is given the name alone. Each
 person sees their own space and nobody else's, the administrator included.
 
 - **The list of a space, with its add, its replace and its delete, stands on 플랫폼's 비밀 보관함** at 나, the

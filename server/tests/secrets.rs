@@ -1,14 +1,10 @@
-//! The secret store (docs/accounts.md, 「The secret store」; docs/boundary.md, 「The secret store」) on a temporary
-//! folder standing in for the data root's `env/`: the modes a write leaves, the value kept before, the names
-//! refused, a base64 value written as its bytes, the kind each listed file reads as, and that no answer and no
-//! refusal carries a value; each person's space apart from the platform's, which every platform administrator holds
-//! while they are one; the store by itself, and its routes as a caller asks them, with the user the console hands on.
+//! The secret store (docs/accounts.md, 「The secret store」; docs/boundary.md, 「The secret store」) as the front of
+//! bmo-secret, which stands in on loopback for the tests: whose space a call reaches, and the key that space is
+//! asked under; the names and bodies refused before the store is asked, and what the store refuses answered in its
+//! place; the kind read off the keys the store reports, and no key reported to the console; a base64 value written as
+//! the bytes it decodes to; and that no answer and no refusal carries a value.
 
 use crate::support;
-
-use std::fs;
-use std::os::unix::fs::{PermissionsExt, symlink};
-use std::path::Path;
 
 use axum::Router;
 use axum::body::Body;
@@ -18,12 +14,13 @@ use base64::engine::general_purpose::STANDARD;
 use bmo_web_client::ChainDelegation;
 use bmo_web_server::chain::Link;
 use bmo_web_server::data_move::{MoveAsk, run_move};
-use bmo_web_server::secrets::{self, Space, Store, Written, named};
+use bmo_web_server::secrets::{self, Space, named};
 use bmo_web_server::users::{set_sign_in, user_for_sender};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleFilter};
+use support::secret_store::Secrets;
 use support::{OWNER, Scratch, console_hash};
 use tower::ServiceExt;
 
@@ -32,218 +29,50 @@ const OTHER_VALUE: &str = "the next value, never answered either";
 /// The sender a member's user is made for.
 const MEMBER: i64 = 777;
 
-fn mode(path: &Path) -> u32 {
-  fs::metadata(path).unwrap().permissions().mode() & 0o777
+/// A database the move has run on, with the console's one account, the platform administrator, and a member
+/// linked to a sender.
+async fn moved() -> (Scratch, i32, i32) {
+  let scratch = Scratch::new().await;
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+
+  let moved = run_move(
+    scratch.db(),
+    MoveAsk {
+      owner_senders: vec![OWNER],
+    },
+  )
+  .await
+  .unwrap();
+  let boss = moved.administrator.expect("the move names the platform administrator");
+  let member = user_for_sender(scratch.db(), MEMBER).await.unwrap();
+
+  (scratch, boss, member)
 }
 
-fn folder() -> (tempfile::TempDir, std::path::PathBuf) {
-  let root = tempfile::tempdir().unwrap();
-  let env = root.path().join("env");
-
-  (root, env)
+/// The store's routes as the server mounts them, on a database the move has run on and on a store standing in,
+/// with the administrator's user and a member's. The token and the model's gate in front of them are the server's
+/// own, held by the routes' tests.
+struct Stood {
+  scratch: Scratch,
+  store: Secrets,
+  app: Router,
+  boss: i32,
+  member: i32,
 }
 
-#[test]
-fn a_value_is_written_with_mode_600_into_a_folder_made_with_mode_700_and_listed_by_its_name_alone() {
-  let (_root, env) = folder();
-  let store = Store::at(&env);
+async fn stood() -> Stood {
+  let (scratch, boss, member) = moved().await;
+  let store = Secrets::standing().await;
+  let app = secrets::routes().with_state(scratch.service.clone().calling_secrets(store.client()));
 
-  assert_eq!(store.list(Space::Administrator).unwrap(), vec![]);
-
-  let (kept, written) =
-    store.put(Space::Administrator, "openrouter.token", VALUE.as_bytes(), false).unwrap();
-
-  assert_eq!(written, Written::Made);
-  assert_eq!(kept.name, "openrouter.token");
-  assert_eq!(kept.bytes, VALUE.len() as i64);
-  assert!(kept.changed_at > 0);
-  assert_eq!(mode(&env), 0o700);
-  assert_eq!(mode(&env.join("openrouter.token")), 0o600);
-  assert_eq!(fs::read_to_string(env.join("openrouter.token")).unwrap(), VALUE);
-  assert_eq!(store.list(Space::Administrator).unwrap(), vec![kept]);
-  // Nothing is left beside it but the file itself.
-  assert_eq!(fs::read_dir(&env).unwrap().count(), 1);
-}
-
-#[test]
-fn a_name_that_stands_is_replaced_only_where_asked_and_its_value_is_kept_before() {
-  let (_root, env) = folder();
-  let store = Store::at(&env);
-
-  store.put(Space::Administrator, "mail.token", VALUE.as_bytes(), false).unwrap();
-
-  let refused = store
-    .put(Space::Administrator, "mail.token", OTHER_VALUE.as_bytes(), false)
-    .unwrap_err();
-
-  assert_eq!(refused.status, StatusCode::CONFLICT);
-  assert_eq!(refused.code, "secret-exists");
-  assert_eq!(fs::read_to_string(env.join("mail.token")).unwrap(), VALUE);
-
-  let (kept, written) =
-    store.put(Space::Administrator, "mail.token", OTHER_VALUE.as_bytes(), true).unwrap();
-
-  assert_eq!(written, Written::Replaced);
-  assert_eq!(kept.bytes, OTHER_VALUE.len() as i64);
-  assert_eq!(fs::read_to_string(env.join("mail.token")).unwrap(), OTHER_VALUE);
-  assert_eq!(fs::read_to_string(env.join("mail.token.previous")).unwrap(), VALUE);
-  assert_eq!(mode(&env.join("mail.token")), 0o600);
-  assert_eq!(mode(&env.join("mail.token.previous")), 0o600);
-  // The value kept before is no secret of the list's.
-  assert_eq!(
-    store
-      .list(Space::Administrator)
-      .unwrap()
-      .iter()
-      .map(|one| one.name.as_str())
-      .collect::<Vec<_>>(),
-    ["mail.token"]
-  );
-}
-
-#[test]
-fn a_delete_moves_the_file_aside_and_a_name_that_stands_nowhere_is_not_found() {
-  let (_root, env) = folder();
-  let store = Store::at(&env);
-
-  store.put(Space::Administrator, "drive.token", VALUE.as_bytes(), false).unwrap();
-  store.remove(Space::Administrator, "drive.token").unwrap();
-
-  assert!(!env.join("drive.token").exists());
-  assert_eq!(fs::read_to_string(env.join("drive.token.previous")).unwrap(), VALUE);
-  assert_eq!(mode(&env.join("drive.token.previous")), 0o600);
-  assert_eq!(store.list(Space::Administrator).unwrap(), vec![]);
-
-  let refused = store.remove(Space::Administrator, "drive.token").unwrap_err();
-
-  assert_eq!(refused.status, StatusCode::NOT_FOUND);
-  assert_eq!(refused.code, "not-found");
-}
-
-#[test]
-fn a_name_other_than_a_plain_file_name_is_refused_without_repeating_it() {
-  for name in [
-    "",
-    ".hidden",
-    "..",
-    "a/b",
-    "../web.toml",
-    "with space",
-    "a.previous",
-    "caf\u{e9}",
-    &"x".repeat(201),
-  ] {
-    let refused = named(name).unwrap_err();
-
-    assert_eq!(refused.status, StatusCode::BAD_REQUEST, "{name}");
-    assert_eq!(refused.code, "bad-name", "{name}");
-    assert!(name.is_empty() || !refused.detail.contains(name), "{name}: {}", refused.detail);
+  Stood {
+    scratch,
+    store,
+    app,
+    boss,
+    member,
   }
-
-  for name in ["web.toml", "OPENROUTER_API_KEY", "a-b_c.d", &"x".repeat(200)] {
-    named(name).unwrap();
-  }
-}
-
-#[test]
-fn a_name_standing_as_a_folder_or_a_link_is_no_secret_and_is_neither_listed_nor_written() {
-  let (_root, env) = folder();
-  let store = Store::at(&env);
-
-  fs::create_dir_all(env.join("a-folder")).unwrap();
-  fs::create_dir_all(env.join("kept.previous")).unwrap();
-  fs::write(env.join("target"), VALUE).unwrap();
-  symlink(env.join("target"), env.join("a-link")).unwrap();
-  fs::write(env.join(".hidden"), VALUE).unwrap();
-
-  for name in ["a-folder", "a-link", "kept"] {
-    let refused = store.put(Space::Administrator, name, OTHER_VALUE.as_bytes(), true).unwrap_err();
-
-    assert_eq!(refused.status, StatusCode::CONFLICT, "{name}");
-    assert_eq!(refused.code, "not-a-file", "{name}");
-  }
-
-  assert_eq!(fs::read_to_string(env.join("target")).unwrap(), VALUE);
-  assert_eq!(store.remove(Space::Administrator, "a-link").unwrap_err().code, "not-a-file");
-  assert_eq!(
-    store
-      .list(Space::Administrator)
-      .unwrap()
-      .iter()
-      .map(|one| one.name.as_str())
-      .collect::<Vec<_>>(),
-    ["target"]
-  );
-}
-
-#[test]
-fn an_empty_value_is_refused() {
-  let (_root, env) = folder();
-  let refused = Store::at(&env).put(Space::Administrator, "empty", b"", false).unwrap_err();
-
-  assert_eq!(refused.status, StatusCode::BAD_REQUEST);
-  assert_eq!(refused.code, "empty-value");
-  assert!(!env.exists());
-}
-
-#[test]
-fn a_person_s_space_stands_in_a_folder_of_their_own_under_the_people_s_and_lists_apart() {
-  let (_root, env) = folder();
-  let store = Store::at(&env);
-
-  store.put(Space::Administrator, "deployment.token", VALUE.as_bytes(), false).unwrap();
-  store.put(Space::Person(7), "own.token", OTHER_VALUE.as_bytes(), false).unwrap();
-
-  let space = env.join("users").join("7");
-
-  assert_eq!(fs::read_to_string(space.join("own.token")).unwrap(), OTHER_VALUE);
-  assert_eq!(mode(&env.join("users")), 0o700);
-  assert_eq!(mode(&space), 0o700);
-  assert_eq!(mode(&space.join("own.token")), 0o600);
-  assert_eq!(
-    store
-      .list(Space::Administrator)
-      .unwrap()
-      .iter()
-      .map(|one| one.name.as_str())
-      .collect::<Vec<_>>(),
-    ["deployment.token"]
-  );
-  assert_eq!(
-    store
-      .list(Space::Person(7))
-      .unwrap()
-      .iter()
-      .map(|one| one.name.as_str())
-      .collect::<Vec<_>>(),
-    ["own.token"]
-  );
-  assert_eq!(store.list(Space::Person(8)).unwrap(), vec![]);
-
-  let refused = store.put(Space::Administrator, "users", VALUE.as_bytes(), true).unwrap_err();
-
-  assert_eq!(refused.code, "bad-name");
-  assert!(store.put(Space::Person(7), "users", VALUE.as_bytes(), false).is_ok());
-}
-
-#[test]
-fn a_unit_s_space_stands_in_a_folder_of_its_own_under_the_units_and_no_platform_secret_takes_its_name() {
-  let (_root, env) = folder();
-  let store = Store::at(&env);
-
-  store.put(Space::Unit(12), "team.key", OTHER_VALUE.as_bytes(), false).unwrap();
-
-  let space = env.join("units").join("12");
-
-  assert_eq!(fs::read_to_string(space.join("team.key")).unwrap(), OTHER_VALUE);
-  assert_eq!(mode(&space), 0o700);
-  assert_eq!(mode(&space.join("team.key")), 0o600);
-  assert_eq!(store.list(Space::Person(12)).unwrap(), vec![]);
-  assert_eq!(store.list(Space::Administrator).unwrap(), vec![]);
-  assert_eq!(
-    store.put(Space::Administrator, "units", VALUE.as_bytes(), true).unwrap_err().code,
-    "bad-name"
-  );
 }
 
 /// A request with the token and, where one is given, the user the console hands on, and the status and the body's
@@ -276,75 +105,95 @@ fn read(text: &str) -> Value {
   serde_json::from_str(text).unwrap()
 }
 
-/// A database the move has run on, with the console's one account, the platform administrator, and a member
-/// linked to a sender.
-async fn moved() -> (Scratch, i32, i32) {
-  let scratch = Scratch::new().await;
-
-  scratch.console_account("boss", &console_hash("the password")).await;
-
-  let moved = run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
-  let boss = moved.administrator.expect("the move names the platform administrator");
-  let member = user_for_sender(scratch.db(), MEMBER).await.unwrap();
-
-  (scratch, boss, member)
+/// The names of the listed secrets, in the order they are answered.
+fn names(listed: &str) -> Vec<String> {
+  read(listed)["secrets"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|secret| secret["name"].as_str().unwrap().to_owned())
+    .collect()
 }
 
-/// The store's routes as the server mounts them, on a database the move has run on, the store on `env`, with the
-/// administrator's user and a member's. The token and the model's gate in front of them are the server's own,
-/// held by the routes' tests.
-async fn app(env: &Path) -> (Scratch, Router, i32, i32) {
-  let (scratch, boss, member) = moved().await;
-  let app = secrets::routes().with_state(scratch.service.clone().keeping_secrets(Store::at(env)));
+/// Every call the store stood-in answered: its method and the path it arrived on.
+fn called(store: &Secrets) -> Vec<String> {
+  store.calls().into_iter().map(|(method, path)| format!("{method} {path}")).collect()
+}
 
-  (scratch, app, boss, member)
+/// The field names one answer object carries, in their own order.
+fn fields(said: &Value) -> String {
+  let mut keys: Vec<&String> = said.as_object().unwrap().keys().collect();
+
+  keys.sort();
+  keys.into_iter().map(String::as_str).collect::<Vec<_>>().join(",")
+}
+
+#[test]
+fn a_name_other_than_a_plain_file_name_is_refused_without_repeating_it() {
+  for name in [
+    "",
+    ".hidden",
+    "..",
+    "a/b",
+    "../web.toml",
+    "with space",
+    "a.previous",
+    "caf\u{e9}",
+    &"x".repeat(201),
+  ] {
+    let refused = named(name).unwrap_err();
+
+    assert_eq!(refused.status, StatusCode::BAD_REQUEST, "{name}");
+    assert_eq!(refused.code, "bad-name", "{name}");
+    assert!(name.is_empty() || !refused.detail.contains(name), "{name}: {}", refused.detail);
+  }
+
+  for name in ["web.toml", "OPENROUTER_API_KEY", "a-b_c.d", &"x".repeat(200)] {
+    named(name).unwrap();
+  }
 }
 
 #[tokio::test]
 async fn the_routes_write_list_and_delete_and_no_answer_carries_a_value() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, _) = app(&env).await;
+  let stood = stood().await;
   let ask = json!({ "value": VALUE }).to_string();
-  let named = format!("/users/{boss}/secrets/agent-a.token");
+  let named = format!("/users/{}/secrets/agent-a.token", stood.boss);
 
-  let (status, made) = asked(&app, Method::PUT, &named, Some(ask.clone()), Some(boss)).await;
+  let (status, made) = asked(&stood.app, Method::PUT, &named, Some(ask.clone()), Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
   assert!(!made.contains(VALUE));
 
   let made = read(&made);
   // The answer's fields, by their names in their own order, not by the order the map happens to write them.
-  let mut keys: Vec<&String> = made.as_object().unwrap().keys().collect();
-
-  keys.sort();
-
-  assert_eq!(keys, ["bytes", "changedAt", "name"]);
+  assert_eq!(fields(&made), "bytes,changedAt,name");
   assert_eq!(made["name"], "agent-a.token");
   assert_eq!(made["bytes"], VALUE.len());
-  assert_eq!(mode(&env.join("agent-a.token")), 0o600);
+  assert_eq!(stood.store.text_held("root", "agent-a.token").as_deref(), Some(VALUE));
 
-  let (status, again) = asked(&app, Method::PUT, &named, Some(ask), Some(boss)).await;
+  let (status, again) = asked(&stood.app, Method::PUT, &named, Some(ask), Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::CONFLICT);
   assert_eq!(read(&again)["code"], "secret-exists");
   assert!(!again.contains(VALUE));
 
   let replace = json!({ "value": OTHER_VALUE, "replace": true }).to_string();
-  let (status, replaced) = asked(&app, Method::PUT, &named, Some(replace), Some(boss)).await;
+  let (status, replaced) = asked(&stood.app, Method::PUT, &named, Some(replace), Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::OK, "{replaced}");
   assert!(!replaced.contains(OTHER_VALUE));
   assert_eq!(read(&replaced)["bytes"], OTHER_VALUE.len());
+  // The value the name held stays behind at the store, under the name with its suffix.
+  assert_eq!(stood.store.text_held("root", "agent-a.token.previous").as_deref(), Some(VALUE));
 
-  let (status, listed) =
-    asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(boss)).await;
+  let (status, listed) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{}/secrets", stood.boss),
+    None,
+    Some(stood.boss),
+  )
+  .await;
 
   assert_eq!(status, StatusCode::OK);
   assert!(!listed.contains(VALUE) && !listed.contains(OTHER_VALUE));
@@ -353,21 +202,70 @@ async fn the_routes_write_list_and_delete_and_no_answer_carries_a_value() {
     json!({ "secrets": [{ "name": "agent-a.token", "bytes": OTHER_VALUE.len(), "changedAt": read(&replaced)["changedAt"] }] })
   );
 
-  let (status, _) = asked(&app, Method::DELETE, &named, None, Some(boss)).await;
+  let (status, _) = asked(&stood.app, Method::DELETE, &named, None, Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::NO_CONTENT);
-  assert_eq!(fs::read_to_string(env.join("agent-a.token.previous")).unwrap(), OTHER_VALUE);
+  assert_eq!(stood.store.text_held("root", "agent-a.token.previous").as_deref(), Some(OTHER_VALUE));
 
-  let (status, gone) = asked(&app, Method::DELETE, &named, None, Some(boss)).await;
+  let (status, gone) = asked(&stood.app, Method::DELETE, &named, None, Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::NOT_FOUND);
   assert_eq!(read(&gone)["code"], "not-found");
 }
 
+// Each space is the store's own space, asked under the key this service chooses for it: the store's folder for the
+// platform's, `users/<user>` for a person's and `units/<unit>` for a unit's, the `/` between the parts of a key
+// travelling as `%2F` (docs/accounts.md, 「The secret store」; bmo-secret's `docs/api.md`, 「Wire format」).
 #[tokio::test]
-async fn the_list_names_the_kind_each_file_reads_as_and_nothing_of_its_value() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, _) = app(&env).await;
+async fn each_space_is_asked_under_its_own_key_with_the_parts_percent_encoded() {
+  let stood = stood().await;
+  let (_, team, head) = company(&stood.scratch, "k").await;
+  let ask = json!({ "value": VALUE }).to_string();
+  let member = stood.member.to_string();
+
+  for (path, key) in [
+    (format!("/users/{}/secrets/platform.key", stood.boss), stood.boss),
+    (format!("/users/{member}/secrets/own.key"), stood.member),
+    (format!("/units/{team}/secrets/unit.key"), head),
+  ] {
+    let (status, said) = asked(&stood.app, Method::PUT, &path, Some(ask.clone()), Some(key)).await;
+
+    assert_eq!(status, StatusCode::CREATED, "{path}: {said}");
+  }
+
+  let called = called(&stood.store);
+
+  assert!(called.contains(&"PUT /spaces/root/secrets/platform.key".to_string()), "{called:#?}");
+  assert!(
+    called.contains(&format!("PUT /spaces/users%2F{member}/secrets/own.key")),
+    "a person's key travels as one segment: {called:#?}"
+  );
+  assert!(
+    called.contains(&format!("PUT /spaces/units%2F{team}/secrets/unit.key")),
+    "a unit's key travels as one segment: {called:#?}"
+  );
+
+  // And each key opened the space it names, no other.
+  assert_eq!(stood.store.text_held("root", "platform.key").as_deref(), Some(VALUE));
+  assert_eq!(stood.store.text_held(&format!("users/{member}"), "own.key").as_deref(), Some(VALUE));
+  assert_eq!(stood.store.text_held(&format!("units/{team}"), "unit.key").as_deref(), Some(VALUE));
+  assert_eq!(stood.store.holds("users/1"), 0);
+
+  let (_, listed) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{}/secrets", stood.member),
+    None,
+    Some(stood.member),
+  )
+  .await;
+
+  assert_eq!(names(&listed), ["own.key"], "a person lists their own space alone");
+}
+
+#[tokio::test]
+async fn the_list_names_the_kind_each_file_reads_as_and_answers_no_key_or_value() {
+  let stood = stood().await;
   let card = "CARD_NUMBER=4111111111111111\nCARD_EXPIRY=12/30\nCARD_CVC=123\nCARD_HOLDER_NAME=tester\n";
   let files = [
     ("card", card.to_owned()),
@@ -398,25 +296,40 @@ async fn the_list_names_the_kind_each_file_reads_as_and_nothing_of_its_value() {
 
   for (name, value) in &files {
     let ask = json!({ "value": value }).to_string();
-    let (status, said) =
-      asked(&app, Method::PUT, &format!("/users/{boss}/secrets/{name}"), Some(ask), Some(boss)).await;
+    let (status, said) = asked(
+      &stood.app,
+      Method::PUT,
+      &format!("/users/{}/secrets/{name}", stood.boss),
+      Some(ask),
+      Some(stood.boss),
+    )
+    .await;
 
     assert_eq!(status, StatusCode::CREATED, "{name}: {said}");
   }
 
-  let (status, listed) =
-    asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(boss)).await;
+  let (status, listed) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{}/secrets", stood.boss),
+    None,
+    Some(stood.boss),
+  )
+  .await;
 
   assert_eq!(status, StatusCode::OK, "{listed}");
   assert!(!listed.contains("4111") && !listed.contains("tester"), "{listed}");
 
-  let kinds: Vec<(String, Value)> = read(&listed)["secrets"]
-    .as_array()
-    .unwrap()
-    .iter()
-    .map(|secret| (secret["name"].as_str().unwrap().to_owned(), secret["kind"].clone()))
-    .collect();
-  let kind = |name: &str| kinds.iter().find(|(listed, _)| listed == name).unwrap().1.clone();
+  let secrets = read(&listed)["secrets"].as_array().unwrap().clone();
+  let kind = |name: &str| {
+    secrets
+      .iter()
+      .find(|secret| secret["name"] == name)
+      .unwrap()
+      .get("kind")
+      .cloned()
+      .unwrap_or(Value::Null)
+  };
 
   assert_eq!(kind("card"), "card");
   assert_eq!(kind("card-reordered"), "card");
@@ -425,31 +338,51 @@ async fn the_list_names_the_kind_each_file_reads_as_and_nothing_of_its_value() {
   for name in ["card-lacking", "card-and-more", "card-twice", "one-value", "not-lines", "too-large"] {
     assert_eq!(kind(name), Value::Null, "{name}");
   }
+
+  // The keys the store reported are read a kind off and never answered: a secret stands as its name, its size, its
+  // time and, where one is read, its kind.
+  for secret in &secrets {
+    assert!(
+      ["bytes,changedAt,name", "bytes,changedAt,kind,name"].contains(&fields(secret).as_str()),
+      "{secret}"
+    );
+  }
 }
 
 #[tokio::test]
 async fn a_member_writes_into_their_own_space_and_neither_lists_the_other_s() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, member) = app(&env).await;
+  let stood = stood().await;
   let ask = json!({ "value": VALUE }).to_string();
+  let member = stood.member.to_string();
   let (status, made) = asked(
-    &app,
+    &stood.app,
     Method::PUT,
-    &format!("/users/{member}/secrets/own.token"),
+    &format!("/users/{}/secrets/own.token", stood.member),
     Some(ask),
-    Some(member),
+    Some(stood.member),
   )
   .await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
-  assert_eq!(
-    fs::read_to_string(env.join("users").join(member.to_string()).join("own.token")).unwrap(),
-    VALUE
-  );
-  assert!(!env.join("own.token").exists());
+  assert_eq!(stood.store.text_held(&format!("users/{member}"), "own.token").as_deref(), Some(VALUE));
+  assert!(!stood.store.stands("root"), "the platform's space holds nothing of a member's write");
 
-  let (_, theirs) = asked(&app, Method::GET, &format!("/users/{member}/secrets"), None, Some(member)).await;
-  let (_, deployment) = asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(boss)).await;
+  let (_, theirs) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{}/secrets", stood.member),
+    None,
+    Some(stood.member),
+  )
+  .await;
+  let (_, deployment) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{}/secrets", stood.boss),
+    None,
+    Some(stood.boss),
+  )
+  .await;
 
   assert_eq!(read(&theirs)["secrets"][0]["name"], "own.token");
   assert_eq!(read(&deployment), json!({ "secrets": [] }));
@@ -460,42 +393,55 @@ async fn a_member_writes_into_their_own_space_and_neither_lists_the_other_s() {
 // the platform's space neither holds nor lists it.
 #[tokio::test]
 async fn own_takes_an_administrator_s_own_folder_and_the_platform_s_space_holds_none_of_it() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, _) = app(&env).await;
+  let stood = stood().await;
+  let boss = stood.boss.to_string();
   let ask = json!({ "value": "login=someone\n", "fields": true }).to_string();
   let named = format!("/users/{boss}/secrets/chat-sign-in?own=true");
-  let (status, made) = asked(&app, Method::PUT, &named, Some(ask), Some(boss)).await;
+  let (status, made) = asked(&stood.app, Method::PUT, &named, Some(ask), Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
   assert_eq!(
-    fs::read_to_string(env.join("users").join(boss.to_string()).join("chat-sign-in")).unwrap(),
-    "login=someone\n"
+    stood.store.text_held(&format!("users/{boss}"), "chat-sign-in").as_deref(),
+    Some("login=someone\n")
   );
-  assert!(!env.join("chat-sign-in").exists());
+  assert!(called(&stood.store).contains(&format!("PUT /spaces/users%2F{boss}/secrets/chat-sign-in")));
+  assert!(!stood.store.stands("root"));
 
-  let (_, own) =
-    asked(&app, Method::GET, &format!("/users/{boss}/secrets?own=true"), None, Some(boss)).await;
-  let (_, platform) = asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(boss)).await;
+  let (_, own) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{boss}/secrets?own=true"),
+    None,
+    Some(stood.boss),
+  )
+  .await;
+  let (_, platform) =
+    asked(&stood.app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(stood.boss)).await;
 
   assert_eq!(read(&own)["secrets"][0]["name"], "chat-sign-in");
   assert_eq!(read(&platform), json!({ "secrets": [] }));
 
-  let (status, _) = asked(&app, Method::DELETE, &named, None, Some(boss)).await;
+  let (status, _) = asked(&stood.app, Method::DELETE, &named, None, Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::NO_CONTENT);
-  assert!(!env.join("users").join(boss.to_string()).join("chat-sign-in").exists());
+  assert_eq!(stood.store.text_held(&format!("users/{boss}"), "chat-sign-in"), None);
 
-  let (status, _) =
-    asked(&app, Method::GET, &format!("/users/{boss}/secrets?own=maybe"), None, Some(boss)).await;
+  let (status, _) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{boss}/secrets?own=maybe"),
+    None,
+    Some(stood.boss),
+  )
+  .await;
 
   assert_eq!(status, StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]
 async fn every_platform_administrator_holds_the_platform_s_space_while_they_are_one() {
-  let (_root, env) = folder();
-  let (scratch, app, boss, _) = app(&env).await;
-  let second = set_sign_in(scratch.db(), "second-administrator", "the password", true)
+  let stood = stood().await;
+  let second = set_sign_in(stood.scratch.db(), "second-administrator", "the password", true)
     .await
     .unwrap()
     .user;
@@ -504,18 +450,18 @@ async fn every_platform_administrator_holds_the_platform_s_space_while_they_are_
   // The move's administrator writes; the administrator the account command made reads the same names and writes
   // beside them, into the folder every unit reads.
   let (status, _) = asked(
-    &app,
+    &stood.app,
     Method::PUT,
-    &format!("/users/{boss}/secrets/agent-a.token"),
+    &format!("/users/{}/secrets/agent-a.token", stood.boss),
     Some(ask.clone()),
-    Some(boss),
+    Some(stood.boss),
   )
   .await;
 
   assert_eq!(status, StatusCode::CREATED);
 
   let (status, made) = asked(
-    &app,
+    &stood.app,
     Method::PUT,
     &format!("/users/{second}/secrets/agent-b.token"),
     Some(ask.clone()),
@@ -524,25 +470,26 @@ async fn every_platform_administrator_holds_the_platform_s_space_while_they_are_
   .await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
-  assert_eq!(fs::read_to_string(env.join("agent-b.token")).unwrap(), VALUE);
-  assert!(!env.join("users").join(second.to_string()).exists());
+  assert_eq!(stood.store.text_held("root", "agent-b.token").as_deref(), Some(VALUE));
+  assert!(!stood.store.stands(&format!("users/{second}")));
 
-  let names = |listed: &str| -> Vec<String> {
-    read(listed)["secrets"]
-      .as_array()
-      .unwrap()
-      .iter()
-      .map(|secret| secret["name"].as_str().unwrap().to_owned())
-      .collect()
-  };
-  let (_, theirs) = asked(&app, Method::GET, &format!("/users/{second}/secrets"), None, Some(second)).await;
-  let (_, moved) = asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(boss)).await;
+  let (_, theirs) =
+    asked(&stood.app, Method::GET, &format!("/users/{second}/secrets"), None, Some(second)).await;
+  let (_, moved) = asked(
+    &stood.app,
+    Method::GET,
+    &format!("/users/{}/secrets", stood.boss),
+    None,
+    Some(stood.boss),
+  )
+  .await;
 
   assert_eq!(names(&theirs), ["agent-a.token", "agent-b.token"]);
   assert_eq!(names(&moved), names(&theirs));
 
   // Each still names only themselves.
-  let (status, _) = asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(second)).await;
+  let (status, _) =
+    asked(&stood.app, Method::GET, &format!("/users/{}/secrets", stood.boss), None, Some(second)).await;
 
   assert_eq!(status, StatusCode::FORBIDDEN);
 
@@ -551,13 +498,13 @@ async fn every_platform_administrator_holds_the_platform_s_space_while_they_are_
     TupleFilter::object("platform", "root")
       .relations(&["admin"])
       .subject(SubjectKey::user(second)),
-    scratch.db(),
+    stood.scratch.db(),
   )
   .await
   .unwrap();
 
   let (status, _) = asked(
-    &app,
+    &stood.app,
     Method::PUT,
     &format!("/users/{second}/secrets/own.token"),
     Some(ask),
@@ -566,48 +513,47 @@ async fn every_platform_administrator_holds_the_platform_s_space_while_they_are_
   .await;
 
   assert_eq!(status, StatusCode::CREATED);
-  assert_eq!(
-    fs::read_to_string(env.join("users").join(second.to_string()).join("own.token")).unwrap(),
-    VALUE
-  );
-  assert!(!env.join("own.token").exists());
+  assert_eq!(stood.store.text_held(&format!("users/{second}"), "own.token").as_deref(), Some(VALUE));
+  assert_eq!(stood.store.text_held("root", "own.token"), None);
 
-  let (_, own) = asked(&app, Method::GET, &format!("/users/{second}/secrets"), None, Some(second)).await;
+  let (_, own) =
+    asked(&stood.app, Method::GET, &format!("/users/{second}/secrets"), None, Some(second)).await;
 
   assert_eq!(names(&own), ["own.token"]);
 }
 
 #[tokio::test]
-async fn a_key_other_than_the_space_s_user_is_refused_before_anything_is_read_or_written() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, member) = app(&env).await;
+async fn a_key_other_than_the_space_s_user_is_refused_before_the_store_is_asked() {
+  let stood = stood().await;
   let ask = json!({ "value": VALUE }).to_string();
 
   // The administrator into a member's space, a member into the administrator's, and a call naming nobody.
-  for (space, key) in [(member, Some(boss)), (boss, Some(member)), (boss, None)] {
+  for (space, key) in
+    [(stood.member, Some(stood.boss)), (stood.boss, Some(stood.member)), (stood.boss, None)]
+  {
     for (method, path, body) in [
       (Method::GET, format!("/users/{space}/secrets"), None),
       (Method::PUT, format!("/users/{space}/secrets/agent-a.token"), Some(ask.clone())),
       (Method::DELETE, format!("/users/{space}/secrets/agent-a.token"), None),
     ] {
-      let (status, said) = asked(&app, method.clone(), &path, body, key).await;
+      let (status, said) = asked(&stood.app, method.clone(), &path, body, key).await;
 
       assert_eq!(status, StatusCode::FORBIDDEN, "{method} {path} as {key:?}");
       assert_eq!(read(&said)["code"], "forbidden");
     }
   }
 
-  let (status, _) = asked(&app, Method::GET, "/users/987654/secrets", None, Some(987_654)).await;
+  let (status, _) = asked(&stood.app, Method::GET, "/users/987654/secrets", None, Some(987_654)).await;
 
   assert_eq!(status, StatusCode::NOT_FOUND);
-  assert!(!env.exists());
+  // Nothing was read or written anywhere: every call was refused before the store was reached.
+  assert!(stood.store.calls().is_empty(), "{:#?}", called(&stood.store));
 }
 
 #[tokio::test]
 async fn a_body_or_a_name_that_does_not_read_is_refused_without_repeating_what_was_sent() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, _) = app(&env).await;
-  let named = format!("/users/{boss}/secrets/agent-a.token");
+  let stood = stood().await;
+  let named = format!("/users/{}/secrets/agent-a.token", stood.boss);
 
   for body in [
     json!({ "value": 9_876_543_210_u64 }).to_string(),
@@ -615,7 +561,7 @@ async fn a_body_or_a_name_that_does_not_read_is_refused_without_repeating_what_w
     json!({ "secret": VALUE }).to_string(),
     format!("{{\"value\": \"{VALUE}"),
   ] {
-    let (status, said) = asked(&app, Method::PUT, &named, Some(body), Some(boss)).await;
+    let (status, said) = asked(&stood.app, Method::PUT, &named, Some(body), Some(stood.boss)).await;
 
     assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
     assert_eq!(read(&said)["code"], "bad-request");
@@ -625,60 +571,163 @@ async fn a_body_or_a_name_that_does_not_read_is_refused_without_repeating_what_w
   let ask = json!({ "value": VALUE }).to_string();
 
   for name in [".hidden", "a.previous", "a%2Fb", "..%2Fweb.toml", "users"] {
-    let path = format!("/users/{boss}/secrets/{name}");
-    let (status, said) = asked(&app, Method::PUT, &path, Some(ask.clone()), Some(boss)).await;
+    let path = format!("/users/{}/secrets/{name}", stood.boss);
+    let (status, said) = asked(&stood.app, Method::PUT, &path, Some(ask.clone()), Some(stood.boss)).await;
 
     assert_eq!(status, StatusCode::BAD_REQUEST, "{path}: {said}");
     assert_eq!(read(&said)["code"], "bad-name");
   }
 
   let (status, said) = asked(
-    &app,
+    &stood.app,
     Method::PUT,
-    &format!("/users/{boss}/secrets/empty"),
+    &format!("/users/{}/secrets/empty", stood.boss),
     Some(json!({ "value": "" }).to_string()),
-    Some(boss),
+    Some(stood.boss),
   )
   .await;
 
   assert_eq!(status, StatusCode::BAD_REQUEST);
   assert_eq!(read(&said)["code"], "empty-value");
-  assert!(!env.exists());
+
+  // None of those names ever reached the store: each was refused here, before a call was made.
+  for call in called(&stood.store) {
+    assert!(!call.ends_with("/.hidden") && !call.ends_with("/a.previous"), "{call}");
+    assert!(!call.ends_with("/users") && !call.ends_with("/agent-a.token"), "{call}");
+    assert!(!call.contains("%2E") && !call.contains("%2F"), "{call}");
+  }
+
+  // The empty value alone got as far as the store, which is what refuses it.
+  assert!(
+    called(&stood.store).contains(&"PUT /spaces/root/secrets/empty".to_string()),
+    "{:#?}",
+    called(&stood.store)
+  );
+  assert_eq!(stood.store.text_held("root", "empty"), None);
 }
 
 #[tokio::test]
 async fn a_base64_value_is_written_as_the_bytes_it_decodes_to_and_one_that_does_not_decode_is_refused() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, _) = app(&env).await;
+  let stood = stood().await;
   // Bytes no UTF-8 text holds, as a key file or an archive carries them.
   let bytes = [0x00, 0xff, 0xfe, 0x80, b'\n', 0xc3];
   let ask = json!({ "value": STANDARD.encode(bytes), "encoding": "base64" }).to_string();
-  let (status, made) =
-    asked(&app, Method::PUT, &format!("/users/{boss}/secrets/agent-a.key"), Some(ask), Some(boss)).await;
+  let (status, made) = asked(
+    &stood.app,
+    Method::PUT,
+    &format!("/users/{}/secrets/agent-a.key", stood.boss),
+    Some(ask),
+    Some(stood.boss),
+  )
+  .await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
   assert_eq!(read(&made)["bytes"], bytes.len());
-  assert_eq!(fs::read(env.join("agent-a.key")).unwrap(), bytes);
+  assert_eq!(stood.store.bytes_held("root", "agent-a.key").as_deref(), Some(&bytes[..]));
 
   let undecodable = "not base64, and never answered!";
   let ask = json!({ "value": undecodable, "encoding": "base64" }).to_string();
-  let (status, said) =
-    asked(&app, Method::PUT, &format!("/users/{boss}/secrets/agent-b.key"), Some(ask), Some(boss)).await;
+  let (status, said) = asked(
+    &stood.app,
+    Method::PUT,
+    &format!("/users/{}/secrets/agent-b.key", stood.boss),
+    Some(ask),
+    Some(stood.boss),
+  )
+  .await;
 
   assert_eq!(status, StatusCode::BAD_REQUEST);
   assert_eq!(read(&said)["code"], "bad-value");
   assert!(!said.contains(undecodable), "{said}");
-  assert!(!env.join("agent-b.key").exists());
+  assert_eq!(stood.store.bytes_held("root", "agent-b.key"), None);
+}
+
+/// A server whose settings name no secret service, on a database the move has run on.
+async fn no_store() -> (Scratch, Router, i32) {
+  let (scratch, boss, _) = moved().await;
+  let app = secrets::routes().with_state(scratch.service.clone());
+
+  (scratch, app, boss)
 }
 
 #[tokio::test]
-async fn a_server_whose_settings_name_no_folder_says_so() {
+async fn a_server_whose_settings_name_no_secret_service_says_so() {
+  let (scratch, app, boss) = no_store().await;
+
+  for (method, path, body) in [
+    (Method::GET, format!("/users/{boss}/secrets"), None),
+    (
+      Method::PUT,
+      format!("/users/{boss}/secrets/agent-a.token"),
+      Some(json!({ "value": VALUE }).to_string()),
+    ),
+    (Method::DELETE, format!("/users/{boss}/secrets/agent-a.token"), None),
+  ] {
+    let (status, said) = asked(&app, method.clone(), &path, body, Some(boss)).await;
+
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{method} {path}: {said}");
+    assert_eq!(read(&said)["code"], "no-secret-store", "{said}");
+    assert!(!said.contains(VALUE), "{said}");
+  }
+
+  // A unit's routes answer the same, once its holder has been let through the guard.
+  let (_, team, head) = company(&scratch, "n").await;
+  let (status, said) = asked(&app, Method::GET, &format!("/units/{team}/secrets"), None, Some(head)).await;
+
+  assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{said}");
+  assert_eq!(read(&said)["code"], "no-secret-store");
+}
+
+// What the store refuses for the call is answered to the caller under the store's own code and status, and what it
+// refuses for its own bearer is this service's failure to reach it, never the caller's (`docs/boundary.md`,
+// 「The secret store」).
+#[tokio::test]
+async fn what_the_store_refuses_is_answered_in_its_place_and_its_own_failure_is_the_call_s() {
+  let stood = stood().await;
+  // A `fields` write of bytes that are no text is refused by the store, which lays the lines over what stands.
+  let bytes = [0x00, 0xff, 0xfe, 0x80];
+  let ask = json!({ "value": STANDARD.encode(bytes), "encoding": "base64", "fields": true }).to_string();
+  let (status, said) = asked(
+    &stood.app,
+    Method::PUT,
+    &format!("/users/{}/secrets/chat-sign-in", stood.boss),
+    Some(ask),
+    Some(stood.boss),
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
+  assert_eq!(read(&said)["code"], "not-text");
+
+  // A store that takes another bearer answers the call nothing, and that is no caller's refusal.
   let (scratch, boss, _) = moved().await;
-  let app = secrets::routes().with_state(scratch.service.clone());
+  let refused = Secrets::standing().await;
+  let app = secrets::routes().with_state(scratch.service.clone().calling_secrets(refused.refused_client()));
   let (status, said) = asked(&app, Method::GET, &format!("/users/{boss}/secrets"), None, Some(boss)).await;
 
-  assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
-  assert_eq!(read(&said)["code"], "no-secret-store");
+  assert_eq!(status, StatusCode::BAD_GATEWAY, "{said}");
+  assert_eq!(read(&said)["code"], "upstream-failed");
+}
+
+// The platform's space is the store's own folder, which no removal takes: the front refuses it before the store is
+// asked, so the store's own refusal of its root never reaches a caller (docs/accounts.md, 「Deleting an account for
+// good」).
+#[tokio::test]
+async fn the_platform_s_space_is_neither_counted_nor_removed_at_the_store() {
+  let store = Secrets::standing().await;
+  let client = store.client();
+
+  for refused in [
+    client.files_in(Space::Administrator).await,
+    client.remove_space(Space::Administrator).await,
+  ] {
+    let refused = refused.expect_err("the platform's space is no space a removal reaches");
+
+    assert_eq!(refused.status, StatusCode::FORBIDDEN);
+    assert_eq!(refused.code, "forbidden");
+  }
+
+  assert!(store.calls().is_empty());
 }
 
 /// A company with a team under it, in the database the move has run on, and a person standing in the team who heads
@@ -718,12 +767,12 @@ async fn company(scratch: &Scratch, name: &str) -> (i32, i32, i32) {
 // writes and empties it, and a member of its company who heads none of it is refused before anything is written.
 #[tokio::test]
 async fn a_unit_s_space_is_its_heads_and_refused_to_a_member_of_its_company() {
-  let (_root, env) = folder();
-  let (scratch, app, _, _) = app(&env).await;
-  let (_, team, head) = company(&scratch, "a").await;
-  let member = set_sign_in(scratch.db(), "a-member", "the password", false).await.unwrap().user;
+  let stood = stood().await;
+  let (_, team, head) = company(&stood.scratch, "a").await;
+  let member = set_sign_in(stood.scratch.db(), "a-member", "the password", false).await.unwrap().user;
 
-  scratch
+  stood
+    .scratch
     .run(
       r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
       vec![team.into(), member.into()],
@@ -732,102 +781,181 @@ async fn a_unit_s_space_is_its_heads_and_refused_to_a_member_of_its_company() {
 
   let ask = json!({ "value": VALUE }).to_string();
   let named = format!("/units/{team}/secrets/team.key");
-  let (refused, said) = asked(&app, Method::PUT, &named, Some(ask.clone()), Some(member)).await;
+  let (refused, said) = asked(&stood.app, Method::PUT, &named, Some(ask.clone()), Some(member)).await;
 
   assert_eq!(refused, StatusCode::FORBIDDEN, "{said}");
-  assert!(!env.join("units").exists());
+  assert!(!stood.store.stands("root"));
 
-  let (status, made) = asked(&app, Method::PUT, &named, Some(ask), Some(head)).await;
+  let (status, made) = asked(&stood.app, Method::PUT, &named, Some(ask), Some(head)).await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
   assert!(!made.contains(VALUE));
-  assert_eq!(
-    fs::read_to_string(env.join("units").join(team.to_string()).join("team.key")).unwrap(),
-    VALUE
-  );
+  assert_eq!(stood.store.text_held(&format!("units/{team}"), "team.key").as_deref(), Some(VALUE));
 
-  let (_, listed) = asked(&app, Method::GET, &format!("/units/{team}/secrets"), None, Some(head)).await;
+  let (_, listed) =
+    asked(&stood.app, Method::GET, &format!("/units/{team}/secrets"), None, Some(head)).await;
 
   assert_eq!(read(&listed)["secrets"][0]["name"], "team.key");
-  assert_eq!(asked(&app, Method::DELETE, &named, None, Some(head)).await.0, StatusCode::NO_CONTENT);
+  assert_eq!(
+    asked(&stood.app, Method::DELETE, &named, None, Some(head)).await.0,
+    StatusCode::NO_CONTENT
+  );
+  assert_eq!(stood.store.text_held(&format!("units/{team}"), "team.key"), None);
 }
 
 // "A platform administrator holds every unit's" (docs/accounts.md, 「The secret store」): another company's unit's
 // space is listed, written and emptied by him, heading none of it.
 #[tokio::test]
 async fn the_administrator_reaches_another_company_s_unit_space_without_heading_it() {
-  let (_root, env) = folder();
-  let (scratch, app, boss, _) = app(&env).await;
-  let (_, team, head) = company(&scratch, "b").await;
+  let stood = stood().await;
+  let (_, team, head) = company(&stood.scratch, "b").await;
   let listed = format!("/units/{team}/secrets");
   let named = format!("{listed}/team.key");
-  let kept = env.join("units").join(team.to_string()).join("team.key");
+  let kept = format!("units/{team}");
   let ask = |value: &str, replace: bool| Some(json!({ "value": value, "replace": replace }).to_string());
 
   assert_eq!(
-    asked(&app, Method::PUT, &named, ask(VALUE, false), Some(head)).await.0,
+    asked(&stood.app, Method::PUT, &named, ask(VALUE, false), Some(head)).await.0,
     StatusCode::CREATED
   );
 
-  let (status, said) = asked(&app, Method::GET, &listed, None, Some(boss)).await;
+  let (status, said) = asked(&stood.app, Method::GET, &listed, None, Some(stood.boss)).await;
 
   assert_eq!((status, read(&said)["secrets"][0]["name"].clone()), (StatusCode::OK, json!("team.key")));
   assert_eq!(
-    asked(&app, Method::PUT, &named, ask(OTHER_VALUE, true), Some(boss)).await.0,
+    asked(&stood.app, Method::PUT, &named, ask(OTHER_VALUE, true), Some(stood.boss)).await.0,
     StatusCode::OK
   );
-  assert_eq!(fs::read_to_string(&kept).unwrap(), OTHER_VALUE);
-  assert_eq!(asked(&app, Method::DELETE, &named, None, Some(boss)).await.0, StatusCode::NO_CONTENT);
+  assert_eq!(stood.store.text_held(&kept, "team.key").as_deref(), Some(OTHER_VALUE));
+  assert_eq!(
+    asked(&stood.app, Method::DELETE, &named, None, Some(stood.boss)).await.0,
+    StatusCode::NO_CONTENT
+  );
 }
 
 // A unit's space is held by the chain's own rule for `secret.kinds` (docs/accounts.md, 「Who changes a link」): a
 // company locking the kind withholds every unit below it from their heads, and lifting the lock gives it back.
 #[tokio::test]
 async fn a_lock_on_secret_kinds_above_a_unit_withholds_its_space_from_its_heads() {
-  let (_root, env) = folder();
-  let (scratch, app, _, _) = app(&env).await;
-  let (company, team, head) = company(&scratch, "c").await;
+  let stood = stood().await;
+  let (company, team, head) = company(&stood.scratch, "c").await;
   let listed = format!("/units/{team}/secrets");
   let kind = bmo_web_server::secret_kinds::chain_kind(Vec::new());
   let delegate = |delegation: ChainDelegation| {
-    bmo_web_server::chain::put_delegation(scratch.db(), &kind, Link::Unit(company), delegation, Some(head))
+    bmo_web_server::chain::put_delegation(
+      stood.scratch.db(),
+      &kind,
+      Link::Unit(company),
+      delegation,
+      Some(head),
+    )
   };
 
   delegate(ChainDelegation::Lock).await.unwrap();
 
-  let (status, said) = asked(&app, Method::GET, &listed, None, Some(head)).await;
+  let (status, said) = asked(&stood.app, Method::GET, &listed, None, Some(head)).await;
 
   assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
 
   delegate(ChainDelegation::Inherit).await.unwrap();
 
-  assert_eq!(asked(&app, Method::GET, &listed, None, Some(head)).await.0, StatusCode::OK);
+  assert_eq!(asked(&stood.app, Method::GET, &listed, None, Some(head)).await.0, StatusCode::OK);
+}
+
+// A value that reads as a kind the chain does not offer is refused before the store is asked, and the platform's own
+// space is exempt from the judgement (docs/accounts.md, 「Secret kinds」).
+#[tokio::test]
+async fn a_write_of_a_value_that_reads_as_an_unoffered_kind_is_refused_before_the_store_is_asked() {
+  let stood = stood().await;
+  let card = "CARD_NUMBER=4111111111111111\nCARD_EXPIRY=12/30\nCARD_CVC=123\nCARD_HOLDER_NAME=tester\n";
+  let ask = json!({ "value": card }).to_string();
+  // The kind as the registry stands: who writes a link reads the choices it offers.
+  let kind = bmo_web_server::secret_kinds::chain_kind(
+    bmo_web_server::secret_kinds::registry_keys(stood.scratch.db()).await.unwrap(),
+  );
+
+  // The platform offers the API key alone, so a card is offered to nobody below it.
+  bmo_web_server::chain::put_value(
+    stood.scratch.db(),
+    &kind,
+    Link::Platform,
+    Some(&json!(["api-key"])),
+    Some(stood.boss),
+  )
+  .await
+  .unwrap();
+
+  let (status, said) = asked(
+    &stood.app,
+    Method::PUT,
+    &format!("/users/{}/secrets/card", stood.member),
+    Some(ask.clone()),
+    Some(stood.member),
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(read(&said)["code"], "kind-not-offered");
+  assert!(!said.contains("4111111111111111"), "{said}");
+
+  // A value that reads as no kind at all stands, and the platform's own space is exempt.
+  let plain = json!({ "value": VALUE }).to_string();
+
+  assert_eq!(
+    asked(
+      &stood.app,
+      Method::PUT,
+      &format!("/users/{}/secrets/plain", stood.member),
+      Some(plain),
+      Some(stood.member),
+    )
+    .await
+    .0,
+    StatusCode::CREATED
+  );
+  assert_eq!(
+    asked(
+      &stood.app,
+      Method::PUT,
+      &format!("/users/{}/secrets/card", stood.boss),
+      Some(ask),
+      Some(stood.boss),
+    )
+    .await
+    .0,
+    StatusCode::CREATED
+  );
+  // The refused value never reached the store, and no name of it stands.
+  for call in called(&stood.store) {
+    assert!(!call.ends_with("/card") || call.starts_with("PUT /spaces/root"), "{call}");
+  }
+
+  assert_eq!(stood.store.text_held(&format!("users/{}", stood.member), "card"), None);
 }
 
 #[tokio::test]
 async fn a_write_of_fields_lays_each_line_over_its_own_and_keeps_the_rest() {
-  let (_root, env) = folder();
-  let (_scratch, app, boss, _) = app(&env).await;
-  let named = format!("/users/{boss}/secrets/chat-sign-in");
+  let stood = stood().await;
+  let named = format!("/users/{}/secrets/chat-sign-in", stood.boss);
   let fields = |value: &str| Some(json!({ "value": value, "fields": true }).to_string());
 
   let (status, made) =
-    asked(&app, Method::PUT, &named, fields("phone=+100\npassword=a=b\n"), Some(boss)).await;
+    asked(&stood.app, Method::PUT, &named, fields("phone=+100\npassword=a=b\n"), Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::CREATED, "{made}");
 
   // A later write of one field replaces that line alone, whatever `replace` says, and adds a field not held.
   let (status, laid) =
-    asked(&app, Method::PUT, &named, fields("code=12345\npassword=c\n"), Some(boss)).await;
+    asked(&stood.app, Method::PUT, &named, fields("code=12345\npassword=c\n"), Some(stood.boss)).await;
 
   assert_eq!(status, StatusCode::OK, "{laid}");
   assert!(!laid.contains("12345"));
   assert_eq!(
-    fs::read_to_string(env.join("chat-sign-in")).unwrap(),
-    "phone=+100\npassword=c\ncode=12345\n"
+    stood.store.text_held("root", "chat-sign-in").as_deref(),
+    Some("phone=+100\npassword=c\ncode=12345\n")
   );
   assert_eq!(
-    fs::read_to_string(env.join("chat-sign-in.previous")).unwrap(),
-    "phone=+100\npassword=a=b\n"
+    stood.store.text_held("root", "chat-sign-in.previous").as_deref(),
+    Some("phone=+100\npassword=a=b\n")
   );
 }

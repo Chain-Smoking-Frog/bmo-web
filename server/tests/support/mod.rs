@@ -1,9 +1,12 @@
 //! What the server's tests stand on: a database of the test's own on the test server, copied from a
 //! template this binary migrates once, or a database a module's tests share, seeded once; the rules
 //! standing on it; sumida's settings, set once before its first reading; and a receiver stand-in that knows
-//! the leaders and members a test gave rooms. A copy is dropped when its guard goes, and the test fails if it cannot
+//! the leaders and members a test gave rooms, and bmo-secret the secret store stood in on loopback with
+//! the spaces a test plants. A copy is dropped when its guard goes, and the test fails if it cannot
 //! be; before a binary makes its first database, the templates, copies and shared databases a binary that is
 //! gone left behind are dropped (`docs/checks.md`, 「The scratch databases」).
+
+pub mod secret_store;
 
 use std::collections::HashMap;
 use std::str::FromStr;

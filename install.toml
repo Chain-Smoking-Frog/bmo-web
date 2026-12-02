@@ -135,7 +135,8 @@ token = "{{token.agency.control}}"
 chat_agent = "{{value.agent.label}}"
 
 [secrets]
-dir = "{{data_root}}/env"
+base = "http://127.0.0.1:{{port.secret.server}}"
+token = "{{token.secret.service}}"
 '''
 
 # The console's own environment (client/apps/web/.env.example), which its unit and its build read. The control

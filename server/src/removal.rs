@@ -400,9 +400,9 @@ async fn account_refusal<C: ConnectionTrait>(
   Ok(None)
 }
 
-fn secret_files(service: &Service, space: Space) -> Result<i64, Refusal> {
+async fn secret_files(service: &Service, space: Space) -> Result<i64, Refusal> {
   match &service.secrets {
-    Some(store) => store.files_in(space),
+    Some(store) => store.files_in(space).await,
     None => Ok(0),
   }
 }
@@ -419,7 +419,7 @@ async fn account_read(
   let refusal = account_refusal(&service.db, &account, caller).await?;
   let mut counts = counted(&service.db, &account_kinds(), &[i64::from(user).into()]).await?;
 
-  counts.insert("secrets".to_owned(), secret_files(&service, Space::Person(user))?);
+  counts.insert("secrets".to_owned(), secret_files(&service, Space::Person(user)).await?);
 
   Ok(Json(AccountRemoval {
     user: shown(user),
@@ -449,7 +449,7 @@ async fn account_delete(
   }
 
   let secrets = match &service.secrets {
-    Some(store) => store.remove_space(Space::Person(user))?,
+    Some(store) => store.remove_space(Space::Person(user)).await?,
     None => 0,
   };
   let txn = service.db.begin().await?;
@@ -572,8 +572,14 @@ async fn subtree<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Subtree, Refus
   })
 }
 
-fn unit_secret_files(service: &Service, ids: &[i32]) -> Result<i64, Refusal> {
-  ids.iter().map(|id| secret_files(service, Space::Unit(*id))).sum()
+async fn unit_secret_files(service: &Service, ids: &[i32]) -> Result<i64, Refusal> {
+  let mut held = 0;
+
+  for id in ids {
+    held += secret_files(service, Space::Unit(*id)).await?;
+  }
+
+  Ok(held)
 }
 
 /// `GET /units/{unit}/removal`: what removing the unit and every unit under it would take now, changing nothing.
@@ -587,7 +593,7 @@ async fn unit_read(
   let ids = tree.ids();
   let mut counts = counted(&service.db, &unit_kinds(&ids), &[]).await?;
 
-  counts.insert("secrets".to_owned(), unit_secret_files(&service, &ids)?);
+  counts.insert("secrets".to_owned(), unit_secret_files(&service, &ids).await?);
 
   Ok(Json(UnitRemoval {
     unit: i64::from(tree.unit),
@@ -620,7 +626,7 @@ async fn unit_delete(
 
   if let Some(store) = &service.secrets {
     for id in &ids {
-      secrets += store.remove_space(Space::Unit(*id))?;
+      secrets += store.remove_space(Space::Unit(*id)).await?;
     }
   }
 

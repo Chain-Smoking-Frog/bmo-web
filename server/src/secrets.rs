@@ -1,28 +1,29 @@
-//! The secret store (docs/accounts.md, 「The secret store」; docs/boundary.md, 「The secret store」): the files under
-//! the data root's `env/` every unit reads a secret from by its name, the platform's space and one to each other
-//! person, and one to each organisation unit. The platform's space is the folder itself, held by every platform
-//! administrator, every other person's a folder of their own under `users/`, and a unit's a folder of its own under
-//! `units/`, held by whoever may change the unit's link of `secret.kinds` now, by the delegation chain's own rule.
-//! The store writes a value under a name in a space and answers the
-//! name, its size and its time; no route reads a value back, and nothing here logs one. The list reads only the keys
-//! of a file's lines, to name the kind it reads as. A space is its own holders' alone, the platform's included.
+//! The secret store (docs/accounts.md, 「The secret store」; docs/boundary.md, 「The secret store」): the front of
+//! bmo-secret, the service that keeps the data root's `env/` as one file under each secret's name, which every unit
+//! reads its secrets from by that name. Whose space is whose is judged here alone: the platform's space, which is the
+//! store's own folder, held by every platform administrator and read by every unit for the deployment's secrets, a
+//! person's, by their user, and an organisation unit's, held by whoever may change the unit's link of `secret.kinds`
+//! now, by the delegation chain's own rule. A space becomes the key the store is asked under — its own folder for the
+//! platform's, `users/<user>` for a person's, `units/<unit>` for a unit's — carried as one percent-encoded path
+//! segment, and the store is never told what the key means. The store names no kind: a listed secret's kind is read
+//! off the line keys the store answers for it (docs/accounts.md, 「Secret kinds」). The store writes a value under a
+//! name and answers the name, its size and its time; no route reads a value back, and nothing here logs one. A name
+//! that could never stand in the platform's space is refused before the store is asked, and what the store refuses
+//! for the call is answered to the caller under the store's own code, status and sentence, which name neither a
+//! value nor the name or key they were about.
 
-use std::fs::{self, DirBuilder, File, Metadata, OpenOptions, Permissions};
-use std::io::{self, ErrorKind, Read, Write};
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
-use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::UNIX_EPOCH;
+use std::sync::Arc;
 
 use axum::body::Bytes;
 use axum::extract::{Path as Segment, Query, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{HeaderMap, Method, StatusCode};
 use axum::routing::{get, put};
 use axum::{Json, Router};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use bmo_web_client::{OWNER_KEY, Secret, SecretAsk, SecretEncoding, SecretKind, Secrets};
+use bmo_web_client::{OWNER_KEY, Secret, SecretAsk, SecretEncoding, SecretKind, Secrets, WireError};
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use sumida::api::authz::Authz;
 
 use crate::routes::user_in;
@@ -30,32 +31,22 @@ use crate::secret_kinds;
 use crate::users::user_subject;
 use crate::{Refusal, Service, one};
 
-/// What the value a name held before is kept under: the name, then this.
+/// What the value a name held before is kept under at the store: the name, then this. No name the store takes ends in
+/// it, which is why a name ending so is refused here as elsewhere.
 pub const PREVIOUS: &str = ".previous";
-/// The longest name the store takes, so the name with the store's own suffixes stays a file name.
+/// The longest name the store takes, so the name with its suffix stays a file name.
 pub const NAME_MAX: usize = 200;
 /// The one role a change of the deployment's own, a secret kind among them, is made in.
 pub const ADMINISTRATOR: &str = "administrator";
 /// The folder under the store's own that every person's space but the administrator's stands in, and so a name no
-/// secret of the administrator's takes.
-pub const PEOPLE: &str = "users";
-/// The folder under the store's own that every organisation unit's space stands in, and so another name no secret
-/// of the administrator's takes.
-pub const UNITS: &str = "units";
-
-/// A file's mode: its owner reads and writes it, and nobody else anything.
-const FILE_MODE: u32 = 0o600;
-/// The folder's mode, where the store makes it.
-const FOLDER_MODE: u32 = 0o700;
-/// The largest file whose kind the list reads: a kind's file is at most twenty short lines.
-const KIND_TEXT_MAX: u64 = 16 * 1024;
-
-/// The folder the store writes, and the lock that takes its writes one at a time.
-#[derive(Debug)]
-pub struct Store {
-  folder: PathBuf,
-  writing: Mutex<()>,
-}
+/// secret of the platform's space takes.
+const PEOPLE: &str = "users";
+/// The folder under the store's own that every organisation unit's space stands in, and so another name no secret of
+/// the platform's space takes.
+const UNITS: &str = "units";
+/// The key of the store's own folder, which is the platform's space. The store names its folder by the key its own
+/// settings hold, `root` where they name none, and refuses that space any removal.
+const ROOT: &str = "root";
 
 /// Whose secrets a call reaches: the platform's, the store's own folder, which every platform administrator holds
 /// and every unit reads the deployment's secrets from, or another person's, by their user.
@@ -69,16 +60,18 @@ pub enum Space {
 }
 
 impl Space {
-  /// The folder the space stands in, under the store's own.
-  fn folder(self, store: &Path) -> PathBuf {
+  /// The key of the space's folder at the store: the store's own folder for the platform's space, and a folder under
+  /// it named by the person's or the unit's id for every other.
+  fn key(self) -> String {
     match self {
-      Self::Administrator => store.to_path_buf(),
-      Self::Person(user) => store.join(PEOPLE).join(user.to_string()),
-      Self::Unit(unit) => store.join(UNITS).join(unit.to_string()),
+      Self::Administrator => ROOT.to_owned(),
+      Self::Person(user) => format!("{PEOPLE}/{user}"),
+      Self::Unit(unit) => format!("{UNITS}/{unit}"),
     }
   }
 
-  /// Whether the space takes `name`: a plain file name, and in the administrator's never the people's folder.
+  /// Whether the space takes `name`: a plain file name, and in the platform's space never the folder every person's or
+  /// every unit's space stands in.
   fn takes(self, name: &str) -> Result<(), Refusal> {
     named(name)?;
 
@@ -93,32 +86,6 @@ impl Space {
 
     Ok(())
   }
-}
-
-/// The `field=value` lines of `given` laid over those of `standing`: each given line replaces the standing line of
-/// its field, the field being what comes before its first `=`, every other standing line stays where it was, and a
-/// field `standing` did not hold is added after them, each line ended by a newline.
-pub fn fields_laid_over(standing: &str, given: &str) -> String {
-  let field = |line: &str| line.split_once('=').map(|(field, _)| field.trim().to_owned());
-  let mut given: Vec<(Option<String>, &str)> = given
-    .lines()
-    .filter(|line| !line.trim().is_empty())
-    .map(|line| (field(line), line))
-    .collect();
-  let mut lines = Vec::new();
-
-  for line in standing.lines() {
-    let replacing =
-      field(line).and_then(|named| given.iter().position(|(other, _)| other.as_ref() == Some(&named)));
-
-    match replacing {
-      Some(at) => lines.push(given.remove(at).1),
-      None => lines.push(line),
-    }
-  }
-
-  lines.extend(given.into_iter().map(|(_, line)| line));
-  lines.iter().map(|line| format!("{line}\n")).collect()
 }
 
 /// What a write did: made a name, or replaced the value one held.
@@ -153,305 +120,257 @@ pub fn named(name: &str) -> Result<(), Refusal> {
   }
 }
 
-fn failed(what: &str, why: &io::Error) -> Refusal {
-  Refusal::new(StatusCode::INTERNAL_SERVER_ERROR, format!("{what}: {why}"))
-}
+/// One part of the store's address as one path segment: every byte outside the letters, digits, `.`, `_` and `-` the
+/// store takes in a key or a name is percent-encoded, so the `/` between two parts of a space key travels as `%2F`
+/// (bmo-secret's `docs/api.md`, 「Wire format」).
+fn segment(part: &str) -> String {
+  let mut encoded = String::with_capacity(part.len());
 
-/// Whether a regular file stands at `path`: false where nothing does, and a refusal where something else does.
-fn regular(path: &Path) -> Result<bool, Refusal> {
-  match fs::symlink_metadata(path) {
-    Ok(standing) if standing.file_type().is_file() => Ok(true),
-    Ok(_) => Err(
-      Refusal::new(
-        StatusCode::CONFLICT,
-        "the name stands in the store's folder as something other than a file, a folder or a link",
-      )
-      .coded("not-a-file"),
-    ),
-    Err(why) if why.kind() == ErrorKind::NotFound => Ok(false),
-    Err(why) => Err(failed("the store's folder cannot be read", &why)),
-  }
-}
-
-/// A file's name, size and time, as the store answers them.
-fn kept(name: String, standing: &Metadata) -> Secret {
-  let changed_at = standing
-    .modified()
-    .ok()
-    .and_then(|at| at.duration_since(UNIX_EPOCH).ok())
-    .map_or(0, |since| i64::try_from(since.as_millis()).unwrap_or(i64::MAX));
-
-  Secret {
-    name,
-    bytes: i64::try_from(standing.len()).unwrap_or(i64::MAX),
-    changed_at,
-    kind: None,
-  }
-}
-
-fn removed_if_there(path: &Path) -> io::Result<()> {
-  match fs::remove_file(path) {
-    Err(why) if why.kind() != ErrorKind::NotFound => Err(why),
-    _ => Ok(()),
-  }
-}
-
-/// The folder a removal may take: a person's or a unit's, never the platform's.
-fn removable(space: Space, store: &Path) -> Result<PathBuf, Refusal> {
-  match space {
-    Space::Administrator => Err(Refusal::forbidden("the platform's space is never removed")),
-    Space::Person(_) | Space::Unit(_) => Ok(space.folder(store)),
-  }
-}
-
-/// Every file under a folder, its folders' files among them; a link is counted as the file it is and never
-/// followed.
-fn files_under(folder: &Path) -> io::Result<i64> {
-  let mut count = 0;
-
-  for entry in fs::read_dir(folder)? {
-    let entry = entry?;
-
-    count += if entry.file_type()?.is_dir() { files_under(&entry.path())? } else { 1 };
-  }
-
-  Ok(count)
-}
-
-/// `value` written whole to a new file of mode 600 and brought to the disk.
-fn written_whole(path: &Path, value: &[u8]) -> io::Result<()> {
-  removed_if_there(path)?;
-
-  let mut file = OpenOptions::new().write(true).create_new(true).mode(FILE_MODE).open(path)?;
-
-  file.write_all(value)?;
-  file.sync_all()
-}
-
-impl Store {
-  /// The store on `folder`, the data root's `env/`.
-  pub fn at(folder: impl Into<PathBuf>) -> Self {
-    Self {
-      folder: folder.into(),
-      writing: Mutex::new(()),
+  for byte in part.bytes() {
+    if byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-') {
+      encoded.push(byte as char);
+    } else {
+      encoded.push_str(&format!("%{byte:02X}"));
     }
   }
 
-  pub fn folder(&self) -> &Path {
-    &self.folder
+  encoded
+}
+
+/// One secret as the store answers it: its name, its size and when it last changed, and the keys of its lines where
+/// the store read the file as lines. The keys are answered for a listed secret alone, never for a write, and never
+/// carried on to a caller, which is answered the kind read off them (docs/accounts.md, 「The secret store」). No
+/// value stands in this.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Stored {
+  name: String,
+  bytes: i64,
+  changed_at: i64,
+  #[serde(default)]
+  keys: Vec<String>,
+}
+
+/// Every secret a space holds, as the store answers them, in the order of their names.
+#[derive(Deserialize)]
+struct Listed {
+  secrets: Vec<Stored>,
+}
+
+/// What a space holds, as the store counts it: the files under its folder, a value kept before among them.
+#[derive(Deserialize)]
+struct Files {
+  files: i64,
+}
+
+/// bmo-secret, the secret store, as this service asks it (docs/boundary.md, 「Calls the server makes」): the address
+/// and bearer its `secrets` settings name, reached on the road the base's transport gives it.
+pub struct SecretService {
+  base: String,
+  token: String,
+  http: reqwest::Client,
+}
+
+/// The bearer is never said, so a debug print of the client says that it holds one and nothing more.
+impl std::fmt::Debug for SecretService {
+  fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    formatter
+      .debug_struct("SecretService")
+      .field("base", &self.base)
+      .field("token", &format_args!("(held)"))
+      .finish()
+  }
+}
+
+fn unreached(call: &str, why: impl std::fmt::Display) -> Refusal {
+  Refusal::new(StatusCode::BAD_GATEWAY, format!("the secret store did not answer {call}: {why}"))
+}
+
+/// The code a refusal of the store is answered to the caller under, where the call is what the store refused:
+/// bmo-secret's `docs/api.md`, 「Codes」. None where the store refused for its own bearer or its own folder, which is
+/// no caller's refusal, and none where the store's answer named no code it has.
+fn carried(code: &str) -> Option<&'static str> {
+  match code {
+    "bad-space" => Some("bad-space"),
+    "bad-name" => Some("bad-name"),
+    "empty-value" => Some("empty-value"),
+    "bad-value" => Some("bad-value"),
+    "not-text" => Some("not-text"),
+    "not-found" => Some("not-found"),
+    "secret-exists" => Some("secret-exists"),
+    "not-a-file" => Some("not-a-file"),
+    "not-a-folder" => Some("not-a-folder"),
+    "name-is-a-folder" => Some("name-is-a-folder"),
+    "failed" => Some("failed"),
+    _ => None,
+  }
+}
+
+/// A refusal of the store's, as this service's own: its status, its code and its sentence, which repeat neither a
+/// value nor the name or key they are about. Where the store refused for itself, or answered no refusal, the call
+/// failed.
+async fn refused(answer: reqwest::Response, call: &str) -> Refusal {
+  let status = answer.status();
+
+  match answer.json::<WireError>().await {
+    Err(_) => unreached(call, format!("it answered {status}")),
+    Ok(said) => match carried(&said.code) {
+      Some(code) => Refusal::new(status, said.error).coded(code),
+      None => unreached(call, format!("it answered {status} `{}`", said.code)),
+    },
+  }
+}
+
+/// The key of a space a removal may take: a person's or a unit's, never the platform's (docs/accounts.md,
+/// 「Deleting an account for good」).
+fn removable(space: Space) -> Result<String, Refusal> {
+  match space {
+    Space::Administrator => Err(Refusal::forbidden("the platform's space is never removed")),
+    space => Ok(space.key()),
+  }
+}
+
+impl SecretService {
+  /// A client of the store at a plain `http:` address; any other address is refused.
+  pub fn new(base: &str, token: &str) -> Result<Self, String> {
+    if !base.starts_with("http://") {
+      return Err(format!("the secret store's address {base} is not an http: address"));
+    }
+
+    let base = base.trim_end_matches('/').to_owned();
+
+    // The road is the base's: the store's socket where one answers beside the port of its address on this machine,
+    // the address itself everywhere else.
+    Ok(Self {
+      http: bmo_app_transport::apply(reqwest::Client::builder(), &base)
+        .build()
+        .expect("a client with no TLS always builds"),
+      base,
+      token: token.to_owned(),
+    })
   }
 
-  fn lock(&self) -> MutexGuard<'_, ()> {
-    self.writing.lock().unwrap_or_else(PoisonError::into_inner)
+  /// The store's address for the parts of a path, each carried as one segment.
+  fn at(&self, parts: &[&str]) -> String {
+    let path = parts.iter().map(|part| format!("/{}", segment(part))).collect::<String>();
+
+    format!("{}{path}", self.base)
+  }
+
+  /// One call sent with the bearer, its answer refused as this service's own where it is no success. The body of a
+  /// write travels as the call brought it, so no value is re-written on the way.
+  async fn send(
+    &self,
+    method: Method,
+    path: &str,
+    body: Option<&SecretAsk>,
+    call: &str,
+  ) -> Result<reqwest::Response, Refusal> {
+    let mut request = self.http.request(method, path).bearer_auth(&self.token);
+
+    if let Some(body) = body {
+      request = request.json(body);
+    }
+
+    let answer = request.send().await.map_err(|why| unreached(call, why))?;
+
+    if answer.status().is_success() {
+      return Ok(answer);
+    }
+
+    Err(refused(answer, call).await)
+  }
+
+  /// An answer read, where an answer that does not read is the store's failure to answer.
+  async fn read<T: DeserializeOwned>(answer: reqwest::Response, call: &str) -> Result<T, Refusal> {
+    answer.json::<T>().await.map_err(|why| unreached(call, why))
+  }
+
+  /// Every secret a space holds, in the order of their names, each with the line keys the store read of it; none
+  /// where the space holds none.
+  async fn list(&self, space: Space) -> Result<Vec<Stored>, Refusal> {
+    let call = "a space's secrets";
+    let answer = self
+      .send(Method::GET, &self.at(&["spaces", &space.key(), "secrets"]), None, call)
+      .await?;
+
+    Ok(Self::read::<Listed>(answer, call).await?.secrets)
+  }
+
+  /// `ask` written under `name` in a space, and what the store said of the name: whether it made it or replaced the
+  /// value it held.
+  async fn write(&self, space: Space, name: &str, ask: &SecretAsk) -> Result<(Stored, Written), Refusal> {
+    let call = "a secret written";
+    let answer = self
+      .send(Method::PUT, &self.at(&["spaces", &space.key(), "secrets", name]), Some(ask), call)
+      .await?;
+    let written = match answer.status() {
+      StatusCode::CREATED => Written::Made,
+      StatusCode::OK => Written::Replaced,
+      status => return Err(unreached(call, format!("it answered {status}"))),
+    };
+
+    Ok((Self::read::<Stored>(answer, call).await?, written))
+  }
+
+  /// The secret under `name` in a space taken away; 404 `not-found` where none stands under the name.
+  async fn remove(&self, space: Space, name: &str) -> Result<(), Refusal> {
+    self
+      .send(
+        Method::DELETE,
+        &self.at(&["spaces", &space.key(), "secrets", name]),
+        None,
+        "a secret removed",
+      )
+      .await?;
+
+    Ok(())
+  }
+
+  /// Whether a secret stands under `name` in a space, as its holders list them: a name the store takes standing as
+  /// a regular file. Nothing of the secret is answered, and the caller learns only that it stands.
+  pub async fn name_stands(&self, space: Space, name: &str) -> Result<bool, Refusal> {
+    Ok(self.list(space).await?.iter().any(|secret| secret.name == name))
   }
 
   /// How many files a person's or a unit's space holds, every file under its folder counted, a value kept before
   /// among them; none where the folder does not stand. The platform's space is no space a removal reaches, and is
   /// refused (docs/accounts.md, 「Deleting an account for good」).
-  pub fn files_in(&self, space: Space) -> Result<i64, Refusal> {
-    let folder = removable(space, &self.folder)?;
+  pub async fn files_in(&self, space: Space) -> Result<i64, Refusal> {
+    let key = removable(space)?;
+    let call = "what a space holds";
+    let answer = self.send(Method::GET, &self.at(&["spaces", &key]), None, call).await?;
 
-    match fs::symlink_metadata(&folder) {
-      Ok(standing) if standing.is_dir() => {
-        files_under(&folder).map_err(|why| failed("the space's folder cannot be read", &why))
-      }
-      Ok(_) => Err(
-        Refusal::new(
-          StatusCode::CONFLICT,
-          "the space stands in the store's folder as something other than a folder",
-        )
-        .coded("not-a-folder"),
-      ),
-      Err(why) if why.kind() == ErrorKind::NotFound => Ok(0),
-      Err(why) => Err(failed("the space's folder cannot be read", &why)),
-    }
+    Ok(Self::read::<Files>(answer, call).await?.files)
   }
 
   /// A person's or a unit's space removed whole, answering how many files it held; a space whose folder does not
   /// stand holds none and is removed already. The platform's space is refused.
-  pub fn remove_space(&self, space: Space) -> Result<i64, Refusal> {
-    let _writing = self.lock();
-    let held = self.files_in(space)?;
-    let folder = removable(space, &self.folder)?;
+  pub async fn remove_space(&self, space: Space) -> Result<i64, Refusal> {
+    let key = removable(space)?;
+    let call = "a space removed";
+    let answer = self.send(Method::DELETE, &self.at(&["spaces", &key]), None, call).await?;
 
-    match fs::remove_dir_all(&folder) {
-      Err(why) if why.kind() != ErrorKind::NotFound => {
-        return Err(failed("the space's folder cannot be removed", &why));
-      }
-      _ => {}
-    }
-
-    Ok(held)
-  }
-
-  /// Every secret a space holds, in the order of their names: its regular files whose names the store takes. A
-  /// space whose folder does not stand yet holds none, and a folder in it, another person's among them, is none.
-  pub fn list(&self, space: Space) -> Result<Vec<Secret>, Refusal> {
-    let entries = match fs::read_dir(space.folder(&self.folder)) {
-      Ok(entries) => entries,
-      Err(why) if why.kind() == ErrorKind::NotFound => return Ok(vec![]),
-      Err(why) => return Err(failed("the store's folder cannot be read", &why)),
-    };
-    let mut listed = vec![];
-
-    for entry in entries {
-      let entry = entry.map_err(|why| failed("the store's folder cannot be read", &why))?;
-      let Ok(name) = entry.file_name().into_string() else {
-        continue;
-      };
-
-      if named(&name).is_err() {
-        continue;
-      }
-
-      // An entry's own metadata does not follow a link, so a link is passed over with a folder.
-      match entry.metadata() {
-        Ok(standing) if standing.file_type().is_file() => listed.push(kept(name, &standing)),
-        _ => {}
-      }
-    }
-
-    listed.sort_by(|one, other| one.name.cmp(&other.name));
-
-    Ok(listed)
-  }
-
-  /// The text of the secret `name` in a space, for its kind to be read off, never answered: none where it is
-  /// larger than any kind's file, does not read as UTF-8 or cannot be read, so such a secret is listed with no
-  /// kind.
-  fn text_of(&self, space: Space, name: &str) -> Option<String> {
-    let mut text = String::new();
-    let file = File::open(space.folder(&self.folder).join(name)).ok()?;
-
-    file.take(KIND_TEXT_MAX + 1).read_to_string(&mut text).ok()?;
-
-    (text.len() as u64 <= KIND_TEXT_MAX).then_some(text)
-  }
-
-  /// Every secret a space holds as `list` answers it, each with the kind its file reads as among `kinds`.
-  pub fn list_with_kinds(&self, space: Space, kinds: &[SecretKind]) -> Result<Vec<Secret>, Refusal> {
-    let mut listed = self.list(space)?;
-
-    for secret in &mut listed {
-      secret.kind = self
-        .text_of(space, &secret.name)
-        .and_then(|text| secret_kinds::read_off(&text, kinds).map(str::to_owned));
-    }
-
-    Ok(listed)
-  }
-
-  /// `value` written under `name` in a space: whole to a hidden file of mode 600 beside it, then moved onto the
-  /// name. A name that stands is replaced only where `replace` says so, and the value it held stays as
-  /// `<name>.previous`.
-  pub fn put(
-    &self,
-    space: Space,
-    name: &str,
-    value: &[u8],
-    replace: bool,
-  ) -> Result<(Secret, Written), Refusal> {
-    space.takes(name)?;
-
-    if value.is_empty() {
-      return Err(Refusal::bad("the value is empty").coded("empty-value"));
-    }
-
-    let _writing = self.lock();
-    let folder = space.folder(&self.folder);
-    let path = folder.join(name);
-    let previous = folder.join(format!("{name}{PREVIOUS}"));
-    let standing = regular(&path)?;
-
-    regular(&previous)?;
-
-    if standing && !replace {
-      return Err(
-        Refusal::new(
-          StatusCode::CONFLICT,
-          "a secret stands under the name, and replacing it was not asked",
-        )
-        .coded("secret-exists"),
-      );
-    }
-
-    DirBuilder::new()
-      .recursive(true)
-      .mode(FOLDER_MODE)
-      .create(&folder)
-      .map_err(|why| failed("the store's folder cannot be made", &why))?;
-
-    let hidden = folder.join(format!(".{name}.{}.writing", std::process::id()));
-    let moved = written_whole(&hidden, value).and_then(|()| {
-      if standing {
-        // The value standing is kept by a second name on the same file, so the name never stands empty.
-        removed_if_there(&previous)?;
-        fs::hard_link(&path, &previous)?;
-        fs::set_permissions(&previous, Permissions::from_mode(FILE_MODE))?;
-      }
-
-      fs::rename(&hidden, &path)?;
-      synced(&folder)
-    });
-
-    if let Err(why) = moved {
-      let _ = fs::remove_file(&hidden);
-
-      return Err(failed("the value could not be written", &why));
-    }
-
-    let written =
-      fs::symlink_metadata(&path).map_err(|why| failed("the value written cannot be read", &why))?;
-    let what = if standing { Written::Replaced } else { Written::Made };
-
-    Ok((kept(name.to_owned(), &written), what))
-  }
-
-  /// The `field=value` lines of `given` laid over the lines the secret under `name` holds (docs/accounts.md, 「The
-  /// secret store」): each given line replaces the line of its field, every other line stands, and a field the
-  /// secret did not hold is added after them; a name that holds nothing yet takes the lines given.
-  pub fn laid_over(&self, space: Space, name: &str, given: &[u8]) -> Result<Vec<u8>, Refusal> {
-    space.takes(name)?;
-
-    let text = |bytes: &[u8]| {
-      String::from_utf8(bytes.to_vec())
-        .map_err(|_| Refusal::bad("a value of fields is not text").coded("not-text"))
-    };
-    let given = text(given)?;
-    let standing = match fs::read(space.folder(&self.folder).join(name)) {
-      Ok(bytes) => text(&bytes)?,
-      Err(why) if why.kind() == std::io::ErrorKind::NotFound => String::new(),
-      Err(why) => return Err(failed("the value standing cannot be read", &why)),
-    };
-
-    Ok(fields_laid_over(&standing, &given).into_bytes())
-  }
-
-  /// The secret under `name` in a space moved to `<name>.previous`, in place of any earlier one.
-  pub fn remove(&self, space: Space, name: &str) -> Result<(), Refusal> {
-    space.takes(name)?;
-
-    let _writing = self.lock();
-    let folder = space.folder(&self.folder);
-    let path = folder.join(name);
-    let previous = folder.join(format!("{name}{PREVIOUS}"));
-
-    if !regular(&path)? {
-      return Err(Refusal::absent("no secret stands under the name"));
-    }
-
-    regular(&previous)?;
-
-    fs::rename(&path, &previous)
-      .and_then(|()| fs::set_permissions(&previous, Permissions::from_mode(FILE_MODE)))
-      .and_then(|()| synced(&folder))
-      .map_err(|why| failed("the secret could not be moved aside", &why))
+    Ok(Self::read::<Files>(answer, call).await?.files)
   }
 }
 
-// A folder's own entry brought to the disk, so a move onto a name outlives a crash.
-fn synced(folder: &Path) -> io::Result<()> {
-  File::open(folder)?.sync_all()
+/// Every secret the store listed, answered to the caller with the kind its keys read as among `kinds` and with no
+/// word of the keys themselves (docs/accounts.md, 「The secret store」).
+fn answered(listed: Vec<Stored>, kinds: &[SecretKind]) -> Vec<Secret> {
+  listed
+    .into_iter()
+    .map(|secret| {
+      let keys: Vec<&str> = secret.keys.iter().map(String::as_str).collect();
+
+      Secret {
+        name: secret.name,
+        bytes: secret.bytes,
+        changed_at: secret.changed_at,
+        kind: secret_kinds::read_off(&keys, kinds).map(str::to_owned),
+      }
+    })
+    .collect()
 }
 
 /// The call is made for the administrator, as the console hands on the login's role; `what` is what the
@@ -544,32 +463,23 @@ async fn unit_space_of(service: &Service, headers: &HeaderMap, unit: &str) -> Re
 }
 
 /// The bytes a value carries under its encoding. A value that does not decode is refused naming nothing of it.
-pub fn bytes_of(value: String, encoding: SecretEncoding) -> Result<Vec<u8>, Refusal> {
+pub fn bytes_of(value: &str, encoding: SecretEncoding) -> Result<Vec<u8>, Refusal> {
   match encoding {
-    SecretEncoding::Text => Ok(value.into_bytes()),
+    SecretEncoding::Text => Ok(value.as_bytes().to_vec()),
     SecretEncoding::Base64 => STANDARD.decode(value).map_err(|_| {
       Refusal::bad("the value does not decode as base64 under the standard alphabet").coded("bad-value")
     }),
   }
 }
 
-fn store_of(service: &Service) -> Result<Arc<Store>, Refusal> {
+fn store_of(service: &Service) -> Result<Arc<SecretService>, Refusal> {
   service.secrets.clone().ok_or_else(|| {
     Refusal::new(
       StatusCode::SERVICE_UNAVAILABLE,
-      "the server's settings name no folder for the secret store, `secrets.dir`",
+      "the server's settings name no secret service, `secrets.base` and `secrets.token`",
     )
     .coded("no-secret-store")
   })
-}
-
-// The store's work is the file system's, done off the runtime's own threads.
-async fn blocking<T: Send + 'static>(
-  work: impl FnOnce() -> Result<T, Refusal> + Send + 'static,
-) -> Result<T, Refusal> {
-  tokio::task::spawn_blocking(work).await.map_err(|why| {
-    Refusal::new(StatusCode::INTERNAL_SERVER_ERROR, format!("the store's work did not finish: {why}"))
-  })?
 }
 
 /// The store's routes, which the server mounts among those that need the model in force.
@@ -590,9 +500,10 @@ pub async fn unit_list(
   let space = unit_space_of(&service, &headers, &unit).await?;
   let store = store_of(&service)?;
   let kinds = secret_kinds::kept(&service.db).await?;
-  let secrets = blocking(move || store.list_with_kinds(space, &kinds)).await?;
 
-  Ok(Json(Secrets { secrets }))
+  Ok(Json(Secrets {
+    secrets: answered(store.list(space).await?, &kinds),
+  }))
 }
 
 /// `PUT /units/{unit}/secrets/{name}`: a value written under a name in the unit's space, as a person's is.
@@ -607,7 +518,7 @@ pub async fn unit_write(
   put_in(&service, space, name, &body).await
 }
 
-/// `DELETE /units/{unit}/secrets/{name}`: the secret moved aside to `<name>.previous` in the unit's space.
+/// `DELETE /units/{unit}/secrets/{name}`: the secret taken away in the unit's space.
 pub async fn unit_delete(
   State(service): State<Service>,
   headers: HeaderMap,
@@ -616,13 +527,15 @@ pub async fn unit_delete(
   let space = unit_space_of(&service, &headers, &unit).await?;
   let store = store_of(&service)?;
 
-  blocking(move || store.remove(space, &name)).await?;
+  space.takes(&name)?;
+  store.remove(space, &name).await?;
 
   Ok(StatusCode::NO_CONTENT)
 }
 
-// The value refused where it reads as a secret kind the space's chain is not offered; a file that reads as no
-// kind, one that is not text, and the platform's own space are passed over (docs/accounts.md, 「Secret kinds」).
+// The value refused where it reads as a secret kind the space's chain is not offered; a value that reads as no
+// kind, one that is not text, and the platform's own space are passed over (docs/accounts.md, 「Secret kinds」). The
+// keys are read of the value in hand, the same lines the store would answer keys of.
 async fn offered_kind(service: &Service, space: Space, value: &[u8]) -> Result<(), Refusal> {
   let subject = match space {
     Space::Administrator => return Ok(()),
@@ -632,8 +545,11 @@ async fn offered_kind(service: &Service, space: Space, value: &[u8]) -> Result<(
   let Some(text) = std::str::from_utf8(value).ok() else {
     return Ok(());
   };
+  let Some(keys) = secret_kinds::line_keys(text) else {
+    return Ok(());
+  };
   let kinds = secret_kinds::kept(&service.db).await?;
-  let Some(read) = secret_kinds::read_off(text, &kinds) else {
+  let Some(read) = secret_kinds::read_off(&keys, &kinds) else {
     return Ok(());
   };
 
@@ -662,22 +578,26 @@ async fn put_in(
     Refusal::bad("the body does not read as a secret's `value`, `replace?` and `encoding?`")
   })?;
   let store = store_of(service)?;
-  let value = bytes_of(ask.value.clone(), ask.encoding)?;
+  let value = bytes_of(&ask.value, ask.encoding)?;
 
   offered_kind(service, space, &value).await?;
+  space.takes(&name)?;
 
-  let (kept, written) = blocking(move || {
-    let value = if ask.fields { store.laid_over(space, &name, &value)? } else { value };
-
-    store.put(space, &name, &value, ask.replace || ask.fields)
-  })
-  .await?;
+  let (kept, written) = store.write(space, &name, &ask).await?;
   let status = match written {
     Written::Made => StatusCode::CREATED,
     Written::Replaced => StatusCode::OK,
   };
 
-  Ok((status, Json(kept)))
+  Ok((
+    status,
+    Json(Secret {
+      name: kept.name,
+      bytes: kept.bytes,
+      changed_at: kept.changed_at,
+      kind: None,
+    }),
+  ))
 }
 
 /// `GET /users/{user}/secrets`: every secret's name, size and time in the user's space, and the kind each reads as.
@@ -690,9 +610,10 @@ pub async fn list(
   let space = space_of(&service, &headers, &user, &ask).await?;
   let store = store_of(&service)?;
   let kinds = secret_kinds::kept(&service.db).await?;
-  let secrets = blocking(move || store.list_with_kinds(space, &kinds)).await?;
 
-  Ok(Json(Secrets { secrets }))
+  Ok(Json(Secrets {
+    secrets: answered(store.list(space).await?, &kinds),
+  }))
 }
 
 /// `PUT /users/{user}/secrets/{name}`: a value written under a name in the user's space. The body is read here
@@ -709,7 +630,7 @@ pub async fn write(
   put_in(&service, space, name, &body).await
 }
 
-/// `DELETE /users/{user}/secrets/{name}`: the secret moved aside to `<name>.previous` in the user's space.
+/// `DELETE /users/{user}/secrets/{name}`: the secret taken away in the user's space.
 pub async fn delete(
   State(service): State<Service>,
   headers: HeaderMap,
@@ -719,7 +640,8 @@ pub async fn delete(
   let space = space_of(&service, &headers, &user, &ask).await?;
   let store = store_of(&service)?;
 
-  blocking(move || store.remove(space, &name)).await?;
+  space.takes(&name)?;
+  store.remove(space, &name).await?;
 
   Ok(StatusCode::NO_CONTENT)
 }

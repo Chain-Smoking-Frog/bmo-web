@@ -87,8 +87,8 @@ pub struct Service {
   pub seen_in_force: Arc<AtomicBool>,
   /// The rooms the console reported open, which the receiver reads as it starts.
   pub watching: Arc<Mutex<watching::Watching>>,
-  /// The secret store's folder, none where the settings name none.
-  pub secrets: Option<Arc<secrets::Store>>,
+  /// bmo-secret, the secret store, none where the settings name none (docs/accounts.md, 「The secret store」).
+  pub secrets: Option<Arc<secrets::SecretService>>,
   /// The jake hub invited machines attach to, none where the settings name none.
   pub nodes: Option<Arc<nodes::Nodes>>,
   /// The desktop pairings standing now, held in memory alone.
@@ -110,9 +110,10 @@ pub struct Service {
 }
 
 impl Service {
-  /// The same service with its secret store on `store`.
-  pub fn keeping_secrets(mut self, store: secrets::Store) -> Self {
-    self.secrets = Some(Arc::new(store));
+  /// The same service reaching the secret store at `secrets`: whose space is whose stays this service's judgement,
+  /// and the store is asked under the keys this service hands it.
+  pub fn calling_secrets(mut self, secrets: secrets::SecretService) -> Self {
+    self.secrets = Some(Arc::new(secrets));
     self
   }
 

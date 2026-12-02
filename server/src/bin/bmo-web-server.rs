@@ -20,7 +20,7 @@ use bmo_web_server::rules::RULES;
 use bmo_web_server::settings::Settings;
 use bmo_web_server::users::set_sign_in;
 use bmo_web_server::wording::{document_wording, wording_file};
-use bmo_web_server::{migration, secrets, store};
+use bmo_web_server::{migration, store};
 use clap::{Parser, Subcommand};
 use sumida::api::authz::Authz;
 use tokio::net::TcpListener;
@@ -182,11 +182,12 @@ async fn serve(settings: Settings) -> Result<(), String> {
     .map_err(|why| format!("the service's database could not be reached: {why}"))?;
   let receiver = receiver(&settings)?;
   let agency = agency(&settings)?;
+  let secrets = secrets(&settings)?;
   let service = stand(db, receiver, settings.names.clone())
     .await
     .map_err(|why| format!("the rules do not stand on the service's database: {why}"))?;
-  let service = match settings.secrets.folder() {
-    Some(folder) => service.keeping_secrets(secrets::Store::at(folder)),
+  let service = match secrets {
+    Some(store) => service.calling_secrets(store),
     None => service,
   };
   let service = match bmo_web_server::nodes::Nodes::from_settings(&settings.jake) {
@@ -261,6 +262,16 @@ fn agency(settings: &Settings) -> Result<Arc<dyn Agency>, String> {
     (Some(base), Some(token)) => Ok(Arc::new(AgencyClient::new(base, token)?)),
     (None, None) => Ok(Arc::new(NoAgency)),
     _ => Err("the agency's settings name its address and its token together, or neither".to_owned()),
+  }
+}
+
+/// The secret store the settings name, or none where they name none: every route of the store then answers that no
+/// secret service is named (docs/accounts.md, 「The secret store」).
+fn secrets(settings: &Settings) -> Result<Option<bmo_web_server::secrets::SecretService>, String> {
+  match (&settings.secrets.base, &settings.secrets.token) {
+    (Some(base), Some(token)) => Ok(Some(bmo_web_server::secrets::SecretService::new(base, token)?)),
+    (None, None) => Ok(None),
+    _ => Err("the secret store's settings name its address and its token together, or neither".to_owned()),
   }
 }
 

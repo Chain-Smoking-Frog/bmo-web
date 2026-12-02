@@ -2,8 +2,7 @@
 //! unit or a company」 and 「The removal record」): the read counts what the delete removes, each refusal in its
 //! order, the secret spaces taken with the rows, another account's rows left standing, and the record kept.
 
-use std::path::{Path, PathBuf};
-
+use crate::support::secret_store::Secrets;
 use crate::support::{OWNER, Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
@@ -11,7 +10,6 @@ use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::one;
 use bmo_web_server::routes::in_force;
-use bmo_web_server::secrets::Store;
 use bmo_web_server::users::set_sign_in;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -20,12 +18,12 @@ use tower::ServiceExt;
 const TOKEN: &str = "the server's token";
 
 /// The move's administrator's company, with a second administrator and a member in it; another company with a
-/// division under it and a team under that, a person in the team; and a secret store on a folder of its own.
+/// division under it and a team under that, a person in the team; and a secret store stood in, with a space
+/// planted for every account and unit and one for the platform.
 struct World {
   scratch: Scratch,
   app: Router,
-  _folder: tempfile::TempDir,
-  env: PathBuf,
+  secrets: Secrets,
   administrator: i32,
   second_administrator: i32,
   company: i32,
@@ -61,13 +59,6 @@ async fn placed(scratch: &Scratch, name: &str, unit: i32, administrator: bool) -
     .await;
 
   user
-}
-
-fn secret(env: &Path, space: &str, name: &str) {
-  let folder = env.join(space);
-
-  std::fs::create_dir_all(&folder).unwrap();
-  std::fs::write(folder.join(name), "a value").unwrap();
 }
 
 async fn world() -> World {
@@ -106,24 +97,20 @@ async fn world() -> World {
   let division = unit(&scratch, "division-b", Some(other_company)).await;
   let team = unit(&scratch, "team-b", Some(division)).await;
   let in_team = placed(&scratch, "member-team", team, false).await;
-  let folder = tempfile::tempdir().unwrap();
-  let env = folder.path().join("env");
+  let secrets = Secrets::standing().await;
 
-  std::fs::create_dir_all(&env).unwrap();
-  secret(&env, &format!("users/{member}"), "token-a");
-  secret(&env, &format!("users/{member}"), "token-a.previous");
-  secret(&env, &format!("users/{bystander}"), "token-b");
-  secret(&env, &format!("units/{team}"), "unit-key");
-  secret(&env, "", "platform-key");
+  secrets.planted(&format!("users/{member}"), &["token-a", "token-a.previous"]);
+  secrets.planted(&format!("users/{bystander}"), &["token-b"]);
+  secrets.planted(&format!("units/{team}"), &["unit-key"]);
+  secrets.planted("root", &["platform-key"]);
 
-  let service = scratch.service.clone().keeping_secrets(Store::at(&env));
+  let service = scratch.service.clone().calling_secrets(secrets.client());
   let app = in_force(service, TOKEN.into()).await.unwrap();
 
   World {
     scratch,
     app,
-    _folder: folder,
-    env,
+    secrets,
     administrator,
     second_administrator,
     company,
@@ -212,10 +199,6 @@ impl World {
   }
 }
 
-fn path_of(env: &Path, space: &str) -> PathBuf {
-  env.join(space)
-}
-
 /// The counts a read answered, beside the counts a delete answered, as maps of whole numbers.
 fn counts(said: &Value, field: &str) -> serde_json::Map<String, Value> {
   said[field].as_object().cloned().unwrap_or_default()
@@ -248,10 +231,7 @@ async fn an_account_is_counted_refused_until_it_left_then_deleted_whole_and_reco
     .await;
   assert_eq!(status, StatusCode::CONFLICT);
   assert_eq!(refused["code"], "not-left");
-  assert!(
-    path_of(&world.env, &format!("users/{member}")).exists(),
-    "a refused delete removes nothing"
-  );
+  assert!(world.secrets.stands(&format!("users/{member}")), "a refused delete removes nothing");
 
   let (status, _) = world.admin(Method::POST, &format!("/users/{member}/leave"), None).await;
   assert_eq!(status, StatusCode::NO_CONTENT);
@@ -276,7 +256,7 @@ async fn an_account_is_counted_refused_until_it_left_then_deleted_whole_and_reco
       .await,
     0
   );
-  assert!(!path_of(&world.env, &format!("users/{member}")).exists());
+  assert!(!world.secrets.stands(&format!("users/{member}")));
 
   // Another account's rows and space stand as they stood, and so does the platform's.
   assert_eq!(
@@ -291,8 +271,8 @@ async fn an_account_is_counted_refused_until_it_left_then_deleted_whole_and_reco
       .await,
     1
   );
-  assert!(path_of(&world.env, &format!("users/{bystander}/token-b")).exists());
-  assert!(path_of(&world.env, "platform-key").exists());
+  assert_eq!(world.secrets.holds(&format!("users/{bystander}")), 1);
+  assert!(world.secrets.stands("root"), "the platform's own space stands");
 
   // A removal already finished answers not found, both ways.
   let (status, _) = world.admin(Method::GET, &format!("/users/{member}/removal"), None).await;
@@ -445,7 +425,7 @@ async fn a_company_is_refused_while_people_stand_in_it_then_deleted_whole_with_i
     )
     .await;
   assert_eq!(gone, 0);
-  assert!(!path_of(&world.env, &format!("units/{team}")).exists());
+  assert!(!world.secrets.stands(&format!("units/{team}")));
   let (status, _) = world.admin(Method::GET, &format!("/units/{company}/removal"), None).await;
   assert_eq!(status, StatusCode::NOT_FOUND);
 

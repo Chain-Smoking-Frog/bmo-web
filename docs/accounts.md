@@ -13,8 +13,9 @@
 - **It stands on its own PostgreSQL database** and on a Valkey for sumida's sessions. Its tables are its own:
   sumida's and the service's, all made by the service's migrations (「The tables」 below). No other unit's table is
   read or written.
-- **Beside its database it writes one folder:** the data root's `env/`, where the secret store keeps the files every
-  unit reads its secrets from, and under it each person's own secret space (「The secret store」 below).
+- **Beside its database it writes no folder.** The files every unit reads its secrets from stand in the data root's
+  `env/` and belong to bmo-secret, the store service; this service is their front, judging whose space is whose and
+  what a kind is, and reaching the store over HTTP (「The secret store」 below).
 - **It answers on a runtime of its own, two threads named `account-service`.** sumida reads the operating
   system and the device out of the user agent of every request that reads a session, through about a thousand
   patterns built ASCII-only, and keeps what it read for the last 256 user agents. Each thread that runs the
@@ -27,7 +28,7 @@ flowchart TD
   Units[other units: the receiver, bmo-job] --> Server
   Server --> Sumida[sumida: users, sessions, keys, grants]
   Server --> Own[the deployment's routes: model, checks, phones, fixed lines]
-  Server --> Store[the secret store]
+  Server --> Store[bmo-secret: the secret store]
   Sumida --> PG[(the server's database)]
   Own --> PG
   Store --> Env[(the data root's env/: the administrator's space)]
@@ -1226,23 +1227,35 @@ section states what each does.
 
 ### The secret store
 
-- **The store is the data root's `env/` folder,** the one the server's `secrets.dir` setting names, and its whole
-  work is to write a file under a name; agents and settings are then given the name, never the value.
-- **A secret is a person's, an organisation unit's, or the platform's.** The store holds the platform's space, one
+- **The store is bmo-secret,** a service of its own keeping the data root's `env/` as one file under each secret's
+  name (bmo-secret's `docs/store.md`), and this service is its front. It reaches the store over HTTP at the address
+  and token its `secrets` settings name, asking one of the store's spaces under a key of this service's choosing; the
+  store is never told what the key means. Where the settings name no store, every route of the store answers 503
+  `no-secret-store`. Agents and settings are then given the name, never the value.
+- **What this service judges, and what the store does.** Whose space is whose, who may list, write and empty it, what
+  a file's line keys mean as a kind, and which kinds a space is offered down its chain are decided here, and the
+  store is asked only once they are settled: every refusal of a caller, a kind or a space stands in this service's
+  own words. What the store does to its files is the store's statement and not this one — the modes a file and a
+  folder are written with, a value moved onto a name whole, the value a name held kept aside under
+  `<name>.previous`, and the size and shape a file must have for its line keys to be read at all (bmo-secret's
+  `docs/store.md`, `docs/api.md`). The store answers no value, and no route of this service reads one back.
+- **A secret is a person's, an organisation unit's, or the platform's.** This service holds the platform's space, one
   space for each other person and one for each unit, and a space is listed, written and emptied by those it is held
   by alone: the console hands on the
   signed-in login's user in `Owner-Key`, and every route of the store refuses a call whose key is not the space's
   user. Nobody lists another person's names, an administrator included; a login with no user holds no space.
 - **Where a space stands:**
-  - **The platform's space is `env/` itself, and every platform administrator holds it** (「The platform
+  - **The platform's space is `env/` itself,** the store's own folder, which this service asks under the store's root
+    key, and every platform administrator holds it (「The platform
     administrators」). The platform's own work runs on the administrators' accounts, every unit reads the
-    deployment's secrets there by the file name its own settings carry, and every secret the store wrote before
+    deployment's secrets there by the file name its own settings carry, and every secret written before
     people held spaces of their own stands there; so it is the platform's, read where it always was, and each
     administrator lists, writes and empties the same names there under their own user.
   - **Every other person's space is `users/<user>/` under it,** `<user>` being their user's id written as a decimal
-    number, the key `Owner-Key` carries and the one their supervisor `u<user>` is named by. The login name, which a
-    person may change, names no space. The folder is made, mode 700, at the person's first write, and `users` itself
-    is no secret's name in `env/`, since a folder stands there under it.
+    number, the key `Owner-Key` carries and the one their supervisor `u<user>` is named by; the key this service hands
+    the store for it is `users/<user>`, which names that folder alone. The login name, which a
+    person may change, names no space. `users` itself is no secret's name in the platform's space, since that folder
+    is where every person's space stands, and this service refuses the name there.
   - **The space follows the administrator's standing,** asked of sumida at each call: a user who stops being a
     platform administrator writes into `users/<user>/` from then on, and what they wrote in `env/` stays the
     platform's, with the administrators who remain; a user made an administrator writes into `env/` from then on,
@@ -1253,7 +1266,8 @@ section states what each does.
     is one person's and never the platform's stands there, a messenger account's sign-in among it (「A person's
     messenger accounts」), since a chat service reads a person's sign-in from `users/<user>/` alone; every other
     call keeps the space above.
-  - **An organisation unit's space is `units/<unit>/` under it,** held by whoever may change the unit's link of
+  - **An organisation unit's space is `units/<unit>/` under it,** under the key `units/<unit>`, held by whoever may
+    change the unit's link of
     `secret.kinds` now (「Who changes a link」): a head of the unit, by sumida's `manage` on it, while no link above
     the unit locks that kind. A lock above the unit on `secret.kinds` withholds the unit's space from its heads as it
     withholds the link, the same head rule the delegation chain holds every link to, until the lock is taken off; the
@@ -1287,31 +1301,37 @@ section states what each does.
   - **The console and this service never read a value back.**
 - **A person who leaves keeps their space as it stood,** sealed with their other private records (「A person who
   leaves」): their sign-in disabled, nobody lists it, and nothing reads it for them. Deleting the account for good
-  removes the folder whole, and deleting a unit removes the unit's (「Deleting an account for good」, 「Deleting a unit
-  or a company」); the platform's space is never removed.
+  removes their space whole, every file under it among them, and deleting a unit removes the unit's (「Deleting an
+  account for good」, 「Deleting a unit or a company」); the platform's space is never removed, and no removal asks
+  the store for it.
 - **`GET /users/{user}/secrets`** lists the names standing in the person's space, each with its size, the time it
   last changed and the kind its file reads as, and never what a file holds. The platform's lists `env/`'s own
   files, never a folder under it.
-- **A secret's kind is read off its file's shape,** since the store keeps no kind: a file of at most 16 KiB made of
-  `KEY=VALUE` lines alone, each key one field of a kind of several fields, none twice and every required one
-  among them, reads as the first such kind in the kinds' order (「Secret kinds」). Only the keys before each `=` are
-  read, and only the kind's key is answered. A kind of one field gives its value alone, which no shape tells
-  apart, so no file reads as one, and a secret reading as none is listed with no kind.
-- **`PUT /users/{user}/secrets/{name}`** writes a value under a name in the person's space: whole, to a hidden file
-  of mode 600 beside it, then moved onto the name, so a reader never meets half a value. A name that stands already
-  is replaced only where the call says so; the value replaced stays as `<name>.previous`, mode 600. It answers the
-  name, the size and the time alone. The value comes as text, or as base64 where the call says so, so a file that is
-  not text is written as its own bytes.
+- **The store keeps no kind; this service reads one off the keys the store answers** (「Secret kinds」). For every
+  secret it lists, the store answers the keys of the file's lines — the text before each `=` of every line, in the
+  order of the lines, repeats among them — and answers none at all for a file it does not read that way (bmo-secret's
+  `docs/store.md`, 「What is read of a file, and what never is」). Those keys are the file as a kind's fields write it,
+  so a secret reads as the first kind in the kinds' order holding more than one field whose fields are exactly those
+  keys, none of them twice and every required one among them, and as no kind where the keys are none. A kind of one
+  field gives its value alone, which no shape tells apart, so no file reads as one, and a secret reading as none is
+  listed with no kind. Only the kind's key is answered, never the keys themselves.
+- **`PUT /users/{user}/secrets/{name}`** writes a value under a name in the person's space, the store taking it
+  whole. A name that stands already is replaced only where the call says so. It answers the
+  name, the size and the time alone, its status saying whether the name was made or a value it held replaced. The
+  value comes as text, or as base64 where the call says so, so a file that is not text is written as its own bytes.
   A call that says `fields` writes a value of `field=value` lines over the lines that stand: each line given replaces
   the line of the same field, the field being what comes before its first `=`, every other line stands as it was,
   and a field the name did not hold is added after them; a name that holds nothing yet takes the lines given.
   Such a call replaces what stands whatever `replace` says, and refuses a value that is not text.
-- **`DELETE /users/{user}/secrets/{name}`** moves the file to `<name>.previous`, in place of any earlier one.
-- **No route reads a value back.** The value goes into the file and nowhere else: the server logs no request and no
-  body, and no answer, refusal or line on its error stream carries it.
-- **A name is a plain file name,** with no slash and no leading dot, and not ending in `.previous`, the suffix the
-  store keeps the value before for; a name standing as a folder or a link is no secret's, and is refused
-  (`docs/boundary.md`, 「The secret store」).
+- **`DELETE /users/{user}/secrets/{name}`** takes the secret away: 204 where one stood under the name, 404 where none
+  does, which is also what a space that holds nothing yet answers.
+- **No route reads a value back.** The value goes into the store and nowhere else: the server logs no request and no
+  body, and no answer, refusal or line on its error stream carries it, here or at the store; no route of the store
+  asks for one either, so none travels back over HTTP (bmo-secret's `docs/store.md`).
+- **A name is a plain file name,** with no slash and no leading dot, and not ending in the suffix the store keeps a
+  value before under; the store refuses any other name, and one that stands in its folder as something other than a
+  file (`docs/boundary.md`, 「The secret store」). In the platform's space this service refuses `users` and `units` as
+  names besides, since those folders are where every other space stands.
 
 ### Secret kinds
 
@@ -1324,8 +1344,8 @@ section states what each does.
   token or a key file has; a kind of several gives one `KEY=VALUE` line to each field given, the shape of an
   environment file, so its fields are one line each. A several-line or file field stands alone in its kind, and its
   file is its bytes unchanged. The console's form writes the file by these rules and hands the store the whole of
-  it (`docs/web.md`, 「비밀 보관함」); the store keeps no kind, and its list reads one off a file's shape
-  (「The secret store」).
+  it (`docs/web.md`, 「비밀 보관함」); the store keeps no kind, answers only the keys of a file's lines, and the kind
+  is read from those here (「The secret store」).
 - **The deployment's, kept by the administrator.** The administrator alone adds, changes and removes one, and the
   routes refuse a kind that breaks the rules above (`docs/boundary.md`, 「Secret kinds」). A kind's key does not
   change once added.
@@ -2132,13 +2152,14 @@ Beside sumida's own, the schema holds:
 - **The history tests** read a person's moves, roles, head grants, appointments and posts back on the roster's
   person read, newest first, with who did each.
 - **The removal tests** stand a company with units under it, people in them and rows of every kind the removal
-  counts, and a secret store on a temporary folder: the read counts what the delete then removes, and a second read
+  counts, and a secret service standing in for the store: the read counts what the delete then removes, and a second
+  read
   finds the account or the unit gone; the refusals, the caller's own account, the move's administrator, an
   account not left, a subtree holding people and one holding an administrator, the last administrator standing
   beyond a test's reach since the caller is an administrator beside the account; a member, and a login naming the
-  role sumida does not hold an administrator, refused every route; the delete taking the person's and the units' secret folders and
-  leaving every other person's; another account's rows left as they stood; and the removal record kept with the
-  result handed over and read back by the administrator alone.
+  role sumida does not hold an administrator, refused every route; the delete taking the person's and the units' spaces
+  and leaving every other person's, the platform's space and another account's rows left as they stood; and the
+  removal record kept with the result handed over and read back by the administrator alone.
 - **Every route of `docs/boundary.md`'s 「What the server serves」 answers in a test.**
 - **The secret store's tests stand on a temporary folder** in place of the data root's `env/`: the modes a write
   leaves, the value kept before, the names refused, a base64 value written as its bytes, and that no answer and no

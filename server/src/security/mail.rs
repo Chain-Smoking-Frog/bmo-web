@@ -536,9 +536,7 @@ async fn view(service: &Service) -> Result<SystemMail, Refusal> {
   };
   let secret_stands = match (&kept.secret, &service.secrets) {
     (None, _) => true,
-    (Some(name), Some(store)) => {
-      store.list(Space::Administrator)?.iter().any(|secret| &secret.name == name)
-    }
+    (Some(name), Some(store)) => store.name_stands(Space::Administrator, name).await?,
     (Some(_), None) => false,
   };
 

@@ -2,7 +2,7 @@
 //! console's secret form asks a value in, kept in the service's database and never holding a value. They are the
 //! deployment's, so any call reads them, and the administrator alone adds, changes and removes one; a kind that
 //! breaks a rule of their shape is refused naming the rule. The file a kind's fields give is the console's to
-//! write; the store keeps no kind, and its list reads one off a file's shape.
+//! write; the store keeps no kind and answers only the keys of a file's lines, which is what a kind is read off here.
 
 use std::collections::HashSet;
 
@@ -171,15 +171,19 @@ pub async fn kept(db: &DatabaseConnection) -> Result<Vec<SecretKind>, Refusal> {
   rows.iter().map(kind_of).collect()
 }
 
-/// The key of the kind a secret's file reads as: the first of `kinds` holding several fields whose file `text`
-/// is, one `KEY=VALUE` line to a field it names, none twice, every required one among them. A kind of one field
-/// gives its value alone, which no shape tells apart, so no file reads as one; nor does an empty file.
-pub fn read_off<'kinds>(text: &str, kinds: &'kinds [SecretKind]) -> Option<&'kinds str> {
-  let keys = text
-    .lines()
-    .map(|line| line.split_once('=').map(|(key, _)| key))
-    .collect::<Option<Vec<_>>>()?;
+/// The keys of a value's lines: the text before each `=` of every line, in the order of the lines, repeats among
+/// them. None where any line carries no `=`, since such a file is read as no file of fields at all (bmo-secret's
+/// `docs/store.md`, 「What is read of a file, and what never is」).
+pub fn line_keys(text: &str) -> Option<Vec<&str>> {
+  text.lines().map(|line| line.split_once('=').map(|(key, _)| key)).collect()
+}
 
+/// The key of the kind a secret whose file is written with `keys` reads as: the first of `kinds` holding several
+/// fields whose file those keys are, one `KEY=VALUE` line to a field it names, none twice, every required one among
+/// them. The keys are what the store answers of a file it read as lines, or what `line_keys` reads of a value handed
+/// for a write. A kind of one field gives its value alone, which no shape tells apart, so no file reads as one; nor
+/// does a file with no keys.
+pub fn read_off<'kinds>(keys: &[&str], kinds: &'kinds [SecretKind]) -> Option<&'kinds str> {
   if keys.is_empty() {
     return None;
   }

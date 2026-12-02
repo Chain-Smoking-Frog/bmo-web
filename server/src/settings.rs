@@ -38,9 +38,10 @@ pub struct Settings {
   /// Nothing set here tells every moment in UTC.
   #[serde(default)]
   pub time: Time,
-  /// Nothing set here leaves the secret store standing on no folder.
+  /// Nothing set here leaves the secret store unknown: every route of the store answers 503 (docs/accounts.md,
+  /// 「The secret store」).
   #[serde(default)]
-  pub secrets: SecretStore,
+  pub secrets: Unit,
   /// Nothing set here makes no invitation and reads every machine as gone.
   #[serde(default)]
   pub jake: Jake,
@@ -102,28 +103,6 @@ impl Mail {
     }
 
     Ok(Some(token.to_owned()))
-  }
-}
-
-/// The folder the secret store writes (docs/accounts.md, 「The secret store」).
-#[derive(Clone, Debug, Default, Deserialize)]
-pub struct SecretStore {
-  /// The data root's `env/`; a leading `~/` stands for the home of the user the server runs as.
-  pub dir: Option<String>,
-}
-
-impl SecretStore {
-  /// The folder as a path, a leading `~/` read against `HOME`; none where nothing is set, or where it names the
-  /// home and no home is known.
-  pub fn folder(&self) -> Option<std::path::PathBuf> {
-    let dir = self.dir.as_deref().map(str::trim).filter(|dir| !dir.is_empty())?;
-
-    match dir.strip_prefix("~/") {
-      Some(rest) => std::env::var_os("HOME")
-        .filter(|home| !home.is_empty())
-        .map(|home| std::path::PathBuf::from(home).join(rest)),
-      None => Some(dir.into()),
-    }
   }
 }
 

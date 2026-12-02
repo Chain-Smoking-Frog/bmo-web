@@ -145,6 +145,69 @@ id = "verbs-env"
 phase = "before-flip"
 command = "cd server && ../bin/bmo-web-server verbs-env"
 
+# The secret store the server reaches: the data root's `env/web.toml` gains a `[secrets]` section naming bmo-secret's
+# address, read off the port the install kept, and the bearer the install minted for it. Only where the file holds no
+# such section yet: a settings file that stands is the deployment's own and is rewritten by no deployment
+# (docs/boundary.md, 「Settings」). Where no secret service stands on the machine nothing is written, and every route
+# of the store answers 503 `no-secret-store`. The bearer is never printed.
+# The secret store the server reaches: the data root's `env/web.toml` gains a `[secrets]` section naming
+# bmo-secret's address, read off the port the install kept, and the bearer the install minted for it, which is
+# never printed and never travels on a command line. The section is written whether or not one stands: a
+# machine installed while the store was the server's own folder holds a section naming that folder, and the
+# store is another unit now, so leaving that section as it stands would leave the server with no store to call
+# (docs/boundary.md, 「Settings」). Every other section of the file, and the file's own mode, stay as they are.
+# Where no secret service stands on the machine nothing is written, and every route of the store answers 503
+# `no-secret-store`.
+[[deploy.step]]
+id = "secrets-settings"
+phase = "before-flip"
+command = '''
+set -eu
+data="$HOME/.local/share/bmo/data"
+settings="$data/env/web.toml"
+ports="$data/install/ports.json"
+token="$data/env/secret.token"
+
+[ -f "$settings" ] || exit 0
+[ -f "$ports" ] || exit 0
+[ -s "$token" ] || exit 0
+
+port="$(jq -r '."secret.server" // empty' "$ports")"
+[ -n "$port" ] || exit 0
+
+export SECRETS_BASE="http://127.0.0.1:$port"
+export SECRETS_TOKEN="$(tr -d '[:space:]' < "$token")"
+
+tmp="$(mktemp "$data/env/.web.toml.XXXXXX")"
+chmod --reference="$settings" "$tmp"
+awk '
+  BEGIN { in_secrets = 0; wrote = 0 }
+  /^[[:space:]]*\[/ {
+    in_secrets = ($0 ~ /^[[:space:]]*\[secrets\][[:space:]]*$/)
+    if (in_secrets && !wrote) {
+      print $0
+      print "base = \"" ENVIRON["SECRETS_BASE"] "\""
+      print "token = \"" ENVIRON["SECRETS_TOKEN"] "\""
+      wrote = 1
+      next
+    }
+    print $0
+    next
+  }
+  in_secrets { next }
+  { print }
+  END {
+    if (!wrote) {
+      printf "\n[secrets]\n"
+      print "base = \"" ENVIRON["SECRETS_BASE"] "\""
+      print "token = \"" ENVIRON["SECRETS_TOKEN"] "\""
+    }
+  }
+' "$settings" > "$tmp"
+mv "$tmp" "$settings"
+unset SECRETS_TOKEN
+'''
+
 # The unit command, linked into the folder holding `bmo`, the first folder `bmo` looks for unit commands in. The
 # link names this repository's deploy tree, whose own link stands across releases; a link made to the release
 # being deployed would dangle once a later deployment prunes that release.
