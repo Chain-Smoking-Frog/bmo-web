@@ -326,6 +326,34 @@ BMO_DEV_CONSOLE_DIR=<folder> WEB_DATABASE_URL=<database> BMO_DEV_CONSOLE_PORT=<p
 
 A dev command a worker registration runs sets those variables and the deployment's own, and runs this command.
 
+## The Cargo lock's freshness
+
+The change check and a deployment's static check sweep whether `Cargo.lock` holds what the Cargo workspace's
+manifests resolve to. The sweep is the declaration's `cargo-lock` step: it asks Cargo to resolve the workspace in
+its `--locked` mode, where Cargo writes nothing, and fails where that resolution would rewrite the lock. Nothing
+is compiled, so the step runs where the check stands and takes seconds.
+
+The step runs plain `cargo`. The testbed's Cargo verb brings a lock's path packages to the versions their own
+manifests name before each command it starts and puts the lock back as it found it once the command has ended, so
+a command run through the verb resolves a lock the tree does not hold and calls it fresh. A
+package taken by path is what that drift hides, since its version stands in its manifest and Cargo supplies it
+without asking: a base library or a member of this workspace missing from the lock passes a command run through
+the verb and fails the step.
+
+The step declares no `when`, so every change is swept. The server and its client both take a base library by
+path, and that library's manifest can gain a dependency this repository's lock never recorded with no manifest of
+this repository changed.
+
+The step leaves Cargo its network. In `--offline` mode Cargo resolves nothing beyond what the machine already
+holds, so a lock with a package missing passes the sweep on a machine kept from its registry, which is the very
+fault the sweep stands against.
+
+Where the step fails, the lock wanted is the one Cargo itself writes: a command that compiles the workspace
+writes it, and it is committed beside the manifests that asked for it. The hold is the same one
+`bun install --frozen-lockfile` puts on `client/bun.lock` in the suite's setup and in a build, and its point is
+alike: a lock kept beside its manifests is what makes a build reproducible and what makes an added dependency a
+change anyone can rebuild.
+
 ## The console's production build
 
 The change check builds the console for production, as a deployment builds it, wherever a change reaches what

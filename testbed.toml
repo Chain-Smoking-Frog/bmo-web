@@ -39,6 +39,24 @@ base_libraries = ["bmo-app-transport", "bmo-chat", "bmo-chat-client", "bmo-ui", 
 [check.shared_versions]
 repository = "bmo-chat"
 
+# Whether the Cargo lock holds what the workspace's manifests resolve to, swept on every change. The step runs
+# plain `cargo`. The testbed's Cargo verb brings a lock's path packages to the versions their own manifests name
+# before each command it starts and puts the lock back as it found it once the command ends, so a command run
+# through it resolves a lock the tree does not hold. A package taken by path is the entry that drift hides:
+# `--locked` says nothing of a base library or a workspace member missing from the lock once the verb has filled
+# it in. The step declares no `when`, because a base library's own manifest can leave this lock behind with no
+# manifest of this repository changed. Nothing is compiled, so it runs where it stands. Cargo keeps its network:
+# in `--offline` mode it resolves nothing beyond what the machine already holds, so a lock missing a package
+# would pass the sweep on a machine kept from its registry (docs/checks.md, 「The Cargo lock's freshness」).
+[[check.step]]
+id = "cargo-lock"
+command = '''
+if ! cargo metadata --locked --format-version 1 > /dev/null; then
+  echo 'Cargo.lock does not hold what the manifests resolve to. Let a Cargo command that compiles write the lock, such as `cargo check --workspace --all-targets`, and commit the lockfile beside the manifests that asked for it.'
+  exit 1
+fi
+'''
+
 # The console's production build, wherever a change reaches what decides what it bundles: the client's manifests,
 # its lock, its patches and vendored packages, the Nuxt configuration and the app's modules. The typecheck and the
 # browser files run on the dev server, which loads a module only once it is asked for, so neither stops at a module
