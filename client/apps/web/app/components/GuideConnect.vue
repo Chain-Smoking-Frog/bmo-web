@@ -1,6 +1,6 @@
 <template>
   <!-- The start guide's connect step (docs/web.md, 「The start guide」): what the road chosen asks — a Claude sign-in, on the
-       reader's own PC for a member and on the server for the administrator; a key typed once into the secret store; or a
+       reader's isolation node for a member and on the server itself for the administrator; a key typed once into the secret store; or a
        local AI's address registered with the agency, a member's tried from their own PC before it is kept. No credential is read back: a key goes to the secret store alone. -->
   <div class="flex flex-col gap-4" :data-guide-connect="road.kind">
     <template v-if="road.kind === 'login'">

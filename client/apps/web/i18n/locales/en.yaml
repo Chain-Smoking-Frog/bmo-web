@@ -2511,7 +2511,7 @@ guide:
     provider: Provider
     company: Company name
     words: Message
-    road_login_member: Sign in on your PC
+    road_login_member: Sign in with your Claude account
     road_login_platform: Sign in on the server
     road_key: "{provider} key"
     road_key_line: Enter a key once
@@ -5172,8 +5172,8 @@ supply:
     unknown_road: Unknown provider.
     key_taken: This provider already has a key.
     key_gone: Supply key not found.
-    node_off: "The device isn't connected, so the login can't start."
-    node_setting_up: Your device is still being set up. Try again in a few minutes.
+    node_off: "The space on the server where the login runs can't be reached. Try again shortly."
+    node_setting_up: The space on the server where the login runs is still being set up. Try again in a few minutes.
     secret_name: "The secret name isn't valid."
     local_ai_failed: "Could not save the local AI."
     local_ai_url: "The address must be an OpenAI-compatible address starting with http."

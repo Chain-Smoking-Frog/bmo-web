@@ -8244,17 +8244,17 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
   own source comes on; a guide begun again from its start reads it afresh.
 - **공급자 lists what may be brought, among the providers the platform has switched on** (`enabled`), one choice a row
   with its line under it:
-  - a member's: Claude, signed in on their own PC, where Claude Code is on; and a key of Codex, DeepSeek or OpenRouter
-    where that provider is on and its road holds a member of the gateway (the agency's `GET /gateway-members`), since
-    a person's key is laid beside the road's members (the agency's `docs/own-llm.md`, 「Personal members」); and 로컬
-    AI, a server their own PC reaches, where the registry's provider is on and the agency says they may add one now
-    — their chain allows it and a PC of their own reaches the address (its `GET /supply-sources`, `localAi`; its
-    `docs/supply.md`, 「A person's local AI」).
+  - a member's: Claude, signed in with their own account on their isolation node, where Claude Code is on; and a key
+    of Codex, DeepSeek or OpenRouter where that provider is on and its road holds a member of the gateway (the
+    agency's `GET /gateway-members`), since a person's key is laid beside the road's members (the agency's
+    `docs/own-llm.md`, 「Personal members」); and 로컬 AI, a server their own PC reaches, where the registry's provider is
+    on and the agency says they may add one now — their chain allows it and a PC of their own reaches the address (its
+    `GET /supply-sources`, `localAi`; its `docs/supply.md`, 「A person's local AI」).
   - the administrator's, under 플랫폼 공급: Claude, signed in on the server; a key of every switched-on provider that
     reads its own key from a file (its `keyFile`); and 로컬 AI, an OpenAI-compatible address.
   - Where none stands, the step says so in one line and offers 나중에 alone.
 - **연결 does what the choice asks:**
-  - a member's Claude: the sign-in the agency runs on the person's own node, as 공급 로그인 runs it, naming no name
+  - a member's Claude: the sign-in the agency runs on the person's isolation node, as 공급 로그인 runs it, naming no name
     (「공급」, 「나」);
   - a member's key: 키, typed once, written into the person's own space of the secret store under `{road}-key`, a name
     standing there replaced, then added as their 공급 키 for the road under that name (`POST /api/supply/personal`); the
@@ -10359,26 +10359,26 @@ them through the console's own relay of those routes (`GET`/`PUT /api/supply/me`
 `/api/supply/signin`, `/api/supply/personal`). No credential and no secret value reaches the screen from either unit: what
 a row shows of a key is the secret's name, and of a login the path it is reached by.
 
-- **공급 로그인** lists the reader's Claude logins, in no order of their own, one row each: the login named by
-  its number within the reader's own account (「공급」 above — the first of their own is 「Claude 01번 계정」, and the
-  number the agency put in its name is never what the reader is shown), its state in one word — 사용 가능, 창 가득 참,
-  로그인 필요, 로그인 안 됨 — and its switch, and every control of the row — its menu, its switch and the question that
-  asks before 삭제 — names it by that label. 로그인 추가 at
-  the heading's end starts the sign-in the agency runs on the reader's own node, naming no name: account names are
-  one namespace across every owner and the reader sees only their own, so the agency names the new login, one
-  number past every account's `claude-NN`, and the box's title carries the number that name gives it among the
-  reader's own logins, or the name it answered where that name numbers nothing. The box opens the
-  sign-in's address in the reader's browser, the code that page shows is pasted into 인증 코드 and handed back with
-  로그인 완료, and closing the box gives the sign-in up, each as the platform's Claude 계정 box does (「공급」);
-  a reader whose node stands off is told so and nothing starts. Every refusal is said in the box in a sentence of
-  its own, never the one for a refused value: a sign-in the agency no longer holds — ended, past its time, or lost
-  to the agency's restart — as expired, to be started again; a code the sign-in did not take, a code missing, a
-  name another account holds and a sign-in that gave no address each as what it is; and for a login signed in
-  again, one that stands on another machine than the reader's now, one that keeps no login of its own and one no
-  longer there, and a machine whose workplace is still being set up, each as what it is. A login that has ended
-  carries its own 로그인 row-action, the same flow on the standing account: the agency signs the reader's own login
-  in again in its own directory on their node (its `docs/supply.md`, 「Signing a person's login in」). 삭제, asked
-  first, takes one away.
+- **공급 로그인** lists the reader's Claude logins, in no order of their own, one row each: the login named by its number
+  within the reader's own account (「공급」 above — the first of their own is 「Claude 01번 계정」, and the number the agency
+  put in its name is never what the reader is shown), its state in one word — 사용 가능, 창 가득 참, 로그인 필요, 로그인 안 됨 — and its
+  switch, and every control of the row — its menu, its switch and the question that asks before 삭제 — names it by that
+  label. 로그인 추가 at the heading's end starts the sign-in the agency runs on the reader's isolation node on the server,
+  whatever PC of theirs is attached, naming no name: account names are one namespace across every owner and the reader
+  sees only their own, so the agency names the new login, one number past every account's `claude-NN`, and the box's
+  title carries the number that name gives it among the reader's own logins, or the name it answered where that name
+  numbers nothing. The box opens the sign-in's address in the reader's browser, the code that page shows is pasted
+  into 인증 코드 and handed back with 로그인 완료, and closing the box gives the sign-in up, each as the platform's Claude 계정
+  box does (「공급」); a reader whose isolation node is still being set up, its Claude Code among it, is told to try again
+  in a few minutes, one whose node is ready and not reached now is told that, each naming the space on the server
+  rather than a 기기, since the node list's 연결됨 is their PC's, and nothing starts. Every refusal is said in the box in a
+  sentence of its own, never the one for a refused value: a sign-in the agency no longer holds — ended, past its time,
+  or lost to the agency's restart — as expired, to be started again; a code the sign-in did not take, a code missing,
+  a name another account holds and a sign-in that gave no address each as what it is; and for a login signed in again,
+  one that stands on another machine than the reader's now, one that keeps no login of its own and one no longer
+  there, each as what it is. A login that has ended carries its own 로그인 row-action, the same flow on the standing
+  account: the agency signs the reader's own login in again in its own directory on their node (its `docs/supply.md`,
+  「Signing a person's login in」). 삭제, asked first, takes one away.
 - **공급 키** lists the reader's gateway keys, one row each: the secret's name as the label, the provider's own name
   and its state under it — 사용 가능, 키 거부됨 — and its switch; its handle moves it within its provider alone
   (「Changing an order」) and its 삭제 asking first. 키 추가 opens a form of provider (Codex, DeepSeek or OpenRouter) and secret, the secret chosen

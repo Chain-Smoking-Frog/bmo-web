@@ -24,7 +24,9 @@ const agency = standIn("AGENCY", (one) => {
     if (one.body?.name === "claude-01") return answer({ code: "name-taken", error: 'There is already an account named "claude-01".', field: "name" }, 409);
     if (one.body?.name === "x".repeat(41)) return answer({ code: "bad-request", error: "too long", field: "name" }, 400);
     if (one.body?.name === "silent") return answer({ code: "no-link", error: "The sign-in gave no address to approve it at: the CLI said nothing" }, 422);
-    if (one.body?.name === "early") return answer({ code: "node-not-ready", error: "u63 has no ready workplace to sign in on yet." }, 409);
+    if (one.body?.name === "early") return answer({ code: "node-not-ready", error: "account-63 has no ready workplace to sign in on yet." }, 409);
+    if (one.body?.name === "bare") return answer({ code: "no-cli", error: "Claude Code is not installed on account-63 yet." }, 409);
+    if (one.body?.name === "dropped") return answer({ code: "node-not-attached", error: "account-63 is not attached now." }, 409);
     if (one.body?.account === "elsewhere") return answer({ code: "login-elsewhere", error: "claude-02 was signed in on u9, not on the PC you sign in on now." }, 409);
     if (one.body?.account === "theirs") return answer({ code: "unknown-account", error: "There is no account theirs." }, 404);
     if (one.body?.account === "mine") return answer({ login: LOGIN, url: "https://example.com/authorize?state=x", name: "claude-02" }, 201);
@@ -63,7 +65,10 @@ test("the reader's own login is signed in again by its id, and its refusals are 
 
   expect(await call("signin", { account: "elsewhere" })).toMatchObject({ status: 409, message: wording("agents.error.login_elsewhere") });
   expect(await call("signin", { account: "theirs" })).toMatchObject({ status: 404, message: wording("agents.error.login_unknown") });
+  // The node the sign-in runs on still being set up, its Claude Code among what is being laid, or ready and not reached now.
   expect(await call("signin", { name: "early" })).toMatchObject({ status: 409, message: wording("supply.error.node_setting_up") });
+  expect(await call("signin", { name: "bare" })).toMatchObject({ status: 409, message: wording("supply.error.node_setting_up") });
+  expect(await call("signin", { name: "dropped" })).toMatchObject({ status: 409, message: wording("supply.error.node_off") });
 });
 
 test("a name another account holds, one that is no name and a sign-in with no address are each said as what they are", async () => {

@@ -2523,7 +2523,7 @@ guide:
     provider: 提供方
     company: 公司名称
     words: 消息
-    road_login_member: 在自己的电脑上登录
+    road_login_member: 用自己的 Claude 账号登录
     road_login_platform: 在服务器上登录
     road_key: "{provider} 密钥"
     road_key_line: 输入一次密钥
@@ -5198,8 +5198,8 @@ supply:
     unknown_road: 未知的供给方。
     key_taken: 该供给方已有密钥。
     key_gone: 找不到该供给密钥。
-    node_off: 设备未连接，无法开始登录。
-    node_setting_up: 设备仍在准备中，请几分钟后再试。
+    node_off: 无法连接到服务器上用于运行登录的空间，请稍后再试。
+    node_setting_up: 服务器上用于运行登录的空间仍在准备中，请几分钟后再试。
     secret_name: 密钥名称无效。
     local_ai_failed: "无法保存本地 AI。"
     local_ai_url: "地址必须是以 http 开头的 OpenAI 兼容地址。"

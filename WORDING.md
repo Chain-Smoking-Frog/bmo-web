@@ -389,6 +389,9 @@
   `{share}%` with `{time} 초기화` for how long is left until it resets and 초기화 지남 once past; a balance 잔액 with
   `{wait} 전` for when it was read; a request allowance 하루 요청 or 무료 모델 요청 as `{left} / {limit} 남음`; and
   읽은 사용량 없음 where nothing is read. No account or slot is marked 사용 중. Never 잔여량, 쿼터, 한도 잔량, 리셋.
+- the isolation node a person's own Claude login runs on → 로그인을 실행할 서버 공간: 서버 공간을 아직 준비하고 있습니다, 서버
+  공간에 연결할 수 없습니다; a member's choice of that login → 내 Claude 계정으로 로그인. Never 기기 or 내 PC, which is the
+  person's own machine, nor 격리 노드 to its person.
 - the paid standing of a source and its use → 크레딧: 잔액, 이번 달 사용량, 이번 달 개인 크레딧 상한 (the person's own
   row) and 개인 크레딧 월 상한 (an organisation's cap on a person), 크레딧을 부여하다 and its noun 부여, the record
   of movements 장부 and of the grants and changes 감사 기록, the fixed conversion 전환율 and the unit a reservation

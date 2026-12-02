@@ -51,6 +51,7 @@ export const PERSONAL_SUPPLY_CALL: AgencyCall = {
     forbidden: "supply.error.forbidden",
     "node-not-attached": "supply.error.node_off",
     "node-not-ready": "supply.error.node_setting_up",
+    "no-cli": "supply.error.node_setting_up",
     "not-a-directory": "agents.error.login_not_directory",
     "directory-taken": "agents.error.login_directory_taken",
     "no-sign-in": "agents.error.login_gone",
