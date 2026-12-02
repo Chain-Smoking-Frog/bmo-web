@@ -240,8 +240,15 @@
         <UFormField v-if="secretChoices.length > 0" :label="$t('supply.label.secret')" name="secret">
           <ChoiceSelect v-model="keySecret" :items="secretChoices" value-key="value" class="w-full" :aria-label="$t('supply.label.secret')" />
         </UFormField>
-        <p v-else-if="secretsReading" class="text-sm text-muted" data-supply-secrets-loading>{{ $t("supply.status.secrets_loading") }}</p>
         <SecretListFailure v-else-if="secretsFailure !== ''" :reason="secretsFailure" :reading="secretsReading" @retry="void loadSecrets()" />
+        <!-- The names are still on their way for the first time: the field's own place is kept by the shared
+             busy status, so nothing jumps when the picker lands. A re-read keeps what stands and spins on the
+             control that asked for it. -->
+        <UFormField v-else-if="secretsReading && !secretsRead" :label="$t('supply.label.secret')" name="secret" data-supply-secrets-loading>
+          <SkeletonStatus :label="$t('supply.status.secrets_loading')" class="flex">
+            <SkeletonBar class="h-8 w-full rounded-md" />
+          </SkeletonStatus>
+        </UFormField>
         <UAlert v-else color="neutral" variant="subtle" :description="$t('supply.label.secrets_none')">
           <template #actions>
             <UButton size="xs" color="neutral" variant="link" :label="$t('supply.action.open_store')" @click="openStore" />
@@ -291,9 +298,11 @@ const logins = ref<ClaudeAccountView[] | null>(null);
 const keys = ref<PersonalSupplyKey[] | null>(null);
 const secrets = ref<string[]>([]);
 // The reader's own secret names, read apart from the rest: where the store cannot answer, the tab still
-// opens and the failure stands only where a name would be picked.
+// opens and the failure stands only where a name would be picked. Only the first read keeps a place
+// empty for the names; a re-read says itself on the control that asked for it.
 const secretsReading = ref(true);
 const secretsFailure = ref("");
+const secretsRead = ref(false);
 const failure = ref("");
 const reading = ref(false);
 const busy = ref("");
@@ -337,8 +346,8 @@ async function load(): Promise<void> {
   }
 }
 
-// The reader's own secret names, at the account service's store: a failed read is the secret's place's
-// alone, so the tab opens and the reader adds a supply login while the store cannot answer.
+// The reader's own secret names, at the account service's store: a failed read belongs to the names'
+// own place alone, so the tab opens and the reader adds a supply login while the store cannot answer.
 async function loadSecrets(): Promise<void> {
   secretsReading.value = true;
   try {
@@ -351,6 +360,7 @@ async function loadSecrets(): Promise<void> {
     secretsFailure.value = failureText(error, t("supply.error.secrets_read_failed"));
   } finally {
     secretsReading.value = false;
+    secretsRead.value = true;
   }
 }
 

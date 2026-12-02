@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
+import { contrast } from "./contrast";
 import { touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
@@ -17,8 +18,12 @@ import type { Browser, Locator, Page, Route } from "playwright-core";
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "supply-store", password: "fixture-password-4496" };
-const SIZES = [[1280, 900, false], [412, 915, true]] as const;
+const SIZES = [[1280, 900, false], [360, 780, true]] as const;
 const LOGIN = "signin-4496";
+
+// What a word in the failure's own colour must still read at on the ground it is drawn on
+// (bmo-ui's `docs/design.md`, 「Colour」).
+const FAILURE_RATIO = 4.5;
 
 // The console's own name for the reader's first login, which numbers what the agency's name holds.
 const numbered = (n: string) => wording("supply.label.login_numbered", { number: n });
@@ -156,6 +161,11 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply screen while 
         expect((await failure.innerText()).includes(wording("secrets.error.no_store"))).toBe(true);
         expect(await keyForm.getByLabel(wording("supply.label.secret"), { exact: true }).count()).toBe(0);
         expect((await failure.innerText()).includes(wording("supply.label.secrets_none"))).toBe(false);
+
+        // The reason is read on the ground the form gives it, at the ratio the design rules ask.
+        const [reason] = await contrast(page, "[data-secret-list-failure-reason]");
+
+        expect(reason!.ratio).toBeGreaterThanOrEqual(FAILURE_RATIO);
 
         // The reading asked again: the names stand where the reason stood.
         store.failing = false;
