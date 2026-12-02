@@ -553,6 +553,10 @@
   없습니다. Never a switch or 켜기/끄기 for a chat service in 방 정보.
 - a chat service's room already held, in the list a room is added from → 이미 추가한 방 where it was added, 이미 있는
   방 where the console holds it otherwise.
+- a message a room's messenger did not take, though the record keeps it → `<chat service>`에 보내지 못함, 메신저에 보내지
+  못함 where none carries the room; an act on a message it did not take → `<chat service>`에는 반영하지 못했습니다.; why →
+  one short sentence about the messenger: 읽기만 할 수 있는 방입니다., 내 메신저 계정이 연결되어 있지 않습니다., 메신저가
+  거부했습니다. where the pack has no word for it. Never 전달 실패, 전송 실패, 미전송.
 - a chat road a room is on, as 채팅 서비스 and the console name it → the receiver's own record 대화 기록, each chat
   service by its exact official name in that language (Telegram, 카카오톡, Microsoft Teams, Discord), never a nickname
   such as 팀즈, and one the pack has no name for →

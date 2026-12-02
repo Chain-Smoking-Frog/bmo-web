@@ -451,6 +451,19 @@
                                 />
                               </UTooltip>
                             </UDropdownMenu>
+                            <UDropdownMenu v-else-if="mark === 'undelivered'" :items="undeliveredItems" :content="{ align: 'end' }">
+                              <UTooltip :text="undeliveredWord">
+                                <UButton
+                                  data-send-undelivered
+                                  size="xs"
+                                  color="error"
+                                  variant="ghost"
+                                  icon="i-material-symbols-error"
+                                  class="size-5 justify-center p-0"
+                                  :aria-label="undeliveredWord"
+                                />
+                              </UTooltip>
+                            </UDropdownMenu>
                             <UDropdownMenu v-else-if="mark === 'waiting' || mark === 'checking'" :items="heldItems" :content="{ align: 'end' }">
                               <UTooltip :text="markWord">
                                 <UButton
@@ -490,6 +503,7 @@ import { messageLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
 
 import { fileSizeText } from "#shared/file-sizes";
+import { carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
@@ -793,16 +807,25 @@ const mark = computed<SendMark | null>(() => sendMark(props.item));
 // a line that lands right after another of the same sender is still read for when it came.
 const markShown = computed<boolean>(() => mark.value !== null);
 const markIcon = computed<string>(() => (mark.value === "sent" ? "i-material-symbols-check" : "i-material-symbols-schedule-outline"));
-const MARK_WORDS: Record<Exclude<SendMark, "failed">, string> = {
+const MARK_WORDS: Record<Exclude<SendMark, "failed" | "undelivered">, string> = {
   sending: "room.status.sending",
   waiting: "room.status.waiting",
   checking: "room.status.checking",
   sent: "room.status.sent"
 };
-const markWord = computed<string>(() => t(mark.value === null || mark.value === "failed" ? "room.status.sending" : MARK_WORDS[mark.value]));
+const markWord = computed<string>(() => t(mark.value === null || mark.value === "failed" || mark.value === "undelivered" ? "room.status.sending" : MARK_WORDS[mark.value]));
 
 // Why a failed message did not go, as its send answered for it: a file's own reason where it was one of several.
 const failedReason = computed<string>(() => props.item.pending?.reason ?? t("common.error.not_sent"));
+
+// A message the record holds that a chat service did not take names each such service, and is pressed for why.
+const undeliveredWord = computed<string>(() => (props.item.undelivered ?? []).map((one) => undeliveredTitle(t, one)).join(", "));
+const undeliveredItems = computed<DropdownMenuItem[][]>(() =>
+  (props.item.undelivered ?? []).map((one) => [
+    { type: "label", label: undeliveredTitle(t, one) },
+    { type: "label", label: carryReason(t, one), class: "font-normal text-muted" }
+  ])
+);
 
 // A failed message is pressed for why it did not go, and sent again or dropped from there.
 const failedItems = computed<DropdownMenuItem[][]>(() => [

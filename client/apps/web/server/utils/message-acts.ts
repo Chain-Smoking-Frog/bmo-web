@@ -3,7 +3,7 @@ import { MESSAGE_IDS, receiverRoute } from "./receiver";
 import { requireWritableRoom } from "./room-reach";
 
 import type { ExactMessage } from "./receiver";
-import type { ExactMessageId, MessageAct } from "#shared/types";
+import type { ExactMessageId, MessageAct, NotCarried } from "#shared/types";
 import type { H3Event } from "h3";
 
 // What every act a signed-in person does to a message begins with: the person, the room they must be able to change,
@@ -52,7 +52,14 @@ export async function actOnMessage(acted_: ActedMessage, method: "PUT" | "PATCH"
 
 // The number of the message an act answered with. The receiver answers the message as it now stands, and the screen
 // reads that row again through the same path the record's `message-changed` news takes, so an act is never drawn from
-// what the browser sent.
-export function acted(message: { id: ExactMessageId }): MessageAct {
-  return { messageId: message.id };
+// what the browser sent. The chat services the act did not reach are answered beside it, for the screen to say.
+export function acted(message: { id: ExactMessageId; notCarried?: readonly NotCarried[] | null }): MessageAct {
+  const held = notCarriedOf(message.notCarried);
+
+  return { messageId: message.id, ...(held.length === 0 ? {} : { notCarried: held }) };
+}
+
+/** The chat services the receiver names as not having taken a message or an act, without the services' own sentences. */
+export function notCarriedOf(held: readonly NotCarried[] | null | undefined): NotCarried[] {
+  return (held ?? []).map(({ provider, reason, code }) => ({ provider, reason, code: code ?? null }));
 }

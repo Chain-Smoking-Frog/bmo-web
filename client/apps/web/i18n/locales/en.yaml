@@ -503,6 +503,8 @@ room:
     no_messages: No recorded messages
     no_records_left: No records left
     not_sent: Not sent
+    undelivered: "Not sent to {name}"
+    undelivered_any: Not sent to a messenger
     nothing_after: No messages after that day
     outcome_run_failed: "{name}'s run failed."
     outcome_run_cut: "{name}'s run was cut and will carry on."
@@ -574,6 +576,18 @@ room:
     pin_message_failed: "Couldn't pin the message."
     reaction_empty: Choose an emoji to react with.
     reaction_failed: "Couldn't add the reaction."
+    act_not_carried: "{names} didn't take this change."
+    carry_account_off: Your messenger account isn't connected.
+    carry_gone: The messenger doesn't have that message.
+    carry_no_account: No messenger account can send this as you.
+    carry_no_road: No messenger is connected to this room.
+    carry_no_service: This messenger isn't connected.
+    carry_read_only: This room is read-only.
+    carry_refused: The messenger refused it.
+    carry_too_large: It's larger than the messenger accepts.
+    carry_unchangeable: Sent messages can't be changed on this messenger.
+    carry_unreached: Couldn't reach the messenger.
+    carry_unsupported: This messenger doesn't support it.
     sticker_empty: Choose a sticker to send.
     sticker_failed: "Couldn't send the sticker."
     stickers_read_failed: "Couldn't load stickers."

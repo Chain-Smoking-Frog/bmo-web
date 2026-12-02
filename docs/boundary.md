@@ -943,6 +943,9 @@ for it, and no file or table of that unit is read meanwhile.
   are read as 「A room's members」 above says. While the
   receiver serves no route for an account's memberships or a room's accounts, its `no-route` refusal of either reads
   as none, so a room stands as its other roads give it.
+- **Why a message or an act did not go to a chat service.** The receiver's published client types neither `undelivered`
+  on a message nor the `code` of a `notCarried` entry, so the console reads both off the answer, the `provider`, the
+  `reason` and the `code` alone (`docs/web.md`, the room screen's section on a message being sent).
 - **Where a room's old number leads.** The receiver's published client carries no `GET /room-moves/{roomId}`, so the
   console asks it on the receiver's address as every unit call is made, with `messageId` as the message's digits, and
   reads `toRoomId` and `messageId`, the latter exact. A number that leads nowhere is the receiver's 404, and a receiver

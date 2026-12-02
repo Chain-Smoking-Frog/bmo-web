@@ -13,11 +13,12 @@ import { withOpenings } from "./openings";
 import { ownerChat } from "./owner";
 import { roomPrivacies } from "./room-privacy";
 import { roomAgentOf, roomAgents } from "./room-agents";
+import { notCarriedOf } from "./message-acts";
 import { carriesFiles, messageMedia } from "./message-media";
 import { pictureShape } from "./picture-sizes";
 import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall } from "./receiver";
 
-import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessageReaction, ReplyQuote, RoomHolding, RoomHoldingPage, RoomSummary, RoundFiguresOf, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
+import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessageReaction, NotCarried, ReplyQuote, RoomHolding, RoomHoldingPage, RoomSummary, RoundFiguresOf, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
 import type { KeptLine } from "./account-service";
 import type { MessageMedia } from "./message-media";
 import type { ExactMessage, ReceiverRoom } from "./receiver";
@@ -88,12 +89,14 @@ interface ReceivedMessage {
   deletedAt: number | null;
   pinnedAt: number | null;
   reactions: Omit<MessageReaction, "name">[];
+  // The chat services a message said on this side did not go to, each with why.
+  undelivered: NotCarried[];
 }
 
 // A message as the receiver's own document answers it, read into the names the room screen stands on: its
 // every message id in it is exact, and the room it stands in is its own.
 function receivedOf(message: ExactMessage): ReceivedMessage {
-  const sent = message as ExactMessage & { voice?: SentVoice | null };
+  const sent = message as ExactMessage & { voice?: SentVoice | null; undelivered?: NotCarried[] };
   const moment = (ms: number | null | undefined): number | null => (ms == null ? null : seconds(ms));
 
   return {
@@ -122,7 +125,8 @@ function receivedOf(message: ExactMessage): ReceivedMessage {
     editedAt: moment(message.editedAt),
     deletedAt: moment(message.deletedAt),
     pinnedAt: moment(message.pinnedAt),
-    reactions: (message.reactions ?? []).map((one) => ({ emoji: one.emoji, by: one.by }))
+    reactions: (message.reactions ?? []).map((one) => ({ emoji: one.emoji, by: one.by })),
+    undelivered: notCarriedOf(sent.undelivered)
   };
 }
 
@@ -494,7 +498,8 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         editedAt: message.editedAt,
         deletedAt: message.deletedAt,
         pinnedAt: message.pinnedAt,
-        reactions: message.reactions.map((one) => ({ ...one, name: reactors.get(one.by) ?? null }))
+        reactions: message.reactions.map((one) => ({ ...one, name: reactors.get(one.by) ?? null })),
+        ...(message.undelivered.length === 0 ? {} : { undelivered: message.undelivered })
       };
     })
   );

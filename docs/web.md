@@ -6092,6 +6092,15 @@ Four bounds keep it from growing forever.
   reason, **다시 보내기** and **지우기**. The written words do not return to the input box but stay on that line, so pressing 다시 보내기
   sends them again as is, after whatever is waiting ahead of it. A failed line is kept in the browser like any
   other, so a reload leaves it standing with its reason until it is resent or deleted.
+- **메신저에 보내지 못함** — a message the record took that a chat service of the room did not (the receiver's
+  `docs/receiver.md`, 「A room's chat providers」) stands in the room as any message does, and its mark is the same red
+  exclamation mark instead of the check. Its tooltip names each such service, and pressing it opens a menu with why for
+  each, in the pack's words for the receiver's reason and code and never in the service's own sentence. A room no chat
+  service carries says so the same way. It is read off the message, so it stands after a reload and on every screen of
+  its writer.
+- **An act a chat service did not take** — an edit, a delete, a pin or a reaction the record kept and a chat service of
+  the room did not — is said once in the notice at the top, the service by its name and why under it, since the people
+  reading the message there still see it as it was. The row shows the record.
 - **첨부** — photos and files are pasted and sent in the same input box. Choose by the clip button, drag onto the
   screen, or paste from the clipboard. All three work and several may be pasted at once. What is pasted stands as
   a line with its name and size before sending, a photo with a preview, and can be removed one by one. Files go

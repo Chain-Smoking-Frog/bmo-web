@@ -512,6 +512,7 @@ import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { controlLine, useControlStatus } from "~/domain/control";
+import { actNotCarried, carryReason } from "#shared/not-carried";
 import { messageOfQuery, roomRoute } from "#shared/paths";
 import { screenKey } from "~/domain/route-key";
 import { agentLabel, agentNameLabel, bmoLabel, otherAnswererOf, roomTitle } from "~/domain/agents";
@@ -633,7 +634,7 @@ import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker, StoodTurn } 
 import type { MentionAgent } from "~/domain/mentions";
 import type { ComposerTray } from "~/domain/room-move";
 import type { ThinkingAgent, ThinkingTurn } from "~/domain/working";
-import type { AttachLimits, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomOverlay, RoomPast } from "#shared/types";
+import type { AttachLimits, MessageAct, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomOverlay, RoomPast } from "#shared/types";
 import type { Point, Rect } from "~/domain/flight";
 
 // Another room is another screen; the rest of the address is not the room's, and a message it names is
@@ -859,13 +860,27 @@ function itemOf(key: string): ArchivedItem | undefined {
   return items.value.find((held): held is ArchivedItem => held.key === key && held.messageId !== null);
 }
 
+// An act the record keeps that a chat service of the room did not take is said with why, since the people reading the
+// message there see it as it was.
+function sayNotCarried(act: MessageAct): void {
+  const held = act.notCarried ?? [];
+
+  if (held.length === 0) return;
+
+  island.say({
+    title: actNotCarried(t, held),
+    description: [...new Set(held.map((one) => carryReason(t, one)))].join("\n"),
+    tone: "warning"
+  });
+}
+
 async function reactToMessage(key: string, emoji: string): Promise<void> {
   const item = itemOf(key);
 
   if (item === undefined) return;
 
   try {
-    await reactTo(chatId, item.messageId, emoji, mineReaction(item) !== emoji);
+    sayNotCarried(await reactTo(chatId, item.messageId, emoji, mineReaction(item) !== emoji));
     await roomFeed.catchUp(item.messageId);
   } catch (error) {
     island.fail(error, t("room.error.reaction_failed"));
@@ -878,7 +893,7 @@ async function pinMessageAsReader(key: string, on: boolean): Promise<void> {
   if (item === undefined) return;
 
   try {
-    await pinMessage(chatId, item.messageId, on);
+    sayNotCarried(await pinMessage(chatId, item.messageId, on));
     await roomFeed.catchUp(item.messageId);
     await readPins();
   } catch (error) {
@@ -910,7 +925,7 @@ async function saveEdit(text: string): Promise<string | null> {
   if (item === null) return null;
 
   try {
-    await editOwnMessage(chatId, item.messageId, text);
+    sayNotCarried(await editOwnMessage(chatId, item.messageId, text));
     await roomFeed.catchUp(item.messageId);
 
     return null;
@@ -936,7 +951,7 @@ async function removeMessage(key: string): Promise<void> {
   if (!taken) return;
 
   try {
-    await deleteOwnMessage(chatId, item.messageId);
+    sayNotCarried(await deleteOwnMessage(chatId, item.messageId));
     await roomFeed.catchUp(item.messageId);
   } catch (error) {
     island.fail(error, t("room.error.delete_failed"));

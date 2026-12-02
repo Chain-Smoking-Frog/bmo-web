@@ -515,6 +515,10 @@ describe("a message that is still on its way", () => {
 
     expect(marks).toEqual(["sending", "checking", "sent", "failed"]);
     expect(days.flatMap((day) => day.items).map(sendMark)).toEqual(["sent", null]);
+
+    const refused = { ...archived(1, KO.line_387), undelivered: [{ provider: "telegram", reason: "refused", code: "read-only" }] };
+
+    expect(buildDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
   });
 });
 

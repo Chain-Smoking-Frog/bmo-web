@@ -503,6 +503,8 @@ room:
     no_messages: 无已记录的消息
     no_records_left: 没有更多记录
     not_sent: 未发送
+    undelivered: "未发送到 {name}"
+    undelivered_any: 未发送到即时通讯工具
     nothing_after: 当天之后没有对话
     outcome_run_failed: "{name}的运行失败了。"
     outcome_run_cut: "{name}的运行被中断，将接着继续。"
@@ -574,6 +576,18 @@ room:
     pin_message_failed: 无法置顶消息。
     reaction_empty: 请选择要回应的表情。
     reaction_failed: 无法添加回应。
+    act_not_carried: "未能同步到 {names}。"
+    carry_account_off: 你的即时通讯账号未连接。
+    carry_gone: 即时通讯工具中没有这条消息。
+    carry_no_account: 没有可以用你的名义发送的即时通讯账号。
+    carry_no_road: 此房间没有连接即时通讯工具。
+    carry_no_service: 此即时通讯工具未连接。
+    carry_read_only: 此房间只能阅读。
+    carry_refused: 即时通讯工具拒绝了。
+    carry_too_large: 超过了即时通讯工具接受的大小。
+    carry_unchangeable: 此即时通讯工具不能更改已发送的消息。
+    carry_unreached: 无法连接即时通讯工具。
+    carry_unsupported: 此即时通讯工具不支持。
     sticker_empty: 请选择要发送的贴纸。
     sticker_failed: 贴纸发送失败。
     stickers_read_failed: 无法加载贴纸。

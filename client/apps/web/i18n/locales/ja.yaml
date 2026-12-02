@@ -503,6 +503,8 @@ room:
     no_messages: 記録されたメッセージなし
     no_records_left: 残りの記録なし
     not_sent: 送信できませんでした
+    undelivered: "{name}に送信できませんでした"
+    undelivered_any: メッセンジャーに送信できませんでした
     nothing_after: その日以降の会話なし
     outcome_run_failed: "{name}の実行が失敗しました。"
     outcome_run_cut: "{name}の実行が中断されました。続きから再開します。"
@@ -574,6 +576,18 @@ room:
     pin_message_failed: メッセージを固定できませんでした。
     reaction_empty: リアクションする絵文字を選んでください。
     reaction_failed: リアクションできませんでした。
+    act_not_carried: "{names}には反映できませんでした。"
+    carry_account_off: 自分のメッセンジャーアカウントが接続されていません。
+    carry_gone: メッセンジャーにそのメッセージがありません。
+    carry_no_account: 自分の名前で送信できるメッセンジャーアカウントがありません。
+    carry_no_road: このルームに接続されたメッセンジャーがありません。
+    carry_no_service: このメッセンジャーは接続されていません。
+    carry_read_only: 閲覧専用のルームです。
+    carry_refused: メッセンジャーに拒否されました。
+    carry_too_large: メッセンジャーが受け付けるサイズを超えています。
+    carry_unchangeable: このメッセンジャーでは送信済みのメッセージを変更できません。
+    carry_unreached: メッセンジャーに接続できませんでした。
+    carry_unsupported: このメッセンジャーは対応していません。
     sticker_empty: 送信するスタンプを選んでください。
     sticker_failed: スタンプを送信できませんでした。
     stickers_read_failed: スタンプを読み込めませんでした。

@@ -510,6 +510,8 @@ room:
     no_messages: 기록된 메시지 없음
     no_records_left: 남은 기록 없음
     not_sent: 보내지 못함
+    undelivered: "{name}에 보내지 못함"
+    undelivered_any: 메신저에 보내지 못함
     nothing_after: 그날 이후 대화 없음
     outcome_run_failed: "{name}의 실행이 실패했습니다."
     outcome_run_cut: "{name}의 실행이 중단되었습니다. 이어서 진행합니다."
@@ -581,6 +583,18 @@ room:
     pin_message_failed: 메시지를 고정하지 못했습니다.
     reaction_empty: 반응할 이모지를 골라 주세요.
     reaction_failed: 반응을 남기지 못했습니다.
+    act_not_carried: "{names}에는 반영하지 못했습니다."
+    carry_account_off: 내 메신저 계정이 연결되어 있지 않습니다.
+    carry_gone: 메신저에 그 메시지가 없습니다.
+    carry_no_account: 내 이름으로 보낼 메신저 계정이 없습니다.
+    carry_no_road: 이 방에 연결된 메신저가 없습니다.
+    carry_no_service: 이 메신저가 연결되어 있지 않습니다.
+    carry_read_only: 읽기만 할 수 있는 방입니다.
+    carry_refused: 메신저가 거부했습니다.
+    carry_too_large: 메신저가 받는 크기보다 큽니다.
+    carry_unchangeable: 이 메신저에서는 보낸 메시지를 바꿀 수 없습니다.
+    carry_unreached: 메신저에 연결하지 못했습니다.
+    carry_unsupported: 이 메신저가 지원하지 않습니다.
     sticker_empty: 보낼 스티커를 골라 주세요.
     sticker_failed: 스티커를 보내지 못했습니다.
     stickers_read_failed: 스티커를 불러오지 못했습니다.

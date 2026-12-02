@@ -413,6 +413,16 @@ export interface ArchivedMessage {
   deletedAt?: number | null;
   pinnedAt?: number | null;
   reactions?: MessageReaction[];
+  // The chat services a message said on this side did not go to, each with why; none on any other message.
+  undelivered?: NotCarried[];
+}
+
+// One chat service that did not take a message or an act on one (the receiver's `docs/api.md`, 「Messages」): its key,
+// empty where no chat service carries the room, the way it did not go, and the refusal's code where the service gave one.
+export interface NotCarried {
+  provider: string;
+  reason: string;
+  code?: string | null;
 }
 
 // One reaction on a message: its emoji, who put it there, an agent's name or a person's number, and the name the
@@ -3069,6 +3079,8 @@ export interface SentMessage {
 // the screen reads again rather than trusting the row it acted from.
 export interface MessageAct {
   messageId: ExactMessageId;
+  // The chat services the act did not reach, though the record keeps it; none where it reached every one.
+  notCarried?: NotCarried[];
 }
 
 // Where a forwarded copy was kept: the room it went into and the message the room now holds there.
