@@ -204,7 +204,7 @@ describe("an item on its way live", () => {
     { commit: "c".repeat(40), subject: "Name no item", todoId: null }
   ];
   const item = (id: number, over: Partial<ItemOnItsWayLive> = {}): ItemOnItsWayLive => ({ id, done: false, liveState: null, closing: null, ...over });
-  const waiting = (commit: string | null): ItemOnItsWayLive["closing"] => ({ phase: "waiting-live", waiting: [{ repository: null, commit }] });
+  const waiting = (commit: string | null): ItemOnItsWayLive["closing"] => ({ phase: "waiting-batch", waiting: [{ repository: null, commit }] });
 
   test("marks the board's rows a run under way carries as being put live, and counts them, each phase in a colour of its own", () => {
     const row = (id: number, commit: string) => item(id, { closing: waiting(commit) }) as TodoItem;
@@ -249,7 +249,7 @@ describe("an item on its way live", () => {
   });
 
   test("says nothing while a close checks its change before the merge, the row's testbed line saying it", () => {
-    const closing: ItemOnItsWayLive["closing"] = { phase: "testing", waiting: [] };
+    const closing: ItemOnItsWayLive["closing"] = { phase: "closing", waiting: [] };
 
     expect(itemDeployPhase(view(), item(1203, { closing, liveState: "running" }))).toBeNull();
     expect(itemDeployPhase(null, item(1203, { closing, liveState: "running" }))).toBeNull();
@@ -328,7 +328,7 @@ describe("an item on its way live", () => {
 
   // An item whose work spans repositories waits on a commit of each, and is live only once every one of them is.
   describe("whose work spans repositories", () => {
-    const spanning = (phase: "testing" | "waiting-batch" = "waiting-batch"): ItemOnItsWayLive["closing"] => ({
+    const spanning = (phase: "closing" | "waiting-batch" = "waiting-batch"): ItemOnItsWayLive["closing"] => ({
       phase,
       waiting: [{ repository: "repo-a", commit: "c".repeat(40) }, { repository: "repo-b", commit: "d".repeat(40) }]
     });
@@ -366,8 +366,8 @@ describe("an item on its way live", () => {
     test("keeps a commit only waiting off the row while a repository's close checks, and a run bringing it on", () => {
       const drive = run({ unitName: "unit-b", brings: carried });
 
-      expect(itemWaysLive(view(), item(1203, { closing: spanning("testing") }))).toEqual([]);
-      expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { closing: spanning("testing") })).map((way) => way.repository)).toEqual(["repo-a"]);
+      expect(itemWaysLive(view(), item(1203, { closing: spanning("closing") }))).toEqual([]);
+      expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { closing: spanning("closing") })).map((way) => way.repository)).toEqual(["repo-a"]);
     });
 
     test("hands an item standing on no way the one empty list, so its row is handed nothing new", () => {

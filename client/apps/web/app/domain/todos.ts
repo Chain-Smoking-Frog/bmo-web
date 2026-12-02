@@ -260,7 +260,7 @@ export function todoState(item: TodoItem): TodoState {
 
 // Whether the item's close merged its commit, which then waits to go live.
 function closeMerged(item: Pick<TodoItem, "closing">): boolean {
-  return item.closing?.phase === "waiting-batch" || item.closing?.phase === "waiting-live";
+  return item.closing?.phase === "waiting-batch";
 }
 
 // Whether a job is still going on for a row in this state: under way, winding down on its way to

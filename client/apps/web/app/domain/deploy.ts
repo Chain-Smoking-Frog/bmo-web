@@ -373,7 +373,7 @@ export function itemWaysLive(view: DeployView | null | undefined, item: ItemOnIt
   const waiting = item.closing?.waiting ?? [];
   // A close checking a change before the merge has no chip of a commit only waiting: the row's testbed line says what
   // it runs.
-  const merged = item.closing?.phase === "waiting-batch" || item.closing?.phase === "waiting-live";
+  const merged = item.closing?.phase === "waiting-batch";
   const failed = run !== null && (run.end === "failed" || run.end === "rolled-back") ? run : null;
 
   const ways = waiting.flatMap((one): ItemWayLive[] => {

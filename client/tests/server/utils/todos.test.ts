@@ -5,6 +5,7 @@ import "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { Asked } from "../../support/units";
+import type { ItemPlaceState } from "../../../apps/web/shared/types";
 
 // The board the TODO panel stands on, read from a stand-in bmo-job: its items, the queues they wait in, and an
 // item's notes and reports; and from a stand-in agency, the jobs under way for them. What is pinned here is how those readings become the rows the panel shows: which list
@@ -65,8 +66,38 @@ const held = {
   queues: [{ name: "default", state: "open", holds: [] as Record<string, unknown>[], leasedCount: 0, openCount: 0, changedAt: 0 }],
   jobs: [] as { id?: number; itemId: number; state: string; heldFor: string | null; agentName?: string | null }[],
   questions: [] as { id: number; itemId: number | null; addressee: "person" | "supervisor"; state: string }[],
-  standing: null as { subject: string; code: string; source: string; since: number }[] | null
+  standing: null as { subject: string; code: string; source: string; since: number }[] | null,
+  // Where the agency says each item stands, by its number, and the calls that asked for it. An item the test says
+  // nothing of is answered as one nothing was read of.
+  places: new Map<number, Record<string, unknown>>(),
+  asks: [] as number[][],
+  placesDown: false
 };
+
+// The agency's row for one item: what the test laid down beside it, else the row it answers for an item it read
+// nothing of (its `docs/api.md`, 「item states」).
+function agencyRow(id: number, state = "unread"): Record<string, unknown> {
+  return held.places.get(id) ?? {
+    item: id,
+    state,
+    job: null,
+    stage: null,
+    stages: null,
+    liveStage: null,
+    reviewWaits: null,
+    repository: null,
+    commit: null,
+    waitingCommits: [],
+    wait: null,
+    heldBy: null,
+    at: null
+  };
+}
+
+// Where the agency says an item stands, laid down for a test.
+function stands(id: number, state: string, over: Record<string, unknown> = {}): void {
+  held.places.set(id, { ...agencyRow(id, state), ...over });
+}
 
 function stand(items: Item[]): void {
   held.items = items;
@@ -105,13 +136,25 @@ const job = standIn("JOB", (asked: Asked) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 });
 
-// The agency answers the jobs under way, its `running` filter asking for those starting, running or reviewing,
-// and the queue's standing with the reasons the test lays down.
+// The agency answers the jobs under way, its `running` filter asking for those starting, running or reviewing, the
+// queue's standing with the reasons the test lays down, and where each item stands.
 const agency = standIn("AGENCY", (asked: Asked) => {
   const url = new URL(asked.path, "http://agency");
 
   if (url.pathname === "/queue/standing") {
     return held.standing === null ? answer({ code: "no-route", error: "no route" }, 404) : answer({ readAt: 1_790_000_000_000, reasons: held.standing });
+  }
+
+  // Every item the call named is answered once, as the agency answers them; an item nothing was laid down for is
+  // answered as one nothing was read of.
+  if (url.pathname === "/item-states") {
+    if (held.placesDown) return answer({ code: "service-unavailable", error: "the agency answers nothing" }, 503);
+
+    const named = (url.searchParams.get("itemIds") ?? "").split(",").filter((one) => one !== "").map(Number);
+
+    held.asks.push(named);
+
+    return answer({ readAt: 1_790_000_000_000, items: named.map((id) => agencyRow(id)) });
   }
 
   if (url.pathname !== "/jobs") return answer({ code: "no-route", error: "no route" }, 404);
@@ -124,6 +167,9 @@ const agency = standIn("AGENCY", (asked: Asked) => {
 afterEach(() => {
   held.jobs = [];
   held.standing = null;
+  held.places.clear();
+  held.asks = [];
+  held.placesDown = false;
 });
 
 const { readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
@@ -176,7 +222,8 @@ describe("the lists each item stands in", () => {
   });
 
   test("an item held until its merged commit's batch deployment stands in the queue as waiting, its phase read", async () => {
-    stand([item(33, { state: "held", labels: { "close-phase": "waiting-batch", "close-commit": "def456", "hold-after-deploy": "def456" } })]);
+    stand([item(33, { state: "held", labels: { "hold-after-deploy": "def456" } })]);
+    stands(33, "awaiting-deploy", { commit: "def456", waitingCommits: [{ repository: null, commit: "def456" }] });
 
     const board = await readTodoBoard();
 
@@ -185,14 +232,12 @@ describe("the lists each item stands in", () => {
   });
 
   test("an open item whose close merged its commit is counted apart as waiting for its deployment", async () => {
-    stand([
-      item(34, { state: "open", labels: { "close-phase": "waiting-batch", "close-commit": "aaa111" } }),
-      item(35, { state: "open", labels: { "close-phase": "waiting-live", "close-commit": "bbb222" } }),
-      item(36, { state: "open" }),
-      // Read from its repositories' pairs: one still checking keeps it from waiting, whatever the sum says.
-      item(37, { state: "open", labels: { "close-phase": "waiting-batch", "close-phase:repo-a": "testing" } }),
-      item(38, { state: "open", labels: { "close-phase:repo-a": "waiting-batch", "close-commit:repo-a": "ccc333" } })
-    ]);
+    stand([item(34, { state: "open" }), item(35, { state: "open" }), item(36, { state: "open" }), item(37, { state: "open" }), item(38, { state: "open" })]);
+    stands(34, "awaiting-deploy", { commit: "aaa111", waitingCommits: [{ repository: null, commit: "aaa111" }] });
+    stands(35, "awaiting-deploy", { repository: "repo-b", commit: "bbb222", waitingCommits: [{ repository: "repo-b", commit: "bbb222" }] });
+    // A repository's close still under way keeps the change from waiting to go live, whatever the others left merged.
+    stands(37, "closing", { repository: "repo-a", commit: "ccc333", waitingCommits: [] });
+    stands(38, "awaiting-deploy", { repository: "repo-a", commit: "ccc333", waitingCommits: [{ repository: "repo-a", commit: "ccc333" }] });
 
     const board = await readTodoBoard();
 
@@ -201,10 +246,8 @@ describe("the lists each item stands in", () => {
   });
 
   test("an item whose close merged counts as waiting for its deployment while its job still goes, never as running", async () => {
-    stand([
-      item(34, { state: "leased", labels: { "close-phase": "waiting-batch", "close-commit": "aaa111" } }),
-      item(36, { state: "leased" })
-    ]);
+    stand([item(34, { state: "leased" }), item(36, { state: "leased" })]);
+    stands(34, "awaiting-deploy", { commit: "aaa111", waitingCommits: [{ repository: null, commit: "aaa111" }] });
     held.jobs = [
       { id: 1, itemId: 34, state: "reviewing", heldFor: null },
       { id: 2, itemId: 36, state: "running", heldFor: null }
@@ -214,15 +257,15 @@ describe("the lists each item stands in", () => {
   });
 
   test("an item its job held only until its commit goes live stands in the queue as waiting, never set aside", async () => {
-    const waitingLive = { "close-phase": "waiting-live", "close-commit": "abc123", "hold-after-deploy": "abc123" };
-
-    stand([item(31, { state: "held", labels: waitingLive }), item(32, { state: "held", labels: { "close-phase": "waiting-live" } })]);
+    stand([item(31, { state: "held", labels: { "hold-after-deploy": "abc123" } }), item(32, { state: "held" })]);
+    stands(31, "awaiting-deploy", { commit: "abc123", waitingCommits: [{ repository: null, commit: "abc123" }] });
+    stands(32, "held", { heldBy: "bmo" });
 
     const board = await readTodoBoard();
 
     expect(ids(board.queue)).toEqual([31]);
     expect(ids(board.held)).toEqual([32]);
-    expect(board.queue[0]).toMatchObject({ deployHeld: true, heldKind: null, closing: { phase: "waiting-live", waiting: [{ repository: null, commit: "abc123" }] } });
+    expect(board.queue[0]).toMatchObject({ deployHeld: true, heldKind: null, closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "abc123" }] } });
   });
 
   test("a draft waits on the owner, one the chat agent recommended among them; an approved one stands in the queue", async () => {
@@ -273,7 +316,9 @@ describe("the lists each item stands in", () => {
 
     const board = await readTodoBoard();
 
-    expect(agency.asked.at(-1)?.path).toContain("running=true");
+    // The places are read once the items are in hand, so the jobs are not the last call the board makes; what is
+    // pinned here is that they were asked for with the agency's own filter for a job under way.
+    expect(agency.asked.some((one) => one.path.includes("/jobs") && one.path.includes("running=true"))).toBe(true);
     expect(board.queue.map((row) => [row.id, row.liveState])).toEqual([[1, null], [2, "waiting"], [3, "starting"], [4, "running"], [5, "running"]]);
     // The running tab counts the lines a job works on, never one leased with no job yet or one waiting for its seat.
     expect(board.standing).toMatchObject({ queue: 5, running: 3 });
@@ -445,38 +490,136 @@ describe("what a row carries", () => {
     expect(await readTodoItem(9)).toMatchObject({ worker: null, model: null, ranOn: null, seconds: null, spans: [] });
   });
 
-  test("where its job's close stands, out of the two labels the close writes, and nothing where they say neither", async () => {
-    stand([
-      item(9, { state: "leased", leaseId: 4, labels: { "close-phase": "testing" } }),
-      item(10, { state: "leased", leaseId: 5, labels: { "close-phase": "waiting-live", "close-commit": "0123abcd" } }),
-      item(11, { state: "leased", leaseId: 6, labels: { "close-phase": "waiting-live" } }),
-      item(12, { labels: { "close-phase": "elsewhere", "close-commit": "0123abcd" } }),
-      item(13)
-    ]);
+  test("where its job's close stands, out of the agency's one answer, and nothing where it says none", async () => {
+    stand([item(9, { state: "leased", leaseId: 4 }), item(10, { state: "leased", leaseId: 5 }), item(11, { state: "leased", leaseId: 6 }), item(12, {}), item(13)]);
+    // A close under way, a commit merged and waiting for its batch deployment, a run already carrying one, and an
+    // item the answer puts nowhere near a close: each is worn to the shape the row reads.
+    stands(9, "closing");
+    stands(10, "awaiting-deploy", { commit: "0123abcd", waitingCommits: [{ repository: null, commit: "0123abcd" }] });
+    stands(11, "deploying", { waitingCommits: [{ repository: null, commit: null }] });
+    stands(12, "working", { commit: "0123abcd" });
 
-    expect((await readTodoItem(9))?.closing).toEqual({ phase: "testing", waiting: [] });
-    expect((await readTodoItem(10))?.closing).toEqual({ phase: "waiting-live", waiting: [{ repository: null, commit: "0123abcd" }] });
-    expect((await readTodoItem(11))?.closing).toEqual({ phase: "waiting-live", waiting: [{ repository: null, commit: null }] });
+    expect((await readTodoItem(9))?.closing).toEqual({ phase: "closing", waiting: [] });
+    expect((await readTodoItem(10))?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: null, commit: "0123abcd" }] });
+    expect((await readTodoItem(11))?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: null, commit: null }] });
     expect((await readTodoItem(12))?.closing).toBeNull();
     expect((await readTodoItem(13))?.closing).toBeNull();
   });
 
-  // An item whose work spans repositories carries a pair for each; the pair with no repository only sums them up.
-  test("where its job's close stands, out of the pair of each repository, over the pair that sums them up", async () => {
-    const summed = { "close-phase": "waiting-batch", "close-commit": "aaa111" };
-
-    stand([
-      item(14, { labels: { ...summed, "close-phase:repo-b": "waiting-batch", "close-commit:repo-b": "bbb222", "close-phase:repo-a": "waiting-batch", "close-commit:repo-a": "aaa111" } }),
-      item(15, { state: "leased", leaseId: 7, labels: { "close-phase": "testing", "close-phase:repo-a": "waiting-batch", "close-commit:repo-a": "aaa111", "close-phase:repo-b": "testing" } }),
-      item(16, { labels: { ...summed, "close-phase:repo-a": "elsewhere" } })
-    ]);
+  // A change whose work spans repositories waits on a commit of each, named in the order the change goes live.
+  test("where its job's close stands, over every commit a change spanning repositories still waits on", async () => {
+    stand([item(14, {}), item(15, { state: "leased", leaseId: 7 }), item(16, {})]);
+    stands(14, "awaiting-deploy", {
+      repository: "repo-a",
+      commit: "aaa111",
+      waitingCommits: [{ repository: "repo-a", commit: "aaa111" }, { repository: "repo-b", commit: "bbb222" }]
+    });
+    // One repository's close still under way while the other's commit is merged and waiting.
+    stands(15, "closing", { repository: "repo-b", commit: "ddd444", waitingCommits: [{ repository: "repo-a", commit: "aaa111" }] });
+    stands(16, "reviewing", { commit: "aaa111" });
 
     expect((await readTodoItem(14))?.closing).toEqual({
       phase: "waiting-batch",
       waiting: [{ repository: "repo-a", commit: "aaa111" }, { repository: "repo-b", commit: "bbb222" }]
     });
-    expect((await readTodoItem(15))?.closing).toEqual({ phase: "testing", waiting: [{ repository: "repo-a", commit: "aaa111" }] });
+    expect((await readTodoItem(15))?.closing).toEqual({ phase: "closing", waiting: [{ repository: "repo-a", commit: "aaa111" }] });
     expect((await readTodoItem(16))?.closing).toBeNull();
+  });
+
+  // Where an item stands is the agency's one answer for it (its `docs/api.md`, 「item states」): every code it gives
+  // reaches the row unchanged, an answer that never came says so on every row with the list drawn all the same, and
+  // a board holding more items than one call answers is asked for in pages of that many.
+  const PLACES: [ItemPlaceState, string][] = [
+    ["unread", "open"],
+    ["dropped", "dropped"],
+    ["merged", "merged"],
+    ["reporting", "done"],
+    ["done", "done"],
+    ["stopping", "held"],
+    ["held", "held"],
+    ["awaiting-approval", "draft"],
+    ["closing", "open"],
+    ["awaiting-deploy", "open"],
+    ["deploying", "open"],
+    ["waiting-seat", "leased"],
+    ["waiting-model", "leased"],
+    ["starting", "leased"],
+    ["reviewing", "leased"],
+    ["checking-live", "leased"],
+    ["working", "leased"],
+    ["waiting", "open"]
+  ];
+
+  test("every place the agency answers reaches its row unchanged", async () => {
+    const carrier = PLACES.findIndex(([code]) => code === "working") + 1;
+
+    stand(
+      PLACES.map(([code, state], at) =>
+        item(at + 1, {
+          state,
+          ...(state === "merged" ? { mergedInto: carrier, endedAt: 1_790_000_030_000 } : {}),
+          ...(state === "held" ? { hold: { reason: `held ${code}`, callerName: "bmo", at: 1_790_000_020_000 } } : {})
+        })
+      )
+    );
+    PLACES.forEach(([code], at) => {
+      if (code === "working") stands(at + 1, code, { job: 900, stage: 2, stages: 3, liveStage: 3 });
+      else if (code === "held") stands(at + 1, code, { heldBy: "bmo" });
+      else if (code === "awaiting-deploy") stands(at + 1, code, { repository: "repo-a", commit: "aaa111", waitingCommits: [{ repository: "repo-a", commit: "aaa111" }] });
+      else stands(at + 1, code);
+    });
+
+    const board = await readTodoBoard();
+    const rows = new Map([...board.queue, ...board.pending, ...board.held, ...board.merged, ...board.dropped, ...board.done].map((row) => [row.id, row]));
+
+    expect(rows.size).toBe(PLACES.length);
+
+    // Each place was laid down beside the item standing at its number in the list, so every one of them is read
+    // back on its own row.
+    PLACES.forEach(([code], at) => expect(rows.get(at + 1)?.place?.state).toBe(code));
+
+    const rowOf = (code: string) => rows.get(PLACES.findIndex(([one]) => one === code) + 1);
+
+    expect(rowOf("working")?.place).toMatchObject({ item: 17, job: 900, stage: 2, stages: 3, liveStage: 3, waitingCommits: [] });
+    expect(rowOf("held")?.place?.heldBy).toBe("bmo");
+    expect(rowOf("held")?.deployHeld).toBe(false);
+    expect(rowOf("stopping")?.deployHeld).toBe(false);
+    expect(rowOf("closing")?.closing).toEqual({ phase: "closing", waiting: [] });
+    expect(rowOf("awaiting-deploy")?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: "repo-a", commit: "aaa111" }] });
+    expect(rowOf("deploying")?.closing).toEqual({ phase: "waiting-batch", waiting: [] });
+  });
+
+  test("an agency that answers nothing leaves every row saying it read nothing, and the list is drawn all the same", async () => {
+    stand([item(51, { state: "leased" }), item(52, { state: "open" })]);
+    held.jobs = [{ id: 7, itemId: 51, state: "running", heldFor: null }];
+    held.placesDown = true;
+
+    const board = await readTodoBoard();
+
+    expect(ids(board.queue)).toEqual([51, 52]);
+    expect(board.queue.map((row) => row.place?.state)).toEqual(["unread", "unread"]);
+    expect(board.queue[0]?.closing).toBeNull();
+    // The board is read all the same: its job of the item comes by another road, and its counts follow it.
+    expect(board.standing).toMatchObject({ queue: 2, running: 1, deploy: 0 });
+
+    const opened = await readTodoItem(51);
+
+    expect(opened?.place).toMatchObject({ item: 51, state: "unread", job: null, waitingCommits: [], wait: null });
+  });
+
+  test("a board holding more items than one call answers is asked for in pages of that many", async () => {
+    const beyond = 640;
+
+    stand(Array.from({ length: beyond }, (_, at) => item(at + 1)));
+
+    const board = await readTodoBoard();
+
+    expect(held.asks.map((named) => named.length)).toEqual([500, beyond - 500]);
+    expect(new Set(held.asks.flat()).size).toBe(beyond);
+    expect(board.queue.length).toBe(beyond);
+    // Every item of the board came back answered, and on its own row: the stand-in answers a place for each item a
+    // call named, so an item the console never asked for would carry none.
+    expect(board.queue.filter((row) => row.place?.item === row.id).length).toBe(beyond);
   });
 
   test("the words added to an item are its notes, oldest first", async () => {

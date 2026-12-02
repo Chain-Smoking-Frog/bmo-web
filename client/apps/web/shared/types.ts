@@ -708,13 +708,70 @@ export interface TodoReview {
   at: number;
 }
 
-// One commit an item's close merged and left waiting for its repository's batch deployment, with that repository
-// as its testbed declaration names it, or none where the item carries no pair of labels for one. The commit is
-// none where the close named none.
+// One commit an item's close merged and left waiting for its repository's batch deployment, with that repository as
+// the record of closes names it, or none where the change was closed in one repository that named none. The commit
+// is none where the close named none.
 export interface WaitingCommit {
   repository: string | null;
   commit: string | null;
 }
+
+// Where an item stands on its whole road, as the agency answers it (its `docs/api.md`, 「item states」): the one
+// reading a screen takes an item's place from, so the list, an item's page and a job's page cannot say different
+// things about it. The answer is no sentence of anybody's language: `state` is a code and the rest are the facts of
+// that code, each null or empty where the state names none, so a screen reads the same keys of every row.
+export interface ItemPlace {
+  item: number;
+  // The place the item is at, one of the codes below. `unread` is the agency's own code for having read nothing that
+  // decides an item's place, which is what an item is answered where the console reaches no agency or the agency
+  // answers no row for it.
+  state: ItemPlaceState;
+  // The job of the item under way, where one stands and the place is the job's, the close's or a report going out.
+  job: number | null;
+  // The stage of the plan that job runs, counted from 1; none while its final report is taken or it runs no plan.
+  stage: number | null;
+  // How many stages that plan holds; none where the job runs no plan of stages.
+  stages: number | null;
+  // The stage of the plan that first works on the live system; none where the plan marks none.
+  liveStage: number | null;
+  // What a review under way waits on: `close` or `live`; none at any other moment of the review.
+  reviewWaits: "close" | "live" | null;
+  // The repository whose deployment the row waits for, and the commit it stands on.
+  repository: string | null;
+  commit: string | null;
+  // Every commit of the change not live yet, in the order the change goes live.
+  waitingCommits: WaitingCommit[];
+  // What the item waits on and why, as whoever ordered it wrote it: the thing a `wait` named and the reason left
+  // under `waiting-why`. Both are the orderer's own words, and an item waiting on nothing answers neither.
+  wait: { named: string | null; reason: string | null } | null;
+  // Whose hold is what says the item's place, where a hold says one.
+  heldBy: string | null;
+  // The moment that place was reached, in epoch milliseconds, where the reading holds one.
+  at: number | null;
+}
+
+// The places the agency answers, each in its own code (its `docs/api.md`, 「item states」). The words a person reads
+// are the console's, one for every code of this list, in each language of its pack (docs/web.md, the TODO panel's
+// section).
+export type ItemPlaceState =
+  | "unread"
+  | "dropped"
+  | "merged"
+  | "reporting"
+  | "done"
+  | "stopping"
+  | "held"
+  | "awaiting-approval"
+  | "closing"
+  | "awaiting-deploy"
+  | "deploying"
+  | "waiting-seat"
+  | "waiting-model"
+  | "starting"
+  | "reviewing"
+  | "checking-live"
+  | "working"
+  | "waiting";
 
 // One piece of work the owner is owed, as the archive's todos table holds it. The instruction
 // is the owner's words and the chat agent's reply verbatim, which is why an item is worth keeping at all.
@@ -794,10 +851,17 @@ export interface TodoItem {
   waiting: { what: string; target: WaitTarget; until: number } | null;
   // Whether a backlog deployment holding the queue is waiting for this item's job to end.
   deployWaits: boolean;
-  // Where the job's close stands, as bmo-job's close writes it on the item (its docs/cli.md, 「`bmo-job job
-  // close`」): a repository's check under way, else its commits handed over and waiting to go live; with every
-  // commit the item still waits on, its work live only once each of them is. Null where the labels say neither.
-  closing: { phase: "testing" | "waiting-batch" | "waiting-live"; waiting: WaitingCommit[] } | null;
+  // Where the job's close stands, worn from the agency's answer of the item's place: `closing` while a repository's
+  // close is open or stands in its checks, `waiting-batch` once its commits are merged and wait to go live, with
+  // every commit the item still waits on, its work live only once each of them is. Null where the answer says
+  // nothing of the change.
+  closing: { phase: "closing" | "waiting-batch"; waiting: WaitingCommit[] } | null;
+  // Where the item stands on its whole road, as the agency answers it (its `docs/api.md`, 「item states」): the one
+  // reading every screen's word for an item is made from this, and nothing of it is worked out here again. Every row
+  // the console's server reads carries one, the agency's `unread` where it answered nothing, and the list is drawn
+  // all the same. A row written down by hand rather than read carries none until it is read again, which is the same
+  // having read nothing.
+  place?: ItemPlace;
   // Held by its job only until its close's commit goes live, its last check needing that commit (docs/web.md, the
   // TODO panel's section): it stands in the queue as waiting with the words of its way live, never as held.
   deployHeld: boolean;

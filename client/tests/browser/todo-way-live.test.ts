@@ -78,8 +78,8 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
 
 // The four rows: one whose job runs its close, which keeps its running word, one whose commit waits to go live, one
 // whose work waits on a commit in each of two repositories, and one that says neither.
-const TESTING = item(1, { running: true, status: "running", liveState: "running", closing: { phase: "testing", waiting: [] } });
-const WAITING = item(2, { running: true, status: "leased", closing: { phase: "waiting-live", waiting: [{ repository: null, commit: "0123abcd0123" }] } });
+const TESTING = item(1, { running: true, status: "running", liveState: "running", closing: { phase: "closing", waiting: [] } });
+const WAITING = item(2, { running: true, status: "leased", closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "0123abcd0123" }] } });
 const PLAIN = item(3);
 const SPANNING = item(4, {
   closing: { phase: "waiting-batch", waiting: [{ repository: "repo-a", commit: "aaaa1111bbbb2222" }, { repository: "repo-b", commit: "cccc3333dddd4444" }] }

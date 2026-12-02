@@ -73,7 +73,7 @@ import {
 } from "../../../apps/web/app/domain/todos";
 import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
 
-import type { RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
+import type { ItemPlace, ItemPlaceState, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
 import type { TodoConditions, TodoFilter } from "../../../apps/web/app/domain/todos";
 
 // The owner's own room and a worker, by neutral names.
@@ -83,6 +83,26 @@ const WORKER = "worker-b";
 // The app configuration bmo-ui reads its zone and locales from, as the console sets it, which a test of the
 // module alone does not bring with it.
 Object.assign(globalThis, { useAppConfig: () => ({ bmoUi: { zone: "Asia/Seoul", locale: "ko-KR", dateLocale: "ko" } }) });
+
+// Where the agency says an item stands (its `docs/api.md`, 「item states」). A row's word is read of the fields the
+// console wears from that answer, so a test lays down what it is about.
+function place(id: number, state: ItemPlaceState = "waiting"): ItemPlace {
+  return {
+    item: id,
+    state,
+    job: null,
+    stage: null,
+    stages: null,
+    liveStage: null,
+    reviewWaits: null,
+    repository: null,
+    commit: null,
+    waitingCommits: [],
+    wait: null,
+    heldBy: null,
+    at: null
+  };
+}
 
 function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
   return {
@@ -125,7 +145,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     stopped: null,
     holding: null,
     waiting: null,
-    deployWaits: false, closing: null, deployHeld: false,
+    deployWaits: false, closing: null, place: place(id), deployHeld: false,
     holdPending: false,
     orderActive: false,
     seconds: null,
@@ -350,7 +370,7 @@ describe("an item whose close merged its commit", () => {
     expect(todoState(merged(33, { liveState: "running" }))).toBe("deploy");
     expect(todoState(merged(33, { liveState: "running", deploying: true }))).toBe("deploying");
     expect(jobGoingOn(todoState(merged(33, { liveState: "running" })))).toBe(false);
-    expect(todoState(item(34, { closing: { phase: "testing", waiting: [] } }))).toBe("waiting");
+    expect(todoState(item(34, { closing: { phase: "closing", waiting: [] } }))).toBe("waiting");
     expect(stateColour(merged(31))).toBe("info");
     expect(stateColour(merged(32, { deploying: true }))).toBe("secondary");
     expect(stateColour(item(35))).toBe("neutral");
@@ -386,7 +406,7 @@ describe("where an item stands", () => {
     // One that opened by itself under an unattended label carries no approval and is past approval all the same.
     expect(todoState(item(10, { approved: false, awaitingApproval: false }))).toBe("waiting");
     // Held by its job only until its commit goes live: its work is merged and waits for the deployment.
-    expect(todoState(item(12, { status: "held", deployHeld: true, closing: { phase: "waiting-live", waiting: [{ repository: null, commit: "abc" }] } }))).toBe("deploy");
+    expect(todoState(item(12, { status: "held", deployHeld: true, closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "abc" }] } }))).toBe("deploy");
     expect(todoState(item(13, { status: "held" }))).toBe("held");
     expect(todoState(item(11, { approved: false, awaitingApproval: false, running: true }))).toBe("running");
     expect(todoState(item(1))).toBe("waiting");
@@ -790,8 +810,8 @@ describe("what a row's menu offers", () => {
   });
 
   test("a row whose job ended with its commit on its way live still opens that job's log", () => {
-    expect(rowVerbs(item(2, { closing: { phase: "waiting-live", waiting: [{ repository: null, commit: "abc" }] } }), queue).at(0)).toBe("log");
-    expect(rowVerbs(item(2, { closing: { phase: "testing", waiting: [] } }), queue).at(0)).toBe("log");
+    expect(rowVerbs(item(2, { closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "abc" }] } }), queue).at(0)).toBe("log");
+    expect(rowVerbs(item(2, { closing: { phase: "closing", waiting: [] } }), queue).at(0)).toBe("log");
     expect(rowVerbs(item(2), queue)).not.toContain("log");
   });
 

@@ -7616,17 +7616,18 @@ Four bounds keep it from growing forever.
     the title bar reads (「Deployment in the title bar」), since the board carries no deployment. The strip counts
     them apart from the queue's own, and the 대기 chip counts neither. **배포 실패** is the chip's word, in the
     error colour, on a row still waiting on its commit whose deployment failed. The chip says each with the rocket
-    mark. Where an item's close stands is read from the labels bmo-job's close writes on it (bmo-job's
-    `docs/cli.md`, 「`bmo-job job close`」): a pair for each repository its work spans, `close-phase:<repository>` and
-    `close-commit:<repository>`, the repository being the name its testbed declaration gives. The close checks
-    while any repository's phase reads `testing`, and its commits wait to go live while any reads `waiting-batch`,
-    each such repository with the commit its own pair names. An item carrying no such pair is read from the pair
-    with no repository, `close-phase` and `close-commit`, as one waiting commit of no named repository; on an item
-    that carries both, the pair with no repository only sums the others up and is not read. A job's own close
+    mark. Where an item stands, its close among the rest of it, is read from the one answer the agency gives for an
+    item's place (its `docs/api.md`, 「item states」, reached as `GET /item-states`), which the agency reads from the
+    record of closes bmo-job keeps on the item (bmo-job's `docs/api.md`, 「Where its closes stand」): one entry per
+    repository the change spans, each with the commit it stands on, standing in the order the change goes live. The
+    answer names the repository whose deployment the row waits for, that entry's commit, and every commit of the
+    change not live yet. The panel works no item's place out again of its labels, its job's state or its plan, so the
+    list, the item's page and the job's page cannot say different things about one item. Where the answer reaches no
+    agency, or the agency answers no row, the item is answered `unread` and the list is drawn all the same. A job's own close
     checking its change before the merge changes no chip: the row stays 진행 중, and its
     testbed line says the check it runs, as every command of the job's in the testbed's queue is said there
     (the running line's testbed words below). 배포 대기 stands once the close
-    merged its commit, its phase reading `waiting-batch` — or `waiting-live` on an item an older close left —
+    merged its commit, which the answer reads `awaiting-deploy`,
     whether or not its job still runs: the close ends at the merge and the commit waits for its repository's batch
     deployment (bmo-job's `docs/deploy.md`, 「A job closes」), not live yet, and the item stays in the queue until it
     is. The item's work is live only once every commit it waits on is live, so it stays on its way live while any
@@ -7634,10 +7635,10 @@ Four bounds keep it from growing forever.
     on in a chip of its own, in name order of the repository, the repository and the commit's first twelve letters,
     as the deployment's popover names a commit, after the chip's words, 「배포 대기 · bmo-job · 46da4c906ce5」, and each chip says where its own commit stands on its
     way live, as the rest of this paragraph says of one. An item its job held until that
-    commit goes live — held with the label `hold-after-deploy` while its close's commits wait, its
-    last check needing the commit live (bmo-job's `docs/cli.md`, 「`bmo-job todo`」) — is not set aside: it stands
-    in the queue as waiting, never as held, and carries the same words, until its hold is let go once the commit is
-    live and a job of it runs again. While any deployment under way carries a commit the item waits on — several
+    commit goes live, its last check needing the commit live (bmo-job's `docs/cli.md`, 「`bmo-job todo`」), is not set
+    aside: the agency answers where its change stands rather than the hold, so the row stands in the queue as
+    waiting, never as held, and carries the same words, until its hold is let go once the commit is live and a job of
+    it runs again. While any deployment under way carries a commit the item waits on — several
     units deploy at once, so every run under way is read, not only the one the title bar stands (「Deployment in the
     title bar」); a run carries the commit where it brings it live, and the one commit of an item read from the pair
     with no repository also where one of the commits it brings names the item by its number — that commit's chip

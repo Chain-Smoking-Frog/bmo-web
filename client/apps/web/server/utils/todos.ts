@@ -3,14 +3,14 @@ import { filterRecords } from "bmo-ui/shared/search";
 import { FROM_TODO_LABEL, noteStrands, sourcesOf } from "#shared/raised-from";
 import { wording } from "#shared/wording";
 import { NO_CONDITIONS, NO_ROOM, todoSearchFields, unfinishedState } from "../../app/domain/todos";
-import { agency, agencyCall, isJobUnderWay } from "./agency";
+import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { job, jobCall, ownersWaitingQuestions } from "./job";
 import { namedLabel } from "./todo-assignment";
 import { readQueueStanding } from "./queue-standing";
 import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
 import type { components, Note, Item, Report, Queue } from "bmo-job-client";
-import type { DeployHold, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding } from "#shared/types";
+import type { DeployHold, ItemPlace, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding } from "#shared/types";
 import type { TodoConditions } from "../../app/domain/todos";
 
 type Hold = components["schemas"]["Hold"];
@@ -253,68 +253,79 @@ export function approvedItem(item: Pick<Item, "approvals">): boolean {
   return item.approvals.some((approval) => approval.kind === "approval");
 }
 
-type ClosePhase = NonNullable<TodoItem["closing"]>["phase"];
+// Where an item stands, as the agency answers it (its `docs/api.md`, 「item states」): the one reading the panel
+// takes an item's place from, so the list, the item's page and the job's page cannot say different things about it.
+// The most items one call answers, which is as many as a page of the panel holds.
+const PLACES_AT_ONCE = 500;
 
-// The labels bmo-job's close writes (its docs/cli.md, 「`bmo-job job close`」): a pair for each repository, the
-// repository after the colon, beside a pair with no repository that sums them up.
-const CLOSE_PHASE = "close-phase";
-const CLOSE_COMMIT = "close-commit";
+// The items read, by their number.
+export type Places = ReadonlyMap<number, ItemPlace>;
 
-// Whether a close's phase says its commit waits to go live: merged and waiting for its repository's batch deployment,
-// or handed over by an older close.
-function waitsToGoLive(phase: string | undefined): boolean {
-  return phase === "waiting-batch" || phase === "waiting-live";
-}
+// The agency's answer for items named.
+type PlacesAnswer = { readAt?: number; items?: ItemPlace[] };
 
-function closePhase(value: string | undefined): ClosePhase | null {
-  return value === "testing" || value === "waiting-batch" || value === "waiting-live" ? value : null;
-}
+/** Where each of `ids` stands, read from the agency in pages of the most one call answers. A page that reaches no
+ * agency, or answers no item of it, is kept as nothing was read of it: `placeOfItem` then wears the agency's own code
+ * for having read nothing, and the list is drawn all the same (docs/web.md, the TODO panel's section). */
+export async function readPlaces(ids: readonly number[]): Promise<Places> {
+  const asked = [...new Set(ids)];
+  const found = new Map<number, ItemPlace>();
 
-function closeCommit(value: string | undefined): string | null {
-  return (value ?? "").trim() || null;
-}
+  for (let first = 0; first < asked.length; first += PLACES_AT_ONCE) {
+    const page = asked.slice(first, first + PLACES_AT_ONCE);
 
-// The repositories the item's labels carry a pair of, in name order.
-function pairRepositories(labels: Record<string, string>): string[] {
-  return Object.keys(labels)
-    .filter((key) => key.startsWith(`${CLOSE_PHASE}:`) && key.length > CLOSE_PHASE.length + 1)
-    .map((key) => key.slice(CLOSE_PHASE.length + 1))
-    .sort();
-}
+    try {
+      const answer = await agencyRoute<PlacesAnswer>("GET", `/item-states?itemIds=${page.join(",")}`);
 
-// Where the item's close stands (docs/web.md, the TODO panel's section): read from the pair of each repository where
-// the item carries one, checking while any of them checks and else waiting on every commit they leave waiting, and
-// otherwise from the pair with no repository, its one commit of no named repository. None where the labels say
-// neither; a repository's pair whose phase says neither is passed over.
-function closingOf(labels: Record<string, string>): TodoItem["closing"] {
-  const repositories = pairRepositories(labels);
-
-  if (repositories.length === 0) {
-    const phase = closePhase(labels[CLOSE_PHASE]);
-
-    if (phase === null) return null;
-
-    return { phase, waiting: waitsToGoLive(phase) ? [{ repository: null, commit: closeCommit(labels[CLOSE_COMMIT]) }] : [] };
+      for (const row of answer.items ?? []) found.set(row.item, row);
+    } catch {
+      // Read below on: an item nothing answered for says so on its own row.
+    }
   }
 
-  const phaseOf = (repository: string) => labels[`${CLOSE_PHASE}:${repository}`];
-  const waiting = repositories
-    .filter((repository) => waitsToGoLive(phaseOf(repository)))
-    .map((repository) => ({ repository, commit: closeCommit(labels[`${CLOSE_COMMIT}:${repository}`]) }));
-
-  if (repositories.some((repository) => phaseOf(repository) === "testing")) return { phase: "testing", waiting };
-
-  return waiting.length === 0 ? null : { phase: "waiting-batch", waiting };
+  return found;
 }
 
-// Whether the item's close merged its commits and waits for them all to go live, no repository's check under way.
-function waitsForDeploy(item: Item): boolean {
-  return waitsToGoLive(closingOf(item.labels)?.phase);
+// Where one item stands, as the agency answered it, or its `unread` row where it answered none.
+function placeOfItem(places: Places, item: number): ItemPlace {
+  return places.get(item) ?? {
+    item,
+    state: "unread",
+    job: null,
+    stage: null,
+    stages: null,
+    liveStage: null,
+    reviewWaits: null,
+    repository: null,
+    commit: null,
+    waitingCommits: [],
+    wait: null,
+    heldBy: null,
+    at: null
+  };
 }
 
-// Held by its job only until its close's commits go live: the hold names that deploy, and the commits wait for it.
-function heldForDeploy(item: Item): boolean {
-  return item.state === "held" && (item.labels["hold-after-deploy"] ?? "").trim() !== "" && waitsForDeploy(item);
+// Whether the answer says the change is merged and waits to go live: every commit of it on its repository's main,
+// whether or not a run already carries one.
+function waitsForDeploy(place: ItemPlace): boolean {
+  return place.state === "awaiting-deploy" || place.state === "deploying";
+}
+
+// Where the item's close stands (docs/web.md, the TODO panel's section), worn from the agency's answer to the shape
+// this field has had: the close's own work while a repository's close is open or stands in its checks, the merged
+// commits once they wait to go live, with every commit of the change not live yet in the order the change goes live.
+// None where the answer says nothing of the change.
+function closingOf(place: ItemPlace): TodoItem["closing"] {
+  if (place.state === "closing") return { phase: "closing", waiting: place.waitingCommits };
+  if (waitsForDeploy(place)) return { phase: "waiting-batch", waiting: place.waitingCommits };
+
+  return null;
+}
+
+// Held by its job only until its close's commits go live. The agency reads that hold as saying no place of its own
+// and answers where the change stands, so a held item answered anything but a hold's place is held for its deploy.
+function heldForDeploy(item: Item, place: ItemPlace): boolean {
+  return item.state === "held" && place.state !== "unread" && place.state !== "held" && place.state !== "stopping";
 }
 
 // The items a merged one is read against, by number: the item carrying it and the ones merged into it.
@@ -359,13 +370,13 @@ export const isFinished = (item: Item, items: Items): boolean =>
 
 type List = "queue" | "pending" | "held" | "merged" | "dropped" | "done";
 
-function listOf(item: Item, items: Items): List {
+function listOf(item: Item, items: Items, places: Places): List {
   // Dropped work is finished but was never done, so it stands apart from what was (docs/web.md, the TODO panel's
   // section).
   if (item.state === "dropped") return "dropped";
   if (isFinished(item, items)) return "done";
   if (isMerged(item)) return "merged";
-  if (item.state === "held" && !heldForDeploy(item)) return "held";
+  if (item.state === "held" && !heldForDeploy(item, placeOfItem(places, item.id))) return "held";
   // A draft waits on the owner wherever it was filed; every other state is past approval, an item opened by itself
   // under an unattended label among them (bmo-job's `docs/api.md`, 「Unattended labels」).
   if (item.state === "draft") return "pending";
@@ -374,9 +385,10 @@ function listOf(item: Item, items: Items): List {
 }
 
 // One item as the row the panel shows, with its reports where they were read, the last note where a screen opens
-// it, and the state the job of it stands in where one is under way.
+// it, and where the agency says the item stands beside it.
 function itemOf(
   item: Item,
+  place: ItemPlace,
   reports: readonly Report[] = [],
   note: string | null = null,
   live: LiveJobOf | null = null,
@@ -421,8 +433,11 @@ function itemOf(
     holding: null,
     waiting: null,
     deployWaits: false,
-    closing: closingOf(item.labels),
-    deployHeld: heldForDeploy(item),
+    // Where the item stands, as the agency answered it, and the same place worn to the two fields the screens read
+    // today (docs/web.md, the TODO panel's section).
+    place,
+    closing: closingOf(place),
+    deployHeld: heldForDeploy(item, place),
     // A held item with a stop note stands in front of a job that is still winding down until that job ends.
     holdPending: stopped && liveState !== null,
     orderActive: false,
@@ -440,7 +455,7 @@ function itemOf(
     heldReason: item.state === "held" ? held.heldReason : null,
     // Held by the owner's stop, or a plain hold: bmo-job keeps no wind-down of its own, so none reads as one (docs/web.md,
     // the TODO panel's section).
-    heldKind: item.state === "held" && !heldForDeploy(item) && stopped ? "stop" : null,
+    heldKind: item.state === "held" && !heldForDeploy(item, place) && stopped ? "stop" : null,
     noticesOff: item.noticesOff === null ? null : { reason: item.noticesOff.reason, at: Math.floor(item.noticesOff.at / 1000) },
     mergedInto: item.mergedInto,
     // bmo-job ends an item as it merges it, so the moment it ended is the moment of its merge.
@@ -508,18 +523,20 @@ export async function liveJobOfItem(id: number): Promise<LiveJobOf | null> {
 /** One item by its number, or null where there is no such item. */
 export async function readTodoItem(id: number): Promise<TodoItem | null> {
   try {
-    const [item, notes, reports, live, raised] = await Promise.all([
+    const [item, notes, reports, live, raised, places] = await Promise.all([
       jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: id } } })),
       notesOf(id),
       reportsOfItem(id),
       liveJobOfItem(id),
-      readRaisedLines()
+      readRaisedLines(),
+      readPlaces([id])
     ]);
 
     keptReports.set(id, { changedAt: item.changedAt, readAt: Date.now(), reports });
 
     return itemOf(
       item,
+      placeOfItem(places, id),
       reports,
       notes.map((note) => note.text).at(-1) ?? null,
       live,
@@ -568,14 +585,15 @@ async function mergesAround(item: Item): Promise<Items> {
 export async function readTodoItems(ids: readonly number[]): Promise<TodoItem[]> {
   if (ids.length === 0) return [];
 
-  const [page, live] = await Promise.all([
+  const [page, live, places] = await Promise.all([
     jobCall(job().GET("/items", { params: { query: { ids: [...new Set(ids)].sort((one, other) => one - other).join(","), limit: 500 } } })),
-    liveStates()
+    liveStates(),
+    readPlaces(ids)
   ]);
 
   const all = await mergesAmong(page.items);
 
-  return page.items.map((item) => itemOf(item, [], null, live.get(item.id) ?? null, false, all));
+  return page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, live.get(item.id) ?? null, false, all));
 }
 
 async function notesOf(todoId: number): Promise<Note[]> {
@@ -767,8 +785,8 @@ async function awaitingItems(conditions: TodoConditions): Promise<Set<number>> {
 
 // The list a line stands in as its row reads it: an item held by a stop whose run is still ending stands in the queue
 // under its own word until the run has ended, and joins the holds after (docs/web.md, the TODO panel's section).
-function rowList(item: Item, row: TodoItem | undefined, items: Items): List {
-  const list = listOf(item, items);
+function rowList(item: Item, row: TodoItem | undefined, items: Items, places: Places): List {
+  const list = listOf(item, items, places);
 
   return list === "held" && row?.holdPending === true ? "queue" : list;
 }
@@ -779,15 +797,17 @@ function standingOf(
   items: readonly Item[],
   live: ReadonlyMap<number, LiveJobOf>,
   rows: ReadonlyMap<number, TodoItem>,
-  all: Items
+  all: Items,
+  places: Places
 ): TodoStanding {
   const going = (item: Item) => live.get(item.id)?.state === "starting" || live.get(item.id)?.state === "running";
-  const inList = (item: Item, list: List) => rowList(item, rows.get(item.id), all) === list;
+  const inList = (item: Item, list: List) => rowList(item, rows.get(item.id), all, places) === list;
+  const waits = (item: Item) => waitsForDeploy(placeOfItem(places, item.id));
 
   return {
     queue: items.filter((item) => inList(item, "queue")).length,
-    running: items.filter((item) => inList(item, "queue") && going(item) && !waitsForDeploy(item)).length,
-    deploy: items.filter((item) => inList(item, "queue") && waitsForDeploy(item)).length,
+    running: items.filter((item) => inList(item, "queue") && going(item) && !waits(item)).length,
+    deploy: items.filter((item) => inList(item, "queue") && waits(item)).length,
     deploying: 0,
     pending: items.filter((item) => inList(item, "pending")).length,
     held: items.filter((item) => inList(item, "held")).length,
@@ -802,17 +822,21 @@ async function boardRows(
   reported: readonly Item[],
   live: ReadonlyMap<number, LiveJobOf>,
   all: Items,
-  raised: RaisedLines
+  raised: RaisedLines,
+  places: Places
 ): Promise<Map<number, TodoItem>> {
   const reports = await boardReports(reported);
   const stopped = new Map(
     await Promise.all(
-      items.filter((item) => listOf(item, all) === "held").map(async (item) => [item.id, (await notesOf(item.id)).at(-1)?.labels.kind === "stop"] as const)
+      items.filter((item) => listOf(item, all, places) === "held").map(async (item) => [item.id, (await notesOf(item.id)).at(-1)?.labels.kind === "stop"] as const)
     )
   );
 
   return new Map(
-    items.map((item) => [item.id, itemOf(item, reports.get(item.id) ?? [], null, live.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised)])
+    items.map((item) => [
+      item.id,
+      itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, live.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised)
+    ])
   );
 }
 
@@ -823,19 +847,20 @@ async function boardRows(
 export async function readBoardRows(ids: readonly number[], account: number | null = null): Promise<TodoBoardRow[]> {
   if (ids.length === 0) return [];
 
-  const [read, live] = await Promise.all([
+  const [read, live, places] = await Promise.all([
     jobCall(job().GET("/items", { params: { query: { ids: [...new Set(ids)].sort((one, other) => one - other).join(","), limit: 500 } } })),
-    liveStates()
+    liveStates(),
+    readPlaces(ids)
   ]);
   const page = account === null ? read : { ...read, items: read.items.filter((item) => itemOfAccount(item.labels, account)) };
   const [all, raised] = await Promise.all([mergesAmong(page.items), readRaisedLines()]);
-  const reported = page.items.filter((item) => listOf(item, all) === "done" || listOf(item, all) === "held");
-  const rows = await boardRows(page.items, reported, live, all, raised);
+  const reported = page.items.filter((item) => listOf(item, all, places) === "done" || listOf(item, all, places) === "held");
+  const rows = await boardRows(page.items, reported, live, all, raised, places);
 
   return page.items.flatMap((item) => {
     const row = rows.get(item.id);
 
-    return row === undefined ? [] : [{ list: rowList(item, row, all), item: row }];
+    return row === undefined ? [] : [{ list: rowList(item, row, all, places), item: row }];
   });
 }
 
@@ -862,24 +887,28 @@ export async function readTodoBoard(
   ]);
   const items = account === null ? read : read.filter((item) => itemOfAccount(item.labels, account));
   const all = byNumber(items);
+  // Where each of them stands is the agency's one answer, read for the items this board is about to show; a read of
+  // the board holds more items than one call answers, so it is asked in pages (docs/boundary.md, 「Gaps the console
+  // meets」).
+  const places = await readPlaces(items.map((item) => item.id));
   // Every item is in hand, so the lines raised from notes are found among them.
   const raised = raisedLinesAmong(items);
   // No item's line carries its unfinished note, so the condition on one reads the reports of every finished item,
   // kept as the page's are (docs/boundary.md, 「Gaps the console meets」).
   const reports = conditions.unfinished === null ? new Map<number, Report[]>() : await boardReports(items.filter((item) => isFinished(item, all)));
   const matching = items.filter((item) => meets(item, conditions, { awaiting, all, reports, raised }));
-  const finished = matching.filter((item) => listOf(item, all) === "done").sort((one, other) => other.id - one.id);
+  const finished = matching.filter((item) => listOf(item, all, places) === "done").sort((one, other) => other.id - one.id);
   const finishedFound = query === null
     ? finished
     : filterRecords(finished, (item) => [{ label: "", text: `#${item.id} ${item.title} ${item.state}`, shown: true }], query);
   const page = finishedFound.slice(0, limit);
-  const dropped = matching.filter((item) => listOf(item, all) === "dropped").sort((one, other) => other.id - one.id);
+  const dropped = matching.filter((item) => listOf(item, all, places) === "dropped").sort((one, other) => other.id - one.id);
   const droppedFound = query === null
     ? dropped
     : filterRecords(dropped, (item) => [{ label: "", text: `#${item.id} ${item.title} ${item.state}`, shown: true }], query);
   const droppedPage = droppedFound.slice(0, limit);
-  const held = matching.filter((item) => listOf(item, all) === "held");
-  const [rows, reasons] = await Promise.all([boardRows(matching, [...page, ...droppedPage, ...held], live, all, raised), dropReasons(droppedPage)]);
+  const held = matching.filter((item) => listOf(item, all, places) === "held");
+  const [rows, reasons] = await Promise.all([boardRows(matching, [...page, ...droppedPage, ...held], live, all, raised, places), dropReasons(droppedPage)]);
   for (const [id, reason] of reasons) {
     const row = rows.get(id);
 
@@ -887,7 +916,7 @@ export async function readTodoBoard(
   }
   const found = (row: TodoItem) => query === null || filterRecords([row], (one) => todoSearchFields(wording, one, [], undefined, queueStanding?.items[one.id] ?? null), query).length > 0;
   const listed = (name: List, from: readonly Item[]) =>
-    from.filter((item) => rowList(item, rows.get(item.id), all) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
+    from.filter((item) => rowList(item, rows.get(item.id), all, places) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
   const choices: TodoChoices = {
     workers: [...new Set(items.map((item) => item.assigneeName ?? WORKER_AGENT))],
     chats: [],
@@ -905,7 +934,7 @@ export async function readTodoBoard(
     dropped: droppedPage.flatMap((item) => rows.get(item.id) ?? []),
     droppedTotal: droppedFound.length,
     choices,
-    standing: standingOf(matching, live, rows, all),
+    standing: standingOf(matching, live, rows, all, places),
     paused: queues.length > 0 && queues.every((queue) => queue.state === "paused"),
     deployHold: deployHeld === null ? null : holdOf(deployHeld.hold)
   };
