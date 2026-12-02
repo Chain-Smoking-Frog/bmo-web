@@ -1,16 +1,26 @@
 import { describe, expect, test } from "bun:test";
 
+import enPack from "../../apps/web/i18n/locales/en.yaml";
+import jaPack from "../../apps/web/i18n/locales/ja.yaml";
+import korean from "../../apps/web/i18n/locales/ko.yaml";
+import chinese from "../../apps/web/i18n/locales/zh-CN.yaml";
 import { carryFiles, carryReason, undeliveredTitle } from "../../apps/web/shared/not-carried";
 import { wording } from "../../apps/web/shared/wording";
 
+import held from "./not-carried-words.yaml";
+
 import type { NotCarried, UnsentFile } from "../../apps/web/shared/types";
+
+// Each language pack's error group, and the record the reviewed sentences are held beside the pack in.
+type Pack = { room: { error: Record<string, string> } };
+const PACKS: Record<string, Pack> = { ko: korean as Pack, en: enPack as Pack, ja: jaPack as Pack, "zh-CN": chinese as Pack };
 
 // Why a chat service did not take a message or an act on one, in the pack's words (docs/web.md, the room screen's section on
 // a message being sent).
 describe("why a chat service did not take it", () => {
-  test("is read off the way it did not go, then off the refusal's code, and any other refusal is one sentence", () => {
-    const why = (reason: string, code: string | null = null) => carryReason(wording, { provider: "telegram", reason, code });
+  const why = (reason: string, code: string | null = null) => carryReason(wording, { provider: "telegram", reason, code });
 
+  test("is read off the way it did not go, then off the refusal's code, and any other refusal is one sentence", () => {
     expect(why("no-voice")).toBe(wording("room.error.carry_no_account"));
     expect(why("refused", "unchangeable")).toBe(wording("room.error.carry_unchangeable"));
     expect(why("refused", "platform")).toBe(wording("room.error.carry_refused"));
@@ -27,6 +37,19 @@ describe("why a chat service did not take it", () => {
 
     expect(undeliveredTitle(wording, one)).toBe(wording("room.status.undelivered_partly", { name: wording("room.label.road_teams") }));
     expect(carryReason(wording, one)).toBe(wording("room.error.carry_partly"));
+  });
+
+  test("says the two lines the review named, in every language, as the record beside the pack holds them", async () => {
+    // A send refused because the compose box holds the person's own draft answers under `account-unavailable`,
+    // and the account may well be perfectly connected: the sentence says only that it cannot send right now.
+    expect(why("refused", "account-unavailable")).toBe(wording("room.error.carry_account_off"));
+
+    const words = held as { carry_account_off: Record<string, string>; carry_partly: Record<string, string> };
+
+    for (const [language, pack] of Object.entries(PACKS)) {
+      expect(pack.room.error.carry_account_off).toBe(words.carry_account_off[language]);
+      expect(pack.room.error.carry_partly).toBe(words.carry_partly[language]);
+    }
   });
 });
 

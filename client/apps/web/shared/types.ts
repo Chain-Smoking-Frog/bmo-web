@@ -427,13 +427,12 @@ export interface NotCarried {
   files?: UnsentFile[];
 }
 
-// One file of a message a chat service did not take: the name its writer gave it, its size in bytes where it is
-// known, and the largest size it stands past where the receiver knows that bound. A service's own bound, which it
-// keeps to itself, is not named here; the code says a size was the reason.
+// One file of a message a chat service did not take: the name its writer gave it and its size in bytes where it
+// is known. No bound of the service's stands here, since no service tells the console's server what it holds a
+// file to; the code says a size was the reason.
 export interface UnsentFile {
   name: string;
   bytes?: number;
-  largestBytes?: number;
 }
 
 // One reaction on a message: its emoji, who put it there, an agent's name or a person's number, and the name the

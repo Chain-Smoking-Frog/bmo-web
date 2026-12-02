@@ -578,7 +578,7 @@ room:
     reaction_empty: 请选择要回应的表情。
     reaction_failed: 无法添加回应。
     act_not_carried: "未能同步到 {names}。"
-    carry_account_off: 你的即时通讯账号未连接。
+    carry_account_off: "你的即时通讯账号暂时无法发送。"
     carry_files: "未发送的文件：{names}"
     carry_files_more: "等 {n} 个"
     carry_gone: 即时通讯工具中没有这条消息。

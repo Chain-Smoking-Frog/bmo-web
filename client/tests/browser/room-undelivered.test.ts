@@ -28,6 +28,7 @@ const LINE: ArchivedMessage[] = [
   said("9000", "went"),
   said("9001", "did not go", { undelivered: [{ provider: "telegram", reason: "refused", code: "read-only" }] }),
   said("9002", "no road", { undelivered: [{ provider: "", reason: "no-road", code: null }] }),
+  said("9004", "account off", { undelivered: [{ provider: "teams", reason: "refused", code: "account-unavailable" }] }),
   said("9003", "words went, files did not", {
     // The service took the message and left four files out; the record names them and measures what it was told.
     undelivered: [
@@ -103,7 +104,9 @@ describe.skipIf(!origin || !touchReady())("a message a chat service did not take
 
         for (const [id, title, why] of [
           ["9001", wording("room.status.undelivered", { name: wording("room.label.road_telegram") }), wording("room.error.carry_read_only")],
-          ["9002", wording("room.status.undelivered_any"), wording("room.error.carry_no_road")]
+          ["9002", wording("room.status.undelivered_any"), wording("room.error.carry_no_road")],
+          // A service that took the message up but cannot speak in the account now says the account, never a disconnection.
+          ["9004", wording("room.status.undelivered", { name: wording("room.label.road_teams") }), wording("room.error.carry_account_off")]
         ] as const) {
           expect(await mark(id).getAttribute("aria-label")).toBe(title);
           await mark(id).click();

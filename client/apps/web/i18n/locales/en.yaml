@@ -578,7 +578,7 @@ room:
     reaction_empty: Choose an emoji to react with.
     reaction_failed: "Couldn't add the reaction."
     act_not_carried: "{names} didn't take this change."
-    carry_account_off: Your messenger account isn't connected.
+    carry_account_off: "Your messenger account can't send right now."
     carry_files: "Files that did not go: {names}"
     carry_files_more: "+{n} more"
     carry_gone: The messenger doesn't have that message.

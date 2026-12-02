@@ -6112,8 +6112,11 @@ Four bounds keep it from growing forever.
   service carries says so the same way. It is read off the message, so it stands after a reload and on every screen of
   its writer. Where the service took the words and left files of them out, the mark says 일부만, and the menu names
   which files did not go, each with its size where one is known, the first few by name and the rest counted, so the
-  line stays one line's length on a phone however many a message carried. What did not go is read as data the record
-  holds, never out of a service's sentence.
+  line stays one line's length on a phone however many a message carried. That sentence says some files did not go,
+  never that none of them did, since the words went. What did not go is read as data the record holds, never out of
+  a service's sentence. An account that cannot be spoken in now, its compose box holding the person's own draft
+  among the reasons, is said as the account not sending now, never as one that stands disconnected (`WORDING.md`,
+  the undelivered line's section).
 - **An act a chat service did not take** — an edit, a delete, a pin or a reaction the record kept and a chat service of
   the room did not — is said once in the notice at the top, the service by its name and why under it, since the people
   reading the message there still see it as it was. The row shows the record.

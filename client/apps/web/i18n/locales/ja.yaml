@@ -578,7 +578,7 @@ room:
     reaction_empty: リアクションする絵文字を選んでください。
     reaction_failed: リアクションできませんでした。
     act_not_carried: "{names}には反映できませんでした。"
-    carry_account_off: 自分のメッセンジャーアカウントが接続されていません。
+    carry_account_off: "自分のメッセンジャーアカウントでは現在送信できません。"
     carry_files: "送信できなかったファイル: {names}"
     carry_files_more: "他 {n} 件"
     carry_gone: メッセンジャーにそのメッセージがありません。

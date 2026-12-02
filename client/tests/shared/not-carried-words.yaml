@@ -1,0 +1,15 @@
+# What the two undelivered lines item 4515 reviews must say, per language, held as data beside the pack
+# because Korean compared against is data and stands in no code file (`tests/i18n/wording.test.ts`).
+# The account line says the account cannot send right now and never claims it stands disconnected: an
+# account stands ready and is refused all the same, its compose box holding the person's own draft. The
+# partial line says some files did not go, never that none of them did, since the words went.
+carry_account_off:
+  ko: 내 메신저 계정으로 지금 보낼 수 없습니다.
+  en: "Your messenger account can't send right now."
+  ja: "自分のメッセンジャーアカウントでは現在送信できません。"
+  "zh-CN": "你的即时通讯账号暂时无法发送。"
+carry_partly:
+  ko: "메시지는 보냈지만 일부 파일은 함께 보내지 못했습니다."
+  en: The messenger took the message without some of its files.
+  ja: "メッセージは送信されましたが、一部のファイルは送信できませんでした。"
+  "zh-CN": "消息已发送，但部分文件没有一起发送。"
