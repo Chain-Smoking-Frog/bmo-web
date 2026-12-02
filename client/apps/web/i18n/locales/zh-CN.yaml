@@ -579,15 +579,19 @@ room:
     reaction_failed: 无法添加回应。
     act_not_carried: "未能同步到 {names}。"
     carry_account_off: "你的即时通讯账号暂时无法发送。"
+    carry_box_held: Teams 聊天输入框中留有文字或文件，未能发送。请清空输入框后重新发送。
+    carry_chat_unready: 账号的 Teams 无法使用此房间的聊天，未能发送。请在 Teams 中确认该房间的聊天，稍后重新发送。
     carry_files: "未发送的文件：{names}"
     carry_files_more: "等 {n} 个"
     carry_gone: 即时通讯工具中没有这条消息。
     carry_no_account: 没有可以用你的名义发送的即时通讯账号。
+    carry_no_files: 随消息发送的文件未能发送。请稍后重新发送。
     carry_no_road: 此房间没有连接即时通讯工具。
     carry_no_service: 此即时通讯工具未连接。
     carry_partly: "消息已发送，但部分文件没有一起发送。"
     carry_read_only: 此房间只能阅读。
     carry_refused: 即时通讯工具拒绝了。
+    carry_send_unconfirmed: 无法确认发送是否完成。请在聊天中查看此消息，若没有请重新发送。
     carry_too_large: 超过了即时通讯工具接受的大小。
     carry_unchangeable: 此即时通讯工具不能更改已发送的消息。
     carry_unreached: 无法连接即时通讯工具。

@@ -25,6 +25,7 @@ const REASONS: Readonly<Record<string, string>> = {
 const REFUSALS: Readonly<Record<string, string>> = {
   "account-unavailable": "room.error.carry_account_off",
   gone: "room.error.carry_gone",
+  "no-picture-sent": "room.error.carry_no_files",
   "not-found": "room.error.carry_gone",
   partly: "room.error.carry_partly",
   "read-only": "room.error.carry_read_only",
@@ -38,13 +39,28 @@ const REFUSALS: Readonly<Record<string, string>> = {
   "unsupported-capability": "room.error.carry_unsupported"
 };
 
+// What one service says under a shared code, where its own refusals under that code mean something the common
+// words would tell wrongly: `provider.code` is read before the bare code. A send through a person's own client
+// page answers under the code whose state the page is in, so Teams' account-held box, unusable room chat and
+// unproven send each stand under words of their own, and every other service keeps the common ones.
+const PROVIDER_REFUSALS: Readonly<Record<string, string>> = {
+  "teams.account-unavailable": "room.error.carry_box_held",
+  "teams.failed": "room.error.carry_send_unconfirmed",
+  "teams.read-only": "room.error.carry_chat_unready"
+};
+
 function worded(table: Readonly<Record<string, string>>, key: string | null | undefined): string | undefined {
   return key != null && Object.hasOwn(table, key) ? table[key] : undefined;
 }
 
 /** Why one chat service did not take it, in the reader's language. */
 export function carryReason(say: Translate, one: NotCarried): string {
-  return say(worded(REASONS, one.reason) ?? worded(REFUSALS, one.code) ?? "room.error.carry_refused");
+  return say(
+    worded(REASONS, one.reason) ??
+      worded(PROVIDER_REFUSALS, one.code === null ? null : `${one.provider}.${one.code}`) ??
+      worded(REFUSALS, one.code) ??
+      "room.error.carry_refused"
+  );
 }
 
 /** Which files of the message did not go, in the reader's language: each named, with its size where one is known,

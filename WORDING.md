@@ -587,7 +587,12 @@
   one short sentence about the messenger: 읽기만 할 수 있는 방입니다., 내 메신저 계정으로 지금 보낼 수 없습니다., 메신저가
   거부했습니다. where the pack has no word for it. The account's line says it cannot send now, never that it is
   disconnected: an account stands ready and is refused all the same, its compose box holding the person's own
-  draft. Never 전달 실패, 전송 실패, 미전송.
+  draft. What a person's own client page answers is said under words of its own, keyed to the service beside the
+  code, since the page's states share codes no other messenger's words would tell truly: the held box says its
+  own writing or the person's draft stands in the 입력창 and to clear it, a room chat the account cannot use says
+  to check the chat on the account, and a send the page could not prove says to look in the chat before sending
+  again. Each names what to do and none claims a disconnection; every other service keeps the common words.
+  Never 전달 실패, 전송 실패, 미전송.
 - a message a chat service took while leaving some of its files out → `<chat service>`에 일부만 보내짐, with
   메시지는 보냈지만 일부 파일은 함께 보내지 못했습니다. under it, and which files did not go named beneath that:
   보내지 못한 파일: {names}, each file by its own name with its size beside it, and the rest of a long set counted as

@@ -39,17 +39,40 @@ describe("why a chat service did not take it", () => {
     expect(carryReason(wording, one)).toBe(wording("room.error.carry_partly"));
   });
 
-  test("says the two lines the review named, in every language, as the record beside the pack holds them", async () => {
+  test("says the lines the review named, in every language, as the record beside the pack holds them", async () => {
     // A send refused because the compose box holds the person's own draft answers under `account-unavailable`,
     // and the account may well be perfectly connected: the sentence says only that it cannot send right now.
     expect(why("refused", "account-unavailable")).toBe(wording("room.error.carry_account_off"));
 
-    const words = held as { carry_account_off: Record<string, string>; carry_partly: Record<string, string> };
+    const words = held as Record<string, Record<string, string>>;
 
     for (const [language, pack] of Object.entries(PACKS)) {
-      expect(pack.room.error.carry_account_off).toBe(words.carry_account_off[language]);
-      expect(pack.room.error.carry_partly).toBe(words.carry_partly[language]);
+      for (const key of ["carry_account_off", "carry_partly", "carry_box_held", "carry_chat_unready", "carry_send_unconfirmed", "carry_no_files"]) {
+        expect(pack.room.error[key]).toBe(words[key]?.[language]);
+      }
     }
+  });
+
+  test("says what a person's own Teams page answered under words of its own, and every other service under the common ones", () => {
+    const teams = (code: string) => carryReason(wording, { provider: "teams", reason: "refused", code });
+
+    // The page's own states, each told as what it is: a box held by writing, a room chat the account cannot
+    // use, a send the chat never confirmed. None of them claims the account stands disconnected.
+    expect(teams("account-unavailable")).toBe(wording("room.error.carry_box_held"));
+    expect(teams("read-only")).toBe(wording("room.error.carry_chat_unready"));
+    expect(teams("failed")).toBe(wording("room.error.carry_send_unconfirmed"));
+    // A refusal whose meaning no service's words would tell wrongly keeps the common words: none of a send's
+    // files went, whatever the page; a refused verb, a missing message, a service that did not answer.
+    expect(teams("no-picture-sent")).toBe(wording("room.error.carry_no_files"));
+    expect(teams("too-large")).toBe(wording("room.error.carry_too_large"));
+    expect(teams("partly")).toBe(wording("room.error.carry_partly"));
+    expect(teams("unsupported-capability")).toBe(wording("room.error.carry_unsupported"));
+    // The same codes from another service keep the common words, where they are true: an account that cannot
+    // be spoken in is just that, and a read-only room is one.
+    expect(why("refused", "account-unavailable")).toBe(wording("room.error.carry_account_off"));
+    expect(why("refused", "read-only")).toBe(wording("room.error.carry_read_only"));
+    expect(why("refused", "failed")).toBe(wording("room.error.carry_refused"));
+    expect(why("refused", "not-ready")).toBe(wording("room.error.carry_unreached"));
   });
 });
 

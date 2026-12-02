@@ -1,4 +1,4 @@
-# What the two undelivered lines item 4515 reviews must say, per language, held as data beside the pack
+# What the undelivered lines item 4515 reviews must say, per language, held as data beside the pack
 # because Korean compared against is data and stands in no code file (`tests/i18n/wording.test.ts`).
 # The account line says the account cannot send right now and never claims it stands disconnected: an
 # account stands ready and is refused all the same, its compose box holding the person's own draft. The
@@ -13,3 +13,29 @@ carry_partly:
   en: The messenger took the message without some of its files.
   ja: "メッセージは送信されましたが、一部のファイルは送信できませんでした。"
   "zh-CN": "消息已发送，但部分文件没有一起发送。"
+
+# A send a person's own client page answers is said under words of its own, keyed to the service beside the
+# code: Teams holds the same shared codes for states no other messenger's words would tell truly. The box-held
+# line says the compose box holds what did not go and to clear it; the chat-unready line says the account's
+# Teams could not use the room's chat and to check it; the unconfirmed line says only the chat can say whether
+# the send went and to look there before sending again; the no-files line says none of the send's files went.
+carry_box_held:
+  ko: "내 Microsoft Teams 쪽방의 입력창에 남은 글이나 파일이 있어 보내지 못했습니다. 입력창을 비운 뒤 다시 보내 주세요."
+  en: "Your Teams chat's input box holds words or a file, so nothing was sent. Clear the box and send it again."
+  ja: "Teams のチャット入力欄に文章やファイルが残っているため送信できませんでした。入力欄を空にしてから再送信してください。"
+  "zh-CN": "Teams 聊天输入框中留有文字或文件，未能发送。请清空输入框后重新发送。"
+carry_chat_unready:
+  ko: "내 Microsoft Teams 계정의 쪽방을 쓸 수 없어 보내지 못했습니다. Microsoft Teams에서 이 방의 쪽방을 확인한 뒤 잠시 뒤에 다시 보내 주세요."
+  en: "Your Teams account's chat for this room could not be used, so nothing was sent. Check the room's chat in Teams and send it again after a while."
+  ja: "アカウントの Teams でこのルームのチャットを使用できないため送信できませんでした。Teams でルームのチャットを確認してから、しばらくして再送信してください。"
+  "zh-CN": "账号的 Teams 无法使用此房间的聊天，未能发送。请在 Teams 中确认该房间的聊天，稍后重新发送。"
+carry_send_unconfirmed:
+  ko: "보내기가 끝났는지 확인하지 못했습니다. 쪽방에서 이 메시지를 살핀 뒤 없으면 다시 보내 주세요."
+  en: "It could not be confirmed that the send finished. Look for this message in the chat, and send it again only if it is not there."
+  ja: "送信が完了したか確認できませんでした。チャットでこのメッセージを確認し、なければ再送信してください。"
+  "zh-CN": "无法确认发送是否完成。请在聊天中查看此消息，若没有请重新发送。"
+carry_no_files:
+  ko: "함께 보내려던 파일을 보내지 못했습니다. 잠시 뒤에 다시 보내 주세요."
+  en: "The files meant to go with the message did not go. Send them again after a while."
+  ja: "メッセージに添える予定だったファイルを送信できませんでした。しばらくしてから再送信してください。"
+  "zh-CN": "随消息发送的文件未能发送。请稍后重新发送。"
