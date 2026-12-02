@@ -35,6 +35,7 @@ pub mod profiles;
 pub mod readers;
 pub mod receiver;
 pub mod removal;
+pub mod room_moves;
 pub mod roster;
 pub mod routes;
 pub mod rules;

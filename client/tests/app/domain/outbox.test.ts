@@ -9,9 +9,11 @@ import {
   landedPictures,
   nextSend,
   OUTBOX_GRACE_SECONDS,
+  namedMessages,
   outboxOf,
   previewsOf,
   SEND_RETRY_MAX_MS,
+  renumbered,
   sendOutcome,
   sendRetryMs,
   settledKeys,
@@ -541,4 +543,16 @@ describe("a checked row's key", () => {
 
     expect(withKeyOutcome(failed, held, { state: "answered", answer: { messageId: "1" } })).toEqual(failed);
   });
+});
+
+test("a line names the message it went out as and the one it answers, each put under its number in the room's new one", () => {
+  const [line] = outboxOf("words", [], 100, { messageId: "3973025898369060353", senderName: null, text: "" });
+  const sent = { ...line!, messageId: "41" };
+
+  expect(namedMessages(sent)).toEqual(["41", "3973025898369060353"]);
+  expect(namedMessages(outboxOf("words", [], 100)[0]!)).toEqual([]);
+
+  const there = renumbered(sent, new Map([["3973025898369060353", "3973025898369060354"]]));
+
+  expect([there.messageId, there.reply?.messageId, there.key]).toEqual(["41", "3973025898369060354", sent.key]);
 });

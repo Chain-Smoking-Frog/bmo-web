@@ -9,7 +9,7 @@ import { roadFetch } from "./road";
 import { unitAt, unitFetch } from "./units";
 import { answered } from "./unit-answer";
 
-import type { ExactMessageId, FileLimit, RoomHolding, RoomProvidersView } from "#shared/types";
+import type { ExactMessageId, FileLimit, MovedRoom, RoomHolding, RoomProvidersView } from "#shared/types";
 import type { components, paths } from "@bmo/receiver-client/schema";
 import type { WithExactIds } from "./exact-json";
 import type { UnitAnswerCall } from "./unit-answer";
@@ -252,6 +252,25 @@ export async function exactMessage(roomId: number, messageId: ExactMessageId): P
   return await exactAnswer<ReceiverMessage>(
     receiver().GET("/rooms/{roomId}/messages/{messageId}", { params: { path: { roomId, messageId } }, parseAs: "text" })
   );
+}
+
+/**
+ * Where a room's old number leads, and where the message named stands there, or null where the number leads nowhere,
+ * as it does while the receiver serves no such route. The published client carries no route for it, so it is asked on
+ * the receiver's address (docs/boundary.md, 「Gaps the console meets」).
+ */
+export async function roomMovedTo(roomId: number, messageId: ExactMessageId | null): Promise<MovedRoom | null> {
+  const asked = messageId === null ? "" : `?messageId=${messageId}`;
+
+  try {
+    const said = await receiverRoute<{ toRoomId: number; messageId: ExactMessageId | null }>(`/room-moves/${roomId}${asked}`, {}, { exactIds: MESSAGE_IDS });
+
+    return { chatId: said.toRoomId, messageId: said.messageId };
+  } catch (error) {
+    if ((error as { statusCode?: number } | null)?.statusCode === 404) return null;
+
+    throw error;
+  }
 }
 
 /** A chat road's name in the reader's language, by its key from the pack (docs/web.md, 「A chat road's name」); the label the

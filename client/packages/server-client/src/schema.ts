@@ -888,6 +888,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/room-moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How far each user has read a room given another number, made how far they have read the new one; called again it changes nothing. */
+        post: operations["moveRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/secret-kinds": {
         parameters: {
             query?: never;
@@ -2994,6 +3011,13 @@ export interface components {
         MemoryWriters: {
             writers: components["schemas"]["MemoryWriter"][];
         };
+        /** @description A message whose number changed with its room's: the number it had and the one it has. */
+        MessageMove: {
+            /** Format: int64 */
+            from: number;
+            /** Format: int64 */
+            to: number;
+        };
         /**
          * @description One chat service as a person reads it: whether their organisation lets them use it, the account they set, and the
          *     app registration it needs where it declares one.
@@ -3467,6 +3491,23 @@ export interface components {
             role: components["schemas"]["RoleRef"];
             /** @description The role the holders hold; none where nobody stands. */
             standing: components["schemas"]["RoleRef"] | null;
+        };
+        /** @description A room given another number, with every message whose number changed with it; a message not listed keeps its own. */
+        RoomMove: {
+            /** Format: int64 */
+            fromRoomId: number;
+            messages: components["schemas"]["MessageMove"][];
+            /** Format: int64 */
+            toRoomId: number;
+        };
+        /** @description What a room's move changed. */
+        RoomMoved: {
+            moved: components["schemas"]["RoomMovedRows"];
+        };
+        /** @description How many rows of the old room are the new one's or gave way to its own, by what they are. */
+        RoomMovedRows: {
+            /** Format: uint64 */
+            roomReads: number;
         };
         /**
          * @description The companies the reader looks through in the people roster (docs/accounts.md, 「The people roster」), in
@@ -6862,6 +6903,39 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    moveRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomMove"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomMoved"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

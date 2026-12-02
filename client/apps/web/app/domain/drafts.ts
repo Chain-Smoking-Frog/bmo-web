@@ -1,5 +1,6 @@
-import { readPasted } from "./pasted";
+import { composedText, pastedOf, readPasted, standingPastes } from "./pasted";
 
+import type { Translate } from "#shared/wording";
 import type { PastedText } from "./pasted";
 import type { Ref } from "vue";
 
@@ -14,6 +15,11 @@ export type DraftKind = "room" | "gate" | "launch";
 // stage, the launch to the agent it speaks to — so no two prompts read each other's words.
 export function draftKey(kind: DraftKind, id: string | number): string {
   return `${DRAFT_PREFIX}${kind}.${id}`;
+}
+
+// Where the long pastes of a draft are kept, beside it.
+function pastesKey(kind: DraftKind, id: string | number): string {
+  return `${draftKey(kind, id)}.pasted`;
 }
 
 // What a stored draft reads back as. A key the browser holds nothing under is no draft.
@@ -69,7 +75,7 @@ function writeDraft(key: string, text: string): void {
 // The long pastes beside a draft, kept with it: the draft holds their marks, and a mark whose words
 // were lost with the page would go out as the mark alone.
 export function useDraftPastes(kind: DraftKind, id: string | number): Ref<PastedText[]> {
-  const key = `${draftKey(kind, id)}.pasted`;
+  const key = pastesKey(kind, id);
   const pasted = useState<PastedText[]>(key, () => []);
 
   if (import.meta.client) {
@@ -78,15 +84,74 @@ export function useDraftPastes(kind: DraftKind, id: string | number): Ref<Pasted
     });
 
     onMounted(() => {
-      try {
-        const raw = readDraft(key);
-
-        pasted.value = readPasted(raw === null ? null : JSON.parse(raw));
-      } catch {
-        pasted.value = [];
-      }
+      pasted.value = pastesIn(readDraft(key));
     });
   }
 
   return pasted;
+}
+
+// The pastes a stored text holds, none where it does not read.
+function pastesIn(raw: string | null): PastedText[] {
+  try {
+    return readPasted(raw === null ? null : JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+/** A draft whole: the words in the box and the pastes its marks stand for. */
+export interface WholeDraft {
+  text: string;
+  pasted: PastedText[];
+}
+
+/**
+ * The draft standing in a room with the draft of the room that became it behind its words. A paste of the moved draft
+ * whose number or mark the standing one holds takes the next free number, and its mark in the words with it, so each
+ * mark still stands for its own words. Words the standing draft already ends in are not put there again.
+ */
+export function joinedDrafts(t: Translate, standing: WholeDraft, moved: WholeDraft): WholeDraft {
+  if (moved.text.trim() === "") return standing;
+  if (standing.text.trim() === "") return moved;
+
+  const said = composedText(standing.text, standing.pasted);
+  const more = composedText(moved.text, moved.pasted);
+
+  if (said === more || said.endsWith(`\n${more}`)) return standing;
+
+  const coming = standingPastes(moved.text, moved.pasted);
+  let { text } = moved;
+  let pasted = [...standing.pasted];
+
+  coming.forEach((entry, at) => {
+    const taken = pasted.some((held) => held.key === entry.key || held.mark === entry.mark);
+    const kept = taken ? pastedOf(t, entry.text, [...pasted, ...coming.slice(at)]) : entry;
+
+    text = text.split(entry.mark).join(kept.mark);
+    pasted = [...pasted, kept];
+  });
+
+  return { text: `${standing.text}\n${text}`, pasted };
+}
+
+/** The draft kept for a room made the draft of the room it became. The old one is let go only once the new one is
+ * kept, so a browser that refuses the write loses nothing, and done again it moves nothing. */
+export function moveRoomDraft(t: Translate, from: number, to: number, storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = window.localStorage): void {
+  try {
+    const draftOf = (room: number): WholeDraft => ({ text: draftText(storage.getItem(draftKey("room", room))), pasted: pastesIn(storage.getItem(pastesKey("room", room))) });
+    const moved = draftOf(from);
+
+    if (moved.text === "") return;
+
+    const { text, pasted } = joinedDrafts(t, draftOf(to), moved);
+
+    if (pasted.length > 0) storage.setItem(pastesKey("room", to), JSON.stringify(pasted));
+
+    storage.setItem(draftKey("room", to), text);
+    storage.removeItem(draftKey("room", from));
+    storage.removeItem(pastesKey("room", from));
+  } catch {
+    // What could not be kept under the new number stands under the old one as it did.
+  }
 }

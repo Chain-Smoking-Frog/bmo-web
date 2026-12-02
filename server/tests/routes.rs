@@ -103,6 +103,7 @@ async fn the_health_answers_without_a_token_and_every_other_route_refuses_withou
     (Method::POST, "/accounts/move"),
     (Method::GET, "/senders/42/user"),
     (Method::POST, "/checks/entry"),
+    (Method::POST, "/room-moves"),
     (Method::GET, "/users/1/secrets"),
     (Method::PUT, "/users/1/secrets/a-name"),
     (Method::GET, "/secret-kinds"),
@@ -431,4 +432,139 @@ async fn the_rooms_a_console_has_open_are_put_and_read_for_the_receiver() {
   assert_eq!(status, StatusCode::OK, "{read}");
   assert_eq!(read["rooms"], json!(put["rooms"]));
   assert!(read["at"].is_i64(), "the moment the console last said so stands");
+}
+
+/// How far a user has read a room: the user, the room, the message and when it was sent.
+type Mark<'a> = (&'a str, i64, Option<i64>, i64);
+
+async fn read_up_to(scratch: &Scratch, marks: &[Mark<'_>]) {
+  for (user, room, message, sent_at) in marks {
+    scratch
+      .run(
+        r#"INSERT INTO "web_room_reads"
+           ("user_name", "chat_id", "message_id", "sent_at", "row_order", "created_at", "read_at")
+           VALUES ($1, $2, $3, $4, 0, 1, 1)"#,
+        vec![(*user).into(), (*room).into(), (*message).into(), (*sent_at).into()],
+      )
+      .await;
+  }
+}
+
+/// Every mark in the two rooms, as `user/room/message`, a mark on no message ending there.
+async fn marks_in(scratch: &Scratch, rooms: [i64; 2]) -> Vec<String> {
+  bmo_web_server::all(
+    scratch.db(),
+    r#"SELECT concat("user_name", '/', "chat_id", '/', "message_id") AS "mark" FROM "web_room_reads"
+       WHERE "chat_id" IN ($1, $2) ORDER BY 1"#,
+    rooms.map(Into::into).to_vec(),
+  )
+  .await
+  .unwrap()
+  .iter()
+  .map(|row| row.try_get("", "mark").unwrap())
+  .collect()
+}
+
+async fn room_moved(app: &Router, from: i64, to: i64, messages: Value) -> Value {
+  let body = json!({ "fromRoomId": from, "toRoomId": to, "messages": messages });
+  let (status, said) = ask(app, Method::POST, "/room-moves", Some(body)).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said["moved"]["roomReads"].clone()
+}
+
+#[tokio::test]
+async fn a_rooms_read_marks_move_with_its_messages_and_back() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let (old, new) = (-710, -711);
+
+  read_up_to(
+    &scratch,
+    &[
+      ("a", old, Some(10), 5),
+      ("b", old, Some(11), 6),
+      ("c", old, Some(30), 7),
+      ("d", old, None, 8),
+      ("a", -712, Some(10), 5),
+    ],
+  )
+  .await;
+
+  let before = marks_in(&scratch, [old, new]).await;
+  // A message's new number is another's old one.
+  let there = json!([{ "from": 10, "to": 11 }, { "from": 11, "to": 12 }]);
+  let after = ["a/-711/11", "b/-711/12", "c/-711/30", "d/-711/"];
+
+  assert_eq!(room_moved(&app, old, new, there.clone()).await, 4);
+  assert_eq!(marks_in(&scratch, [old, new]).await, after);
+
+  assert_eq!(room_moved(&app, old, new, there).await, 0);
+  assert_eq!(marks_in(&scratch, [old, new]).await, after);
+
+  let back = json!([{ "from": 11, "to": 10 }, { "from": 12, "to": 11 }]);
+
+  assert_eq!(room_moved(&app, new, old, back).await, 4);
+  assert_eq!(marks_in(&scratch, [old, new]).await, before);
+  assert_eq!(marks_in(&scratch, [-712, -712]).await, ["a/-712/10"]);
+}
+
+#[tokio::test]
+async fn of_a_users_marks_in_both_rooms_the_later_one_stands() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let (old, new) = (-720, -721);
+
+  read_up_to(
+    &scratch,
+    &[
+      ("ahead", old, Some(1), 9),
+      ("ahead", new, Some(50), 8),
+      ("behind", old, Some(1), 7),
+      ("behind", new, Some(50), 8),
+      ("level", old, Some(1), 8),
+      ("level", new, Some(50), 8),
+      ("only-new", new, Some(1), 8),
+    ],
+  )
+  .await;
+
+  assert_eq!(room_moved(&app, old, new, json!([{ "from": 1, "to": 2 }])).await, 3);
+  assert_eq!(
+    marks_in(&scratch, [old, new]).await,
+    ["ahead/-721/2", "behind/-721/50", "level/-721/50", "only-new/-721/1"]
+  );
+}
+
+#[tokio::test]
+async fn a_room_move_naming_one_room_or_one_message_twice_is_refused_and_a_long_one_is_taken() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let (old, new) = (-730, -731);
+  let twice = json!([{ "from": 1, "to": 2 }, { "from": 1, "to": 3 }]);
+
+  for body in [
+    json!({ "fromRoomId": old, "toRoomId": old, "messages": [] }),
+    json!({ "fromRoomId": old, "toRoomId": new, "messages": twice }),
+  ] {
+    let (status, said) = ask(&app, Method::POST, "/room-moves", Some(body)).await;
+
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(said["code"], "bad-request", "{said}");
+  }
+
+  // Some three megabytes, past what a route takes by default.
+  let first = 1_000_000_000_000_000_i64;
+  let long: Vec<Value> = (first..first + 60_000)
+    .map(|number| json!({ "from": number, "to": number + 1 }))
+    .collect();
+
+  read_up_to(&scratch, &[("a", old, Some(first + 59_999), 5)]).await;
+
+  assert_eq!(room_moved(&app, old, new, long.into()).await, 1);
+  assert_eq!(marks_in(&scratch, [old, new]).await, ["a/-731/1000000000060000"]);
 }

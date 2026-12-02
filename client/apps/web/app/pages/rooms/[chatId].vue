@@ -444,6 +444,7 @@
             split
             inline
             :attachable="true"
+            :disabled="leaving"
             :attach-limits="attachLimits"
             :label="$t('room.label.messages')"
             :placeholder="composerPlaceholder"
@@ -511,7 +512,7 @@ import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { controlLine, useControlStatus } from "~/domain/control";
-import { messageOfQuery } from "#shared/paths";
+import { messageOfQuery, roomRoute } from "#shared/paths";
 import { screenKey } from "~/domain/route-key";
 import { agentLabel, agentNameLabel, bmoLabel, otherAnswererOf, roomTitle } from "~/domain/agents";
 import { chatAgent } from "#shared/agent-names";
@@ -527,6 +528,8 @@ import { useFootInView, useOverlaid } from "~/domain/overlay";
 import { keepPlace } from "bmo-ui/app/domain/fullscreen";
 import { useReadMarks } from "~/domain/read-marks";
 import { useHeldRoomList, useNewestReads } from "~/domain/room-list";
+import { moveRoomDraft } from "~/domain/drafts";
+import { carriedBox, carryBox, movedRoom, roomMissing, roomMovedTo } from "~/domain/room-move";
 import { removedRoom } from "~/domain/room-removal";
 import { copyText } from "~/domain/copy";
 import { bodyOf, copyChipsOf, messageRef, reportOf } from "~/domain/room-copy";
@@ -628,6 +631,7 @@ import type { RunState } from "~/domain/events";
 import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
 import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker, StoodTurn } from "~/domain/room";
 import type { MentionAgent } from "~/domain/mentions";
+import type { ComposerTray } from "~/domain/room-move";
 import type { ThinkingAgent, ThinkingTurn } from "~/domain/working";
 import type { AttachLimits, PinnedMessage, RoomAnswerers, RoomEntry, RoomFileLimit, RoomGovernance, RoomOverlay, RoomPast } from "#shared/types";
 import type { Point, Rect } from "~/domain/flight";
@@ -658,7 +662,7 @@ const access = useSectionAccess();
 const accessReady = useSectionAccessReady();
 
 const chatId = Number(route.params.chatId);
-const roomFeed = useRoomFeed(t, chatId);
+const roomFeed = useRoomFeed(t, chatId, () => void followMove());
 
 const { data: listedRooms, status: roomsStatus } = useHeldRoomList();
 // The counts as the sidebar shows them, so the room opens at the first message unread by the newest count.
@@ -697,8 +701,12 @@ const outbox = ref<OutboxItem[]>([]);
 // reader who writes here; nothing is kept for a member who only reads.
 const keptOutbox = outboxStore();
 
+// Whether the room was given another number and this screen is on its way there (followMove): the box takes nothing
+// more, and what the lines come to is the next screen's to keep.
+const leaving = ref(false);
+
 watch(outbox, (items) => {
-  if (writable.value) {
+  if (writable.value && !leaving.value) {
     void keptOutbox.save(chatId, items);
   }
 });
@@ -712,7 +720,7 @@ const anchor = ref<string | null>(null);
 const replyTarget = ref<ReplyQuote | null>(null);
 const replyLine = computed(() => (replyTarget.value === null ? { name: "", words: "" } : quoteText(t, replyTarget.value)));
 const flashKey = ref<string | null>(null);
-const composer = useTemplateRef<{ focus: () => void; attach: (files: File[]) => void; clear: (options?: { keepPreviews?: boolean }) => void }>("composer");
+const composer = useTemplateRef<{ focus: () => void; attach: (files: File[]) => void; clear: (options?: { keepPreviews?: boolean }) => void; handOver: () => ComposerTray; takeOver: (tray: ComposerTray) => void }>("composer");
 const composerFoot = useTemplateRef<HTMLElement>("composerFoot");
 
 // What the box says while it holds nothing: the drop hint under a drag; for the administrator, the bot's
@@ -1242,7 +1250,88 @@ function leaveRemoved(): void {
   void router.replace("/");
 }
 
+// A room its chat service gave another number is the same room there (docs/web.md, 「A room given another number」), so
+// this screen goes to it in place, whether the stream says so or a read or a send of the old number is refused, and
+// takes with it what this browser keeps for the room and what the box holds. Asked while it is on its way, it answers
+// as that does: whether the screen goes.
+let following: Promise<boolean> | null = null;
+let screenGone = false;
+
+onScopeDispose(() => {
+  screenGone = true;
+});
+
+function followMove(): Promise<boolean> {
+  following ??= goWhereMoved()
+    .catch(() => false)
+    .then((goes) => {
+      if (!goes) {
+        following = null;
+
+        // What could not be moved stands as it was, and the lines on their way go on, what they came to meanwhile kept.
+        if (leaving.value) {
+          leaving.value = false;
+
+          if (writable.value) void keptOutbox.save(chatId, outbox.value);
+
+          void pump();
+        }
+      }
+
+      return goes;
+    });
+
+  return following;
+}
+
+async function goWhereMoved(): Promise<boolean> {
+  const away = (): boolean => screenGone || Number(route.params.chatId) !== chatId;
+  const moved = await roomMovedTo(chatId, messageOfQuery(route.query.at));
+
+  if (moved === null || away()) return false;
+
+  const numberThere = async (messageId: ExactMessageId): Promise<ExactMessageId> => {
+    const there = await roomMovedTo(chatId, messageId);
+
+    if (there === null || there.messageId === null || there.chatId !== moved.chatId) throw new Error("the room moved again");
+
+    return there.messageId;
+  };
+  const answering = replyTarget.value;
+  const reply = answering === null ? null : { ...answering, messageId: await numberThere(answering.messageId) };
+
+  leaving.value = true;
+
+  if (writable.value) await keptOutbox.save(chatId, outbox.value);
+
+  await keptOutbox.move(chatId, moved.chatId, numberThere);
+  moveRoomDraft(t, chatId, moved.chatId);
+
+  if (away()) return true;
+
+  carryBox(moved.chatId, { tray: composer.value?.handOver() ?? null, reply });
+  void refreshNuxtData("rooms");
+  await router.replace({ path: roomRoute(moved.chatId), query: { ...route.query, at: moved.messageId ?? undefined }, hash: route.hash });
+
+  return true;
+}
+
+// What the screen of the room's old number held in its box stands in this one's.
+watch(
+  composer,
+  (box) => {
+    const left = box === null ? null : carriedBox(chatId);
+
+    if (box === null || left === null) return;
+    if (left.tray !== null) box.takeOver(left.tray);
+
+    replyTarget.value ??= left.reply;
+  },
+  { immediate: true, flush: "post" }
+);
+
 useBotEvents((event) => {
+  if (movedRoom(event) === chatId) void followMove();
   if (removedRoom(event) !== chatId) return;
 
   if (removalOpen.value) {
@@ -2512,7 +2601,7 @@ let waitingTries = 0;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
 async function pump(): Promise<void> {
-  if (pumping) {
+  if (pumping || leaving.value) {
     return;
   }
 
@@ -2525,7 +2614,14 @@ async function pump(): Promise<void> {
 
   try {
     for (let batch = nextSend(outbox.value); batch.length > 0; batch = nextSend(outbox.value)) {
-      if ((await deliver(batch)) === "waiting") {
+      const outcome = await deliver(batch);
+
+      // The room is under another number, and its screen there sends on what this one had not.
+      if (leaving.value) {
+        return;
+      }
+
+      if (outcome === "waiting") {
         waitingTries += 1;
         retryTimer = setTimeout(() => void pump(), sendRetryMs(waitingTries));
 
@@ -2618,6 +2714,11 @@ async function deliver(batch: readonly OutboxItem[]): Promise<SendOutcome | "ans
       outbox.value = withSent(outbox.value, first.key, said.messageId);
     }
   } catch (error) {
+    // A room under another number took nothing under this one, so the send goes from its screen there, as it stands.
+    if (leaving.value || (roomMissing(error) && (await followMove()))) {
+      return "waiting";
+    }
+
     const outcome = sendOutcome(error);
 
     // Nothing went: the send waits for a bot and an app to answer, and goes again as it stands, however long
@@ -2957,6 +3058,11 @@ onMounted(async () => {
     if (asked === null) {
       standAtFirstUnread();
     }
+  }
+
+  // The number led to another room, whose screen takes this one's place.
+  if (following !== null && (await following)) {
+    return;
   }
 
   opened.value = true;

@@ -271,6 +271,7 @@ fn own() -> Router<Service> {
     .merge(crate::supply::routes::routes())
     .merge(crate::chain::routes::routes())
     .merge(crate::removal::routes())
+    .merge(crate::room_moves::routes())
 }
 
 async fn health(State(service): State<Service>) -> Json<WireHealth> {

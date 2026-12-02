@@ -200,6 +200,7 @@ import type { MentionSources } from "~/domain/mentions";
 import type { DraftKind } from "~/domain/drafts";
 import type { AttachLimits } from "#shared/types";
 import type { PastedText } from "~/domain/pasted";
+import type { ComposerTray } from "~/domain/room-move";
 import type { HandedSecret } from "~/domain/secret-form";
 import type { RecordingType } from "~/domain/voice";
 import type { DropdownMenuItem } from "@nuxt/ui";
@@ -686,5 +687,21 @@ function unpaste(entry: PastedText): void {
   typed.value = withoutMark(typed.value, entry);
 }
 
-defineExpose({ focus: () => box.value?.focus(), attach, clear });
+// What the box holds and keeps nowhere, taken out of it for the box that takes its place, and put into that one. The
+// files' previews go with them.
+function handOver(): ComposerTray {
+  const tray = { files: attached.value, handed: handed.value };
+
+  attached.value = [];
+  handed.value = [];
+
+  return tray;
+}
+
+function takeOver(tray: ComposerTray): void {
+  attached.value = [...tray.files, ...attached.value];
+  handed.value = [...tray.handed, ...handed.value];
+}
+
+defineExpose({ focus: () => box.value?.focus(), attach, clear, handOver, takeOver });
 </script>

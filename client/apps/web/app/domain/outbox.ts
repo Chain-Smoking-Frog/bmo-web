@@ -63,6 +63,22 @@ function item(text: string, file: PickedFile | null, now: number, reply: ReplyQu
   };
 }
 
+/** The messages a line names by their numbers: the one it went out as and the one it answers. */
+export function namedMessages(line: Pick<OutboxItem, "messageId" | "reply">): ExactMessageId[] {
+  return [line.messageId, line.reply?.messageId ?? null].filter((id) => id !== null);
+}
+
+/** A line whose room was given another number, with each message it names under its number there. */
+export function renumbered<Line extends Pick<OutboxItem, "messageId" | "reply">>(line: Line, numbers: ReadonlyMap<ExactMessageId, ExactMessageId>): Line {
+  const now = (id: ExactMessageId): ExactMessageId => numbers.get(id) ?? id;
+
+  return {
+    ...line,
+    messageId: line.messageId === null ? null : now(line.messageId),
+    reply: line.reply === null ? null : { ...line.reply, messageId: now(line.reply.messageId) }
+  };
+}
+
 export function withSent(items: readonly OutboxItem[], key: string, messageId: ExactMessageId): OutboxItem[] {
   return items.map((held) => (held.key === key ? { ...held, messageId, reason: null, state: "sending" } : held));
 }

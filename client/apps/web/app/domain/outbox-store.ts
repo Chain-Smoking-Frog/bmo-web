@@ -1,5 +1,7 @@
 import { isPreviewable } from "./attachments";
+import { namedMessages, renumbered } from "./outbox";
 
+import type { ExactMessageId } from "#shared/types";
 import type { OutboxItem } from "./outbox";
 
 // The lines on their way, kept in this browser until the archive carries them or they are deleted, so
@@ -34,6 +36,10 @@ export interface OutboxStore {
   load: (chatId: number) => Promise<OutboxItem[]>;
   // The room's lines as they stand now: what changed is written, what is gone is deleted.
   save: (chatId: number, items: readonly OutboxItem[]) => Promise<void>;
+  // Every line kept for a room made another room's, beside the ones that room has, each message a line names put under
+  // the number `renumber` answers for it. It fails where a line could not be moved, and then none was; done again it
+  // moves what is left.
+  move: (from: number, to: number, renumber: (messageId: ExactMessageId) => Promise<ExactMessageId>) => Promise<void>;
 }
 
 function asked<T>(request: IDBRequest<T>): Promise<T> {
@@ -79,7 +85,8 @@ function stateOf(line: KeptLine): string {
 // still sends: the lines live as long as the screen, as they did before anything was kept.
 const forgetful: OutboxStore = {
   load: async () => [],
-  save: async () => undefined
+  save: async () => undefined,
+  move: async () => undefined
 };
 
 export function outboxStore(preview: (file: File) => string | null = defaultPreview): OutboxStore {
@@ -168,7 +175,39 @@ export function outboxStore(preview: (file: File) => string | null = defaultPrev
     }
   }
 
+  async function linesOf(store: IDBObjectStore, chatId: number): Promise<KeptLine[]> {
+    return (await asked(store.index("chatId").getAll(chatId))) as KeptLine[];
+  }
+
+  // A transaction ends where it waits on anything but itself, so the numbers are asked for before the write begins; a
+  // line another tab kept between the two keeps the numbers it names and is moved all the same.
+  async function moved(from: number, to: number, renumber: (messageId: ExactMessageId) => Promise<ExactMessageId>): Promise<void> {
+    const handle = await db();
+    const held = await linesOf(handle.transaction(LINES, "readonly").objectStore(LINES), from);
+    const named = [...new Set(held.flatMap(namedMessages))];
+    const numbers = new Map(await Promise.all(named.map(async (id) => [id, await renumber(id)] as const)));
+    const moving = handle.transaction(LINES, "readwrite");
+    const lines = moving.objectStore(LINES);
+
+    for (const line of await linesOf(lines, from)) {
+      lines.put({ ...renumbered(line, numbers), chatId: to });
+      written.delete(line.key);
+    }
+
+    await done(moving);
+  }
+
   return {
+    move: async (from, to, renumber) => {
+      // A browser that keeps nothing has no line to move.
+      if ((await db().catch(() => null)) === null) return;
+
+      const moving = queue.then(async () => await moved(from, to, renumber));
+
+      queue = moving.catch(() => undefined);
+
+      await moving;
+    },
     load: (chatId) => load(chatId).catch(() => []),
     save: (chatId, items) => {
       queue = queue.then(() => write(chatId, items)).catch(() => undefined);

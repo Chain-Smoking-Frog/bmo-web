@@ -191,3 +191,27 @@ describe("a room numbered past 2^53", () => {
     expect(feed.messages.value.map((message) => message.messageId)).toEqual([0, 1, 2, 3, 4, 5, 6].map(high));
   });
 });
+
+// A read refused as one of a room that does not stand is what takes a screen to the room's new number (docs/web.md,
+// 「A room given another number」); any other failure says nothing of the room.
+test("a room's feed says a read was refused as a room that does not stand, and says it of no other failure", async () => {
+  const held = globals.$fetch;
+  let status = 503;
+  let missing = 0;
+
+  globals.$fetch = async () => await Promise.reject(Object.assign(new Error("refused"), { statusCode: status }));
+
+  try {
+    const feed = useRoomFeed(wording, CHAT, () => (missing += 1));
+
+    await feed.load();
+    expect(missing).toBe(0);
+
+    status = 404;
+    await feed.load();
+    expect(await feed.loadAround("20")).toBe(false);
+    expect(missing).toBe(2);
+  } finally {
+    globals.$fetch = held;
+  }
+});

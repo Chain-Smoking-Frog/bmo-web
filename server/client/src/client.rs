@@ -171,6 +171,11 @@ impl AccountClient {
     Self::answered(self.send(Method::PUT, &["watching"], ask)).await
   }
 
+  /// `POST /room-moves`: a room's rows made another room's.
+  pub async fn move_room(&self, moving: &RoomMove) -> Answer<RoomMoved> {
+    Self::answered(self.send(Method::POST, &["room-moves"], moving)).await
+  }
+
   /// `GET /senders/{sender}/user`.
   pub async fn sender_user(&self, sender: i64) -> Answer<SenderUser> {
     Self::answered(self.request(Method::GET, &["senders", &sender.to_string(), "user"])).await

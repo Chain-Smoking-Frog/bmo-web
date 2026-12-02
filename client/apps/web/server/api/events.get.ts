@@ -3,7 +3,7 @@ import { companyPeopleOf } from "../utils/company-people";
 import { accountPresenceFrames, maskedPresence } from "../utils/presence-frames";
 import { presenceSwitches } from "../utils/presence-switches";
 import { isOwnerLogin } from "../utils/owner";
-import { administratorStreamFilter, ownConsoleWord, roomStreamFilter } from "../utils/room-stream";
+import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomStreamFilter } from "../utils/room-stream";
 
 // The units' live streams — the receiver's, bmo-job's and the agency's — relayed event by event, with the
 // console's own events written between them. The browser cannot carry the units' tokens, so the session is
@@ -69,7 +69,14 @@ export default defineEventHandler(async (event) => {
         const roomFrames = filter.derived?.();
         const people = accountPresenceFrames(company);
 
-        return (frame) => [...(roomFrames?.(frame) ?? []), ...people(frame)];
+        return (frame) => {
+          const own = [...(roomFrames?.(frame) ?? []), ...people(frame)];
+          const moved = movedRoomOf(frame);
+
+          if (moved !== null) rooms.moved(moved);
+
+          return own;
+        };
       },
       consoleEvent: (said) => ownWord(said) ?? filter.consoleEvent?.(said) ?? true
     })

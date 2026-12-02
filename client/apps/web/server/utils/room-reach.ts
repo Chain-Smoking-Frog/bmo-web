@@ -169,6 +169,15 @@ export class LiveRooms {
     };
   }
 
+  /** A room was given another number, as the stream itself says it: where the reader read it under the old one, their
+   * rooms are read again, so the room is heard under its new number and no longer under the old. */
+  moved(from: number): void {
+    if (!this.rooms.has(from)) return;
+
+    forgetAdministratorsRooms();
+    this.refresh();
+  }
+
   private drop(room: number): void {
     this.changes += 1;
     this.dropped.set(room, this.changes);
@@ -257,6 +266,11 @@ export async function administratorsRooms(signed: SignedIn, now: number = Date.n
   });
 
   return await rooms;
+}
+
+/** The rooms the administrators read forgotten, so the next ask reads them anew: a room was given another number. */
+export function forgetAdministratorsRooms(): void {
+  administratorsKept.clear();
 }
 
 async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<number>> {

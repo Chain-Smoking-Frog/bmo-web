@@ -436,6 +436,19 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
+    "POST",
+    "/room-moves",
+    "moveRoom",
+    "Rooms",
+    "How far each user has read a room given another number, made how far they have read the new one; called again it changes nothing.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<RoomMove>())),
+    answers: vec![(200, json_answer::<RoomMoved>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
     "GET",
     "/senders/{sender}/user",
     "senderUser",

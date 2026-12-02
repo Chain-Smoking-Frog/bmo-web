@@ -276,6 +276,15 @@ export interface TelegramWords {
   formats: TelegramFormat[];
 }
 
+// Where a room given another number is now, as the console's own route answers it (docs/web.md, 「A room given another
+// number」).
+export interface MovedRoom {
+  // The room's number now.
+  chatId: number;
+  // The asked message's id there, or null where none was asked.
+  messageId: ExactMessageId | null;
+}
+
 // What a reply shows of the message it answers: who said it, what it said, and what it carried — a
 // kept picture, and the first file it kept — so the quote can stand a small preview of it. A message
 // the archive does not hold has no speaker, no words and nothing carried.
@@ -1138,6 +1147,9 @@ export type BotEventType =
   // A room's registration was removed with its whole record. It names the room, which no screen
   // shows again.
   | "room-removed"
+  // A room was given another number and is the room under that number now. It names the number the room was under;
+  // where the room is now is asked of the server, which answers whoever reads it there.
+  | "room-moved"
   // An agent's turn went out or ended, as the agency publishes it: any agent's, a worker's among them, which
   // the receiver's turns say nothing of.
   | "agency-turn"

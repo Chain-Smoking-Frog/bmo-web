@@ -503,6 +503,35 @@ pub struct WatchingAsk {
   pub rooms: Vec<i64>,
 }
 
+/// A message whose number changed with its room's: the number it had and the one it has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct MessageMove {
+  pub from: i64,
+  pub to: i64,
+}
+
+/// A room given another number, with every message whose number changed with it; a message not listed keeps its own.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RoomMove {
+  pub from_room_id: i64,
+  pub to_room_id: i64,
+  pub messages: Vec<MessageMove>,
+}
+
+/// How many rows of the old room are the new one's or gave way to its own, by what they are.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RoomMovedRows {
+  pub room_reads: u64,
+}
+
+/// What a room's move changed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RoomMoved {
+  pub moved: RoomMovedRows,
+}
+
 /// A secret the store holds, by its name: its size and when it last changed, never its value.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

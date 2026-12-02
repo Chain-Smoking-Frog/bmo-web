@@ -698,7 +698,8 @@ nothing.
   read it. Their rooms are read again each minute besides, for what changes outside the console, such as their own
   BMO's private room standing.
   - It carries a message arriving, a turn beginning and the way it ended, each with the room, the
-    message and who answered, and the word that a room's registration was removed; of the bot's
+    message and who answered, the word that a room's registration was removed, and the word that a room was given
+    another number (「A room given another number」); of the bot's
     picture, the turns going in those rooms and how much each was handed, and the message each holds
     queued for a turn. Beside the rooms, it carries the presence of the people of their own company, by
     account and with no room (「Presence and typing」).
@@ -719,7 +720,7 @@ nothing.
   was said in one and is dropped, and a supervisor's, a role's, a repository's and a slot's change carry nothing of a
   room and reach him. The voice engine tells a room by a briefing's room;
   every bot event that names no room reaches him, and so do his rooms' news whole, the steps and the verdicts among
-  them; an event of a room he does not read is dropped, and the bot's picture reaches him with the turns, the queue
+  them, but for the word that a room was given another number, which he is told as a member is; an event of a room he does not read is dropped, and the bot's picture reaches him with the turns, the queue
   and the compactions of his rooms alone. Of the console's own words, one naming an account or a login reaches him
   only where it is his, and a document's talk only where his account is the owner's, whose talk it is; a document's
   translation, of the deployment's documents, reaches him. Each unit's events reach him in the order they came: what
@@ -1928,6 +1929,8 @@ Four groups.
   - **A room whose registration is removed leaves the list at once,** at the `room-removed` event
     (「방 등록 삭제」), as the moving list takes a row away; a pinned number it leaves behind is passed
     over as any number the receiver no longer has.
+  - **A room given another number stands under that one,** the list read again at the `room-moved` event
+    (「A room given another number」).
   - **Pinned rooms stand above the rest, in the order they were pinned.** Which rooms are pinned and in what
     order is one setting the receiver keeps, a list of room numbers (the receiver's `docs/store.md`,
     `console_pinned_rooms`), so a room renamed keeps its place and a number the receiver no longer has is passed
@@ -6900,6 +6903,42 @@ Four bounds keep it from growing forever.
   - Only a removal made after the tab opened acts: a tab's first stream is handed what the bot's
     ring still holds, a removal from before then is already in what the tab read, and the same room
     registered again since must not be closed by it.
+
+#### A room given another number
+
+- **A room its chat service gives another number is the same room under the new one,** and the old number stops being
+  a room (the receiver's `docs/receiver.md`, 「A room given another number」). What people hold under the old number, a
+  page open on it, a saved link, the words and lines a browser keeps, goes on under the new one.
+- **The console answers where an old number leads on one route,** `GET /api/rooms/<old>/moved`, with `at` naming a
+  message by its exact id: the room's number now, and that message's id there. It is asked of the receiver each time
+  and answered to whoever reads the room under its new number. For anyone else, and for a number that leads nowhere,
+  it is the 404 of a room that does not stand, so it tells nobody of a room they do not read.
+- **A room screen goes there in place,** replacing the address, with `?at=` as that message's id in the new room and
+  the rest of the query as it was, and with no notice, since nothing the reader had is gone. Two things take it there:
+  - **A read or a send refused as one of a room that does not stand,** which is how a saved link is met, and a page
+    that missed the event. A room that opens asks nothing more than it did.
+  - **The `room-moved` event,** for a page open on the room on any device. Only a move made after the tab opened acts,
+    as with a registration's removal (「방 등록 삭제」).
+- **The event tells the old number alone,** to whoever reads the room under either number as their open stream has
+  it, whose rooms may be those read before the move. The page then asks the route, which judges the reader's rooms
+  as they stand now. A stream whose reader read the old number reads its rooms again at the event, so the room is
+  heard under the new one.
+- **What the browser keeps for the room goes with the page:**
+  - The unsent words and the long pastes their marks stand for become the new room's. Where words stand there
+    already they stay, and the old room's go on a line of their own behind them; a paste whose mark the new room's
+    words already use takes the next free number, in its mark as well.
+  - The lines on their way become the new room's, each message a line answers or went out as under its number there,
+    and the new room's screen sends on what had not been answered.
+  - The files attached in the box, the secrets put in it and the message it answers stand in the new room's box. A
+    recording under way does not.
+  - Each is let go of under the old number only once it is kept under the new one, so moving it twice loses nothing
+    and doubles nothing, and a move that could not be made leaves the screen where it was, to go at the next read
+    refused.
+- **A send's key holds under both numbers** (「Once only」 above): the route keeps, beside the keys, which number the
+  room was under before, so a line whose send went out or is still going under the old number is not sent again under
+  the new one.
+- **How far each account has read the room** is the account service's to move, as the receiver tells it
+  (`docs/boundary.md`, 「A room given another number」).
 
 #### 세션 정보
 

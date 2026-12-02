@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { administratorStreamFilter, ownConsoleWord, roomFrame, roomStreamFilter } from "../../../apps/web/server/utils/room-stream";
+import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomFrame, roomStreamFilter } from "../../../apps/web/server/utils/room-stream";
 import { ROOM_ID } from "../../support/ids";
 
 import type { UnitRoomReads } from "../../../apps/web/server/utils/unit-frame-rooms";
@@ -109,6 +109,32 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     held.delete(ROOM_ID);
 
     expect(derived(message)).toEqual([]);
+  });
+});
+
+describe("a room given another number", () => {
+  const moved = bot({ id: 12, at: 1, type: "room-moved", chatId: -100, toRoomId: -200, messageId: null });
+  const told = { id: 12, at: 1, type: "room-moved", chatId: -100, messageId: null };
+
+  test("is told a reader of either number, by the old one alone, and nobody else", () => {
+    for (const reads of [new Set([-100]), new Set([-200])]) {
+      const administrator = administratorStreamFilter(reads, { id: 1, name: "boss", owner: false });
+
+      expect(roomStreamFilter(reads).derived!()(moved).map(data)).toEqual([told]);
+      expect(administrator.frame!(moved)).toBe(false);
+      expect(administrator.derived!()(moved).map(data)).toEqual([told]);
+    }
+
+    const other = new Set([-300]);
+
+    expect(roomStreamFilter(other).derived!()(moved)).toEqual([]);
+    expect(administratorStreamFilter(other, { id: 1, name: "boss", owner: false }).derived!()(moved)).toEqual([]);
+  });
+
+  test("is read off its own frame alone", () => {
+    expect(movedRoomOf(moved)).toBe(-100);
+    expect(movedRoomOf(bot({ id: 13, at: 1, type: "room-removed", chatId: -100, messageId: null }))).toBeNull();
+    expect(movedRoomOf("event: live\ndata: {}\n\n")).toBeNull();
   });
 });
 

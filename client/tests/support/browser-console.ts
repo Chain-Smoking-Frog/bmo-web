@@ -99,6 +99,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["brain-translation", "fixture-password-2355"],
   ["voice-transcript", "fixture-password-2361"],
   ["high-room", "fixture-password-2963"],
+  ["room-moved", "fixture-password-4498"],
   ["room-attach", "fixture-password-2364"],
   ["agent-names", "fixture-password-2371"],
   ["sidebar-sections", "fixture-password-3051"],

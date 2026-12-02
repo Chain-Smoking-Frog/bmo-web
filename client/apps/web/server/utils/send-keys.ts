@@ -57,6 +57,42 @@ function recordPath(root: string, chatId: number, key: string): string {
   return join(root, `${chatId}_${key}.json`);
 }
 
+// The rooms a room was before it was given its number, each an empty file named by its number in the new room's own
+// folder, so a line kept in a browser under an old number meets the record its key already has there.
+function movedPath(root: string, chatId: number): string {
+  return join(root, "moved", String(chatId));
+}
+
+/** Keeps that a room is another one now, so a send's key is read under both numbers. */
+export async function keepMovedSends(from: number, to: number, root = sendKeysRoot()): Promise<void> {
+  await mkdir(movedPath(root, to), { recursive: true });
+  await writeFile(join(movedPath(root, to), String(from)), "");
+}
+
+// Every number a room was under before, through every move since.
+async function numbersBefore(root: string, chatId: number): Promise<number[]> {
+  const passed = [chatId];
+
+  for (const room of passed) {
+    const before = (await readdir(movedPath(root, room)).catch(() => [] as string[])).map(Number);
+
+    passed.push(...before.filter((one) => !passed.includes(one)));
+  }
+
+  return passed.slice(1);
+}
+
+// The record a key has under a number the room was under before, or null where it has none.
+async function recordBefore<T>(root: string, chatId: number, key: string): Promise<SendRecord<T> | "unreadable" | null> {
+  for (const room of await numbersBefore(root, chatId)) {
+    const record = await readRecord<T>(recordPath(root, room, key));
+
+    if (record !== null) return record;
+  }
+
+  return null;
+}
+
 let sweptAt = 0;
 
 export async function claimSend<T>(chatId: number, key: string, root = sendKeysRoot(), now = Date.now()): Promise<SendClaim<T>> {
@@ -68,12 +104,13 @@ export async function claimSend<T>(chatId: number, key: string, root = sendKeysR
   }
 
   const path = recordPath(root, chatId, key);
+  const before = await recordBefore<T>(root, chatId, key);
 
-  if (await made(path, now)) {
+  if (before === null && (await made(path, now))) {
     return { kind: "fresh" };
   }
 
-  const read = await readRecord<T>(path);
+  const read = before ?? (await readRecord<T>(path));
   const record = read === "unreadable" ? null : read;
 
   return record?.answer === undefined ? { kind: "going" } : { kind: "answered", answer: record.answer };
@@ -104,7 +141,7 @@ async function readRecord<T>(path: string): Promise<SendRecord<T> | null | "unre
 
 // What a key came to, read without claiming it, for the screen checking a send another try is carrying.
 export async function readSend<T>(chatId: number, key: string, root = sendKeysRoot()): Promise<SendOutcomeRecord<T>> {
-  const record = await readRecord<T>(recordPath(root, chatId, key));
+  const record = (await readRecord<T>(recordPath(root, chatId, key))) ?? (await recordBefore<T>(root, chatId, key));
 
   if (record === null) {
     return { state: "unknown" };
@@ -140,7 +177,7 @@ export async function sweepSends(root: string, now = Date.now()): Promise<void> 
       const path = join(root, name);
       const made = await stat(path).catch(() => null);
 
-      if (made !== null && now - made.mtimeMs >= SEND_KEY_SECONDS * 1000) {
+      if (made?.isFile() === true && now - made.mtimeMs >= SEND_KEY_SECONDS * 1000) {
         await rm(path, { force: true });
       }
     })

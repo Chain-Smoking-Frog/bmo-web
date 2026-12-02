@@ -8,6 +8,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { runKey } from "./events";
 import { countText } from "./numbers";
 import { dayKey, formatDay } from "bmo-ui/app/domain/time";
+import { roomMissing } from "./room-move";
 import { subjectOf } from "./working";
 
 import type {
@@ -809,8 +810,13 @@ export function withRoundFigures(messages: ArchivedMessage[], figures: ReadonlyM
 
 // One room's messages and the judgements made about them. The archive only ever gains rows,
 // so a page that comes back is merged in by id rather than replacing what is already held.
-export function useRoomFeed(t: Translate, chatId: number): RoomFeed {
-  const describe = (error: unknown): string => failureText(error, t("room.error.read_failed"));
+// `onMissing` is called whenever a read is refused as one of a room that does not stand.
+export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void = () => undefined): RoomFeed {
+  const describe = (error: unknown): string => {
+    if (roomMissing(error)) onMissing();
+
+    return failureText(error, t("room.error.read_failed"));
+  };
 
   const messages = ref<ArchivedMessage[]>([]);
   const judgements = ref<JudgementMark[]>([]);

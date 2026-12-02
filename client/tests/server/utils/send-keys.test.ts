@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { scratchDir } from "../../support/scratch";
 
 import { fail } from "../../../apps/web/server/utils/fail";
-import { answerSend, claimSend, readSend, releaseSend, SEND_KEY_SECONDS, sendKeyOf, sendOnce, sweepSends } from "../../../apps/web/server/utils/send-keys";
+import { answerSend, claimSend, keepMovedSends, readSend, releaseSend, SEND_KEY_SECONDS, sendKeyOf, sendOnce, sweepSends } from "../../../apps/web/server/utils/send-keys";
 
 // What Nitro would import into the module by itself.
 const globals = globalThis as Record<string, unknown>;
@@ -51,6 +51,28 @@ describe("a key under its claim", () => {
     await claimSend(7, one, root);
 
     expect(await claimSend(8, one, root)).toEqual({ kind: "fresh" });
+  });
+
+  test("holds under every number its room has been given since, through the sweep, until it is released", async () => {
+    const one = key();
+
+    await claimSend(21, one, root);
+    await keepMovedSends(21, 22, root);
+    await keepMovedSends(22, 23, root);
+    await keepMovedSends(23, 21, root);
+    utimesSync(join(root, "moved"), 0, 0);
+    await sweepSends(root);
+
+    expect(await claimSend(23, one, root)).toEqual({ kind: "going" });
+
+    await answerSend(21, one, { messageId: 42 }, root);
+
+    expect(await claimSend(23, one, root)).toEqual({ kind: "answered", answer: { messageId: 42 } });
+    expect(await readSend(23, one, root)).toEqual({ state: "answered", answer: { messageId: 42 } });
+
+    await releaseSend(21, one, root);
+
+    expect(await claimSend(23, one, root)).toEqual({ kind: "fresh" });
   });
 
   test("released, is fresh again", async () => {

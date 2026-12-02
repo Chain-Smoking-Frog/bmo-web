@@ -2340,6 +2340,24 @@
         ],
         "type": "object"
       },
+      "MessageMove": {
+        "description": "A message whose number changed with its room's: the number it had and the one it has.",
+        "properties": {
+          "from": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "to": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
       "Messenger": {
         "description": "One chat service as a person reads it: whether their organisation lets them use it, the account they set, and the\napp registration it needs where it declares one.",
         "properties": {
@@ -3722,6 +3740,57 @@
           "standing",
           "acting",
           "reason"
+        ],
+        "type": "object"
+      },
+      "RoomMove": {
+        "description": "A room given another number, with every message whose number changed with it; a message not listed keeps its own.",
+        "properties": {
+          "fromRoomId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageMove"
+            },
+            "type": "array"
+          },
+          "toRoomId": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fromRoomId",
+          "toRoomId",
+          "messages"
+        ],
+        "type": "object"
+      },
+      "RoomMoved": {
+        "description": "What a room's move changed.",
+        "properties": {
+          "moved": {
+            "$ref": "#/components/schemas/RoomMovedRows"
+          }
+        },
+        "required": [
+          "moved"
+        ],
+        "type": "object"
+      },
+      "RoomMovedRows": {
+        "description": "How many rows of the old room are the new one's or gave way to its own, by what they are.",
+        "properties": {
+          "roomReads": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roomReads"
         ],
         "type": "object"
       },
@@ -11279,6 +11348,59 @@
         "x-codes": [
           "unauthorized",
           "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/room-moves": {
+      "post": {
+        "operationId": "moveRoom",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomMoved"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "How far each user has read a room given another number, made how far they have read the new one; called again it changes nothing.",
+        "tags": [
+          "Rooms"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
           "not-in-force",
           "database",
           "failed"

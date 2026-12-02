@@ -11,8 +11,8 @@ import type { ConsoleEvent } from "./console-events";
 import type { UnitRoomReads } from "./unit-frame-rooms";
 
 // What the bot's stream carries to a user who reads only some rooms (docs/web.md, 「Access」): a
-// message arriving, a turn beginning and the way it ended, a room's registration removed, and who is writing and who is
-// reachable (docs/web.md, 「Presence and typing」), in the rooms they read, and of the bot's
+// message arriving, a turn beginning and the way it ended, a room's registration removed, a room given another number,
+// and who is writing and who is reachable (docs/web.md, 「Presence and typing」), in the rooms they read, and of the bot's
 // picture the turns going there and the message queued there. Each is written afresh with only what their room screen reads of
 // it, so what a turn is doing step by step, the verdicts, the work running anywhere, the queue, the
 // console's own events but the deployment's word and everything of another room never reach them. The word that the bot's run
@@ -33,6 +33,8 @@ interface RoomEvent {
   lastsMs?: number | null;
   state?: string | null;
   lastSeenAt?: number | null;
+  // The number a room that was given another one is under now.
+  toRoomId?: number;
 }
 
 /** The rooms a reader reads, asked one at a time as each frame passes, so a set kept up to date while the stream is
@@ -113,7 +115,7 @@ export function administratorStreamFilter(rooms: ReadRooms, reader: StreamReader
 
       const data = parsed(event.data) as RoomEvent | null;
 
-      return data !== null && data.type !== "live" && (!data.chatId || rooms.has(data.chatId));
+      return data !== null && data.type !== "live" && data.type !== "room-moved" && (!data.chatId || rooms.has(data.chatId));
     },
     consoleEvent: (event) => {
       const data = event.data as { account?: unknown; user?: unknown } | null;
@@ -141,6 +143,7 @@ export function administratorStreamFilter(rooms: ReadRooms, reader: StreamReader
 
       const bot = data as RoomEvent;
 
+      if (bot.type === "room-moved") return [roomFrame(frame, rooms)].filter((cut) => cut !== null);
       if (bot.type !== "live" || bot.live === undefined) return [];
 
       const cut = { ...bot, live: administratorsPicture(bot.live, rooms) };
@@ -166,6 +169,24 @@ function administratorsPicture(picture: LiveSnapshot, rooms: ReadRooms): LiveSna
     turns: (picture.turns ?? []).filter((turn) => rooms.has(turn.chatId)),
     ...(picture.queued === undefined ? {} : { queued: picture.queued.filter((message) => rooms.has(message.chatId)) })
   };
+}
+
+/** The room a frame of the bot's says was given another number, by the number it was under, or null for any other
+ * frame. */
+export function movedRoomOf(frame: string): number | null {
+  if (!frame.includes('"room-moved"')) return null;
+
+  const event = frameEvent(frame);
+  const data = event?.name === "bot" ? (parsed(event.data) as RoomEvent | null) : null;
+
+  return data?.type === "room-moved" ? data.chatId : null;
+}
+
+// A room given another number is told to whoever reads it under either number, since the rooms of an open stream may
+// still be the ones read before the move. It names the old number alone: where the room is now is the console's own
+// route to answer, which asks whether its reader reads it there (docs/web.md, 「A room given another number」).
+function tellsMove(event: RoomEvent, rooms: ReadRooms): boolean {
+  return event.type === "room-moved" && (rooms.has(event.chatId) || (event.toRoomId !== undefined && rooms.has(event.toRoomId)));
 }
 
 /** One whole frame of the bot's as these rooms' reader gets it, or null where they get nothing of it. */
@@ -196,6 +217,7 @@ function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
 
   if (event.type === "live") return event.live === undefined ? null : { ...head, live: roomPicture(event.live, rooms) };
 
+  if (event.type === "room-moved") return tellsMove(event, rooms) ? head : null;
   if (!CARRIED.includes(event.type) || !rooms.has(event.chatId)) return null;
 
   return {

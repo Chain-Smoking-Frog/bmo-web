@@ -58,7 +58,7 @@ export function removable(preview: RoomRemovalPreview | null): boolean {
 }
 
 // When this tab opened, in the seconds a bot event is stamped in.
-const TAB_OPENED = Math.floor(performance.timeOrigin / 1000);
+export const TAB_OPENED = Math.floor(performance.timeOrigin / 1000);
 
 /**
  * The room a `room-removed` event closes, or null. A tab's first stream is handed what the bot's ring

@@ -136,4 +136,39 @@ describe.skipIf(!ready)("the lines a room keeps in the browser", () => {
 
     expect((await loaded(-7)).map((line) => line.key)).toEqual(["mine"]);
   });
+
+  // docs/web.md, 「A room given another number」.
+  test("go to the room's new number beside its own, the messages they name renumbered, and twice is once", async () => {
+    await opened();
+    await saved(-8, [[{ key: "sent", state: "sending", messageId: "41" }, { key: "file", state: "waiting", messageId: null, withFile: true }]]);
+    await saved(-9, [[{ key: "there", state: "failed", messageId: null }]]);
+
+    const moved = async (fails: boolean): Promise<string> =>
+      await page.evaluate(async (fails) => {
+        const scope: Window & { kept?: { outboxStore: () => { move: (from: number, to: number, renumber: (id: string) => Promise<string>) => Promise<void> } } } = window;
+
+        return await scope.kept!
+          .outboxStore()
+          .move(-8, -9, async (id) => {
+            if (fails) throw new Error("not answered");
+
+            return `${id}7`;
+          })
+          .then(() => "moved", () => "failed");
+      }, fails);
+
+    expect(await moved(true)).toBe("failed");
+    expect((await loaded(-8)).map((line) => line.key)).toEqual(["sent", "file"]);
+
+    for (let twice = 0; twice < 2; twice += 1) {
+      expect(await moved(false)).toBe("moved");
+      expect(await loaded(-8)).toEqual([]);
+
+      const there = await loaded(-9);
+
+      expect(there.map((line) => line.key).toSorted()).toEqual(["file", "sent", "there"]);
+      expect(there.find((line) => line.key === "sent")?.messageId).toBe("417");
+      expect(there.find((line) => line.key === "file")?.file?.name).toBe("file.png");
+    }
+  });
 });

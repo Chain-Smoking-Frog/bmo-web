@@ -74,7 +74,8 @@ export function movesRoomList(event: Pick<BotEvent, "type" | "chatId">, rooms: r
 /**
  * The room list every shell stands in its sidebar. A message landing in a room the list holds moves
  * that room's count and its place, so the list is read again on that news; a room whose
- * registration was removed leaves it at once, before the list is read again.
+ * registration was removed leaves it at once, before the list is read again, and a room given another
+ * number stands under that one once it is.
  */
 export function useRoomList() {
   const { data, status, error, refresh } = useFetch<ListedRoom[]>("/api/rooms", {
@@ -94,7 +95,7 @@ export function useRoomList() {
   const administrator = useAdministrator();
 
   useLiveRefresh(() => void refresh({ dedupe: "defer" }), {
-    on: ["message", "room-removed", "room-read"],
+    on: ["message", "room-removed", "room-moved", "room-read"],
     where: (event) => movesRoomList(event, data.value, administrator.value)
   });
   // A room the reader was let into stands in the list at once, its first line counted, though the room's own news may

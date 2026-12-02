@@ -249,6 +249,26 @@ describe("the rooms an open stream hears", () => {
     expect(rooms.has(GROUP)).toBe(true);
   });
 
+  test("are read again as a room read under its old number is given another, and not for a room not read", async () => {
+    memberships.set(colleague, [GROUP]);
+
+    const { rooms, stop } = await live(colleague, "colleague");
+
+    memberships.set(colleague, [-9051]);
+
+    const reads = membershipReads;
+
+    rooms.moved(-999);
+    await rooms.settled();
+    expect(membershipReads).toBe(reads);
+
+    rooms.moved(GROUP);
+    await rooms.settled();
+    expect([rooms.has(GROUP), rooms.has(-9051)]).toEqual([false, true]);
+    stop();
+    memberships.set(colleague, []);
+  });
+
   test("keep a dropped room out though a read begun before the drop lands after it", async () => {
     memberships.set(colleague, [GROUP]);
 
