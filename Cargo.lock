@@ -851,9 +851,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "bmo-app-transport"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "reqwest",
+ "tokio",
+]
+
+[[package]]
 name = "bmo-web-client"
 version = "0.0.0"
 dependencies = [
+ "bmo-app-transport",
  "reqwest",
  "schemars 1.2.3",
  "serde",
@@ -869,6 +879,7 @@ dependencies = [
  "async-trait",
  "axum",
  "base64 0.22.1",
+ "bmo-app-transport",
  "bmo-web-client",
  "chrono",
  "chrono-tz",
