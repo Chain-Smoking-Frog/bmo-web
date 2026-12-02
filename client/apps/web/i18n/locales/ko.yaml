@@ -1569,6 +1569,7 @@ todo:
     standing_agent_refused: 지정한 에이전트가 거부함
     standing_no_checkout: 빈 체크아웃 없음
     standing_agents_busy: 에이전트 모두 사용 중
+    standing_agents_resting: 에이전트 모두 휴식
     standing_agents_unusable: 에이전트를 쓸 수 없음
     standing_could_start: 지금 시작 가능
     standing_machine_room: 기기 여유 없음

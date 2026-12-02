@@ -1558,6 +1558,7 @@ todo:
     standing_agent_refused: 指定したエージェントが拒否
     standing_no_checkout: 空きチェックアウトがない
     standing_agents_busy: すべてのエージェントが作業中
+    standing_agents_resting: すべてのエージェントが休止中
     standing_agents_unusable: エージェントを使えない
     standing_could_start: 今開始できます
     standing_machine_room: 機器に余裕がありません

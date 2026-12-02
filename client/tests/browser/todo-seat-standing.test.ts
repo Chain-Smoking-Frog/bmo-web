@@ -11,8 +11,9 @@ import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 // 「Agent management screen」, and the agency's `docs/api.md`, 「queue」). The overall tab of the panel stands its
 // sections in their own order, what is set aside under the queue, and every waiting row says for itself why it does
 // not start, in the console's own fixed phrase for the agency's reason code — `standing_server` for a server holding
-// every run its model serves, `standing_machine_room` for the machine having no room for a launch — and never in the
-// agency's own sentence. Agent management stands each seat's place and its own rest switch. Each is
+// every run its model serves, `standing_machine_room` for the machine having no room for a launch,
+// `standing_agents_resting` for every seat that could take it standing at rest — and never in the agency's own
+// sentence. Agent management stands each seat's place and its own rest switch. Each is
 // read as the browser draws it, on a desktop and on a phone: the words shown whole, nothing cut off, and no page
 // scrolling sideways.
 // It drives the console tests/support/browser-console.ts stands up, serving its board and the queue's standing
@@ -23,6 +24,7 @@ const ACCOUNT = { name: "todo-seat-standing", password: "fixture-password-3971" 
 const WAITING = 3971;
 const ROOMLESS = 3972;
 const SET_ASIDE = 3973;
+const RESTING = 3974;
 const NOW = Math.floor(Date.now() / 1000);
 const WIDTHS = [
   { width: 1280, height: 900, phone: false },
@@ -37,7 +39,8 @@ const STANDING = {
   readAt: NOW * 1_000,
   items: {
     [WAITING]: { code: "server-concurrency", source: "system", since: NOW - 60 },
-    [ROOMLESS]: { code: "machine-room-held", source: "system", since: NOW - 60 }
+    [ROOMLESS]: { code: "machine-room-held", source: "system", since: NOW - 60 },
+    [RESTING]: { code: "agents_resting", source: "system", since: NOW - 60 }
   },
   agents: {}
 };
@@ -113,7 +116,7 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// A console whose board holds two waiting rows and one set aside, and whose queue standing answers their reasons.
+// A console whose board holds three waiting rows and one set aside, and whose queue standing answers their reasons.
 async function boardStood(viewport: (typeof WIDTHS)[number]): Promise<{ context: BrowserContext; page: Page }> {
   const context = await stood(viewport);
 
@@ -125,7 +128,7 @@ async function boardStood(viewport: (typeof WIDTHS)[number]): Promise<{ context:
     await route.fulfill({
       json: {
         ...board,
-        queue: [row(WAITING), row(ROOMLESS)],
+        queue: [row(WAITING), row(ROOMLESS), row(RESTING)],
         held: [row(SET_ASIDE, { heldAt: NOW - 300, heldReason: "its repository is mid-release", heldKind: null })]
       }
     });
@@ -223,17 +226,23 @@ describe("the queue's standing on the overall tab", () => {
         expect(await top(held)).toBeGreaterThan(await top(queue));
         expect(await top(page.locator(`[data-todo-id="${SET_ASIDE}"]:visible`).first())).toBeGreaterThan(await top(held));
 
-        // Each waiting row says its own reason, in the console's fixed words and not the agency's sentence.
-        expect(await lines.count()).toBe(2);
+        // Each waiting row says its own reason, in the console's fixed words and not the agency's sentence. A row
+        // whose every seat that could take it is resting says the switch's own word, never the words for a seat at
+        // work.
+        expect(await lines.count()).toBe(3);
         const said = (await lines.allInnerTexts()).map((line) => line.trim());
 
         expect(said).toEqual(
-          expect.arrayContaining([wording("todo.label.standing_server"), wording("todo.label.standing_machine_room")])
+          expect.arrayContaining([
+            wording("todo.label.standing_server"),
+            wording("todo.label.standing_machine_room"),
+            wording("todo.label.standing_agents_resting")
+          ])
         );
-        expect(said.some((line) => line.includes("concurrency") || line.includes("memory"))).toBe(false);
+        expect(said.some((line) => line.includes("concurrency") || line.includes("memory") || line.includes("agents_resting"))).toBe(false);
 
         // Nothing is cut: each reason line holds its words inside itself.
-        for (const line of [lines.nth(0), lines.nth(1)]) {
+        for (const line of [lines.nth(0), lines.nth(1), lines.nth(2)]) {
           const cut = await clip(line);
 
           expect(cut.clip).toBeLessThanOrEqual(SUBPIXEL);
