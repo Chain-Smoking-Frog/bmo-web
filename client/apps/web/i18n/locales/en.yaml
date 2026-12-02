@@ -1559,6 +1559,7 @@ todo:
     standing_no_checkout: No free checkout
     standing_agents_busy: Every agent is at work
     standing_agents_resting: Every agent rests
+    standing_take_failed: The queue cannot work it
     standing_agents_unusable: No agent can be used now
     standing_could_start: Could start now
     standing_machine_room: The machine has no room

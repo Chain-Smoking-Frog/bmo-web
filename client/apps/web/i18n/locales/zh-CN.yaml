@@ -1559,6 +1559,7 @@ todo:
     standing_no_checkout: 没有空闲检出
     standing_agents_busy: 所有智能体都在工作
     standing_agents_resting: 智能体都在休息
+    standing_take_failed: 队列无法处理
     standing_agents_unusable: 智能体现在不能用
     standing_could_start: 现在可以开始
     standing_machine_room: 设备没有空间

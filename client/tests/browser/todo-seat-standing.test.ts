@@ -25,6 +25,7 @@ const WAITING = 3971;
 const ROOMLESS = 3972;
 const SET_ASIDE = 3973;
 const RESTING = 3974;
+const UNWORKED = 3975;
 const NOW = Math.floor(Date.now() / 1000);
 const WIDTHS = [
   { width: 1280, height: 900, phone: false },
@@ -40,7 +41,8 @@ const STANDING = {
   items: {
     [WAITING]: { code: "server-concurrency", source: "system", since: NOW - 60 },
     [ROOMLESS]: { code: "machine-room-held", source: "system", since: NOW - 60 },
-    [RESTING]: { code: "agents_resting", source: "system", since: NOW - 60 }
+    [RESTING]: { code: "agents_resting", source: "system", since: NOW - 60 },
+    [UNWORKED]: { code: "take-failed", source: "system", since: NOW - 60 }
   },
   agents: {}
 };
@@ -116,7 +118,7 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// A console whose board holds three waiting rows and one set aside, and whose queue standing answers their reasons.
+// A console whose board holds four waiting rows and one set aside, and whose queue standing answers their reasons.
 async function boardStood(viewport: (typeof WIDTHS)[number]): Promise<{ context: BrowserContext; page: Page }> {
   const context = await stood(viewport);
 
@@ -128,7 +130,7 @@ async function boardStood(viewport: (typeof WIDTHS)[number]): Promise<{ context:
     await route.fulfill({
       json: {
         ...board,
-        queue: [row(WAITING), row(ROOMLESS), row(RESTING)],
+        queue: [row(WAITING), row(ROOMLESS), row(RESTING), row(UNWORKED)],
         held: [row(SET_ASIDE, { heldAt: NOW - 300, heldReason: "its repository is mid-release", heldKind: null })]
       }
     });
@@ -229,20 +231,21 @@ describe("the queue's standing on the overall tab", () => {
         // Each waiting row says its own reason, in the console's fixed words and not the agency's sentence. A row
         // whose every seat that could take it is resting says the switch's own word, never the words for a seat at
         // work.
-        expect(await lines.count()).toBe(3);
+        expect(await lines.count()).toBe(4);
         const said = (await lines.allInnerTexts()).map((line) => line.trim());
 
         expect(said).toEqual(
           expect.arrayContaining([
             wording("todo.label.standing_server"),
             wording("todo.label.standing_machine_room"),
-            wording("todo.label.standing_agents_resting")
+            wording("todo.label.standing_agents_resting"),
+            wording("todo.label.standing_take_failed")
           ])
         );
         expect(said.some((line) => line.includes("concurrency") || line.includes("memory") || line.includes("agents_resting"))).toBe(false);
 
         // Nothing is cut: each reason line holds its words inside itself.
-        for (const line of [lines.nth(0), lines.nth(1), lines.nth(2)]) {
+        for (const line of [lines.nth(0), lines.nth(1), lines.nth(2), lines.nth(3)]) {
           const cut = await clip(line);
 
           expect(cut.clip).toBeLessThanOrEqual(SUBPIXEL);

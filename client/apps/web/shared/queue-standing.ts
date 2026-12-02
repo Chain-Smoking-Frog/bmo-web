@@ -31,6 +31,7 @@ const CODED: Readonly<Record<string, StandingCode>> = {
   agents_busy: { key: "todo.label.standing_agents_busy", blocks: false },
   agents_unusable: { key: "todo.label.standing_agents_unusable", blocks: true },
   agents_resting: { key: "todo.label.standing_agents_resting", blocks: true },
+  "take-failed": { key: "todo.label.standing_take_failed", blocks: true },
   could_start: { key: "todo.label.standing_could_start", blocks: false }
 };
 
