@@ -584,8 +584,21 @@
   방 where the console holds it otherwise.
 - a message a room's messenger did not take, though the record keeps it → `<chat service>`에 보내지 못함, 메신저에 보내지
   못함 where none carries the room; an act on a message it did not take → `<chat service>`에는 반영하지 못했습니다.; why →
-  one short sentence about the messenger: 읽기만 할 수 있는 방입니다., 내 메신저 계정이 연결되어 있지 않습니다., 메신저가
-  거부했습니다. where the pack has no word for it. Never 전달 실패, 전송 실패, 미전송.
+  one short sentence about the messenger: 읽기만 할 수 있는 방입니다., 내 메신저 계정으로 지금 보낼 수 없습니다., 메신저가
+  거부했습니다. where the pack has no word for it. The account's line says it cannot send now, never that it is
+  disconnected: an account stands ready and is refused all the same, its compose box holding the person's own
+  draft. What a person's own client page answers is said under words of its own, keyed to the service beside the
+  code, since the page's states share codes no other messenger's words would tell truly: the held box says its
+  own writing or the person's draft stands in the 입력창 and to clear it, a room the account cannot send into,
+  its 대화 unopened or its box not taking the words, says the message did not go, to try again and, where it
+  goes on, to open the room's 대화 on the account and look at its 입력창, and a send the page could not prove
+  says to look in the chat before sending again. Each names what to do and none claims a disconnection; every
+  other service keeps the common words.
+  Never 전달 실패, 전송 실패, 미전송.
+- a message a chat service took while leaving some of its files out → `<chat service>`에 일부만 보내짐, with
+  메시지는 보냈지만 일부 파일은 함께 보내지 못했습니다. under it, and which files did not go named beneath that:
+  보내지 못한 파일: {names}, each file by its own name with its size beside it, and the rest of a long set counted as
+  외 {n}개. Never 일부 전송 실패, and never a list of paths or of the service's own sentences.
 - a chat road a room is on, as 채팅 서비스 and the console name it → the receiver's own record 대화 기록, each chat
   service by its exact official name in that language (Telegram, 카카오톡, Microsoft Teams, Discord), never a nickname
   such as 팀즈, and one the pack has no name for →

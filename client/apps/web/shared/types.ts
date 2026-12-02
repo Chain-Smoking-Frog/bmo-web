@@ -418,11 +418,21 @@ export interface ArchivedMessage {
 }
 
 // One chat service that did not take a message or an act on one (the receiver's `docs/api.md`, 「Messages」): its key,
-// empty where no chat service carries the room, the way it did not go, and the refusal's code where the service gave one.
+// empty where no chat service carries the room, the way it did not go, the refusal's code where the service gave one,
+// and the files of the message it did not take, each named and measured where the receiver knows it.
 export interface NotCarried {
   provider: string;
   reason: string;
   code?: string | null;
+  files?: UnsentFile[];
+}
+
+// One file of a message a chat service did not take: the name its writer gave it and its size in bytes where it
+// is known. No bound of the service's stands here, since no service tells the console's server what it holds a
+// file to; the code says a size was the reason.
+export interface UnsentFile {
+  name: string;
+  bytes?: number;
 }
 
 // One reaction on a message: its emoji, who put it there, an agent's name or a person's number, and the name the

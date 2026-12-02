@@ -59,7 +59,13 @@ export function acted(message: { id: ExactMessageId; notCarried?: readonly NotCa
   return { messageId: message.id, ...(held.length === 0 ? {} : { notCarried: held }) };
 }
 
-/** The chat services the receiver names as not having taken a message or an act, without the services' own sentences. */
+/** The chat services the receiver names as not having taken a message or an act, without the services' own
+ * sentences: what did not go is held as data — each file named and measured — so a screen words it itself. */
 export function notCarriedOf(held: readonly NotCarried[] | null | undefined): NotCarried[] {
-  return (held ?? []).map(({ provider, reason, code }) => ({ provider, reason, code: code ?? null }));
+  return (held ?? []).map(({ provider, reason, code, files }) => ({
+    provider,
+    reason,
+    code: code ?? null,
+    ...(files === undefined || files.length === 0 ? {} : { files })
+  }));
 }
