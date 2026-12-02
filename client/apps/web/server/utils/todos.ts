@@ -264,26 +264,35 @@ export type Places = ReadonlyMap<number, ItemPlace>;
 // The agency's answer for items named.
 type PlacesAnswer = { readAt?: number; items?: ItemPlace[] };
 
-/** Where each of `ids` stands, read from the agency in pages of the most one call answers. A page that reaches no
- * agency, or answers no item of it, is kept as nothing was read of it: `placeOfItem` then wears the agency's own code
- * for having read nothing, and the list is drawn all the same (docs/web.md, the TODO panel's section). */
+/** Where each of `ids` stands, read from the agency in pages of the most one call answers, every page of one reading
+ * asked at once rather than one after another. A page that reaches no agency, or answers no item of it, is kept as
+ * nothing was read of it: `placeOfItem` then wears the agency's own code for having read nothing, and the list is
+ * drawn all the same (docs/web.md, the TODO panel's section). */
 export async function readPlaces(ids: readonly number[]): Promise<Places> {
   const asked = [...new Set(ids)];
+  const pages: number[][] = [];
+
+  for (let first = 0; first < asked.length; first += PLACES_AT_ONCE) pages.push(asked.slice(first, first + PLACES_AT_ONCE));
+
   const found = new Map<number, ItemPlace>();
 
-  for (let first = 0; first < asked.length; first += PLACES_AT_ONCE) {
-    const page = asked.slice(first, first + PLACES_AT_ONCE);
-
-    try {
-      const answer = await agencyRoute<PlacesAnswer>("GET", `/item-states?itemIds=${page.join(",")}`);
-
-      for (const row of answer.items ?? []) found.set(row.item, row);
-    } catch {
-      // Read below on: an item nothing answered for says so on its own row.
-    }
+  for (const rows of await Promise.all(pages.map(readPlacePage))) {
+    for (const row of rows) found.set(row.item, row);
   }
 
   return found;
+}
+
+// One page of the agency's answer, or nothing where it reached no agency or answered no row: an item nothing
+// answered for says so on its own row.
+async function readPlacePage(page: readonly number[]): Promise<ItemPlace[]> {
+  try {
+    const answer = await agencyRoute<PlacesAnswer>("GET", `/item-states?itemIds=${page.join(",")}`);
+
+    return answer.items ?? [];
+  } catch {
+    return [];
+  }
 }
 
 // Where one item stands, as the agency answered it, or its `unread` row where it answered none.
@@ -370,12 +379,24 @@ export const isFinished = (item: Item, items: Items): boolean =>
 
 type List = "queue" | "pending" | "held" | "merged" | "dropped" | "done";
 
-function listOf(item: Item, items: Items, places: Places): List {
+/** Where an item stands among the board's lists as bmo-job's own state settles it, before the agency is asked
+ * anything: every list but the one a hold shares with the queue. Reading the finished lists this way lets a board cut
+ * its page before it asks where anything stands, since only a hold turns on the agency's answer. */
+function listOfState(item: Item, items: Items): List | null {
   // Dropped work is finished but was never done, so it stands apart from what was (docs/web.md, the TODO panel's
   // section).
   if (item.state === "dropped") return "dropped";
   if (isFinished(item, items)) return "done";
   if (isMerged(item)) return "merged";
+
+  return null;
+}
+
+function listOf(item: Item, items: Items, places: Places): List {
+  const settled = listOfState(item, items);
+
+  if (settled !== null) return settled;
+
   if (item.state === "held" && !heldForDeploy(item, placeOfItem(places, item.id))) return "held";
   // A draft waits on the owner wherever it was filed; every other state is past approval, an item opened by itself
   // under an unattended label among them (bmo-job's `docs/api.md`, 「Unattended labels」).
@@ -887,26 +908,29 @@ export async function readTodoBoard(
   ]);
   const items = account === null ? read : read.filter((item) => itemOfAccount(item.labels, account));
   const all = byNumber(items);
-  // Where each of them stands is the agency's one answer, read for the items this board is about to show; a read of
-  // the board holds more items than one call answers, so it is asked in pages (docs/boundary.md, 「Gaps the console
-  // meets」).
-  const places = await readPlaces(items.map((item) => item.id));
   // Every item is in hand, so the lines raised from notes are found among them.
   const raised = raisedLinesAmong(items);
   // No item's line carries its unfinished note, so the condition on one reads the reports of every finished item,
   // kept as the page's are (docs/boundary.md, 「Gaps the console meets」).
   const reports = conditions.unfinished === null ? new Map<number, Report[]>() : await boardReports(items.filter((item) => isFinished(item, all)));
   const matching = items.filter((item) => meets(item, conditions, { awaiting, all, reports, raised }));
-  const finished = matching.filter((item) => listOf(item, all, places) === "done").sort((one, other) => other.id - one.id);
+  // The finished and discarded lists are cut by bmo-job's state alone, and both are searched before their page is
+  // taken, so the rows this reading will draw are known before anything is asked of the agency.
+  const finished = matching.filter((item) => listOfState(item, all) === "done").sort((one, other) => other.id - one.id);
   const finishedFound = query === null
     ? finished
     : filterRecords(finished, (item) => [{ label: "", text: `#${item.id} ${item.title} ${item.state}`, shown: true }], query);
   const page = finishedFound.slice(0, limit);
-  const dropped = matching.filter((item) => listOf(item, all, places) === "dropped").sort((one, other) => other.id - one.id);
+  const dropped = matching.filter((item) => listOfState(item, all) === "dropped").sort((one, other) => other.id - one.id);
   const droppedFound = query === null
     ? dropped
     : filterRecords(dropped, (item) => [{ label: "", text: `#${item.id} ${item.title} ${item.state}`, shown: true }], query);
   const droppedPage = droppedFound.slice(0, limit);
+  // Where an item stands is the agency's one answer, and one reading asks it only for the rows it is about to draw:
+  // the work that has not ended, which the queue, the holds, the merges and what waits on the owner are made of, and
+  // the finished rows this board's page holds. A finished row behind the page is never drawn, so nothing asks where it
+  // stands (docs/web.md, the TODO panel's section; docs/boundary.md, 「Gaps the console meets」).
+  const places = await readPlaces([...matching.filter((item) => !isFinished(item, all)), ...page, ...droppedPage].map((item) => item.id));
   const held = matching.filter((item) => listOf(item, all, places) === "held");
   const [rows, reasons] = await Promise.all([boardRows(matching, [...page, ...droppedPage, ...held], live, all, raised, places), dropReasons(droppedPage)]);
   for (const [id, reason] of reasons) {

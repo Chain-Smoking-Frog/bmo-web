@@ -930,9 +930,10 @@ for it, and no file or table of that unit is read meanwhile.
   every unit call is made and reads its answer field by field: `readAt` and `items`, each row with its `item`, its
   `state` code, and the facts that state names (`job`, `stage`, `stages`, `liveStage`, `reviewWaits`, `repository`,
   `commit`, `waitingCommits`, `wait`, `heldBy`, `at`), every one of them null or empty where the state names none. A
-  call naming more items than the agency answers at once is made in pages of that many; a call that reaches no agency,
-  or a row it never answered, leaves the item `unread`, which is the answer's own code for having read nothing
-  (`docs/web.md`, the TODO panel's section).
+  call naming more items than the agency answers at once is made in pages of that many, each page of one reading asked
+  together rather than one after another, and only for the items the console is about to draw, so a finished row behind
+  a page is never asked about. A call that reaches no agency, or a row it never answered, leaves the item `unread`,
+  which is the answer's own code for having read nothing (`docs/web.md`, the TODO panel's section).
 - **The declarations.** The console's vendored agency client carries no route for a link's declarations, so the
   console asks `GET`/`POST /declarations` and `PATCH`/`DELETE /declarations/{declarationName}` on the agency's address
   as every unit call is made, in the signed-in login's name, and reads its answer field by field: `writable` and

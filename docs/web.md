@@ -7623,8 +7623,12 @@ Four bounds keep it from growing forever.
     answer names the repository whose deployment the row waits for, that entry's commit, and every commit of the
     change not live yet. The panel works no item's place out again of its labels, its job's state or its plan, so the
     list, the item's page and the job's page cannot say different things about one item. Where the answer reaches no
-    agency, or the agency answers no row, the item is answered `unread` and the list is drawn all the same. A job's own close
-    checking its change before the merge changes no chip: the row stays 진행 중, and its
+    agency, or the agency answers no row, the item is answered `unread` and the list is drawn all the same. One reading
+    of the board asks it for the rows it is about to draw alone: the work that has not ended, which the queue, the
+    holds, the merges and what waits on the owner are made of, and the finished rows its page holds after its sort, its
+    search and its limit. Most of the store is finished work no page reaches, and a row never drawn is never asked
+    about; the pages of a longer ask go out at once rather than one after another. A job's own close checking its
+    change before the merge changes no chip: the row stays 진행 중, and its
     testbed line says the check it runs, as every command of the job's in the testbed's queue is said there
     (the running line's testbed words below). 배포 대기 stands once the close
     merged its commit, which the answer reads `awaiting-deploy`,

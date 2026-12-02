@@ -71,7 +71,10 @@ const held = {
   // nothing of is answered as one nothing was read of.
   places: new Map<number, Record<string, unknown>>(),
   asks: [] as number[][],
-  placesDown: false
+  placesDown: false,
+  // A test's gate on the agency's answer to where items stand, laid down by `answersHeldUntilAllArrive` and read by
+  // the tests it gates. Null while no test holds an answer open.
+  gate: null as { expected: number; above: number; held: number; answered: number; order: number[]; wakes: (() => void)[] } | null
 };
 
 // The agency's row for one item: what the test laid down beside it, else the row it answers for an item it read
@@ -101,6 +104,42 @@ function stands(id: number, state: string, over: Record<string, unknown> = {}): 
 
 function stand(items: Item[]): void {
   held.items = items;
+}
+
+type Gate = NonNullable<typeof held.gate>;
+
+/** Lays a gate on the agency's answer to where items stand: every call naming none but items above `above` is held
+ * open on the wire until `pages` of them have arrived, so a reading that asks its pages one after another answers none
+ * of them. An item below `above` belongs to no reading that gates, so a call another reading left on the wire is
+ * answered at once and counted nowhere. What the gate keeps as `order` is, for each call it held, how many of its own
+ * answers it had already written when that call arrived: all zeroes says every page was on the wire before the first
+ * answer. */
+function answersHeldUntilAllArrive(pages: number, above: number): Gate {
+  const gate: Gate = { expected: pages, above, held: 0, answered: 0, order: [], wakes: [] };
+
+  held.gate = gate;
+
+  return gate;
+}
+
+// Holds one answer until the calls the gate expects have all arrived. The wait is bounded: a reading that never fills
+// the count is answered on the bound and fails on what the gate kept, rather than waiting on nothing.
+function heldUntilAllArrive(gate: Gate): Promise<void> {
+  gate.held += 1;
+
+  if (gate.held >= gate.expected) {
+    gate.wakes.splice(0).forEach((wake) => wake());
+
+    return Promise.resolve();
+  }
+
+  return Promise.race([new Promise<void>((wake) => gate.wakes.push(wake)), Bun.sleep(250)]);
+}
+
+// The calls naming none but items above `bound`: how a test tells its own reading's calls from one another reading
+// left on the wire.
+function askedAbove(bound: number): number[][] {
+  return held.asks.filter((named) => named.length > 0 && named.every((id) => id > bound));
 }
 
 const job = standIn("JOB", (asked: Asked) => {
@@ -138,7 +177,7 @@ const job = standIn("JOB", (asked: Asked) => {
 
 // The agency answers the jobs under way, its `running` filter asking for those starting, running or reviewing, the
 // queue's standing with the reasons the test lays down, and where each item stands.
-const agency = standIn("AGENCY", (asked: Asked) => {
+const agency = standIn("AGENCY", async (asked: Asked) => {
   const url = new URL(asked.path, "http://agency");
 
   if (url.pathname === "/queue/standing") {
@@ -153,6 +192,14 @@ const agency = standIn("AGENCY", (asked: Asked) => {
     const named = (url.searchParams.get("itemIds") ?? "").split(",").filter((one) => one !== "").map(Number);
 
     held.asks.push(named);
+
+    const gate = held.gate;
+
+    if (gate !== null && named.length > 0 && named.every((id) => id > gate.above)) {
+      gate.order.push(gate.answered);
+      await heldUntilAllArrive(gate);
+      gate.answered += 1;
+    }
 
     return answer({ readAt: 1_790_000_000_000, items: named.map((id) => agencyRow(id)) });
   }
@@ -170,9 +217,10 @@ afterEach(() => {
   held.places.clear();
   held.asks = [];
   held.placesDown = false;
+  held.gate = null;
 });
 
-const { readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
+const { readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, readPlaces, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
 const { NO_CONDITIONS } = await import("../../../apps/web/app/domain/todos");
 
 const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
@@ -636,6 +684,62 @@ describe("what a row carries", () => {
 
     expect(ids(await readTodoItems([2, 99, 1, 2]))).toEqual([1, 2]);
     expect(await readTodoItem(99)).toBeNull();
+  });
+});
+
+describe("the rows a reading asks the agency where they stand", () => {
+  test("a store of finished work is asked about only as far as its page reaches", async () => {
+    // Every item of this test stands above 9_000, so a call another reading left on the wire is never read as one of
+    // this board's.
+    stand([
+      item(9_001, { state: "open" }),
+      item(9_002, { state: "leased", leaseId: 2 }),
+      item(9_003, { state: "draft", approvals: [] }),
+      item(9_004, { state: "held", hold: { reason: "waiting on a card", callerName: "bmo", at: 1_790_000_020_000 } }),
+      // Merged into an item still open, so its own row is drawn as the merge's list, not as finished work.
+      item(9_005, { state: "merged", mergedInto: 9_001, endedAt: 1_790_000_030_000 }),
+      ...Array.from({ length: 1_000 }, (_, at) => item(at + 9_100, { state: "done", endedAt: 1_790_000_060_000 }))
+    ]);
+    // Where each of the five that has not ended stands, and where the newest of the finished ones stands. The three
+    // newest are the page the panel draws, and the only finished rows anything asks about.
+    [9_001, 9_002].forEach((id) => stands(id, "working", { job: 4_000 + id }));
+    stands(9_003, "awaiting-approval");
+    stands(9_004, "held", { heldBy: "bmo" });
+    stands(9_005, "merged");
+    stands(10_099, "awaiting-deploy", { repository: "repo-a", commit: "aaa111", waitingCommits: [{ repository: "repo-a", commit: "aaa111" }] });
+
+    const board = await readTodoBoard({ limit: 3 });
+
+    const asked = askedAbove(9_000);
+
+    expect(asked.length).toBe(1);
+    expect(asked[0]?.slice().sort((one, other) => one - other)).toEqual([9_001, 9_002, 9_003, 9_004, 9_005, 10_097, 10_098, 10_099]);
+    expect(ids(board.done)).toEqual([10_099, 10_098, 10_097]);
+    // The page's row still wears what the agency said of it, and every row the board draws was asked for.
+    expect(board.done[0]?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: "repo-a", commit: "aaa111" }] });
+    expect([...board.queue, ...board.pending, ...board.held, ...board.merged].map((row) => row.place?.state)).toEqual([
+      "working",
+      "working",
+      "awaiting-approval",
+      "held",
+      "merged"
+    ]);
+    expect(board.standing).toMatchObject({ queue: 2, pending: 1, held: 1, merged: 1 });
+  });
+
+  test("the pages of one ask go out together, not one after another", async () => {
+    const askedFor = Array.from({ length: 1_200 }, (_, at) => at + 20_001);
+
+    const gate = answersHeldUntilAllArrive(3, 20_000);
+
+    const places = await readPlaces(askedFor);
+
+    // Every page was on the wire before the gate let the first answer out: each of the three arrivals found nothing
+    // answered yet. Pages may reach the stand-in in any order, so what is pinned is their sizes and their arrival, not
+    // their sequence.
+    expect(gate.order).toEqual([0, 0, 0]);
+    expect(askedAbove(20_000).map((named) => named.length).sort((one, other) => other - one)).toEqual([500, 500, 200]);
+    expect(places.size).toBe(1_200);
   });
 });
 
