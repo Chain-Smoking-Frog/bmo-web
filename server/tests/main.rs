@@ -20,6 +20,8 @@ mod profiles;
 mod removal;
 // The checks that span the repository, which stand in the root's tests/ (docs/checks.md); the root is a
 // workspace and holds no package, so this crate runs them.
+#[path = "../../tests/deploy_steps.rs"]
+mod deploy_steps;
 #[path = "../../tests/repository.rs"]
 mod repository;
 mod roster;

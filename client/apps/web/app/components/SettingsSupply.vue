@@ -217,6 +217,7 @@
         </UFormField>
         <UFormField :label="$t('guide.label.key')" :hint="$t('common.label.optional')" name="keyName">
           <ChoiceSelect v-model="localForm.keyName" :items="localKeyChoices" value-key="value" class="w-full" :aria-label="$t('guide.label.key')" data-supply-local-ai-key />
+          <SecretListFailure v-if="secretsFailure !== ''" class="mt-2" :reason="secretsFailure" :reading="secretsReading" @retry="void loadSecrets()" />
         </UFormField>
         <p v-if="localFailed !== '' && localField === null" role="alert" class="break-words text-sm text-error" data-supply-local-ai-failure>{{ localFailed }}</p>
       </form>
@@ -227,8 +228,9 @@
       </template>
     </SettingsDialog>
 
-    <!-- A key added: the provider, and one of the reader's own secrets picked by name — or the way to the secret
-         store where their space holds none yet. The value never passes through this form. -->
+    <!-- A key added: the provider, and one of the reader's own secrets picked by name — the reason the list
+         cannot be read in its place, or the way to the secret store where their space holds none yet. The
+         value never passes through this form. -->
     <SettingsDialog v-model:open="addingKey" :title="$t('supply.title.key_add')" :dirty="keyChanges">
       <form id="supply-key-form" class="flex flex-col gap-4" @submit.prevent="void addKey()">
         <UFormField :label="$t('supply.label.road')" name="road" :help="$t('supply.label.secret_note')">
@@ -238,6 +240,8 @@
         <UFormField v-if="secretChoices.length > 0" :label="$t('supply.label.secret')" name="secret">
           <ChoiceSelect v-model="keySecret" :items="secretChoices" value-key="value" class="w-full" :aria-label="$t('supply.label.secret')" />
         </UFormField>
+        <p v-else-if="secretsReading" class="text-sm text-muted" data-supply-secrets-loading>{{ $t("supply.status.secrets_loading") }}</p>
+        <SecretListFailure v-else-if="secretsFailure !== ''" :reason="secretsFailure" :reading="secretsReading" @retry="void loadSecrets()" />
         <UAlert v-else color="neutral" variant="subtle" :description="$t('supply.label.secrets_none')">
           <template #actions>
             <UButton size="xs" color="neutral" variant="link" :label="$t('supply.action.open_store')" @click="openStore" />
@@ -273,9 +277,11 @@ import type { LocalAi, LocalAiView } from "#shared/local-ai";
 import type { ClaudeAccountView, ClaudeLoginStarted, FallbackView, KeptSecret, SecretList } from "#shared/types";
 import type { DropdownMenuItem } from "@nuxt/ui";
 
-// The reader's own supply, read whole when the tab opens and written one setting at a time (docs/web.md,
-// 「System and organisation」, the supply tab with the reader's own node chosen). Every refusal is the agency's or the account
-// service's, said by the pack's sentence for its code; nothing is decided here.
+// The reader's own supply, read as the tab opens and written one setting at a time (docs/web.md,
+// 「System and organisation」, the supply tab with the reader's own node chosen): the supply's own reads go
+// together, while the secret names and the local AIs are read apart, each showing its failure in its own
+// place alone. Every refusal is the agency's or the account service's, said by the pack's sentence for its
+// code; nothing is decided here.
 
 const { t } = useI18n();
 const confirm = useConfirm();
@@ -284,6 +290,10 @@ const me = ref<SupplyMe | null>(null);
 const logins = ref<ClaudeAccountView[] | null>(null);
 const keys = ref<PersonalSupplyKey[] | null>(null);
 const secrets = ref<string[]>([]);
+// The reader's own secret names, read apart from the rest: where the store cannot answer, the tab still
+// opens and the failure stands only where a name would be picked.
+const secretsReading = ref(true);
+const secretsFailure = ref("");
 const failure = ref("");
 const reading = ref(false);
 const busy = ref("");
@@ -308,23 +318,39 @@ async function load(): Promise<void> {
   failure.value = "";
 
   try {
-    const [ownView, fallback, keptKeys, kept] = await Promise.all([
+    const [ownView, fallback, keptKeys] = await Promise.all([
       $fetch<SupplyMe>("/api/supply/me"),
       $fetch<FallbackView>("/api/supply/logins"),
-      $fetch<PersonalSupplyKey[]>("/api/supply/personal"),
-      $fetch<SecretList>("/api/secrets")
+      $fetch<PersonalSupplyKey[]>("/api/supply/personal")
     ]);
 
     me.value = ownView;
     logins.value = fallback.accounts;
     keys.value = keptKeys;
-    secrets.value = kept.secrets.map((one: KeptSecret) => one.name);
+    void loadSecrets();
     void loadLocal();
     capWords.value = ownView.personalCreditCredits === null ? "" : String(ownView.personalCreditCredits);
   } catch (error) {
     failure.value = failureText(error, t("supply.error.read_failed"));
   } finally {
     reading.value = false;
+  }
+}
+
+// The reader's own secret names, at the account service's store: a failed read is the secret's place's
+// alone, so the tab opens and the reader adds a supply login while the store cannot answer.
+async function loadSecrets(): Promise<void> {
+  secretsReading.value = true;
+  try {
+    const kept = await $fetch<SecretList>("/api/secrets");
+
+    secrets.value = kept.secrets.map((one: KeptSecret) => one.name);
+    secretsFailure.value = "";
+  } catch (error) {
+    secrets.value = [];
+    secretsFailure.value = failureText(error, t("supply.error.secrets_read_failed"));
+  } finally {
+    secretsReading.value = false;
   }
 }
 

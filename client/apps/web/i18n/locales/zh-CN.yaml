@@ -3092,7 +3092,7 @@ secrets:
     empty_value: 请输入值。
     exists: 已有同名机密。请打开替换现有值。
     no_space: 此登录没有机密库。
-    no_store: 服务器设置中未指定机密库文件夹。
+    no_store: 此服务器未设置密钥库。
     not_a_file: 此名称在机密库文件夹中是非文件项，无法使用。
     not_for_you: 这是向其他人请求的机密。
     not_found: 没有此名称的机密。
@@ -5168,6 +5168,7 @@ supply:
     local_ai_remove: "删除 {name}"
   status:
     loading: 正在加载供给信息…
+    secrets_loading: 正在加载你的密钥…
     ledger_loading: 正在加载账本…
     audit_loading: 正在加载审计记录…
   message:
@@ -5184,6 +5185,7 @@ supply:
     local_ai_delete_effect: "使用它的智能体会寻找其他供给。密钥仍保留在机密保管库中。"
   error:
     read_failed: 无法加载供给信息。
+    secrets_read_failed: 无法加载你的密钥。
     logins_failed: 无法更改供给登录。
     signin_failed: 无法开始登录。
     key_failed: 无法更改供给密钥。

@@ -842,6 +842,18 @@ The agent verbs (`docs/verbs.md`) find the server through the data root's `env/w
 `bmo-web-server verbs-env` writes from these settings at each deployment: `WEB_ADDRESS`, the address `server.listen`
 answers on, and `WEB_TOKEN`, `server.token`, mode 600.
 
+A deployment before the flip likewise keeps the `secrets` pair of the data root's `env/web.toml` current
+(the `secrets-settings` step). It reads where the secret store stands on the machine — the `listen` of the store
+unit's own settings file, failing that the port the install kept in the data root's `install/ports.json`, failing
+that, where the store's unit is installed and neither record stands, the standard loopback address on the port the
+store unit's own install declaration names — and writes that address with the bearer minted at the data root's
+`env/secret.token`, which is never printed and never travels on a command line. A pair already standing exactly as
+the store answers stands untouched; a pair naming any other place follows the store, since the server must call
+where the store is; every other part of the file, and the file's own mode, stays as it is. A step that writes
+nothing says so; where the store stands on the machine and the pair could not be written — no settings file to
+write into, or no bearer minted — the deployment fails, naming the reason. Where no store stands on the machine the
+file gains no pair and every route of the store answers 503 `no-secret-store`.
+
 | Process | Setting | What it names |
 |---|---|---|
 | server | `server.listen` | the socket address the server binds |

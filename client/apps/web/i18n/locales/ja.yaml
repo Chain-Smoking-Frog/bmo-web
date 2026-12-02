@@ -3092,7 +3092,7 @@ secrets:
     empty_value: 値を入力してください。
     exists: 同じ名前のシークレットがすでにあります。既存の値を置き換え、をオンにしてください。
     no_space: このログインにはシークレット保管庫がありません。
-    no_store: サーバーの設定でシークレット保管庫のフォルダーが指定されていません。
+    no_store: このサーバーにはシークレット保管庫が設定されていません。
     not_a_file: この名前は保管庫フォルダーにファイル以外の項目として存在するため、使えません。
     not_for_you: ほかの人にリクエストされたシークレットです。
     not_found: この名前のシークレットはありません。
@@ -5168,6 +5168,7 @@ supply:
     local_ai_remove: "{name}を削除"
   status:
     loading: 供給情報を読み込み中…
+    secrets_loading: あなたのシークレットを読み込み中…
     ledger_loading: 台帳を読み込み中…
     audit_loading: 監査記録を読み込み中…
   message:
@@ -5184,6 +5185,7 @@ supply:
     local_ai_delete_effect: "このローカルAIを使っていたエージェントは別の供給を探します。キーはシークレット保管庫に残ります。"
   error:
     read_failed: 供給情報を読み込めませんでした。
+    secrets_read_failed: あなたのシークレットを読み込めませんでした。
     logins_failed: 供給ログインを変更できませんでした。
     signin_failed: ログインを開始できませんでした。
     key_failed: 供給キーを変更できませんでした。

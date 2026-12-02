@@ -156,6 +156,9 @@ const ACCOUNTS: readonly [string, string][] = [
   // The administrator whose Claude logins the screen numbers within their own account, at each width
   // (tests/browser/supply-login-numbers.test.ts).
   ["supply-numbers", "fixture-password-4412"],
+  // The reader whose own supply screen must open while their secret list cannot be read
+  // (tests/browser/supply-secret-list-failing.test.ts).
+  ["supply-store", "fixture-password-4496"],
   ["console-load", "fixture-password-3127"],
   ["deploy-truth", "fixture-password-3187"],
   ["room-presence", "fixture-password-3124"],

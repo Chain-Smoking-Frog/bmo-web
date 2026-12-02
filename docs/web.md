@@ -10432,7 +10432,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   (「Changing an order」) and its 삭제 asking first. 키 추가 opens a form of provider (Codex, DeepSeek or OpenRouter) and secret, the secret chosen
   from the names the reader's space holds and the choice standing empty with one line leading to 비밀 보관함 where
   it holds none; the form hands the name alone, and a provider the reader already carries a key for, or one the
-  gateways serve none of, is refused in the dialog.
+  gateways serve none of, is refused in the dialog. The names are read apart from the rest of the tab: where that read
+  fails its reason stands in the secret's place with 새로고침, and the form offers no name until it answers.
 - **로컬 AI** lists the reader's own local AIs (the agency's `docs/supply.md`, 「A person's local AI」), one row each:
   the name they gave it as the label, its address in the monospace face and its model under it, and its switch and
   its 삭제, asked first. A local AI is their own supply, so it goes out where 개인 공급 stands in 공급 순서, for an
@@ -10472,7 +10473,9 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   each `—` where it holds none. No top-up control stands anywhere: payments are off, and a balance low reads as a
   figure, never as a way to fill it.
 - A read that failed says its reason in the section with 새로고침; the groups read on their own, and one that came
-  stands while another waits.
+  stands while another waits. The names of the reader's own secrets are read on their own too, and a failed read of
+  them is said only where the names would stand — in 키 추가's and 로컬 AI 추가's forms, each with 새로고침 — never over the
+  section: the tab opens and the reader adds a supply login while the list cannot be read.
 
 #### 공급자
 

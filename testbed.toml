@@ -145,50 +145,88 @@ id = "verbs-env"
 phase = "before-flip"
 command = "cd server && ../bin/bmo-web-server verbs-env"
 
-# The secret store the server reaches: the data root's `env/web.toml` gains a `[secrets]` section naming bmo-secret's
-# address, read off the port the install kept, and the bearer the install minted for it. Only where the file holds no
-# such section yet: a settings file that stands is the deployment's own and is rewritten by no deployment
-# (docs/boundary.md, 「Settings」). Where no secret service stands on the machine nothing is written, and every route
-# of the store answers 503 `no-secret-store`. The bearer is never printed.
-# The secret store the server reaches: the data root's `env/web.toml` gains a `[secrets]` section naming
-# bmo-secret's address, read off the port the install kept, and the bearer the install minted for it, which is
-# never printed and never travels on a command line. The section is written whether or not one stands: a
-# machine installed while the store was the server's own folder holds a section naming that folder, and the
-# store is another unit now, so leaving that section as it stands would leave the server with no store to call
-# (docs/boundary.md, 「Settings」). Every other section of the file, and the file's own mode, stay as they are.
-# Where no secret service stands on the machine nothing is written, and every route of the store answers 503
-# `no-secret-store`.
+# The secret store the server reaches: before the flip the data root's `env/web.toml` is held to a `[secrets]`
+# section naming bmo-secret's address and the bearer minted for it at the data root's `env/secret.token`, which is
+# never printed and never travels on a command line. The data root is the one the deployment hands as
+# `BMO_DATA_DIR`. The address is read from where the store stands on the machine: the `listen` of bmo-secret's own
+# settings file, failing that the port the install kept in the data root's `install/ports.json`, failing that the
+# standard address where that unit's install is enabled and neither record stands. A section already holding
+# exactly this pair stands as it is; a section naming any other place follows the store, since the server must
+# call where the store is. Every other part of the file, and the file's own mode, stay as they are. The step says
+# what it did: where no secret store stands on the machine it writes nothing and says so, and every route of the
+# store answers 503 `no-secret-store`; where the store stands on the machine and the pair could not be written the
+# step fails the deployment with the reason (docs/boundary.md, 「Settings」).
 [[deploy.step]]
 id = "secrets-settings"
 phase = "before-flip"
 command = '''
 set -eu
-data="$HOME/.local/share/bmo/data"
+data="${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}"
 settings="$data/env/web.toml"
 ports="$data/install/ports.json"
 token="$data/env/secret.token"
+secret_settings="$HOME/.local/share/bmo-secret/data/settings.toml"
 
-[ -f "$settings" ] || exit 0
-[ -f "$ports" ] || exit 0
-[ -s "$token" ] || exit 0
+base=""
 
-port="$(jq -r '."secret.server" // empty' "$ports")"
-[ -n "$port" ] || exit 0
+if [ -f "$secret_settings" ]; then
+  listen="$(awk '/^[[:space:]]*listen[[:space:]]*=/ { sub(/^[^=]*=[[:space:]]*/, ""); gsub(/["[:space:]]/, ""); print; exit }' "$secret_settings")"
+  [ -n "$listen" ] && base="http://$listen" || true
+fi
 
-export SECRETS_BASE="http://127.0.0.1:$port"
+if [ -z "$base" ] && [ -f "$ports" ]; then
+  port="$(jq -r '."secret.server" // empty' "$ports")"
+  [ -n "$port" ] && base="http://127.0.0.1:$port" || true
+fi
+
+if [ -z "$base" ] && systemctl --user is-enabled --quiet bmo-secret.service 2>/dev/null; then
+  base="http://127.0.0.1:3242"
+fi
+
+if [ -z "$base" ]; then
+  echo "no secret store stands on this machine: the settings file gains no [secrets] section"
+  exit 0
+fi
+
+if [ ! -f "$settings" ]; then
+  echo "bmo-secret stands on this machine at $base, but $settings does not exist: the [secrets] section could not be written"
+  exit 1
+fi
+
+if [ ! -s "$token" ]; then
+  echo "bmo-secret stands on this machine at $base, but no bearer was minted at $token: the [secrets] section could not be written"
+  exit 1
+fi
+
+export SECRETS_BASE="$base"
 export SECRETS_TOKEN="$(tr -d '[:space:]' < "$token")"
 
+standing="$(awk '
+  /^[[:space:]]*\[/ { keep = ($0 ~ /^[[:space:]]*\[secrets\][[:space:]]*$/); next }
+  keep { print }
+' "$settings")"
+
+sections="$(grep -c '^[[:space:]]*\[secrets\][[:space:]]*$' "$settings" || true)"
+
+if [ "$sections" = "1" ] && [ "$standing" = "$(printf 'base = "%s"\ntoken = "%s"' "$SECRETS_BASE" "$SECRETS_TOKEN")" ]; then
+  echo "the [secrets] section already stands as bmo-secret answers it: nothing written"
+  exit 0
+fi
+
 tmp="$(mktemp "$data/env/.web.toml.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT INT TERM
 chmod --reference="$settings" "$tmp"
 awk '
   BEGIN { in_secrets = 0; wrote = 0 }
   /^[[:space:]]*\[/ {
     in_secrets = ($0 ~ /^[[:space:]]*\[secrets\][[:space:]]*$/)
-    if (in_secrets && !wrote) {
-      print $0
-      print "base = \"" ENVIRON["SECRETS_BASE"] "\""
-      print "token = \"" ENVIRON["SECRETS_TOKEN"] "\""
-      wrote = 1
+    if (in_secrets) {
+      if (!wrote) {
+        print $0
+        print "base = \"" ENVIRON["SECRETS_BASE"] "\""
+        print "token = \"" ENVIRON["SECRETS_TOKEN"] "\""
+        wrote = 1
+      }
       next
     }
     print $0
@@ -206,6 +244,7 @@ awk '
 ' "$settings" > "$tmp"
 mv "$tmp" "$settings"
 unset SECRETS_TOKEN
+echo "the [secrets] section now names bmo-secret at $SECRETS_BASE; the bearer is not shown"
 '''
 
 # The unit command, linked into the folder holding `bmo`, the first folder `bmo` looks for unit commands in. The

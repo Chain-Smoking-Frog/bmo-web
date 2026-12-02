@@ -3089,7 +3089,7 @@ secrets:
     empty_value: 값을 입력해 주세요.
     exists: 같은 이름의 비밀이 이미 있습니다. 기존 값 교체를 켜 주세요.
     no_space: 이 로그인에는 비밀 보관함이 없습니다.
-    no_store: 서버 설정에 비밀 보관함 폴더가 지정되지 않았습니다.
+    no_store: 이 서버에는 비밀 보관함이 설정되지 않았습니다.
     not_a_file: 이 이름은 보관함 폴더에 파일이 아닌 항목으로 있어 쓸 수 없습니다.
     not_for_you: 다른 사람에게 요청된 비밀입니다.
     not_found: 이 이름의 비밀이 없습니다.
@@ -5164,6 +5164,7 @@ supply:
     local_ai_remove: "{name} 삭제"
   status:
     loading: 공급 정보 불러오는 중…
+    secrets_loading: 내 비밀 불러오는 중…
     ledger_loading: 장부 불러오는 중…
     audit_loading: 감사 기록 불러오는 중…
   message:
@@ -5180,6 +5181,7 @@ supply:
     local_ai_delete_effect: "이 로컬 AI를 쓰던 내 에이전트는 다른 공급을 찾습니다. 키는 비밀 보관함에 남습니다."
   error:
     read_failed: 공급 정보를 불러오지 못했습니다.
+    secrets_read_failed: 내 비밀을 불러오지 못했습니다.
     logins_failed: 공급 로그인을 변경하지 못했습니다.
     signin_failed: 로그인을 시작하지 못했습니다.
     key_failed: 공급 키를 변경하지 못했습니다.

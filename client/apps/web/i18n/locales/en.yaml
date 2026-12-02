@@ -3074,7 +3074,7 @@ secrets:
     empty_value: Enter a value.
     exists: A secret with this name already exists. Turn on Replace existing value.
     no_space: This sign-in has no secret store.
-    no_store: "The server settings don't name a secret store folder."
+    no_store: "This server is not set up with a secret store."
     not_a_file: "This name can't be used because it exists in the store folder as something other than a file."
     not_for_you: This secret was requested from someone else.
     not_found: "There's no secret with this name."
@@ -5142,6 +5142,7 @@ supply:
     local_ai_remove: "Delete {name}"
   status:
     loading: Loading supply info…
+    secrets_loading: Loading your secrets…
     ledger_loading: Loading ledger…
     audit_loading: Loading audit log…
   message:
@@ -5158,6 +5159,7 @@ supply:
     local_ai_delete_effect: "Your agents that used it look for another supply. Its key stays in your secret store."
   error:
     read_failed: "Couldn't load supply info."
+    secrets_read_failed: "Couldn't load your secrets."
     logins_failed: "Couldn't change the supply login."
     signin_failed: "Couldn't start the login."
     key_failed: "Couldn't change the supply key."
