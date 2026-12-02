@@ -51,6 +51,10 @@ const receiver = standIn("RECEIVER", (one) => {
     return answer({ code: "message-unknown", error: "The record holds no such message." }, 404);
   }
 
+  if (path === "/rooms/-7/messages/22/pin") {
+    return answer({ ...MESSAGE, id: 22, notCarried: [{ provider: "kakao", reason: "refused", code: "unchangeable", detail: "The service takes no change." }] });
+  }
+
   if (path === "/rooms/-7/messages/-1") {
     return answer({ code: "message-forbidden", error: "Another person's message." }, 403);
   }
@@ -122,6 +126,13 @@ describe("the reader's own acts on a message", () => {
         account: 1
       });
     }
+  });
+
+  test("answers the chat services an act did not reach beside the message's number, without their own sentences", async () => {
+    expect((await asked(pin, { params: params("22"), body: { on: true } })).answer).toEqual({
+      messageId: "22",
+      notCarried: [{ provider: "kakao", reason: "refused", code: "unchangeable" }]
+    });
   });
 
   test("sets a pin and takes it off by the direction the screen names", async () => {

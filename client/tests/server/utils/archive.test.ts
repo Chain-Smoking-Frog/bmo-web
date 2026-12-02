@@ -71,6 +71,13 @@ const drawn = [
   message(8, { room: -8, text: "[Sticker]", kind: "sticker", files: [{ kind: "sticker", source: "item-1.emot_001.gif", storedPath: "/kept/g.gif", summary: null, collectedAt: 5 }] }),
   message(9, { room: -8, text: "[Sticker]", kind: "sticker", imagePath: "/kept/9.webp" })
 ];
+// Words said on this side that a chat service did not take, as the receiver answers them, its own sentence beside the code,
+// and words it took.
+const held = [
+  message(70, { room: -17, undelivered: [{ provider: "telegram", reason: "refused", code: "read-only", detail: "The bot is not in this room." }] }),
+  message(71, { room: -17, undelivered: [{ provider: "", reason: "no-road", code: null, detail: null }] }),
+  message(72, { room: -17, undelivered: [] })
+];
 // In the owner's own account: an answer the receiver named the agent and the voice on, one it named in the agent's own
 // bot account, and one written before it named either and so read by the number it went out under.
 const voiced = [
@@ -175,6 +182,7 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms/-13/answerers") return answer({ default: "", voice: "", items: [], more: false });
   if (path === "/rooms/-13/messages") return answer({ items: labelled, more: false });
   if (path === "/rooms/-14/messages") return answer({ items: membership, more: false });
+  if (path === "/rooms/-17/messages") return answer({ items: held, more: false });
   if (path === "/rooms/-15/messages") return answer({ items: handedOver, more: false });
   if (path === "/rooms/-16/messages") return answer({ items: reacted, more: false });
 
@@ -492,6 +500,14 @@ describe("a page of a room", () => {
       { emoji: "\u{2764}", by: "agent-a", name: null }
     ]);
     expect(receiver.asked.filter((one) => one.path.startsWith("/people?")).at(-1)?.path).toBe("/people?ids=11%2C56%2C57");
+  });
+
+  test("names each chat service a message did not go to with why, without the service's own sentence, and nothing of one that went", async () => {
+    expect((await readMessagePage(-17, null, 50)).messages.map((one) => one.undelivered)).toEqual([
+      [{ provider: "telegram", reason: "refused", code: "read-only" }],
+      [{ provider: "", reason: "no-road", code: null }],
+      undefined
+    ]);
   });
 
   test("a message numbered past 2^53 carries its exact id", async () => {

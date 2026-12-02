@@ -73,10 +73,10 @@ describe("the room screen's acts", () => {
     expect(screen).toContain('@pin="pinMessageAsReader"');
     expect(screen).toContain('@edit="editMessageOf"');
     expect(screen).toContain('@remove="removeMessage"');
-    expect(screen).toContain("await reactTo(chatId, item.messageId, emoji, mineReaction(item) !== emoji);");
-    expect(screen).toContain("await pinMessage(chatId, item.messageId, on);");
-    expect(screen).toContain("await editOwnMessage(chatId, item.messageId, text);");
-    expect(screen).toContain("await deleteOwnMessage(chatId, item.messageId);");
+    expect(screen).toContain("sayNotCarried(await reactTo(chatId, item.messageId, emoji, mineReaction(item) !== emoji));");
+    expect(screen).toContain("sayNotCarried(await pinMessage(chatId, item.messageId, on));");
+    expect(screen).toContain("sayNotCarried(await editOwnMessage(chatId, item.messageId, text));");
+    expect(screen).toContain("sayNotCarried(await deleteOwnMessage(chatId, item.messageId));");
   });
 
   test("reads the row again after each act, the path the record's news takes", () => {
