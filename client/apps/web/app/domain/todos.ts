@@ -1151,13 +1151,20 @@ export function boardInOrder(board: TodoBoard, order: number[]): TodoBoard {
     ...board,
     queue: board.queue
       .map((item) => {
-        const priority = places.get(item.id) ?? item.priority;
+        const position = places.get(item.id) ?? item.position;
 
         // A row whose place the order leaves as it was stays the item its row was drawn from.
-        return priority === item.priority ? item : { ...item, priority };
+        return position === item.position ? item : { ...item, position };
       })
-      .sort((left, right) => left.priority - right.priority || left.id - right.id)
+      .sort(byQueueOrder)
   };
+}
+
+// The queue's own order, the one bmo-job answers a list in and the one the agency's free seats ask for work in:
+// the higher priority first, then the lower position, then the lower number. The board is drawn in it so that
+// what stands at the top of the screen is the item asked about first.
+export function byQueueOrder(left: TodoItem, right: TodoItem): number {
+  return right.priority - left.priority || left.position - right.position || left.id - right.id;
 }
 
 // The written form of each item already compared, so an item in hand is written once however many answers it is
@@ -1343,7 +1350,7 @@ function queueWith(queue: TodoItem[], reporting: TodoItem[]): TodoItem[] {
     return pinned(queue);
   }
 
-  return pinned([...queue, ...reporting].sort((left, right) => left.priority - right.priority || left.id - right.id));
+  return pinned([...queue, ...reporting].sort(byQueueOrder));
 }
 
 // The one pin, and the section and a drop's saved order both come through it, so the list shown
@@ -1371,11 +1378,12 @@ function pinned(rows: TodoItem[]): TodoItem[] {
 // Which sections a filter leaves standing: the state a section holds is the state it is named
 // for, and the queue holds both of the unfinished ones.
 function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boolean): boolean {
-  // What is set aside stays out of the way of every other view. It is the whole of what setting
-  // one aside is for: he asked not to see them. It is one press away under its own chip, and a
-  // search reaches it too, so nothing is ever lost by holding it.
+  // What is set aside stands under the queue on the overall tab, where the reason an item is not
+  // starting is read beside it, and under its own chip. It stays out of the way of every other
+  // view, which is the whole of what setting one aside is for: he asked not to see them. A search
+  // reaches it too, so nothing is ever lost by holding it.
   if (key === "held") {
-    return filter === "held" || searching;
+    return filter === "held" || filter === "all" || searching;
   }
 
   // What is merged is out of the way the same way: its work is carried by another row.

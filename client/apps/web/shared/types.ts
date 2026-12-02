@@ -746,6 +746,10 @@ export interface TodoItem {
   // until the agency says the job ended.
   reporting?: boolean;
   priority: number;
+  // The item's place among the items of its own priority, the lowest first, what bmo-job orders a queue by
+  // beside its priority and its number. The board is drawn in that order, which is the order the agency's free
+  // seats ask for work in.
+  position: number;
   status: string;
   // Why a dropped item was dropped, the note its drop was made with; null for every other row, and for a drop that
   // carried none.

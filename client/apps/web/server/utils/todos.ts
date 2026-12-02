@@ -404,6 +404,7 @@ function itemOf(
     // the job ended (docs/web.md, the TODO panel's section).
     reporting: item.state === "done" && liveState !== null,
     priority: item.priority,
+    position: item.position,
     status: item.state,
     model: namedLabel(item.labels, "model"),
     agent: namedLabel(item.labels, "agent"),

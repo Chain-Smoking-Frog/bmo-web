@@ -197,6 +197,16 @@
   an agent whose road it closes → `휴식 중 · {time}까지`, or 휴식 중 alone where it names no moment; its kinds → 사용량
   한도, 공급자 장애; ending it by hand → 휴식 끝내기. The owner's chat told of a restart and of a rest → 재시작 알림, 휴식
   알림. Never 쉬는 중, 휴면 or 잠자기.
+- one agent resting on its own, the switch the owner sets on an agent's row so it takes no work of its own while
+  the supervisor may still hand it one job by name → 휴식: an agent at rest shows `휴식` on its row, and the switch is
+  휴식. It is the owner's own word and is never taken away from the agent's switch: the whole deployment resting
+  (above) is told apart by its own sentence, `전체 휴식` with its kind beside it, never by naming the agent's switch
+  differently. A seat at rest still takes a run named for it, so its row never says it is off; switched off is
+  `enabled`, another thing. Never 자동 수령, 대기, 유휴.
+- a job or a seat waiting because the model's own server refused it for the runs it serves at once → exactly
+  `서버 동접 한계 도달`, on the waiting item's reason line and on the agent's row whose road it is, with nothing added
+  and nothing taken away. Its kind is the agency's reason code `server-concurrency`. Never 동시 접속 초과, 서버
+  대기, 처리량 한도.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
 - a supervisor's road, the one provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;
