@@ -306,6 +306,7 @@
                   :questions="askedOf.get(item.id) ?? null"
                   :match="rowMatches.get(item.id) ?? null"
                   :rooms="roomNames"
+                  :standing="standing[item.id] ?? null"
                   @open="toggle"
                   @question="openQuestion"
                 />
@@ -403,6 +404,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useHoldMenu } from "bmo-ui/app/domain/holdmenu";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 import { usePromptEnter } from "bmo-ui/app/domain/prompt";
+import { useQueueStanding } from "~/domain/queue-standing";
 import { usePolling } from "~/domain/polling";
 import { useTodoModelPlan } from "~/domain/todo-models";
 import { useBotEvents, useLiveRefresh, useReadFailure, useTestbedEvents } from "~/domain/events";
@@ -547,6 +549,11 @@ useTestbedEvents(() => {
 });
 
 const testbedTurns = computed(() => new Map((testbedRead.value?.items ?? []).map((turn) => [turn.itemId, turn])));
+
+// Why each row is not starting, as the agency's queue standing read it at its last look (its `docs/api.md`,
+// 「queue」): one read for the whole board, kept under its own key and read again on the agency's own clock, and
+// each row handed what that reading says of it.
+const { items: standing } = useQueueStanding();
 
 const board = ref<TodoBoard>(EMPTY);
 // The board with the rows a deployment under way carries told from those still waiting for one, which the deploy view

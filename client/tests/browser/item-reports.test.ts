@@ -52,7 +52,7 @@ const REVIEWS: TodoReview[] = [
 function item(): TodoItem {
   return { dropReason: null,
     id: ITEM, title: "item-title", instruction: BRIEF, requester: "Owner", requesterId: null, chatId: null, approved: true, awaitingApproval: false, recommended: false, done: true,
-    running: false, worker: "worker-b", priority: 1, status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null,
+    running: false, worker: "worker-b", priority: 1, position: 0, status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null,
     rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,

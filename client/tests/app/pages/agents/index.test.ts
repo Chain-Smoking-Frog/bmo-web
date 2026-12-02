@@ -297,8 +297,8 @@ describe("the agents tab", () => {
 
   test("stands an agent of a role as a row whose own settings are cells that save them", () => {
     for (const cell of ["#agent-cell", "#role-cell", "#road-cell", "#sessions-cell", "#threshold-cell"]) expect(templateOf(roleAgents)).toContain(cell);
-    // Whether its last session is kept warm and whether it is switched on are switches.
-    for (const key of ['key: "keepsCache"', 'key: "enabled"']) expect(scriptOf(roleAgents)).toContain(key);
+    // Whether its last session is kept warm, whether it rests, and whether it is switched on are switches.
+    for (const key of ['key: "keepsCache"', 'key: "rest"', 'key: "enabled"']) expect(scriptOf(roleAgents)).toContain(key);
     expect(scriptOf(roleAgents)).toContain('$fetch<RoleAgentView>(`/api/role-agents/${encodeURIComponent(agent.name)}`, { method: "PATCH", body })');
     expect(templateOf(roleAgents)).toContain(":save=\"(value: string | number) => change(row.original, { sessions: String(value) as RoleSessions })\"");
     expect(templateOf(roleAgents)).toContain(":save=\"(value: string) => change(row.original, { foldRatio: fractionOf(Number(value)) })\"");

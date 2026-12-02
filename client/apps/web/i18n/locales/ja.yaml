@@ -1546,6 +1546,23 @@ todo:
     deploy_in_line: デプロイ順番待ち
     deploy_in_line_at: "デプロイ順番待ち {n} 番"
     deploy_waiting_live: デプロイ待ち
+    standing_answer: 監督者の回答待ち
+    standing_refused: 開始できなかったため待機
+    standing_wait: 回答が指定した条件待ち
+    standing_server: サーバー同時接続上限に到達
+    standing_no_seat: このキューのエージェントがいない
+    standing_paused: キューが停止中
+    standing_unlaunchable: 開始できないリポジトリ
+    standing_no_host: ホスト作業を受けるリポジトリがない
+    standing_role: 役割が不明
+    standing_agent_refused: 指定したエージェントが拒否
+    standing_no_checkout: 空きチェックアウトがない
+    standing_agents_busy: すべてのエージェントが作業中
+    standing_agents_unusable: エージェントを使えない
+    standing_could_start: 今開始できます
+    standing_machine_room: 機器に余裕がありません
+    standing_checkout_wait: 空きチェックアウト待ち
+    standing_start_kept: 実行を進めています
     deploy_waits: この Job が終わるとデプロイされます
     detail_description: 指示と履歴
     discussion: 協議
@@ -3141,6 +3158,7 @@ agents:
     node_checkout_remove: "{node} のノードチェックアウトを削除"
     road_of: "{name} のプロバイダー · モデル"
     agent_enabled_of: "{name} を使用"
+    agent_rest_of: "{name} を休止"
     agent_tabs: エージェント設定
     supervisor_tabs: スーパーバイザー設定
     agent_keeps_cache_of: "{name} のキャッシュ維持"
@@ -3501,6 +3519,12 @@ agents:
     column_supervisor: スーパーバイザー
     column_threshold: 圧縮しきい値
     column_warming: キャッシュ維持
+    column_place: 所属キュー
+    column_rest: 休止
+    place_global: 全体キュー
+    place_none: 名前を指定された作業のみ
+    place_project: "プロジェクト · {id}"
+    place_of_project: "所属はプロジェクトで変更します。"
     default_marked: "{value}（デフォルト）"
     description: 説明
     display_name: 表示名

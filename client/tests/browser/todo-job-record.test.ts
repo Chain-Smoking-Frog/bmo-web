@@ -24,7 +24,7 @@ const [OLDER, NEWER] = [31, 32];
 function item(): TodoItem {
   return {
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 42, chatId: 42, approved: true,
-    awaitingApproval: false, recommended: false, done: true, running: false, liveState: null, worker: "repo-a", priority: 1,
+    awaitingApproval: false, recommended: false, done: true, running: false, liveState: null, worker: "repo-a", priority: 1, position: 0,
     status: "dropped", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, dropReason: null, heldKind: null,
     noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 2, progress: null,

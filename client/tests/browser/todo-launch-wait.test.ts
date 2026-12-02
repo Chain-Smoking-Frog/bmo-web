@@ -40,7 +40,7 @@ function item(over: Partial<TodoItem>): TodoItem {
     running: true,
     liveState: null,
     worker: "worker",
-    priority: 1,
+    priority: 1, position: 0,
     status: "leased",
     model: null,
     agent: "agent-a",

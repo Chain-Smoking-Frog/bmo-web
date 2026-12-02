@@ -342,8 +342,15 @@ interface Following {
   followsAsker?: boolean | null;
 }
 
+// The place a seat takes work of its own from and whether it rests, fields the vendored client does not name yet
+// (the agency's `docs/role-agents.md`, 「The place a seat belongs to」 and 「A seat at rest」).
+interface Sitting {
+  place?: string | null;
+  rest?: boolean;
+}
+
 /** One agent of a role as the screen reads it (docs/web.md, the roles tab). */
-export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following): RoleAgentView {
+export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following & Sitting): RoleAgentView {
   return {
     name: agent.name,
     label: agent.label ?? null,
@@ -356,6 +363,9 @@ export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following): RoleAg
     advisor: agent.advisor ?? null,
     enabled: agent.enabled,
     keepsCache: agent.keepsCache,
+    place: agent.place ?? null,
+    // A seat of a place is put to rest by the place's own switch; one the answer never named rests by its default.
+    rest: agent.rest ?? true,
     sessions: agent.sessions,
     foldRatio: agent.foldRatio ?? null,
     prompt: agent.prompt ?? null,
@@ -545,7 +555,7 @@ export async function removeRole(name: string, madeFor: H3Event): Promise<void> 
 }
 
 // The fields of an agent a screen may send, each with the shape it takes; null clears a field that may be cleared.
-const AGENT_TEXTS = ["label", "provider", "model", "effort", "thinking", "advisor", "prompt"] as const;
+const AGENT_TEXTS = ["label", "provider", "model", "effort", "thinking", "advisor", "prompt", "place"] as const;
 const AGENT_LISTS = ["bundles", "skills"] as const;
 
 /**
@@ -553,9 +563,9 @@ const AGENT_LISTS = ["bundles", "skills"] as const;
  * role; a change any one field. Null where the body does not read as one; whether the values stand is the agency's to
  * say.
  */
-export function roleAgentChangeOf(body: unknown, adding: boolean): (Schemas["RoleAgentChange"] & Following & { role?: string; name?: string; ownerUnit?: number }) | null {
+export function roleAgentChangeOf(body: unknown, adding: boolean): (Schemas["RoleAgentChange"] & Following & Sitting & { role?: string; name?: string; ownerUnit?: number }) | null {
   const held = record(body);
-  const change: Schemas["RoleAgentChange"] & Following & { role?: string; name?: string; ownerUnit?: number } = {};
+  const change: Schemas["RoleAgentChange"] & Following & Sitting & { role?: string; name?: string; ownerUnit?: number } = {};
 
   if ("followsAsker" in held) {
     if (held.followsAsker !== null && typeof held.followsAsker !== "boolean") return null;
@@ -605,7 +615,7 @@ export function roleAgentChangeOf(body: unknown, adding: boolean): (Schemas["Rol
     change.sessions = held.sessions as (typeof SESSIONS)[number];
   }
 
-  for (const field of ["enabled", "keepsCache"] as const) {
+  for (const field of ["enabled", "keepsCache", "rest"] as const) {
     if (!(field in held)) continue;
     if (typeof held[field] !== "boolean") return null;
 

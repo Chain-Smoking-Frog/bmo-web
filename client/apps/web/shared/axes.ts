@@ -221,6 +221,12 @@ export interface RoleAgentView {
   advisor: string | null;
   enabled: boolean;
   keepsCache: boolean;
+  // The place it takes work of its own from: the supervisors' own queue, one project, or none — and where it has
+  // none it takes only the runs that name it (the agency's `docs/role-agents.md`, 「The place a seat belongs to」).
+  place: string | null;
+  // Whether it rests: it asks for no work of its own, and is still handed a job named for it. Another thing than
+  // `enabled`, which is switched off.
+  rest: boolean;
   // Whether its runs keep their sessions.
   sessions: RoleSessions;
   // Its compaction threshold; null where the ratio its provider declares stands.

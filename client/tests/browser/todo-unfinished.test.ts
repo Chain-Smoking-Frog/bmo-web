@@ -43,6 +43,7 @@ function item(id: number, unfinished: string | null, resolution: string | null):
     liveState: null,
     worker: "agent-a",
     priority: id,
+    position: 0,
     status: "done",
     model: null,
     agent: null,

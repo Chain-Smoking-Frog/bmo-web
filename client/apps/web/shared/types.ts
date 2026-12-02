@@ -904,6 +904,23 @@ export interface TodoBoardRow {
   item: TodoItem;
 }
 
+// Why one thing of the queue does not start, as the agency's queue standing keeps it (its `docs/api.md`,
+// 「queue」): the code a screen has fixed words for, whose the reason is, and since when it has held. The agency's
+// own sentence is never read here — the words a person sees are this console's pack's.
+export interface QueueReason {
+  code: string;
+  source: string;
+  since: number;
+}
+
+// The queue as the agency last looked at it, cut up by what each reason stands under: the item's number, or the
+// agent's key.
+export interface QueueStandingView {
+  readAt: number | null;
+  items: Record<number, QueueReason>;
+  agents: Record<string, QueueReason>;
+}
+
 export interface TodoStanding {
   queue: number;
   // The rows of the queue a run is going on for, a held one still ending included.

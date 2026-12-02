@@ -48,7 +48,7 @@ function item(id: number, commit: string): TodoItem {
     running: false,
     liveState: null,
     worker: "worker",
-    priority: 1,
+    priority: 1, position: 0,
     status: "open",
     model: null,
     agent: "agent-a",

@@ -97,8 +97,10 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     done: false,
     running: false,
     worker: null,
-   
-    priority: id,
+    // As bmo-job holds an item raised with no weight of its own: priority 0, standing in the queue by the place it
+    // was given. The queue's order is the highest priority first, then the lowest place, then the lowest number.
+    priority: 0,
+    position: id,
     status: "waiting",
     model: null,
     agent: null,
@@ -157,7 +159,12 @@ const REPORTED = NOW - 60;
 
 // The titles of the sections the board above stands in, and the header's count of a queue with the
 // requests waiting on him beside it where there are any.
-const SECTION_TITLES = [wording("todo.title.section_pending"), wording("todo.title.section_queue"), wording("todo.title.section_done")];
+const SECTION_TITLES = [
+  wording("todo.title.section_pending"),
+  wording("todo.title.section_queue"),
+  wording("todo.title.section_held"),
+  wording("todo.title.section_done")
+];
 
 function summary(queue: number, pending = 0): string {
   const parts = [wording("todo.label.summary_queue", { n: String(queue) })];
@@ -170,15 +177,15 @@ const rooms: RoomSummary[] = [
 ];
 
 describe("the panel's sections", () => {
-  test("what waits on the owner comes first, then the queue, then what was done", () => {
-    expect(todoSections(wording, board).map((section) => section.key)).toEqual(["pending", "queue", "done"]);
+  test("what waits on the owner comes first, then the queue, then what is set aside, then what was done", () => {
+    expect(todoSections(wording, board).map((section) => section.key)).toEqual(["pending", "queue", "held", "done"]);
     expect(todoSections(wording, board).map((section) => section.label)).toEqual(SECTION_TITLES);
     expect(todoSections(wording, board)[1]?.items.map((entry) => entry.id)).toEqual([2, 1, 3]);
   });
 
   test("the titles stand before the rows do, and only the rows are waited for", () => {
     expect(todoWaitingSections(wording).map((section) => section.label)).toEqual(SECTION_TITLES);
-    expect(todoWaitingSections(wording).map((section) => section.rows)).toEqual([1, 3, 3]);
+    expect(todoWaitingSections(wording).map((section) => section.rows)).toEqual([1, 3, 2, 3]);
   });
 
   test("a filter stands the titles it names, and a search reaches what is set aside", () => {
@@ -200,7 +207,7 @@ describe("the panel's sections", () => {
     const withDiscarded: TodoBoard = { ...board, dropped: [discarded], droppedTotal: 1 };
 
     expect(todoState(discarded)).toBe("dropped");
-    expect(todoSections(wording, withDiscarded).map((section) => section.key)).toEqual(["pending", "queue", "done"]);
+    expect(todoSections(wording, withDiscarded).map((section) => section.key)).toEqual(["pending", "queue", "held", "done"]);
     expect(todoSections(wording, withDiscarded).find((section) => section.key === "done")?.items.map((one) => one.id)).toEqual([4]);
 
     const shown = todoSections(wording, withDiscarded, { ...DEFAULT_VIEW, filter: "dropped" });
@@ -218,6 +225,7 @@ describe("the panel's sections", () => {
     expect(sections.map((section) => section.empty)).toEqual([
       wording("todo.message.section_pending_empty"),
       wording("todo.message.section_queue_empty"),
+      wording("todo.message.section_held_empty"),
       wording("todo.message.section_done_empty")
     ]);
   });
@@ -460,16 +468,17 @@ describe("an item whose job is still writing its report", () => {
   });
 
   test("the row stays at the head of the queue with the running ones, and not among the finished", () => {
-    const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, status: "done" });
+    // Standing in the queue's line where it was taken: no weight of its own, the place it holds in the line.
+    const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, status: "done" });
     const sections = todoSections(wording, { ...board, done: [reporting, ...board.done] }, { ...DEFAULT_VIEW, filter: "all" });
 
     expect(jobGoingOn(todoState(reporting))).toBe(true);
     expect(sections[1]?.items.map((entry) => entry.id)).toEqual([2, 5, 1, 3]);
-    expect(sections[2]?.items.map((entry) => entry.id)).toEqual([4]);
+    expect(sections[3]?.items.map((entry) => entry.id)).toEqual([4]);
   });
 
   test("the running tab shows it and its badge counts it, and the waiting tab does neither", () => {
-    const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, status: "done" });
+    const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, status: "done" });
     const withReporting = { ...board, done: [reporting, ...board.done] };
     const shownUnder = (filter: TodoFilter) =>
       todoSections(wording, withReporting, { ...DEFAULT_VIEW, filter }).flatMap((section) => section.items.map((entry) => entry.id));
@@ -496,7 +505,7 @@ describe("an item whose job is still writing its report", () => {
     const sections = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" });
 
     expect(sections[1]?.items.map((entry) => entry.id)).toEqual([2, 1, 3]);
-    expect(sections[2]?.items.map((entry) => entry.id)).toEqual([4]);
+    expect(sections[3]?.items.map((entry) => entry.id)).toEqual([4]);
   });
 });
 
@@ -644,7 +653,7 @@ describe("the conditions beyond the state", () => {
     const sections = todoSections(wording, { ...board, queue: [] }, { ...DEFAULT_VIEW, conditions: worker });
 
     expect(sections.map((section) => section.key)).toEqual(["pending", "done"]);
-    expect(todoSections(wording, { ...board, queue: [] }, DEFAULT_VIEW).map((section) => section.key)).toEqual(["pending", "queue", "done"]);
+    expect(todoSections(wording, { ...board, queue: [] }, DEFAULT_VIEW).map((section) => section.key)).toEqual(["pending", "queue", "held", "done"]);
   });
 
   test("take the handles away, since the rows between are hidden", () => {
@@ -660,6 +669,7 @@ describe("filtering the panel by state", () => {
     expect(todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" }).map((section) => section.key)).toEqual([
       "pending",
       "queue",
+      "held",
       "done"
     ]);
   });
@@ -823,7 +833,7 @@ describe("dragging a row to a place of its own", () => {
 
   // The queue section as the panel shows it, with a row that is done and still reporting
   // standing in it where its priority puts it.
-  const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, status: "done" });
+  const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, position: 0, status: "done" });
   const shown = todoSections(wording, { ...board, queue, done: [reporting, ...board.done] }, { ...DEFAULT_VIEW, filter: "all" });
   const withReporting = shown[1]?.items ?? [];
 
@@ -888,7 +898,7 @@ describe("dragging a row to a place of its own", () => {
     const moved = boardInOrder(board, [3, 1, 2]);
 
     expect(moved.queue.map((entry) => entry.id)).toEqual([3, 1, 2]);
-    expect(moved.queue.map((entry) => entry.priority)).toEqual([1, 2, 3]);
+    expect(moved.queue.map((entry) => entry.position)).toEqual([1, 2, 3]);
 
     // Nothing outside the queue is touched, and neither is the board that was handed over.
     expect(moved.pending).toEqual(board.pending);
@@ -981,11 +991,11 @@ describe("the row a job is going on for standing first", () => {
 
   test("the rows under it keep the order the owner gave them", () => {
     expect(shownOf(held).slice(1).map((entry) => entry.id)).toEqual([1, 2, 4, 5]);
-    expect(shownOf(held).slice(1).map((entry) => entry.priority)).toEqual([1, 2, 4, 5]);
+    expect(shownOf(held).slice(1).map((entry) => entry.position)).toEqual([1, 2, 4, 5]);
   });
 
   test("a row wearing the reporting word stays lifted with the running ones until its job has ended", () => {
-    const reporting = item(6, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, status: "done" });
+    const reporting = item(6, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, position: 0, status: "done" });
 
     expect(shownOf({ ...held, done: [reporting] }).map((entry) => entry.id)).toEqual([6, 3, 1, 2, 4, 5]);
     expect(shownOf({ ...held, done: [{ ...reporting, liveState: null }] }).map((entry) => entry.id)).toEqual([3, 1, 2, 4, 5]);
@@ -1045,7 +1055,7 @@ describe("the row a job is going on for standing first", () => {
 
       expect(queueOrder(shownOf(board))).toEqual(order);
       expect(board.queue[0]?.id).toBe(3);
-      expect(board.queue[0]?.priority).toBe(1);
+      expect(board.queue[0]?.position).toBe(1);
     }
   });
 });
@@ -1171,8 +1181,8 @@ describe("what a search found", () => {
   });
 });
 
-// Setting an item aside. It is out of the queue and out of the requests waiting on him, and it
-// is out of sight everywhere except its own chip — which is the whole of what he asked for.
+// Setting an item aside. It is out of the queue and out of the requests waiting on him, and it stands under
+// its own section below the queue, where it can be read without being in the way of the work.
 describe("an item set aside", () => {
   const aside = item(7, { status: "held", heldAt: 1_756_900_000, heldReason: "not now" });
   const board: TodoBoard = { queue: [item(1)], pending: [item(9, { approved: false, awaitingApproval: true })], held: [aside], merged: [], done: [], doneTotal: 0, dropped: [], droppedTotal: 0, choices: CHOICES, standing: { queue: 1, running: 0, deploy: 0, deploying: 0, pending: 1, held: 1, merged: 0 }, paused: false, deployHold: null };
@@ -1183,11 +1193,14 @@ describe("an item set aside", () => {
     expect(todoState(item(7, { approved: false, status: "held" }))).toBe("held");
   });
 
-  test("does not show under the all tab, which is what setting it aside is for", () => {
-    const keys = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" }).map((section) => section.key);
+  test("stands under its own section below the queue on the all tab, and in no queue row", () => {
+    const sections = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" });
+    const keys = sections.map((section) => section.key);
 
-    expect(keys).not.toContain("held");
-    expect(keys).toContain("queue");
+    expect(keys).toEqual(["pending", "queue", "held", "done"]);
+    expect(keys.indexOf("held")).toBeGreaterThan(keys.indexOf("queue"));
+    expect(sections.find((section) => section.key === "queue")?.items.map((one) => one.id)).toEqual([1]);
+    expect(sections.find((section) => section.key === "held")?.items.map((one) => one.id)).toEqual([7]);
   });
 
   test("shows under its own chip, so it is one press away rather than lost", () => {

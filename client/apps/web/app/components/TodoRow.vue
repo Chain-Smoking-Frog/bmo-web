@@ -25,6 +25,10 @@
        folds it, each holding the space above it as its own top padding so that space folds with it (docs/web.md,
        「Motion」). -->
   <MovingList tag="div" filling="unfolds" class="flex flex-col" data-item-lines>
+    <!-- Why this row is not starting, as the agency's last look at its queue read it: a seat asking its supervisor,
+         an answer that set it aside, a server holding every run its model serves. -->
+    <TodoStandingLine v-if="standing !== null" key="standing" :reason="standing" :query="query" />
+
     <!-- A long wait the running job marked for itself, which reads the panel's clock on its own. -->
     <TodoWaitLine v-if="item.waiting !== null" key="waiting" :item="item" :query="query" />
 
@@ -186,7 +190,7 @@ import {
   unfinishedLabel
 } from "~/domain/todos";
 
-import type { ItemTestbedTurn, JobQuestion, RoomSummary, TodoItem } from "#shared/types";
+import type { ItemTestbedTurn, JobQuestion, QueueReason, RoomSummary, TodoItem } from "#shared/types";
 import type { ItemWayLive } from "~/domain/deploy";
 import type { SearchMatch } from "bmo-ui/shared/search";
 
@@ -205,6 +209,9 @@ const props = defineProps<{
   match: SearchMatch | null;
   // The rooms a request may have come from, by which its line names the room; none until they are read.
   rooms: RoomSummary[] | null | undefined;
+  // Why this line is not starting, as the panel's one reading of the agency's queue standing has it; none where
+  // the standing says nothing of it.
+  standing: QueueReason | null;
 }>();
 
 // Every press is the panel's to act on, which knows the board and the menu.

@@ -1546,6 +1546,23 @@ todo:
     deploy_in_line: 等待部署顺序
     deploy_in_line_at: "等待部署顺序，第 {n} 位"
     deploy_waiting_live: 等待部署
+    standing_answer: 等待主管答复
+    standing_refused: 未能启动，等待中
+    standing_wait: 等待答复所指定的条件
+    standing_server: 服务器并发上限达到
+    standing_no_seat: 该队列没有可承担的智能体
+    standing_paused: 队列已暂停
+    standing_unlaunchable: 该仓库不能启动任务
+    standing_no_host: 没有接受主机工作的仓库
+    standing_role: 角色不明
+    standing_agent_refused: 它指定的智能体拒绝
+    standing_no_checkout: 没有空闲检出
+    standing_agents_busy: 所有智能体都在工作
+    standing_agents_unusable: 智能体现在不能用
+    standing_could_start: 现在可以开始
+    standing_machine_room: 设备没有空间
+    standing_checkout_wait: 等待空闲检出
+    standing_start_kept: 正在执行答复
     deploy_waits: 此 Job 结束后即部署
     detail_description: 指示与记录
     discussion: 讨论
@@ -3141,6 +3158,7 @@ agents:
     node_checkout_remove: "删除 {node} 的节点检出"
     road_of: "{name} 提供商 · 模型"
     agent_enabled_of: "使用 {name}"
+    agent_rest_of: "{name} 休息"
     agent_tabs: 智能体设置
     supervisor_tabs: 主管设置
     agent_keeps_cache_of: "保持 {name} 缓存"
@@ -3501,6 +3519,12 @@ agents:
     column_supervisor: 主管
     column_threshold: 压缩阈值
     column_warming: 保持缓存
+    column_place: 所属队列
+    column_rest: 休息
+    place_global: 整体队列
+    place_none: 仅指定给它的任务
+    place_project: "项目 · {id}"
+    place_of_project: "所属在项目中修改。"
     default_marked: "{value}（默认）"
     description: 说明
     display_name: 显示名称

@@ -44,6 +44,20 @@
           <UFormField v-if="form.road.provider !== ''" :label="$t('agents.label.agent_follows')" name="followsAsker" :error="errorAt('followsAsker')">
             <ChoiceSelect v-model="form.follows" :items="followItems" value-key="value" class="w-full sm:w-48" :disabled="busy" :aria-label="$t('agents.label.agent_follows')" data-agent-follows />
           </UFormField>
+          <!-- The place it takes work of its own from. A project's seat was put there by the project itself, so its
+               place is read here and changed there. -->
+          <UFormField :label="$t('agents.label.column_place')" name="place" :error="errorAt('place')">
+            <ChoiceSelect
+              v-model="form.place"
+              :items="placeItems"
+              value-key="value"
+              class="w-full sm:w-48"
+              :disabled="busy || !placeable"
+              :aria-label="$t('agents.label.column_place')"
+              data-agent-place-field
+            />
+            <p v-if="!placeable" class="mt-1 text-sm text-muted" data-agent-place-note>{{ $t("agents.label.place_of_project") }}</p>
+          </UFormField>
           <!-- Its roads in their order, its own first, each naming its account; each change is the agency's at once. -->
           <AgentRoads v-if="agent.provider !== null" holder="agent" :name="agent.name" :line="role.line" :roads="agent.roads" @changed="() => void refresh()" />
         </template>
@@ -184,6 +198,8 @@ interface AgentForm {
   // Whether it follows the supervisor that asks its run, as it runs now: its own setting, else its role's.
   follows: "on" | "off";
   sessions: RoleSessions;
+  // The place it takes work of its own from: "todo", or "" for none, which leaves it the runs that name it.
+  place: string;
   // Its compaction threshold as a whole percent, or null for its provider's.
   threshold: number | null;
   keepsCache: boolean;
@@ -199,6 +215,7 @@ function formOf(held: RoleAgentView | null): AgentForm {
     follows: (held?.followsAsker ?? roleFollows.value) ? "on" : "off",
     road: { provider: held?.provider ?? "", model: held?.model ?? "", effort: held?.effort ?? null, thinking: held?.thinking ?? null, answerTokens: held?.answerTokens ?? null, advisor: held?.advisor ?? null },
     sessions: held?.sessions ?? "keep",
+    place: held?.place ?? "",
     threshold: held?.foldRatio == null ? null : percentOf(held.foldRatio),
     keepsCache: held?.keepsCache ?? false,
     prompt: held?.prompt ?? "",
@@ -216,6 +233,14 @@ const refusal = ref<{ field: string | null; text: string } | null>(null);
 const changes = useOpenedWith(() => form.value, { open, ready: () => agent.value !== null });
 
 const sessionItems = computed(() => (["keep", "fresh"] as const).map((value) => ({ value, label: sessionsText(t, value) })));
+
+// The two places this screen gives a seat of its own; a project's seat stands in its project's place already, and
+// only the project moves it.
+const placeItems = computed(() => [
+  { value: "todo", label: t("agents.label.place_global") },
+  { value: "", label: t("agents.label.place_none") }
+]);
+const placeable = computed(() => agent.value === null || agent.value.place === null || agent.value.place === "todo");
 
 // The threshold the provider of the road written declares, which an empty box stands for; the box writes its unit
 // after it.
@@ -283,6 +308,7 @@ const FIELD_TABS: Record<string, Tab> = {
   answerTokens: "general",
   advisor: "general",
   followsAsker: "general",
+  place: "general",
   sessions: "sessions",
   foldRatio: "sessions",
   keepsCache: "sessions",
@@ -372,6 +398,9 @@ function body(): Partial<RoleAgentView> {
   // The role's setting chosen is the role's own, so the agent follows the role from then on.
   if (now.follows !== before.follows) sent.followsAsker = (now.follows === "on") === roleFollows.value ? null : now.follows === "on";
   if (now.sessions !== before.sessions) sent.sessions = now.sessions;
+  // Its place: the supervisors' queue, or none, which leaves it the runs that name it alone. A project's place is
+  // the project's own to give and never written from here.
+  if (now.place !== before.place) sent.place = now.place === "" ? null : now.place;
   if (now.threshold !== before.threshold) sent.foldRatio = now.threshold === null ? null : fractionOf(now.threshold);
   if (now.keepsCache !== before.keepsCache) sent.keepsCache = now.keepsCache;
   if (!sameValue(now.prompt, before.prompt)) sent.prompt = emptied(now.prompt);

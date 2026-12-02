@@ -64,6 +64,7 @@ function item(
     liveState: running ? "running" : null,
     worker: null,
     priority: id,
+    position: 0,
     status: held ? "held" : "open",
     dropReason: null,
     model: null,

@@ -51,7 +51,7 @@ function item(id: number, unfinished: string | null): TodoItem {
     running: false,
     liveState: null,
     worker: "agent-a",
-    priority: 1,
+    priority: 1, position: 0,
     status: "done",
     model: null,
     agent: null,

@@ -53,6 +53,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["agents-state", "fixture-password-3049"],
   ["agents-rest", "fixture-password-4417"],
   ["agents-labels", "fixture-password-5126"],
+  ["todo-seat-standing", "fixture-password-3971"],
   ["bubble-wrap", "fixture-password-1477"],
   ["composer-view", "fixture-password-2170"],
   ["console-ids", "fixture-password-789"],

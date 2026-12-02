@@ -37,7 +37,7 @@ function item(): TodoItem {
     running: true,
     liveState: "running",
     worker: JOB_AGENT,
-    priority: 1,
+    priority: 1, position: 0,
     status: "running",
     model: null,
     agent: LABEL_AGENT,

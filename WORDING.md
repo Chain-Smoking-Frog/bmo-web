@@ -207,6 +207,19 @@
   `서버 동접 한계 도달`, on the waiting item's reason line and on the agent's row whose road it is, with nothing added
   and nothing taken away. Its kind is the agency's reason code `server-concurrency`. Never 동시 접속 초과, 서버
   대기, 처리량 한도.
+- the place an agent takes work of its own from, the supervisors' own queue or one project → 소속, its values
+  `전체 대기열`, `프로젝트 · {번호}` and `직접 지정한 일감만` for an agent of no place, which takes only the jobs named
+  for it. Never 소속 큐, 담당 or 영역. The word for the seat itself stays 자리.
+- why a waiting item is not starting, read from the agency's queue standing → one fixed phrase of the console's
+  own per reason, on the row: `감독관 답 대기`, `실행하지 못해 대기`, `기기 여유 없음`, `빈 체크아웃 대기`,
+  `실행 준비 중`, `지정한 조건 대기`, `서버 동접 한계 도달`, `맡을 에이전트 없음`, `대기열이 멈춤`,
+  `시작할 수 없는 저장소`, `일을 받을 저장소 없음`, `알 수 없는 역할`,
+  `지정한 에이전트가 거부함`, `빈 체크아웃 없음`, `에이전트 모두 사용 중`, `에이전트를 쓸 수 없음`, `지금 시작 가능`.
+  The machine's own lack of room is `기기 여유 없음` (`machine-room-held`), which is where the machine is, never
+  `서버`; a kept answer waiting for a checkout is `빈 체크아웃 대기` (`checkout-held`) and one being carried out
+  now `실행 준비 중` (`start-kept`).
+  Each stands for the agency's reason code, never for its sentence, which is English of the agency's and is never
+  shown; a code the console has no phrase for yet is left unsaid. Never 이유, 사유 followed by the agency's words.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
 - a supervisor's road, the one provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;

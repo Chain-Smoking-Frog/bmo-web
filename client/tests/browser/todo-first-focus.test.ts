@@ -35,7 +35,7 @@ function item(): TodoItem {
     running: false,
     liveState: null,
     worker: null,
-    priority: 1,
+    priority: 1, position: 0,
     status: "approved",
     model: null,
     agent: null,

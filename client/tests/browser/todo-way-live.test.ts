@@ -40,7 +40,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     running: false,
     worker: "bmo-a",
    
-    priority: 1,
+    priority: 1, position: 0,
     status: "waiting",
     model: null,
     agent: null,

@@ -3813,14 +3813,24 @@ at their own link; agents the node answers none of stand nowhere on it.
   order of priority — read from `GET /roles` and read again every few seconds while the tab stands:
   - 에이전트, its label, its key where it has none, with the key beside a label in muted type — the agency holds an
     agent by a key every reference names and shows it by a label unique among its owner's agents (the agency's
-    `docs/role-agents.md`, 「Changing the agents」) — the whole muted while it is switched off, the open tab's search marking either; 상태, what it is doing now (「What each agent is doing now」
+    `docs/role-agents.md`, 「Changing the agents」) — the whole muted while it is switched off, the open tab's search marking either
+    — and under them, in quiet type, its **소속**: `전체 대기열`, `프로젝트 · N` or `직접 지정한 일감만` for an agent of no
+    place, which takes only the runs named for it (the agency's `docs/role-agents.md`, 「The place a seat belongs
+    to」), and under that **why it is not asking** where the agency's queue standing gives a reason this pack has
+    words for — `서버 동접 한계 도달` where every run its model's server serves is at work already (the agency's
+    `docs/agent-control.md`, 「A seat whose engine is full asks for nothing」); a seat the standing says nothing of,
+    or says in a code with no words here yet, carries no such line; a project's place is the project's own to give
+    and is changed there, and the agent's own dialog holds the choice for the two this screen gives; 상태, what it is doing now (「What each agent is doing now」
     below); 역할, its role; 공급자 · 모델, its road — its provider's word, its model and its effort — or 요청한 감독관을 따름
     for an agent that names no road;
   - **its own settings, each a cell that saves it** through `PATCH /role-agents/{name}`: 세션, 유지 or 새로,
     whether its runs keep their sessions; 압축 기준, a whole percent from 1 to 100, the one its provider declares
     standing marked `(기본값)` where the agent sets none, and a dash for an agent that names no road and sets
     none; 캐시 유지, a switch, whether its last
-    kept session is pinged before its cache cools; and 사용, the switch that turns it on and off.
+    kept session is pinged before its cache cools; **휴식**, the switch that stops it asking its supervisor for work of
+    its own, a run named for it going out all the same and the seat resting again once that one ends (the agency's
+    `docs/role-agents.md`, 「A seat at rest」); and 사용, the switch that turns it on and off — another thing than
+    휴식, which never says an agent is off.
   - **Pressing an agent's name, or 설정 in its more-menu, opens that agent's own dialog,** titled with its label, its
     key where it has none, and with its key beside its role under the title where it has a label, holding that one agent and none of its role's others — the owner's words:
     「그냥 해당 에이전트 설정만 표시해주는게 맞지않을까?」. It is one form (「Forms」) with one 저장 at its foot: every
@@ -7545,8 +7555,11 @@ Four bounds keep it from growing forever.
     gather at the top. The only group asking the owner something, so first. Who asked in which room stands, and it does not enter the queue before approval.
   - **대기열** — approved unfinished items stand. With several workers this one line splits into per-worker lines to run, but
     what stands on screen is one list and each line's worker tag says which line it belongs to. **Every line a job is still going on for stands at the top** — 시작 중,
-    진행 중, 중단 대기 중, 중지 중, 마무리 중 and 완료 보고 중 alike — and below them the rest by priority, then by item number for the
-    same priority. Whether a job is still going on for a line is one judgement of the panel's, the same one that answers an
+    진행 중, 중단 대기 중, 중지 중, 마무리 중 and 완료 보고 중 alike — and below them the rest in **the queue's own order**:
+    bmo-job's priority, then the place it holds among the items of that priority, then its number. The board is drawn in
+    that order because it is the order the agency's free seats ask for work in, so the top of the screen is the item asked
+    about first; dragging a line, or moving one up or down, saves that place (bmo-job's `docs/api.md`, 「Its place in a
+    queue」). Whether a job is still going on for a line is one judgement of the panel's, the same one that answers an
     item with an unfinished job line, so the pin, the 진행 중 filter and its badge never disagree about a line. Each line has a number, title and state;
     under the title stand the lines the row says in words, and its chips — the state, the model, the worker and every other tag —
     stand last, at the row's foot,
@@ -7557,7 +7570,15 @@ Four bounds keep it from growing forever.
     agent's seat (the agency's `docs/job-review.md`) — **진행 중**, a work-order-stopped item **멈춤**. An item leased
     with no job of the agency's starting, running or reviewing for it is **대기**: a launch leases its item in bmo-job
     before the agency writes its job, so the job's state, not the lease, says whether anything works on it, and a
-    launch whose agent is busy reads 대기 from the lease on, never 진행 중 first. A stopped
+    launch whose agent is busy reads 대기 from the lease on, never 진행 중 first.
+    The first line under a title is **why the line is not starting**, where the agency's queue standing has a reason for
+    it (its `docs/api.md`, 「queue」): one quiet line in muted type, worded by the console's own pack per reason code, an
+    hourglass where it waits on an answer, a seat or a moment and a mark where a launch was stopped. It says
+    `서버 동접 한계 도달` where every agent that could take it serves all of its runs at once already, `감독관 답 대기` while a
+    seat's ask stands open, `지정한 조건 대기` while what a `wait` answer named has not come, and `지금 시작 가능` where a
+    free agent could take it and none has asked yet. The agency's own sentence is never shown: it is English of the
+    agency's, and a code the console has no words for yet is left unsaid, so a line with nothing to say shows nothing.
+    A stopped
     item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's
     judgement as is and not guessing separately (bmo-job's `docs/work-orders.md`, 「A stopped work order's turn」). Which of 대기 and
@@ -7673,8 +7694,10 @@ Four bounds keep it from growing forever.
   - **재개 대기** — the word for an item wound down to be resumed later, and **마무리 중** while the run it wound down is
     still ending. bmo-job keeps no wind-down apart from a hold, so no item reads either today: an item held from this
     console, or by its own job, is a plain hold and reads **보류**, and one the owner stopped reads **중지**.
-  - **보류** — items set aside now. **Viewing all, this group is not seen at all** — being unseen is the whole of a hold.
-    The only visible place is one hold chip, seen together when searching. The chip says why the item was set aside, and
+  - **보류** — items set aside now. **Viewing all, this group stands in its own section under the queue** — held work is
+    read next to the work waiting to start, which is where the reason neither is starting is looked for. Every other tab
+    keeps it out of the way, since not seeing it is what setting one aside is for; the 보류 chip shows it alone, and a
+    search reaches it, which is deliberate looking, so hiding a matched line would have search lie about the table. The chip says why the item was set aside, and
     the kinds never share a word: **보류** for a plain hold, **중지** for an item the owner stopped mid-run, **실패로 보류**
     for an item the failure count set aside, and none of them is **재개 대기** (above). The opened item stands the kind beside the reason and the time. None of
     them is **멈춤**, which is a work order stopped in the queue and not held. Searching is deliberate looking, so hiding a

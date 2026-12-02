@@ -72,6 +72,7 @@ function item(id: number): TodoItem {
     liveState: null,
     worker: null,
     priority: id,
+    position: 0,
     status: "waiting",
     model: null,
     agent: null,

@@ -37,6 +37,7 @@ function line(id: number, over: Partial<TodoItem> = {}): TodoItem {
     running: false,
     worker: null,
     priority: id - FIRST + 1,
+    position: 0,
     status: "open",
     model: null,
     agent: null,

@@ -75,7 +75,7 @@ function item(over: Partial<TodoItem> = {}): TodoItem {
     liveState: "running",
     worker: AGENT,
    
-    priority: 1,
+    priority: 1, position: 0,
     status: "running",
     model: null,
     agent: null,
