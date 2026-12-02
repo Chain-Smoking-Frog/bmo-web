@@ -3814,7 +3814,7 @@ at their own link; agents the node answers none of stand nowhere on it.
   - 에이전트, its label, its key where it has none, with the key beside a label in muted type — the agency holds an
     agent by a key every reference names and shows it by a label unique among its owner's agents (the agency's
     `docs/role-agents.md`, 「Changing the agents」) — the whole muted while it is switched off, the open tab's search marking either
-    — and under them, in quiet type, its **소속**: `전체 대기열`, `프로젝트 · N` or `직접 지정한 일감만` for an agent of no
+    — and under them, in muted type, its **소속**: `전체 대기열`, `프로젝트 · N` or `직접 지정한 일감만` for an agent of no
     place, which takes only the runs named for it (the agency's `docs/role-agents.md`, 「The place a seat belongs
     to」), and under that **why it is not asking** where the agency's queue standing gives a reason this pack has
     words for — `서버 동접 한계 도달` where every run its model's server serves is at work already (the agency's

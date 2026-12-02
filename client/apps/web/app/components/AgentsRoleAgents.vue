@@ -32,7 +32,7 @@
           :aria-label="$t('agents.aria.settings_of', { name: shownName(row.original) })"
           @click="openAgent(row.original.name)"
         >
-          <span class="flex min-w-0 flex-col gap-0.5">
+          <span class="flex min-w-0 flex-col gap-1">
             <!-- Its label, its key where it keeps none, with the key beside a label in muted type, on one line. -->
             <span class="flex min-w-0 items-baseline gap-2" data-agent-shown>
               <SearchText class="truncate text-sm font-medium" :class="[row.original.enabled ? 'text-highlighted' : 'text-dimmed', keyBeside(row.original) === null ? 'font-mono' : '']" :text="shownName(row.original)" :query="props.query" />
@@ -40,7 +40,7 @@
             </span>
             <!-- The place it takes work of its own from, which is where its rest switch belongs: the supervisors'
                  queue, one project, or none, which leaves it the runs that name it alone. -->
-            <span class="truncate text-sm text-dimmed" data-agent-place>{{ placeText(row.original.place) }}</span>
+            <span class="truncate text-sm text-muted" data-agent-place>{{ placeText(row.original.place) }}</span>
             <!-- Why this seat asks for nothing of its own, where the agency's standing says it in a code this pack
                  has words for: its server holding every run its model serves. -->
             <span v-if="seatStandingText(row.original.name) !== null" class="truncate text-sm text-muted" data-agent-standing>{{ seatStandingText(row.original.name) }}</span>
