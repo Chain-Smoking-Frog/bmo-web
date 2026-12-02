@@ -7,7 +7,7 @@
 // Usage, from `client/`: `bun tests/support/browser-console.ts`, on the checkout's own server build, or on the
 // binary `BMO_WEB_SERVER_BIN` names.
 
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -129,6 +129,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["todo-run-figures", "fixture-password-2826"],
   ["todo-job-record", "fixture-password-4240"],
   ["todo-state-spin", "fixture-password-3877"],
+  ["state-word-board", "fixture-password-4601"],
   ["todo-title-reading", "fixture-password-4315"],
   ["todo-sticky-tabs", "fixture-password-4317"],
   ["work-view", "fixture-password-2311"],
@@ -642,6 +643,88 @@ function ownItem(account: number): Record<string, unknown> {
     endedAt: null
   };
 }
+
+// Where an item stands, answered by the agency's one route and read by the console's server for the board's rows
+// and the item's page (docs/web.md, the TODO panel's section). These few items and answers stand only while the
+// environment names a mode file (BMO_STATE_WORD_MODE_FILE, tests/browser/todo-state-word.test.ts): with it absent
+// the job stand-in boards nothing and the agency serves no such route, as every other test knows it. With it set,
+// the file holds one word — `answered`, `refused` or `late` — read again at every call, and the agency answers the
+// board's question that way: `answered` answers every item it has a row for (and none for the one item left
+// answerless, which the console wears as unread), `refused` answers the call 503, and `late` answers after a wait
+// long enough for the rows to have drawn without it.
+const STATE_WORD_BASE = 460_100;
+const MODE_FILE = process.env.BMO_STATE_WORD_MODE_FILE ?? null;
+
+function stateWordMode(): string {
+  return MODE_FILE === null ? "off" : readFileSync(MODE_FILE, "utf8").trim() || "answered";
+}
+
+const STATE_WORD_AT = Date.now();
+
+// One board fixture as bmo-job holds it. Its state is the queue's own; where it stands comes from the agency alone.
+function stateWordItem(suffix: number, state: string, over: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: STATE_WORD_BASE + suffix,
+    title: `State word ${suffix}`,
+    brief: "A board row read with the agency's one answer.",
+    state,
+    queueName: "todo",
+    position: 1,
+    priority: 0,
+    assigneeName: "agent-a",
+    requesterName: null,
+    scope: null,
+    labels: {},
+    approvals: [],
+    mergedInto: null,
+    leaseId: state === "leased" ? 9_100 + suffix : null,
+    hold: null,
+    noticesOff: null,
+    raisedBy: null,
+    rejections: 0,
+    createdAt: STATE_WORD_AT - 7_200_000,
+    changedAt: STATE_WORD_AT,
+    endedAt: null,
+    ...over
+  };
+}
+
+const STATE_WORD_ITEMS = [
+  // A close merged its commit and the change waits for its repository's batch.
+  stateWordItem(101, "leased"),
+  // Set aside by a hand, and its place says nothing but the hold.
+  stateWordItem(102, "held"),
+  // Set aside by its job only until its close's commit goes live.
+  stateWordItem(103, "held"),
+  // A job at work on its plan's second stage, its live stage standing at three.
+  stateWordItem(104, "leased"),
+  // An item the agency has no row for: the console must say what it can of it all the same.
+  stateWordItem(108, "leased")
+];
+
+const PLACE_BASE = {
+  job: null, stage: null, stages: null, liveStage: null, reviewWaits: null,
+  repository: null, commit: null, waitingCommits: [], wait: null, heldBy: null, at: null
+};
+
+const STATE_WORD_PLACES: Record<number, Record<string, unknown>> = {
+  [STATE_WORD_BASE + 101]: {
+    item: STATE_WORD_BASE + 101, state: "awaiting-deploy", ...PLACE_BASE,
+    repository: "repo-a", commit: "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+    waitingCommits: [{ repository: "repo-a", commit: "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f" }]
+  },
+  [STATE_WORD_BASE + 102]: { item: STATE_WORD_BASE + 102, state: "held", ...PLACE_BASE, heldBy: "chat" },
+  [STATE_WORD_BASE + 103]: {
+    item: STATE_WORD_BASE + 103, state: "awaiting-deploy", ...PLACE_BASE,
+    repository: "repo-a", commit: "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+    waitingCommits: [{ repository: "repo-a", commit: "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e" }]
+  },
+  [STATE_WORD_BASE + 104]: {
+    item: STATE_WORD_BASE + 104, state: "reviewing", ...PLACE_BASE,
+    job: 900_104, stage: 2, stages: 3, liveStage: 3, reviewWaits: "close"
+  }
+  // Item 108 keeps no row on purpose: the agency answering none for an item is one of the readings here.
+};
 
 const FIXTURE_ROOMS: Record<string, number> = { OWNER_CHAT, UNREAD_CHAT, RECORD_CHAT, MEDIA_CHAT, STICKER_CHAT, LONE_CHAT, NUMBERED_CHAT, PAST_CHAT, PAGED_CHAT, PRIVATE_CHAT, OVERLAY_CHAT, PRESENCE_CHAT, HIGH_ROOM, SYSTEM_ROOM, INVITE_ROOM, OWN_BMO_CHAT };
 const sharedRooms = Object.entries(FIXTURE_ROOMS).filter(([, id], at, all) => all.findIndex(([, other]) => other === id) !== at);
@@ -1789,6 +1872,19 @@ async function personalFace(path: string, request: Request): Promise<Response | 
 // not-found. The tests serve the rest of what they measure through the page's routes themselves.
 const UNITS: Record<string, (path: string, request: Request) => Response | null | Promise<Response | null>> = {
   AGENCY: async (path, request) => {
+    // Where the state-word fixtures stand, as one reading of the mode file says (tests/browser/todo-state-word.test.ts).
+    if (MODE_FILE !== null && path === "/item-states") {
+      const mode = stateWordMode();
+
+      if (mode === "refused") return Response.json({ code: "unavailable", error: "stood in as refused" }, { status: 503 });
+
+      const ids = (new URL(request.url).searchParams.get("itemIds") ?? "").split(",").map(Number).filter(Number.isSafeInteger);
+
+      if (mode === "late") await Bun.sleep(1_500);
+
+      return Response.json({ items: ids.map((id) => STATE_WORD_PLACES[id]).filter((place) => place !== undefined), readAt: Date.now() });
+    }
+
     // A reader's own screens' session, issued for the personal-screens and personal-names accounts alone.
     const screened = /^\/personal-apps\/([^/]+)\/screen-session$/.exec(path)?.[1];
 
@@ -2392,6 +2488,25 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     const ownNumber = /^\/items\/(\d+)$/.exec(path)?.[1];
 
     if (ownNumber !== undefined && Number(ownNumber) > OWN_ITEM_BASE) return Response.json(ownItem(Number(ownNumber) - OWN_ITEM_BASE));
+
+    // The state-word fixtures stand on the board and open on the item's page only while a run names its mode file
+    // (tests/browser/todo-state-word.test.ts); every other run of the console sees the empty queue it knows.
+    if (MODE_FILE !== null) {
+      const stateWord = /^\/items\/(\d+)$/.exec(path)?.[1];
+      const stateWordNote = /^\/items\/(\d+)\/(notes|reports|reviews)$/.exec(path);
+
+      if (stateWord !== undefined && stateWordNote === null) {
+        const found = STATE_WORD_ITEMS.find((one) => one.id === Number(stateWord));
+
+        if (found !== undefined) return Response.json(found);
+      } else if (stateWordNote !== null) {
+        // The board reads each row's notes, reports and review; the fixtures have nothing written on them.
+        return Response.json({ items: [], more: false });
+      } else if (path === "/items" && new URL(request.url).searchParams.get("label") === null && new URL(request.url).searchParams.get("ids") === null) {
+        return Response.json({ items: STATE_WORD_ITEMS, more: false });
+      }
+    }
+
     if (path === "/items" || path === "/questions" || path === "/queues") return Response.json({ items: [], more: false });
     if (path === "/queue/holds") return Response.json({ paused: false });
 
