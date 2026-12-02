@@ -6117,11 +6117,13 @@ Four bounds keep it from growing forever.
   a service's sentence. An account that cannot be spoken in now, its compose box holding the person's own draft
   among the reasons, is said as the account not sending now, never as one that stands disconnected (`WORDING.md`,
   the undelivered line's section). Where the send went out through a person's own client page, the page's states
-  answer under shared codes whose common words would tell them wrongly, so the console keys them to the service:
-  a compose box still holding what did not go says so and to clear it, a room chat the account's page cannot use
-  says so and to check it there, a send the page pressed but could not prove says that only the chat can tell and
-  to look before sending again, and a send whose files all stayed out says none went. Each of these says what to
-  do beside what stopped it; every other service reads the common words for the same code.
+  answer under shared codes whose common words would tell them wrongly, so the console keys them to the
+  service: a compose box still holding what did not go says so and to clear it; a room the account's page
+  could not send into, its chat unopened or its box not carrying the words, says the message did not go, to
+  try again and, where it goes on, to open the room's chat on the account and look at its input box; a send
+  the page pressed but could not prove says that only the chat can tell and to look there before sending
+  again; and a send whose files all stayed out says none went. Each of these says what to do beside what
+  stopped it; every other service reads the common words for the same code.
 - **An act a chat service did not take** — an edit, a delete, a pin or a reaction the record kept and a chat service of
   the room did not — is said once in the notice at the top, the service by its name and why under it, since the people
   reading the message there still see it as it was. The row shows the record.

@@ -56,8 +56,9 @@ describe("why a chat service did not take it", () => {
   test("says what a person's own Teams page answered under words of its own, and every other service under the common ones", () => {
     const teams = (code: string) => carryReason(wording, { provider: "teams", reason: "refused", code });
 
-    // The page's own states, each told as what it is: a box held by writing, a room chat the account cannot
-    // use, a send the chat never confirmed. None of them claims the account stands disconnected.
+    // The page's own states, each told as what it is: a box held by writing, a room the account's page could
+    // not send into (missing chat or uncarrying box, one sentence true of both), a send the chat never
+    // confirmed. None of them claims the account stands disconnected.
     expect(teams("account-unavailable")).toBe(wording("room.error.carry_box_held"));
     expect(teams("read-only")).toBe(wording("room.error.carry_chat_unready"));
     expect(teams("failed")).toBe(wording("room.error.carry_send_unconfirmed"));

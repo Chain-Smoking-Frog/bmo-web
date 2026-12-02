@@ -579,8 +579,8 @@ room:
     reaction_failed: リアクションできませんでした。
     act_not_carried: "{names}には反映できませんでした。"
     carry_account_off: "自分のメッセンジャーアカウントでは現在送信できません。"
-    carry_box_held: Teams のチャット入力欄に文章やファイルが残っているため送信できませんでした。入力欄を空にしてから再送信してください。
-    carry_chat_unready: アカウントの Teams でこのルームのチャットを使用できないため送信できませんでした。Teams でルームのチャットを確認してから、しばらくして再送信してください。
+    carry_box_held: Microsoft Teams のチャット入力欄に文章やファイルが残っているため送信できませんでした。入力欄を空にしてから再送信してください。
+    carry_chat_unready: Microsoft Teams アカウントがこのルームへの送信を受け付けなかったため、メッセージは送信されませんでした。しばらくしてからもう一度送信してください。繰り返し失敗する場合は、Microsoft Teams でこのルームのチャットを開いて入力欄を確認してください。
     carry_files: "送信できなかったファイル: {names}"
     carry_files_more: "他 {n} 件"
     carry_gone: メッセンジャーにそのメッセージがありません。
@@ -591,7 +591,7 @@ room:
     carry_partly: "メッセージは送信されましたが、一部のファイルは送信できませんでした。"
     carry_read_only: 閲覧専用のルームです。
     carry_refused: メッセンジャーに拒否されました。
-    carry_send_unconfirmed: 送信が完了したか確認できませんでした。チャットでこのメッセージを確認し、なければ再送信してください。
+    carry_send_unconfirmed: 送信が完了したか確認できませんでした。Microsoft Teams のチャットでこのメッセージを確認し、なければ再送信してください。
     carry_too_large: メッセンジャーが受け付けるサイズを超えています。
     carry_unchangeable: このメッセンジャーでは送信済みのメッセージを変更できません。
     carry_unreached: メッセンジャーに接続できませんでした。

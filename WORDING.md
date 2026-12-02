@@ -589,9 +589,11 @@
   disconnected: an account stands ready and is refused all the same, its compose box holding the person's own
   draft. What a person's own client page answers is said under words of its own, keyed to the service beside the
   code, since the page's states share codes no other messenger's words would tell truly: the held box says its
-  own writing or the person's draft stands in the 입력창 and to clear it, a room chat the account cannot use says
-  to check the chat on the account, and a send the page could not prove says to look in the chat before sending
-  again. Each names what to do and none claims a disconnection; every other service keeps the common words.
+  own writing or the person's draft stands in the 입력창 and to clear it, a room the account cannot send into,
+  its 대화 unopened or its box not taking the words, says the message did not go, to try again and, where it
+  goes on, to open the room's 대화 on the account and look at its 입력창, and a send the page could not prove
+  says to look in the chat before sending again. Each names what to do and none claims a disconnection; every
+  other service keeps the common words.
   Never 전달 실패, 전송 실패, 미전송.
 - a message a chat service took while leaving some of its files out → `<chat service>`에 일부만 보내짐, with
   메시지는 보냈지만 일부 파일은 함께 보내지 못했습니다. under it, and which files did not go named beneath that:

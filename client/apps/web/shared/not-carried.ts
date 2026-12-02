@@ -41,8 +41,9 @@ const REFUSALS: Readonly<Record<string, string>> = {
 
 // What one service says under a shared code, where its own refusals under that code mean something the common
 // words would tell wrongly: `provider.code` is read before the bare code. A send through a person's own client
-// page answers under the code whose state the page is in, so Teams' account-held box, unusable room chat and
-// unproven send each stand under words of their own, and every other service keeps the common ones.
+// page answers under the code whose state the page is in, so Teams' held box, the room its account could not
+// send into (chat unopened or box uncarrying, told as one true thing) and unproven send each stand under words
+// of their own, and every other service keeps the common ones.
 const PROVIDER_REFUSALS: Readonly<Record<string, string>> = {
   "teams.account-unavailable": "room.error.carry_box_held",
   "teams.failed": "room.error.carry_send_unconfirmed",

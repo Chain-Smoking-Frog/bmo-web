@@ -579,8 +579,8 @@ room:
     reaction_failed: "Couldn't add the reaction."
     act_not_carried: "{names} didn't take this change."
     carry_account_off: "Your messenger account can't send right now."
-    carry_box_held: Your Teams chat's input box holds words or a file, so nothing was sent. Clear the box and send it again.
-    carry_chat_unready: Your Teams account's chat for this room could not be used, so nothing was sent. Check the room's chat in Teams and send it again after a while.
+    carry_box_held: Your Microsoft Teams chat's input box still holds words or a file, so nothing was sent. Clear the box and send it again.
+    carry_chat_unready: Your Microsoft Teams account could not send to this room, so the message did not go. Try again after a moment. If it keeps failing, open this room's chat in Microsoft Teams and check its input box.
     carry_files: "Files that did not go: {names}"
     carry_files_more: "+{n} more"
     carry_gone: The messenger doesn't have that message.
@@ -591,7 +591,7 @@ room:
     carry_partly: The messenger took the message without some of its files.
     carry_read_only: This room is read-only.
     carry_refused: The messenger refused it.
-    carry_send_unconfirmed: It could not be confirmed that the send finished. Look for this message in the chat, and send it again only if it is not there.
+    carry_send_unconfirmed: It could not be confirmed that the send finished. Look for this message in your Microsoft Teams chat, and send it again only if it is not there.
     carry_too_large: It's larger than the messenger accepts.
     carry_unchangeable: Sent messages can't be changed on this messenger.
     carry_unreached: Couldn't reach the messenger.
