@@ -34,6 +34,7 @@ const CALL: AgencyCall = {
     "unknown-agent": "own_agents.error.unknown_agent",
     "bad-instructions": "own_agents.error.bad_instructions",
     "not-supplied": "own_agents.error.not_found",
+    "declared-fixed": "own_agents.error.fixed",
     "not-found": "own_agents.error.not_found",
     locked: "org_agents.error.locked",
     "access-unchecked": "org_agents.error.unchecked"
@@ -57,7 +58,7 @@ interface AgencyRoad {
 interface AgencyAgent {
   name?: unknown;
   agent?: { provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; carries?: unknown } | null;
-  supplied?: { road?: AgencyRoad | null; from?: unknown } | null;
+  supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown } | null;
   changed?: unknown;
 }
 
@@ -125,7 +126,7 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
     enabled: agent === null ? false : agent.enabled !== false,
     carries: agent?.carries === true,
     // A seat no link named is the platform's own rule.
-    supplied: supplied === null ? null : { road: roadOf(supplied.road), by: (await name(supplied.from)) ?? { by: "platform" } },
+    supplied: supplied === null ? null : { road: roadOf(supplied.road), by: (await name(supplied.from)) ?? { by: "platform" }, fixed: supplied.editable === false },
     changed: value.changed === true || (supplied !== null && agent === null)
   };
 }

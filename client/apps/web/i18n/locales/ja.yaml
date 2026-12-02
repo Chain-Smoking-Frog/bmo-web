@@ -2699,6 +2699,7 @@ own_agents:
   status:
     loading: "マイエージェントを読み込み中…"
   label:
+    fixed: "組織が固定"
     column_origin: 出所
     no_agents: "エージェントなし"
     own: "自分で追加"
@@ -2731,6 +2732,7 @@ own_agents:
     remove: "このエージェントを削除しますか?"
     remove_effect: "自分で追加したエージェントだけが削除され、組織から受け取ったエージェントは残ります。"
   error:
+    fixed: "組織が固定したエージェントのため変更できません。"
     read_failed: "マイエージェントを読み込めませんでした。"
     failed: "変更できませんでした。"
     no_user: "このログインにはエージェントがありません。"

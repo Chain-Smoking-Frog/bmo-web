@@ -102,6 +102,15 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(list.locator("[data-own-role-off='producer']").textContent()).resolves.toContain(wording("own_agents.label.role_off"));
         await expect(worker.locator("[data-own-agent-back]").count()).resolves.toBe(0);
 
+        // A seat of a declaration the organisation fixed says so beside where it came from, and neither its road nor
+        // its switch takes a press.
+        const scout = list.locator("tr:has([data-own-agent^='scout-u'])").first();
+
+        await scout.scrollIntoViewIfNeeded();
+        await expect(scout.locator("[data-own-agent-origin]").textContent()).resolves.toBe(`${wording("own_agents.label.from_unit_unnamed")} · ${wording("own_agents.label.fixed")}`);
+        await expect(scout.locator("[data-own-agent-road-change]").isDisabled()).resolves.toBe(true);
+        await expect(scout.locator("[data-own-agent-switch]").isDisabled()).resolves.toBe(true);
+
         // A road the reader's supply does not carry stands disabled in the road's form; one it carries is saved, and
         // the seat becomes the reader's own change.
         await press(page, worker.locator("[data-own-agent-road-change]"), phone);

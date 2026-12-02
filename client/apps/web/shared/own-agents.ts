@@ -27,9 +27,10 @@ export interface OwnAgentView {
   enabled: boolean;
   // Whether it carries a run now.
   carries: boolean;
-  // The seat supplied: its road, null for one that follows its asker, and who supplied it — a unit by its name, or
-  // the platform. Null for an agent of the reader's own.
-  supplied: { road: OwnRoad | null; by: DecidedBy } | null;
+  // The seat supplied: its road, null for one that follows its asker, who supplied it — a unit by its name, or the
+  // platform — and whether its declaration is fixed, which leaves the reader no change of it. Null for an agent of
+  // the reader's own.
+  supplied: { road: OwnRoad | null; by: DecidedBy; fixed: boolean } | null;
   // Whether the reader's own change stands over the seat supplied.
   changed: boolean;
 }

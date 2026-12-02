@@ -1488,7 +1488,8 @@ async function withheldModelsAnswer(path: string, request: Request): Promise<Res
 }
 
 // A person's own agents as the agency's stand-in answers them (the agency's `docs/api.md`, 「own-agents」): a worker
-// seat their company declares, on a road its declaration names, and a seeker seat the platform declares; the
+// seat their company declares, on a road its declaration names, a scout seat their company declares fixed, which the
+// agency refuses their changes of, and a seeker seat the platform declares; the
 // producer role turned off by the company; adding agents and choosing roads allowed, their own instructions withheld
 // by the company, a unit the account service does not hold. Every change is kept in the stand-in for the next read.
 const OWN = {
@@ -1496,7 +1497,7 @@ const OWN = {
   all: "Answer in short lines." as string | null,
   made: 0
 };
-const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; from: string | null }> = {};
+const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; from: string | null; fixed?: boolean }> = {};
 
 function ownSeat(account: string, role: string): string {
   return `${role}-u${account}`;
@@ -1517,6 +1518,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
   if (OWN.agents.size === 0) {
     OWN_SUPPLIED[worker] = { role: "worker", road: { provider: "claude-code", model: "claude-opus-5-5", effort: "high" }, from: company === null ? null : `unit:${company}` };
     OWN_SUPPLIED[seeker] = { role: ASKED_RUN.role, road: null, from: null };
+    OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: true };
     for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, enabled: true, supplied: true });
   }
 
@@ -1528,7 +1530,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     return {
       name,
       agent: held === undefined ? null : { name, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: [] },
-      supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from },
+      supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from, declaration: `${supplied.role}-n${company}`, editable: supplied.fixed !== true },
       changed
     };
   };
@@ -1587,6 +1589,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     const held = OWN.agents.get(name);
 
     if (held === undefined) return Response.json({ code: "not-found", error: "no agent" }, { status: 404 });
+    if (OWN_SUPPLIED[name]?.fixed === true) return Response.json({ code: "declared-fixed", error: `${name} is given of a fixed declaration` }, { status: 403 });
 
     const body = (await request.json()) as { provider?: string | null; model?: string | null; effort?: string | null; enabled?: boolean };
 

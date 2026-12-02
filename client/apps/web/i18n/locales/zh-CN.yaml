@@ -2699,6 +2699,7 @@ own_agents:
   status:
     loading: "正在加载我的智能体…"
   label:
+    fixed: "由组织固定"
     column_origin: 来源
     no_agents: "没有智能体"
     own: "自己添加"
@@ -2731,6 +2732,7 @@ own_agents:
     remove: "删除这个智能体?"
     remove_effect: "只删除自己添加的智能体，从组织收到的智能体会保留。"
   error:
+    fixed: "该智能体由组织固定,无法更改。"
     read_failed: "无法加载我的智能体。"
     failed: "无法更改。"
     no_user: "此登录没有智能体。"

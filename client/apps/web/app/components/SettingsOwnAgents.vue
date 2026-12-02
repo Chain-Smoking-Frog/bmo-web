@@ -82,7 +82,7 @@
               v-else-if="row.original.agent.held"
               type="button"
               :class="CELL_BUTTON"
-              :disabled="busy !== '' || !view.road.allowed"
+              :disabled="busy !== '' || !view.road.allowed || fixed(row.original.agent)"
               :aria-label="$t('own_agents.aria.road', { name: row.original.agent.name })"
               data-own-agent-road-change
               @click="openRoad(row.original)"
@@ -98,7 +98,7 @@
                 :model-value="row.original.agent.enabled"
                 :aria-label="$t('own_agents.aria.switch', { name: row.original.agent.name })"
                 :loading="busy === row.original.agent.name"
-                :disabled="busy !== '' || (row.original.agent.supplied !== null && row.original.agent.enabled && !view.add.allowed)"
+                :disabled="busy !== '' || fixed(row.original.agent) || (row.original.agent.supplied !== null && row.original.agent.enabled && !view.add.allowed)"
                 data-own-agent-switch
                 @update:model-value="(on: boolean) => row.original.kind === 'agent' && void change(row.original.agent, { enabled: on })"
               />
@@ -416,12 +416,24 @@ const instructionsDecided = computed(() =>
 );
 
 // Where an agent came from, and whether the reader's own change stands over it.
+// Whether the agent was given of a declaration its organisation fixed, which leaves the reader no change of it.
+function fixed(agent: OwnAgentView): boolean {
+  return agent.supplied?.fixed === true;
+}
+
 function originLine(agent: OwnAgentView): string {
+  if (fixed(agent) && agent.held && !agent.changed) return `${suppliedLine(agent)} · ${t("own_agents.label.fixed")}`;
+
   if (agent.supplied === null) return agent.enabled ? t("own_agents.label.own") : `${t("own_agents.label.own")} · ${t("org_agents.label.state_off")}`;
   if (!agent.held) return t("own_agents.label.gone");
   if (agent.changed) return agent.enabled ? t("own_agents.label.changed") : `${t("own_agents.label.changed")} · ${t("org_agents.label.state_off")}`;
 
-  const by = agent.supplied.by;
+  return suppliedLine(agent);
+}
+
+// Who supplied a seat: the platform, or a unit by its name.
+function suppliedLine(agent: OwnAgentView): string {
+  const by = agent.supplied?.by ?? null;
 
   return by === null || by.by === "platform" ? t("own_agents.label.from_platform") : by.name === null ? t("own_agents.label.from_unit_unnamed") : t("own_agents.label.from_unit", { name: by.name });
 }

@@ -2704,6 +2704,7 @@ own_agents:
   status:
     loading: "내 에이전트 불러오는 중…"
   label:
+    fixed: "조직이 고정함"
     column_origin: 출처
     no_agents: "에이전트 없음"
     own: "직접 추가"
@@ -2736,6 +2737,7 @@ own_agents:
     remove: "이 에이전트를 삭제할까요?"
     remove_effect: "직접 추가한 에이전트만 삭제되며, 조직에서 받은 에이전트는 남습니다."
   error:
+    fixed: "조직이 고정한 에이전트라 바꿀 수 없습니다."
     read_failed: "내 에이전트를 불러오지 못했습니다."
     failed: "바꾸지 못했습니다."
     no_user: "이 로그인에는 에이전트가 없습니다."
