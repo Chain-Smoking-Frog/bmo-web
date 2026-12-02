@@ -116,7 +116,7 @@ async function open(width: number, height: number): Promise<BrowserContext> {
 
 // The row, where the panel stands open beside the page, or behind the drawer's button where it does not.
 async function rowOf(page: Page): Promise<Locator> {
-  const row = page.locator(`li[data-todo-id="${ITEM}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
   const opener = page.getByRole("button", { name: wording("todo.action.open_todo") });
 
   await row.or(opener).first().waitFor({ timeout: 20_000 });

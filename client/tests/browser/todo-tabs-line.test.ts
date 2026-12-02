@@ -89,7 +89,7 @@ async function openItem(page: Page): Promise<void> {
   await page.goto(`${origin}/`, { waitUntil: "load" });
   await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 
-  const row = page.locator(`li[data-todo-id="${ITEM}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
 
   if (!(await row.waitFor({ timeout: 10_000 }).then(() => true, () => false))) {
     await page.getByRole("button", { name: wording("todo.action.open_todo") }).click();

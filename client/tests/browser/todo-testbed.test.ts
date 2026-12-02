@@ -102,7 +102,7 @@ async function opened(page: Page): Promise<void> {
 
   await page.goto(`${origin}/`, { waitUntil: "load" });
 
-  const row = page.locator(`li[data-todo-id="${ITEM}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
 
   if (!(await row.waitFor({ timeout: 10_000 }).then(() => true, () => false))) {
     await page.getByRole("button", { name: wording("todo.action.open_todo") }).click();
@@ -139,7 +139,7 @@ describe.skipIf(!origin || !touchReady())("a running row's testbed line", () => 
 
           await opened(page);
 
-          const row = page.locator(`li[data-todo-id="${ITEM}"]:visible`).first();
+          const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
           const line = row.locator("[data-item-testbed]");
           const holding = wording("todo.label.testbed_holding", { command: COMMAND });
 
@@ -162,7 +162,7 @@ describe.skipIf(!origin || !touchReady())("a running row's testbed line", () => 
           await opened(page);
           await page.waitForFunction(
             ([selector, words]) => document.querySelector(selector)?.textContent?.replace(/\s+/g, " ").trim() === words,
-            [`li[data-todo-id="${ITEM}"] [data-item-testbed]`, wording("todo.label.testbed_waiting", { n: "1,234", command: "check" })] as const,
+            [`[data-todo-id="${ITEM}"] [data-item-testbed]`, wording("todo.label.testbed_waiting", { n: "1,234", command: "check" })] as const,
             { timeout: 5_000 }
           );
 

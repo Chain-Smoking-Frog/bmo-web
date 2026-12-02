@@ -198,7 +198,7 @@ async function open(width: number, height: number): Promise<BrowserContext> {
 
 // The list, where the panel stands open beside the page, or behind the drawer's button where it does not.
 async function showList(page: Page): Promise<void> {
-  const row = page.locator('li[data-todo-id="1"]:visible').first();
+  const row = page.locator('[data-todo-id="1"]:visible').first();
   const opener = page.getByRole("button", { name: wording("todo.action.open_todo") });
 
   await row.or(opener).first().waitFor({ timeout: 30_000 });
@@ -235,7 +235,7 @@ function middle(values: readonly number[]): number {
 
 // How long the menu took to stand over the row when pressed just after a tick, and what it offered.
 async function pressRow(page: Page, id: number): Promise<{ ms: number; acts: string[] }> {
-  const row = page.locator(`li[data-todo-id="${id}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${id}"]:visible`).first();
 
   await row.scrollIntoViewIfNeeded();
 
@@ -268,7 +268,7 @@ describe.skipIf(!origin || !touchReady())("the TODO row menu on a board of many 
 
         await page.goto(`${origin}/`, { waitUntil: "load" });
         await showList(page);
-        expect(await page.locator("li[data-todo-id]:visible").count()).toBe(ROWS);
+        expect(await page.locator("[data-todo-id]:visible").count()).toBe(ROWS);
 
         // The first press brings in the menu's own code; every later one is what a reader waits on.
         await pressRow(page, 1);

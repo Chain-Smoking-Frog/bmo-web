@@ -37,7 +37,8 @@ function item(): TodoItem {
     running: true,
     liveState: "running",
     worker: "worker",
-    priority: 1, position: 0,
+    priority: 1,
+    position: 0,
     status: "leased",
     model: null,
     agent: "agent-a",
@@ -111,7 +112,7 @@ async function opened(page: Page): Promise<void> {
 
   await page.goto(`${origin}/`, { waitUntil: "load" });
 
-  const row = page.locator(`li[data-todo-id="${ITEM}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
 
   if (!(await row.waitFor({ timeout: 10_000 }).then(() => true, () => false))) {
     await page.getByRole("button", { name: wording("todo.action.open_todo") }).click();
@@ -127,7 +128,7 @@ async function opened(page: Page): Promise<void> {
 async function watched(page: Page, there: boolean): Promise<Frame[]> {
   return await page.evaluate(
     async ([id, wanted]) => {
-      const row = [...document.querySelectorAll<HTMLElement>(`li[data-todo-id="${id}"]`)].find((one) => one.offsetParent !== null)!;
+      const row = [...document.querySelectorAll<HTMLElement>(`[data-todo-id="${id}"]`)].find((one) => one.offsetParent !== null)!;
       const frames: Frame[] = [];
       const look = (): void => {
         const line = row.querySelector<HTMLElement>("[data-item-testbed]");
@@ -204,7 +205,7 @@ describe.skipIf(!origin || !touchReady())("a line a TODO row carries under its t
         const page = await context.newPage();
 
         await opened(page);
-        expect(await page.locator(`li[data-todo-id="${ITEM}"]:visible [data-item-testbed]`).count()).toBe(0);
+        expect(await page.locator(`[data-todo-id="${ITEM}"]:visible [data-item-testbed]`).count()).toBe(0);
 
         turns = [{ itemId: ITEM, command: COMMAND, place: null }];
 

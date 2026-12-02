@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 declare global {
@@ -211,7 +211,7 @@ async function open(look: (typeof LOOKS)[number], job: Job, touch = false): Prom
 // page draws neither, so the list is looked for once the app stands, which a loaded machine's development server takes
 // its time over.
 async function showList(page: Page): Promise<void> {
-  const row = page.locator('li[data-todo-id="1"]:visible').first();
+  const row = page.locator('[data-todo-id="1"]:visible').first();
   const opener = page.getByRole("button", { name: wording("todo.action.open_todo") });
 
   await page.waitForFunction(() => {
@@ -233,12 +233,46 @@ async function chooseTab(page: Page, label: string): Promise<void> {
 }
 
 function rowOf(page: Page, id: number) {
-  return page.locator(`li[data-todo-id="${id}"]:visible`).first();
+  return page.locator(`[data-todo-id="${id}"]:visible`).first();
+}
+
+// The row standing there once it has stopped being handed back anew: a section coming or going, or a board coming
+// in again, puts another element under the same number, and a press aimed at the one held from before answers
+// nothing. The same node seen twice running is the row to press.
+async function settledRow(page: Page, id: number): Promise<Locator> {
+  await page.waitForFunction(
+    (number) => {
+      const shown = () => [...document.querySelectorAll(`[data-todo-id="${number}"]`)].find((one) => one.getClientRects().length > 0) ?? null;
+
+      return new Promise<boolean>((done) => {
+        let held = shown();
+        const every = setInterval(() => {
+          const now = shown();
+
+          if (now !== null && now === held) {
+            clearInterval(every);
+            done(true);
+            return;
+          }
+          held = now;
+        }, 120);
+
+        setTimeout(() => {
+          clearInterval(every);
+          done(false);
+        }, 4_000);
+      });
+    },
+    id,
+    { timeout: 20_000 }
+  );
+
+  return rowOf(page, id);
 }
 
 // The acts the row's menu offers, the menu left open for a press on one of them.
 async function menuOf(page: Page, id: number): Promise<string[]> {
-  const row = rowOf(page, id);
+  const row = await settledRow(page, id);
 
   await row.scrollIntoViewIfNeeded();
   await row.click({ button: "right" });
@@ -279,10 +313,14 @@ async function steadyBox(page: Page, selector: string): Promise<{ x: number; y: 
   return (await handle.jsonValue()) as { x: number; y: number; width: number; height: number };
 }
 
-// Anything on the screen naming the row by its number, once the row itself has left the list: a line saying what was
-// just done to it, in the pill or anywhere else.
+// Anything on the screen naming the row by its number beyond the row itself: a line saying what was just done to
+// it, in the pill or anywhere else. A row still standing in a list says its own number, so what is looked for
+// stands outside every row — which is all of it once the row has left the list.
 async function namedAfterRowLeft(page: Page, id: number): Promise<number> {
-  return await page.getByText(new RegExp(`#${id}(?!\\d)`)).filter({ visible: true }).count();
+  return await page
+    .getByText(new RegExp(`#${id}(?!\\d)`))
+    .filter({ visible: true })
+    .evaluateAll((all) => all.filter((one) => one.closest("[data-todo-id]") === null).length);
 }
 
 // The menu's hold dialog, and its reason box and hold button.
@@ -346,10 +384,18 @@ describe.skipIf(!origin || !touchReady())("a TODO row's hold and its release", (
         await asked.box.fill("  not this week  ");
         expect(await asked.button.isEnabled()).toBe(true);
         await asked.button.click();
-        // Held rows are not seen under the all tab, so the row leaving it is the hold come back.
-        await rowOf(page, ROW).waitFor({ state: "detached", timeout: 10_000 });
+        // The all tab keeps a held row in view: the hold come back is the row leaving the queue's list and
+        // standing again under the held section's own heading, which stands under the queue's.
         await asked.dialog.waitFor({ state: "detached", timeout: 10_000 });
         await settle(page);
+        await page.waitForFunction(
+          ([number, heldTitle]) =>
+            [...document.querySelectorAll<HTMLElement>(`[data-todo-id="${number}"]`)]
+              .filter((one) => one.getClientRects().length > 0)
+              .some((one) => one.closest("section")?.querySelector(":scope > p")?.textContent?.trim() === heldTitle),
+          [ROW, wording("todo.title.section_held")] as const,
+          { timeout: 10_000 }
+        );
         expect(job.acts).toEqual(["hold"]);
         expect(job.whys).toEqual(["not this week"]);
         expect(await pill(page).count()).toBe(0);
@@ -358,8 +404,9 @@ describe.skipIf(!origin || !touchReady())("a TODO row's hold and its release", (
         // Held: the release in the hold's place, and the reason under the row's title.
         await chooseTab(page, wording("todo.label.state_held"));
         await rowOf(page, ROW).waitFor({ timeout: 10_000 });
-        // Its own state mark is what says the hold went through.
-        expect(await rowOf(page, ROW).getByText(wording("todo.label.held_plain"), { exact: true }).isVisible()).toBe(true);
+        // Its own state mark is what says the hold went through. The row stands in view the whole way now, so the
+        // word is waited for rather than read at once: until the board comes back the row still wears the way there.
+        await rowOf(page, ROW).getByText(wording("todo.label.held_plain"), { exact: true }).waitFor({ timeout: 10_000 });
         // The row's lines unfold as they come, so the reason is waited for until it is drawn.
         await rowOf(page, ROW).locator("[data-item-held]").getByText(/not this week/).waitFor({ timeout: 10_000 });
         acts = await menuOf(page, ROW);
@@ -465,7 +512,7 @@ describe.skipIf(!origin || !touchReady())("a held TODO row's release, by a held 
 
         await rowOf(page, ROW).waitFor({ timeout: 10_000 });
 
-        const box = await steadyBox(page, `li[data-todo-id="${ROW}"] button`);
+        const box = await steadyBox(page, `[data-todo-id="${ROW}"] button`);
         const finger = await fingerOn(page);
 
         await finger.press({ x: box.x + box.width / 2, y: box.y + box.height / 2 });

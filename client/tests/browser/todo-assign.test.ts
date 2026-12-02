@@ -87,7 +87,7 @@ async function serve(context: BrowserContext, sent: unknown[]): Promise<void> {
 
 // The TODO panel's rows, beside the page or behind the drawer its top bar opens.
 async function rows(page: Page): Promise<void> {
-  const row = page.locator(`li[data-todo-id="${FREE.id}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${FREE.id}"]:visible`).first();
   const opener = page.getByRole("button", { name: wording("todo.action.open_todo") });
 
   await row.or(opener).first().waitFor({ timeout: 30_000 });
@@ -100,7 +100,7 @@ async function rows(page: Page): Promise<void> {
 
 // Whom each row names, and the free chip standing whole inside the viewport once a drawer has come to rest.
 async function readRows(page: Page): Promise<void> {
-  const free = page.locator(`li[data-todo-id="${FREE.id}"] [data-item-agent-free]:visible`).first();
+  const free = page.locator(`[data-todo-id="${FREE.id}"] [data-item-agent-free]:visible`).first();
 
   await free.waitFor({ timeout: 10_000 });
   expect((await free.innerText()).trim()).toBe(FREE_LABEL);
@@ -119,11 +119,11 @@ async function readRows(page: Page): Promise<void> {
         look();
       })
   );
-  expect(await page.locator(`li[data-todo-id="${FREE.id}"] [data-item-model]:visible`).count()).toBe(1);
+  expect(await page.locator(`[data-todo-id="${FREE.id}"] [data-item-model]:visible`).count()).toBe(1);
 
   // Chips standing side by side are one tier, one height and one padding: the free chip measured against the model chip.
   const shape = async (selector: string): Promise<string[]> =>
-    await page.locator(`li[data-todo-id="${FREE.id}"] ${selector}:visible`).first().evaluate((el) => {
+    await page.locator(`[data-todo-id="${FREE.id}"] ${selector}:visible`).first().evaluate((el) => {
       const style = getComputedStyle(el);
 
       return [String(el.getBoundingClientRect().height), style.borderRadius, style.paddingLeft, style.paddingTop, style.fontSize];
@@ -132,8 +132,8 @@ async function readRows(page: Page): Promise<void> {
   expect(await shape("[data-item-agent-free]")).toEqual(await shape("[data-item-model]"));
 
   for (const [id, agent] of [[LAUNCHED.id, "worker-02"], [NAMED.id, "builder-01"]] as const) {
-    expect((await page.locator(`li[data-todo-id="${id}"] [data-item-agent-named]:visible`).first().innerText()).trim()).toBe(agent);
-    expect(await page.locator(`li[data-todo-id="${id}"] [data-item-agent-free]`).count()).toBe(0);
+    expect((await page.locator(`[data-todo-id="${id}"] [data-item-agent-named]:visible`).first().innerText()).trim()).toBe(agent);
+    expect(await page.locator(`[data-todo-id="${id}"] [data-item-agent-free]`).count()).toBe(0);
   }
 }
 
@@ -163,7 +163,7 @@ describe.skipIf(!origin || !touchReady())("an item assigned by a model and a rol
       await readRows(page);
 
       // A resting pointer reads who takes it.
-      await page.locator(`li[data-todo-id="${FREE.id}"] [data-item-agent-free]:visible`).first().hover();
+      await page.locator(`[data-todo-id="${FREE.id}"] [data-item-agent-free]:visible`).first().hover();
       await tooltip(page).waitFor({ timeout: 5_000 });
     } finally {
       // A poll of the board still in flight would otherwise fail on a closed context.
@@ -181,7 +181,7 @@ describe.skipIf(!origin || !touchReady())("an item assigned by a model and a rol
       await rows(touch.page);
       await readRows(touch.page);
 
-      await touch.press(await centreOf(touch.page, `li[data-todo-id="${FREE.id}"] [data-item-agent-free]:visible`));
+      await touch.press(await centreOf(touch.page, `[data-todo-id="${FREE.id}"] [data-item-agent-free]:visible`));
       await tooltip(touch.page).waitFor({ timeout: 5_000 });
       // The finger lifting pressed nothing: the item's detail, which a press on the row opens, stands nowhere.
       expect(new URL(touch.page.url()).searchParams.get("todo")).toBeNull();

@@ -170,7 +170,7 @@ async function press(target: Locator, phone: boolean): Promise<void> {
 }
 
 function rowOf(page: Page, id: number): Locator {
-  return page.locator(`li[data-todo-id="${id}"]:visible`).first();
+  return page.locator(`[data-todo-id="${id}"]:visible`).first();
 }
 
 // The list, where the panel stands open beside the page, or behind the drawer's button where it does not.

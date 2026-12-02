@@ -164,7 +164,7 @@ async function open(width: number, height: number, live: LiveRun[]): Promise<Bro
 // of the two the page shows first says which, so a slow first read of the board is waited for rather than taken
 // for a closed panel.
 async function rowOf(page: Page) {
-  const row = page.locator(`li[data-todo-id="${ITEM}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
   const opener = page.getByRole("button", { name: wording("todo.action.open_todo") });
 
   await row.or(opener).first().waitFor({ timeout: 20_000 });
@@ -332,7 +332,10 @@ describe.skipIf(!origin || !touchReady())("the TODO row menu's job log", () => {
 
       await island.waitFor({ state: "visible", timeout: 5_000 });
       expect(await island.innerText()).toContain(wording("todo.error.job_ended", { id: ITEM }));
-      expect(await page.getByRole("dialog").count()).toBe(0);
+
+      // Nothing opened but the answer: at this width the panel itself stands in the drawer, so what must not
+      // stand is a log window of its own, and none does.
+      expect(await page.locator("[data-log-head]").count()).toBe(0);
     } finally {
       await context.close();
     }

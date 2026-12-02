@@ -105,7 +105,7 @@ afterAll(async () => {
 function recordStates(id: number): void {
   const seen: string[] = [];
   const look = () => {
-    const rows = [...document.querySelectorAll(`li[data-todo-id="${id}"]`)].filter((one) => one.getClientRects().length > 0);
+    const rows = [...document.querySelectorAll(`[data-todo-id="${id}"]`)].filter((one) => one.getClientRects().length > 0);
     const words = rows.map((one) => (one.textContent ?? "").trim()).join(" | ");
 
     if (words !== "" && seen.at(-1) !== words) seen.push(words);
@@ -149,7 +149,7 @@ describe.skipIf(!origin || !touchReady())("a launch whose agent is busy, on the 
 
         await page.goto(`${origin}/`, { waitUntil: "load" });
 
-        const row = page.locator(`li[data-todo-id="${ITEM}"]:visible`).first();
+        const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
 
         if (!(await row.waitFor({ timeout: 10_000 }).then(() => true, () => false))) {
           await page.getByRole("button", { name: wording("todo.action.open_todo") }).click();

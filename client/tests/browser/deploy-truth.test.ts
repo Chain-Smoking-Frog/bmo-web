@@ -164,7 +164,7 @@ async function said(page: Page): Promise<{ bar: string; rows: string[] }> {
 
     return {
       bar: words(visible("[data-title-bar-actions] [data-deploy-mark]")),
-      rows: ids.map((id) => words(visible(`li[data-todo-id="${id}"]`)?.querySelector("[data-item-deploy]")))
+      rows: ids.map((id) => words(visible(`[data-todo-id="${id}"]`)?.querySelector("[data-item-deploy]")))
     };
   }, [...ITEMS]);
 }
@@ -200,7 +200,7 @@ describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar
 
       await page.goto(`${origin}/`, { waitUntil: "load" });
 
-      const row = page.locator(`li[data-todo-id="${ITEMS[0]}"]:visible`).first();
+      const row = page.locator(`[data-todo-id="${ITEMS[0]}"]:visible`).first();
 
       if (!(await row.waitFor({ timeout: 10_000 }).then(() => true, () => false))) {
         await page.getByRole("button", { name: wording("todo.action.open_todo") }).click();
@@ -218,7 +218,7 @@ describe.skipIf(!origin || !touchReady())("one deployment truth on the title bar
               const visible = (selector: string): Element | undefined => [...document.querySelectorAll(selector)].find((one) => (one as HTMLElement).offsetParent !== null);
 
               return words(visible("[data-title-bar-actions] [data-deploy-mark]")).startsWith(want.bar)
-                && ids.every((id, index) => words(visible(`li[data-todo-id="${id}"]`)?.querySelector("[data-item-deploy]")) === want.rows[index]);
+                && ids.every((id, index) => words(visible(`[data-todo-id="${id}"]`)?.querySelector("[data-item-deploy]")) === want.rows[index]);
             },
             [expected, [...ITEMS]] as const,
             { timeout: 10_000 }

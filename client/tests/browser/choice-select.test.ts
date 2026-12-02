@@ -160,7 +160,7 @@ describe("a list searches once it holds more than seven choices, and only then",
         await page.goto(`${origin}/`, { waitUntil: "load" });
 
         // The panel's row stands once the board has landed, beside the page or behind the drawer its top bar opens.
-        const row = page.locator(`li[data-todo-id="${ITEM.id}"]:visible`).first();
+        const row = page.locator(`[data-todo-id="${ITEM.id}"]:visible`).first();
         const opener = page.getByRole("button", { name: wording("todo.action.open_todo") });
 
         await row.or(opener).first().waitFor({ timeout: 30_000 });
