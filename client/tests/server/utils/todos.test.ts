@@ -489,7 +489,8 @@ describe("the items an item's wait names", () => {
     job.asked.length = 0;
     stands(9, "waiting", { wait: waits("@coder-02, 1700000000000", [{ kind: "seat", seat: "coder-02", raw: "@coder-02" }, { kind: "moment", at: 1_700_000_000_000, raw: "1700000000000" }]) });
 
-    expect((await readTodoItem(9))?.waitingOn).toEqual([]);
+    // A wait naming no item is handed back with nothing read for it, which is the same case a seat alone is.
+    expect((await readTodoItem(9))?.waitingOn).toBeUndefined();
     expect(job.asked.some((one) => one.path.includes("ids="))).toBe(false);
   });
 
@@ -498,7 +499,9 @@ describe("the items an item's wait names", () => {
     stands(9, "waiting", { wait: waits("#4", [{ kind: "item-end", item: 4, raw: "#4" }]) });
     held.idsDown = true;
 
-    expect((await readTodoItem(9))?.waitingOn).toEqual([]);
+    // Nothing was read, so the row carries nothing read — which the console's words say as having read nothing, and
+    // never as an item gone.
+    expect((await readTodoItem(9))?.waitingOn).toBeUndefined();
   });
 
   test("are none where the agency answers no list at all, the orderer's own words still standing", async () => {
@@ -507,8 +510,26 @@ describe("the items an item's wait names", () => {
 
     const row = await readTodoItem(9);
 
-    expect(row?.waitingOn).toEqual([]);
+    expect(row?.waitingOn).toBeUndefined();
     expect(row?.place?.wait).toMatchObject({ named: "#4", reason: "until the release is cut" });
+  });
+
+  test("stand on the board's rows as on the item's own page, read once for the board rather than once per row", async () => {
+    stand([item(9), item(6), item(4), item(3)]);
+    stands(9, "waiting", { wait: waits("#4", [{ kind: "item-end", item: 4, raw: "#4" }]) });
+    stands(6, "waiting", { wait: waits("#4, @coder-02", [{ kind: "item-end", item: 4, raw: "#4" }, { kind: "seat", seat: "coder-02", raw: "@coder-02" }]) });
+    stands(3, "waiting");
+    job.asked.length = 0;
+
+    const board = await readTodoBoard();
+    const named = (id: number) => board.queue.find((one) => one.id === id)?.waitingOn;
+
+    expect(named(9)).toEqual([{ item: 4, title: "Item 4", state: "unread" }]);
+    expect(named(6)).toEqual([{ item: 4, title: "Item 4", state: "unread" }]);
+    // A row waiting on no item is handed back as it stands, with nothing read for it.
+    expect(named(3)).toBeUndefined();
+    // Two rows naming one item cost one read of that item, however many rows ask for it.
+    expect(job.asked.filter((one) => one.path.includes("ids=4"))).toHaveLength(1);
   });
 });
 

@@ -57,6 +57,7 @@ import {
   todoSearchFields,
   waitingLine,
   waitingOverdue,
+  waitConditionText,
   todoSections,
   todoWaitingSections,
   conditionCount,
@@ -1660,6 +1661,38 @@ describe("a running row standing on a wait", () => {
     expect(todoSearchFields(wording, held, [], now).some((field) => field.text === wording("todo.label.standing_server"))).toBe(false);
     // A code the console has no words for yet stays unsaid on the row, and out of the search with it.
     expect(todoSearchFields(wording, held, [], now, { code: "unknown-reason", source: "system", since: now }).some((field) => field.text === "unknown-reason")).toBe(false);
+  });
+
+  test("a row's condition and the note left beside it are found by a search, and stand outside the row's face", () => {
+    const waiting = item(8, {
+      place: {
+        ...place(8),
+        wait: {
+          named: "#9,@coder-02",
+          reason: "the door is fixed first",
+          parts: [
+            { kind: "item-end", item: 9, seat: null, at: null, raw: "#9", come: false },
+            { kind: "seat", item: null, seat: "coder-02", at: null, raw: "@coder-02", come: false }
+          ]
+        }
+      },
+      waitingOn: [{ item: 9, title: "fix the door", state: "working" }]
+    });
+    const named = `${wording("todo.label.wait_ref_state", { id: 9, title: "fix the door", state: wording("todo.label.state_running") })} ${wording("todo.label.wait_form_end")}`;
+    const fields = todoSearchFields(wording, waiting, [], now);
+
+    expect(waitConditionText(wording, waiting)).toBe(`${named} · ${wording("todo.label.wait_form_seat", { seat: "coder-02" })}`);
+    // Neither stands on the row's face: the row says its short words, and a row found only here says so under itself.
+    expect(fields.find((field) => field.label === wording("todo.label.wait_condition"))?.shown).toBe(false);
+    expect(fields.find((field) => field.label === wording("todo.label.wait_note"))?.text).toBe("the door is fixed first");
+    // A row waiting on nothing carries neither, so a search finds no empty condition on it.
+    expect(waitConditionText(wording, item(8))).toBeNull();
+    expect(todoSearchFields(wording, item(8), [], now).filter((field) => field.text !== null).some((field) => field.label === wording("todo.label.wait_condition") || field.label === wording("todo.label.wait_note"))).toBe(false);
+    // An agency older than the list answered no parts, which leaves the note alone to say what the item waits on.
+    const older = item(8, { place: { ...place(8), wait: { named: "#4483", reason: "the change before this one goes live" } } });
+
+    expect(waitConditionText(wording, older)).toBeNull();
+    expect(todoSearchFields(wording, older, [], now).find((field) => field.label === wording("todo.label.wait_note"))?.text).toBe("the change before this one goes live");
   });
 
   test("the testbed line says a held seat by its own sentence and a wait by the one carrying its place", () => {

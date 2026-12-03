@@ -557,10 +557,9 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
 
     keptReports.set(id, { changedAt: item.changedAt, readAt: Date.now(), reports });
 
-    const place = placeOfItem(places, id);
     const row = itemOf(
       item,
-      place,
+      placeOfItem(places, id),
       reports,
       notes.map((note) => note.text).at(-1) ?? null,
       live,
@@ -569,27 +568,31 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
       raised
     );
 
-    return { ...row, waitingOn: await waitedOnOf(place.wait) };
+    return (await withWaitingOn([row]))[0] ?? null;
   } catch (error) {
     if ((error as { statusCode?: number }).statusCode === 404) return null;
     throw error;
   }
 }
 
-// The items one item's wait names, read as a row is read: each title from the job service, and where it stands from
-// the one answer every place is taken from. Nothing where the wait names no item, and nothing where the read of them
-// failed, which a screen says as having read nothing of them rather than as items gone; an item the service does not
-// hold stands here with no title, which is what being gone is.
-async function waitedOnOf(wait: ItemWait | null): Promise<WaitedItem[]> {
-  const named = waitedItems(wait);
+/** The rows' waits answered: every row that waits on another item carries that item's title and where it stands,
+ * read once for the whole set of rows rather than once per row, so the badge's tooltip says the same words the
+ * item's window says (docs/web.md, the TODO panel's section). A row waiting on nothing, or on no item, is handed
+ * back as it stands, and so is every row where the read of them failed, which says nothing read rather than gone. */
+async function withWaitingOn(rows: readonly TodoItem[]): Promise<TodoItem[]> {
+  const named = [...new Set(rows.flatMap((row) => waitedItems(row.place?.wait)))];
 
-  if (named.length === 0) return [];
+  if (named.length === 0) return [...rows];
 
   const [titles, places] = await Promise.all([titlesOf(named), readPlaces(named)]);
 
-  if (titles === null) return [];
+  if (titles === null) return [...rows];
 
-  return named.map((one) => ({ item: one, title: titles.get(one) ?? null, state: placeOfItem(places, one).state }));
+  return rows.map((row) => {
+    const own = waitedItems(row.place?.wait);
+
+    return own.length === 0 ? row : { ...row, waitingOn: own.map((one) => ({ item: one, title: titles.get(one) ?? null, state: placeOfItem(places, one).state })) };
+  });
 }
 
 // The titles of these items, read at the job service in pages of the most one call answers, each page asked at
@@ -653,7 +656,7 @@ export async function readTodoItems(ids: readonly number[]): Promise<TodoItem[]>
 
   const all = await mergesAmong(page.items);
 
-  return page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, live.get(item.id) ?? null, false, all));
+  return withWaitingOn(page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, live.get(item.id) ?? null, false, all)));
 }
 
 async function notesOf(todoId: number): Promise<Note[]> {
@@ -893,10 +896,7 @@ async function boardRows(
   );
 
   return new Map(
-    items.map((item) => [
-      item.id,
-      itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, live.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised)
-    ])
+    (await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, live.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised)))).map((row) => [row.id, row])
   );
 }
 

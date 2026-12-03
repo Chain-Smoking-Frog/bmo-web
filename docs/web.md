@@ -7602,8 +7602,17 @@ Four bounds keep it from growing forever.
     seat's ask stands open, `지정한 조건 대기` while what a `wait` answer named has not come, and `지금 시작 가능` where a
     free agent could take it and none has asked yet. The agency's own sentence is never shown: it is English of the
     agency's, and a code the console has no words for yet is left unsaid, so a line with nothing to say shows nothing.
-    The board's search reaches these words as it reaches every text the row shows: the console server reads the
-    standing beside the items it narrows, so a word read on a row is a way to the row. The testbed command line
+    What those short words stand for is read **over them, in the console's one shared tooltip** (「Tooltips」): the parts
+    of the condition the item waits on, in the same lines and the same words the item's window says them, then the
+    note whoever set the item waiting left under `적어 둔 사정`, then since when this reason has held, `<시각>부터`,
+    every moment read to the minute. A pointer brings it up on hover; a keyboard reaches it because the line's words
+    take a focus stop of their own, nothing else on that line being pressed; a finger rests on them, the row being one
+    a finger taps to open. A reason whose phrase is the whole of what the console knows carries no tooltip at all, and
+    the line keeps its short words whatever the tooltip holds, so a row never says its condition twice. The board's
+    search reaches these words as it reaches every text the row shows: the console server reads the standing beside
+    the items it narrows, and reads each row's condition and its note beside them, so a word read on a row or named in
+    its tooltip is a way to the row, and a row found only in the tooltip's words says so under itself the way one
+    found in its instruction does. The testbed command line
     below is outside the search on purpose, being the machine's live queue; this phrase is the console's own and
     stands until the reason changes.
     A stopped
@@ -7694,7 +7703,10 @@ Four bounds keep it from growing forever.
     label's own words are split nowhere else. A part naming an item says its number, its title and where it stands,
     in the state words the row of that item wears, and its number is pressed for the item itself; an item the job
     service holds none of says `없음`, which is an item gone, and `읽지 못함` is an item this read could not reach,
-    which is a different saying and never read as gone. A part naming a seat says 「<seat> 자리 비기」, the seat by the
+    which is a different saying and never read as gone. The items a wait names are read beside every row that is about
+    to be drawn, not for the window alone, in one read of their titles and one of where each stands for the whole set
+    of rows, so the row's tooltip and the item's window say one item in one way and a row waiting on no item costs no
+    read at all. A part naming a seat says 「<seat> 자리 비기」, the seat by the
     name the agency gives it. A part naming a moment says that moment in the reader's own date and clock. A part
     written in no form the agency knows says 「알 수 없는 조건」 with the words it was written in, and never whether it
     has come, there being nothing such a part names that could. Where every part has come and the queue has yet to
@@ -7703,7 +7715,9 @@ Four bounds keep it from growing forever.
     the item waiting left stands under **적어 둔 사정** as it was written, in the orderer's own language and never in
     the agency's sentence. An agency that answers no parts, being older than the list, leaves that note to stand
     alone. The window's line is `data-item-wait`, each part a `data-item-wait-line`, and a named item's number a
-    `data-item-wait-open`.
+    `data-item-wait-open`. On a row the same lines stand in the tooltip over the standing's short words: the line is
+    `data-item-standing`, and the words the tooltip stands on, which take the keyboard's focus, are
+    `data-item-standing-tip`.
   - **A running line says what its job is waiting on,** where the job marked a long wait (the agency's `docs/agent-control.md`, 「A
     job's own mark on a long wait」): one line under the title, above the chips, behind an hourglass, 「기다리는 중: <무엇> · <대상> ·
     <남은 시간>」, the target being 유닛 and its name or pid and its number, and the time left counted down the way
@@ -11093,6 +11107,10 @@ so a reader sees and does what their own account may alone, and the agency's wor
 - **A pointer brings it up on hover and the keyboard on focus,** including a focus landing on a
   button or link inside what it stands on. It grows out of what it stands on on the console's quick
   motion, as every tooltip does (「Motion」).
+- **Where nothing it stands on is pressed, its words take a focus stop of their own,** so a keyboard
+  reaches what only the tooltip says: the words are given a place in the tab order, the shared ring
+  marks them as it marks any control the keyboard reached, and a mouse or a finger landing there
+  draws nothing. A tooltip the keyboard cannot reach is a rule broken, not a screen's choice.
 - **A finger has no hover.** Where a tap does nothing else, a tap brings it up; where a tap acts — a
   link, a row, a list item that opens something — a finger rests on it instead, by the console's one
   held finger (「A held finger」), and lifting that finger presses nothing. The next touch anywhere

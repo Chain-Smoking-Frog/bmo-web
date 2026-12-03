@@ -1,10 +1,10 @@
 import { DONE_PAGE_SIZE } from "#shared/config";
 import { shownInside, spanFace } from "./spans";
-import { formatStamp, remainingText, spanClock, toUnixSeconds } from "bmo-ui/app/domain/time";
+import { formatDateClock, formatStamp, remainingText, spanClock, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { receivedWord } from "./received-word";
 import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
-import { standingLine } from "#shared/queue-standing";
+import { standingLine, waitingWords } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
 import { tokenText } from "./usage";
 import { itemRanModel } from "#shared/ran-model";
@@ -177,6 +177,23 @@ export function waitingLine(t: Translate, item: TodoItem, now: number): string |
 // Whether the time a marked wait gave has passed, which the line says in the warning colour.
 export function waitingOverdue(item: TodoItem, now: number): boolean {
   return item.waiting !== null && item.waiting.until <= now;
+}
+
+// A moment an item was set to wait for, or a moment a standing reason began to hold, in the reader's own date and
+// clock to the minute: the seconds of neither say anything. Every part that names such a moment reads it here, so the
+// row's tooltip, the item's window and the board's search say one time one way.
+export function waitingMoment(at: number): string {
+  return formatDateClock(Math.floor(at / 1000));
+}
+
+// What an item was set to wait for, in the console's whole reading of it: the parts of the condition the agency
+// answer beside where the item stands (`#shared/queue-standing`), each on a line of its own in the window and joined
+// here for the search. Nothing where the item carries no wait, or where an agency older than the list answered no
+// parts, which leaves the note alone to say what the item waits on.
+export function waitConditionText(t: Translate, item: TodoItem): string | null {
+  const words = waitingWords(t, item.place?.wait ?? null, item.waitingOn ?? [], waitingMoment);
+
+  return words === null || words.lines.length === 0 ? null : words.lines.map((one) => one.text).join(" · ");
 }
 
 // The line a running row carries while a backlog deployment holds the queue waiting for its job.
@@ -1485,6 +1502,11 @@ export function todoSearchFields(
     { label: t("todo.label.notices_reason"), text: item.noticesOff?.reason ?? null, shown: true },
     { label: t("todo.label.field_waiting"), text: waitingLine(t, item, now), shown: true },
     { label: t("todo.label.field_standing"), text: standingLine(t, standing), shown: true },
+    // What the standing's short words stand for, which the row says in the tooltip over them rather than on its face:
+    // the parts of the condition it waits on, and the note whoever set it waiting left. A row found by one of these
+    // says so under itself, the way a row found in its instruction or its report does.
+    { label: t("todo.label.wait_condition"), text: waitConditionText(t, item), shown: false },
+    { label: t("todo.label.wait_note"), text: item.place?.wait?.reason ?? null, shown: false },
     { label: t("todo.label.field_deploy_waits"), text: deployWaitsLine(t, item), shown: true },
     { label: t("todo.label.field_merged"), text: item.mergedInto === null ? null : t("todo.label.field_merged_into", { id: item.mergedInto }), shown: true },
     {

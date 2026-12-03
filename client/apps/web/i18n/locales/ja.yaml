@@ -1573,6 +1573,7 @@ todo:
     standing_machine_room: 機器に余裕がありません
     standing_checkout_wait: 空きチェックアウト待ち
     standing_start_kept: 実行を進めています
+    standing_since: "{since}から"
     wait_condition: 待っている条件
     wait_note: 記された事情
     wait_none: 条件が記されていません

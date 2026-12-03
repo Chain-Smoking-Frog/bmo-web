@@ -456,6 +456,7 @@ import type {
   JobQuestion,
   ItemTestbedTurn,
   QueuePauseChanged,
+  QueueReason,
   RoomSummary,
   ItemJob,
   ItemRuns,
@@ -734,10 +735,13 @@ const sections = computed(() => todoSections(t, shownBoard.value, view.value, ha
 
 // Where each row on the screen matched the phrase it was found with, read once as the answer arrives: a wait line is
 // matched as it read in that second, so the clock redraws no row for it. An item a re-read kept as it was, found by the
-// same phrase against the same rooms, keeps where it was found, so its row is handed nothing new.
-let matchesBefore: { query: string; rooms: RoomSummary[] | null | undefined; found: WeakMap<TodoItem, SearchMatch | null> } = {
+// same phrase against the same rooms and the same standing, keeps where it was found, so its row is handed nothing new.
+// The standing rides along because the row says why it is not starting, and what those short words stand for is
+// searched the same way the console server searched it (docs/web.md, the TODO panel's section).
+let matchesBefore: { query: string; rooms: RoomSummary[] | null | undefined; standing: Record<number, QueueReason>; found: WeakMap<TodoItem, SearchMatch | null> } = {
   query: "",
   rooms: null,
+  standing: {},
   found: new WeakMap()
 };
 const rowMatches = computed(() => {
@@ -748,17 +752,18 @@ const rowMatches = computed(() => {
   }
 
   const at = toUnixSeconds(Date.now());
-  const same = matchesBefore.query === searched.value && matchesBefore.rooms === rooms.value;
+  const reasons = standing.value;
+  const same = matchesBefore.query === searched.value && matchesBefore.rooms === rooms.value && matchesBefore.standing === reasons;
   const kept = same ? matchesBefore.found : new WeakMap<TodoItem, SearchMatch | null>();
 
   for (const item of sections.value.flatMap((section) => section.items)) {
-    const match = kept.has(item) ? kept.get(item)! : matchFields(todoSearchFields(t, item, rooms.value ?? [], at), searched.value);
+    const match = kept.has(item) ? kept.get(item)! : matchFields(todoSearchFields(t, item, rooms.value ?? [], at, reasons[item.id] ?? null), searched.value);
 
     kept.set(item, match);
     matches.set(item.id, match);
   }
 
-  matchesBefore = { query: searched.value, rooms: rooms.value, found: kept };
+  matchesBefore = { query: searched.value, rooms: rooms.value, standing: reasons, found: kept };
 
   return matches;
 });

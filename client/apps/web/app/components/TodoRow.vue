@@ -26,8 +26,9 @@
        「Motion」). -->
   <MovingList tag="div" filling="unfolds" class="flex flex-col" data-item-lines>
     <!-- Why this row is not starting, as the agency's last look at its queue read it: a seat asking its supervisor,
-         an answer that set it aside, a server holding every run its model serves. -->
-    <TodoStandingLine v-if="standing !== null" key="standing" :reason="standing" :query="query" />
+         an answer that set it aside, a server holding every run its model serves. Its short words stand on the line
+         and what they stand for comes up over them, so the row says one thing in one length. -->
+    <TodoStandingLine v-if="standing !== null" key="standing" :reason="standing" :item="item" :query="query" />
 
     <!-- A long wait the running job marked for itself, which reads the panel's clock on its own. -->
     <TodoWaitLine v-if="item.waiting !== null" key="waiting" :item="item" :query="query" />

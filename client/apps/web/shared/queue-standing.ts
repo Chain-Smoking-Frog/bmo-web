@@ -139,6 +139,26 @@ export function waitingWords(
   return { lines, note };
 }
 
+/** What the badge's tooltip holds beyond the short words the badge itself wears: the parts of the condition and the
+ * note left beside them, where the item carries a wait, and since when this reason has held, where the standing
+ * knows the moment. Nothing else: the standing answer holds a code, who told it and a moment, and the agency's own
+ * sentence of why is never shown, so a reason the reading gives no more than that has only its moment to add. */
+export function standingTip(
+  t: Translate,
+  reason: QueueReason,
+  wait: ItemWait | null | undefined,
+  named: readonly WaitedItem[],
+  moment: (at: number) => string
+): string[] {
+  const words = waitingWords(t, wait, named, moment);
+  const lines = (words?.lines ?? []).map((one) => one.text);
+
+  if (words !== null && words !== undefined && words.note !== null) lines.push(`${t("todo.label.wait_note")}: ${words.note}`);
+  if (reason.since > 0) lines.push(t("todo.label.standing_since", { since: moment(reason.since) }));
+
+  return lines;
+}
+
 function partLine(t: Translate, part: WaitPart, known: Map<number, WaitedItem>, moment: (at: number) => string, met: boolean): WaitingLine {
   // A part of a met wait is said by the line under them all; a part the grammar does not know names no thing that
   // could have come, so its having come is never asked of it; and a part whose reading failed is said as that.

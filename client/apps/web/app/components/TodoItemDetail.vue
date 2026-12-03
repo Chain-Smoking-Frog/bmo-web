@@ -939,7 +939,7 @@ import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { countText } from "~/domain/numbers";
 import { receivedWord } from "~/domain/received-word";
 import { questionsOfTodo } from "~/domain/questions";
-import { formatDateClock, formatStamp } from "bmo-ui/app/domain/time";
+import { formatStamp } from "bmo-ui/app/domain/time";
 import {
   approvalCells,
   REPORT_KIND_LABELS,
@@ -966,7 +966,8 @@ import {
   stateLabel,
   stopDetail,
   todoState,
-  unfinishedLabel
+  unfinishedLabel,
+  waitingMoment
 } from "~/domain/todos";
 import { usePolling } from "~/domain/polling";
 import { useOpenedReadings } from "~/domain/text-reading";
@@ -1105,7 +1106,7 @@ const openedStop = computed(() => (openedItem.value === null ? null : stopDetail
 // off its `waiting-for` label, each in the console's own words, beside the note whoever set it waiting left. The
 // items those parts name are read with the item, so a line can give a number its title and where that item stands.
 const openedWait = computed(() => {
-  const words = openedItem.value === null ? null : waitingWords(t, openedItem.value.place?.wait, openedItem.value.waitingOn ?? [], (at) => formatDateClock(Math.floor(at / 1000)));
+  const words = openedItem.value === null ? null : waitingWords(t, openedItem.value.place?.wait, openedItem.value.waitingOn ?? [], waitingMoment);
 
   // An agency older than the list, with no reason left beside it, has said nothing the console can put on a line.
   return words === null || (words.lines.length === 0 && words.note === null) ? null : words;

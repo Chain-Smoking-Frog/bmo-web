@@ -1573,6 +1573,7 @@ todo:
     standing_machine_room: The machine has no room
     standing_checkout_wait: Waiting for a free checkout
     standing_start_kept: Carrying out the answer
+    standing_since: Since {since}
     wait_condition: Waiting for
     wait_note: Note left
     wait_none: No condition was named

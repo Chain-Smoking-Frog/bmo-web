@@ -237,6 +237,10 @@
   `이루어졌는지 알 수 없음`. The state inside the brackets is the word the row of that item already wears (진행 중,
   대기, 완료, 배포 대기), never a second vocabulary for one item. The waiting badge's own short words stay
   `지정한 조건 대기`. Never a bare seat name with no 자리 beside it.
+- what the short waiting words on a row stand for, read over them in the shared tooltip → the same lines the item's
+  window says, in the same words, then the note as `적어 둔 사정: <사정>` and since when the reason has held as
+  `<시각>부터`, the time read to the minute. A reason with nothing more to say than its own phrase carries no tooltip;
+  the row's face keeps its short words and never repeats them in the tooltip.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
 - a supervisor's road, the one provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;

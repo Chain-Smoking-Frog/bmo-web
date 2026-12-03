@@ -1573,6 +1573,7 @@ todo:
     standing_machine_room: 设备没有空间
     standing_checkout_wait: 等待空闲检出
     standing_start_kept: 正在执行答复
+    standing_since: 自{since}起
     wait_condition: 等待的条件
     wait_note: 留下的说明
     wait_none: 没有写明条件
