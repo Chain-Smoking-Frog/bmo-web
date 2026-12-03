@@ -26,7 +26,13 @@ function item(id: number, over: Partial<Item> = {}): Item {
   return {
     id,
     title: `Item ${id}`,
+    // An item with no goal is one raised before the three were fields: its brief is its one text, it carries no
+    // background and no conversation, and the console reads that brief as it was written (bmo-job's `docs/api.md`,
+    // 「Its three texts」).
     brief: `Do item ${id}`,
+    goal: null,
+    background: null,
+    conversation: [],
     queueName: "default",
     priority: id,
     state: "done",
