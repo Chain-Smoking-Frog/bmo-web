@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, centreOf, openTouch, touchReady } from "./touch";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -29,12 +29,12 @@ const ROLE = "worker";
 function item(id: number, over: Partial<TodoItem>): TodoItem {
   return withPlace({
     id, title: `item-${id}`, instruction: `item-${id}`, goal: null, background: null, conversation: [], requester: "Owner", requesterId: 42, chatId: 42,
-    approved: true, awaitingApproval: false, recommended: false, done: false, running: false, worker: "bmo-a",
+    approved: true, awaitingApproval: false, recommended: false, done: false, worker: "bmo-a",
     priority: 1, position: 0, status: "waiting", model: null, role: null, agent: null, jobAgent: null, ranOn: null, note: null,
     reports: [], unfinished: null, rejections: 0, unfinishedResolvedAt: null, unfinishedResolution: null,
     heldAt: null, heldReason: null, dropReason: null, heldKind: null, noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null,
     mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null, deployWaits: false,
-    closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [],
+    orderActive: false, seconds: null, spans: [],
     createdAt: NOW - 120, doneAt: null,
     ...over
   });
@@ -42,7 +42,7 @@ function item(id: number, over: Partial<TodoItem>): TodoItem {
 
 // Assigned by a model and not launched; the same, launched on the agent its job took; and one naming an agent besides.
 const FREE = item(1, { model: MODEL, role: ROLE });
-const LAUNCHED = item(2, { model: MODEL, role: ROLE, running: true, liveState: "running", status: "running", attempts: 1, jobAgent: "worker-02" });
+const LAUNCHED = item(2, { model: MODEL, role: ROLE, place: placeOf(2, "working", { job: 91 }), status: "running", attempts: 1, jobAgent: "worker-02" });
 const NAMED = item(3, { model: MODEL, role: ROLE, agent: "builder-01" });
 
 const FREE_LABEL = wording("todo.label.assign_free", { role: ROLE });

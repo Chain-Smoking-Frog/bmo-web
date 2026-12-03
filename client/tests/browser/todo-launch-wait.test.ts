@@ -3,14 +3,15 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // A launch whose agent is busy, watched on the TODO panel: the item is leased before the agency writes its job,
-// the job then waits for its agent's seat, and only then runs. Its row reads waiting through the lease and the wait and
-// running only once the job runs (docs/web.md, the TODO panel's section). Every label the row shows on one page is
+// the job then waits for its agent's seat, and only then runs. Its row reads waiting through the lease, names the seat
+// it waits for while the job stands on one, and reads running only once the job runs (docs/web.md, the TODO panel's
+// section). Every label the row shows on one page is
 // recorded as it changes, the panel re-read through its own refresh button as each phase comes.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
@@ -22,9 +23,9 @@ const ACCOUNT = { name: "stepper", password: "fixture-password-2206" };
 const ITEM = 1;
 const NOW = Math.floor(Date.now() / 1000);
 
-// The phases of the launch, as the board answers them: the item leased with no job yet, its job waiting for its
-// agent's seat, and its job running.
-const PHASES: Partial<TodoItem>[] = [{ liveState: null }, { liveState: "waiting" }, { liveState: "running" }];
+// The phases of the launch, as the agency answers the item's place in each: the item leased with no job yet, its job
+// waiting for its agent's seat, and its job at work.
+const PHASES: Partial<TodoItem>[] = [{ place: placeOf(ITEM, "waiting") }, { place: placeOf(ITEM, "waiting-seat") }, { place: placeOf(ITEM, "working") }];
 
 function item(over: Partial<TodoItem>): TodoItem {
   return withPlace({
@@ -41,8 +42,6 @@ function item(over: Partial<TodoItem>): TodoItem {
     awaitingApproval: false,
     recommended: false,
     done: false,
-    running: true,
-    liveState: null,
     worker: "worker",
     priority: 1, position: 0,
     status: "leased",
@@ -70,9 +69,6 @@ function item(over: Partial<TodoItem>): TodoItem {
     holding: null,
     waiting: null,
     deployWaits: false,
-    closing: null,
-    deployHeld: false,
-    holdPending: false,
     orderActive: false,
     seconds: null,
     spans: [],
@@ -162,11 +158,13 @@ describe.skipIf(!origin || !touchReady())("a launch whose agent is busy, on the 
 
         const running = wording("todo.label.state_working");
         const waiting = wording("todo.label.state_waiting");
+        const seated = wording("todo.label.state_waiting_seat");
 
         await row.getByText(waiting, { exact: true }).waitFor({ timeout: 5_000 });
         phase = 1;
         await refresh(page);
-        await row.getByText(waiting, { exact: true }).waitFor({ timeout: 5_000 });
+        // Its job names what it waits for, so the row says the seat rather than only that it waits.
+        await row.getByText(seated, { exact: true }).waitFor({ timeout: 5_000 });
 
         const beforeRun = await seen(page);
 

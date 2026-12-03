@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, Page } from "playwright-core";
 import type { ItemTestbedTurn, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -38,8 +38,7 @@ function item(): TodoItem {
     awaitingApproval: false,
     recommended: false,
     done: false,
-    running: true,
-    liveState: "running",
+    place: placeOf(ITEM, "working", { job: 91 }),
     worker: "worker",
     priority: 1,
     position: 0,
@@ -68,9 +67,6 @@ function item(): TodoItem {
     holding: null,
     waiting: null,
     deployWaits: false,
-    closing: null,
-    deployHeld: false,
-    holdPending: false,
     orderActive: false,
     seconds: null,
     spans: [],

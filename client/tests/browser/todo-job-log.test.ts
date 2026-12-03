@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { holdsFocus, standsOnTop } from "./top-layer";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { AgentLogLine, AgentLogPage, LiveRun, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -75,8 +75,7 @@ function item(over: Partial<TodoItem> = {}): TodoItem {
     approved: true, awaitingApproval: false,
     recommended: false,
     done: false,
-    running: true,
-    liveState: "running",
+    place: placeOf(ITEM, "working", { job: 91 }),
     worker: AGENT,
    
     priority: 1, position: 0,
@@ -104,8 +103,7 @@ function item(over: Partial<TodoItem> = {}): TodoItem {
     stopped: null,
     holding: null,
     waiting: null,
-    deployWaits: false, closing: null, deployHeld: false,
-    holdPending: false,
+    deployWaits: false,
     orderActive: false,
     seconds: null,
     spans: [],

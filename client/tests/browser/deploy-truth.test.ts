@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { measureSource } from "./measure-source";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { DeployCommit, DeployRunView, DeployView, DeployWaiting, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -46,8 +46,6 @@ function item(id: number, commit: string): TodoItem {
     awaitingApproval: false,
     recommended: false,
     done: false,
-    running: false,
-    liveState: null,
     worker: "worker",
     priority: 1, position: 0,
     status: "open",
@@ -75,9 +73,7 @@ function item(id: number, commit: string): TodoItem {
     holding: null,
     waiting: null,
     deployWaits: false,
-    closing: { phase: "waiting-batch", waiting: [{ repository: null, commit }] },
-    deployHeld: false,
-    holdPending: false,
+    place: placeOf(id, "awaiting-deploy", { waitingCommits: [{ repository: null, commit }] }),
     orderActive: false,
     seconds: null,
     spans: [],

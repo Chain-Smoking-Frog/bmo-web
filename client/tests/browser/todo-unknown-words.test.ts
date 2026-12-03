@@ -63,11 +63,11 @@ const ORDER: WorkOrderView = {
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [],
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 42, chatId: 42, approved: true, dropReason: null,
-    awaitingApproval: false, recommended: false, done: true, running: false, liveState: null, worker: "repo-a", priority: 1, position: 0,
+    awaitingApproval: false, recommended: false, done: true, worker: "repo-a", priority: 1, position: 0,
     status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null, rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null,
-    stopped: null, holding: null, waiting: null, deployWaits: false, closing: null, deployHeld: false, holdPending: false,
+    stopped: null, holding: null, waiting: null, deployWaits: false,
     orderActive: false, seconds: null, spans: [], createdAt: NOW - 7_200, doneAt: NOW - 600
   });
 }

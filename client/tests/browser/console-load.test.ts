@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { ListedRoom, RunProgress, TodoBoard, TodoBoardRow, TodoItem } from "../../apps/web/shared/types";
@@ -68,12 +68,12 @@ const PROGRESS: RunProgress = {
 function item(id: number): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id, title: `item-title-${id}`, instruction: "item-instruction ".repeat(20), requester: "Owner", requesterId: 42, chatId: null,
-    approved: true, awaitingApproval: false, recommended: false, done: false, running: false, liveState: null, worker: null,
+    approved: true, awaitingApproval: false, recommended: false, done: false, worker: null,
     priority: id, status: "waiting", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     position: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null, mergedInto: null,
     mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null,
-    deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [],
+    deployWaits: false, orderActive: false, seconds: null, spans: [],
     createdAt: NOW - 120, doneAt: null
   });
 }
@@ -131,7 +131,7 @@ async function open(): Promise<BrowserContext> {
   // A line the job service's words name, its job starting and stopping in turn.
   await context.route(/\/api\/todos\/rows(\?|$)/, async (route) => {
     const ids = (new URL(route.request().url()).searchParams.get("ids") ?? "").split(",").map(Number);
-    const rows: TodoBoardRow[] = ids.map((id) => ({ list: "queue", item: { ...item(id), liveState: rowReads % 2 === 0 ? "running" : null } }));
+    const rows: TodoBoardRow[] = ids.map((id) => ({ list: "queue", item: { ...item(id), place: placeOf(id, rowReads % 2 === 0 ? "working" : "waiting", { job: rowReads % 2 === 0 ? 91 : null }) } }));
 
     rowReads += 1;
     await route.fulfill({ json: rows });

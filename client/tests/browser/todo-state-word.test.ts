@@ -137,11 +137,8 @@ describe.skipIf(!origin || !modeFile || !touchReady())("where an item stands, re
     const answerless = inList(read.queue, ANSWERLESS);
 
     expect(deployed?.place?.state).toBe("awaiting-deploy");
-    expect(deployed?.closing?.phase).toBe("waiting-batch");
-    expect(deployed?.deployHeld).toBe(false);
     expect(held?.place?.state).toBe("held");
     expect(heldDeploy?.place?.state).toBe("awaiting-deploy");
-    expect(heldDeploy?.deployHeld).toBe(true);
     expect(reviewing?.place?.state).toBe("reviewing");
     expect(reviewing?.place?.stage).toBe(2);
     expect(reviewing?.place?.stages).toBe(3);

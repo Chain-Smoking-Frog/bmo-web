@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { TodoBoard, TodoItem, TodoModelPlan } from "../../apps/web/shared/types";
@@ -41,7 +41,6 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     awaitingApproval: false,
     recommended: false,
     done: false,
-    running: false,
     worker: "bmo-a",
    
     priority: 1, position: 0,
@@ -69,8 +68,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     stopped: null,
     holding: null,
     waiting: null,
-    deployWaits: false, closing: null, deployHeld: false,
-    holdPending: false,
+    deployWaits: false,
     orderActive: false,
     seconds: null,
     spans: [],
@@ -82,11 +80,11 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
 
 // The four rows: one whose job runs its close, which says the close is merging, one whose commit waits to go live, one
 // whose work waits on a commit in each of two repositories, and one that says neither.
-const TESTING = item(1, { running: true, status: "running", liveState: "running", closing: { phase: "closing", waiting: [] } });
-const WAITING = item(2, { running: true, status: "leased", closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "0123abcd0123" }] } });
+const TESTING = item(1, { status: "running", place: placeOf(1, "closing", { job: 91 }) });
+const WAITING = item(2, { status: "leased", place: placeOf(2, "awaiting-deploy", { job: 91, waitingCommits: [{ repository: null, commit: "0123abcd0123" }] }) });
 const PLAIN = item(3);
 const SPANNING = item(4, {
-  closing: { phase: "waiting-batch", waiting: [{ repository: "repo-a", commit: "aaaa1111bbbb2222" }, { repository: "repo-b", commit: "cccc3333dddd4444" }] }
+  place: placeOf(4, "awaiting-deploy", { waitingCommits: [{ repository: "repo-a", commit: "aaaa1111bbbb2222" }, { repository: "repo-b", commit: "cccc3333dddd4444" }] })
 });
 
 const PLAN: TodoModelPlan = { workers: {}, agents: {}, running: {}, chosenBy: {} };

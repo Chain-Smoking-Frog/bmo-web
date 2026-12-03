@@ -407,7 +407,7 @@ async function patchItem(id: number, change: ItemChange): Promise<Item> {
 async function frozenByJob(id: number, error: unknown): Promise<unknown> {
   if ((error as { data?: { code?: unknown } }).data?.code !== "item-frozen") return error;
 
-  const live = await liveJobOfItem(id);
+  const live = await jobUnderWayFor(id);
 
   if (live === null || live.agent === null) return error;
 

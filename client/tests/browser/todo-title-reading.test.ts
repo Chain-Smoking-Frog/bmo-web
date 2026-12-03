@@ -34,11 +34,11 @@ const READINGS: Record<string, string> = {
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [],
     id: ITEM, title: TITLE, instruction: "item-instruction", requester: "Owner", requesterId: null, chatId: null, approved: true,
-    awaitingApproval: false, recommended: false, done: false, running: false, liveState: null, worker: "worker-a", priority: 1, position: 0,
+    awaitingApproval: false, recommended: false, done: false, worker: "worker-a", priority: 1, position: 0,
     status: "open", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0, dropReason: null,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null, mergedInto: null,
     mergedAt: null, mergedIntoTitle: null, mergedFrom: [{ id: MERGED, title: MERGED_TITLE, done: false }], attempts: 0, progress: null,
-    stopped: null, holding: null, waiting: null, deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false,
+    stopped: null, holding: null, waiting: null, deployWaits: false, orderActive: false,
     seconds: null, spans: [], createdAt: NOW - 600, doneAt: null
   });
 }

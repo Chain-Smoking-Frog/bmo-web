@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+import { placeOf } from "../../support/item-place";
 import { scratchWebDatabase } from "../../support/web-database";
 
 import type { TodoItem } from "../../../apps/web/shared/types";
@@ -30,11 +31,12 @@ const heard: unknown[] = [];
 
 onConsoleEvent((event) => heard.push(event));
 
-// An item as the board reads it, with only what the talk reads of it set.
+// An item as the board reads it, with only what the talk reads of it set: its place among them, which is what the
+// head of a talk says where a hold is winding down.
 function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
   return {
     id, title: `Item ${id}`, done: false, mergedInto: null, status: "pending", approved: true,
-    stopped: null, holdPending: false, ...over
+    stopped: null, place: placeOf(id, "waiting"), ...over
   } as TodoItem;
 }
 
@@ -108,7 +110,7 @@ test("hands on the earlier turns, and a turn refused for a rest writes no answer
 
 test("names a held item's hold, a stopped one as stopped and one still ending as stopping", () => {
   expect(itemTopic(item(5, { status: "held" }))).toMatchObject({ held: true, hold: "pause", stopping: false });
-  expect(itemTopic(item(5, { status: "held", stopped: { reason: null, place: null, failures: 0 } as TodoItem["stopped"], holdPending: true })))
+  expect(itemTopic(item(5, { status: "held", stopped: { reason: null, place: null, failures: 0 } as TodoItem["stopped"], place: placeOf(5, "stopping") })))
     .toMatchObject({ held: true, hold: "stop", stopping: true });
   expect(itemTopic(item(6, { mergedInto: 9, done: true }))).toMatchObject({ held: false, hold: null, mergedInto: 9, done: true });
 });

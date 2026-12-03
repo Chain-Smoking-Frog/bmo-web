@@ -908,16 +908,6 @@ export interface TodoItem {
   awaitingApproval: boolean;
   recommended: boolean;
   done: boolean;
-  // Whether a job of this item is under way, read from the run itself: the item has a job row
-  // that has not finished. The state line is a word somebody typed, so it is not asked.
-  running: boolean;
-  // The state the job of this item stands in right now, as the agency names it: `starting` while its worker is
-  // launched, `running` while its turn goes, and `waiting` while it waits before it launches — for its agent's seat, a
-  // road or a card. Null or absent where no job of it is under way.
-  liveState?: "waiting" | "starting" | "running" | null;
-  // Whether the item is done in bmo-job while the agency's job for it still goes: its report is still going out,
-  // until the agency says the job ended.
-  reporting?: boolean;
   priority: number;
   // The item's place among the items of its own priority, the lowest first, what bmo-job orders a queue by
   // beside its priority and its number. The board is drawn in that order, which is the order the agency's free
@@ -967,31 +957,21 @@ export interface TodoItem {
   waiting: { what: string; target: WaitTarget; until: number } | null;
   // Whether a backlog deployment holding the queue is waiting for this item's job to end.
   deployWaits: boolean;
-  // Where the job's close stands, worn from the agency's answer of the item's place: `closing` while a repository's
-  // close is open or stands in its checks, `waiting-batch` once its commits are merged and wait to go live, with
-  // every commit the item still waits on, its work live only once each of them is. Null where the answer says
-  // nothing of the change.
-  closing: { phase: "closing" | "waiting-batch"; waiting: WaitingCommit[] } | null;
   // Where the item stands on its whole road, as the agency answers it (its `docs/api.md`, 「item states」): the one
   // reading every screen's word for an item is made from this, and nothing of it is worked out here again. Every row
   // the console's server reads carries one, the agency's `unread` where it answered nothing, and the list is drawn
-  // all the same. Every word, colour and mark the panel wears for a row, and every chip that holds it, is read off
-  // this code alone.
+  // all the same. Every word, colour and mark the panel wears for a row, every chip that holds it, and which of its
+  // acts stand to be offered are read off this code, beside only the item's own facts — its work order, who set a hold,
+  // the item a merge carried its work into: which place a deployment under way carries, that an item its own job holds
+  // until its close's commits go live is held by the deployment rather than set aside, and that a hold made while a run
+  // of it still goes only winds down, are all in the code the agency answered. What each of its commits stands on while
+  // it goes live is not a place and reads from the deployment the title bar stands.
   place: ItemPlace;
   // The items this item's wait names, read as far as the reading that made this row reached them: their titles and
   // where they stand, so a screen says what the item waits for rather than only that it waits. A row carries none
   // where its wait names no item, where it was written down by hand rather than read, or where the read of them
   // failed, and each of those is said as what it is.
   waitingOn?: WaitedItem[];
-  // Held by its job only until its close's commit goes live, its last check needing that commit (docs/web.md, the
-  // TODO panel's section): it stands in the queue as waiting with the words of its way live, never as held.
-  deployHeld: boolean;
-  // Whether a deployment under way carries the item's commit: set by the panel from the deploy view it reads, which the
-  // board does not carry, and absent on the board as the server answers it.
-  deploying?: boolean;
-  // Held while a run of it still goes: the item reads as waiting to stop and stays in the queue until the
-  // run has ended (bmo-job's docs/work-orders.md).
-  holdPending: boolean;
   // Whether the item's work order is under way, a run of it going or not: what it has in flight —
   // a step waiting for a place included — is what a stop ends.
   orderActive: boolean;

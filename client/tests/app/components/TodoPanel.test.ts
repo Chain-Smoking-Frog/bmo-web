@@ -163,6 +163,31 @@ describe("the word a row wears", () => {
   });
 });
 
+// Where a row stands, whether a job of it goes on, whether a hold is the item's or the deployment's, and whether its
+// job's log stands to be opened are all read off the one place the agency answered (docs/web.md, the TODO panel's
+// section). No screen works any of them out of a lease, a job's own state or the deploy view again.
+describe("where a screen reads an item's standing", () => {
+  const detailScript = detailSource.slice(detailSource.indexOf("<script"));
+  const panelScript = source.slice(source.indexOf("<script"));
+  const rowScript = rowSource.slice(rowSource.indexOf("<script"));
+
+  test("the item's page opens its job's log on the place, and spins its figures on it", () => {
+    expect(detailTemplate).toContain('v-if="jobLogStands(openedItem.place)"');
+    expect(detailTemplate).toContain(':running="jobGoingOn(openedItem.place.state)"');
+  });
+
+  test("no screen of the panel reads a standing of its own again", () => {
+    for (const script of [detailScript, panelScript, rowScript]) {
+      expect(script).not.toMatch(/\.(liveState|deployHeld|holdPending|running|closing)\b/);
+    }
+  });
+
+  test("the board is drawn as it was read, with no row marked from the deploy view", () => {
+    expect(source).not.toContain("withDeploying");
+    expect(source).toContain("const sections = computed(() => todoSections(t, board.value");
+  });
+});
+
 // No row is told apart as co-work: how a job reaches its steps is its agent's, so no mark, switch or condition says
 // it (docs/web.md, the TODO panel's section).
 describe("a row's work", () => {
@@ -522,7 +547,7 @@ describe("the detail of a row", () => {
 
   test("names itself TODO in its head and leaves the counts to the tabs", () => {
     expect(template).toContain('<h2 class="shrink-0 text-base font-semibold text-highlighted">TODO</h2>');
-    expect(source).toContain("filterCount(shownBoard.value, choice)");
+    expect(source).toContain("filterCount(board.value, choice)");
   });
 
   test("offers no other order than the queue's, and says nothing about a filter taking the handles away", () => {
@@ -645,7 +670,8 @@ describe("the result of an item", () => {
   });
 
   test("the head's run log stands the item's last job as its runs read it, whether that job runs or has ended", () => {
-    expect(detailTemplate).toContain('<ItemRunFigures :job="lastJob" :running="openedItem.running" />');
+    // Whether a job of the item goes on is the place's answer, the same one the row's word and tab are read off.
+    expect(detailTemplate).toContain('<ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" />');
   });
 
   test("is the left row's first tab and the tab every item opens on, whether or not it has ended, its question's chip alone asking for another", () => {

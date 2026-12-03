@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/types";
@@ -33,11 +33,11 @@ const REPORTS: TodoReport[] = [{ id: 1, kind: "progress", body: "Half of it is d
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: TITLE, instruction: "Do the thing.", requester: "requester-a", requesterId: null, chatId: null, approved: true,
-    awaitingApproval: false, recommended: true, done: false, running: true, worker: "worker-b", priority: 3, position: 0, status: "open", model: null, agent: "agent-a", ranOn: null, note: null,
+    awaitingApproval: false, recommended: true, done: false, place: placeOf(ITEM, "working", { job: 91 }), worker: "worker-b", priority: 3, position: 0, status: "open", model: null, agent: "agent-a", ranOn: null, note: null,
     reports: [], unfinished: null, rejections: 1,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,
-    deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null
+    deployWaits: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null
   });
 }
 

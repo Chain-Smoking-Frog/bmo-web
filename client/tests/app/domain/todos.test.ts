@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { setModelRegistrations } from "../../../apps/web/shared/model-short";
+import { heldForDeploy, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "../../../apps/web/shared/item-place";
 import {
   droppedLine,
   itemModel,
@@ -37,7 +38,6 @@ import {
   canBottom,
   filterLabel,
   isTodoFilter,
-  jobGoingOn,
   keptDoneLimit,
   nextDoneLimit,
   PANEL_MAX_WIDTH,
@@ -115,7 +115,6 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     approved: true, awaitingApproval: false,
     recommended: false,
     done: false,
-    running: false,
     worker: null,
     // As bmo-job holds an item raised with no weight of its own: priority 0, standing in the queue by the place it
     // was given. The queue's order is the highest priority first, then the lowest place, then the lowest number.
@@ -145,16 +144,15 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     stopped: null,
     holding: null,
     waiting: null,
-    deployWaits: false, closing: null, deployHeld: false,
-    holdPending: false,
+    deployWaits: false,
     orderActive: false,
     seconds: null,
     spans: [],
     createdAt: 1_756_800_000,
     doneAt: null,
-    // A running row stands for a leased item whose job the agency says is working.
-    liveState: over.running === true && over.done !== true ? "running" : null,
-    // Where the row stands is the agency's one answer, read of the parts this fixture names.
+    // Where the row stands is the agency's one answer: the job service's state alone says as much as it can before
+    // the agency is asked, and a test names the place of its own wherever the answer is a job's, a close's or a
+    // deployment's.
     place: place(id, standingOf(over)),
     ...over
   };
@@ -164,7 +162,7 @@ const CHOICES: TodoBoard["choices"] = { workers: [], chats: [], requesters: [] }
 const NO_STANDING: TodoBoard["standing"] = { queue: 0, running: 0, deploy: 0, deploying: 0, pending: 0, held: 0, merged: 0 };
 
 const board: TodoBoard = {
-  queue: [item(1), item(2, { running: true, status: "running (Job #91)" }), item(3)],
+  queue: [item(1), item(2, { place: place(2, "working"), status: "running (Job #91)" }), item(3)],
   pending: [item(9, { approved: false, awaitingApproval: true, requester: "Heidi", requesterId: 777, chatId: -1002 })],
   held: [], merged: [],
   done: [item(4, { done: true, doneAt: 1_756_900_000, status: "done" })],
@@ -262,18 +260,18 @@ describe("the panel's sections", () => {
 
 describe("what a row shows", () => {
   test("a row that a run has says so, and a step of a work order says how far the order has come", () => {
-    expect(stateLabel(wording, item(2, { running: true, attempts: 1 }))).toBe(wording("todo.label.state_working"));
-    expect(stateLabel(wording, item(2, { running: true, attempts: 3, progress: "step 2/3" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "step 2/3" }));
-    expect(stateLabel(wording, item(2, { running: true, attempts: 5, progress: "synthesis" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "synthesis" }));
+    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 1 }))).toBe(wording("todo.label.state_working"));
+    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 3, progress: "step 2/3" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "step 2/3" }));
+    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 5, progress: "synthesis" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "synthesis" }));
   });
 
   test("how many times the item has been run is history, never the progress a running row wears", () => {
-    expect(stateLabel(wording, item(2, { running: true, attempts: 3 }))).toBe(wording("todo.label.state_working"));
-    expect(stateLabel(wording, item(2, { running: true, attempts: 3, progress: "build 1/4" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "build 1/4" }));
+    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 3 }))).toBe(wording("todo.label.state_working"));
+    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 3, progress: "build 1/4" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "build 1/4" }));
   });
 
   test("no row anywhere wears a job number", () => {
-    for (const held of [item(1), item(2, { running: true, status: "running (Job #91)", attempts: 2 }), item(4, { done: true })]) {
+    for (const held of [item(1), item(2, { place: place(2, "working"), status: "running (Job #91)", attempts: 2 }), item(4, { done: true })]) {
       expect(stateLabel(wording, held)).not.toContain("Job #");
     }
   });
@@ -365,26 +363,31 @@ describe("moving an item within the queue", () => {
 // Work merged and waiting for its deployment, or being put live by one, stands apart from the queue's own: a state,
 // a filter, a count and a colour of its own (docs/web.md, the TODO panel's section).
 describe("an item whose close merged its commit", () => {
-  const merged = (id: number, over: Partial<TodoItem> = {}) => item(id, { closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "abc" }] }, ...over });
+  const COMMITS = [{ repository: null, commit: "abc" }];
+
+  // A row whose close merged one commit: waiting for its repository's batch deployment, or being put live while a run
+  // carries it, the job that closed it gone or still going beside the close.
+  const merged = (id: number, state: "awaiting-deploy" | "deploying" = "awaiting-deploy", job: number | null = null): TodoItem =>
+    item(id, { place: place(id, state, { job, waitingCommits: COMMITS }) });
 
   test("waits for its deployment or is being put live while one carries it, whether or not a job of it still goes", () => {
     expect(stateLabel(wording, merged(31))).toBe(wording("todo.label.state_awaiting_deploy"));
-    expect(stateLabel(wording, merged(32, { deploying: true }))).toBe(wording("todo.label.state_deploying"));
+    expect(stateLabel(wording, merged(32, "deploying"))).toBe(wording("todo.label.state_deploying"));
     // A row says one place: one whose close merged its commit is worked on no more, so neither its word nor the
     // running chip takes it while its job still goes on past the close.
-    expect(jobGoingOn(merged(33, { liveState: "running" }).place.state)).toBe(false);
-    expect(jobGoingOn(merged(33, { liveState: "running", deploying: true }).place.state)).toBe(false);
+    expect(jobGoingOn(merged(33, "awaiting-deploy", 91).place.state)).toBe(false);
+    expect(jobGoingOn(merged(33, "deploying", 91).place.state)).toBe(false);
     // A close that has not merged its commit yet is the close's own work going on, and says so.
-    expect(stateLabel(wording, item(34, { closing: { phase: "closing", waiting: [] } }))).toBe(wording("todo.label.state_closing"));
+    expect(stateLabel(wording, item(34, { place: place(34, "closing") }))).toBe(wording("todo.label.state_closing"));
     expect(stateColour(merged(31))).toBe("info");
-    expect(stateColour(merged(32, { deploying: true }))).toBe("secondary");
+    expect(stateColour(merged(32, "deploying"))).toBe("secondary");
     expect(stateColour(item(35))).toBe("neutral");
   });
 
   test("is counted apart from what waits in the queue, and shown under its own filters", () => {
     const deployBoard: TodoBoard = {
       ...board,
-      queue: [...board.queue, merged(31), merged(32, { deploying: true })],
+      queue: [...board.queue, merged(31), merged(32, "deploying")],
       standing: { ...board.standing, queue: 5, deploy: 2, deploying: 1 }
     };
 
@@ -417,7 +420,7 @@ describe("where an item stands is the code the agency answers", () => {
   }
 
   test("a status line written after the launch is never asked about: the row wears its place", () => {
-    const running = item(2, { running: true, status: "waiting" });
+    const running = item(2, { place: place(2, "working"), status: "waiting" });
     const waiting = item(1, { status: "running (Job #91)" });
 
     expect(stateLabel(wording, running)).toBe(wording("todo.label.state_working"));
@@ -481,7 +484,7 @@ describe("where an item stands is the code the agency answers", () => {
 
   test("a held row says who set it aside, and one winding down into a hold says that it is", () => {
     const held = item(6, { status: "held" });
-    const winding = item(7, { status: "held", holdPending: true });
+    const winding = item(7, { place: place(7, "stopping"), status: "held" });
     const stopped = item(8, { status: "held", heldKind: "stop" });
 
     expect(stateLabel(wording, held)).toBe(wording("todo.label.held_plain"));
@@ -564,35 +567,38 @@ describe("where an item stands is the code the agency answers", () => {
 
 describe("an item whose job is still writing its report", () => {
   test("a done item whose agency job is still going is reporting, and wears the reporting word", () => {
-    const held = item(5, { done: true, liveState: "running", doneAt: REPORTED, status: "done" });
+    const held = item(5, { place: place(5, "reporting"), done: true, doneAt: REPORTED, status: "done" });
 
     expect(held.place.state).toBe("reporting");
     expect(stateLabel(wording, held)).toBe(wording("todo.label.state_reporting"));
   });
 
   test("the same item is done once the agency says its job ended", () => {
-    const held = item(5, { done: true, liveState: null, doneAt: REPORTED, status: "done" });
+    const held = item(5, { done: true, doneAt: REPORTED, status: "done" });
 
     expect(held.place.state).toBe("done");
     expect(stateLabel(wording, held)).toBe(wording("todo.label.state_done"));
   });
 
-  test("no clock bounds it: however long ago it was marked done, it reports until its job ends", () => {
-    const held = (ago: number): TodoItem => item(5, { done: true, liveState: "running", doneAt: NOW - ago });
+  test("no clock bounds it: the console asks no age of its own for a report still going out", () => {
+    // Whether the report is still going out is the agency's answer alone, so no moment the row carries is asked.
+    const held = (ago: number): TodoItem => item(5, { place: place(5, "reporting", { job: 51 }), done: true, doneAt: NOW - ago });
 
-    expect(held(60).place.state).toBe("reporting");
-    expect(held(24 * 60 * 60).place.state).toBe("reporting");
-    expect(item(5, { done: true, liveState: "running", doneAt: null }).place.state).toBe("reporting");
-    expect(item(5, { done: true, liveState: null, doneAt: NOW }).place.state).toBe("done");
+    expect(stateLabel(wording, held(60))).toBe(wording("todo.label.state_reporting"));
+    expect(stateLabel(wording, held(24 * 60 * 60))).toBe(wording("todo.label.state_reporting"));
+    expect(stateLabel(wording, held(0))).toBe(wording("todo.label.state_reporting"));
   });
 
-  test("the server's own word that it reports stands as well", () => {
-    expect(item(5, { done: true, reporting: true }).place.state).toBe("reporting");
+  test("a report going out still names the job it goes out on, so its log stands", () => {
+    const reporting = item(5, { place: place(5, "reporting", { job: 51 }), done: true, doneAt: REPORTED, status: "done" });
+
+    expect(jobGoingOn(reporting.place.state)).toBe(true);
+    expect(jobLogStands(reporting.place)).toBe(true);
   });
 
   test("the row stays at the head of the queue with the running ones, and not among the finished", () => {
     // Standing in the queue's line where it was taken: no weight of its own, the place it holds in the line.
-    const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, status: "done" });
+    const reporting = item(5, { place: place(5, "reporting"), done: true, doneAt: REPORTED, status: "done" });
     const sections = todoSections(wording, { ...board, done: [reporting, ...board.done] }, { ...DEFAULT_VIEW, filter: "all" });
 
     expect(jobGoingOn(reporting.place.state)).toBe(true);
@@ -601,7 +607,7 @@ describe("an item whose job is still writing its report", () => {
   });
 
   test("the running tab shows it and its badge counts it, and the waiting tab does neither", () => {
-    const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, status: "done" });
+    const reporting = item(5, { place: place(5, "reporting"), done: true, doneAt: REPORTED, status: "done" });
     const withReporting = { ...board, done: [reporting, ...board.done] };
     const shownUnder = (filter: TodoFilter) =>
       todoSections(wording, withReporting, { ...DEFAULT_VIEW, filter }).flatMap((section) => section.items.map((entry) => entry.id));
@@ -613,7 +619,7 @@ describe("an item whose job is still writing its report", () => {
   });
 
   test("the header counts it with the queue it is standing in", () => {
-    const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, priority: 2 });
+    const reporting = item(5, { place: place(5, "reporting"), done: true, doneAt: REPORTED, priority: 2 });
 
     expect(todoSummary(wording, { ...board, done: [reporting, ...board.done] })).toBe(summary(4, 1));
     expect(todoSummary(wording, board)).toBe(summary(3, 1));
@@ -621,8 +627,10 @@ describe("an item whose job is still writing its report", () => {
 
   test("the other four states are what they were", () => {
     expect(item(1).place.state).toBe("waiting");
-    expect(item(2, { running: true }).place.state).toBe("working");
-    expect(item(9, { approved: false, awaitingApproval: true, running: true }).place.state).toBe("awaiting-approval");
+    expect(item(2, { place: place(2, "working") }).place.state).toBe("working");
+    // A draft the owner has not approved is answered before anything of a job could be: no queue takes it up, so no
+    // job of it stands at any place.
+    expect(item(9, { place: place(9, "awaiting-approval"), approved: false, awaitingApproval: true }).place.state).toBe("awaiting-approval");
     expect(item(4, { done: true, doneAt: REPORTED }).place.state).toBe("done");
 
     const sections = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" });
@@ -635,11 +643,11 @@ describe("an item whose job is still writing its report", () => {
 describe("the colour a row's word wears", () => {
   // The reporting state is built the way the state's own tests build it: marked done with the agency's job for it
   // still going.
-  const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, status: "done" });
+  const reporting = item(5, { place: place(5, "reporting"), done: true, doneAt: REPORTED, status: "done" });
 
   test("each state wears its own, and done wears the console's word for finished", () => {
     expect(stateColour(item(4, { done: true }))).toBe("success");
-    expect(stateColour(item(2, { running: true }))).toBe("primary");
+    expect(stateColour(item(2, { place: place(2, "working") }))).toBe("primary");
     expect(stateColour(item(9, { approved: false, awaitingApproval: true }))).toBe("warning");
     expect(stateColour(item(1))).toBe("neutral");
     expect(stateColour(item(7, { status: "held", heldAt: NOW }))).toBe("neutral");
@@ -647,14 +655,14 @@ describe("the colour a row's word wears", () => {
 
   test("a done row whose run is still going wears what a running row wears", () => {
     expect(reporting.place.state).toBe("reporting");
-    expect(stateColour(reporting)).toBe(stateColour(item(2, { running: true })));
+    expect(stateColour(reporting)).toBe(stateColour(item(2, { place: place(2, "working") })));
   });
 
   test("done is told apart by its colour from every state standing beside it", () => {
     const done = stateColour(item(4, { done: true }));
 
     for (const other of [
-      item(2, { running: true }),
+      item(2, { place: place(2, "working") }),
       item(7, { status: "held", heldAt: NOW }),
       item(1),
       item(9, { approved: false, awaitingApproval: true }),
@@ -668,7 +676,7 @@ describe("the colour a row's word wears", () => {
 // An item held while its run still goes is on its way to a hold, not there yet: it keeps its place in
 // the queue under its own word until the run has ended.
 describe("an item held while it still runs", () => {
-  const stopping = item(8, { status: "held", heldAt: NOW, running: true, holdPending: true });
+  const stopping = item(8, { place: place(8, "stopping"), status: "held", heldAt: NOW });
 
   test("reads as waiting to stop in the warning colour, and as held once nothing of it runs", () => {
     expect(stopping.place.state).toBe("stopping");
@@ -682,7 +690,7 @@ describe("an item held while it still runs", () => {
 
   // The kinds of setting aside never share a word, and none of them is a bare pause.
   test("says who set it aside: the owner's stop reads as stopping then stopped, a failure hold as held for failures", () => {
-    const stopped = item(9, { status: "held", heldAt: NOW, running: true, holdPending: true, heldKind: "stop", heldReason: "wrong direction" });
+    const stopped = item(9, { place: place(9, "stopping"), status: "held", heldAt: NOW, heldKind: "stop", heldReason: "wrong direction" });
     expect(stateLabel(wording, stopped)).toBe(wording("live.status.stopping"));
     expect(stateColour(stopped)).toBe("warning");
     expect(stateIcon(stopped)).toBe("i-material-symbols-back-hand-outline");
@@ -690,7 +698,7 @@ describe("an item held while it still runs", () => {
     expect(stateLabel(wording, ended)).toBe(wording("todo.label.held_stop"));
     expect(stateColour(ended)).toBe("neutral");
     expect(stateLabel(wording, item(10, { status: "held", heldAt: NOW, heldKind: "failure" }))).toBe(wording("todo.label.held_failure"));
-    expect(stateLabel(wording, item(13, { status: "held", heldAt: NOW, running: true, holdPending: true, heldKind: "pause" }))).toBe(wording("todo.label.held_pausing"));
+    expect(stateLabel(wording, item(13, { place: place(13, "stopping"), status: "held", heldAt: NOW, heldKind: "pause" }))).toBe(wording("todo.label.held_pausing"));
     expect(stateLabel(wording, item(13, { status: "held", heldAt: NOW, heldKind: "pause" }))).toBe(wording("todo.label.held_pause"));
     expect(stateLabel(wording, item(11, { status: "held", heldAt: NOW }))).toBe(wording("todo.label.held_plain"));
     expect(stateIcon(item(11, { status: "held", heldAt: NOW }))).toBe("i-material-symbols-pause-circle-outline");
@@ -698,8 +706,8 @@ describe("an item held while it still runs", () => {
 
   // The layer turns no mark of its own accord, so the badge spins the running mark while the run is under way.
   test("spins its mark while its run is under way and holds it still at rest", () => {
-    expect(stateIconClass(item(2, { running: true, attempts: 1 }))).toBe("animate-spin motion-reduce:animate-none");
-    expect(stateIconClass(item(9, { status: "held", heldAt: NOW, running: true, holdPending: true, heldKind: "stop" }))).toBe("");
+    expect(stateIconClass(item(2, { place: place(2, "working"), attempts: 1 }))).toBe("animate-spin motion-reduce:animate-none");
+    expect(stateIconClass(item(9, { place: place(9, "stopping"), status: "held", heldAt: NOW, heldKind: "stop" }))).toBe("");
     expect(stateIconClass(item(11, { status: "held", heldAt: NOW }))).toBe("");
   });
 
@@ -719,12 +727,12 @@ describe("an item held while it still runs", () => {
   });
 
   test("can be stopped while something of it is in flight, unless it is already his stop", () => {
-    expect(canStop(item(12, { running: true }))).toBe(true);
+    expect(canStop(item(12, { place: place(12, "working") }))).toBe(true);
     expect(canStop(item(12, { orderActive: true }))).toBe(true);
-    expect(canStop(item(12, { status: "held", heldAt: NOW, running: true, holdPending: true }))).toBe(true);
+    expect(canStop(item(12, { place: place(12, "stopping"), status: "held", heldAt: NOW }))).toBe(true);
     expect(canStop(item(12, {}))).toBe(false);
-    expect(canStop(item(12, { running: true, status: "held", heldAt: NOW, heldKind: "stop" }))).toBe(false);
-    expect(canStop(item(12, { running: true, done: true }))).toBe(false);
+    expect(canStop(item(12, { place: place(12, "working"), status: "held", heldAt: NOW, heldKind: "stop" }))).toBe(false);
+    expect(canStop(item(12, { place: place(12, "working"), done: true }))).toBe(false);
     expect(heldLine(wording, item(12, { status: "held", heldAt: NOW, heldKind: "stop", heldReason: "wrong turn" }), () => "yesterday")).toBe(wording("todo.label.held_since_reason", { since: "yesterday", kind: wording("todo.label.held_stop"), reason: "wrong turn" }));
     expect(heldLine(wording, item(12, { status: "held", heldAt: NOW }), () => "yesterday")).toBe(wording("todo.label.held_since", { since: "yesterday", kind: wording("todo.label.held_plain") }));
     // A hold given no reason left no report: the line says its kind alone, and a row no longer held says nothing.
@@ -907,12 +915,15 @@ describe("what a row's menu offers", () => {
   });
 
   test("a running row opens its job's log first and can still be set aside", () => {
-    expect(rowVerbs(item(2, { running: true }), queue)).toEqual(["log", "hold", "top", "append", "drop"]);
+    // The place names the job under way, and that is the log the row opens.
+    expect(rowVerbs(item(2, { place: place(2, "working", { job: 91 }) }), queue)).toEqual(["log", "hold", "top", "append", "drop"]);
   });
 
   test("a row whose job ended with its commit on its way live still opens that job's log", () => {
-    expect(rowVerbs(item(2, { closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "abc" }] } }), queue).at(0)).toBe("log");
-    expect(rowVerbs(item(2, { closing: { phase: "closing", waiting: [] } }), queue).at(0)).toBe("log");
+    expect(rowVerbs(item(2, { place: place(2, "awaiting-deploy", { waitingCommits: [{ repository: null, commit: "abc" }] }) }), queue).at(0)).toBe("log");
+    expect(rowVerbs(item(2, { place: place(2, "closing", { job: 91 }) }), queue).at(0)).toBe("log");
+    // A row no job ever ran for, and whose close named nothing, has no log to open.
+    expect(rowVerbs(item(2, { place: place(2, "waiting") }), queue).at(0)).toBe("hold");
     expect(rowVerbs(item(2), queue)).not.toContain("log");
   });
 
@@ -929,7 +940,7 @@ describe("what a row's menu offers", () => {
   });
 
   test("a row its own job holds until its commit goes live offers neither the hold nor its release", () => {
-    const verbs = rowVerbs(item(2, { status: "held", deployHeld: true, closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "abc" }] } }), queue);
+    const verbs = rowVerbs(item(2, { status: "held", place: place(2, "awaiting-deploy", { waitingCommits: [{ repository: null, commit: "abc" }] }) }), queue);
 
     expect(verbs).not.toContain("hold");
     expect(verbs).not.toContain("release");
@@ -954,7 +965,7 @@ describe("dragging a row to a place of its own", () => {
 
   // The queue section as the panel shows it, with a row that is done and still reporting
   // standing in it where its priority puts it.
-  const reporting = item(5, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, position: 0, status: "done" });
+  const reporting = item(5, { place: place(5, "reporting"), done: true, doneAt: REPORTED, priority: 2, position: 0, status: "done" });
   const shown = todoSections(wording, { ...board, queue, done: [reporting, ...board.done] }, { ...DEFAULT_VIEW, filter: "all" });
   const withReporting = shown[1]?.items ?? [];
 
@@ -990,7 +1001,7 @@ describe("dragging a row to a place of its own", () => {
 
   test("only a row that is waiting carries a handle", () => {
     expect(canDrag(item(1), DEFAULT_VIEW)).toBe(true);
-    expect(canDrag(item(2, { running: true }), DEFAULT_VIEW)).toBe(false);
+    expect(canDrag(item(2, { place: place(2, "working") }), DEFAULT_VIEW)).toBe(false);
     expect(canDrag(reporting, DEFAULT_VIEW)).toBe(false);
     expect(canDrag(item(4, { done: true, doneAt: REPORTED }), DEFAULT_VIEW)).toBe(false);
     expect(canDrag(item(9, { approved: false, awaitingApproval: true }), DEFAULT_VIEW)).toBe(false);
@@ -1060,8 +1071,8 @@ describe("a re-read of the board", () => {
 // TODO panel's section); a line that left its list or is not in hand says the board's lines changed.
 describe("a line read again on a word naming its item", () => {
   test("stands where it stood, moves the queue's running count, and leaves every other line the item it was", () => {
-    const waiting: TodoBoard = { ...board, queue: [item(1), item(2, { liveState: null }), item(3)], standing: { ...board.standing, running: 0 } };
-    const started = { ...waiting.queue[1]!, liveState: "running" as const, place: place(2, "working") };
+    const waiting: TodoBoard = { ...board, queue: [item(1), item(2, { place: place(2, "waiting") }), item(3)], standing: { ...board.standing, running: 0 } };
+    const started = { ...waiting.queue[1]!, place: place(2, "working") };
     const patched = patchedBoard(waiting, [{ list: "queue", item: started }]);
 
     expect(patched?.queue.map((entry) => entry.id)).toEqual([1, 2, 3]);
@@ -1085,7 +1096,7 @@ describe("a line read again on a word naming its item", () => {
 describe("the row a job is going on for standing first", () => {
   // The queue as the archive hands it over: the run is going on for the third of five rows by
   // the owner's own numbering, which is a number the queue came to hold while it ran.
-  const running = item(3, { running: true, status: "running (Job #91)" });
+  const running = item(3, { place: place(3, "working"), status: "running (Job #91)" });
   const held: TodoBoard = {
     queue: [item(1), item(2), running, item(4), item(5)],
     pending: [],
@@ -1105,7 +1116,7 @@ describe("the row a job is going on for standing first", () => {
   test("it stands at the head of the queue, whatever number it holds", () => {
     expect(shownOf(held).map((entry) => entry.id)).toEqual([3, 1, 2, 4, 5]);
 
-    const last = { ...held, queue: [item(1), item(2), item(9, { running: true, priority: 9 })] };
+    const last = { ...held, queue: [item(1), item(2), item(9, { place: place(9, "working"), priority: 9 })] };
 
     expect(shownOf(last).map((entry) => entry.id)).toEqual([9, 1, 2]);
   });
@@ -1116,14 +1127,14 @@ describe("the row a job is going on for standing first", () => {
   });
 
   test("a row wearing the reporting word stays lifted with the running ones until its job has ended", () => {
-    const reporting = item(6, { done: true, liveState: "running", doneAt: REPORTED, priority: 2, position: 0, status: "done" });
+    const reporting = item(6, { place: place(6, "reporting"), done: true, doneAt: REPORTED, priority: 2, position: 0, status: "done" });
 
     expect(shownOf({ ...held, done: [reporting] }).map((entry) => entry.id)).toEqual([6, 3, 1, 2, 4, 5]);
-    expect(shownOf({ ...held, done: [{ ...reporting, liveState: null, place: place(6, "done") }] }).map((entry) => entry.id)).toEqual([3, 1, 2, 4, 5]);
+    expect(shownOf({ ...held, done: [{ ...reporting, place: place(6, "done") }] }).map((entry) => entry.id)).toEqual([3, 1, 2, 4, 5]);
   });
 
   test("so do the rows winding down on their way to being held", () => {
-    const stopping = item(4, { status: "held", heldAt: NOW, running: true, holdPending: true, heldKind: "pause" });
+    const stopping = item(4, { place: place(4, "stopping"), status: "held", heldAt: NOW, heldKind: "pause" });
 
     expect(stopping.place.state).toBe("stopping");
     expect(shownOf({ ...held, queue: [item(1), item(2), running, stopping, item(5)] }).map((entry) => entry.id)).toEqual([3, 4, 1, 2, 5]);
@@ -1217,14 +1228,12 @@ describe("whether a finished item's unfinished note still stands", () => {
   });
 
   test("a resolved unfinished note reads differently and is not resolved a second time", () => {
-    const row = item(1, {
-      done: true,
+    const row = item(1, { done: true,
       doneAt: 1_756_800_000,
       unfinished: left,
       rejections: 0,
       unfinishedResolvedAt: 1_756_886_400,
-      unfinishedResolution: "Raised as #31."
-    });
+      unfinishedResolution: "Raised as #31." });
 
     // The words the job wrote are still on the row; what changed is that they are no longer
     // outstanding.
@@ -1680,7 +1689,7 @@ describe("the approval line and the job record of an opened item", () => {
   });
 
   test("say which run is going, that none has run, or nothing where the bars speak", () => {
-    expect(jobRecordLine(wording, item(1, { running: true, attempts: 2 }))).toBe(wording("todo.status.running_attempt", { n: "2" }));
+    expect(jobRecordLine(wording, item(1, { place: place(1, "working"), attempts: 2 }))).toBe(wording("todo.status.running_attempt", { n: "2" }));
     expect(jobRecordLine(wording, item(1))).toBe(wording("todo.status.no_job_yet"));
     expect(jobRecordLine(wording, item(1, { attempts: 1, seconds: 90 }))).toBeNull();
   });
@@ -1696,7 +1705,7 @@ describe("a row whose work order stopped", () => {
     expect(stateLabel(wording, stopped)).toBe(wording("todo.label.state_stopped"));
     expect(stateColour(stopped)).toBe("warning");
     // A run going for it again is under way, whatever the order said a moment ago.
-    expect(stateLabel(wording, item(4, { stopped: stop(null), running: true }))).toBe(wording("todo.label.state_working"));
+    expect(stateLabel(wording, item(4, { place: place(4, "working"), stopped: stop(null) }))).toBe(wording("todo.label.state_working"));
   });
 
   test("says its turn alone on the card, only while it stands at the head of its queue", () => {
@@ -1723,7 +1732,7 @@ describe("a row whose work order stopped", () => {
 describe("a running row standing on a wait", () => {
   const now = 1_790_000_000;
   const waiting = (until: number, target: WaitTarget) =>
-    item(5, { running: true, waiting: { what: "judgement round", target, until } });
+    item(5, { place: place(5, "working"), waiting: { what: "judgement round", target, until } });
 
   test("says what it waits on, the target and what is left of the time it gave", () => {
     expect(waitingLine(wording, waiting(now + 25 * 60, { kind: "unit", name: "bmo-judge-1" }), now))
@@ -1731,7 +1740,7 @@ describe("a running row standing on a wait", () => {
     expect(waitingLine(wording, waiting(now + 3 * 3600, { kind: "pid", pid: 4242 }), now))
       .toBe(wording("todo.label.waiting_pid", { what: "judgement round", pid: "4242", left: wording("common.label.left_hours", { n: "3" }) }));
     expect(waitingOverdue(waiting(now + 60, { kind: "pid", pid: 4242 }), now)).toBe(false);
-    expect(waitingLine(wording, item(5, { running: true }), now)).toBeNull();
+    expect(waitingLine(wording, item(5, { place: place(5, "working") }), now)).toBeNull();
   });
 
   test("says the time has passed once it has, in the colour that asks to be looked at", () => {
@@ -1742,7 +1751,7 @@ describe("a running row standing on a wait", () => {
   });
 
   test("says a deployment waits on it, and both lines are found by a search", () => {
-    const held = item(5, { running: true, deployWaits: true, waiting: { what: "judgement round", target: { kind: "unit", name: "bmo-judge-1" }, until: now + 600 } });
+    const held = item(5, { place: place(5, "working"), deployWaits: true, waiting: { what: "judgement round", target: { kind: "unit", name: "bmo-judge-1" }, until: now + 600 } });
     const fields = todoSearchFields(wording, held, [], now);
 
     expect(deployWaitsLine(wording, held)).toBe(wording("todo.label.deploy_waits"));

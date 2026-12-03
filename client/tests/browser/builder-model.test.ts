@@ -30,11 +30,11 @@ const PROVIDERS = [provider("provider-a", "Provider A", ["chat", "worker"]), pro
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: null, chatId: null, approved: false, awaitingApproval: true, recommended: false, done: false,
-    running: false, worker: null, priority: 1, position: 0, status: "waiting", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null,
+    worker: null, priority: 1, position: 0, status: "waiting", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null,
     rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null,
-    deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null
+    deployWaits: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null
   });
 }
 

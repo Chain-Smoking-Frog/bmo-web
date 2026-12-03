@@ -416,7 +416,7 @@ import { provideTodoClock } from "~/domain/todo-clock";
 import { useTodoPanelLayout, useTodoView } from "~/domain/todo-settings";
 import { toUnixSeconds } from "bmo-ui/app/domain/time";
 import { holdWaits } from "~/domain/queue-place";
-import { itemWaysLive, withDeploying } from "~/domain/deploy";
+import { itemWaysLive } from "~/domain/deploy";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
 import { matchFields } from "bmo-ui/shared/search";
@@ -557,9 +557,8 @@ const testbedTurns = computed(() => new Map((testbedRead.value?.items ?? []).map
 const { items: standing } = useQueueStanding();
 
 const board = ref<TodoBoard>(EMPTY);
-// The board with the rows a deployment under way carries told from those still waiting for one, which the deploy view
-// says and the board does not: what the sections, the chips' counts and the strip read.
-const shownBoard = computed(() => withDeploying(board.value, deployView.value));
+// The board as the console's server read it is what the sections, the chips' counts and the strip read: where each
+// row stands, a deployment carrying its change among the rest, is in the place the agency answered for it.
 // What the jobs have stopped to ask him, and the clock the countdown on an open one is read
 // against. The questions are the console's own one reading of them — the strip that stands over
 // every screen is looking at the same list, so the panel and the strip cannot disagree about
@@ -709,7 +708,7 @@ function setCondition(key: keyof TodoConditions, choice: string): void {
 // holds none carries nothing, so a badge is always news.
 const filterTabs = computed(() =>
   todoFilters().map((choice) => {
-    const count = loaded.value ? filterCount(shownBoard.value, choice) : null;
+    const count = loaded.value ? filterCount(board.value, choice) : null;
 
     return {
       value: choice,
@@ -731,7 +730,7 @@ const askedOf = computed(() => {
 
   return asked;
 });
-const sections = computed(() => todoSections(t, shownBoard.value, view.value, hasPhrase.value));
+const sections = computed(() => todoSections(t, board.value, view.value, hasPhrase.value));
 
 // Where each row on the screen matched the phrase it was found with, read once as the answer arrives: a wait line is
 // matched as it read in that second, so the clock redraws no row for it. An item a re-read kept as it was, found by the
@@ -784,7 +783,7 @@ const searchTallyLine = computed(() =>
   (hasPhrase.value || conditionsSet.value > 0) && loaded.value && !pending.value ? searchTally(t, board.value) : null
 );
 const queueRows = computed(() => sections.value.find((section) => section.key === "queue")?.items ?? []);
-const summary = computed(() => todoSummary(t, shownBoard.value));
+const summary = computed(() => todoSummary(t, board.value));
 
 // The queue lines a carry moves: a waiting line, where the view shows every line an order could move. A running
 // line stands at the head of the queue whoever is carried where, so it holds no handle and nothing lands on it.

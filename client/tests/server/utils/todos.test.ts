@@ -105,9 +105,13 @@ function agencyRow(id: number, state = "unread"): Record<string, unknown> {
   };
 }
 
-// Where the agency says an item stands, laid down for a test.
+// Where the agency says an item stands, laid down for a test: the code the test names always says it, so laying a
+// place again moves the item, and what was laid down beside it — its commits, its job, who holds it — stands on.
 function stands(id: number, state: string, over: Record<string, unknown> = {}): void {
-  held.places.set(id, { ...agencyRow(id, state), ...over });
+  const facts = { ...(held.places.get(id) ?? {}), ...over };
+
+  delete facts["state"];
+  held.places.set(id, { ...agencyRow(id, state), ...facts, state });
 }
 
 function stand(items: Item[]): void {
@@ -292,7 +296,10 @@ describe("the lists each item stands in", () => {
     const board = await readTodoBoard();
 
     expect(ids(board.queue)).toEqual([33]);
-    expect(board.queue[0]).toMatchObject({ deployHeld: true, closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "def456" }] } });
+    expect(board.queue[0]).toMatchObject({
+      place: { state: "awaiting-deploy", waitingCommits: [{ repository: null, commit: "def456" }] },
+      heldKind: null
+    });
   });
 
   test("an open item whose close merged its commit is counted apart as waiting for its deployment", async () => {
@@ -306,18 +313,38 @@ describe("the lists each item stands in", () => {
     const board = await readTodoBoard();
 
     expect(ids(board.queue)).toEqual([34, 35, 36, 37, 38]);
-    expect(board.standing).toMatchObject({ queue: 5, running: 0, deploy: 3, deploying: 0 });
+    // The close still checking its change is the item's own job at work, so its line counts as running; the three
+    // whose commits wait count as waiting on their deployments, and none is being put live.
+    expect(board.standing).toMatchObject({ queue: 5, running: 1, deploy: 3, deploying: 0 });
   });
 
   test("an item whose close merged counts as waiting for its deployment while its job still goes, never as running", async () => {
     stand([item(34, { state: "leased" }), item(36, { state: "leased" })]);
-    stands(34, "awaiting-deploy", { commit: "aaa111", waitingCommits: [{ repository: null, commit: "aaa111" }] });
+    stands(34, "awaiting-deploy", { commit: "aaa111", job: 1, waitingCommits: [{ repository: null, commit: "aaa111" }] });
+    stands(36, "working", { job: 2 });
     held.jobs = [
       { id: 1, itemId: 34, state: "reviewing", heldFor: null },
       { id: 2, itemId: 36, state: "running", heldFor: null }
     ];
 
     expect((await readTodoBoard()).standing).toMatchObject({ queue: 2, running: 1, deploy: 1 });
+  });
+
+  // The queue's figures and its rows' words are read off the same answer: a job the agency lists as under way says who
+  // runs the work, never where the item stands.
+  test("the queue's counts follow the places the rows wear their words off, not the jobs under way", async () => {
+    stand([1, 2, 3, 4, 5, 6].map((id) => item(id, { state: "leased", leaseId: id })));
+    stands(1, "waiting");
+    stands(2, "waiting-seat", { heldBy: "bmo" });
+    stands(3, "working", { job: 31 });
+    stands(4, "reviewing", { job: 41 });
+    stands(5, "awaiting-deploy", { job: 51, waitingCommits: [{ repository: null, commit: "aaa111" }] });
+    stands(6, "deploying", { waitingCommits: [{ repository: null, commit: "bbb222" }] });
+    held.jobs = [1, 2, 3, 4, 5, 6].map((id) => ({ itemId: id, state: "running", heldFor: null }));
+
+    const board = await readTodoBoard();
+
+    expect(board.standing).toMatchObject({ queue: 6, running: 2, deploy: 2, deploying: 1 });
   });
 
   test("an item its job held only until its commit goes live stands in the queue as waiting, never set aside", async () => {
@@ -329,7 +356,10 @@ describe("the lists each item stands in", () => {
 
     expect(ids(board.queue)).toEqual([31]);
     expect(ids(board.held)).toEqual([32]);
-    expect(board.queue[0]).toMatchObject({ deployHeld: true, heldKind: null, closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "abc123" }] } });
+    expect(board.queue[0]).toMatchObject({
+      place: { state: "awaiting-deploy", waitingCommits: [{ repository: null, commit: "abc123" }] },
+      heldKind: null
+    });
   });
 
   test("a draft waits on the owner, one the chat agent recommended among them; an approved one stands in the queue", async () => {
@@ -348,13 +378,14 @@ describe("the lists each item stands in", () => {
 
   test("an unattended item that is leased and running stands in the queue as running, never among what waits on approval", async () => {
     stand([item(21, { state: "leased", leaseId: 9, approvals: [], labels: { lane: "pr-review" } })]);
+    stands(21, "working", { job: 91 });
     held.jobs = [{ itemId: 21, state: "running", heldFor: null }];
 
     const board = await readTodoBoard();
 
     expect(ids(board.pending)).toEqual([]);
     expect(ids(board.queue)).toEqual([21]);
-    expect(board.queue[0]).toMatchObject({ running: true, approved: false, awaitingApproval: false });
+    expect(board.queue[0]).toMatchObject({ place: { state: "working", job: 91 }, approved: false, awaitingApproval: false });
   });
 
   test("a leased item stands in the queue; a held one stands among the holds", async () => {
@@ -363,18 +394,23 @@ describe("the lists each item stands in", () => {
     const board = await readTodoBoard();
 
     expect(ids(board.queue)).toEqual([1]);
-    expect(board.queue.map((row) => row.running)).toEqual([true]);
+    expect(board.queue.map((row) => [row.id, row.status, row.done])).toEqual([[1, "leased", false]]);
     expect(ids(board.held)).toEqual([2]);
     // A plain hold has no kind of its own, so it reads as a plain hold rather than a wind-down.
     expect(board.held[0]!.heldKind).toBeNull();
   });
 
-  test("a leased item's live state is its job's: none before the job is written, waiting while it waits for a seat", async () => {
+  test("a leased item's place is its job's: none before the job is written, waiting on a seat, at work, under review", async () => {
     stand([1, 2, 3, 4, 5].map((id) => item(id, { state: "leased", leaseId: id })));
+    stands(1, "waiting");
+    stands(2, "waiting-seat", { heldBy: "bmo" });
+    stands(3, "starting", { job: 31 });
+    stands(4, "working", { job: 41 });
+    stands(5, "reviewing", { job: 51 });
     held.jobs = [
-      { itemId: 2, state: "starting", heldFor: "it waits for the agent agent-a of the coder role" },
-      { itemId: 3, state: "starting", heldFor: null },
-      { itemId: 4, state: "running", heldFor: null },
+      { itemId: 2, state: "starting", heldFor: "it waits for the agent agent-a of the coder role", agentName: "  " },
+      { itemId: 3, state: "starting", heldFor: null, agentName: "worker-03" },
+      { itemId: 4, state: "running", heldFor: null, agentName: "worker-04" },
       { itemId: 5, state: "reviewing", heldFor: null }
     ];
 
@@ -383,29 +419,40 @@ describe("the lists each item stands in", () => {
     // The places are read once the items are in hand, so the jobs are not the last call the board makes; what is
     // pinned here is that they were asked for with the agency's own filter for a job under way.
     expect(agency.asked.some((one) => one.path.includes("/jobs") && one.path.includes("running=true"))).toBe(true);
-    expect(board.queue.map((row) => [row.id, row.liveState])).toEqual([[1, null], [2, "waiting"], [3, "starting"], [4, "running"], [5, "running"]]);
+    // The jobs are read for the agent each runs on, which no label of the item says; where a job stands is the item's
+    // place, which the agency answers beside the row.
+    expect(board.queue.map((row) => [row.id, row.place.state, row.jobAgent])).toEqual([
+      [1, "waiting", null],
+      [2, "waiting-seat", null],
+      [3, "starting", "worker-03"],
+      [4, "working", "worker-04"],
+      [5, "reviewing", null]
+    ]);
     // The running tab counts the lines a job works on, never one leased with no job yet or one waiting for its seat.
     expect(board.standing).toMatchObject({ queue: 5, running: 3 });
-    expect((await readTodoItem(2))?.liveState).toBe("waiting");
-    expect((await readTodoItems([1, 5])).map((row) => row.liveState)).toEqual([null, "running"]);
+    expect((await readTodoItem(2))?.place.state).toBe("waiting-seat");
+    expect((await readTodoItems([1, 5])).map((row) => row.place.state)).toEqual(["waiting", "reviewing"]);
   });
 
   test("an item the owner stopped stands in the queue until its run has ended, and among the holds after", async () => {
     stand([item(6, { state: "held" })]);
     held.notes.set(6, [{ id: 3, itemId: 6, actorName: "owner", text: "wrong direction", createdAt: 1_790_000_000_000, labels: { kind: "stop" } }]);
     held.jobs = [{ itemId: 6, state: "running", heldFor: null }];
+    stands(6, "stopping", { job: 61 });
 
     let board = await readTodoBoard();
 
     expect(ids(board.queue)).toEqual([6]);
     expect(board.held).toEqual([]);
-    expect(board.queue[0]).toMatchObject({ holdPending: true, heldKind: "stop" });
+    expect(board.queue[0]).toMatchObject({ place: { state: "stopping", job: 61 }, heldKind: "stop" });
     expect(board.standing).toMatchObject({ queue: 1, running: 1, held: 0 });
 
     held.jobs = [];
+    stands(6, "held", { heldBy: "owner", job: null });
     board = await readTodoBoard();
     expect(ids(board.queue)).toEqual([]);
     expect(ids(board.held)).toEqual([6]);
+    expect(board.held[0]).toMatchObject({ place: { state: "held", job: null }, heldKind: "stop" });
     held.notes.delete(6);
   });
 
@@ -662,17 +709,17 @@ describe("what a row carries", () => {
   test("where its job's close stands, out of the agency's one answer, and nothing where it says none", async () => {
     stand([item(9, { state: "leased", leaseId: 4 }), item(10, { state: "leased", leaseId: 5 }), item(11, { state: "leased", leaseId: 6 }), item(12, {}), item(13)]);
     // A close under way, a commit merged and waiting for its batch deployment, a run already carrying one, and an
-    // item the answer puts nowhere near a close: each is worn to the shape the row reads.
+    // item the answer puts nowhere near a close: each reaches the row as the agency answered it.
     stands(9, "closing");
     stands(10, "awaiting-deploy", { commit: "0123abcd", waitingCommits: [{ repository: null, commit: "0123abcd" }] });
     stands(11, "deploying", { waitingCommits: [{ repository: null, commit: null }] });
     stands(12, "working", { commit: "0123abcd" });
 
-    expect((await readTodoItem(9))?.closing).toEqual({ phase: "closing", waiting: [] });
-    expect((await readTodoItem(10))?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: null, commit: "0123abcd" }] });
-    expect((await readTodoItem(11))?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: null, commit: null }] });
-    expect((await readTodoItem(12))?.closing).toBeNull();
-    expect((await readTodoItem(13))?.closing).toBeNull();
+    expect((await readTodoItem(9))?.place).toMatchObject({ state: "closing", waitingCommits: [] });
+    expect((await readTodoItem(10))?.place).toMatchObject({ state: "awaiting-deploy", waitingCommits: [{ repository: null, commit: "0123abcd" }] });
+    expect((await readTodoItem(11))?.place).toMatchObject({ state: "deploying", waitingCommits: [{ repository: null, commit: null }] });
+    expect((await readTodoItem(12))?.place).toMatchObject({ state: "working", waitingCommits: [] });
+    expect((await readTodoItem(13))?.place).toMatchObject({ state: "unread", waitingCommits: [] });
   });
 
   // A change whose work spans repositories waits on a commit of each, named in the order the change goes live.
@@ -687,12 +734,12 @@ describe("what a row carries", () => {
     stands(15, "closing", { repository: "repo-b", commit: "ddd444", waitingCommits: [{ repository: "repo-a", commit: "aaa111" }] });
     stands(16, "reviewing", { commit: "aaa111" });
 
-    expect((await readTodoItem(14))?.closing).toEqual({
-      phase: "waiting-batch",
-      waiting: [{ repository: "repo-a", commit: "aaa111" }, { repository: "repo-b", commit: "bbb222" }]
+    expect((await readTodoItem(14))?.place).toMatchObject({
+      state: "awaiting-deploy",
+      waitingCommits: [{ repository: "repo-a", commit: "aaa111" }, { repository: "repo-b", commit: "bbb222" }]
     });
-    expect((await readTodoItem(15))?.closing).toEqual({ phase: "closing", waiting: [{ repository: "repo-a", commit: "aaa111" }] });
-    expect((await readTodoItem(16))?.closing).toBeNull();
+    expect((await readTodoItem(15))?.place).toMatchObject({ state: "closing", waitingCommits: [{ repository: "repo-a", commit: "aaa111" }] });
+    expect((await readTodoItem(16))?.place).toMatchObject({ state: "reviewing", waitingCommits: [] });
   });
 
   // Where an item stands is the agency's one answer for it (its `docs/api.md`, 「item states」): every code it gives
@@ -751,11 +798,12 @@ describe("what a row carries", () => {
 
     expect(rowOf("working")?.place).toMatchObject({ item: 17, job: 900, stage: 2, stages: 3, liveStage: 3, waitingCommits: [] });
     expect(rowOf("held")?.place?.heldBy).toBe("bmo");
-    expect(rowOf("held")?.deployHeld).toBe(false);
-    expect(rowOf("stopping")?.deployHeld).toBe(false);
-    expect(rowOf("closing")?.closing).toEqual({ phase: "closing", waiting: [] });
-    expect(rowOf("awaiting-deploy")?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: "repo-a", commit: "aaa111" }] });
-    expect(rowOf("deploying")?.closing).toEqual({ phase: "waiting-batch", waiting: [] });
+    // Every fact the close speaks of reaches the row as the agency answered it: the commits still waiting, and the
+    // place that says whether a run carries one. Nothing of it is worn to another shape on the way.
+    expect(rowOf("stopping")?.place).toMatchObject({ state: "stopping", waitingCommits: [] });
+    expect(rowOf("closing")?.place?.waitingCommits).toEqual([]);
+    expect(rowOf("awaiting-deploy")?.place?.waitingCommits).toEqual([{ repository: "repo-a", commit: "aaa111" }]);
+    expect(rowOf("deploying")?.place?.waitingCommits).toEqual([]);
   });
 
   test("an agency that answers nothing leaves every row saying it read nothing, and the list is drawn all the same", async () => {
@@ -767,9 +815,10 @@ describe("what a row carries", () => {
 
     expect(ids(board.queue)).toEqual([51, 52]);
     expect(board.queue.map((row) => row.place?.state)).toEqual(["unread", "unread"]);
-    expect(board.queue[0]?.closing).toBeNull();
-    // The board is read all the same: its job of the item comes by another road, and its counts follow it.
-    expect(board.standing).toMatchObject({ queue: 2, running: 1, deploy: 0 });
+    expect(board.queue[0]?.place?.waitingCommits).toEqual([]);
+    // The board is read all the same, and its counts say nothing where the agency answered nothing: a job the console
+    // was told of by another road never makes a row count as worked on.
+    expect(board.standing).toMatchObject({ queue: 2, running: 0, deploy: 0 });
 
     const opened = await readTodoItem(51);
 
@@ -837,7 +886,7 @@ describe("the rows a reading asks the agency where they stand", () => {
     expect(asked[0]?.slice().sort((one, other) => one - other)).toEqual([9_001, 9_002, 9_003, 9_004, 9_005, 10_097, 10_098, 10_099]);
     expect(ids(board.done)).toEqual([10_099, 10_098, 10_097]);
     // The page's row still wears what the agency said of it, and every row the board draws was asked for.
-    expect(board.done[0]?.closing).toEqual({ phase: "waiting-batch", waiting: [{ repository: "repo-a", commit: "aaa111" }] });
+    expect(board.done[0]?.place).toMatchObject({ state: "awaiting-deploy", waitingCommits: [{ repository: "repo-a", commit: "aaa111" }] });
     expect([...board.queue, ...board.pending, ...board.held, ...board.merged].map((row) => row.place?.state)).toEqual([
       "working",
       "working",

@@ -2,7 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { agency, agencyCall } from "./agency";
-import { liveStates } from "./todos";
+import { jobsUnderWay } from "./todos";
 
 import type { ItemTestbedTurn } from "#shared/types";
 
@@ -126,9 +126,9 @@ export async function readItemTestbedTurns(): Promise<ItemTestbedTurn[]> {
 
   if (lanes.every((lane) => lane.holders.length === 0 && lane.waiting.length === 0)) return [];
 
-  const [repositories, live] = await Promise.all([agencyCall(agency().GET("/repositories")).catch(() => ({ items: [] })), liveStates()]);
+  const [repositories, underWay] = await Promise.all([agencyCall(agency().GET("/repositories")).catch(() => ({ items: [] })), jobsUnderWay()]);
   const checkouts = repositories.items.flatMap((repository) => repository.checkouts);
-  const running = new Map([...live].map(([itemId, job]) => [itemId, job.job]));
+  const running = new Map([...underWay].map(([itemId, job]) => [itemId, job.job]));
 
   return itemTestbedTurns(lanes, checkouts, running);
 }

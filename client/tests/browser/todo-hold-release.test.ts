@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -64,8 +64,9 @@ function item(
     awaitingApproval: false,
     recommended: false,
     done: false,
-    running,
-    liveState: running ? "running" : null,
+    // Where the row stands is what the agency answers: a stop whose run still ends winds down, a
+    // row with a job going works, and one held with nothing going is set aside.
+    place: placeOf(id, stopping ? "stopping" : running ? "working" : held ? "held" : "waiting", { job: running || stopping ? 91 : null }),
     worker: null,
     priority: id,
     position: 0,
@@ -94,9 +95,6 @@ function item(
     holding: null,
     waiting: null,
     deployWaits: false,
-    closing: null,
-    deployHeld: false,
-    holdPending: stopping,
     orderActive: false,
     seconds: null,
     spans: [],
@@ -200,8 +198,8 @@ async function open(look: (typeof LOOKS)[number], job: Job, touch = false): Prom
     const board = (await (await route.fetch()).json()) as TodoBoard;
     const rows = [1, ROW, 3].map((id) => item(id, job.held.has(id), job.stopping.has(id), job.reasons.get(id) ?? null, job.noticesOff.get(id) ?? null, job.stopping.has(id) || job.running.has(id)));
     // A stop whose run still ends stands in the queue until the run has ended, as the board hands it over.
-    const queue = rows.filter((row) => row.status !== "held" || row.holdPending);
-    const held = rows.filter((row) => row.status === "held" && !row.holdPending);
+    const queue = rows.filter((row) => row.place.state !== "held");
+    const held = rows.filter((row) => row.place.state === "held");
 
     await route.fulfill({
       json: { ...board, queue, held, pending: [], standing: { ...board.standing, queue: queue.length, running: 0, held: held.length, pending: 0 } }

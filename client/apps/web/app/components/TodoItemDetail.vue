@@ -63,9 +63,10 @@
             </div>
 
             <div v-if="openedItem !== null" class="flex min-h-7 shrink-[100] flex-wrap items-center justify-end gap-2 text-sm" data-item-state>
-              <!-- A running item's state is pressed for its job's log, as the line's job log entry is (docs/web.md, the
-                   TODO panel): a chip like the state it stands for, among the chips beside it. -->
-              <UTooltip v-if="openedItem.running" :text="$t('todo.action.job_log')">
+              <!-- Where a job of the item stands to be read, its state is pressed for that job's log, as the line's job log
+                   entry is (docs/web.md, the TODO panel): a chip like the state it stands for, among the chips beside
+                   it. -->
+              <UTooltip v-if="jobLogStands(openedItem.place)" :text="$t('todo.action.job_log')">
                 <ChipButton
                   :color="stateColour(openedItem)"
                   :icon="stateIcon(openedItem)"
@@ -153,7 +154,7 @@
                   <dt class="shrink-0 font-medium text-muted">{{ $t("todo.title.run_log") }}</dt>
                   <dd v-if="jobRecordLine($t, ranItem ?? openedItem) !== null" class="min-w-0 text-muted">{{ jobRecordLine($t, ranItem ?? openedItem) }}</dd>
                 </dl>
-                <ItemRunFigures :job="lastJob" :running="openedItem.running" />
+                <ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" />
               </div>
               <TodoTime :item="ranItem ?? openedItem" />
             </div>
@@ -979,6 +980,7 @@ import {
 import { fromTodoLabel, noteStrands, sourcesOf } from "#shared/raised-from";
 import { waitingWords } from "#shared/queue-standing";
 import { UDrawer, UModal } from "#components";
+import { jobGoingOn, jobLogStands } from "#shared/item-place";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { useHeldWhileClosing } from "bmo-ui/app/domain/closing";
 import { useCloseGuard } from "bmo-ui/app/domain/form-save";
@@ -1007,7 +1009,6 @@ import {
   canTop,
   heldLine,
   noticesOffLine,
-  jobGoingOn,
   jobRecordLine,
   mergedLine,
   orderText,
@@ -1203,24 +1204,28 @@ const itemJobs = computed<ItemJob[] | null | undefined>(() => {
   return runsFailed.value ? null : undefined;
 });
 
+// Whether a job of the item goes on at all: read off its place, the one answer every screen asks the same question
+// with (`#shared/item-place`).
+const itemJobGoingOn = computed(() => openedItem.value !== null && jobGoingOn(openedItem.value.place.state));
+
 watch(() => openedItem.value?.id ?? null, (id) => {
   itemRuns.value = null;
   runsFailed.value = false;
   if (id !== null) void readRuns();
 }, { immediate: true });
 usePolling(() => {
-  if (openedItem.value?.running) void readRuns();
+  if (itemJobGoingOn.value) void readRuns();
 }, RUNS_READ_MS);
-// The panel reads the board again whenever the agency says a job started, changed or ended, so the item's own running
-// state is that news here: a job that starts is read at once, and one that ends once more for its own figures.
-watch(() => openedItem.value?.running ?? false, () => void readRuns());
+// The panel reads the board again whenever the agency says a job started, changed or ended, so the place the item's
+// job stands in is that news here: a job that starts is read at once, and one that ends once more for its own figures.
+watch(() => itemJobGoingOn.value, () => void readRuns());
 
-// The item's last job once its runs are read. Before that, an item that runs or is done had one, so its place is kept
-// (undefined); an item that waits may have none, so nothing is kept for it (null).
+// The item's last job once its runs are read. Before that, an item whose job goes on or that is done had one, so its
+// place is kept (undefined); an item that waits may have none, so nothing is kept for it (null).
 const lastJob = computed<JobLine | null | undefined>(() => {
   if (itemRuns.value !== null) return itemRuns.value.latest;
 
-  return openedItem.value?.running || openedItem.value?.done ? undefined : null;
+  return itemJobGoingOn.value || openedItem.value?.done === true ? undefined : null;
 });
 
 // The item as its record reads it once its runs are read.

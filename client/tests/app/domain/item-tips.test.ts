@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { itemBook, itemTipLines } from "../../../apps/web/app/domain/item-tips";
-import { withPlace } from "../../support/item-place";
+import { placeOf, withPlace } from "../../support/item-place";
 
 import type { TodoItem } from "../../../apps/web/shared/types";
 
@@ -14,11 +14,9 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     title: `Item ${id}`,
     approved: true, awaitingApproval: false,
     done: false,
-    running: false,
     worker: null,
     heldAt: null,
     heldKind: null,
-    holdPending: false,
     mergedInto: null,
     progress: null,
     stopped: null,
@@ -108,9 +106,26 @@ describe("the book the numbers are read from", () => {
   });
 });
 
+// Where a screen names an item by its number alone, it reaches the one component that reads the item and stands the
+// tooltip on it, and writes no standing of its own (docs/web.md, 「An item by its number」): the agent's row, the
+// room's running lines, a question's card, the work order's view and the deployment's popover all say the item's place
+// as its own row on the TODO panel says it.
+describe("who names an item by its number", () => {
+  const SCREENS = ["AgentStateCell.vue", "RunProgress.vue", "QuestionBar.vue", "QuestionAsk.vue", "WorkView.vue", "DeployMark.vue"];
+
+  for (const name of SCREENS) {
+    test(`${name} names it through the one component and words no standing of its own`, async () => {
+      const drawn = await Bun.file(new URL(`../../../apps/web/app/components/${name}`, import.meta.url)).text();
+
+      expect(drawn).toContain("ItemTip");
+      expect(drawn).not.toMatch(/stateLabel|placeWordOf|todo\.label\.state_/);
+    });
+  }
+});
+
 describe("what the tooltip says of an item", () => {
   test("its number and title, then its worker where it names one and where it stands", () => {
-    expect(itemTipLines(wording, item(1383, { title: "Console tooltip", worker: "worker-b", running: true, liveState: "running" }))).toEqual({
+    expect(itemTipLines(wording, item(1383, { title: "Console tooltip", worker: "worker-b", place: placeOf(1383, "working", { job: 91 }) }))).toEqual({
       head: "#1383 Console tooltip",
       detail: `worker-b · ${wording("todo.label.state_working")}`
     });

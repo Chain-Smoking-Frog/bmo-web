@@ -4,6 +4,7 @@ import { formatDateClock, formatStamp, remainingText, spanClock, toUnixSeconds }
 import { receivedWord } from "./received-word";
 import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
+import { heldForDeploy, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
 import { standingLine, waitingWords } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
 import { tokenText } from "./usage";
@@ -193,27 +194,13 @@ export const PANEL_MIN_WIDTH = 260;
 export const PANEL_MAX_WIDTH = 640;
 export const PANEL_DEFAULT_WIDTH = 320;
 
-// The codes a job of the item is going on for, however far it has come: launched, at work, standing under its
-// orderer's examination, closing, worked on the running system, writing its report out, or on its way into a hold
-// the owner asked for. The pin at the head of the queue, the running chip and its count all ask this one answer,
-// which is the same fact `running.ts` reads: an item with a job line not yet ended.
-const JOB_GOING_ON: readonly ItemPlaceState[] = [
-  "starting",
-  "working",
-  "reviewing",
-  "closing",
-  "checking-live",
-  "reporting",
-  "stopping"
-];
-
-// Whether a job is still going on for a row standing at `code`.
-export function jobGoingOn(code: ItemPlaceState): boolean {
-  return JOB_GOING_ON.includes(code);
-}
-
-// Whether a row stands under the queue's own rest chip: nothing is being worked on it, whether because no job has
-// taken it, because its job is held before its first turn, or because the console read nothing that decides it.
+// Which codes a job of the item is going on for, which wait on a deployment, which hold is the deployment's rather
+// than the item's, and which place has a job's log to open all stand in one shared reading (`#shared/item-place`),
+// asked the same way by the queue's counts, the filters, a row's acts and the console's server.
+//
+// Whether a row stands under the queue's own rest chip, which is the panel's own cut: nothing is being worked on it,
+// whether because no job has taken it, because its job is held before its first turn, or because the console read
+// nothing that decides it.
 function inQueueRest(code: ItemPlaceState): boolean {
   return code === "waiting" || code === "waiting-seat" || code === "waiting-model" || code === "unread";
 }
@@ -466,7 +453,7 @@ export function canResolve(item: TodoItem): boolean {
 // an order stopped and waiting its turn — and it is not already his stop. A plain hold whose run
 // still goes can be turned into one, since the hold alone lets that run finish.
 export function canStop(item: TodoItem): boolean {
-  return !item.done && item.heldKind !== "stop" && (item.running || item.orderActive || item.stopped !== null);
+  return !item.done && item.heldKind !== "stop" && (jobGoingOn(item.place.state) || item.orderActive || item.stopped !== null);
 }
 
 // The line a merged item carries: which item it was merged into, and since when. A finished one
@@ -932,7 +919,7 @@ export function orderText(item: TodoItem): string {
 // counted among the runs, or that no job has run at all. A place that stays blank says nothing,
 // and the reader cannot tell a record that is empty from one that failed to load.
 export function jobRecordLine(t: Translate, item: TodoItem): string | null {
-  if (item.running) {
+  if (jobGoingOn(item.place.state)) {
     return t("todo.status.running_attempt", { n: item.attempts });
   }
 
@@ -1015,7 +1002,7 @@ export function setAside(item: TodoItem): boolean {
 // Whether an item can be set aside: one past approval, in the queue and not already held in any way. bmo-job moves
 // `open` and `leased` to `held` and a `draft` nowhere but `open` (its docs/api.md, 「States and moves」).
 export function canHold(item: TodoItem): boolean {
-  return item.place.state !== "awaiting-approval" && !setAside(item) && !item.deployHeld && !item.done && item.mergedInto === null;
+  return item.place.state !== "awaiting-approval" && !setAside(item) && !heldForDeploy(item.status, item.place.state) && !item.done && item.mergedInto === null;
 }
 
 // What a row's own menu offers, in the order it stands them (docs/web.md, the TODO panel's section): the
@@ -1033,7 +1020,7 @@ export function rowVerbs(item: TodoItem, queue: TodoItem[]): RowVerb[] {
   const aside = setAside(item);
   // Its job's log stands while one runs, and once the job ended with its commit still on its way live; a line no
   // job ever ran for has none to open.
-  const verbs: RowVerb[] = item.running || item.closing !== null ? ["log"] : [];
+  const verbs: RowVerb[] = jobLogStands(item.place) ? ["log"] : [];
 
   if (code === "awaiting-approval") verbs.push("approve");
   if (aside) verbs.push("release");
@@ -1212,24 +1199,13 @@ export function sameItemsKept(before: TodoBoard, answer: TodoBoard): TodoBoard {
   };
 }
 
-// Whether a queue line waits for its commit's deployment, and whether it counts as running, which one whose close
-// merged no longer does, as the board's standing counts them. The same two readings the console's server makes of
-// the place it handed the row (server/utils/todos.ts), kept here so a re-read counts the lines as they stand.
-function waitsForDeploy(item: TodoItem): boolean {
-  return item.place.state === "awaiting-deploy" || item.place.state === "deploying";
-}
-
-function runsNow(item: TodoItem): boolean {
-  return !waitsForDeploy(item) && jobGoingOn(item.place.state);
-}
-
 // The board with the lines a word named read again put in where they stand, each that came back as it was kept as the
 // very item in hand, and the queue's counts moved by what the lines now say (docs/web.md, the TODO panel's section).
 // Null where a line is not on the board in hand or now stands in another list: the lines the board holds changed, and
 // only the whole board says how.
 export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): TodoBoard | null {
   const lists = { queue: board.queue, pending: board.pending, held: board.held, merged: board.merged, dropped: board.dropped, done: board.done };
-  let { running, deploy } = board.standing;
+  let { running, deploy, deploying } = board.standing;
 
   for (const row of rows) {
     const list = lists[row.list];
@@ -1246,8 +1222,12 @@ export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): T
     if (after.priority !== before.priority) return null;
 
     if (row.list === "queue") {
-      running += Number(runsNow(after)) - Number(runsNow(before));
-      deploy += Number(waitsForDeploy(after)) - Number(waitsForDeploy(before));
+      const was = before.place.state;
+      const now = after.place.state;
+
+      running += Number(jobRunsNow(now)) - Number(jobRunsNow(was));
+      deploy += Number(waitsForDeploy(now)) - Number(waitsForDeploy(was));
+      deploying += Number(now === "deploying") - Number(was === "deploying");
     }
 
     lists[row.list] = list.map((item, index) => (index === at ? after : item));
@@ -1255,7 +1235,7 @@ export function patchedBoard(board: TodoBoard, rows: readonly TodoBoardRow[]): T
 
   const moved = (Object.keys(lists) as (keyof typeof lists)[]).some((name) => lists[name] !== board[name]);
 
-  return moved ? { ...board, ...lists, standing: { ...board.standing, running, deploy } } : board;
+  return moved ? { ...board, ...lists, standing: { ...board.standing, running, deploy, deploying } } : board;
 }
 
 // What the folded panel's strip says at a glance. It counts what the queue section is showing, so

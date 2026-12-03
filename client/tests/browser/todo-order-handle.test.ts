@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -38,7 +38,6 @@ function line(id: number, over: Partial<TodoItem> = {}): TodoItem {
     awaitingApproval: false,
     recommended: false,
     done: false,
-    running: false,
     worker: null,
     priority: id - FIRST + 1,
     position: 0,
@@ -67,9 +66,6 @@ function line(id: number, over: Partial<TodoItem> = {}): TodoItem {
     holding: null,
     waiting: null,
     deployWaits: false,
-    closing: null,
-    deployHeld: false,
-    holdPending: false,
     orderActive: false,
     seconds: null,
     spans: [],
@@ -79,7 +75,7 @@ function line(id: number, over: Partial<TodoItem> = {}): TodoItem {
   });
 }
 
-const LINES = [line(FIRST), line(SECOND), line(RUNNING, { liveState: "running", running: true, worker: "worker-a" })];
+const LINES = [line(FIRST), line(SECOND), line(RUNNING, { place: placeOf(RUNNING, "working", { job: 91 }), worker: "worker-a" })];
 
 let browser: Browser | null = null;
 let cookie = "";

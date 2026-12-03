@@ -25,11 +25,11 @@ const BRIEF = ["Lay the sheet out as one scroll.", "", ...Array.from({ length: 8
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [],
     id: ITEM, title: "sticky-tabs item", instruction: BRIEF, requester: "requester-a", requesterId: null, chatId: null, approved: true,
-    awaitingApproval: false, recommended: false, done: false, running: false, liveState: null, worker: "worker-a", priority: 1, position: 0, status: "open",
+    awaitingApproval: false, recommended: false, done: false, worker: "worker-a", priority: 1, position: 0, status: "open",
     model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0, dropReason: null, unfinishedResolvedAt: null,
     unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null, mergedInto: null, mergedAt: null,
     mergedIntoTitle: null, mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null, deployWaits: false,
-    closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 600, doneAt: null
+    orderActive: false, seconds: null, spans: [], createdAt: NOW - 600, doneAt: null
   });
 }
 

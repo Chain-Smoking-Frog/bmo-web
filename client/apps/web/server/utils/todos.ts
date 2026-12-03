@@ -1,4 +1,5 @@
 import { DONE_MAX, DONE_PAGE_SIZE, TODO_REPORTS_FRESH_MS, TODO_SEARCH_LIMIT, UNFINISHED_PAIR_MS, WORKER_AGENT } from "#shared/config";
+import { heldForDeploy, jobRunsNow, waitsForDeploy } from "#shared/item-place";
 import { waitedItems } from "#shared/queue-standing";
 import { filterRecords } from "bmo-ui/shared/search";
 import { FROM_TODO_LABEL, noteStrands, sourcesOf } from "#shared/raised-from";
@@ -319,29 +320,6 @@ function placeOfItem(places: Places, item: number): ItemPlace {
   };
 }
 
-// Whether the answer says the change is merged and waits to go live: every commit of it on its repository's main,
-// whether or not a run already carries one.
-function waitsForDeploy(place: ItemPlace): boolean {
-  return place.state === "awaiting-deploy" || place.state === "deploying";
-}
-
-// Where the item's close stands (docs/web.md, the TODO panel's section), worn from the agency's answer to the shape
-// this field has had: the close's own work while a repository's close is open or stands in its checks, the merged
-// commits once they wait to go live, with every commit of the change not live yet in the order the change goes live.
-// None where the answer says nothing of the change.
-function closingOf(place: ItemPlace): TodoItem["closing"] {
-  if (place.state === "closing") return { phase: "closing", waiting: place.waitingCommits };
-  if (waitsForDeploy(place)) return { phase: "waiting-batch", waiting: place.waitingCommits };
-
-  return null;
-}
-
-// Held by its job only until its close's commits go live. The agency reads that hold as saying no place of its own
-// and answers where the change stands, so a held item answered anything but a hold's place is held for its deploy.
-function heldForDeploy(item: Item, place: ItemPlace): boolean {
-  return item.state === "held" && place.state !== "unread" && place.state !== "held" && place.state !== "stopping";
-}
-
 // The items a merged one is read against, by number: the item carrying it and the ones merged into it.
 export type Items = ReadonlyMap<number, Item>;
 
@@ -402,7 +380,7 @@ function listOf(item: Item, items: Items, places: Places): List {
 
   if (settled !== null) return settled;
 
-  if (item.state === "held" && !heldForDeploy(item, placeOfItem(places, item.id))) return "held";
+  if (item.state === "held" && !heldForDeploy(item.state, placeOfItem(places, item.id).state)) return "held";
   // A draft waits on the owner wherever it was filed; every other state is past approval, an item opened by itself
   // under an unattended label among them (bmo-job's `docs/api.md`, 「Unattended labels」).
   if (item.state === "draft") return "pending";
@@ -410,20 +388,21 @@ function listOf(item: Item, items: Items, places: Places): List {
   return "queue";
 }
 
-// One item as the row the panel shows, with its reports where they were read, the last note where a screen opens
-// it, and where the agency says the item stands beside it.
+// Which places a job of the item is going on for, which wait on a deployment, and which hold is the deployment's
+// rather than the item's, are read by the one shared table of the codes (`#shared/item-place`) — the same reading the
+// queue's counts, the filters, a row's acts and every screen's word are made from, so nothing of an item's standing
+// is worked out twice in this console.
 function itemOf(
   item: Item,
   place: ItemPlace,
   reports: readonly Report[] = [],
   note: string | null = null,
-  live: LiveJobOf | null = null,
+  underWay: JobUnderWay | null = null,
   stopped = false,
   items: Items = NO_ITEMS,
   raised: RaisedLines = NO_RAISED
 ): TodoItem {
   const held = heldOf(item, reports);
-  const liveState = live?.state ?? null;
   const finished = isFinished(item, items);
 
   return {
@@ -442,11 +421,6 @@ function itemOf(
     awaitingApproval: item.state === "draft",
     recommended: item.approvals.some((approval) => approval.kind === "recommendation"),
     done: finished,
-    running: item.state === "leased",
-    liveState,
-    // Done in bmo-job while the agency's job for it still goes: its report is still going out, until the agency says
-    // the job ended (docs/web.md, the TODO panel's section).
-    reporting: item.state === "done" && liveState !== null,
     priority: item.priority,
     position: item.position,
     status: item.state,
@@ -455,7 +429,7 @@ function itemOf(
     role: namedLabel(item.labels, "role"),
     // The agent the job under way runs on, the agency's own word for it, never the item's label (docs/web.md, the TODO
     // panel's section): the label may name the next launch's agent, and the job keeps the one it was launched with.
-    jobAgent: live?.agent ?? null,
+    jobAgent: underWay?.agent ?? null,
     ranOn: null,
     worker: item.assigneeName,
     attempts: 1,
@@ -464,13 +438,10 @@ function itemOf(
     holding: null,
     waiting: null,
     deployWaits: false,
-    // Where the item stands, as the agency answered it, and the same place worn to the two fields the screens read
-    // today (docs/web.md, the TODO panel's section).
+    // Where the item stands, as the agency answered it: the one thing every screen reads a row's word, its tab and
+    // its acts off, whether the place is a job's, a close's, a hold winding down or a deployment carrying the change
+    // (docs/web.md, the TODO panel's section).
     place,
-    closing: closingOf(place),
-    deployHeld: heldForDeploy(item, place),
-    // A held item with a stop note stands in front of a job that is still winding down until that job ends.
-    holdPending: stopped && liveState !== null,
     orderActive: false,
     seconds: null,
     spans: [],
@@ -486,7 +457,7 @@ function itemOf(
     heldReason: item.state === "held" ? held.heldReason : null,
     // Held by the owner's stop, or a plain hold: bmo-job keeps no wind-down of its own, so none reads as one (docs/web.md,
     // the TODO panel's section).
-    heldKind: item.state === "held" && !heldForDeploy(item, place) && stopped ? "stop" : null,
+    heldKind: item.state === "held" && !heldForDeploy(item.state, place.state) && stopped ? "stop" : null,
     noticesOff: item.noticesOff === null ? null : { reason: item.noticesOff.reason, at: Math.floor(item.noticesOff.at / 1000) },
     mergedInto: item.mergedInto,
     // bmo-job ends an item as it merges it, so the moment it ended is the moment of its merge.
@@ -501,51 +472,47 @@ function itemOf(
   };
 }
 
-// The state every item's own job stands in while one is under way, as the agency's `running` filter lists them; a
-// job under its orderer's review still holds its agent's seat, so it stands as running. A job that names a hold,
-// `starting` or with a turn of its review to come, waits — for its agent's seat, a road or a card — and works on
-// nothing yet (agency's `docs/api.md`, 「assignments and jobs」, and `docs/job-review.md`). An item with no such job
-// has no live state, its lease notwithstanding: a launch leases the item before the agency writes its job.
-type LiveJob = { id: number; itemId: number; state: string; heldFor: string | null; agentName?: string | null };
+// One of the agency's jobs as the row's reading takes it from its `running` filter: a job under way, the item it
+// works on and the agent it runs on. Which of them the filter lists — a job under its orderer's review among them,
+// since it still holds its agent's seat (agency's `docs/api.md`, 「assignments and jobs」, and `docs/job-review.md`)
+// — is where a row has a job at all: an item with no such job has none, its lease notwithstanding, since a launch
+// leases the item before the agency writes its job. Where a job of the item stands is the item's place, which the
+// agency answers beside the row and nothing here works out again.
+type UnderWayJob = { id: number; itemId: number; state: string; agentName?: string | null };
 
-// What a row reads of the job under way for its item: the job, the state it stands in and the agent it runs on.
-type LiveJobOf = { job: number; state: NonNullable<TodoItem["liveState"]>; agent: string | null };
+// What a row reads of the job under way for its item: the job, and the agent it runs on. Where that job stands is
+// never worked out here — the agency answers it as the item's place, beside the row.
+type JobUnderWay = { job: number; agent: string | null };
 
-function liveStateOfJob(job: LiveJob): NonNullable<TodoItem["liveState"]> {
-  if (job.heldFor !== null) return "waiting";
-
-  return job.state === "starting" ? "starting" : "running";
-}
-
-function liveJobOf(job: LiveJob): LiveJobOf {
+function underWayOf(job: UnderWayJob): JobUnderWay {
   const agent = (job.agentName ?? "").trim();
 
-  return { job: job.id, state: liveStateOfJob(job), agent: agent === "" ? null : agent };
+  return { job: job.id, agent: agent === "" ? null : agent };
 }
 
-function isLive(job: LiveJob): boolean {
+function standsUnderWay(job: UnderWayJob): boolean {
   return job.itemId > 0 && isJobUnderWay(job.state);
 }
 
 /** The job under way of every item one runs for, by its item; empty where the agency does not answer. */
-export async function liveStates(): Promise<Map<number, LiveJobOf>> {
+export async function jobsUnderWay(): Promise<Map<number, JobUnderWay>> {
   try {
     const jobs = await agencyCall(agency().GET("/jobs", { params: { query: { running: true, limit: 500 } } }));
 
-    return new Map(jobs.items.filter(isLive).map((job) => [job.itemId, liveJobOf(job)]));
+    return new Map(jobs.items.filter(standsUnderWay).map((job) => [job.itemId, underWayOf(job)]));
   } catch {
-    // The item list reads either way; a job nothing says of stands no state of its own.
+    // The item list reads either way; a job nothing answered for names no agent to the row.
     return new Map();
   }
 }
 
-/** The job under way for one item, its state and its agent, or null where none is. */
-export async function liveJobOfItem(id: number): Promise<LiveJobOf | null> {
+/** The job under way for one item, with the agent it runs on, or null where none is. */
+export async function jobUnderWayFor(id: number): Promise<JobUnderWay | null> {
   try {
     const jobs = await agencyCall(agency().GET("/jobs", { params: { query: { itemId: id, running: true, limit: 5 } } }));
-    const job = jobs.items.find((one) => one.itemId === id && isLive(one));
+    const job = jobs.items.find((one) => one.itemId === id && standsUnderWay(one));
 
-    return job === undefined ? null : liveJobOf(job);
+    return job === undefined ? null : underWayOf(job);
   } catch {
     return null;
   }
@@ -555,11 +522,11 @@ export async function liveJobOfItem(id: number): Promise<LiveJobOf | null> {
  * window says what it waits for rather than only that it waits (docs/web.md, the TODO modal). */
 export async function readTodoItem(id: number): Promise<TodoItem | null> {
   try {
-    const [item, notes, reports, live, raised, places] = await Promise.all([
+    const [item, notes, reports, underWay, raised, places] = await Promise.all([
       jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: id } } })),
       notesOf(id),
       reportsOfItem(id),
-      liveJobOfItem(id),
+      jobUnderWayFor(id),
       readRaisedLines(),
       readPlaces([id])
     ]);
@@ -571,7 +538,7 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
       placeOfItem(places, id),
       reports,
       notes.map((note) => note.text).at(-1) ?? null,
-      live,
+      underWay,
       notes.at(-1)?.labels.kind === "stop",
       await mergesAround(item),
       raised
@@ -657,15 +624,15 @@ async function mergesAround(item: Item): Promise<Items> {
 export async function readTodoItems(ids: readonly number[]): Promise<TodoItem[]> {
   if (ids.length === 0) return [];
 
-  const [page, live, places] = await Promise.all([
+  const [page, underWay, places] = await Promise.all([
     jobCall(job().GET("/items", { params: { query: { ids: [...new Set(ids)].sort((one, other) => one - other).join(","), limit: 500 } } })),
-    liveStates(),
+    jobsUnderWay(),
     readPlaces(ids)
   ]);
 
   const all = await mergesAmong(page.items);
 
-  return withWaitingOn(page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, live.get(item.id) ?? null, false, all)));
+  return withWaitingOn(page.items.map((item) => itemOf(item, placeOfItem(places, item.id), [], null, underWay.get(item.id) ?? null, false, all)));
 }
 
 async function notesOf(todoId: number): Promise<Note[]> {
@@ -855,32 +822,29 @@ async function awaitingItems(conditions: TodoConditions): Promise<Set<number>> {
   return new Set((await ownersWaitingQuestions()).flatMap((question) => (question.itemId === null ? [] : [question.itemId])));
 }
 
-// The list a line stands in as its row reads it: an item held by a stop whose run is still ending stands in the queue
-// under its own word until the run has ended, and joins the holds after (docs/web.md, the TODO panel's section).
-function rowList(item: Item, row: TodoItem | undefined, items: Items, places: Places): List {
+// The list a line stands in as its place reads it: an item held while a run of it still goes is winding down, which
+// is what the agency answers, and it stands in the queue under that word until the run has ended and joins the holds
+// after (docs/web.md, the TODO panel's section). An item held by its own job only until its close's commits go live
+// stands in the queue too, where `listOf` already left it.
+function rowList(item: Item, items: Items, places: Places): List {
   const list = listOf(item, items, places);
 
-  return list === "held" && row?.holdPending === true ? "queue" : list;
+  return list === "held" && placeOfItem(places, item.id).state === "stopping" ? "queue" : list;
 }
 
-// A queue line counts as running where its row reads so: its job starting or working, waiting for nothing
+// The queue's counts, read off the very codes the rows wear their words, their chips and their tab off: a line counts
+// as running while a job of it works on it and its change is not on its way live, as waiting on a deployment while
+// its place is one the deployment speaks of, and as being put live while a deployment under way carries its change
 // (docs/web.md, the TODO panel's section).
-function standingOf(
-  items: readonly Item[],
-  live: ReadonlyMap<number, LiveJobOf>,
-  rows: ReadonlyMap<number, TodoItem>,
-  all: Items,
-  places: Places
-): TodoStanding {
-  const going = (item: Item) => live.get(item.id)?.state === "starting" || live.get(item.id)?.state === "running";
-  const inList = (item: Item, list: List) => rowList(item, rows.get(item.id), all, places) === list;
-  const waits = (item: Item) => waitsForDeploy(placeOfItem(places, item.id));
+function standingOf(items: readonly Item[], all: Items, places: Places): TodoStanding {
+  const inList = (item: Item, list: List) => rowList(item, all, places) === list;
+  const code = (item: Item) => placeOfItem(places, item.id).state;
 
   return {
     queue: items.filter((item) => inList(item, "queue")).length,
-    running: items.filter((item) => inList(item, "queue") && going(item) && !waits(item)).length,
-    deploy: items.filter((item) => inList(item, "queue") && waits(item)).length,
-    deploying: 0,
+    running: items.filter((item) => inList(item, "queue") && jobRunsNow(code(item))).length,
+    deploy: items.filter((item) => inList(item, "queue") && waitsForDeploy(code(item))).length,
+    deploying: items.filter((item) => inList(item, "queue") && code(item) === "deploying").length,
     pending: items.filter((item) => inList(item, "pending")).length,
     held: items.filter((item) => inList(item, "held")).length,
     merged: items.filter((item) => inList(item, "merged")).length
@@ -892,7 +856,7 @@ function standingOf(
 async function boardRows(
   items: readonly Item[],
   reported: readonly Item[],
-  live: ReadonlyMap<number, LiveJobOf>,
+  underWay: ReadonlyMap<number, JobUnderWay>,
   all: Items,
   raised: RaisedLines,
   places: Places
@@ -905,7 +869,7 @@ async function boardRows(
   );
 
   return new Map(
-    (await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, live.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised)))).map((row) => [row.id, row])
+    (await withWaitingOn(items.map((item) => itemOf(item, placeOfItem(places, item.id), reports.get(item.id) ?? [], null, underWay.get(item.id) ?? null, stopped.get(item.id) ?? false, all, raised)))).map((row) => [row.id, row])
   );
 }
 
@@ -916,20 +880,20 @@ async function boardRows(
 export async function readBoardRows(ids: readonly number[], account: number | null = null): Promise<TodoBoardRow[]> {
   if (ids.length === 0) return [];
 
-  const [read, live, places] = await Promise.all([
+  const [read, underWay, places] = await Promise.all([
     jobCall(job().GET("/items", { params: { query: { ids: [...new Set(ids)].sort((one, other) => one - other).join(","), limit: 500 } } })),
-    liveStates(),
+    jobsUnderWay(),
     readPlaces(ids)
   ]);
   const page = account === null ? read : { ...read, items: read.items.filter((item) => itemOfAccount(item.labels, account)) };
   const [all, raised] = await Promise.all([mergesAmong(page.items), readRaisedLines()]);
   const reported = page.items.filter((item) => listOf(item, all, places) === "done" || listOf(item, all, places) === "held");
-  const rows = await boardRows(page.items, reported, live, all, raised, places);
+  const rows = await boardRows(page.items, reported, underWay, all, raised, places);
 
   return page.items.flatMap((item) => {
     const row = rows.get(item.id);
 
-    return row === undefined ? [] : [{ list: rowList(item, row, all, places), item: row }];
+    return row === undefined ? [] : [{ list: rowList(item, all, places), item: row }];
   });
 }
 
@@ -946,10 +910,10 @@ export async function readTodoBoard(
   const conditions = input.conditions ?? NO_CONDITIONS;
   const account = input.account ?? null;
   // A member's board holds the items their own supervisors filed alone (docs/web.md, the TODO panel's section).
-  const [read, queues, live, awaiting, queueStanding] = await Promise.all([
+  const [read, queues, underWay, awaiting, queueStanding] = await Promise.all([
     account === null ? allItems() : allItems({ label: `${ACCOUNT_LABEL}=${account}` }),
     readQueues(),
-    liveStates(),
+    jobsUnderWay(),
     awaitingItems(conditions),
     // A word read on a row is searchable, so the search reads why each row is not starting as the row says it.
     query === null ? Promise.resolve(null) : readQueueStanding()
@@ -980,7 +944,7 @@ export async function readTodoBoard(
   // stands (docs/web.md, the TODO panel's section; docs/boundary.md, 「Gaps the console meets」).
   const places = await readPlaces([...matching.filter((item) => !isFinished(item, all)), ...page, ...droppedPage].map((item) => item.id));
   const held = matching.filter((item) => listOf(item, all, places) === "held");
-  const [rows, reasons] = await Promise.all([boardRows(matching, [...page, ...droppedPage, ...held], live, all, raised, places), dropReasons(droppedPage)]);
+  const [rows, reasons] = await Promise.all([boardRows(matching, [...page, ...droppedPage, ...held], underWay, all, raised, places), dropReasons(droppedPage)]);
   for (const [id, reason] of reasons) {
     const row = rows.get(id);
 
@@ -988,7 +952,7 @@ export async function readTodoBoard(
   }
   const found = (row: TodoItem) => query === null || filterRecords([row], (one) => todoSearchFields(wording, one, [], undefined, queueStanding?.items[one.id] ?? null), query).length > 0;
   const listed = (name: List, from: readonly Item[]) =>
-    from.filter((item) => rowList(item, rows.get(item.id), all, places) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
+    from.filter((item) => rowList(item, all, places) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
   const choices: TodoChoices = {
     workers: [...new Set(items.map((item) => item.assigneeName ?? WORKER_AGENT))],
     chats: [],
@@ -1006,7 +970,7 @@ export async function readTodoBoard(
     dropped: droppedPage.flatMap((item) => rows.get(item.id) ?? []),
     droppedTotal: droppedFound.length,
     choices,
-    standing: standingOf(matching, live, rows, all, places),
+    standing: standingOf(matching, all, places),
     paused: queues.length > 0 && queues.every((queue) => queue.state === "paused"),
     deployHold: deployHeld === null ? null : holdOf(deployHeld.hold)
   };

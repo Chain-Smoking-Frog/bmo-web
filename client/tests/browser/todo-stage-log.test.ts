@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import { AGENT_LOG_OPENING_SIZE, AGENT_LOG_PAGE_SIZE } from "../../apps/web/shared/config";
 import { wording } from "../../apps/web/shared/wording";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TouchPoint } from "./touch";
@@ -135,10 +135,10 @@ const JOB_ROW: JobLine = {
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 1, chatId: null, approved: true, awaitingApproval: false,
-    recommended: false, done: false, running: true, liveState: "running", worker: null, priority: 1, position: 0, status: "running", model: null, agent: null, ranOn: null,
+    recommended: false, done: false, place: placeOf(ITEM, "working", { job: JOB, stage: 2, stages: 4 }), worker: null, priority: 1, position: 0, status: "running", model: null, agent: null, ranOn: null,
     note: null, reports: [], unfinished: null, rejections: 0, unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null,
     heldKind: null, noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null,
-    waiting: null, deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: true, seconds: null, spans: [], createdAt: NOW - 9_000,
+    waiting: null, deployWaits: false, orderActive: true, seconds: null, spans: [], createdAt: NOW - 9_000,
     doneAt: null
   });
 }

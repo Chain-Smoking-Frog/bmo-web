@@ -7343,8 +7343,9 @@ Four bounds keep it from growing forever.
 - **A right press, or a held finger, on a line stands that item's menu.** It carries the line's quick acts, so they
   are done without opening it:
   1. **Job 로그** on a line a job is running for, or one whose job has ended and whose commit is still on its way
-     live — that job's log and nothing else: the lines that job left, all of its turns, opened at once over the
-     panel and followed where the job still goes, in the same log dialog a room's run line opens. It is opened
+     live — both read off the row's place, which names the job under way where a job's place is what was answered,
+     and is the close's own place while its commits wait to go live — that job's log and nothing else: the lines that
+     job left, all of its turns, opened at once over the panel and followed where the job still goes, in the same log dialog a room's run line opens. It is opened
      **at the job, by its number** — not at a run name, a checkout or an agent the screen happens to stand under —
      so a job whose turn has published no run row, and a job whose turns were worked at by more than one seat, open
      as whole as any other (「Where the log comes from」). It opens on the job's newest lines alone, as many as fill a
@@ -7730,8 +7731,10 @@ Four bounds keep it from growing forever.
     ended (its work, the examination of its report, its close, its work read off the running system, its report going
     out, its way into a hold) stands under 진행 중, and every place that waits stands under 대기, whatever word its row
     wears. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
-    대기 tab's badge the rest of the queue. The number a person sees is the item number alone, so no job number
-    stands anywhere. **A line whose job works a plan says which step of it is under way, by the step's name**, beside
+    대기 tab's badge the rest of the queue. The queue's own figures — how many lines a job works on, how many wait on
+    a deployment, how many are being put live — are read off the same codes the rows wear their words and their tabs
+    off, at the console's server as on the screen, so a badge, the strip and a row can never say three things of one
+    item. The number a person sees is the item number alone, so no job number stands anywhere. **A line whose job works a plan says which step of it is under way, by the step's name**, beside
     whatever word its place wears: 진행 중 · 조사, 배포 확인 중 · 검증 1/4 (bmo-job's `docs/work-orders.md`, 「What a step is
     called」). A report standing under examination and a close taking its commit in stand no step beside their word. Only a build step is counted, among the build
     steps alone: the to-dos synthesis set each run in turn, so which of them is under way is how far the work has come.
@@ -7752,10 +7755,13 @@ Four bounds keep it from growing forever.
     queue would take it again. 배포 대기 (the console's info colour) stands for such an item, whether or not its job still goes on past
     its close: a row says one state, so one whose close merged is never 진행 중, and neither the 진행 중 chip nor its
     count takes it; and
-    배포 중 (its secondary colour) for one a deployment under way carries, which the panel reads from the deploy view
-    the title bar reads (「Deployment in the title bar」), since the board carries no deployment. The strip counts
-    them apart from the queue's own, and the 대기 chip counts neither. **배포 실패** is the chip's word, in the
-    error colour, on a row still waiting on its commit whose deployment failed. The chip says each with the rocket
+    배포 중 (its secondary colour) for one a deployment run under way carries, which the very same answer of the
+    item's place says, as its own code: the agency looks at every commit the change left waiting and answers the place
+    being put live while a run of the repository taking one of them stands under way. What one code cannot say — whose
+    run carries which commit, and which place in the line a deployment waiting for its turn stands at — the panel reads
+    from the deploy view the title bar stands on (「Deployment in the title bar」), and says on the chip of each
+    commit. The strip counts them apart from the queue's own, and the 대기 chip counts neither. **배포 실패** is the chip's
+    word, in the error colour, on a row still waiting on its commit whose deployment failed. The chip says each with the rocket
     mark. Where an item stands, its close among the rest of it, is read from the one answer the agency gives for an
     item's place (its `docs/api.md`, 「item states」, reached as `GET /item-states`), which the agency reads from the
     record of closes bmo-job keeps on the item (bmo-job's `docs/api.md`, 「Where its closes stand」): one entry per

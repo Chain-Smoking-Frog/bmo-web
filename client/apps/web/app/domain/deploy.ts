@@ -1,7 +1,8 @@
 import { countText } from "./numbers";
+import { waitsForDeploy } from "#shared/item-place";
 import { formatClock, spanClock } from "bmo-ui/app/domain/time";
 
-import type { DeployCommit, DeployHold, DeployRunView, DeployView, DeployWaiting, TodoBoard, TodoItem, WaitingCommit } from "#shared/types";
+import type { DeployCommit, DeployHold, DeployRunView, DeployView, DeployWaiting, ItemPlace, TodoItem, WaitingCommit } from "#shared/types";
 import type { Translate } from "#shared/wording";
 import type { DeployPart, DeployStage, DeployStep, DeployStepAhead } from "#shared/deploy-progress";
 
@@ -320,8 +321,21 @@ export interface ItemWayLive {
   place: number | null;
 }
 
-/** What of an item its way live is read from. */
-export type ItemOnItsWayLive = Pick<TodoItem, "id" | "done" | "liveState" | "closing">;
+/** What of an item its way live is read from: its number, whether its work is finished, and the place the agency
+ * answered for it, which is where the close's waiting commits are named. */
+export type ItemOnItsWayLive = Pick<TodoItem, "id" | "done" | "place">;
+
+// What the item's place says of its close: the commits it left not live yet, in the order the change goes live, and
+// whether they stand merged on each repository's main. A place the close says nothing of — its checks still running
+// before the merge, or no close at all — names no commit waiting for a batch deployment.
+function closeSaying(place: ItemPlace): { merged: boolean; waiting: readonly WaitingCommit[] } {
+  const code = place.state;
+
+  if (code === "closing") return { merged: false, waiting: place.waitingCommits };
+  if (waitsForDeploy(code)) return { merged: true, waiting: place.waitingCommits };
+
+  return { merged: false, waiting: NO_COMMITS };
+}
 
 const ITEM_MENTION = /#(\d+)/g;
 
@@ -352,6 +366,9 @@ function carries(commits: readonly DeployCommit[], item: ItemOnItsWayLive, waiti
 // No way live, one list for every item that has none, so a row handed it again is handed nothing new.
 const NO_WAYS: readonly ItemWayLive[] = Object.freeze([]);
 
+// No commit of a change left waiting, one list for every item whose place says nothing of its close.
+const NO_COMMITS: readonly WaitingCommit[] = Object.freeze([]);
+
 /**
  * Where an item's work stands on its way live (docs/web.md, the TODO panel's section): one way for each commit its
  * close left waiting, in name order of the repository, its work live only once each of them is. A commit a run under
@@ -370,10 +387,11 @@ export function itemWaysLive(view: DeployView | null | undefined, item: ItemOnIt
   // Several units deploy at once: any run under way says so, not only the one the bar stands.
   const under = [...(view?.runs ?? []), ...(run !== null ? [run] : [])].filter((one) => one.phase === "running");
   const line = view?.line ?? [];
-  const waiting = item.closing?.waiting ?? [];
+  const close = closeSaying(item.place);
+  const waiting = close.waiting;
   // A close checking a change before the merge has no chip of a commit only waiting: the row's testbed line says what
   // it runs.
-  const merged = item.closing?.phase === "waiting-batch";
+  const merged = close.merged;
   const failed = run !== null && (run.end === "failed" || run.end === "rolled-back") ? run : null;
 
   const ways = waiting.flatMap((one): ItemWayLive[] => {
@@ -405,17 +423,6 @@ export function itemWaysLive(view: DeployView | null | undefined, item: ItemOnIt
   return ways.length === 0 ? NO_WAYS : ways;
 }
 
-// The phases of an item's ways, the furthest on first: what the item as a whole is said to stand in.
-const ITEM_DEPLOY_ORDER: readonly ItemDeployPhase[] = ["deploying", "deploy-failed", "in-line", "waiting-live"];
-
-/** Where an item's work as a whole stands on its way live: being put live while any of its commits is, without the
- * unit. */
-export function itemDeployPhase(view: DeployView | null | undefined, item: ItemOnItsWayLive): ItemDeployPhase | null {
-  const ways = itemWaysLive(view, item);
-
-  return ITEM_DEPLOY_ORDER.find((phase) => ways.some((way) => way.phase === phase)) ?? null;
-}
-
 /** The words a way-live chip says: the phase, then the unit whose deployment it stands in, else the repository it
  * waits in, then its commit, each where it has one. */
 export function itemWayLiveLabel(t: Translate, way: ItemWayLive): string {
@@ -435,27 +442,3 @@ export const ITEM_DEPLOY_COLOURS: Record<ItemDeployPhase, "info" | "secondary" |
   deploying: "secondary",
   "deploy-failed": "error"
 };
-
-// Each item marked as being put live, made once for as long as the item stands, so the mark read again against a new
-// deploy view or a re-read that kept the item hands its row the same item.
-const markedDeploying = new WeakMap<TodoItem, TodoItem>();
-
-function deployingItem(item: TodoItem): TodoItem {
-  let marked = markedDeploying.get(item);
-
-  if (marked === undefined) {
-    marked = { ...item, deploying: true };
-    markedDeploying.set(item, marked);
-  }
-
-  return marked;
-}
-
-/** The board with each queue row a deployment under way carries marked so, and their count, from the deploy view the
- * board does not carry: what tells the panel's rows being put live from those waiting for a deployment. */
-export function withDeploying(board: TodoBoard, view: DeployView | null | undefined): TodoBoard {
-  const queue = board.queue.map((item) => (itemDeployPhase(view, item) === "deploying" ? deployingItem(item) : item));
-  const deploying = queue.filter((item) => item.deploying === true).length;
-
-  return { ...board, queue, standing: { ...board.standing, deploying } };
-}

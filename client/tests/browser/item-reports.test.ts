@@ -53,11 +53,11 @@ const REVIEWS: TodoReview[] = [
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: BRIEF, requester: "Owner", requesterId: null, chatId: null, approved: true, awaitingApproval: false, recommended: false, done: true,
-    running: false, worker: "worker-b", priority: 1, position: 0, status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null,
+    worker: "worker-b", priority: 1, position: 0, status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null,
     rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,
-    deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: NOW - 600
+    deployWaits: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: NOW - 600
   });
 }
 

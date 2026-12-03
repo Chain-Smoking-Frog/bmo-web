@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { contrast } from "./contrast";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
-import { withPlace } from "../support/item-place";
+import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { JobQuestion, TodoBoard, TodoBoardRow, TodoItem, TodoModelPlan } from "../../apps/web/shared/types";
@@ -53,7 +53,6 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     awaitingApproval: false,
     recommended: false,
     done: false,
-    running: false,
     worker: "bmo-a",
     priority: id,
     position: 0,
@@ -82,9 +81,6 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     holding: null,
     waiting: null,
     deployWaits: false,
-    closing: null,
-    deployHeld: false,
-    holdPending: false,
     orderActive: false,
     seconds: null,
     spans: [],
@@ -96,7 +92,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
 
 // The items whose jobs ask, the first of which runs and left a note undone so it would open on its result tab, and
 // one that asks nothing.
-const ASKING = item(1, { unfinished: "left-over", running: true, status: "running", liveState: "running" });
+const ASKING = item(1, { unfinished: "left-over", place: placeOf(1, "working", { job: 91 }), status: "running" });
 const PLAIN = item(2);
 const ASKING_TOO = item(3);
 const ITEMS = [ASKING, PLAIN, ASKING_TOO];
