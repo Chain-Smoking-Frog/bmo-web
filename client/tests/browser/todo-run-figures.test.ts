@@ -9,10 +9,12 @@ import { spanClock } from "bmo-ui/app/domain/time";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { ItemRuns, JobLine, TodoBoard, TodoItem, TodoSpan } from "../../apps/web/shared/types";
 
-// The TODO modal's state tab standing the item's last job (docs/web.md, the TODO modal's state tab): an item whose job
-// has ended still stands that job's time, tool calls and tokens with when it started and when it ended, and a running
-// item's figures move as its runs are read again, with no end yet; the run record's other parts — the line saying which
-// run is going, the time record under the figures — stand where they stood, and nothing runs past the card's edge.
+// The TODO modal's head standing the item's last job on the run record's one line (docs/web.md, the head's run
+// record): an item whose job has ended still stands that job's time, tool calls and tokens with when it started and
+// when it ended, and a running item's figures move as its runs are read again, with no end yet; the title stands
+// beside what it states, the whole record holds one line where the box holds it and falls to a further line by whole
+// groups where it does not, the time record stands under the line, and nothing runs past the box's edge or parts a dot
+// from what the dot joins.
 // It drives the console tests/support/browser-console.ts stands up, serving what the dialog reads through the page's
 // own routes; the suite stands up no console, so there it skips.
 
@@ -124,37 +126,62 @@ async function figuresOf(page: Page) {
   return figures;
 }
 
-// The run record's card the figures stand in, read as its parts in order — each part's first line, the figures named
-// as such —, whether anything in it runs past the card's own edge, and whether a dot between the figures stands at a
-// line's start or end rather than between two parts on its own line.
-async function cardOf(figures: Locator): Promise<{ parts: string[]; overflows: boolean; loneDots: number }> {
+// The run record's box, read as the line it stands on: each group of that line in the order it is drawn — its title,
+// what the title states, the last job's figures and each of its stamps — with the line of the box it was drawn on,
+// what stands under the line, whether anything in the box runs past the box's own edge, and whether a dot between the
+// figures stands apart from the parts it joins.
+async function recordOf(figures: Locator): Promise<{ groups: { text: string; row: number }[]; under: string[]; overflows: boolean; loneDots: number }> {
   return await figures.evaluate((node) => {
-    const card = node.parentElement!;
-    const edge = card.getBoundingClientRect().right;
-    const parts = [...card.children].map((part) => (part.hasAttribute("data-item-job") ? "figures" : (part as HTMLElement).innerText.split("\n")[0]!.trim()));
-    const overflows = card.scrollWidth > card.clientWidth || [...card.querySelectorAll("*")].some((one) => one.getBoundingClientRect().right > edge + 0.5);
-    const shown = (one: Element | null): DOMRect | null => {
-      const box = one?.getBoundingClientRect();
+    const box = node.closest("[data-item-run-log]") as HTMLElement;
+    const line = box.querySelector("[data-item-run-line]") as HTMLElement;
+    const joined = node.querySelector(":scope > span") as HTMLElement;
+    const parts = [line.querySelector("dt"), line.querySelector("dd"), joined, node.querySelector("[data-job-started]"), node.querySelector("[data-job-ended]")].filter(
+      (one): one is HTMLElement => one !== null
+    );
+    const middle = (one: HTMLElement): number => {
+      const place = one.getBoundingClientRect();
 
-      return box === undefined || box.width === 0 ? null : box;
+      return place.top + place.height / 2;
     };
-    const dots = [...node.querySelectorAll("[aria-hidden=true]")].filter((one) => one.textContent?.trim() === "·" && shown(one) !== null);
+    // What stands within one line's height of what stands beside it stands on the same line as it.
+    const rows: number[] = [];
+
+    for (const one of [...parts].sort((left, right) => middle(left) - middle(right))) {
+      if (!rows.some((at) => Math.abs(at - middle(one)) < 10)) rows.push(middle(one));
+    }
+
+    const groups = parts.map((one) => ({ text: one === joined ? "figures" : one.innerText.replace(/\s+/g, " ").trim(), row: rows.indexOf(middle(one)) }));
+    const edge = box.getBoundingClientRect().right;
+    const overflows = box.scrollWidth > box.clientWidth || [...box.querySelectorAll("*")].some((one) => one.getBoundingClientRect().right > edge + 0.5);
+    const shown = (one: Element | null): DOMRect | null => {
+      const place = one?.getBoundingClientRect();
+
+      return place === undefined || place.width === 0 ? null : place;
+    };
+    const beside = (one: Element | null, at: number): boolean => {
+      const place = shown(one);
+
+      return place !== null && place.top <= at && at <= place.bottom;
+    };
+    const dots = [...line.querySelectorAll("[aria-hidden=true]")].filter((one) => one.textContent?.trim() === "·" && shown(one) !== null);
     const loneDots = dots.filter((dot) => {
-      const middle = shown(dot)!.top + shown(dot)!.height / 2;
-      const beside = (one: Element | null) => {
-        const box = shown(one);
+      const at = shown(dot)!.top + shown(dot)!.height / 2;
 
-        return box !== null && box.top <= middle && middle <= box.bottom;
-      };
-
-      return !beside(dot.previousElementSibling) || !beside(dot.nextElementSibling);
+      return !beside(dot.previousElementSibling, at) || !beside(dot.nextElementSibling, at);
     }).length;
 
-    return { parts, overflows, loneDots };
+    return {
+      groups,
+      under: [...box.children]
+        .filter((one) => one !== line)
+        .map((one) => (one as HTMLElement).innerText.split("\n")[0]!.trim()),
+      overflows,
+      loneDots
+    };
   });
 }
 
-describe.skipIf(!origin || !touchReady())("the state tab's last job", () => {
+describe.skipIf(!origin || !touchReady())("the head's run record on one line", () => {
   for (const viewport of WIDTHS) {
     test(`an ended item still stands its last job's figures and both stamps, ${viewport.width}px wide`, async () => {
       let letGo = () => {};
@@ -188,12 +215,15 @@ describe.skipIf(!origin || !touchReady())("the state tab's last job", () => {
         expect(await figures.locator("[data-job-started]").innerText()).toMatch(stampOf("todo.label.job_started_at", STARTED));
         expect(await figures.locator("[data-job-ended]").innerText()).toMatch(stampOf("todo.label.job_ended_at", ENDED));
 
-        // The time record stands under the figures as it did: the total of the item's time over its phase bar.
-        const card = await cardOf(figures);
+        // The record stands as one line: its title, then the figures, then each stamp, with the time record under
+        // it — the total of the item's time over its phase bar — and nothing parted from what it joins.
+        const record = await recordOf(figures);
 
-        expect(card.parts).toEqual([wording("todo.title.run_log"), "figures", wording("todo.label.time_total", { time: spanClock(wording, 754) })]);
-        expect(await figures.locator("xpath=following-sibling::div").first().innerText()).toContain(wording("todo.title.time_phases"));
-        expect([card.overflows, card.loneDots]).toEqual([false, 0]);
+        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), "figures", await textOf(figures.locator("[data-job-started]")), await textOf(figures.locator("[data-job-ended]"))]);
+        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 1, 2, 3] : [0, 0, 0, 0]);
+        expect(record.under).toEqual([wording("todo.label.time_total", { time: spanClock(wording, 754) })]);
+        expect(await figures.locator("xpath=ancestor::div[@data-item-run-line]/following-sibling::div").first().innerText()).toContain(wording("todo.title.time_phases"));
+        expect([record.overflows, record.loneDots]).toEqual([false, 0]);
       } finally {
         await context.close();
       }
@@ -215,8 +245,14 @@ describe.skipIf(!origin || !touchReady())("the state tab's last job", () => {
         expect(await textOf(toolsText)).toBe(wording("agents.label.job_tools", { n: "3" }));
         expect(await figures.locator("[data-job-started]").innerText()).toMatch(stampOf("todo.label.job_started_at", STARTED));
         expect(await figures.locator("[data-job-ended]").count()).toBe(0);
-        // Under the line saying which run is going, as the run record says it; no time is summed until a job ends.
-        expect(await cardOf(figures)).toEqual({ parts: [wording("todo.title.run_log"), wording("todo.status.running_attempt", { n: 1 }), "figures"], overflows: false, loneDots: 0 });
+        // The line saying which run is going stands beside the title rather than under it, with the job's figures and
+        // its start following at a desk width; no time is summed until a job ends.
+        const record = await recordOf(figures);
+
+        expect(record.groups.map((one) => one.text)).toEqual([wording("todo.title.run_log"), wording("todo.status.running_attempt", { n: 1 }), "figures", await textOf(figures.locator("[data-job-started]"))]);
+        expect(record.groups.map((one) => one.row)).toEqual(viewport.phone ? [0, 0, 1, 2] : [0, 0, 0, 0]);
+        expect(record.under).toEqual([]);
+        expect([record.overflows, record.loneDots]).toEqual([false, 0]);
 
         const ticking = await textOf(figures.locator("[data-job-time]"));
 

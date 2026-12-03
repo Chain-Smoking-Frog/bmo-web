@@ -10,11 +10,12 @@ import type { AgentList, TodoApproval, TodoBoard, TodoItem } from "../../apps/we
 
 // The TODO modal as an approval document, as the browser lays it out (docs/web.md, 「The modal is built as an approval
 // document to read one item」): the close mark on a row of its own above the title, and the state on a line of its own
-// under the title, never beside it; on a wide dialog the head's last row with the run log at the left and the form
-// block beside it, the approval line's box and the assignment's; on a narrow one the run log under the state and the
-// approval box under it alone, the assignment heading the control tab; at both widths every word of the box readable
-// on its cells, and the content taking most of the dialog's height. What each approval cell says is the domain's own test; here it is only
-// seen drawn.
+// under the title, never beside it; on a wide dialog the head's last row carrying the run log at the left in a box as
+// wide as its one line, with the form block beside it where the row holds both at the widths each needs and on a row
+// under it where the row cannot, the approval line's box and the assignment's standing inside the block; on a narrow
+// one the run log under the state and the approval box under it alone, the assignment heading the control tab; at both
+// widths every word of the box readable on its cells, and the content taking most of the dialog's height.
+// What each approval cell says is the domain's own test; here it is only seen drawn.
 // It drives the console tests/support/browser-console.ts stands up, serving what each place reads through the page's
 // own routes; the suite stands up no console, so there it skips.
 
@@ -28,6 +29,11 @@ const WIDTHS = [
   { width: 1280, height: 900, phone: false, content: 0.6 },
   { width: 360, height: 780, phone: true, content: 0.4 }
 ] as const;
+// One size the console is drawn at, and the share of the dialog's height its content keeps at that size.
+type Size = (typeof WIDTHS)[number] | { width: number; height: number; phone: boolean; content: number };
+// The dialog's own width is min(96vw, 88rem), so a screen this much wider gives the dialog its full 88rem and the
+// head's row the difference beside it.
+const WIDER: Size = { width: 1600, height: 900, phone: false, content: 0.6 };
 
 const BRIEF = ["Fix the layout of the modal.", "", ...Array.from({ length: 60 }, (_, index) => `- Line ${index + 1} of the brief.`)].join("\n");
 const APPROVALS: TodoApproval[] = [
@@ -64,7 +70,7 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function open(viewport: (typeof WIDTHS)[number], over: Partial<TodoItem> = {}): Promise<BrowserContext> {
+async function open(viewport: Size, over: Partial<TodoItem> = {}): Promise<BrowserContext> {
   const context = await browser!.newContext({ viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.phone, hasTouch: viewport.phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
 
@@ -92,7 +98,8 @@ async function open(viewport: (typeof WIDTHS)[number], over: Partial<TodoItem> =
   return context;
 }
 
-// The boxes the layout is read from, each as the browser drew it.
+// The boxes the layout is read from, each as the browser drew it, with the row the log and the block stand on and the
+// line the log is made of.
 async function boxes(page: Page) {
   const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
@@ -104,22 +111,53 @@ async function boxes(page: Page) {
       const found = [...root.querySelectorAll(selector)].find((one) => (one as HTMLElement).offsetParent !== null);
       const box = found?.getBoundingClientRect();
 
-      return box === undefined ? null : { top: box.top, bottom: box.bottom, left: box.left, right: box.right, height: box.height };
+      return box === undefined ? null : { top: box.top, bottom: box.bottom, left: box.left, right: box.right, width: box.width, height: box.height };
     };
     const closeBox = rect("[data-item-close]");
+    const logBox = root.querySelector("[data-item-run-log]") as HTMLElement;
+    const log = rect("[data-item-run-log]")!;
+    // What the log's own box adds around the line it holds: its padding and its border.
+    const logStyle = getComputedStyle(logBox);
+    const logFrame =
+      parseFloat(logStyle.paddingLeft) + parseFloat(logStyle.paddingRight) + parseFloat(logStyle.borderLeftWidth) + parseFloat(logStyle.borderRightWidth);
+    // No part of the record's line stands past the box it is drawn in, however many lines the box holds it on.
+    const leaves = [...logBox.querySelectorAll("*")].filter((one) => (one as HTMLElement).getBoundingClientRect().width > 0 && (one as HTMLElement).getBoundingClientRect().right > log.right + 0.5).length;
 
     return {
       dialog: root.getBoundingClientRect().height,
+      dialogWidth: root.getBoundingClientRect().width,
+      logFrame,
+      runLogPast: leaves,
       title: rect("[data-item-title]")!,
       state: rect("[data-item-state]")!,
       form: rect("[data-item-form]")!,
       approvals: rect("[data-item-approvals]")!,
-      runLog: rect("[data-item-run-log]")!,
+      assignment: rect("[data-item-form] > div")!,
+      runLog: log,
+      // What the log's own line stands on, which is one line while the box holds the whole record there.
+      runLine: rect("[data-item-run-line]")!,
+      // The row the log and the block fill between them.
+      row: (logBox.parentElement as HTMLElement).getBoundingClientRect().width,
       close: closeBox,
       body: (root.querySelector("[data-item-body]") as HTMLElement).clientHeight,
       formFields: root.querySelectorAll("[data-item-form] [data-pair]").length
     };
   });
+}
+
+// What the row and the boxes look like on a console of the given size, as the browser drew them.
+async function drawnAt(viewport: Size) {
+  const context = await open(viewport);
+
+  try {
+    const page = await context.newPage();
+
+    await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
+
+    return await boxes(page);
+  } finally {
+    await context.close();
+  }
 }
 
 describe.skipIf(!origin || !touchReady())("the TODO modal as an approval document", () => {
@@ -149,21 +187,30 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
         expect(ratios.filter((one) => one.ratio < 4.5)).toEqual([]);
 
         if (!viewport.phone) {
-          // Under the state, the run log at the left and the form block beside it on one row, the approval line's box
-          // at the block's left, and the block carrying the assignment.
+          // Under the state, the run log at the left of the head's last row and the form block with it — beside the
+          // log where the row holds both at the widths each needs, on a row under it where the row cannot.
           expect(drawn.runLog.top).toBeGreaterThanOrEqual(drawn.state.bottom);
-          expect(Math.abs(drawn.form.top - drawn.runLog.top)).toBeLessThanOrEqual(1);
-          expect(drawn.form.left).toBeGreaterThanOrEqual(drawn.runLog.right);
+          expect(drawn.form.top).toBeGreaterThanOrEqual(drawn.runLog.top);
+          expect(drawn.form.left).toBeGreaterThanOrEqual(drawn.runLog.left);
+          // The whole record of the run stands on one line, in a box as wide as that line and no wider — the box's
+          // own padding is all it adds — and the box is not stretched to the height of the block beside it.
+          expect(drawn.runLine.height).toBeLessThanOrEqual(24);
+          expect(Math.abs(drawn.runLog.width - drawn.runLine.width - drawn.logFrame)).toBeLessThanOrEqual(1);
+          expect(drawn.runLog.height).toBeLessThanOrEqual(drawn.form.height);
+          // The approval line's box stands at the block's left, as tall as the block with its cells taking the
+          // height, and the block's own width is the assignment's cells plus the approval line's: every pixel of the
+          // block the assignment does not use belongs to the line of names and moments.
           expect(Math.abs(drawn.approvals.left - drawn.form.left)).toBeLessThanOrEqual(1);
-          // The run log and the block's boxes stand as one even row, as tall as the tallest of them.
-          expect(Math.abs(drawn.runLog.height - drawn.form.height)).toBeLessThanOrEqual(1);
           expect(Math.abs(drawn.approvals.height - drawn.form.height)).toBeLessThanOrEqual(1);
+          expect(Math.abs(drawn.form.width - (drawn.approvals.width + drawn.assignment.width + 8))).toBeLessThanOrEqual(1);
           expect(drawn.formFields).toBe(4);
         } else {
           // The run log stands under the state and the box under it with its approval line alone; the assignment heads
           // the control tab.
           expect(drawn.runLog.top).toBeGreaterThanOrEqual(drawn.state.bottom);
           expect(drawn.form.top).toBeGreaterThanOrEqual(drawn.runLog.bottom);
+          // The record's line wraps within its own box at a phone's width: nothing of it stands past the edge.
+          expect(drawn.runLogPast).toBe(0);
           expect(drawn.formFields).toBe(0);
           await dialog.getByRole("tab", { name: wording("todo.label.control"), exact: true }).click();
           await dialog.locator('[data-pair="worker"]').waitFor({ timeout: 10_000 });
@@ -177,6 +224,29 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
       }
     }, 60_000);
   }
+
+  test("the approval line takes the width the row has left, and grows with the dialog while the boxes beside it do not", async () => {
+    const at1280 = await drawnAt(WIDTHS[0]);
+    const at1600 = await drawnAt(WIDER);
+    const gained = at1600.dialogWidth - at1280.dialogWidth;
+
+    // The dialog grows with the screen toward its own ceiling, and the row with it.
+    expect(gained).toBeGreaterThanOrEqual(170);
+    // The assignment box beside the approval line stands at what its cells ask for and takes no step on the wider
+    // screen; the approval line is the box the dialog grows.
+    expect(Math.abs(at1600.assignment.width - at1280.assignment.width)).toBeLessThanOrEqual(1);
+    expect(at1600.approvals.width - at1280.approvals.width).toBeGreaterThanOrEqual(gained - 1);
+    // The log's line still stands on one line on the wider screen, and the row is filled at either width: the log's
+    // box and the block divide it between them where they stand side by side, and where they cannot the block takes a
+    // row to itself across it, so no width stands empty beside them.
+    expect(at1600.runLine.height).toBeLessThanOrEqual(24);
+    for (const drawn of [at1280, at1600]) {
+      const sideBySide = Math.abs(drawn.row - (drawn.runLog.width + drawn.form.width + 8));
+      const oneAboveTheOther = Math.abs(drawn.form.width - drawn.row);
+
+      expect(Math.min(sideBySide, oneAboveTheOther)).toBeLessThanOrEqual(1);
+    }
+  }, 60_000);
 
   test("a long agent or repository name wraps in its cell and is never cut, 1280px wide", async () => {
     const context = await open(WIDTHS[0], { agent: "agent-with-a-rather-long-registered-name-for-testing", worker: "worker-with-a-rather-long-repository-name" });

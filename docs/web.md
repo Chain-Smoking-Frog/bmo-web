@@ -7387,12 +7387,20 @@ Four bounds keep it from growing forever.
     where the item was set to wait for something, its **기다리는 조건** on a line of its own and the note left under
     **적어 둔 사정** (below, under that name); and last the row of the **실행 기록** and the form block. No chip or
     mark stands beside the title.
-  - **The 실행 기록 stands on the head's last row, at its left** (`data-item-run-log`), in a bordered box: which run
-    is going or that none has, and the item's last job and its time, as 「실행 기록」 below gives them.
+  - **The 실행 기록 stands on the head's last row, at its left** (`data-item-run-log`), in a bordered box, as one
+    line: its title and what it states stand side by side, the title as the label and the line as its value, and after
+    them the item's last job and its time, as 「실행 기록」 below gives them. That line is made of groups that are
+    never parted — the job's figures holding together with their parts joined by a middle dot, each stamp standing on
+    its own — so the line is broken, where it has to be, between whole groups and never at a dot, and the box is as
+    wide as the line and no wider. The time record (「실행 기록」 below) stands under the line, within the same box.
   - **The form block stands on that row at the right,** where an approval form puts its approval box
     (`data-item-form`): two bordered boxes side by side, the approval line's on the left (`data-item-approvals`) and
-    the assignment's on the right. The run log and the two boxes stand as tall as the tallest of them, one even row,
-    each box's cells taking the height. The approval line is three cells **요청**, **추천** and **결재**, each its
+    the assignment's on the right, each as tall as the block it stands in, its cells taking the height. Each takes the
+    width it needs and no more: the assignment the width its cells side by side ask for, at most 32rem, the approval
+    line all the rest of the block and every step the block grows by. So a wider dialog widens the line of names and
+    moments, and where the row is not wide enough to hold the log's line and the block side by side at those widths,
+    the block stands on a row under the log and the approval line takes the whole of the dialog's width there rather
+    than being squeezed beside them. The approval line is three cells **요청**, **추천** and **결재**, each its
     name over who gave it and when (month, day and clock): 요청 the person and room that asked and when the item was
     filed; 추천 the chat agent's latest recommendation, in its own colour so it is never read as an approval; 결재 the
     latest approval, or where none was given 결재 대기, the item's state in its own words, in the warning colour, or
@@ -7403,8 +7411,8 @@ Four bounds keep it from growing forever.
     agent and the worker are changed right there, the worker's repository path in the shared tooltip of its cell, a
     finger resting on the cell to read it; on a finished item they are read. A long name wraps in its cell, the
     row growing with it, and is never cut.
-  - **Where the dialog is too narrow for the last row's three boxes side by side,** the 실행 기록 stands under the
-    state and the approval box under it, alone. The assignment stands at the top of
+  - **Where the dialog is too narrow for two columns,** the 실행 기록 stands under the state and the approval box
+    under it, alone across the sheet's width. The assignment stands at the top of
     제어 as a name and value list (「Name and value lists」), the worker's repository path under its cell, so a
     phone's sheet keeps its height for the content rather than for rows of names.
   - **The body is two sets of tabs**, in one order across both: 요청 원문 first, then 결과 (only where
