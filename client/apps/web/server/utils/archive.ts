@@ -3,7 +3,7 @@ import { noticeWords } from "#shared/text-marks";
 import { readingStateOf } from "#shared/voice-briefings";
 import { spokenLanguage, wording } from "#shared/wording";
 
-import { renderedLine } from "./account-service";
+import { renderedLine, senderLinks } from "./account-service";
 import { agentLabels } from "./agent-labels";
 import { draftSummaries } from "./drafting";
 import { roomBriefings } from "./voice";
@@ -91,6 +91,14 @@ interface ReceivedMessage {
   reactions: Omit<MessageReaction, "name">[];
   // The chat services a message said on this side did not go to, each with why.
   undelivered: NotCarried[];
+}
+
+/** What one page's numbered senders are as people. */
+export interface PagePeople {
+  /** The account behind a number, as `a<account>`, and null where none stands or the row carries no number. */
+  keyOf: (senderId: number | null) => string | null;
+  /** The name the person behind a key last went by on the page, and none for a key of no account. */
+  nameOf: (key: string | null) => string | undefined;
 }
 
 // A message as the receiver's own document answers it, read into the names the room screen stands on: its
@@ -377,6 +385,35 @@ function senderKey(message: ReceivedMessage): string {
   return `${message.senderId ?? ""}:${message.senderName}`;
 }
 
+/** One page's senders as people rather than as numbers: the console account behind each numbered sender, and the name
+ * that person last went by on the page (docs/web.md, 「Profile photos」). A person whose words came in on two chat
+ * services is one person in the line, under one name, and is found by it. Where the account service cannot answer,
+ * every number keeps its own name and stands on its own, which is what it did before any account was asked. */
+export async function pagePeople(
+  messages: readonly Pick<ReceivedMessage, "senderId" | "senderName" | "sentAt" | "messageId">[]
+): Promise<PagePeople> {
+  const accounts = await senderLinks([...new Set(messages.flatMap((message) => (message.senderId === null ? [] : [message.senderId])))])
+    .then((links) => new Map(links.map((link) => [link.sender, link.user])))
+    .catch(() => new Map<number, string>());
+  const keyOf = (senderId: number | null): string | null => {
+    const account = senderId === null ? undefined : accounts.get(senderId);
+
+    return account === undefined ? null : `a${account}`;
+  };
+  const nameOf = new Map<string, string>();
+
+  for (const message of [...messages].sort((one, other) => one.sentAt - other.sentAt || String(one.messageId).localeCompare(String(other.messageId)))) {
+    const key = keyOf(message.senderId);
+
+    if (key !== null && message.senderName !== "") nameOf.set(key, message.senderName);
+  }
+
+  return {
+    keyOf,
+    nameOf: (key: string | null) => (key === null ? undefined : nameOf.get(key))
+  };
+}
+
 // The message a reply answers, as the reply shows it, its words as `wordsOf` reads them; one the receiver does not hand
 // over stands with nothing.
 async function replyQuoteOf(chatId: number, messageId: ExactMessageId, wordsOf: (message: ReceivedMessage) => Promise<string>, held?: { message: ReceivedMessage; media: ReturnType<typeof mediaOf> }): Promise<ReplyQuote> {
@@ -455,6 +492,10 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
     return held;
   };
 
+  const people = await pagePeople(received);
+  const keyed = (message: ReceivedMessage): string | null => people.keyOf(message.senderId);
+  const nameFor = (message: ReceivedMessage): string | undefined => people.nameOf(keyed(message));
+
   const built: ArchivedMessage[] = await Promise.all(
     received.map(async (message) => {
       const agent = agents.get(senderKey(message)) === true;
@@ -470,7 +511,8 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         chatId: message.chatId,
         messageId: message.messageId,
         senderId: message.senderId,
-        senderName: message.senderName,
+        senderName: nameFor(message) ?? message.senderName,
+        ...(keyed(message) === null ? {} : { personKey: keyed(message)! }),
         sentAt: message.sentAt,
         text,
         imagePath: message.imagePath,

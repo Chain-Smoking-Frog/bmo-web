@@ -123,8 +123,28 @@ export const NAME_COLOURS = [
   "text-(--chat-name-8)"
 ] as const;
 
-export function nameColour(senderId: number | null, senderName: string): string {
-  return NAME_COLOURS[hueOf(senderId, senderName)]!;
+// Who said a row, as one person: the console's account where the number that said it stands under one, that
+// number itself where it stands under none, and the name where the row stands under no number at all. A person whose
+// words came in on two chat services is one of these, so their words join one run under one name on one colour
+// (docs/web.md, 「Profile photos」).
+export function senderIdentity(message: Pick<FeedItem, "personKey" | "senderId" | "senderName">): string {
+  if (message.personKey !== undefined) return message.personKey;
+
+  return message.senderId === null ? message.senderName : String(message.senderId);
+}
+
+// The number an identity is drawn by: the account behind a person where one stands, their own number where none does,
+// and nothing where they stand under no number, which leaves the name to choose the colour as it always did. Eight
+// colours are shared by many people whatever chooses them, so an identity is told apart by its picture and its name
+// before its colour.
+export function identitySeed(identity: string): number | null {
+  const digits = identity.startsWith("a") ? identity.slice(1) : identity;
+
+  return /^\d+$/.test(digits) ? Number(digits) : null;
+}
+
+export function nameColour(identity: string): string {
+  return NAME_COLOURS[hueOf(identitySeed(identity), identity)]!;
 }
 
 // Where a row stands in its sender's run (docs/web.md, 「One sender's run is one block」).
@@ -194,7 +214,7 @@ function sameSender(before: FeedItem, next: FeedItem): boolean {
     return false;
   }
 
-  return before.senderId !== null || next.senderId !== null ? before.senderId === next.senderId : before.senderName === next.senderName;
+  return senderIdentity(before) === senderIdentity(next);
 }
 
 // One day's rows as runs. `opening` names the place the day's first run follows.
@@ -278,6 +298,9 @@ export interface FeedItem {
   messageId: ExactMessageId | null;
   senderId: number | null;
   senderName: string;
+  // The console account the row's sender stands under, as the archived message carried it; absent for a row of a
+  // person no account holds, for the owner's own row on its way, and for an agent's turn.
+  personKey?: string;
   sentAt: number;
   // The words as the archive holds them, which is what is copied.
   text: string;
@@ -1263,7 +1286,11 @@ export function messageSenderName(message: Pick<ArchivedMessage, "senderName" | 
 function faceOf(message: Pick<ArchivedMessage, "senderId" | "senderName" | "voicedBy" | "speaker" | "speakerLabel">, avatars: AvatarIndex): AvatarProps {
   const agent = message.voicedBy ?? message.speaker;
 
-  return agent === undefined ? avatarFor(avatars, "person", message.senderId, message.senderName) : agentAvatar(avatars, agent, message.speakerLabel);
+  if (agent !== undefined) return agentAvatar(avatars, agent, message.speakerLabel);
+
+  // The letter and the name at the head of the bubble are one colour, chosen by the account where the console knows
+  // one and by the number where it does not (docs/web.md, 「Profile photos」).
+  return avatarFor(avatars, "person", message.senderId, message.senderName, identitySeed(senderIdentity(message)));
 }
 
 // A chat agent's face by its registration name, where the index holds one under it, and otherwise its label's letter
@@ -1798,6 +1825,7 @@ function feedItemOf(
     messageId: message.messageId,
     senderId: message.senderId,
     senderName: messageSenderName(message),
+    ...(message.personKey === undefined ? {} : { personKey: message.personKey }),
     sentAt: message.sentAt,
     text: message.text,
     shownText: deleted ? "" : shown.text,

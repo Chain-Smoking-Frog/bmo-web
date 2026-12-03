@@ -130,12 +130,16 @@ export function avatarFor(
   index: AvatarIndex,
   kind: AvatarKind,
   id: number | null,
-  name: string
+  name: string,
+  // The number the letter's colour is drawn by, where it is not the one the picture is kept under: a person the
+  // console knows by one account is drawn by that account, whichever of its numbers this row stands under
+  // (docs/web.md, 「Profile photos」).
+  colourBy: number | null = id
 ): AvatarProps {
   const key = avatarKey(kind, id ?? name);
   const picture = id === null ? undefined : index.get(key);
 
-  return identityMark(key, name, { picture, icon: kind === "room" ? ROOM_ICON : PERSON_ICON, tone: FACE_TONES[hueOf(id, name)] });
+  return identityMark(key, name, { picture, icon: kind === "room" ? ROOM_ICON : PERSON_ICON, tone: FACE_TONES[hueOf(colourBy, name)] });
 }
 
 // The whole list, asked for once a screen. It is a row per room and per person, so every name

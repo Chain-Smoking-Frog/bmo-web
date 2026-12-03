@@ -18,6 +18,7 @@ import {
   mergedMessages,
   NAME_COLOURS,
   reactionViews,
+  identitySeed,
   nameColour,
   needsPage,
   pendingItems,
@@ -28,6 +29,7 @@ import {
   runItem,
   runPlace,
   sendMark,
+  senderIdentity,
   senderRuns,
   settledAnswers,
   standingRuns,
@@ -1280,9 +1282,10 @@ describe("a sender's run", () => {
 
   test("names each sender in one colour of the palette, the same one wherever they speak", () => {
     expect(NAME_COLOURS).toHaveLength(8);
-    expect(nameColour(30_000_003, "Carol")).toBe(nameColour(30_000_003, KO.line_896));
-    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((id) => nameColour(id, "")))).toHaveProperty("size", 8);
-    expect(nameColour(null, KO.line_898)).toBe(nameColour(null, KO.line_898));
+    expect(nameColour("30000003")).toBe(nameColour("30000003"));
+    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((id) => nameColour(String(id))))).toHaveProperty("size", 8);
+    // A row standing under no number at all is drawn by its name, as it has always been.
+    expect(nameColour(KO.line_898)).toBe(nameColour(KO.line_898));
     expect(NAME_COLOURS.every((colour) => /^text-\(--chat-name-\d\)$/.test(colour))).toBe(true);
   });
 
@@ -1295,7 +1298,7 @@ describe("a sender's run", () => {
 
     for (const id of [30_000_003, 7, 8_709_910_429]) {
       expect(String(avatarFor(new Map(), "person", id, "Carol").class)).toStartWith(FACE_TONES[hueOf(id, "Carol")]!);
-      expect(nameColour(id, "Carol")).toBe(String(NAME_COLOURS[hueOf(id, "Carol")]));
+      expect(nameColour(String(id))).toBe(String(NAME_COLOURS[hueOf(id, String(id))]));
     }
   });
 });
@@ -1475,5 +1478,29 @@ describe("what was done to a message", () => {
 
     expect(views[0]?.who).toEqual(["person-c", "person-b"]);
     expect(views[0]?.faces[0]?.alt).toBe("person-c");
+  });
+});
+
+// A person the console knows by one account stands as one sender, whichever chat service their words came in on
+// (docs/web.md, 「Profile photos」).
+describe("one account's person in the room's line", () => {
+  const rows = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+
+  test("joins one run and wears one name and one colour though their numbers are two", () => {
+    const here = { ...bySomeoneElse(1, KO.line_836), personKey: "a7" };
+    const elsewhere = { ...bySomeoneElse(2, KO.line_836_2), senderId: 4_218_992, senderName: "Carol elsewhere", personKey: "a7" };
+    const said = rows([here, elsewhere]);
+
+    expect(senderRuns(said, "day:1").map((run) => run.rows.map((row) => row.messageId))).toEqual([["1", "2"]]);
+    expect(nameColour(senderIdentity(said[0]!))).toBe(nameColour(senderIdentity(said[1]!)));
+
+    // With no picture to wear, the letter each row stands as is drawn in that same colour, of either number.
+    expect(String(said[0]!.look.avatar.class)).toBe(String(said[1]!.look.avatar.class));
+    expect(String(said[0]!.look.avatar.class)).toStartWith(FACE_TONES[hueOf(identitySeed(senderIdentity(said[0]!)), "Carol")]!);
+
+    // Two numbers no account holds are still two people: the account's key is what joins them, not the name.
+    const apart = rows([bySomeoneElse(3, KO.line_836_3), { ...bySomeoneElse(4, KO.line_836_4), senderId: 4_218_993 }]);
+
+    expect(senderRuns(apart, "day:1").map((run) => run.rows.length)).toEqual([1, 1]);
   });
 });

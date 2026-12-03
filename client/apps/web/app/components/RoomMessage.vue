@@ -172,7 +172,7 @@
                       </NuxtLink>
                       <!-- A message stands under the name of whoever said it, and nothing beside it (docs/web.md, the
                            naming rule). -->
-                      <span data-words v-if="named" data-name class="truncate text-sm leading-(--chat-meta-line) font-medium" :class="nameColour(props.item.senderId, props.item.senderName)">{{ props.item.senderName }}</span>
+                      <span data-words v-if="named" data-name class="truncate text-sm leading-(--chat-meta-line) font-medium" :class="nameColour(senderIdentity(props.item))">{{ props.item.senderName }}</span>
                       <RoomQuote
                         v-if="props.item.run === null && props.item.quote !== null"
                         :quote="props.item.quote"
@@ -505,6 +505,7 @@ import { secretRequestOfLink } from "#shared/secret-kinds";
 import { fileSizeText } from "#shared/file-sizes";
 import { carryFiles, carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
+import { senderIdentity } from "~/domain/room";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
 import { mineReaction } from "~/domain/message-acts";
 import { mediaUrl } from "~/domain/player";

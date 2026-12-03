@@ -350,6 +350,10 @@ export interface ArchivedMessage {
   messageId: ExactMessageId;
   senderId: number | null;
   senderName: string;
+  // The console account the number that said this stands under, as `a<account>`, absent where the account service
+  // links the number to none. A person who speaks from several chat services is one of these, and the room's line
+  // groups, names and colours by it rather than by the number (docs/web.md, 「Profile photos」).
+  personKey?: string;
   sentAt: number;
   text: string;
   imagePath: string | null;
