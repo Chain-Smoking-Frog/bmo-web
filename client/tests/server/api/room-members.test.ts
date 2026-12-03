@@ -17,9 +17,12 @@ const ROOM = -7;
 const KNOWN = 9_000_000_000_101;
 const UNKNOWN = 9_000_000_000_102;
 const GRANTED = 9_000_000_000_103;
+// A second number the same chat service gives one person.
+const SECOND = 9_000_000_000_111;
 
 const receiver = standIn("RECEIVER", (one) => {
   if (one.path === `/rooms/${ROOM}/accounts`) return answer({ accounts: [{ account: "7", addedBy: null, addedAt: 1 }, { account: "12", addedBy: "7", addedAt: 2 }] });
+  if (one.path === "/rooms/-16/accounts") return answer({ accounts: [{ account: "7", addedBy: null, addedAt: 1 }] });
   if (one.path === "/rooms/-12/accounts") return answer({ accounts: [{ account: "12", addedBy: null, addedAt: 1 }, { account: "13", addedBy: "12", addedAt: 2 }] });
   if (one.path.endsWith("/accounts")) return answer({ accounts: [] });
   // The chat services each room stands on: -12, -14 and -15 the record alone, as rooms the console made; every other
@@ -46,6 +49,19 @@ const receiver = standIn("RECEIVER", (one) => {
   if (one.path === "/rooms/-8/members") return answer({ code: "members-unheld", error: "Chat A gave no members of the room." }, 409);
   if (one.path === "/rooms/-9/members") return answer({ code: "members-unlisted", error: "Chat A does not list the members of a room." }, 409);
   if (one.path === "/rooms/-10/members") return answer({ members: [{ person: KNOWN, name: "member-a", statusMessage: null }] });
+  // The same person, listed by the chat service under two numbers: the first stands free, the second is held back.
+  if (one.path === "/rooms/-16/members") {
+    return answer({
+      members: [
+        { person: KNOWN, name: "member-a", statusMessage: "status-a" },
+        { person: SECOND, name: "member-a-elsewhere", statusMessage: null }
+      ]
+    });
+  }
+  // The mute of each number the row holds, asked under the reader: the first stands free, the second is held back.
+  if (one.path.startsWith("/rooms/-16/members/") && one.path.includes("/mutes")) {
+    return answer({ muted: one.path.includes(String(SECOND)), mayWrite: true });
+  }
 
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
@@ -67,6 +83,7 @@ const server = standIn("WEB_SERVER", (one) => {
   return answer({
     links: [
       { sender: KNOWN, user: "7", signsIn: true },
+      { sender: SECOND, user: "7", signsIn: true },
       { sender: GRANTED, user: "8", signsIn: false }
     ].filter((link) => ((one.body?.senders ?? []) as number[]).includes(link.sender))
   });
@@ -79,7 +96,7 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => ({ user: { name: "account-1", id: 1 }, sid: "bmo.sid=1", administrator: true });
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const read = readingIn([ROOM, -8, -9, -10, -11, -12, -14, -15], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
+const read = readingIn([ROOM, -8, -9, -10, -11, -12, -14, -15, -16], await routeOf<RoomMembersView>("../../apps/web/server/api/rooms/[chatId]/members.get"));
 
 describe("a room's members", () => {
   test("stand in the receiver's order with their status lines, a known account marked and everyone else not", async () => {
@@ -147,5 +164,21 @@ describe("a room's members", () => {
       accountsAnswer = true;
     }
     expect(receiver.asked.some((one) => one.path === "/rooms/-10/members")).toBe(true);
+  });
+});
+
+describe("one account in a room's member list", () => {
+  test("stands once, under the first number its chat service listed, with both numbers read for the mute", async () => {
+    receiver.asked.length = 0;
+
+    const { answer } = await asked(read, { params: { chatId: "-16" } });
+
+    expect(answer.members).toEqual([{ person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: true }]);
+    expect(answer.mayMute).toBe(true);
+
+    // The person is asked under each number the row holds: one of them held back is enough to stand muted.
+    const reads = receiver.asked.filter((one) => one.path.includes("/mutes")).map((one) => new URL(`http://x${one.path}`).pathname);
+
+    expect(reads).toEqual([`/rooms/-16/members/${KNOWN}/mutes`, `/rooms/-16/members/${SECOND}/mutes`]);
   });
 });

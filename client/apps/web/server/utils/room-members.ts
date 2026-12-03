@@ -2,7 +2,7 @@ import { memberMuteKey } from "#shared/member-mute";
 import { wording } from "#shared/wording";
 
 import { AccountRefusal, AccountServiceDown, senderLinks, shownName, userOf } from "./account-service";
-import { roomAccounts, roomMute, roomMuteRoute } from "./console-rooms";
+import { roomAccounts, roomMute } from "./console-rooms";
 import { fail } from "./fail";
 import { ownerSender } from "./owner";
 import { RECEIVER_CODES } from "./receiver";
@@ -35,6 +35,13 @@ const NO_CHAT_MEMBERS: Readonly<Record<string, Exclude<RoomChatMembers, "listed"
 
 // A member as the two roads give them, before their mute is read beside them.
 type ListedMember = Omit<RoomMember, "muted">;
+
+/** One member row, beside every mute the receiver keeps under the numbers that stand in it. A person the chat service
+ * lists under two numbers is one row, and both of those numbers' mutes belong to it (docs/web.md, the room screen's
+ * members entry). */
+interface MemberRow extends ListedMember {
+  muteKeys: string[];
+}
 type ReadMember = Omit<ListedMember, "account" | "inConsole">;
 
 /** What a room's chat service gave of its members: its list, and whether it gave one. */
@@ -124,9 +131,9 @@ async function accountNames(accounts: readonly string[]): Promise<Map<string, st
 }
 
 /** A room's members by either road: its chat service's, each marked with the console account they are where the
- * account service knows one, then every account let in in the console that its chat service does not list; and what
- * its chat service gave of them. */
-export async function roomMembers(roomId: number): Promise<{ members: ListedMember[]; chatMembers: RoomChatMembers }> {
+ * account service knows one and the numbers of one account standing as one row, then every account let in in the
+ * console that its chat service does not list; and what its chat service gave of them. */
+export async function roomMembers(roomId: number): Promise<{ members: MemberRow[]; chatMembers: RoomChatMembers }> {
   const [{ members, chatMembers }, inConsole] = await Promise.all([receivedMembers(roomId), roomAccounts(roomId)]);
   const people = [...new Set(members.flatMap((member) => member.person ?? []))];
   const linked = await consoleAccounts(people);
@@ -134,19 +141,37 @@ export async function roomMembers(roomId: number): Promise<{ members: ListedMemb
   const read = members.map((member) => {
     const account = member.person === null ? null : (linked.get(member.person) ?? null);
 
-    return { ...member, account, inConsole: account !== null && consoleKeys.has(account) };
+    return { ...member, account, inConsole: account !== null && consoleKeys.has(account), muteKeys: muteKeysOf({ person: member.person, account }) };
   });
+  // One account stands in the list once, under the first number its chat service gave it. Its other numbers join the
+  // row rather than draw the same person twice, and their mutes are read beside it.
+  const rows: MemberRow[] = [];
+  const standing = new Map<string, MemberRow>();
+
+  for (const member of read) {
+    const known = member.account === null ? undefined : standing.get(member.account);
+
+    if (member.account === null || known === undefined) {
+      if (member.account !== null) standing.set(member.account, member);
+
+      rows.push(member);
+      continue;
+    }
+
+    known.muteKeys = [...known.muteKeys, ...member.muteKeys];
+  }
+
   const listed = new Set(read.flatMap((member) => member.account ?? []));
   const unlisted = inConsole.filter((member) => !listed.has(member.account)).map((member) => member.account);
   const names = await accountNames(unlisted);
 
   return {
     members: [
-      ...read,
+      ...rows,
       ...unlisted.flatMap((account) => {
         const name = names.get(account);
 
-        return name === undefined ? [] : [{ person: null, name, status: null, account, inConsole: true }];
+        return name === undefined ? [] : [{ person: null, name, status: null, account, inConsole: true, muteKeys: [] }];
       })
     ],
     chatMembers
@@ -164,12 +189,17 @@ function noMutes(): MemberMutes {
   return { mayMute: false, byRoute: new Map() };
 }
 
-// Where one member's mute stands, as the road names it: the family the receiver keeps it under and the number it
-// keys it by there (`#shared/member-mute`), or none where the member has no number of their own to mute.
-function muteKey(member: ListedMember): string | null {
+// Where a member's mute stands, as the road names it: the family the receiver keeps it under and the number it keys
+// it by there (`#shared/member-mute`), and nothing where the member has no number of their own to mute.
+function muteKeysOf(member: { account: string | null; person: number | null }): string[] {
   const key = memberMuteKey(member);
 
-  return key === null ? null : `${key.family}/${key.key}`;
+  return key === null ? [] : [`${key.family}/${key.key}`];
+}
+
+// The route the receiver keeps one mute at, from the key naming its family and number.
+function muteRoute(room: number, key: string): string {
+  return `/rooms/${room}/${key}/mutes`;
 }
 
 // The numbers the owner stands under in a room: his sender on the record road, whose words every room hears, and the
@@ -188,6 +218,14 @@ async function ownerMuteKeys(): Promise<Set<string>> {
   return keys;
 }
 
+// Whether a row stands muted, of the mutes read beside it: true wherever one of its numbers is held back, false
+// where every one of them stands free, and nothing where none could be read.
+function mutedOf(member: MemberRow, read: ReadonlyMap<string, boolean>, room: number): boolean | null {
+  const answers = member.muteKeys.map((key) => read.get(muteRoute(room, key)) ?? null).filter((one) => one !== null);
+
+  return answers.length === 0 ? null : answers.some((one) => one === true);
+}
+
 // One member's mute as the receiver answers it, or none where it could not be read: a route it does not serve
 // yet, a receiver that does not answer. Nothing is then said of that member and no control stands for them
 // (docs/boundary.md, 「Gaps the console meets」), the same rule every check of the room's people follows: a check
@@ -202,13 +240,13 @@ function askMute(at: string, by: string): Promise<RoomMuteRead | null> {
  * has an account of its own — a private room, a sealed one and a login standing before the account model are asked
  * nothing. One member's read carries the answer for every member, since it turns on the asking account and not on
  * the member, so the rest are asked only where the first says the login writes here. */
-async function memberMutes(signed: SignedIn, roomId: number, members: readonly ListedMember[], entry: RoomEntry): Promise<MemberMutes> {
-  const keyed = [...new Set(members.flatMap((member) => (muteKey(member) === null ? [] : [member])))];
+async function memberMutes(signed: SignedIn, roomId: number, members: readonly MemberRow[], entry: RoomEntry): Promise<MemberMutes> {
+  const keys = [...new Set(members.flatMap((member) => member.muteKeys))];
 
-  if (signed.id === null || keyed.length === 0 || !entry.leaves) return noMutes();
+  if (signed.id === null || keys.length === 0 || !entry.leaves) return noMutes();
 
   const owner = await ownerMuteKeys();
-  const routes = [...new Set(keyed.filter((member) => !owner.has(muteKey(member)!)).flatMap((member) => roomMuteRoute(roomId, member) ?? []))];
+  const routes = [...new Set(keys.filter((key) => !owner.has(key)))].map((key) => muteRoute(roomId, key));
 
   if (routes.length === 0) return noMutes();
 
@@ -235,11 +273,16 @@ export async function roomMembersView(signed: SignedIn, roomId: number): Promise
   const mutes = await memberMutes(signed, roomId, members, entry);
 
   return {
-    members: members.map((member) => {
-      const at = roomMuteRoute(roomId, member);
-
-      return { ...member, muted: at === null ? null : (mutes.byRoute.get(at) ?? null) };
-    }),
+    members: members.map((member) => ({
+      person: member.person,
+      name: member.name,
+      status: member.status,
+      account: member.account,
+      inConsole: member.inConsole,
+      // The row stands muted wherever the receiver holds a mute under any of the numbers in it; a row none of whose
+      // mutes could be read says nothing, as a check that cannot be made offers nothing.
+      muted: mutedOf(member, mutes.byRoute, roomId)
+    })),
     chatMembers,
     entry,
     mayMute: mutes.mayMute
