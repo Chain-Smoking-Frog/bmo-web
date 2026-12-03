@@ -6,7 +6,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Locator } from "playwright-core";
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { TodoBoard, TodoItem, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
+import type { TodoBoard, TodoItem, TodoReport, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
 
 // An item says three things of itself, and the dialog opens on them in that order: the conversation it was asked
 // in, each line with who wrote it and when, its background and its goal. Under them stands its plan, cut into bundles
@@ -15,6 +15,9 @@ import type { TodoBoard, TodoItem, WorkOrderView, WorkTask } from "../../apps/we
 // instruction alone and is drawn exactly as it was written, and a row with no plan says it has none rather than
 // standing an empty box (docs/web.md, the TODO panel's section). All of it is read at a desktop width and at a
 // phone's, in light and dark.
+//
+// Nothing is pressed to reach them: the item's own words are the row's first tab and every item opens there, an item
+// that has ended among them, with its result and its progress standing a press behind.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
 // serves the board and the items' work orders through the page's own routes.
@@ -28,6 +31,7 @@ const SCHEMES = ["light", "dark"] as const;
 const WITH_WORDS = 1;
 const LEGACY = 2;
 const NO_ORDER = 3;
+const ENDED = 4;
 
 // The words the item was asked in, and the two texts written from them.
 const SPOKEN = [
@@ -49,6 +53,9 @@ const LEGACY_INSTRUCTION = [
   "",
   `What the work is (2026-09-23T00:01:00Z):\n${FENCE}text\nthe dialog shows each of the item's own words\n${FENCE}`
 ].join("\n\n");
+
+// How a row that has ended was told: bmo-job keeps each report's kind, its words, who wrote them and when.
+const CLOSING: TodoReport = { id: 41, kind: "final", body: "the three texts stand, and the plan reads under them", actor: "worker-a", at: 1_790_000_900 };
 
 function item(id: number, over: Partial<TodoItem>): TodoItem {
   return {
@@ -144,25 +151,32 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
       json: { ...board, queue: [item(WITH_WORDS, {}), item(LEGACY, {}), item(NO_ORDER, {})], standing: { ...board.standing, queue: 3 } }
     });
   });
-  // The item under way has a plan; the older row and the unplanned one have no work order at all.
+  // The ended row is one the board's page does not carry, so its link reads it on its own, as a notification's does.
+  await context.route(new RegExp(`/api/todos/${ENDED}$`), (route) => route.fulfill({ json: item(ENDED, { done: true, status: "done", reports: [CLOSING] }) }));
+  // The item under way has a plan; the older row, the unplanned one and the ended one have no work order at all.
   await context.route(/\/api\/todos\/\d+\/work-order$/, (route) => {
     if (!route.request().url().endsWith(`/${WITH_WORDS}/work-order`)) return route.fulfill({ json: null });
     if (order === "refused") return route.fulfill({ status: 500, json: { error: "the stand-in refused" } });
 
     return route.fulfill({ json: order });
   });
+  // The ended row answers the reports the dialog reads when it opens, as bmo-job answers them.
+  await context.route(new RegExp(`/api/todos/${ENDED}/reports$`), (route) => route.fulfill({ json: [CLOSING] }));
 
   return context;
 }
 
-// The dialog, opened on the item's address, with its request's-own-words tab standing forward.
+// The dialog, opened on the item's address and on nothing pressed: an item opens on its own words, so its cells are
+// read as they stand with no finger having asked for them. The row's first tab is its own words and it stands chosen
+// before anything moves (docs/web.md, the TODO panel's section).
 async function visit(page: Page, id: number): Promise<Locator> {
   await page.goto(`${origin}/?todo=${id}`, { waitUntil: "load" });
   await page.getByText(`item-title-${id}`).filter({ visible: true }).first().waitFor({ state: "visible", timeout: 30_000 });
 
   const sheet = page.locator('[role="dialog"][data-state="open"]').filter({ hasText: `item-title-${id}` }).last();
 
-  await sheet.getByRole("tab", { name: wording("todo.label.request_text"), exact: true }).first().click();
+  await sheet.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ state: "visible", timeout: 30_000 });
+  expect(await sheet.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.request_text"));
 
   return sheet;
 }
@@ -213,6 +227,12 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
           const bundles = plan.locator("[data-item-bundle]");
 
           expect(await plan.innerText()).toContain(wording("todo.title.plan_bundles"));
+
+          // The plan stands under the three cells in the one scroll, not beside them and not above.
+          const lastCell = await cells.last().evaluate((one) => one.getBoundingClientRect().bottom);
+
+          expect(await plan.evaluate((one) => one.getBoundingClientRect().top)).toBeGreaterThan(lastCell - 0.5);
+
           expect(await bundles.count()).toBe(3);
           expect(await bundles.nth(0).locator("[data-item-step]").count()).toBe(1);
           expect(await bundles.nth(1).locator("[data-item-step]").count()).toBe(3);
@@ -343,5 +363,65 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
         await context.close();
       }
     }, 120_000);
+  }
+
+  for (const viewport of WIDTHS) {
+    for (const scheme of SCHEMES) {
+      // An item that has ended is opened for what it was before it is read for how it ended: its own words stand
+      // first there too, and its result and its progress stand behind them, a press away (docs/web.md, the TODO
+      // panel's section).
+      test(`opens an ended item on its own words as well, its result and its progress standing behind, at ${viewport.width}px in ${scheme}`, async () => {
+        const context = await open(viewport, scheme);
+
+        try {
+          const page = await context.newPage();
+          const sheet = await visit(page, ENDED);
+
+          // The whole row's order: the item's own words, then the result its reports bring in, then its progress and
+          // what the work is told, then the talk and what he does to it.
+          expect(await sheet.getByRole("tab").evaluateAll((all) => all.map((one) => one.textContent?.trim()))).toEqual([
+            wording("todo.label.request_text"),
+            wording("todo.label.result"),
+            wording("todo.label.progress"),
+            wording("todo.label.field_instruction"),
+            wording("todo.label.discussion"),
+            wording("todo.label.control")
+          ]);
+
+          // Where it opened stand its own words — its background and its goal, this row having left no conversation —
+          // and no report shows itself here.
+          const cells = sheet.locator("[data-item-text]");
+
+          expect(await cells.count()).toBe(2);
+          expect(await cells.nth(1).innerText()).toContain(GOAL);
+          expect(await sheet.locator("[data-report]").count()).toBe(0);
+
+          // Behind them, pressed: how it ended, every report whole.
+          await sheet.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+          await sheet.locator("[data-report]").first().waitFor({ state: "visible", timeout: 30_000 });
+          expect(await sheet.locator("[data-report]").count()).toBe(1);
+          expect(await sheet.locator("[data-report]").innerText()).toContain(CLOSING.body);
+
+          // And the progress behind the result, where the stages and the job record stand.
+          await sheet.getByRole("tab", { name: wording("todo.label.progress"), exact: true }).first().click();
+          expect(await sheet.getByRole("region", { name: wording("todo.label.progress") }).count()).toBe(1);
+
+          // Nothing of the row or of its reading runs off the screen sideways at either width.
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+          expect(await sheet.getByRole("tab", { name: wording("todo.label.request_text"), exact: true }).first().isVisible()).toBe(true);
+
+          if (viewport.phone) {
+            // At a phone's width six tab names still stand in one row's height, held to the top of the sheet, so the
+            // reading keeps its body rather than a toolbar grown into a block.
+            const row = await sheet.locator("[data-item-tabs]").evaluate((one) => ({ height: one.getBoundingClientRect().height, place: getComputedStyle(one).position }));
+
+            expect(row.place).toBe("sticky");
+            expect(Math.abs(row.height - 40)).toBeLessThanOrEqual(0.5);
+          }
+        } finally {
+          await context.close();
+        }
+      }, 120_000);
+    }
   }
 });

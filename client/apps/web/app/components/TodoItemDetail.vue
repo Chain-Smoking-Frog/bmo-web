@@ -144,9 +144,10 @@
           </div>
         </div>
 
-        <!-- The body is two parts, each a set of tabs: on the left the result of an item that has ended, what has
-             happened to it, what the work is told and the request's own words; on the right the talk about it and
-             what he does to it. Where the dialog is narrow the tabs stand as one row over one scroll. -->
+        <!-- The body is two parts, each a set of tabs: on the left the request's own words, which stand first and are
+             where every item opens, then the result of an item that has ended, what has happened to it and what the
+             work is told; on the right the talk about it and what he does to it. Where the dialog is narrow the tabs
+             stand as one row over one scroll. -->
         <div v-if="openedItem !== null" class="flex flex-1 flex-col lg:min-h-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)] lg:grid-rows-[minmax(0,1fr)]">
           <!-- The one row holds to the scroll's top once it reaches it. The tabs' own root is positioned for its
                indicator, so the row is held by a box of its own around it. -->
@@ -179,9 +180,9 @@
             />
 
             <div class="flex flex-1 flex-col gap-4 px-4 py-3" :class="twoColumns ? 'min-h-0 overflow-y-auto overscroll-contain' : ''" data-item-body>
-              <!-- How the item ended, first where it has ended: every report kept of it, the closing one first, and
-                   what it left behind, each whole and never folded, so the item reads as the report of itself. Each
-                   report stands in its original with its translation a press away. -->
+              <!-- How the item ended, standing behind its own words: every report kept of it, the closing one first,
+                   and what it left behind, each whole and never folded, so the item reads as the report of itself.
+                   Each report stands in its original with its translation a press away. -->
               <section v-if="shownLeft === 'result'" class="flex min-w-0 flex-col gap-4" :aria-label="$t('todo.label.result')">
                 <article
                   v-for="report in shownReports"
@@ -1244,13 +1245,17 @@ const shownReports = computed<TodoReport[]>(() => {
   return readReports.value?.id === item.id ? readReports.value.reports : item.reports;
 });
 
-// The detail's tabs, in one order across both columns: how the item ended, what became of it, what the work is told
-// and the request's own words on the left, the talk about it and what he does to it on the right. Where the dialog is
-// too narrow for two columns they are one row, in the same order.
-// The result tab is there only on an item that carries a report or an outstanding note, and it
-// stands first, because on an item that has ended that is what he opens it to read.
+// The detail's tabs, in one order across both columns: what the item says of itself, how it ended, what became of
+// it and what the work is told on the left, the talk about it and what he does to it on the right. Where the dialog
+// is too narrow for two columns they are one row, in the same order.
+// The item's own words — the conversation it was asked in, its background and its goal, with its plan under them —
+// stand at the head of the row, because they are what the item is however it later ended.
+const REQUEST_TAB = { value: "conversation", label: t("todo.label.request_text"), icon: "i-material-symbols-forum-outline" };
+// The result tab is there only on an item that carries a report or an outstanding note, and it stands behind the
+// item's own words: how an item ended is read once what it was has been read.
 const RESULT_TAB = { value: "result", label: t("todo.label.result"), icon: "i-material-symbols-task-alt" };
-// The progress tab always stands, right after the result, its label carrying how many times the work was sent back.
+// The progress tab always stands, behind the result where there is one, its label carrying how many times the work
+// was sent back.
 const progressTab = computed(() => {
   const sent = openedItem.value?.rejections ?? 0;
   const label = sent > 0 ? `${t("todo.label.progress")} · ${t("todo.label.rejections", { n: sent })}` : t("todo.label.progress");
@@ -1262,28 +1267,26 @@ const readReviews = ref<{ id: number; reviews: TodoReview[] } | null>(null);
 const reviews = computed<TodoReview[]>(() => (readReviews.value !== null && readReviews.value.id === openedItem.value?.id ? readReviews.value.reviews : []));
 // The tab reads them newest first.
 const newestReviews = computed(() => [...reviews.value].reverse());
-const BODY_TABS = [
-  { value: "order", label: t("todo.label.field_instruction"), icon: "i-material-symbols-assignment-outline" },
-  { value: "conversation", label: t("todo.label.request_text"), icon: "i-material-symbols-forum-outline" }
-];
+const BODY_TABS = [{ value: "order", label: t("todo.label.field_instruction"), icon: "i-material-symbols-assignment-outline" }];
 const RIGHT_TABS = [
   { value: "talk", label: t("todo.label.discussion"), icon: "i-material-symbols-chat-outline" },
   { value: "control", label: t("todo.label.control"), icon: "i-material-symbols-settings-outline" }
 ];
 const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));
-const leftTabs = computed(() => [...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS]);
+const leftTabs = computed(() => [REQUEST_TAB, ...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS]);
 // The one row of a narrow dialog carries the names alone: six tabs with their icons are wider than
 // a phone, and a row that scrolls sideways hides the last of them.
 const detailTabs = computed(() => [...leftTabs.value, ...RIGHT_TABS].map(({ value, label }) => ({ value, label })));
 
 const twoColumns = useNarrow("(min-width: 1024px)");
-const leftTab = ref("progress");
+const leftTab = ref("conversation");
 const rightTab = ref("talk");
-const singleTab = ref("progress");
-// Every item opens on its first tab: the result where it has one, its state otherwise, and the talk on the right. It
-// is chosen when an item is opened and not as it changes, so an item that ends while it is being read keeps the tab
-// he is on; one whose result goes away while it stands on it falls back to its state rather than to a tab that is no
-// longer there.
+const singleTab = ref("conversation");
+// Every item opens on the row's first tab: its own words, with its plan under them, and the talk on the right. The
+// one way in that asks for another place is the item's question chip, which stands the state tab where its card is.
+// The place is chosen when an item is opened and not as it changes, so an item that ends while it is being read
+// keeps the tab he is on; one whose result goes away while he stands on it falls back to the row's first place
+// rather than to a tab that is no longer there.
 // The open item whose tabs were chosen, so a re-read that hands it back after a moment of none keeps the tab being
 // read. The reader closing it lets it go, so the same item opened again opens on its first tab.
 let tabsChosenFor: number | null = null;
@@ -1296,8 +1299,7 @@ watch(
   (id) => {
     if (id !== null && id !== tabsChosenFor) {
       tabsChosenFor = id;
-      const reported = props.item !== null && (props.item.reports.length > 0 || props.item.unfinished !== null);
-      const first = reported && !seekingQuestion ? "result" : "progress";
+      const first = seekingQuestion ? "progress" : "conversation";
       leftTab.value = first;
       singleTab.value = first;
       rightTab.value = "talk";
@@ -1309,8 +1311,8 @@ watch(
   () => hasResult.value,
   (has) => {
     if (!has) {
-      leftTab.value = leftTab.value === "result" ? "progress" : leftTab.value;
-      singleTab.value = singleTab.value === "result" ? "progress" : singleTab.value;
+      leftTab.value = leftTab.value === "result" ? "conversation" : leftTab.value;
+      singleTab.value = singleTab.value === "result" ? "conversation" : singleTab.value;
     }
   }
 );
@@ -1626,25 +1628,17 @@ async function loadNotes(id: number, quiet = false): Promise<void> {
 }
 
 // The item's reports are read when it is opened and again whenever the bot says the queue moved, so a report written
-// while the dialog stands lands in it. An item opened on its state whose first read brings a report turns to the
-// result, which is what it would have opened on had the board known.
-async function loadReports(id: number, quiet = false): Promise<void> {
+// while the dialog stands lands in it. A read moves nobody: the result tab takes its place in the row behind the
+// item's own words wherever the reports come in, and the reader stays on the tab they reached.
+async function loadReports(id: number): Promise<void> {
   const generation = detailGeneration;
   const mine = ++reportsGeneration;
   const latest = (): boolean => generation === detailGeneration && mine === reportsGeneration;
-  const before = hasResult.value;
 
   try {
     const answer = await $fetch<TodoReport[]>(`/api/todos/${id}/reports`);
 
-    if (latest() && opened.value === id) {
-      readReports.value = { id, reports: answer };
-
-      if (!quiet && !before && hasResult.value) {
-        leftTab.value = leftTab.value === "progress" ? "result" : leftTab.value;
-        singleTab.value = singleTab.value === "progress" ? "result" : singleTab.value;
-      }
-    }
+    if (latest() && opened.value === id) readReports.value = { id, reports: answer };
   } catch {
     // The board's reading of the reports stands where the dialog's own could not be made.
   }
@@ -1676,7 +1670,7 @@ async function loadApprovals(id: number, quiet = false): Promise<void> {
 // The panel heard that the queue moved, which can be news of the open row's added words.
 function reread(id: number): void {
   void loadNotes(id, true);
-  void loadReports(id, true);
+  void loadReports(id);
   void loadReviews(id);
   void loadApprovals(id, true);
   void loadSettled(id);

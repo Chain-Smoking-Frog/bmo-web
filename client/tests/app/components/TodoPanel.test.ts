@@ -620,11 +620,12 @@ describe("the result of an item", () => {
     expect(result).toContain('ref="raiseTitleBox"');
   });
 
-  test("the tabs stand in one order across both columns: result, progress, instruction, the request, then the talk and control", () => {
-    const left = detailSource.slice(detailSource.indexOf("const BODY_TABS = ["), detailSource.indexOf("const RIGHT_TABS = ["));
+  test("the tabs stand in one order across both columns: the item's own words, then its result, its progress and what the work is told, then the talk and control", () => {
+    const left = detailSource.slice(detailSource.indexOf("const REQUEST_TAB ="), detailSource.indexOf("const RIGHT_TABS = ["));
     const right = detailSource.slice(detailSource.indexOf("const RIGHT_TABS = ["), detailSource.indexOf("const hasResult"));
 
-    expect([...left.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["order", "conversation"]);
+    // The words the item was asked in, how it ended, what became of it and what the work is told, in that order.
+    expect([...left.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["conversation", "result", "progress", "order"]);
     expect(left).toContain('t("todo.label.request_text")');
     expect([...right.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["talk", "control"]);
     expect(right).toContain('t("todo.label.discussion")');
@@ -647,12 +648,17 @@ describe("the result of an item", () => {
     expect(detailTemplate).toContain('<ItemRunFigures :job="lastJob" :running="openedItem.running" />');
   });
 
-  test("is the left row's first tab, on an item carrying a report or an unfinished note alone, and is the tab it opens on", () => {
+  test("is the left row's first tab and the tab every item opens on, whether or not it has ended, its question's chip alone asking for another", () => {
     expect(detailSource).toContain("const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));");
-    expect(detailSource).toContain("...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS");
-    expect(detailSource).toContain("const reported = props.item !== null && (props.item.reports.length > 0 || props.item.unfinished !== null);");
+    // Its own words stand first, the result behind them where the item carries a report or an outstanding note.
+    expect(detailSource).toContain("const leftTabs = computed(() => [REQUEST_TAB, ...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS]);");
     // Its question's chip asks for the progress tab instead, where the question's card stands.
-    expect(detailSource).toContain('const first = reported && !seekingQuestion ? "result" : "progress";');
+    expect(detailSource).toContain('const first = seekingQuestion ? "progress" : "conversation";');
+    // A result that goes away under the reader lets the row's first place take it.
+    expect(detailSource).toContain('leftTab.value = leftTab.value === "result" ? "conversation" : leftTab.value;');
+    // A report coming in while the item stands open lands in its tab and moves nobody off the words they read.
+    expect(detailSource).toContain("if (latest() && opened.value === id) readReports.value = { id, reports: answer };");
+    expect(detailSource).not.toContain('"progress" ? "result"');
     expect(tagOf(':items="leftTabs"', detailTemplate)).toContain('v-model="leftTab"');
     expect(tagOf(':items="detailTabs"', detailTemplate)).toContain('v-model="singleTab"');
   });
@@ -667,7 +673,8 @@ describe("the result of an item", () => {
     expect(result).toContain('<TranslatedText :text="report.body" class="mt-1" />');
     expect(result).not.toContain("UCollapsible");
     expect(detailSource).toContain("$fetch<TodoReport[]>(`/api/todos/${id}/reports`)");
-    expect(detailSource).toContain("void loadReports(id, true);");
+    // A queue news re-reads them, and the read hands them to their tab without moving the reader off it.
+    expect(detailSource).toContain("void loadReports(id);");
   });
 
   test("every review entry stands headed by its kind, the kind and the check it names read through the one table", () => {

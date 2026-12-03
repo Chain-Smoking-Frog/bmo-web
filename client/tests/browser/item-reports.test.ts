@@ -139,11 +139,15 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
 
         await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
 
-        await page.getByRole("dialog").locator("[data-report]").first().waitFor({ timeout: 20_000 });
-
         const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
-        // It opens on the result tab, which holds every report, the closing one first, each headed by its kind and moment.
+        // An item that has ended opens on its own words, not on how it ended. The result stands behind them, a press
+        // away, and holds every report, the closing one first, each headed by its kind and moment.
+        await dialog.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+        expect(await dialog.locator("[data-report]").count()).toBe(0);
+
+        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+        await dialog.locator("[data-report]").first().waitFor({ timeout: 20_000 });
         expect(await dialog.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.result"));
         expect(await dialog.locator("[data-report]").evaluateAll((all) => all.map((one) => one.getAttribute("data-report-kind")))).toEqual(["final", "progress"]);
 
@@ -195,12 +199,13 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
           await router.push({ query: {} });
           await router.push({ query: { todo: "${ITEM}" } });
         })()`);
-        // The same item opened again opens on its result tab, not the tab it was closed on, and on the originals; a press
-        // stands the reading at once, from what the tab kept.
+        // The same item opened again opens on its own words, not on the tab it was closed on, and on the originals;
+        // its result a press away, a reading press stands at once from what the tab kept.
         const again = itemDialogs.last();
 
+        await again.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+        await again.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
         await again.locator("[data-report]").first().waitFor({ timeout: 20_000 });
-        expect(await again.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.result"));
         await again.locator("[data-report]").first().locator("[data-reading-translate]").click();
         await until(async () => await again.locator("[data-report]").first().innerText(), (text) => text.includes("ko-reading:"));
         await Bun.sleep(800);
@@ -244,14 +249,19 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
         const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
         const reviewTab = dialog.getByRole("tab", { name: `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}` }).first();
 
-        // The progress tab stands right after the result, carrying the times sent back the dialog read.
+        // The row stands on the item's own words, which is where the dialog opened: the result comes after them,
+        // carrying the times sent back the dialog read, and the progress behind that.
+        await dialog.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
         await reviewTab.waitFor({ timeout: 20_000 });
-        expect(await dialog.getByRole("tab").evaluateAll((all) => all.slice(0, 2).map((one) => one.textContent?.trim()))).toEqual([
+        expect(await dialog.getByRole("tab").evaluateAll((all) => all.slice(0, 3).map((one) => one.textContent?.trim()))).toEqual([
+          wording("todo.label.request_text"),
           wording("todo.label.result"),
           `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}`
         ]);
 
-        // The result holds the reports the dialog read, not the board's one.
+        // Pressed, the result holds the reports the dialog read, not the board's one. The read landed while the
+        // words stood: nothing carried the reader there on its own.
+        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
         expect(
           await until(
             async () => await dialog.locator("[data-report]").evaluateAll((all) => all.map((one) => one.getAttribute("data-report-kind"))),
@@ -282,11 +292,17 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
       const page = await context.newPage();
 
       await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
-      await page.getByRole("dialog").locator("[data-report]").first().waitFor({ timeout: 20_000 });
 
-      const closing = page.getByRole("dialog").filter({ hasText: "item-title" }).last().locator("[data-report]").first();
+      const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
-      // Asked as it opens, with nothing pressed, the reading takes the original's place.
+      // The item opens on its own words, and how it ended stands behind them: this case reads that sheet.
+      await dialog.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+      await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+      await dialog.locator("[data-report]").first().waitFor({ timeout: 20_000 });
+
+      const closing = dialog.locator("[data-report]").first();
+
+      // Asked as its sheet opens, with no reading pressed of its own, the reading takes the original's place.
       await until(async () => await closing.innerText(), (text) => text.includes("ko-reading: The skill is committed and pushed."));
       expect(asked).toContain(FINAL);
       expect(await closing.locator("[data-reading]").innerText()).toContain(wording("common.label.translated_from", { language: wording("documents.label.language_en") }));

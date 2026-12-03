@@ -7392,11 +7392,12 @@ Four bounds keep it from growing forever.
     state and the approval box under it, alone. The assignment stands at the top of
     제어 as a name and value list (「Name and value lists」), the worker's repository path under its cell, so a
     phone's sheet keeps its height for the content rather than for rows of names.
-  - **The body is two sets of tabs**, in one order across both: 결과 (only where there is one), 진행,
-  지시 and 요청 원문 on the left, 의논 and 제어 on the right.
-  - **Left: 결과, 상태, 지시 and 요청 원문** — how the item ended, what became of it and what it says.
-    - **결과** stands only on an item that carries a report or unfinished-items, and it is the first tab of
-      the row. It holds every report bmo-job keeps of the item (bmo-job's `docs/api.md`, 「Reports」) — the closing
+  - **The body is two sets of tabs**, in one order across both: 요청 원문 first, then 결과 (only where
+    there is one), 진행 and 지시 on the left, 의논 and 제어 on the right. The item's own words stand first,
+    because they are what the item is; everything else the row holds is read below them.
+  - **Left: 요청 원문, 결과, 상태 and 지시** — what the item says of itself, how it ended and what became of it.
+    - **결과** stands only on an item that carries a report or unfinished-items, and it stands in the row
+      right after 요청 원문. It holds every report bmo-job keeps of the item (bmo-job's `docs/api.md`, 「Reports」) — the closing
       one, **완료 보고**, first — the latest first where the item closed more than once — and after it the others, **진행 보고** and **보류 사유**, in the order they were
       written — and then the **미결** with its resolution. The report a 미결 is read from (「완료 보고와 미결」 below)
       stands only as that 미결, never again as a 보류 사유. Each report is headed by its kind, the moment it was
@@ -7422,7 +7423,8 @@ Four bounds keep it from growing forever.
     - **A kind or a state the console has no word for** — a review entry's kind or check, a report's kind, the row's
       report mark, a task's or an order's state, a job's state — stands under the name the service answered with, and
       the dialog opens and stays open all the same.
-    - **요청 원문** is what this item is, in the request's own words. An item says three things of itself and each
+    - **요청 원문** is the row's first tab and the view every item opens on, wherever the reader came from:
+      what this item is, in the request's own words. An item says three things of itself and each
       stands in a cell of its own, in this order and nowhere out of it (bmo-job's `docs/api.md`, 「Its three
       texts」):
       - **오간 대화** — the words the item was asked in, copied as they were said, one line each with who wrote it and
@@ -7555,16 +7557,21 @@ Four bounds keep it from growing forever.
       Every button of a group stands at that group's right, and a box of words has its button on
       the row under it. The lines between the parts of a group reach the group's own border.
   - Where the modal is too narrow for two columns the two sets stand as one row of tabs over one scroll, in the same
-    order: 결과, 진행, 지시, 요청 원문, 의논, 제어. That row carries the tab names without their icons, so all six fit a
+    order: 요청 원문, 결과, 진행, 지시, 의논, 제어. That row carries the tab names without their icons, so all six fit a
     phone's width rather than scrolling the last of them out of sight. The head, that row and the tab shown stand in
     the one scroll, so the head scrolls away with the reading and the tab shown takes the whole height under the row:
     the row holds to the top of the sheet or the modal once it reaches it, and stays there however far the tab is
     read. 의논 takes exactly that height, its turns scrolling above its box as a room's do, so once the head has
     scrolled away the talk fills the sheet under the row.
-  - Opening an item selects **결과** where it stands and **진행** otherwise, in the left column and in the single row
-    alike, and the right column opens on **의논**. The choice is made each time an item is opened, the item just
-    closed opened again among them, and never while it stands open: an item that reaches its end while open, or
-    that a re-read of the board hands back after a moment of none, keeps the tab being read.
+  - Opening an item selects **요청 원문** — the item's own words, its plan under them — in the left column and in
+    the single row alike, and the right column opens on **의논**. Two ways in ask for another place and take it: an
+    item's own question chip asks for **진행**, where that question's card stands, and the head's **항목 만들기** asks
+    for **결과**, where the raising form stands under the 미결. Nothing else moves the reader: a report coming in
+    while the item stands open leaves them on the tab they are reading. The choice is made each time an item is
+    opened, the item just closed opened again among them, and never while it stands open: an item that reaches its
+    end while open, or that a re-read of the board hands back after a moment of none, keeps the tab being read, and a
+    tab that goes away under the reader — a **결과** whose last report and note leave — lets **요청 원문** take it,
+    the row's first place.
   - The modal is a page of its own, so each action stands beside the section it acts on rather than in a common foot.
 - **The co-work step dialog** opens from a stage or a sub-stage of the 작업 단계, and is the work view
   (「The work view」 under 「Agent screen」) of that stage's task: a head of the stage's own line, one scroll for the

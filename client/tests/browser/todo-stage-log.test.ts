@@ -246,6 +246,15 @@ async function openItem(viewport: (typeof WIDTHS)[number], late: Late = {}): Pro
 
   await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
 
+  // An item opens on its own words; the stages every case here works stand on its progress tab, a press behind them
+  // (docs/web.md, the TODO panel's section). The dialog is waited for first, so the press lands on its row and not
+  // on the panel standing behind it.
+  const sheet = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
+
+  await sheet.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+  await sheet.getByRole("tab", { name: wording("todo.label.progress") }).first().click({ timeout: 20_000 });
+  await sheet.locator("[data-stage-stepper]").first().waitFor({ timeout: 20_000 });
+
   return { page, context, reads };
 }
 

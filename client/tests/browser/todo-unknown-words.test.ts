@@ -116,7 +116,13 @@ async function opened(context: BrowserContext): Promise<Page> {
   const page = await context.newPage();
 
   await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
-  await page.getByRole("dialog").locator("[data-report]").first().waitFor({ timeout: 20_000 });
+
+  // An item opens on its own words; the sheets these cases read stand behind them, so the result comes forward here.
+  const sheet = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
+
+  await sheet.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+  await sheet.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+  await sheet.locator("[data-report]").first().waitFor({ timeout: 20_000 });
 
   return page;
 }
@@ -135,8 +141,8 @@ describe.skipIf(!origin || !touchReady())("an item holding words the console has
         const page = await opened(context);
         const kept = dialog(page);
 
-        // The result tab, which it opens on, holds both reports: the closing one in the console's words and the
-        // other under the kind bmo-job answered.
+        // The result tab, pressed from behind the item's own words, holds both reports: the closing one in the
+        // console's words and the other under the kind bmo-job answered.
         expect(await kept.locator("[data-report]").evaluateAll((all) => all.map((one) => one.getAttribute("data-report-kind")))).toEqual(["final", "unheard-of"]);
         expect(await kept.locator("[data-report]").first().locator("p").first().innerText()).toContain(wording("todo.label.report_final"));
         expect(await kept.locator("[data-report]").nth(1).locator("p").first().innerText()).toContain("unheard-of");

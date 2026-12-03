@@ -274,8 +274,17 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
         // The item is opened by its number in the address, as a notification opens one.
         await page.goto(`${origin}/agents/${AGENT}?todo=${ITEM}`, { waitUntil: "load" });
 
-        const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-stage-stepper]") }).last();
+        const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
+        // An item opens on its own words, wherever it was opened from, and its stages stand behind them on the
+        // progress tab (docs/web.md, the TODO panel's section).
+        await dialog.getByRole("tab", { name: wording("todo.label.request_text"), selected: true }).first().waitFor({ timeout: 15_000 });
+
+        const tabs = (await dialog.getByRole("tab").allInnerTexts()).map((one) => one.trim());
+
+        expect(tabs).toEqual(["todo.label.request_text", "todo.label.progress", "todo.label.field_instruction", "todo.label.discussion", "todo.label.control"].map((key) => wording(key)));
+
+        await dialog.getByRole("tab", { name: wording("todo.label.progress") }).first().click();
         await dialog.locator("[data-stage-stepper]").waitFor({ timeout: 15_000 });
 
         // The item's progress tab reads its stages the same way, under the name the panel gives the list.
@@ -284,11 +293,7 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
         expect(spoken).toContain(`group "${wording("todo.title.coworkers")}"`);
         expect(spoken).toContain(`status: ${wording("common.status.stages_total", { n: 3 })}`);
         expect(spoken).not.toContain("Step");
-
-        const tabs = (await dialog.getByRole("tab").allInnerTexts()).map((one) => one.trim());
-
-        expect(tabs).toEqual(["todo.label.progress", "todo.label.field_instruction", "todo.label.request_text", "todo.label.discussion", "todo.label.control"].map((key) => wording(key)));
-        expect(await dialog.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.progress"));
+        expect(await dialog.getByRole("tab", { name: wording("todo.label.progress"), selected: true }).count()).toBe(1);
 
         await dialog.locator("[data-substage]").nth(1).click();
 

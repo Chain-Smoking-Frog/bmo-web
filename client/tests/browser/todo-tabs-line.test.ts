@@ -136,7 +136,7 @@ function expectUnderChosen(rows: Row[]): void {
   }
 }
 
-describe.skipIf(!origin || !touchReady())("the TODO modal's active tab line when its reports come in after it opened", () => {
+describe.skipIf(!origin || !touchReady())("the TODO modal's active tab line when a tab comes into the row after it opened", () => {
   for (const viewport of WIDTHS) {
     test(`every tab row's line stays under its chosen tab, ${viewport.width}px wide`, async () => {
       const { context, release } = await consoleWithHeldReports(viewport);
@@ -148,19 +148,27 @@ describe.skipIf(!origin || !touchReady())("the TODO modal's active tab line when
 
         const dialog = page.getByRole("dialog").filter({ hasText: TITLE }).last();
 
-        await dialog.getByRole("tab", { name: wording("todo.label.progress"), selected: true }).first().waitFor({ timeout: 30_000 });
+        // The item opened on its own words, and they hold the line with nothing pressed.
+        await dialog.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 30_000 });
 
         const before = await tabRows(page);
 
         expectUnderChosen(before);
 
+        // The reports come in and bring the result tab into the row behind the words, moving nobody. Pressed, the
+        // line slides after it and stands under it whole.
         release();
-        await dialog.getByRole("tab", { name: wording("todo.label.result"), selected: true }).first().waitFor({ timeout: 30_000 });
+
+        const resultTab = dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first();
+
+        await resultTab.waitFor({ timeout: 30_000 });
+        await resultTab.click();
+        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true, selected: true }).first().waitFor({ timeout: 30_000 });
 
         const after = await tabRows(page);
         const moved = after.find((row) => before.some((one) => one.label === row.label && (one.chosen.left !== row.chosen.left || one.chosen.width !== row.chosen.width)));
 
-        // The result tab came in front of the progress tab and was chosen, a tab of another width in that place.
+        // A tab came into the row where none stood and was chosen, a tab of another width in that place.
         expect(moved).toBeDefined();
         expectUnderChosen(after);
       } finally {
