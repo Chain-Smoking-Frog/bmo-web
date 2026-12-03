@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 const source = await Bun.file(new URL("../../../apps/web/app/components/WorkTaskDialog.vue", import.meta.url)).text();
+const workView = await Bun.file(new URL("../../../apps/web/app/components/WorkView.vue", import.meta.url)).text();
 
 // The dialog one task of a work order is read in, the work view of that task (docs/web.md, 「The work view」): its work
 // order, its run, its log and what it left, one under the other with no tab row, and a result of any length scrolling
@@ -67,6 +68,40 @@ describe("the log one step of a work order shows", () => {
     expect(source).toContain('<template v-if="taskLog.notStarted" #log>');
     expect(source).toContain(`<EmptyState class="px-4 py-4 sm:px-6" :text="$t('todo.status.stage_no_log')" />`);
     expect(source).toContain(':job="!taskLog.notStarted"');
+  });
+});
+
+// The part of the log a step stands is read from its newest line, the way a job's whole log is: it opens at the end of
+// the stretch of lines the stage left, or of the run it ran outside a job, and reads upward from there a page at a
+// time (docs/web.md, 「The co-work step dialog」 and 「The work view」). The dialog names the place and says it opens at
+// its end; the view it hands that place to works out where its end stands.
+describe("where a step's log opens", () => {
+  // The work view as this dialog stands it.
+  const tag = (): string => {
+    const at = source.indexOf("<WorkView");
+
+    return source.slice(at, source.indexOf(">", at));
+  };
+
+  test("is its end, whatever place the step's task names", () => {
+    expect(tag()).toMatch(/(^|\s)end(\s|$)/);
+    // Unconditionally: every place a step opens at is one read from its newest line, a stage still running among them.
+    expect(tag()).not.toContain(":end=");
+    expect(tag()).toContain(':place="taskLog.place"');
+    expect(tag()).toContain(':only="taskLog.only"');
+  });
+
+  test("reaches the log view through the work view, which hands on what its holder said", () => {
+    const at = workView.indexOf("<AgentLogView");
+    const logTag = workView.slice(at, workView.indexOf(">", at));
+
+    expect(logTag).toContain(':place="props.place"');
+    expect(logTag).toContain(':end="props.end"');
+  });
+
+  test("stands no log at all for a step the work has not come to, so it opens nothing", () => {
+    expect(tag()).toContain(':job="!taskLog.notStarted"');
+    expect(source).toContain('<template v-if="taskLog.notStarted" #log>');
   });
 });
 

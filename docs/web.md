@@ -7538,6 +7538,10 @@ Four bounds keep it from growing forever.
     other, and no end at all while its turn runs on (「Where the log comes from」). A reader following a stage that
     is over is never walked into the stage after it, and one reading the stage now running never reads the stages
     that went before it.
+  - **It opens on the newest lines of that part**, however long the part is, as the work view's log does
+    (「The work view」): the lines above it read a page at a time up to the stage's first line, and a stage still
+    running is followed at its end only while the reader stands there. It opens there whether the stage's lines stand
+    in a job's stretch or in a run of its own (「Where the log comes from」).
   - **A stage the work has not come to has no log**, and the dialog says so: **아직 시작 전 · 로그 없음** stands where
     the log would stand, and the head holds no job line over it, since no job has carried the stage. A stage the work
     came to long ago and that was later sent back keeps the part it left in the job it ran in then.

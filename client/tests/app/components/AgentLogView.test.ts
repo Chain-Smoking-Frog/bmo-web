@@ -93,6 +93,24 @@ describe("opening a log at its end", () => {
     expect(source).toContain("const tailBusy = computed(() => !opened.value ||");
   });
 
+  // A stage's log names the stretch of the job's lines that stage left, or the run it ran outside a job, and its holder
+  // says it opens at the end of whatever it stands within (docs/web.md, 「The co-work step dialog」). The place then
+  // holds the reader nowhere: nothing is stood at a line, and the lines above come only as the reader asks for them.
+  test("opens at its end whatever place it was handed", () => {
+    const at = source.indexOf("async function open()");
+    const body = source.slice(at, source.indexOf("\n}\n", at));
+    const end = body.slice(0, body.indexOf("return;"));
+
+    expect(body).toContain("if (asked === null || props.end) {");
+    expect(end).toContain("await log.load()");
+    expect(end).toContain("await settleAtEnd()");
+    // One read of the opening size, and no older read before it stands: the place's own reading, and the page above it
+    // read while unseen, belong to the other branch alone.
+    expect(end).not.toContain("loadOlder");
+    expect(end).not.toContain("loadAt");
+    expect(body).toContain("anchor.value = first;");
+  });
+
   // The rest of the page starting holds the frames back, so a wait for a row's height to hold would keep the newest
   // lines unseen for as long as that takes (docs/web.md, 「The work view」).
   test("stands at the end and shows its lines at the first frame they stand there in, waiting for nothing else", () => {
@@ -103,5 +121,24 @@ describe("opening a log at its end", () => {
     expect(body.match(/requestAnimationFrame/g)?.length).toBe(1);
     expect(body).not.toContain("for (");
     expect(body).toContain("stick.value = true;");
+  });
+
+  // A stage still writing its lines is followed at its end — and only while the reader stands there. Once they have
+  // scrolled up to read, the next line arriving moves nothing of what they read; the way back is the button over the
+  // log's foot, which reads what lies past what is held before it stands at the end.
+  test("follows a stage's new lines only while the reader stands at the end of them", () => {
+    const at = source.indexOf("async function follow()");
+    const body = source.slice(at, source.indexOf("\n}\n", at));
+
+    expect(body).toContain("const added = await log.follow();");
+    expect(body).toContain("if (added > 0 && stick.value)");
+    expect(body).toContain("await scrollToBottom()");
+    // Whether the reader stands at the end is what is kept, not the scroll position: lines arrive while they read.
+    expect(source).toContain("stick.value = atBottom();");
+    // The view stands at its end from the first frame, so a running stage is followed from there.
+    expect(source).toContain("const stick = ref(true);");
+    // And back to it stands over the log's foot only once they have left it.
+    expect(source).toContain('v-if="opened && !stick && shownRows.length > 0"');
+    expect(source).toContain("data-log-to-end");
   });
 });

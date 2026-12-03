@@ -32,6 +32,9 @@
              what it left, one under the other (docs/web.md, 「The work view」). A co-worker writes in English, so the
              work order and the result each stand in the original with its translation a press away. -->
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <!-- The log of a stage is read from its newest line, not from its first: the place it names is the stretch
+               of the job's lines that stage left, or the run it ran outside a job, and the view opens at the end of
+               whatever it stands within and reads upward from there (docs/web.md, 「The co-work step dialog」). -->
           <WorkView
             v-if="task && props.agent !== null"
             :key="task.id"
@@ -41,6 +44,7 @@
             :run="taskRun"
             :job="!taskLog.notStarted"
             :stepper="false"
+            end
           >
             <template #order>
               <TranslatedText :text="task.instruction" text-class="text-sm" />
