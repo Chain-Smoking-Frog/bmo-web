@@ -3940,6 +3940,15 @@ at their own link; agents the node answers none of stand nowhere on it.
     The roles' agents' table keeps its skeleton until this read has first answered as well as its own, so no cell
     stands a skeleton of its own. A read that fails says so under the table: the cells keep what the last read
     answered, and hold a dash where no read has answered yet.
+  - **A run whose job waits on something reads as waiting, never as working and never as 일 없음.** The same `GET /jobs`
+    read that names a run's run carries what that job waits on, as the agency's kind and its facts (its `docs/api.md`,
+    「assignments and jobs」), and the cell then stands a still pending mark in the warning tone where the working mark
+    would turn, the wait's own words beside the run's line (the same words the row of the TODO panel says it), and
+    how long the wait has stood after them, counted from when the wait began rather than from when the seat was taken.
+    A cell that waits is `data-agent-state="waiting"` and its words carry `data-agent-wait`; a finger resting on the
+    cell, a screen reader, and the menu a cell with several runs opens each say the wait beside the run. Where every run
+    of an agent waits the agent still stands under its state, so an agent holding up a job of its own is never read as
+    having nothing going.
   - **A supervisor** takes no slot (the agency's `docs/role-slots.md`, 「Who takes a slot」), so what it is doing is
     read from the receiver's live picture the console's stream already holds: the rooms a turn of it runs in now,
     a turn naming no speaker being the default answerer's. Until the stream has handed that picture the cell holds a
@@ -7837,6 +7846,27 @@ Four bounds keep it from growing forever.
     `data-item-wait-open`. On a row the same lines stand in the tooltip over the standing's short words: the line is
     `data-item-standing`, and the words the tooltip stands on, which take the keyboard's focus, are
     `data-item-standing-tip`.
+  - **A running line says what its job under way waits for,** read of the kind the agency answers beside where the item
+    stands (its `docs/api.md`, 「item states」 and 「assignments and jobs」): one line under the title, above the chips,
+    behind the pending mark, which stands still, in the row's quiet tone as every waiting line of it is. Only a run
+    under way turns a mark of its own, so a job waiting on something is told from a job at work by its mark and not by
+    colour alone, and the hourglass stays the wait the job marked for itself two lines down. The line is 「<그 기다림의 말> · <그 것의 이름> · <기다린 시간>」. The first part is the
+    console's own word for each of the nine kinds the agency names: its own background work left running, the shell
+    commands its turn holds open, an answer owed it (and, where it gave its checkout up while that answer waits, that
+    beside it), a seat, a road, a card, a supply, its work order, and a checkout. The name is the one thing that kind
+    carries: the agent whose seat, the repository whose checkout, the card service, or the words the program launched
+    its work with, and where the wait stands on more than one thing the line says how many. The time
+    is counted from the moment the agency says the wait began, in the shortest true figure: seconds under a minute,
+    whole minutes after. A command is no wait until the agency says it is one: a short command is a step of the work
+    going on, and the agency tells one only once the oldest of them has stood as long as its
+    `policy/machine-turn.toml` `command_wait_seconds` asks, so a job running a quick check keeps saying 진행 중 with no
+    line under it. The words are `todo.label.job_wait_*`, made by the one shared reading `#shared/job-wait` that the
+    item's page and an agent's row read the same way; the line is `data-item-job-wait`. It stands before the job's own
+    marked wait below, moves on the panel's clock with no reload, and is searched like every other word on the row. In
+    the opened item the same wait stands under its state word and lists each thing it stands on (`data-item-job-wait-parts`)
+    with how far that run says it has come (`<n>개 통과 · <m>개 실패`), when its log last grew (`마지막 기록 <시각> 전`) and
+    how long it has stood. That the wait began and that it ended are each said by the agency's `job.changed`, which the
+    panel already reads the row again on, so no reload is asked of the reader.
   - **A running line says what its job is waiting on,** where the job marked a long wait (the agency's `docs/agent-control.md`, 「A
     job's own mark on a long wait」): one line under the title, above the chips, behind an hourglass, 「기다리는 중: <무엇> · <대상> ·
     <남은 시간>」, the target being 유닛 and its name or pid and its number, and the time left counted down the way

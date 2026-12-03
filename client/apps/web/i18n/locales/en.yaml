@@ -1601,6 +1601,7 @@ todo:
     field_deploy_waits: Waiting to deploy
     field_id: No.
     field_instruction: Instruction
+    field_job_wait: Waiting for
     field_merged: Merged
     field_merged_into: "Merged into #{id}"
     field_model: Model
@@ -1640,6 +1641,23 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "Ended {time}"
     job_started_at: "Started {time}"
+    job_wait_answer: Waiting for an answer
+    job_wait_answer_parked: Waiting for an answer, its checkout let go
+    job_wait_background: Waiting for the work it left running
+    job_wait_card: Waiting for a card to free
+    job_wait_checkout: Waiting for its checkout to be let go
+    job_wait_command: Waiting for a shell command to end
+    job_wait_kind_shell: Shell command
+    job_wait_kind_subagent: Subagent
+    job_wait_kind_workflow: Workflow
+    job_wait_parts: "{n} items"
+    job_wait_progress: "{passed} passed · {failed} failed"
+    job_wait_road: Waiting for a model that can answer
+    job_wait_seat: Waiting for an agent to free
+    job_wait_supply: Waiting for model supply
+    job_wait_unknown: "Waiting ({kind})"
+    job_wait_work_order: Waiting for its work order to be ready
+    job_wait_wrote: "last written {time} ago"
     control: Control
     merged_done: "Merged into {target} and completed with it"
     merged_done_since: "Merged into {target} on {since} and completed with it"

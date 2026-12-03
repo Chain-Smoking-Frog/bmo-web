@@ -1,3 +1,4 @@
+import { jobWaitWords } from "#shared/job-wait";
 import { formatElapsed, modelLabel } from "./status";
 import { jobRunNameOf } from "#shared/run-name";
 
@@ -22,7 +23,11 @@ export interface AgentDoing {
   item: number | null;
   // What the tooltip says under the line or the item: where the run works and on what road, without how long.
   detail: string[];
-  // Since when, in epoch milliseconds; none where nothing says.
+  // What this run's job waits on, in the words of the kind the agency answered — beside the one thing that kind
+  // names — and null while its job works on something. Only a job at work turns a mark of its own.
+  waiting: string | null;
+  // Since when, in epoch milliseconds; none where nothing says. Where the job waits, this is from when the wait
+  // began, which is how long the reader is told it has stood.
   since: number | null;
   // Where pressing the cell opens the log; null for the log's newest lines.
   place: LogPlace | null;
@@ -68,18 +73,23 @@ function subjectOf(t: Translate, run: AgentRun): string {
   return run.title ?? run.place;
 }
 
-/** A role's agent at work: the source that asked its run and what it works on, and in its tooltip the path it works
- * in and the road it goes out on as well. */
+/** A role's agent at work, or waiting on something while its run holds the seat: the source that asked its run and
+ * what it works on, what its job waits for where it waits, and in its tooltip the path it works in and the road it
+ * goes out on as well. */
 export function runDoing(t: Translate, run: AgentRun): AgentDoing {
   const line = `${run.source} · ${subjectOf(t, run)}`;
   const road = [run.provider, run.model === null ? null : modelLabel(run.model)].filter((part): part is string => part !== null);
+  const wait = jobWaitWords(t, run.waiting);
+  const waiting = wait === null ? null : [wait.head, wait.subject].filter((part): part is string => part !== null).join(" · ");
 
   return {
     line,
+    waiting,
     note: run.itemId === null ? null : run.title,
     item: run.itemId,
     detail: [run.path ?? run.place, ...(road.length === 0 ? [] : [road.join(" · ")])],
-    since: run.since,
+    // A wait's own beginning is what the reader is told the agent has stood on, not when it took the seat.
+    since: wait?.since ?? run.since,
     place: runLogPlace(run),
     identity: runIdentityOf(run)
   };
@@ -99,7 +109,7 @@ export function turnsDoing(t: Translate, turns: readonly SupervisorTurn[], roomN
   const first = ordered[0]!;
   const line = t("live.label.answering", { rooms: ordered.map((turn) => roomName(turn.chatId)).join(", ") });
 
-  return { line, note: null, item: null, detail: [], since: first.startedAt * 1000, place: { at: first.startedAt, chat: first.chatId }, identity: null };
+  return { line, waiting: null, note: null, item: null, detail: [], since: first.startedAt * 1000, place: { at: first.startedAt, chat: first.chatId }, identity: null };
 }
 
 /** How long an agent has been at it, from `since` to `now`, both in epoch milliseconds. */

@@ -1601,6 +1601,7 @@ todo:
     field_deploy_waits: 等待部署
     field_id: 编号
     field_instruction: 指示
+    field_job_wait: 等待的内容
     field_merged: 合并
     field_merged_into: "合并到 #{id}"
     field_model: 模型
@@ -1640,6 +1641,23 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "结束 {time}"
     job_started_at: "开始 {time}"
+    job_wait_answer: 正在等待答复
+    job_wait_answer_parked: 已释放检出副本，正在等待答复
+    job_wait_background: 正在等待自己留下的任务结束
+    job_wait_card: 正在等待空闲卡
+    job_wait_checkout: 正在等待释放检出副本
+    job_wait_command: 正在等待 Shell 命令结束
+    job_wait_kind_shell: Shell 命令
+    job_wait_kind_subagent: 子智能体
+    job_wait_kind_workflow: 工作流
+    job_wait_parts: "{n} 项"
+    job_wait_progress: "{passed} 通过 · {failed} 失败"
+    job_wait_road: 正在等待可应答的模型
+    job_wait_seat: 正在等待智能体空位
+    job_wait_supply: 正在等待模型供应
+    job_wait_unknown: "正在等待（{kind}）"
+    job_wait_work_order: 正在等待作业指示准备就绪
+    job_wait_wrote: "最后记录 {time} 前"
     control: 控制
     merged_done: "已合并到 {target} 并一同完成"
     merged_done_since: "{since} 已合并到 {target} 并一同完成"

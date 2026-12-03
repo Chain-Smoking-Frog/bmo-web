@@ -5,7 +5,7 @@ import "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { Asked } from "../../support/units";
-import type { ItemPlaceState } from "../../../apps/web/shared/types";
+import type { ItemPlaceState, JobWait } from "../../../apps/web/shared/types";
 
 // The board the TODO panel stands on, read from a stand-in bmo-job: its items, the queues they wait in, and an
 // item's notes and reports; and from a stand-in agency, the jobs under way for them. What is pinned here is how those readings become the rows the panel shows: which list
@@ -100,6 +100,7 @@ function agencyRow(id: number, state = "unread"): Record<string, unknown> {
     commit: null,
     waitingCommits: [],
     wait: null,
+    jobWaiting: null,
     heldBy: null,
     at: null
   };
@@ -432,6 +433,33 @@ describe("the lists each item stands in", () => {
     expect(board.standing).toMatchObject({ queue: 5, running: 3 });
     expect((await readTodoItem(2))?.place.state).toBe("waiting-seat");
     expect((await readTodoItems([1, 5])).map((row) => row.place.state)).toEqual(["waiting", "reviewing"]);
+  });
+
+  test("what the job under way waits on reaches every reading whole, as the agency answered the kind of it", async () => {
+    // The console words a wait itself, from the kind and its facts, so nothing the answer carries may be dropped on the
+    // way to a screen: neither the moment the wait began nor how far the thing it stands on has come (docs/web.md, the
+    // TODO panel's section).
+    const waiting: JobWait = {
+      for: "background-work",
+      since: 1_790_000_000_000,
+      resting: true,
+      seat: null,
+      checkout: null,
+      service: null,
+      question: null,
+      parked: null,
+      waits: [{ id: "run-a", kind: "shell", description: "photo test of the album screen", command: "bun run shot", since: 1_790_000_000_000, lastWroteAt: 1_790_000_060_000, passed: 7, failed: 1 }]
+    };
+
+    stand([item(7, { state: "leased", leaseId: 7 }), item(8)]);
+    stands(7, "working", { job: 71, jobWaiting: waiting });
+    held.jobs = [{ itemId: 7, state: "running", heldFor: null }];
+
+    expect((await readTodoBoard()).queue[0]?.place.jobWaiting).toEqual(waiting);
+    expect((await readTodoItem(7))?.place.jobWaiting).toEqual(waiting);
+    // An item nothing answered for waits on nothing as far as the console knows, which is the case a row says its
+    // standing word for with no wait line under it.
+    expect((await readTodoItem(8))?.place.jobWaiting).toBeNull();
   });
 
   test("an item the owner stopped stands in the queue until its run has ended, and among the holds after", async () => {

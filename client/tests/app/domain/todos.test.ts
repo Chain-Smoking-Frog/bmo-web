@@ -71,6 +71,8 @@ import {
   unfinishedState,
   approvalCells,
   instructionParts,
+  jobWaitDetail,
+  jobWaitLine,
   orderText,
   PLACE_CODES,
   placeFace,
@@ -86,7 +88,7 @@ import english from "../../../apps/web/i18n/locales/en.yaml";
 import japanese from "../../../apps/web/i18n/locales/ja.yaml";
 import korean from "../../../apps/web/i18n/locales/ko.yaml";
 
-import type { ItemPlace, ItemPlaceState, JobChosenBy, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
+import type { ItemPlace, ItemPlaceState, JobChosenBy, JobWait, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
 import type { PlaceColour, TodoConditions, TodoFilter } from "../../../apps/web/app/domain/todos";
 
 // The owner's own room and a worker, by neutral names.
@@ -1724,7 +1726,6 @@ describe("a row whose work order stopped", () => {
     });
     expect(stopDetail(wording, item(4, { stopped: stop(null) }))).toBeNull();
   });
-
 });
 
 // A running row whose job marked a long wait, or that a deployment waits on (docs/web.md, the TODO
@@ -1944,5 +1945,106 @@ describe("the face a place wears", () => {
 
       expect(missing).toEqual([]);
     }
+  });
+});
+
+// What a job under way waits for, which the row of the queue says on a line of its own and the opened item lists
+// thing by thing (docs/web.md, the TODO panel's section). The agency answers the kind of the wait and its facts, and
+// the moment it began in epoch milliseconds; the panel's clock counts in seconds.
+describe("what the job under way waits for", () => {
+  const BEGIN = (NOW + 60) * 1_000;
+
+  const waiting = (over: Partial<JobWait> = {}): JobWait => ({
+    for: "background-work",
+    since: BEGIN,
+    resting: true,
+    seat: null,
+    checkout: null,
+    service: null,
+    question: null,
+    parked: null,
+    waits: [],
+    ...over
+  });
+
+  const thing = (over: Partial<JobWait["waits"][number]> = {}) => ({
+    id: "run-a",
+    kind: "shell",
+    description: "photo test of the album screen",
+    command: "bun run shot",
+    since: BEGIN,
+    lastWroteAt: null,
+    passed: null,
+    failed: null,
+    ...over
+  });
+
+  const waitsFor = (over: Partial<JobWait> = {}): TodoItem => item(5, { place: place(5, "working", { job: 91, jobWaiting: waiting(over) }) });
+
+  test("says the kind's own word and how long the wait has stood, and nothing where the job waits on nothing", () => {
+    // Half an hour on, then half a minute: the shortest true figure, whole minutes only once a minute has stood.
+    expect(jobWaitLine(wording, waitsFor(), NOW + 60 + 1_800)).toBe(
+      `${wording("todo.label.job_wait_background")} · ${wording("common.label.minutes", { m: 30 })}`
+    );
+    expect(jobWaitLine(wording, waitsFor({ for: "command" }), NOW + 60 + 30)).toBe(
+      `${wording("todo.label.job_wait_command")} · ${wording("common.label.seconds", { n: 30 })}`
+    );
+    expect(jobWaitLine(wording, item(5, { place: place(5, "working", { job: 91 }) }), NOW)).toBeNull();
+  });
+
+  test("names the one thing its kind carries, and how many it stands on where the answer names more than it can show", () => {
+    expect(jobWaitLine(wording, waitsFor({ for: "seat", seat: "agent-a" }), NOW + 120)).toBe(
+      `${wording("todo.label.job_wait_seat")} · agent-a · ${wording("common.label.minutes", { m: 1 })}`
+    );
+    expect(jobWaitLine(wording, waitsFor({ for: "checkout", checkout: "repo-a" }), NOW + 60)).toContain("repo-a");
+
+    const many = waitsFor({ waits: [thing(), thing({ id: "run-b", description: "the whole suite", command: "bun test" })] });
+
+    expect(jobWaitLine(wording, many, NOW + 120)).toBe(
+      [
+        wording("todo.label.job_wait_background"),
+        "photo test of the album screen",
+        wording("todo.label.job_wait_parts", { n: 2 }),
+        wording("common.label.minutes", { m: 1 })
+      ].join(" · ")
+    );
+  });
+
+  test("an answer the job gave its checkout up for is said by its own word, so the reader knows the seat is free", () => {
+    expect(jobWaitLine(wording, waitsFor({ for: "answer", parked: true }), NOW + 60)).toContain(
+      wording("todo.label.job_wait_answer_parked")
+    );
+    expect(jobWaitLine(wording, waitsFor({ for: "answer" }), NOW + 60)).toContain(wording("todo.label.job_wait_answer"));
+  });
+
+  test("the opened item lists each thing the wait stands on, in the clock the panel runs on", () => {
+    const row = waitsFor({ waits: [thing({ passed: 7, failed: 1, lastWroteAt: (NOW + 2_160) * 1_000 })] });
+
+    expect(jobWaitDetail(wording, row, NOW + 2_460)).toEqual([
+      {
+        key: "run-a",
+        what: "photo test of the album screen",
+        detail: [
+          wording("todo.label.job_wait_progress", { passed: 7, failed: 1 }),
+          wording("todo.label.job_wait_wrote", { time: wording("common.label.minutes", { m: 5 }) }),
+          wording("common.label.minutes", { m: 40 })
+        ].join(" · ")
+      }
+    ]);
+    // A wait that names no things leaves nothing to list, and its line carries no count beside it.
+    expect(jobWaitDetail(wording, waitsFor(), NOW)).toEqual([]);
+    expect(jobWaitDetail(wording, item(5), NOW)).toEqual([]);
+  });
+
+  test("is found by a search, in the very words the row shows", () => {
+    const row = waitsFor({ for: "checkout", checkout: "repo-a" });
+    const line = jobWaitLine(wording, row, NOW + 60);
+
+    expect(todoSearchFields(wording, row, [], NOW + 60).some((field) => field.text === line && field.shown)).toBe(true);
+    expect(
+      todoSearchFields(wording, item(5, { place: place(5, "working", { job: 91 }) }), [], NOW + 60).some(
+        (field) => field.label === wording("todo.label.field_job_wait") && field.text !== null
+      )
+    ).toBe(false);
   });
 });

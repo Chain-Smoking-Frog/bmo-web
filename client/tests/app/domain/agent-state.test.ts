@@ -4,6 +4,7 @@ import { reservedOf, runDoing, runLogPlace, runsOfAgent, turnsDoing } from "../.
 import { wording } from "../../../apps/web/shared/wording";
 
 import type { AgentRun } from "../../../apps/web/shared/agent-runs";
+import type { JobWait } from "../../../apps/web/shared/types";
 
 // What agent management's agents tab says each agent is doing now (docs/web.md, 「What each agent is doing now」).
 
@@ -21,6 +22,7 @@ const run = (over: Partial<AgentRun> = {}): AgentRun => ({
   title: "Title A",
   itemId: null,
   job: null,
+  waiting: null,
   log: null,
   session: null,
   stop: null,
@@ -43,6 +45,32 @@ describe("a role's agent at work", () => {
     expect(runDoing(t, run({ source: "Ask" })).item).toBeNull();
     expect(runDoing(t, run({ source: "Ask" })).note).toBeNull();
     expect(runDoing(t, run({ title: null })).line).toBe("Job · repo-a");
+  });
+
+  test("says what its job waits on, in the words the row of the queue says it in, and counts from when the wait began", () => {
+    const waiting: JobWait = {
+      for: "background-work",
+      since: 4_000,
+      resting: true,
+      seat: null,
+      checkout: null,
+      service: null,
+      question: null,
+      parked: null,
+      waits: [{ id: "run-a", kind: "shell", description: "photo test of the album screen", command: "bun run shot", since: 4_000, lastWroteAt: null, passed: null, failed: null }]
+    };
+    const doing = runDoing(t, run({ job: 9, itemId: 12, since: 5_000, waiting }));
+
+    expect(doing.waiting).toBe(`${wording("todo.label.job_wait_background")} · photo test of the album screen`);
+    // How long the reader is told it has stood is counted from the wait's own beginning, not from when the seat was taken.
+    expect(doing.since).toBe(4_000);
+    // A seat names the agent it waits for, and nothing beside it.
+    expect(runDoing(t, run({ waiting: { ...waiting, for: "seat", seat: "agent-b", waits: [] } })).waiting).toBe(
+      `${wording("todo.label.job_wait_seat")} · agent-b`
+    );
+    // A run whose job waits on nothing is at work, and turns the working mark its cell stands.
+    expect(runDoing(t, run({ job: 9, since: 5_000 })).waiting).toBeNull();
+    expect(runDoing(t, run({ job: 9, since: 5_000 })).since).toBe(5_000);
   });
 
   test("is every run let in on that agent, the earliest first", () => {
@@ -75,6 +103,8 @@ describe("a supervisor at work", () => {
     const doing = turnsDoing(t, [{ chatId: 7, startedAt: 200 }, { chatId: 3, startedAt: 100 }], (chatId) => `room-${chatId}`)!;
 
     expect(doing.line).toBe(wording("live.label.answering", { rooms: "room-3, room-7" }));
+    // A turn of a room is no job at work, so it never stands a wait's mark beside it.
+    expect(doing.waiting).toBeNull();
     expect(doing.since).toBe(100_000);
     expect(doing.place).toEqual({ at: 100, chat: 3 });
   });

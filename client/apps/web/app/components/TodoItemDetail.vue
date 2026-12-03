@@ -91,6 +91,11 @@
             </UTheme>
           </div>
 
+          <!-- What its job under way waits for, on a line of its own under the head's top row, in the same words the row
+               says it, with every thing the wait stands on listed beneath: how far its runner says it has come, when its
+               log last grew, and how long it has stood (docs/web.md, the TODO panel's section). -->
+          <JobWaitLine v-if="openedItem !== null && jobWaits(openedItem.place.jobWaiting)" :item="openedItem" query="" detail />
+
           <!-- What this item was set to wait for, on a line of its own under the head's top row (docs/web.md, the TODO
                modal): one line per part of the condition, in the order whoever set it waiting wrote them, the item a part
                names pressed opening that item, and the note left beside them as it was written. Its words are the
@@ -980,6 +985,7 @@ import {
 import { fromTodoLabel, noteStrands, sourcesOf } from "#shared/raised-from";
 import { waitingWords } from "#shared/queue-standing";
 import { UDrawer, UModal } from "#components";
+import { jobWaits } from "#shared/job-wait";
 import { jobGoingOn, jobLogStands } from "#shared/item-place";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { useHeldWhileClosing } from "bmo-ui/app/domain/closing";

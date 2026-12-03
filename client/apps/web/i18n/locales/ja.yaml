@@ -1601,6 +1601,7 @@ todo:
     field_deploy_waits: デプロイ待ち
     field_id: 番号
     field_instruction: 指示
+    field_job_wait: 待っているもの
     field_merged: 統合
     field_merged_into: "#{id} に統合"
     field_model: モデル
@@ -1640,6 +1641,23 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "終了 {time}"
     job_started_at: "開始 {time}"
+    job_wait_answer: 回答を待っています
+    job_wait_answer_parked: チェックアウトを手放して回答を待っています
+    job_wait_background: 自分が残した作業の終わりを待っています
+    job_wait_card: カードの空きを待っています
+    job_wait_checkout: チェックアウトが解放されるのを待っています
+    job_wait_command: シェルコマンドの終わりを待っています
+    job_wait_kind_shell: シェルコマンド
+    job_wait_kind_subagent: サブエージェント
+    job_wait_kind_workflow: ワークフロー
+    job_wait_parts: "{n} 件"
+    job_wait_progress: "{passed} 合格 · {failed} 失敗"
+    job_wait_road: 応答できるモデルを待っています
+    job_wait_seat: エージェントの空きを待っています
+    job_wait_supply: モデルの供給を待っています
+    job_wait_unknown: "{kind} を待っています"
+    job_wait_work_order: 作業指図の準備を待っています
+    job_wait_wrote: "最終記録 {time} 前"
     control: 制御
     merged_done: "{target} に統合され、併せて完了"
     merged_done_since: "{since} に {target} に統合され、併せて完了"

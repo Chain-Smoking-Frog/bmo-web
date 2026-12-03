@@ -782,6 +782,49 @@ export interface WaitingCommit {
   commit: string | null;
 }
 
+// One thing a job's own wait stands on: a round of background work its program left running, or a shell command its
+// turn holds open. `kind` is the agency's word for what it is (`subagent`, `workflow`, `shell` and the rest of the
+// kinds it writes down), `description` the words the program launched it with and `command` the command line itself,
+// each the machine's own text rather than anybody's UI words. `since` is when it began, in epoch milliseconds;
+// `lastWroteAt` when its log last grew, `passed` and `failed` how far its runner says it has come — each null where
+// the thing says nothing of its own, since a run that prints no summary line is no run with nothing failing.
+export interface JobWaitItem {
+  id: string | null;
+  kind: string;
+  description: string | null;
+  command: string | null;
+  since: number;
+  lastWroteAt: number | null;
+  passed: number | null;
+  failed: number | null;
+}
+
+// What a job under way waits on, as the agency answers it (its `docs/api.md`, 「assignments and jobs」 and 「item
+// states」): the kind of wait under `for`, the moment it began under `since`, the kind's own value under the key that
+// names it, and each thing it stands on under `waits`. Every key stands in every answer, null or empty where the kind
+// names nothing beside it, so a screen reads one shape of every wait. `resting` is told for the two kinds read of the
+// machine's turn: `true` while its round rests on work its program left behind, `false` while its turn itself holds
+// commands open. A short shell command is answered no wait at all: the agency tells one only once the oldest of them
+// has stood as long as its `command_wait_seconds` asks.
+export type JobWaitKind = "background-work" | "command" | "answer" | "seat" | "road" | "card" | "supply" | "work-order" | "checkout";
+
+export interface JobWait {
+  for: JobWaitKind;
+  since: number | null;
+  resting: boolean | null;
+  // The agent, or the role where none was named, whose seat a `seat` wait waits for.
+  seat: string | null;
+  // The repository whose checkout a `checkout` wait waits to be let go.
+  checkout: string | null;
+  // The card service a `card` wait waits on.
+  service: string | null;
+  // The question an `answer` wait waits an answer to.
+  question: number | null;
+  // Whether the job gave its checkout up while that question waits.
+  parked: boolean | null;
+  waits: JobWaitItem[];
+}
+
 // What one item was set to wait on, as the agency read it off the item's two labels (its `docs/api.md`,
 // 「item states」): `named` and `reason` are the orderer's own words carried whole, and `parts` is that named thing
 // read part by part, in the order the label wrote it. An agency that answers no list leaves `parts` out, which a
@@ -844,6 +887,10 @@ export interface ItemPlace {
   // nothing answers neither, and a wait's words are made from these parts (`#shared/queue-standing`), never by
   // reading the named thing's own words again.
   wait: ItemWait | null;
+  // What the job of it under way waits on, and null where it waits on nothing or where the row names no job of the
+  // item. The same answer `GET /jobs` gives beside the job, so a row, an item's page and an agent's row say one wait in
+  // one way (`#shared/job-wait`).
+  jobWaiting: JobWait | null;
   // Whose hold is what says the item's place, where a hold says one.
   heldBy: string | null;
   // The moment that place was reached, in epoch milliseconds, where the reading holds one.

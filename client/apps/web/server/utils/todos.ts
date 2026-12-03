@@ -301,9 +301,15 @@ async function readPlacePage(page: readonly number[]): Promise<ItemPlace[]> {
   }
 }
 
-// Where one item stands, as the agency answered it, or its `unread` row where it answered none.
+// Where one item stands, as the agency answered it, or its `unread` row where it answered none. An answer that names
+// no wait at all, because none was read or the agency predates the telling, is handed on as one waiting on nothing,
+// which is the shape every screen of the console reads.
 function placeOfItem(places: Places, item: number): ItemPlace {
-  return places.get(item) ?? {
+  const place = places.get(item);
+
+  if (place !== undefined) return { ...place, jobWaiting: place.jobWaiting ?? null };
+
+  return {
     item,
     state: "unread",
     job: null,
@@ -315,6 +321,7 @@ function placeOfItem(places: Places, item: number): ItemPlace {
     commit: null,
     waitingCommits: [],
     wait: null,
+    jobWaiting: null,
     heldBy: null,
     at: null
   };

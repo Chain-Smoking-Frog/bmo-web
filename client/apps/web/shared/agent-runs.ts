@@ -1,4 +1,4 @@
-import type { StopTarget } from "./types";
+import type { JobWait, StopTarget } from "./types";
 
 // What the roles' agents are doing now, as agent management's agents and roles tabs read it (docs/web.md, 「What each
 // agent is doing now」; the agency's docs/role-slots.md): every run let in on a role's slot, read from the agency's
@@ -25,6 +25,9 @@ export interface AgentRun {
   // The job the run is a run of, where it is one: its number is what its log is read by, whatever the run ledger
   // holds for the turn.
   job: number | null;
+  // What this run's job waits on, as the agency answers it, and null where it waits on nothing, where the run is
+  // no job's, or where the answer was not read. An agent whose job waits works on nothing meanwhile and is told so.
+  waiting: JobWait | null;
   // The run its log opens at: its job's run where the agency names the job, else the run its binding names; none
   // while no run is named.
   log: string | null;

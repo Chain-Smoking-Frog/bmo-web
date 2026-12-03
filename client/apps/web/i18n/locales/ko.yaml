@@ -1612,6 +1612,7 @@ todo:
     field_deploy_waits: 배포 대기
     field_id: 번호
     field_instruction: 지시
+    field_job_wait: 기다리는 것
     field_merged: 병합
     field_merged_into: "#{id}에 병합"
     field_model: 모델
@@ -1649,6 +1650,23 @@ todo:
     item_head: "#{id} {title}"
     job_ended_at: "끝 {time}"
     job_started_at: "시작 {time}"
+    job_wait_answer: 답변을 기다리는 중
+    job_wait_answer_parked: 체크아웃을 놓고 답변을 기다리는 중
+    job_wait_background: 자신이 남긴 작업이 끝나기를 기다리는 중
+    job_wait_card: 카드가 비기를 기다리는 중
+    job_wait_checkout: 체크아웃이 놓이기를 기다리는 중
+    job_wait_command: 셸 명령이 끝나기를 기다리는 중
+    job_wait_kind_shell: 셸 명령
+    job_wait_kind_subagent: 서브에이전트
+    job_wait_kind_workflow: 워크플로
+    job_wait_parts: "{n}건"
+    job_wait_progress: "{passed}개 통과 · {failed}개 실패"
+    job_wait_road: 모델이 답할 수 있기를 기다리는 중
+    job_wait_seat: 에이전트 자리가 비기를 기다리는 중
+    job_wait_supply: 모델 공급을 기다리는 중
+    job_wait_unknown: "{kind} · 기다리는 중"
+    job_wait_work_order: 작업 지시가 준비되기를 기다리는 중
+    job_wait_wrote: "마지막 기록 {time} 전"
     control: 제어
     merged_done: "{target}에 병합되어 함께 완료"
     merged_done_since: "{since} {target}에 병합되어 함께 완료"

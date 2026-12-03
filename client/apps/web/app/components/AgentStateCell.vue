@@ -18,7 +18,7 @@
     press
     :class="CELL_BUTTON_LINE"
     :aria-label="ariaLines.join(', ')"
-    data-agent-state="working"
+    :data-agent-state="stateOf(single)"
     @click="emit('open', 0)"
   >
     <AgentStateLine :doing="single" :elapsed="elapsedOf(single)" :count="0" :stopping="props.stopping" />
@@ -36,7 +36,7 @@
 
   <!-- Several runs: a press offers the log of each, every one named whole with what it works on and how long. -->
   <UDropdownMenu v-else-if="props.doings.length > 1" :items="runItems" :content="{ align: 'start' }">
-    <HintTip as="button" type="button" press :label="ariaLines.join(', ')" :class="CELL_BUTTON_LINE" :aria-label="ariaLines.join(', ')" data-agent-state="working">
+    <HintTip as="button" type="button" press :label="ariaLines.join(', ')" :class="CELL_BUTTON_LINE" :aria-label="ariaLines.join(', ')" :data-agent-state="stateOf(props.doings[0]!)">
       <AgentStateLine :doing="props.doings[0]!" :elapsed="elapsedOf(props.doings[0]!)" :count="props.doings.length" :stopping="props.stopping" />
 
       <template #content>
@@ -90,11 +90,19 @@ function elapsedOf(doing: AgentDoing): string | null {
   return doing.since === null ? null : doingFor(t, doing.since, props.now);
 }
 
-// One run as a line of its own: what it works on and how long.
+// The state the cell stands is that of the run it shows — its only one, or the earliest of several — so a run waiting
+// on something is told from one at work, and never read as an agent with nothing going (docs/web.md, 「What each agent
+// is doing now」).
+function stateOf(doing: AgentDoing): "working" | "waiting" {
+  return doing.waiting === null ? "working" : "waiting";
+}
+
+// One run as a line of its own: what it works on, what it waits on where it waits, and how long.
 function runLabel(doing: AgentDoing): string {
+  const parts = [doing.line, ...(doing.waiting === null ? [] : [doing.waiting])];
   const elapsed = elapsedOf(doing);
 
-  return elapsed === null ? doing.line : `${doing.line} · ${elapsed}`;
+  return `${parts.join(" · ")}${elapsed === null ? "" : ` · ${elapsed}`}`;
 }
 
 // What a screen reader is told of the cell: each run's line, how long, the work it names, where it works and its road.
@@ -105,9 +113,9 @@ const ariaLines = computed(() =>
 const runItems = computed<DropdownMenuItem[]>(() =>
   props.doings.map((doing, at) => ({
     label: doing.line,
-    description: [doing.note, elapsedOf(doing)].filter((part): part is string => part !== null).join(" · "),
-    icon: "i-material-symbols-progress-activity",
-    ui: { itemLeadingIcon: "animate-spin motion-reduce:animate-none" },
+    description: [doing.waiting, doing.note, elapsedOf(doing)].filter((part): part is string => part !== null).join(" · "),
+    icon: doing.waiting === null ? "i-material-symbols-progress-activity" : "i-material-symbols-pending-outline",
+    ui: { itemLeadingIcon: doing.waiting === null ? "animate-spin motion-reduce:animate-none" : "" },
     onSelect: () => emit("open", at)
   }))
 );

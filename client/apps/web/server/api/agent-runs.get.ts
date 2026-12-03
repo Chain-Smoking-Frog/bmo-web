@@ -3,9 +3,10 @@ import { jobRunName } from "#shared/run-name";
 import { providerLabelOf, slotSourceOf } from "../utils/agency-words";
 import { repositorySummary, runPlace, slotRunsOf } from "../utils/agent-list";
 
-import type { AgencyClient } from "@agency/client";
+import type { H3Event } from "h3";
+
 import type { AgentRun, AgentRunsView, RoleReservation } from "#shared/agent-runs";
-import type { AgentSummary, StopTarget } from "#shared/types";
+import type { AgentSummary, JobWait, StopTarget } from "#shared/types";
 
 // What the roles' agents are doing now (docs/web.md, 「What each agent is doing now」): every run the agency's `GET /slots`
 // names as let in, on the agent it names, with the place it works in and the item a stop of it reaches, and every
@@ -17,10 +18,20 @@ type Held = Record<string, unknown>;
 const held = (value: unknown): Held | null => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Held) : null);
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 
-// A job going now, by its id: the run its log is kept under and the item it is a run of.
+// A job going now, by its id: the run its log is kept under, the item it is a run of, and what it waits on.
 interface JobGoing {
   run: string;
   itemId: number | null;
+  waiting: JobWait | null;
+}
+
+// The job rows of the agency's `/jobs` answer, as far as this read needs them. The published client is pinned to the
+// release vendored here and does not name `jobWaiting` yet, so these rows are read of the answer itself.
+interface JobRow {
+  id: number;
+  itemId: number;
+  runName: string | null;
+  jobWaiting?: JobWait | null;
 }
 
 // The item a run is a job of: the item of the job the slot names, or else of the job holding the checkout its path
@@ -32,12 +43,18 @@ function itemOf(job: JobGoing | null, path: string | null, repositories: readonl
   return itemId === null || itemId <= 0 ? null : itemId;
 }
 
-// The jobs going now, by id; a read that fails names none, and a run then opens by the run its binding names.
-async function jobsGoing(asked: AgencyClient): Promise<Map<number, JobGoing>> {
+// The jobs going now, by id, asked as the reader is; a read that fails names none, and a run then opens by the run
+// its binding names.
+async function jobsGoing(event: H3Event): Promise<Map<number, JobGoing>> {
   try {
-    const page = await agencyCall(asked.GET("/jobs", { params: { query: { running: true, limit: 500 } } }));
+    const page = await agencyRoute<{ items?: JobRow[] }>("GET", "/jobs?running=true&limit=500", undefined, {}, event);
 
-    return new Map(page.items.map((job) => [job.id, { run: jobRunName(job), itemId: job.itemId }]));
+    return new Map(
+      (page.items ?? []).map((job): [number, JobGoing] => [
+        job.id,
+        { run: jobRunName({ id: job.id, runName: job.runName ?? null }), itemId: job.itemId, waiting: job.jobWaiting ?? null }
+      ])
+    );
   } catch {
     return new Map();
   }
@@ -51,7 +68,7 @@ export default defineEventHandler(async (event): Promise<AgentRunsView> => {
   const [slots, repositories, jobs] = await Promise.all([
     agencyCall(asked.GET("/slots")),
     agencyCall(asked.GET("/repositories")).then((page) => page.items.map(repositorySummary)).catch(() => []),
-    jobsGoing(asked)
+    jobsGoing(event)
   ]);
 
   const runs = slotRunsOf(slots).map((run): AgentRun => {
@@ -73,6 +90,7 @@ export default defineEventHandler(async (event): Promise<AgentRunsView> => {
       title: run.title,
       itemId,
       job: run.jobId ?? null,
+      waiting: job?.waiting ?? null,
       log: job?.run ?? run.runName,
       session: run.session,
       stop

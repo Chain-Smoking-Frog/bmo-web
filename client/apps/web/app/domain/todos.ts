@@ -4,6 +4,7 @@ import { formatDateClock, formatStamp, remainingText, spanClock, toUnixSeconds }
 import { receivedWord } from "./received-word";
 import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
+import { jobWaitParts, jobWaitWords } from "#shared/job-wait";
 import { heldForDeploy, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
 import { standingLine, waitingWords } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
@@ -14,6 +15,7 @@ import { todoModelPlan } from "./todo-models";
 
 import type { SearchField } from "bmo-ui/shared/search";
 import type { ItemPlaceState, ItemTestbedTurn, JobChosenBy, QueueReason, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
+import type { JobWaitPart } from "#shared/job-wait";
 import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
 
@@ -157,6 +159,44 @@ export function waitingLine(t: Translate, item: TodoItem, now: number): string |
 // Whether the time a marked wait gave has passed, which the line says in the warning colour.
 export function waitingOverdue(item: TodoItem, now: number): boolean {
   return item.waiting !== null && item.waiting.until <= now;
+}
+
+// How long a wait has stood, in the shortest true figure: seconds under a minute, whole minutes after. `since` is the
+// moment the agency says the wait began, in epoch milliseconds, and `now` the panel's clock in epoch seconds.
+function stoodFor(t: Translate, since: number, now: number): string {
+  const seconds = Math.max(0, Math.floor(now - since / 1000));
+
+  return seconds < 60 ? t("common.label.seconds", { n: seconds }) : t("common.label.minutes", { m: Math.floor(seconds / 60) });
+}
+
+// What the job under way waits for, as the agency answered the kind of it: the kind's own word, the one thing that
+// kind names beside it (the agent whose seat, the repository whose checkout, the card service, the words the program
+// launched its background work with), how many things it stands on where it stands on more than one, and how long it
+// has stood. Null where the job waits on nothing, which is the usual case: the row keeps saying its at-work word
+// with no line under it (docs/web.md, the TODO panel's section).
+export function jobWaitLine(t: Translate, item: TodoItem, now: number): string | null {
+  const wait = jobWaitWords(t, item.place.jobWaiting);
+
+  if (wait === null) return null;
+
+  return [
+    wait.head,
+    wait.subject,
+    wait.parts > 1 ? t("todo.label.job_wait_parts", { n: wait.parts }) : null,
+    wait.since === null ? null : stoodFor(t, wait.since, now)
+  ]
+    .filter((part): part is string => part !== null && part !== "")
+    .join(" · ");
+}
+
+// The whole of that wait, thing by thing, for the item's own page, which has room for it: what each thing is beside
+// how far its runner says it has come, when its log last grew and how long it has stood. Empty where the wait names no
+// things the console could read, which is said by the line above them carrying no count.
+export function jobWaitDetail(t: Translate, item: TodoItem, now: number): JobWaitPart[] {
+  return jobWaitParts(t, item.place.jobWaiting, {
+    elapsed: (since) => stoodFor(t, since, now),
+    ago: (at) => stoodFor(t, at, now)
+  });
 }
 
 // A moment an item was set to wait for, or a moment a standing reason began to hold, in the reader's own date and
@@ -1472,6 +1512,8 @@ export function todoSearchFields(
     { label: t("todo.label.drop_reason"), text: item.dropReason, shown: true },
     { label: t("todo.label.notices_reason"), text: item.noticesOff?.reason ?? null, shown: true },
     { label: t("todo.label.field_waiting"), text: waitingLine(t, item, now), shown: true },
+    // What the job under way waits for, which the row says on a line of its own.
+    { label: t("todo.label.field_job_wait"), text: jobWaitLine(t, item, now), shown: true },
     { label: t("todo.label.field_standing"), text: standingLine(t, standing), shown: true },
     // What the standing's short words stand for, which the row says in the tooltip over them rather than on its face:
     // the parts of the condition it waits on, and the note whoever set it waiting left. A row found by one of these

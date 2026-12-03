@@ -67,6 +67,7 @@ function place(id: number, wait: ItemWait | null): ItemPlace {
     commit: null,
     waitingCommits: [],
     wait,
+    jobWaiting: null,
     heldBy: null,
     at: null
   };

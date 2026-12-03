@@ -30,6 +30,10 @@
          and what they stand for comes up over them, so the row says one thing in one length. -->
     <TodoStandingLine v-if="standing !== null" key="standing" :reason="standing" :item="item" :query="query" />
 
+    <!-- What the job under way waits for, as the agency answered it, which reads the panel's clock on its own. It
+         stands before the wait the job marked for itself, whose words the job chose. -->
+    <JobWaitLine v-if="jobWaits(item.place.jobWaiting)" key="job-wait" :item="item" :query="query" />
+
     <!-- A long wait the running job marked for itself, which reads the panel's clock on its own. -->
     <TodoWaitLine v-if="item.waiting !== null" key="waiting" :item="item" :query="query" />
 
@@ -166,6 +170,8 @@
 // What one row of the TODO panel's list holds, drawn from what it is handed alone, so a panel drawn again draws again
 // only the rows handed something new (docs/web.md, the TODO panel's section).
 import { formatStamp } from "bmo-ui/app/domain/time";
+
+import { jobWaits } from "#shared/job-wait";
 
 import { countText } from "~/domain/numbers";
 import { useOpenedReadings } from "~/domain/text-reading";
