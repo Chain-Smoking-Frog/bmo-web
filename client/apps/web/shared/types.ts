@@ -727,6 +727,38 @@ export interface WaitingCommit {
   commit: string | null;
 }
 
+// What one item was set to wait on, as the agency read it off the item's two labels (its `docs/api.md`,
+// 「item states」): `named` and `reason` are the orderer's own words carried whole, and `parts` is that named thing
+// read part by part, in the order the label wrote it. An agency that answers no list leaves `parts` out, which a
+// screen reads as a wait it can only give the reason for.
+export interface ItemWait {
+  named: string | null;
+  reason: string | null;
+  parts?: WaitPart[];
+}
+
+// One part of what an item was set to wait on: `kind` is the form its words are written in, and the value of that
+// form stands under the key it names (`item`, `seat`, `at`), null under every other. `raw` is the part as the label
+// holds it, and `come` whether that thing has come: null where the agency could not tell, where the form is unknown,
+// or where the seat whose own ask carried the wait could not be read.
+export interface WaitPart {
+  kind: "item-end" | "item-deploy" | "seat" | "moment" | "unknown";
+  item: number | null;
+  seat: string | null;
+  at: number | null;
+  raw: string;
+  come: boolean | null;
+}
+
+// An item another item's wait names, read as far as this console reached: its title, none where the job service
+// holds no such item, and where it stands, in the agency's own code. The console's one reading of a wait's words
+// (`#shared/queue-standing`) takes these beside the parts and says an item it never reached as what it is.
+export interface WaitedItem {
+  item: number;
+  title: string | null;
+  state: ItemPlaceState;
+}
+
 // Where an item stands on its whole road, as the agency answers it (its `docs/api.md`, 「item states」): the one
 // reading a screen takes an item's place from, so the list, an item's page and a job's page cannot say different
 // things about it. The answer is no sentence of anybody's language: `state` is a code and the rest are the facts of
@@ -753,8 +785,10 @@ export interface ItemPlace {
   // Every commit of the change not live yet, in the order the change goes live.
   waitingCommits: WaitingCommit[];
   // What the item waits on and why, as whoever ordered it wrote it: the thing a `wait` named and the reason left
-  // under `waiting-why`. Both are the orderer's own words, and an item waiting on nothing answers neither.
-  wait: { named: string | null; reason: string | null } | null;
+  // under `waiting-why`, both the orderer's own words, beside that named thing read part by part. An item waiting on
+  // nothing answers neither, and a wait's words are made from these parts (`#shared/queue-standing`), never by
+  // reading the named thing's own words again.
+  wait: ItemWait | null;
   // Whose hold is what says the item's place, where a hold says one.
   heldBy: string | null;
   // The moment that place was reached, in epoch milliseconds, where the reading holds one.
@@ -873,6 +907,11 @@ export interface TodoItem {
   // all the same. A row written down by hand rather than read carries none until it is read again, which is the same
   // having read nothing.
   place?: ItemPlace;
+  // The items this item's wait names, read as far as the reading that made this row reached them: their titles and
+  // where they stand, so a screen says what the item waits for rather than only that it waits. A row carries none
+  // where its wait names no item, where it was written down by hand rather than read, or where the read of them
+  // failed, and each of those is said as what it is.
+  waitingOn?: WaitedItem[];
   // Held by its job only until its close's commit goes live, its last check needing that commit (docs/web.md, the
   // TODO panel's section): it stands in the queue as waiting with the words of its way live, never as held.
   deployHeld: boolean;

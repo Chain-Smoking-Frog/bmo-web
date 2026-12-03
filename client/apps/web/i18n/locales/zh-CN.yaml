@@ -1573,6 +1573,22 @@ todo:
     standing_machine_room: 设备没有空间
     standing_checkout_wait: 等待空闲检出
     standing_start_kept: 正在执行答复
+    wait_condition: 等待的条件
+    wait_note: 留下的说明
+    wait_none: 没有写明条件
+    wait_no_part: "无法从{said}读出条件"
+    wait_ref_state: "#{id} {title}（{state}）"
+    wait_ref_title: "#{id} {title}"
+    wait_ref_gone: "#{id} 已不存在"
+    wait_ref_unread: "#{id} 未能读取"
+    wait_form_end: 结束
+    wait_form_deploy: 上线
+    wait_form_seat: 席位 {seat} 空出
+    wait_form_moment: "{at} 过去"
+    wait_form_unknown: 无法识别的条件 {said}
+    wait_come: 已达成
+    wait_come_unknown: 是否达成未知
+    wait_all_come: 条件都已达成，尚未开始
     deploy_waits: 此 Job 结束后即部署
     detail_description: 指示与记录
     discussion: 讨论

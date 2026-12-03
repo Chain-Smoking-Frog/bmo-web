@@ -1573,6 +1573,22 @@ todo:
     standing_machine_room: 機器に余裕がありません
     standing_checkout_wait: 空きチェックアウト待ち
     standing_start_kept: 実行を進めています
+    wait_condition: 待っている条件
+    wait_note: 記された事情
+    wait_none: 条件が記されていません
+    wait_no_part: "{said}から条件を読み取れません"
+    wait_ref_state: "#{id} {title}（{state}）"
+    wait_ref_title: "#{id} {title}"
+    wait_ref_gone: "#{id} は存在しません"
+    wait_ref_unread: "#{id} を読み取れません"
+    wait_form_end: が完了すること
+    wait_form_deploy: が公開されること
+    wait_form_seat: シート {seat} が空くこと
+    wait_form_moment: "{at} の経過"
+    wait_form_unknown: 不明な条件 {said}
+    wait_come: 満た済み
+    wait_come_unknown: 満たされたか不明
+    wait_all_come: 条件はすべて満たされ、まだ始まっていません
     deploy_waits: この Job が終わるとデプロイされます
     detail_description: 指示と履歴
     discussion: 協議

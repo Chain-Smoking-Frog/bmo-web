@@ -72,6 +72,8 @@ const held = {
   places: new Map<number, Record<string, unknown>>(),
   asks: [] as number[][],
   placesDown: false,
+  // Whether a list read asked by item number fails: the road the items one item's wait names are read by.
+  idsDown: false,
   // A test's gate on the agency's answer to where items stand, laid down by `answersHeldUntilAllArrive` and read by
   // the tests it gates. Null while no test holds an answer open.
   gate: null as { expected: number; above: number; held: number; answered: number; order: number[]; wakes: (() => void)[] } | null
@@ -149,6 +151,8 @@ const job = standIn("JOB", (asked: Asked) => {
   if (url.pathname === "/items") {
     const ids = url.searchParams.get("ids");
 
+    if (held.idsDown && ids !== null) return answer({ code: "service-unavailable", error: "the list answers nothing" }, 503);
+
     return answer({ items: ids === null ? held.items : held.items.filter((row) => ids.split(",").includes(String(row.id))), more: false });
   }
 
@@ -211,12 +215,18 @@ const agency = standIn("AGENCY", async (asked: Asked) => {
   return answer({ items: held.jobs.filter((one) => itemId === null || String(one.itemId) === itemId), more: false });
 });
 
+// A wait as the agency answers it: the orderer's two words, and the parts read from the one it named.
+function waits(named: string, parts: { kind: string; raw: string; item?: number; seat?: string; at?: number }[], reason: string | null = null): Record<string, unknown> {
+  return { named, reason, parts: parts.map((one) => ({ item: null, seat: null, at: null, come: false, ...one })) };
+}
+
 afterEach(() => {
   held.jobs = [];
   held.standing = null;
   held.places.clear();
   held.asks = [];
   held.placesDown = false;
+  held.idsDown = false;
   held.gate = null;
 });
 
@@ -448,6 +458,57 @@ describe("an item read by its number among its merges", () => {
 
     expect(await readTodoItem(4)).toMatchObject({ done: true, mergedInto: 1 });
     expect((await readTodoItem(1))!.mergedFrom).toEqual([{ id: 4, title: "Item 4", done: true }]);
+  });
+});
+
+describe("the items an item's wait names", () => {
+  test("are read beside it, each with its title and where it stands, and one the service does not hold as gone", async () => {
+    stand([item(9), item(4, { state: "done" })]);
+    stands(9, "waiting", { wait: waits("#4, #7:deploy", [{ kind: "item-end", item: 4, raw: "#4" }, { kind: "item-deploy", item: 7, raw: "#7:deploy" }], "until the release is cut") });
+    stands(4, "done");
+
+    expect(await readTodoItem(9)).toMatchObject({
+      waitingOn: [
+        { item: 4, title: "Item 4", state: "done" },
+        // The service holds no item 7, which is what being gone is; its place says nothing was read of it.
+        { item: 7, title: null, state: "unread" }
+      ]
+    });
+  });
+
+  test("are asked for once between them, and not asked for at all where the wait names no item", async () => {
+    stand([item(9), item(4)]);
+    stands(9, "waiting", {
+      wait: waits("#4, #4:deploy, @coder-02", [{ kind: "item-end", item: 4, raw: "#4" }, { kind: "item-deploy", item: 4, raw: "#4:deploy" }, { kind: "seat", seat: "coder-02", raw: "@coder-02" }])
+    });
+    job.asked.length = 0;
+
+    expect((await readTodoItem(9))?.waitingOn).toEqual([{ item: 4, title: "Item 4", state: "unread" }]);
+    expect(job.asked.filter((one) => one.path.includes("ids=4"))).toHaveLength(1);
+
+    job.asked.length = 0;
+    stands(9, "waiting", { wait: waits("@coder-02, 1700000000000", [{ kind: "seat", seat: "coder-02", raw: "@coder-02" }, { kind: "moment", at: 1_700_000_000_000, raw: "1700000000000" }]) });
+
+    expect((await readTodoItem(9))?.waitingOn).toEqual([]);
+    expect(job.asked.some((one) => one.path.includes("ids="))).toBe(false);
+  });
+
+  test("stand unread where the read of them failed, which is no answer that they are gone", async () => {
+    stand([item(9), item(4)]);
+    stands(9, "waiting", { wait: waits("#4", [{ kind: "item-end", item: 4, raw: "#4" }]) });
+    held.idsDown = true;
+
+    expect((await readTodoItem(9))?.waitingOn).toEqual([]);
+  });
+
+  test("are none where the agency answers no list at all, the orderer's own words still standing", async () => {
+    stand([item(9), item(4)]);
+    stands(9, "waiting", { wait: { named: "#4", reason: "until the release is cut" } });
+
+    const row = await readTodoItem(9);
+
+    expect(row?.waitingOn).toEqual([]);
+    expect(row?.place?.wait).toMatchObject({ named: "#4", reason: "until the release is cut" });
   });
 });
 

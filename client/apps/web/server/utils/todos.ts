@@ -1,4 +1,5 @@
 import { DONE_MAX, DONE_PAGE_SIZE, TODO_REPORTS_FRESH_MS, TODO_SEARCH_LIMIT, UNFINISHED_PAIR_MS, WORKER_AGENT } from "#shared/config";
+import { waitedItems } from "#shared/queue-standing";
 import { filterRecords } from "bmo-ui/shared/search";
 import { FROM_TODO_LABEL, noteStrands, sourcesOf } from "#shared/raised-from";
 import { wording } from "#shared/wording";
@@ -10,7 +11,7 @@ import { readQueueStanding } from "./queue-standing";
 import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
 import type { components, Note, Item, Report, Queue } from "bmo-job-client";
-import type { DeployHold, ItemPlace, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding } from "#shared/types";
+import type { DeployHold, ItemPlace, ItemWait, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding, WaitedItem } from "#shared/types";
 import type { TodoConditions } from "../../app/domain/todos";
 
 type Hold = components["schemas"]["Hold"];
@@ -541,7 +542,8 @@ export async function liveJobOfItem(id: number): Promise<LiveJobOf | null> {
   }
 }
 
-/** One item by its number, or null where there is no such item. */
+/** One item by its number, or null where there is no such item. Its wait's own items are read beside it, so the
+ * window says what it waits for rather than only that it waits (docs/web.md, the TODO modal). */
 export async function readTodoItem(id: number): Promise<TodoItem | null> {
   try {
     const [item, notes, reports, live, raised, places] = await Promise.all([
@@ -555,9 +557,10 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
 
     keptReports.set(id, { changedAt: item.changedAt, readAt: Date.now(), reports });
 
-    return itemOf(
+    const place = placeOfItem(places, id);
+    const row = itemOf(
       item,
-      placeOfItem(places, id),
+      place,
       reports,
       notes.map((note) => note.text).at(-1) ?? null,
       live,
@@ -565,9 +568,45 @@ export async function readTodoItem(id: number): Promise<TodoItem | null> {
       await mergesAround(item),
       raised
     );
+
+    return { ...row, waitingOn: await waitedOnOf(place.wait) };
   } catch (error) {
     if ((error as { statusCode?: number }).statusCode === 404) return null;
     throw error;
+  }
+}
+
+// The items one item's wait names, read as a row is read: each title from the job service, and where it stands from
+// the one answer every place is taken from. Nothing where the wait names no item, and nothing where the read of them
+// failed, which a screen says as having read nothing of them rather than as items gone; an item the service does not
+// hold stands here with no title, which is what being gone is.
+async function waitedOnOf(wait: ItemWait | null): Promise<WaitedItem[]> {
+  const named = waitedItems(wait);
+
+  if (named.length === 0) return [];
+
+  const [titles, places] = await Promise.all([titlesOf(named), readPlaces(named)]);
+
+  if (titles === null) return [];
+
+  return named.map((one) => ({ item: one, title: titles.get(one) ?? null, state: placeOfItem(places, one).state }));
+}
+
+// The titles of these items, read at the job service in pages of the most one call answers, each page asked at
+// once; none where a page failed, which is no answer about any of them rather than an answer that holds none. A
+// whole answer is what lets a number missing from it be said as an item gone.
+async function titlesOf(ids: readonly number[]): Promise<Map<number, string> | null> {
+  const asked = [...new Set(ids)];
+  const pages: number[][] = [];
+
+  for (let first = 0; first < asked.length; first += PLACES_AT_ONCE) pages.push(asked.slice(first, first + PLACES_AT_ONCE));
+
+  try {
+    const read = await Promise.all(pages.map((page) => jobCall(job().GET("/items", { params: { query: { ids: page.join(","), limit: PLACES_AT_ONCE } } }))));
+
+    return new Map(read.flatMap((answer) => answer.items).map((one) => [one.id, one.title]));
+  } catch {
+    return null;
   }
 }
 

@@ -7345,8 +7345,10 @@ Four bounds keep it from growing forever.
   - **The head is the document's head, in rows:** at its top a row of its own holding the close mark at the right,
     and on an item carrying an unfinished-item **항목 만들기** just before it (the dialog's contained create button,
     「An add that belongs to a row stays in that row at every width」); under it the number and the title, uncut, at
-    the title's size, with nothing beside them; under that, on a line of its own, the item's state; and last the
-    row of the **실행 기록** and the form block. No chip or mark stands beside the title.
+    the title's size, with nothing beside them; under that, on a line of its own, the item's state; under the state,
+    where the item was set to wait for something, its **기다리는 조건** on a line of its own and the note left under
+    **적어 둔 사정** (below, under that name); and last the row of the **실행 기록** and the form block. No chip or
+    mark stands beside the title.
   - **The 실행 기록 stands on the head's last row, at its left** (`data-item-run-log`), in a bordered box: which run
     is going or that none has, and the item's last job and its time, as 「실행 기록」 below gives them.
   - **The form block stands on that row at the right,** where an approval form puts its approval box
@@ -7685,6 +7687,23 @@ Four bounds keep it from growing forever.
     the running ones, where it stood while running, until its job has ended; the 진행 중 filter shows it and its badge counts
     it. Being unfinished work its tag colour is like 진행 중's, and being a completed line it carries no drag handle, has no
     place in the order a drop saves, and opening it has no button to press.
+  - **What an item was set to wait for is read part by part, never off its labels** (the agency's `docs/api.md`,
+    「item states」). Its one answer of where an item stands carries the `waiting-for` label split into its parts and
+    says of each whether the thing it names has come; the console words those parts where it words the standing's
+    short words, in its shared half, so the row, the board and the item's page say one thing in one language, and the
+    label's own words are split nowhere else. A part naming an item says its number, its title and where it stands,
+    in the state words the row of that item wears, and its number is pressed for the item itself; an item the job
+    service holds none of says `없음`, which is an item gone, and `읽지 못함` is an item this read could not reach,
+    which is a different saying and never read as gone. A part naming a seat says 「<seat> 자리 비기」, the seat by the
+    name the agency gives it. A part naming a moment says that moment in the reader's own date and clock. A part
+    written in no form the agency knows says 「알 수 없는 조건」 with the words it was written in, and never whether it
+    has come, there being nothing such a part names that could. Where every part has come and the queue has yet to
+    take the item up, one line under the parts says 「조건은 모두 이루어졌고 아직 시작되지 않음」; where some have, each of
+    those carries 「이루어짐」 on its own line. A wait with nothing named says 「조건이 적히지 않음」. The note whoever set
+    the item waiting left stands under **적어 둔 사정** as it was written, in the orderer's own language and never in
+    the agency's sentence. An agency that answers no parts, being older than the list, leaves that note to stand
+    alone. The window's line is `data-item-wait`, each part a `data-item-wait-line`, and a named item's number a
+    `data-item-wait-open`.
   - **A running line says what its job is waiting on,** where the job marked a long wait (the agency's `docs/agent-control.md`, 「A
     job's own mark on a long wait」): one line under the title, above the chips, behind an hourglass, 「기다리는 중: <무엇> · <대상> ·
     <남은 시간>」, the target being 유닛 and its name or pid and its number, and the time left counted down the way

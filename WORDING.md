@@ -226,6 +226,17 @@
   `실행 준비 중` (`start-kept`).
   Each stands for the agency's reason code, never for its sentence, which is English of the agency's and is never
   shown; a code the console has no phrase for yet is left unsaid. Never 이유, 사유 followed by the agency's words.
+- what an item was set to wait for, read part by part off the agency's one answer of where an item stands: its name
+  on the line is 기다리는 조건, and the note the orderer left is 적어 둔 사정, the note's own words standing as
+  written. `<번호> <제목> (<상태>) 끝나기` for an item's end, `<번호> <제목> (<상태>) 라이브에 올라가기` for its going live,
+  `<자리> 자리 비기` for a seat freeing, `<시각> 지나기` for a moment, `알 수 없는 조건 <원문>` for words no form the
+  agency knows, and `조건이 적히지 않음` where nothing was named. An item the job service holds none of is `<번호> 없음`,
+  and an item this read could not reach is `<번호> 읽지 못함`, never one for the other. Where every part has come and
+  the item has not been taken up, the line under them says `조건은 모두 이루어졌고 아직 시작되지 않음`; where only some
+  have, each of those carries `이루어짐`, and a part whose having come could not be read says
+  `이루어졌는지 알 수 없음`. The state inside the brackets is the word the row of that item already wears (진행 중,
+  대기, 완료, 배포 대기), never a second vocabulary for one item. The waiting badge's own short words stay
+  `지정한 조건 대기`. Never a bare seat name with no 자리 beside it.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
 - a supervisor's road, the one provider and model its turns go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;

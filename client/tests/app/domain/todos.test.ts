@@ -77,7 +77,7 @@ import {
 import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
 import { receivedWord } from "../../../apps/web/app/domain/received-word";
 
-import type { ItemPlace, ItemPlaceState, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
+import type { ItemPlace, ItemPlaceState, JobChosenBy, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
 import type { TodoConditions, TodoFilter } from "../../../apps/web/app/domain/todos";
 
 // The owner's own room and a worker, by neutral names.
@@ -329,8 +329,8 @@ describe("what a row shows", () => {
 
   test("the tooltip names the model whole, and while a job runs what chose its road in the pack's words", () => {
     todoModelPlan().value = {
-      workers: { "bmo-agent": "deepseek/deepseek-flash" }, agents: {}, running: { 1: "claude-code/claude-opus-5-5", 2: "claude-code/claude-opus-5-5", 3: "codex/gpt-5.6-sol", 4: "deepseek/deepseek-flash", 5: "deepseek/deepseek-flash" },
-      chosenBy: { 1: "item", 2: "forced", 3: "pin", 4: "order" }
+      workers: { "bmo-agent": "deepseek/deepseek-flash" }, agents: {}, running: { 1: "claude-code/claude-opus-5-5", 2: "claude-code/claude-opus-5-5", 3: "codex/gpt-5.6-sol", 4: "deepseek/deepseek-flash", 5: "deepseek/deepseek-flash", 7: "deepseek/deepseek-flash" },
+      chosenBy: { 1: "item", 2: "forced", 3: "pin", 4: "order", 7: "supply_line" as JobChosenBy }
     };
 
     const by = (key: string) => wording(key);
@@ -343,6 +343,8 @@ describe("what a row shows", () => {
     // carries none.
     expect(itemModelTip(wording, item(5))).toBe("deepseek/deepseek-flash");
     expect(itemModelTip(wording, item(6, { model: null, worker: "bmo-agent" }))).toBeNull();
+    // A choice the agency adds later, which this console has no word for yet, is said by the name it arrived with.
+    expect(itemModelTip(wording, item(7))).toBe(wording("todo.label.model_chosen_by", { model: "deepseek/deepseek-flash", by: "supply_line" }));
 
     todoModelPlan().value = null;
   });

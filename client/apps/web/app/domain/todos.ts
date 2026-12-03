@@ -306,7 +306,8 @@ export function itemModel(item: Pick<TodoItem, "id" | "model" | "agent" | "jobAg
   return road === null || road === undefined ? null : whole ? road : shortModel(road);
 }
 
-// What chose a running job's road, in the pack's words.
+// What chose a running job's road, in the pack's words. The value is the agency's to extend, so a value the table
+// has no word for is said by the name it arrived with (`~/domain/received-word`).
 const CHOSEN_BY_WORDS: Record<JobChosenBy, string> = {
   item: "todo.label.chosen_item",
   forced: "todo.label.chosen_forced",
@@ -324,7 +325,7 @@ export function itemModelTip(t: Translate, item: Pick<TodoItem, "id" | "model" |
   const running = todoModelPlan().value?.running[item.id];
   const chosen = running === undefined ? undefined : todoModelPlan().value?.chosenBy[item.id];
 
-  if (chosen !== undefined) return t("todo.label.model_chosen_by", { model: whole, by: t(CHOSEN_BY_WORDS[chosen]) });
+  if (chosen !== undefined) return t("todo.label.model_chosen_by", { model: whole, by: receivedWord(t, CHOSEN_BY_WORDS, chosen) });
 
   return whole === itemModel(item) ? null : whole;
 }

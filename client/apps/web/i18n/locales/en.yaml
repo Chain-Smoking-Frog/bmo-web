@@ -1573,6 +1573,22 @@ todo:
     standing_machine_room: The machine has no room
     standing_checkout_wait: Waiting for a free checkout
     standing_start_kept: Carrying out the answer
+    wait_condition: Waiting for
+    wait_note: Note left
+    wait_none: No condition was named
+    wait_no_part: "No condition read from {said}"
+    wait_ref_state: "#{id} {title} ({state})"
+    wait_ref_title: "#{id} {title}"
+    wait_ref_gone: "#{id} is gone"
+    wait_ref_unread: "#{id} was not read"
+    wait_form_end: to end
+    wait_form_deploy: to go live
+    wait_form_seat: seat {seat} to free
+    wait_form_moment: "{at} to pass"
+    wait_form_unknown: "unknown condition {said}"
+    wait_come: met
+    wait_come_unknown: unknown whether met
+    wait_all_come: the condition is met and the item has not started yet
     deploy_waits: The deploy goes out when this Job ends
     detail_description: Instructions and history
     discussion: Discussion

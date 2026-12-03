@@ -73,6 +73,37 @@
             <TodoQuestionBadge :questions="waitingQuestions" @press="showQuestion" />
           </div>
 
+          <!-- What this item was set to wait for, on a line of its own under the state (docs/web.md, the TODO modal):
+               one line per part of the condition, in the order whoever set it waiting wrote them, the item a part
+               names pressed opening that item, and the note left beside them as it was written. Its words are the
+               console's own, made from the parts the agency read off the labels (`#shared/queue-standing`), so the
+               label is never split here. -->
+          <dl v-if="openedWait !== null" class="flex flex-col gap-1 text-sm" data-item-wait>
+            <div v-if="openedWait.lines.length > 0" class="flex min-w-0 gap-2">
+              <dt class="shrink-0 text-muted">{{ $t("todo.label.wait_condition") }}</dt>
+              <dd class="flex min-w-0 flex-col gap-1">
+                <p v-for="(one, place) in openedWait.lines" :key="place" class="flex min-w-0 flex-wrap items-baseline gap-x-2" data-item-wait-line>
+                  <UButton
+                    v-if="one.item !== null"
+                    size="sm"
+                    variant="link"
+                    class="min-w-0 p-0 text-left"
+                    :label="one.said"
+                    data-item-wait-open
+                    @click="void openWaited(one.item)"
+                  />
+                  <span v-else class="min-w-0 break-words text-highlighted">{{ one.said === "" ? one.form : one.said }}</span>
+                  <span v-if="one.item !== null" class="min-w-0 break-words text-muted">{{ one.form }}</span>
+                  <span v-if="one.come !== null" class="shrink-0 break-words text-muted">{{ one.come }}</span>
+                </p>
+              </dd>
+            </div>
+            <div v-if="openedWait.note !== null" class="flex min-w-0 gap-2">
+              <dt class="shrink-0 text-muted">{{ $t("todo.label.wait_note") }}</dt>
+              <dd class="min-w-0 break-words text-highlighted" data-item-wait-note>{{ openedWait.note }}</dd>
+            </div>
+          </dl>
+
           <!-- A stopped order at the head of its worker's queue, whole: what stopped it, its turn and
                why it waits, and how many times it failed. The card in the queue says the turn alone. -->
           <dl v-if="openedStop !== null" class="flex flex-col gap-1 text-sm">
@@ -895,6 +926,7 @@ import {
   TALK_LIMIT
 } from "#shared/config";
 import { fromTodoLabel, noteStrands, sourcesOf } from "#shared/raised-from";
+import { waitingWords } from "#shared/queue-standing";
 import { UDrawer, UModal } from "#components";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { useHeldWhileClosing } from "bmo-ui/app/domain/closing";
@@ -907,7 +939,7 @@ import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { countText } from "~/domain/numbers";
 import { receivedWord } from "~/domain/received-word";
 import { questionsOfTodo } from "~/domain/questions";
-import { formatStamp } from "bmo-ui/app/domain/time";
+import { formatDateClock, formatStamp } from "bmo-ui/app/domain/time";
 import {
   approvalCells,
   REPORT_KIND_LABELS,
@@ -1068,6 +1100,16 @@ function titleRead(title: string | null): string | null {
 }
 
 const openedStop = computed(() => (openedItem.value === null ? null : stopDetail(t, openedItem.value)));
+
+// What this item waits for, on its own line under the state (docs/web.md, the TODO modal): the parts the agency read
+// off its `waiting-for` label, each in the console's own words, beside the note whoever set it waiting left. The
+// items those parts name are read with the item, so a line can give a number its title and where that item stands.
+const openedWait = computed(() => {
+  const words = openedItem.value === null ? null : waitingWords(t, openedItem.value.place?.wait, openedItem.value.waitingOn ?? [], (at) => formatDateClock(Math.floor(at / 1000)));
+
+  // An agency older than the list, with no reason left beside it, has said nothing the console can put on a line.
+  return words === null || (words.lines.length === 0 && words.note === null) ? null : words;
+});
 
 // What the jobs that carried the item say of it — how many ran it and for how long, its latest job's line, the road
 // that job answered on and the plan it laid out of its own — read as it opens, as a job of it starts, every few
@@ -1701,6 +1743,12 @@ useLiveRefresh(
 async function openLinked(id: number): Promise<void> {
   await fetchStray(id);
   await router.replace({ query: { ...route.query, todo: id } });
+}
+
+// A wait's line names an item or names nothing of the kind: pressed where it names one, which opens that item in
+// this same dialog, the address written over as every link from the dialog has it written.
+async function openWaited(id: number | null): Promise<void> {
+  if (id !== null) await openLinked(id);
 }
 
 // Which worker is to do it. Nothing else about the row moves: an assignment says where the work
