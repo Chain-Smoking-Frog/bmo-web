@@ -9,6 +9,9 @@ import {
   itemFreeAgent,
   freeAgentWords,
   reviewCheckLabel,
+  REPORT_KIND_LABELS,
+  REVIEW_KIND_LABELS,
+  reportsTip,
   itemModelTip,
   boardInOrder,
   sameItemsKept,
@@ -72,8 +75,9 @@ import {
   readableSource,
 } from "../../../apps/web/app/domain/todos";
 import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
+import { receivedWord } from "../../../apps/web/app/domain/received-word";
 
-import type { ItemPlace, ItemPlaceState, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
+import type { ItemPlace, ItemPlaceState, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
 import type { TodoConditions, TodoFilter } from "../../../apps/web/app/domain/todos";
 
 // The owner's own room and a worker, by neutral names.
@@ -1689,5 +1693,33 @@ describe("a review's checks", () => {
     expect(reviewCheckLabel(wording, "promises")).toBe(wording("todo.label.review_check_promises"));
     expect(reviewCheckLabel(wording, "decisions")).toBe(wording("todo.label.review_check_decisions"));
     expect(reviewCheckLabel(wording, "unheard-of")).toBe("unheard-of");
+  });
+});
+
+// The words the item dialog, its row and its work order take from a table keyed by what another
+// service answered. A value the table holds reads in the pack's words; one it has never met stands
+// under the name it arrived with, so a kind or state a service learns after the console was written
+// still opens the screen that shows it (docs/web.md, the TODO panel's section).
+const kept = (id: number, kind: TodoReport["kind"]): TodoReport => ({ id, kind, body: "body", actor: "worker-a", at: NOW });
+
+describe("the words of a kind or state another service answered", () => {
+  test("every report kind and every review kind the service answers today stands under its own word", () => {
+    expect(receivedWord(wording, REPORT_KIND_LABELS, "final")).toBe(wording("todo.label.report_final"));
+    expect(receivedWord(wording, REPORT_KIND_LABELS, "progress")).toBe(wording("todo.label.report_progress"));
+    expect(receivedWord(wording, REPORT_KIND_LABELS, "held")).toBe(wording("todo.label.report_held"));
+    expect(receivedWord(wording, REVIEW_KIND_LABELS, "correction")).toBe(wording("todo.label.review_correction"));
+    expect(receivedWord(wording, REVIEW_KIND_LABELS, "accepted")).toBe(wording("todo.label.review_accepted"));
+  });
+
+  test("a kind the console has never met stands under the name it arrived with, and says nothing of an error", () => {
+    expect(receivedWord(wording, REVIEW_KIND_LABELS, "unheard-of")).toBe("unheard-of");
+    expect(receivedWord(wording, REPORT_KIND_LABELS, "unheard-of")).toBe("unheard-of");
+  });
+
+  test("the row's report mark names each kind it keeps, an unknown one by its own name", () => {
+    const tip = reportsTip(wording, [kept(1, "final"), { ...kept(2, "final"), kind: "unheard-of" as TodoReport["kind"] }]);
+
+    expect(tip).toContain(wording("todo.label.report_final"));
+    expect(tip).toContain("unheard-of");
   });
 });

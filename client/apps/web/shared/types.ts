@@ -704,10 +704,11 @@ export interface TodoReport {
 
 // One entry of an item's review as bmo-job keeps it: its kind, the stage it is about (null for the work whole) and
 // the round, the words whole, who wrote them, the check a question, rejection or pass was on, and when, in unix
-// seconds.
+// seconds. The kinds are the ones bmo-job answers today (`docs/api.md`, 「Reviews」); an entry of a kind it learns
+// afterwards still reaches the screen, which reads it by the name it arrived with.
 export interface TodoReview {
   id: number;
-  kind: "opened" | "report" | "question" | "answer" | "rejection" | "pass" | "escalation" | "ruling" | "accepted";
+  kind: "opened" | "report" | "question" | "answer" | "rejection" | "correction" | "pass" | "escalation" | "ruling" | "accepted";
   stage: number | null;
   round: number;
   body: string;

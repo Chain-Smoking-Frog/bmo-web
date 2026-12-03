@@ -645,13 +645,28 @@ describe("the result of an item", () => {
     const report = tagOf('v-for="report in shownReports"', result);
 
     expect(report).toContain('data-report');
-    expect(result).toContain("$t(REPORT_KIND_LABELS[report.kind])");
+    expect(result).toContain("receivedWord($t, REPORT_KIND_LABELS, report.kind)");
     expect(result).toContain("formatStamp(report.at)");
     expect(result).toContain("report.actor");
     expect(result).toContain('<TranslatedText :text="report.body" class="mt-1" />');
     expect(result).not.toContain("UCollapsible");
     expect(detailSource).toContain("$fetch<TodoReport[]>(`/api/todos/${id}/reports`)");
     expect(detailSource).toContain("void loadReports(id, true);");
+  });
+
+  test("every review entry stands headed by its kind, the kind and the check it names read through the one table", () => {
+    const at = result.indexOf('v-for="entry in newestReviews"');
+    const entry = result.slice(at, result.indexOf("</article>", at));
+
+    expect(at).toBeGreaterThan(-1);
+    expect(entry).toContain("data-review");
+    expect(entry).toContain(':data-review-kind="entry.kind"');
+    expect(entry).toContain("receivedWord($t, REVIEW_KIND_LABELS, entry.kind)");
+    expect(entry).toContain("reviewCheckLabel($t, entry.check)");
+    // Nothing in the dialog asks the pack for a word straight out of a table keyed by what another service
+    // answered: an entry or a report of a kind the console has no word for would then ask it for `undefined`
+    // and take the whole dialog down with it.
+    expect(detailTemplate).not.toMatch(/\$t\([A-Z_]+LABELS\[[^\]]+\]\)/);
   });
 
   test("the row's report mark stands for any report, with how many where more than one", () => {

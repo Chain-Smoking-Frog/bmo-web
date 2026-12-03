@@ -1672,6 +1672,7 @@ todo:
     review_answer: 回答
     review_check_decisions: 決定の根拠
     review_check_promises: 約束の履行
+    review_correction: 訂正
     review_escalation: オーナーへの報告
     review_final: "最終報告 · {round} 回目"
     review_opened: 検収開始

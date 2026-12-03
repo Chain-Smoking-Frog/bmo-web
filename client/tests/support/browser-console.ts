@@ -128,6 +128,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["permanent-delete", "fixture-password-3611"],
   ["todo-run-figures", "fixture-password-2826"],
   ["todo-job-record", "fixture-password-4240"],
+  ["todo-unknown-words", "fixture-password-4261"],
   ["todo-state-spin", "fixture-password-3877"],
   ["state-word-board", "fixture-password-4601"],
   ["todo-title-reading", "fixture-password-4315"],

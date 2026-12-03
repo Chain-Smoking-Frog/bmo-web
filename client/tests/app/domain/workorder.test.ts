@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
+import { receivedWord } from "../../../apps/web/app/domain/received-word";
+import { stepLook } from "../../../apps/web/app/domain/stepper";
 import {
   orderSpan,
   phaseName,
@@ -403,5 +405,26 @@ describe("where a task's log stands", () => {
 
   test("and nowhere for no task at all", () => {
     expect(taskLogOf(null)).toEqual({ place: null, only: null, notStarted: false });
+  });
+});
+
+// A task's state is what the bot that runs the order answers, so a state the console has no word for
+// is a thing that happens rather than a fault of the screen: the task still stands, under the name it
+// arrived with and under the console's uncertain mark (docs/web.md, the TODO panel's section).
+describe("a task state the console has no word for", () => {
+  const unheard = "unheard-of" as WorkTask["state"];
+
+  test("stands under its own name in the task's first line, and its table answers it the same way", () => {
+    expect(taskHeading(wording, task({ state: unheard }))).toStartWith("unheard-of");
+    expect(receivedWord(wording, taskLabel, unheard)).toBe("unheard-of");
+  });
+
+  test("wears the mark of a step the console cannot place, rather than nothing at all", () => {
+    expect(taskStateIcon(unheard)).toBe(stepLook("unended").icon);
+  });
+
+  test("leaves every state the order answers today standing under its own word", () => {
+    expect(receivedWord(wording, taskLabel, "pending")).toBe(wording(taskLabel.pending));
+    expect(receivedWord(wording, taskLabel, "failed")).toBe(wording(taskLabel.failed));
   });
 });

@@ -1681,6 +1681,7 @@ todo:
     review_answer: 답변
     review_check_decisions: 결정 근거
     review_check_promises: 약속 이행
+    review_correction: 바로잡기
     review_escalation: 소유자 보고
     review_final: "최종 보고 · {round}차"
     review_opened: 검수 시작

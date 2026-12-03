@@ -1,6 +1,7 @@
 import { DONE_PAGE_SIZE } from "#shared/config";
 import { shownInside, spanFace } from "./spans";
 import { formatStamp, remainingText, spanClock, toUnixSeconds } from "bmo-ui/app/domain/time";
+import { receivedWord } from "./received-word";
 import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
 import { standingLine } from "#shared/queue-standing";
@@ -112,6 +113,7 @@ export const REVIEW_KIND_LABELS: Record<TodoReview["kind"], string> = {
   question: "todo.label.review_question",
   answer: "todo.label.review_answer",
   rejection: "todo.label.review_rejection",
+  correction: "todo.label.review_correction",
   pass: "todo.label.review_pass",
   escalation: "todo.label.review_escalation",
   ruling: "todo.label.review_ruling",
@@ -124,15 +126,13 @@ const REVIEW_CHECK_LABELS: Readonly<Record<string, string>> = {
   decisions: "todo.label.review_check_decisions"
 };
 
-export function reviewCheckLabel(t: (key: string) => string, check: string): string {
-  const key = REVIEW_CHECK_LABELS[check];
-
-  return key === undefined ? check : t(key);
+export function reviewCheckLabel(t: Translate, check: string): string {
+  return receivedWord(t, REVIEW_CHECK_LABELS, check);
 }
 
 // The row's report mark in words: how many reports the item keeps and of which kinds, in the order they stand.
 export function reportsTip(t: Translate, reports: readonly TodoReport[]): string {
-  const kinds = [...new Set(reports.map((report) => report.kind))].map((kind) => t(REPORT_KIND_LABELS[kind]));
+  const kinds = [...new Set(reports.map((report) => report.kind))].map((kind) => receivedWord(t, REPORT_KIND_LABELS, kind));
 
   return [t("todo.label.report_count", { n: reports.length }), kinds.join(", ")].join(" · ");
 }

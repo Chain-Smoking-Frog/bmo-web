@@ -1672,6 +1672,7 @@ todo:
     review_answer: Answer
     review_check_decisions: Grounds for decisions
     review_check_promises: Promises kept
+    review_correction: Correction
     review_escalation: Report to owner
     review_final: "Final report · round {round}"
     review_opened: Review started

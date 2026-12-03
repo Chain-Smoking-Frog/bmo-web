@@ -1,4 +1,5 @@
 import { valueText } from "./value-text";
+import { receivedWord } from "./received-word";
 import { progressText } from "./numbers";
 import { stepLook } from "./stepper";
 import { runSeconds, taskRun, taskStartSeconds } from "#shared/work-time";
@@ -12,7 +13,9 @@ import type { Translate } from "#shared/wording";
 
 // How a work order's parts are named on the screen. The panel lists the tasks and a dialog reads
 // one of them whole, and both say the same words about the same task — so the words are here
-// rather than in either of them. `taskLabel` holds the key of each state's word.
+// rather than in either of them. `taskLabel` holds the key of each state's word, and every state's
+// word is read through `receivedWord`: a state the bot answers that the console has no word for
+// stands under its own name.
 
 export const taskLabel: Record<WorkTask["state"], string> = {
   pending: "todo.label.task_pending",
@@ -39,7 +42,7 @@ export function taskHeading(t: Translate, task: WorkTask | null, fallback = ""):
 
   const title = taskTitle(task, fallback);
 
-  return `${t(taskLabel[task.state])} · ${task.role}${title === "" ? "" : ` · ${title}`}`;
+  return `${receivedWord(t, taskLabel, task.state)} · ${task.role}${title === "" ? "" : ` · ${title}`}`;
 }
 
 // The left of a task's second line: which provider and model ran it, read as every surface reads it
@@ -228,7 +231,7 @@ function distinct(values: readonly string[]): string[] {
 export function stepHeading(t: Translate, step: WorkStep): string {
   const title = step.title.trim();
 
-  return [t(taskLabel[step.state]), step.name, ...distinct(step.tasks.map((task) => task.role)), title].filter((part) => part !== "").join(" · ");
+  return [receivedWord(t, taskLabel, step.state), step.name, ...distinct(step.tasks.map((task) => task.role)), title].filter((part) => part !== "").join(" · ");
 }
 
 // The left of a step's second line: every model it ran on, and the round where a lone task went
@@ -429,7 +432,7 @@ export function workStages(t: Translate, steps: readonly WorkStep[], ended: Read
   return steps.map((step) => ({
     key: step.key,
     state: step.state,
-    stateLabel: t(taskLabel[step.state]),
+    stateLabel: receivedWord(t, taskLabel, step.state),
     title: [step.name, step.title.trim()].filter((part) => part !== "").join(" · ") || stepRoles(step),
     owner: stepRoles(step),
     model: stepModelLine(t, step),
@@ -440,7 +443,7 @@ export function workStages(t: Translate, steps: readonly WorkStep[], ended: Read
         ? step.tasks.map((task, index) => ({
             key: taskStageKey(step, task),
             state: task.state,
-            stateLabel: t(taskLabel[task.state]),
+            stateLabel: receivedWord(t, taskLabel, task.state),
             title: taskTitle(task, `${index + 1}`),
             owner: task.role,
             model: taskModelLine(t, task),

@@ -219,3 +219,17 @@ describe("an order whose item is held", () => {
     expect(source).toContain(`v-if="stoppedOrder && !props.held"`);
   });
 });
+
+// The order's own state and every task's are what the bot answering the order calls them, so neither
+// is a name the panel may assume (docs/web.md, the TODO panel's section).
+describe("the words of a state the console has no word for", () => {
+  test("the order's own state is read through the one table, and nothing asks the pack for a word straight out of it", () => {
+    expect(source).toContain("receivedWord($t, ORDER_STATE_LABELS, order?.status ?? 'draft')");
+    expect(source).not.toMatch(/\$t\([A-Z_a-z]+(?:LABELS|WORDS)\[[^\]]+\]\)/);
+  });
+
+  test("the step list's state words are read where the steps are made, not out of a table the panel keeps", () => {
+    expect(source).toContain("workStages(t,");
+    expect(source).not.toContain("taskLabel");
+  });
+});

@@ -22,7 +22,7 @@
     <ReadFailure :class="fetched ? 'mb-3' : ''" :failure="readFailure" :message="$t('todo.error.work_order_load_failed')" :reading="status === 'pending'" @retry="refresh()" />
     <template v-if="fetched && props.part === 'order'">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <p class="text-sm font-medium">{{ $t("todo.label.work_order_state", { state: closingOrder ? $t('todo.label.order_closing') : order?.status === 'paused' && order.ownerStop ? $t('todo.action.stop') : $t(stateLabel[order?.status ?? 'draft']) }) }}</p>
+      <p class="text-sm font-medium">{{ $t("todo.label.work_order_state", { state: closingOrder ? $t('todo.label.order_closing') : order?.status === 'paused' && order.ownerStop ? $t('todo.action.stop') : receivedWord($t, ORDER_STATE_LABELS, order?.status ?? 'draft') }) }}</p>
       <!-- A held item's order is taken up again by releasing the hold, which the bot refuses a resume before. -->
       <UButton v-if="stoppedOrder && !props.held" size="sm" :loading="busy" @click="submit('resume')">{{ $t("todo.action.resume_from_done") }}</UButton>
       <UButton v-if="order?.status === 'done' && !reopening" size="sm" variant="outline" @click="startReopen()">{{ $t("todo.action.edit_reopen") }}</UButton>
@@ -140,6 +140,7 @@ import { useLastRead } from "bmo-ui/app/domain/loading";
 import { spanClock, formatStamp } from "bmo-ui/app/domain/time";
 import { progressText } from "~/domain/numbers";
 import { orderSpan, phaseName, taskCounts, taskStageKey, workStages, workSteps } from "~/domain/workorder";
+import { receivedWord } from "~/domain/received-word";
 import { planStages } from "~/domain/stepper";
 import type { PlanStep } from "~/domain/tool-view";
 // `now` is the clock of the panel this stands in, so a running step's time moves with it.
@@ -190,7 +191,9 @@ useLiveRefresh(
 // While the order runs its steps are read again every few seconds too, so a task starting or ending moves the list as
 // it happens even where no word of it arrives.
 usePolling(() => { if (props.part === "steps" && order.value?.status === "active") void refresh(); }, 5000);
-const stateLabel = { draft: "todo.label.order_draft", active: "todo.label.order_active", paused: "todo.label.order_paused", done: "todo.label.order_done" };
+// The word each state of the order is read by; one the bot answers that the console has no word for
+// stands under its own name.
+const ORDER_STATE_LABELS = { draft: "todo.label.order_draft", active: "todo.label.order_active", paused: "todo.label.order_paused", done: "todo.label.order_done" };
 const taskOpen = ref(false), openedStep = ref<WorkStep | null>(null), openedTask = ref<string | null>(null);
 const closingOrder = computed(() => workOrderClosing(order.value, props.item ?? null));
 const stoppedOrder = computed(() => order.value?.status === "paused" && !closingOrder.value);

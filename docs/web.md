@@ -2183,7 +2183,9 @@ Four groups.
 - **A code the console has no word for** — a verdict's stage, a road's or a draft row's outcome, a draft row's kind,
   a quiet instruction's sort — stands as the pack's generic word for its sort (기타 단계, 기타 결과, 기타 기록, 기타
   지시), never as the code a unit wrote. The code itself stands in that word's tooltip for the platform administrator
-  alone, so a new code can be told apart and given its word.
+  alone, so a new code can be told apart and given its word. Where the screen shows an item — its report, its review,
+  its work order or its jobs — the name the answer carried stands in that place instead, and nothing of the screen is
+  lost with it (「TODO 패널」).
 
 ### Model names where room is short
 
@@ -7386,11 +7388,15 @@ Four bounds keep it from growing forever.
       holds, in this order, the item's **작업 단계**, its **Job 기록**, the question its job waits on, the 병합 card, what each of its
       questions became, and every entry of the item's 보고 턴, the newest first
       (bmo-job's `docs/api.md`, 「Reviews」): the worker's 보고, the chat agent's 질의 and the worker's 답변, 반려
-      with its reason, 통과 with the check it passed, 오너 보고 and 오너 결정, 수락 and 검수 시작, each headed by its
-      kind, its stage (or 최종 보고 for the work whole) and round, who wrote it and when, and its words at their whole
+      with its reason, 바로잡기 with the examiner's own words for what was written, 통과 with the check it passed, 오너
+      보고 and 오너 결정, 수락 and 검수 시작, each headed by its kind, its stage (or 최종 보고 for the work whole) and
+      round, who wrote it and when, and its words at their whole
       length, read as markdown. A 반려 stands in the warning colour, so the reasons read apart from the rest. The
       tab reads the review again each time the item is opened, from its row or from an address naming it, and whenever
       the queue moves.
+    - **A kind or a state the console has no word for** — a review entry's kind or check, a report's kind, the row's
+      report mark, a task's or an order's state, a job's state — stands under the name the service answered with, and
+      the dialog opens and stays open all the same.
     - **요청 원문** is what this item is, in the request's own words. Not the instruction poured whole into one box but stood per part in its own cell:
       exchanged conversation, what the work is, conclusion, what to do. A line the chat agent filed itself stands the chat agent's judgement and
       source unfinished-items, a line filed from the console seeing unfinished-items stands the owner's words and source

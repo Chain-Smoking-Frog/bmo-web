@@ -1672,6 +1672,7 @@ todo:
     review_answer: 答复
     review_check_decisions: 决策依据
     review_check_promises: 承诺履行
+    review_correction: 更正
     review_escalation: 向所有者报告
     review_final: "最终报告 · 第 {round} 轮"
     review_opened: 开始验收

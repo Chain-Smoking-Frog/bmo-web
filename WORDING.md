@@ -776,7 +776,9 @@
   no stage of the list is the work's current one. Never {n}개 단계, {n}단계 중, nor a sentence naming a stage in progress.
 - a step of a work order the work has not come to → 시작 전, and its empty log place says 아직 시작 전 · 로그 없음; the
   state line of such a step keeps its own word 대기 beside 진행 중 and 완료. Never 아직 시작하지 않음 for that place.
-- a job's review → 보고 턴; its entries → 검수 시작, 보고, 질의, 답변, 반려, 통과, 소유자 보고, 소유자 결정, 수락; its checks → 약속 이행, 결정 근거. Never 리젝, 거절, 컨펌.
+- a job's review → 보고 턴; its entries → 검수 시작, 보고, 질의, 답변, 반려, 바로잡기, 통과, 소유자 보고, 소유자 결정,
+  수락; its checks → 약속 이행, 결정 근거. Never 리젝, 거절, 컨펌, and never 수정 or 정정 for what the examiner wrote
+  again in place of the worker's words, which is 바로잡기.
 - a user's job title and contact details → 프로필: 직함, 유선 전화, 휴대전화, 이메일. Never 유선번호, 핸드폰, 메일, and never
   직책 for the free job title, which is 직함.
 - a person's grade in the company's scale → 직위; what they are in charge of → 담당업무. Never 직급, 담당 업무, 업무.

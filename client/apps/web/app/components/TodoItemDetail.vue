@@ -161,7 +161,7 @@
                   :data-report-kind="report.kind"
                 >
                   <p class="flex flex-wrap items-center gap-x-2 text-sm">
-                    <span class="font-medium" :class="report.kind === 'final' ? 'text-success' : 'text-highlighted'">{{ $t(REPORT_KIND_LABELS[report.kind]) }}</span>
+                    <span class="font-medium" :class="report.kind === 'final' ? 'text-success' : 'text-highlighted'">{{ receivedWord($t, REPORT_KIND_LABELS, report.kind) }}</span>
                     <span class="text-muted tabular-nums">{{ formatStamp(report.at) }}</span>
                     <span v-if="report.actor !== ''" class="break-all text-muted">{{ report.actor }}</span>
                   </p>
@@ -385,7 +385,7 @@
                   :data-review-kind="entry.kind"
                 >
                   <p class="flex flex-wrap items-center gap-x-2 text-sm">
-                    <span class="font-medium" :class="entry.kind === 'rejection' ? 'text-warning' : entry.kind === 'accepted' ? 'text-success' : 'text-highlighted'">{{ $t(REVIEW_KIND_LABELS[entry.kind]) }}</span>
+                    <span class="font-medium" :class="entry.kind === 'rejection' ? 'text-warning' : entry.kind === 'accepted' ? 'text-success' : 'text-highlighted'">{{ receivedWord($t, REVIEW_KIND_LABELS, entry.kind) }}</span>
                     <span class="text-muted">{{ entry.stage === null ? $t("todo.label.review_final", { round: entry.round }) : $t("todo.label.review_stage", { stage: entry.stage, round: entry.round }) }}</span>
                     <span v-if="entry.check !== null" class="text-muted">{{ reviewCheckLabel($t, entry.check) }}</span>
                     <span class="text-muted tabular-nums">{{ formatStamp(entry.at) }}</span>
@@ -905,6 +905,7 @@ import { useIsland } from "bmo-ui/app/domain/island";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { countText } from "~/domain/numbers";
+import { receivedWord } from "~/domain/received-word";
 import { questionsOfTodo } from "~/domain/questions";
 import { formatStamp } from "bmo-ui/app/domain/time";
 import {

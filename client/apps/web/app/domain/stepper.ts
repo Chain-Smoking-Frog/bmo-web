@@ -24,8 +24,11 @@ const STEP_LOOKS: Record<StepState, StepLook> = {
   unended: { icon: "i-material-symbols-pending-outline", tone: "text-muted", spins: false }
 };
 
-export function stepLook(state: StepState): StepLook {
-  return STEP_LOOKS[state];
+// The dot a state wears. The state a place hands over may be one the service answered that no stepper
+// has met, and a step with no dot is a step that takes the whole screen down with it, so an unknown
+// state wears the same mark as one the work has not ended: a dot that says nothing either way.
+export function stepLook(state: string): StepLook {
+  return STEP_LOOKS[state as StepState] ?? STEP_LOOKS.unended;
 }
 
 // One stage as the stepper draws it (docs/web.md, 「The progress stepper」): its dot, its title, its owner, its model

@@ -33,7 +33,7 @@
             :data-item-job-line="one.job"
             @click="emit('open', one)"
           >
-            <UIcon :name="STATES[one.state].icon" :class="['size-5 shrink-0', STATES[one.state].tone]" :aria-label="$t(STATES[one.state].label)" />
+            <UIcon :name="stateMark(one.state).icon" :class="['size-5 shrink-0', stateMark(one.state).tone]" :aria-label="stateWord(one.state)" />
             <!-- Where the row is too narrow for both, the time stands under the name rather than cutting it. -->
             <span class="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-2">
               <span class="min-w-0 truncate sm:flex-1">
@@ -51,6 +51,7 @@
 
 <script setup lang="ts">
 import { formatStamp, spanClock } from "bmo-ui/app/domain/time";
+import { receivedWord } from "~/domain/received-word";
 
 import type { ItemJob } from "#shared/types";
 
@@ -60,17 +61,35 @@ const props = defineProps<{ jobs: ItemJob[] | null | undefined; now: number; rea
 const emit = defineEmits<{ open: [job: ItemJob]; reread: [] }>();
 const { t } = useI18n();
 
-// How each state is marked: its icon, the icon's colour and turn, and the word it is read by.
-const STATES: Record<ItemJob["state"], { icon: string; tone: string; label: string }> = {
-  running: { icon: "i-material-symbols-progress-activity", tone: "animate-spin text-primary", label: "todo.status.job_running" },
-  ended: { icon: "i-material-symbols-check-circle-outline", tone: "text-success", label: "todo.status.job_ended" },
-  stopped: { icon: "i-material-symbols-stop-circle-outline", tone: "text-warning", label: "todo.status.job_stopped" }
+// The word each state is read by, and the mark it wears: its icon and the icon's colour and turn. A
+// state the agency answers that the console has no entry for wears a neutral mark and stands under the
+// name the agency answered with, so a new state never takes the record — or the dialog holding it — down.
+const STATE_WORDS: Record<ItemJob["state"], string> = {
+  running: "todo.status.job_running",
+  ended: "todo.status.job_ended",
+  stopped: "todo.status.job_stopped"
 };
+
+const STATE_MARKS: Record<ItemJob["state"], { icon: string; tone: string }> = {
+  running: { icon: "i-material-symbols-progress-activity", tone: "animate-spin text-primary" },
+  ended: { icon: "i-material-symbols-check-circle-outline", tone: "text-success" },
+  stopped: { icon: "i-material-symbols-stop-circle-outline", tone: "text-warning" }
+};
+
+const NEUTRAL_MARK = { icon: "i-material-symbols-help-outline", tone: "text-muted" };
+
+function stateMark(state: ItemJob["state"]): { icon: string; tone: string } {
+  return STATE_MARKS[state] ?? NEUTRAL_MARK;
+}
+
+function stateWord(state: ItemJob["state"]): string {
+  return receivedWord(t, STATE_WORDS, state);
+}
 
 // How long it ran, or has run so far, or how it stands where its end is not known.
 function tookText(one: ItemJob): string {
   if (one.finishedAt !== null) return spanClock(t, Math.max(0, one.finishedAt - one.startedAt));
 
-  return one.state === "running" ? spanClock(t, Math.max(0, props.now - one.startedAt)) : t(STATES[one.state].label);
+  return one.state === "running" ? spanClock(t, Math.max(0, props.now - one.startedAt)) : stateWord(one.state);
 }
 </script>
