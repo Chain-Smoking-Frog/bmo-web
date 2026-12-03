@@ -171,7 +171,7 @@ export async function roomMembers(roomId: number): Promise<{ members: MemberRow[
       ...unlisted.flatMap((account) => {
         const name = names.get(account);
 
-        return name === undefined ? [] : [{ person: null, name, status: null, account, inConsole: true, muteKeys: [] }];
+        return name === undefined ? [] : [{ person: null, name, status: null, account, inConsole: true, muteKeys: muteKeysOf({ person: null, account }) }];
       })
     ],
     chatMembers
