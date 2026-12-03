@@ -86,7 +86,7 @@ import type { SpendChip } from "~/domain/turns";
 
 interface Props {
   name: string;
-  // Where to open: at one run's place, or at the end of the log where it is still being written.
+  // Where to stand the reader: at one job's own lines, which open on their newest, at one run's place, or at a moment.
   place?: LogPlace | null;
   // The turns of this agent's chat that are running now, with what their streams have said.
   live?: { chatId: number; progress: RunProgress | null }[];
@@ -166,6 +166,7 @@ async function scrollToBottom(): Promise<void> {
     element.scrollTop = element.scrollHeight;
     stick.value = true;
     anchor.value = null;
+    readFrom = null;
   }
 }
 
@@ -214,6 +215,45 @@ function holdAnchor(): void {
   if (element !== null && offset !== null) element.scrollTop += offset;
 }
 
+// A line of the log and how far it stood below the top of the view.
+interface Held {
+  id: number;
+  offset: number;
+}
+
+// The line the reader is reading from: the first row of the log whose foot is past the top of the view, so a result
+// folded under a call is read by the call it stands under.
+function heldLine(element: HTMLElement): Held | null {
+  const top = viewTop(element);
+  const row = shownRows.value.find((one) => {
+    const box = feedRef.value?.$el?.querySelector<HTMLElement>(`[data-log-row="${one.key}"]`);
+
+    return box !== null && box !== undefined && box.getBoundingClientRect().bottom > top + 1;
+  });
+
+  if (row === undefined) return null;
+
+  const box = feedRef.value?.$el?.querySelector<HTMLElement>(`[data-log-row="${row.key}"]`);
+
+  return box === null || box === undefined ? null : { id: row.line.id, offset: box.getBoundingClientRect().top - top };
+}
+
+// The held line stood where it was taken.
+function holdLine(element: HTMLElement, held: Held): void {
+  const row = anchorRow(held.id);
+
+  if (row === null) return;
+
+  element.scrollTop += row.getBoundingClientRect().top - viewTop(element) - held.offset;
+}
+
+// The line a reader off the end reads from, and where it stood below the top of the view. A page brought in above them
+// and a line settling its height later — its markdown arriving after the plain text it first stood as, its spend
+// coming in under it — both move the log, and neither is to move what they read, so the line is stood back wherever the
+// log's shape changes. It is taken up wherever they come to stand off the end and let go when they return to it, so a
+// reader moving of their own accord is never pulled back.
+let readFrom: Held | null = null;
+
 // The scroller's size as the last scroll met it. A scroll arriving with it changed was made by the
 // layout — the box at the foot of a worker's screen arriving and taking its height out of the
 // window, the lines reflowing — rather than by the reader, so it does not take a reader off the end.
@@ -238,43 +278,77 @@ function onScroll(): void {
 
   // A view held at its opening line is carried along by the layout, and let go once the reader scrolls it away.
   if (anchor.value !== null) {
-    if (resized) holdAnchor();
-    else if (Math.abs(anchorOffset(element) ?? Infinity) > 1) anchor.value = null;
+    if (resized) {
+      holdAnchor();
 
-    return;
+      return;
+    }
+
+    if (Math.abs(anchorOffset(element) ?? Infinity) <= 1) return;
+
+    anchor.value = null;
   }
 
+  // A scroll that was not the layout's is the reader's own: they read from wherever they came to stand, and from
+  // nothing at all once they stand at the end again.
   stick.value = atBottom();
+  readFrom = stick.value ? null : heldLine(element);
 }
 
 // The end of the log moved, so a reader standing on it is carried along. The lines themselves are
 // only half of what moves it: the window the log is read through gets shorter too — the box the
 // owner types work into stands at the foot of an agent's screen and arrives once the catalogue
 // has said this agent is one that can be launched into. Both boxes are watched rather than a list
-// of the things that change them, which is the same rule the room's own feed is held to.
+// of the things that change them, which is the same rule the room's own feed is held to. A reader standing off the end
+// is held to the line they read from by the same watch.
 function onContentGrew(): void {
+  const element = scroller();
+
   if (stick.value) {
     void scrollToBottom();
   } else if (anchor.value !== null) {
     holdAnchor();
+  } else if (element !== null && readFrom !== null) {
+    holdLine(element, readFrom);
   }
 }
 
 let grewWatch: ResizeObserver | null = null;
 
-// Reading upward: the older page is prepended, so the log is nudged back down by exactly
-// what grew above the reader. Answers how many lines it brought.
+// Reading upward: the older page is prepended, so the log is nudged back down by exactly what grew above the
+// reader, and the line they read from is then stood back where it was. Answers how many lines it brought.
 async function loadOlder(): Promise<number> {
   const element = scroller();
   const height = element?.scrollHeight ?? 0;
+  // What grew above them is what the nudge answers with. A line settling its height later — its markdown arriving
+  // after the plain text it first stood as, its spend coming in under it — is in none of that number, so the line they
+  // read from is taken up here and stood back over the frames and the growths after. A reader standing at the end holds
+  // no line: the end is what they are carried along.
+  const taken = element === null || stick.value ? null : heldLine(element);
+  const standing = readFrom;
   const added = await log.loadOlder();
 
   if (element === null || added === 0) {
     return added;
   }
 
+  // Where the reader came to stand while the page was on its way is what gets held, not the place the read started
+  // from: one still moving is not pulled back to where they were a read ago. The read is what is asked for while the
+  // log's head is in view, so a line taken there is the line they were reading.
+  const keep = readFrom === standing ? taken : readFrom;
+
   await nextTick();
   element.scrollTop += element.scrollHeight - height;
+
+  if (keep !== null) {
+    readFrom = keep;
+    holdLine(element, keep);
+
+    for (let frame = 0; frame < 3; frame++) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      holdLine(element, keep);
+    }
+  }
 
   if (anchor.value !== null) holdAnchor();
 
@@ -359,7 +433,11 @@ async function open(): Promise<void> {
   const asked = props.place;
 
   try {
-    if (asked === null || props.end) {
+    // A job's own lines are read from their newest, whoever stands at the job: the job is the one name its lines
+    // carry, and the reader came to see what it has done of late (docs/web.md, 「The work view」). A place naming one
+    // run of the agent's log, or a moment of it, is where the reader asked to be stood, unless its holder says the
+    // log opens at its end whatever place it names.
+    if (asked === null || props.end || "job" in asked) {
       await log.load();
       await settleAtEnd();
 

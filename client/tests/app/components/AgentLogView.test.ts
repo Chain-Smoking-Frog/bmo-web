@@ -93,22 +93,36 @@ describe("opening a log at its end", () => {
     expect(source).toContain("const tailBusy = computed(() => !opened.value ||");
   });
 
-  // A stage's log names the stretch of the job's lines that stage left, or the run it ran outside a job, and its holder
-  // says it opens at the end of whatever it stands within (docs/web.md, 「The co-work step dialog」). The place then
-  // holds the reader nowhere: nothing is stood at a line, and the lines above come only as the reader asks for them.
-  test("opens at its end whatever place it was handed", () => {
+  // A job's own lines are read from their newest wherever a screen stands at one — a job's whole log, one stage's
+  // stretch of them, the cell of an agent working on it — and the lines above come only as the reader asks for them
+  // (docs/web.md, 「The work view」 and 「The co-work step dialog」).
+  test("opens at its end for the whole log, for a job's own lines, and for any place its holder says so", () => {
     const at = source.indexOf("async function open()");
     const body = source.slice(at, source.indexOf("\n}\n", at));
     const end = body.slice(0, body.indexOf("return;"));
 
-    expect(body).toContain("if (asked === null || props.end) {");
+    expect(body).toContain('if (asked === null || props.end || "job" in asked) {');
     expect(end).toContain("await log.load()");
     expect(end).toContain("await settleAtEnd()");
     // One read of the opening size, and no older read before it stands: the place's own reading, and the page above it
     // read while unseen, belong to the other branch alone.
     expect(end).not.toContain("loadOlder");
     expect(end).not.toContain("loadAt");
-    expect(body).toContain("anchor.value = first;");
+  });
+
+  // A place naming one run of the agent's log, or a moment of it, is where the reader asked to be stood: the screen
+  // came for that run or that second, not for the log's newest.
+  test("stands the reader at a place naming one run or a moment", () => {
+    const at = source.indexOf("async function open()");
+    const body = source.slice(at, source.indexOf("\n}\n", at));
+    const place = body.slice(body.indexOf("return;"));
+
+    // Nothing carries the view to the end while that place is read.
+    expect(place).toContain("stick.value = false;");
+    expect(place).toContain("const first = await log.loadAt(asked);");
+    // The place's own line is the top of the view when the lines are shown, and holds there while the rest arrives.
+    expect(place).toContain("anchor.value = first;");
+    expect(place).toContain("holdAnchor();");
   });
 
   // The rest of the page starting holds the frames back, so a wait for a row's height to hold would keep the newest
@@ -140,5 +154,57 @@ describe("opening a log at its end", () => {
     // And back to it stands over the log's foot only once they have left it.
     expect(source).toContain('v-if="opened && !stick && shownRows.length > 0"');
     expect(source).toContain("data-log-to-end");
+  });
+
+  // A reader who has left the end reads from a line, and the page brought in above it leaves it where it stands: what
+  // is held is the line itself and how far it stood below the top of the view, not a height measured once, so a line
+  // settling its height after the read moves the page and not the reader (docs/web.md, 「The work view」). The line is
+  // taken up where they come to stand and let go at the end, so a reader scrolling of their own accord is never pulled
+  // back to where a read found them.
+  test("holds the line a reader who left the end reads from, where they had it", () => {
+    const at = source.indexOf("async function loadOlder()");
+    const body = source.slice(at, source.indexOf("\n}\n", at));
+
+    // The line is taken up before the page goes in, stood back where it was after it came and kept over the frames and
+    // the growths that follow.
+    expect(body).toContain("const taken = element === null || stick.value ? null : heldLine(element);");
+    expect(body).toContain("readFrom = keep;");
+    expect(body).toContain("holdLine(element, keep);");
+    expect(body.match(/holdLine\(element, keep\)/g)?.length).toBe(2);
+    // A reader still moving while the page was read is held where they came to stand, not where the read started.
+    expect(body).toContain("const keep = readFrom === standing ? taken : readFrom;");
+    expect(body).toContain("requestAnimationFrame");
+    // What grew above the reader is still nudged for, the held line standing on top of it.
+    expect(body).toContain("element.scrollTop += element.scrollHeight - height;");
+
+    // Anything that changes the log's shape holds the line, not only the read that brought a page: a line settling its
+    // height after the read, or a spend arriving under the run it ended, is the same drift.
+    const grew = source.slice(source.indexOf("function onContentGrew()"), source.indexOf("\n}\n", source.indexOf("function onContentGrew()")));
+
+    expect(grew).toContain("holdLine(element, readFrom);");
+    // And the line is let go where the reader comes back to the end.
+    const bottom = source.slice(source.indexOf("async function scrollToBottom()"), source.indexOf("\n}\n", source.indexOf("async function scrollToBottom()")));
+
+    expect(bottom).toContain("readFrom = null;");
+
+    // What is held is where that row stood for them, which need not be the top of the view, and a result folded under
+    // the call it answers is read by that call.
+    const take = source.slice(source.indexOf("function heldLine"), source.indexOf("\n}\n", source.indexOf("function heldLine")));
+
+    expect(take).toContain("box.getBoundingClientRect().bottom > top + 1");
+    expect(take).toContain("offset: box.getBoundingClientRect().top - top");
+
+    const keep = source.slice(source.indexOf("function holdLine"), source.indexOf("\n}\n", source.indexOf("function holdLine")));
+
+    expect(keep).toContain("element.scrollTop += row.getBoundingClientRect().top - viewTop(element) - held.offset;");
+
+    // A scroll of the reader's own only says where they came to stand: nothing is moved for them, so a reader going up
+    // of their own accord is never pulled back.
+    const scroll = source.slice(source.indexOf("function onScroll()"), source.indexOf("\n}\n", source.indexOf("function onScroll()")));
+
+    expect(scroll).not.toContain("holdLine");
+    expect(scroll).toContain("readFrom = stick.value ? null : heldLine(element);");
+    expect(scroll).toContain("stick.value = atBottom();");
+    expect(source).toContain("anchor.value = null;");
   });
 });

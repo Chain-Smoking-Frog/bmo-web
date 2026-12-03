@@ -142,7 +142,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["hidden-inputs", "fixture-password-2412"],
   ["secret-request", "fixture-password-2649"],
   ["agent-log-open", "fixture-password-2809"],
-  ["agent-log-run-start", "fixture-password-3055"],
+  ["agent-log-job-lines", "fixture-password-3055"],
   ["row-add", "fixture-password-2885"],
   ["custom-providers", "fixture-password-4303"],
   ["provider-secrets", "fixture-password-3037"],

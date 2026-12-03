@@ -3960,9 +3960,10 @@ at their own link; agents the node answers none of stand nowhere on it.
     one (「A line longer than its box」).
   - **Pressing a working cell opens the live log** as a dialog in the middle of a wide screen and a sheet from the
     bottom edge of a phone. A role's agent opens the log **under itself**, in the order the agency's `docs/api.md`
-    (「slots」) gives: at the job where the agency names one (`jobId`) — that job's own lines, from their first and
-    following on to wherever the job has reached, whoever sat at the seat for each of its turns, and with no other
-    job's lines above them; else at the run its `runName` names, the same way; else, for a run bound to a role session between two of its turns (`session`),
+    (「slots」) gives: at the job where the agency names one (`jobId`) — that job's own lines, whoever sat at the seat
+    for each of its turns, opening on its newest with the lines above read as the reader scrolls up, and with no other
+    job's lines above them; else at the run its `runName` names, from that run's first line and on to wherever it has
+    reached; else, for a run bound to a role session between two of its turns (`session`),
     at the log's newest lines, following them; and, for a run bound to nothing yet, at the moment it took the slot.
     A supervisor opens its own log at the moment its earliest running turn began, in that turn's room. An idle cell
     opens nothing. Where the run is a job's, the dialog is headed by that run's name with its item and its agent
@@ -4497,9 +4498,14 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      follow new lines wait until the log stands, so a slow first answer is never joined by a second, larger one.
      It stays there while anything in the box it scrolls in
      grows — its own lines arriving, the window narrowing, or the head above it standing late, its prompt and its
-     stages read after the lines — as long as the reader is at the end; scrolling up stops the following, and a 맨 아래로 button standing over the log's foot
-     takes the reader back to the end and following again. A view opened at an older run of the agent's own screen
-     opens at that run instead.
+     stages read after the lines — as long as the reader is at the end; scrolling up stops the following, and the line
+     the reader is reading from is then what is held: the page brought in above it and any line settling its height
+     after it leave it where it stands, and lines arriving below are read without moving what they read. A 맨 아래로 button standing over the log's foot
+     takes the reader back to the end and following again. Where the screen names a place, that decides which end it
+     stands at: a place naming a job opens on the newest line of that job's own lines, within the stretch of them the
+     place names where it carries one, and only a place naming one run of the agent's log or a moment of it opens the
+     reader at that place — which is what a view opened at an older run of the agent's own screen does. Whoever holds
+     the view may say its log opens at its end whatever place it names.
   The view grows with its log wherever it stands and is never squeezed to the box it scrolls in, so the head stays in
   view on a worker's screen as in a dialog. The dialog's **페이지로** opens the worker's screen at the run the dialog
   stood at, and at its end where the dialog opened there, so the screen shows the same head over the same log.

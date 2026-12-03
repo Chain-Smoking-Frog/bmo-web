@@ -1,5 +1,5 @@
 // A role's log as the agency holds it (the agency's `docs/api.md`, 「log-lines」), for the browser check that opens a
-// running job's run from its agent's state cell (tests/browser/agent-log-run-start.test.ts). Three agents of one role
+// running job from its agent's state cell (tests/browser/agent-log-job-lines.test.ts). Three agents of one role
 // write into the role's one log, a line of each in turn, and the third has been running a job since the middle of it:
 // its lines carry the job's run by name and a run id of nought, and the run ledger names the run for the checkout the
 // job was ordered in, a name no line stands under (docs/web.md, 「Where the log comes from」).
@@ -23,6 +23,9 @@ export const RUN_FROM = 1_501;
 // along, and a read narrowed to the job brings nothing of the two between them.
 export const RUN_NEXT = RUN_FROM + 3;
 const LINE_COUNT = 2_400;
+
+// The job's newest line: the seat writes every third line, and the role's last line of all is another agent's.
+export const RUN_LAST = RUN_FROM + 3 * Math.floor((LINE_COUNT - RUN_FROM) / 3);
 const BASE_AT = 1_790_000_000_000;
 
 // A result of forty numbered lines, which a row folds under its call.
