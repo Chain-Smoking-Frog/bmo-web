@@ -1733,19 +1733,29 @@ todo:
     span_times: "{n}회"
     span_tokens: "토큰 {tokens}"
     span_total: "총 {time}"
+    state_awaiting_approval: 결재 대기
+    state_awaiting_deploy: 배포 대기
+    state_checking_live: 배포 확인 중
+    state_closing: 병합 중
     state_deploy: 배포 대기
     state_deploying: 배포 중
     state_done: 완료
+    state_dropped: 버림
     state_held: 보류
     state_merged: 병합됨
-    state_dropped: 버림
     state_pending: 결재 대기
-    state_reporting: 완료 보고 중
+    state_reporting: 결과 보고 중
+    state_reviewing: 검토 중
     state_running: 진행 중
-    state_starting: 시작 중
     state_running_progress: "진행 중 · {progress}"
+    state_starting: 시작 중
+    state_stopping: 멈추는 중
     state_stopped: 중지됨
+    state_unread: 상태 확인 안 됨
     state_waiting: 대기
+    state_waiting_model: 모델 대기
+    state_waiting_seat: 에이전트 대기
+    state_working: 진행 중
     step_stage: 단계
     step_rejections: "반려 {n}회"
     step_stage_place: "단계 {n}/{of}"

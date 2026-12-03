@@ -7684,7 +7684,7 @@ Four bounds keep it from growing forever.
     gather at the top. The only group asking the owner something, so first. Who asked in which room stands, and it does not enter the queue before approval.
   - **대기열** — approved unfinished items stand. With several workers this one line splits into per-worker lines to run, but
     what stands on screen is one list and each line's worker tag says which line it belongs to. **Every line a job is still going on for stands at the top** — 시작 중,
-    진행 중, 중단 대기 중, 중지 중, 마무리 중 and 완료 보고 중 alike — and below them the rest in **the queue's own order**:
+    진행 중, 중단 대기 중, 중지 중, 마무리 중 and 결과 보고 중 alike — and below them the rest in **the queue's own order**:
     bmo-job's priority, then the place it holds among the items of that priority, then its number. The board is drawn in
     that order because it is the order the agency's free seats ask for work in, so the top of the screen is the item asked
     about first; dragging a line, or moving one up or down, saves that place (bmo-job's `docs/api.md`, 「Its place in a
@@ -7740,7 +7740,7 @@ Four bounds keep it from growing forever.
     that model too. An item with an assigned worker attaches that worker name too — a line with no assignment stands no tag,
     and such a line is taken by the Built-in worker. No line is told apart as co-work: how a job reaches its steps,
     alone or with subagents of its own, is its agent's. An item bmo-job marks done while the agency's job for it is
-    still going stands **완료 보고 중** until the agency tells its stream that the job ended (its `job.ended`), however long
+    still going stands **결과 보고 중** until the agency tells its stream that the job ended (its `job.ended`), however long
     that takes; the agency keeps the job's lease through the close (its `docs/role-slots.md`, 「The line」), so the line
     never falls back to 대기 on its way out. **배포 대기** and **배포 중** are states of their own, each with its own
     filter chip, count and colour, apart from 대기: an item whose close merged its commit has its work done, and no
@@ -7916,7 +7916,7 @@ Four bounds keep it from growing forever.
   stay waiting, since restarting now could break the jobs running across the restart — and then goes to bmo-job. The hold
   is read from bmo-job's holds with the board.
 - **A line reads first by its tag colour.** Completion wears the finished colour, told at a glance from states beside it. 대기
-  and 보류 are a neutral saying nothing, 진행 중 and 완료 보고 중 are the console's primary, and only 결재 대기 is a warning
+  and 보류 are a neutral saying nothing, 진행 중 and 결과 보고 중 are the console's primary, and only 결재 대기 is a warning
   colour — the only line asking the owner something. And **a completed line reads at the same brightness as others** — a record of
   what was done, not to be dimmed.
 - **The state tabs and the filter narrow the groups together.** The tabs under the search pick a state — 전체, 대기,
@@ -7946,7 +7946,7 @@ Four bounds keep it from growing forever.
   empties the panel can still be changed.
 - **The tab badges count the whole table.** They are
   counted apart from whatever a search or a condition left on screen — a badge says how that state stands. 대기 and 진행 중 split the queue between them, a line held while its run
-  still ends counting under 진행 중 where its filter shows it; a 완료 보고 중 line is finished and counts under neither.
+  still ends counting under 진행 중 where its filter shows it; a 결과 보고 중 line is finished and counts under neither.
   The folded strip keeps the whole count in one line, since it has no tabs.
 - **Nothing drags under a condition or a search**, for the reason nothing drags under a state tab other than 대기: the
   lines between are hidden.
@@ -7981,7 +7981,7 @@ Four bounds keep it from growing forever.
   prevents exactly that. Unless the owner drags a line, nothing in the table's priority changes because of this, and dragging saves
   the list they were looking at as is — the one taking rank 1 is a running line, and that line is not a candidate to assign while
   running and was at the front anyway when assigned. When the job ends that line leaves the queue and the rest stay in the order
-  they gave. A 완료 보고 중 line does not count here.
+  they gave. A 결과 보고 중 line does not count here.
 - **Which worker does it is decided by opening the line.** Opening a line stands a worker-choosing cell in the modal head's list of
   where the item stands, and every worker on this machine stands in the list — the list is the agency's, so if the owner makes one more
   worker it stands here at once. Under the chosen worker stands its repository path, since the name alone does not say where the
@@ -7992,10 +7992,10 @@ Four bounds keep it from growing forever.
   of its cause and then the failed item again; the item stays at the front of its line meanwhile. Failing to finish the same item
   three times, or a chain of repairs failing past its third round, drops it to the hold group as **실패로 보류** — not deleting or closing, so the line, place and record stay, and one hold-release button stands it again. Then the owner
   hears in their own room in one line which item dropped and why.
-- **완료 보고 중 ends with the job, and no clock of the console's bounds it.** The line reads 완료 보고 중 from the item's
+- **결과 보고 중 ends with the job, and no clock of the console's bounds it.** The line reads 결과 보고 중 from the item's
   done state and the agency's job line together, and leaves the queue for the complete group at the job's `job.ended`.
   A job whose runner died ends all the same: the agency's dead-job sweep closes the row of a job whose runner was taken
-  down (its `docs/agent-control.md`), so no line stands 완료 보고 중 for ever.
+  down (its `docs/agent-control.md`), so no line stands 결과 보고 중 for ever.
 - **Job의 질문.** A job asks what is hard to decide itself — hard to undo, or set by the owner's taste — and stands waiting the
   answer. The question is put to the job's supervisor first, which settles it itself, talks it over with the job, or puts it to
   the owner (bmo-job's `docs/api.md`, 「The addressee」); only a question put to a person reaches the console. A question
@@ -8272,7 +8272,7 @@ Four bounds keep it from growing forever.
   At a width where the panel does not stand, the panel is still a sibling, so otherwise one line dividing nothing would stay along the window edge.
 - **Filter.** Below the search is the state filter, drawn as the component library's tabs in one row, with the
   conditions button at its right end. Choosing one — all, waiting, in progress, awaiting approval, held, complete — leaves
-  only that state's lines. There is no chip for 완료 보고 중 — words worn briefly on the way out, not a list to stand and view,
+  only that state's lines. There is no chip for 결과 보고 중 — words worn briefly on the way out, not a list to stand and view,
   and that line stands in the queue viewing all. The lines always stand in queue order, the priority the owner assigned; there is
   no other sort. The chosen filter stays in that browser too. The queue's group is named 대기열.
 - **A line is two columns.** The left column is the handle's own and every line keeps it, whether or not that line can be
@@ -8284,7 +8284,7 @@ Four bounds keep it from growing forever.
   passes slide to make room, and set down it takes the gap's place, the whole order reaching the bot. Mouse, pen or
   finger carries it, so it drags by hand on phone and tablet too, and the keys carry it once its handle holds the
   focus. A queue longer than the panel scrolls along while a line is carried to its edge, and the panel reads the
-  board again only once no line is carried and no order is on its way. Only **대기** lines carry a handle. A running line is already launched work so its standing place decides nothing, a 완료 보고 중 line
+  board again only once no line is carried and no order is on its way. Only **대기** lines carry a handle. A running line is already launched work so its standing place decides nothing, a 결과 보고 중 line
   is finished work standing in the queue while the report goes out, and a complete line and an awaiting-approval line are not in the queue in the
   first place — an unapproved request has no place in the order until approval. The arrow buttons in the modal stay.
 - **The only place to drag is the one handle.** Pressing elsewhere on a line does not drag but opens that item's modal, and a finger sweeping
@@ -8292,7 +8292,7 @@ Four bounds keep it from growing forever.
   in place is not a drag — a line lifts only once the press travels, or a finger holds, so tapping the handle saves nothing.
 - **When there is no drag at all.** A handle stands only under the 전체 or the 대기 tab, with no condition and no search.
   The 대기 tab hides only the lines that are not waiting — a running line, which the order pins to the front whatever is
-  saved, and a 완료 보고 중 line, which the order leaves out — so every line an order could move is on screen, and what is
+  saved, and a 결과 보고 중 line, which the order leaves out — so every line an order could move is on screen, and what is
   saved is still the whole queue, the hidden lines included. Under any other tab, a condition or a search the lines between
   are hidden, so a line nobody saw would be quietly moved; then no handle stands, and nothing says why.
 - **What is saved is the whole queue.** On dropping the screen turns to the new order, and to the bot goes not "moved to nth" but the whole story
@@ -8339,10 +8339,10 @@ Four bounds keep it from growing forever.
 - **Nothing is placed above a running line.** Placing over a running line or where it would be above it stands the line right below the running line —
   the highest a waiting line can stand. The saved order gets the same top applied, so wherever it was aimed, the list on screen and the list to the bot
   are one.
-- **A 완료 보고 중 line is not renumbered.** It is finished work so not the queue, and saving the order keeps its own number. After the queue is
+- **A 결과 보고 중 line is not renumbered.** It is finished work so not the queue, and saving the order keeps its own number. After the queue is
   renumbered from 1 the place its number points at differs so the line may shift a few rows, and it is left. Its standing place decides nothing — the
-  완료 보고 중 tag says what it is, and no handle or arrow attaches — because pinning it somewhere would push it off the place it ran the job during the
-  ordinary minutes when the order is not changed. Keeping that place is why the 완료 보고 중 state exists. In minutes that line drops to complete.
+  결과 보고 중 tag says what it is, and no handle or arrow attaches — because pinning it somewhere would push it off the place it ran the job during the
+  ordinary minutes when the order is not changed. Keeping that place is why the 결과 보고 중 state exists. In minutes that line drops to complete.
 - Pressing a line stands that item's instruction in the modal's 지시 group. An item filed from conversation is four pieces — exchanged conversation,
   what the work is, conclusion, what to do — with the front conversation as the owner's words and the chat agent's answer at intake, the other three written by the chat agent in
   its own words at intake. Each piece its own cell, and every cell stands at its whole length; the tab is the one scroll. A line the chat agent filed by its own judgement stands judgement and source unfinished-items, so not four pieces. What can be done stands in

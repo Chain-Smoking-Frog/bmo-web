@@ -237,6 +237,16 @@
   `이루어졌는지 알 수 없음`. The state inside the brackets is the word the row of that item already wears (진행 중,
   대기, 완료, 배포 대기), never a second vocabulary for one item. The waiting badge's own short words stay
   `지정한 조건 대기`. Never a bare seat name with no 자리 beside it.
+- where an item stands, in the one word the console wears for each place the agency answers it by (its
+  `docs/api.md`, 「item states」), the same word on the list, the item's own page and the job's page: `unread` →
+  상태 확인 안 됨, `dropped` → 버림, `merged` → 병합됨, `reporting` → 결과 보고 중, `done` → 완료, `stopping` →
+  멈추는 중, `held` → 보류, `awaiting-approval` → 결재 대기, `closing` → 병합 중, `awaiting-deploy` → 배포 대기,
+  `deploying` → 배포 중, `waiting-seat` → 에이전트 대기, `waiting-model` → 모델 대기, `starting` → 시작 중,
+  `reviewing` → 검토 중, `checking-live` → 배포 확인 중, `working` → 진행 중, `waiting` → 대기. A place is never
+  written as the code itself and never as a second word for a state the row already wears: `병합 중` is the close
+  taking its commit in, `배포 확인 중` is work read off the running system, `멈추는 중` is the way into a hold the
+  owner asked for. Never 좌석 대기, which names the seat rather than the agent the item waits for, and never
+  검토 대기 for `reviewing`, which is being read already.
 - what the short waiting words on a row stand for, read over them in the shared tooltip → the same lines the item's
   window says, in the same words, then the note as `적어 둔 사정: <사정>` and since when the reason has held as
   `<시각>부터`, the time read to the minute. A reason with nothing more to say than its own phrase carries no tooltip;

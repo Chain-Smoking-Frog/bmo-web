@@ -12,7 +12,7 @@ import { shortModel } from "#shared/model-short";
 import { todoModelPlan } from "./todo-models";
 
 import type { SearchField } from "bmo-ui/shared/search";
-import type { ItemTestbedTurn, JobChosenBy, QueueReason, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
+import type { ItemPlaceState, ItemTestbedTurn, JobChosenBy, QueueReason, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
 import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
 
@@ -444,6 +444,89 @@ export function stateColour(item: TodoItem): "primary" | "secondary" | "info" | 
   }
 
   return state === "running" || state === "reporting" ? "primary" : "neutral";
+}
+
+// Where an item stands, worn as one face: the word, its colour and its mark, read off the code the agency answers
+// the item's place by and from nothing else (its `docs/api.md`, 「item states」). Every screen that says where an
+// item stands is worded off this one table, so the list, the item's page and the job's page cannot say two things
+// about one item. A wait is told apart from the work it stands outside by its mark as much as by its colour: each
+// code wears a mark of its own, and only the codes whose run is under way spin theirs, since the layer turns no
+// mark of its own accord.
+export type PlaceColour = "primary" | "secondary" | "info" | "success" | "warning" | "neutral";
+
+export interface PlaceFace {
+  // The pack key of the one word this console wears for the code.
+  label: string;
+  colour: PlaceColour;
+  icon: string;
+  // Whether the mark turns: the codes whose run is under way.
+  spins: boolean;
+}
+
+// Every place the agency answers, in the order its own judgement reaches them (its `docs/api.md`, 「item states」).
+export const PLACE_CODES: readonly ItemPlaceState[] = [
+  "unread",
+  "dropped",
+  "merged",
+  "reporting",
+  "done",
+  "stopping",
+  "held",
+  "awaiting-approval",
+  "closing",
+  "awaiting-deploy",
+  "deploying",
+  "waiting-seat",
+  "waiting-model",
+  "starting",
+  "reviewing",
+  "checking-live",
+  "working",
+  "waiting"
+];
+
+const PLACE_FACES: Record<ItemPlaceState, PlaceFace> = {
+  // Having read nothing says nothing of the item, so it wears no state colour of its own: its word and its mark
+  // carry that the console could not tell, which keeps a board the agency cannot answer as calm as one at rest.
+  unread: { label: "todo.label.state_unread", colour: "neutral", icon: "i-material-symbols-help-outline", spins: false },
+  dropped: { label: "todo.label.state_dropped", colour: "neutral", icon: "i-material-symbols-block", spins: false },
+  // Work carried into another item, and work ended without being done, are both at rest: their marks tell which.
+  merged: { label: "todo.label.state_merged", colour: "neutral", icon: "i-material-symbols-merge", spins: false },
+  // The work is done and its report is going out, so it is not finished yet: it wears the run's colour and mark.
+  reporting: { label: "todo.label.state_reporting", colour: "primary", icon: "i-material-symbols-progress-activity", spins: true },
+  done: { label: "todo.label.state_done", colour: "success", icon: "i-material-symbols-check-circle-outline", spins: false },
+  // On its way to being set aside at the owner's word, which the hold's own words tell beside this one.
+  stopping: { label: "todo.label.state_stopping", colour: "warning", icon: "i-material-symbols-pause-circle-outline", spins: false },
+  held: { label: "todo.label.state_held", colour: "neutral", icon: "i-material-symbols-pause-circle-outline", spins: false },
+  "awaiting-approval": { label: "todo.label.state_awaiting_approval", colour: "warning", icon: "i-material-symbols-approval-outline", spins: false },
+  // Its examination passed and its commit is being merged: the merge's mark, turning while the close runs.
+  closing: { label: "todo.label.state_closing", colour: "primary", icon: "i-material-symbols-merge", spins: true },
+  // Work already merged stands apart from the queue's own: waiting for its deployment, or being put live by one.
+  "awaiting-deploy": { label: "todo.label.state_awaiting_deploy", colour: "info", icon: "i-material-symbols-rocket-outline", spins: false },
+  deploying: { label: "todo.label.state_deploying", colour: "secondary", icon: "i-material-symbols-rocket-launch-outline", spins: false },
+  // The two waits before a turn goes out: the seat it runs on, and the engine its turn goes out on. Each is a
+  // thing the queue cannot settle by itself, so each warns, and each is told apart from the other by its mark.
+  "waiting-seat": { label: "todo.label.state_waiting_seat", colour: "warning", icon: "i-material-symbols-engineering-outline", spins: false },
+  "waiting-model": { label: "todo.label.state_waiting_model", colour: "warning", icon: "i-material-symbols-memory-outline", spins: false },
+  starting: { label: "todo.label.state_starting", colour: "primary", icon: "i-material-symbols-progress-activity", spins: true },
+  // The report is written and stands under its orderer's examination: ahead of the queue, not under anybody's hand.
+  reviewing: { label: "todo.label.state_reviewing", colour: "info", icon: "i-material-symbols-rate-review-outline", spins: false },
+  // Work past the first stage its plan marks as worked on the running system, read there rather than in a checkout.
+  "checking-live": { label: "todo.label.state_checking_live", colour: "primary", icon: "i-material-symbols-visibility-outline", spins: true },
+  working: { label: "todo.label.state_working", colour: "primary", icon: "i-material-symbols-progress-activity", spins: true },
+  // In the queue with nobody on it yet, which is the queue's own rest and nothing else.
+  waiting: { label: "todo.label.state_waiting", colour: "neutral", icon: "i-material-symbols-schedule-outline", spins: false }
+};
+
+/** What the console wears for the place `code`: its word, its colour and its mark. A code the console has not met
+ * wears `unread`, the code for having read nothing: a code another service invented has no place among a person's
+ * words, so a row that cannot tell says it cannot tell rather than reading the code out loud. */
+export function placeFace(code: string): PlaceFace {
+  // The table is whole for the codes known today; a code another service adds arrives past its type, and the
+  // reading of it still has to answer something.
+  const known: Partial<Record<ItemPlaceState, PlaceFace>> = PLACE_FACES;
+
+  return known[code as ItemPlaceState] ?? PLACE_FACES.unread;
 }
 
 // Where a finished item's outstanding note stands: the item left none, it is still outstanding, or

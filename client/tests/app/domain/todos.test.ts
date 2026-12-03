@@ -73,14 +73,21 @@ import {
   approvalCells,
   instructionParts,
   orderText,
+  PLACE_CODES,
+  placeFace,
   jobRecordLine,
   readableSource,
 } from "../../../apps/web/app/domain/todos";
 import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
 import { receivedWord } from "../../../apps/web/app/domain/received-word";
 
+import chinese from "../../../apps/web/i18n/locales/zh-CN.yaml";
+import english from "../../../apps/web/i18n/locales/en.yaml";
+import japanese from "../../../apps/web/i18n/locales/ja.yaml";
+import korean from "../../../apps/web/i18n/locales/ko.yaml";
+
 import type { ItemPlace, ItemPlaceState, JobChosenBy, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
-import type { TodoConditions, TodoFilter } from "../../../apps/web/app/domain/todos";
+import type { PlaceColour, TodoConditions, TodoFilter } from "../../../apps/web/app/domain/todos";
 
 // The owner's own room and a worker, by neutral names.
 const OWNER_ID = 1001;
@@ -1773,5 +1780,77 @@ describe("the words of a kind or state another service answered", () => {
 
     expect(tip).toContain(wording("todo.label.report_final"));
     expect(tip).toContain("unheard-of");
+  });
+});
+
+// Where an item stands, worn as one face: every place the agency answers, with the word, the colour and the mark
+// read off the code alone, and the word the table points at standing in every language of the pack (the agency's
+// `docs/api.md`, 「item states」). No screen reads a state out of an item's labels, its job's state or its plan.
+describe("the face a place wears", () => {
+  // The pack as each language holds it, for the one check that every word the table points at is in it.
+  type Labels = { todo: { label: Record<string, string> } };
+  const PACKS: [string, Labels][] = [
+    ["ko", korean as Labels],
+    ["en", english as Labels],
+    ["ja", japanese as Labels],
+    ["zh-CN", chinese as Labels]
+  ];
+
+  // One line for every code, in the order the agency's own judgement reaches them.
+  const FACES: [ItemPlaceState, string, PlaceColour, string, boolean][] = [
+    ["unread", "todo.label.state_unread", "neutral", "i-material-symbols-help-outline", false],
+    ["dropped", "todo.label.state_dropped", "neutral", "i-material-symbols-block", false],
+    ["merged", "todo.label.state_merged", "neutral", "i-material-symbols-merge", false],
+    ["reporting", "todo.label.state_reporting", "primary", "i-material-symbols-progress-activity", true],
+    ["done", "todo.label.state_done", "success", "i-material-symbols-check-circle-outline", false],
+    ["stopping", "todo.label.state_stopping", "warning", "i-material-symbols-pause-circle-outline", false],
+    ["held", "todo.label.state_held", "neutral", "i-material-symbols-pause-circle-outline", false],
+    ["awaiting-approval", "todo.label.state_awaiting_approval", "warning", "i-material-symbols-approval-outline", false],
+    ["closing", "todo.label.state_closing", "primary", "i-material-symbols-merge", true],
+    ["awaiting-deploy", "todo.label.state_awaiting_deploy", "info", "i-material-symbols-rocket-outline", false],
+    ["deploying", "todo.label.state_deploying", "secondary", "i-material-symbols-rocket-launch-outline", false],
+    ["waiting-seat", "todo.label.state_waiting_seat", "warning", "i-material-symbols-engineering-outline", false],
+    ["waiting-model", "todo.label.state_waiting_model", "warning", "i-material-symbols-memory-outline", false],
+    ["starting", "todo.label.state_starting", "primary", "i-material-symbols-progress-activity", true],
+    ["reviewing", "todo.label.state_reviewing", "info", "i-material-symbols-rate-review-outline", false],
+    ["checking-live", "todo.label.state_checking_live", "primary", "i-material-symbols-visibility-outline", true],
+    ["working", "todo.label.state_working", "primary", "i-material-symbols-progress-activity", true],
+    ["waiting", "todo.label.state_waiting", "neutral", "i-material-symbols-schedule-outline", false]
+  ];
+
+  test("is worn by every code the agency answers, and by no other", () => {
+    expect(PLACE_CODES).toEqual(FACES.map(([code]) => code));
+  });
+
+  test.each(FACES)("the %s code wears its own word, colour and mark", (code, label, colour, icon, spins) => {
+    expect(placeFace(code)).toEqual({ label, colour, icon, spins });
+  });
+
+  test("tells the two waits before a turn apart from each other and from the work, by mark", () => {
+    const seat = placeFace("waiting-seat");
+    const model = placeFace("waiting-model");
+    const work = placeFace("working");
+
+    expect([seat.icon, model.icon, work.icon].sort()).toEqual(["i-material-symbols-engineering-outline", "i-material-symbols-memory-outline", "i-material-symbols-progress-activity"]);
+    expect(seat.spins).toBe(false);
+    expect(model.spins).toBe(false);
+    expect(work.spins).toBe(true);
+  });
+
+  test("wears the word for having read nothing for a code the console has not met, never the code itself", () => {
+    const face = placeFace("a-place-another-release-adds");
+
+    expect(face.label).toBe("todo.label.state_unread");
+    expect(wording(face.label)).not.toBe("a-place-another-release-adds");
+    expect(face.spins).toBe(false);
+  });
+
+  test("points at a word every language of the pack holds", () => {
+    for (const code of PLACE_CODES) {
+      const key = placeFace(code).label.replace("todo.label.", "");
+      const missing = PACKS.filter(([, pack]) => (pack.todo.label[key] ?? "").trim() === "").map(([language]) => language);
+
+      expect(missing).toEqual([]);
+    }
   });
 });

@@ -1724,19 +1724,29 @@ todo:
     span_times: "{n} times"
     span_tokens: "{tokens} tokens"
     span_total: "Total {time}"
+    state_awaiting_approval: Awaiting approval
+    state_awaiting_deploy: Awaiting deploy
+    state_checking_live: Checking live
+    state_closing: Merging
     state_deploy: To deploy
     state_deploying: Deploying
     state_done: Done
+    state_dropped: Discarded
     state_held: On hold
     state_merged: Merged
-    state_dropped: Discarded
     state_pending: Awaiting approval
-    state_reporting: Reporting completion
+    state_reporting: Reporting result
+    state_reviewing: Under review
     state_running: In progress
-    state_starting: Starting
     state_running_progress: "In progress · {progress}"
+    state_starting: Starting
+    state_stopping: Stopping
     state_stopped: Stopped
+    state_unread: State unread
     state_waiting: Waiting
+    state_waiting_model: Awaiting model
+    state_waiting_seat: Awaiting agent
+    state_working: In progress
     step_stage: Stage
     step_rejections: "Rejected {n} times"
     step_stage_place: "Stage {n}/{of}"

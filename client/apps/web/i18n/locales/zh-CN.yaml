@@ -1724,19 +1724,29 @@ todo:
     span_times: "{n} 次"
     span_tokens: "token {tokens}"
     span_total: "共 {time}"
+    state_awaiting_approval: 待审批
+    state_awaiting_deploy: 等待部署
+    state_checking_live: 部署确认中
+    state_closing: 合并中
     state_deploy: 等待部署
     state_deploying: 部署中
     state_done: 完成
+    state_dropped: 已丢弃
     state_held: 暂缓
     state_merged: 已合并
-    state_dropped: 已丢弃
     state_pending: 待审批
-    state_reporting: 正在提交完成报告
+    state_reporting: 结果汇报中
+    state_reviewing: 审查中
     state_running: 进行中
-    state_starting: 正在启动
     state_running_progress: "进行中 · {progress}"
+    state_starting: 正在启动
+    state_stopping: 停止中
     state_stopped: 已停止
+    state_unread: 状态未读取
     state_waiting: 等待
+    state_waiting_model: 等待模型
+    state_waiting_seat: 等待智能体
+    state_working: 进行中
     step_stage: 阶段
     step_rejections: "退回 {n} 次"
     step_stage_place: "阶段 {n}/{of}"

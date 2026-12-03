@@ -1724,19 +1724,29 @@ todo:
     span_times: "{n} 回"
     span_tokens: "トークン {tokens}"
     span_total: "合計 {time}"
+    state_awaiting_approval: 承認待ち
+    state_awaiting_deploy: デプロイ待ち
+    state_checking_live: デプロイ確認中
+    state_closing: 統合中
     state_deploy: デプロイ待ち
     state_deploying: デプロイ中
     state_done: 完了
+    state_dropped: 破棄済み
     state_held: 保留
     state_merged: 統合済み
-    state_dropped: 破棄済み
     state_pending: 承認待ち
-    state_reporting: 完了報告中
+    state_reporting: 結果報告中
+    state_reviewing: レビュー中
     state_running: 進行中
-    state_starting: 開始中
     state_running_progress: "進行中 · {progress}"
+    state_starting: 開始中
+    state_stopping: 停止中
     state_stopped: 停止済み
+    state_unread: 状態未確認
     state_waiting: 待機
+    state_waiting_model: モデル待ち
+    state_waiting_seat: エージェント待ち
+    state_working: 進行中
     step_stage: 段階
     step_rejections: "差し戻し {n} 回"
     step_stage_place: "段階 {n}/{of}"
