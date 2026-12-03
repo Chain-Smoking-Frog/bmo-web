@@ -36,6 +36,15 @@ const message = (id: number, over: Record<string, unknown> = {}) => ({
 // that claim the kind, which no agent sent.
 const thought = message(6, { senderId: 22, senderName: "agent-a", kind: "thinking", text: "weighing the room's words" });
 
+// One person, numbered twice: the two chat services' numbers the console's account joins, each line filed under the
+// name that service knew them by, and a reply of theirs answering the other number's line.
+const QUOTED_ONE = 61;
+const QUOTED_TWO = 62;
+const quotedPage = [
+  message(1, { room: -26, senderId: QUOTED_ONE, senderName: "carol-chat-a" }),
+  message(2, { room: -26, senderId: QUOTED_TWO, senderName: "Carol Kim", replyToMessageId: 1 })
+];
+
 const page = [
   message(1, { forwardedFrom: { room: -5, messageId: 3, senderName: "person-b" } }),
   message(2, { senderId: 22, senderName: "agent-a", answerSeconds: 4, round: "round:-7:1:1" }),
@@ -198,6 +207,7 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms/-17/messages") return answer({ items: held, more: false });
   if (path === "/rooms/-15/messages") return answer({ items: handedOver, more: false });
   if (path === "/rooms/-16/messages") return answer({ items: reacted, more: false });
+  if (path === "/rooms/-26/messages") return answer({ items: quotedPage, more: false });
 
   if (path === "/rooms") return answer({ items: rooms, more: false });
   // A person's own BMO's private room, one line its agent said in it.
@@ -269,6 +279,16 @@ const agency = standIn("AGENCY", (one) => {
 // its pack would.
 const accounts = standIn("WEB_SERVER", (one) => {
   const code = one.body?.code;
+
+  // Of the senders asked, the two numbers of the person quoted below are linked to one account; every other sender of
+  // these pages stands unlinked and keeps the name the archive filed their line with, so no other reading changes.
+  const askedSenders = one.body?.senders;
+
+  if (one.path === "/senders/users" && Array.isArray(askedSenders)) {
+    const links = askedSenders.flatMap((sender) => (sender === QUOTED_ONE || sender === QUOTED_TWO ? [{ sender, user: "8", signsIn: true }] : []));
+
+    return answer({ links });
+  }
 
   if (one.path === "/words/render" && (code === "people-joined" || code === "person-left")) return answer({ text: `said ${code}` });
   // The BMO profiles standing for two people: one named by their company, one the deployment's own.
@@ -413,6 +433,21 @@ describe("a page of a room", () => {
     ]);
     // The two sends that name their agent need no question; the one written before the receiver named it is asked once.
     expect(receiver.asked.filter((one) => one.path.includes("sender-is-owner")).map((one) => one.path)).toEqual(["/rooms/-9/messages/22/sender-is-owner"]);
+  });
+
+  test("names every line of one account's person, and the line a reply quotes, by the one name that person went by", async () => {
+    const [first, second] = (await readMessagePage(-26, null, 100)).messages;
+
+    // Both rows wear the name the person last went by on the page, whichever of their numbers said them, and the
+    // answer quoting the other number's line names the same person by it (docs/web.md, 「Profile photos」).
+    expect([first?.senderName, second?.senderName]).toEqual(["Carol Kim", "Carol Kim"]);
+    expect(second?.replyQuote).toEqual({ messageId: "1", senderName: "Carol Kim", text: "words 1", pictured: false, attachment: null });
+    expect([first?.personKey, second?.personKey]).toEqual(["a8", "a8"]);
+    // A sender no account holds keeps the name the archive filed their line with, and carries no key of its own.
+    const unlinked = (await readMessagePage(-7, null, 100)).messages[3]!;
+
+    expect(unlinked.replyQuote?.senderName).toBe("person-a");
+    expect(unlinked.personKey).toBeUndefined();
   });
 
   test("carries each file a message kept, by its place, with its size and type and whether it can be received, and what a reply answers", async () => {

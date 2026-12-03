@@ -3,9 +3,10 @@ import { describe, expect, test } from "bun:test";
 import { standInAccountService } from "../../support/account-service";
 
 // One page's numbered senders read as people (docs/web.md, 「Profile photos」): the console account behind each
-// number and the name that person last went by on the page, so one person stands as one sender in the room's line
-// whichever chat service their words came in on. Where the account service cannot answer, every number keeps its own
-// name and stands on its own.
+// number the page holds and the name that person last went by there, so one person stands as one sender in the room's
+// line whichever chat service their words came in on. Where the account service cannot answer, every number keeps its
+// own name and stands on its own. A number the page does not hold is not read here at all: the room's line, its
+// quotes and its find work from the rows the page carries, and the member sheet and the pictures ask their own road.
 
 const LINKED_ONE = 41;
 const LINKED_TWO = 42;
@@ -32,7 +33,12 @@ const row = (senderId: number | null, senderName: string, sentAt: number) => ({
 
 describe("a page's senders read as people", () => {
   test("carry the account behind each of their numbers, and none where no account holds one", async () => {
-    const people = await pagePeople([row(LINKED_ONE, "Carol", 10), row(UNLINKED, "Nobody", 11), row(null, "An agent", 12)]);
+    const people = await pagePeople([
+      row(LINKED_ONE, "Carol", 10),
+      row(LINKED_TWO, "Carol", 11),
+      row(UNLINKED, "Nobody", 12),
+      row(null, "An agent", 13)
+    ]);
 
     expect(people.keyOf(LINKED_ONE)).toBe("a7");
     expect(people.keyOf(LINKED_TWO)).toBe("a7");

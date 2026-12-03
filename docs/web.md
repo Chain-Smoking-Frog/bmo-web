@@ -4779,11 +4779,19 @@ Four bounds keep it from growing forever.
     tiles fill their squares.
 - **One sender's run is one block.** Messages one after another from the same sender on the same side form a
   run, whatever each carries — words, a picture, an album, a file, a voice — as long as each comes within ten
-  minutes of the one before it, on the same day, with nothing standing between them.
+  minutes of the one before it, on the same day, with nothing standing between them. The same sender is one
+  person as the console knows them: the account behind the number that said the words where one stands, and that
+  number where none does, so a person whose words came in on two chat services stands in one run and not two
+  (「Profile photos」).
   - Two messages of a run stand half the step apart that two runs stand, so a run reads as one block beside its
     name, its corners, its tail and its photo (「The conversation's measures」).
-  - The sender's name stands once, at the head of the run's first bubble, inside it. The owner's own runs carry
-    no name: the right side is theirs alone.
+  - The sender's name stands once, at the head of the run's first bubble, inside it. Where the console knows the
+    account behind the speaker, that one name is the one the person last went by in the room, whichever of their
+    numbers the line stands under; the room's find reads that name, and a line quoting one of theirs names them by it
+    too, while a quote of a line the page does not hold says what its own row was filed with. A person no account
+    holds keeps the name the archive filed each line with. The hue the name is drawn in is chosen by the same
+    identity, which is the hue a letter stands on where the person has no picture (「Profile photos」). The owner's own
+    runs carry no name: the right side is theirs alone.
   - Every corner of a bubble takes the large tier; where two bubbles of a run meet, the corners on the photo's
     side take the small tier, so the run reads as one block, and the corner its tail hangs from is square.
   - A notice, a turn passed over (「A turn the chat agent chose not to answer」) and a date mark each end the run before them.
@@ -6796,12 +6804,19 @@ Four bounds keep it from growing forever.
   and marks a member only where that user may sign in, so a user made for a sender alone, an invitation not
   yet accepted and an account that has left carry no mark. A marked row opens that person's page
   (「Person's page」) for a reader who may read the account section; for anyone else it carries the mark alone.
+- **One account stands in the list once.** A chat service numbers a person as its own platform does, so one person
+  can be listed twice, under a number per messenger; the console joins those numbers into the one row the first of
+  them opened, and that row carries the person's face, name, status line and mark once. A number no chat service
+  listed at all stands as a row of its own, as every account let into the room in the console does.
 - **A member the platform does not know stands as a member alone:** their face, name and status line, with no
   mark and nothing guessed from their name or anything else.
 - **A do-not-wake switch stands under each member's row**, on the member's own column, wearing the words 이 사람
   말로는 깨우지 않기. It is the receiver's mute of that member in that room: while it stands, the receiver wakes no
   supervisor on the member's words there, though the words are still kept and read (the receiver's `docs/rooms.md`,
-  「Mute」). It is the receiver's own setting, no chat service's, so it stands in every room the tab reads — one a
+  「Mute」). A row holding several numbers of one person is read for every one of them and stands thrown while any
+  one is held back; the press writes the number the row stands under, and the receiver keeps each number's mute
+  apart, so that person may still wake the room from another of their numbers until that one is held back as well.
+  It is the receiver's own setting, no chat service's, so it stands in every room the tab reads — one a
   messenger carries and one the console made alike; what the messenger still keeps is its people, not this switch.
   The receiver says of its own accord whose standing in the room writes it — the administrator, the room's leader or
   a head of the leader's unit, and nobody else (`docs/boundary.md`, 「Gaps the console meets」). The console asks one

@@ -414,9 +414,15 @@ export async function pagePeople(
   };
 }
 
-// The message a reply answers, as the reply shows it, its words as `wordsOf` reads them; one the receiver does not hand
-// over stands with nothing.
-async function replyQuoteOf(chatId: number, messageId: ExactMessageId, wordsOf: (message: ReceivedMessage) => Promise<string>, held?: { message: ReceivedMessage; media: ReturnType<typeof mediaOf> }): Promise<ReplyQuote> {
+// The message a reply answers, as the reply shows it, its words as `wordsOf` reads them and its sender as `nameFor`
+// names them where the page holds their line; one the receiver does not hand over stands with nothing.
+async function replyQuoteOf(
+  chatId: number,
+  messageId: ExactMessageId,
+  wordsOf: (message: ReceivedMessage) => Promise<string>,
+  nameFor: (message: ReceivedMessage) => string | undefined,
+  held?: { message: ReceivedMessage; media: ReturnType<typeof mediaOf> }
+): Promise<ReplyQuote> {
   try {
     // A message the page itself holds is quoted from the page, its files from the read the page already made.
     const answered = held?.message ?? receivedOf(await exactMessage(chatId, messageId));
@@ -424,7 +430,7 @@ async function replyQuoteOf(chatId: number, messageId: ExactMessageId, wordsOf: 
     if (answered !== undefined) {
       return {
         messageId,
-        senderName: answered.senderName,
+        senderName: nameFor(answered) ?? answered.senderName,
         text: await wordsOf(answered),
         pictured: answered.imagePath !== null,
         ...(answered.kind === STICKER ? { sticker: true } : {}),
@@ -477,6 +483,10 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
 
     return (await rendered) ?? message.text;
   };
+  const people = await pagePeople(received);
+  const keyed = (message: ReceivedMessage): string | null => people.keyOf(message.senderId);
+  const nameFor = (message: ReceivedMessage): string | undefined => people.nameOf(keyed(message));
+
   // Several replies of a page often answer one message; what it said and carried is read once.
   const quoted = new Map<ExactMessageId, Promise<ReplyQuote>>();
   const quote = (messageId: ExactMessageId): Promise<ReplyQuote> => {
@@ -485,16 +495,12 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
     if (held === undefined) {
       const page = onPage.get(messageId);
 
-      held = replyQuoteOf(chatId, messageId, wordsOf, page === undefined ? undefined : { message: page, media: media.get(messageId)! });
+      held = replyQuoteOf(chatId, messageId, wordsOf, nameFor, page === undefined ? undefined : { message: page, media: media.get(messageId)! });
       quoted.set(messageId, held);
     }
 
     return held;
   };
-
-  const people = await pagePeople(received);
-  const keyed = (message: ReceivedMessage): string | null => people.keyOf(message.senderId);
-  const nameFor = (message: ReceivedMessage): string | undefined => people.nameOf(keyed(message));
 
   const built: ArchivedMessage[] = await Promise.all(
     received.map(async (message) => {
