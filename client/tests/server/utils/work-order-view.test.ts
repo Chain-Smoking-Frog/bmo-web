@@ -93,6 +93,14 @@ describe("an item's fixed work order", () => {
     expect(order?.tasks.map((task) => task.rejections)).toEqual([2, 0, 0]);
   });
 
+  // The stage number rides along so the step's line is met by the figures of that stage's runs (docs/web.md,
+  // 「The progress stepper」).
+  test("keeps each task's number in the plan", async () => {
+    const order = await readWorkOrder(7);
+
+    expect(order?.tasks.map((task) => task.stage)).toEqual([1, 2, 3]);
+  });
+
   test("names each step's job from the review entries under its stage, the running one the newest job before any", async () => {
     const order = await readWorkOrder(7);
 

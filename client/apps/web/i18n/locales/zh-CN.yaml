@@ -1745,6 +1745,9 @@ todo:
     step_plan: 计划
     step_review: 审查
     step_synthesis: 设计综合
+    step_time: "运行 {time}"
+    step_tokens: "令牌 {tokens}"
+    figures_total: 总计
     stop_failures: "失败 {n} 次"
     stop_reason: 停止原因
     hold_reason: 暂缓原因
@@ -3515,6 +3518,7 @@ agents:
     unmeasured: 未测量
     uptime: "运行时长 {time}"
     usage_cache_read: "缓存读取 {n}"
+    usage_cache_write: "缓存写入 {n}"
     usage_input: "输入 {n}"
     usage_output: "输出 {n}"
     use_dry_allowed_length: 允许的重复长度

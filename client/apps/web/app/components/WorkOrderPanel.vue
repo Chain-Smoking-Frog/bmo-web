@@ -135,9 +135,13 @@
       <p v-if="span !== null" class="mt-1 text-sm text-muted tabular-nums">
         {{ $t("todo.label.span_start", { time: formatStamp(span.start) }) }}<template v-if="span.end !== null"> · {{ $t("todo.label.span_end", { time: formatStamp(span.end) }) }}</template><template v-if="span.seconds !== null"> · {{ $t("todo.label.span_total", { time: spanClock($t, span.seconds) }) }}</template>
       </p>
+      <!-- What the runs of every job that carried the item worked, over all its stages: the worked time, the
+           tokens whole and the calls, a turn going now counted to this moment (docs/web.md, 「The progress
+           stepper」). Nothing is said where the agency answers no stages. -->
+      <p v-if="figuresLine !== ''" class="text-sm text-muted tabular-nums" data-item-figures>{{ figuresLine }}</p>
       <!-- The procedure on the console's one stepper, a stage each in the order the steps ran (docs/web.md, 「The
-           progress stepper」): its dot, title, roles, models and time, a stage of several branches holding them as its
-           sub-stages. Pressing a stage or a sub-stage opens the co-work step dialog at it. -->
+           progress stepper」): its dot, title, roles, models, time and figures, a stage of several branches holding
+           them as its sub-stages. Pressing a stage or a sub-stage opens the co-work step dialog at it. -->
       <StageStepper class="mt-2" :stages="stages" :label="$t('todo.title.coworkers')" @open="openStage" />
       </template>
     </template>
@@ -183,7 +187,7 @@
   </section>
 </template>
 <script setup lang="ts">
-import type { WorkOrderView } from "#shared/types";
+import type { ItemFigures, WorkOrderView } from "#shared/types";
 import { WORKER_AGENT } from "#shared/config";
 import type { WorkStep } from "~/domain/workorder";
 import { queuePlaceText, workOrderClosing, workOrderStop } from "~/domain/queue-place";
@@ -194,7 +198,7 @@ import { usePolling } from "~/domain/polling";
 import { useLastRead } from "bmo-ui/app/domain/loading";
 import { spanClock, formatStamp } from "bmo-ui/app/domain/time";
 import { countText, progressText } from "~/domain/numbers";
-import { orderSpan, phaseName, planBundles, taskCounts, taskStageKey, workStages, workSteps } from "~/domain/workorder";
+import { figuresTokensText, figuresToolsText, orderSpan, phaseName, planBundles, taskCounts, taskStageKey, workStages, workSteps } from "~/domain/workorder";
 import { receivedWord } from "~/domain/received-word";
 import { planStages } from "~/domain/stepper";
 import type { PlanStep } from "~/domain/tool-view";
@@ -204,7 +208,8 @@ import type { PlanStep } from "~/domain/tool-view";
 // `item` is whether the item is finished and what it is merged into: an order over an item that is
 // either stands only to be closed, and is never shown as stopped.
 // `worker` is the item's worker and `plan` the plan its latest job laid out of its own.
-const props = defineProps<{ part: "order" | "steps" | "plan"; todoId: number; title: string; instruction: string; queuePaused: boolean; now: number; held?: boolean; item?: { done: boolean; mergedInto: number | null }; worker?: string | null; plan?: PlanStep[] }>();
+// `figures` is what the item's runs worked per stage, read with them; null where none were read.
+const props = defineProps<{ part: "order" | "steps" | "plan"; todoId: number; title: string; instruction: string; queuePaused: boolean; now: number; held?: boolean; item?: { done: boolean; mergedInto: number | null }; worker?: string | null; plan?: PlanStep[]; figures?: ItemFigures | null }>();
 const { t } = useI18n();
 const { data: orderRead, refresh, status, error: fetchError } = useFetch<WorkOrderView | null>(() => `/api/todos/${props.todoId}/work-order`, { default: () => null });
 // A failed read puts the order back to none; the order last read stays through it instead.
@@ -268,7 +273,19 @@ function open(step: WorkStep, task: string) {
 }
 const steps = computed<WorkStep[]>(() => order.value ? workSteps(t, order.value) : []);
 // Each step as the stepper stands it, its time counted against the panel's clock.
-const stages = computed(() => workStages(t, steps.value, order.value?.ended ?? {}, props.now));
+const stages = computed(() => workStages(t, steps.value, order.value?.ended ?? {}, props.now, props.figures ?? null));
+
+// The whole over the stages: its worked time counting a turn going now to the panel's clock, and nothing at
+// all where the agency answers no stage for any of the item's runs.
+const figuresLine = computed(() => {
+  const figures = props.figures;
+
+  if (figures === null || figures === undefined || figures.stages.length === 0) return "";
+
+  const seconds = figures.total.seconds + (figures.running === null ? 0 : Math.max(0, props.now - figures.readAt));
+
+  return [t("todo.label.figures_total"), spanClock(t, seconds), figuresTokensText(t, figures.total.spent), figuresToolsText(t, figures.total.tools)].join(" · ");
+});
 // A stage opens the dialog at its first task, a sub-stage at its own.
 function openStage(key: string) {
   for (const step of steps.value) {

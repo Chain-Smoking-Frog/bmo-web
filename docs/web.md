@@ -2315,12 +2315,27 @@ Four groups.
   and never by the tool's name. Where neither stands, no stepper does.
 - **A step is one stage:** a work order's step (「The list is the procedure」 under 「TODO panel」), or one step of a
   worker's plan. Steps stand top to bottom in the order they began, or the plan's own order.
-- **A step carries its dot, its title, its owner, its model and its time.** The dot is the state's: done, a check
+- **A step carries its dot, its title, its owner, its model, its time and its figures.** The dot is the state's: done, a check
   in the success colour; running, a spinning mark in the primary colour; waiting, an empty ring; failed, a cross in
   the error colour; skipped, a struck circle in the dimmed colour. The title takes the width left and ends in an
   ellipsis. The owner is the co-worker role, or the worker for a plan's step; the model is the one the stage ran
   on. The time is how long the stage ran, in tabular figures: the running stage's counter grows every second, and
-  a stage not begun carries none. A plan's step carries no model or time of its own where the plan says none.
+  a stage not begun carries none. A plan's step carries no model, no time and no figures of its own where the plan
+  says none.
+- **A stage's line carries what its runs worked.** Under the owner and the model stand the tokens whole and the
+  tool calls, `토큰 {tokens} · 툴 {n}회`, in tabular figures, and a tooltip holds the whole of them: the time worked,
+  the tokens of every kind and the calls (`WORDING.md`). The figures are the item's runs summed by the stage each
+  turn worked (bmo-agency's `docs/run-records.md`, 「The run ledger」): every job that carried the item counts to
+  the stage of its plan it worked, so rework, an answer to a question and the close's turn fall to the stage under
+  way, and a stage sent back again gathers what its second run worked. Turns run one after another, so their
+  seconds add, and the waits between them — the examination, the deployment — are counted to no stage. A turn
+  going now counts its seconds to the reading and moves on with the screen's clock, and what it has called and
+  spent comes from the lines tallied for the job's own line (`docs/boundary.md`, 「What a job has called and spent
+  so far」). A figure no run reported reads as a dash, never as nought; a stage not begun shows no figures, and an
+  item whose runs name no stage, which is what an agency that does not stamp them answers, shows none anywhere.
+  Over the stages, under the order's start-and-span line, one line gives the whole in the same words, led by
+  **전체**, and it stands where the runs were read and name at least one stage. The figures reach the console on the same read as the item's jobs
+  (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」).
 - **A stage of several tasks holds them as sub-stages** — a co-work stage's branches, a research stage's items —
   one line each under the stage, with its dot, its title, its owner, its model and its time.
 - **No step is current, and the list is named by where it stands.** Each step wears its own state, so the stepper
@@ -7619,6 +7634,10 @@ Four bounds keep it from growing forever.
   A step whose work its review sent back carries how many times as a chip on a row under its name, **반려 n회**: the rejection entries of
   the item's review written under that step's stage (bmo-job's `docs/api.md`, 「Reviews」), so a step handed over
   again after a later stage sent the work back to it says so.
+  Under the second line a stage of a work order carries what its runs worked (「The progress stepper」): the tokens
+  whole and the tool calls, in tabular figures, the whole of them behind a tooltip, and a figure no run reported
+  reading as a dash. Under the order's start-and-span line stands one line for the whole over the stages, led by
+  **전체**; nothing of either stands for an item whose runs name no stage.
   A step names the job it ran in, so its log is read from the co-work step dialog whatever state the item stands in,
   done and dropped among them, and only that step's part of the job's lines: the newest job the item's review entries
   under that step's stage name (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」), or, for the step
@@ -8352,7 +8371,10 @@ Four bounds keep it from growing forever.
   job whose checkout no repository holds any longer counts with the rest, as the dialog opens, as a job of it starts, every few seconds while it runs,
   and once more when it ends: how many ran it, their time, and of the latest job its
   start and end as its record holds them, its tool calls and tokens as its line counts them, and, from its own lines,
-  the road it answered on and the plan it laid out. The latest job is the one of the item that started last, picked
+  the road it answered on and the plan it laid out. The read goes on to the runs every one of those jobs left, asked
+  of the ledger by their names, and sums them by the stage each turn worked into the figures the **작업 단계** stepper
+  stands (「The progress stepper」): what each stage and the whole worked,
+  called and spent, with the turn going now counted to the reading. The latest job is the one of the item that started last, picked
   from the item's own jobs, never from the worker's other work. The time of every job that carried this item summed stands at the top,
   and an item run twice or more attaches how many times beside it. A failed attempt is time the item paid so it is summed too, and a still-running job is
   counted as none — while running, one line attaches which run is going. An item with no job run stands one line that no job has run yet, and an item run

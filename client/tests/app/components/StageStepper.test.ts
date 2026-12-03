@@ -14,7 +14,7 @@ import type { Stage } from "../../../apps/web/app/domain/stepper";
 // component is rendered as the server renders it, with the library's stepper and icon stood in for; where it stands
 // is read off the files that ship.
 
-Object.assign(globalThis, { computed });
+Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key }) });
 
 const read = async (path: string): Promise<string> => Bun.file(new URL(path, import.meta.url)).text();
 const logView = await read("../../../apps/web/app/components/AgentLogView.vue");
@@ -42,11 +42,23 @@ const UIcon = defineComponent({
   }
 });
 
-const sub = (key: string, state: Stage["state"]): Stage => ({ key, state, stateLabel: `state-${state}`, title: `sub-${key}`, owner: "scout", model: "model-a", seconds: 5, rejections: 0, subs: [] });
+const sub = (key: string, state: Stage["state"]): Stage => ({ key, state, stateLabel: `state-${state}`, title: `sub-${key}`, owner: "scout", model: "model-a", seconds: 5, rejections: 0, figures: null, runningFrom: null, subs: [] });
 const STAGES: Stage[] = [
-  { key: "a", state: "done", stateLabel: "state-done", title: "stage-a", owner: "scout", model: "model-a", seconds: 75, rejections: 0, subs: [sub("a1", "done"), sub("a2", "done")] },
-  { key: "b", state: "running", stateLabel: "state-running", title: "stage-b", owner: "builder", model: "model-b", seconds: 3, rejections: 2, subs: [] },
-  { key: "c", state: "pending", stateLabel: "state-pending", title: "stage-c", owner: "builder", model: "", seconds: null, rejections: 0, subs: [] }
+  { key: "a", state: "done", stateLabel: "state-done", title: "stage-a", owner: "scout", model: "model-a", seconds: 75, rejections: 0, figures: null, runningFrom: null, subs: [sub("a1", "done"), sub("a2", "done")] },
+  { key: "b", state: "running", stateLabel: "state-running", title: "stage-b", owner: "builder", model: "model-b", seconds: 3, rejections: 2, figures: null, runningFrom: null, subs: [] },
+  { key: "c", state: "pending", stateLabel: "state-pending", title: "stage-c", owner: "builder", model: "", seconds: null, rejections: 0, figures: null, runningFrom: null, subs: [] }
+];
+
+// A stage whose runs reported everything, one whose road reported no tokens, and one the runs named none for.
+const WITH_FIGURES: Stage[] = [
+  {
+    ...STAGES[0]!,
+    key: "full",
+    figures: { seconds: 120, tools: 7, spent: { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 200, cacheWriteTokens: 20 } },
+    subs: []
+  },
+  { ...STAGES[0]!, key: "no-tokens", figures: { seconds: 60, tools: null, spent: null }, subs: [] },
+  { ...STAGES[2]!, key: "bare", figures: null, subs: [] }
 ];
 
 beforeAll(() => {
@@ -63,6 +75,7 @@ async function render(stages: readonly Stage[]): Promise<HTMLElement> {
   app.component("UStepper", UStepper);
   app.component("UIcon", UIcon);
   app.component("UBadge", defineComponent({ props: { label: String }, setup: (props) => () => h("span", { "data-stage-rejections": "" }, props.label) }));
+  app.component("UTooltip", defineComponent({ props: { text: String }, setup: (props, { slots }) => () => h("span", { "data-tooltip": props.text }, slots.default?.()) }));
   app.config.globalProperties.$t = (key: string) => key;
 
   const holder = document.createElement("div");
@@ -71,6 +84,9 @@ async function render(stages: readonly Stage[]): Promise<HTMLElement> {
 
   return holder;
 }
+
+const shown_tip_of = (holder: HTMLElement, key: string): string | null | undefined =>
+  holder.querySelector(`[data-item="${key}"] [data-stage-figures]`)?.parentElement?.getAttribute("data-tooltip");
 
 describe("the stage stepper", () => {
   test("a stage wears its state's dot, its title, its owner, its model and its time", async () => {
@@ -111,6 +127,26 @@ describe("the stage stepper", () => {
     // It leads the stages it counts, standing beside the list rather than inside it.
     expect(shown.querySelector("[data-stage-stepper]")?.firstElementChild).toBe(spoken);
     expect(spoken?.nextElementSibling?.querySelector("[data-item]")).not.toBeNull();
+  });
+
+  test("a stage whose runs reported says its tokens whole and its calls, the whole behind them", async () => {
+    const shown = await render(WITH_FIGURES);
+    const full = shown.querySelector('[data-item="full"] [data-stage-figures]');
+
+    expect(full?.textContent).toBe(["todo.label.step_tokens", "agents.label.job_tools"].join(" · "));
+    expect(shown_tip_of(shown, "full")).toBe(["todo.label.step_time", "usage.label.total", "agents.label.usage_input", "agents.label.usage_output", "agents.label.usage_cache_read", "agents.label.usage_cache_write", "agents.label.job_tools"].join(" · "));
+    // What no run reported reads as a dash; the span still stands behind the tooltip.
+    const bare = shown.querySelector('[data-item="no-tokens"] [data-stage-figures]');
+
+    expect(bare?.textContent).toBe("— · —");
+    expect(shown_tip_of(shown, "no-tokens")).toBe("todo.label.step_time");
+    // A stage the runs name no figures for stands neither line-word nor dash.
+    expect(shown.querySelector('[data-item="bare"] [data-stage-figures]')).toBeNull();
+    // A reader who cannot see the line hears the figures beside the state and the title.
+    expect(shown.querySelector('[data-item="full"] [data-stage]')?.getAttribute("aria-label")).toBe(
+      ["state-done", "stage-a", "todo.label.step_tokens · agents.label.job_tools"].join(" · ")
+    );
+    expect(shown.querySelector('[data-item="bare"] [data-stage]')?.getAttribute("aria-label")).toBe("state-pending · stage-c");
   });
 
   test("no stage folds and none has a body", async () => {

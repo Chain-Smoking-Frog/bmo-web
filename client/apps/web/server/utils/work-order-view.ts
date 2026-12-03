@@ -15,6 +15,9 @@ function taskOf(task: Task, review: StageReview): WorkTask {
 
   return {
     id: String(task.id),
+    // The plan's stage number, counted from 1: what the run ledger keeps a turn's figures under, and what the
+    // stage line shows them by (the agency's `docs/api.md`, 「runs」).
+    stage: task.stage,
     title: task.title,
     // What the plan says of the step itself: the one repository its work changes and whether the supervisor
     // examines the work as it ends. The console reads them as written and asks nothing of them.

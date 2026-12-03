@@ -31,7 +31,7 @@
           type="button"
           class="flex min-h-8 w-full min-w-0 flex-col justify-center gap-1 rounded-md px-2 py-1 text-start text-sm transition-colors hover:bg-elevated active:bg-accented"
           :data-stage="stageOf(item).state"
-          :aria-label="`${stageOf(item).stateLabel} · ${stageOf(item).title}`"
+          :aria-label="ariaLabel(stageOf(item))"
           @click="emit('open', stageOf(item).key)"
         >
           <span class="flex w-full min-w-0 items-center gap-2">
@@ -47,7 +47,15 @@
 
       <template #description="{ item }">
         <div class="flex min-w-0 flex-col gap-1 ps-2">
-          <p v-if="detail(stageOf(item)) !== ''" class="min-w-0 truncate text-sm text-muted">{{ detail(stageOf(item)) }}</p>
+          <!-- Owner and model on the place's words, then what the runs worked: the tokens whole and the calls,
+               the span of them behind the shared tooltip (docs/web.md, 「The progress stepper」). A stage not
+               begun stands neither; a figure no run reported reads as a dash. -->
+          <p v-if="detail(stageOf(item)) !== '' || figuresText(stageOf(item)) !== ''" class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted">
+            <span v-if="detail(stageOf(item)) !== ''" class="min-w-0 truncate">{{ detail(stageOf(item)) }}</span>
+            <UTooltip v-if="stageOf(item).figures !== null" :text="figuresTip(stageOf(item))">
+              <span class="shrink-0 tabular-nums" data-stage-figures>{{ figuresText(stageOf(item)) }}</span>
+            </UTooltip>
+          </p>
 
           <ul v-if="stageOf(item).subs.length > 0" class="flex min-w-0 flex-col gap-1">
             <li v-for="sub in stageOf(item).subs" :key="sub.key">
@@ -78,6 +86,7 @@
 </template>
 
 <script setup lang="ts">
+import { stageFiguresText, stageFiguresTip } from "~/domain/workorder";
 import { stepLook } from "~/domain/stepper";
 import { spanClock } from "bmo-ui/app/domain/time";
 
@@ -91,6 +100,7 @@ interface Props {
 
 const props = defineProps<Props>();
 const emit = defineEmits<{ open: [key: string] }>();
+const { t } = useI18n();
 
 // The stepper's own rail and dots give way to the stage's state: the trigger is the dot alone, on no fill of its own,
 // and the words stand at the size the screen reads them at. The library draws one progress line of its own naming
@@ -116,6 +126,22 @@ function stageOf(item: { value?: string | number }): Stage {
 // The line under a stage's title: its owner and the model it ran on.
 function detail(stage: Stage): string {
   return [stage.owner, stage.model].filter((part) => part.trim() !== "").join(" · ");
+}
+
+// What the stage's runs worked, in words (docs/web.md, 「The progress stepper」).
+function figuresText(stage: Stage): string {
+  return stageFiguresText(t, stage);
+}
+
+function figuresTip(stage: Stage): string {
+  return stageFiguresTip(t, stage);
+}
+
+// The whole line said to a reader who cannot see it: the state, the title, and what the stage worked.
+function ariaLabel(stage: Stage): string {
+  const figures = figuresText(stage);
+
+  return `${stage.stateLabel} · ${stage.title}${figures === "" ? "" : ` · ${figures}`}`;
 }
 
 // A press on a stage's dot moves the stepper's own place; it opens that stage instead, and the stepper keeps none.

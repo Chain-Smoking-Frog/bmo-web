@@ -5,10 +5,13 @@ import { stepLook } from "./stepper";
 import { runSeconds, taskRun, taskStartSeconds } from "#shared/work-time";
 import type { WorkRun } from "#shared/work-time";
 import { ranModel, ranModelText } from "#shared/ran-model";
+import { spanClock } from "bmo-ui/app/domain/time";
+import { countText } from "./numbers";
+import { tokenText } from "./usage";
 import type { WorkOrder, WorkTask } from "#shared/types";
 import type { LogPlace } from "./log";
 import type { Stage } from "./stepper";
-import type { WorkOrderView } from "#shared/types";
+import type { ItemFigures, StageFigures, TokenSplit, WorkOrderView } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 // How a work order's parts are named on the screen. The panel lists the tasks and a dialog reads
@@ -476,30 +479,129 @@ export function taskStageKey(step: WorkStep, task: WorkTask): string {
 
 /** A work order's steps as the stepper stands them (docs/web.md, 「The progress stepper」): a stage a step, its dot,
  * its name and title, its co-worker roles, the models it ran on and how long it ran, counting a running one to now;
- * a step of several tasks holds them as its sub-stages. */
-export function workStages(t: Translate, steps: readonly WorkStep[], ended: Readonly<Record<string, number>>, now: number): Stage[] {
-  return steps.map((step) => ({
-    key: step.key,
-    state: step.state,
-    stateLabel: receivedWord(t, taskLabel, step.state),
-    title: [step.name, step.title.trim()].filter((part) => part !== "").join(" · ") || stepRoles(step),
-    owner: stepRoles(step),
-    model: stepModelLine(t, step),
-    seconds: stepSeconds(step, now),
-    rejections: step.tasks.reduce((sum, task) => sum + (task.rejections ?? 0), 0),
-    subs:
-      step.tasks.length > 1
-        ? step.tasks.map((task, index) => ({
-            key: taskStageKey(step, task),
-            state: task.state,
-            stateLabel: receivedWord(t, taskLabel, task.state),
-            title: taskTitle(task, `${index + 1}`),
-            owner: task.role,
-            model: taskModelLine(t, task),
-            seconds: taskRunSeconds(task, ended, now),
-            rejections: task.rejections ?? 0,
-            subs: []
-          }))
-        : []
-  }));
+ * a step of several tasks holds them as its sub-stages. Where the item's runs have been read, `figures` gives each
+ * stage what it worked, called and spent, and the stage a turn is going on counts its seconds on from the read. */
+export function workStages(
+  t: Translate,
+  steps: readonly WorkStep[],
+  ended: Readonly<Record<string, number>>,
+  now: number,
+  figures?: ItemFigures | null
+): Stage[] {
+  return steps.map((step) => {
+    const work = stageWork(step, figures);
+    const ran = stepSeconds(step, now);
+
+    return {
+      key: step.key,
+      state: step.state,
+      stateLabel: receivedWord(t, taskLabel, step.state),
+      title: [step.name, step.title.trim()].filter((part) => part !== "").join(" · ") || stepRoles(step),
+      owner: stepRoles(step),
+      model: stepModelLine(t, step),
+      seconds: ran ?? (work.figures === null ? null : work.figures.seconds + (work.runningFrom === null ? 0 : Math.max(0, now - (figures?.readAt ?? now)))),
+      rejections: step.tasks.reduce((sum, task) => sum + (task.rejections ?? 0), 0),
+      figures: work.figures,
+      runningFrom: work.runningFrom,
+      subs:
+        step.tasks.length > 1
+          ? step.tasks.map((task, index) => ({
+              key: taskStageKey(step, task),
+              state: task.state,
+              stateLabel: receivedWord(t, taskLabel, task.state),
+              title: taskTitle(task, `${index + 1}`),
+              owner: task.role,
+              model: taskModelLine(t, task),
+              seconds: taskRunSeconds(task, ended, now),
+              rejections: task.rejections ?? 0,
+              figures: null,
+              runningFrom: null,
+              subs: []
+            }))
+          : []
+    };
+  });
+}
+
+// The stage number a step's tasks stand at, or null where the order answers none: the fixed order is one task to a
+// stage, so its first task's number is the stage's.
+function stepStage(step: WorkStep): number | null {
+  const stage = step.tasks[0]?.stage;
+
+  return typeof stage === "number" ? stage : null;
+}
+
+// What the runs say of one step's stage, and whether a turn is going on it.
+function stageWork(step: WorkStep, figures: ItemFigures | null | undefined): { figures: StageFigures | null; runningFrom: number | null } {
+  if (figures === null || figures === undefined) return { figures: null, runningFrom: null };
+
+  const stage = stepStage(step);
+
+  if (stage === null) return { figures: null, runningFrom: null };
+
+  const entry = figures.stages.find((one) => one.stage === stage)?.figures ?? null;
+  const going = step.state === "running" && figures.running !== null && figures.running.stage === stage;
+
+  return { figures: entry, runningFrom: going ? figures.running!.from : null };
+}
+
+// The tokens a stage spent, all four kinds together; none where no run reported any.
+function spentTotal(spent: TokenSplit | null): number | null {
+  if (spent === null) return null;
+
+  const known = [spent.inputTokens, spent.outputTokens, spent.cacheReadTokens, spent.cacheWriteTokens].filter((one): one is number => one !== null);
+
+  return known.length === 0 ? null : known.reduce((sum, one) => sum + one, 0);
+}
+
+const NOTHING = "—";
+
+// The tokens whole, or none where no run reported any.
+export function figuresTokensText(t: Translate, spent: TokenSplit | null): string {
+  const tokens = spentTotal(spent);
+
+  return tokens === null ? NOTHING : t("todo.label.step_tokens", { tokens: tokenText(tokens) });
+}
+
+// The tool calls, or none where no run counted them.
+export function figuresToolsText(t: Translate, tools: number | null): string {
+  return tools === null ? NOTHING : t("agents.label.job_tools", { n: countText(tools) });
+}
+
+// The stage's figures as its line reads them: the tokens whole and the calls, each an em-dash where no run
+// reported it (docs/web.md, 「The progress stepper」). Empty where the stage has no figures to say.
+export function stageFiguresText(t: Translate, stage: Stage): string {
+  const figures = stage.figures;
+
+  if (figures === null) return "";
+
+  return [figuresTokensText(t, figures.spent), figuresToolsText(t, figures.tools)].join(" · ");
+}
+
+// The whole behind the line: how long the stage worked, the tokens of every kind, and the calls, each left out
+// where no run reported it.
+export function stageFiguresTip(t: Translate, stage: Stage): string {
+  const figures = stage.figures;
+
+  if (figures === null) return "";
+
+  const tokens = spentTotal(figures.spent);
+  const kinds =
+    figures.spent === null || tokens === null
+      ? []
+      : [
+          figures.spent.inputTokens === null ? null : t("agents.label.usage_input", { n: tokenText(figures.spent.inputTokens) }),
+          figures.spent.outputTokens === null ? null : t("agents.label.usage_output", { n: tokenText(figures.spent.outputTokens) }),
+          figures.spent.cacheReadTokens === null ? null : t("agents.label.usage_cache_read", { n: tokenText(figures.spent.cacheReadTokens) }),
+          figures.spent.cacheWriteTokens === null ? null : t("agents.label.usage_cache_write", { n: tokenText(figures.spent.cacheWriteTokens) })
+        ];
+
+  return [
+    t("todo.label.step_time", { time: spanClock(t, figures.seconds) }),
+    tokens === null ? null : t("usage.label.total", { tokens: tokenText(tokens) }),
+    ...kinds.filter((one): one is string => one !== null),
+    figures.tools === null ? null : t("agents.label.job_tools", { n: countText(figures.tools) })
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" · ");
 }

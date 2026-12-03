@@ -34,7 +34,7 @@ function item(): TodoItem {
 }
 
 const RUNS: ItemRuns = {
-  attempts: 2, seconds: 900, ranOn: null, plan: [], latest: null,
+  attempts: 2, seconds: 900, ranOn: null, plan: [], latest: null, figures: null,
   jobs: [
     { job: NEWER, run: `job-${NEWER}`, agent: AGENT, state: "ended", startedAt: NOW - 1_800, finishedAt: NOW - 1_200 },
     { job: OLDER, run: `job-${OLDER}`, agent: AGENT, state: "stopped", startedAt: NOW - 3_600, finishedAt: NOW - 3_300 }

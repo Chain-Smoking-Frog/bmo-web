@@ -1754,6 +1754,9 @@ todo:
     step_plan: 계획
     step_review: 검토
     step_synthesis: 설계 종합
+    step_time: "실행 {time}"
+    step_tokens: "토큰 {tokens}"
+    figures_total: 전체
     stop_failures: "실패 {n}번"
     stop_reason: 중지 사유
     hold_reason: 보류 사유
@@ -3512,6 +3515,7 @@ agents:
     unmeasured: 미측정
     uptime: "업타임 {time}"
     usage_cache_read: "캐시 읽기 {n}"
+    usage_cache_write: "캐시 쓰기 {n}"
     usage_input: "입력 {n}"
     usage_output: "출력 {n}"
     use_dry_allowed_length: 허용하는 반복 길이

@@ -70,6 +70,15 @@ describe("how a step and a task are opened", () => {
     expect(source).not.toContain("<summary");
   });
 
+  // The item's runs give each stage its figures and the panel its whole (docs/web.md, 「The progress stepper」):
+  // the stages are built with them, and the whole stands under the order's span line only where the runs named a
+  // stage — an agency that answers none leaves both away.
+  test("the whole over the stages stands under the span line only where the runs named a stage", () => {
+    expect(source).toContain('data-item-figures');
+    expect(source).toContain('if (figures === null || figures === undefined || figures.stages.length === 0) return "";');
+    expect(source).toContain("figures.total.seconds + (figures.running === null ? 0 : Math.max(0, props.now - figures.readAt))");
+  });
+
   test("a stage opens the dialog at its first task, and a sub-stage at its own", () => {
     expect(source).toContain("if (step.key === key && step.tasks[0] !== undefined) return open(step, step.tasks[0].id);");
     expect(source).toContain("const task = step.tasks.find(one => taskStageKey(step, one) === key);");
@@ -79,7 +88,7 @@ describe("how a step and a task are opened", () => {
   });
 
   test("the stages are the order's steps, timed against the panel's clock", () => {
-    expect(source).toContain("workStages(t, steps.value, order.value?.ended ?? {}, props.now)");
+    expect(source).toContain("workStages(t, steps.value, order.value?.ended ?? {}, props.now, props.figures ?? null)");
     expect(source).toContain("workSteps(t, order.value)");
     expect(source).not.toContain("group.title");
   });

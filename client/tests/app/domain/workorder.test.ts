@@ -4,11 +4,17 @@ import { wording } from "../../../apps/web/shared/wording";
 
 import { receivedWord } from "../../../apps/web/app/domain/received-word";
 import { stepLook } from "../../../apps/web/app/domain/stepper";
+import { countText } from "../../../apps/web/app/domain/numbers";
+import { tokenText } from "../../../apps/web/app/domain/usage";
 import {
+  figuresTokensText,
+  figuresToolsText,
   orderSpan,
   planBundles,
   phaseName,
   readBuilderResult,
+  stageFiguresText,
+  stageFiguresTip,
   stepHeading,
   stepModelLine,
   stepPlace,
@@ -25,11 +31,14 @@ import {
   taskStateIcon,
   taskTitle,
   taskVerbs,
+  workStages,
   workSteps
 } from "../../../apps/web/app/domain/workorder";
 
-import type { WorkTask } from "../../../apps/web/shared/types";
-import type { WorkOrderView } from "../../../apps/web/shared/types";
+import { spanClock } from "bmo-ui/app/domain/time";
+
+import type { Stage } from "../../../apps/web/app/domain/stepper";
+import type { ItemFigures, StageFigures, WorkTask, WorkOrderView } from "../../../apps/web/shared/types";
 import KO from "../../fixtures/app/domain/workorder.test.ko.json";
 
 const task = (over: Partial<WorkTask> = {}): WorkTask =>
@@ -468,4 +477,99 @@ describe("the plan's bundles", () => {
     expect(planBundles([])).toEqual([]);
     expect(planBundles([line("1", { repository: "bmo-web", examined: true })])[0]!.steps[0]).toMatchObject({ id: "1", repository: "bmo-web", examined: true });
   });
+});
+
+
+// The stage figures the runs of an item answer (docs/web.md, 「The progress stepper」): each step carries the
+// figures of the stage its tasks stand at, a running stage counts its seconds on from the reading, and what no
+// run reported reads as a dash rather than nought.
+describe("the stage figures on a step's line", () => {
+  const figures: ItemFigures = {
+    stages: [
+      { stage: 1, figures: { seconds: 100, tools: 4, spent: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 1, cacheWriteTokens: 1 } } },
+      { stage: 2, figures: { seconds: 45, tools: 2, spent: { inputTokens: 20, outputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0 } } }
+    ],
+    total: { seconds: 145, tools: 6, spent: { inputTokens: 30, outputTokens: 15, cacheReadTokens: 1, cacheWriteTokens: 1 } },
+    running: { stage: 2, from: 900 },
+    readAt: 940
+  };
+
+  const order = (over: Partial<WorkOrderView> = {}): WorkOrderView =>
+    ({
+      status: "active",
+      history: [],
+      stages: [
+        { title: "First", tasks: [task({ id: "stage-0-0", state: "done", startedAt: 1_000_000, stage: 1 })] },
+        { title: "Second", tasks: [task({ id: "stage-1-0", state: "running", startedAt: null, stage: 2 })] },
+        { title: "Third", tasks: [task({ id: "stage-2-0", state: "pending", startedAt: null, stage: 3 })] }
+      ],
+      tasks: [],
+      control: null,
+      ended: { "stage-0-0": 1_060 },
+      ...over
+    }) as WorkOrderView;
+
+  test("each step carries its stage's figures; a running stage with no time of its own counts on from the read", () => {
+    const ended = order().ended ?? {};
+    const stages = workStages(wording, workSteps(wording, order()), ended, 1_000, figures);
+
+    expect(stages.map((one) => one.figures?.seconds ?? null)).toEqual([100, 45, null]);
+    // The step whose own run reaches stands its own time; the running one, whose turn the order has no start
+    // for, counts the stage's stored seconds on from the reading; the step not begun carries neither.
+    expect(stages.map((one) => one.seconds)).toEqual([60, 45 + (1_000 - 940), null]);
+    expect(stages.map((one) => one.runningFrom)).toEqual([null, 900, null]);
+    expect(stages[2]!.figures).toBeNull();
+  });
+
+  test("where the item's runs were not read, no stage carries figures and none counts on", () => {
+    const stages = workStages(wording, workSteps(wording, order()), {}, 1_000);
+
+    expect(stages.map((one) => [one.figures, one.runningFrom])).toEqual([
+      [null, null],
+      [null, null],
+      [null, null]
+    ]);
+  });
+});
+
+describe("the figures line and the whole behind it", () => {
+  const stage = (figures: StageFigures | null): Stage => ({
+    key: "s",
+    state: "done",
+    stateLabel: "done",
+    title: "t",
+    owner: "",
+    model: "",
+    seconds: null,
+    rejections: 0,
+    figures,
+    runningFrom: null,
+    subs: []
+  });
+
+  const full: StageFigures = { seconds: 120, tools: 7, spent: { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 200, cacheWriteTokens: 20 } };
+
+  test("the tokens stand whole and the calls beside them, each a dash where no run reported it", () => {
+    expect(figuresTokensText(wording, full.spent)).toBe(wording("todo.label.step_tokens", { tokens: tokenText(1720) }));
+    expect(figuresTokensText(wording, null)).toBe("—");
+    expect(figuresToolsText(wording, 7)).toBe(wording("agents.label.job_tools", { n: countText(7) }));
+    expect(figuresToolsText(wording, null)).toBe("—");
+    expect(stageFiguresText(wording, stage(full))).toBe(`${wording("todo.label.step_tokens", { tokens: tokenText(1720) })} · ${wording("agents.label.job_tools", { n: countText(7) })}`);
+    expect(stageFiguresText(wording, stage({ seconds: 30, tools: null, spent: null }))).toBe("— · —");
+    expect(stageFiguresText(wording, stage(null))).toBe("");
+  });
+
+  test("the whole behind the line keeps the span, the tokens of every reported kind and the calls, and drops what none reported", () => {
+    expect(whole_parts(stageFiguresTip(wording, stage(full)))).toHaveLength(7);
+    expect(whole_parts(stageFiguresTip(wording, stage({ ...full, tools: null })))).toHaveLength(6);
+
+    const one_kind = stageFiguresTip(wording, stage({ seconds: 30, tools: null, spent: { inputTokens: 10, outputTokens: null, cacheReadTokens: null, cacheWriteTokens: null } }));
+
+    expect(whole_parts(one_kind)).toHaveLength(3);
+    expect(one_kind).toContain(wording("agents.label.usage_input", { n: tokenText(10) }));
+    expect(one_kind.startsWith(wording("todo.label.step_time", { time: spanClock(wording, 30) }))).toBe(true);
+    expect(stageFiguresTip(wording, stage(null))).toBe("");
+  });
+
+  const whole_parts = (tip: string): string[] => tip.split(" · ");
 });

@@ -5,12 +5,14 @@ import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { requireReadableAgent } from "./agent-reach";
 import { job as jobService, jobCall } from "./job";
 import { jobFigures } from "./run-tally";
+import { stageFigures } from "./stage-figures";
 import { planOf } from "../../app/domain/tool-view";
 
 import type { Job as AgencyJob } from "@agency/client";
 import type { H3Event } from "h3";
 import type { ItemJob, ItemRuns, JobLine, JobPrompt, JobRecord, LiveRun, RanOn } from "#shared/types";
 import type { RunFigures } from "./run-tally";
+import type { LedgerRun } from "./stage-figures";
 
 // A worker's job and the jobs that have just run, as the agency's fixed API reads them (the agency's `docs/api.md`,
 // 「assignments and jobs」), into the shapes the worker's screen and the home screen draw. The agency's times are
@@ -239,6 +241,71 @@ export async function readLiveRuns(): Promise<LiveRun[]> {
 // a run longer than this has both in the lines read.
 const RUN_LINES = 500;
 
+// The most runs one page of the agency's ledger answers, and the pages of them this read walks: an item's turns
+// across all its jobs stay far under what ten pages hold, and a walk that ends short of the whole still sums what
+// it read.
+const RUNS_PAGE = 500;
+const RUNS_PAGES = 10;
+
+// One run of the ledger, as far as the figures need it: `stage` is answered by an agency that keeps it and
+// absent from one that does not yet (the agency's `docs/api.md`, 「runs」), which reads as a run working no stage.
+interface LedgerRow {
+  id: number;
+  unitName: string;
+  startedAt: number;
+  endedAt: number | null;
+  counts: unknown;
+  usage: unknown;
+  stage?: number | null;
+}
+
+// The runs the item's jobs left, newest first over the pages: every run whose unit is one of their names, in one
+// read of the ledger.
+async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]> {
+  const unique = [...new Set(names)];
+  const rows: LedgerRow[] = [];
+  let before: number | undefined;
+
+  for (let page = 0; page < RUNS_PAGES; page += 1) {
+    const read = await agencyCall(
+      agency().GET("/runs", {
+        params: { query: { names: unique.join(","), limit: RUNS_PAGE, ...(before === undefined ? {} : { before }) } }
+      })
+    );
+    const items = read.items as unknown as LedgerRow[];
+
+    rows.push(...items);
+
+    const ids = items.map((one) => one.id);
+
+    if (!read.more || ids.length === 0) break;
+    before = Math.min(...ids);
+  }
+
+  return rows.map((row) => {
+    const counts = (row.counts ?? {}) as { tools?: unknown };
+    const usage = row.usage as { inputTokens?: unknown; outputTokens?: unknown; cacheReadTokens?: unknown; cacheWriteTokens?: unknown } | null;
+    const figure = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
+
+    return {
+      unit: row.unitName,
+      stage: typeof row.stage === "number" ? row.stage : null,
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+      tools: figure(counts.tools),
+      spent:
+        usage === null || usage === undefined
+          ? null
+          : {
+              inputTokens: figure(usage.inputTokens),
+              outputTokens: figure(usage.outputTokens),
+              cacheReadTokens: figure(usage.cacheReadTokens),
+              cacheWriteTokens: figure(usage.cacheWriteTokens)
+            }
+    };
+  });
+}
+
 // The road an answer line names: its record's `model`, a `[provider, model]` pair.
 function roadOf(text: string): RanOn | null {
   try {
@@ -268,7 +335,8 @@ function itemJobOf(job: AgencyJob): ItemJob {
  * the item's own job that started last — its line, the road it answered on and the newest plan it laid out of its own
  * (docs/web.md, the TODO modal's state tab and its job record). They are asked by the item's number alone: a job whose
  * checkout no repository holds any longer names no repository, so narrowing by one would lose it (docs/boundary.md,
- * 「An item's jobs, and the job a stage ran in」).
+ * 「An item's jobs, and the job a stage ran in」). The runs those jobs left give the item its stage figures
+ * (`stage-figures.ts`): what each stage of the plan worked, called and spent, and the whole over them.
  */
 export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
   const query = { itemId: todoId, limit: 50 };
@@ -282,7 +350,8 @@ export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
     ranOn: null,
     plan: [],
     latest: null,
-    jobs: newestFirst.map(itemJobOf)
+    jobs: newestFirst.map(itemJobOf),
+    figures: null
   };
 
   if (latest === undefined) return runs;
@@ -299,6 +368,18 @@ export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
   for (const line of [...lines].reverse()) {
     if (runs.ranOn === null && line.kind === "answer") runs.ranOn = roadOf(line.text);
     if (runs.plan.length === 0 && line.kind === "tool") runs.plan = planOf(line.text) ?? [];
+  }
+
+  // The runs of every job that carried the item, in one read of the ledger by their names. A ledger that does not
+  // answer, or does not answer stages yet, leaves the item without figures (docs/boundary.md, 「Gaps the console
+  // meets」): the stage lines and the whole stand as they did before them.
+  try {
+    const ledger = await ledgerRuns(newestFirst.map((job) => jobRunName(job)));
+    const live = latest.endedAt === null ? { job: latest.id, tools: jobLine.tools, spent: jobLine.spent } : null;
+
+    runs.figures = stageFigures(ledger, Date.now(), live);
+  } catch {
+    runs.figures = null;
   }
 
   return runs;

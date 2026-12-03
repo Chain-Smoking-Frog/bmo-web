@@ -1046,12 +1046,18 @@ for it, and no file or table of that unit is read meanwhile.
   tasks; it is the `ref` of the item's review entries under that stage, `job:<jobId>`, which the agency writes as
   it moves the job through its stages (the agency's `docs/job-review.md`). Which moment that turn stood is tied to
   it by the same entries' `createdAt` — the entry reporting a stage closes its turn, and the one before it opened
-  the next — since the run ledger's rows carry a turn's unit and its span and never a stage.
+  the next. The runs those jobs left are read from the ledger in one list by their names,
+  `GET /runs?names=<run names>`, each row answering the `stage` its turn worked, which the agency stamps when the
+  turn opens (the agency's `docs/run-records.md`, 「The run ledger」), so the console sums each stage's figures off
+  the ledger instead of building them from the review entries' moments. A row from an agency that stamps no stage
+  answers none, and the console counts such a run to no stage and shows no figures for the item.
 - **What a job has called and spent so far.** The agency's `GET /jobs` answers a job's usage only once its turn
   has ended, and no count of its calls. Each line of a job's run keeps the metadata its writer filed, and a line a
   model's request produced carries that request's id and its usage there, the same usage on every line of one
   request; so the console server reads the run's lines from `GET /log-lines`, newer ones only on each later read,
-  counts the call results among them and sums the usage of every request once.
+  counts the call results among them and sums the usage of every request once. While a job's turn is going, the
+  figures those lines give stand for it alone: what the job's closed runs already stored on the ledger is subtracted
+  from them, and what remains is the turn going now, counted to its stage and the whole.
 - **What a chat turn was handed, once it has ended.** The receiver composes the reference documents a turn goes out
   with, each in full or as an already-loaded mark, and tells them in its live picture of the running turn only: the
   turn it sends the agency (`POST /sessions/{sessionId}/turns`) carries no list of them, so the agency's log of the

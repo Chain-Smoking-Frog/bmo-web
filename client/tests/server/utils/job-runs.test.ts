@@ -1,0 +1,195 @@
+import { describe, expect, test } from "bun:test";
+
+import "../../support/nitro";
+import { answer, standIn } from "../../support/units";
+
+// What the runs an item's jobs left say of each stage of its plan: the console reads the item's jobs, then the runs
+// they left off the ledger by their names, and folds every turn's time, calls and spend into the stage its row names
+// (the agency's `docs/api.md`, 「runs」; docs/web.md, 「The progress stepper」). The turn going now adds what its own
+// lines hold beyond the job's closed runs (docs/boundary.md, 「What a job has called and spent so far」), and an
+// agency that answers no stage leaves the item with no stage to show.
+
+// A fixed moment in the ledger's epoch milliseconds; open runs hang off the real now, which the read counts to.
+const T0 = 1_780_000_000_000;
+
+const jobRow = (id: number, itemId: number, over: Record<string, unknown> = {}) => ({
+  id,
+  itemId,
+  state: "ended",
+  outcome: "ok",
+  startedAt: T0 + id * 1_000,
+  endedAt: T0 + id * 1_000 + 60_000,
+  runName: null,
+  agentName: "worker-a",
+  workerName: null,
+  roleName: "worker-a",
+  repositoryName: null,
+  usage: null,
+  ...over
+});
+
+// One ledger row; `stage` stands only where the agency answers one.
+const runRow = (id: number, unit: string, stage: number | undefined, startedAt: number, endedAt: number | null, counts: unknown, usage: unknown) => ({
+  id,
+  unitName: unit,
+  startedAt,
+  endedAt,
+  counts,
+  usage,
+  ...(stage === undefined ? {} : { stage })
+});
+
+const toolResult = (id: number) => ({ id, kind: "tool-result", text: "{}", metadata: null });
+const spentLine = (id: number, requestId: string, input: number, output: number) => ({
+  id,
+  kind: "answer",
+  text: "done",
+  metadata: { request: { id: requestId, usage: { input_tokens: input, output_tokens: output, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } }
+});
+
+let jobs = new Map<number, unknown[]>();
+let lines = new Map<number, unknown[]>();
+let runsAnswer: (before: string | null) => { items: unknown[]; more: boolean } = () => ({ items: [], more: false });
+let runsFail = false;
+
+const agency = standIn("AGENCY", (one) => {
+  const url = new URL(one.path, "http://agency");
+
+  if (url.pathname === "/jobs") return answer({ items: jobs.get(Number(url.searchParams.get("itemId"))) ?? [], more: false });
+
+  if (url.pathname === "/log-lines") {
+    const held = lines.get(Number(url.searchParams.get("jobId"))) ?? [];
+    const after = Number(url.searchParams.get("after") ?? "0");
+
+    return answer({ items: held.filter((line) => (line as { id: number }).id > after), more: false });
+  }
+
+  if (url.pathname === "/runs") {
+    if (runsFail) return answer({ code: "internal-server-error", error: "the ledger does not answer" }, 500);
+
+    return answer(runsAnswer(url.searchParams.get("before")));
+  }
+
+  return answer({ code: "not-found", error: "no such route" }, 404);
+});
+
+const { itemRunsOf } = await import("../../../apps/web/server/utils/job-runs");
+
+// One stage's figures as the read gave them.
+const stageOf = (figures: { stages: { stage: number; figures: unknown }[] }, stage: number) => figures.stages.find((one) => one.stage === stage)?.figures;
+
+describe("the stage figures of an item", () => {
+  test("closed turns of one and two jobs fold into the stage each worked", async () => {
+    jobs = new Map([[701, [jobRow(901, 701), jobRow(902, 701, { startedAt: T0 + 1_000_000, endedAt: T0 + 1_060_000 })]]]);
+    lines = new Map([[902, []]]);
+    runsAnswer = () => ({
+      items: [
+        runRow(31, "job-902", 2, T0 + 500_000, T0 + 510_000, { tools: 4 }, { inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 }),
+        runRow(30, "job-902", undefined, T0 + 400_000, T0 + 405_000, { tools: 1 }, null),
+        runRow(21, "job-901", 2, T0 + 100_000, T0 + 130_000, { tools: 2 }, null),
+        runRow(20, "job-901", 1, T0, T0 + 60_000, { tools: 3 }, { inputTokens: 100, outputTokens: 50, cacheReadTokens: 20, cacheWriteTokens: 5 })
+      ],
+      more: false
+    });
+
+    const figures = (await itemRunsOf(701)).figures!;
+
+    // Stage 2 took both jobs' turns; the stage-less row counts to the whole and to no stage.
+    expect(figures.stages).toEqual([
+      { stage: 1, figures: { seconds: 60, tools: 3, spent: { inputTokens: 100, outputTokens: 50, cacheReadTokens: 20, cacheWriteTokens: 5 } } },
+      { stage: 2, figures: { seconds: 40, tools: 6, spent: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 } } }
+    ]);
+    expect(figures.total).toEqual({ seconds: 105, tools: 10, spent: { inputTokens: 110, outputTokens: 55, cacheReadTokens: 20, cacheWriteTokens: 5 } });
+    expect(figures.running).toBeNull();
+    // One read of the ledger, naming every run name of the item's jobs, newest job first.
+    const reads = agency.asked.filter((one) => one.path.startsWith("/runs"));
+
+    expect(reads.map((one) => one.path)).toHaveLength(1);
+    expect(new URL(reads[0]!.path, "http://agency").searchParams.get("names")).toBe("job-902,job-901");
+  });
+
+  test("a turn going now counts its seconds to the reading and its lines beyond the closed turns", async () => {
+    const now = Date.now();
+
+    jobs = new Map([[702, [jobRow(911, 702, { state: "running", startedAt: now - 300_000, endedAt: null })]]]);
+    lines = new Map([[911, [...Array.from({ length: 7 }, (_, at) => toolResult(at + 1)), spentLine(8, "req-1", 200, 40), spentLine(9, "req-2", 100, 20)]]]);
+    runsAnswer = () => ({
+      items: [runRow(41, "job-911", 2, now - 45_000, null, {}, null), runRow(40, "job-911", 1, T0, T0 + 120_000, { tools: 5 }, { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 })],
+      more: false
+    });
+
+    const figures = (await itemRunsOf(702)).figures!;
+
+    // The open run stores nothing: its stage holds only what the lines hold beyond the closed turn — five calls and
+    // the closed turn's share of the spend stay with stage 1, and the two calls and the fresh spend with stage 2.
+    expect(stageOf(figures, 1)).toEqual({ seconds: 120, tools: 5, spent: { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 } });
+    expect(stageOf(figures, 2)).toEqual({ seconds: 45, tools: 2, spent: { inputTokens: 200, outputTokens: 40, cacheReadTokens: 0, cacheWriteTokens: 0 } });
+    expect(figures.total).toEqual({ seconds: 165, tools: 7, spent: { inputTokens: 300, outputTokens: 60, cacheReadTokens: 0, cacheWriteTokens: 0 } });
+    expect(figures.running).toEqual({ stage: 2, from: Math.floor((now - 45_000) / 1000) });
+    expect(Math.abs(figures.readAt - Math.floor(now / 1000))).toBeLessThanOrEqual(1);
+  });
+
+  test("the live part stands at nought where the closed runs stored more than the lines tally", async () => {
+    const now = Date.now();
+
+    jobs = new Map([[703, [jobRow(921, 703, { state: "running", startedAt: now - 200_000, endedAt: null })]]]);
+    lines = new Map([[921, [toolResult(1), toolResult(2), spentLine(3, "req-1", 10, 4)]]]);
+    runsAnswer = () => ({
+      items: [runRow(51, "job-921", 1, now - 60_000, null, {}, null), runRow(50, "job-921", 1, T0, T0 + 30_000, { tools: 9 }, { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 })],
+      more: false
+    });
+
+    const figures = (await itemRunsOf(703)).figures!;
+
+    // Two calls and one small spend tallied, nine calls and a larger spend stored: the live part is nought, and the
+    // open turn still counts its seconds.
+    expect(figures.stages).toEqual([{ stage: 1, figures: { seconds: 90, tools: 9, spent: { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 } } }]);
+    expect(figures.running).toEqual({ stage: 1, from: Math.floor((now - 60_000) / 1000) });
+  });
+
+  test("an agency that answers no stage leaves the item stages without, the whole still summed", async () => {
+    jobs = new Map([[704, [jobRow(931, 704)]]]);
+    lines = new Map([[931, []]]);
+    runsAnswer = () => ({ items: [runRow(60, "job-931", undefined, T0, T0 + 90_000, { tools: 6 }, { inputTokens: 70, outputTokens: 9, cacheReadTokens: 0, cacheWriteTokens: 0 })], more: false });
+
+    const figures = (await itemRunsOf(704)).figures!;
+
+    expect(figures.stages).toEqual([]);
+    expect(figures.total).toEqual({ seconds: 90, tools: 6, spent: { inputTokens: 70, outputTokens: 9, cacheReadTokens: 0, cacheWriteTokens: 0 } });
+    expect(figures.running).toBeNull();
+  });
+
+  test("no run read, or a ledger that does not answer, leaves the item without figures; the jobs read stands", async () => {
+    jobs = new Map([[705, [jobRow(941, 705)]]]);
+    lines = new Map([[941, []]]);
+    runsAnswer = () => ({ items: [], more: false });
+
+    expect((await itemRunsOf(705)).figures).toBeNull();
+
+    runsFail = true;
+    jobs.set(706, [jobRow(951, 706)]);
+    lines.set(951, []);
+
+    const refused = await itemRunsOf(706);
+
+    expect(refused.figures).toBeNull();
+    expect(refused.jobs.map((one) => one.job)).toEqual([951]);
+    runsFail = false;
+  });
+
+  test("a longer ledger is walked page by page to the oldest run", async () => {
+    jobs = new Map([[707, [jobRow(961, 707)]]]);
+    lines = new Map([[961, []]]);
+    runsAnswer = (before) =>
+      before === null
+        ? { items: [runRow(301, "job-961", 1, T0, T0 + 20_000, { tools: 2 }, null), runRow(300, "job-961", 1, T0 + 60_000, T0 + 80_000, { tools: 5 }, null)], more: true }
+        : { items: [runRow(298, "job-961", 1, T0 + 90_000, T0 + 100_000, { tools: 2 }, null)], more: false };
+
+    const figures = (await itemRunsOf(707)).figures!;
+
+    expect(figures.stages).toEqual([{ stage: 1, figures: { seconds: 50, tools: 9, spent: null } }]);
+    const reads = agency.asked.filter((one) => one.path.startsWith("/runs"));
+
+    expect(new URL(reads[reads.length - 1]!.path, "http://agency").searchParams.get("before")).toBe("300");
+  });
+});

@@ -1,4 +1,5 @@
 import type { PlanStep } from "./tool-view";
+import type { StageFigures } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 // The progress stepper's own vocabulary: the states a stage stands in and the dot each wears. What a stage is — a work
@@ -47,6 +48,13 @@ export interface Stage {
   seconds: number | null;
   // How many times its review sent it back; none for a stage no review examines.
   rejections: number;
+  // What the stage's runs worked: its time, its tool calls and its tokens, summed over every job that carried the
+  // item (docs/web.md, 「The progress stepper」). Null where the place has none — a stage not begun, a plan step,
+  // or an item whose runs name no stage.
+  figures: StageFigures | null;
+  // The second the run going now started, where a turn is going on this stage: its seconds are counted to the
+  // present, between the reading and the next one. Null where no turn of this stage is going.
+  runningFrom: number | null;
   subs: Stage[];
 }
 
@@ -64,6 +72,8 @@ export function planStages(t: Translate, steps: readonly PlanStep[], owner: stri
     model: "",
     seconds: null,
     rejections: 0,
+    figures: null,
+    runningFrom: null,
     subs: []
   }));
 }

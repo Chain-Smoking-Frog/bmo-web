@@ -72,6 +72,40 @@ export interface ItemRuns {
   latest: JobLine | null;
   // Every job that carried it, newest first, each a line whose log opens at the job.
   jobs: ItemJob[];
+  // What the runs of the item's jobs say of each stage of its plan (the agency's `docs/api.md`, 「runs」): the
+  // figures per numbered stage, the whole over every run, and the turn going now. Null where the ledger was not
+  // read or nothing ran; numbered stages stay empty where the agency answers no stage on its runs, which is what
+  // an older agency leaves the stage lines without.
+  figures: ItemFigures | null;
+}
+
+// How long a stage ran, how many tool calls it made, and what it spent: summed over every run the item's jobs
+// left at that stage. A figure no run reported is null, which reads as none, not nought.
+export interface StageFigures {
+  // Worked seconds, not the waiting between the runs; the run going now is counted to the read.
+  seconds: number;
+  tools: number | null;
+  spent: TokenSplit | null;
+}
+
+// A stage's figures beside the stage number the item's plan and review count from 1.
+export interface StageFiguresAt {
+  stage: number;
+  figures: StageFigures;
+}
+
+// The whole of an item's work as its runs report it, and where a turn stands going.
+export interface ItemFigures {
+  // Numbered stages, in the plan's order; empty where no run named a stage.
+  stages: StageFiguresAt[];
+  // Over every run of every job of the item, numbered or not, so the stages' sum meets it where every run named
+  // its stage.
+  total: StageFigures;
+  // When the reading was made, in epoch seconds: the run going now holds no figures until it ends, so a screen
+  // counts its seconds on from here. Null where no turn is going; its stage is null where the agency answers no
+  // stage on its runs, which is where the seconds go to the whole but to no stage line.
+  running: { stage: number | null; from: number } | null;
+  readAt: number;
 }
 
 // One job that carried an item, as its record reads it: the run it is named by, the agent its lines stand under, how it
@@ -2743,6 +2777,10 @@ export type WorkPhase = "planning" | "research" | "synthesis" | "implementation"
 
 export interface WorkTask {
   id: string;
+  // The stage number of the fixed order's plan this task is a step of, counted from 1 (bmo-job's docs/api.md,
+  // 「Work orders and tasks」), which is the number the run ledger keeps its figures under. Absent where the
+  // order is not the fixed one.
+  stage?: number | null;
   // The name the plan gave this one task, in the plan's own words. It is what the console calls
   // the task and what heads its result document, so a task is told apart from the three beside it
   // in the same stage by what it does rather than by its role and model, which they share. A task

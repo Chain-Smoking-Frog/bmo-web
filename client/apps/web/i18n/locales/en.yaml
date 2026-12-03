@@ -1745,6 +1745,9 @@ todo:
     step_plan: Plan
     step_review: Review
     step_synthesis: Design synthesis
+    step_time: "Worked {time}"
+    step_tokens: "{tokens} tokens"
+    figures_total: Total
     stop_failures: "Failed {n} times"
     stop_reason: Stop reason
     hold_reason: Reason for putting on hold
@@ -3497,6 +3500,7 @@ agents:
     unmeasured: Not measured
     uptime: "Uptime {time}"
     usage_cache_read: "Cache read {n}"
+    usage_cache_write: "Cache write {n}"
     usage_input: "Input {n}"
     usage_output: "Output {n}"
     use_dry_allowed_length: Allowed repeat length
