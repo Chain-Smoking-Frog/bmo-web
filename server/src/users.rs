@@ -113,6 +113,55 @@ pub async fn linked_senders<C: ConnectionTrait>(db: &C, senders: &[i64]) -> Resu
   Ok(answered)
 }
 
+/// The users asked after and the senders linked to each, in the order asked and each once. A user holding no
+/// sender is absent here, and answers with an empty list; a user no table holds is absent from the answer too.
+pub async fn users_and_senders<C: ConnectionTrait>(
+  db: &C,
+  users: &[i32],
+) -> Result<Vec<(i32, Vec<i64>)>, Refusal> {
+  if users.is_empty() {
+    return Ok(Vec::new());
+  }
+
+  let asked = users.iter().map(i32::to_string).collect::<Vec<_>>().join(",");
+  // Every user asked that stands, each of their senders as its own row and one row with no sender where they hold
+  // none, so an account with no identity is told apart from one that does not stand.
+  let rows = all(
+    db,
+    r#"SELECT u."id" AS "user_id", s."sender_id" FROM "users" u
+       LEFT JOIN "user_senders" s ON s."user_id" = u."id"
+       WHERE u."id" = ANY(string_to_array($1, ',')::int[])
+       ORDER BY u."id", s."sender_id""#,
+    vec![asked.into()],
+  )
+  .await?;
+  let mut found: Vec<(i32, Vec<i64>)> = Vec::new();
+
+  for row in rows {
+    let user: i32 = row.try_get("", "user_id")?;
+    let sender: Option<i64> = row.try_get("", "sender_id")?;
+
+    match found.iter().position(|(known, _)| *known == user) {
+      Some(at) => {
+        if let Some(sender) = sender {
+          found[at].1.push(sender);
+        }
+      }
+      None => found.push((user, sender.into_iter().collect())),
+    }
+  }
+
+  let mut answered: Vec<(i32, Vec<i64>)> = Vec::with_capacity(found.len());
+
+  for user in users {
+    if let Some(at) = found.iter().position(|(known, _)| *known == *user) {
+      answered.push(found.swap_remove(at));
+    }
+  }
+
+  Ok(answered)
+}
+
 /// Whether a room is a user's own private room with the chat agent: its road says it is a one-to-one, with
 /// a person whose sender id is linked to a user.
 pub async fn is_private_room<C: ConnectionTrait>(db: &C, private_to: Option<i64>) -> Result<bool, Refusal> {

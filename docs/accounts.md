@@ -213,6 +213,10 @@ section states what each does.
   may sign in. A user made for a sender alone, an invitation not yet accepted and an account that has left
   cannot; the console marks a room's member as a console user only where they can (`docs/web.md`, the room
   screen's 대화상대).
+- **`POST /users/senders`** — of the users asked, each with the sender ids linked to them, in the order asked and
+  each once; a user holding no sender answers with an empty list, and a user no table holds is absent. It is the
+  one call that answers an account's every identity at once, so the console can dress each of them in the same face
+  (`docs/web.md`, 「Profile photos」).
 - **A user has a login and a person's name.** The login, sumida's user name, is what the person signs in with
   and what the routes below call `name`; the person's name, sumida's full name, is what people read them by, and
   every answer carries it as `fullName`, an empty string where none stands. A screen shows the person's name

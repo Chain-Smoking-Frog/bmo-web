@@ -13,6 +13,7 @@ interface Kept {
   kind: string;
   id: number;
   takenAt: number;
+  set?: boolean;
 }
 
 interface Keeper {
@@ -82,7 +83,7 @@ beforeEach(() => {
   receiver.kept = [
     { kind: "room", id: -9_000_000_000_002, takenAt: 500 },
     { kind: "person", id: 43, takenAt: 3_000 },
-    { kind: "person", id: 42, takenAt: 5_000 }
+    { kind: "person", id: 42, takenAt: 5_000, set: true }
   ];
   receiver.pictures = new Map([
     ["/rooms/-9000000000002/avatar", { bytes: PNG, type: "image/png" }],
@@ -109,7 +110,7 @@ afterAll(async () => {
   delete process.env.KAKAOTALK_ADDRESS;
 });
 
-const { avatarPicture, avatarRefs, isAvatarKind } = await import("../../../apps/web/server/utils/avatars");
+const { avatarPicture, avatarRows, isAvatarKind, pictureAddress } = await import("../../../apps/web/server/utils/avatars");
 
 function noChatServiceAsked(): void {
   expect(telegram.heard).toEqual([]);
@@ -149,12 +150,13 @@ describe("a profile picture", () => {
 });
 
 describe("the pictures the console can show", () => {
-  test("are the receiver's, read page by page, oldest taken first, a picture on no chat service's page among them", async () => {
-    expect(await avatarRefs()).toEqual([
-      { kind: "room", id: -9_000_000_000_002, url: "/api/avatars/room/-9000000000002?v=500" },
-      { kind: "person", id: 43, url: "/api/avatars/person/43?v=3000" },
-      { kind: "person", id: 42, url: "/api/avatars/person/42?v=5000" }
+  test("are the receiver's, read page by page, oldest taken first, each with the mark saying where it came from", async () => {
+    expect(await avatarRows()).toEqual([
+      { kind: "room", id: -9_000_000_000_002, takenAt: 500, set: false },
+      { kind: "person", id: 43, takenAt: 3_000, set: false },
+      { kind: "person", id: 42, takenAt: 5_000, set: true }
     ]);
+    expect(pictureAddress("person", 42, 5_000)).toBe("/api/avatars/person/42?v=5000");
     expect(receiver.heard.map((one) => [one.path, one.after, one.token])).toEqual([
       ["/avatars", null, "Bearer the receiver's token"],
       ["/avatars", "3000", "Bearer the receiver's token"]
@@ -165,19 +167,19 @@ describe("the pictures the console can show", () => {
   test("stand as many as were read where a later page is refused", async () => {
     receiver.refusedFrom = 2;
 
-    expect(await avatarRefs()).toEqual([
-      { kind: "room", id: -9_000_000_000_002, url: "/api/avatars/room/-9000000000002?v=500" },
-      { kind: "person", id: 43, url: "/api/avatars/person/43?v=3000" }
+    expect(await avatarRows()).toEqual([
+      { kind: "room", id: -9_000_000_000_002, takenAt: 500, set: false },
+      { kind: "person", id: 43, takenAt: 3_000, set: false }
     ]);
     noChatServiceAsked();
   });
 
   test("are none, and no chat service is asked in their place, where the receiver is not named or refuses", async () => {
     receiver.refusedFrom = 1;
-    expect(await avatarRefs()).toEqual([]);
+    expect(await avatarRows()).toEqual([]);
 
     delete process.env.RECEIVER_ADDRESS;
-    expect(await avatarRefs()).toEqual([]);
+    expect(await avatarRows()).toEqual([]);
     noChatServiceAsked();
   });
 });

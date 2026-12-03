@@ -87,6 +87,7 @@ interface StandInBody {
   sections?: { section?: string; read?: boolean; write?: boolean }[];
   // The senders asked after.
   senders?: unknown;
+  users?: unknown;
 }
 
 /** A user's job title, rank, duty and contact details, as the stand-in keeps them. */
@@ -560,6 +561,19 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json({ links });
       }
 
+      // Of the users asked, each with the senders linked to them, in the order asked and each once; one holding
+      // none answers empty, and one that does not stand is absent (docs/accounts.md, 「Users and senders」).
+      if (path === "/users/senders" && request.method === "POST") {
+        const asked = Array.isArray(body?.users) ? body.users.filter((one): one is number => typeof one === "number") : [];
+        const held = [...new Set(asked)].flatMap((asked) => {
+          const user = users.find((one) => one.id === asked);
+
+          return user === undefined ? [] : [{ user: String(user.id), senders: user.senders ?? [] }];
+        });
+
+        return json({ users: held });
+      }
+
       // A sender linked to a user where none holds it, asked under a platform administrator's user; one linked
       // elsewhere is never moved.
       const linkRoute = path.match(/^\/users\/([^/]+)\/senders\/(-?\d+)$/);
@@ -577,6 +591,23 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         if (!(user.senders ?? []).includes(sender)) user.senders = [...(user.senders ?? []), sender];
 
         return done();
+      }
+
+      // An account removed for good: its identities stop being anybody's, as the service drops the links with it
+      // (docs/accounts.md, 「Users and senders」).
+      const removal = path.match(/^\/users\/([^/]+)$/);
+
+      if (removal !== null && request.method === "DELETE") {
+        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "the administrator's alone");
+
+        const user = userNamed(decodeURIComponent(removal[1]!));
+
+        if (user === undefined) return refused(404, "not-found", "no such user");
+
+        user.senders = [];
+        users.splice(users.indexOf(user), 1);
+
+        return json({ removed: {}, record: 1 });
       }
 
       const userRoute = path.match(/^\/users\/([^/]+)$/);

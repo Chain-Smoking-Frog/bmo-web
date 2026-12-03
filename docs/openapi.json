@@ -6864,6 +6864,26 @@
         ],
         "type": "object"
       },
+      "UserSenders": {
+        "description": "One user and the sender ids linked to them, empty where they hold none.",
+        "properties": {
+          "senders": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "user": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user",
+          "senders"
+        ],
+        "type": "object"
+      },
       "UserSummary": {
         "description": "One user as the users list names them: their id, their login, the person's name (empty where none stands)\nand whether they are the platform administrator.",
         "properties": {
@@ -6946,6 +6966,37 @@
           "fullName",
           "administrator",
           "senders"
+        ],
+        "type": "object"
+      },
+      "UsersAsk": {
+        "description": "The users a caller asks after, each by their id.",
+        "properties": {
+          "users": {
+            "items": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "users"
+        ],
+        "type": "object"
+      },
+      "UsersSenders": {
+        "description": "The users asked after and the senders linked to each, in the order asked and each once; a user no table holds is\nabsent.",
+        "properties": {
+          "users": {
+            "items": {
+              "$ref": "#/components/schemas/UserSenders"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "users"
         ],
         "type": "object"
       },
@@ -15741,6 +15792,59 @@
           "bad-request",
           "unauthorized",
           "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/users/senders": {
+      "post": {
+        "operationId": "usersSenders",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsersAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersSenders"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The users asked after, each with the sender ids linked to them.",
+        "tags": [
+          "Users and senders"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
           "not-in-force",
           "database",
           "failed"

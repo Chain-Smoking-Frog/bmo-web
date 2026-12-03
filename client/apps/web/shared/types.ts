@@ -217,6 +217,23 @@ export interface AvatarRef {
   url: string;
 }
 
+// One picture the receiver keeps, as its list answers it: whose it is, when it was taken, and whether the standing
+// picture is the one set in the console rather than one a chat service handed over.
+export interface KeptPicture {
+  kind: AvatarKind;
+  id: number;
+  takenAt: number;
+  set: boolean;
+}
+
+// The picture a numbered person wears: the number it is kept under, the moment it was taken, and whether the console
+// set it. One account's every number answers the same one of these (docs/web.md, 「Profile photos」).
+export interface WornPicture {
+  id: number;
+  takenAt: number;
+  set: boolean;
+}
+
 // The person number a chat agent's own words stand under, by which it wears that person's picture (docs/web.md,
 // 「Profile photos」).
 // The person number a chat agent's own words stand under, none where the receiver names none, and the rooms it speaks

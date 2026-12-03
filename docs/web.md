@@ -1617,7 +1617,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 
 - Rooms and people stand with the photo the receiver keeps for them, whichever chat service handed it in or the
   console set it: the console reads every picture from the receiver alone and asks no chat service for one (the
-  section 「Profile photos」 near this document's end). The room in the sidebar and that room's
+  section 「Profile photos」 near this document's end). A person wears one photo across every number they speak from,
+  the one the console set wherever they set one, so the same face stands beside their bubbles, in the member list and
+  wherever else they are drawn. The room in the sidebar and that room's
   the chat agent, the room header and beside a bubble are all the same photo. The chat agent stands with its own photo too. The
   photo beside a bubble attaches to the side that bubble stands on — words on the left on the left, words on
   the right on the right.
@@ -12345,13 +12347,30 @@ journalctl --user -u <unit> -f
   keyed by kind and number. The console reads only the receiver for them and never asks a chat service for a
   picture, a list of pictures or anything else about one, so a chat service added to the system adds no road to the
   console, and no chat service's own page decides whether a picture is shown.
-- The receiver lists the pictures it keeps at `GET /avatars`, a page at a time, each with its kind, its number and
-  the moment it was taken, oldest first, and serves one at `GET /rooms/{roomId}/avatar` or
+- The receiver lists the pictures it keeps at `GET /avatars`, a page at a time, each with its kind, its number, the
+  moment it was taken and whether the picture standing under that number is the one set in the console or the one a
+  chat service handed over, oldest first, and serves one at `GET /rooms/{roomId}/avatar` or
   `GET /people/{personId}/avatar` (the receiver's `docs/api.md`). The console reads the whole list page by page
   and serves the list and each picture under its own path behind the sign-in; each picture's address carries the
   moment it was taken, so a browser keeps what it holds until a new picture changes the address. A list the
   receiver stops answering partway leaves the pictures already read standing, a receiver not reached or not named
   in the settings leaves none, and a room or a person with no picture in the list stands as its letter.
+- **One account wears one photo, whichever chat service its words came on,** and the console decides it in one place:
+  its own picture answer, which every screen reads and no screen decides for itself. It asks the account service
+  which account each numbered picture belongs to and what else that account is numbered as, and chooses one face for
+  each account: the newest of the pictures set in the console on that account's numbers, or, where none of them was
+  set, the newest picture any of them carries. That face is then answered under every number of the account, the
+  numbers carrying no picture of their own among them, and every one of those addresses names the number the face is
+  kept under, so a person is known by one face however many messengers they spoke from and a browser holds one copy
+  of it. An account with no picture on any of its numbers, and a number linked to no account at all, keep what the
+  receiver answers for each of them, and one with nothing to answer stands as its letter. The choice reads only what
+  the receiver says of each picture and never which chat service a number came from, so a chat service added to the
+  system adds nothing here, and a picture a chat service handed over is never overwritten nor sent anywhere.
+- **A one-to-one wears the person's own photo where the person set one.** A room the console names from a person (its
+  title gone and the owner's private chat excepted, 「Sidebar」) stands in the sidebar, the room list, its own bar and
+  the rest under the room's number; where the person it is with wears a photo set in the console, the console answers
+  that photo for the room as well, so the list and the conversation read alike. Where the person set none, the room
+  wears the picture its chat service gave the room, as it does today.
 - **A reader sees the pictures of what they share, and no other.** Every reader, the administrator alike, sees those
   of the rooms they read (「Access」) and of the people they share one of those rooms with — every sender that has
   stood in it and every account that is its member, by the identities linked to it — beside their own identities and
@@ -12362,10 +12381,19 @@ journalctl --user -u <unit> -f
   (「Access」); the administrator sees besides the platform's own people, a person linked to no account and speaking
   for no account's or unit's agent. The list leaves every other picture out, and a picture asked for by
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
-  the number it is kept under, reaches a member. What a reader shares is read again at most every thirty seconds.
+  the number it is kept under, reaches a member. A face is the account's, not the one number it was set on: whoever
+  shares a room with any number of an account is answered that account's face, though its address names a number of
+  that same account they share no room with, and nothing beyond that account's face is reached by it. What a reader
+  shares is read again at most every thirty seconds.
 - When a photo is added, changed or deleted the receiver's stream carries a refresh event and the left room list and
   conversation profiles re-read the common list. While disconnected it checks at one-minute intervals, and re-reads at
   once on reconnect. Opening a screen calls no chat service.
+- **A link between a person and an account moves that list too.** The console's server says its `senders` word as it
+  makes a link and as it removes the account holding one, every open tab hears it, and the server forgets the pictures
+  it had kept of whom each reader shares. A tab reading the list after a link stands wears the account's face on every
+  number the account holds, and one reading it after the account went leaves each number to stand on its own again. A
+  link made on the account service's own road, by a caller the console's server does not see, arrives with the next
+  read of the list rather than at the moment.
 
 ## Remaining usage
 

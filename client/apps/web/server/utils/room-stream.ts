@@ -1,6 +1,7 @@
 import { TURN_ENDED } from "#shared/types";
 
 import { SIDEBAR_COUNTS_WORD } from "./bundle-streams";
+import { SENDERS_WORD } from "./console-events";
 import { frameEvent } from "./sse-frames";
 import { UnitFrameRooms, unitRoomReads } from "./unit-frame-rooms";
 
@@ -73,7 +74,9 @@ export function roomStreamFilter(rooms: ReadRooms): RelayFilter {
     // The deployment's word carries nothing but that it moved, and the route it sends them to hands a member only
     // that a run is under way (docs/web.md, 「Deployment in the title bar」); the sidebar counts' word carries nothing
     // but that a count may have moved, and the route it sends them to reads their own (docs/web.md, 「Sidebar」).
-    consoleEvent: (event) => event.name === "deploy" || event.name === SIDEBAR_COUNTS_WORD,
+    // The word that the accounts behind people's numbers moved carries nothing but that they did, and every
+    // reader's pictures are read again on it (docs/web.md, 「Profile photos」).
+    consoleEvent: (event) => event.name === "deploy" || event.name === SIDEBAR_COUNTS_WORD || event.name === SENDERS_WORD,
     // bmo-job's and the agency's events are the deployment's running, which a member's stream carries none of.
     units: false,
     derived: () => (frame) => {

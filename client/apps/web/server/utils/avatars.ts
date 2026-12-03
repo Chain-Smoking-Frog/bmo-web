@@ -1,7 +1,7 @@
 import { receiver } from "./receiver";
 import { unitAt } from "./units";
 
-import type { AvatarKind, AvatarRef } from "#shared/types";
+import type { AvatarKind, KeptPicture } from "#shared/types";
 
 // A room's and a person's profile picture, which the receiver keeps for every chat service and for the console and
 // serves by its kind and number (docs/web.md, 「Profile photos」; the receiver's `docs/api.md`, `GET /avatars`,
@@ -24,14 +24,21 @@ function receiverNamed(): boolean {
   return unitAt("RECEIVER") !== null;
 }
 
-// Every picture the console can show, read from the receiver's `GET /avatars` a page at a time. A page is walked by
-// the moment the last picture on it was taken, oldest first, so no picture is read twice or left behind. A page the
-// receiver does not answer ends the walk with what has been read so far: the screens fall back to their letters
-// rather than standing empty.
-export async function avatarRefs(): Promise<AvatarRef[]> {
+// The address one kept picture is served at. It carries the moment the picture was received, so a browser keeps what
+// it holds until the receiver keeps a new one and the address changes with it.
+export function pictureAddress(kind: AvatarKind, subject: number, takenAt: number): string {
+  return `/api/avatars/${kind}/${subject}?v=${takenAt}`;
+}
+
+// Every picture the receiver keeps, read from its `GET /avatars` a page at a time, each with the mark saying whether
+// the standing picture is the one set in the console. A page is walked by the moment the last picture on it was taken,
+// oldest first, so no picture is read twice or left behind. A page the receiver does not answer ends the walk with
+// what has been read so far: the screens fall back to their letters rather than standing empty. What the console
+// answers a reader with is decided from these rows in one place (`avatarFaces`, docs/web.md, 「Profile photos」).
+export async function avatarRows(): Promise<KeptPicture[]> {
   if (!receiverNamed()) return [];
 
-  const refs: AvatarRef[] = [];
+  const kept: KeptPicture[] = [];
   let after: number | null = null;
 
   for (;;) {
@@ -41,30 +48,32 @@ export async function avatarRefs(): Promise<AvatarRef[]> {
     try {
       const { data } = await receiver().GET("/avatars", { params: { query } });
 
-      if (data === undefined) return refs;
+      if (data === undefined) return kept;
 
       page = data;
     } catch {
-      return refs;
+      return kept;
     }
 
-    const items = Array.isArray(page.items) ? (page.items as { kind?: unknown; id?: unknown; takenAt?: unknown }[]) : [];
+    const items = Array.isArray(page.items)
+      ? (page.items as { kind?: unknown; id?: unknown; takenAt?: unknown; set?: unknown }[])
+      : [];
 
     for (const item of items) {
       if (!isAvatarKind(item.kind)) continue;
       if (typeof item.id !== "number" || !Number.isSafeInteger(item.id)) continue;
       if (typeof item.takenAt !== "number" || !Number.isFinite(item.takenAt)) continue;
 
-      // The address carries the moment the picture was received, so a browser keeps what it holds until the
-      // receiver keeps a new one and the address changes with it.
-      refs.push({ kind: item.kind, id: item.id, url: `/api/avatars/${item.kind}/${item.id}?v=${item.takenAt}` });
+      // A receiver that answers no mark hands over nothing the console set, which is what a receiver before the
+      // mark stood answers, so every picture is then the chat service's own.
+      kept.push({ kind: item.kind, id: item.id, takenAt: item.takenAt, set: item.set === true });
     }
 
-    if (page.more !== true || items.length === 0) return refs;
+    if (page.more !== true || items.length === 0) return kept;
 
     const last = items.at(-1)?.takenAt;
 
-    if (typeof last !== "number" || !Number.isFinite(last) || (after !== null && last <= after)) return refs;
+    if (typeof last !== "number" || !Number.isFinite(last) || (after !== null && last <= after)) return kept;
 
     after = last;
   }

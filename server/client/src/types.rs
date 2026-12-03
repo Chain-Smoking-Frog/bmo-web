@@ -58,6 +58,26 @@ pub struct SendersAsk {
   pub senders: Vec<i64>,
 }
 
+/// The users a caller asks after, each by their id.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct UsersAsk {
+  pub users: Vec<i32>,
+}
+
+/// One user and the sender ids linked to them, empty where they hold none.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct UserSenders {
+  pub user: String,
+  pub senders: Vec<i64>,
+}
+
+/// The users asked after and the senders linked to each, in the order asked and each once; a user no table holds is
+/// absent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct UsersSenders {
+  pub users: Vec<UserSenders>,
+}
+
 /// One sender linked to a user, and whether that user may sign in to the console.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

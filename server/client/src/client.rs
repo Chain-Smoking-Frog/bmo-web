@@ -190,6 +190,15 @@ impl AccountClient {
     Self::answered(self.send(Method::POST, &["senders", "users"], &ask)).await
   }
 
+  /// `POST /users/senders`.
+  pub async fn users_senders(&self, users: &[i32]) -> Answer<UsersSenders> {
+    let ask = UsersAsk {
+      users: users.to_vec(),
+    };
+
+    Self::answered(self.send(Method::POST, &["users", "senders"], &ask)).await
+  }
+
   /// `GET /users/{user}`.
   pub async fn user(&self, user: &str) -> Answer<UserView> {
     Self::answered(self.request(Method::GET, &["users", user])).await

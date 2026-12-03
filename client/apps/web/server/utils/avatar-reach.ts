@@ -1,9 +1,10 @@
-import { checkUnit, homeUnit, senderLinks, userOf } from "./account-service";
+import { checkUnit, homeUnit, senderLinks, userOf, usersSenders } from "./account-service";
 import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
 import { agentFaces } from "./agent-faces";
 import { supervisorOwner } from "./agent-ownership";
 import { roomAccounts } from "./console-rooms";
+import { SENDERS_WORD, onConsoleEvent } from "./console-events";
 import { receiver, receiverCall } from "./receiver";
 import { onRoomReachChange, readableRooms } from "./room-reach";
 import { unitAt } from "./units";
@@ -156,6 +157,15 @@ const platformKept = new Map<string, { at: number; people: Map<number, Promise<b
 
 onRoomReachChange(() => platformKept.clear());
 
+// The console's word that the accounts behind people's numbers moved: both readings are then stale, whose pictures
+// whom and whether a person is the platform's own, and every tab reads its pictures again.
+onConsoleEvent((event) => {
+  if (event.name === SENDERS_WORD) {
+    kept.clear();
+    platformKept.clear();
+  }
+});
+
 /** Of `asked`, the platform's own people as the administrator's login sees them; kept a short while for the login. */
 export async function platformPeopleSeen(signed: SignedIn, asked: readonly number[], now: number = Date.now()): Promise<ReadonlySet<number>> {
   const key = [process.env.WEB_SERVER_ADDRESS ?? "", unitAt("AGENCY")?.address ?? "", unitAt("RECEIVER")?.address ?? "", signed.id ?? `login ${signed.name}`].join(" ");
@@ -214,5 +224,21 @@ export async function seesAvatar(event: H3Event, kind: AvatarKind, id: number): 
 
   if (kind === "room") return rooms.has(id);
 
-  return reaches(await avatarReachOf(await signedInUser(event), rooms, [id]), kind, id);
+  const reach = await avatarReachOf(await signedInUser(event), rooms, [id]);
+
+  return reaches(reach, kind, id) || (await sharesOneFace(reach.people, id));
+}
+
+// Whether `person` belongs to an account some number of which the reader already sees. A face is the account's rather
+// than the one number it was set on, so its address may name another number of that account; nothing beyond the
+// account's own face is reached by it, and nothing is reached where the account service cannot answer.
+async function sharesOneFace(people: ReadonlySet<number>, person: number): Promise<boolean> {
+  const [link] = await senderLinks([person]).catch(() => []);
+  const account = link === undefined ? Number.NaN : Number(link.user);
+
+  if (!Number.isSafeInteger(account)) return false;
+
+  const [held] = await usersSenders([account]).catch(() => []);
+
+  return held?.senders.some((sender) => people.has(sender)) ?? false;
 }

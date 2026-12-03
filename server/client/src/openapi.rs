@@ -475,6 +475,19 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
+    "POST",
+    "/users/senders",
+    "usersSenders",
+    "Users and senders",
+    "The users asked after, each with the sender ids linked to them.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<UsersAsk>())),
+    answers: vec![(200, json_answer::<UsersSenders>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
     "GET",
     "/users",
     "users",

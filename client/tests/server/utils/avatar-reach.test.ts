@@ -37,6 +37,12 @@ const STRANGERS_UNITS_AGENT = 962;
 // People linked to no account: one who has stood in the deployment's room, one who stands in no room.
 const NOBODYS_SENDER = 700;
 const NOBODYS_LONE = 701;
+// An account the member met through one number only: the photo it set stands under its other number, which the
+// reader shares no room by (docs/web.md, 「Profile photos」).
+const WIDENER = 64;
+const WIDENERS_SENDER = 640;
+const WIDENERS_FACE = 641;
+const WIDENERS_ROOM = -9_000_000_000_600;
 
 const service = standInAccountService({
   users: [
@@ -44,6 +50,7 @@ const service = standInAccountService({
     { id: MEMBER, name: "member", senders: [MEMBERS_SENDER, MEMBERS_OTHER_SENDER] },
     { id: STRANGER, name: "stranger", senders: [STRANGERS_SENDER] },
     { id: COLLEAGUE, name: "colleague", senders: [COLLEAGUES_SENDER] },
+    { id: WIDENER, name: "widener", senders: [WIDENERS_SENDER, WIDENERS_FACE] },
     { id: HEAD, name: "head" }
   ],
   units: { [STRANGER]: STRANGERS_UNIT },
@@ -55,21 +62,24 @@ const rooms = [
   // The colleague was let in and has said nothing yet. The room was added, and an account leads it.
   { id: GROUP, senders: [MEMBERS_SENDER], privateOf: null, added: true, leaders: [MEMBER] },
   { id: STRANGERS_ROOM, senders: [STRANGERS_SENDER, STRANGERS_BMO, STRANGERS_UNITS_AGENT, DEPLOYMENTS_BMO], privateOf: STRANGER, added: false, leaders: [STRANGER] },
-  { id: DEPLOYMENTS_ROOM, senders: [NOBODYS_SENDER, DEPLOYMENTS_BMO], privateOf: null, added: true, leaders: [] }
+  { id: DEPLOYMENTS_ROOM, senders: [NOBODYS_SENDER, DEPLOYMENTS_BMO], privateOf: null, added: true, leaders: [] },
+  // The widener's number stood in a room the colleague leads, and the colleague was never told of the account.
+  { id: WIDENERS_ROOM, senders: [WIDENERS_SENDER, COLLEAGUES_SENDER], privateOf: null, added: true, leaders: [COLLEAGUE] }
 ];
 const accounts = new Map<number, number[]>([
   [MEMBERS_ROOM, [MEMBER]],
   [GROUP, [MEMBER, COLLEAGUE]],
-  [STRANGERS_ROOM, [STRANGER]]
+  [STRANGERS_ROOM, [STRANGER]],
+  [WIDENERS_ROOM, [COLLEAGUE]]
 ]);
 const numbers: Record<string, number> = { bmo: DEPLOYMENTS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO, "team-b": STRANGERS_UNITS_AGENT };
 const pictures = [
   ...rooms.map((room) => ({ kind: "room", id: room.id })),
-  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO, STRANGERS_UNITS_AGENT, NOBODYS_SENDER, NOBODYS_LONE].map((id) => ({
+  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO, STRANGERS_UNITS_AGENT, NOBODYS_SENDER, NOBODYS_LONE, WIDENERS_SENDER, WIDENERS_FACE].map((id) => ({
     kind: "person",
     id
   }))
-].map((picture, at) => ({ ...picture, takenAt: at + 1 }));
+].map((picture, at) => ({ ...picture, takenAt: at + 1, set: picture.id === WIDENERS_FACE }));
 
 standIn("RECEIVER", (asked) => {
   const path = asked.path.split("?")[0]!;
@@ -136,7 +146,7 @@ process.env.RECEIVER_TOKEN = "the receiver's token";
 const globals: Record<string, unknown> = globalThis;
 let session: Record<string, unknown> = {};
 
-globalsRestoredAfter(["createError", "fail", "getRouterParam", "requireUserSession", "defineEventHandler", "avatarReach", "reaches", "avatarRefs"]);
+globalsRestoredAfter(["createError", "fail", "getRouterParam", "requireUserSession", "defineEventHandler", "avatarReach", "reaches", "avatarFaces", "readableRooms"]);
 globals.requireUserSession = async () => session;
 globals.createError = (error: { statusCode: number; statusMessage?: string }) => Object.assign(new Error(error.statusMessage), error);
 globals.fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
@@ -144,12 +154,13 @@ globals.getRouterParam = (event: { context: { params: Record<string, string> } }
 globals.defineEventHandler = (handler: unknown) => handler;
 
 const reach = await import("../../../apps/web/server/utils/avatar-reach");
-const { roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
-const { avatarRefs } = await import("../../../apps/web/server/utils/avatars");
+const { roomReachChanged, readableRooms } = await import("../../../apps/web/server/utils/room-reach");
+const { avatarFaces } = await import("../../../apps/web/server/utils/avatar-faces");
 
 globals.avatarReach = reach.avatarReach;
 globals.reaches = reach.reaches;
-globals.avatarRefs = avatarRefs;
+globals.avatarFaces = avatarFaces;
+globals.readableRooms = readableRooms;
 
 const listed = standInHandler((await import("../../../apps/web/server/api/avatars.get")).default);
 const one = standInHandler((await import("../../../apps/web/server/api/avatars/[kind]/[id].get")).default);
@@ -250,5 +261,35 @@ describe("the profile pictures the administrator sees", () => {
     roomReachChanged({ account: MEMBER, room: GROUP, left: false });
     await reach.platformPeopleSeen(boss, [NOBODYS_LONE], start + 30_001);
     expect(reads() - before).toBe(3);
+  });
+});
+
+describe("the face of an account a reader met through one number", () => {
+  beforeEach(() => {
+    signedAs(COLLEAGUE, "colleague");
+  });
+
+  test("is worn by the number they share, and its address names the number the photo stands under", async () => {
+    const refs = await listed(event());
+    const worn = refs.find((ref) => ref.kind === "person" && ref.id === WIDENERS_SENDER);
+
+    expect(worn?.url).toContain(`/api/avatars/person/${WIDENERS_FACE}?`);
+  });
+
+  test("is answered for the number the photo stands under, and for no other of that account's people", async () => {
+    const sees = async (kind: "room" | "person", id: number) => await reach.seesAvatar(event() as never, kind, id);
+
+    expect([
+      await sees("person", WIDENERS_SENDER),
+      await sees("person", WIDENERS_FACE),
+      // Another account's person, unshared, stays out of reach.
+      await sees("person", STRANGERS_SENDER)
+    ]).toEqual([true, true, false]);
+  });
+
+  test("leaves the account's other number out of the list, which holds only what the reader shares", async () => {
+    expect(await subjects()).toEqual(
+      [`room ${GROUP}`, `room ${WIDENERS_ROOM}`, `person ${COLLEAGUES_SENDER}`, `person ${MEMBERS_SENDER}`, `person ${MEMBERS_OTHER_SENDER}`, `person ${WIDENERS_SENDER}`].sort()
+    );
   });
 });

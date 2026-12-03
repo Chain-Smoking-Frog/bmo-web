@@ -1,5 +1,5 @@
 import { DrawnImage } from "./drawn-image";
-import { useLiveRefresh } from "./events";
+import { useLiveRefresh, useSenderLinkEvents } from "./events";
 import { appUrl } from "./urls";
 
 import type { AvatarKind, AvatarRef } from "#shared/types";
@@ -149,6 +149,8 @@ export function useAvatars(): ComputedRef<AvatarIndex> {
   });
 
   useLiveRefresh(() => { void refresh({ dedupe: "defer" }); }, { on: ["avatars-updated"], everyMs: 60_000 });
+  // A link made or undone moves whose face a number wears, so the list is read again on the console's word too.
+  useSenderLinkEvents(() => { void refresh({ dedupe: "defer" }); });
 
   return computed<AvatarIndex>(() => avatarIndex(data.value ?? [], appUrl));
 }

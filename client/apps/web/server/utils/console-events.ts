@@ -8,6 +8,11 @@ export interface ConsoleEvent {
   data: unknown;
 }
 
+/** The console's word that the accounts behind people's numbers moved: a link made, or an account's identity taken
+ * away with it. Every open tab hears it, since the face a reader was shown belongs to the account behind the number
+ * now as much as it did before (`docs/web.md`, 「Profile photos」). */
+export const SENDERS_WORD = "senders";
+
 const listeners = new Set<(event: ConsoleEvent) => void>();
 
 export function publishConsoleEvent(name: string, data: unknown): void {

@@ -11,7 +11,7 @@ use axum::{Json, Router};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::receiver::{Receiver, ReceiverClient};
 use bmo_web_server::routes::in_force;
-use bmo_web_server::users::{set_sign_in, user_for_sender};
+use bmo_web_server::users::{link, set_sign_in, user_for_sender};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use support::{OWNER, ROOM, Scratch, SharedDatabase, console_hash, ready};
@@ -102,6 +102,7 @@ async fn the_health_answers_without_a_token_and_every_other_route_refuses_withou
     (Method::GET, "/accounts/model"),
     (Method::POST, "/accounts/move"),
     (Method::GET, "/senders/42/user"),
+    (Method::POST, "/users/senders"),
     (Method::POST, "/checks/entry"),
     (Method::POST, "/room-moves"),
     (Method::GET, "/users/1/secrets"),
@@ -117,6 +118,52 @@ async fn the_health_answers_without_a_token_and_every_other_route_refuses_withou
       assert!(said["error"].is_string(), "{said}");
     }
   }
+}
+
+#[tokio::test]
+async fn the_users_asked_answer_with_their_every_sender_in_the_order_asked() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let owner = owner_user(&app).await;
+  // One account wearing two identities, one wearing none, and a number no account holds.
+  let member = user_for_sender(scratch.db(), 7_001).await.unwrap();
+
+  link(scratch.db(), 7_002, member).await.unwrap();
+
+  let naked = set_sign_in(scratch.db(), "nobody", "a password", false).await.unwrap().user;
+
+  let (status, said) = ask(
+    &app,
+    Method::POST,
+    "/users/senders",
+    Some(json!({ "users": [member, 9_999_999, member, naked] })),
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(
+    said,
+    json!({
+      "users": [
+        { "user": member.to_string(), "senders": [7_001, 7_002] },
+        { "user": naked.to_string(), "senders": [] }
+      ]
+    }),
+    "each user asked that stands answers once in the order asked, an account with no identity answers empty, and a number no account holds is absent"
+  );
+
+  // The account the move made answers with the identity it left on it.
+  let (status, said) = ask(&app, Method::POST, "/users/senders", Some(json!({ "users": [1] }))).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["users"][0]["user"], owner);
+  assert_eq!(said["users"][0]["senders"], json!([OWNER]));
+
+  // Nothing asked answers nothing.
+  let (_, said) = ask(&app, Method::POST, "/users/senders", Some(json!({ "users": [] }))).await;
+
+  assert_eq!(said, json!({ "users": [] }));
 }
 
 #[tokio::test]

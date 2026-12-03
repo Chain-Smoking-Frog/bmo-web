@@ -16,7 +16,7 @@ use bmo_web_client::{
   Health as WireHealth, ModelState as WireModel, Moved as WireMoved, PhoneAdopted as WireAdopted,
   PhoneHolder as WireHolder, PhoneMade as WireMade, Rendered as WireRendered, SenderLink as WireSenderLink,
   SenderLinks as WireSenderLinks, SenderUser as WireSenderUser, Senders as WireSenders, SendersAsk,
-  UserView as WireUser,
+  UserSenders as WireUserSenders, UserView as WireUser, UsersAsk, UsersSenders as WireUsersSenders,
 };
 use sea_orm::DatabaseConnection;
 use serde::Deserialize;
@@ -30,7 +30,7 @@ use crate::ids::{parsed, shown};
 use crate::receiver::Receiver;
 use crate::rules::RULES;
 use crate::settings::Names;
-use crate::users::{link, linked_senders, user_of_sender, user_subject};
+use crate::users::{link, linked_senders, user_of_sender, user_subject, users_and_senders};
 use crate::{Refusal, Service, VERSION, all, one, phones, words};
 
 /// Where sumida's own router is mounted: apart from the deployment's routes, whose paths other units name
@@ -236,6 +236,7 @@ fn own() -> Router<Service> {
   Router::new()
     .route("/senders/{sender}/user", get(sender_user))
     .route("/senders/users", post(sender_links))
+    .route("/users/senders", post(users_senders))
     .route("/users/{user}", get(user_route))
     .route("/users/{user}/senders", get(user_senders))
     .route("/users/{user}/senders/{sender}", axum::routing::put(link_route))
@@ -332,6 +333,24 @@ async fn sender_links(
     .collect();
 
   Ok(Json(WireSenderLinks { links }))
+}
+
+/// `POST /users/senders`: the users asked after, each with the sender ids linked to them, so one call answers an
+/// account's every identity (`docs/accounts.md`, 「Users and senders」).
+async fn users_senders(
+  State(service): State<Service>,
+  Body(ask): Body<UsersAsk>,
+) -> Answer<WireUsersSenders> {
+  let users = users_and_senders(&service.db, &ask.users)
+    .await?
+    .into_iter()
+    .map(|(user, senders)| WireUserSenders {
+      user: shown(user),
+      senders,
+    })
+    .collect();
+
+  Ok(Json(WireUsersSenders { users }))
 }
 
 async fn senders_of(service: &Service, user: i32) -> Result<Vec<i64>, Refusal> {

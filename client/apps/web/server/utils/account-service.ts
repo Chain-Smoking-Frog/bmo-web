@@ -3,6 +3,7 @@
 // session routes under `/sumida`, which take the session cookie instead. The service holds the decisions;
 // this module only asks, through the client generated from the service's OpenAPI document.
 
+import { SENDERS_WORD, publishConsoleEvent } from "./console-events";
 import { roadFetch } from "./road";
 
 import {
@@ -322,6 +323,24 @@ export async function senderLinks(senders: readonly number[], options: ServiceOp
   const reply = await sent(options, client.POST("/senders/users", { body: { senders: [...senders] } }));
 
   return answered(reply).links;
+}
+
+/** An account and the sender ids linked to it. */
+export interface AccountSenders {
+  user: number;
+  senders: number[];
+}
+
+/** The accounts asked and the senders linked to each, in the order asked; an account holding no sender answers with
+ * an empty list, and one that does not stand is absent. This is the one call that answers an account's every
+ * identity at once, which is what dresses one person in one face (`docs/web.md`, 「Profile photos」). */
+export async function usersSenders(accounts: readonly number[], options: ServiceOptions = {}): Promise<AccountSenders[]> {
+  if (accounts.length === 0) return [];
+
+  const client = clientOf(options);
+  const reply = await sent(options, client.POST("/users/senders", { body: { users: [...accounts] } }));
+
+  return answered(reply).users.map((holder) => ({ user: Number(holder.user), senders: holder.senders }));
 }
 
 /** A user given another name; false where another user holds it. */
@@ -970,6 +989,10 @@ export async function linkSender(user: UserId | number, sender: number, by: stri
   const reply = await sent(options, client.PUT("/users/{user}/senders/{sender}", { params: { path: { user: userPath(user), sender }, header: { "Owner-Key": by } } }));
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
+
+  // A number that has just become somebody's account's wears that account's face from now on, and every open tab
+  // reads its pictures again (docs/web.md, 「Profile photos」). Tabs fold a burst of the word into one read.
+  publishConsoleEvent(SENDERS_WORD, {});
 }
 
 /** An account marked left, its sign-in disabled. */
@@ -1552,8 +1575,13 @@ export async function accountRemoval(user: UserId, administrator: string, option
 /** An account removed for good, the units' results kept in the record; null where it no longer stands. */
 export async function removeAccount(user: UserId, units: RemovalUnits, administrator: string, options: ServiceOptions = {}): Promise<Removed | null> {
   const params = { path: { user }, header: removerHeaders(administrator) };
+  const gone = standingOrGone(await sent(options, clientOf(options).DELETE("/users/{user}", { params, body: { units } })));
 
-  return standingOrGone(await sent(options, clientOf(options).DELETE("/users/{user}", { params, body: { units } })));
+  // The identities the account held are nobody's again, so every open tab reads its pictures afresh
+  // (docs/web.md, 「Profile photos」).
+  if (gone !== null) publishConsoleEvent(SENDERS_WORD, {});
+
+  return gone;
 }
 
 /** What removing a unit and every unit under it would take now, or null where it does not stand. */

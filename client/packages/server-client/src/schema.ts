@@ -1637,6 +1637,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/senders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The users asked after, each with the sender ids linked to them. */
+        post: operations["usersSenders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{user}": {
         parameters: {
             query?: never;
@@ -4549,6 +4566,11 @@ export interface components {
             /** @default  */
             rank: string;
         };
+        /** @description One user and the sender ids linked to them, empty where they hold none. */
+        UserSenders: {
+            senders: number[];
+            user: string;
+        };
         /**
          * @description One user as the users list names them: their id, their login, the person's name (empty where none stands)
          *     and whether they are the platform administrator.
@@ -4578,6 +4600,17 @@ export interface components {
             name: string;
             senders: number[];
             user: string;
+        };
+        /** @description The users a caller asks after, each by their id. */
+        UsersAsk: {
+            users: number[];
+        };
+        /**
+         * @description The users asked after and the senders linked to each, in the order asked and each once; a user no table holds is
+         *     absent.
+         */
+        UsersSenders: {
+            users: components["schemas"]["UserSenders"][];
         };
         /** @description The rooms the console has open, as the receiver reads them, and when the console last said so. */
         Watching: {
@@ -9091,6 +9124,39 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    usersSenders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsersAsk"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsersSenders"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

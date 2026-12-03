@@ -175,7 +175,11 @@ async function reactorNames(received: readonly ReceivedMessage[]): Promise<Map<s
   return new Map([...named].map(([number, name]) => [String(number), name]));
 }
 
-const untitled = (title: string | null): boolean => title === null || title.trim() === "";
+/** Whether a room carries no title of its own, which is how the console knows a one-to-one: it names the room from
+ * the person it is with and wears that person's own photo (docs/web.md, 「Sidebar」, 「Profile photos」). */
+export function untitled(title: string | null): boolean {
+  return title === null || title.trim() === "";
+}
 
 /** Whether a room has been added, as the receiver's record of it says and never by the chat service it is on: his
  * private chat, a room added from a chat service, one naming supervisors, one pinned, or one on the listen list. Words of his

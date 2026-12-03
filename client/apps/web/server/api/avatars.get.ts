@@ -6,7 +6,7 @@ import type { AvatarRef } from "#shared/types";
 export default defineEventHandler(async (event): Promise<AvatarRef[]> => {
   await requireUserSession(event);
 
-  const refs = await avatarRefs();
+  const refs = await avatarFaces(await readableRooms(event));
   const reach = await avatarReach(event, refs.filter((ref) => ref.kind === "person").map((ref) => ref.id));
 
   return refs.filter((ref) => reaches(reach, ref.kind, ref.id));
