@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { ListedRoom, RunProgress, TodoBoard, TodoBoardRow, TodoItem } from "../../apps/web/shared/types";
@@ -65,7 +66,7 @@ const PROGRESS: RunProgress = {
 
 // An approved line waiting its turn in the queue.
 function item(id: number): TodoItem {
-  return { goal: null, background: null, conversation: [], dropReason: null,
+  return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id, title: `item-title-${id}`, instruction: "item-instruction ".repeat(20), requester: "Owner", requesterId: 42, chatId: null,
     approved: true, awaitingApproval: false, recommended: false, done: false, running: false, liveState: null, worker: null,
     priority: id, status: "waiting", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
@@ -74,7 +75,7 @@ function item(id: number): TodoItem {
     mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null,
     deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [],
     createdAt: NOW - 120, doneAt: null
-  };
+  });
 }
 
 let browser: Browser | null = null;

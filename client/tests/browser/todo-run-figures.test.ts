@@ -5,6 +5,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
 import { spanClock } from "bmo-ui/app/domain/time";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { ItemRuns, JobLine, TodoBoard, TodoItem, TodoSpan } from "../../apps/web/shared/types";
@@ -37,7 +38,7 @@ const SPANS: TodoSpan[] = [["wait", 30], ["ready", 60], ["agent run", 600], ["fi
 }));
 
 function item(running: boolean): TodoItem {
-  return { goal: null, background: null, conversation: [],
+  return withPlace({ goal: null, background: null, conversation: [],
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: null, chatId: null, approved: true,
     awaitingApproval: false, recommended: false, done: !running, running, liveState: running ? "running" : null, worker: "worker-a", priority: 1, position: 0,
     status: running ? "running" : "done", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
@@ -46,7 +47,7 @@ function item(running: boolean): TodoItem {
     mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,
     deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null,
     spans: running ? [] : SPANS, createdAt: NOW - 7_200, doneAt: running ? null : ENDED
-  };
+  });
 }
 
 function job(finishedAt: number | null, tools: number, outputTokens: number): JobLine {

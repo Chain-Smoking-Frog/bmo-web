@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -22,7 +23,7 @@ const ITEM = 1;
 const NOW = Math.floor(Date.now() / 1000);
 
 function item(): TodoItem {
-  return {
+  return withPlace({
     id: ITEM,
     title: "item-title",
     instruction: "item-instruction",
@@ -70,7 +71,7 @@ function item(): TodoItem {
     spans: [],
     createdAt: NOW - 120,
     doneAt: null
-  };
+  });
 }
 
 let browser: Browser | null = null;

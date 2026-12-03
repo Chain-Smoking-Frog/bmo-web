@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -49,7 +50,7 @@ function item(
   noticesOff: string | null = null,
   running = stopping
 ): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-title-${id}`,
     instruction: "item-instruction",
@@ -101,7 +102,7 @@ function item(
     spans: [],
     createdAt: NOW - 120,
     doneAt: null
-  };
+  });
 }
 
 // What the routes stand for bmo-job: which rows are held and which of those are stops still ending, the reasons held

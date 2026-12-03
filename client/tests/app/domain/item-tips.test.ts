@@ -3,12 +3,13 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 
 import { itemBook, itemTipLines } from "../../../apps/web/app/domain/item-tips";
+import { withPlace } from "../../support/item-place";
 
 import type { TodoItem } from "../../../apps/web/shared/types";
 
 // The fields the tooltip reads; the rest of a row says nothing to it.
 function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `Item ${id}`,
     approved: true, awaitingApproval: false,
@@ -23,7 +24,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     stopped: null,
     doneAt: null,
     ...over
-  } as TodoItem;
+  } as TodoItem);
 }
 
 // A book whose asks are answered by hand, sent only when the test says so.
@@ -111,7 +112,7 @@ describe("what the tooltip says of an item", () => {
   test("its number and title, then its worker where it names one and where it stands", () => {
     expect(itemTipLines(wording, item(1383, { title: "Console tooltip", worker: "worker-b", running: true, liveState: "running" }))).toEqual({
       head: "#1383 Console tooltip",
-      detail: `worker-b · ${wording("todo.label.state_running")}`
+      detail: `worker-b · ${wording("todo.label.state_working")}`
     });
     expect(itemTipLines(wording, item(12)).detail).toBe(wording("todo.label.state_waiting"));
   });

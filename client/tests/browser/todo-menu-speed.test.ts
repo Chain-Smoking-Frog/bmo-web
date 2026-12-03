@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -57,7 +58,7 @@ const NOW = Math.floor(Date.now() / 1000);
 
 // An approved row waiting its turn in the queue: one every act but the job's log can be done to.
 function item(id: number): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-title-${id}`,
     instruction: "item-instruction",
@@ -109,7 +110,7 @@ function item(id: number): TodoItem {
     spans: [],
     createdAt: NOW - 120,
     doneAt: null
-  };
+  });
 }
 
 const QUEUE = Array.from({ length: ROWS }, (_, at) => item(at + 1));

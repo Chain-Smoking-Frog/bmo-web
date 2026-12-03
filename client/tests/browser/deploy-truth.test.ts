@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { measureSource } from "./measure-source";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { DeployCommit, DeployRunView, DeployView, DeployWaiting, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -34,7 +35,7 @@ const COMMITS = ["a".repeat(40), "b".repeat(40), "c".repeat(40)] as const;
 const ITEMS = [1, 2, 3] as const;
 
 function item(id: number, commit: string): TodoItem {
-  return { goal: null, background: null, conversation: [],
+  return withPlace({ goal: null, background: null, conversation: [],
     id,
     title: `deploy-fixture-${id}`,
     instruction: "deploy-fixture-brief",
@@ -82,7 +83,7 @@ function item(id: number, commit: string): TodoItem {
     spans: [],
     createdAt: Math.floor(NOW / 1000) - 30,
     doneAt: null
-  };
+  });
 }
 
 const brought = (commit: string): DeployCommit[] => [{ commit, subject: "deploy-fixture-change", todoId: null }];

@@ -1581,7 +1581,6 @@ todo:
     wait_none: 条件が記されていません
     wait_no_part: "{said}から条件を読み取れません"
     wait_ref_state: "#{id} {title}（{state}）"
-    wait_ref_title: "#{id} {title}"
     wait_ref_gone: "#{id} は存在しません"
     wait_ref_unread: "#{id} を読み取れません"
     wait_form_end: が完了すること
@@ -1728,17 +1727,15 @@ todo:
     state_awaiting_deploy: デプロイ待ち
     state_checking_live: デプロイ確認中
     state_closing: 統合中
-    state_deploy: デプロイ待ち
     state_deploying: デプロイ中
     state_done: 完了
     state_dropped: 破棄済み
     state_held: 保留
     state_merged: 統合済み
     state_pending: 承認待ち
+    state_progress: "{state} · {progress}"
     state_reporting: 結果報告中
     state_reviewing: レビュー中
-    state_running: 進行中
-    state_running_progress: "進行中 · {progress}"
     state_starting: 開始中
     state_stopping: 停止中
     state_stopped: 停止済み

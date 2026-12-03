@@ -151,7 +151,7 @@
     </UBadge>
 
     <SearchText
-      v-if="todoState(item) === 'pending'"
+      v-if="item.place.state === 'awaiting-approval'"
       class="text-sm text-muted"
       :text="requesterLine(item, rooms ?? [])"
       :query="query"
@@ -187,7 +187,6 @@ import {
   stateLabel,
   stoppedLine,
   testbedLineKey,
-  todoState,
   unfinishedLabel
 } from "~/domain/todos";
 

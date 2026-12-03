@@ -24,28 +24,9 @@ export interface TodoSection {
   empty: string;
 }
 
-// Where one item stands, in the words the panel speaks: waiting on the owner, waiting in the
-// queue, being launched, being done by a job, its work merged and waiting for its deployment or being
-// put live by one, held while its run still goes, done but still being reported, set aside, merged into another item and
-// waiting for it, dropped without being done, or done.
-export type TodoState =
-  | "pending"
-  | "waiting"
-  | "starting"
-  | "running"
-  | "deploy"
-  | "deploying"
-  | "stopping"
-  | "reporting"
-  | "held"
-  | "merged"
-  | "dropped"
-  | "done";
-
-// What the filter chips name. Reporting and waiting-to-stop are not among them: each is a state a
-// row wears on its way out, not one anybody would sit and watch a list of. A job is still going on
-// for a row in either, so the running chip shows both; starting is a moment of that same job.
-export type TodoFilter = "all" | Exclude<TodoState, "reporting" | "stopping" | "starting">;
+// What the filter chips name. A code a row wears only on its way out has no chip of its own, and every code whose
+// job is still going on stands under the running one, whatever word that row wears.
+export type TodoFilter = "all" | "waiting" | "running" | "deploy" | "deploying" | "pending" | "held" | "merged" | "dropped" | "done";
 
 export interface TodoView {
   filter: TodoFilter;
@@ -83,20 +64,18 @@ export const DEFAULT_VIEW: TodoView = { filter: "all", conditions: NO_CONDITIONS
 // Every item waiting on the owner's answer in one list: every state, and the question condition alone.
 export const AWAITING_VIEW: TodoView = { filter: "all", conditions: { ...NO_CONDITIONS, question: "awaiting" } };
 
-// The key of what the panel calls each state, one word to a row. A row on its way to being set
-// aside says so in the bot's own words, which it is handed with the kind of hold.
-const STATE_LABELS: Record<Exclude<TodoState, "stopping">, string> = {
-  pending: "todo.label.state_pending",
-  waiting: "todo.label.state_waiting",
-  starting: "todo.label.state_starting",
-  running: "todo.label.state_running",
-  deploy: "todo.label.state_deploy",
-  deploying: "todo.label.state_deploying",
-  reporting: "todo.label.state_reporting",
-  held: "todo.label.state_held",
-  merged: "todo.label.state_merged",
-  dropped: "todo.label.state_dropped",
-  done: "todo.label.state_done"
+// The place each chip of the panel's state row stands for. A chip holds one code of its own, except the running
+// one, which holds every code whose job has not ended; its word is the word the console wears for a job at work.
+const FILTER_PLACES: Record<Exclude<TodoFilter, "all">, ItemPlaceState> = {
+  pending: "awaiting-approval",
+  waiting: "waiting",
+  running: "working",
+  deploy: "awaiting-deploy",
+  deploying: "deploying",
+  held: "held",
+  merged: "merged",
+  dropped: "dropped",
+  done: "done"
 };
 
 // What each kind of report is called where it is read.
@@ -191,7 +170,7 @@ export function waitingMoment(at: number): string {
 // here for the search. Nothing where the item carries no wait, or where an agency older than the list answered no
 // parts, which leaves the note alone to say what the item waits on.
 export function waitConditionText(t: Translate, item: TodoItem): string | null {
-  const words = waitingWords(t, item.place?.wait ?? null, item.waitingOn ?? [], waitingMoment);
+  const words = waitingWords(t, item.place.wait, item.waitingOn ?? [], waitingMoment, (state) => placeWordOf(t, state));
 
   return words === null || words.lines.length === 0 ? null : words.lines.map((one) => one.text).join(" · ");
 }
@@ -214,78 +193,29 @@ export const PANEL_MIN_WIDTH = 260;
 export const PANEL_MAX_WIDTH = 640;
 export const PANEL_DEFAULT_WIDTH = 320;
 
-// Where an item stands is the run's own answer: an item a job is going on for is under way, and
-// one no job is going on for waits. The status line is a word a session was asked to write after it
-// launched, so it is never asked — a job whose session never wrote it is running all the same,
-// and an item whose runner died is not.
-//
-// An item bmo-job marks done while the agency's job for it is still going is reporting, until the agency says the job
-// ended; no clock of the console's bounds it, since a job whose runner died is ended by the agency's own sweep
-// (docs/web.md, the TODO panel's section).
-export function todoState(item: TodoItem): TodoState {
-  // Dropped work is finished but was never done.
-  if (item.status === "dropped") {
-    return "dropped";
-  }
+// The codes a job of the item is going on for, however far it has come: launched, at work, standing under its
+// orderer's examination, closing, worked on the running system, writing its report out, or on its way into a hold
+// the owner asked for. The pin at the head of the queue, the running chip and its count all ask this one answer,
+// which is the same fact `running.ts` reads: an item with a job line not yet ended.
+const JOB_GOING_ON: readonly ItemPlaceState[] = [
+  "starting",
+  "working",
+  "reviewing",
+  "closing",
+  "checking-live",
+  "reporting",
+  "stopping"
+];
 
-  if (item.done) {
-    return item.reporting === true || (item.liveState ?? null) !== null ? "reporting" : "done";
-  }
-
-  // Merged is what a row is before anything else it could be: its work is carried by the item it
-  // names, and nothing about its own approval or hold decides where it stands.
-  if (item.mergedInto !== null) {
-    return "merged";
-  }
-
-  // Set aside is what a row is before it is anything else: the queue does not see it, so
-  // whether it would otherwise be waiting or waiting on him says nothing about where it stands.
-  // Until a run of it has ended, though, it is only on its way there.
-  // One held by its job only until its commit goes live is waiting, its way live said beside it.
-  // Whether it is set aside is bmo-job's state alone: a hold report says why one was, and a hold carries none where
-  // no reason was given.
-  if (item.status === "held" && !item.deployHeld) {
-    return item.holdPending ? "stopping" : "held";
-  }
-
-  // A draft waits on the owner; an item past it is in the queue whether or not an approval stands on it.
-  if (item.awaitingApproval) {
-    return "pending";
-  }
-
-  // A close that merged its commit leaves its work done and the item waiting for its repository's deployment
-  // alone, which is no work for the queue to take, whether or not its job still goes on past the close: the row
-  // says where its commit stands, never two states at once.
-  if (closeMerged(item)) {
-    return item.deploying === true ? "deploying" : "deploy";
-  }
-
-  // A job that waits for its agent's seat, a road or a card launches nothing yet, so its item waits as one nobody
-  // has taken; a job whose worker is being launched has started but is not doing the work yet. The item's lease
-  // says nothing here: a launch leases its item before the agency writes its job, so an item leased with no job
-  // under way still waits.
-  if (item.liveState === "starting") {
-    return "starting";
-  }
-
-  if (item.liveState === "running") {
-    return "running";
-  }
-
-  return "waiting";
+// Whether a job is still going on for a row standing at `code`.
+export function jobGoingOn(code: ItemPlaceState): boolean {
+  return JOB_GOING_ON.includes(code);
 }
 
-// Whether the item's close merged its commit, which then waits to go live.
-function closeMerged(item: Pick<TodoItem, "closing">): boolean {
-  return item.closing?.phase === "waiting-batch";
-}
-
-// Whether a job is still going on for a row in this state: under way, winding down on its way to
-// being held, or finished and still writing its report. It is the one answer to running — the pin at
-// the head of the queue, the running chip and its count all ask it — and it is the same fact
-// `running.ts` reads, an item with a job line not yet ended.
-export function jobGoingOn(state: TodoState): boolean {
-  return state === "starting" || state === "running" || state === "stopping" || state === "reporting";
+// Whether a row stands under the queue's own rest chip: nothing is being worked on it, whether because no job has
+// taken it, because its job is held before its first turn, or because the console read nothing that decides it.
+function inQueueRest(code: ItemPlaceState): boolean {
+  return code === "waiting" || code === "waiting-seat" || code === "waiting-model" || code === "unread";
 }
 
 // The agent a row names (docs/web.md, the TODO panel's section): while a job of it is under way, the agent that job runs
@@ -347,103 +277,66 @@ export function itemModelTip(t: Translate, item: Pick<TodoItem, "id" | "model" |
   return whole === itemModel(item) ? null : whole;
 }
 
-// The word a row wears. An item no job is going on for reads waiting whatever the table happens to
-// say. A row a run has reads running, and where the run is a step of a work order it says how far
-// the order has come in the bot's own words — investigate, build 1/4, plan. How many times the item
-// has been run is not said here: that is history rather than progress, and the time line under the
-// account says it once the runs have ended. A one-session job has nothing to count, so it is
-// running alone.
+// The word a row wears: the one word the console has for the place the agency answered, beside the three facts
+// that stand outside a place — a work order stopped, the item a merge carried the work into, and who set a hold.
+// Where the job works a plan, the word carries how far the order has come in the bot's own words — investigate,
+// build 1/4, plan. How many times the item has been run is not said here: that is history rather than progress,
+// and the time line under the account says it once the runs have ended. A one-session job has nothing to count, so
+// it stands its word alone.
 export function stateLabel(t: Translate, item: TodoItem): string {
-  const state = todoState(item);
+  const code = item.place.state;
 
   // A row waiting because its work order stopped says so: it is not waiting its turn like the rows
   // around it, and what stopped it is read under the badge.
-  if (state === "waiting" && item.stopped !== null) {
+  if (code === "waiting" && item.stopped !== null) {
     return t("todo.label.state_stopped");
   }
 
   // A merged row names the item carrying it.
-  if (state === "merged") {
+  if (code === "merged") {
     return t("todo.label.merged_into", { id: item.mergedInto! });
   }
 
   // A held row says who set it aside: a plain hold, the owner's stop, or a hold for failure.
-  if (state === "held" || state === "stopping") {
-    return heldLabel(t, item.heldKind, state === "stopping");
+  if (code === "held" || code === "stopping") {
+    return heldLabel(t, item.heldKind, code === "stopping");
   }
 
-  if (state !== "running") {
-    return t(STATE_LABELS[state]);
-  }
+  const word = t(placeFace(code).label);
 
-  return item.progress === null ? t(STATE_LABELS.running) : t("todo.label.state_running_progress", { progress: item.progress });
+  return item.progress === null || !worksAPlan(code) ? word : t("todo.label.state_progress", { state: word, progress: item.progress });
 }
 
-// The colour that word wears, in the theme's own names. A finished row is told apart from the
-// ones standing beside it by its colour before anybody reads it, so done wears the console's
-// word for finished and the two states that are merely at rest — waiting and held — stand neutral,
-// having nothing to say. Reporting wears what running wears: the item is done, but its run is
-// still going, so it is not finished yet. It reads the state through the same answer the label
-// does, so the word and the colour on one row can never disagree.
-// The mark a row's state wears beside its word, and whether it turns: the three states whose run is under way spin
-// theirs, since the layer turns no mark of its own accord.
-interface StateMark {
-  icon: string;
-  spins?: true;
+// Whether a place wears the stage of the plan its job runs: the work itself, and the work read off the running
+// system. A report under examination or a close merging its commit stands no step beside its word.
+function worksAPlan(code: ItemPlaceState): boolean {
+  return code === "working" || code === "checking-live";
 }
 
-const STATE_MARKS: Record<TodoState, StateMark> = {
-  pending: { icon: "i-material-symbols-approval-outline" },
-  waiting: { icon: "i-material-symbols-schedule-outline" },
-  starting: { icon: "i-material-symbols-progress-activity", spins: true },
-  running: { icon: "i-material-symbols-progress-activity", spins: true },
-  deploy: { icon: "i-material-symbols-rocket-outline" },
-  deploying: { icon: "i-material-symbols-rocket-launch-outline" },
-  stopping: { icon: "i-material-symbols-pause-circle-outline" },
-  reporting: { icon: "i-material-symbols-progress-activity", spins: true },
-  held: { icon: "i-material-symbols-pause-circle-outline" },
-  merged: { icon: "i-material-symbols-merge" },
-  dropped: { icon: "i-material-symbols-block" },
-  done: { icon: "i-material-symbols-check-circle-outline" }
-};
-
+// The colour that word wears and the mark beside it, both read off the same code the word is read off, so the
+// three on one row are one answer. The two marks a fact outside the place chooses stand with the row: a work order
+// stopped, and the owner's own stop among the holds.
 const SPINNING = "animate-spin motion-reduce:animate-none";
 
 export function stateIcon(item: TodoItem): string {
-  const state = todoState(item);
+  const code = item.place.state;
 
-  if (state === "waiting" && item.stopped !== null) return "i-material-symbols-stop-circle-outline";
+  if (code === "waiting" && item.stopped !== null) return "i-material-symbols-stop-circle-outline";
   // The owner's own stop wears a raised hand, told apart from a hold at a glance.
-  if ((state === "held" || state === "stopping") && item.heldKind === "stop") return "i-material-symbols-back-hand-outline";
-  return STATE_MARKS[state].icon;
+  if ((code === "held" || code === "stopping") && item.heldKind === "stop") return "i-material-symbols-back-hand-outline";
+  return placeFace(code).icon;
 }
 
-// The class a badge's leading icon takes for the row's state: the spin while its run is under way, nothing at rest.
+// The class a badge's leading icon takes for the row's place: the spin while its run is under way, nothing at rest.
 export function stateIconClass(item: TodoItem): string {
-  return STATE_MARKS[todoState(item)].spins === true ? SPINNING : "";
+  return placeFace(item.place.state).spins ? SPINNING : "";
 }
 
-export function stateColour(item: TodoItem): "primary" | "secondary" | "info" | "success" | "warning" | "neutral" {
-  const state = todoState(item);
+export function stateColour(item: TodoItem): PlaceColour {
+  // Waiting because a work order stopped is what anybody reading the row would want to see first.
+  if (item.place.state === "waiting" && item.stopped !== null) return "warning";
 
-  if (state === "done") {
-    return "success";
-  }
-
-  // Work already merged stands apart from the queue's own: waiting for its deployment, or being put live.
-  if (state === "deploy") {
-    return "info";
-  }
-
-  if (state === "deploying") {
-    return "secondary";
-  }
-
-  if (state === "pending" || state === "stopping" || (state === "waiting" && item.stopped !== null)) {
-    return "warning";
-  }
-
-  return state === "running" || state === "reporting" ? "primary" : "neutral";
+  return placeFace(item.place.state).colour;
 }
 
 // Where an item stands, worn as one face: the word, its colour and its mark, read off the code the agency answers
@@ -521,6 +414,12 @@ const PLACE_FACES: Record<ItemPlaceState, PlaceFace> = {
 /** What the console wears for the place `code`: its word, its colour and its mark. A code the console has not met
  * wears `unread`, the code for having read nothing: a code another service invented has no place among a person's
  * words, so a row that cannot tell says it cannot tell rather than reading the code out loud. */
+/** The console's word for a place, in the language the reader speaks: the one table, read aloud. A wait naming an
+ * item the console also draws wears this word, the word its own row wears. */
+export function placeWordOf(t: Translate, code: ItemPlaceState): string {
+  return t(placeFace(code).label);
+}
+
 export function placeFace(code: string): PlaceFace {
   // The table is whole for the codes known today; a code another service adds arrives past its type, and the
   // reading of it still has to answer something.
@@ -611,7 +510,7 @@ export function heldLine(t: Translate, item: TodoItem, formatStamp: (at: number)
 // The line a dropped item carries: why it was dropped, the note its drop was made with. Null for every other row, and for
 // a drop that carried no note.
 export function droppedLine(t: Translate, item: TodoItem): string | null {
-  return todoState(item) === "dropped" && item.dropReason !== null ? t("todo.label.dropped_reason", { reason: item.dropReason }) : null;
+  return item.place.state === "dropped" && item.dropReason !== null ? t("todo.label.dropped_reason", { reason: item.dropReason }) : null;
 }
 
 // The line an item whose job notices are off carries: why, and in the opened item since when as well. Null while they
@@ -633,7 +532,7 @@ export function canSwitchNotices(item: TodoItem): boolean {
 }
 
 export function filterLabel(t: Translate, filter: TodoFilter): string {
-  return filter === "all" ? t("common.label.all") : t(STATE_LABELS[filter]);
+  return filter === "all" ? t("common.label.all") : t(placeFace(FILTER_PLACES[filter]).label);
 }
 
 export function todoFilters(): TodoFilter[] {
@@ -744,7 +643,7 @@ export function todoSections(
     held: board.held,
     merged: board.merged,
     dropped: board.dropped,
-    done: board.done.filter((item) => todoState(item) !== "reporting")
+    done: board.done.filter((item) => item.place.state !== "reporting")
   };
 
   const shown = SECTIONS
@@ -752,7 +651,7 @@ export function todoSections(
     .map((section) => ({ key: section.key, label: t(section.label), empty: t(section.empty), items: held[section.key] }))
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => shownBy(todoState(item), view.filter))
+      items: section.items.filter((item) => shownBy(item.place.state, view.filter))
     }));
 
   // Under a condition an empty section is the ordinary case rather than news — an outstanding note is only ever
@@ -1110,17 +1009,13 @@ export function canTop(queue: TodoItem[], id: number): boolean {
 // holds until its commit goes live is not: that hold is the deployment's to let go (docs/web.md, the TODO panel's
 // section).
 export function setAside(item: TodoItem): boolean {
-  const state = todoState(item);
-
-  return state === "held" || state === "stopping";
+  return item.place.state === "held" || item.place.state === "stopping";
 }
 
 // Whether an item can be set aside: one past approval, in the queue and not already held in any way. bmo-job moves
 // `open` and `leased` to `held` and a `draft` nowhere but `open` (its docs/api.md, 「States and moves」).
 export function canHold(item: TodoItem): boolean {
-  const state = todoState(item);
-
-  return state !== "pending" && !setAside(item) && !item.deployHeld && !item.done && item.mergedInto === null;
+  return item.place.state !== "awaiting-approval" && !setAside(item) && !item.deployHeld && !item.done && item.mergedInto === null;
 }
 
 // What a row's own menu offers, in the order it stands them (docs/web.md, the TODO panel's section): the
@@ -1129,9 +1024,9 @@ export function canHold(item: TodoItem): boolean {
 export type RowVerb = "log" | "approve" | "hold" | "release" | "top" | "append" | "drop";
 
 export function rowVerbs(item: TodoItem, queue: TodoItem[]): RowVerb[] {
-  const state = todoState(item);
+  const code = item.place.state;
 
-  if (state === "done" || state === "reporting" || state === "merged") {
+  if (code === "done" || code === "reporting" || code === "merged") {
     return [];
   }
 
@@ -1140,10 +1035,10 @@ export function rowVerbs(item: TodoItem, queue: TodoItem[]): RowVerb[] {
   // job ever ran for has none to open.
   const verbs: RowVerb[] = item.running || item.closing !== null ? ["log"] : [];
 
-  if (state === "pending") verbs.push("approve");
+  if (code === "awaiting-approval") verbs.push("approve");
   if (aside) verbs.push("release");
   if (canHold(item)) verbs.push("hold");
-  if (!aside && state !== "pending" && canTop(queue, item.id)) verbs.push("top");
+  if (!aside && code !== "awaiting-approval" && canTop(queue, item.id)) verbs.push("top");
   verbs.push("append");
   // What takes something away comes last: the row itself, which every row the menu opens on may lose.
   verbs.push("drop");
@@ -1200,7 +1095,7 @@ export function busyBlocks(busy: ReadonlySet<string>, id: number, action: TodoAc
 // owner is not in the queue at all, an unapproved request having no place in the order until he
 // approves it.
 export function canDrag(item: TodoItem, view: TodoView = DEFAULT_VIEW, searching: boolean = false): boolean {
-  return !dragBlocked(view, searching) && todoState(item) === "waiting";
+  return !dragBlocked(view, searching) && inQueueRest(item.place.state);
 }
 
 // Whether the handles are taken away. Dragging saves the whole queue in the order its rows stand
@@ -1318,13 +1213,14 @@ export function sameItemsKept(before: TodoBoard, answer: TodoBoard): TodoBoard {
 }
 
 // Whether a queue line waits for its commit's deployment, and whether it counts as running, which one whose close
-// merged no longer does, as the board's standing counts them.
+// merged no longer does, as the board's standing counts them. The same two readings the console's server makes of
+// the place it handed the row (server/utils/todos.ts), kept here so a re-read counts the lines as they stand.
 function waitsForDeploy(item: TodoItem): boolean {
-  return closeMerged(item);
+  return item.place.state === "awaiting-deploy" || item.place.state === "deploying";
 }
 
 function runsNow(item: TodoItem): boolean {
-  return !waitsForDeploy(item) && (item.liveState === "starting" || item.liveState === "running");
+  return !waitsForDeploy(item) && jobGoingOn(item.place.state);
 }
 
 // The board with the lines a word named read again put in where they stand, each that came back as it was kept as the
@@ -1446,7 +1342,7 @@ function openOf(rows: TodoItem[]): number[] {
 
 // The finished items whose run is still writing its report.
 function reportingOf(board: TodoBoard): TodoItem[] {
-  return board.done.filter((item) => todoState(item) === "reporting");
+  return board.done.filter((item) => item.place.state === "reporting");
 }
 
 // The queue with the reporting items standing back in it, each where its own priority puts it,
@@ -1473,7 +1369,7 @@ function queueWith(queue: TodoItem[], reporting: TodoItem[]): TodoItem[] {
 // place that means nothing in stored terms, and then the screen would no longer be what gets
 // saved — which is the very thing the hidden handles under a filter are for.
 function pinned(rows: TodoItem[]): TodoItem[] {
-  const going = (row: TodoItem): boolean => jobGoingOn(todoState(row));
+  const going = (row: TodoItem): boolean => jobGoingOn(row.place.state);
   const running = rows.filter(going);
 
   if (running.length === 0) {
@@ -1515,9 +1411,15 @@ function holdsFilter(key: TodoSection["key"], filter: TodoFilter, searching: boo
   return key === filter;
 }
 
-// Whether a filter shows a row in this state. A row a job is still going on for is running.
-function shownBy(state: TodoState, filter: TodoFilter): boolean {
-  return filter === "all" || state === filter || (filter === "running" && jobGoingOn(state));
+// Whether a filter shows a row standing at `code`. Every code whose job is still going on stands under the running
+// chip, whatever word that row wears, and the queue's own rest holds the rows no job is working — including the two
+// waits before a turn goes out and the row the console could not read at all.
+function shownBy(code: ItemPlaceState, filter: TodoFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "running") return jobGoingOn(code);
+  if (filter === "waiting") return inQueueRest(code);
+
+  return code === FILTER_PLACES[filter];
 }
 
 // How far back the finished list currently reaches, and how far the next read should. The panel
@@ -1573,7 +1475,7 @@ export function todoSearchFields(
   // reaches them the same way it reaches every other line shown there.
   standing: QueueReason | null = null
 ): SearchField[] {
-  const pending = todoState(item) === "pending";
+  const pending = item.place.state === "awaiting-approval";
 
   return [
     { label: t("todo.label.field_id"), text: `#${item.id}`, shown: true },

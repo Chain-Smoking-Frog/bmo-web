@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import { contrast } from "./contrast";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { AgentList, TodoApproval, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -43,7 +44,7 @@ const APPROVALS: TodoApproval[] = [
 ];
 
 function item(over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id: ITEM, title: "item-title of a fairly ordinary length for a request", instruction: BRIEF, goal: null, background: null, conversation: [], requester: "requester-a", requesterId: null, chatId: null, approved: true,
     awaitingApproval: false, recommended: true, done: false, running: false, worker: "worker-b", priority: 3, position: 0, status: "open", model: null, agent: "agent-a", ranOn: null, note: null,
     reports: [], unfinished: null, rejections: 0,
@@ -51,7 +52,7 @@ function item(over: Partial<TodoItem> = {}): TodoItem {
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,
     deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null,
     ...over
-  };
+  });
 }
 
 let browser: Browser | null = null;

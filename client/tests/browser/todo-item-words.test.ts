@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Locator } from "playwright-core";
 import type { Browser, BrowserContext, Page } from "playwright-core";
@@ -58,7 +59,7 @@ const LEGACY_INSTRUCTION = [
 const CLOSING: TodoReport = { id: 41, kind: "final", body: "the three texts stand, and the plan reads under them", actor: "worker-a", at: 1_790_000_900 };
 
 function item(id: number, over: Partial<TodoItem>): TodoItem {
-  return {
+  return withPlace({
     id, title: `item-title-${id}`,
     instruction: id === LEGACY ? LEGACY_INSTRUCTION : "",
     goal: id === LEGACY ? null : GOAL,
@@ -72,7 +73,7 @@ function item(id: number, over: Partial<TodoItem>): TodoItem {
     stopped: null, holding: null, waiting: null, deployWaits: false, closing: null, deployHeld: false, holdPending: false,
     orderActive: false, seconds: null, spans: [], createdAt: 1_790_000_000, doneAt: null,
     ...over
-  };
+  });
 }
 
 function step(id: string, state: WorkTask["state"], examined: boolean, repository: string | null, title: string): WorkTask {

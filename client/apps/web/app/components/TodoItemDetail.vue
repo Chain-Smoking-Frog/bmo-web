@@ -708,7 +708,7 @@
               </p>
 
               <div v-else-if="!openedItem.done" class="flex flex-col gap-2 rounded-lg border border-default p-3">
-                <template v-if="setAside(openedItem) || todoState(openedItem) === 'pending'">
+                <template v-if="setAside(openedItem) || openedItem.place.state === 'awaiting-approval'">
                   <GrowingTextarea
                     v-if="!setAside(openedItem)"
                     v-model="note"
@@ -827,7 +827,7 @@
                     :aria-label="$t('todo.label.field_note')"
                   />
 
-                  <p v-if="todoState(openedItem) === 'running'" class="text-sm text-warning">
+                  <p v-if="jobGoingOn(openedItem.place.state)" class="text-sm text-warning">
                     {{ $t("todo.status.next_run_applies") }}
                   </p>
 
@@ -1007,9 +1007,11 @@ import {
   canTop,
   heldLine,
   noticesOffLine,
+  jobGoingOn,
   jobRecordLine,
   mergedLine,
   orderText,
+  placeWordOf,
   requesterLine,
   setAside,
   stateColour,
@@ -1017,7 +1019,6 @@ import {
   stateIconClass,
   stateLabel,
   stopDetail,
-  todoState,
   unfinishedLabel,
   waitingMoment
 } from "~/domain/todos";
@@ -1158,7 +1159,7 @@ const openedStop = computed(() => (openedItem.value === null ? null : stopDetail
 // off its `waiting-for` label, each in the console's own words, beside the note whoever set it waiting left. The
 // items those parts name are read with the item, so a line can give a number its title and where that item stands.
 const openedWait = computed(() => {
-  const words = openedItem.value === null ? null : waitingWords(t, openedItem.value.place?.wait, openedItem.value.waitingOn ?? [], waitingMoment);
+  const words = openedItem.value === null ? null : waitingWords(t, openedItem.value.place.wait, openedItem.value.waitingOn ?? [], waitingMoment, (state) => placeWordOf(t, state));
 
   // An agency older than the list, with no reason left beside it, has said nothing the console can put on a line.
   return words === null || (words.lines.length === 0 && words.note === null) ? null : words;

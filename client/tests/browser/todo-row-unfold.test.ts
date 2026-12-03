@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, Page } from "playwright-core";
 import type { ItemTestbedTurn, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -23,7 +24,7 @@ const NOW = Math.floor(Date.now() / 1000);
 const COMMAND = "cargo test --workspace --all-targets";
 
 function item(): TodoItem {
-  return {
+  return withPlace({
     id: ITEM,
     title: "unfold-fixture",
     instruction: "unfold-fixture-brief",
@@ -75,7 +76,7 @@ function item(): TodoItem {
     spans: [],
     createdAt: NOW - 30,
     doneAt: null
-  };
+  });
 }
 
 // One frame of the row while its line comes or goes: how tall the row stands, and how tall and how opaque its line

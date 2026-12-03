@@ -1581,7 +1581,6 @@ todo:
     wait_none: 没有写明条件
     wait_no_part: "无法从{said}读出条件"
     wait_ref_state: "#{id} {title}（{state}）"
-    wait_ref_title: "#{id} {title}"
     wait_ref_gone: "#{id} 已不存在"
     wait_ref_unread: "#{id} 未能读取"
     wait_form_end: 结束
@@ -1728,17 +1727,15 @@ todo:
     state_awaiting_deploy: 等待部署
     state_checking_live: 部署确认中
     state_closing: 合并中
-    state_deploy: 等待部署
     state_deploying: 部署中
     state_done: 完成
     state_dropped: 已丢弃
     state_held: 暂缓
     state_merged: 已合并
     state_pending: 待审批
+    state_progress: "{state} · {progress}"
     state_reporting: 结果汇报中
     state_reviewing: 审查中
-    state_running: 进行中
-    state_running_progress: "进行中 · {progress}"
     state_starting: 正在启动
     state_stopping: 停止中
     state_stopped: 已停止

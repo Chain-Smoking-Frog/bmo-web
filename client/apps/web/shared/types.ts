@@ -975,9 +975,9 @@ export interface TodoItem {
   // Where the item stands on its whole road, as the agency answers it (its `docs/api.md`, 「item states」): the one
   // reading every screen's word for an item is made from this, and nothing of it is worked out here again. Every row
   // the console's server reads carries one, the agency's `unread` where it answered nothing, and the list is drawn
-  // all the same. A row written down by hand rather than read carries none until it is read again, which is the same
-  // having read nothing.
-  place?: ItemPlace;
+  // all the same. Every word, colour and mark the panel wears for a row, and every chip that holds it, is read off
+  // this code alone.
+  place: ItemPlace;
   // The items this item's wait names, read as far as the reading that made this row reached them: their titles and
   // where they stand, so a screen says what the item waits for rather than only that it waits. A row carries none
   // where its wait names no item, where it was written down by hand rather than read, or where the read of them

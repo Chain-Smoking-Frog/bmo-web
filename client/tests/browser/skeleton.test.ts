@@ -6,6 +6,7 @@ import { touchReady } from './touch';
 
 import type { TodoBoard, TodoItem } from '../../apps/web/shared/types';
 import KO from "../fixtures/browser/skeleton.test.ko.json";
+import { withPlace } from "../support/item-place";
 
 // It drives the console given in BMO_SKELETON_TEST_URL, the one tests/support/browser-console.ts stands up:
 // the development server on a scratch database, with stand-ins for the units it reads and this file's fixture
@@ -25,7 +26,7 @@ const empty: TodoBoard = {
   paused: false, deployHold: null
 };
 
-const item = (id: number, title: string): TodoItem => ({ goal: null, background: null, conversation: [],
+const item = (id: number, title: string): TodoItem => withPlace({ goal: null, background: null, conversation: [],
   id, title, rejections: 0, instruction: 'fixture instruction', requester: 'fixture', requesterId: null, chatId: null,
   approved: true, awaitingApproval: false, recommended: false, done: false, running: false, priority: 1, position: 0, status: '', model: null, agent: null, ranOn: null,
   worker: null, attempts: 0, progress: null, stopped: null, holding: null, waiting: null, deployWaits: false, closing: null, deployHeld: false,

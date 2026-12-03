@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { holdsFocus, standsOnTop } from "./top-layer";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { AgentLogLine, AgentLogPage, LiveRun, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -61,7 +62,7 @@ const LINE: AgentLogLine = {
 const LOG: AgentLogPage = { lines: [LINE], hasMore: false };
 
 function item(over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id: ITEM,
     title: "item-title",
     instruction: "item-instruction",
@@ -111,7 +112,7 @@ function item(over: Partial<TodoItem> = {}): TodoItem {
     createdAt: NOW - 120,
     doneAt: null,
     ...over
-  };
+  });
 }
 
 let browser: Browser | null = null;

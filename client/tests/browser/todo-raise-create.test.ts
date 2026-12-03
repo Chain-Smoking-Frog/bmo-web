@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { StandingNote, TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/types";
@@ -37,7 +38,7 @@ const STANDING: StandingNote[] = [
 ];
 
 function item(id: number, unfinished: string | null): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-title-${id}`,
     instruction: "item-instruction",
@@ -88,7 +89,7 @@ function item(id: number, unfinished: string | null): TodoItem {
     spans: [],
     createdAt: NOW - 120,
     doneAt: NOW - 60
-  };
+  });
 }
 
 let browser: Browser | null = null;

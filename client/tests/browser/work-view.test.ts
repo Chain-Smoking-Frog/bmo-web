@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Route } from "playwright-core";
 import type { AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, LiveRun, StatusView, TodoBoard, TodoItem, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
@@ -74,14 +75,14 @@ const ORDER: WorkOrderView = {
 };
 
 function item(): TodoItem {
-  return { goal: null, background: null, conversation: [], dropReason: null,
+  return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: CHAT, chatId: CHAT, approved: true, awaitingApproval: false, recommended: false, done: false,
     running: true, liveState: "running", worker: null, priority: 1, position: 0, status: "running", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null,
     rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,
     deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: true, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null
-  };
+  });
 }
 
 // An answer of the chat agent whose round ran two turns of its session, a call in each, one of them reading the brain,

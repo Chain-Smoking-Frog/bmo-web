@@ -7457,7 +7457,9 @@ Four bounds keep it from growing forever.
       the queue moves.
     - **A kind or a state the console has no word for** — a review entry's kind or check, a report's kind, the row's
       report mark, a task's or an order's state, a job's state — stands under the name the service answered with, and
-      the dialog opens and stays open all the same.
+      the dialog opens and stays open all the same. Where the value is an item's place the rule turns over: an unknown
+      place wears the word for having read nothing, in every language, because a row's place is read as one word among
+      many and another service's code has no place there.
     - **요청 원문** is the row's first tab and the view every item opens on, wherever the reader came from:
       what this item is, in the request's own words. An item says three things of itself and each
       stands in a cell of its own, in this order and nowhere out of it (bmo-job's `docs/api.md`, 「Its three
@@ -7724,11 +7726,14 @@ Four bounds keep it from growing forever.
     item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
     title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's
     judgement as is and not guessing separately (bmo-job's `docs/work-orders.md`, 「A stopped work order's turn」). Which of 대기 and
-    진행 중 is answered by the job — an item with an unfinished job line that waits for nothing is 진행 중, and the state
-    letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the 대기 tab's badge
-    the rest of the queue. The number a person sees is the item number alone, so no job number
-    stands anywhere. **A running line says which step of the work order is under way, by its name** — 진행 중 · 조사,
-    진행 중 · 구현 1/4 (bmo-job's `docs/work-orders.md`, 「What a step is called」). Only a build step is counted, among the build
+    진행 중 is answered by the place the agency gave the row, not by a reading of the job: every place whose job has not
+    ended (its work, the examination of its report, its close, its work read off the running system, its report going
+    out, its way into a hold) stands under 진행 중, and every place that waits stands under 대기, whatever word its row
+    wears. The letters on the item and its lease are not asked. The 진행 중 tab's badge counts the same lines, and the
+    대기 tab's badge the rest of the queue. The number a person sees is the item number alone, so no job number
+    stands anywhere. **A line whose job works a plan says which step of it is under way, by the step's name**, beside
+    whatever word its place wears: 진행 중 · 조사, 배포 확인 중 · 검증 1/4 (bmo-job's `docs/work-orders.md`, 「What a step is
+    called」). A report standing under examination and a close taking its commit in stand no step beside their word. Only a build step is counted, among the build
     steps alone: the to-dos synthesis set each run in turn, so which of them is under way is how far the work has come.
     The numerator is the step running now, and a skipped step counts as a passed place. A design step — 계획, 조사, 검토,
     설계 종합 — and 최종 검증 stand as their names alone: a stage's place among the stages says how the plan was cut, not how
@@ -7757,7 +7762,10 @@ Four bounds keep it from growing forever.
     repository the change spans, each with the commit it stands on, standing in the order the change goes live. The
     answer names the repository whose deployment the row waits for, that entry's commit, and every commit of the
     change not live yet. The panel works no item's place out again of its labels, its job's state or its plan, so the
-    list, the item's page and the job's page cannot say different things about one item. Where the answer reaches no
+    list, the item's page and the job's page cannot say different things about one item. The word the row wears, the
+    colour it wears it in, the mark beside it, whether that mark turns, and the tab that holds the row are all read off
+    that one code by the console's one table of places: a wait is told apart from the work it stands outside by its mark
+    and not by colour alone, and each of the eighteen places has a word of its own in every language of the pack. Where the answer reaches no
     agency, or the agency answers no row, the item is answered `unread` and the list is drawn all the same. One reading
     of the board asks it for the rows it is about to draw alone: the work that has not ended, which the queue, the
     holds, the merges and what waits on the owner are made of, and the finished rows its page holds after its sort, its
@@ -7915,10 +7923,14 @@ Four bounds keep it from growing forever.
   as a drawer steps aside for the popover. The popover's 해제 button asks first in a dialog what letting it go does — the deployment deploys nothing and the commits
   stay waiting, since restarting now could break the jobs running across the restart — and then goes to bmo-job. The hold
   is read from bmo-job's holds with the board.
-- **A line reads first by its tag colour.** Completion wears the finished colour, told at a glance from states beside it. 대기
-  and 보류 are a neutral saying nothing, 진행 중 and 결과 보고 중 are the console's primary, and only 결재 대기 is a warning
-  colour — the only line asking the owner something. And **a completed line reads at the same brightness as others** — a record of
-  what was done, not to be dimmed.
+- **A line reads first by its tag colour.** Completion wears the finished colour, told at a glance from states beside it.
+  대기, 보류, 병합됨, 버림 and the row the console could not read at all stand neutral, having nothing to say. 진행 중, 시작 중,
+  병합 중, 결과 보고 중 and 배포 확인 중 are the console's primary, the job's own work going on; 배포 대기 and 검토 중 are its info,
+  work already past the queue's hands; 배포 중 is its secondary, a deployment carrying the commit. The warning colour asks
+  somebody something: 결재 대기 waits on the owner, 중지됨 waits on a work order that stopped, a line winding down into a hold
+  waits on its run ending, and the two waits before a turn goes out (에이전트 대기, 모델 대기) wait on a seat or an engine the
+  queue cannot settle. Each of them wears a mark of its own beside the colour. And **a completed line reads at the same
+  brightness as others**, a record of what was done, not to be dimmed.
 - **The state tabs and the filter narrow the groups together.** The tabs under the search pick a state — 전체, 대기,
   진행 중, 결재 대기, 보류, 병합됨, 버림, 완료. Beside them a filter button opens a popover at every width, the panel being a
   narrow column wherever it stands, and it sets conditions on the table's own columns:

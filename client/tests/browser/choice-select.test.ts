@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -28,7 +29,7 @@ const WIDTHS = [
   { width: 360, height: 780, phone: true }
 ];
 
-const ITEM: TodoItem = { goal: null, background: null, conversation: [], dropReason: null,
+const ITEM: TodoItem = withPlace({ goal: null, background: null, conversation: [], dropReason: null,
   id: 1, title: "item-1", instruction: "item-1", requester: "Owner", requesterId: 42, chatId: 42,
   approved: true, awaitingApproval: false, recommended: false, done: false, running: false, worker: "bmo-a",
   priority: 1, position: 0, status: "waiting", model: null, role: null, agent: null, jobAgent: null, ranOn: null, note: null,
@@ -37,7 +38,7 @@ const ITEM: TodoItem = { goal: null, background: null, conversation: [], dropRea
   mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null, deployWaits: false,
   closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [],
   createdAt: NOW - 120, doneAt: null
-};
+});
 
 let browser: Browser | null = null;
 let cookie = "";

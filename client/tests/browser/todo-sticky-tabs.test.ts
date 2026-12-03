@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -22,14 +23,14 @@ const LAST_LINE = "Line 80 of the brief.";
 const BRIEF = ["Lay the sheet out as one scroll.", "", ...Array.from({ length: 80 }, (_, index) => `- Line ${index + 1} of the brief.`)].join("\n");
 
 function item(): TodoItem {
-  return { goal: null, background: null, conversation: [],
+  return withPlace({ goal: null, background: null, conversation: [],
     id: ITEM, title: "sticky-tabs item", instruction: BRIEF, requester: "requester-a", requesterId: null, chatId: null, approved: true,
     awaitingApproval: false, recommended: false, done: false, running: false, liveState: null, worker: "worker-a", priority: 1, position: 0, status: "open",
     model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0, dropReason: null, unfinishedResolvedAt: null,
     unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null, mergedInto: null, mergedAt: null,
     mergedIntoTitle: null, mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null, deployWaits: false,
     closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 600, doneAt: null
-  };
+  });
 }
 
 let browser: Browser | null = null;

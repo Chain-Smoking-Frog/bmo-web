@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { TodoBoard, TodoItem, TodoModelPlan } from "../../apps/web/shared/types";
@@ -26,7 +27,7 @@ const WIDTHS = [
 
 // One row as the panel draws it.
 function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-${id}`,
     instruction: `item-${id}`,
@@ -76,10 +77,10 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     createdAt: NOW - 120,
     doneAt: null,
     ...over
-  };
+  });
 }
 
-// The four rows: one whose job runs its close, which keeps its running word, one whose commit waits to go live, one
+// The four rows: one whose job runs its close, which says the close is merging, one whose commit waits to go live, one
 // whose work waits on a commit in each of two repositories, and one that says neither.
 const TESTING = item(1, { running: true, status: "running", liveState: "running", closing: { phase: "closing", waiting: [] } });
 const WAITING = item(2, { running: true, status: "leased", closing: { phase: "waiting-batch", waiting: [{ repository: null, commit: "0123abcd0123" }] } });
@@ -156,7 +157,7 @@ describe.skipIf(!origin || !touchReady())("what a TODO row says of its item's wa
         await panel(page, phone);
 
         expect(await wayLiveOf(page, TESTING.id)).toEqual([]);
-        expect(await page.locator(`[data-todo-id="${TESTING.id}"]:visible`).first().innerText()).toContain(wording("todo.label.state_running"));
+        expect(await page.locator(`[data-todo-id="${TESTING.id}"]:visible`).first().innerText()).toContain(wording("todo.label.state_closing"));
         expect(await wayLiveOf(page, WAITING.id)).toEqual([`${wording("todo.label.deploy_waiting_live")} · 0123abcd0123`]);
         expect(await wayLiveOf(page, PLAIN.id)).toEqual([]);
         expect(await wayLiveOf(page, SPANNING.id)).toEqual([

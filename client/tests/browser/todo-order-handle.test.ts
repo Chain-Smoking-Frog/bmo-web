@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -23,7 +24,7 @@ const RUNNING = 3963;
 const NOW = Math.floor(Date.now() / 1000);
 
 function line(id: number, over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-${id}`,
     instruction: "Do the thing.",
@@ -75,7 +76,7 @@ function line(id: number, over: Partial<TodoItem> = {}): TodoItem {
     createdAt: NOW - 4_000,
     doneAt: null,
     ...over
-  };
+  });
 }
 
 const LINES = [line(FIRST), line(SECOND), line(RUNNING, { liveState: "running", running: true, worker: "worker-a" })];

@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import { contrast } from "./contrast";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { JobQuestion, TodoBoard, TodoBoardRow, TodoItem, TodoModelPlan } from "../../apps/web/shared/types";
@@ -38,7 +39,7 @@ const STEP_MS = 30_000;
 
 // One row as the panel draws it.
 function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-${id}`,
     instruction: `item-${id}`,
@@ -90,7 +91,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     createdAt: NOW - 120,
     doneAt: null,
     ...over
-  };
+  });
 }
 
 // The items whose jobs ask, the first of which runs and left a note undone so it would open on its result tab, and

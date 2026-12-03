@@ -1581,7 +1581,6 @@ todo:
     wait_none: No condition was named
     wait_no_part: "No condition read from {said}"
     wait_ref_state: "#{id} {title} ({state})"
-    wait_ref_title: "#{id} {title}"
     wait_ref_gone: "#{id} is gone"
     wait_ref_unread: "#{id} was not read"
     wait_form_end: to end
@@ -1728,17 +1727,15 @@ todo:
     state_awaiting_deploy: Awaiting deploy
     state_checking_live: Checking live
     state_closing: Merging
-    state_deploy: To deploy
     state_deploying: Deploying
     state_done: Done
     state_dropped: Discarded
     state_held: On hold
     state_merged: Merged
     state_pending: Awaiting approval
+    state_progress: "{state} · {progress}"
     state_reporting: Reporting result
     state_reviewing: Under review
-    state_running: In progress
-    state_running_progress: "In progress · {progress}"
     state_starting: Starting
     state_stopping: Stopping
     state_stopped: Stopped

@@ -8,6 +8,7 @@ import { BROWSER_HOOK_MS, centreOf, fingerOn, touchReady } from "./touch";
 import { shot } from "./shot";
 import { wording } from "../../apps/web/shared/wording";
 import { waitingMoment } from "../../apps/web/app/domain/todos";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { ItemPlace, ItemWait, TodoBoard, TodoItem, WaitedItem } from "../../apps/web/shared/types";
@@ -85,7 +86,7 @@ const CONDITION: ItemWait = {
 const READ: WaitedItem[] = [{ item: NAMED, title: NAMED_TITLE, state: "working" }];
 
 function row(id: number, over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-title-${id}`,
     instruction: "Do the thing.",
@@ -138,7 +139,7 @@ function row(id: number, over: Partial<TodoItem> = {}): TodoItem {
     createdAt: NOW - 4_000,
     doneAt: null,
     ...over
-  };
+  });
 }
 
 // Why each row does not start, as the agency's queue standing kept it.
@@ -155,7 +156,7 @@ const STANDING = {
 // The words of the condition, as the console puts them: the item the wait names with its title and the state its own
 // row wears, the seat, the moment in the reader's own form, and since when the reason has held.
 const parts = {
-  item: `${wording("todo.label.wait_ref_state", { id: NAMED, title: NAMED_TITLE, state: wording("todo.label.state_running") })} ${wording("todo.label.wait_form_end")}`,
+  item: `${wording("todo.label.wait_ref_state", { id: NAMED, title: NAMED_TITLE, state: wording("todo.label.state_working") })} ${wording("todo.label.wait_form_end")}`,
   seat: wording("todo.label.wait_form_seat", { seat: "coder-02" }),
   moment: wording("todo.label.wait_form_moment", { at: waitingMoment(MOMENT) }),
   note: wording("todo.label.wait_note"),

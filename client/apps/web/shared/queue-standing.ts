@@ -48,39 +48,9 @@ export function standingBlocks(reason: QueueReason | null | undefined): boolean 
   return reason === null || reason === undefined ? false : (CODED[reason.code]?.blocks ?? false);
 }
 
-// Where an item stands, in the console's one state word, from the code the agency answers its place by (its
-// `docs/api.md`, 「item states」). The codes that say a job of the item is doing its work, at its close or on the
-// live system, all wear the word the console wears for a running row, and the two a seat or a road holds back wear
-// the word it wears for a waiting one: an item another item's wait names is said in the same words as the row of it
-// beside this one, never in a second vocabulary. `unread` is having read nothing, which is said by the reference
-// that carries it, not by a state.
-const PLACE_STATE: Readonly<Partial<Record<ItemPlaceState, string>>> = {
-  dropped: "todo.label.state_dropped",
-  merged: "todo.label.state_merged",
-  reporting: "todo.label.state_reporting",
-  done: "todo.label.state_done",
-  stopping: "todo.label.state_held",
-  held: "todo.label.state_held",
-  "awaiting-approval": "todo.label.state_pending",
-  closing: "todo.label.state_running",
-  "awaiting-deploy": "todo.label.state_deploy",
-  deploying: "todo.label.state_deploying",
-  "waiting-seat": "todo.label.state_waiting",
-  "waiting-model": "todo.label.state_waiting",
-  starting: "todo.label.state_starting",
-  reviewing: "todo.label.state_running",
-  "checking-live": "todo.label.state_running",
-  working: "todo.label.state_running",
-  waiting: "todo.label.state_waiting"
-};
-
-/** Where an item stands, in the console's state word; nothing where the code is one this console has no word for
- * yet, or the agency read nothing that decides a place. */
-export function placeStateWord(t: Translate, state: ItemPlaceState): string | null {
-  const key = PLACE_STATE[state];
-
-  return key === undefined ? null : t(key);
-}
+// What a place is called is asked of the caller (`placeWord`): the console wears one word for each place the agency
+// answers, from its one table (docs/web.md, the TODO panel's section), and the item another item's wait names is
+// said in that same word as its own row beside it, never in a second vocabulary.
 
 /** The items a wait's parts name, in the order they are written: what the console reads its named items against, so
  * the label's own words are split by the agency and nowhere else (its `docs/api.md`, 「item states」). */
@@ -111,7 +81,8 @@ export function waitingWords(
   t: Translate,
   wait: ItemWait | null | undefined,
   named: readonly WaitedItem[],
-  moment: (at: number) => string
+  moment: (at: number) => string,
+  placeWord: (state: ItemPlaceState) => string
 ): { lines: WaitingLine[]; note: string | null } | null {
   if (wait === null || wait === undefined) return null;
 
@@ -132,7 +103,7 @@ export function waitingWords(
   // Every part come and the item still standing waiting: the wait is met and the queue has yet to take it up, which
   // the whole of it says once, so no part of a met wait says it again on its own line.
   const met = parts.every((part) => part.come === true);
-  const lines = parts.map((part) => partLine(t, part, known, moment, met));
+  const lines = parts.map((part) => partLine(t, part, known, moment, met, placeWord));
 
   if (met) lines.push(line("", t("todo.label.wait_all_come"), null, null));
 
@@ -148,9 +119,10 @@ export function standingTip(
   reason: QueueReason,
   wait: ItemWait | null | undefined,
   named: readonly WaitedItem[],
-  moment: (at: number) => string
+  moment: (at: number) => string,
+  placeWord: (state: ItemPlaceState) => string
 ): string[] {
-  const words = waitingWords(t, wait, named, moment);
+  const words = waitingWords(t, wait, named, moment, placeWord);
   const lines = (words?.lines ?? []).map((one) => one.text);
 
   if (words !== null && words !== undefined && words.note !== null) lines.push(`${t("todo.label.wait_note")}: ${words.note}`);
@@ -159,7 +131,7 @@ export function standingTip(
   return lines;
 }
 
-function partLine(t: Translate, part: WaitPart, known: Map<number, WaitedItem>, moment: (at: number) => string, met: boolean): WaitingLine {
+function partLine(t: Translate, part: WaitPart, known: Map<number, WaitedItem>, moment: (at: number) => string, met: boolean, placeWord: (state: ItemPlaceState) => string): WaitingLine {
   // A part of a met wait is said by the line under them all; a part the grammar does not know names no thing that
   // could have come, so its having come is never asked of it; and a part whose reading failed is said as that.
   const come = met || part.kind === "unknown" ? null : part.come === true ? t("todo.label.wait_come") : part.come === null ? t("todo.label.wait_come_unknown") : null;
@@ -167,7 +139,7 @@ function partLine(t: Translate, part: WaitPart, known: Map<number, WaitedItem>, 
   if (part.item !== null) {
     const form = t(part.kind === "item-deploy" ? "todo.label.wait_form_deploy" : "todo.label.wait_form_end");
 
-    return line(reference(t, part.item, known.get(part.item)), form, come, part.item);
+    return line(reference(t, part.item, known.get(part.item), placeWord), form, come, part.item);
   }
 
   if (part.kind === "seat") return line("", t("todo.label.wait_form_seat", { seat: part.seat ?? part.raw }), come, null);
@@ -178,13 +150,11 @@ function partLine(t: Translate, part: WaitPart, known: Map<number, WaitedItem>, 
 
 // The item a part names, with the title the job service answers for it and where it stands: none where the service
 // holds no such item, and none read where this read could not reach it, which are two different sayings.
-function reference(t: Translate, item: number, read: WaitedItem | undefined): string {
+function reference(t: Translate, item: number, read: WaitedItem | undefined, placeWord: (state: ItemPlaceState) => string): string {
   if (read === undefined) return t("todo.label.wait_ref_unread", { id: item });
   if (read.title === null) return t("todo.label.wait_ref_gone", { id: item });
 
-  const state = placeStateWord(t, read.state);
-
-  return state === null ? t("todo.label.wait_ref_title", { id: item, title: read.title }) : t("todo.label.wait_ref_state", { id: item, title: read.title, state });
+  return t("todo.label.wait_ref_state", { id: item, title: read.title, state: placeWord(read.state) });
 }
 
 function line(said: string, form: string, come: string | null, item: number | null): WaitingLine {

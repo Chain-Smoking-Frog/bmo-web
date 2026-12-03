@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { ItemJob, ItemRuns, TodoBoard, TodoItem, TodoReport, TodoReview, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
@@ -60,7 +61,7 @@ const ORDER: WorkOrderView = {
 };
 
 function item(): TodoItem {
-  return { goal: null, background: null, conversation: [],
+  return withPlace({ goal: null, background: null, conversation: [],
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 42, chatId: 42, approved: true, dropReason: null,
     awaitingApproval: false, recommended: false, done: true, running: false, liveState: null, worker: "repo-a", priority: 1, position: 0,
     status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null, rejections: 0,
@@ -68,7 +69,7 @@ function item(): TodoItem {
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null,
     stopped: null, holding: null, waiting: null, deployWaits: false, closing: null, deployHeld: false, holdPending: false,
     orderActive: false, seconds: null, spans: [], createdAt: NOW - 7_200, doneAt: NOW - 600
-  };
+  });
 }
 
 let browser: Browser | null = null;

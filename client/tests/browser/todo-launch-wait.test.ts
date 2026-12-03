@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -26,7 +27,7 @@ const NOW = Math.floor(Date.now() / 1000);
 const PHASES: Partial<TodoItem>[] = [{ liveState: null }, { liveState: "waiting" }, { liveState: "running" }];
 
 function item(over: Partial<TodoItem>): TodoItem {
-  return {
+  return withPlace({
     id: ITEM,
     title: "launch-fixture",
     instruction: "launch-fixture-brief",
@@ -78,7 +79,7 @@ function item(over: Partial<TodoItem>): TodoItem {
     createdAt: NOW - 30,
     doneAt: null,
     ...over
-  };
+  });
 }
 
 let browser: Browser | null = null;
@@ -159,7 +160,7 @@ describe.skipIf(!origin || !touchReady())("a launch whose agent is busy, on the 
           await row.waitFor({ timeout: 10_000 });
         }
 
-        const running = wording("todo.label.state_running");
+        const running = wording("todo.label.state_working");
         const waiting = wording("todo.label.state_waiting");
 
         await row.getByText(waiting, { exact: true }).waitFor({ timeout: 5_000 });

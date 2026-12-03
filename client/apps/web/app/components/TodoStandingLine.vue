@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { waitingMoment } from "~/domain/todos";
+import { placeWordOf, waitingMoment } from "~/domain/todos";
 import { standingBlocks, standingLine, standingTip } from "#shared/queue-standing";
 
 import type { QueueReason, TodoItem } from "#shared/types";
@@ -43,6 +43,6 @@ const { t } = useI18n();
 const line = computed(() => standingLine(t, props.reason) ?? "");
 const blocking = computed(() => standingBlocks(props.reason));
 // Every moment a line of the tooltip names is read the one way the window reads it, to the minute.
-const tip = computed(() => standingTip(t, props.reason, props.item.place?.wait ?? null, props.item.waitingOn ?? [], waitingMoment));
+const tip = computed(() => standingTip(t, props.reason, props.item.place.wait, props.item.waitingOn ?? [], waitingMoment, (state) => placeWordOf(t, state)));
 const speech = computed(() => tip.value.join(", "));
 </script>

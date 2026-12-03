@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/types";
@@ -28,7 +29,7 @@ const PLAIN = 3;
 const REPORT: TodoReport = { id: 1, kind: "final", body: "report-body", actor: "agent-a", at: NOW - 60 };
 
 function item(id: number, unfinished: string | null, resolution: string | null): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-title-${id}`,
     instruction: "item-instruction",
@@ -80,7 +81,7 @@ function item(id: number, unfinished: string | null, resolution: string | null):
     spans: [],
     createdAt: NOW - 120,
     doneAt: NOW - 60
-  };
+  });
 }
 
 // What the routes stand for the board: the resolution each item carries, the conditions the board was asked with and

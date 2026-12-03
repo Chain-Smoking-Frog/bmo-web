@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -48,7 +49,7 @@ const STANDING = {
 };
 
 function row(id: number, over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-title-${id}`,
     instruction: "Do the thing.",
@@ -101,7 +102,7 @@ function row(id: number, over: Partial<TodoItem> = {}): TodoItem {
     createdAt: NOW - 4_000,
     doneAt: null,
     ...over
-  };
+  });
 }
 
 let browser: Browser | null = null;

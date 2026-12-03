@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { TodoBoard, TodoItem, TodoModelPlan } from "../../apps/web/shared/types";
@@ -25,7 +26,7 @@ const WIDTHS = [
 
 // One row as the panel draws it.
 function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
-  return {
+  return withPlace({
     id,
     title: `item-${id}`,
     instruction: `item-${id}`,
@@ -75,7 +76,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     createdAt: NOW - 120,
     doneAt: null,
     ...over
-  };
+  });
 }
 
 // The three rows: one naming its agent, one naming none yet, and one a job is running.

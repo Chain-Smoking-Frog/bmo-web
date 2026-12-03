@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 
 import type { Browser } from "playwright-core";
 import type { ProviderView } from "../../apps/web/shared/axes";
@@ -27,14 +28,14 @@ const provider = (name: string, label: string, lines: string[], enabled = true):
 const PROVIDERS = [provider("provider-a", "Provider A", ["chat", "worker"]), provider("provider-b", "Provider B", ["worker"], false), provider("provider-c", "Provider C", ["search"])];
 
 function item(): TodoItem {
-  return { goal: null, background: null, conversation: [], dropReason: null,
+  return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: null, chatId: null, approved: false, awaitingApproval: true, recommended: false, done: false,
     running: false, worker: null, priority: 1, position: 0, status: "waiting", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null,
     rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null,
     deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null
-  };
+  });
 }
 
 let browser: Browser | null = null;

@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, Page } from "playwright-core";
 import type { ItemTestbedTurn, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -22,7 +23,7 @@ const NOW = Math.floor(Date.now() / 1000);
 const COMMAND = "cargo test --workspace --all-targets";
 
 function item(): TodoItem {
-  return {
+  return withPlace({
     id: ITEM,
     title: "testbed-fixture",
     instruction: "testbed-fixture-brief",
@@ -73,7 +74,7 @@ function item(): TodoItem {
     spans: [],
     createdAt: NOW - 30,
     doneAt: null
-  };
+  });
 }
 
 let browser: Browser | null = null;

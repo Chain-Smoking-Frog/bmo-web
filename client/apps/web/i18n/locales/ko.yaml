@@ -1592,7 +1592,6 @@ todo:
     wait_none: 조건이 적히지 않음
     wait_no_part: "{said}에서 조건을 읽을 수 없음"
     wait_ref_state: "#{id} {title} ({state})"
-    wait_ref_title: "#{id} {title}"
     wait_ref_gone: "#{id} 없음"
     wait_ref_unread: "#{id} 읽지 못함"
     wait_form_end: 끝나기
@@ -1737,17 +1736,15 @@ todo:
     state_awaiting_deploy: 배포 대기
     state_checking_live: 배포 확인 중
     state_closing: 병합 중
-    state_deploy: 배포 대기
     state_deploying: 배포 중
     state_done: 완료
     state_dropped: 버림
     state_held: 보류
     state_merged: 병합됨
     state_pending: 결재 대기
+    state_progress: "{state} · {progress}"
     state_reporting: 결과 보고 중
     state_reviewing: 검토 중
-    state_running: 진행 중
-    state_running_progress: "진행 중 · {progress}"
     state_starting: 시작 중
     state_stopping: 멈추는 중
     state_stopped: 중지됨

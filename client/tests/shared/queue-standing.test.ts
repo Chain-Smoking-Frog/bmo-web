@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { placeStateWord, standingBlocks, standingLine, standingTip, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
+import { standingBlocks, standingLine, standingTip, waitedItems, waitingWords } from "../../apps/web/shared/queue-standing";
 
-import type { ItemWait, QueueReason, WaitedItem, WaitPart } from "../../apps/web/shared/types";
+import type { ItemPlaceState, ItemWait, QueueReason, WaitedItem, WaitPart } from "../../apps/web/shared/types";
 import type { Translate } from "../../apps/web/shared/wording";
 
 // The console's own words for why a row is not starting and for what it waits for (docs/web.md, the TODO panel's
@@ -11,6 +11,10 @@ import type { Translate } from "../../apps/web/shared/wording";
 // says what every one of the four languages will say; the packs' own shape is the i18n tests' to hold.
 
 // A Translate that answers a key with the key, and its values after it.
+// The console's one table of places is the caller's policy, so this test hands in a reading of its own: a place is
+// named by the word the caller wears for it, which is what the row of that item wears beside it.
+const placeWord = (state: ItemPlaceState) => `place:${state}`;
+
 const said: Translate = (key, params) => (params === undefined ? key : `${key} ${JSON.stringify(params)}`);
 
 // A moment read as the figure it was handed at, so the check sees what the screen's own form would be given.
@@ -47,17 +51,6 @@ describe("the standing line", () => {
   });
 });
 
-describe("where an item stands", () => {
-  test("wears the console's one state word, and nothing where the code says nothing was read", () => {
-    expect(placeStateWord(said, "working")).toBe("todo.label.state_running");
-    expect(placeStateWord(said, "reviewing")).toBe("todo.label.state_running");
-    expect(placeStateWord(said, "awaiting-deploy")).toBe("todo.label.state_deploy");
-    expect(placeStateWord(said, "waiting-seat")).toBe("todo.label.state_waiting");
-    expect(placeStateWord(said, "dropped")).toBe("todo.label.state_dropped");
-    expect(placeStateWord(said, "unread")).toBeNull();
-  });
-});
-
 describe("the items a wait's parts name", () => {
   test("are each read once, in the order the label wrote them, and no seat or moment among them", () => {
     expect(
@@ -79,8 +72,8 @@ describe("what an item waits for", () => {
   ];
 
   test("says nothing at all where the item waits on nothing", () => {
-    expect(waitingWords(said, null, known, moment)).toBeNull();
-    expect(waitingWords(said, undefined, known, moment)).toBeNull();
+    expect(waitingWords(said, null, known, moment, placeWord)).toBeNull();
+    expect(waitingWords(said, undefined, known, moment, placeWord)).toBeNull();
   });
 
   test("gives every part its own line, in the order the label wrote them, each form with its own value", () => {
@@ -98,11 +91,12 @@ describe("what an item waits for", () => {
         "#9,#7:deploy,@coder-02,1700000000000,seven-ish"
       ),
       known,
-      moment
+      moment,
+      placeWord
     )!;
 
     expect(texts(words)).toEqual([
-      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "todo.label.state_running" })} todo.label.wait_form_end`,
+      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "place:working" })} todo.label.wait_form_end`,
       `todo.label.wait_ref_gone ${JSON.stringify({ id: 7 })} todo.label.wait_form_deploy`,
       `todo.label.wait_form_seat ${JSON.stringify({ seat: "coder-02" })}`,
       `todo.label.wait_form_moment ${JSON.stringify({ at: "at:1700000000000" })} todo.label.wait_come`,
@@ -113,20 +107,21 @@ describe("what an item waits for", () => {
   });
 
   test("names an item it could not read as that, and one the service does not hold as gone, apart from each other", () => {
-    const words = waitingWords(said, wait([part({ item: 12, raw: "#12" }), part({ item: 7, raw: "#7" }), part({ item: 11, raw: "#11" })], null, "#12,#7,#11"), known, moment)!;
+    const words = waitingWords(said, wait([part({ item: 12, raw: "#12" }), part({ item: 7, raw: "#7" }), part({ item: 11, raw: "#11" })], null, "#12,#7,#11"), known, moment, placeWord)!;
 
     expect(texts(words)).toEqual([
-      `todo.label.wait_ref_title ${JSON.stringify({ id: 12, title: "open the gate" })} todo.label.wait_form_end`,
+      // An item whose place was read as nothing said is named with the word its own row would wear for that.
+      `todo.label.wait_ref_state ${JSON.stringify({ id: 12, title: "open the gate", state: "place:unread" })} todo.label.wait_form_end`,
       `todo.label.wait_ref_gone ${JSON.stringify({ id: 7 })} todo.label.wait_form_end`,
       `todo.label.wait_ref_unread ${JSON.stringify({ id: 11 })} todo.label.wait_form_end`
     ]);
   });
 
   test("says a wait whose every part has come once, under the parts, and marks no part of it", () => {
-    const words = waitingWords(said, wait([part({ item: 9, raw: "#9", come: true }), part({ kind: "moment", at: 5, raw: "5", come: true })], null, "#9,5"), known, moment)!;
+    const words = waitingWords(said, wait([part({ item: 9, raw: "#9", come: true }), part({ kind: "moment", at: 5, raw: "5", come: true })], null, "#9,5"), known, moment, placeWord)!;
 
     expect(texts(words)).toEqual([
-      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "todo.label.state_running" })} todo.label.wait_form_end`,
+      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "place:working" })} todo.label.wait_form_end`,
       `todo.label.wait_form_moment ${JSON.stringify({ at: "at:5" })}`,
       "todo.label.wait_all_come"
     ]);
@@ -137,37 +132,38 @@ describe("what an item waits for", () => {
       said,
       wait([part({ item: 9, raw: "#9", come: true }), part({ kind: "seat", seat: "coder-02", raw: "@coder-02", come: false }), part({ kind: "moment", at: 5, raw: "5", come: null })], null, "#9,@coder-02,5"),
       known,
-      moment
+      moment,
+      placeWord
     )!;
 
     expect(texts(words)).toEqual([
-      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "todo.label.state_running" })} todo.label.wait_form_end todo.label.wait_come`,
+      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "place:working" })} todo.label.wait_form_end todo.label.wait_come`,
       `todo.label.wait_form_seat ${JSON.stringify({ seat: "coder-02" })}`,
       `todo.label.wait_form_moment ${JSON.stringify({ at: "at:5" })} todo.label.wait_come_unknown`
     ]);
   });
 
   test("never asks whether a form it does not know has come, and keeps the words it was written in", () => {
-    const words = waitingWords(said, wait([part({ kind: "unknown", raw: "its close landed", come: null })], "the reason", "its close landed"), [], moment)!;
+    const words = waitingWords(said, wait([part({ kind: "unknown", raw: "its close landed", come: null })], "the reason", "its close landed"), [], moment, placeWord)!;
 
     expect(texts(words)).toEqual([`todo.label.wait_form_unknown ${JSON.stringify({ said: "its close landed" })}`]);
   });
 
   test("says a wait with nothing named as none named, and words no part could be read from as that", () => {
-    expect(texts(waitingWords(said, wait([], "until the release is cut"), [], moment))).toEqual(["todo.label.wait_none"]);
-    expect(texts(waitingWords(said, wait([], null, " , "), [], moment))).toEqual([`todo.label.wait_no_part ${JSON.stringify({ said: " , " })}`]);
+    expect(texts(waitingWords(said, wait([], "until the release is cut"), [], moment, placeWord))).toEqual(["todo.label.wait_none"]);
+    expect(texts(waitingWords(said, wait([], null, " , "), [], moment, placeWord))).toEqual([`todo.label.wait_no_part ${JSON.stringify({ said: " , " })}`]);
   });
 
   test("leaves the reason standing alone where the agency answers no list at all", () => {
-    const words = waitingWords(said, wait(undefined, "the change before this one goes live", "#4483"), [], moment)!;
+    const words = waitingWords(said, wait(undefined, "the change before this one goes live", "#4483"), [], moment, placeWord)!;
 
     expect(words.lines).toEqual([]);
     expect(words.note).toBe("the change before this one goes live");
   });
 
   test("carries the note beside the parts, and none where the orderer left none", () => {
-    expect(waitingWords(said, wait([part({ kind: "seat", seat: "a", raw: "@a", come: false })], null, "@a"), [], moment)!.note).toBeNull();
-    expect(waitingWords(said, wait([part({ kind: "seat", seat: "a", raw: "@a", come: false })], "until the release is cut", "@a"), [], moment)!.note).toBe("until the release is cut");
+    expect(waitingWords(said, wait([part({ kind: "seat", seat: "a", raw: "@a", come: false })], null, "@a"), [], moment, placeWord)!.note).toBeNull();
+    expect(waitingWords(said, wait([part({ kind: "seat", seat: "a", raw: "@a", come: false })], "until the release is cut", "@a"), [], moment, placeWord)!.note).toBe("until the release is cut");
   });
 });
 
@@ -180,8 +176,8 @@ describe("the tooltip over the standing's short words", () => {
   const held = 1_700_000_000_000;
 
   test("says the parts the short words stand for, the note left beside them and since when the reason holds", () => {
-    expect(standingTip(said, since("seat-wait", held), wait([part({ item: 9, raw: "#9" }), part({ kind: "item-deploy", item: 7, raw: "#7:deploy" })], "until the release is cut", "#9,#7:deploy"), known, moment)).toEqual([
-      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "todo.label.state_running" })} todo.label.wait_form_end`,
+    expect(standingTip(said, since("seat-wait", held), wait([part({ item: 9, raw: "#9" }), part({ kind: "item-deploy", item: 7, raw: "#7:deploy" })], "until the release is cut", "#9,#7:deploy"), known, moment, placeWord)).toEqual([
+      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "place:working" })} todo.label.wait_form_end`,
       `todo.label.wait_ref_gone ${JSON.stringify({ id: 7 })} todo.label.wait_form_deploy`,
       `todo.label.wait_note: until the release is cut`,
       `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
@@ -189,32 +185,32 @@ describe("the tooltip over the standing's short words", () => {
   });
 
   test("adds only since when it has held where the item carries no wait at all", () => {
-    expect(standingTip(said, since("server-concurrency", held), null, [], moment)).toEqual([`todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`]);
+    expect(standingTip(said, since("server-concurrency", held), null, [], moment, placeWord)).toEqual([`todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`]);
   });
 
   test("says nothing where the standing knows neither a condition nor a moment", () => {
-    expect(standingTip(said, since("agents_busy", 0), null, [], moment)).toEqual([]);
+    expect(standingTip(said, since("agents_busy", 0), null, [], moment, placeWord)).toEqual([]);
   });
 
   test("says a wait with no condition named rather than leaving the tooltip blank beside a wait", () => {
-    expect(standingTip(said, since("seat-wait", 0), wait([], null), [], moment)).toEqual(["todo.label.wait_none"]);
+    expect(standingTip(said, since("seat-wait", 0), wait([], null), [], moment, placeWord)).toEqual(["todo.label.wait_none"]);
   });
 
   test("leaves the note to stand alone where the agency answers no list, which is an agency older than the list", () => {
-    expect(standingTip(said, since("seat-wait", held), wait(undefined, "the change before this one goes live", "#4483"), [], moment)).toEqual([
+    expect(standingTip(said, since("seat-wait", held), wait(undefined, "the change before this one goes live", "#4483"), [], moment, placeWord)).toEqual([
       `todo.label.wait_note: the change before this one goes live`,
       `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
     ]);
   });
 
   test("says a met wait once, and keeps the words of a form it does not know and of an item it never reached", () => {
-    expect(standingTip(said, since("seat-wait", held), wait([part({ item: 9, raw: "#9", come: true }), part({ kind: "moment", at: 5, raw: "5", come: true })], null, "#9,5"), known, moment)).toEqual([
-      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "todo.label.state_running" })} todo.label.wait_form_end`,
+    expect(standingTip(said, since("seat-wait", held), wait([part({ item: 9, raw: "#9", come: true }), part({ kind: "moment", at: 5, raw: "5", come: true })], null, "#9,5"), known, moment, placeWord)).toEqual([
+      `todo.label.wait_ref_state ${JSON.stringify({ id: 9, title: "fix the door", state: "place:working" })} todo.label.wait_form_end`,
       `todo.label.wait_form_moment ${JSON.stringify({ at: "at:5" })}`,
       "todo.label.wait_all_come",
       `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
     ]);
-    expect(standingTip(said, since("seat-wait", held), wait([part({ kind: "unknown", raw: "seven-ish" }), part({ item: 11, raw: "#11" })], null, "seven-ish,#11"), known, moment)).toEqual([
+    expect(standingTip(said, since("seat-wait", held), wait([part({ kind: "unknown", raw: "seven-ish" }), part({ item: 11, raw: "#11" })], null, "seven-ish,#11"), known, moment, placeWord)).toEqual([
       `todo.label.wait_form_unknown ${JSON.stringify({ said: "seven-ish" })}`,
       `todo.label.wait_ref_unread ${JSON.stringify({ id: 11 })} todo.label.wait_form_end`,
       `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
@@ -222,7 +218,7 @@ describe("the tooltip over the standing's short words", () => {
   });
 
   test("says the wait's own words where nothing was named, so an empty condition is a truth rather than a blank", () => {
-    expect(standingTip(said, since("seat-wait", held), wait([], "the orderer's own reason"), [], moment)).toEqual([
+    expect(standingTip(said, since("seat-wait", held), wait([], "the orderer's own reason"), [], moment, placeWord)).toEqual([
       "todo.label.wait_none",
       `todo.label.wait_note: the orderer's own reason`,
       `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`

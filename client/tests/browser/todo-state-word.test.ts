@@ -36,7 +36,7 @@ const WIDTHS = [
 const words = {
   waiting: () => wording("todo.label.state_waiting"),
   held: () => wording("todo.label.state_held"),
-  deploy: () => wording("todo.label.state_deploy")
+  deploy: () => wording("todo.label.state_awaiting_deploy")
 };
 
 let browser: Browser | null = null;

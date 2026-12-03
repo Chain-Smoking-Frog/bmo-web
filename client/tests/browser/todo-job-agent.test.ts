@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -24,7 +25,7 @@ const LABEL_AGENT = "coder-b";
 const NOW = Math.floor(Date.now() / 1000);
 
 function item(): TodoItem {
-  return {
+  return withPlace({
     id: ITEM,
     title: "item-title",
     instruction: "item-instruction",
@@ -73,7 +74,7 @@ function item(): TodoItem {
     spans: [],
     createdAt: NOW - 120,
     doneAt: null
-  };
+  });
 }
 
 let browser: Browser | null = null;
