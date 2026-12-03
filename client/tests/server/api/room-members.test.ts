@@ -173,8 +173,8 @@ describe("one account in a room's member list", () => {
 
     const { answer } = await asked(read, { params: { chatId: "-16" } });
 
-    expect(answer.members).toEqual([{ person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: true }]);
-    expect(answer.mayMute).toBe(true);
+    expect(answer?.members).toEqual([{ person: KNOWN, name: "member-a", status: "status-a", account: "7", inConsole: true, muted: true }]);
+    expect(answer?.mayMute).toBe(true);
 
     // The person is asked under each number the row holds: one of them held back is enough to stand muted.
     const reads = receiver.asked.filter((one) => one.path.includes("/mutes")).map((one) => new URL(`http://x${one.path}`).pathname);

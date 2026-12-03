@@ -1495,8 +1495,10 @@ describe("one account's person in the room's line", () => {
     expect(nameColour(senderIdentity(said[0]!))).toBe(nameColour(senderIdentity(said[1]!)));
 
     // With no picture to wear, the letter each row stands as is drawn in that same colour, of either number.
-    expect(String(said[0]!.look.avatar.class)).toBe(String(said[1]!.look.avatar.class));
-    expect(String(said[0]!.look.avatar.class)).toStartWith(FACE_TONES[hueOf(identitySeed(senderIdentity(said[0]!)), "Carol")]!);
+    const letter = (message: (typeof said)[number]) => String(message.look?.avatar?.class ?? "");
+
+    expect(letter(said[0]!)).toBe(letter(said[1]!));
+    expect(letter(said[0]!)).toStartWith(FACE_TONES[hueOf(identitySeed(senderIdentity(said[0]!)), "Carol")]!);
 
     // Two numbers no account holds are still two people: the account's key is what joins them, not the name.
     const apart = rows([bySomeoneElse(3, KO.line_836_3), { ...bySomeoneElse(4, KO.line_836_4), senderId: 4_218_993 }]);
