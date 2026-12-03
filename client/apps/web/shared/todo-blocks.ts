@@ -1,6 +1,7 @@
-// The shape an item's instruction is written in, and the reading of it back (bmo-job's docs/reading.md, 「The
-// blocks of an instruction」). The shape is bmo-job's own, so it is read here as that document states it, under the
-// labels bmo-job writes, which are data the reading matches on rather than words a person reads.
+// The shape an item's brief was written in before the item's own words were three (bmo-job's docs/api.md, 「Its
+// three texts」), and the reading of it back. A row raised after the three carries no brief and none of these
+// labels; a row raised before stands as it was written, so the labels below are data the reading matches on rather
+// than words a person reads, and no writer of a new item is asked to keep them.
 
 // The label a block of something the owner said carries, and the label a block of the chat agent's answer
 // carries. Both are copies of what was said, so a screen reads them together as the conversation rather than as

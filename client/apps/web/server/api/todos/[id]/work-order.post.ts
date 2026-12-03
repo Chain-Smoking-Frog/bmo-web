@@ -40,10 +40,12 @@ export default defineEventHandler(async (event): Promise<WorkOrderView> => {
     const params = { path: { itemId: id } };
 
     if ((await standingOrder(id)) === null) {
-      // An item with no order yet is given one whole, with what was typed as its one step.
+      // An item with no order yet is given one whole, with what was typed as its one step. The plan the console
+      // writes here is the whole of what it writes, so the save says the plan is finished with: steps a
+      // supervisor adds later are written by the plan's own road, which says the mark as it writes them.
       await jobCall(job().PUT("/items/{itemId}/work-order", {
         params,
-        body: { purpose, directive: instruction, steps: [instruction], state: "saved" }
+        body: { purpose, directive: instruction, steps: [instruction], state: "saved", open: false }
       }));
     } else {
       // A standing order is changed by its words alone and no step is sent, so the plan and what each step holds — the

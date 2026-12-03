@@ -16,6 +16,9 @@ interface Item {
   id: number;
   title: string;
   brief: string;
+  goal: string | null;
+  background: string | null;
+  conversation: { messageId: number | null; speakerName: string; at: number; text: string }[];
   queueName: string;
   priority: number;
   state: string;
@@ -39,6 +42,9 @@ function item(id: number, over: Partial<Item> = {}): Item {
     id,
     title: `Item ${id}`,
     brief: `Do item ${id}`,
+    goal: null,
+    background: null,
+    conversation: [],
     queueName: "default",
     priority: id,
     state: "open",
@@ -534,6 +540,39 @@ describe("the items an item's wait names", () => {
 });
 
 describe("what a row carries", () => {
+  // An item says three things of itself and each travels with its row (bmo-job's docs/api.md, 「Its three
+  // texts」). A row raised before the three were fields carries its brief and no goal, which is how a screen
+  // tells the two apart.
+  test("its conversation, its background and its goal, each line of the conversation with who said it when", async () => {
+    stand([
+      item(9, {
+        brief: "",
+        goal: "the dialog opens on what the item says of itself",
+        background: "the console read one text before",
+        conversation: [
+          { messageId: 31, speakerName: "owner", at: 1_790_000_000_000, text: "show the three first" },
+          { messageId: 32, speakerName: "agent-a", at: 1_790_000_020_000, text: "and the plan's bundles below" }
+        ]
+      })
+    ]);
+
+    const row = await readTodoItem(9);
+
+    expect(row).toMatchObject({
+      instruction: "",
+      goal: "the dialog opens on what the item says of itself",
+      background: "the console read one text before",
+      conversation: [
+        { who: "owner", at: 1_790_000_000, text: "show the three first" },
+        { who: "agent-a", at: 1_790_000_020, text: "and the plan's bundles below" }
+      ]
+    });
+
+    stand([item(9)]);
+
+    expect(await readTodoItem(9)).toMatchObject({ instruction: "Do item 9", goal: null, background: null, conversation: [] });
+  });
+
   test("its brief, its worker, the account of its work, its last words and its moments", async () => {
     stand([
       item(9, {

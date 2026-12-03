@@ -245,9 +245,10 @@ How the job screens stand here:
   and its own room by, `/api/rooms` and `/api/owner`, come with the receiver screens too; until then a request is
   named by its requester alone. The deployment's hold opens the title bar's deployment popover, which comes with
   the ops screens.
-- **Every sentence a person reads stands in the pack:** the block heads bmo-job writes an instruction in, the
-  phases a job's time is divided into, the held words and a stopped order's place, what came of telling the
-  queue and why a talk's turn went unanswered. The branch word a co-work span is filed under is bmo-job's own,
+- **Every sentence a person reads stands in the pack:** the names of an item's three texts and of its plan's
+  bundles, the block heads an instruction older than the three was written in, the phases a job's time is divided
+  into, the held words and a stopped order's place, what came of telling the queue and why a talk's turn went
+  unanswered. The branch word a co-work span is filed under is bmo-job's own,
   `branch`, in the data file. The tests stand bmo-job in on a loopback port, and their Korean stands in
   `client/tests/fixtures/` at each test's own path.
 

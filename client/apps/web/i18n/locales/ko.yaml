@@ -1468,7 +1468,8 @@ todo:
     order_save_failed: 순서를 저장하지 못했습니다.
     queue_moved: 그 사이 대기열이 바뀌어 순서를 저장하지 못했습니다. 새로고침한 뒤 옮겨 주세요.
     queue_pause_direction: 자동 진행을 일시정지할지 재개할지 정해 주세요.
-    raise_body_empty: 이 미결로 할 일을 입력해 주세요.
+    raise_goal_empty: 새 항목의 목표를 입력해 주세요.
+    raise_background_too_long: "배경은 {n}자 이내로 입력해 주세요."
     raise_title_empty: 새 항목의 제목을 입력해 주세요.
     resolve_reason_empty: 미결을 해소한 사유를 한 줄로 입력해 주세요.
     stop_reason_needed: 중지 사유를 입력해 주세요.
@@ -1536,7 +1537,8 @@ todo:
     item_worker: 이 항목을 맡을 워커
     item_agent: 이 항목을 맡을 에이전트
     more_sources: 이 항목 외에 함께 출처로 삼을 미결
-    new_body: 새 항목으로 만들 내용
+    new_goal: 새 항목의 목표
+    new_background: 새 항목의 배경
     panel_width: TODO 패널 너비 조절
     resolve_reason: 미결 해소 사유
     strands: 새 항목이 맡을 미결 건
@@ -1655,6 +1657,13 @@ todo:
     merged_open: "{target}에 병합됨 · 그 항목이 완료되면 함께 완료"
     merged_open_since: "{since} {target}에 병합됨 · 그 항목이 완료되면 함께 완료"
     model_round: "{model} · {n}회차"
+    background: 배경
+    bundle: "다발 {n}"
+    bundle_examined: 마지막 단계 검수
+    bundle_repository: "저장소 · {name}"
+    bundle_unexamined: 검수 예정 없음
+    goal: 목표
+    next_examination: 다음 검수 위치
     new_title: 새 항목 제목
     no_room: 방 없음
     notes_count_removed: "{n}건 · 삭제 {removed}건"
@@ -1719,7 +1728,6 @@ todo:
     skipped_count: "건너뜀 {n}"
     sources: 출처
     strands: 미결 건
-    note_original: "#{id}번 미결 원문"
     span_end: "끝 {time}"
     span_start: "시작 {time}"
     span_times: "{n}회"
@@ -1820,7 +1828,8 @@ todo:
   placeholder:
     approval_note: 결재 의견 (선택)
     more_sources: 다른 미결도 출처로
-    new_body: 할 일
+    new_goal: 무엇을 이루려 하는지
+    new_background: 목표로 부족한 사정 (선택)
     note: 지시 사항
     resolve_reason: 해소 사유
     strands: 미결 전체
@@ -1850,10 +1859,10 @@ todo:
     loading: TODO 불러오는 중…
     more_done_loading: 완료 항목 더 불러오는 중…
     next_run_applies: 다음 실행부터 반영
-    no_brief: 아직 정리된 지시 없음 · 처음 실행할 때 채팅 에이전트가 씀
     no_coworkers: 작업 단계 없음
     no_job_yet: 아직 실행된 Job 없음
     no_notes: 추가 지시 없음
+    no_plan: 계획 없음
     no_talk: 대화 없음
     notes_loading: 추가 지시 불러오는 중…
     paused_suffix: 일시정지
@@ -1870,6 +1879,7 @@ todo:
     instruction_as_said: 지시 원문
     job_record: Job 기록
     notes: 추가 지시
+    plan_bundles: 단계 다발
     questions: Job의 질문
     run_log: 실행 기록
     section_done: 완료

@@ -35,7 +35,7 @@ const SPANS: TodoSpan[] = [["wait", 30], ["ready", 60], ["agent run", 600], ["fi
 }));
 
 function item(running: boolean): TodoItem {
-  return {
+  return { goal: null, background: null, conversation: [],
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: null, chatId: null, approved: true,
     awaitingApproval: false, recommended: false, done: !running, running, liveState: running ? "running" : null, worker: "worker-a", priority: 1, position: 0,
     status: running ? "running" : "done", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,

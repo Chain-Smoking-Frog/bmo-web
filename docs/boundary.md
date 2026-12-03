@@ -1127,7 +1127,7 @@ for it, and no file or table of that unit is read meanwhile.
 - **A turn's figures and what a running job has spent.** The roads a turn walked with what each spent are recorded
   by the agency and served by no route, so a turn stands without its figures; and what a running job's models have
   spent so far is the agency's to say while the turn goes and no route of its answers it, so a running job's line
-  names no model until the job has ended (bmo-job's `docs/reading.md`, "A worker's job line").
+  names no model until the job has ended (the agency's `docs/api.md`, 「assignments and jobs」).
 - **What bmo-job's readings of an item do not carry.** An item's line and its opened reading carry no room it came
   from, no brief, no moment it was filed or finished, no progress, stop or held checkout of its work order, no
   wait its job marked, nothing of whether a deployment waits on it or whether its order is under way, and no

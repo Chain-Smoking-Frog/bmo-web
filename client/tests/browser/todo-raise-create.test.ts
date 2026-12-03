@@ -41,6 +41,9 @@ function item(id: number, unfinished: string | null): TodoItem {
     id,
     title: `item-title-${id}`,
     instruction: "item-instruction",
+    goal: null,
+    background: null,
+    conversation: [],
     requester: "Owner",
     requesterId: 42,
     chatId: 42,
@@ -308,7 +311,8 @@ describe.skipIf(!origin || !touchReady())("the raising form's strands and its cl
         await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
         expect(await sources.innerText()).toContain("#5 2. other-second");
 
-        // A strand picked is a change: closing asks, and the question turned down leaves the form as it was.
+        // The form writes the row's goal and, where he says one, its background; a strand picked is a change, so closing
+        // asks, and the question turned down leaves the form as it was.
         await close(NUMBERED);
         await question.waitFor({ state: "visible", timeout: 10_000 });
         await page.keyboard.press("Escape");
@@ -318,14 +322,16 @@ describe.skipIf(!origin || !touchReady())("the raising form's strands and its cl
 
         // Sent, it carries the strand picked.
         await sheet.getByRole("textbox", { name: wording("todo.label.new_title"), exact: true }).fill("the rest");
-        await sheet.getByRole("textbox", { name: wording("todo.aria.new_body"), exact: true }).fill("carry on");
+        await sheet.getByRole("textbox", { name: wording("todo.aria.new_goal"), exact: true }).fill("carry on");
+        await sheet.getByRole("textbox", { name: wording("todo.aria.new_background"), exact: true }).fill("two repositories, one after the other");
         await sheet.getByRole("button", { name: wording("todo.action.submit_for_approval"), exact: true }).click();
         await chooser.waitFor({ state: "detached", timeout: 10_000 });
         expect(raised).toMatchObject({
           action: "raise",
           id: NUMBERED,
           title: "the rest",
-          said: "carry on",
+          goal: "carry on",
+          background: "two repositories, one after the other",
           strands: [2],
           sources: [{ item: 5, strand: 2 }, { item: 6, strand: null }]
         });

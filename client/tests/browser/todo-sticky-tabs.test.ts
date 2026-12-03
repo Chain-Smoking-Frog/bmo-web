@@ -22,7 +22,7 @@ const LAST_LINE = "Line 80 of the brief.";
 const BRIEF = ["Lay the sheet out as one scroll.", "", ...Array.from({ length: 80 }, (_, index) => `- Line ${index + 1} of the brief.`)].join("\n");
 
 function item(): TodoItem {
-  return {
+  return { goal: null, background: null, conversation: [],
     id: ITEM, title: "sticky-tabs item", instruction: BRIEF, requester: "requester-a", requesterId: null, chatId: null, approved: true,
     awaitingApproval: false, recommended: false, done: false, running: false, liveState: null, worker: "worker-a", priority: 1, position: 0, status: "open",
     model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0, dropReason: null, unfinishedResolvedAt: null,

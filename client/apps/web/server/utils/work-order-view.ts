@@ -16,6 +16,10 @@ function taskOf(task: Task, review: StageReview): WorkTask {
   return {
     id: String(task.id),
     title: task.title,
+    // What the plan says of the step itself: the one repository its work changes and whether the supervisor
+    // examines the work as it ends. The console reads them as written and asks nothing of them.
+    repository: task.repository,
+    examined: task.examined,
     role: "",
     model: "",
     instruction: task.title,

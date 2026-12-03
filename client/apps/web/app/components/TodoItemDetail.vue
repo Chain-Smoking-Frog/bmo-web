@@ -264,14 +264,29 @@
                       :aria-label="$t('todo.label.new_title')"
                     />
 
+                    <!-- What the new row is to reach, and what stands around it. The note's own words go with the
+                         row as the words it was asked in, so nothing here repeats them (docs/web.md, the TODO
+                         panel's section). -->
                     <GrowingTextarea
-                      v-model="raiseSaid"
+                      v-model="raiseGoal"
                       class="mt-2"
                       :rows="2"
                       size="sm"
                       :maxlength="RAISE_LIMIT"
-                      :placeholder="$t('todo.placeholder.new_body')"
-                      :aria-label="$t('todo.aria.new_body')"
+                      :placeholder="$t('todo.placeholder.new_goal')"
+                      :aria-label="$t('todo.aria.new_goal')"
+                      data-raise-goal
+                    />
+
+                    <GrowingTextarea
+                      v-model="raiseBackground"
+                      class="mt-2"
+                      :rows="2"
+                      size="sm"
+                      :maxlength="RAISE_LIMIT"
+                      :placeholder="$t('todo.placeholder.new_background')"
+                      :aria-label="$t('todo.aria.new_background')"
+                      data-raise-background
                     />
 
                     <!-- Which numbered strands of this note the row takes up, named by bmo-job's from-todo label so the
@@ -326,7 +341,7 @@
                         variant="subtle"
                         icon="i-material-symbols-playlist-add"
                         :label="$t('todo.action.submit_for_approval')"
-                        :disabled="raiseTitle.trim() === '' || raiseSaid.trim() === ''"
+                        :disabled="raiseTitle.trim() === '' || raiseGoal.trim() === ''"
                         :loading="busy.has(busyKey(openedItem.id, 'raise'))"
                         @click="raise(openedItem.id)"
                       />
@@ -347,7 +362,7 @@
                    its review, the newest first, each whole, a rejection in the warning colour so its reasons
                    read apart from the rest. -->
               <section v-else-if="shownLeft === 'progress'" class="flex min-w-0 flex-col gap-3" :aria-label="$t('todo.label.progress')">
-                  <WorkOrderPanel part="steps" :todo-id="openedItem.id" :title="openedItem.title" :instruction="openedItem.instruction" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" :plan="itemRuns?.plan ?? []" />
+                  <WorkOrderPanel part="steps" :todo-id="openedItem.id" :title="openedItem.title" :instruction="orderText(openedItem)" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" :plan="itemRuns?.plan ?? []" />
 
                   <TodoJobRecord :jobs="itemJobs" :now="now" :reading="runsReading" @open="(job: ItemJob) => emit('job-log', job)" @reread="void readRuns()" />
 
@@ -429,11 +444,19 @@
               <section v-else-if="shownLeft === 'conversation'" class="flex min-w-0 flex-col gap-2" :aria-label="$t('todo.label.conversation')">
                 <TodoInstruction :item="openedItem" />
 
+                <!-- The item's plan, under the words the item says of itself: its steps cut into bundles where the
+                     examinations cut them, each step with the one repository its work changes, and the next place
+                     the change is looked at whole marked on the step it falls at (docs/web.md, the TODO panel's
+                     section). It is the work order read by the one panel that reads it, so opening an item asks
+                     for its order no more than the tab that works it does. -->
+                <WorkOrderPanel part="plan" :todo-id="openedItem.id" :title="openedItem.title" :instruction="orderText(openedItem)" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" />
+
                 <!-- Words added to an item that already stands. What he thinks of an hour into
-                     the work is said here and goes to the chat agent, never to a job: the chat agent folds what it asks
-                     into the item's brief, and a running job is handed only the chat agent's change. So the
-                     words stand with what was said about the item, and the brief they end up in
-                     stands in the instruction tab.
+                     the work is said here. The chat agent is the one that judges it and rewrites the item's own
+                     words or its plan when the words ask for it, and the job working on the item hears the word as
+                     words added to its turn — widening no step of the plan it runs in and leaving the stage under
+                     way as it is. So the words stand with what was said about the item, and the item's rewritten
+                     words stand above them.
 
                      One lot of words said is a group, and so is the box that says one more, so
                      every pair of them stands on the one larger gap and the lines inside a lot
@@ -539,18 +562,18 @@
               </section>
 
               <template v-else-if="shownLeft === 'order'">
-                <!-- The item's brief: the chat agent's organized instruction, the one text a job reads for the
-                     item. It is written once, in the original the job reads, and stands in that original with its
-                     translation a press away.
-                     Under it, each change the chat agent made to it, with when, and whether the job running
+                <!-- The item's brief: the one text of a row raised before an item's own words were three, the chat
+                     agent's organized instruction, written once in the original a job reads and standing in that
+                     original with its translation a press away. A row raised after carries no brief and stands no
+                     block for one: its goal is read on the request's own words, and the order's directive stands below.
+                     Under the brief, each change the chat agent made to it, with when, and whether the job running
                      then has been handed it. -->
-                <div class="flex flex-col gap-4 rounded-lg border border-default p-3">
+                <div v-if="openedItem.instruction.trim() !== ''" class="flex flex-col gap-4 rounded-lg border border-default p-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm font-medium text-muted">{{ $t("todo.title.brief") }}</p>
                   </div>
 
-                  <p v-if="openedItem.instruction.trim() === ''" class="text-sm text-muted">{{ $t("todo.status.no_brief") }}</p>
-                  <TranslatedText v-else :text="openedItem.instruction" />
+                  <TranslatedText :text="openedItem.instruction" />
 
                   <div v-if="briefChanges.length > 0" class="flex flex-col gap-4">
                     <p class="text-sm font-medium text-muted">{{ $t("todo.title.brief_changes") }}</p>
@@ -564,7 +587,7 @@
                   </div>
                 </div>
 
-                <WorkOrderPanel part="order" :todo-id="openedItem.id" :title="openedItem.title" :instruction="openedItem.instruction" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" />
+                <WorkOrderPanel part="order" :todo-id="openedItem.id" :title="openedItem.title" :instruction="orderText(openedItem)" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" />
               </template>
             </div>
           </div>
@@ -958,6 +981,7 @@ import {
   noticesOffLine,
   jobRecordLine,
   mergedLine,
+  orderText,
   requesterLine,
   setAside,
   stateColour,
@@ -1195,7 +1219,7 @@ const detailOpen = computed({
 // anything; one opened and left blank, or emptied again, closes at once (docs/web.md, 「Forms」).
 const raiseHolds = (): boolean =>
   raising.value.size > 0 &&
-  (raiseTitle.value.trim() !== "" || raiseSaid.value.trim() !== "" || raiseSources.value.length > 0 || raiseStrands.value.length > 0);
+  (raiseTitle.value.trim() !== "" || raiseGoal.value.trim() !== "" || raiseBackground.value.trim() !== "" || raiseSources.value.length > 0 || raiseStrands.value.length > 0);
 const closeGuard = useCloseGuard(detailOpen, raiseHolds, t);
 
 const detailShell = computed(() => {
@@ -1327,7 +1351,10 @@ const confirming = ref<number | null>(null);
 // row happens to be open.
 const raising = ref(new Set<number>());
 const raiseTitle = ref("");
-const raiseSaid = ref("");
+// What the row is to reach, and what stands around the work — the two texts a raise writes, of the three an item
+// says of itself. The third, the words it was asked in, the server reads off the notes the row takes up.
+const raiseGoal = ref("");
+const raiseBackground = ref("");
 // The other notes he named as sources of the row he is raising, each as the from-todo label names it: a note's item
 // and one numbered strand of it, or the item alone for a note with none. The row he is standing on is always one and
 // is never in here: it is not his to unpick.
@@ -1865,7 +1892,8 @@ async function readOpenNotes(): Promise<void> {
 function clearRaise(): void {
   raising.value = new Set();
   raiseTitle.value = "";
-  raiseSaid.value = "";
+  raiseGoal.value = "";
+  raiseBackground.value = "";
   raiseSources.value = [];
   raiseStrands.value = [];
 }
@@ -1916,9 +1944,10 @@ function closeRaise(id: number): void {
 // other requests: raising is not approving, and what is worth doing is still his to say.
 async function raise(id: number): Promise<void> {
   const title = raiseTitle.value.trim();
-  const said = raiseSaid.value.trim();
+  const goal = raiseGoal.value.trim();
+  const background = raiseBackground.value.trim();
 
-  if (title === "" || said === "") {
+  if (title === "" || goal === "") {
     return;
   }
 
@@ -1931,7 +1960,7 @@ async function raise(id: number): Promise<void> {
     const strands = [...raiseStrands.value];
     const answer = await $fetch<TodoActionResult>("/api/todos", {
       method: "POST",
-      body: { action: "raise", id, title, said, sources, strands }
+      body: { action: "raise", id, title, goal, background, sources, strands }
     });
     const from = [...new Set([id, ...sources.map((source) => source.item)])].map((one) => `#${one}`).join(", ");
 

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 
-import { APPEND_LIMIT, HOLD_REASON_LIMIT, HOLD_REASON_NEEDED, NOTHING_TO_RAISE, NOTICES_REASON_LIMIT, NOTICES_REASON_NEEDED, UNFINISHED_NOT_OPEN } from "../../../apps/web/shared/config";
+import { APPEND_LIMIT, HOLD_REASON_LIMIT, HOLD_REASON_NEEDED, NOTHING_TO_RAISE, RAISE_LIMIT, NOTICES_REASON_LIMIT, NOTICES_REASON_NEEDED, UNFINISHED_NOT_OPEN } from "../../../apps/web/shared/config";
 import { wording } from "../../../apps/web/shared/wording";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
@@ -33,7 +33,7 @@ const job = standIn("JOB", (one) => {
   }
 
   if (one.method === "POST" && one.path === "/items") {
-    return answer({ id: 41, itemId: 41, title: "the rest", brief: "carry on with what is left", queueName: "default", priority: 0, state: "draft", assigneeName: null, requesterName: "tester", labels: {}, approvals: [], createdAt: 0, changedAt: 0, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null }, 201);
+    return answer({ id: 41, itemId: 41, title: "the rest", brief: "", goal: "carry on with what is left", background: null, conversation: [], queueName: "default", priority: 0, state: "draft", assigneeName: null, requesterName: "tester", labels: {}, approvals: [], createdAt: 0, changedAt: 0, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null }, 201);
   }
 
   if (one.method === "DELETE") return new Response(null, { status: 204 });
@@ -49,7 +49,7 @@ const job = standIn("JOB", (one) => {
   if (one.method === "GET" && one.path.startsWith("/items/7/notes")) return answer({ items: [], more: false });
   if (one.method === "GET" && one.path.startsWith("/items?")) return answer({ items: [], more: false });
 
-  return answer({ id: 7, itemId: 7, title: "Item 7", brief: "do it", queueName: "default", priority: 0, state: itemState, assigneeName: null, requesterName: "tester", labels: itemLabels, approvals: [], createdAt: 0, changedAt: 1_790_000_050_000, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null, hold: null, noticesOff: null, rejections: 0 });
+  return answer({ id: 7, itemId: 7, title: "Item 7", brief: "do it", goal: null, background: null, conversation: [], queueName: "default", priority: 0, state: itemState, assigneeName: null, requesterName: "tester", labels: itemLabels, approvals: [], createdAt: 0, changedAt: 1_790_000_050_000, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null, hold: null, noticesOff: null, rejections: 0 });
 });
 
 // The jobs the agency answers as running.
@@ -273,7 +273,7 @@ describe("what a verb answers", () => {
     fresh();
     itemReports = [noteOn(7, "left behind")];
 
-    const raised = await asked(handler, { body: { action: "raise", id: 7, title: "the rest", said: "carry on with what is left" } });
+    const raised = await asked(handler, { body: { action: "raise", id: 7, title: "the rest", goal: "carry on with what is left" } });
     const stopped = await asked(handler, { body: { action: "stop", id: 7, why: "wrong direction" } });
 
     itemReports = [];
@@ -282,6 +282,7 @@ describe("what a verb answers", () => {
     expect(stopped.answer).toEqual({ ok: true, stopped: 1 });
     expect(job.asked.find((one) => one.method === "POST" && one.path === "/items")?.body).toMatchObject({
       title: "the rest",
+      goal: "carry on with what is left",
       queueName: "default",
       requesterName: "tester",
       raisedBy: 7,
@@ -291,10 +292,12 @@ describe("what a verb answers", () => {
 });
 
 // A row raised out of a note names the note's strands it takes up as bmo-job's `todo --add --from-todo` does, so the
-// note resolves once its rows are done (docs/web.md, the TODO panel's section).
+// note resolves once its rows are done, and it carries each note's words as one line of the conversation it was
+// asked in — the row reads on its own however long after, and no brief is written for it (docs/web.md, the TODO
+// panel's section).
 describe("where a raised row came from", () => {
   const raisedBody = () => job.asked.find((one) => one.method === "POST" && one.path === "/items")?.body;
-  const block = (id: number, quoted: string) => `${wording("todo.label.note_original", { id })}\n\n${quoted}`;
+  const line = (text: string) => ({ speakerName: "worker-a", at: 1_790_000_000_000, text });
 
   function noted(): void {
     fresh();
@@ -313,30 +316,30 @@ describe("where a raised row came from", () => {
 
     const sources = [{ item: 9, strand: 2 }, { item: 7, strand: 1 }, { item: 12, strand: null }];
 
-    expect(await post({ action: "raise", id: 7, title: "the rest", said: "carry on", strands: [2, 3], sources })).toMatchObject({ status: 200 });
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", strands: [2, 3], sources })).toMatchObject({ status: 200 });
     expect(raisedBody()?.labels).toEqual({ "from-todo": "7:2,7:3,9:2,12" });
-    expect(raisedBody()?.brief).toBe([
-      "carry on",
-      block(7, "> Left:\n>\n> 1. the tooltip\n> 2. the menu\n> 3. the focus"),
-      block(9, "> 1. the badge\n> 2. the count"),
-      block(12, "> One thing is left.")
-    ].join("\n\n"));
+    expect(raisedBody()?.brief).toBeUndefined();
+    expect(raisedBody()?.conversation).toEqual([
+      line("Left:\n\n1. the tooltip\n2. the menu\n3. the focus"),
+      line("1. the badge\n2. the count"),
+      line("One thing is left.")
+    ]);
   });
 
   test("a source that left no note, a strand its note does not number, and a note it stands on that left none are refused, nothing raised", async () => {
     noted();
     otherReports.delete(12);
 
-    expect(await post({ action: "raise", id: 7, title: "the rest", said: "carry on", sources: [{ item: 12, strand: null }] }))
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", sources: [{ item: 12, strand: null }] }))
       .toEqual({ status: 409, message: wording("todo.error.source_without_note", { id: 12 }) });
-    expect(await post({ action: "raise", id: 7, title: "the rest", said: "carry on", sources: [{ item: 9, strand: 3 }] }))
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", sources: [{ item: 9, strand: 3 }] }))
       .toEqual({ status: 400, message: wording("todo.error.bad_strands") });
-    expect(await post({ action: "raise", id: 7, title: "the rest", said: "carry on", strands: [4] }))
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", strands: [4] }))
       .toEqual({ status: 400, message: wording("todo.error.bad_strands") });
 
     itemReports = [];
 
-    expect(await post({ action: "raise", id: 7, title: "the rest", said: "carry on" })).toEqual({ status: 409, message: wording(NOTHING_TO_RAISE) });
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on" })).toEqual({ status: 409, message: wording(NOTHING_TO_RAISE) });
     expect(raisedBody()).toBeUndefined();
     // A raise refused for its notes reads no queue, so no read of it reaches bmo-job after the refusal is answered.
     expect(job.asked.filter((one) => one.path.startsWith("/queues"))).toEqual([]);
@@ -345,13 +348,39 @@ describe("where a raised row came from", () => {
   test("a strand that is no number counted from one, and a source that is no item and strand, are refused before bmo-job is asked", async () => {
     fresh();
 
-    expect(await post({ action: "raise", id: 7, title: "the rest", said: "carry on", strands: [0] })).toEqual({ status: 400, message: wording("todo.error.bad_strands") });
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", strands: [0] })).toEqual({ status: 400, message: wording("todo.error.bad_strands") });
 
     for (const sources of [[9], [{ item: 9 }], [{ item: 9, strand: 0 }], [{ item: "9", strand: null }]]) {
-      expect(await post({ action: "raise", id: 7, title: "the rest", said: "carry on", sources })).toEqual({ status: 400, message: wording("todo.error.bad_source_ids") });
+      expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", sources })).toEqual({ status: 400, message: wording("todo.error.bad_source_ids") });
     }
 
     expect(job.asked).toEqual([]);
+  });
+
+  // The goal is the one text every item carries, and a background is said only where there is more to say: what is
+  // left blank is written nowhere, so the row carries no background rather than an empty one.
+  test("a row without a goal is refused, and a background is written only where he says one", async () => {
+    noted();
+
+    for (const goal of [undefined, "", "   ", 7, "x".repeat(RAISE_LIMIT + 1)]) {
+      expect(await post({ action: "raise", id: 7, title: "the rest", goal, strands: [1] }))
+        .toEqual({ status: 400, message: wording("todo.error.raise_goal_empty") });
+    }
+
+    expect(job.asked).toEqual([]);
+
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", background: "x".repeat(RAISE_LIMIT + 1), strands: [1] }))
+      .toEqual({ status: 400, message: wording("todo.error.raise_background_too_long", { n: RAISE_LIMIT }) });
+
+    expect(raisedBody()).toBeUndefined();
+
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", background: "  ", strands: [1] })).toMatchObject({ status: 200 });
+    expect(raisedBody()?.background).toBeNull();
+
+    job.asked.length = 0;
+
+    expect(await post({ action: "raise", id: 7, title: "the rest", goal: "carry on", background: "two repositories, one after the other", strands: [1] })).toMatchObject({ status: 200 });
+    expect(raisedBody()?.background).toBe("two repositories, one after the other");
   });
 });
 

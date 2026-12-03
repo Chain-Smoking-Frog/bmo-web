@@ -22,7 +22,7 @@ const NOW = Math.floor(Date.now() / 1000);
 const [OLDER, NEWER] = [31, 32];
 
 function item(): TodoItem {
-  return {
+  return { goal: null, background: null, conversation: [],
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 42, chatId: 42, approved: true,
     awaitingApproval: false, recommended: false, done: true, running: false, liveState: null, worker: "repo-a", priority: 1, position: 0,
     status: "dropped", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
@@ -42,7 +42,7 @@ const RUNS: ItemRuns = {
 };
 
 function task(id: string, title: string, jobId: number): WorkTask {
-  return { id, title, role: "", model: "", instruction: title, state: "done", attempt: 1, unit: null, jobId, startedAt: null, result: null, artifact: null, error: null };
+  return { repository: null, examined: true, id, title, role: "", model: "", instruction: title, state: "done", attempt: 1, unit: null, jobId, startedAt: null, result: null, artifact: null, error: null };
 }
 
 const ORDER: WorkOrderView = {

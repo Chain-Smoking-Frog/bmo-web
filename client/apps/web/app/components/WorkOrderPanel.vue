@@ -1,7 +1,14 @@
 <template>
-  <!-- One of the two halves of an item's work order: the order itself — what the work is told, as
-       a draft or as it runs — or the co-workers it sent out, step by step. -->
-  <section class="min-w-0 rounded-md border border-default p-3" :aria-label="props.part === 'order' ? $t('todo.title.work_order') : $t('todo.title.coworkers')" :aria-busy="status === 'pending'">
+  <!-- One reading of an item's work order: the order itself — what the work is told, as a draft or as it
+       runs — the co-workers it sent out, step by step, or the plan as the examinations cut it into bundles.
+       All three read the same one answer and none of them reads it twice. -->
+  <section
+    class="min-w-0 rounded-md border border-default p-3"
+    :aria-label="props.part === 'order' ? $t('todo.title.work_order') : props.part === 'plan' ? $t('todo.title.plan_bundles') : $t('todo.title.coworkers')"
+    :aria-busy="status === 'pending'"
+    :data-item-bundles="props.part === 'plan' ? '' : undefined"
+  >
+    <p v-if="props.part === 'plan'" class="text-sm font-medium text-muted">{{ $t("todo.title.plan_bundles") }}</p>
     <ContentSkeleton
       v-if="!fetched && !fetchError && props.part === 'order'"
       listClass="flex flex-col gap-2"
@@ -19,6 +26,19 @@
         <ProgressStepSkeleton detail />
       </ContentSkeleton>
     </template>
+    <!-- The plan's place is the bundles' own: its title, which needs no answer, over two bundle heads. -->
+    <ContentSkeleton
+      v-if="!fetched && !fetchError && props.part === 'plan'"
+      class="mt-2"
+      :rows="2"
+      listClass="flex flex-col gap-3"
+      :label="$t('todo.status.work_order_loading')"
+    >
+      <div class="flex flex-col gap-2">
+        <SkeletonLine width="w-1/4" />
+        <SkeletonText :lines="2" size="sm" lastWidth="w-1/2" />
+      </div>
+    </ContentSkeleton>
     <ReadFailure :class="fetched ? 'mb-3' : ''" :failure="readFailure" :message="$t('todo.error.work_order_load_failed')" :reading="status === 'pending'" @retry="refresh()" />
     <template v-if="fetched && props.part === 'order'">
     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -121,6 +141,41 @@
       <StageStepper class="mt-2" :stages="stages" :label="$t('todo.title.coworkers')" @open="openStage" />
       </template>
     </template>
+    <!-- The plan as the examinations cut it: one bundle per examination, holding the steps since the last
+         one, each step with the one repository its work changes. The step the change is next looked at
+         whole on is marked with its own words, and a plan that examines nothing at all says so — which is
+         how a plan still open reads. Nothing here is folded or scrolled of its own: the tab that holds it
+         is the one scroll, and a bundle read at a phone's width gives a step's repository the line under
+         its words (docs/web.md, the TODO panel's section). -->
+    <template v-if="fetched && props.part === 'plan'">
+      <EmptyState v-if="bundles.length === 0" class="mt-2" :text="$t('todo.status.no_plan')" />
+      <div v-else class="mt-2 flex flex-col gap-3">
+        <div v-for="(bundle, at) in bundles" :key="at" class="min-w-0" data-item-bundle>
+          <p class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
+            <span class="font-medium text-highlighted">{{ $t("todo.label.bundle", { n: countText(at + 1) }) }}</span>
+            <span class="text-muted" :class="bundle.examines ? '' : 'text-warning'">
+              {{ bundle.examines ? $t("todo.label.bundle_examined") : $t("todo.label.bundle_unexamined") }}
+            </span>
+          </p>
+
+          <ol class="mt-2 flex flex-col gap-2">
+            <li
+              v-for="step in bundle.steps"
+              :key="step.id"
+              class="min-w-0 border-s-2 ps-2"
+              :class="step.nextExamination ? 'border-primary' : 'border-transparent'"
+              data-item-step
+            >
+              <p class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                <span class="min-w-0 break-words text-sm text-highlighted">{{ step.title === "" ? $t("todo.label.step_stage") : step.title }}</span>
+                <span v-if="step.repository !== null" class="break-words text-sm text-muted">{{ $t("todo.label.bundle_repository", { name: step.repository }) }}</span>
+                <span v-if="step.nextExamination" class="text-sm font-medium text-primary" data-item-next-examination>{{ $t("todo.label.next_examination") }}</span>
+              </p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </template>
     <p v-if="fetched && props.part === 'order' && (error || order?.error)" class="mt-2 text-sm whitespace-pre-wrap break-words text-error">{{ error || order?.error }}</p>
 
     <!-- One dialog for the whole list: which step it is reading is what the list hands it. -->
@@ -138,18 +193,18 @@ import { useLiveRefresh, useReadFailure } from "~/domain/events";
 import { usePolling } from "~/domain/polling";
 import { useLastRead } from "bmo-ui/app/domain/loading";
 import { spanClock, formatStamp } from "bmo-ui/app/domain/time";
-import { progressText } from "~/domain/numbers";
-import { orderSpan, phaseName, taskCounts, taskStageKey, workStages, workSteps } from "~/domain/workorder";
+import { countText, progressText } from "~/domain/numbers";
+import { orderSpan, phaseName, planBundles, taskCounts, taskStageKey, workStages, workSteps } from "~/domain/workorder";
 import { receivedWord } from "~/domain/received-word";
 import { planStages } from "~/domain/stepper";
 import type { PlanStep } from "~/domain/tool-view";
 // `now` is the clock of the panel this stands in, so a running step's time moves with it.
-// `part` is which half of the order this stands: the order, or its co-workers.
+// `part` is which reading of the order this stands: the order, its co-workers, or its plan's bundles.
 // `held` is whether the item is set aside, which is what a resume waits for to be taken back.
 // `item` is whether the item is finished and what it is merged into: an order over an item that is
 // either stands only to be closed, and is never shown as stopped.
 // `worker` is the item's worker and `plan` the plan its latest job laid out of its own.
-const props = defineProps<{ part: "order" | "steps"; todoId: number; title: string; instruction: string; queuePaused: boolean; now: number; held?: boolean; item?: { done: boolean; mergedInto: number | null }; worker?: string | null; plan?: PlanStep[] }>();
+const props = defineProps<{ part: "order" | "steps" | "plan"; todoId: number; title: string; instruction: string; queuePaused: boolean; now: number; held?: boolean; item?: { done: boolean; mergedInto: number | null }; worker?: string | null; plan?: PlanStep[] }>();
 const { t } = useI18n();
 const { data: orderRead, refresh, status, error: fetchError } = useFetch<WorkOrderView | null>(() => `/api/todos/${props.todoId}/work-order`, { default: () => null });
 // A failed read puts the order back to none; the order last read stays through it instead.
@@ -157,6 +212,8 @@ const order = useLastRead(orderRead, status);
 const readFailure = useReadFailure({ failed: () => !!fetchError.value, reading: () => status.value === "pending", reread: () => void refresh() });
 const fetched = ref(status.value === "success");
 watch(status, value => { if (value === "success") fetched.value = true; });
+// The plan cut where the examinations cut it, read off the order the panel already holds.
+const bundles = computed(() => planBundles(order.value?.tasks ?? []));
 const intent = ref(props.title), instruction = ref(props.instruction), model = ref("");
 const busy = ref(false), error = ref(""), reopening = ref(false), closing = ref(false), closeWhy = ref("");
 const stopping = ref(false), stopWhy = ref("");

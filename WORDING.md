@@ -785,6 +785,15 @@
 - what the machine's background units wrote, the monitor's tab → 로그; one entry of it → 줄: 줄 없음, 찾은 줄 없음; the
   group a unit stands in → 분류: 전체, 서비스, 백업, 배포, 테스트, 정기 작업; a line's priority → 수준: 오류, 경고, 그 외; a
   value taken out of a line → 가려진 값. Never 카테고리, 레벨, 기록 for the tab, 마스킹.
+- an item's own three texts → 오간 대화, 배경, 목표: the words the item was asked in, what stands around the work and
+  what the work is to reach, in that order, each under its own name and never poured into one block. Never 지시 for
+  any of the three, which is the work order's and the chat agent's word; nor 요구 사항 or 맥락 for 배경; nor 목적 for
+  목표, which stays an order's own purpose. 오간 대화 is the item's words as they were said, and 대화 기록 stays the
+  room's record road.
+- the steps of an item's plan, read as the examinations cut them → 다발: 다발, 다음 검수 위치, 검수 예정 없음. A 다발 is
+  the steps since the 다발 before it was examined and ends at the step the supervisor examines; 다음 검수 위치 marks
+  the first step examined at or after the stage the work stands in. Never 묶음, 그룹 or 뭉치 for the bundle, and never
+  검토 for 검수, which is the review's word already in this guide.
 - the TODO modal's tab of an item's work steps, its questions and its review → 진행; the tab beside 의논 where the item is
   approved, thrown out, moved in the queue and assigned → 제어. Never 관리 for that tab, nor 보고 턴 or 상태 for the 진행 tab.
 - the stages of one work, said to somebody who cannot see the rail → 전체 {n}단계: the count and nothing else, since
@@ -971,6 +980,11 @@
 - 방 → room / ルーム / 房间.
 - 대화 기록 (the record road) → Room record / 会話記録 / 对话记录.
 - 항목 → item / 項目 / 条目.
+- 오간 대화 (an item's own words) → Conversation / やり取りした会話 / 往来对话; 배경 → Background / 背景 / 背景;
+  목표 → Goal / ゴール / 目标.
+- 다발 (of an item's plan steps) → bundle / バンドル / 批; 검수 → review / 検収 / 验收, the word the packs already
+  give it; 다음 검수 위치 → Next review / 次の検収位置 / 下一验收位置; 검수 예정 없음 → No review scheduled /
+  検収予定なし / 暂无验收安排.
 - 조직장 → head / 組織長 / 负责人.
 - 영구 삭제 → delete permanently / 完全に削除 / 永久删除.
 - 위임 사슬 → delegation chain / 委任チェーン / 委托链.

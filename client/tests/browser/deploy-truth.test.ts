@@ -34,7 +34,7 @@ const COMMITS = ["a".repeat(40), "b".repeat(40), "c".repeat(40)] as const;
 const ITEMS = [1, 2, 3] as const;
 
 function item(id: number, commit: string): TodoItem {
-  return {
+  return { goal: null, background: null, conversation: [],
     id,
     title: `deploy-fixture-${id}`,
     instruction: "deploy-fixture-brief",

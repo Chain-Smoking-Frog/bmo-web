@@ -44,7 +44,7 @@ const RUNS: ItemRuns = {
 };
 
 function task(id: string, title: string, state: WorkTask["state"]): WorkTask {
-  return {
+  return { repository: null, examined: true,
     id, title, role: "scout", model: "road-a", instruction: title, state, attempt: 1, unit: null,
     jobId: JOB, startedAt: NOW - 1_200, result: null, artifact: null, error: null
   };
@@ -60,7 +60,7 @@ const ORDER: WorkOrderView = {
 };
 
 function item(): TodoItem {
-  return {
+  return { goal: null, background: null, conversation: [],
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 42, chatId: 42, approved: true, dropReason: null,
     awaitingApproval: false, recommended: false, done: true, running: false, liveState: null, worker: "repo-a", priority: 1, position: 0,
     status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null, rejections: 0,
@@ -164,9 +164,14 @@ describe.skipIf(!origin || !touchReady())("an item holding words the console has
         expect(await unheardTask.getAttribute("aria-label")).toContain("unheard-of · step-unknown");
         expect(await kept.locator('[data-substage="done"]').getAttribute("aria-label")).toContain("step-known");
 
-        // The order's own place, on its tab, is named the same way.
+        // The order's own place, on its tab, is named the same way. That place reads the order as the tab opens,
+        // so its word is waited for rather than assumed to be standing the instant the tab is pressed, and the
+        // reading is the order's own region rather than any line of the dialog that happens to carry the word.
         await kept.getByRole("tab", { name: new RegExp(wording("todo.label.field_instruction")) }).first().click();
-        expect(await kept.getByText(new RegExp(`unheard-of`)).first().isVisible()).toBe(true);
+        const orderPlace = kept.getByRole("region", { name: wording("todo.title.work_order") });
+
+        await orderPlace.getByText(new RegExp(`unheard-of`)).first().waitFor({ state: "visible", timeout: 20_000 });
+        expect(await orderPlace.getByText(new RegExp(`unheard-of`)).first().isVisible()).toBe(true);
 
         // And after all of it the dialog is still there: its title and its body stand, nothing of it went.
         expect(await kept.locator("[data-item-title]").count()).toBeGreaterThan(0);

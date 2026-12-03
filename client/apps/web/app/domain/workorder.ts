@@ -223,6 +223,55 @@ export function workSteps(t: Translate, order: WorkOrderView): WorkStep[] {
     .map(({ step }) => step);
 }
 
+/** One step of an item's plan, as its bundle shows it. */
+export interface PlanStep {
+  id: string;
+  title: string;
+  // The one repository this step's work changes; null where it changes none.
+  repository: string | null;
+  // Whether the supervisor examines the work as this step ends.
+  examined: boolean;
+  // The next place the supervisor examines the work whole.
+  nextExamination: boolean;
+}
+
+/** The plan's steps between one examination and the next. */
+export interface PlanBundle {
+  steps: PlanStep[];
+  // Whether the bundle ends at a step that is examined, or runs on with no examination of its own.
+  examines: boolean;
+}
+
+// The plan as the examinations cut it (bmo-job's docs/api.md, 「Work orders and tasks」): its tasks stand one per
+// step in the plan's order, a bundle runs from the step behind the last examination to the examined step that
+// closes it, and a run of steps that ends nowhere examined is a bundle with no examination of its own — which is
+// how a plan still open, or one whose work runs on unexamined, reads. The work stands in the first step not yet
+// done or passed, and the next examination place is the first step at or after it that the supervisor examines.
+// Where the plan has run out of work nothing is up next, however many steps examine.
+export function planBundles(tasks: readonly WorkTask[]): PlanBundle[] {
+  const underWay = tasks.findIndex((task) => task.state !== "done" && task.state !== "skipped");
+  const next = underWay === -1 ? -1 : tasks.findIndex((task, at) => at >= underWay && task.examined);
+  const bundles: PlanBundle[] = [];
+  let steps: PlanStep[] = [];
+
+  tasks.forEach((task, at) => {
+    steps.push({
+      id: task.id,
+      title: taskTitle(task),
+      repository: task.repository,
+      examined: task.examined,
+      nextExamination: at === next
+    });
+
+    if (task.examined || at === tasks.length - 1) {
+      bundles.push({ steps, examines: task.examined });
+      steps = [];
+    }
+  });
+
+  return bundles;
+}
+
 function distinct(values: readonly string[]): string[] {
   return [...new Set(values)];
 }

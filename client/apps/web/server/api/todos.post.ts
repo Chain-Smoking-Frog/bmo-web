@@ -40,7 +40,8 @@ interface TodoBody {
   noteId?: unknown;
   why?: unknown;
   title?: unknown;
-  said?: unknown;
+  goal?: unknown;
+  background?: unknown;
   text?: unknown;
   sources?: unknown;
   strands?: unknown;
@@ -74,8 +75,8 @@ const ACTIONS: readonly TodoAction[] = [
 // Changing one row of the TODO. The table is bmo-job's to write, so the console asks and
 // bmo-job writes; a bmo-job that is not there changes nothing. Filing from nothing is not among the
 // verbs — an item carries the exchange it came from, and that happens in a chat — but raising
-// one out of a unfinished note is, because there the exchange is the note itself and the line he writes
-// about it, and the rows raised from a note, once done, are what resolves it on its own. Adding words to a
+// one out of a unfinished note is, because there the exchange is the notes themselves and the goal he
+// writes for the row, and the rows raised from a note, once done, are what resolves it on its own. Adding words to a
 // row that already stands is here for the same reason the raising is: what he thinks of an hour into the
 // work is said at the screen he is watching it from, and the only other way to say it is a shell.
 export default defineEventHandler(async (event): Promise<TodoActionResult> => {
@@ -116,18 +117,25 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
   }
 
   const title = body?.title;
-  const said = body?.said;
+  const goal = body?.goal;
+  const background = body?.background;
   const sources = body?.sources;
   const strands = body?.strands;
 
-  // A row raised out of a unfinished note needs a name and a reason. Neither is guessed at from the note.
+  // A row raised out of a unfinished note needs a name and what its work is to reach. Neither is guessed at from
+  // the note, and what stands around the work is written only where he says it himself.
   if (action === "raise") {
     if (typeof title !== "string" || title.trim() === "" || title.length > RAISE_TITLE_LIMIT) {
       throw fail(400, wording("todo.error.raise_title_empty"));
     }
 
-    if (typeof said !== "string" || said.trim() === "" || said.length > RAISE_LIMIT) {
-      throw fail(400, wording("todo.error.raise_body_empty"));
+    if (typeof goal !== "string" || goal.trim() === "" || goal.length > RAISE_LIMIT) {
+      throw fail(400, wording("todo.error.raise_goal_empty"));
+    }
+
+    // A background left out or left blank is none: an item carries no background rather than an empty one.
+    if (background !== undefined && background !== null && background !== "" && (typeof background !== "string" || background.length > RAISE_LIMIT)) {
+      throw fail(400, wording("todo.error.raise_background_too_long", { n: RAISE_LIMIT }));
     }
 
     // The other notes he named beside the one he is standing on, each by one of its numbered strands or whole. Whether
@@ -275,7 +283,11 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
       const raised = await jobCall(job().POST("/items", {
         body: {
           title: title as string,
-          brief: briefWithNotes(said as string, notes),
+          goal: (goal as string).trim(),
+          // A background left blank is none, so the row carries no background rather than an empty one.
+          background: typeof background === "string" && background.trim() !== "" ? background.trim() : null,
+          // The row was asked out of these notes, so their words go with it as the words it was asked in.
+          conversation: conversationOf(notes),
           queueName: queue.name,
           requesterName: signed.name,
           raisedBy: id,
@@ -324,17 +336,20 @@ function raisedFrom(id: number, strands: readonly number[], sources: readonly Ra
   return [...standing, ...sources.filter((source) => source.item !== id)];
 }
 
-// One note a raised row attaches: its item and its words whole.
+// One note a raised row takes up: the item it was written on, its words whole, who wrote them and when. Where the
+// note was read from an item's label rather than a report it names no writer and carries no moment of its own.
 interface RaisedNote {
   item: number;
   text: string;
+  saidBy: string | null;
+  at: number | null;
 }
 
-// The words of every note a raised row takes up, each read from its item's reports as the board reads them, never from
-// the form, in the order the sources are named. The note he stands on that left none has nothing to raise from;
-// another named that left none is no source, and a strand its note does not number is none of it (docs/web.md, the
-// TODO panel's section). The reads go one after another, so a refusal answers only once no read it started is still
-// out on bmo-job.
+// The notes a raised row takes up, each read from its item's reports as the board reads them, never from the form, in
+// the order the sources are named. The note he stands on that left none has nothing to raise from; another named that
+// left none is no source, and a strand its note does not number is none of it (docs/web.md, the TODO panel's
+// section). The reads go one after another, so a refusal answers only once no read it started is still out on
+// bmo-job.
 async function notesRaisedFrom(id: number, sources: readonly RaisedSource[]): Promise<RaisedNote[]> {
   const notes: RaisedNote[] = [];
 
@@ -351,24 +366,18 @@ async function notesRaisedFrom(id: number, sources: readonly RaisedSource[]): Pr
       throw fail(400, wording("todo.error.bad_strands"));
     }
 
-    notes.push({ item, text: note.text });
+    notes.push({ item, text: note.text, saidBy: note.writtenBy, at: note.writtenAt });
   }
 
   return notes;
 }
 
-// A raised row's brief: what he typed, then each note it takes up in a block of its own, a line naming the note's item
-// over its words whole as a quotation, so the row reads on its own however long after (docs/web.md, the TODO panel's
+// The words a raised row was asked out of, one line per note it takes up: its words whole, the name its report was
+// written under and the moment it was written. Where no report named a writer the line names the item the note was
+// read from, and where no report wrote a moment the write's own moment stands (docs/web.md, the TODO panel's
 // section).
-function briefWithNotes(said: string, notes: readonly RaisedNote[]): string {
-  const block = (note: RaisedNote) => `${wording("todo.label.note_original", { id: note.item })}\n\n${quoted(note.text)}`;
-
-  return [said, ...notes.map(block)].join("\n\n");
-}
-
-// Words as a markdown quotation, every line of them inside it.
-function quoted(text: string): string {
-  return text.trim().split("\n").map((line) => (line.trim() === "" ? ">" : `> ${line}`)).join("\n");
+function conversationOf(notes: readonly RaisedNote[]): ConversationPiece[] {
+  return notes.map((note) => ({ speakerName: note.saidBy ?? `#${note.item}`, at: note.at, text: note.text }));
 }
 
 // A reason a verb cannot go without: words, within its bound.
@@ -377,8 +386,9 @@ function requireReason(why: unknown, limit: number, needed: string, tooLong: str
   if (why.length > limit) throw fail(400, wording(tooLong, { n: limit }));
 }
 
-// One change of an item as bmo-job's PATCH takes it.
+// One change of an item as bmo-job's PATCH takes it, and one line of a raised row's conversation as its POST takes it.
 type ItemChange = components["schemas"]["ItemChange"];
+type ConversationPiece = components["schemas"]["ConversationPiece"];
 
 async function patchItem(id: number, change: ItemChange): Promise<Item> {
   try {

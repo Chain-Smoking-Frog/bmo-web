@@ -107,7 +107,7 @@ function pageOf(held: AgentLogLine[], url: URL): { lines: AgentLogLine[]; hasMor
 
 function task(id: string, state: WorkTask["state"], over: Partial<WorkTask> = {}): WorkTask {
   return {
-    id, title: `task-${id}`, role: "scout", model: "model-a", instruction: `instruction-${id}`, state, attempt: 1,
+    id, title: `task-${id}`, repository: null, examined: true, role: "scout", model: "model-a", instruction: `instruction-${id}`, state, attempt: 1,
     unit: null, jobId: null, startedAt: null, result: null, artifact: null, error: null, ...over
   };
 }
@@ -132,7 +132,7 @@ const JOB_ROW: JobLine = {
 };
 
 function item(): TodoItem {
-  return { dropReason: null,
+  return { goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 1, chatId: null, approved: true, awaitingApproval: false,
     recommended: false, done: false, running: true, liveState: "running", worker: null, priority: 1, position: 0, status: "running", model: null, agent: null, ranOn: null,
     note: null, reports: [], unfinished: null, rejections: 0, unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null,

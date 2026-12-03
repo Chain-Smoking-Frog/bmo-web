@@ -150,6 +150,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["notice-settings", "fixture-password-4519"],
   ["provider-usage", "fixture-password-3768"],
   ["todo-raise", "fixture-password-2871"],
+  ["todo-words", "fixture-password-4419"],
   ["todo-unfinished", "fixture-password-3832"],
   ["supervisor-road", "fixture-password-2921"],
   ["builder-model", "fixture-password-2926"],

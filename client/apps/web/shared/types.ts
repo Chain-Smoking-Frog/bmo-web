@@ -839,14 +839,30 @@ export type ItemPlaceState =
   | "working"
   | "waiting";
 
-// One piece of work the owner is owed, as the archive's todos table holds it. The instruction
-// is the owner's words and the chat agent's reply verbatim, which is why an item is worth keeping at all.
+// One thing said in the conversation an item was asked in: who wrote it, when they wrote it (epoch seconds) and
+// the words as they were said.
+export interface TodoWord {
+  who: string;
+  at: number;
+  text: string;
+}
+
+// One piece of work the owner is owed, as bmo-job keeps it. An item says three things of itself — the words it was
+// asked in, what stands around the work and what the work is to reach — and each travels with its row.
 export interface TodoItem {
   id: number;
   title: string;
-  // The item's brief: the organized instruction the chat agent keeps for the item's jobs, in the original a job reads.
-  // Empty until the chat agent writes one.
+  // The item's brief: the one text of a row raised before the three below were fields, in the original a job
+  // reads. Empty on a row raised after, which writes no brief.
   instruction: string;
+  // What the work is to reach, in the language the asker used. Null only on a row raised before the three were
+  // fields, whose text is its brief (bmo-job's docs/api.md, 「Its three texts」).
+  goal: string | null;
+  // What stands around the work; null where the item carries no background.
+  background: string | null;
+  // The words the item was asked in, copied as they were said, in the order the item holds them; empty where the
+  // filer had none to copy.
+  conversation: TodoWord[];
   requester: string;
   requesterId: number | null;
   chatId: number | null;
@@ -2733,6 +2749,11 @@ export interface WorkTask {
   // no plan named — a build task written as a bare instruction, a round recovered from job rows —
   // carries none, and the screen puts the name of its group there instead.
   title?: string;
+  // The one repository this step's work changes, or null where it changes none (bmo-job's docs/api.md,
+  // 「Work orders and tasks」).
+  repository: string | null;
+  // Whether the supervisor examines the work as this step ends, which is what cuts the plan into bundles.
+  examined: boolean;
   role: WorkRole;
   model: string;
   // The tier the task runs at, as the deployment's tier plan names it.

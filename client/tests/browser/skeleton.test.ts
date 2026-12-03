@@ -25,7 +25,7 @@ const empty: TodoBoard = {
   paused: false, deployHold: null
 };
 
-const item = (id: number, title: string): TodoItem => ({
+const item = (id: number, title: string): TodoItem => ({ goal: null, background: null, conversation: [],
   id, title, rejections: 0, instruction: 'fixture instruction', requester: 'fixture', requesterId: null, chatId: null,
   approved: true, awaitingApproval: false, recommended: false, done: false, running: false, priority: 1, position: 0, status: '', model: null, agent: null, ranOn: null,
   worker: null, attempts: 0, progress: null, stopped: null, holding: null, waiting: null, deployWaits: false, closing: null, deployHeld: false,

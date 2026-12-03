@@ -62,7 +62,7 @@ const JOB: JobLine = { job: 21, run: "run-b", agent: AGENT, todoId: ITEM, title:
   spent: { inputTokens: 1_500, outputTokens: 37_000, cacheReadTokens: 640_000, cacheWriteTokens: 9_000 } };
 
 function task(id: string, state: WorkTask["state"], over: Partial<WorkTask> = {}): WorkTask {
-  return { id, title: `task-${id}`, role: "scout", model: "model-a", instruction: `instruction-${id}`, state, attempt: 1, unit: null, jobId: null, startedAt: null, result: null, artifact: null, error: null, ...over };
+  return { id, title: `task-${id}`, repository: null, examined: true, role: "scout", model: "model-a", instruction: `instruction-${id}`, state, attempt: 1, unit: null, jobId: null, startedAt: null, result: null, artifact: null, error: null, ...over };
 }
 
 const ORDER: WorkOrderView = {
@@ -74,7 +74,7 @@ const ORDER: WorkOrderView = {
 };
 
 function item(): TodoItem {
-  return { dropReason: null,
+  return { goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: CHAT, chatId: CHAT, approved: true, awaitingApproval: false, recommended: false, done: false,
     running: true, liveState: "running", worker: null, priority: 1, position: 0, status: "running", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null,
     rejections: 0,

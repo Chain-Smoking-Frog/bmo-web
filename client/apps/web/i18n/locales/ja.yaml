@@ -1457,7 +1457,8 @@ todo:
     order_save_failed: 順序を保存できませんでした。
     queue_moved: その間に待ち行列が変わったため、順序を保存できませんでした。更新してから移動してください。
     queue_pause_direction: 自動進行を一時停止するか再開するか選んでください。
-    raise_body_empty: この未決事項で行うことを入力してください。
+    raise_goal_empty: 新しい項目の目標を入力してください。
+    raise_background_too_long: "背景は{n}字以内で入力してください。"
     raise_title_empty: 新しい項目のタイトルを入力してください。
     resolve_reason_empty: 未決事項を解消した理由を1行で入力してください。
     stop_reason_needed: 停止理由を入力してください。
@@ -1525,7 +1526,8 @@ todo:
     item_worker: この項目を担当するワーカー
     item_agent: この項目を担当するエージェント
     more_sources: この項目のほかに併せて出典にする未決事項
-    new_body: 新しい項目にする内容
+    new_goal: 新しい項目の目標
+    new_background: 新しい項目の背景
     panel_width: TODO パネルの幅を調整
     resolve_reason: 未決事項を解消した理由
     strands: 新しい項目が引き受ける未決事項
@@ -1646,6 +1648,13 @@ todo:
     merged_open: "{target} に統合済み · その項目が完了すると併せて完了"
     merged_open_since: "{since} に {target} に統合済み · その項目が完了すると併せて完了"
     model_round: "{model} · {n} 回目"
+    background: 背景
+    bundle: "バンドル {n}"
+    bundle_examined: 最後の段階で検収
+    bundle_repository: "リポジトリ · {name}"
+    bundle_unexamined: 検収予定なし
+    goal: 目標
+    next_examination: 次の検収位置
     new_title: 新しい項目のタイトル
     no_room: ルームなし
     notes_count_removed: "{n} 件 · 削除 {removed} 件"
@@ -1710,7 +1719,6 @@ todo:
     skipped_count: "スキップ {n}"
     sources: 出典
     strands: 未決事項
-    note_original: "#{id} の未決事項の原文"
     span_end: "終了 {time}"
     span_start: "開始 {time}"
     span_times: "{n} 回"
@@ -1807,7 +1815,8 @@ todo:
   placeholder:
     approval_note: 承認コメント (任意)
     more_sources: ほかの未決事項も出典に
-    new_body: やること
+    new_goal: 何を達成するか
+    new_background: 目標に書ききれない事情（任意）
     note: 指示
     resolve_reason: 解消の理由
     strands: すべての未決事項
@@ -1837,10 +1846,10 @@ todo:
     loading: TODO を読み込み中…
     more_done_loading: 完了項目をさらに読み込み中…
     next_run_applies: 次回の実行から反映
-    no_brief: まだ整理された指示なし · 最初の実行時にチャットエージェントが作成
     no_coworkers: 作業段階なし
     no_job_yet: まだ実行された Job なし
     no_notes: 追加指示なし
+    no_plan: 計画なし
     no_talk: 会話なし
     notes_loading: 追加指示を読み込み中…
     paused_suffix: 一時停止
@@ -1857,6 +1866,7 @@ todo:
     instruction_as_said: 指示の原文
     job_record: Job 記録
     notes: 追加指示
+    plan_bundles: 段階バンドル
     questions: Job の質問
     run_log: 実行履歴
     section_done: 完了

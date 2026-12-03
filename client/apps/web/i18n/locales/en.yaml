@@ -1457,7 +1457,8 @@ todo:
     order_save_failed: "Couldn't save the order."
     queue_moved: "The queue changed in the meantime, so the order wasn't saved. Refresh and move it again."
     queue_pause_direction: Choose whether to pause or resume auto-advance.
-    raise_body_empty: Enter what to do about this open issue.
+    raise_goal_empty: Enter what the new item is to reach.
+    raise_background_too_long: "Keep the background within {n} characters."
     raise_title_empty: Enter a title for the new item.
     resolve_reason_empty: Enter a one-line reason the open issue is resolved.
     stop_reason_needed: Enter a reason for stopping.
@@ -1525,7 +1526,8 @@ todo:
     item_worker: Worker for this item
     item_agent: Agent for this item
     more_sources: Other open issues to use as sources besides this item
-    new_body: Content for the new item
+    new_goal: New item goal
+    new_background: New item background
     panel_width: Resize TODO panel
     resolve_reason: Reason the open issue is resolved
     strands: Open issues the new item takes on
@@ -1646,6 +1648,13 @@ todo:
     merged_open: "Merged into {target} · completes when that item does"
     merged_open_since: "Merged into {target} on {since} · completes when that item does"
     model_round: "{model} · round {n}"
+    background: Background
+    bundle: "Bundle {n}"
+    bundle_examined: Reviewed at the last step
+    bundle_repository: "Repository · {name}"
+    bundle_unexamined: No review scheduled
+    goal: Goal
+    next_examination: Next review
     new_title: New item title
     no_room: No room
     notes_count_removed: "{n} · {removed} deleted"
@@ -1710,7 +1719,6 @@ todo:
     skipped_count: "Skipped {n}"
     sources: Sources
     strands: Open issues
-    note_original: "Original open issue of #{id}"
     span_end: "Ended {time}"
     span_start: "Started {time}"
     span_times: "{n} times"
@@ -1803,7 +1811,8 @@ todo:
   placeholder:
     approval_note: Approval note (optional)
     more_sources: Other open issues as sources
-    new_body: What to do
+    new_goal: What it is to reach
+    new_background: What a goal cannot hold (optional)
     note: Instruction
     resolve_reason: Reason resolved
     strands: All open issues
@@ -1833,10 +1842,10 @@ todo:
     loading: Loading TODO…
     more_done_loading: Loading more completed items…
     next_run_applies: Applies from the next run
-    no_brief: No brief yet · the chat agent writes it on the first run
     no_coworkers: No work stages
     no_job_yet: No Job has run yet
     no_notes: No added instructions
+    no_plan: No plan yet
     no_talk: No conversation
     notes_loading: Loading added instructions…
     paused_suffix: Paused
@@ -1853,6 +1862,7 @@ todo:
     instruction_as_said: Original instruction
     job_record: Jobs
     notes: Added instructions
+    plan_bundles: Step bundles
     questions: "Job's questions"
     run_log: Run history
     section_done: Done

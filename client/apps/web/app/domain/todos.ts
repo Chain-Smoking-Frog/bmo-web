@@ -940,6 +940,12 @@ export function readableSource(source: string): string {
   );
 }
 
+// The text a work order is seeded from and a draft order repeats: the item's own words for the work, which are its
+// goal, or the brief of a row raised before the goal was a field (bmo-job's docs/api.md, 「Work orders and tasks」).
+export function orderText(item: TodoItem): string {
+  return item.goal ?? item.instruction;
+}
+
 // What the job record says where the time bars have nothing to draw yet: the run that is going,
 // counted among the runs, or that no job has run at all. A place that stays blank says nothing,
 // and the reader cannot tell a record that is empty from one that failed to load.

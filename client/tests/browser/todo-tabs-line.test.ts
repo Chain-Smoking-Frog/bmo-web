@@ -30,7 +30,7 @@ const TITLE = "item-title of a fairly ordinary length";
 const REPORTS: TodoReport[] = [{ id: 1, kind: "progress", body: "Half of it is done.", actor: "worker-b", at: NOW - 2_000 }];
 
 function item(): TodoItem {
-  return { dropReason: null,
+  return { goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: TITLE, instruction: "Do the thing.", requester: "requester-a", requesterId: null, chatId: null, approved: true,
     awaitingApproval: false, recommended: true, done: false, running: true, worker: "worker-b", priority: 3, position: 0, status: "open", model: null, agent: "agent-a", ranOn: null, note: null,
     reports: [], unfinished: null, rejections: 1,

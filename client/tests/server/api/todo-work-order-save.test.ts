@@ -8,7 +8,8 @@ import type { WorkOrderView } from "../../../apps/web/shared/types";
 // Saving an item's work order, or reopening it with its edits, writes its words and never its plan. The plan and
 // everything set on each of its steps — which repository the step works in, whether its change is examined, whether
 // the plan goes past it — stand with the order, so a standing order is changed as a merge and only an item holding no
-// order is given one whole. A read that cannot say whether an order stands is a failure and never an absent one, and
+// order is given one whole, and that whole says it is finished with: the screen writes the one step it was typed
+// with and nothing behind it. A read that cannot say whether an order stands is a failure and never an absent one, and
 // no order is written after it.
 
 // What the owner typed, with the spaces the route takes off.
@@ -82,7 +83,7 @@ describe("saving an item's work order", () => {
 
     expect(await press("save")).toMatchObject({ status: 200 });
     expect(writes()).toEqual([
-      { method: "PUT", path: "/items/7/work-order", body: { purpose: "the change", directive: "carry it out again", steps: ["carry it out again"], state: "saved" } }
+      { method: "PUT", path: "/items/7/work-order", body: { purpose: "the change", directive: "carry it out again", steps: ["carry it out again"], state: "saved", open: false } }
     ]);
   });
 

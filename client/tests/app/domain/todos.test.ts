@@ -72,6 +72,7 @@ import {
   unfinishedState,
   approvalCells,
   instructionParts,
+  orderText,
   jobRecordLine,
   readableSource,
 } from "../../../apps/web/app/domain/todos";
@@ -114,6 +115,9 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     id,
     title: `Item ${id}`,
     instruction: `Instruction as said (Owner, ...):\n\`\`\`text\nDo item ${id}\n\`\`\``,
+    goal: null,
+    background: null,
+    conversation: [],
     requester: "Owner",
     requesterId: 42,
     chatId: OWNER_ID,
@@ -1468,8 +1472,8 @@ describe("the phases this bar draws and the phases bmo-job writes", () => {
   });
 });
 
-// The dialog lays an item's instruction out part by part, so what it reads has to be what bmo-job writes (its
-// docs/reading.md, "The blocks of an instruction"): labelled blocks, each fenced as `text`.
+// The dialog lays an instruction older than the item's three texts out part by part, as it was written: labelled
+// blocks, each fenced as `text` (docs/web.md, the TODO panel's section).
 describe("the parts of an item's instruction", () => {
   const block = (label: string, source: string, text: string, fence = "```") => `${label} (${source}):\n${fence}text\n${text}\n${fence}`;
   const filed = [
@@ -1531,6 +1535,19 @@ describe("the parts of an item's instruction", () => {
 
   test("draw the UTC stamp of a source line in the console's own time", () => {
     expect(readableSource("Owner (42), 2026-09-12T20:45:59.000Z, message 5846")).toBe("Owner (42), 2026-09-13 05:45:59, message 5846");
+  });
+});
+
+// A work order is seeded from, and a standing order's draft repeated against, what the item says the work is: its
+// goal, or the brief of a row raised before the goal was a field (bmo-job's docs/api.md, 「Work orders and tasks」).
+describe("the text an order is seeded from", () => {
+  test("is the item's goal where it carries one, however the row was raised", () => {
+    expect(orderText(item(1, { goal: "the dialog opens on the three", instruction: "an older brief" }))).toBe("the dialog opens on the three");
+    expect(orderText(item(2, { goal: "the dialog opens on the three", instruction: "" }))).toBe("the dialog opens on the three");
+  });
+
+  test("is the brief of a row raised before the three were fields", () => {
+    expect(orderText(item(3, { goal: null, instruction: "do the old thing" }))).toBe("do the old thing");
   });
 });
 

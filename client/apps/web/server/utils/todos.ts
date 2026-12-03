@@ -162,13 +162,17 @@ type Unfinished = Pick<TodoItem, "unfinished" | "unfinishedResolvedAt" | "unfini
 const NO_UNFINISHED: Unfinished = { unfinished: null, unfinishedResolvedAt: null, unfinishedResolution: null };
 
 /** An item's unfinished note: its words, from its reports, else from the label an item carried over from the old board
- * keeps them in, and the moment its report was written, in epoch milliseconds, null for such a label. Null where the
+ * keeps them in, and the moment and the name its report was written under, both null for such a label. Null where the
  * item left none. */
-export function unfinishedNoteOf(item: Pick<Item, "labels">, reports: readonly Report[]): { text: string; writtenAt: number | null } | null {
+export function unfinishedNoteOf(item: Pick<Item, "labels">, reports: readonly Report[]): {
+  text: string;
+  writtenAt: number | null;
+  writtenBy: string | null;
+} | null {
   const report = noteReport(reports);
   const text = report?.body ?? (item.labels[UNFINISHED_LABEL]?.trim() || null);
 
-  return text === null ? null : { text, writtenAt: report?.createdAt ?? null };
+  return text === null ? null : { text, writtenAt: report?.createdAt ?? null, writtenBy: report?.actorName ?? null };
 }
 
 /** An item's unfinished note and its resolution: the note as `unfinishedNoteOf` reads it, and the resolution its labels
@@ -426,6 +430,11 @@ function itemOf(
     id: item.id,
     title: item.title,
     instruction: item.brief,
+    goal: item.goal,
+    background: item.background,
+    // The item's own words, each with who wrote it and when. The moment reads in seconds like every other
+    // moment the console hands the browser.
+    conversation: item.conversation.map((word) => ({ who: word.speakerName, at: Math.floor(word.at / 1000), text: word.text })),
     requester: item.requesterName ?? "",
     requesterId: null,
     chatId: null,

@@ -1457,7 +1457,8 @@ todo:
     order_save_failed: 无法保存顺序。
     queue_moved: 期间队列已变化，无法保存顺序。请刷新后再移动。
     queue_pause_direction: 请选择暂停还是恢复自动推进。
-    raise_body_empty: 请输入针对此待决事项要做的事。
+    raise_goal_empty: 请输入新条目的目标。
+    raise_background_too_long: "背景请控制在{n}字以内。"
     raise_title_empty: 请输入新条目的标题。
     resolve_reason_empty: 请用一行输入解决该待决事项的原因。
     stop_reason_needed: 请输入停止原因。
@@ -1525,7 +1526,8 @@ todo:
     item_worker: 负责此条目的工作器
     item_agent: 负责此条目的智能体
     more_sources: 除此条目外一并作为来源的待决事项
-    new_body: 作为新条目的内容
+    new_goal: 新条目目标
+    new_background: 新条目背景
     panel_width: 调整 TODO 面板宽度
     resolve_reason: 待决事项解决原因
     strands: 新条目承接的待决事项
@@ -1646,6 +1648,13 @@ todo:
     merged_open: "已合并到 {target} · 该条目完成时一同完成"
     merged_open_since: "{since} 已合并到 {target} · 该条目完成时一同完成"
     model_round: "{model} · 第 {n} 次"
+    background: 背景
+    bundle: "第 {n} 批"
+    bundle_examined: 在最后一步验收
+    bundle_repository: "仓库 · {name}"
+    bundle_unexamined: 暂无验收安排
+    goal: 目标
+    next_examination: 下一验收位置
     new_title: 新条目标题
     no_room: 无房间
     notes_count_removed: "{n} 条 · 已删除 {removed} 条"
@@ -1710,7 +1719,6 @@ todo:
     skipped_count: "已跳过 {n}"
     sources: 来源
     strands: 待决事项
-    note_original: "#{id} 的待决事项原文"
     span_end: "结束 {time}"
     span_start: "开始 {time}"
     span_times: "{n} 次"
@@ -1807,7 +1815,8 @@ todo:
   placeholder:
     approval_note: 审批意见（可选）
     more_sources: 其他待决事项也作为来源
-    new_body: 要做的事
+    new_goal: 要达成什么
+    new_background: 目标装不下的情况（可选）
     note: 指示事项
     resolve_reason: 解决原因
     strands: 全部待决事项
@@ -1837,10 +1846,10 @@ todo:
     loading: 正在加载 TODO…
     more_done_loading: 正在加载更多已完成条目…
     next_run_applies: 从下次运行起生效
-    no_brief: 尚无整理好的指示 · 首次运行时由聊天智能体编写
     no_coworkers: 无工作阶段
     no_job_yet: 尚无运行过的 Job
     no_notes: 无追加指示
+    no_plan: 暂无计划
     no_talk: 无对话
     notes_loading: 正在加载追加指示…
     paused_suffix: 已暂停
@@ -1857,6 +1866,7 @@ todo:
     instruction_as_said: 指示原文
     job_record: Job 记录
     notes: 追加指示
+    plan_bundles: 步骤批次
     questions: Job 的问题
     run_log: 运行记录
     section_done: 完成

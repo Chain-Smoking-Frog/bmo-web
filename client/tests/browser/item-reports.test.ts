@@ -50,7 +50,7 @@ const REVIEWS: TodoReview[] = [
 ];
 
 function item(): TodoItem {
-  return { dropReason: null,
+  return { goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: BRIEF, requester: "Owner", requesterId: null, chatId: null, approved: true, awaitingApproval: false, recommended: false, done: true,
     running: false, worker: "worker-b", priority: 1, position: 0, status: "done", model: null, agent: null, ranOn: null, note: null, reports: REPORTS, unfinished: null,
     rejections: 0,

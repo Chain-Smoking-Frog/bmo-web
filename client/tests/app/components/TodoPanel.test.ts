@@ -259,16 +259,21 @@ describe("the words added to an open item", () => {
     expect(detailSource).toContain('notes.value.filter((note) => note.kind !== "change")');
   });
 
-  // The brief is the one text a job reads for the item, so the tab of what the work is told opens
-  // on it: its rendering in the reader's language where one is held, its original on asking, and the chat agent's
-  // changes with whether each was handed to the job running then.
+  // The brief is the one text of a row raised before an item's own words were three, so the tab of what the work
+  // is told stands it — and only it, where the row carries one — above the work order: its rendering in the
+  // reader's language where one is held, its original on asking, and the chat agent's changes with whether each
+  // was handed to the job running then. A row raised after carries no brief, and the tab stands no empty block
+  // for one: its goal is read on the request's own words tab, and the order's own directive on this tab.
   test("the tab of what the work is told stands the brief and the chat agent's changes above the work order", () => {
     const briefAt = detailTemplate.indexOf('>{{ $t("todo.title.brief") }}<');
 
     expect(briefAt).toBeGreaterThan(detailTemplate.indexOf('>{{ $t("todo.title.notes") }}<'));
     expect(briefAt).toBeLessThan(detailTemplate.indexOf('<WorkOrderPanel part="order"'));
-    // The brief and each change to it stand in the original with the translation a press away in the same place.
-    expect(detailTemplate).toContain('<TranslatedText v-else :text="openedItem.instruction" />');
+    // The block stands on the words themselves, and the brief and each change to it stand in the original with
+    // the translation a press away in the same place.
+    expect(detailTemplate).toContain('<div v-if="openedItem.instruction.trim() !== \'\'" class="flex flex-col gap-4 rounded-lg border border-default p-3">');
+    expect(detailTemplate).toContain('<TranslatedText :text="openedItem.instruction" />');
+    expect(detailTemplate).not.toContain("todo.status.no_brief");
     expect(detailTemplate).toContain('<TranslatedText :text="change.text" />');
     expect(detailTemplate).not.toContain("brief_original");
     expect(detailTemplate).toContain("{{ formatStamp(change.addedAt) }} · {{ changeHanded(change) }}");
@@ -625,6 +630,17 @@ describe("the result of an item", () => {
     expect(right).toContain('t("todo.label.discussion")');
     expect(detailSource).toContain("const detailTabs = computed(() => [...leftTabs.value, ...RIGHT_TABS]");
     expect(detailSource).toContain('rightTab.value = "talk";');
+  });
+
+  // The plan under the item's three texts is one reading of the work order, stood by the panel that reads it:
+  // the dialog asks for the order nowhere of its own, so opening an item on its words reads it no more than the
+  // tab that works it does (docs/web.md, the TODO panel's section).
+  test("stands the item's plan under its words as the order's own reading, which the dialog never reads twice", () => {
+    const words = detailTemplate.slice(detailTemplate.indexOf('<TodoInstruction :item="openedItem" />'));
+
+    expect(words).toContain('<WorkOrderPanel part="plan"');
+    expect(detailSource.match(/<WorkOrderPanel /g)?.length).toBe(3);
+    expect(detailSource).not.toContain("/work-order");
   });
 
   test("the head's run log stands the item's last job as its runs read it, whether that job runs or has ended", () => {

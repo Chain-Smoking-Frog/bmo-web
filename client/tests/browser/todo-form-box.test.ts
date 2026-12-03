@@ -37,7 +37,7 @@ const APPROVALS: TodoApproval[] = [
 
 function item(over: Partial<TodoItem> = {}): TodoItem {
   return {
-    id: ITEM, title: "item-title of a fairly ordinary length for a request", instruction: BRIEF, requester: "requester-a", requesterId: null, chatId: null, approved: true,
+    id: ITEM, title: "item-title of a fairly ordinary length for a request", instruction: BRIEF, goal: null, background: null, conversation: [], requester: "requester-a", requesterId: null, chatId: null, approved: true,
     awaitingApproval: false, recommended: true, done: false, running: false, worker: "worker-b", priority: 3, position: 0, status: "open", model: null, agent: "agent-a", ranOn: null, note: null,
     reports: [], unfinished: null, rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, dropReason: null, heldKind: null, noticesOff: null,

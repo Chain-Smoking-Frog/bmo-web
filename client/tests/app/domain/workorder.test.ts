@@ -6,6 +6,7 @@ import { receivedWord } from "../../../apps/web/app/domain/received-word";
 import { stepLook } from "../../../apps/web/app/domain/stepper";
 import {
   orderSpan,
+  planBundles,
   phaseName,
   readBuilderResult,
   stepHeading,
@@ -426,5 +427,45 @@ describe("a task state the console has no word for", () => {
   test("leaves every state the order answers today standing under its own word", () => {
     expect(receivedWord(wording, taskLabel, "pending")).toBe(wording(taskLabel.pending));
     expect(receivedWord(wording, taskLabel, "failed")).toBe(wording(taskLabel.failed));
+  });
+});
+
+// The plan as the examinations cut it: a bundle ends at the step the supervisor examines, the next opens behind it,
+// and one place in the plan whole is the next place the change is looked at (bmo-job's docs/api.md,
+// 「Work orders and tasks」). The console reads the marks as the plan wrote them and asks nothing of them.
+describe("the plan's bundles", () => {
+  const line = (id: string, over: Partial<WorkTask> = {}) => task({ id, state: "pending", examined: false, repository: null, ...over });
+
+  test("closes a bundle at the step that is examined and opens the next behind it", () => {
+    const bundles = planBundles([
+      line("1", { state: "done", examined: true }),
+      line("2"),
+      line("3", { examined: true }),
+      line("4")
+    ]);
+
+    expect(bundles.map((bundle) => [bundle.steps.map((one) => one.id), bundle.examines])).toEqual([[["1"], true], [["2", "3"], true], [["4"], false]]);
+  });
+
+  test("marks the next place the work is examined, the first examined step at or after the one the work stands in", () => {
+    const bundles = planBundles([
+      line("1", { state: "done", examined: true }),
+      line("2", { state: "running" }),
+      line("3", { examined: true }),
+      line("4", { examined: true })
+    ]);
+
+    expect(bundles.flatMap((bundle) => bundle.steps).filter((one) => one.nextExamination).map((one) => one.id)).toEqual(["3"]);
+  });
+
+  test("leaves a plan whose work has all been done or passed standing with no place up next, however many steps examine", () => {
+    const bundles = planBundles([line("1", { state: "skipped", examined: true }), line("2", { state: "done", examined: true })]);
+
+    expect(bundles.flatMap((bundle) => bundle.steps).some((one) => one.nextExamination)).toBe(false);
+  });
+
+  test("carries each step's repository and examination mark as the plan wrote them, and says nothing of a plan of no steps", () => {
+    expect(planBundles([])).toEqual([]);
+    expect(planBundles([line("1", { repository: "bmo-web", examined: true })])[0]!.steps[0]).toMatchObject({ id: "1", repository: "bmo-web", examined: true });
   });
 });

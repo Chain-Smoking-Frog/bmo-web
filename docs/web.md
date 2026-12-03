@@ -7422,17 +7422,44 @@ Four bounds keep it from growing forever.
     - **A kind or a state the console has no word for** — a review entry's kind or check, a report's kind, the row's
       report mark, a task's or an order's state, a job's state — stands under the name the service answered with, and
       the dialog opens and stays open all the same.
-    - **요청 원문** is what this item is, in the request's own words. Not the instruction poured whole into one box but stood per part in its own cell:
-      exchanged conversation, what the work is, conclusion, what to do. A line the chat agent filed itself stands the chat agent's judgement and
-      source unfinished-items, a line filed from the console seeing unfinished-items stands the owner's words and source
-      unfinished-items. The cell names are the instruction's own and the order is the one set for reading an item — the
-      console, `--show` and the job prompt all stand the same order, so it is not an order this screen assigns itself, and
-      an instruction written in any order stands in this order here. An old instruction not built in parts stands whole in
-      one cell. The exchanged conversation stands in one cell with each word carrying who said it when, and that time reads
-      as Seoul time like the console's other times. The cell stands at its whole length with no scroll of its own; the
-      tab is the one scroll. The owner's approval comment stands at the end of this group, and after it **추가 지시**, the
-      words added to the item, each with who said it and when, a 지우기 that takes one back, and the box 지시 사항 that
-      adds one: what the chat agent reads and organizes, which no worker reads (bmo-job's `docs/todo.md`, 「Added words」).
+    - **요청 원문** is what this item is, in the request's own words. An item says three things of itself and each
+      stands in a cell of its own, in this order and nowhere out of it (bmo-job's `docs/api.md`, 「Its three
+      texts」):
+      - **오간 대화** — the words the item was asked in, copied as they were said, one line each with who wrote it and
+        when. That time reads as Seoul time like the console's other times.
+      - **배경** — what stands around the work, where the item has any.
+      - **목표** — what the work is to reach.
+      Nothing that belongs to the plan stands in the three: which repository a step changes, and where the work is
+      examined, are read below, where the plan stands. A text the item does not carry stands no cell, so a row
+      raised with a goal alone is one cell. Each cell stands at its whole length with no scroll of its own; the tab
+      is the one scroll.
+      - **An item with no goal is one raised before the three were fields,** and its brief is the one text it
+        carries: it stands here as it was written, part by part in a cell of its own where a chat agent wrote it in
+        parts — the cell names are the instruction's own, and the order is the one set for reading an item, which
+        this screen and whoever reads a row whole stand alike, so it is not an order this screen assigns
+        itself — or whole in one cell where it was never built in parts. An item that carries a goal and still
+        carries the brief it was raised with, because it was rewritten after, stands its three texts here and its
+        brief on **지시**, where every brief stands with the changes written into it.
+      - **Below the three stands the item's plan, as the examinations cut it into 다발** (bmo-job's `docs/api.md`,
+        「Work orders and tasks」). A 다발 is the steps since the 다발 before it was examined: its steps in the
+        plan's order, each with the one repository its work changes, or nothing where it changes none, and the step
+        that ends it is where the supervisor examines the work. A step carries its examination as it was written and
+        the console asks nothing of it, so the last step of a 다발 that examines nothing stands under **검수 예정
+        없음** — which is how a plan still open, or one whose work runs on unexamined, reads. **다음 검수 위치**
+        marks one step of the plan whole: the first step at or after the stage the work stands in that the
+        supervisor examines, the next place the change is looked at whole. Nothing is folded away, and at a phone's
+        width a step's repository is read under its own words rather than beside them, where the two would not fit
+        together. Where the item has no work order the plan says it has none, and where the order cannot be read the
+        plan's place says its reason with **새로고침**, the item's three texts above it standing all the same. The
+        plan is stood by the panel that reads an item's work order on the other tabs, so it is read the same way
+        there as here — once where it stands, again on the news that the order changed — and the dialog asks for
+        the order nowhere of its own.
+      The owner's approval comment stands at the end of this group, and after it **추가 지시**, the words added to the
+      item, each with who said it and when, a 지우기 that takes one back, and the box 지시 사항 that adds one. A note
+      is carried to the job working on the item as words added to the turn it stands in, and it widens no step of the
+      plan that job runs in and leaves the stage under way as it is (the agency's `docs/api.md`, 「Words and notes for
+      a running job」); what moves an item's own words or its plan is a rewrite, made where the work is ordered and
+      not from this screen (bmo-job's `docs/api.md`, 「Its three texts」).
     - **진행** keeps no list of approvals: the head's approval
       line already names the latest 결재 and 추천 (bmo-job's `docs/api.md`, 「Items」), and where the approvals cannot
       be read that line says so with 새로고침 under the approval box. The head's 실행 기록 always stands, saying which run is going if a job runs and that there is none yet if no job
@@ -7451,12 +7478,17 @@ Four bounds keep it from growing forever.
       how far it has come move as they happen, and the 작업 단계 move with every task that starts or ends, not only at a
       job's or a stage's end. It reads it again as the item's job starts and as it ends — the board the dialog stands
       over is read again on every word the agency says of a job — so the ended job stands its own figures and its end.
-    - **지시** is what the work is told: the item's brief, the chat agent's organized instruction. The brief is written once, in
-      the original a job reads, and stands in that original with its translation a press away (「The original, and
-      its translation in its place」). Under it stand the chat agent's changes to it, each with when and whether the
-      running job has been handed it; and the work order — its draft with 저장, or the order as it runs.
+    - **지시** is what the work is told: the work order — its draft with 저장, or the order as it runs — and, beside
+      it, the brief of an item raised before an item's own words were three. That brief stands in the original a job
+      reads, with its translation a press away (「The original, and its translation in its place」), and under it the
+      chat agent's changes to it, each with when and whether the running job has been handed it. An item raised
+      after carries no brief and stands no block for one, since its goal is read on **요청 원문** and the order's own
+      directive on this tab: an order made for an item is seeded with the item's title and the text the item was
+      raised with, and a later rewrite of its goal leaves the order's directive standing, so the two are mended
+      apart here and never follow one another (bmo-job's `docs/api.md`, 「Work orders and tasks」).
   - **The original, and its translation in its place.** A text a worker or a job wrote is read in the language it
-    was written in or in the reader's own, one at a time in the same place: the brief and each change to it, the
+    was written in or in the reader's own, one at a time in the same place: each of an item's three texts, the brief of an
+    item raised before them and each change to it, the
     running work order's purpose and instruction, each report, each entry of the item's 보고 턴 — a report, a
     question, an answer, a rejection, a pass —, a co-work task's work order and result, a brain memory opened
     from a room's record, the room's situation note, the note each call waiting in a room's 진행 중 was set with,
@@ -7794,7 +7826,7 @@ Four bounds keep it from growing forever.
     them is **멈춤**, which is a work order stopped in the queue and not held. Searching is deliberate looking, so hiding a
     matched line would have search lie about the table. So it is not forgotten: the 보류 tab's badge always says how many
     are held — unseen and gone differ.
-  - **병합됨** — items merged into another unfinished item (bmo-job's `docs/todo.md`, 「The merge」). Like the hold group it is
+  - **병합됨** — items merged into another unfinished item (bmo-job's `docs/api.md`, 「States and moves」). Like the hold group it is
     unseen when viewing all, and stands under its own chip and in a search; its tab's badge counts it apart from 보류. A line
     wears **#N에 병합됨** with a merge mark. The opened item's 진행 tab stands a 병합 card: on a merged item the item it
     went to, on the carrying item the items merged into it with 완료 or 병합됨 each, and every number opens that item —
@@ -8102,16 +8134,19 @@ Four bounds keep it from growing forever.
   interrupting is right. If several wait, the nearest deadline stands on the band and the rest attach only as a count. The question list
   is read by the whole console as one — the band, card and panel see the same reading so the three cannot say different things.
 - **Appending words to an item.** Opening a line stands the words appended to that item so far right above the talk place, and one more
-  word is appended by the box below. A condition coming to mind an hour after work started always happens, and a word written here goes
-  to the chat agent, never to a job: the bot wakes the chat agent with it, the chat agent folds what it asks into the item's brief, and a running job is handed only the chat agent's
-  change, organized, in English, while a later job reads the new brief (bmo-job's `docs/todo.md`, 「Added words」). An appended word is one line and
+  word is appended by the box below. A condition coming to mind an hour after work started always happens. A word written here goes
+  to the chat agent, which is the one that judges it: the item's own words and the steps its work has not begun move by a
+  rewrite the chat agent files, and a stage under way is stopped only where the new words make that stage wrong (the agency's
+  `docs/api.md`, 「assignments and jobs」). The job working on the item hears the word itself too, as words added to the turn it
+  stands in, with what it does not do said beside it — it widens no step of the plan the job runs in, and the stage under way
+  stands as it is (the agency's `docs/api.md`, 「Words and notes for a running job」). An appended word is one line and
   is never rewritten, and who appended it when stands per line. How many stands in the box header. A completed item stands no box. A word
   appended to work nobody will take again reaches nobody, and if there is something to say to such an item, reopen it and append. Writing
   an appended word is like every other change — the console asks and the bot writes.
 - **Taking an appended word back.** Each standing word carries a 지우기 beside it, and the press asks once before it is done. The row is
   marked rather than struck off: the words stay in their own place on the screen, struck through and muted, with when they were taken back,
   and the header counts them apart from the ones still standing. What leaves is every later reading — the item read with `--show` and the
-  brief the chat agent writes next — so a word taken back asks nothing of anybody again. What cannot leave is a run's own context: a change the chat agent has
+  words the item is rewritten with next — so a word taken back asks nothing of anybody again. What cannot leave is a run's own context: a change the chat agent has
   already handed a running job is in that run and no press reaches into it, so the confirmation on a word folded into such a change says
   exactly that before it is made: that a change carrying the word was already handed to a running job and stays in that run. Which
   changes carry a word is not recorded, so a word counts as possibly carried once any change of the chat agent's made after the word was added
@@ -8143,13 +8178,18 @@ Four bounds keep it from growing forever.
   where it came from as bmo-job's `todo --add --from-todo` does: the note's item as its `raisedBy`, and its label
   `from-todo` holding `<item>:<strand>` for each strand picked, or the item alone for a note taken whole, every source
   joined with commas. While the form holds anything typed or picked, every way out of the dialog asks before it is
-  thrown away (「Forms」), and closing the dialog lets the form go. Writing the title and what to do stands that line
-  as awaiting approval, and **the
-  unfinished-item original attaches whole to the new item** — so a month later reading that line alone tells what it is. The console's
-  server reads each source's note itself, never taking it from the form, and writes the new line's instruction as what was typed
-  followed by one block per source, the item being viewed first and the others in the order picked: a line naming the note's item,
-  in the pack's words, and under it the note's words whole as a quotation, every strand of it even where only some were picked,
-  since which strands the line takes up is its label's to say. A source that left no note, or a strand its note does not number,
+  thrown away (「Forms」), and closing the dialog lets the form go. The form writes the new row's own words: its
+  제목, what it is to reach as **목표** and, where there is more to say than a goal holds, what stands around the work
+  as **배경**. Writing a title and a goal stands that line as awaiting approval, and **the unfinished-item originals
+  attach whole to the new item, each as one line of its **오간 대화** — so a month later reading that line alone tells
+  what it came from and who said it when. The console's server reads each source's note itself, never taking it from
+  the form, and hands each one over with the name its report was written under and the moment it was written, the
+  item being viewed first and the others in the order picked, every strand of a note included even where only some
+  were picked, since which strands the line takes up is its label's to say. A note read from an item's label rather
+  than from a report names no writer and carries no moment of its own: its line names the item it was read from, and
+  its time is the write's own. The raise names no brief and nothing else that could pass for one: an item's words are its three
+  texts, and a row raised at this screen carries the goal it was typed with and the words it was raised from
+  (bmo-job's `docs/api.md`, 「Its three texts」). A source that left no note, or a strand its note does not number,
   is refused before anything is written. Standing it is not
   approval. It stands beside other requests awaiting the owner's approval. The original line changes nothing — the unfinished-item original stays on
   it and is not resolved. Standing stays after resolving too. Resolving says it is no longer remaining work, not that the text is gone, so
