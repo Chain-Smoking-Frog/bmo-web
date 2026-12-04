@@ -9389,8 +9389,8 @@ settings on the research screen (「Research screen」).
     pairing for the machine the account is bound to, or a fresh binding where it is bound to none, as the person's
     own approval would (`docs/accounts.md`, 「Desktop pairing」), so a person who cannot sign in and holds no
     invitation link is connected from here; the machine is then asked after as below, and once it connects an
-    account that waited for its machine is enabled and given its own BMO and its agents, as the join page's proof
-    gives them (「The join page」). 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
+    account that waited for its machine within its invitation's span is enabled and given its own BMO and its agents,
+    as the join page's proof gives them (「The join page」), even where agency refuses its node, which is said. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
     기기 이름, or to a fresh name where it is left empty, and as a machine several accounts own together where 여러
     계정이 공동 소유하는 기기 is turned on; a machine not yet connected shows its one-line installs, Linux or WSL and Windows,
     each with its copy mark, which copies and turns to a check as the join page's does (「The join page」), and is

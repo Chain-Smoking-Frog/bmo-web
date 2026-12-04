@@ -732,8 +732,10 @@ section states what each does.
   needs」) and the PC's workplace is set up and linked with nothing done on the PC by hand. Either way the service asks the jake hub whether an agent of that name is
   attached. Attached, the account is enabled and the machine recorded as proven.
 - **An invitation used by an account that waits for its machine still connects it.** Asked again while the account it
-  made waits for its machine — none of its bindings proven yet, whether or not the administrator enabled the account
-  meanwhile, since an account whose machine is not proven signs in nowhere — it answers that account's connection — the machine the account is bound to, bound afresh
+  made waits for its machine — none of its bindings proven, and the account not enabled, or enabled by the
+  administrator within the invitation's span, since an account whose machine is not proven signs in nowhere; an
+  enabled account past that span is one in use whose machine was taken away, which its old link reaches no more —
+  it answers that account's connection — the machine the account is bound to, bound afresh
   where the administrator took it away, that machine's credential, the hub's address and the one-line installs, as
   the acceptance answered them — and it approves a desktop pairing for the account as before, so a person who left
   the join page before connecting, or whose app showed no code, carries on where they left off rather than being
@@ -1003,9 +1005,10 @@ section states what each does.
 - **The machine is proven as any binding is,** once the app's agent attaches: the console's page asks the approver's
   machine's proof, `POST /users/{user}/node/proof`, and sets agency's record of the account's node, as the
   organisation screen's check does (「Invitations and a person's machine」). That proof enables an account an
-  invitation made that waits for its machine, as the invitation's own proof does, and answers `active`, whether the
-  account is enabled with its machine proven; an account the administrator disabled once its machine was proven
-  stays as it is.
+  invitation made that waits for its first machine within the invitation's span, as the invitation's own proof does,
+  and answers `active`, whether the account is enabled with its machine proven; an account past that span — one in
+  use whose machine was taken away, or one the administrator disabled — stays as it is, and a person who connects
+  past it is enabled by the administrator.
 - **A service whose settings name no hub makes no pairing,** 503 `no-hub`.
 
 ### A person who leaves

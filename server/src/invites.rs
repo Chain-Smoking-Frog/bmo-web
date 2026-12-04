@@ -347,10 +347,11 @@ pub async fn node_of<C: ConnectionTrait>(
   Ok(node)
 }
 
-/// The account an invitation made, while it waits for its machine: the invitation accepted and none of the account's
-/// bindings proven yet, whether or not the administrator enabled the account meanwhile, since an account whose machine
-/// is not proven signs in nowhere; so the invitation may hand its connection on and approve a desktop pairing for it
-/// (docs/accounts.md, 「Invitations and a person's machine」 and 「Desktop pairing」).
+/// The account an invitation made, while it waits for its machine: the invitation accepted, none of the account's
+/// bindings proven, and the account either not enabled or enabled by the administrator within the invitation's span,
+/// since an account whose machine is not proven signs in nowhere; so the invitation may hand its connection on and
+/// approve a desktop pairing for it. An enabled account past its invitation's span is one in use whose machine was
+/// taken away, which its old link reaches no more (docs/accounts.md, 「Invitations and a person's machine」).
 pub async fn waiting_account<C: ConnectionTrait>(db: &C, token: &str) -> Result<i32, Refusal> {
   let invite = stored(db, token).await?;
   let user = invite.used_by.ok_or_else(|| {
@@ -361,6 +362,16 @@ pub async fn waiting_account<C: ConnectionTrait>(db: &C, token: &str) -> Result<
     .await?
     .ok_or_else(|| Refusal::absent("the invitation's account is gone"))?
   {
+    return Err(machine_proven());
+  }
+
+  let enabled = one(db, r#"SELECT "is_enabled" FROM "users" WHERE "id" = $1::bigint"#, vec![user.into()])
+    .await?
+    .map(|row| row.try_get::<bool>("", "is_enabled"))
+    .transpose()?
+    .unwrap_or(false);
+
+  if enabled && invite.expires_at <= now_ms() {
     return Err(machine_proven());
   }
 
@@ -390,17 +401,19 @@ fn machine_proven() -> Refusal {
   .coded("account-active")
 }
 
-/// Whether an account an invitation made still waits for its machine: none of its bindings proven, and the account not
-/// left (docs/accounts.md, 「Desktop pairing」).
+/// Whether an account an invitation made still waits for its first machine, as a proof that enables it reads it: none
+/// of its bindings proven, the account not left, and the invitation's span not yet over, so an account in use whose
+/// machine was taken away, or that the administrator disabled, is never enabled again by a proof (docs/accounts.md,
+/// 「Desktop pairing」).
 pub async fn waits<C: ConnectionTrait>(db: &C, user: i32) -> Result<bool, Refusal> {
   Ok(
     one(
       db,
-      r#"SELECT 1 AS "one" FROM "user_invites" i WHERE i."used_by" = $1::bigint
+      r#"SELECT 1 AS "one" FROM "user_invites" i WHERE i."used_by" = $1::bigint AND i."expires_at" > $2
            AND NOT EXISTS (SELECT 1 FROM "user_nodes" n WHERE n."user_id" = i."used_by" AND n."proven_at" IS NOT NULL)
            AND NOT EXISTS (SELECT 1 FROM "user_departures" d WHERE d."user_id" = i."used_by")
          LIMIT 1"#,
-      vec![user.into()],
+      vec![user.into(), now_ms().into()],
     )
     .await?
     .is_some(),
@@ -489,7 +502,7 @@ async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answe
        WHERE ($2 OR i."made_by" = $3::bigint)
          AND ((i."used_by" IS NULL AND i."expires_at" > $1)
            OR (i."used_by" IS NOT NULL
-             AND EXISTS (SELECT 1 FROM "users" u WHERE u."id" = i."used_by")
+             AND EXISTS (SELECT 1 FROM "users" u WHERE u."id" = i."used_by" AND (NOT u."is_enabled" OR i."expires_at" > $1))
              AND NOT EXISTS (SELECT 1 FROM "user_nodes" n WHERE n."user_id" = i."used_by" AND n."proven_at" IS NOT NULL)
              AND NOT EXISTS (SELECT 1 FROM "user_departures" d WHERE d."user_id" = i."used_by")))
        ORDER BY i."created_at" DESC"#,

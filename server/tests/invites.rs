@@ -1532,3 +1532,75 @@ async fn a_machine_proven_from_the_organisation_screen_enables_an_account_that_w
 
   assert_eq!((again["active"].clone(), enabled(user).await), (json!(false), false), "{again}");
 }
+
+// An account in use whose machine the administrator took away is no longer reached by its old invitation once that
+// invitation's span is over: its link answers no connection, it leaves the list, and a proof of a machine bound to it
+// enables nothing for it; within the span it still waits (docs/accounts.md, 「Invitations and a person's machine」).
+#[tokio::test]
+async fn an_account_past_its_invitation_s_span_is_reached_by_its_link_no_more() {
+  ready();
+  let stood = stood().await;
+  let (_, invite) = asked(
+    &stood.app,
+    Method::POST,
+    "/invites",
+    Some(json!({ "unit": stood.team })),
+    Some((stood.head, "member")),
+  )
+  .await;
+  let token = invite["token"].as_str().unwrap().to_owned();
+  let (_, accepted) = asked(
+    &stood.app,
+    Method::POST,
+    &format!("/invites/{token}/accept"),
+    Some(json!({ "name": "person-past", "password": "fixture-password" })),
+    None,
+  )
+  .await;
+  let user = accepted["user"].as_str().unwrap().parse::<i64>().unwrap();
+  let connection = format!("/invites/{token}/connection");
+
+  stood
+    .scratch
+    .run(r#"UPDATE "users" SET "is_enabled" = true WHERE "id" = $1"#, vec![user.into()])
+    .await;
+  assert_eq!(
+    asked(&stood.app, Method::POST, &connection, None, None).await.0,
+    StatusCode::OK,
+    "within its span it waits"
+  );
+
+  stood
+    .scratch
+    .run(
+      r#"UPDATE "user_invites" SET "expires_at" = 1 WHERE "token" = $1"#,
+      vec![token.clone().into()],
+    )
+    .await;
+
+  let (status, said) = asked(&stood.app, Method::POST, &connection, None, None).await;
+
+  assert_eq!(
+    (status, said["code"].clone()),
+    (StatusCode::CONFLICT, json!("account-active")),
+    "{said}"
+  );
+
+  let (_, listed) = asked(&stood.app, Method::GET, "/invites", None, Some((stood.head, "member"))).await;
+
+  assert!(
+    listed["invites"].as_array().unwrap().iter().all(|one| one["token"] != token.as_str()),
+    "{listed}"
+  );
+
+  // Disabled since, a machine of its attaching enables it no more.
+  stood
+    .scratch
+    .run(r#"UPDATE "users" SET "is_enabled" = false WHERE "id" = $1"#, vec![user.into()])
+    .await;
+  stood.hub.attach(accepted["agent"].as_str().unwrap(), DESKTOP);
+
+  let (_, proof) = asked(&stood.app, Method::POST, &format!("/users/{user}/node/proof"), None, None).await;
+
+  assert_eq!(proof["active"], json!(false), "{proof}");
+}

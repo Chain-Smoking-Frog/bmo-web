@@ -33,9 +33,10 @@ const service = standInAccountService({
     { id: 1, name: "boss", administrator: true },
     { id: 2, name: "member-a", node: { agent: "u2", attached: false }, waiting: true },
     { id: 3, name: "member-b" },
-    { id: 4, name: "member-c", node: { agent: "u4", attached: true, provenAt: 1 } }
+    { id: 4, name: "member-c", node: { agent: "u4", attached: true, provenAt: 1 } },
+    { id: 5, name: "member-d", node: { agent: "u5", attached: false }, waiting: true }
   ],
-  hub: []
+  hub: ["u5"]
 });
 
 process.env.WEB_SERVER_ADDRESS = service.address;
@@ -50,6 +51,8 @@ afterAll(() => {
 // read, its supervisors.
 const agency = standIn("AGENCY", (call) => {
   if (call.path === "/supervisors" || call.path === "/person-nodes") return answer({ items: [], more: false });
+  // Agency refuses account 5's node in the name of no one it reads, as a refusal the console says.
+  if (call.method === "PUT" && call.path.startsWith("/person-nodes/5")) return answer({ code: "forbidden", error: "refused" }, 403);
   if (call.method === "PUT" && call.path.startsWith("/person-nodes/")) return answer({ ownerAccount: call.path.split("/").pop(), node: call.body?.node, setAt: 1 });
 
   return answer({ code: "no-route", error: "no route" }, 404);
@@ -99,6 +102,17 @@ describe("a person's PC connected from the machine dialog", () => {
     const standing = await asked(proof, { params: { user: "4" } });
 
     expect(standing.answer).toMatchObject({ attached: true, active: true });
+    expect(agency.asked.filter((call) => call.path === "/supervisors").length).toBeGreaterThan(0);
+
+    agency.asked.length = 0;
+
+    // Attached and enabled by its proof while agency refuses its node: the refusal is said, and the account is made
+    // ready all the same.
+    agency.asked.length = 0;
+
+    const refused = await asked(proof, { params: { user: "5" } });
+
+    expect(refused.status).toBeGreaterThanOrEqual(400);
     expect(agency.asked.filter((call) => call.path === "/supervisors").length).toBeGreaterThan(0);
 
     agency.asked.length = 0;
