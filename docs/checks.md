@@ -70,9 +70,10 @@ which stands.
     (「The account model on a scratch console」), on a scratch database of the test server (`BMO_TEST_POSTGRES`, or
     the machine's own socket where it names none), its account model brought into force before any other account
     is made;
-  - the account service's secret store on a folder of the scratch directory, in place of the data root's `env/`,
-    and the agency's stand-in named to it, so a fixed line naming a supervisor names it by the label the stand-in
-    gives it;
+  - a stand-in for bmo-secret, the store the account service's secret routes front: each space's secrets kept in
+    memory by name, written whole or laid line by line over what the name holds, listed with the keys of a text
+    value's lines where every line carries one, and never answered back; the account service is named it, and the
+    agency's stand-in, so a fixed line naming a supervisor names it by the label the stand-in gives it;
   - a stand-in for bmo-mail, the road the platform's own mail goes through: one outgoing server kept for the platform,
     every system mail handed to it kept and read back at its `GET /sent`; the account service is named it, the system
     mail is set to its server, the console's public address is the console's own, and the account security files'

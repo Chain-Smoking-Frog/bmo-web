@@ -3314,6 +3314,94 @@ try {
   servers.push(mail);
   mailAddress = `http://127.0.0.1:${mail.port}`;
 
+  // A stand-in for bmo-secret, the store the account service's secret routes front (docs/accounts.md, 「The secret
+  // store」; bmo-secret's `docs/api.md`): each space's secrets kept in memory by name, written whole or laid line by
+  // line over what the name holds, listed with the keys of a text value's lines where every line carries one, and
+  // never answered back, so the screens list, add, replace and remove a secret as the live store lets them.
+  const spaces = new Map<string, Map<string, { value: Buffer; changedAt: number }>>();
+  const refusedBy = (status: number, code: string, error: string) => Response.json({ code, error }, { status });
+  const lineKeys = (value: Buffer): string[] | undefined => {
+    let text: string;
+
+    try {
+      text = value.length <= 16 * 1024 ? new TextDecoder("utf-8", { fatal: true }).decode(value) : "";
+    } catch {
+      return undefined;
+    }
+
+    const lines = text.split("\n").filter((line) => line !== "");
+
+    return lines.length > 0 && lines.every((line) => line.includes("=")) ? lines.map((line) => line.slice(0, line.indexOf("="))) : undefined;
+  };
+  const secretStore = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: async (request) => {
+      if (request.headers.get("authorization") !== `Bearer ${TOKEN}`) return refusedBy(401, "unauthorized", "no token");
+
+      const parts = new URL(request.url).pathname.split("/").filter((part) => part !== "").map((part) => decodeURIComponent(part));
+      const key = parts[1];
+
+      if (parts[0] !== "spaces" || key === undefined) return refusedBy(404, "not-found", "no such route");
+
+      const held = spaces.get(key) ?? new Map<string, { value: Buffer; changedAt: number }>();
+
+      if (parts.length === 2) {
+        if (request.method === "DELETE") spaces.delete(key);
+
+        return Response.json({ key, files: held.size });
+      }
+
+      const name = parts[3];
+
+      if (parts[2] !== "secrets" || parts.length > 4) return refusedBy(404, "not-found", "no such route");
+
+      if (name === undefined) {
+        const listed = [...held.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+
+        return Response.json({ secrets: listed.map(([one, kept]) => ({ name: one, bytes: kept.value.length, changedAt: kept.changedAt, keys: lineKeys(kept.value) })) });
+      }
+
+      if (request.method === "DELETE") {
+        if (!held.delete(name)) return refusedBy(404, "not-found", "no secret stands under the name");
+
+        return new Response(null, { status: 204 });
+      }
+
+      if (request.method !== "PUT") return refusedBy(404, "not-found", "no such route");
+
+      const ask = (await request.json()) as { value?: string; replace?: boolean; encoding?: string; fields?: boolean };
+      const standing = held.get(name);
+
+      if (typeof ask.value !== "string" || ask.value === "") return refusedBy(400, "empty-value", "the value is empty");
+      if (standing !== undefined && ask.replace !== true && ask.fields !== true) return refusedBy(409, "secret-exists", "the name stands");
+
+      let value = ask.encoding === "base64" ? Buffer.from(ask.value, "base64") : Buffer.from(ask.value, "utf-8");
+
+      if (ask.fields === true && standing !== undefined) {
+        // Each line laid over the line of its key, a line of a new key added after the rest.
+        const lines = standing.value.toString("utf-8").split("\n").filter((line) => line !== "");
+
+        for (const line of value.toString("utf-8").split("\n").filter((one) => one !== "")) {
+          const at = lines.findIndex((one) => one.slice(0, one.indexOf("=")) === line.slice(0, line.indexOf("=")));
+
+          if (at === -1) lines.push(line);
+          else lines[at] = line;
+        }
+        value = Buffer.from(`${lines.join("\n")}\n`, "utf-8");
+      }
+
+      const changedAt = Date.now();
+
+      held.set(name, { value, changedAt });
+      spaces.set(key, held);
+
+      return Response.json({ name, bytes: value.length, changedAt }, { status: standing === undefined ? 201 : 200 });
+    }
+  });
+
+  servers.push(secretStore);
+
   await sweepScratchDatabases(BROWSER_CONSOLE_PREFIX);
 
   const admin = new SQL(connectionOf(addressOf("postgres")) as SQL.Options);
@@ -3335,8 +3423,9 @@ try {
     // The receiver stand-in, whose rooms' leaders and members the entry check reads.
     BMO_WEB_SERVER_RECEIVER__BASE: units.RECEIVER_ADDRESS!,
     BMO_WEB_SERVER_RECEIVER__TOKEN: TOKEN,
-    // The secret store writes into the scratch folder, standing in for the data root's env/.
-    BMO_WEB_SERVER_SECRETS__DIR: join(scratch, "env"),
+    // The bmo-secret stand-in, the store the account service's secret routes front.
+    BMO_WEB_SERVER_SECRETS__BASE: `http://127.0.0.1:${secretStore.port}`,
+    BMO_WEB_SERVER_SECRETS__TOKEN: TOKEN,
     BMO_WEB_SERVER_MAIL__BASE: mailAddress,
     BMO_WEB_SERVER_MAIL__TOKEN: TOKEN
   };
