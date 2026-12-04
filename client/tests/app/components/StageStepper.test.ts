@@ -42,11 +42,11 @@ const UIcon = defineComponent({
   }
 });
 
-const sub = (key: string, state: Stage["state"]): Stage => ({ key, state, stateLabel: `state-${state}`, title: `sub-${key}`, owner: "scout", model: "model-a", seconds: 5, rejections: 0, figures: null, runningFrom: null, subs: [] });
+const sub = (key: string, state: Stage["state"]): Stage => ({ key, state, stateLabel: `state-${state}`, title: `sub-${key}`, owner: "scout", model: "model-a", seconds: 5, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [] });
 const STAGES: Stage[] = [
-  { key: "a", state: "done", stateLabel: "state-done", title: "stage-a", owner: "scout", model: "model-a", seconds: 75, rejections: 0, figures: null, runningFrom: null, subs: [sub("a1", "done"), sub("a2", "done")] },
-  { key: "b", state: "running", stateLabel: "state-running", title: "stage-b", owner: "builder", model: "model-b", seconds: 3, rejections: 2, figures: null, runningFrom: null, subs: [] },
-  { key: "c", state: "pending", stateLabel: "state-pending", title: "stage-c", owner: "builder", model: "", seconds: null, rejections: 0, figures: null, runningFrom: null, subs: [] }
+  { key: "a", state: "done", stateLabel: "state-done", title: "stage-a", owner: "scout", model: "model-a", seconds: 75, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [sub("a1", "done"), sub("a2", "done")] },
+  { key: "b", state: "running", stateLabel: "state-running", title: "stage-b", owner: "builder", model: "model-b", seconds: 3, rejections: 2, figures: null, unrecorded: false, runningFrom: null, subs: [] },
+  { key: "c", state: "pending", stateLabel: "state-pending", title: "stage-c", owner: "builder", model: "", seconds: null, rejections: 0, figures: null, unrecorded: false, runningFrom: null, subs: [] }
 ];
 
 // The shared kinds' labels, as the key-reading translator writes each named figure.

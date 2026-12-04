@@ -52,6 +52,9 @@ export interface Stage {
   // item (docs/web.md, 「The progress stepper」). Null where the place has none — a stage not begun, a plan step,
   // or an item whose runs name no stage.
   figures: StageFigures | null;
+  // Whether the stage's work began and settled while the runs, read, name none of it: its figures are missing
+  // rather than nought, and its line says there is no record instead of standing bare as a stage not begun.
+  unrecorded: boolean;
   // The second the run going now started, where a turn is going on this stage: its seconds are counted to the
   // present, between the reading and the next one. Null where no turn of this stage is going.
   runningFrom: number | null;
@@ -73,6 +76,7 @@ export function planStages(t: Translate, steps: readonly PlanStep[], owner: stri
     seconds: null,
     rejections: 0,
     figures: null,
+    unrecorded: false,
     runningFrom: null,
     subs: []
   }));

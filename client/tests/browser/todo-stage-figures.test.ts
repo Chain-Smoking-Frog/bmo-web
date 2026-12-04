@@ -313,40 +313,80 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
     }
   }, 60_000);
 
-  test("an agency that answers no stage leaves every stage line without figures", async () => {
-    const context = await browser!.newContext({ viewport: { width: WIDTHS[0].width, height: WIDTHS[0].height }, serviceWorkers: "block", reducedMotion: "reduce" });
-    const at = cookie.indexOf("=");
+  // Runs read that name no stage, as turns before the agency stamped them leave: each settled stage says it has no
+  // record where its figures would stand, the running one and the one not begun say nothing, and no whole stands.
+  for (const viewport of WIDTHS) {
+    test(`a settled stage the runs hold no record of says so, apart from one not begun, ${viewport.width}px`, async () => {
+      const context = await browser!.newContext({
+        viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.phone, hasTouch: viewport.phone,
+        serviceWorkers: "block", reducedMotion: "reduce"
+      });
+      const at = cookie.indexOf("=");
 
-    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-    await context.route(/\/api\/todos(\?|$)/, async (route) => {
-      if (route.request().method() !== "GET") return await route.continue();
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+      await context.route(/\/api\/todos(\?|$)/, async (route) => {
+        if (route.request().method() !== "GET") return await route.continue();
 
-      const board = (await (await route.fetch()).json()) as TodoBoard;
+        const board = (await (await route.fetch()).json()) as TodoBoard;
 
-      await route.fulfill({ json: { ...board, queue: [item()], standing: { ...board.standing, queue: 1, running: 1 } } });
-    });
-    await context.route(new RegExp(`/api/todos/${ITEM}(\\?|$)`), (route) => route.fulfill({ json: item() }));
-    await context.route(new RegExp(`/api/todos/${ITEM}/work-order(\\?|$)`), (route) =>
-      route.request().method() === "GET" ? route.fulfill({ json: ORDER }) : route.continue()
-    );
-    // The same read with no stage on any run: stages stay empty, and neither line nor whole stands.
-    await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: { ...RUNS, figures: { ...RUNS.figures!, stages: [], running: null } } }));
-    await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
-    await context.route(new RegExp(`/api/todos/${ITEM}/talk(\\?|$)`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
+        await route.fulfill({ json: { ...board, queue: [item()], standing: { ...board.standing, queue: 1, running: 1 } } });
+      });
+      await context.route(new RegExp(`/api/todos/${ITEM}(\\?|$)`), (route) => route.fulfill({ json: item() }));
+      await context.route(new RegExp(`/api/todos/${ITEM}/work-order(\\?|$)`), (route) =>
+        route.request().method() === "GET" ? route.fulfill({ json: ORDER }) : route.continue()
+      );
+      await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: { ...RUNS, figures: { ...RUNS.figures!, stages: [], running: null } } }));
+      await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
+      await context.route(new RegExp(`/api/todos/${ITEM}/talk(\\?|$)`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
 
-    try {
-      const page = await context.newPage();
+      try {
+        const page = await context.newPage();
 
-      await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
-      const sheet = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
+        await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
+        const sheet = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
-      await sheet.getByRole("tab", { name: wording("todo.label.progress") }).first().click({ timeout: 20_000 });
-      await sheet.locator("[data-stage]").first().waitFor({ timeout: 20_000 });
+        await sheet.getByRole("tab", { name: wording("todo.label.progress") }).first().click({ timeout: 20_000 });
+        await sheet.locator("[data-stage-unrecorded]").first().waitFor({ timeout: 20_000 });
 
-      expect(await sheet.locator("[data-stage-figures]").count()).toBe(0);
-      expect(await sheet.locator("[data-item-figures]").count()).toBe(0);
-    } finally {
-      await context.close();
-    }
-  }, 60_000);
+        // The two ended stages, standing first in the order they began, say there is no record; the running stage and
+        // the one not begun stand bare.
+        const buttons = sheet.locator("[data-stage]");
+        const states = await buttons.evaluateAll((all) => all.map((one) => one.getAttribute("data-stage")));
+        const said = await sheet.locator("[data-stage-unrecorded]").evaluateAll((all) => all.map((one) => (one.textContent ?? "").trim()));
+
+        expect(states).toEqual(["done", "done", "running", "pending"]);
+        expect(said).toEqual([wording("common.label.no_record"), wording("common.label.no_record")]);
+        expect(await sheet.locator("[data-stage-figures]").count()).toBe(0);
+        expect(await sheet.locator("[data-item-figures]").count()).toBe(0);
+
+        // A reader hears it after the state and the title; the stage not begun says nothing of it.
+        expect(await buttons.nth(0).getAttribute("aria-label")).toEndWith(` · ${wording("common.label.no_record")}`);
+        expect(await buttons.nth(3).getAttribute("aria-label")).not.toContain(wording("common.label.no_record"));
+
+        // The words stand inside the dialog, clear of the stage's button, in readable contrast, and the page never
+        // scrolls sideways.
+        const boxes = await sheet.evaluate((dialog) => {
+          const d = dialog.getBoundingClientRect();
+          const buttons = [...dialog.querySelectorAll("[data-stage-stepper] button[data-stage]")] as HTMLButtonElement[];
+
+          return {
+            placed: [...dialog.querySelectorAll("[data-stage-unrecorded]")].map((words) => {
+              const button = buttons.filter((one) => one.compareDocumentPosition(words) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)!;
+              const b = button.getBoundingClientRect();
+              const w = words.getBoundingClientRect();
+              const overlap = Math.max(0, Math.min(b.right, w.right) - Math.max(b.left, w.left)) * Math.max(0, Math.min(b.bottom, w.bottom) - Math.max(b.top, w.top));
+
+              return overlap === 0 && w.width > 0 && w.left >= d.left && w.right <= d.right + 0.5;
+            }),
+            sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth
+          };
+        });
+
+        expect(boxes).toEqual({ placed: [true, true], sideways: false });
+        expect(Math.min(...(await contrast(page, "[data-stage-unrecorded]")).map((one) => one.ratio))).toBeGreaterThanOrEqual(4.5);
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
+  }
 });

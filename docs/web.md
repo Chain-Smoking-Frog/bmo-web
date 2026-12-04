@@ -2356,8 +2356,14 @@ Four groups.
   seconds add, and the waits between them — the examination, the deployment — are counted to no stage. A turn
   going now counts its seconds to the reading and moves on with the screen's clock, and what it has called and
   spent comes from the lines tallied for the job's own line (`docs/boundary.md`, 「What a job has called and spent
-  so far」). A figure no run reported reads as a dash, never as nought; a stage not begun shows no figures, and an
-  item whose runs name no stage, which is what an agency that does not stamp them answers, shows none anywhere.
+  so far」). A figure no run reported reads as a dash, never as nought; a stage not begun shows no figures. A stage
+  the work has begun and settled, done or failed, that no run read off the ledger names reads **기록 없음** where
+  its figures would stand, in the same muted words, and its reader hears it after the state and the title: its
+  work happened but left no record to sum, which is never nought and never a stage not begun.
+  A turn that ran before the agency stamped stages leaves such a stage, and so does an item none of whose runs
+  names a stage. A stage still running carries no such line, since its turn's run may simply not stand on the
+  ledger yet, and a skipped stage carries none, since no work ran on it. Where the runs could not be read at all,
+  no stage says anything of figures.
   Over the stages, under the order's start-and-span line, one line gives the whole in the same words, led by
   **전체**, and it stands where the runs were read and name at least one stage. The figures reach the console on the same read as the item's jobs
   (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」).

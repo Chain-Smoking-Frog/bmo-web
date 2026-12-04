@@ -502,6 +502,7 @@ export function workStages(
       seconds: ran ?? (work.figures === null ? null : work.figures.seconds + (work.runningFrom === null ? 0 : Math.max(0, now - (figures?.readAt ?? now)))),
       rejections: step.tasks.reduce((sum, task) => sum + (task.rejections ?? 0), 0),
       figures: work.figures,
+      unrecorded: work.unrecorded,
       runningFrom: work.runningFrom,
       subs:
         step.tasks.length > 1
@@ -515,6 +516,7 @@ export function workStages(
               seconds: taskRunSeconds(task, ended, now),
               rejections: task.rejections ?? 0,
               figures: null,
+              unrecorded: false,
               runningFrom: null,
               subs: []
             }))
@@ -531,18 +533,27 @@ function stepStage(step: WorkStep): number | null {
   return typeof stage === "number" ? stage : null;
 }
 
-// What the runs say of one step's stage, and whether a turn is going on it.
-function stageWork(step: WorkStep, figures: ItemFigures | null | undefined): { figures: StageFigures | null; runningFrom: number | null } {
-  if (figures === null || figures === undefined) return { figures: null, runningFrom: null };
+// The states in which a stage's work has begun and settled, so the runs read must hold its record. A running stage's
+// turn may not stand on the ledger yet, and a skipped one ran nothing.
+const SETTLED_STATES: ReadonlySet<string> = new Set(["done", "failed"]);
 
+interface StageWork {
+  figures: StageFigures | null;
+  unrecorded: boolean;
+  runningFrom: number | null;
+}
+
+// What the runs say of one step's stage, whether its settled work left them no record, and whether a turn is going
+// on it.
+function stageWork(step: WorkStep, figures: ItemFigures | null | undefined): StageWork {
   const stage = stepStage(step);
 
-  if (stage === null) return { figures: null, runningFrom: null };
+  if (figures === null || figures === undefined || stage === null) return { figures: null, unrecorded: false, runningFrom: null };
 
   const entry = figures.stages.find((one) => one.stage === stage)?.figures ?? null;
   const going = step.state === "running" && figures.running !== null && figures.running.stage === stage;
 
-  return { figures: entry, runningFrom: going ? figures.running!.from : null };
+  return { figures: entry, unrecorded: entry === null && SETTLED_STATES.has(step.state), runningFrom: going ? figures.running!.from : null };
 }
 
 // The tokens a stage spent, all four kinds together; none where no run reported any.
@@ -569,11 +580,12 @@ export function figuresToolsText(t: Translate, tools: number | null): string {
 }
 
 // The stage's figures as its line reads them: the tokens whole and the calls, each an em-dash where no run
-// reported it (docs/web.md, 「The progress stepper」). Empty where the stage has no figures to say.
+// reported it, or that there is no record where its settled work left the runs none (docs/web.md, 「The progress
+// stepper」). Empty where the stage has no figures to say.
 export function stageFiguresText(t: Translate, stage: Stage): string {
   const figures = stage.figures;
 
-  if (figures === null) return "";
+  if (figures === null) return stage.unrecorded ? t("common.label.no_record") : "";
 
   return [figuresTokensText(t, figures.spent), figuresToolsText(t, figures.tools)].join(" · ");
 }

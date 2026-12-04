@@ -522,13 +522,34 @@ describe("the stage figures on a step's line", () => {
     expect(stages[2]!.figures).toBeNull();
   });
 
+  test("a settled stage the read runs name none of has no record; a running or unbegun one does not say so", () => {
+    const settled = order({
+      stages: [
+        { title: "First", tasks: [task({ id: "stage-0-0", state: "done", startedAt: null, stage: 1 })] },
+        { title: "Second", tasks: [task({ id: "stage-1-0", state: "failed", startedAt: null, stage: 2 })] },
+        { title: "Third", tasks: [task({ id: "stage-2-0", state: "running", startedAt: null, stage: 3 })] },
+        { title: "Fourth", tasks: [task({ id: "stage-3-0", state: "skipped", startedAt: null, stage: 4 })] },
+        { title: "Fifth", tasks: [task({ id: "stage-4-0", state: "pending", startedAt: null, stage: 5 })] }
+      ] as WorkOrderView["stages"]
+    });
+    const unstamped: ItemFigures = { ...figures, stages: [], running: null };
+    const stages = workStages(wording, workSteps(wording, settled), {}, 1_000, unstamped);
+
+    expect(stages.map((one) => one.unrecorded)).toEqual([true, true, false, false, false]);
+    expect(stages.map((one) => one.figures)).toEqual([null, null, null, null, null]);
+    expect(stageFiguresText(wording, stages[0]!)).toBe(wording("common.label.no_record"));
+    expect(stageFiguresText(wording, stages[4]!)).toBe("");
+    // A stage the runs do name is recorded, whatever its state.
+    expect(workStages(wording, workSteps(wording, settled), {}, 1_000, figures).map((one) => one.unrecorded)).toEqual([false, false, false, false, false]);
+  });
+
   test("where the item's runs were not read, no stage carries figures and none counts on", () => {
     const stages = workStages(wording, workSteps(wording, order()), {}, 1_000);
 
-    expect(stages.map((one) => [one.figures, one.runningFrom])).toEqual([
-      [null, null],
-      [null, null],
-      [null, null]
+    expect(stages.map((one) => [one.figures, one.unrecorded, one.runningFrom])).toEqual([
+      [null, false, null],
+      [null, false, null],
+      [null, false, null]
     ]);
   });
 });
@@ -544,6 +565,7 @@ describe("the figures line and the whole behind it", () => {
     seconds: null,
     rejections: 0,
     figures,
+    unrecorded: false,
     runningFrom: null,
     subs: []
   });

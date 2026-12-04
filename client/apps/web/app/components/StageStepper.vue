@@ -49,12 +49,14 @@
         <div class="flex min-w-0 flex-col gap-1 ps-2">
           <!-- Owner and model on the place's words, then what the runs worked: the tokens whole and the calls,
                the span of them behind the shared tooltip (docs/web.md, 「The progress stepper」). A stage not
-               begun stands neither; a figure no run reported reads as a dash. -->
+               begun stands neither; a figure no run reported reads as a dash, and a settled stage the runs hold no
+               record of says so in the figures' place. -->
           <p v-if="detail(stageOf(item)) !== '' || figuresText(stageOf(item)) !== ''" class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted">
             <span v-if="detail(stageOf(item)) !== ''" class="min-w-0 truncate">{{ detail(stageOf(item)) }}</span>
             <UTooltip v-if="stageOf(item).figures !== null" :text="figuresTip(stageOf(item))">
               <span class="shrink-0 tabular-nums" data-stage-figures>{{ figuresText(stageOf(item)) }}</span>
             </UTooltip>
+            <span v-else-if="stageOf(item).unrecorded" class="shrink-0" data-stage-unrecorded>{{ figuresText(stageOf(item)) }}</span>
           </p>
           <!-- The tokens apart: the shared bar of the four kinds, each named in its legend beside its figure, the
                legend folding onward where the width runs short. -->
