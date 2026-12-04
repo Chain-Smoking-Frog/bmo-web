@@ -1038,8 +1038,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     carrying it in its template carries `animate-spin` or the library's loading state, and a look handing it out
     as data says it spins.
   - **No other mark turns.** A mark that pictures a thing — a merge, an eye, a cross, a restart's arrow — stands
-    still wherever it is drawn. Work under way, a close merging and a stage worked on the running system among it,
-    wears the work-in-progress mark, and its word says which work it is; a deployment's step that failed wears its
+    still wherever it is drawn, even where the work it marks goes on: a close merging wears the merge and a stage
+    worked on the running system the eye, held still, their word and colour saying the work goes on; the stream
+    coming back after a restart wears the restart's arrow at rest; and a deployment's step that failed wears its
     cross at rest while the run still stands at it.
   - **An icon first drawn after the page has loaded never redraws the page's letters.** The icon library
     puts the style of each icon it draws for the first time into the page's head, ahead of every other
