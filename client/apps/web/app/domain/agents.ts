@@ -151,9 +151,8 @@ export function withFolds(folds: Folds, shown: readonly string[], open: readonly
   return { ...folds, ...Object.fromEntries(shown.map((key) => [key, open.includes(key)])) };
 }
 
-// What an agent is called. The catalogue's answer; a work order's own run says where in the
-// order it stands; and the agent's own name where it is neither — a name is always true, where
-// a label kept in this app could be one the archive no longer has.
+// What an agent is called: the catalogue's answer, else the agent's own name — a name is always true, where a
+// label kept in this app could be one the archive no longer has.
 export function agentLabel(t: Translate, name: string, catalogue: readonly AgentSummary[] = held.value): string {
   const found = catalogue.find((agent) => agent.name === name);
 
@@ -161,7 +160,7 @@ export function agentLabel(t: Translate, name: string, catalogue: readonly Agent
     return found.label;
   }
 
-  return workUnitLabel(t, name) ?? name;
+  return name;
 }
 
 /** What an agent is called wherever a screen names it (docs/web.md, 「An agent's own name」): the chat agent — its own
@@ -222,58 +221,6 @@ export function agentRowName(name: string, catalogue: readonly AgentSummary[] = 
   if (label !== null && label !== undefined && label !== "") return label;
 
   return name === defaultAnswererName(catalogue) && chatAgent().label !== "" ? chatAgent().label : name;
-}
-
-// A run of a work order stands under a name the runner builds out of the item, the task and the
-// round — the name its log, its unit and the control API all know it by. Nobody registers such a
-// name in the catalogue, so without this it is the identifier itself that a screen shows, and
-// what a person wants there is not the identifier but where in the order the run stands.
-//
-// The item's own number is not in the label: every screen that shows a run already names the
-// item beside it, and a number written twice in one line is read twice for nothing.
-const WORK_UNIT = /^work-order-\d+-(?:r(\d+)-)?(.+?)-(\d+)$/;
-const WORK_STAGE = /^stage-(\d+)-(\d+)$/;
-const WORK_BUILD = /^build-(\d+)$/;
-
-// The tasks an order runs once each. The words are the work order screen's own phase names cut
-// to one, because this one stands in a line beside an item number and an elapsed time.
-const WORK_PHASES: Record<string, string> = {
-  plan: "agents.label.phase_plan",
-  synthesis: "agents.label.phase_synthesis",
-  final: "agents.label.phase_final"
-};
-
-export function workUnitLabel(t: Translate, name: string): string | null {
-  const unit = WORK_UNIT.exec(name);
-
-  if (unit === null) {
-    return null;
-  }
-
-  const [, run, task, round] = unit;
-  // A reopened order runs again under the number of that run, and a run past the first says which
-  // one it is, since the same task of the run before it stands under the same words.
-  const which = (label: string): string => (run === undefined ? label : t("agents.label.unit_reopened", { run, label }));
-  // A task that had to be run again is a task run again, not a task that is failing: the round
-  // is said plainly, and a task on its first is not made to wear a number at all.
-  const again = (label: string): string => (Number(round) > 1 ? t("agents.label.unit_round", { label, round: round! }) : label);
-  const stage = WORK_STAGE.exec(task!);
-
-  if (stage !== null) {
-    return which(again(t("agents.label.unit_stage", { stage: Number(stage[1]) + 1, task: Number(stage[2]) + 1 })));
-  }
-
-  const build = WORK_BUILD.exec(task!);
-
-  if (build !== null) {
-    return which(again(t("agents.label.unit_build", { n: Number(build[1]) + 1 })));
-  }
-
-  // A phase the order runs once, or a task id this console has no word for: the id is still
-  // shorter and more readable than the whole unit name, so it stands as it is.
-  const phase = WORK_PHASES[task!];
-
-  return which(again(phase === undefined ? task! : t(phase)));
 }
 
 // Which branch an entry stands in, out of the catalogue in hand. The agency's answer and nothing else: a name the list

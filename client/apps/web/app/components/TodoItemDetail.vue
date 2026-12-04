@@ -396,7 +396,13 @@
                    its review, the newest first, each whole, a rejection in the warning colour so its reasons
                    read apart from the rest. -->
               <section v-else-if="shownLeft === 'progress'" class="flex min-w-0 flex-col gap-3" :aria-label="$t('todo.label.progress')">
-                  <WorkOrderPanel part="steps" :todo-id="openedItem.id" :title="openedItem.title" :instruction="orderText(openedItem)" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" :plan="itemRuns?.plan ?? []" :figures="itemRuns?.figures ?? null" />
+                  <section class="min-w-0 rounded-md border border-default p-3" :aria-label="$t('todo.title.coworkers')">
+                    <p class="text-sm font-medium">{{ $t("todo.title.coworkers") }}</p>
+                    <p v-if="figuresLine !== ''" class="mt-1 text-sm text-muted tabular-nums" data-item-figures>{{ figuresLine }}</p>
+                    <!-- The plan the item's latest job laid out of its own, on the console's one stepper. -->
+                    <StageStepper v-if="plannedStages.length > 0" class="mt-2" :stages="plannedStages" :label="$t('todo.title.coworkers')" data-item-plan />
+                    <EmptyState v-else class="mt-1" :text="$t('todo.status.no_coworkers')" />
+                  </section>
 
                   <TodoJobRecord :jobs="itemJobs" :now="now" :reading="runsReading" @open="(job: ItemJob) => emit('job-log', job)" @reread="void readRuns()" />
 
@@ -477,13 +483,6 @@
 
               <section v-else-if="shownLeft === 'conversation'" class="flex min-w-0 flex-col gap-2" :aria-label="$t('todo.label.conversation')">
                 <TodoInstruction :item="openedItem" />
-
-                <!-- The item's plan, under the words the item says of itself: its steps cut into bundles where the
-                     examinations cut them, each step with the one repository its work changes, and the next place
-                     the change is looked at whole marked on the step it falls at (docs/web.md, the TODO panel's
-                     section). It is the work order read by the one panel that reads it, so opening an item asks
-                     for its order no more than the tab that works it does. -->
-                <WorkOrderPanel part="plan" :todo-id="openedItem.id" :title="openedItem.title" :instruction="orderText(openedItem)" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" />
 
                 <!-- Words added to an item that already stands. What he thinks of an hour into
                      the work is said here. The chat agent is the one that judges it and rewrites the item's own
@@ -620,8 +619,6 @@
                     </div>
                   </div>
                 </div>
-
-                <WorkOrderPanel part="order" :todo-id="openedItem.id" :title="openedItem.title" :instruction="orderText(openedItem)" :queue-paused="board.paused" :now="now" :held="setAside(openedItem)" :item="openedItem" :worker="openedItem.worker" />
               </template>
             </div>
           </div>
@@ -1018,7 +1015,6 @@ import {
   noticesOffLine,
   jobRecordLine,
   mergedLine,
-  orderText,
   placeWordOf,
   requesterLine,
   setAside,
@@ -1031,6 +1027,8 @@ import {
   waitingMoment
 } from "~/domain/todos";
 import { usePolling } from "~/domain/polling";
+import { planStages } from "~/domain/stepper";
+import { itemFiguresLine } from "~/domain/stage-figures";
 import { useOpenedReadings } from "~/domain/text-reading";
 import type { ItemAssignment } from "~/domain/item-assignment";
 import type { ApprovalCell, TodoActFields } from "~/domain/todos";
@@ -1180,6 +1178,9 @@ const openedWait = computed(() => {
 // seconds while it runs, and once more as it ends, so the line stands the ended job's own figures and its end
 // (docs/web.md, the TODO modal's state tab).
 const itemRuns = ref<ItemRuns | null>(null);
+// The plan the item's latest job laid out of its own, and the figures of every run that carried the item.
+const plannedStages = computed(() => planStages(t, itemRuns.value?.plan ?? [], openedItem.value?.worker ?? t("todo.label.base_worker")));
+const figuresLine = computed(() => itemFiguresLine(t, itemRuns.value?.figures ?? null, now.value));
 const runsFailed = ref(false);
 const runsReading = ref(false);
 const RUNS_READ_MS = 3000;

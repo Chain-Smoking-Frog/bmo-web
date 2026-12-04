@@ -16,52 +16,18 @@ describe("bmo-job's events", () => {
     });
   });
 
-  test("an order changing is that item's work order, its standing read into the console's shape", () => {
-    const event = jobEvent({
-      id: 4,
-      at: 1,
-      kind: "order_changed",
-      item: 41,
-      order: {
-        status: "active",
-        phase: "implementation",
-        stage: 2,
-        updated_at: 1_790_000_000_000,
-        tasks: [{ id: "build-0", state: "running", attempt: 2, job: 9, model: "model-a" }, { id: "build-1", state: "pending", attempt: 0 }]
-      }
-    });
-
-    expect(event).toEqual({
-      id: 4,
-      at: 1,
-      type: "work-order",
-      chatId: 0,
-      messageId: null,
-      todoId: 41,
-      workOrder: {
-        status: "active",
-        phase: "implementation",
-        stage: 2,
-        updatedAt: 1_790_000_000_000,
-        tasks: [
-          { id: "build-0", state: "running", attempt: 2, jobId: 9, model: "model-a", error: null },
-          { id: "build-1", state: "pending", attempt: 0, jobId: null, model: "", error: null }
-        ]
-      }
-    });
-  });
-
   test("the talk moving is that item's talk", () => {
     expect(jobEvent({ id: 5, at: 1, kind: "talk_moved", item: 41, failure: "resting" })).toMatchObject({ type: "todo-talk", todoId: 41 });
   });
 
-  test("an event with no number, an order with no item and a kind the console reads nothing of are nothing", () => {
+  test("an event with no number, an order and a kind the console reads nothing of are nothing", () => {
     expect(jobEvent({ at: 1, kind: "queue_moved" })).toBeNull();
     expect(jobEvent({ id: 6, at: 1, kind: "order_changed", order: {} })).toBeNull();
+    expect(jobEvent({ id: 15, at: 2, kind: "work-order.changed", data: { itemId: 41, state: "active" } })).toBeNull();
     expect(jobEvent({ id: 7, at: 1, kind: "something_else" })).toBeNull();
   });
 
-  test("a member the stream names by its kind is the TODO, that item's work order or that item's talk", () => {
+  test("a member the stream names by its kind is the TODO or that item's talk", () => {
     // An item's change names the item, so the panel reads its line alone; an item made or let go changes which lines
     // the board holds and names none (docs/web.md, the TODO panel's section).
     expect(jobEvent({ id: 9, at: 2, kind: "item.changed", data: { id: 41, title: "a row" } })).toEqual({
@@ -75,15 +41,6 @@ describe("bmo-job's events", () => {
     expect(jobEvent({ id: 9, at: 2, kind: "item.created", data: { id: 42, title: "a row" } })).toEqual({ id: 9, at: 2, type: "todo", chatId: 0, messageId: null });
     expect(jobEvent({ id: 9, at: 2, kind: "lease.created", data: { id: 5, itemId: 41 } })?.todoId).toBe(41);
     expect(jobEvent({ id: 10, at: 2, kind: "queue.changed", data: { name: "todo" } })?.type).toBe("todo");
-    expect(jobEvent({ id: 11, at: 2, kind: "work-order.changed", data: { itemId: 41, state: "active" } })).toEqual({
-      id: 11,
-      at: 2,
-      type: "work-order",
-      chatId: 0,
-      messageId: null,
-      todoId: 41
-    });
-    expect(jobEvent({ id: 12, at: 2, kind: "task.changed", data: { id: 4, itemId: 41 } })).toMatchObject({ type: "work-order", todoId: 41 });
     expect(jobEvent({ id: 13, at: 2, kind: "note.created", data: { id: 4, itemId: 41 } })).toMatchObject({ type: "todo-talk", todoId: 41 });
     expect(jobEvent({ id: 14, at: 2, kind: "subscription.changed", data: { id: 4 } })).toBeNull();
   });

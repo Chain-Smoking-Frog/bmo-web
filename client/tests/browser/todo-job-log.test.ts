@@ -157,7 +157,6 @@ async function open(width: number, height: number, live: LiveRun[]): Promise<Bro
   // A running job's log opens at its end, the newest page, read by the job the row speaks of.
   await context.route(new RegExp(`/api/jobs/${RUN.id}/log(\\?|$)`), (route) => route.fulfill({ json: LOG }));
   // An item with no work order is answered with no body, as the console's route answers it; the log must stand anyway.
-  await context.route(new RegExp(`/api/todos/${ITEM}/work-order$`), (route) => route.fulfill({ status: 204, body: "" }));
 
   return context;
 }

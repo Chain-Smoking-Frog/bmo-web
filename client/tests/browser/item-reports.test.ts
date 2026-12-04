@@ -102,7 +102,6 @@ async function open(viewport: (typeof WIDTHS)[number], auto = false): Promise<Br
   await context.route(new RegExp(`/api/todos/${ITEM}/reports$`), (route) => route.fulfill({ json: REPORTS }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reviews)$`), (route) => route.fulfill({ json: [] }));
   await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/work-order$`), (route) => route.fulfill({ json: null }));
   // The console's own translation route: each reading comes after a moment, so the place under the original is seen
   // waiting first.
   await context.route(/\/api\/translations$/, async (route) => {

@@ -816,7 +816,7 @@ export interface JobWaitItem {
 // machine's turn: `true` while its round rests on work its program left behind, `false` while its turn itself holds
 // commands open. A short shell command is answered no wait at all: the agency tells one only once the oldest of them
 // has stood as long as its `command_wait_seconds` asks.
-export type JobWaitKind = "background-work" | "command" | "answer" | "seat" | "road" | "card" | "supply" | "work-order" | "checkout";
+export type JobWaitKind = "background-work" | "command" | "answer" | "seat" | "road" | "card" | "supply" | "checkout";
 
 export interface JobWait {
   for: JobWaitKind;
@@ -1363,7 +1363,6 @@ export type BotEventType =
   | "draft"
   // The TODO changed. What it holds now is read from the archive, so the event says only that.
   | "todo"
-  | "work-order"
   // The talk about one item moved: the owner said something, or the chat agent's turn on it ended.
   | "todo-talk"
   // The talk about one document in the document viewer moved, the same way.
@@ -1535,39 +1534,15 @@ interface BotEventFields {
   briefing?: BriefingNews;
 }
 
-export interface WorkOrderProgress {
-  status: "draft" | "active" | "paused" | "done";
-  phase: "planning" | "research" | "synthesis" | "implementation" | "finalization";
-  stage: number;
-  updatedAt: number;
-  tasks: Array<{
-    id: string;
-    state: "pending" | "running" | "done" | "failed" | "skipped";
-    attempt: number;
-    jobId: number | null;
-    model: string;
-    error: string | null;
-  }>;
-}
-
 export type BotEvent = BotEventFields & ({
-  type: "work-order";
-  todoId: number;
-  // Where the event itself says how the order stands. An event that only says it moved leaves it off, and the
-  // panel reading it asks the job service for the order as it stands.
-  workOrder?: WorkOrderProgress;
-  document?: never;
-} | {
   type: "todo-talk";
   todoId: number;
-  workOrder?: never;
   document?: never;
 } | {
   // The TODO moved, or a job of the agency's started, changed or ended. Where the event names the one item it moved,
   // that item; absent where it names none, or where items came or went, which the board reads whole.
   type: "todo" | "worker-run";
   todoId?: number;
-  workOrder?: never;
   document?: never;
   review?: never;
 } | {
@@ -1575,13 +1550,11 @@ export type BotEvent = BotEventFields & ({
   // The document's name, its root and its path inside that root.
   document: string;
   todoId?: never;
-  workOrder?: never;
 } | {
   type: "code-review-talk" | "code-review";
   // The review's number.
   review: number;
   todoId?: never;
-  workOrder?: never;
   document?: never;
 } | {
   type: "voice-briefing";
@@ -1589,7 +1562,6 @@ export type BotEvent = BotEventFields & ({
   phase: "created" | "ended" | "changed";
   voice: VoiceBriefing;
   todoId?: never;
-  workOrder?: never;
   document?: never;
   review?: never;
 } | {
@@ -1599,7 +1571,6 @@ export type BotEvent = BotEventFields & ({
   // The briefings the stop ended.
   briefingIds: number[];
   todoId?: never;
-  workOrder?: never;
   document?: never;
   review?: never;
 } | {
@@ -1608,7 +1579,6 @@ export type BotEvent = BotEventFields & ({
   agent: string | null;
   run: string | null;
   todoId?: never;
-  workOrder?: never;
   document?: never;
   review?: never;
 } | {
@@ -1618,13 +1588,11 @@ export type BotEvent = BotEventFields & ({
   session: string;
   run: string;
   todoId?: never;
-  workOrder?: never;
   document?: never;
   review?: never;
 } | {
-  type: Exclude<BotEventType, "todo" | "worker-run" | "work-order" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-turn" | "agency-run" | "voice-briefing" | "voice-briefings-stopped">;
+  type: Exclude<BotEventType, "todo" | "worker-run" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-turn" | "agency-run" | "voice-briefing" | "voice-briefings-stopped">;
   todoId?: never;
-  workOrder?: never;
   document?: never;
   review?: never;
 });
@@ -2803,167 +2771,6 @@ export interface DocumentTranslation {
   // How many parts the bot is still translating; null where the bot could not be asked.
   pending: number | null;
   failure: DocumentTranslationFailure | null;
-}
-
-// A work order as the console reads it: the order, and when each of its tasks ended — the finish
-// of the job that ran it, in unix seconds, by task id. A task keeps its own start; its end is its
-// job's, so nothing is recorded twice.
-export type WorkOrderView = WorkOrder & { ended: Record<string, number> };
-
-// A production role is an archive row; its name is what a task names.
-export type WorkRole = string;
-
-export type WorkPhase = "planning" | "research" | "synthesis" | "implementation" | "finalization";
-
-export interface WorkTask {
-  id: string;
-  // The stage number of the fixed order's plan this task is a step of, counted from 1 (bmo-job's docs/api.md,
-  // 「Work orders and tasks」), which is the number the run ledger keeps its figures under. Absent where the
-  // order is not the fixed one.
-  stage?: number | null;
-  // The name the plan gave this one task, in the plan's own words. It is what the console calls
-  // the task and what heads its result document, so a task is told apart from the three beside it
-  // in the same stage by what it does rather than by its role and model, which they share. A task
-  // no plan named — a build task written as a bare instruction, a round recovered from job rows —
-  // carries none, and the screen puts the name of its group there instead.
-  title?: string;
-  // The one repository this step's work changes, or null where it changes none (bmo-job's docs/api.md,
-  // 「Work orders and tasks」).
-  repository: string | null;
-  // Whether the supervisor examines the work as this step ends, which is what cuts the plan into bundles.
-  examined: boolean;
-  role: WorkRole;
-  model: string;
-  // The tier the task runs at, as the deployment's tier plan names it.
-  tier?: string;
-  followRole?: boolean;
-  legacyModel?: string;
-  instruction: string;
-  state: "pending" | "running" | "done" | "failed" | "skipped";
-  // Why a task was decided against, and when. A skipped task is passed over like a done one and is
-  // never counted as done: the record and the screen keep what was achieved apart from what was not.
-  skip?: { why: string; at: number };
-  attempt: number;
-  // How many times the item's review sent this task's stage back: the rejection entries written under its stage.
-  rejections?: number;
-  recoveryProviders?: string[];
-  // The provider and model the task's last execution actually went out on, and whether its executions
-  // went out on more than one road. The order runner writes it; `model` stays the road the launch asked
-  // for (bmo-job's docs/work-orders.md 「The model a step ran on」).
-  ranOn?: RanOn;
-  // How the bot's retry of a stopped order runs this task: on a fresh session, or on the retry model.
-  retry?: { freshSession?: true; model?: string };
-  unit: string | null;
-  jobId: number | null;
-  // Which part of that job's log this task's own lines stand in, read off the moments the item's review says
-  // the job's turns reported (docs/web.md, 「The co-work step dialog」). Nothing where the review names no job
-  // for the task, and an end left null stands for the job's own start or for a turn still running.
-  logStretch?: LogStretch | null;
-  startedAt: number | null;
-  // The durable FIFO request for a branch model slot. Waiting tasks keep it across bot restarts;
-  // the same token becomes their lease before launch and is cleared only after a terminal fact.
-  poolRequest?: string;
-  // A cancelled wait has no physical attempt, so its next FIFO identity advances separately.
-  poolGeneration?: number;
-  // A runaway branch keeps its lease until the supervisor confirms the requested stop. These
-  // fields make that wait restart-safe and prevent a stop request from being sent every tick.
-  stopRequestedAt?: number;
-  stopReason?: string;
-  // The standing place this task borrowed. A builder turn runs in the worker's own checkout and
-  // never takes one; a branch takes one when it is launched and keeps the number afterwards, so
-  // what it ran in is still known when its result lands and when the list is written.
-  slot?: number | null;
-  // That this attempt has already been put in front of the owner for going nowhere. One attempt is told
-  // about once, however many ticks pass over it afterwards, and a fresh attempt starts silent.
-  told?: boolean;
-  result: string | null;
-  artifact: string | null;
-  error: string | null;
-  // The run of the order this task was done in, set only on a task carried over when a finished
-  // order was reopened. Its id then wears the same number, so the round it belongs to is read off
-  // both the record and the name the next turn is shown.
-  round?: number;
-}
-
-// What one earlier run of a reopened order was for. The new plan is told it beside what that run
-// found, since a finding is only worth carrying on from once it is known what it was looking for.
-export interface WorkRound { round: number; intent: string; instruction: string }
-
-// What a stage of the plan does: find things out, or check a finding or the plan. It is what the stage is
-// called wherever a step is named (bmo-job's docs/work-orders.md 「What a step is called」); a stage the plan gave
-// no kind finds things out.
-export const STAGE_KINDS = ["investigate", "review"] as const;
-
-export type StageKind = (typeof STAGE_KINDS)[number];
-
-export interface WorkStage { title: string; kind?: StageKind; tasks: WorkTask[] }
-
-export interface WorkOrder {
-  todoId: number;
-  intent: string;
-  instruction: string;
-  status: "draft" | "active" | "paused" | "done";
-  phase: WorkPhase;
-  stage: number;
-  stages: WorkStage[];
-  tasks: WorkTask[];
-  history: WorkTask[];
-  control: WorkTask | null;
-  // The worker the order runs on; null where the order names none, which a screen reads as the item's own worker.
-  worker: string | null;
-  cwd: string;
-  chatId: number;
-  model: string;
-  // What the order's own line — every turn but a branch — last went out on, so an item whose model is
-  // `auto` or was moved to another road is shown by the road it took (bmo-job's docs/work-orders.md 「The model a
-  // step ran on」).
-  ranOn?: RanOn;
-  error: string | null;
-  updatedAt: number;
-  worktreeBaseline?: WorktreeState;
-  // Which run of this order is the current one; absent is the first. It rises each time the order
-  // is reopened, and every name a run leaves behind carries it so no run overwrites another's.
-  round?: number;
-  earlier?: WorkRound[];
-  // That this order holds its worker's checkout: from its first launch there until it is done or
-  // stops and has taken its change out of the way, no other order launches anything there
-  // (bmo-job's docs/work-orders.md 「One checkout, one work order」). What the checkout held when it was handed
-  // over is kept with it, since that is what tells the order's own change from what was open already.
-  holdsCheckout?: boolean;
-  checkoutBaseline?: WorktreeState;
-  // The order's own turns launched in the checkout since it took it, each by its unit and when it
-  // started: a stopped order takes as its own only what was written while one of them ran.
-  checkoutTurns?: { unit: string; from: number }[];
-  // What a stopped order that still holds the checkout is waiting on before it lets it go.
-  releaseWait?: string;
-  // Where the change a stopped order opened went: committed onto the checkout's branch, or onto a
-  // branch of the order's own that is merged back when the order holds the checkout again.
-  parked?: ParkedWork;
-  // Files a merge-back left conflicted, for the order's next builder turn to resolve first.
-  conflicts?: string[];
-  // A close that could not finish at once: the order held its checkout, so it stands stopped with
-  // the reason until the runner has taken its change out of the tree and let the checkout go, and
-  // is done only then.
-  closing?: { why: string; at: number };
-  // That the owner stopped the order mid-run, why and when. The interrupted tasks went back to waiting and
-  // the finished ones stand, so the order resumes from there once the item's hold is taken back
-  // (bmo-job's docs/work-orders.md 「The owner stops an item now」); nothing it stopped is counted as a failure.
-  ownerStop?: { why: string; at: number };
-  // When the order last stopped: a stopped order's turn in its worker's queue is measured from it
-  // (bmo-job's docs/work-orders.md 「A stopped work order's turn」).
-  stoppedAt?: number;
-  // How many of its stops since a task last completed were the work itself failing. The third sets
-  // the item aside.
-  failedStops?: number;
-  // The attempts the final turns of this run counted before they handed the order back to its build for
-  // the steps added ahead of them; the fresh final turn after those steps counts on from it.
-  finalAttempt?: number;
-  // How many times a final turn of this run has held its own item; the order waits on one such hold only.
-  finalHolds?: number;
-  // Where the runner's judgement of the turn last left this stopped order in its worker's queue, and
-  // why it is not resumed yet; what running.ts and the console show (bmo-job's docs/work-orders.md
-  // 「A stopped work order's turn」). Absent where the order is not stopped or not at the head.
-  queuePlace?: WorkQueuePlace;
 }
 
 // What a checkout held at one moment: its uncommitted tracked changes and the paths git has never seen.

@@ -134,7 +134,6 @@ async function open(width: number, height: number, title: string, locale = "ko-K
 
     await route.fulfill({ json: [QUESTION] });
   });
-  await context.route(new RegExp(`/api/todos/${ITEM}/work-order$`), (route) => route.fulfill({ status: 204, body: "" }));
 
   return context;
 }

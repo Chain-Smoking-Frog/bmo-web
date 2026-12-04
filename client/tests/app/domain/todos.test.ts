@@ -73,7 +73,6 @@ import {
   instructionParts,
   jobWaitDetail,
   jobWaitLine,
-  orderText,
   PLACE_CODES,
   placeFace,
   jobRecordLine,
@@ -1649,19 +1648,6 @@ describe("the parts of an item's instruction", () => {
 
   test("draw the UTC stamp of a source line in the console's own time", () => {
     expect(readableSource("Owner (42), 2026-09-12T20:45:59.000Z, message 5846")).toBe("Owner (42), 2026-09-13 05:45:59, message 5846");
-  });
-});
-
-// A work order is seeded from, and a standing order's draft repeated against, what the item says the work is: its
-// goal, or the brief of a row raised before the goal was a field (bmo-job's docs/api.md, 「Work orders and tasks」).
-describe("the text an order is seeded from", () => {
-  test("is the item's goal where it carries one, however the row was raised", () => {
-    expect(orderText(item(1, { goal: "the dialog opens on the three", instruction: "an older brief" }))).toBe("the dialog opens on the three");
-    expect(orderText(item(2, { goal: "the dialog opens on the three", instruction: "" }))).toBe("the dialog opens on the three");
-  });
-
-  test("is the brief of a row raised before the three were fields", () => {
-    expect(orderText(item(3, { goal: null, instruction: "do the old thing" }))).toBe("do the old thing");
   });
 });
 

@@ -172,7 +172,7 @@ let lastEventId = 0;
 function botEvent(over: Partial<BotEvent> & { type: BotEventType }): BotEvent {
   lastEventId += 1;
 
-  if (over.type === "work-order" || over.type === "todo-talk") {
+  if (over.type === "todo-talk") {
     throw new Error("Room event fixtures do not construct an item's events");
   }
 

@@ -6,7 +6,7 @@ import { wording } from "../../apps/web/shared/wording";
 import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Route } from "playwright-core";
-import type { AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, LiveRun, StatusView, TodoBoard, TodoItem, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
+import type { AgentLogLine, AgentLogPage, ArchivedMessage, JobLine, LiveRun, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 import type { DraftRead, DraftRow } from "../../apps/web/shared/drafting";
 
 // The work view and what stands in it, as the browser lays it out (docs/web.md, 「The work view」, 「A tool call」,
@@ -61,18 +61,6 @@ const LOG: AgentLogPage = {
 
 const JOB: JobLine = { job: 21, run: "run-b", agent: AGENT, todoId: ITEM, title: "item-title", purpose: null, startedAt: NOW - 600, finishedAt: null, tools: 2, models: [],
   spent: { inputTokens: 1_500, outputTokens: 37_000, cacheReadTokens: 640_000, cacheWriteTokens: 9_000 } };
-
-function task(id: string, state: WorkTask["state"], over: Partial<WorkTask> = {}): WorkTask {
-  return { id, title: `task-${id}`, repository: null, examined: true, role: "scout", model: "model-a", instruction: `instruction-${id}`, state, attempt: 1, unit: null, jobId: null, startedAt: null, result: null, artifact: null, error: null, ...over };
-}
-
-const ORDER: WorkOrderView = {
-  todoId: ITEM, intent: "intent", instruction: "instruction", status: "active", phase: "implementation", stage: 1,
-  stages: [{ title: "stage-one", tasks: [task("s1", "done", { startedAt: (NOW - 3_000) * 1000, jobId: 11, unit: "unit-s1" }), task("s2", "done", { startedAt: (NOW - 2_990) * 1000, jobId: 12, unit: "unit-s2" })] }],
-  tasks: [task("b1", "done", { role: "builder", startedAt: (NOW - 2_000) * 1000, jobId: 13 }), task("b2", "running", { role: "builder", startedAt: (NOW - 600) * 1000, jobId: 14 })],
-  history: [], control: null, worker: AGENT, cwd: "/srv/checkouts/worker", chatId: CHAT, model: "auto", error: null, updatedAt: NOW,
-  ended: { s1: NOW - 2_500, s2: NOW - 2_400, b1: NOW - 1_000 }
-};
 
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
@@ -149,11 +137,6 @@ async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> 
     await route.fulfill({ json: { ...board, queue: [item()], standing: { ...board.standing, queue: 1, running: 1 } } });
   });
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/work-order$`), async (route) => {
-    if (route.request().method() !== "GET") return await route.continue();
-
-    await route.fulfill({ json: ORDER });
-  });
   await context.route(new RegExp(`/api/rooms/${CHAT}/messages`), (route) => route.fulfill({ json: { messages: [ANSWER], judgements: [], hasMore: false } }));
   await context.route(new RegExp(`/api/rooms/${CHAT}/drafts`), (route) => route.fulfill({ json: { rows: DRAFT_ROWS } }));
   // What the answer's round did is read after the page, as the room reads every round's figures.
@@ -178,7 +161,7 @@ async function until<T>(read: () => Promise<T>, holds: (value: T) => boolean, ms
 
 describe.skipIf(!origin || !touchReady())("the work view", () => {
   for (const viewport of WIDTHS) {
-    test(`a worker's screen stands its work order, figures, stages and a flat log, ${viewport.width}px wide`, async () => {
+    test(`a worker's screen stands its work order, figures and a flat log, ${viewport.width}px wide`, async () => {
       const context = await open(viewport);
 
       try {
@@ -213,34 +196,6 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
 
         expect(held.head).toBe(held.box);
 
-        // The stages of the job's co-work order, a running one among them.
-        const stepper = page.locator("[data-stage-stepper]");
-
-        await stepper.waitFor({ timeout: 10_000 });
-        expect(await stepper.locator("[data-stage]").evaluateAll((all) => all.map((one) => one.getAttribute("data-stage")))).toEqual(["done", "done", "running"]);
-        expect(await stepper.locator("[data-substage]").count()).toBe(2);
-
-        // What the stepper hands a reader who cannot see it: the console's own name for the list and its count of
-        // stages, and no line naming a current stage, which the stepper keeps none of (docs/web.md,
-        // 「The progress stepper」).
-        const spoken = await stepper.ariaSnapshot();
-
-        expect(spoken).toContain(`group "${wording("agents.title.work_stages")}"`);
-        expect(spoken).toContain(`status: ${wording("common.status.stages_total", { n: 3 })}`);
-        expect(spoken).not.toContain("Step");
-
-        // The line kept for the reader takes no room of its own, and the stages keep the width the place gives them.
-        const laid = await stepper.evaluate((root) => {
-          const said = root.querySelector("[data-stage-progress]")!.getBoundingClientRect();
-          const group = root.querySelector('[data-slot="root"]')!.getBoundingClientRect();
-
-          return { said: [Math.round(said.width), Math.round(said.height)], group: Math.round(group.width), box: Math.round(root.getBoundingClientRect().width), overflow: document.documentElement.scrollWidth - window.innerWidth };
-        });
-
-        expect(laid.said).toEqual([1, 1]);
-        expect(laid.group).toBe(laid.box);
-        expect(laid.overflow).toBeLessThanOrEqual(1);
-
         // A call is one block: its description on top, its command whole under the prompt, no JSON of it.
         const search = page.locator("[data-tool-call]").first();
         const text = await search.innerText();
@@ -266,7 +221,7 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
       }
     }, 90_000);
 
-    test(`the item's tabs stand in one order and a sub-stage opens its stage with no tab row, ${viewport.width}px wide`, async () => {
+    test(`the item's tabs stand in one order, ${viewport.width}px wide`, async () => {
       const context = await open(viewport);
 
       try {
@@ -285,26 +240,6 @@ describe.skipIf(!origin || !touchReady())("the work view", () => {
 
         expect(tabs).toEqual(["todo.label.request_text", "todo.label.progress", "todo.label.field_instruction", "todo.label.discussion", "todo.label.control"].map((key) => wording(key)));
 
-        await dialog.getByRole("tab", { name: wording("todo.label.progress") }).first().click();
-        await dialog.locator("[data-stage-stepper]").waitFor({ timeout: 15_000 });
-
-        // The item's progress tab reads its stages the same way, under the name the panel gives the list.
-        const spoken = await dialog.locator("[data-stage-stepper]").ariaSnapshot();
-
-        expect(spoken).toContain(`group "${wording("todo.title.coworkers")}"`);
-        expect(spoken).toContain(`status: ${wording("common.status.stages_total", { n: 3 })}`);
-        expect(spoken).not.toContain("Step");
-        expect(await dialog.getByRole("tab", { name: wording("todo.label.progress"), selected: true }).count()).toBe(1);
-
-        await dialog.locator("[data-substage]").nth(1).click();
-
-        const stage = page.getByRole("dialog").filter({ hasText: "task-s2" }).last();
-
-        await stage.waitFor({ timeout: 10_000 });
-        expect(await stage.getByRole("tablist").count()).toBe(0);
-        // The work order stands on one line in the head, spread whole when pressed.
-        await stage.locator("[data-work-order-toggle]").click();
-        expect(await stage.locator("[data-work-order]").innerText()).toContain("instruction-s2");
       } finally {
         await context.close();
       }

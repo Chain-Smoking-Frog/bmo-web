@@ -75,7 +75,6 @@ async function opened(width: (typeof WIDTHS)[number]): Promise<BrowserContext> {
 
     await route.fulfill({ json: { ...board, pending: [], queue: [ITEM], held: [], merged: [], done: [], standing: { ...board.standing, queue: 1, running: 0, waiting: 0 } } });
   });
-  await context.route(/\/api\/todos\/\d+\/work-order$/, (route) => route.fulfill({ status: 204, body: "" }));
 
   return context;
 }

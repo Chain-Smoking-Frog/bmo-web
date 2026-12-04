@@ -77,10 +77,6 @@ fn every_part_reads_as_its_type() {
   assert!(!todo_verbs::TODO_VERBS.settings.no_verb.is_empty());
   assert!(!usage_report::USAGE_REPORT.refresh.weekdays[0].is_empty());
   assert!(!word_chain::WORD_CHAIN_WORDS.lines.call.is_empty());
-  assert!(!work_order_edits::WORK_ORDER_EDITS.steps.closing.is_empty());
-  assert!(!work_order_stops::WORK_ORDER_STOPS.final_not_closed.is_empty());
-  assert!(work_order_lines::WORK_ORDER_LINES.owner_stop.contains("{owner}"));
-  assert!(work_lines::WORK_LINES.item.contains("{id}") && work_lines::WORK_LINES.round.contains("{round}"));
 }
 
 // A gate's Laya mode is said by its own word, never by its name.
@@ -101,17 +97,6 @@ fn every_line_to_the_owner_names_them_by_the_mark() {
   }
 }
 
-// A stage is named by its kind, and one of no known kind as finding things out.
-#[test]
-fn a_stage_is_named_by_its_kind_and_one_of_no_known_kind_finds_things_out() {
-  let steps = &work_lines::WORK_LINES.steps;
-
-  assert_eq!(steps.stage(Some("review")), steps.review);
-  assert_eq!(steps.stage(Some("investigate")), steps.investigate);
-  assert_eq!(steps.stage(None), steps.investigate);
-  assert_eq!(steps.stage(Some("anything")), steps.investigate);
-}
-
 // The voice script's tables the figures are read by line up with the places they stand for.
 #[test]
 fn the_voice_scripts_figures_line_up_with_their_places() {
@@ -124,15 +109,6 @@ fn the_voice_scripts_figures_line_up_with_their_places() {
   assert_eq!(figures.native_tens.len(), 10);
   assert_eq!(script.spoken.ordinals.len(), 20);
   assert!(!script.particles.pairs.is_empty());
-}
-
-// A step of a past round is refused by what was asked of it, and a paused order names its item.
-#[test]
-fn a_step_of_a_past_round_is_refused_by_what_was_asked_of_it() {
-  let edits = &work_order_edits::WORK_ORDER_EDITS;
-
-  assert_ne!(edits.steps.history_rerun, edits.steps.history_restore);
-  assert!(edits.orders.paused.contains("{item}"));
 }
 
 // Every language holds every part of the source, key for key in the source's order, each line carrying the marks

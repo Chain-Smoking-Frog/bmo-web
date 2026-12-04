@@ -1435,7 +1435,6 @@ todo:
     bad_source_ids: 一并作为来源的条目编号无效。
     bad_strands: 待决事项编号无效。
     bad_worker: 工作器名称无效。
-    bot_refused: bmo-job 拒绝了请求。
     hold_reason_too_long: "暂缓原因过长。\n最多可输入 {n} 个字符。"
     queue_unknown: 尚未确定放入任务的队列。
     talk_owner_only: 只有所有者可以讨论项目。
@@ -1472,10 +1471,6 @@ todo:
     notices_reason_too_long: "关闭通知的原因过长。\n最多可输入 {n} 个字符。"
     talk_load_failed: 无法加载对话。
     unfinished_not_open: 该条目没有可解决的待决事项，或已解决。
-    work_order_fold_failed: 无法结束工作指令单。
-    work_order_load_failed: 无法加载工作指令单。
-    work_order_save_failed: 无法保存工作指令单。
-    work_order_stop_failed: 无法停止工作指令单。
     worker_change_failed: 无法更改工作器。
     agent_change_failed: 无法更改智能体。
     job_runs_on: "{agent} 智能体上有正在运行的 Job（#{job}），无法更改。\n停止该 Job 后即可更改。"
@@ -1491,8 +1486,6 @@ todo:
     confirm_discard: 确认丢弃
     create_item: 创建条目
     discard: 丢弃
-    edit_reopen: 修改并重新打开
-    end_work_order: 结束指令单
     give_up: 放弃
     hold: 暂缓
     move_bottom: 移到底部
@@ -1502,24 +1495,13 @@ todo:
     panel_collapse: 关闭 TODO 面板
     panel_expand: 打开 TODO 面板
     release_hold: 解除
-    reopen_keep: 保留之前的结果并重新打开
     resume: 恢复
-    resume_from_done: 从完成阶段恢复
-    save_instruction: 保存指示
-    skip_and_end: 跳过剩余工作并结束
     stop: 停止
-    stop_and_hold: 立即停止并暂缓
     submit_for_approval: 提交审批
-    task_edit: 修改指示
-    task_rerun: 重新运行
-    task_restore: 取消跳过
-    task_restore_confirm: 恢复
-    task_skip: 跳过
     unhold: 解除暂缓
     notices_off: 关闭通知
     notices_on: 开启通知
     job_log: Job 日志
-    write_separately: 另行编写
   aria:
     filter: TODO 筛选
     filter_of: "{name} 筛选"
@@ -1537,8 +1519,6 @@ todo:
     resolve_reason: 待决事项解决原因
     strands: 新条目承接的待决事项
     search: 搜索 TODO
-    work_instruction: 工作指示
-    work_purpose: 工作目的
   label:
     approval_given: 审批
     approval_no_caller: 调用者不明
@@ -1550,9 +1530,6 @@ todo:
     chosen_pin: 固定模型
     model_chosen_by: "{model} · {by}"
     base_worker: 默认工作器
-    builder_model: Builder 模型
-    builder_stage: "第 {n} 阶段 · {title}"
-    checkout_release_wait: 正在等待释放检出副本的轮次
     conversation: 对话
     deploy_hold_breaks: 架构变更
     deploy_hold_jobs: 等待中的 Job
@@ -1599,8 +1576,6 @@ todo:
     deploy_waits: 此 Job 结束后即部署
     detail_description: 指示与记录
     discussion: 讨论
-    edited_instruction: 已修改的指示
-    end_reason: 结束原因
     field_checkout: 检出副本
     field_checkout_reason: "占用检出副本的原因：{reason}"
     field_deploy_waits: 等待部署
@@ -1661,7 +1636,6 @@ todo:
     job_wait_seat: 正在等待智能体空位
     job_wait_supply: 正在等待模型供应
     job_wait_unknown: "正在等待（{kind}）"
-    job_wait_work_order: 正在等待作业指示准备就绪
     job_wait_wrote: "最后记录 {time} 前"
     control: 控制
     merged_done: "已合并到 {target} 并一同完成"
@@ -1669,25 +1643,13 @@ todo:
     merged_into: "已合并到 #{id}"
     merged_open: "已合并到 {target} · 该条目完成时一同完成"
     merged_open_since: "{since} 已合并到 {target} · 该条目完成时一同完成"
-    model_round: "{model} · 第 {n} 次"
     background: 背景
-    bundle: "第 {n} 批"
-    bundle_examined: 在最后一步验收
-    bundle_repository: "仓库 · {name}"
-    bundle_unexamined: 暂无验收安排
     goal: 目标
-    next_examination: 下一验收位置
     new_title: 新条目标题
     no_room: 无房间
     notes_count_removed: "{n} 条 · 已删除 {removed} 条"
     opened_unattended: 未经审批开启
-    order_active: 进行中
-    order_closing: 正在结束
-    order_done: 完成
-    order_draft: 草稿
-    order_paused: 已中断
     owner_note: 所有者的审批意见
-    owner_stopped: "停止：{why}"
     part_conclusion: 结论
     part_to_do: 需要做什么
     part_what: 是什么工作
@@ -1697,14 +1659,9 @@ todo:
     phase_run_by: "{runner} 运行"
     phase_wait: 等待
     priority: 优先级
-    purpose_conclusion: 目的 · 聊天智能体的结论
-    purpose_same: 目的·指示：与条目指示相同
-    queue_place: "队列顺序：{place}"
-    queue_place_failures: "{turn}：{why} · 失败 {failures} 次"
     queue_turn_held: 暂缓
     queue_turn_passed: 正在让出轮次
     queue_turn_resume: 轮到恢复
-    queue_turn_why: "{turn}：{why}"
     removed_at: "删除 {time}"
     rejections: "退回 {n} 次"
     report_count: "报告 {n} 条"
@@ -1714,7 +1671,6 @@ todo:
     request_text: 请求原文
     requested_by: 请求人
     requested_room: 请求的房间
-    rerun_instruction: 要重新运行的指示
     resolved_at: "已解决 · {time}"
     review_accepted: 接受
     review_answer: 答复
@@ -1732,20 +1688,11 @@ todo:
     review_stage: "第 {stage} 阶段 · 第 {round} 轮"
     progress: 进展
     result: 结果
-    round_result: "第 {round} 轮结果"
-    run: 运行 {run}
-    run_took: "运行 {run} · {time}"
     runner: "{worker} · {road}"
-    skip_reason: 跳过原因
-    skipped_at: "跳过原因 · {time}"
-    skipped_count: "已跳过 {n}"
     sources: 来源
     strands: 待决事项
-    span_end: "结束 {time}"
-    span_start: "开始 {time}"
     span_times: "{n} 次"
     span_tokens: "token {tokens}"
-    span_total: "共 {time}"
     state_awaiting_approval: 待审批
     state_awaiting_deploy: 等待部署
     state_checking_live: 部署确认中
@@ -1767,18 +1714,10 @@ todo:
     state_waiting_model: 等待模型
     state_waiting_seat: 等待智能体
     state_working: 进行中
-    step_stage: 阶段
     step_rejections: "退回 {n} 次"
-    step_stage_place: "阶段 {n}/{of}"
-    step_final: 最终验证
-    step_investigate: 调查
-    step_plan: 计划
-    step_review: 审查
-    step_synthesis: 设计综合
     step_time: "运行 {time}"
     step_tokens: "令牌 {tokens}"
     figures_total: 总计
-    figures_unstaged: "未计入任何阶段的运行 {n} 次"
     stop_failures: "失败 {n} 次"
     stop_reason: 停止原因
     hold_reason: 暂缓原因
@@ -1787,7 +1726,6 @@ todo:
     notices_reason: 关闭通知的原因
     notices_off: "通知已关闭 · {reason}"
     notices_off_since: "自 {since} 起通知已关闭 · {reason}"
-    stop_reason_line: "停止原因：{reason}"
     summary_deploy: "等待部署 {n}"
     summary_deploying: "部署中 {n}"
     summary_held: "暂缓 {n}"
@@ -1797,11 +1735,8 @@ todo:
     testbed_holding: "测试中 · {command}"
     testbed_waiting: "等待测试第 {n} 位 · {command}"
     task_done: 完成
-    task_failed: 失败
     task_pending: 等待
     task_running: 运行中
-    task_skipped: 已跳过
-    task_step: 工作阶段
     time_attempts: "运行 {n} 次"
     time_rest: "其他 {n} 项"
     time_total: "共 {time}"
@@ -1812,8 +1747,6 @@ todo:
     waiting_overdue: 已超过预计时间
     waiting_pid: "等待中：{what} · pid {pid} · {left}"
     waiting_unit: "等待中：{what} · 单元 {name} · {left}"
-    work_order_state: "工作指令单 · {state}"
-    work_todo: 要调查·验证·实现的事
     awaiting_question: 等待答复
   message:
     discard_confirm: "要丢弃 #{id} 吗？"
@@ -1858,11 +1791,9 @@ todo:
     search: 搜索
   status:
     approvals_loading: 正在加载审批记录…
-    auto_paused_hint: 自动推进已暂停 · 恢复后才会开始下一阶段
     change_handed: "{time} 已送达 Job"
     change_no_job: 无运行中的 Job · 由下一个 Job 读取
     change_waiting: 等待送达 Job
-    coworkers_loading: 正在加载工作阶段…
     delivered_suffix: 已送达 Job
     deploy_hold_after: "{items} 结束后部署"
     deploy_hold_jobs: "{n} 个 Job 结束后部署"
@@ -1883,15 +1814,12 @@ todo:
     no_coworkers: 无工作阶段
     no_job_yet: 尚无运行过的 Job
     no_notes: 无追加指示
-    no_plan: 暂无计划
     no_talk: 无对话
     notes_loading: 正在加载追加指示…
     paused_suffix: 已暂停
     running_attempt: "正在第 {n} 次运行"
-    stage_no_log: 尚未开始 · 暂无日志
     talk_loading: 正在加载对话…
     unreadable: 无法读取
-    work_order_loading: 正在加载工作指令单…
   title:
     brief: 整理好的指示
     brief_changes: 聊天智能体修改的内容
@@ -1900,7 +1828,6 @@ todo:
     instruction_as_said: 指示原文
     job_record: Job 记录
     notes: 追加指示
-    plan_bundles: 步骤批次
     questions: Job 的问题
     run_log: 运行记录
     section_done: 完成
@@ -1912,7 +1839,6 @@ todo:
     time_inside: 智能体运行期间各工具用时
     time_inside_by: "{runner} 运行期间各工具用时"
     time_phases: 时段
-    work_order: 工作指令单
 account:
   title:
     login: 登录信息
@@ -3514,9 +3440,6 @@ agents:
     node_checkouts: 节点检出
     note: 备注
     persona_file: 文件内容
-    phase_final: 最终验证
-    phase_plan: 计划
-    phase_synthesis: 设计综合
     piece_persona: 人设
     pinned_provider: 提供商
     preamble: 前言
@@ -3561,10 +3484,6 @@ agents:
     thinking: 思考
     this_machine: 本设备
     this_run: 本次运行
-    unit_build: "实现 {n}"
-    unit_reopened: "第 {run} 次 {label}"
-    unit_round: "{label} 第 {round} 轮"
-    unit_stage: "阶段 {stage}-{task}"
     unknown_code: "未知代码 `{code}`"
     unmeasured: 未测量
     uptime: "运行时长 {time}"

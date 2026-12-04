@@ -6,13 +6,12 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { ItemJob, ItemRuns, TodoBoard, TodoItem, TodoReport, TodoReview, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
+import type { ItemJob, ItemRuns, TodoBoard, TodoItem, TodoReport, TodoReview } from "../../apps/web/shared/types";
 
 // An item whose service answered a kind or state the console has no word for, as the dialog lays it out
 // (docs/web.md, the TODO panel's section): the dialog opens and stays open, and every part it cannot name stands under
 // the name the answer carried — a review entry the examiner wrote in place of the worker's own words, a
-// report of a kind nobody has asked the console about, a job in a state it has never met and a task in one
-// too. It is the whole of what a later service learns to answer costs this screen: nothing.
+// report of a kind nobody has asked the console about, and a job in a state it has never met. It is the whole of what a later service learns to answer costs this screen: nothing.
 //
 // It drives the console tests/support/browser-console.ts stands up, serving what the dialog reads through
 // the page's own routes; the suite stands up no console, so there it skips.
@@ -42,22 +41,6 @@ const REPORTS: TodoReport[] = [
 const RUNS: ItemRuns = {
   attempts: 1, seconds: 600, ranOn: null, plan: [], latest: null, figures: null,
   jobs: [{ job: JOB, run: `job-${JOB}`, agent: "agent-a", state: "unheard-of" as ItemJob["state"], startedAt: NOW - 1_200, finishedAt: NOW - 600 }]
-};
-
-function task(id: string, title: string, state: WorkTask["state"]): WorkTask {
-  return { repository: null, examined: true,
-    id, title, role: "scout", model: "road-a", instruction: title, state, attempt: 1, unit: null,
-    jobId: JOB, startedAt: NOW - 1_200, result: null, artifact: null, error: null
-  };
-}
-
-const TASKS: WorkTask[] = [task("1", "step-known", "done"), task("2", "step-unknown", "unheard-of" as WorkTask["state"])];
-
-// An order in a state, and holding a task in a state, the console has no word for.
-const ORDER: WorkOrderView = {
-  todoId: ITEM, intent: "intent", instruction: "instruction", status: "unheard-of" as WorkOrderView["status"], phase: "implementation", stage: 0,
-  stages: [{ title: "stage-one", tasks: TASKS }], tasks: [],
-  history: [], control: null, worker: null, cwd: "", chatId: 0, model: "road-a", error: null, updatedAt: NOW - 600, ended: {}
 };
 
 function item(): TodoItem {
@@ -105,7 +88,6 @@ async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> 
   await context.route(new RegExp(`/api/todos/${ITEM}/reports$`), (route) => route.fulfill({ json: REPORTS }));
   await context.route(new RegExp(`/api/todos/${ITEM}/reviews$`), (route) => route.fulfill({ json: REVIEWS }));
   await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: RUNS }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/work-order$`), (route) => route.fulfill({ json: ORDER }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|talk)$`), (route) =>
     route.fulfill({ json: route.request().url().includes("/talk") ? { turns: [], answering: false, unanswered: null } : [] })
   );
@@ -163,22 +145,6 @@ describe.skipIf(!origin || !touchReady())("an item holding words the console has
 
         // The job record stands too, with its job in a state the console has never met.
         expect(await kept.locator(`[data-item-job-line="${JOB}"]`).innerText()).toContain(`job-${JOB}`);
-
-        // And its work order's steps, one of them holding a task in such a state: the sub-stage stands under the
-        // name it arrived with, and its dot wears the mark of a step the console cannot place.
-        const unheardTask = kept.locator('[data-substage="unheard-of"]');
-
-        expect(await unheardTask.getAttribute("aria-label")).toContain("unheard-of · step-unknown");
-        expect(await kept.locator('[data-substage="done"]').getAttribute("aria-label")).toContain("step-known");
-
-        // The order's own place, on its tab, is named the same way. That place reads the order as the tab opens,
-        // so its word is waited for rather than assumed to be standing the instant the tab is pressed, and the
-        // reading is the order's own region rather than any line of the dialog that happens to carry the word.
-        await kept.getByRole("tab", { name: new RegExp(wording("todo.label.field_instruction")) }).first().click();
-        const orderPlace = kept.getByRole("region", { name: wording("todo.title.work_order") });
-
-        await orderPlace.getByText(new RegExp(`unheard-of`)).first().waitFor({ state: "visible", timeout: 20_000 });
-        expect(await orderPlace.getByText(new RegExp(`unheard-of`)).first().isVisible()).toBe(true);
 
         // And after all of it the dialog is still there: its title and its body stand, nothing of it went.
         expect(await kept.locator("[data-item-title]").count()).toBeGreaterThan(0);

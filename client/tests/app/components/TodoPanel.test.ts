@@ -202,14 +202,8 @@ describe("a row's work", () => {
 describe("the queue's live refresh", () => {
   test("uses TODO events, the agency's job events and reopen catch-up without a polling fallback", () => {
     // A job the agency ends takes a reporting row to the finished ones (docs/web.md, the TODO panel's section).
-    expect(source).toContain('on: ["todo", "work-order", "worker-run"]');
+    expect(source).toContain('on: ["todo", "worker-run"]');
     expect(source).not.toContain("POLL_INTERVAL_MS");
-  });
-
-  // A running row says how far its work order has come, and an order moving a step on announces
-  // itself as a work order rather than as a TODO, so the board is re-read on that news too.
-  test("re-reads the board when a work order moves a step on", () => {
-    expect(source).toMatch(/on: \[[^\]]*"work-order"[^\]]*\]/);
   });
 
   // The board does not bring back what an open item shows beside its row — the words added to it,
@@ -280,7 +274,6 @@ describe("the words added to an open item", () => {
     const notesAt = detailTemplate.indexOf('>{{ $t("todo.title.notes") }}<');
 
     expect(notesAt).toBeGreaterThan(detailTemplate.indexOf('<TodoInstruction :item="openedItem" />'));
-    expect(notesAt).toBeLessThan(detailTemplate.indexOf('<WorkOrderPanel part="order"'));
     expect(detailTemplate).toContain('<div v-for="added in addedNotes"');
     expect(detailSource).toContain('notes.value.filter((note) => note.kind !== "change")');
   });
@@ -290,11 +283,10 @@ describe("the words added to an open item", () => {
   // reader's language where one is held, its original on asking, and the chat agent's changes with whether each
   // was handed to the job running then. A row raised after carries no brief, and the tab stands no empty block
   // for one: its goal is read on the request's own words tab, and the order's own directive on this tab.
-  test("the tab of what the work is told stands the brief and the chat agent's changes above the work order", () => {
+  test("the tab of what the work is told stands the brief and the chat agent's changes", () => {
     const briefAt = detailTemplate.indexOf('>{{ $t("todo.title.brief") }}<');
 
     expect(briefAt).toBeGreaterThan(detailTemplate.indexOf('>{{ $t("todo.title.notes") }}<'));
-    expect(briefAt).toBeLessThan(detailTemplate.indexOf('<WorkOrderPanel part="order"'));
     // The block stands on the words themselves, and the brief and each change to it stand in the original with
     // the translation a press away in the same place.
     expect(detailTemplate).toContain('<div v-if="openedItem.instruction.trim() !== \'\'" class="flex flex-col gap-4 rounded-lg border border-default p-3">');
@@ -414,7 +406,7 @@ describe("the auto-progression switch", () => {
     // The panel has the one subscription; its dialog's is the open item's talk, which is no news
     // of the board.
     expect(source.match(/useLiveRefresh\(/g)?.length).toBe(1);
-    expect(source.match(/on: \[[^\]]*"todo"[^\]]*\]/g)).toEqual(['on: ["todo", "work-order", "worker-run"]']);
+    expect(source.match(/on: \[[^\]]*"todo"[^\]]*\]/g)).toEqual(['on: ["todo", "worker-run"]']);
     expect(detailSource.match(/useLiveRefresh\(/g)?.length).toBe(1);
     expect(detailSource).toContain('on: ["todo-talk"]');
   });
@@ -461,7 +453,6 @@ describe("the deployment's hold", () => {
 // pushed the rest of the queue off the screen. So it is read the way every long thing in this
 // console is read, in the shape the other dialogs use, and the mechanisms that make a dialog
 // behave — the scroll inside a fixed shell, and the back gesture — are the ones they use too.
-const workOrder = await Bun.file(new URL("../../../apps/web/app/components/WorkOrderPanel.vue", import.meta.url)).text();
 
 describe("the detail of a row", () => {
   const dialog = tagOf('v-if="shows"', detailTemplate);
@@ -569,10 +560,9 @@ describe("the detail of a row", () => {
 
   // The back gesture reaches both dialogs through the library's own layers, which the overlays
   // watch registers on its own; neither registers itself a second time.
-  test("leaves the back gesture to the overlays watch, for its own dialog and the work order's", () => {
+  test("leaves the back gesture to the overlays watch, for its own dialog", () => {
     expect(source).not.toContain("useBackClose(");
     expect(detailSource).not.toContain("useBackClose(");
-    expect(workOrder).not.toContain("useBackClose(");
   });
 });
 
@@ -649,17 +639,6 @@ describe("the result of an item", () => {
     expect(right).toContain('t("todo.label.discussion")');
     expect(detailSource).toContain("const detailTabs = computed(() => [...leftTabs.value, ...RIGHT_TABS]");
     expect(detailSource).toContain('rightTab.value = "talk";');
-  });
-
-  // The plan under the item's three texts is one reading of the work order, stood by the panel that reads it:
-  // the dialog asks for the order nowhere of its own, so opening an item on its words reads it no more than the
-  // tab that works it does (docs/web.md, the TODO panel's section).
-  test("stands the item's plan under its words as the order's own reading, which the dialog never reads twice", () => {
-    const words = detailTemplate.slice(detailTemplate.indexOf('<TodoInstruction :item="openedItem" />'));
-
-    expect(words).toContain('<WorkOrderPanel part="plan"');
-    expect(detailSource.match(/<WorkOrderPanel /g)?.length).toBe(3);
-    expect(detailSource).not.toContain("/work-order");
   });
 
   test("the head's run log stands the item's last job as its runs read it, whether that job runs or has ended", () => {

@@ -30,7 +30,6 @@ import {
   runPlaceLabel,
   sessionLink,
   withFolds,
-  workUnitLabel
 } from "../../../apps/web/app/domain/agents";
 import { stageLabel } from "../../../apps/web/app/domain/judgements";
 import { catalogueEntry, catalogueRow } from "../../support/catalogue";
@@ -204,22 +203,6 @@ describe("a role's runs", () => {
 });
 
 describe("the names", () => {
-  test("a work order's run is read by where it stands, not by the unit name it runs under", () => {
-    holdCatalogue([]);
-
-    expect(workUnitLabel(wording, "work-order-257-stage-0-0-1")).toBe(KO.line_152);
-    expect(workUnitLabel(wording, "work-order-257-stage-2-3-1")).toBe(KO.line_153);
-    expect(workUnitLabel(wording, "work-order-1-build-0-1")).toBe(KO.line_154);
-    expect(workUnitLabel(wording, "work-order-1-plan-1")).toBe(wording("agents.label.phase_plan"));
-    expect(workUnitLabel(wording, "work-order-1-synthesis-1")).toBe(wording("agents.label.phase_synthesis"));
-    expect(workUnitLabel(wording, "work-order-1-final-1")).toBe(wording("agents.label.phase_final"));
-    expect(workUnitLabel(wording, "work-order-257-stage-0-0-3")).toBe(KO.line_159);
-    expect(workUnitLabel(wording, "work-order-9-inspect-2")).toBe(KO.line_160);
-    expect(workUnitLabel(wording, "work-order-308-r2-stage-0-0-1")).toBe(KO.line_162);
-    expect(workUnitLabel(wording, "worker")).toBeNull();
-    expect(workUnitLabel(wording, "chat:-1003")).toBeNull();
-    expect(agentLabel(wording, "work-order-257-stage-0-0-1")).toBe(KO.line_170);
-  });
 
   test("a name the list says nothing about is still readable, under its own name", () => {
     holdCatalogue([]);

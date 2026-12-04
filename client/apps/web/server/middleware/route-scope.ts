@@ -120,7 +120,7 @@ async function ownTodoRead(path: string, reader: number): Promise<boolean> {
 // readers' of the live section.
 const MEMBER_TODO_ACTIONS = new Set(["approve", "drop", "resolve", "append", "unappend", "hold", "release", "stop"]);
 
-// Whether a member's TODO write stands on an item of their own: an act of those on it, or its talk and its work order.
+// Whether a member's TODO write stands on an item of their own: an act of those on it, or its talk.
 async function ownTodoWrite(event: H3Event, path: string, reader: number): Promise<boolean> {
   if (event.method !== "POST") return false;
 
@@ -133,7 +133,7 @@ async function ownTodoWrite(event: H3Event, path: string, reader: number): Promi
     return typeof body.action === "string" && MEMBER_TODO_ACTIONS.has(body.action) && (await itemOfReader(Number(body.id), reader));
   }
 
-  const id = Number(/^\/api\/todos\/(\d+)\/(?:talk|work-order)$/.exec(path)?.[1]);
+  const id = Number(/^\/api\/todos\/(\d+)\/talk$/.exec(path)?.[1]);
 
   return await itemOfReader(id, reader);
 }

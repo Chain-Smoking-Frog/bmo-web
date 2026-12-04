@@ -512,7 +512,6 @@ const KINDS: KindCase[] = [
   { id: 26, wait: () => stood({ for: "road" }), head: wording("todo.label.job_wait_road"), subject: null },
   { id: 27, wait: () => stood({ for: "supply" }), head: wording("todo.label.job_wait_supply"), subject: null },
   { id: 28, wait: () => stood({ for: "card", service: "card-a" }), head: wording("todo.label.job_wait_card"), subject: "card-a" },
-  { id: 29, wait: () => stood({ for: "work-order" }), head: wording("todo.label.job_wait_work_order"), subject: null },
   { id: 30, wait: () => stood({ for: "checkout", checkout: "repo-a" }), head: wording("todo.label.job_wait_checkout"), subject: "repo-a" },
   // A kind the console has no word for yet is still a waiting line, said by the name it arrived with.
   { id: 31, wait: () => stood({ for: "moon-battery" as JobWaitKind }), head: wording("todo.label.job_wait_unknown", { kind: "moon-battery" }), subject: null }

@@ -19,7 +19,7 @@ Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key 
 const read = async (path: string): Promise<string> => Bun.file(new URL(path, import.meta.url)).text();
 const logView = await read("../../../apps/web/app/components/AgentLogView.vue");
 const workView = await read("../../../apps/web/app/components/WorkView.vue");
-const workOrder = await read("../../../apps/web/app/components/WorkOrderPanel.vue");
+const detail = await read("../../../apps/web/app/components/TodoItemDetail.vue");
 const Stepper = ((await import(appFile("components", "StageStepper.vue"))) as { default: Component }).default;
 
 // The library's stepper draws every item's indicator, title and description slots, as the library's does.
@@ -166,8 +166,8 @@ describe("the stage stepper", () => {
     expect(shown.querySelector("[data-collapsible]")).toBeNull();
   });
 
-  test("stands in a work order and in the work view, and a log is no stepper", () => {
-    expect(workOrder).toContain('<StageStepper class="mt-2" :stages="stages"');
+  test("stands in an item's progress and in the work view, and a log is no stepper", () => {
+    expect(detail).toContain('<StageStepper v-if="plannedStages.length > 0"');
     expect(workView).toContain("<StageStepper :stages=\"stages\"");
     expect(logView).not.toContain("Stepper");
   });

@@ -16,7 +16,6 @@ const WAIT_HEADS: Record<JobWait["for"], string> = {
   road: "todo.label.job_wait_road",
   card: "todo.label.job_wait_card",
   supply: "todo.label.job_wait_supply",
-  "work-order": "todo.label.job_wait_work_order",
   checkout: "todo.label.job_wait_checkout"
 };
 

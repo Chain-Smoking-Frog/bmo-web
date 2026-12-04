@@ -7,7 +7,7 @@ import { withPlace } from "../support/item-place";
 
 import type { Locator } from "playwright-core";
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { TodoBoard, TodoItem, TodoReport, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
+import type { TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/types";
 
 // An item says three things of itself, and the dialog opens on them in that order: the conversation it was asked
 // in, each line with who wrote it and when, its background and its goal. Under them stands its plan, cut into bundles
@@ -43,7 +43,6 @@ const GOAL = "the console opens on what the item says of itself";
 const BACKGROUND = "the row carried one long text nobody could correct";
 // A repository named long enough that its words and the step's own cannot share a line at a phone's width, and
 // still share one at a desktop's.
-const REPOSITORY = "bmo-web-console";
 
 // An instruction written in parts before an item's own words were three, in the shape bmo-job wrote them in.
 const FENCE = "```";
@@ -76,34 +75,6 @@ function item(id: number, over: Partial<TodoItem>): TodoItem {
   });
 }
 
-function step(id: string, state: WorkTask["state"], examined: boolean, repository: string | null, title: string): WorkTask {
-  return {
-    id, title, repository, examined, role: "worker", model: "", instruction: title, state, attempt: 1, unit: null, jobId: null,
-    startedAt: null, result: null, artifact: null, error: null
-  };
-}
-
-const DONE_TITLE = "mend what the dialog reads";
-const STANDING_TITLE = "carry the three texts into the row";
-const OTHER_TITLE = "let the plan say its repositories";
-const EXAMINED_TITLE = "stand the bundles below the words";
-const LAST_TITLE = "read it at a phone's width";
-
-const DONE = step("1", "done", true, "bmo-web", DONE_TITLE);
-const STANDING = step("2", "running", false, null, STANDING_TITLE);
-const OTHER = step("3", "pending", false, "bmo-job", OTHER_TITLE);
-const EXAMINED = step("4", "pending", true, REPOSITORY, EXAMINED_TITLE);
-const LAST = step("5", "pending", false, null, LAST_TITLE);
-
-// One examined step behind, three more of which the second-to-last is examined, and a last step the plan runs on
-// without examining. The work stands in the second step, so the next place the work is examined whole is the
-// fourth: the second bundle ends there and the third has no examination of its own.
-const ORDER: WorkOrderView = {
-  todoId: WITH_WORDS, intent: "the item's words, then its plan", instruction: GOAL, status: "active", phase: "implementation",
-  stage: 1, stages: [], tasks: [DONE, STANDING, OTHER, EXAMINED, LAST], history: [], control: null, worker: "worker-a",
-  cwd: "/srv/checkouts/worker-a", chatId: 0, model: "auto", error: null, updatedAt: 1_790_000_000, ended: {}
-};
-
 let browser: Browser | null = null;
 let cookie = "";
 
@@ -127,8 +98,7 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// `order` is what the item under way answers for its work order: the plan, nothing, or a read that failed.
-async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[number], order: WorkOrderView | null | "refused" = ORDER): Promise<BrowserContext> {
+async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[number]): Promise<BrowserContext> {
   const context = await browser!.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     isMobile: viewport.phone,
@@ -154,13 +124,6 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
   });
   // The ended row is one the board's page does not carry, so its link reads it on its own, as a notification's does.
   await context.route(new RegExp(`/api/todos/${ENDED}$`), (route) => route.fulfill({ json: item(ENDED, { done: true, status: "done", reports: [CLOSING] }) }));
-  // The item under way has a plan; the older row, the unplanned one and the ended one have no work order at all.
-  await context.route(/\/api\/todos\/\d+\/work-order$/, (route) => {
-    if (!route.request().url().endsWith(`/${WITH_WORDS}/work-order`)) return route.fulfill({ json: null });
-    if (order === "refused") return route.fulfill({ status: 500, json: { error: "the stand-in refused" } });
-
-    return route.fulfill({ json: order });
-  });
   // The ended row answers the reports the dialog reads when it opens, as bmo-job answers them.
   await context.route(new RegExp(`/api/todos/${ENDED}/reports$`), (route) => route.fulfill({ json: [CLOSING] }));
 
@@ -185,7 +148,7 @@ async function visit(page: Page, id: number): Promise<Locator> {
 describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan", () => {
   for (const viewport of WIDTHS) {
     for (const scheme of SCHEMES) {
-      test(`stands the conversation, the background and the goal above the plan's bundles at ${viewport.width}px in ${scheme}`, async () => {
+      test(`stands the conversation, the background and the goal at ${viewport.width}px in ${scheme}`, async () => {
         const context = await open(viewport, scheme);
 
         try {
@@ -221,51 +184,6 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
           expect(await cells.nth(1).innerText()).toContain(BACKGROUND);
           expect(await cells.nth(2).innerText()).toContain(wording("todo.label.goal"));
           expect(await cells.nth(2).innerText()).toContain(GOAL);
-
-          // Under them, the plan: a bundle per examination, its steps since the last examination, and the step that
-          // ends it saying so.
-          const plan = sheet.locator("[data-item-bundles]");
-          const bundles = plan.locator("[data-item-bundle]");
-
-          expect(await plan.innerText()).toContain(wording("todo.title.plan_bundles"));
-
-          // The plan stands under the three cells in the one scroll, not beside them and not above.
-          const lastCell = await cells.last().evaluate((one) => one.getBoundingClientRect().bottom);
-
-          expect(await plan.evaluate((one) => one.getBoundingClientRect().top)).toBeGreaterThan(lastCell - 0.5);
-
-          expect(await bundles.count()).toBe(3);
-          expect(await bundles.nth(0).locator("[data-item-step]").count()).toBe(1);
-          expect(await bundles.nth(1).locator("[data-item-step]").count()).toBe(3);
-          expect(await bundles.nth(0).innerText()).toContain(wording("todo.label.bundle_examined"));
-          expect(await bundles.nth(1).innerText()).toContain(wording("todo.label.bundle_examined"));
-          expect(await bundles.nth(2).innerText()).toContain(wording("todo.label.bundle_unexamined"));
-
-          // The steps stand in the plan's order, each with the repository it changes, and the next examination
-          // place marks the one step it falls at and no other.
-          const lines = bundles.nth(1).locator("[data-item-step]");
-
-          expect(await lines.nth(0).innerText()).toContain(STANDING_TITLE);
-          expect(await lines.nth(1).innerText()).toContain(wording("todo.label.bundle_repository", { name: "bmo-job" }));
-          expect(await lines.nth(2).innerText()).toContain(EXAMINED_TITLE);
-
-          const marked = plan.locator("[data-item-next-examination]");
-
-          expect(await marked.count()).toBe(1);
-          expect(await marked.innerText()).toBe(wording("todo.label.next_examination"));
-          expect(await marked.evaluate((one) => (one.closest("[data-item-step]") as HTMLElement | null)?.innerText ?? "")).toContain(EXAMINED_TITLE);
-
-          // Nothing runs off the screen sideways, and no step is drawn past what the screen holds.
-          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-          expect(
-            await plan.locator("[data-item-step]").evaluateAll((steps) =>
-              steps.every((one) => {
-                const box = (one as HTMLElement).getBoundingClientRect();
-
-                return box.left >= -0.5 && box.right <= document.documentElement.clientWidth + 0.5;
-              })
-            )
-          ).toBe(true);
         } finally {
           await context.close();
         }
@@ -274,41 +192,7 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
   }
 
   for (const viewport of WIDTHS) {
-    test(`reads a step's repository beside its words at a desktop width and under them at a phone's, ${viewport.width}px`, async () => {
-      const context = await open(viewport, "light");
-
-      try {
-        const page = await context.newPage();
-        const sheet = await visit(page, WITH_WORDS);
-        const line = await sheet.locator("[data-item-step]").filter({ hasText: EXAMINED_TITLE }).first().evaluate((one, named) => {
-          const spans = [...(one as HTMLElement).querySelectorAll("span")];
-          const words = spans.find((span) => span.textContent?.includes(named.title))!;
-          const repository = spans.find((span) => span.textContent?.includes(named.repository))!;
-          const wordBox = words.getBoundingClientRect();
-          const repositoryBox = repository.getBoundingClientRect();
-
-          return { sameLine: repositoryBox.top < wordBox.bottom - 0.5 && wordBox.top < repositoryBox.bottom - 0.5, inside: repositoryBox.right <= document.documentElement.clientWidth + 0.5 };
-        }, { title: EXAMINED_TITLE, repository: REPOSITORY });
-
-        expect(line).toEqual({ sameLine: !viewport.phone, inside: true });
-
-        // The next examination place is reached by scrolling the tab, which is the one scroll.
-        const marked = sheet.locator("[data-item-next-examination]");
-
-        await marked.scrollIntoViewIfNeeded();
-        expect(await marked.evaluate((one) => {
-          const box = one.getBoundingClientRect();
-
-          return box.top >= 0 && box.bottom <= window.innerHeight;
-        })).toBe(true);
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-  }
-
-  for (const viewport of WIDTHS) {
-    test(`leaves a row older than the three texts standing as its instruction was written, and a row with no plan saying so, at ${viewport.width}px`, async () => {
+    test(`leaves a row older than the three texts standing as its instruction was written, and a row with no work order standing its words, at ${viewport.width}px`, async () => {
       const context = await open(viewport, "light");
 
       try {
@@ -322,44 +206,12 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
         expect(await older.innerText()).toContain(wording("todo.title.conversation"));
         expect(await older.innerText()).toContain("say the three apart");
         expect(await older.innerText()).toContain(wording("todo.label.part_what"));
-        expect(await older.locator("[data-item-bundles]").innerText()).toContain(wording("todo.status.no_plan"));
 
-        // A row with no plan says it has none, and its own words stand all the same.
+        // A row with no work order stands its own words all the same.
         const bare = await visit(page, NO_ORDER);
 
         expect(await bare.locator("[data-item-text]").count()).toBe(2);
         expect(await bare.locator("[data-item-text]").nth(1).innerText()).toContain(GOAL);
-        expect(await bare.locator("[data-item-bundles]").innerText()).toContain(wording("todo.status.no_plan"));
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
-  }
-
-  for (const viewport of WIDTHS) {
-    // A plan that cannot be read says so where it stands, and the item's own words above it stand all the same
-    // (docs/web.md, the TODO panel's section).
-    test(`stands the item's words and a way to read the plan again where the order cannot be read, at ${viewport.width}px`, async () => {
-      const context = await open(viewport, "light", "refused");
-
-      try {
-        const page = await context.newPage();
-        const sheet = await visit(page, WITH_WORDS);
-        const plan = sheet.locator("[data-item-bundles]");
-
-        expect(await sheet.locator("[data-item-text]").count()).toBe(3);
-        expect(await plan.locator("[data-item-bundle]").count()).toBe(0);
-        expect(await plan.getByRole("alert").innerText()).toContain(wording("todo.error.work_order_load_failed"));
-
-        const again = plan.getByRole("button", { name: wording("common.action.refresh"), exact: true });
-
-        expect(await again.count()).toBe(1);
-
-        // Reading it again, once the order answers, stands the plan where its place was.
-        await page.route(/\/api\/todos\/\d+\/work-order$/, (route) => route.fulfill({ json: ORDER }));
-        await again.click();
-        await plan.locator("[data-item-bundle]").first().waitFor({ state: "visible", timeout: 10_000 });
-        expect(await plan.locator("[data-item-bundle]").count()).toBe(3);
       } finally {
         await context.close();
       }

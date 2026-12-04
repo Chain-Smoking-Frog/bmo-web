@@ -52,14 +52,13 @@ describe("what a job under way waits for, in one line's words", () => {
     road: "todo.label.job_wait_road",
     card: "todo.label.job_wait_card",
     supply: "todo.label.job_wait_supply",
-    "work-order": "todo.label.job_wait_work_order",
     checkout: "todo.label.job_wait_checkout"
   };
 
   test("words each kind the agency answers by the pack's own word for it, no two kinds sharing one word", () => {
     const kinds = Object.keys(HEADS) as JobWaitKind[];
 
-    expect(kinds.length).toBe(9);
+    expect(kinds.length).toBe(8);
 
     for (const kind of kinds) {
       expect(jobWaitWords(t, wait({ for: kind }))?.head).toBe(wording(HEADS[kind]));

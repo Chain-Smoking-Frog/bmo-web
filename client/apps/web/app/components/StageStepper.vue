@@ -93,7 +93,7 @@
 </template>
 
 <script setup lang="ts">
-import { stageFiguresText, stageFiguresTip, stageTokenTally } from "~/domain/workorder";
+import { stageFiguresText, stageFiguresTip, stageTokenTally } from "~/domain/stage-figures";
 import { figureText, usageBar } from "~/domain/usage";
 import { stepLook } from "~/domain/stepper";
 import { spanClock } from "bmo-ui/app/domain/time";

@@ -83,7 +83,6 @@ async function serve(context: BrowserContext, sent: unknown[]): Promise<void> {
       json: { ...board, pending: [], queue: [FREE, LAUNCHED, NAMED], held: [], merged: [], done: [], standing: { ...board.standing, queue: 3, running: 1, waiting: 0 } }
     });
   });
-  await context.route(/\/api\/todos\/\d+\/work-order$/, (route) => route.fulfill({ status: 204, body: "" }));
 }
 
 // The TODO panel's rows, beside the page or behind the drawer its top bar opens.

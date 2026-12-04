@@ -1435,7 +1435,6 @@ todo:
     bad_source_ids: 併せて出典にする項目番号が正しくありません。
     bad_strands: 未決事項の番号が正しくありません。
     bad_worker: ワーカー名が正しくありません。
-    bot_refused: bmo-job がリクエストを拒否しました。
     hold_reason_too_long: "保留理由が長すぎます。\n{n} 文字まで入力できます。"
     queue_unknown: 作業を入れるキューがまだ決まっていません。
     talk_owner_only: 項目についての会話は所有者だけが行えます。
@@ -1472,10 +1471,6 @@ todo:
     notices_reason_too_long: "通知をオフにする理由が長すぎます。\n{n} 文字まで入力できます。"
     talk_load_failed: 会話を読み込めませんでした。
     unfinished_not_open: 解消する未決事項がないか、すでに解消された項目です。
-    work_order_fold_failed: 作業指示書を終了できませんでした。
-    work_order_load_failed: 作業指示書を読み込めませんでした。
-    work_order_save_failed: 作業指示書を保存できませんでした。
-    work_order_stop_failed: 作業指示書を停止できませんでした。
     worker_change_failed: ワーカーを変更できませんでした。
     agent_change_failed: エージェントを変更できませんでした。
     job_runs_on: "{agent} エージェントで実行中の Job (#{job}) があるため変更できません。\nJob を停止すると変更できます。"
@@ -1491,8 +1486,6 @@ todo:
     confirm_discard: 破棄する
     create_item: 項目を作成
     discard: 破棄
-    edit_reopen: 編集して再度開く
-    end_work_order: 指示書を終了
     give_up: やめる
     hold: 保留
     move_bottom: 一番下へ
@@ -1502,24 +1495,13 @@ todo:
     panel_collapse: TODO パネルを閉じる
     panel_expand: TODO パネルを開く
     release_hold: 解除
-    reopen_keep: 前回の結果を残して再度開く
     resume: 再開
-    resume_from_done: 完了段階から再開
-    save_instruction: 指示を保存
-    skip_and_end: 残りの作業をスキップして終了
     stop: 停止
-    stop_and_hold: すぐに停止して保留
     submit_for_approval: 承認を依頼
-    task_edit: 指示を編集
-    task_rerun: 再実行
-    task_restore: スキップを取り消す
-    task_restore_confirm: 元に戻す
-    task_skip: スキップ
     unhold: 保留解除
     notices_off: 通知をオフ
     notices_on: 通知をオン
     job_log: Job ログ
-    write_separately: 別に作成
   aria:
     filter: TODO フィルター
     filter_of: "{name} フィルター"
@@ -1537,8 +1519,6 @@ todo:
     resolve_reason: 未決事項を解消した理由
     strands: 新しい項目が引き受ける未決事項
     search: TODO を検索
-    work_instruction: 作業指示
-    work_purpose: 作業目的
   label:
     approval_given: 承認
     approval_no_caller: 呼び出し元不明
@@ -1550,9 +1530,6 @@ todo:
     chosen_pin: 固定モデル
     model_chosen_by: "{model} · {by}"
     base_worker: 既定のワーカー
-    builder_model: Builder モデル
-    builder_stage: "{n} 段階 · {title}"
-    checkout_release_wait: チェックアウトを手放す順番を待機中
     conversation: 会話
     deploy_hold_breaks: スキーマ変更
     deploy_hold_jobs: 待っている Job
@@ -1599,8 +1576,6 @@ todo:
     deploy_waits: この Job が終わるとデプロイされます
     detail_description: 指示と履歴
     discussion: 協議
-    edited_instruction: 編集した指示
-    end_reason: 終了理由
     field_checkout: チェックアウト
     field_checkout_reason: "チェックアウト占有の理由: {reason}"
     field_deploy_waits: デプロイ待ち
@@ -1661,7 +1636,6 @@ todo:
     job_wait_seat: エージェントの空きを待っています
     job_wait_supply: モデルの供給を待っています
     job_wait_unknown: "{kind} を待っています"
-    job_wait_work_order: 作業指図の準備を待っています
     job_wait_wrote: "最終記録 {time} 前"
     control: 制御
     merged_done: "{target} に統合され、併せて完了"
@@ -1669,25 +1643,13 @@ todo:
     merged_into: "#{id} に統合済み"
     merged_open: "{target} に統合済み · その項目が完了すると併せて完了"
     merged_open_since: "{since} に {target} に統合済み · その項目が完了すると併せて完了"
-    model_round: "{model} · {n} 回目"
     background: 背景
-    bundle: "バンドル {n}"
-    bundle_examined: 最後の段階で検収
-    bundle_repository: "リポジトリ · {name}"
-    bundle_unexamined: 検収予定なし
     goal: 目標
-    next_examination: 次の検収位置
     new_title: 新しい項目のタイトル
     no_room: ルームなし
     notes_count_removed: "{n} 件 · 削除 {removed} 件"
     opened_unattended: 承認なしで開始
-    order_active: 進行中
-    order_closing: 終了中
-    order_done: 完了
-    order_draft: 下書き
-    order_paused: 中断
     owner_note: オーナーの承認コメント
-    owner_stopped: "停止: {why}"
     part_conclusion: 結論
     part_to_do: 何をすべきか
     part_what: どんな作業か
@@ -1697,14 +1659,9 @@ todo:
     phase_run_by: "{runner} 実行"
     phase_wait: 待機
     priority: 優先順位
-    purpose_conclusion: 目的 · チャットエージェントの結論
-    purpose_same: "目的・指示: 項目の指示と同じ"
-    queue_place: "待ち行列の順番: {place}"
-    queue_place_failures: "{turn}: {why} · 失敗 {failures} 回"
     queue_turn_held: 保留
     queue_turn_passed: 順番を譲っています
     queue_turn_resume: 再開の順番
-    queue_turn_why: "{turn}: {why}"
     removed_at: "削除 {time}"
     rejections: "差し戻し {n} 回"
     report_count: "報告 {n} 件"
@@ -1714,7 +1671,6 @@ todo:
     request_text: 依頼の原文
     requested_by: 依頼者
     requested_room: 依頼したルーム
-    rerun_instruction: 再実行する指示
     resolved_at: "解消 · {time}"
     review_accepted: 受理
     review_answer: 回答
@@ -1732,20 +1688,11 @@ todo:
     review_stage: "{stage} 段階 · {round} 回目"
     progress: 進行
     result: 結果
-    round_result: "{round} 回目の結果"
-    run: 実行 {run}
-    run_took: "実行 {run} · {time}"
     runner: "{worker} · {road}"
-    skip_reason: スキップする理由
-    skipped_at: "スキップした理由 · {time}"
-    skipped_count: "スキップ {n}"
     sources: 出典
     strands: 未決事項
-    span_end: "終了 {time}"
-    span_start: "開始 {time}"
     span_times: "{n} 回"
     span_tokens: "トークン {tokens}"
-    span_total: "合計 {time}"
     state_awaiting_approval: 承認待ち
     state_awaiting_deploy: デプロイ待ち
     state_checking_live: デプロイ確認中
@@ -1767,18 +1714,10 @@ todo:
     state_waiting_model: モデル待ち
     state_waiting_seat: エージェント待ち
     state_working: 進行中
-    step_stage: 段階
     step_rejections: "差し戻し {n} 回"
-    step_stage_place: "段階 {n}/{of}"
-    step_final: 最終検証
-    step_investigate: 調査
-    step_plan: 計画
-    step_review: レビュー
-    step_synthesis: 設計の統合
     step_time: "実行 {time}"
     step_tokens: "トークン {tokens}"
     figures_total: 合計
-    figures_unstaged: "どの段階にも入らない実行 {n}回"
     stop_failures: "失敗 {n} 回"
     stop_reason: 停止理由
     hold_reason: 保留理由
@@ -1787,7 +1726,6 @@ todo:
     notices_reason: 通知をオフにする理由
     notices_off: "通知オフ · {reason}"
     notices_off_since: "{since} から通知オフ · {reason}"
-    stop_reason_line: "停止理由: {reason}"
     summary_deploy: "デプロイ待ち {n}"
     summary_deploying: "デプロイ中 {n}"
     summary_held: "保留 {n}"
@@ -1797,11 +1735,8 @@ todo:
     testbed_holding: "テスト中 · {command}"
     testbed_waiting: "テスト待ち {n} 番目 · {command}"
     task_done: 完了
-    task_failed: 失敗
     task_pending: 待機
     task_running: 実行中
-    task_skipped: スキップ
-    task_step: 作業段階
     time_attempts: "{n} 回実行"
     time_rest: "その他 {n} 件"
     time_total: "合計 {time}"
@@ -1812,8 +1747,6 @@ todo:
     waiting_overdue: 予定時刻を超過
     waiting_pid: "待機中: {what} · pid {pid} · {left}"
     waiting_unit: "待機中: {what} · ユニット {name} · {left}"
-    work_order_state: "作業指示書 · {state}"
-    work_todo: 調査・検証・実装すること
     awaiting_question: 回答待ち
   message:
     discard_confirm: "#{id} を破棄しますか？"
@@ -1858,11 +1791,9 @@ todo:
     search: 検索
   status:
     approvals_loading: 承認履歴を読み込み中…
-    auto_paused_hint: 自動進行を一時停止中 · 再開すると次の段階が始まります
     change_handed: "{time} に Job へ伝達済み"
     change_no_job: 実行中の Job なし · 次の Job が読み込みます
     change_waiting: Job への伝達待ち
-    coworkers_loading: 作業段階を読み込み中…
     delivered_suffix: Job へ伝達済み
     deploy_hold_after: "{items} が終わるとデプロイ"
     deploy_hold_jobs: "Job {n} 個が終わるとデプロイ"
@@ -1883,15 +1814,12 @@ todo:
     no_coworkers: 作業段階なし
     no_job_yet: まだ実行された Job なし
     no_notes: 追加指示なし
-    no_plan: 計画なし
     no_talk: 会話なし
     notes_loading: 追加指示を読み込み中…
     paused_suffix: 一時停止
     running_attempt: "{n} 回目を実行中"
-    stage_no_log: まだ開始前 · ログなし
     talk_loading: 会話を読み込み中…
     unreadable: 読み込めません
-    work_order_loading: 作業指示書を読み込み中…
   title:
     brief: 整理された指示
     brief_changes: チャットエージェントが修正した内容
@@ -1900,7 +1828,6 @@ todo:
     instruction_as_said: 指示の原文
     job_record: Job 記録
     notes: 追加指示
-    plan_bundles: 段階バンドル
     questions: Job の質問
     run_log: 実行履歴
     section_done: 完了
@@ -1912,7 +1839,6 @@ todo:
     time_inside: エージェント実行中のツール別時間
     time_inside_by: "{runner} 実行中のツール別時間"
     time_phases: 区間
-    work_order: 作業指示書
 account:
   title:
     login: ログイン情報
@@ -3514,9 +3440,6 @@ agents:
     node_checkouts: ノードチェックアウト
     note: メモ
     persona_file: ファイルの内容
-    phase_final: 最終検証
-    phase_plan: 計画
-    phase_synthesis: 設計の統合
     piece_persona: ペルソナ
     pinned_provider: プロバイダー
     preamble: 前書き
@@ -3561,10 +3484,6 @@ agents:
     thinking: 思考
     this_machine: このデバイス
     this_run: この実行
-    unit_build: "実装 {n}"
-    unit_reopened: "{label}（{run} 回目）"
-    unit_round: "{label} 第 {round} ラウンド"
-    unit_stage: "ステージ {stage}-{task}"
     unknown_code: "不明なコード `{code}`"
     unmeasured: 未計測
     uptime: "稼働時間 {time}"

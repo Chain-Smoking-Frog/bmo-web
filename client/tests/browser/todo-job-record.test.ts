@@ -6,11 +6,10 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { AgentLogLine, AgentLogPage, ItemRuns, TodoBoard, TodoItem, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
+import type { AgentLogLine, AgentLogPage, ItemRuns, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
-// A finished item's jobs and its steps' logs (docs/web.md, the TODO modal's job record and its work order steps): a dropped
-// item stands every job that carried it on its progress tab, each opening its own log, and a step of its work order opens
-// the log of the job it ran in.
+// A finished item's jobs (docs/web.md, the TODO modal's job record): a dropped item stands every job that carried it on
+// its progress tab, each opening its own log.
 //
 // It drives the console tests/support/browser-console.ts stands up, serving what the dialog reads through the page's
 // own routes; the suite stands up no console, so there it skips.
@@ -40,16 +39,6 @@ const RUNS: ItemRuns = {
     { job: NEWER, run: `job-${NEWER}`, agent: AGENT, state: "ended", startedAt: NOW - 1_800, finishedAt: NOW - 1_200 },
     { job: OLDER, run: `job-${OLDER}`, agent: AGENT, state: "stopped", startedAt: NOW - 3_600, finishedAt: NOW - 3_300 }
   ]
-};
-
-function task(id: string, title: string, jobId: number): WorkTask {
-  return { repository: null, examined: true, id, title, role: "", model: "", instruction: title, state: "done", attempt: 1, unit: null, jobId, startedAt: null, result: null, artifact: null, error: null };
-}
-
-const ORDER: WorkOrderView = {
-  todoId: ITEM, intent: "intent", instruction: "instruction", status: "done", phase: "implementation", stage: 0, stages: [],
-  tasks: [task("1", "step-one", OLDER), task("2", "step-two", NEWER)],
-  history: [], control: null, worker: null, cwd: "", chatId: 0, model: "", error: null, updatedAt: NOW - 600, ended: {}
 };
 
 function logOf(job: number): AgentLogPage {
@@ -92,7 +81,6 @@ async function open(): Promise<BrowserContext> {
   });
   await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: item() }));
   await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: RUNS }));
-  await context.route(new RegExp(`/api/todos/${ITEM}/work-order$`), (route) => route.fulfill({ json: ORDER }));
   await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
   await context.route(new RegExp(`/api/todos/${ITEM}/talk$`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
   await context.route(/\/api\/jobs\/(\d+)\/log(\?|$)/, (route) => {
@@ -133,20 +121,6 @@ describe.skipIf(!origin || !touchReady())("a finished item's jobs and steps", ()
 
       await lines.nth(1).click();
       await page.getByText(`fixture-line-of-${OLDER}`).first().waitFor({ timeout: 10_000 });
-    } finally {
-      await context.close();
-    }
-  }, 60_000);
-
-  test("a step of its work order opens the log of the job it ran in", async () => {
-    const context = await open();
-
-    try {
-      const page = await opened(context);
-
-      await page.getByRole("dialog").getByText(/step-two$/).first().click();
-      await page.getByText(`fixture-line-of-${NEWER}`).first().waitFor({ timeout: 10_000 });
-      expect(await page.getByText(wording("todo.label.run", { run: `job-${NEWER}` })).count()).toBeGreaterThan(0);
     } finally {
       await context.close();
     }

@@ -1435,7 +1435,6 @@ todo:
     bad_source_ids: The item numbers to use as additional sources are invalid.
     bad_strands: Invalid open issue numbers.
     bad_worker: Invalid worker name.
-    bot_refused: bmo-job refused the request.
     hold_reason_too_long: "The reason for putting on hold is too long.\nYou can enter up to {n} characters."
     queue_unknown: "The queue for this work hasn't been decided yet."
     talk_owner_only: Only the owner can talk about an item.
@@ -1472,10 +1471,6 @@ todo:
     notices_reason_too_long: "The reason for turning notices off is too long.\nYou can enter up to {n} characters."
     talk_load_failed: "Couldn't load the conversation."
     unfinished_not_open: "The item has no open issue to resolve, or it's already resolved."
-    work_order_fold_failed: "Couldn't end the work order."
-    work_order_load_failed: "Couldn't load the work order."
-    work_order_save_failed: "Couldn't save the work order."
-    work_order_stop_failed: "Couldn't stop the work order."
     worker_change_failed: "Couldn't change the worker."
     agent_change_failed: "Couldn't change the agent."
     job_runs_on: "A Job (#{job}) is running on the {agent} agent, so it can't be changed.\nStop the Job to change it."
@@ -1491,8 +1486,6 @@ todo:
     confirm_discard: Discard
     create_item: Create item
     discard: Discard
-    edit_reopen: Edit and reopen
-    end_work_order: End work order
     give_up: Give up
     hold: Put on hold
     move_bottom: Move to bottom
@@ -1502,24 +1495,13 @@ todo:
     panel_collapse: Close TODO panel
     panel_expand: Open TODO panel
     release_hold: Release
-    reopen_keep: Reopen and keep the previous result
     resume: Resume
-    resume_from_done: Resume from the done stage
-    save_instruction: Save instruction
-    skip_and_end: Skip remaining work and end
     stop: Stop
-    stop_and_hold: Stop now and put on hold
     submit_for_approval: Request approval
-    task_edit: Edit instruction
-    task_rerun: Run again
-    task_restore: Undo skip
-    task_restore_confirm: Restore
-    task_skip: Skip
     unhold: Take off hold
     notices_off: Turn off notices
     notices_on: Turn on notices
     job_log: Job log
-    write_separately: Write separately
   aria:
     filter: TODO filter
     filter_of: "{name} filter"
@@ -1537,8 +1519,6 @@ todo:
     resolve_reason: Reason the open issue is resolved
     strands: Open issues the new item takes on
     search: Search TODO
-    work_instruction: Work instruction
-    work_purpose: Work purpose
   label:
     approval_given: Approval
     approval_no_caller: Caller unknown
@@ -1550,9 +1530,6 @@ todo:
     chosen_pin: Pinned model
     model_chosen_by: "{model} · {by}"
     base_worker: Default worker
-    builder_model: Builder model
-    builder_stage: "Stage {n} · {title}"
-    checkout_release_wait: Waiting for its turn to release the checkout
     conversation: Conversation
     deploy_hold_breaks: Schema change
     deploy_hold_jobs: Jobs waited on
@@ -1599,8 +1576,6 @@ todo:
     deploy_waits: The deploy goes out when this Job ends
     detail_description: Instructions and history
     discussion: Discussion
-    edited_instruction: Edited instruction
-    end_reason: Reason for ending
     field_checkout: Checkout
     field_checkout_reason: "Holding the checkout: {reason}"
     field_deploy_waits: Waiting to deploy
@@ -1661,7 +1636,6 @@ todo:
     job_wait_seat: Waiting for an agent to free
     job_wait_supply: Waiting for model supply
     job_wait_unknown: "Waiting ({kind})"
-    job_wait_work_order: Waiting for its work order to be ready
     job_wait_wrote: "last written {time} ago"
     control: Control
     merged_done: "Merged into {target} and completed with it"
@@ -1669,25 +1643,13 @@ todo:
     merged_into: "Merged into #{id}"
     merged_open: "Merged into {target} · completes when that item does"
     merged_open_since: "Merged into {target} on {since} · completes when that item does"
-    model_round: "{model} · round {n}"
     background: Background
-    bundle: "Bundle {n}"
-    bundle_examined: Reviewed at the last step
-    bundle_repository: "Repository · {name}"
-    bundle_unexamined: No review scheduled
     goal: Goal
-    next_examination: Next review
     new_title: New item title
     no_room: No room
     notes_count_removed: "{n} · {removed} deleted"
     opened_unattended: Opened without approval
-    order_active: In progress
-    order_closing: Ending
-    order_done: Done
-    order_draft: Draft
-    order_paused: Paused
     owner_note: "Owner's approval note"
-    owner_stopped: "Stopped: {why}"
     part_conclusion: Conclusion
     part_to_do: What needs to be done
     part_what: What the work is
@@ -1697,14 +1659,9 @@ todo:
     phase_run_by: "{runner} run"
     phase_wait: Waiting
     priority: Priority
-    purpose_conclusion: "Purpose · the chat agent's conclusion"
-    purpose_same: "Purpose and instruction: same as the item's instruction"
-    queue_place: "Queue position: {place}"
-    queue_place_failures: "{turn}: {why} · failed {failures} times"
     queue_turn_held: On hold
     queue_turn_passed: Passing the turn
     queue_turn_resume: Up to resume
-    queue_turn_why: "{turn}: {why}"
     removed_at: "Deleted {time}"
     rejections: "Rejected {n} times"
     report_count: "{n} reports"
@@ -1714,7 +1671,6 @@ todo:
     request_text: Original request
     requested_by: Requested by
     requested_room: Requesting room
-    rerun_instruction: Instruction to run again
     resolved_at: "Resolved · {time}"
     review_accepted: Accepted
     review_answer: Answer
@@ -1732,20 +1688,11 @@ todo:
     review_stage: "Stage {stage} · round {round}"
     progress: Progress
     result: Result
-    round_result: "Round {round} result"
-    run: "Run {run}"
-    run_took: "Run {run} · {time}"
     runner: "{worker} · {road}"
-    skip_reason: Reason for skipping
-    skipped_at: "Reason skipped · {time}"
-    skipped_count: "Skipped {n}"
     sources: Sources
     strands: Open issues
-    span_end: "Ended {time}"
-    span_start: "Started {time}"
     span_times: "{n} times"
     span_tokens: "{tokens} tokens"
-    span_total: "Total {time}"
     state_awaiting_approval: Awaiting approval
     state_awaiting_deploy: Awaiting deploy
     state_checking_live: Checking live
@@ -1767,18 +1714,10 @@ todo:
     state_waiting_model: Awaiting model
     state_waiting_seat: Awaiting agent
     state_working: In progress
-    step_stage: Stage
     step_rejections: "Rejected {n} times"
-    step_stage_place: "Stage {n}/{of}"
-    step_final: Final verification
-    step_investigate: Investigation
-    step_plan: Plan
-    step_review: Review
-    step_synthesis: Design synthesis
     step_time: "Worked {time}"
     step_tokens: "{tokens} tokens"
     figures_total: Total
-    figures_unstaged: "Runs counted to no stage: {n}"
     stop_failures: "Failed {n} times"
     stop_reason: Stop reason
     hold_reason: Reason for putting on hold
@@ -1787,7 +1726,6 @@ todo:
     notices_reason: Reason for turning notices off
     notices_off: "Notices off · {reason}"
     notices_off_since: "Notices off since {since} · {reason}"
-    stop_reason_line: "Stop reason: {reason}"
     summary_deploy: "Waiting to deploy {n}"
     summary_deploying: "Deploying {n}"
     summary_held: "On hold {n}"
@@ -1797,11 +1735,8 @@ todo:
     testbed_holding: "Testing · {command}"
     testbed_waiting: "Waiting to test, No. {n} · {command}"
     task_done: Done
-    task_failed: Failed
     task_pending: Waiting
     task_running: Running
-    task_skipped: Skipped
-    task_step: Work stage
     time_attempts: "Run {n} times"
     time_rest: "{n} others"
     time_total: "Total {time}"
@@ -1812,8 +1747,6 @@ todo:
     waiting_overdue: Past the expected time
     waiting_pid: "Waiting: {what} · pid {pid} · {left}"
     waiting_unit: "Waiting: {what} · unit {name} · {left}"
-    work_order_state: "Work order · {state}"
-    work_todo: "To investigate, verify and build"
     awaiting_question: Awaiting answer
   message:
     discard_confirm: "Discard #{id}?"
@@ -1854,11 +1787,9 @@ todo:
     search: Search
   status:
     approvals_loading: Loading approval history…
-    auto_paused_hint: Auto-advance paused · resume to start the next stage
     change_handed: "Handed to the Job at {time}"
     change_no_job: No Job running · the next Job reads it
     change_waiting: Waiting to reach the Job
-    coworkers_loading: Loading work stages…
     delivered_suffix: Handed to the Job
     deploy_hold_after: "Goes out after {items} end"
     deploy_hold_jobs: "Goes out after {n} Jobs end"
@@ -1879,15 +1810,12 @@ todo:
     no_coworkers: No work stages
     no_job_yet: No Job has run yet
     no_notes: No added instructions
-    no_plan: No plan yet
     no_talk: No conversation
     notes_loading: Loading added instructions…
     paused_suffix: Paused
     running_attempt: "Running attempt {n}"
-    stage_no_log: Not started · No log
     talk_loading: Loading conversation…
     unreadable: "Couldn't read"
-    work_order_loading: Loading work order…
   title:
     brief: Brief
     brief_changes: "Chat agent's edits"
@@ -1896,7 +1824,6 @@ todo:
     instruction_as_said: Original instruction
     job_record: Jobs
     notes: Added instructions
-    plan_bundles: Step bundles
     questions: "Job's questions"
     run_log: Run history
     section_done: Done
@@ -1908,7 +1835,6 @@ todo:
     time_inside: Time per tool during the agent run
     time_inside_by: "Time per tool during the {runner} run"
     time_phases: Phases
-    work_order: Work order
 account:
   title:
     login: Sign-in details
@@ -3496,9 +3422,6 @@ agents:
     node_checkouts: Node checkouts
     note: Note
     persona_file: File contents
-    phase_final: Final verification
-    phase_plan: Plan
-    phase_synthesis: Design synthesis
     piece_persona: Persona
     pinned_provider: Provider
     preamble: Preamble
@@ -3543,10 +3466,6 @@ agents:
     thinking: Thinking
     this_machine: This device
     this_run: This run
-    unit_build: "Build {n}"
-    unit_reopened: "{label} #{run}"
-    unit_round: "{label} round {round}"
-    unit_stage: "Stage {stage}-{task}"
     unknown_code: "Unknown code `{code}`"
     unmeasured: Not measured
     uptime: "Uptime {time}"

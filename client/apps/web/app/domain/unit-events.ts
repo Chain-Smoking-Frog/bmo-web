@@ -1,7 +1,7 @@
 import { exactMessageIdOf } from "#shared/message-ids";
 import { briefingStateOf } from "#shared/voice-briefings";
 
-import type { BotEvent, VoiceBriefing, WorkOrderProgress } from "#shared/types";
+import type { BotEvent, VoiceBriefing } from "#shared/types";
 
 // bmo-job's and the agency's events, as the relay hands them on (docs/web.md, 「How the units are talked to」),
 // read into the console's own events, so a screen that reads back on the TODO moving or a turn ending hears
@@ -16,28 +16,6 @@ const number = (value: unknown): number | null => (typeof value === "number" && 
 // What an event carries, as the object it is, or null where it carries none.
 function fieldsOf(value: unknown): Fields | null {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Fields) : null;
-}
-
-// A work order's standing as bmo-job's `order_changed` carries it.
-function orderOf(value: unknown): WorkOrderProgress | null {
-  const order = fieldsOf(value);
-
-  if (order === null) return null;
-
-  return {
-    status: order.status as WorkOrderProgress["status"],
-    phase: order.phase as WorkOrderProgress["phase"],
-    stage: number(order.stage) ?? 0,
-    updatedAt: number(order.updated_at) ?? 0,
-    tasks: (Array.isArray(order.tasks) ? (order.tasks as Fields[]) : []).map((task) => ({
-      id: text(task.id) ?? "",
-      state: task.state as WorkOrderProgress["tasks"][number]["state"],
-      attempt: number(task.attempt) ?? 0,
-      jobId: number(task.job),
-      model: text(task.model) ?? "",
-      error: text(task.error)
-    }))
-  };
 }
 
 // The item an event's member belongs to, where it names one: an item by its own number, and every member
@@ -74,16 +52,9 @@ export function jobEvent(data: Fields): BotEvent | null {
 
   const member = fieldsOf(data.data) ?? data;
 
-  // A kind bmo-job read before its stream named every member: the queue moved, an order changed and the
-  // talk moved, with the item at the top of the event.
+  // A kind bmo-job read before its stream named every member: the queue moved and the talk moved, with the item
+  // at the top of the event.
   if (kind === "queue_moved") return { id, at, type: "todo", chatId: 0, messageId: null };
-
-  if (kind === "order_changed") {
-    const item = number(data.item);
-    const workOrder = orderOf(data.order);
-
-    return item === null || workOrder === null ? null : { id, at, type: "work-order", chatId: 0, messageId: null, todoId: item, workOrder };
-  }
 
   if (kind === "talk_moved") {
     const item = number(data.item);
@@ -96,12 +67,6 @@ export function jobEvent(data: Fields): BotEvent | null {
     const item = kind === "item.created" || kind === "item.deleted" ? null : itemOf(kind, member);
 
     return item === null ? { id, at, type: "todo", chatId: 0, messageId: null } : { id, at, type: "todo", chatId: 0, messageId: null, todoId: item };
-  }
-
-  if (kind === "work-order.changed" || kind === "task.changed") {
-    const item = itemOf(kind, member);
-
-    return item === null ? { id, at, type: "todo", chatId: 0, messageId: null } : { id, at, type: "work-order", chatId: 0, messageId: null, todoId: item };
   }
 
   if (kind.startsWith("note.") || kind === "report.created") {

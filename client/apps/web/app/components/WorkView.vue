@@ -117,36 +117,22 @@
       <AgentLogView ref="log" :name="props.agent" :place="props.place" :end="props.end" :live="props.live" :only="props.only" @rows="rows = $event" @lines="lines = $event" />
     </slot>
 
-    <WorkTaskDialog
-      v-if="order !== null && job?.todoId != null"
-      v-model:open="taskOpen"
-      :step="openedStep"
-      :task-id="openedTask"
-      :ended="order.ended ?? {}"
-      :todo-id="job.todoId"
-      :order-status="order.status"
-      :agent="order.worker ?? props.agent"
-      @changed="order = $event"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { CHIP_ICONS, CHIP_LABELS } from "~/domain/chips";
 import { jobLineView, useJobLine, useJobPrompt } from "~/domain/job-line";
-import { useLiveRefresh } from "~/domain/events";
 import { usePolling } from "~/domain/polling";
 import { planStages } from "~/domain/stepper";
 import { logFigures } from "~/domain/log";
 import { countText } from "~/domain/numbers";
 import { callDescription, planOf } from "~/domain/tool-view";
 import { tokenText } from "~/domain/usage";
-import { taskStageKey, workStages, workSteps } from "~/domain/workorder";
 
-import type { AgentLogLine, RunProgress, WorkOrderView } from "#shared/types";
+import type { AgentLogLine, RunProgress } from "#shared/types";
 import type { LogPlace, LogRow } from "~/domain/log";
 import type { Stage } from "~/domain/stepper";
-import type { WorkStep } from "~/domain/workorder";
 
 interface Props {
   agent: string;
@@ -241,31 +227,6 @@ const now = computed(() => {
   return newest.line.text.replace(/\s+/g, " ").trim().slice(0, 300);
 });
 
-// The co-work order of the item the job is a run of, read where the job names an item.
-const order = ref<WorkOrderView | null>(null);
-
-async function readOrder(): Promise<void> {
-  const todo = job.value?.todoId ?? null;
-
-  if (!props.stepper || todo === null) {
-    order.value = null;
-
-    return;
-  }
-
-  try {
-    // An item with no work order is answered with no body, which reads as nothing at all.
-    order.value = (await $fetch<WorkOrderView | null>(`/api/todos/${todo}/work-order`)) ?? null;
-  } catch {
-    return;
-  }
-}
-
-watch(() => job.value?.todoId ?? null, () => void readOrder(), { immediate: true });
-useLiveRefresh(() => void readOrder(), { on: ["work-order"], where: (event) => event.type === "work-order" && event.todoId === (job.value?.todoId ?? null) });
-
-const steps = computed<WorkStep[]>(() => (order.value === null ? [] : workSteps(t, order.value)));
-
 // The newest plan the session laid out with its plan tool, where it laid one.
 const plan = computed(() => {
   for (const row of [...rows.value].reverse()) {
@@ -279,33 +240,12 @@ const plan = computed(() => {
   return null;
 });
 
-const stages = computed<Stage[]>(() => {
-  if (steps.value.length > 0) return workStages(t, steps.value, order.value?.ended ?? {}, clock.value);
-
-  return planStages(t, plan.value?.steps ?? [], props.agent);
-});
+const stages = computed<Stage[]>(() => planStages(t, plan.value?.steps ?? [], props.agent));
 
 const hasHead = computed(() => slots.order !== undefined || slots.result !== undefined || job.value !== null || (props.stepper && stages.value.length > 0));
 
-// A co-work stage opens its dialog at its first task, a sub-stage at its own; a plan's step brings the call that laid
-// the plan out into view, since the plan is this session's own work.
-const taskOpen = ref(false);
-const openedStep = ref<WorkStep | null>(null);
-const openedTask = ref<string | null>(null);
-
-function openStage(key: string): void {
-  for (const step of steps.value) {
-    const task = step.key === key ? step.tasks[0] : step.tasks.find((one) => taskStageKey(step, one) === key);
-
-    if (task !== undefined) {
-      openedStep.value = step;
-      openedTask.value = task.id;
-      taskOpen.value = true;
-
-      return;
-    }
-  }
-
+// A plan's step brings the call that laid the plan out into view, since the plan is this session's own work.
+function openStage(): void {
   if (plan.value !== null) document.querySelector(`[data-log-row="${plan.value.row.key}"]`)?.scrollIntoView({ block: "center" });
 }
 

@@ -1340,7 +1340,7 @@ let namedItems = new Set<number>();
 let namedAll = false;
 
 useBotEvents((event) => {
-  if (event.type !== "todo" && event.type !== "work-order" && event.type !== "worker-run") return;
+  if (event.type !== "todo" && event.type !== "worker-run") return;
 
   if (event.todoId === undefined) {
     namedAll = true;
@@ -1371,7 +1371,7 @@ useLiveRefresh(
   },
   {
     // A job the agency ends takes a reporting row to the finished ones, so its end is news for the rows too.
-    on: ["todo", "work-order", "worker-run"],
+    on: ["todo", "worker-run"],
     busy: () => carrying.value || saving.value
   }
 );

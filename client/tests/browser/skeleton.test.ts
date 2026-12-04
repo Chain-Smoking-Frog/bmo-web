@@ -238,7 +238,7 @@ describe.skipIf(!origin || !touchReady())('TODO response ownership', () => {
         if (q === 'old') { oldStarted(); await held; }
         await route.fulfill({ json: { ...empty, queue: [item(9001, q === 'old' ? 'obsolete result' : 'current result'), ...Array.from({ length: 20 }, (_, i) => item(9010 + i, `fixture row ${i}`))] } });
       });
-      await page.route('**/api/todos/9001/*', route => route.fulfill({ json: route.request().url().endsWith('work-order') ? null : [] }));
+      await page.route('**/api/todos/9001/*', route => route.fulfill({ json: [] }));
       await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => (document.querySelector('#__nuxt') as any)?.__vue_app__?.$nuxt?.isHydrating === false);
       const aside = page.locator('aside').filter({ has: page.getByText('TODO', { exact: true }) }).filter({ visible: true });
