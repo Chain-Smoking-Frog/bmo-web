@@ -1009,6 +1009,7 @@ room:
     background_running: "実行中 {time}"
     background_starting: "開始中 {time}"
     background_reviewing: "レビュー中 {time}"
+    background_waiting: "{time}"
     background_stop_program: "このスーパーバイザーのプログラムを終了して停止します。\nすべてのルームで、このスーパーバイザーが進行中のサブエージェントとシェルコマンドも一緒に終了します。"
     background_stopped: "停止しました。"
     background_released: "解除しました。"

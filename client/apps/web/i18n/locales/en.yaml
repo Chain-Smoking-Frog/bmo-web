@@ -1009,6 +1009,7 @@ room:
     background_running: "Running {time}"
     background_starting: "Starting {time}"
     background_reviewing: "In review {time}"
+    background_waiting: "{time}"
     background_stop_program: "This stops it by ending the supervisor's program.\nEvery subagent and shell command that supervisor has in progress, in every room, ends with it."
     background_stopped: "Stopped."
     background_released: "Released."

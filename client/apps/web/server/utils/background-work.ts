@@ -38,7 +38,8 @@ export function workCall(work: BackgroundWork): BackgroundCall {
     status: "running",
     stop: work.kind === ENDS_ALONE ? "alone" : "program",
     output: true,
-    item: null
+    item: null,
+    waiting: null
   };
 }
 

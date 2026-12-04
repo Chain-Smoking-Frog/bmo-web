@@ -3139,6 +3139,9 @@ export interface BackgroundCall {
   output: boolean;
   // The item a job works on, where the reader may open it on the TODO panel; its title where it could be read.
   item: { id: number; title: string | null } | null;
+  // What a job under way waits on, as the agency answers it beside the job (`#shared/job-wait`), and null while it works
+  // and for every line that is not a job.
+  waiting: JobWait | null;
 }
 
 export interface BackgroundView {

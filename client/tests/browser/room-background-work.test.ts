@@ -329,3 +329,95 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
     }, 120_000);
   }
 });
+
+// A job of the room that waits on something, beside one at work: the waiting one stands a still pending mark where
+// the working one turns its own, how long the wait has stood counted from when it began, and the wait's own words
+// under its head, inside the list's width; and the agency's word that the job changed takes the wait away with no
+// reload (docs/web.md, the room screen's list of what is under way).
+describe.skipIf(!origin || !touchReady())("a job of the room that waits on something", () => {
+  for (const viewport of WIDTHS) {
+    test(`says what it waits for and since when, apart from a job at work, and lets it go as the job changes, ${viewport.width}px wide`, async () => {
+      const room = await open(viewport, "light");
+      // The job started long ago; its wait for a seat began two and a half minutes ago.
+      const waitedFrom = Date.now() - 150_000;
+      let waits = true;
+      let reads = 0;
+
+      await room.context.route(new RegExp(`/api/rooms/${CHAT}/background$`), (route) => {
+        reads += 1;
+
+        return route.fulfill({
+          json: {
+            calls: [
+              {
+                id: "job:9", kind: "job", tool: "job", note: null, everySeconds: null, until: null, agent: "worker-a", startedAt: room.launchedAt, status: "running", stop: "alone", output: false,
+                item: { id: 51, title: "Waiting item" },
+                waiting: waits ? { for: "seat", since: waitedFrom, resting: null, seat: "worker-03", checkout: null, service: null, question: null, parked: null, waits: [] } : null
+              },
+              { id: "job:10", kind: "job", tool: "job", note: null, everySeconds: null, until: null, agent: "worker-b", startedAt: room.launchedAt, status: "running", stop: "alone", output: false, item: { id: 52, title: "Working item" }, waiting: null }
+            ]
+          }
+        });
+      });
+
+      try {
+        const page = await room.context.newPage();
+
+        await page.goto(`${origin}/rooms/${CHAT}`, { waitUntil: "load" });
+        await openList(page, viewport.phone);
+
+        const waiting = page.locator('[data-room-background-list] li[data-background-kind="job"]').filter({ hasText: "Waiting item" });
+        const working = page.locator('[data-room-background-list] li[data-background-kind="job"]').filter({ hasText: "Working item" });
+        const words = waiting.locator("[data-background-wait]");
+
+        await words.waitFor({ timeout: 15_000 });
+
+        // The wait's words, the kind's and the seat it names, as an agent's row says them.
+        expect((await words.innerText()).trim()).toBe(`${wording("todo.label.job_wait_seat")} · worker-03`);
+        expect(await working.locator("[data-background-wait]").count()).toBe(0);
+
+        // Told apart by their marks: the waiting one's stands still on a glyph of its own, the working one's turns.
+        const markOf = (line: typeof waiting, selector: string) =>
+          line.locator(selector).first().evaluate((one) => {
+            const style = getComputedStyle(one);
+
+            return { glyph: style.maskImage || style.webkitMaskImage, spins: style.animationName !== "none" };
+          });
+        const still = await markOf(waiting, "[data-background-wait-mark]");
+        const turning = await markOf(working, ".animate-spin");
+
+        expect(still.glyph).not.toBe("none");
+        expect(still.glyph).not.toBe(turning.glyph);
+        expect(still.spins).toBe(false);
+
+        // How long it has stood is the wait's, a few minutes, where the job at work beside it says its own days.
+        const stood = await waiting.locator("[data-background-state]").innerText();
+        const ran = await working.locator("[data-background-state]").innerText();
+
+        expect(stood).not.toBe(ran);
+        expect(Number(/\d+/.exec(stood)?.[0])).toBeLessThanOrEqual(3);
+
+        // The words wrap inside the line, and the line inside the list: nothing runs past what a finger reaches.
+        const listBox = (await page.locator("[data-room-background-list]").boundingBox())!;
+        const wordsBox = (await words.boundingBox())!;
+
+        expect(wordsBox.x + wordsBox.width).toBeLessThanOrEqual(listBox.x + listBox.width + 1);
+        expect(wordsBox.x).toBeGreaterThanOrEqual(listBox.x - 1);
+
+        // The agency's word that the job changed reads the list again at once, and the wait leaves its line.
+        const before = reads;
+
+        waits = false;
+        await page.evaluate(
+          ({ chatId }) => window.playAgency({ id: 11, kind: "job.changed", at: Date.now(), data: { id: 9, itemId: 51, roomId: chatId, state: "running", startedAt: Date.now() - 600_000 } }),
+          { chatId: CHAT }
+        );
+        await words.waitFor({ state: "detached", timeout: 15_000 });
+        expect(reads).toBeGreaterThan(before);
+        expect(await waiting.locator(".animate-spin").count()).toBe(1);
+      } finally {
+        await room.context.close();
+      }
+    }, 120_000);
+  }
+});

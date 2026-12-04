@@ -65,6 +65,15 @@ export function jobWaitWords(t: Translate, waiting: JobWait | null | undefined):
   };
 }
 
+/** The wait in one short line, as a screen with room for a line alone says it beside what else it shows (an agent's
+ * row, a room's list of what is under way): the kind's word and the one thing it names, null where it waits on
+ * nothing. */
+export function jobWaitSaying(t: Translate, waiting: JobWait | null | undefined): string | null {
+  const wait = jobWaitWords(t, waiting);
+
+  return wait === null ? null : [wait.head, wait.subject].filter((part): part is string => part !== null).join(" · ");
+}
+
 // What each kind of thing a wait stands on is called. A kind the console has no word for is said by the name the
 // agency wrote it with, which is machine text rather than anybody's UI words.
 const WAIT_KIND_WORDS: Record<string, string> = {

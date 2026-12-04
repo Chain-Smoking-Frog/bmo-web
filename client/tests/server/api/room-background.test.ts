@@ -61,7 +61,7 @@ const WORK = [
 const ELSEWHERE = { task: "x9", kind: "subagent", description: "Index the archive", command: null, roomId: -8, agentName: "agent-a", launchedAt: 900, status: "running" };
 
 const JOBS = [
-  { id: 31, itemId: 401, state: "running", agentName: "agent-b", startedAt: 500 },
+  { id: 31, itemId: 401, state: "running", agentName: "agent-b", startedAt: 500, jobWaiting: { for: "road", since: 900_000, resting: null, seat: null, checkout: null, service: null, question: null, parked: null, waits: [] } },
   { id: 32, itemId: 402, state: "reviewing", agentName: "agent-c", startedAt: 3500 }
 ];
 
@@ -136,6 +136,9 @@ describe("what is under way for a room", () => {
     expect(calls[4]).toMatchObject({ stop: "alone", output: true });
     expect(calls[0]).toMatchObject({ status: "running", agent: "agent-b", stop: "alone", output: false, item: { id: 401, title: "Mend the build" } });
     expect(calls[6]).toMatchObject({ status: "reviewing", item: { id: 402, title: "Someone else's item" } });
+    // A job carries what it waits on as the agency answered it beside the job; every other line waits on nothing.
+    expect(calls[0]?.waiting).toMatchObject({ for: "road", since: 900_000 });
+    expect(calls.filter((call) => call.id !== "job:31").every((call) => call.waiting === null)).toBe(true);
     expect(agencyUnit.asked.some((one) => one.path === `/background-work?roomId=${ROOM}`)).toBe(true);
     expect(agencyUnit.asked.some((one) => one.path.startsWith("/jobs?") && one.path.includes(`roomId=${ROOM}`) && one.path.includes("running=true"))).toBe(true);
     expect(pocket.asked[0]?.path).toBe("/uses?state=running");

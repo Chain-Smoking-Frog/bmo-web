@@ -6717,6 +6717,13 @@ Four bounds keep it from growing forever.
   the head's right end its state with how long it has stood, counted from its start and moving on while the list
   stands open (실행 중 for what runs; 시작 중 or 검토 중 for a job starting or under its orderer's review); and under
   them the note it was set with. A call with no note stands its tool's name alone.
+  A job that waits on something, as the same `GET /jobs` read answers it beside the job (its `jobWaiting`, the
+  agency's `docs/api.md`, 「assignments and jobs」), stands the still pending mark where the working mark would turn,
+  at the head's right end how long the wait has stood, counted from when the wait began rather than from the job's
+  start, and under the head the wait's own words, the kind's word and the one thing it names, in the words an agent's
+  row says them (`data-background-wait`). It is told from a job at work by its mark and not by colour alone. The list
+  reads itself again as the agency says a job of the room started, changed or ended, so the wait comes and goes on its
+  line with no reload.
   Background work's note is the description it was launched with, and its start the turn's end that launched it, as
   the agency writes its launch down; a shell command launched with no description stands its command as its note. A
   job's note is its item, `#{number}` with the item's title, where the reader may open that item on the TODO panel

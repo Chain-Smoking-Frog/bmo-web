@@ -2,6 +2,8 @@ import { inject, provide, ref, type InjectionKey, type Ref } from "vue";
 
 import { toUnixSeconds } from "bmo-ui/app/domain/time";
 
+import { jobWaitSaying, jobWaits } from "#shared/job-wait";
+
 import type { BackgroundCall, BackgroundStopped } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
@@ -41,8 +43,11 @@ export function kindWord(call: Pick<BackgroundCall, "kind" | "tool">, t: Transla
   }
 }
 
-/** The sentence a line's state takes, its time the figure in it. */
-export function stateKey(call: Pick<BackgroundCall, "status">): string {
+/** The sentence a line's state takes, its time the figure in it. A job that waits on something says how long the wait
+ * has stood and nothing more: its still mark and the wait's own words under its head say what it waits on. */
+export function stateKey(call: Pick<BackgroundCall, "status" | "waiting">): string {
+  if (jobWaits(call.waiting)) return "room.message.background_waiting";
+
   switch (call.status) {
     case "starting":
       return "room.message.background_starting";
@@ -53,9 +58,19 @@ export function stateKey(call: Pick<BackgroundCall, "status">): string {
   }
 }
 
-/** How long a line has stood at the clock's second, in whole seconds, never below nought. */
-export function elapsedSeconds(call: Pick<BackgroundCall, "startedAt">, now: number): number {
-  return Math.max(0, Math.floor(now - toUnixSeconds(call.startedAt)));
+/** How long a line has stood at the clock's second, in whole seconds, never below nought. A job that waits has stood
+ * since its wait began, where the agency holds that moment, rather than since it started. */
+export function elapsedSeconds(call: Pick<BackgroundCall, "startedAt" | "waiting">, now: number): number {
+  const since = call.waiting?.since ?? null;
+  const from = since === null ? toUnixSeconds(call.startedAt) : Math.floor(since / 1000);
+
+  return Math.max(0, Math.floor(now - from));
+}
+
+/** What a job's wait says on its line, in the same words an agent's row says it: the kind's word and the one thing it
+ * names; null for a line that waits on nothing. */
+export function waitWords(call: Pick<BackgroundCall, "waiting">, t: Translate): string | null {
+  return jobWaitSaying(t, call.waiting);
 }
 
 /** The words a line's stop takes: release for a watch, stop for everything else — the button, the question and what

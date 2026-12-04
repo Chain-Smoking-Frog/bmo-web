@@ -9,7 +9,7 @@ import type { Job } from "@agency/client";
 import type { Item } from "bmo-job-client";
 import type { SignedIn } from "./accounts";
 import type { BackgroundSource } from "./room-background";
-import type { BackgroundCall, BackgroundStopped } from "#shared/types";
+import type { BackgroundCall, BackgroundStopped, JobWait } from "#shared/types";
 
 // The jobs a room launched that are still under way (the agency's `docs/api.md`, 「assignments and jobs」), which the
 // room screen's list of what is under way stands beside the room's background work, each stopped by its state
@@ -27,8 +27,12 @@ function statusOf(state: string): BackgroundCall["status"] {
   return state === "starting" || state === "reviewing" ? state : "running";
 }
 
-/** One job as the list shows it, with its item where the reader may open it. */
-export function jobCallOf(one: Job, item: BackgroundCall["item"]): BackgroundCall {
+// A job of the agency's `/jobs` answer as this list reads it. The published client is pinned to the release vendored
+// here and does not name `jobWaiting` yet, so the wait is read of the answer itself.
+type JobRow = Job & { jobWaiting?: JobWait | null };
+
+/** One job as the list shows it, with its item where the reader may open it and what it waits on where it waits. */
+export function jobCallOf(one: JobRow, item: BackgroundCall["item"]): BackgroundCall {
   return {
     id: `${MARK}${one.id}`,
     kind: "job",
@@ -41,7 +45,8 @@ export function jobCallOf(one: Job, item: BackgroundCall["item"]): BackgroundCal
     status: statusOf(one.state),
     stop: "alone",
     output: false,
-    item
+    item,
+    waiting: one.jobWaiting ?? null
   };
 }
 
@@ -71,7 +76,7 @@ async function itemsOf(ids: readonly number[]): Promise<Map<number, Item>> {
 
 /** The room's jobs under way, as the agency lists them; null where the agency cannot be read. */
 export async function roomJobs(room: number, reader: SignedIn): Promise<BackgroundCall[] | null> {
-  let jobs: Job[];
+  let jobs: JobRow[];
 
   try {
     jobs = (await agencyCall(agency().GET("/jobs", { params: { query: { roomId: room, running: true, limit: ROOM_JOBS_LIMIT } } }))).items.filter((one) =>

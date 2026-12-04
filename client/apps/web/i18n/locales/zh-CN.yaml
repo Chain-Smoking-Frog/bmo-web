@@ -1009,6 +1009,7 @@ room:
     background_running: "运行中 {time}"
     background_starting: "启动中 {time}"
     background_reviewing: "审核中 {time}"
+    background_waiting: "{time}"
     background_stop_program: "将通过结束该主管的程序来停止。\n该主管在所有房间中进行中的子智能体和 Shell 命令也会一并结束。"
     background_stopped: "已停止。"
     background_released: "已解除。"

@@ -89,7 +89,8 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
     status: "running",
     stop: "alone",
     output: false,
-    item: null
+    item: null,
+    waiting: null
   };
 }
 

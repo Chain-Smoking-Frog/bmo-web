@@ -1016,6 +1016,7 @@ room:
     background_running: "실행 중 {time}"
     background_starting: "시작 중 {time}"
     background_reviewing: "검토 중 {time}"
+    background_waiting: "{time}"
     background_stop_program: "이 감독관의 프로그램을 끝내서 중지합니다.\n모든 방에서 이 감독관이 진행 중인 서브에이전트와 셸 명령도 함께 끝납니다."
     background_stopped: "중지했습니다."
     background_released: "해제했습니다."

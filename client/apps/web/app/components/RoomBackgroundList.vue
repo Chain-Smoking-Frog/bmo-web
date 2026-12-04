@@ -8,9 +8,13 @@
     <li v-for="call in props.calls" :key="call.id" class="flex min-w-0 items-start gap-2" :data-background-kind="call.kind">
       <div class="flex min-w-0 flex-1 flex-col gap-1" data-background-body>
         <!-- Its state's mark, turning while it runs; what it is and whose; and at the line's right end, after the free
-             room, its state with how long it has stood, in tabular figures. -->
+             room, its state with how long it has stood, in tabular figures. A job that waits on something stands the
+             still pending mark where the working mark would turn, how long the wait has stood at the right end, and
+             the wait's own words under its head, in the words an agent's row says them: it is told from a job at work
+             by its mark, not by colour alone. -->
         <div class="flex min-w-0 items-center gap-2">
-          <UIcon v-if="call.status === 'reviewing'" name="i-material-symbols-rate-review-outline" class="size-4 shrink-0 text-muted" aria-hidden="true" />
+          <UIcon v-if="waitWords(call, t) !== null" name="i-material-symbols-pending-outline" class="size-4 shrink-0 text-muted" aria-hidden="true" data-background-wait-mark />
+          <UIcon v-else-if="call.status === 'reviewing'" name="i-material-symbols-rate-review-outline" class="size-4 shrink-0 text-muted" aria-hidden="true" />
           <UIcon v-else name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin text-muted" aria-hidden="true" />
           <span class="flex min-w-0 flex-1 items-center gap-x-2 text-sm" data-background-head>
             <span class="min-w-0 truncate text-highlighted">{{ kindWord(call, t) }}</span>
@@ -20,6 +24,7 @@
             <RollingSentence :keypath="stateKey(call)" :figures="{ time: { value: elapsed(call), text: elapsedText($t, elapsed(call)) } }" />
           </span>
         </div>
+        <span v-if="waitWords(call, t) !== null" class="text-sm [word-break:keep-all] break-words text-muted" data-background-wait>{{ waitWords(call, t) }}</span>
         <span v-if="call.item !== null" class="text-sm wrap-anywhere text-toned" data-background-item>
           <span class="tabular-nums">#{{ call.item.id }}</span>{{ call.item.title === null ? "" : ` ${call.item.title}` }}
         </span>
@@ -71,7 +76,7 @@
 import { elapsedText, formatClock } from "bmo-ui/app/domain/time";
 
 import { countText } from "~/domain/numbers";
-import { elapsedSeconds, kindWord, stateKey, stopWords, useBackgroundClock } from "~/domain/room-background";
+import { elapsedSeconds, kindWord, stateKey, stopWords, useBackgroundClock, waitWords } from "~/domain/room-background";
 
 import type { BackgroundCall } from "#shared/types";
 

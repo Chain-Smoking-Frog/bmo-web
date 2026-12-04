@@ -1,4 +1,4 @@
-import { jobWaitWords } from "#shared/job-wait";
+import { jobWaitSaying, jobWaitWords } from "#shared/job-wait";
 import { formatElapsed, modelLabel } from "./status";
 import { jobRunNameOf } from "#shared/run-name";
 
@@ -80,7 +80,7 @@ export function runDoing(t: Translate, run: AgentRun): AgentDoing {
   const line = `${run.source} · ${subjectOf(t, run)}`;
   const road = [run.provider, run.model === null ? null : modelLabel(run.model)].filter((part): part is string => part !== null);
   const wait = jobWaitWords(t, run.waiting);
-  const waiting = wait === null ? null : [wait.head, wait.subject].filter((part): part is string => part !== null).join(" · ");
+  const waiting = jobWaitSaying(t, run.waiting);
 
   return {
     line,
