@@ -9,14 +9,15 @@ import type { Browser, Locator, Page } from "playwright-core";
 // The TODO panel's edge at a desktop width (docs/web.md, 「Width and folding」): the shared splitter laid over the
 // panel's own leading border, so the boundary is that one border in the border colour, lit while it is dragged; and
 // the panel's width follows the pointer over a frame standing beside it, the drag ending where the button is let go
-// over that frame. The look under hover and keyboard focus is the shared handle's own and is checked where the
-// sidebar's edge is (sidebar-edge.test.ts).
+// over that frame. At a phone's width neither it nor the sidebar's edge stands. The look under hover and keyboard
+// focus is the shared handle's own and is checked where the sidebar's edge is (sidebar-edge.test.ts).
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "sidebar-sections", password: "fixture-password-3051" };
 const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 360, height: 780 };
 const LABEL = wordingIn("ko")("todo.aria.panel_width");
 
 let browser: Browser | null = null;
@@ -162,6 +163,29 @@ describe.skipIf(!origin || !touchReady())("the TODO panel's edge at a desktop wi
       expect((await panel.boundingBox())!.width).toBe(kept);
     } finally {
       await page.context().close();
+    }
+  }, 60_000);
+});
+
+// At a phone's width the panel and the sidebar each stand as a drawer, so neither shell edge stands on the page.
+describe.skipIf(!origin || !touchReady())("the shell's edges at a phone's width", () => {
+  test("stand nowhere", async () => {
+    const context = await browser!.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, serviceWorkers: "block", reducedMotion: "reduce" });
+    const at = cookie.indexOf("=");
+
+    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+    try {
+      const page = await context.newPage();
+
+      await page.goto(`${origin}/`, { waitUntil: "load" });
+      await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
+
+      for (const label of [LABEL, wordingIn("ko")("app.aria.sidebar_width")]) {
+        expect(await page.getByRole("separator", { name: label }).isVisible()).toBe(false);
+      }
+    } finally {
+      await context.close();
     }
   }, 60_000);
 });
