@@ -16,8 +16,8 @@
     v-bind="detailShell"
     :open="detailOpen"
     :dismissible="narrow ? closeGuard.dismissible.value : true"
-    @update:open="(standing: boolean) => (standing ? (detailOpen = true) : void closeGuard.leave())"
-    @close:prevent="void closeGuard.leave()"
+    @update:open="(standing: boolean) => (standing ? (detailOpen = true) : askedClose())"
+    @close:prevent="askedClose()"
   >
     <template #content>
       <!-- Where the tabs stand as one row, the head, the row and the tab shown are one scroll whose row holds to its top,
@@ -1266,6 +1266,15 @@ const raiseHolds = (): boolean =>
   (raiseTitle.value.trim() !== "" || raiseGoal.value.trim() !== "" || raiseBackground.value.trim() !== "" || raiseSources.value.length > 0 || raiseStrands.value.length > 0);
 const closeGuard = useCloseGuard(detailOpen, raiseHolds, t);
 
+// A sheet still closing reads a tap on the drawer under it as a press outside it, and asks to close as that tap ends,
+// in the very event whose tap has just opened a row again. A close asked in the event that opened the dialog is that
+// late word, so the row stays open; every close asked later goes through the guard.
+let openingEvent = false;
+
+function askedClose(): void {
+  if (!openingEvent) void closeGuard.leave();
+}
+
 const detailShell = computed(() => {
   const shared = { title: openedItem.value === null ? "TODO" : `#${openedItem.value.id} ${openedItem.value.title}`, description: t("todo.label.detail_description") };
 
@@ -1546,6 +1555,9 @@ function toggled(id: number, closed: boolean, word: string): void {
     tabsChosenFor = null;
     seekingQuestion = false;
     clearRaise();
+  } else {
+    openingEvent = true;
+    setTimeout(() => (openingEvent = false));
   }
 
   confirming.value = null;

@@ -8,7 +8,8 @@ import type { Browser } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // The side drawer on a phone (docs/web.md, 「The side panel」): an item opened from it rises as a sheet, and a tap made
-// on the drawer while that sheet is still closing leaves the drawer standing rather than closing it.
+// on the drawer while that sheet is still closing leaves the drawer standing rather than closing it, and a tap on a row
+// then opens that row's sheet again.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -90,7 +91,7 @@ afterAll(async () => {
 }, BROWSER_HOOK_MS);
 
 describe.skipIf(!origin || !touchReady())("the side drawer under a closing item sheet", () => {
-  test("stays open when its row is tapped while the item's sheet is still closing, 360px wide", async () => {
+  test("stays open and opens the row again when it is tapped while the item's sheet is still closing, 360px wide", async () => {
     const context = await browser!.newContext({ viewport: { width: 360, height: 780 }, locale: "en-US", isMobile: true, hasTouch: true, serviceWorkers: "block" });
     const at = cookie.indexOf("=");
 
@@ -126,7 +127,13 @@ describe.skipIf(!origin || !touchReady())("the side drawer under a closing item 
       await row.tap({ force: true });
       await page.waitForTimeout(900);
 
-      expect(await open()).toContain("drawer");
+      expect((await open()).sort()).toEqual(["drawer", "item"]);
+
+      // A tap on the shade above the sheet opened that way still closes the sheet alone.
+      await page.touchscreen.tap(180, 20);
+      await page.waitForTimeout(900);
+
+      expect(await open()).toEqual(["drawer"]);
     } finally {
       await context.close();
     }
