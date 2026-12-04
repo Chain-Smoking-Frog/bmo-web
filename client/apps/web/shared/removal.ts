@@ -210,6 +210,16 @@ export const STEP_WORDS: Readonly<Record<RemovalStepState, string>> = {
   pending: "removal.label.pending"
 };
 
+/** A name as a confirmation compares it: without the spaces around it, its letters composed (NFC). */
+export function confirmedName(name: string): string {
+  return name.trim().normalize("NFC");
+}
+
+/** Whether a typed confirmation is the shown name, the dialog's test and the route's alike. */
+export function sameName(typed: string, shown: string): boolean {
+  return confirmedName(typed) === confirmedName(shown);
+}
+
 /** One line of what a unit counted or removed: the words for its kind and how many. */
 export interface KindLine {
   label: string;

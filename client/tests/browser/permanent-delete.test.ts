@@ -25,6 +25,8 @@ const TARGETS: Record<number, { name: string; password: string }> = {
   360: { name: "removal-target-360", password: "fixture-password-3621" }
 };
 const RUN = Date.now().toString(36);
+// The company of this run, its name holding a composed accented letter (NFC) for the dialog to be typed a decomposed one.
+const COMPANY = `removal-caf\u00e9-${RUN}`;
 
 let browser: Browser | null = null;
 let cookie = "";
@@ -53,7 +55,7 @@ beforeAll(async () => {
   memberCookie = await signIn(MEMBER);
 
   // A company of this run with both people standing in it, neither marked left.
-  unit = (await call<{ id: number }>("/api/organization/units", "POST", { name: `removal-company-${RUN}`, parent: null })).body.id;
+  unit = (await call<{ id: number }>("/api/organization/units", "POST", { name: COMPANY, parent: null })).body.id;
 
   const listed = (await call<{ user: string; name: string }[]>("/api/users", "GET")).body;
 
@@ -123,7 +125,8 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holdin
       const missing = dialog.locator("[data-missing-line]");
 
       expect(await missing.innerText()).toBe(`${wording("removal.message.missing_name")}\n${wording("removal.message.missing_with_people")}`);
-      await typed.fill(`removal-company-${RUN}`);
+      // Typed with spaces around it and its accented letter decomposed (NFD), it is still the company's name.
+      await typed.fill(`  ${COMPANY.normalize("NFD")} `);
       expect(await run.isDisabled()).toBe(true);
       expect(await missing.innerText()).toBe(wording("removal.message.missing_with_people"));
 
@@ -207,7 +210,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
         expect(await dialog.getByText("slot-requests").count()).toBe(0);
 
         // The person has not left: the dialog says the removal marks them left first, offers no choice for it, and
-        // opens on the name typed exactly.
+        // opens on the name typed, spaces around it aside; the route takes the name as typed by the same test.
         const run = dialog.locator("[data-removal-run]");
         const typed = dialog.locator("[data-removal-confirm] input, input[data-removal-confirm]").first();
 
@@ -220,7 +223,9 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
         await typed.fill(`${target.name}x`);
         expect(await run.isDisabled()).toBe(true);
         expect(await missing.innerText()).toBe(wording("removal.message.name_differs"));
-        await typed.fill(target.name);
+        await typed.fill("   ");
+        expect(await missing.innerText()).toBe(wording("removal.message.missing_name"));
+        await typed.fill(` ${target.name}  `);
         expect(await run.isDisabled()).toBe(false);
         expect(await missing.count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);

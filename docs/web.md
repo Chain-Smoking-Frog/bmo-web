@@ -9644,8 +9644,10 @@ the platform administrator alone; nobody else sees it, and its routes answer any
 - **A refusal** — the reader's own account, the move's administrator's, the last platform administrator, an
   administrator standing in the unit — is said in the pack's sentence, and the foot carries 닫기 alone.
 - **The name is typed to go on:** the name the title carries stands in the monospace face over one field, and the
-  foot's 영구 삭제, in the error colour after 취소, is open only once the field holds that name exactly and every
-  choice asked is made. While it is shut, the foot says beside it, in the quiet colour and a line each, what is still
+  foot's 영구 삭제, in the error colour after 취소, is open only once the field holds that name and every choice asked
+  is made. A typed name is the same name as the shown one where the two differ only by spaces before or after it or
+  by how its letters are composed (NFC or NFD), one test the dialog and the route share. A field holding spaces
+  alone is empty. While it is shut, the foot says beside it, in the quiet colour and a line each, what is still
   missing: 이름을 입력하세요 while the field is empty, 입력한 이름이 위 이름과 다릅니다 while it holds another name, and
   구성원도 영구 삭제를 선택하세요 while that choice is asked and not made; the button names the line as its
   description, and the line goes once nothing is missing or while the removal runs.
@@ -9656,8 +9658,8 @@ the platform administrator alone; nobody else sees it, and its routes answer any
   tree are read again, a unit gone handing the choice to its parent, and a person gone leaves 사용자's list.
 - **The routes:** `GET /api/organization/users/<user>/removal` and `GET /api/organization/units/<unit>/removal` read
   the account service's counts and each unit's; `POST` to the same addresses runs it, with `confirm`, the name
-  typed, and for a unit `withPeople`; a person not yet left is always marked left first. A `confirm` that is not the name exactly is refused 400
-  before anything is asked.
+  typed, and for a unit `withPeople`; a person not yet left is always marked left first. A `confirm` that is not the same name by that
+  shared test is refused 400 before anything is asked.
 
 #### 직책·종류
 

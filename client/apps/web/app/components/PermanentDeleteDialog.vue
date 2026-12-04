@@ -96,7 +96,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 import { countText } from "~/domain/numbers";
-import { STEP_WORDS, failureSentence, kindLines, refusalSentence, unitLabel } from "#shared/removal";
+import { STEP_WORDS, confirmedName, failureSentence, kindLines, refusalSentence, sameName, unitLabel } from "#shared/removal";
 
 import type { AccountRemovalView, RemovalCounts, RemovalOutcome, RemovalPersonView, RemovalStepState, RemovalUnitCount, UnitRemovalView } from "#shared/removal";
 
@@ -154,8 +154,8 @@ const missing = computed<string[]>(() => {
 
   const lines: string[] = [];
 
-  if (typed.value === "") lines.push(t("removal.message.missing_name"));
-  else if (typed.value !== view.value.name) lines.push(t("removal.message.name_differs"));
+  if (confirmedName(typed.value) === "") lines.push(t("removal.message.missing_name"));
+  else if (!sameName(typed.value, view.value.name)) lines.push(t("removal.message.name_differs"));
   if (people.value.length > 0 && !withPeople.value) lines.push(t("removal.message.missing_with_people"));
 
   return lines;
