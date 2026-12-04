@@ -106,12 +106,20 @@ interface Row {
 }
 
 // Every tab row the modal stands with, its chosen tab and the line under it, read once nothing in the modal moves
-// any more: the modal's growing in and each line's slide to where it was last sent.
+// any more: the modal's growing in and each line's slide to where it was last sent. A mark that turns for as long as
+// the item's job works never finishes, so only an animation with an end is waited on.
 async function tabRows(page: Page): Promise<Row[]> {
   const dialog = page.getByRole("dialog").filter({ hasText: TITLE }).last();
 
   await dialog.evaluate(() => new Promise((settled) => requestAnimationFrame(() => requestAnimationFrame(settled))));
-  await dialog.evaluate((root) => Promise.all(root.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+  await dialog.evaluate((root) =>
+    Promise.all(
+      root
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished)
+    )
+  );
 
   return await dialog.evaluate((root) =>
     [...root.querySelectorAll<HTMLElement>("[role=tablist]")]

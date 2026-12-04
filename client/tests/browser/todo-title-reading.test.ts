@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
+import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { withPlace } from "../support/item-place";
 
@@ -125,6 +126,8 @@ describe.skipIf(!origin || !touchReady())("an item's title filed in English, on 
 
       await dialog.locator("[data-item-title]", { hasText: READINGS[TITLE]! }).waitFor({ state: "visible", timeout: 30_000 });
       expect((await head.innerText()).trim()).toBe(READINGS[TITLE]!);
+      // The merge stands on the progress tab, a press past the item's own words.
+      await dialog.getByRole("tab", { name: wording("todo.label.progress"), exact: true }).locator("visible=true").first().tap();
       await dialog.getByText(READINGS[MERGED_TITLE]!, { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
 
       // The line over the title puts the title as filed back, reached by a finger.

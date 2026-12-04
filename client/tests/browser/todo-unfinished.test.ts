@@ -251,12 +251,13 @@ describe.skipIf(!origin || !touchReady())("a finished item's unfinished note", (
         await rowOf(page, OPEN).waitFor({ state: "hidden", timeout: 10_000 });
         expect(job.asked.at(-1)).toBe("resolved");
 
-        // The opened item stands the note in its cell with the resolving box under it; the resolving goes out with
-        // its line, and the cell then says when and why.
+        // The opened item stands the note in its result's cell, a press past its own words, with the resolving box
+        // under it; the resolving goes out with its line, and the cell then says when and why.
         await page.goto(`${origin}/?todo=${OPEN}`, { waitUntil: "load" });
 
         const sheet = dialog(page, OPEN);
 
+        await press(sheet.getByRole("tab", { name: wording("todo.label.result"), exact: true }).locator("visible=true").first(), viewport.phone);
         await sheet.getByText("unfinished-note-1").waitFor({ timeout: 30_000 });
 
         const box = sheet.getByRole("textbox", { name: wording("todo.aria.resolve_reason"), exact: true });

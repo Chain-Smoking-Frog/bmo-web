@@ -6,6 +6,7 @@ import { chromium } from "playwright-core";
 
 import { DUE_READ_DELAY_S } from "../../apps/web/app/domain/questions";
 import { wording } from "../../apps/web/shared/wording";
+import { withPlace } from "../support/item-place";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
@@ -198,7 +199,7 @@ async function open(viewport: { width: number; height: number }, scheme: (typeof
     const ids = (new URL(route.request().url()).searchParams.get("ids") ?? "").split(",").map(Number);
 
     await route.fulfill({
-      json: ids.map((id) => ({ id, title: `Keep the search index fresh for item ${id}`, instruction: "", requester: "owner", requesterId: null, chatId: null, approved: true, awaitingApproval: false, recommended: false, done: false, priority: 1, position: 0, status: "leased", model: null, agent: null, worker: "agent-a" }))
+      json: ids.map((id) => withPlace({ id, title: `Keep the search index fresh for item ${id}`, instruction: "", requester: "owner", requesterId: null, chatId: null, approved: true, awaitingApproval: false, recommended: false, done: false, priority: 1, position: 0, status: "leased", model: null, agent: null, worker: "agent-a" }))
     });
   });
 
