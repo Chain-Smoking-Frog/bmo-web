@@ -920,7 +920,7 @@ section states what each does.
   machine」, and `docs/architecture.md`, 「Many agents, one hub」). The account then asks to share that machine
   instead, by its name, while it waits for its machine, with the invitation's token and no sign-in, as a pairing
   is approved (`POST /invites/{token}/share`): an invitation not yet accepted is refused 409 `invite-open`, one whose
-  account is enabled already 409 `account-active`.
+  account's machine is proven, or whose account is enabled past the invitation's span, 409 `account-active`.
 - **Only a machine the hub holds now is asked for,** by the name a machine is bound by, and a name the hub holds no
   agent of is refused 404 `no-machine`, so a mistyped name asks nobody anything.
 - **The asker's own machine binds at once.** The console names, as `owner`, the account the browser that asks is
@@ -981,8 +981,9 @@ section states what each does.
   join page approves with the invitation's token and no sign-in (`POST /invites/{token}/pairings/{code}/approve`):
   the pairing is bound to the account's machine `u<user>` exactly as the account's own approval binds it, and the
   app's agent attaching proves the machine as the invitation's proof reads it. An invitation not yet accepted is
-  refused 409 `invite-open`, and one whose account's machine is proven already 409 `account-active`, so a link kept
-  past the account's first proof approves nothing; its person signs in and approves on the pairing page instead.
+  refused 409 `invite-open`, and one whose account's machine is proven already, or whose account is enabled past the
+  invitation's span, 409 `account-active`, so a link kept past the account's first proof approves nothing; its
+  person signs in and approves on the pairing page instead.
 - **The administrator approves a pairing for a person** from the person's machine dialog
   (`POST /users/{user}/pairings/{code}/approve`): the code the person's app shows, bound to the machine the account
   is bound to, or to a fresh binding where it is bound to none, exactly as the person's own approval binds it, so a
