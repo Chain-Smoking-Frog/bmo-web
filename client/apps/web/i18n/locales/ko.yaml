@@ -5728,7 +5728,6 @@ side:
     todo: "TODO"
     artifacts: "아티팩트"
     decide: "결정"
-    approve: "승인 대기"
   status:
     no_notices: "알림이 없어요."
     no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."

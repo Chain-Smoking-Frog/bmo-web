@@ -56,8 +56,9 @@
     <!-- The head stands at the height the page's own top bar stands at, from the same token, so
          the two bottom edges are one line across the window. -->
     <div
-      class="flex shrink-0 items-center justify-between border-b border-default px-4"
-      :class="props.inTab ? 'h-10' : 'h-(--ui-header-height)'"
+      class="flex shrink-0 items-center justify-between gap-2 border-b border-default"
+      :class="props.inTab ? 'h-12 px-3' : 'h-(--ui-header-height) px-4'"
+      :data-search-row="props.inTab ? '' : undefined"
     >
       <div class="flex min-w-0 items-center gap-2">
         <h2 v-if="!props.inTab" class="shrink-0 text-base font-semibold text-highlighted">TODO</h2>
@@ -77,6 +78,9 @@
           </UButton>
         </HintTip>
       </div>
+
+      <!-- In the side panel's tab the search stands in this row, between the count and the buttons. -->
+      <TodoSearchBox v-if="props.inTab" inline :reading="pending" :tally="searchTallyLine" @search="onSearch" />
 
       <div class="flex items-center gap-1">
         <!-- Re-reading an already loaded board is said once, in the one place it is not already
@@ -150,7 +154,8 @@
       </UButton>
     </div>
 
-    <TodoSearchBox :reading="pending" :tally="searchTallyLine" @search="onSearch" />
+    <TodoSearchBox v-if="!props.inTab" :reading="pending" :tally="searchTallyLine" @search="onSearch" />
+    <p v-else-if="searchTallyLine !== null" class="border-b border-default px-4 py-1 text-sm text-muted">{{ searchTallyLine }}</p>
 
     <!-- What is shown and in what order; both are kept in this browser. -->
     <div :class="['flex h-10 shrink-0 items-center gap-1 px-3', TAB_ROW_LINE]">

@@ -1,6 +1,3 @@
-import type { TodoBoard } from "#shared/types";
-import { POLL_INTERVAL_MS } from "#shared/config";
-import { useLiveRefresh } from "~/domain/events";
 import { useOpenQuestions, type QuestionCard } from "~/domain/questions";
 import type { Translate } from "#shared/wording";
 
@@ -12,39 +9,19 @@ export function useSideTab() {
   return useState<SideTab>("side-tab", () => "todo");
 }
 
-/** A draft that waits for the owner's approval. */
-export interface ItemNotice {
-  id: number;
-  title: string;
-}
-
-/** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him and the drafts waiting for his
- * approval, read once for every place that shows them. */
+/** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him, read once for every place
+ * that shows them. */
 export interface OwnerNotices {
   questions: ComputedRef<QuestionCard[]>;
-  drafts: Ref<ItemNotice[]>;
   count: ComputedRef<number>;
-  reload: () => Promise<void>;
 }
 
 export function useOwnerNotices(t: Translate): OwnerNotices {
   const { open } = useOpenQuestions(t);
-  const drafts = useState<ItemNotice[]>("owner-notice-drafts", () => []);
-
-  async function reload(): Promise<void> {
-    const waiting = await $fetch<TodoBoard>("/api/todos", { query: { done: 0 } }).catch(() => null);
-
-    if (waiting !== null) drafts.value = waiting.pending.map((item) => ({ id: item.id, title: item.title }));
-  }
-
-  useLiveRefresh(() => void reload(), { on: ["todo"], everyMs: POLL_INTERVAL_MS });
-  onMounted(() => void reload());
 
   return {
     questions: open,
-    drafts,
-    count: computed(() => open.value.length + drafts.value.length),
-    reload
+    count: computed(() => open.value.length)
   };
 }
 

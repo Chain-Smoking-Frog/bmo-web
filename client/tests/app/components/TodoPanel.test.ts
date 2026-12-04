@@ -143,7 +143,8 @@ describe("a row of the list", () => {
   // What is typed stands in the search box alone, so a keystroke draws the box and no row: the panel reads only the
   // phrase the box hands it.
   test("reads nothing typed into the search box in a binding of its own", () => {
-    expect(template).toContain('<TodoSearchBox :reading="pending" :tally="searchTallyLine" @search="onSearch" />');
+    expect(template).toContain('<TodoSearchBox v-if="!props.inTab" :reading="pending" :tally="searchTallyLine" @search="onSearch" />');
+    expect(template).toContain('<TodoSearchBox v-if="props.inTab" inline :reading="pending" :tally="searchTallyLine" @search="onSearch" />');
     expect(bindingsOf(template).filter((binding) => /\bsearch\b/.test(binding))).toEqual([]);
   });
 });

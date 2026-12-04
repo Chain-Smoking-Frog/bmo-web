@@ -5706,7 +5706,6 @@ side:
     todo: "TODO"
     artifacts: "Artifacts"
     decide: "To decide"
-    approve: "Awaiting approval"
   status:
     no_notices: "No notices."
     no_artifact: "Press an artifact link in a conversation to open it here."

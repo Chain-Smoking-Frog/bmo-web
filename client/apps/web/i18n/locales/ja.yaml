@@ -5732,7 +5732,6 @@ side:
     todo: "TODO"
     artifacts: "アーティファクト"
     decide: "決定"
-    approve: "承認待ち"
   status:
     no_notices: "通知はありません。"
     no_artifact: "会話のアーティファクトのリンクを押すとここに開きます。"

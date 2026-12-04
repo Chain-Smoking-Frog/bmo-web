@@ -129,6 +129,27 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
 
         expect(await shown()).toContain("Notices");
 
+        // The TODO tab lays its search in the row of its buttons, on one centre line.
+        await page.locator('[role="tab"]:visible', { hasText: "TODO" }).last().click();
+
+        await page.waitForFunction(() => document.querySelector('[data-search-row] input') !== null, null, { timeout: 20_000 });
+
+        const centres = await page.evaluate(() =>
+          [...document.querySelectorAll("[data-search-row]")]
+            .filter((row) => (row as HTMLElement).offsetParent !== null)
+            .map((row) => {
+              const input = row.querySelector("input")!.getBoundingClientRect();
+              const button = row.querySelector("button:last-of-type")!.getBoundingClientRect();
+
+              return Math.abs((input.top + input.bottom) / 2 - (button.top + button.bottom) / 2);
+            })
+        );
+
+        expect(centres.length).toBe(1);
+        expect(centres[0]!).toBeLessThan(2);
+
+        await page.locator('[role="tab"]:visible', { hasText: "Notices" }).last().click();
+
         // A link to a share page, pressed anywhere in the console, opens in the artifacts tab.
         await page.evaluate((base) => {
           const link = document.createElement("a");

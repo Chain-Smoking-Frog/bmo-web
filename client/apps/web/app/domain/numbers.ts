@@ -35,7 +35,7 @@ export interface FigureLine {
 // on a line no taller than the label's, a tint of its colour rather than the colour filled solid,
 // rounded whole. The colour is the place's own to say. Written out class and all, since the
 // stylesheet is built from the words in this file.
-export const COUNT_BADGE = { size: "sm", variant: "soft", class: "py-0 min-w-5 justify-center rounded-full font-normal tabular-nums" } as const;
+export const COUNT_BADGE = { size: "sm", variant: "soft", class: "select-none py-0 min-w-5 justify-center rounded-full font-normal tabular-nums" } as const;
 
 // A figure as places that turn on their own: each character keyed by where it stands counted from
 // the right, so the ones stay over the ones as the figure grows or shrinks a digit, and a place whose

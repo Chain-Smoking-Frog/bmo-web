@@ -1,7 +1,7 @@
 <template>
   <!-- What waits on him, counted in the title bar on every screen: pressed, the side panel opens on its notices. -->
   <UTooltip :text="$t('side.action.open_notices')">
-    <UChip :text="notices.count.value" :show="notices.count.value > 0" color="warning" size="3xl" inset>
+    <UChip :text="notices.count.value" :show="notices.count.value > 0" color="warning" size="3xl" inset :ui="{ base: 'select-none tabular-nums' }">
       <UButton
         class="shrink-0"
         icon="i-material-symbols-notifications-outline"

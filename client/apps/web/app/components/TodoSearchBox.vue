@@ -2,7 +2,7 @@
   <!-- Looking for one row among all of them. It reaches the archive rather than the rows on the screen, so the queue
        and the requests waiting on him are searched along with every finished item, and it matches what a row shows
        as well as what the item holds. -->
-  <div class="border-b border-default px-3 py-2">
+  <div :class="inline ? 'min-w-0 flex-1' : 'border-b border-default px-3 py-2'">
     <UInput
       v-model="text"
       size="sm"
@@ -27,7 +27,7 @@
       </template>
     </UInput>
 
-    <p v-if="tally !== null" class="mt-1 px-1 text-sm text-muted">{{ tally }}</p>
+    <p v-if="tally !== null && !inline" class="mt-1 px-1 text-sm text-muted">{{ tally }}</p>
   </div>
 </template>
 
@@ -41,6 +41,8 @@ defineProps<{
   reading: boolean;
   // How many rows the search and the conditions found, once the answer stands; none while nothing narrows the list.
   tally: string | null;
+  // Whether it stands inside a row of buttons, as the side panel's TODO tab lays it, its count said by that row's owner.
+  inline?: boolean;
 }>();
 
 const emit = defineEmits<{
