@@ -368,7 +368,13 @@ export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
   // meets」): the stage lines and the whole stand as they did before them.
   try {
     const ledger = await ledgerRuns(newestFirst.map((job) => jobRunName(job)));
-    const live = latest.endedAt === null ? { job: latest.id, tools: jobLine.tools, spent: jobLine.spent } : null;
+    // The running job's turn is read from its own lines since its newest open run started (docs/boundary.md,
+    // 「What a job has called and spent so far」).
+    const openRun = ledger
+      .filter((run) => run.unit === jobRunName(latest) && run.endedAt === null)
+      .reduce<LedgerRun | null>((newest, run) => (newest === null || run.startedAt > newest.startedAt ? run : newest), null);
+    const turn = latest.endedAt === null && openRun !== null ? await jobFigures(latest.id, openRun.startedAt) : null;
+    const live = turn === null ? null : { unit: jobRunName(latest), tools: turn.calls, spent: turn.spent };
 
     runs.figures = stageFigures(ledger, Date.now(), live);
   } catch {

@@ -2359,8 +2359,8 @@ Four groups.
   way, and a stage sent back again gathers what its second run worked. Turns run one after another, so their
   seconds add, and the waits between them — the examination, the deployment — are counted to no stage. A turn
   going now counts its seconds to the reading and moves on with the screen's clock, and what it has called and
-  spent comes from the lines tallied for the job's own line (`docs/boundary.md`, 「What a job has called and spent
-  so far」). A figure no run reported reads as a dash, never as nought; a stage not begun shows no figures. A stage
+  spent comes from the job's lines written since its run started (`docs/boundary.md`, 「What a job has called and
+  spent so far」), a kind none of them reported staying none. A figure no run reported reads as a dash, never as nought; a stage not begun shows no figures. A stage
   the work has begun and settled, done or failed, that no run read off the ledger names reads **기록 없음** where
   its figures would stand, in the same muted words, and its reader hears it after the state and the title: its
   work happened but left no record to sum, which is never nought and never a stage not begun.

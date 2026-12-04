@@ -6,9 +6,8 @@ import type { ItemFigures, StageFigures, TokenSplit } from "#shared/types";
 // examination, the deployment — stands outside every run and is counted for none of it.
 //
 // A run going now holds no figures until it ends: its seconds are counted to the reading, and what its turn has
-// called and spent so far comes from the lines the console already tallies for the job's own line, minus what
-// the job's closed runs stored, so the live part covers only the turn going. Where the two readings of the same
-// closed turns disagree, the closed stored figures win and the live part stands at nought.
+// called and spent so far comes from the job's lines written since that run started, the turn's own reading of its
+// lines, which the closed runs' stored figures take nothing from. A kind no line of the turn reported stays none.
 
 // One run of the ledger, as far as the figures need it.
 export interface LedgerRun {
@@ -25,9 +24,10 @@ export interface LedgerRun {
   spent: TokenSplit | null;
 }
 
-// What the job's lines report so far, as its own line reads them: calls answered and every request's usage.
+// What the running job's lines written since its open run started report: calls answered and every request's usage.
 export interface LiveFigures {
-  job: number;
+  // The running job's run name, the unit its runs stand under on the ledger.
+  unit: string;
   tools: number | null;
   spent: TokenSplit | null;
 }
@@ -48,24 +48,6 @@ function addSpent(held: TokenSplit | null, one: TokenSplit | null): TokenSplit |
   };
 }
 
-// The live part of one figure: what the tally holds beyond the job's stored sums, nought where it holds less.
-function beyond(live: number | null, stored: number | null): number | null {
-  if (live === null) return null;
-
-  return Math.max(0, live - (stored ?? 0));
-}
-
-function beyondSpent(live: TokenSplit | null, stored: TokenSplit | null): TokenSplit | null {
-  if (live === null) return null;
-
-  return {
-    inputTokens: beyond(live.inputTokens, stored?.inputTokens ?? null),
-    outputTokens: beyond(live.outputTokens, stored?.outputTokens ?? null),
-    cacheReadTokens: beyond(live.cacheReadTokens, stored?.cacheReadTokens ?? null),
-    cacheWriteTokens: beyond(live.cacheWriteTokens, stored?.cacheWriteTokens ?? null)
-  };
-}
-
 interface Sums {
   runs: number;
   seconds: number;
@@ -77,8 +59,7 @@ const emptySums = (): Sums => ({ runs: 0, seconds: 0, tools: null, spent: null }
 
 const figuresOf = (sums: Sums): StageFigures => ({ seconds: sums.seconds, tools: sums.tools, spent: sums.spent });
 
-// The figures a closed run stored, into the sums of the whole, of its stage or of the runs naming none, and of its
-// job alike.
+// The figures a closed run stored, into the sums of the whole and of its stage or of the runs naming none.
 function addClosed(sums: Sums, run: LedgerRun): void {
   sums.tools = addFigure(sums.tools, run.tools);
   sums.spent = addSpent(sums.spent, run.spent);
@@ -88,8 +69,8 @@ function addClosed(sums: Sums, run: LedgerRun): void {
  * The item's stage figures from the runs its jobs left, read at `readAt` (epoch milliseconds). Null where no
  * run was read at all; empty `stages` where none of them names a stage, which is what an agency that does not
  * keep stages yet leaves the stage lines without. The runs naming no stage are summed apart as `unstaged`, so the
- * stages and they together make the whole. `live` names the running job and what its lines have
- * reported so far, and that turn's share is counted to the stage its open run names.
+ * stages and they together make the whole. `live` names the running job and what its lines written since its open
+ * run started report, and that share is counted to the stage the job's newest open run names.
  */
 export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: LiveFigures | null): ItemFigures | null {
   if (runs.length === 0) return null;
@@ -97,10 +78,9 @@ export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: L
   const byStage = new Map<number, Sums>();
   const whole = emptySums();
   const unstaged = emptySums();
-  const liveUnit = live === null ? null : `job-${live.job}`;
-  const jobClosed = emptySums();
+  const liveUnit = live?.unit ?? null;
   let running: { stage: number | null; from: number } | null = null;
-  let openRuns = 0;
+  let liveRun: LedgerRun | null = null;
 
   for (const run of runs) {
     const open = run.endedAt === null;
@@ -116,28 +96,24 @@ export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: L
     if (!open) {
       addClosed(whole, run);
       addClosed(sums, run);
-      if (liveUnit !== null && run.unit === liveUnit) addClosed(jobClosed, run);
     }
 
-    if (open) openRuns += 1;
+    if (open && run.unit === liveUnit && (liveRun === null || run.startedAt > liveRun.startedAt)) liveRun = run;
     if (open && (running === null || run.startedAt > running.from * 1000)) {
       running = { stage: run.stage, from: Math.floor(run.startedAt / 1000) };
     }
   }
 
-  // The turn going now: what its job's lines hold beyond that job's closed runs, added to its stage and the whole.
-  if (live !== null && running !== null && openRuns > 0) {
-    const extraTools = beyond(live.tools, jobClosed.tools);
-    const extraSpent = beyondSpent(live.spent, jobClosed.spent);
+  // The turn going now: what its job's lines report since its open run started, added to its stage and the whole.
+  if (live !== null && liveRun !== null) {
+    whole.tools = addFigure(whole.tools, live.tools);
+    whole.spent = addSpent(whole.spent, live.spent);
 
-    whole.tools = addFigure(whole.tools, extraTools);
-    whole.spent = addSpent(whole.spent, extraSpent);
-
-    const sums = running.stage === null ? unstaged : byStage.get(running.stage);
+    const sums = liveRun.stage === null ? unstaged : byStage.get(liveRun.stage);
 
     if (sums !== undefined) {
-      sums.tools = addFigure(sums.tools, extraTools);
-      sums.spent = addSpent(sums.spent, extraSpent);
+      sums.tools = addFigure(sums.tools, live.tools);
+      sums.spent = addSpent(sums.spent, live.spent);
     }
   }
 

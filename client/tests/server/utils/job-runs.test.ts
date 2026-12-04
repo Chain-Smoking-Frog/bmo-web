@@ -5,9 +5,9 @@ import { answer, standIn } from "../../support/units";
 
 // What the runs an item's jobs left say of each stage of its plan: the console reads the item's jobs, then the runs
 // they left off the ledger by their names, and folds every turn's time, calls and spend into the stage its row names
-// (the agency's `docs/api.md`, 「runs」; docs/web.md, 「The progress stepper」). The turn going now adds what its own
-// lines hold beyond the job's closed runs (docs/boundary.md, 「What a job has called and spent so far」), and an
-// agency that answers no stage leaves the item with no stage to show.
+// (the agency's `docs/api.md`, 「runs」; docs/web.md, 「The progress stepper」). The turn going now adds what the job's
+// lines written since its open run started hold (docs/boundary.md, 「What a job has called and spent so far」), and
+// an agency that answers no stage leaves the item with no stage to show.
 
 // A fixed moment in the ledger's epoch milliseconds; open runs hang off the real now, which the read counts to.
 const T0 = 1_780_000_000_000;
@@ -39,12 +39,18 @@ const runRow = (id: number, unit: string, stage: number | undefined, startedAt: 
   ...(stage === undefined ? {} : { stage })
 });
 
-const toolResult = (id: number) => ({ id, kind: "tool-result", text: "{}", metadata: null });
-const spentLine = (id: number, requestId: string, input: number, output: number) => ({
+const toolResult = (id: number, at: number) => ({ id, kind: "tool-result", text: "{}", at, metadata: null });
+const spentLine = (id: number, at: number, requestId: string, input: number, output: number, cache: { read: number; write: number } | null = { read: 0, write: 0 }) => ({
   id,
   kind: "answer",
   text: "done",
-  metadata: { request: { id: requestId, usage: { input_tokens: input, output_tokens: output, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } }
+  at,
+  metadata: {
+    request: {
+      id: requestId,
+      usage: { input_tokens: input, output_tokens: output, ...(cache === null ? {} : { cache_read_input_tokens: cache.read, cache_creation_input_tokens: cache.write }) }
+    }
+  }
 });
 
 let jobs = new Map<number, unknown[]>();
@@ -110,11 +116,23 @@ describe("the stage figures of an item", () => {
     expect(new URL(reads[0]!.path, "http://agency").searchParams.get("names")).toBe("job-902,job-901");
   });
 
-  test("a turn going now counts its seconds to the reading and its lines beyond the closed turns", async () => {
+  test("a turn going now counts its seconds to the reading and the lines written since its run started", async () => {
     const now = Date.now();
 
     jobs = new Map([[702, [jobRow(911, 702, { state: "running", startedAt: now - 300_000, endedAt: null })]]]);
-    lines = new Map([[911, [...Array.from({ length: 7 }, (_, at) => toolResult(at + 1)), spentLine(8, "req-1", 200, 40), spentLine(9, "req-2", 100, 20)]]]);
+    // Five calls and one request of the closed turn, then two calls and one request of the turn going now.
+    lines = new Map([
+      [
+        911,
+        [
+          ...Array.from({ length: 5 }, (_, at) => toolResult(at + 1, T0 + 10_000)),
+          spentLine(6, T0 + 20_000, "req-2", 100, 20),
+          toolResult(7, now - 30_000),
+          toolResult(8, now - 20_000),
+          spentLine(9, now - 10_000, "req-1", 200, 40)
+        ]
+      ]
+    ]);
     runsAnswer = () => ({
       items: [runRow(41, "job-911", 2, now - 45_000, null, {}, null), runRow(40, "job-911", 1, T0, T0 + 120_000, { tools: 5 }, { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 })],
       more: false
@@ -122,8 +140,8 @@ describe("the stage figures of an item", () => {
 
     const figures = (await itemRunsOf(702)).figures!;
 
-    // The open run stores nothing: its stage holds only what the lines hold beyond the closed turn — five calls and
-    // the closed turn's share of the spend stay with stage 1, and the two calls and the fresh spend with stage 2.
+    // The open run stores nothing: its stage holds only the lines written since it started — five calls and the
+    // closed turn's share of the spend stay with stage 1, and the two calls and the fresh spend go to stage 2.
     expect(stageOf(figures, 1)).toEqual({ seconds: 120, tools: 5, spent: { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 } });
     expect(stageOf(figures, 2)).toEqual({ seconds: 45, tools: 2, spent: { inputTokens: 200, outputTokens: 40, cacheReadTokens: 0, cacheWriteTokens: 0 } });
     expect(figures.total).toEqual({ seconds: 165, tools: 7, spent: { inputTokens: 300, outputTokens: 60, cacheReadTokens: 0, cacheWriteTokens: 0 } });
@@ -132,22 +150,34 @@ describe("the stage figures of an item", () => {
     expect(Math.abs(figures.readAt - Math.floor(now / 1000))).toBeLessThanOrEqual(1);
   });
 
-  test("the live part stands at nought where the closed runs stored more than the lines tally", async () => {
+  test("a turn going now keeps its own figures where the closed runs stored more than the job's lines tally", async () => {
     const now = Date.now();
 
     jobs = new Map([[703, [jobRow(921, 703, { state: "running", startedAt: now - 200_000, endedAt: null })]]]);
-    lines = new Map([[921, [toolResult(1), toolResult(2), spentLine(3, "req-1", 10, 4)]]]);
+    // The closed turn's lines hold less than its run stored; the turn going now reports its own spend.
+    lines = new Map([[921, [toolResult(1, T0 + 5_000), spentLine(2, T0 + 6_000, "req-0", 8, 3), toolResult(3, now - 40_000), spentLine(4, now - 30_000, "req-1", 10, 4)]]]);
     runsAnswer = () => ({
-      items: [runRow(51, "job-921", 1, now - 60_000, null, {}, null), runRow(50, "job-921", 1, T0, T0 + 30_000, { tools: 9 }, { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 })],
+      items: [runRow(51, "job-921", 2, now - 60_000, null, {}, null), runRow(50, "job-921", 1, T0, T0 + 30_000, { tools: 9 }, { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 })],
       more: false
     });
 
     const figures = (await itemRunsOf(703)).figures!;
 
-    // Two calls and one small spend tallied, nine calls and a larger spend stored: the live part is nought, and the
-    // open turn still counts its seconds.
-    expect(figures.stages).toEqual([{ stage: 1, runs: 2, figures: { seconds: 90, tools: 9, spent: { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 } } }]);
-    expect(figures.running).toEqual({ stage: 1, from: Math.floor((now - 60_000) / 1000) });
+    expect(stageOf(figures, 1)).toEqual({ seconds: 30, tools: 9, spent: { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 } });
+    expect(stageOf(figures, 2)).toEqual({ seconds: 60, tools: 1, spent: { inputTokens: 10, outputTokens: 4, cacheReadTokens: 0, cacheWriteTokens: 0 } });
+    expect(figures.running).toEqual({ stage: 2, from: Math.floor((now - 60_000) / 1000) });
+  });
+
+  test("a kind no line of the turn going now reported stays none, never nought", async () => {
+    const now = Date.now();
+
+    jobs = new Map([[709, [jobRow(981, 709, { state: "running", startedAt: now - 100_000, endedAt: null })]]]);
+    lines = new Map([[981, [spentLine(1, now - 10_000, "req-1", 12, 3, null)]]]);
+    runsAnswer = () => ({ items: [runRow(81, "job-981", 1, now - 50_000, null, {}, null)], more: false });
+
+    const figures = (await itemRunsOf(709)).figures!;
+
+    expect(stageOf(figures, 1)).toEqual({ seconds: 50, tools: 0, spent: { inputTokens: 12, outputTokens: 3, cacheReadTokens: null, cacheWriteTokens: null } });
   });
 
   test("an agency that answers no stage leaves the item stages without, the whole still summed", async () => {
@@ -167,7 +197,7 @@ describe("the stage figures of an item", () => {
     const now = Date.now();
 
     jobs = new Map([[708, [jobRow(971, 708, { state: "running", startedAt: now - 100_000, endedAt: null })]]]);
-    lines = new Map([[971, [toolResult(1), toolResult(2), spentLine(3, "req-1", 30, 6)]]]);
+    lines = new Map([[971, [toolResult(1, T0 + 5_000), toolResult(2, now - 10_000), spentLine(3, now - 5_000, "req-1", 30, 6)]]]);
     runsAnswer = () => ({
       items: [runRow(71, "job-971", undefined, now - 20_000, null, {}, null), runRow(70, "job-971", 1, T0, T0 + 10_000, { tools: 1 }, null)],
       more: false

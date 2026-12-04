@@ -1062,9 +1062,10 @@ for it, and no file or table of that unit is read meanwhile.
   has ended, and no count of its calls. Each line of a job's run keeps the metadata its writer filed, and a line a
   model's request produced carries that request's id and its usage there, the same usage on every line of one
   request; so the console server reads the run's lines from `GET /log-lines`, newer ones only on each later read,
-  counts the call results among them and sums the usage of every request once. While a job's turn is going, the
-  figures those lines give stand for it alone: what the job's closed runs already stored on the ledger is subtracted
-  from them, and what remains is the turn going now, counted to its stage and the whole.
+  counts the call results among them and sums the usage of every request once, each kind of it none where no
+  request reported that kind. While a job's turn is going, its figures are those of the lines written since its
+  open run started on the ledger, each request counted at its first line, so the turn's share is read on its own
+  and never worked out against what the job's closed runs stored; it is counted to its stage and the whole.
 - **What a chat turn was handed, once it has ended.** The receiver composes the reference documents a turn goes out
   with, each in full or as an already-loaded mark, and tells them in its live picture of the running turn only: the
   turn it sends the agency (`POST /sessions/{sessionId}/turns`) carries no list of them, so the agency's log of the
