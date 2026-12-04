@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { placeOf } from "../support/item-place";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { JobQuestion, TodoBoard, TodoItem } from "../../apps/web/shared/types";
@@ -55,8 +56,6 @@ function item(title: string): TodoItem {
     approved: true, awaitingApproval: false,
     recommended: false,
     done: false,
-    running: true,
-    liveState: "running",
     worker: "worker-a",
     priority: 1, position: 0,
     status: "approved",
@@ -83,13 +82,14 @@ function item(title: string): TodoItem {
     stopped: null,
     holding: null,
     waiting: null,
-    deployWaits: false, closing: null, deployHeld: false,
-    holdPending: false,
+    deployWaits: false,
     orderActive: false,
     seconds: null,
     spans: [],
     createdAt: NOW - 120,
-    doneAt: null
+    doneAt: null,
+    // A job of it is at work, so its state chip opens that job's log.
+    place: placeOf(ITEM, "working", { job: 1 })
   };
 }
 

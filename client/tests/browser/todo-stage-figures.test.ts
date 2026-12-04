@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { contrast } from "./contrast";
 import { wording } from "../../apps/web/shared/wording";
+import { placeOf } from "../support/item-place";
 
 import { spanClock } from "bmo-ui/app/domain/time";
 
@@ -44,12 +45,12 @@ const STAGE2_TOKENS = STAGE2_SPENT.inputTokens + STAGE2_SPENT.outputTokens + STA
 function item(): TodoItem {
   return { goal: null, background: null, conversation: [], dropReason: null,
     id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 1, chatId: null, approved: true,
-    awaitingApproval: false, recommended: false, done: false, running: true, liveState: "running", worker: AGENT, priority: 1, position: 0,
+    awaitingApproval: false, recommended: false, done: false, worker: AGENT, priority: 1, position: 0,
     status: "running", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
     mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null,
-    waiting: null, deployWaits: false, closing: null, deployHeld: false, holdPending: false, orderActive: true, seconds: null, spans: [],
-    createdAt: NOW - 9_000, doneAt: null
+    waiting: null, deployWaits: false, orderActive: true, seconds: null, spans: [],
+    createdAt: NOW - 9_000, doneAt: null, place: placeOf(ITEM, "working", { job: JOB })
   };
 }
 
