@@ -271,6 +271,19 @@ describe("a row's traffic as a bar", () => {
     expect(bar.segments.reduce((sum, one) => sum + one.tokens, 0)).toBe(2_000_000);
   });
 
+  // A kind no run reported is not a kind that came to nought: it keeps its word in the legend with a dash, and no width.
+  test("a kind no run reported, among kinds that were, keeps its word with a dash and takes no width", () => {
+    const row = tally({ tokens: 1_000, inputTokens: 600, outputTokens: 400, cacheReadTokens: null, cacheWriteTokens: null });
+    const bar = usageBar(wording, row) as UsageBar;
+
+    expect(bar.segments.map((one) => [one.figure.label, one.figure.text, one.tokens])).toEqual([
+      [KO.line_341, "600", 600],
+      [KO.line_342, "400", 400],
+      [KO.line_343, "—", 0],
+      [KO.line_344, "—", 0],
+    ]);
+  });
+
   test("no bar at all where the row states no kind, since there is nothing to divide", () => {
     const row = tally({
       inputTokens: null,

@@ -3500,7 +3500,6 @@ agents:
     unmeasured: Not measured
     uptime: "Uptime {time}"
     usage_cache_read: "Cache read {n}"
-    usage_cache_write: "Cache write {n}"
     usage_input: "Input {n}"
     usage_output: "Output {n}"
     use_dry_allowed_length: Allowed repeat length

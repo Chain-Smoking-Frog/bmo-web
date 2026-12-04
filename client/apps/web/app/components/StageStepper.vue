@@ -56,6 +56,11 @@
               <span class="shrink-0 tabular-nums" data-stage-figures>{{ figuresText(stageOf(item)) }}</span>
             </UTooltip>
           </p>
+          <!-- The tokens apart: the shared bar of the four kinds, each named in its legend beside its figure, the
+               legend folding onward where the width runs short. -->
+          <div v-if="tokenTally(stageOf(item)) !== null" class="min-w-0" data-stage-tokens>
+            <UsageSplit :tally="tokenTally(stageOf(item))!" />
+          </div>
 
           <ul v-if="stageOf(item).subs.length > 0" class="flex min-w-0 flex-col gap-1">
             <li v-for="sub in stageOf(item).subs" :key="sub.key">
@@ -86,7 +91,8 @@
 </template>
 
 <script setup lang="ts">
-import { stageFiguresText, stageFiguresTip } from "~/domain/workorder";
+import { stageFiguresText, stageFiguresTip, stageTokenTally } from "~/domain/workorder";
+import { figureText, usageBar } from "~/domain/usage";
 import { stepLook } from "~/domain/stepper";
 import { spanClock } from "bmo-ui/app/domain/time";
 
@@ -137,11 +143,23 @@ function figuresTip(stage: Stage): string {
   return stageFiguresTip(t, stage);
 }
 
-// The whole line said to a reader who cannot see it: the state, the title, and what the stage worked.
-function ariaLabel(stage: Stage): string {
-  const figures = figuresText(stage);
+function tokenTally(stage: Stage): ReturnType<typeof stageTokenTally> {
+  return stageTokenTally(stage);
+}
 
-  return `${stage.stateLabel} · ${stage.title}${figures === "" ? "" : ` · ${figures}`}`;
+// The kinds in words, as the bar's legend names them, for a reader who cannot see the bar.
+function tokenKinds(stage: Stage): string[] {
+  const tally = stageTokenTally(stage);
+
+  return tally === null ? [] : (usageBar(t, tally)?.segments ?? []).map((one) => figureText(t, one.figure));
+}
+
+// The whole line said to a reader who cannot see it: the state, the title, and what the stage worked, the token
+// kinds with it.
+function ariaLabel(stage: Stage): string {
+  const said = [stage.stateLabel, stage.title, figuresText(stage), ...tokenKinds(stage)].filter((part) => part !== "");
+
+  return said.join(" · ");
 }
 
 // A press on a stage's dot moves the stepper's own place; it opens that stage instead, and the stepper keeps none.

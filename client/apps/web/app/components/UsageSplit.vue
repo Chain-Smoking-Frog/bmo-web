@@ -52,8 +52,14 @@ const { t } = useI18n();
 const bar = computed(() => usageBar(t, props.tally));
 
 // The look, chosen from the two the console keeps rather than written here: which of them a bar
-// wears is the business of the place it stands in, and what either of them looks like is not.
-const legendLook = computed(() => (props.legend === "folded" ? FOLDED_LEGEND : INLINE_LEGEND));
+// wears is the business of the place it stands in, and what either of them looks like is not. The
+// figures are what the legend is read for, so they take the muted words' colour, which reads at 4.5:1
+// on every ground, rather than the group's dimmer default.
+const legendLook = computed(() => {
+  const look = props.legend === "folded" ? FOLDED_LEGEND : INLINE_LEGEND;
+
+  return { ...look, itemTrailing: `${look.itemTrailing} text-muted` };
+});
 
 // A segment as the group takes it: the tokens are the width, the kind's word is what the legend
 // names it by, and its figure rides along for the legend to read out in place of the percent the

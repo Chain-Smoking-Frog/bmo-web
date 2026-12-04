@@ -13,9 +13,9 @@ import { countText } from "../../apps/web/app/domain/numbers";
 import { tokenText } from "../../apps/web/app/domain/usage";
 
 // What the runs worked, standing beside each stage of the item's plan on its progress tab (docs/web.md,
-// 「The progress stepper」): the tokens whole and the calls on the stage's line, the worked span and the kinds
-// behind a tooltip, the whole over the stages in one line under the order's span, a stage the runs reported
-// nothing for reading as dashes and one not begun carrying neither. It is held at a desk width and at a phone's
+// 「The progress stepper」): the tokens whole and the calls on the stage's line, the four token kinds apart beneath
+// it as the console's kinds bar with its legend, the worked span behind a tooltip, the whole over the stages in one line under the order's span, a
+// stage the runs reported nothing for reading as dashes and one not begun carrying neither. It is held at a desk width and at a phone's
 // width, in light and dark: the title stays truncated rather than pushing the figures out, nothing stands over
 // what the finger presses, the numbers keep tabular figures and the muted words their contrast, and pressing a
 // stage opens its dialog. The console tests/support/browser-console.ts stands up the console; the dialog's own
@@ -161,13 +161,15 @@ const lineText = (page: Page, at: number): Promise<string> => stageLine(page, at
 
 const FIGURES1 = `${wording("todo.label.step_tokens", { tokens: tokenText(STAGE1_TOKENS) })} · ${wording("agents.label.job_tools", { n: countText(137) })}`;
 const FIGURES2 = `${wording("todo.label.step_tokens", { tokens: tokenText(STAGE2_TOKENS) })} · ${wording("agents.label.job_tools", { n: countText(42) })}`;
+// The kinds' legend as the bar names them: each kind's word beside its figure.
+const KIND_WORDS = ["usage.label.kind_input", "usage.label.kind_output", "usage.label.kind_cache_read", "usage.label.kind_cache_write"];
+const legend = (spent: typeof STAGE1_SPENT): [string, string][] =>
+  [spent.inputTokens, spent.outputTokens, spent.cacheReadTokens, spent.cacheWriteTokens].map((n, at): [string, string] => [wording(KIND_WORDS[at]!), tokenText(n)]);
+const kinds = (spent: typeof STAGE1_SPENT): string[] =>
+  legend(spent).map(([label, text]) => wording("usage.label.figure", { label, text }));
 const TIP1 = [
   wording("todo.label.step_time", { time: spanClock(wording, 5_400) }),
   wording("usage.label.total", { tokens: tokenText(STAGE1_TOKENS) }),
-  wording("agents.label.usage_input", { n: tokenText(STAGE1_SPENT.inputTokens) }),
-  wording("agents.label.usage_output", { n: tokenText(STAGE1_SPENT.outputTokens) }),
-  wording("agents.label.usage_cache_read", { n: tokenText(STAGE1_SPENT.cacheReadTokens) }),
-  wording("agents.label.usage_cache_write", { n: tokenText(STAGE1_SPENT.cacheWriteTokens) }),
   wording("agents.label.job_tools", { n: countText(137) })
 ].join(" · ");
 
@@ -187,6 +189,38 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
           expect(await lineText(page, 0)).toBe(FIGURES1);
           expect(await lineText(page, 1)).toBe("— · —");
           expect(await lineText(page, 2)).toBe(FIGURES2);
+
+          // Under each line that spent tokens, the kinds' bar of that stage's own tokens, its legend naming each
+          // kind beside its figure; the third stage's runs reported none, so it carries no bar.
+          const kindLines = sheet.locator("[data-stage-tokens]");
+
+          expect(await kindLines.count()).toBe(2);
+          for (const [at, spent] of [[0, STAGE1_SPENT], [1, STAGE2_SPENT]] as const) {
+            const named = await kindLines.nth(at).locator('[data-slot="item"]').evaluateAll((items) =>
+              items.map((item) => [item.querySelector('[data-slot="itemLabel"]')?.textContent?.trim() ?? "", item.querySelector('[data-slot="itemTrailing"]')?.textContent?.trim() ?? ""])
+            );
+
+            expect(named).toEqual(legend(spent));
+            expect(await kindLines.nth(at).locator('[data-slot="segment"]').count()).toBe(4);
+            expect(await kindLines.nth(at).locator('[data-slot="itemTrailing"]').first().evaluate((one) => getComputedStyle(one).fontVariantNumeric)).toContain("tabular-nums");
+          }
+
+          // Every kind is read where it stands: its word and its figure on one line, inside the dialog's width,
+          // and the page never scrolls sideways.
+          const kindBoxes = await sheet.evaluate((dialog) => {
+            const d = dialog.getBoundingClientRect();
+            const items = [...dialog.querySelectorAll('[data-stage-tokens] [data-slot="item"]')] as HTMLElement[];
+            const top = (one: Element | null): number => Math.round(one?.getBoundingClientRect().top ?? -1);
+
+            return {
+              items: items.length,
+              oneLine: items.every((one) => top(one.querySelector('[data-slot="itemLabel"]')) === top(one.querySelector('[data-slot="itemTrailing"]'))),
+              inside: items.every((one) => { const r = one.getBoundingClientRect(); return r.left >= d.left && r.right <= d.right + 0.5; }),
+              sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth
+            };
+          });
+
+          expect(kindBoxes).toEqual({ items: 8, oneLine: true, inside: true, sideways: false });
 
           // The whole over the stages, under the order's span line: the worked time with the turn going now
           // counted to the reading, the tokens whole, the calls.
@@ -209,14 +243,16 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
           // The muted words still contrast on both grounds.
           const figures = await contrast(page, "[data-stage-figures]");
           const whole = await contrast(page, "[data-item-figures]");
+          const kindWords = await contrast(page, '[data-stage-tokens] [data-slot="itemLabel"], [data-stage-tokens] [data-slot="itemTrailing"]');
 
-          expect(Math.min(...figures.map((one) => one.ratio), ...whole.map((one) => one.ratio))).toBeGreaterThanOrEqual(4.5);
+          expect(kindWords.length).toBeGreaterThan(0);
+          expect(Math.min(...figures.map((one) => one.ratio), ...whole.map((one) => one.ratio), ...kindWords.map((one) => one.ratio))).toBeGreaterThanOrEqual(4.5);
 
           // A reader who cannot see the line hears the figures beside the state and the title; the stage not
           // begun says nothing of figures.
           const buttons = sheet.locator("[data-stage]");
 
-          expect(await buttons.nth(0).getAttribute("aria-label")).toContain(FIGURES1);
+          expect(await buttons.nth(0).getAttribute("aria-label")).toContain([FIGURES1, ...kinds(STAGE1_SPENT)].join(" · "));
           expect(await buttons.nth(3).getAttribute("aria-label")).toBe(
             `${wording("todo.label.task_pending")} · ${wording("todo.label.step_stage_place", { n: 4, of: 4 })} · task-s4`
           );
@@ -226,7 +262,7 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
           const boxes = await sheet.evaluate((dialog) => {
             const buttons = [...dialog.querySelectorAll("[data-stage-stepper] button[data-stage]")] as HTMLButtonElement[];
             // Each figures line belongs to the stage whose button stands nearest before it in the list.
-            const overlap = [...dialog.querySelectorAll("[data-stage-figures]")].map((figures) => {
+            const overlap = [...dialog.querySelectorAll("[data-stage-figures], [data-stage-tokens]")].map((figures) => {
               const button = buttons.filter((one) => one.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)!;
               const b = button.getBoundingClientRect();
               const f = figures.getBoundingClientRect();
@@ -238,7 +274,7 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
             return { overlap, truncated: title !== null && title.scrollWidth > title.clientWidth };
           });
 
-          expect(boxes.overlap).toHaveLength(3);
+          expect(boxes.overlap).toHaveLength(5);
           expect(Math.max(...boxes.overlap)).toBe(0);
           // The long title truncates wherever the stepper's column is narrower than the words — at the desk too.
           expect(boxes.truncated).toBe(true);

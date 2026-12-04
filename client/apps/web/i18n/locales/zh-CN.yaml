@@ -3518,7 +3518,6 @@ agents:
     unmeasured: 未测量
     uptime: "运行时长 {time}"
     usage_cache_read: "缓存读取 {n}"
-    usage_cache_write: "缓存写入 {n}"
     usage_input: "输入 {n}"
     usage_output: "输出 {n}"
     use_dry_allowed_length: 允许的重复长度

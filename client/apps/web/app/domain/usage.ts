@@ -483,14 +483,24 @@ export interface UsageBar {
 // hundreds of times, and a width that means a share is the whole of what this picture is worth.
 // Nothing is hidden by the honesty — the kind keeps its row in the legend, with its own dot, its
 // own word and its own number, which is where a figure that small is read anyway.
+//
+// A kind no run reported, among kinds that were, keeps its place in the legend with its word and a dash and takes
+// no width: a reader is told the kind went unrecorded, never that it came to nought.
 export function usageBar(t: Translate, tally: TokenSplit & { tokens: number }): UsageBar | null {
-  const segments = KINDS.flatMap((kind) => {
-    const tokens = tally[kind.key];
+  if (!kindsKnown(tally) || tally.tokens <= 0) {
+    return null;
+  }
 
-    return tokens === null ? [] : [{ figure: figure(t(kind.label), tokens), tokens, color: kind.color }];
+  const segments = KINDS.map((kind) => {
+    const tokens = tally[kind.key];
+    const label = t(kind.label);
+
+    return tokens === null
+      ? { figure: { label, text: NOTHING.text }, tokens: 0, color: kind.color }
+      : { figure: figure(label, tokens), tokens, color: kind.color };
   });
 
-  return segments.length === 0 || tally.tokens <= 0 ? null : { max: tally.tokens, segments };
+  return { max: tally.tokens, segments };
 }
 
 // What the rows shown could not account for: how many of them were written before the kinds were

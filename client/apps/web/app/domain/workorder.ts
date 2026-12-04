@@ -578,28 +578,27 @@ export function stageFiguresText(t: Translate, stage: Stage): string {
   return [figuresTokensText(t, figures.spent), figuresToolsText(t, figures.tools)].join(" · ");
 }
 
-// The whole behind the line: how long the stage worked, the tokens of every kind, and the calls, each left out
-// where no run reported it.
+// The stage's tokens as a row the kinds' bar divides: the four kinds and the whole they are shares of. None where
+// the stage spent nothing any run reported, so no bar stands over a stage never measured.
+export function stageTokenTally(stage: Stage): (TokenSplit & { tokens: number }) | null {
+  const spent = stage.figures?.spent ?? null;
+  const tokens = spentTotal(spent);
+
+  return spent === null || tokens === null ? null : { ...spent, tokens };
+}
+
+// The whole behind the line: how long the stage worked, the tokens whole and the calls, each left out where no run
+// reported it. The kinds stand on the stage itself, as their bar.
 export function stageFiguresTip(t: Translate, stage: Stage): string {
   const figures = stage.figures;
 
   if (figures === null) return "";
 
   const tokens = spentTotal(figures.spent);
-  const kinds =
-    figures.spent === null || tokens === null
-      ? []
-      : [
-          figures.spent.inputTokens === null ? null : t("agents.label.usage_input", { n: tokenText(figures.spent.inputTokens) }),
-          figures.spent.outputTokens === null ? null : t("agents.label.usage_output", { n: tokenText(figures.spent.outputTokens) }),
-          figures.spent.cacheReadTokens === null ? null : t("agents.label.usage_cache_read", { n: tokenText(figures.spent.cacheReadTokens) }),
-          figures.spent.cacheWriteTokens === null ? null : t("agents.label.usage_cache_write", { n: tokenText(figures.spent.cacheWriteTokens) })
-        ];
 
   return [
     t("todo.label.step_time", { time: spanClock(t, figures.seconds) }),
     tokens === null ? null : t("usage.label.total", { tokens: tokenText(tokens) }),
-    ...kinds.filter((one): one is string => one !== null),
     figures.tools === null ? null : t("agents.label.job_tools", { n: countText(figures.tools) })
   ]
     .filter((part): part is string => part !== null)

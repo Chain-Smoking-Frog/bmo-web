@@ -49,6 +49,9 @@ const STAGES: Stage[] = [
   { key: "c", state: "pending", stateLabel: "state-pending", title: "stage-c", owner: "builder", model: "", seconds: null, rejections: 0, figures: null, runningFrom: null, subs: [] }
 ];
 
+// The shared kinds' labels, as the key-reading translator writes each named figure.
+const KINDS = ["usage.label.figure", "usage.label.figure", "usage.label.figure", "usage.label.figure"];
+
 // A stage whose runs reported everything, one whose road reported no tokens, and one the runs named none for.
 const WITH_FIGURES: Stage[] = [
   {
@@ -76,6 +79,8 @@ async function render(stages: readonly Stage[]): Promise<HTMLElement> {
   app.component("UIcon", UIcon);
   app.component("UBadge", defineComponent({ props: { label: String }, setup: (props) => () => h("span", { "data-stage-rejections": "" }, props.label) }));
   app.component("UTooltip", defineComponent({ props: { text: String }, setup: (props, { slots }) => () => h("span", { "data-tooltip": props.text }, slots.default?.()) }));
+  // The console's shared kinds bar, stood in for by what it was handed: its own tests hold how it draws.
+  app.component("UsageSplit", defineComponent({ props: { tally: Object }, setup: (props) => () => h("span", { "data-usage-split": JSON.stringify(props.tally) }) }));
   app.config.globalProperties.$t = (key: string) => key;
 
   const holder = document.createElement("div");
@@ -129,22 +134,27 @@ describe("the stage stepper", () => {
     expect(spoken?.nextElementSibling?.querySelector("[data-item]")).not.toBeNull();
   });
 
-  test("a stage whose runs reported says its tokens whole and its calls, the whole behind them", async () => {
+  test("a stage whose runs reported says its tokens whole and its calls, the kinds apart, the whole behind them", async () => {
     const shown = await render(WITH_FIGURES);
     const full = shown.querySelector('[data-item="full"] [data-stage-figures]');
 
     expect(full?.textContent).toBe(["todo.label.step_tokens", "agents.label.job_tools"].join(" · "));
-    expect(shown_tip_of(shown, "full")).toBe(["todo.label.step_time", "usage.label.total", "agents.label.usage_input", "agents.label.usage_output", "agents.label.usage_cache_read", "agents.label.usage_cache_write", "agents.label.job_tools"].join(" · "));
+    expect(shown_tip_of(shown, "full")).toBe(["todo.label.step_time", "usage.label.total", "agents.label.job_tools"].join(" · "));
+    // Under it the four kinds apart, as the console's shared kinds bar of the stage's own tokens and their whole.
+    const bar = shown.querySelector('[data-item="full"] [data-stage-tokens] [data-usage-split]')?.getAttribute("data-usage-split");
+
+    expect(JSON.parse(bar ?? "null")).toEqual({ ...WITH_FIGURES[0]!.figures!.spent, tokens: 1720 });
     // What no run reported reads as a dash; the span still stands behind the tooltip.
     const bare = shown.querySelector('[data-item="no-tokens"] [data-stage-figures]');
 
     expect(bare?.textContent).toBe("— · —");
     expect(shown_tip_of(shown, "no-tokens")).toBe("todo.label.step_time");
+    expect(shown.querySelector('[data-item="no-tokens"] [data-stage-tokens]')).toBeNull();
     // A stage the runs name no figures for stands neither line-word nor dash.
     expect(shown.querySelector('[data-item="bare"] [data-stage-figures]')).toBeNull();
     // A reader who cannot see the line hears the figures beside the state and the title.
     expect(shown.querySelector('[data-item="full"] [data-stage]')?.getAttribute("aria-label")).toBe(
-      ["state-done", "stage-a", "todo.label.step_tokens · agents.label.job_tools"].join(" · ")
+      ["state-done", "stage-a", "todo.label.step_tokens · agents.label.job_tools", ...KINDS].join(" · ")
     );
     expect(shown.querySelector('[data-item="bare"] [data-stage]')?.getAttribute("aria-label")).toBe("state-pending · stage-c");
   });

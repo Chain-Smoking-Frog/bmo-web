@@ -801,9 +801,10 @@
 - a step of a work order the work has not come to → 시작 전, and its empty log place says 아직 시작 전 · 로그 없음; the
   state line of such a step keeps its own word 대기 beside 진행 중 and 완료. Never 아직 시작하지 않음 for that place.
 - what the runs of an item's stages worked, beside each stage and over all of them → 실행 time, 토큰 and 툴, the tokens
-  standing whole with their kinds behind them: the stage line reads `토큰 {tokens} · 툴 {n}회` under its owner and model,
-  its tooltip `실행 {time} · 총 {tokens} · 입력 {n} · 출력 {n} · 캐시 읽기 {n} · 캐시 쓰기 {n} · 툴 {n}회`, and the whole over
-  every stage `전체 · {time} · 토큰 {tokens} · 툴 {n}회`. 실행 counts only the turns that ran: the examination, the
+  standing whole with their kinds apart under them: the stage line reads `토큰 {tokens} · 툴 {n}회` under its owner and
+  model, under it the kinds' bar names 읽기, 쓰기, 캐시읽기 and 캐시쓰기 each beside its figure, a kind no run reported
+  standing as its word and —, its tooltip `실행 {time} · 총 {tokens} · 툴 {n}회`, and the whole over every stage
+  `전체 · {time} · 토큰 {tokens} · 툴 {n}회`. 실행 counts only the turns that ran: the examination, the
   deployment and the waits between turns are none of it. A figure no run reported reads as —, and a stage not begun
   says nothing at all. Never 공수, 사용 시간 or 소모량 for the worked time, and never 호출 for the tool calls, which
   stays the mention's never-word.

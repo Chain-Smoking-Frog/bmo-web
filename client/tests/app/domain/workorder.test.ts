@@ -15,6 +15,7 @@ import {
   readBuilderResult,
   stageFiguresText,
   stageFiguresTip,
+  stageTokenTally,
   stepHeading,
   stepModelLine,
   stepPlace,
@@ -559,15 +560,23 @@ describe("the figures line and the whole behind it", () => {
     expect(stageFiguresText(wording, stage(null))).toBe("");
   });
 
-  test("the whole behind the line keeps the span, the tokens of every reported kind and the calls, and drops what none reported", () => {
-    expect(whole_parts(stageFiguresTip(wording, stage(full)))).toHaveLength(7);
-    expect(whole_parts(stageFiguresTip(wording, stage({ ...full, tools: null })))).toHaveLength(6);
+  test("the tokens stand apart as the kinds and the whole they divide, where some run reported tokens", () => {
+    expect(stageTokenTally(stage(full))).toEqual({ ...full.spent!, tokens: 1720 });
 
-    const one_kind = stageFiguresTip(wording, stage({ seconds: 30, tools: null, spent: { inputTokens: 10, outputTokens: null, cacheReadTokens: null, cacheWriteTokens: null } }));
+    const one_kind = { inputTokens: 10, outputTokens: null, cacheReadTokens: null, cacheWriteTokens: null };
 
-    expect(whole_parts(one_kind)).toHaveLength(3);
-    expect(one_kind).toContain(wording("agents.label.usage_input", { n: tokenText(10) }));
-    expect(one_kind.startsWith(wording("todo.label.step_time", { time: spanClock(wording, 30) }))).toBe(true);
+    expect(stageTokenTally(stage({ seconds: 30, tools: null, spent: one_kind }))).toEqual({ ...one_kind, tokens: 10 });
+    expect(stageTokenTally(stage({ seconds: 30, tools: 3, spent: null }))).toBeNull();
+    expect(stageTokenTally(stage(null))).toBeNull();
+  });
+
+  test("the whole behind the line keeps the span, the tokens whole and the calls, and drops what none reported", () => {
+    expect(whole_parts(stageFiguresTip(wording, stage(full)))).toEqual([
+      wording("todo.label.step_time", { time: spanClock(wording, 120) }),
+      wording("usage.label.total", { tokens: tokenText(1720) }),
+      wording("agents.label.job_tools", { n: countText(7) })
+    ]);
+    expect(whole_parts(stageFiguresTip(wording, stage({ seconds: 30, tools: null, spent: null })))).toEqual([wording("todo.label.step_time", { time: spanClock(wording, 30) })]);
     expect(stageFiguresTip(wording, stage(null))).toBe("");
   });
 

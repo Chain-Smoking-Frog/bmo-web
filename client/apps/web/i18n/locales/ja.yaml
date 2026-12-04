@@ -3518,7 +3518,6 @@ agents:
     unmeasured: 未計測
     uptime: "稼働時間 {time}"
     usage_cache_read: "キャッシュ読み取り {n}"
-    usage_cache_write: "キャッシュ書き込み {n}"
     usage_input: "入力 {n}"
     usage_output: "出力 {n}"
     use_dry_allowed_length: 許容する繰り返しの長さ

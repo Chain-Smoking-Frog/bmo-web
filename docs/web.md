@@ -1445,13 +1445,15 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   picture where width is the share, a minimum width overstates that share hundreds of times, and this
   console does not let a picture say what a figure did not. So nothing is hidden either: that kind stands
   in the legend with its dot, name and figure, and a figure that size is read there anyway.
-- **The bar's look** — thickness and legend shape — comes from one place with the TODO item's time bar.
+- **The bar's look** — thickness and legend shape — comes from one place with the TODO item's time bar. The
+  legend's figures take the muted words' colour, so they read at 4.5:1 on every ground in either theme.
   Writing the measurements per screen would drift the two apart bit by bit whenever one is touched, and
   nobody spots two near-identical pictures drifted apart.
 - **This bar stands only where several shares divide one thing.** That the track's length is the whole and
   a piece's width is that share is all this picture says, so standing it on a non-division makes the picture
-  say what a figure did not. So it stands in three places — a run's or a job model's row and a home-screen row's
-  weekly tokens (four divide the total), a TODO item's time bar (spans divide the total time), a room-stats
+  say what a figure did not. So it stands in four places — a run's or a job model's row and a home-screen row's
+  weekly tokens (four divide the total), a work order stage's tokens on an item's progress tab (four divide what
+  the stage's runs spent), a TODO item's time bar (spans divide the total time), a room-stats
   card's messages (people and each of the room's agents divide that room's messages). Where it does not stand is as clear. A
   limit's percent has one share, not a division; the siren's per-minute bars and room-stats' time-band bars
   are sizes laid along time, not one cut; and the most-talkative people is the top few picked out, dividing
@@ -1468,6 +1470,10 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   would be a picture saying it was measured and found empty, reversing what the 「—」 beside it says. And if
   any such row is in the window, 「분리 전 N건 …」 stands below it saying how much of the window the standing
   figures fail to cover. With none, that line does not stand.
+- **A row that reported some kinds and not others keeps all four in the bar's legend.** The legend is the four
+  kinds in their fixed order, each with its dot, so its place there already names the kind; the one no run
+  reported stands with its name and 「—」 and takes no width on the track, telling the reader it went unrecorded
+  rather than that it came to nought.
 - **When each window resets stands as how much is left** — over a day 「1일 3시간 후 초기화」, within a day
   「3시간 20분 후」, within an hour 「20분 후」, under a minute 「곧 초기화」. Units are stood to two, and a
   second unit of 0 dropped, and seconds are not counted — a value changing every second is not news but a
@@ -2323,8 +2329,11 @@ Four groups.
   a stage not begun carries none. A plan's step carries no model, no time and no figures of its own where the plan
   says none.
 - **A stage's line carries what its runs worked.** Under the owner and the model stand the tokens whole and the
-  tool calls, `토큰 {tokens} · 툴 {n}회`, in tabular figures, and a tooltip holds the whole of them: the time worked,
-  the tokens of every kind and the calls (`WORDING.md`). The figures are the item's runs summed by the stage each
+  tool calls, `토큰 {tokens} · 툴 {n}회`, in tabular figures, and under them the tokens apart as the console's kinds
+  bar (「Usage in the title bar」): the stage's own tokens cut into 읽기, 쓰기, 캐시읽기 and 캐시쓰기, each named in the
+  legend beside its figure, the legend standing at every width and folding onward where the width runs short. The
+  bar stands where some run reported tokens, and a reader who cannot see it hears the kinds after the whole. A
+  tooltip on the first line holds the time worked, the tokens whole and the calls. The figures are the item's runs summed by the stage each
   turn worked (bmo-agency's `docs/run-records.md`, 「The run ledger」): every job that carried the item counts to
   the stage of its plan it worked, so rework, an answer to a question and the close's turn fall to the stage under
   way, and a stage sent back again gathers what its second run worked. Turns run one after another, so their

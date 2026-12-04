@@ -3515,7 +3515,6 @@ agents:
     unmeasured: 미측정
     uptime: "업타임 {time}"
     usage_cache_read: "캐시 읽기 {n}"
-    usage_cache_write: "캐시 쓰기 {n}"
     usage_input: "입력 {n}"
     usage_output: "출력 {n}"
     use_dry_allowed_length: 허용하는 반복 길이
