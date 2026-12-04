@@ -4809,6 +4809,10 @@ bmo_profile:
     failed: スーパーバイザーの設定を保存できませんでした。
 apps:
   label:
+    name_explorer: ウェブ検索
+    name_paint: ペイント
+    name_voice: 音声
+    name_work: スケジュール管理
     offered_only: "{units}のみに提供"
     withheld_from: "{units}を除外"
     personal_make: "個人アプリの作成"

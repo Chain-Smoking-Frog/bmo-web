@@ -897,6 +897,9 @@
   list → 모두 보기.
 - how long a step or a document took → 경과, the summary of them → 경과시간, with 건수, 중앙값 and 최소 ~ 최대. Never 소요 시간, 처리
   시간.
+- a platform app that brings no screen, named in the store and on the apps tabs → its own name: the drawing app → 그림,
+  the voice app → 음성, the web explorer → 웹 검색, the works app → 일정 관리 (as its screen is called). Never the
+  service's English name, nor a translator's reading of it such as 칠하다.
 - the attendance screen → 근태; its views → 근무계획, 휴가, 업무 기록, 조직 근무계획 (a head's view of a unit), 설정. Never
   출퇴근, 근무 관리.
 - a person's month the reader may not read, opened at that person's address → 이 사람의 근태는 볼 수 없습니다, said on the
@@ -1025,6 +1028,8 @@
 - 미결 → open issues / 未決事項 / 待决事项.
 - 보류 → on hold / 保留 / 暂缓.
 - 드래프트 → draft / 下書き / 草稿.
+- 그림, 음성, 웹 검색, 일정 관리 (platform apps) → Paint, Voice, Web search, Scheduling / ペイント, 音声, ウェブ検索,
+  スケジュール管理 / 画图, 语音, 网页搜索, 日程管理.
 - 공급 → supply / 供給 / 供给; 공급자 → provider / プロバイダー / 提供商.
 - 로그인 (a sign-in of one's own at a provider) → login / ログイン / 登录; one of them numbered within its own account →
   `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`.

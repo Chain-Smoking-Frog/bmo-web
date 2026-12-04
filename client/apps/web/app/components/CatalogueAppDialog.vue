@@ -3,7 +3,8 @@
        app's and an MCP server's reach, a skill's none — how an MCP server connects, its review report and its source,
        and what the reader may do with it — install, update, delete and clone their copy, withdraw it, approve it, fill
        its other languages and put it forward as a platform app, and for a head the way to the unit's apps tab. Every
-       act that changes what the reader holds is asked first. Its text stands in the reader's language where the item
+       act that changes what the reader holds is asked first. A review with nothing to say and a source with no version
+       to read, as a built-in's, stand not at all. Its text stands in the reader's language where the item
        carries it, else read through the translator on view, its title following its description's line. -->
   <SettingsDialog v-model:open="open" :title="shownTitle" wide>
     <div class="flex flex-col gap-6" :data-catalogue-dialog="props.app.kind">
@@ -93,14 +94,14 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <SettingsGroup :title="$t('app_catalogue.label.review')" data-catalogue-review>
+      <SettingsGroup v-if="reviewShown(props.app)" :title="$t('app_catalogue.label.review')" data-catalogue-review>
         <div class="min-w-0 py-3" data-catalogue-review-text>
           <TranslatedText v-if="props.app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
           <p v-else class="whitespace-pre-line break-keep break-words text-sm text-muted">{{ reviewText }}</p>
         </div>
       </SettingsGroup>
 
-      <SettingsGroup :title="$t('app_catalogue.label.source')" data-catalogue-source>
+      <SettingsGroup v-if="sourceShown(props.app)" :title="$t('app_catalogue.label.source')" data-catalogue-source>
         <div v-if="source === null" class="flex items-center justify-start py-3">
           <UButton
             color="neutral"
@@ -149,7 +150,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { useConfirm } from "~/domain/confirm";
-import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, contributionLines, lessonsText, personName, pointWord, shownText, sourceBlock } from "~/domain/app-catalogue";
+import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, contributionLines, lessonsText, personName, pointWord, reviewShown, shownText, sourceBlock, sourceShown } from "~/domain/app-catalogue";
 import { permissionText } from "~/domain/app-permissions";
 import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 
@@ -180,11 +181,12 @@ const source = ref<CatalogueSource | null>(null);
 const shown = computed(() => shownText(props.app, locale.value));
 const auto = useAutoTranslate();
 const described = ref(false);
+// A title that stands as it is, a platform app's own name, gives the translator nothing to read.
 const followedTitle = useFollowedReading(
-  () => props.app.title,
-  () => !shown.value.own && (shown.value.description === "" ? auto.value : described.value)
+  () => (shown.value.titleOwn ? "" : props.app.title),
+  () => !shown.value.titleOwn && (shown.value.description === "" ? auto.value : described.value)
 );
-const shownTitle = computed(() => (shown.value.own ? shown.value.title : followedTitle.value));
+const shownTitle = computed(() => (shown.value.titleOwn ? shown.value.title : followedTitle.value));
 
 const AUTH_WORDS: Readonly<Record<"none" | "bearer" | "header", string>> = {
   none: "app_catalogue.label.auth_none",

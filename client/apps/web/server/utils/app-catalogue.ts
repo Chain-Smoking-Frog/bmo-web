@@ -3,6 +3,7 @@ import { wording } from "#shared/wording";
 
 import { companyMembers, homeUnit, listUnits, listUsers, unitView } from "./account-service";
 import { agencyRoute } from "./agency";
+import { platformAppNames } from "./app-names";
 import { readerReach } from "./app-permissions";
 import { fail } from "./fail";
 import { callerOf } from "./organization";
@@ -194,6 +195,7 @@ export function catalogueAppOf(value: CatalogueApp): CatalogueApp {
     titles: texts(raw.titles),
     descriptions: texts(raw.descriptions),
     machine: Array.isArray(raw.machine) ? raw.machine.filter((one): one is string => typeof one === "string") : [],
+    names: raw.builtIn === true ? platformAppNames(value.name) : {},
     server: kind === "mcp" ? catalogueServerOf(raw.server) : null,
     extension: extensionOf(raw.extension),
     builtIn: raw.builtIn === true,

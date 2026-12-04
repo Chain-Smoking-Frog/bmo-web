@@ -4787,6 +4787,10 @@ bmo_profile:
     failed: "Couldn't save the supervisor settings."
 apps:
   label:
+    name_explorer: Web search
+    name_paint: Paint
+    name_voice: Voice
+    name_work: Scheduling
     offered_only: "Offered only to {units}"
     withheld_from: "Not offered to {units}"
     personal_make: "Make personal apps"

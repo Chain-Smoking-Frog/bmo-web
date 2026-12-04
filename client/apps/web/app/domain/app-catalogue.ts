@@ -86,25 +86,41 @@ export function itemIcon(app: { kind: CatalogueKind; extension: CatalogueExtensi
 
 /** An item's text as a reader of a locale reads it: the locale's own where the item carries it, else the maker's, and
  * whether it is the locale's own — so the maker's is read through the translator on view — and whether a translation
- * wrote it. */
+ * wrote it. A platform app's own name in the locale stands as its title as it is, its description read as any other's;
+ * `titleOwn` says whether the title is read as it stands. */
 export interface ShownText {
   title: string;
   description: string;
   own: boolean;
+  titleOwn: boolean;
   machine: boolean;
 }
 
 export function shownText(app: CatalogueApp, locale: string): ShownText {
+  const name = app.names[locale];
   const title = app.titles[locale];
   const description = app.descriptions[locale];
   const carried = title !== undefined || description !== undefined;
+  const own = carried || app.language === locale;
 
   return {
-    title: title ?? app.title,
+    title: name ?? title ?? app.title,
     description: description ?? (carried ? "" : app.description),
-    own: carried || app.language === locale,
+    own,
+    titleOwn: name !== undefined || own,
     machine: carried && app.machine.includes(locale)
   };
+}
+
+/** Whether an item has a review to show: one waiting or failed says so, and one written shows its report, so a written
+ * review with no report, as a built-in's is, shows nothing. */
+export function reviewShown(app: CatalogueApp): boolean {
+  return app.review.state !== "written" || (app.review.report ?? "").trim() !== "";
+}
+
+/** Whether an item has a source to read: a version the catalogue keeps; a built-in keeps none. */
+export function sourceShown(app: CatalogueApp): boolean {
+  return app.versions.length > 0;
 }
 
 /** The pack's sentence for each kind of notice, naming its app. */

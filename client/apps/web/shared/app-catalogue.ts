@@ -117,6 +117,9 @@ export interface CatalogueApp {
   titles: Record<string, string>;
   descriptions: Record<string, string>;
   machine: string[];
+  // A platform app's own name in each console language, the one the sidebar reads (docs/web.md, 「App catalogue」),
+  // shown as it is; empty for every other entry.
+  names: Record<string, string>;
   // How an MCP item is reached, as the agency reads it off its newest version's `mcp.toml`; null for any other kind,
   // and for an MCP item whose manifest the agency could not read.
   server: CatalogueServer | null;

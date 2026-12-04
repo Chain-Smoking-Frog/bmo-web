@@ -53,6 +53,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     titles: {},
     descriptions: {},
     machine: [],
+    names: {},
     server: null,
     extension: null,
     builtIn: false,

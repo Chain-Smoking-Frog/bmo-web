@@ -11070,7 +11070,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
   text a worker wrote is (「The original, and its translation in its place」), with the same reading kept for the tab and
   the same browser choice of reading on opening: a row stands the reading in the original's place where the browser
   reads on opening, and the details carry the line with 원문 보기 and 번역 보기 over the description, the title following
-  it. The review report is read the same way. Nothing a reader reads is written back into the item.
+  it. The review report is read the same way. A 빌트인's title is its own name instead (below), never read through the
+  translator; its description is read as any other's. Nothing a reader reads is written back into the item.
 - **The details open in a dialog titled with the item's name:** its description; 종류, 만든 사람 and 게시자 (an item whose
   manifest names a publisher is shown by that word, and its 저장소 under it in the monospace face; a 빌트인 names neither
   a maker, a 버전, an install count nor targets, its service being who stands behind it), 버전, 공유 시각, 설치 and
@@ -11085,9 +11086,9 @@ so a reader sees and does what their own account may alone, and the agency's wor
   list, each its instruction with the situation that calls for it in italics under it, read in the reader's language
   the way the review report is, and, muted under the list, that once installed it stays in the reader's agents' brains
   as instructions; 조직에서 설정 for a head; 검토 보고서, the review the agency's reviewer wrote, drawn as markdown as every written report in the console
-  is, 검토 중 while it is written; 판 이력, where the shelf holds more than one version, one row each with its version
+  is, 검토 중 while it is written, and not shown where a written review holds no report; 판 이력, where the shelf holds more than one version, one row each with its version
   and the day it was shared and 사용 중 beside the one the reader holds, oldest first, which is what an update is weighed
-  against; and 원본, whose 원본 보기 reads the version's source and shows its `README.md` drawn as a document, the rest of
+  against; and 원본, shown only where the shelf keeps a version, whose 원본 보기 reads the version's source and shows its `README.md` drawn as a document, the rest of
   the files under their paths in a coloured code block — a skill's `SKILL.md` and every reference file of it. 설치, or
   업데이트 where the reader's copy has a newer version, stands in the dialog's foot, and beside it for a 빌트인 its
   꺼기/켜기 (below). What the reader may do is the agency's word alone.
@@ -11164,7 +11165,10 @@ so a reader sees and does what their own account may alone, and the agency's wor
   게시자 (the platform's own word where its manifest names none), the service behind it in the line under its title, no
   install count, and its state 빌트인 or 빌트인 (꺼짐) as its app stands on the chain for the reader. It carries no
   버전, 공유 시각, 설치 수, 공유 대상, 판 이력, 검토 보고서 or 원본, holds no menu, and its 기여 name what it contributes
-  rather than what travels in a bundle, since a built-in is never shared, copied or placed. A service whose record was
+  rather than what travels in a bundle, since a built-in is never shared, copied or placed. Its title in every console
+  language is the console's name for its app, the one the sidebar reads: its bundle's words at its manifest's title,
+  merged into the console's pack, or for an app whose service brings no bundle the pack's own name for it; the console's
+  server lays it on the item as `names`, and a store row, its details and a unit's apps tab show it as it is. A service whose record was
   withdrawn is not listed, and a store the tool host does not answer lists its shared items alone.
 
 ### The desktop app's window

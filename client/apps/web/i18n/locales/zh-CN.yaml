@@ -4809,6 +4809,10 @@ bmo_profile:
     failed: 无法保存主管设置。
 apps:
   label:
+    name_explorer: 网页搜索
+    name_paint: 画图
+    name_voice: 语音
+    name_work: 日程管理
     offered_only: "仅向{units}提供"
     withheld_from: "不向{units}提供"
     personal_make: "制作个人应用"

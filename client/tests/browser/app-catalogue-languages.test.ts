@@ -56,6 +56,7 @@ function app(id: string, title: string, more: Partial<CatalogueApp>): CatalogueA
     titles: {},
     descriptions: {},
     machine: [],
+    names: {},
     server: null,
     extension: null,
     builtIn: false,
@@ -167,6 +168,57 @@ describe.skipIf(!origin || !touchReady())("the store in a reader's own language"
           await dialog.locator("[data-catalogue-description]").getByText(read("Sums up the week's notes.")).waitFor({ timeout: 10_000 });
           await press(page, dialog.locator("[data-catalogue-description] [data-reading-original]"), phone);
           await dialog.locator("[data-catalogue-description]").getByText("Sums up the week's notes.", { exact: true }).waitFor({ timeout: 10_000 });
+        } finally {
+          await context.close();
+        }
+      }, 120_000);
+
+      test(`names a built-in by its own name in ${reader.language}, never asked, with no empty review or source, ${width}px wide`, async () => {
+        const context = await contextAt(reader.locale, width, height, phone);
+        const asked: { language: string; originals: string[] }[] = [];
+        const own = `Notes in ${reader.language}`;
+        // A built-in as the agency answers it: the service's English title, no version and a written review with no
+        // report; the console names it in every language.
+        const notes = app("bmo-note", "Notes", {
+          builtIn: true,
+          on: true,
+          name: "note",
+          key: "note",
+          names: { ko: "Notes in ko", en: "Notes in en", ja: "Notes in ja", "zh-CN": "Notes in zh-CN" },
+          description: "Keeps notes.",
+          versions: [],
+          review: { state: "written", report: null, at: null }
+        });
+
+        await context.route(/\/api\/account\/app-catalogue(?:\/|$|\?)/, async (route) => await route.fulfill({ json: catalogue([notes]) }));
+        await context.route(/\/api\/translations$/, async (route) => {
+          const body = route.request().postDataJSON() as { language: string; originals: string[] };
+
+          asked.push(body);
+          await route.fulfill({ json: { readings: body.originals.map((text) => ({ text: `[${body.language}] ${text}`, whole: true })) } });
+        });
+
+        try {
+          const page = await context.newPage();
+
+          await page.goto(`${origin}/store`, { waitUntil: "load" });
+
+          const row = page.locator("[data-catalogue-app='bmo-note']");
+
+          // The name stands as it is; the description is still read into the reader's language.
+          await row.locator("[data-catalogue-app-line]").getByText(`[${reader.language}] Keeps notes.`).waitFor({ timeout: 30_000 });
+          await expect(row.locator("[data-catalogue-app-title]").textContent()).resolves.toBe(own);
+          expect(asked.flatMap((one) => one.originals)).not.toContain("Notes");
+
+          await press(page, row, phone);
+
+          const dialog = page.locator("[data-catalogue-dialog]");
+
+          await dialog.locator("[data-catalogue-description]").getByText(`[${reader.language}] Keeps notes.`).waitFor({ timeout: 10_000 });
+          await expect(page.getByRole("dialog").getByText(own, { exact: true }).count()).resolves.toBeGreaterThan(0);
+          expect(await dialog.locator("[data-catalogue-review]").count()).toBe(0);
+          expect(await dialog.locator("[data-catalogue-source]").count()).toBe(0);
+          expect(asked.flatMap((one) => one.originals)).not.toContain("Notes");
         } finally {
           await context.close();
         }

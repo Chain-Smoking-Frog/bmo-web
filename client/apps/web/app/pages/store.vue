@@ -91,7 +91,7 @@
                   <!-- The app's state stands right after its name, where the eye reading the name meets it. -->
                   <span class="flex min-w-0 items-center gap-1.5">
                     <span class="truncate text-sm text-highlighted" data-catalogue-app-title>
-                      <span v-if="shownText(app, locale).own">{{ shownText(app, locale).title }}</span>
+                      <span v-if="shownText(app, locale).titleOwn">{{ shownText(app, locale).title }}</span>
                       <TranslatedInline v-else :text="app.title" :follow="auto" />
                     </span>
                     <UTooltip v-for="mark in stateMarks(t, app, locale)" :key="mark.key" :text="mark.label">
