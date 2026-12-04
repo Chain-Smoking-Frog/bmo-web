@@ -5591,6 +5591,9 @@ removal:
     script_unit: "Organization {unit} · {name} · {count} organizations"
     script_person: "Member {user} · {name}"
     script_stopped: "Stopped.\nRun the same command again to carry on from where it stopped."
+    missing_name: Type the name.
+    name_differs: The name typed differs from the one above.
+    missing_with_people: Choose to delete the members permanently too.
   error:
     confirm: The name does not match.
     own_account: You cannot delete your own account permanently.

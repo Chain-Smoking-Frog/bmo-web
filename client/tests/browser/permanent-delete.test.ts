@@ -118,8 +118,14 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holdin
       const choice = dialog.locator("[data-removal-with-people]");
 
       await dialog.locator('[data-removal-unit="web"]').waitFor({ timeout: 20_000 });
+
+      // While the button is off, the line beside it says each thing still missing, and goes once nothing is.
+      const missing = dialog.locator("[data-removal-missing]");
+
+      expect(await missing.innerText()).toBe(`${wording("removal.message.missing_name")}\n${wording("removal.message.missing_with_people")}`);
       await typed.fill(`removal-company-${RUN}`);
       expect(await run.isDisabled()).toBe(true);
+      expect(await missing.innerText()).toBe(wording("removal.message.missing_with_people"));
 
       // The choice stands right under the field, after every unit's count, and with it scrolled into view the button
       // stands right under it.
@@ -129,7 +135,13 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holdin
         const box = (selector: string) => one.querySelector(selector)!.getBoundingClientRect();
         const sections = [...one.querySelectorAll("[data-removal-unit]")].map((section) => section.getBoundingClientRect().bottom);
 
-        return { field: box("[data-removal-confirm-field]"), choice: box("[data-removal-with-people]"), run: box("[data-removal-run]"), counts: Math.max(...sections) };
+        return {
+          field: box("[data-removal-confirm-field]"),
+          choice: box("[data-removal-with-people]"),
+          run: box("[data-removal-run]"),
+          missing: box("[data-removal-missing]"),
+          counts: Math.max(...sections)
+        };
       });
 
       expect(boxes.choice.top).toBeGreaterThanOrEqual(boxes.field.bottom);
@@ -138,12 +150,21 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holdin
       expect(boxes.run.top).toBeGreaterThan(boxes.choice.bottom);
       expect(boxes.run.top - boxes.choice.bottom).toBeLessThanOrEqual(64);
       expect(boxes.run.bottom).toBeLessThanOrEqual(900);
+      // The line stands in the button's own row, or in the row right over it where the width runs out.
+      const sameRow = boxes.missing.top < boxes.run.bottom && boxes.missing.bottom > boxes.run.top && boxes.missing.right <= boxes.run.left;
+      const rowOver = boxes.missing.bottom <= boxes.run.top && boxes.run.top - boxes.missing.bottom <= 8;
+
+      expect(sameRow || rowOver).toBe(true);
+      expect(boxes.missing.top).toBeGreaterThan(boxes.choice.bottom);
+      expect(await run.getAttribute("aria-describedby")).toBe("removal-missing");
 
       const box = dialog.getByRole("checkbox");
 
       expect(await uncovered(box)).toBe(true);
       await box.click();
       expect(await run.isDisabled()).toBe(false);
+      expect(await missing.count()).toBe(0);
+      expect(await run.getAttribute("aria-describedby")).toBeNull();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
     } finally {
       await page.context().close();
@@ -192,11 +213,16 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
 
         expect(await dialog.locator("[data-removal-not-left]").innerText()).toBe(wording("removal.label.not_left"));
         expect(await dialog.getByRole("checkbox").count()).toBe(0);
+        const missing = dialog.locator("[data-removal-missing]");
+
         expect(await run.isDisabled()).toBe(true);
+        expect(await missing.innerText()).toBe(wording("removal.message.missing_name"));
         await typed.fill(`${target.name}x`);
         expect(await run.isDisabled()).toBe(true);
+        expect(await missing.innerText()).toBe(wording("removal.message.name_differs"));
         await typed.fill(target.name);
         expect(await run.isDisabled()).toBe(false);
+        expect(await missing.count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         await run.scrollIntoViewIfNeeded();

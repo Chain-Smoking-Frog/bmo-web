@@ -85,8 +85,10 @@
       </template>
       <UButton v-else-if="!offered" :label="$t('removal.action.close')" color="neutral" variant="ghost" @click="close()" />
       <template v-else>
+        <!-- While the button is off, what is still missing stands beside it, a line each. -->
+        <p v-if="!busy && missing.length > 0" id="removal-missing" class="min-w-0 flex-1 basis-40 whitespace-pre-line text-sm text-muted" aria-live="polite" data-removal-missing>{{ missing.join("\n") }}</p>
         <UButton :label="$t('removal.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-        <UButton color="error" :label="$t('removal.action.delete')" :loading="busy" :disabled="busy || !ready" data-removal-run @click="void run()" />
+        <UButton color="error" :label="$t('removal.action.delete')" :loading="busy" :disabled="busy || !ready" :aria-describedby="missing.length > 0 ? 'removal-missing' : undefined" data-removal-run @click="void run()" />
       </template>
     </template>
   </SettingsDialog>
@@ -147,7 +149,19 @@ const refused = computed(() => {
   return refusalSentence(code, t);
 });
 const offered = computed(() => view.value !== null && refused.value === null);
-const ready = computed(() => view.value !== null && typed.value === view.value.name && (people.value.length === 0 || withPeople.value));
+// What the removal still waits for, in the pack's plain words: the name, typed as it stands, and the members' choice.
+const missing = computed<string[]>(() => {
+  if (view.value === null) return [];
+
+  const lines: string[] = [];
+
+  if (typed.value === "") lines.push(t("removal.message.missing_name"));
+  else if (typed.value !== view.value.name) lines.push(t("removal.message.name_differs"));
+  if (people.value.length > 0 && !withPeople.value) lines.push(t("removal.message.missing_with_people"));
+
+  return lines;
+});
+const ready = computed(() => view.value !== null && missing.value.length === 0);
 // A name typed or a choice made is held as a change until the removal has run.
 const dirty = computed(() => outcome.value === null && (typed.value !== "" || withPeople.value));
 

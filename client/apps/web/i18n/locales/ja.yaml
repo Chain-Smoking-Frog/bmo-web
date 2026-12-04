@@ -5617,6 +5617,9 @@ removal:
     script_unit: "組織 {unit} · {name} · {count}組織"
     script_person: "メンバー {user} · {name}"
     script_stopped: "止まりました。\n同じコマンドを再実行すると止まったところから続けて削除します。"
+    missing_name: 名前を入力してください。
+    name_differs: 入力した名前が上の名前と違います。
+    missing_with_people: メンバーも完全に削除を選択してください。
   error:
     confirm: 名前が一致しません。
     own_account: 自分のアカウントは完全に削除できません。

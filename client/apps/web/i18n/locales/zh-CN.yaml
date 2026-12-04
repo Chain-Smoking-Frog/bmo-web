@@ -5617,6 +5617,9 @@ removal:
     script_unit: "组织 {unit} · {name} · 共{count}个组织"
     script_person: "成员 {user} · {name}"
     script_stopped: "已停止。\n再次运行相同命令将从停止处继续删除。"
+    missing_name: 请输入名称。
+    name_differs: 输入的名称与上方名称不同。
+    missing_with_people: 请选择同时永久删除成员。
   error:
     confirm: 名称不一致。
     own_account: 不能永久删除自己的账号。

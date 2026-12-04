@@ -9645,7 +9645,10 @@ the platform administrator alone; nobody else sees it, and its routes answer any
   administrator standing in the unit — is said in the pack's sentence, and the foot carries 닫기 alone.
 - **The name is typed to go on:** the name the title carries stands in the monospace face over one field, and the
   foot's 영구 삭제, in the error colour after 취소, is open only once the field holds that name exactly and every
-  choice asked is made.
+  choice asked is made. While it is shut, the foot says beside it, in the quiet colour and a line each, what is still
+  missing: 이름을 입력하세요 while the field is empty, 입력한 이름이 위 이름과 다릅니다 while it holds another name, and
+  구성원도 영구 삭제를 선택하세요 while that choice is asked and not made; the button names the line as its
+  description, and the line goes once nothing is missing or while the removal runs.
 - **Pressed, it runs the cascade on the console's server** with a spinner on the button, and the dialog does not
   close while it runs. The dialog then turns into what each unit removed, unit by unit in the same words, one skipped
   as 설정되지 않아 건너뜀; where it stopped, the unit that failed with its reason and the units after it as 진행하지

@@ -5613,6 +5613,9 @@ removal:
     script_unit: "조직 {unit} · {name} · 조직 {count}개"
     script_person: "구성원 {user} · {name}"
     script_stopped: "멈췄습니다.\n같은 명령을 다시 실행하면 멈춘 곳부터 이어서 삭제합니다."
+    missing_name: 이름을 입력하세요.
+    name_differs: 입력한 이름이 위 이름과 다릅니다.
+    missing_with_people: 구성원도 영구 삭제를 선택하세요.
   error:
     confirm: 이름이 일치하지 않습니다.
     own_account: 자기 계정은 영구 삭제할 수 없습니다.
