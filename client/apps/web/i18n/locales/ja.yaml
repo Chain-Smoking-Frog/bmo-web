@@ -4990,6 +4990,7 @@ app_catalogue:
     install_pack_effect: このアカウントのエージェントのブレインに記憶として残り、この項目を削除すると消えます。
     turn_off_effect: このサービスのツールはこのアカウントのエージェントから離れ、画面も閉じます。再度有効にできます。
     turn_on_effect: この拡張機能がこのアカウントで再び有効になります。
+    missing_targets: 共有先を一つ以上選択してください。
   status:
     loading: ストアを読み込み中…
   error:

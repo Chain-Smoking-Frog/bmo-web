@@ -4990,6 +4990,7 @@ app_catalogue:
     install_pack_effect: 将作为记忆写入此账户所用智能体的大脑，删除此项目后消失。
     turn_off_effect: 此服务提供的工具将从此账户的智能体处隐藏，界面也会关闭。您可以重新启用。
     turn_on_effect: 此扩展将在此账户重新启用。
+    missing_targets: 请至少选择一个共享对象。
   status:
     loading: 正在加载应用商店…
   error:

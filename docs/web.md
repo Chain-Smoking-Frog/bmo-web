@@ -11333,6 +11333,18 @@ so a reader sees and does what their own account may alone, and the agency's wor
   pieces, is a field of its form. A switch shown inside a form's dialog is part of that form and waits
   for its 저장.
 
+### What a shut button waits for
+
+- **A dialog whose action opens only once a name is typed or a choice is ticked says what is still missing.**
+  While its button is off for want of what the reader gives, its foot carries, first and so beside the button, or in
+  the row right over it where the width runs out, a line for each thing still missing, in the quiet colour and the
+  pack's plain words: the name still to be typed, a name typed that differs, a choice still to be made. One
+  component draws it, `MissingLine`, and every such dialog hands it its own lines.
+- **The line goes once nothing is missing,** and while the action runs, since the button is then off for the run
+  and not for the reader. A button off for a reason no reader's input answers, a read still under way or a refusal,
+  carries no such line.
+- **The button names the line as its description** while it stands, so a screen reader reads why it is off.
+
 ### A held finger
 
 - **A finger resting on one point for half a second is a hold,** a touch screen's right press: it

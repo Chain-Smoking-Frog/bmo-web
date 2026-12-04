@@ -120,7 +120,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holdin
       await dialog.locator('[data-removal-unit="web"]').waitFor({ timeout: 20_000 });
 
       // While the button is off, the line beside it says each thing still missing, and goes once nothing is.
-      const missing = dialog.locator("[data-removal-missing]");
+      const missing = dialog.locator("[data-missing-line]");
 
       expect(await missing.innerText()).toBe(`${wording("removal.message.missing_name")}\n${wording("removal.message.missing_with_people")}`);
       await typed.fill(`removal-company-${RUN}`);
@@ -139,7 +139,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holdin
           field: box("[data-removal-confirm-field]"),
           choice: box("[data-removal-with-people]"),
           run: box("[data-removal-run]"),
-          missing: box("[data-removal-missing]"),
+          missing: box("[data-missing-line]"),
           counts: Math.max(...sections)
         };
       });
@@ -213,7 +213,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
 
         expect(await dialog.locator("[data-removal-not-left]").innerText()).toBe(wording("removal.label.not_left"));
         expect(await dialog.getByRole("checkbox").count()).toBe(0);
-        const missing = dialog.locator("[data-removal-missing]");
+        const missing = dialog.locator("[data-missing-line]");
 
         expect(await run.isDisabled()).toBe(true);
         expect(await missing.innerText()).toBe(wording("removal.message.missing_name"));

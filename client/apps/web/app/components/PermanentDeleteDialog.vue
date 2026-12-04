@@ -85,10 +85,9 @@
       </template>
       <UButton v-else-if="!offered" :label="$t('removal.action.close')" color="neutral" variant="ghost" @click="close()" />
       <template v-else>
-        <!-- While the button is off, what is still missing stands beside it, a line each. -->
-        <p v-if="!busy && missing.length > 0" id="removal-missing" class="min-w-0 flex-1 basis-40 whitespace-pre-line text-sm text-muted" aria-live="polite" data-removal-missing>{{ missing.join("\n") }}</p>
+        <MissingLine id="removal-missing" :lines="busy ? [] : missing" />
         <UButton :label="$t('removal.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-        <UButton color="error" :label="$t('removal.action.delete')" :loading="busy" :disabled="busy || !ready" :aria-describedby="missing.length > 0 ? 'removal-missing' : undefined" data-removal-run @click="void run()" />
+        <UButton color="error" :label="$t('removal.action.delete')" :loading="busy" :disabled="busy || !ready" :aria-describedby="!busy && missing.length > 0 ? 'removal-missing' : undefined" data-removal-run @click="void run()" />
       </template>
     </template>
   </SettingsDialog>

@@ -353,7 +353,34 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         await expect(scope("company").isDisabled()).resolves.toBe(true);
         await expect(scope("team").getAttribute("aria-checked")).resolves.toBe("true");
         await expect(scope("heads").getAttribute("aria-checked")).resolves.toBe("true");
-        await press(page, page.locator("[data-catalogue-share-confirm]"), phone);
+
+        // With nothing ticked the share is off and a plain line beside it says what is missing; a tick takes both away.
+        const confirm = page.locator("[data-catalogue-share-confirm]");
+        const missing = page.locator("[data-missing-line]");
+
+        await expect(missing.count()).resolves.toBe(0);
+        await press(page, scope("team"), phone);
+        await press(page, scope("heads"), phone);
+        await missing.waitFor({ timeout: 10_000 });
+        await expect(missing.innerText()).resolves.toBe(wording("app_catalogue.message.missing_targets"));
+        await expect(confirm.isDisabled()).resolves.toBe(true);
+        await expect(confirm.getAttribute("aria-describedby")).resolves.toBe(await missing.getAttribute("id"));
+
+        const line = await missing.boundingBox();
+        const button = await confirm.boundingBox();
+
+        if (line === null || button === null) throw new Error("the missing line or the share button is not drawn");
+        const sameRow = Math.abs(line.y + line.height / 2 - (button.y + button.height / 2)) < button.height;
+        const rowOver = line.y + line.height <= button.y && button.y - (line.y + line.height) < 24;
+
+        expect(sameRow || rowOver).toBe(true);
+        expect(line.x + line.width).toBeLessThanOrEqual(width);
+        await press(page, scope("team"), phone);
+        await press(page, scope("heads"), phone);
+        await missing.waitFor({ state: "detached", timeout: 10_000 });
+        await expect(confirm.isDisabled()).resolves.toBe(false);
+        await expect(confirm.getAttribute("aria-describedby")).resolves.toBe(null);
+        await press(page, confirm, phone);
         await page.locator("[data-personal-apps-shared]").waitFor({ timeout: 10_000 });
         expect(shared).toEqual([{ name: "weekly", targets: [{ team: true }, { heads: true }], kind: "app", language: "ko" }]);
       } finally {

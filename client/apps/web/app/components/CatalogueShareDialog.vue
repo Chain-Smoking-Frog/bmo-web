@@ -27,8 +27,9 @@
     </div>
 
     <template #footer="{ close }">
+      <MissingLine id="catalogue-share-missing" :lines="missing" />
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy" @click="close" />
-      <UButton :label="$t('app_catalogue.action.share')" :loading="busy" :disabled="ceiling === null || chosen.length === 0" data-catalogue-share-confirm @click="void share()" />
+      <UButton :label="$t('app_catalogue.action.share')" :loading="busy" :disabled="ceiling === null || missing.length > 0" :aria-describedby="missing.length > 0 ? 'catalogue-share-missing' : undefined" data-catalogue-share-confirm @click="void share()" />
     </template>
   </SettingsDialog>
 </template>
@@ -63,6 +64,9 @@ const reading = ref(false);
 const chosen = ref<ShareScope[]>([...DEFAULT]);
 const busy = ref(false);
 const refusal = ref("");
+
+// What the share still waits for once the scopes are read: at least one of them ticked.
+const missing = computed<string[]>(() => (ceiling.value !== null && !busy.value && chosen.value.length === 0 ? [t("app_catalogue.message.missing_targets")] : []));
 
 const dirty = computed(() => chosen.value.length !== DEFAULT.length || DEFAULT.some((scope) => !chosen.value.includes(scope)));
 

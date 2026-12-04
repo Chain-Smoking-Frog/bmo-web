@@ -4966,6 +4966,7 @@ app_catalogue:
     install_pack_effect: It is left in the brains of the agents this account uses, and goes when the item is removed.
     turn_off_effect: The service's tools are withheld from this account's agents and its screen is closed. It can be turned on again.
     turn_on_effect: The extension stands for this account again.
+    missing_targets: Choose whom to share it with.
   status:
     loading: Loading the store…
   error:
