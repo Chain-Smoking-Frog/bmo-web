@@ -5,7 +5,8 @@ import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { requireReadableAgent } from "./agent-reach";
 import { job as jobService, jobCall } from "./job";
 import { jobFigures } from "./run-tally";
-import { stageFigures } from "./stage-figures";
+import { placeUnstaged, stageFigures } from "./stage-figures";
+import { readTodoReviews } from "./todos";
 import { planOf } from "../../app/domain/tool-view";
 
 import type { Job as AgencyJob } from "@agency/client";
@@ -13,7 +14,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { ItemJob, ItemRuns, JobLine, JobPrompt, JobRecord, LiveRun, RanOn } from "#shared/types";
 import type { RunFigures } from "./run-tally";
-import type { LedgerRun } from "./stage-figures";
+import type { LedgerRun, StageReport } from "./stage-figures";
 
 // A worker's job and the jobs that have just run, as the agency's fixed API reads them (the agency's `docs/api.md`,
 // 「assignments and jobs」), into the shapes the worker's screen and the home screen draw. The agency's times are
@@ -299,6 +300,18 @@ async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]> {
   });
 }
 
+// The reports of the item's review, which tell the stage a turn run before the agency stamped stages worked
+// (`placeUnstaged`). A review that cannot be read places no such turn, and the figures stand without it.
+async function stageReports(todoId: number): Promise<StageReport[]> {
+  try {
+    const entries = await readTodoReviews(todoId);
+
+    return entries.filter((one) => one.kind === "report").map((one) => ({ stage: one.stage, job: one.job, at: one.at * 1000 }));
+  } catch {
+    return [];
+  }
+}
+
 // The road an answer line names: its record's `model`, a `[provider, model]` pair.
 function roadOf(text: string): RanOn | null {
   try {
@@ -367,7 +380,8 @@ export async function itemRunsOf(todoId: number): Promise<ItemRuns> {
   // answer, or does not answer stages yet, leaves the item without figures (docs/boundary.md, 「Gaps the console
   // meets」): the stage lines and the whole stand as they did before them.
   try {
-    const ledger = await ledgerRuns(newestFirst.map((job) => jobRunName(job)));
+    const [read, reports] = await Promise.all([ledgerRuns(newestFirst.map((job) => jobRunName(job))), stageReports(todoId)]);
+    const ledger = placeUnstaged(read, reports, new Map(jobs.map((job) => [jobRunName(job), { job: job.id, endedAt: job.endedAt }])));
     // The running job's turn is read from its own lines since its newest open run started (docs/boundary.md,
     // 「What a job has called and spent so far」).
     const openRun = ledger

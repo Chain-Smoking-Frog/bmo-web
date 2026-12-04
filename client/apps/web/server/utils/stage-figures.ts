@@ -32,6 +32,50 @@ export interface LiveFigures {
   spent: TokenSplit | null;
 }
 
+// One report of the item's review: the stage it reports, the job it names where it names one, and when it was
+// written, in epoch milliseconds floored to the second as the review keeps it.
+export interface StageReport {
+  stage: number | null;
+  job: number | null;
+  at: number;
+}
+
+// The job a ledger unit is the run name of, and when that job ended, in epoch milliseconds; null while it goes.
+export interface UnitJob {
+  job: number;
+  endedAt: number | null;
+}
+
+// The review keeps a report's moment to the second, so a report written as its turn closed may stand up to a second
+// before the run's own end.
+const REPORT_SLACK_MS = 1_000;
+
+/**
+ * The runs with the stage each closed turn that names none worked, read off the item's review (docs/web.md, 「The
+ * progress stepper」). A job's turn ends on its report, so such a turn worked the stage of the first report written
+ * from its end on, within its own job: one naming that job or none, written before the job ended. A turn no such
+ * report follows, or whose report names no stage, keeps naming none; a run that names a stage keeps it.
+ */
+export function placeUnstaged(runs: readonly LedgerRun[], reports: readonly StageReport[], jobs: ReadonlyMap<string, UnitJob>): LedgerRun[] {
+  const ordered = [...reports].sort((one, other) => one.at - other.at);
+
+  return runs.map((run) => {
+    const job = jobs.get(run.unit);
+
+    if (run.stage !== null || run.endedAt === null || job === undefined) return run;
+
+    const end = run.endedAt;
+    const report = ordered.find(
+      (one) =>
+        one.at >= end - REPORT_SLACK_MS &&
+        (job.endedAt === null || one.at <= job.endedAt + REPORT_SLACK_MS) &&
+        (one.job === null || one.job === job.job)
+    );
+
+    return report === undefined || report.stage === null ? run : { ...run, stage: report.stage };
+  });
+}
+
 // A figure no run reported stays null through the summing; one reported by any run counts once per run.
 function addFigure(held: number | null, one: number | null): number | null {
   return one === null ? held : (held ?? 0) + one;

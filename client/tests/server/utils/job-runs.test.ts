@@ -79,6 +79,33 @@ const agency = standIn("AGENCY", (one) => {
   return answer({ code: "not-found", error: "no such route" }, 404);
 });
 
+// The item's review by item number: the reports that tell the stage a turn the ledger stamped no stage on worked.
+let reviews = new Map<number, unknown[]>();
+let reviewsFail = false;
+
+standIn("JOB", (one) => {
+  const reviewed = /^\/items\/(\d+)\/reviews/.exec(one.path);
+
+  if (reviewed === null) return answer({ code: "not-found", error: "no such route" }, 404);
+  if (reviewsFail) return answer({ code: "internal-server-error", error: "the review does not answer" }, 500);
+
+  return answer({ items: reviews.get(Number(reviewed[1])) ?? [], more: false });
+});
+
+// One entry of an item's review, written at `at` epoch milliseconds.
+const reviewRow = (id: number, itemId: number, kind: string, stage: number | null, ref: string | null, at: number) => ({
+  id,
+  itemId,
+  ref,
+  stage,
+  round: 1,
+  kind,
+  body: "",
+  actorName: "agency",
+  labels: {},
+  createdAt: at
+});
+
 const { itemRunsOf } = await import("../../../apps/web/server/utils/job-runs");
 
 // One stage's figures as the read gave them.
@@ -114,6 +141,48 @@ describe("the stage figures of an item", () => {
 
     expect(reads.map((one) => one.path)).toHaveLength(1);
     expect(new URL(reads[0]!.path, "http://agency").searchParams.get("names")).toBe("job-902,job-901");
+  });
+
+  test("a turn the ledger stamped no stage on falls to the stage of its job's first report from its end on", async () => {
+    jobs = new Map([[709, [jobRow(981, 709, { startedAt: T0, endedAt: T0 + 900_000 }), jobRow(982, 709, { startedAt: T0 + 1_000_000, endedAt: T0 + 1_100_000 })]]]);
+    lines = new Map([[982, []]]);
+    runsAnswer = () => ({
+      items: [
+        runRow(87, "job-982", 3, T0 + 1_000_000, T0 + 1_050_000, { tools: 9 }, null),
+        // A turn after its job's last report: what follows names another job, so it stays apart.
+        runRow(86, "job-981", undefined, T0 + 700_000, T0 + 710_000, { tools: 8 }, null),
+        // Two turns of stage 2, the first ending on no report of its own; the review keeps the second to the second.
+        runRow(85, "job-981", undefined, T0 + 300_000, T0 + 400_000, { tools: 4 }, null),
+        runRow(84, "job-981", undefined, T0 + 400_000, T0 + 600_400, { tools: 2 }, null),
+        runRow(83, "job-981", undefined, T0, T0 + 200_000, { tools: 1 }, null)
+      ],
+      more: false
+    });
+    reviews.set(709, [
+      reviewRow(1, 709, "opened", 1, null, T0),
+      reviewRow(2, 709, "report", 1, null, T0 + 200_000),
+      reviewRow(3, 709, "pass", 1, null, T0 + 205_000),
+      reviewRow(4, 709, "report", 2, null, T0 + 600_000),
+      reviewRow(5, 709, "report", 3, "job:982", T0 + 1_050_000)
+    ]);
+
+    const figures = (await itemRunsOf(709)).figures!;
+
+    expect(stageOf(figures, 1)).toEqual({ seconds: 200, tools: 1, spent: null });
+    expect(stageOf(figures, 2)).toEqual({ seconds: 300, tools: 6, spent: null });
+    expect(stageOf(figures, 3)).toEqual({ seconds: 50, tools: 9, spent: null });
+    expect(figures.unstaged).toEqual({ runs: 1, figures: { seconds: 10, tools: 8, spent: null } });
+
+    // A review that does not answer places nothing: every such turn stays apart, the whole as it was.
+    reviewsFail = true;
+
+    const unread = (await itemRunsOf(709)).figures!;
+
+    expect(unread.stages.map((one) => one.stage)).toEqual([3]);
+    expect(unread.unstaged?.runs).toBe(4);
+    expect(unread.total).toEqual(figures.total);
+    reviewsFail = false;
+    reviews = new Map();
   });
 
   test("a turn going now counts its seconds to the reading and the lines written since its run started", async () => {
