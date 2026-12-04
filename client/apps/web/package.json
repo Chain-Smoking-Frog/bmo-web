@@ -11,7 +11,7 @@
     "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 nuxi typecheck"
   },
   "dependencies": {
-    "@agency/client": "file:../../vendor/agency-client-0.0.0-05d11b7f.tgz",
+    "@agency/client": "file:../../vendor/agency-client-0.0.0-2742bb8c.tgz",
     "@bmo/receiver-client": "file:../../vendor/bmo-receiver-client-0.0.0-7424a91.tgz",
     "@internationalized/date": "3.12.4",
     "@nuxt/ui": "4.12.2",

@@ -3618,6 +3618,10 @@ agents:
     description: 説明
     display_name: 表示名
     name_tag: "ネームタグ"
+    research_road: "リサーチモデル"
+    research_road_agent: "リサーチエージェントに従う"
+    research_road_supervisor: "監督者に従う"
+    research_road_chosen: "直接指定"
     bot_accounts: "ボットアカウント"
     bot_account_number: "アカウント番号"
     bot_account_secret: "シークレット名"

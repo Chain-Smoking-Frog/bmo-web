@@ -54,11 +54,11 @@ const pocket = standIn(
 );
 
 const WORK = [
-  { task: "a1", kind: "subagent", description: "Fetch the model files", command: null, roomId: ROOM, agentName: "agent-a", launchedAt: 1500, status: "running" },
-  { task: "b2", kind: "shell", description: "", command: "sleep 30", roomId: ROOM, agentName: "agent-a", launchedAt: 2500, status: "running" }
+  { task: "a1", kind: "subagent", description: "Fetch the model files", command: null, roomId: ROOM, agentName: "agent-a", runName: null, launchedAt: 1500, status: "running" },
+  { task: "b2", kind: "shell", description: "", command: "sleep 30", roomId: ROOM, agentName: "agent-a", runName: null, launchedAt: 2500, status: "running" }
 ];
 // A task of the same supervisor in another room, which its program's end takes with it.
-const ELSEWHERE = { task: "x9", kind: "subagent", description: "Index the archive", command: null, roomId: -8, agentName: "agent-a", launchedAt: 900, status: "running" };
+const ELSEWHERE = { task: "x9", kind: "subagent", description: "Index the archive", command: null, roomId: -8, agentName: "agent-a", runName: null, launchedAt: 900, status: "running" };
 
 const JOBS = [
   { id: 31, itemId: 401, state: "running", agentName: "agent-b", startedAt: 500, jobWaiting: { for: "road", since: 900_000, resting: null, seat: null, checkout: null, service: null, question: null, parked: null, waits: [] } },

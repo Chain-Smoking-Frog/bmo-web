@@ -139,6 +139,18 @@ export interface SupervisorView {
   roads: AgentRoadView[];
   warming: Record<string, boolean>;
   foldRatio: number;
+  // The road the researches it asks go out on (the agency's `docs/supervisors.md`, 「The road its researches take」).
+  researchRoad: ResearchRoadView;
+}
+
+// Which road a supervisor's researches take: the research agents' own, the supervisor's own roads, or one chosen.
+export type ResearchRoadKind = "agent" | "supervisor" | "chosen";
+
+// A supervisor's research setting; `provider` and `model` name the road on `chosen` alone, and are empty otherwise.
+export interface ResearchRoadView {
+  kind: ResearchRoadKind;
+  provider: string;
+  model: string;
 }
 
 // A supervisor's own account on one chat service (the agency's `docs/supervisors.md`, 「Its accounts on chat

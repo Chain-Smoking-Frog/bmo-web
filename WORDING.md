@@ -104,6 +104,8 @@
 - the supervisor that answers every room naming none → 기본 응답 감독관; the supervisor a search or browse run no
   supervisor delegated writes its brain for → 리서치 감독관; the supervisor a group room is added with, one of the
   person adding it owns or 감독관 없음 → 그룹 감독관.
+- the road the researches a supervisor asks go out on → 리서치 모델, its choices 리서치 에이전트를 따름 (the default),
+  감독관을 따름 and 직접 정함. Never 리서치 경로, 조사 모델.
 - the supervisors a room names, which answer it → 부를 수 있는 감독관; the agents already answering in the room are said to be there already (이미 이 방에서
   답하고 있는 감독관은 여기에 고를 수 없습니다) and never offered as choices, except one whose bot is in the room, shown
   but not chosen, marked 이 방에 봇이 있음 · 봇으로 답함. Never 호출할 수 있는 감독관; 호출 stays the mention's never-word.

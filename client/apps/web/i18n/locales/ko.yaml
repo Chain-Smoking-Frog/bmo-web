@@ -3615,6 +3615,10 @@ agents:
     description: 설명
     display_name: 표시 이름
     name_tag: "이름표"
+    research_road: 리서치 모델
+    research_road_agent: 리서치 에이전트를 따름
+    research_road_supervisor: 감독관을 따름
+    research_road_chosen: 직접 정함
     bot_accounts: "봇 계정"
     bot_account_number: "계정 번호"
     bot_account_secret: "비밀 이름"

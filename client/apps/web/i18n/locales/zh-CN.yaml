@@ -3618,6 +3618,10 @@ agents:
     description: 说明
     display_name: 显示名称
     name_tag: "名牌"
+    research_road: "研究模型"
+    research_road_agent: "跟随研究代理"
+    research_road_supervisor: "跟随监督者"
+    research_road_chosen: "直接指定"
     bot_accounts: "机器人账号"
     bot_account_number: "账号编号"
     bot_account_secret: "密钥名称"

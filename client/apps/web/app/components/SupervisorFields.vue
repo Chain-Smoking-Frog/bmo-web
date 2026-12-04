@@ -25,6 +25,23 @@
          and its first road stands above as the agency answers it. -->
     <AgentRoads holder="supervisor" :name="props.supervisor.name" :line="SUPERVISOR_LINE" :roads="props.supervisor.roads" @changed="(roads) => void roadsChanged(roads)" />
 
+    <!-- The road the researches it asks go out on: the research agents' own, its own roads, or one chosen here, whose
+         provider and model open under the choice. -->
+    <div class="flex min-w-0 flex-col gap-2" data-research-road>
+      <UFormField :label="$t('agents.label.research_road')" name="researchRoad" :error="errorAt('researchRoad')">
+        <ChoiceSelect
+          :model-value="draft.researchRoad.kind"
+          :items="researchRoadItems"
+          value-key="value"
+          class="w-full"
+          :disabled="busy"
+          :aria-label="$t('agents.label.research_road')"
+          @update:model-value="(kind: ResearchRoadKind) => pickResearchRoad(kind)"
+        />
+      </UFormField>
+      <RoadField v-if="draft.researchRoad.kind === 'chosen'" v-model="researchRoadShown" :line="RESEARCH_LINE" :whole="false" :disabled="busy" :runs-as-owner="props.supervisor.runsAsOwner" />
+    </div>
+
     <UFormField :label="$t('agents.label.column_warming')" name="warming" :error="errorAt('warming')">
       <div class="flex flex-col divide-y divide-default">
         <div v-for="entry in roadOf(draft)" :key="entry.provider" class="flex min-h-10 items-center justify-between gap-3">
@@ -64,10 +81,10 @@
 <script setup lang="ts">
 import { useFormPart, useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { defaultThreshold, emptyRoad, fractionOf, isDefaultThreshold, markedDefault, percentOf, providerWord, refusalOf, ROAD_FIELDS, SUPERVISOR_LINE, useProviders } from "~/domain/axes";
+import { defaultThreshold, emptyRoad, fractionOf, isDefaultThreshold, markedDefault, percentOf, providerWord, refusalOf, RESEARCH_LINE, ROAD_FIELDS, SUPERVISOR_LINE, useProviders } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
 
-import type { AgentRoadView, RepositoryView, RoadView, SupervisorView } from "#shared/axes";
+import type { AgentRoadView, RepositoryView, ResearchRoadKind, ResearchRoadView, RoadView, SupervisorView } from "#shared/axes";
 
 const props = defineProps<{ supervisor: SupervisorView }>();
 const emit = defineEmits<{ saved: [supervisor: SupervisorView] }>();
@@ -76,7 +93,7 @@ const { t } = useI18n();
 const { data: providers } = useProviders();
 const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", { key: "repositories", lazy: true, server: false });
 
-const FIELDS = new Set(["label", "nameTag", "warming", "foldRatio", "repository", ...ROAD_FIELDS]);
+const FIELDS = new Set(["label", "nameTag", "warming", "foldRatio", "repository", "researchRoad", ...ROAD_FIELDS]);
 
 interface Draft {
   label: string;
@@ -87,6 +104,7 @@ interface Draft {
   warming: Record<string, boolean>;
   threshold: number;
   repository: string;
+  researchRoad: ResearchRoadView;
 }
 
 function draftOf(supervisor: SupervisorView): Draft {
@@ -96,7 +114,8 @@ function draftOf(supervisor: SupervisorView): Draft {
     road: { ...(supervisor.road ?? emptyRoad()) },
     warming: { ...supervisor.warming },
     threshold: percentOf(supervisor.foldRatio),
-    repository: supervisor.repository ?? ""
+    repository: supervisor.repository ?? "",
+    researchRoad: { ...supervisor.researchRoad }
   };
 }
 
@@ -110,6 +129,24 @@ const repositoryItems = computed(() => (repositories.value ?? []).map((one) => (
 function roadOf(held: Draft): RoadView[] {
   return held.road.provider === "" ? [] : [held.road];
 }
+
+const researchRoadItems = computed(() => [
+  { label: markedDefault(t, t("agents.label.research_road_agent"), true), value: "agent" as const },
+  { label: t("agents.label.research_road_supervisor"), value: "supervisor" as const },
+  { label: t("agents.label.research_road_chosen"), value: "chosen" as const }
+]);
+
+function pickResearchRoad(kind: ResearchRoadKind): void {
+  draft.value.researchRoad = kind === "chosen" ? { ...draft.value.researchRoad, kind } : { kind, provider: "", model: "" };
+}
+
+// The chosen research road as the road field reads and writes it: its provider and model alone.
+const researchRoadShown = computed<RoadView>({
+  get: () => ({ ...emptyRoad(), provider: draft.value.researchRoad.provider, model: draft.value.researchRoad.model }),
+  set: (road) => {
+    draft.value.researchRoad = { kind: "chosen", provider: road.provider, model: road.model };
+  }
+});
 
 function errorAt(field: string): string | undefined {
   return refusal.value?.field === field ? refusal.value.text : undefined;
@@ -128,6 +165,11 @@ function changed(): Record<string, unknown> {
   if (!sameValue(draft.value.warming, saved.value.warming)) body.warming = draft.value.warming;
   if (draft.value.threshold !== saved.value.threshold) body.foldRatio = fractionOf(draft.value.threshold);
   if (draft.value.repository !== saved.value.repository) body.repository = draft.value.repository === "" ? null : draft.value.repository;
+  // A chosen research road is sent once it names its model.
+  const research = draft.value.researchRoad;
+  if (!sameValue(research, saved.value.researchRoad) && (research.kind !== "chosen" || research.model !== "")) {
+    body.researchRoad = research.kind === "chosen" ? research : { kind: research.kind };
+  }
 
   return body;
 }

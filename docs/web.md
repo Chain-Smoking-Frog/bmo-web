@@ -3695,6 +3695,11 @@ archive and this week's tokens remain. That is all that can actually be known th
   at most forty characters. The field stands empty where none is set, its placeholder the default the receiver
   makes of the label, `🤖 <label>`, and a line under it says what it is for; emptied and saved, it goes back to that
   default.
+- **A supervisor's own settings hold its 리서치 모델** (the agency's `docs/supervisors.md`, 「The road its
+  researches take」): the road the researches it asks go out on, one of 리서치 에이전트를 따름 (기본값), the research
+  role's agents on their own roads; 감독관을 따름, this supervisor's own roads in their order; or 직접 정함, which
+  opens a provider and a model under it as a road does. It waits for the form's one save with the rest, sent
+  through `PATCH /supervisors/{name}` as `researchRoad`, and a refusal stands under it.
 - **A supervisor's own settings hold its 봇 계정** (the agency's `docs/supervisors.md`, 「Its accounts on chat
   services」), laid out as a person's 메신저 계정 are (「Settings」): one supervisor to many accounts, one to a chat
   service. Each chat service the receiver lists (`GET /providers`) stands as a row under its name in the pack, and

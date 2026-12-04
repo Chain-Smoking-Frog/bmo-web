@@ -43,7 +43,8 @@ describe("a role", () => {
   test("is named by its name alone, never the label the agency keeps for its log", () => {
     const role: Parameters<typeof roleViewsOf>[0][number] = {
       name: "role-a", code: "role-a", label: "Role A", prompt: null, description: null, bundles: [], skills: null, line: "worker", agents: [],
-      maxConcurrent: 1, followsAsker: false, followsSupervisor: false, running: 0, waiting: 0, provider: null, waitingFor: null, providerPrompts: {}, declaredBy: null
+      maxConcurrent: 1, followsAsker: false, followsSupervisor: false, running: 0, waiting: 0, provider: null, waitingFor: null, providerPrompts: {}, declaredBy: null,
+      promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: []
     };
 
     expect(roleViewsOf([role])).toEqual([{ name: "role-a", label: "role-a", bundles: [] }]);

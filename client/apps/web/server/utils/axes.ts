@@ -11,7 +11,7 @@ import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { GenerationSetting } from "#shared/agency";
 import type { RefusalBody } from "./unit-answer";
-import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "#shared/axes";
+import type { AgentRoadView, CheckoutView, NodeCheckoutAsk, ProviderFormAsk, ProviderFormView, ProviderModelsView, ProviderModelView, ProviderProtocol, ProviderView, RepositoryRemovalView, RepositoryView, ResearchRoadView, RoadView, RoleAgentView, RoleBundleView, RoleSessionPage, RoleSessionView, RolesView, RoleView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "#shared/axes";
 
 type Schemas = components["schemas"];
 
@@ -203,8 +203,30 @@ export function supervisorViewOf(supervisor: Supervisor, answerer: string | null
     road: roadOf(supervisor),
     roads: agentRoadsOf(supervisor.roads),
     warming,
-    foldRatio: supervisor.foldRatio
+    foldRatio: supervisor.foldRatio,
+    researchRoad: researchRoadOf(supervisor.researchRoad)
   };
+}
+
+/** A supervisor's research setting as the screen reads it: the agents' own where the agency names none. */
+function researchRoadOf(held: Schemas["ResearchRoad"] | undefined): ResearchRoadView {
+  const kind = held?.kind ?? "agent";
+
+  return kind === "chosen" ? { kind, provider: held?.provider ?? "", model: held?.model ?? "" } : { kind, provider: "", model: "" };
+}
+
+/** A research setting as a screen sent it: a kind the agency takes, and on `chosen` its provider and model; null
+ * where it holds neither. */
+function researchRoadChangeOf(held: unknown): Schemas["ResearchRoad"] | null {
+  const sent = record(held);
+
+  if (sent.kind === "agent" || sent.kind === "supervisor") return { kind: sent.kind };
+  if (sent.kind !== "chosen") return null;
+
+  const provider = text(sent.provider);
+  const model = text(sent.model);
+
+  return provider === null || model === null ? null : { kind: "chosen", provider, model };
 }
 
 /** The owner parameters an address may give a list of the agency's reached rows (the agency's `docs/api.md`,
@@ -287,6 +309,13 @@ export function supervisorChangeOf(body: unknown): Schemas["SupervisorChange"] |
   // A name tag emptied goes back to the default.
   if ("nameTag" in held) change.nameTag = typeof held.nameTag === "string" && held.nameTag.trim() !== "" ? held.nameTag.trim() : null;
   if ("repository" in held) change.repository = text(held.repository);
+  if ("researchRoad" in held) {
+    const researchRoad = researchRoadChangeOf(held.researchRoad);
+
+    if (researchRoad === null) return null;
+
+    change.researchRoad = researchRoad;
+  }
   // The call names sent whole, the agency judging each.
   if ("aliases" in held) {
     if (held.aliases !== null && !(Array.isArray(held.aliases) && held.aliases.every((one) => typeof one === "string"))) return null;

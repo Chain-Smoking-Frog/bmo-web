@@ -205,7 +205,9 @@ const ACCOUNTS: readonly [string, string][] = [
   // The administrator who resets a person's password on the people tab (tests/browser/account-security.test.ts).
   ["security-admin", "fixture-password-5100"],
   // The administrator who opens an address no page answers (tests/browser/error-page.test.ts).
-  ["error-page", "fixture-password-4404"]
+  ["error-page", "fixture-password-4404"],
+  // The administrator who sets a supervisor's research model (tests/browser/supervisor-research-road.test.ts).
+  ["research-road", "fixture-password-4532"]
 ];
 
 // The account security files' members, by the name and password each signs in with; each keeps the email
@@ -1129,7 +1131,7 @@ function supervisor(name: string, label: string, extra: Record<string, unknown> 
     name, label, ownerAccount: null, aliases: null, icon: null, sessionScope: "room", turnShape: "pieces",
     brainFolder: `agents/${name}`, repository: "repo-a", provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null,
     answerTokens: null, warming: { "claude-code": true, deepseek: false }, foldRatio: 0.8, gates: null, voice: null, sampling: null, seeded: false,
-    resetPoint: null, ...extra
+    resetPoint: null, researchRoad: { kind: "agent" }, ...extra
   };
 }
 

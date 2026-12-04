@@ -27,9 +27,9 @@ function statusOf(state: string): BackgroundCall["status"] {
   return state === "starting" || state === "reviewing" ? state : "running";
 }
 
-// A job of the agency's `/jobs` answer as this list reads it. The published client is pinned to the release vendored
-// here and does not name `jobWaiting` yet, so the wait is read of the answer itself.
-type JobRow = Job & { jobWaiting?: JobWait | null };
+// A job of the agency's `/jobs` answer as this list reads it. The client types a wait's kind as any string, and the
+// console reads it as its own kinds, saying a kind it has no word for by the name it arrived with.
+type JobRow = Omit<Job, "jobWaiting"> & { jobWaiting?: JobWait | null };
 
 /** One job as the list shows it, with its item where the reader may open it and what it waits on where it waits. */
 export function jobCallOf(one: JobRow, item: BackgroundCall["item"]): BackgroundCall {
@@ -81,7 +81,7 @@ export async function roomJobs(room: number, reader: SignedIn): Promise<Backgrou
   try {
     jobs = (await agencyCall(agency().GET("/jobs", { params: { query: { roomId: room, running: true, limit: ROOM_JOBS_LIMIT } } }))).items.filter((one) =>
       isJobUnderWay(one.state)
-    );
+    ) as JobRow[];
   } catch {
     return null;
   }

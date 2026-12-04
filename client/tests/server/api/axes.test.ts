@@ -183,7 +183,7 @@ describe("the supervisors", () => {
     expect(got.status).toBe(200);
     expect(got.answer?.[0]).toEqual({
       name: "agent-a", label: "agent-a", ownerAccount: 1, runsAsOwner: false, icon: null, aliases: null, nameTag: null, sessionScope: "agent", turnShape: "window", defaultAnswerer: false,
-      seeded: false, repository: "repo-a", road: ENTRY, roads: [], warming: { "claude-code": true }, foldRatio: 0.8
+      seeded: false, repository: "repo-a", road: ENTRY, roads: [], warming: { "claude-code": true }, foldRatio: 0.8, researchRoad: { kind: "agent", provider: "", model: "" }
     });
   });
 
@@ -239,6 +239,23 @@ describe("the supervisors", () => {
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: {} })).toMatchObject({ status: 400, message: wording("common.error.bad_action") });
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { road: { provider: "deepseek" } } })).toMatchObject({ status: 400 });
     expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { order: [ENTRY], quotaShare: 0.5, active: null } })).toMatchObject({ status: 400 });
+    expect(made()).toEqual([]);
+  });
+
+  test("carry a research setting by its kind, a chosen one with its provider and model, and refuse one holding neither", async () => {
+    calls.length = 0;
+
+    expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { researchRoad: { kind: "supervisor", provider: "deepseek" } } })).toMatchObject({ status: 200 });
+    expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { researchRoad: { kind: "chosen", provider: "deepseek", model: "deepseek-v4-pro" } } })).toMatchObject({
+      status: 200
+    });
+    expect(made().map((call) => call.body)).toEqual([{ researchRoad: { kind: "supervisor" } }, { researchRoad: { kind: "chosen", provider: "deepseek", model: "deepseek-v4-pro" } }]);
+
+    calls.length = 0;
+
+    expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { researchRoad: null } })).toMatchObject({ status: 400 });
+    expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { researchRoad: { kind: "chosen", provider: "deepseek" } } })).toMatchObject({ status: 400 });
+    expect(await asked(supervisorChange, { params: { name: "agent-a" }, body: { researchRoad: { kind: "own" } } })).toMatchObject({ status: 400 });
     expect(made()).toEqual([]);
   });
 

@@ -22,6 +22,8 @@ export const EFFORT_LEVELS = ["low", "medium", "high", "xhigh", "max"] as const;
 
 // The line a supervisor's program carries; a role names its own (the agency's `docs/provider-order.md`).
 export const SUPERVISOR_LINE = "chat";
+// The line a research runs on, which a provider's program must carry to be offered for a supervisor's research setting.
+export const RESEARCH_LINE = "search";
 // The line a job's run goes out on: a repository's pin and a work order's builder model are chosen among the providers
 // carrying it.
 export const JOB_LINE = "worker";

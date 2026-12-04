@@ -3600,6 +3600,10 @@ agents:
     description: Description
     display_name: Display name
     name_tag: "Name tag"
+    research_road: "Research model"
+    research_road_agent: "Follow the research agent"
+    research_road_supervisor: "Follow the supervisor"
+    research_road_chosen: "Choose directly"
     bot_accounts: "Bot accounts"
     bot_account_number: "Account number"
     bot_account_secret: "Secret name"
