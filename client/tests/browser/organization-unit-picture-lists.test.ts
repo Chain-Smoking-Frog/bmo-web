@@ -290,7 +290,7 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
         await press(page, option(`crew-${RUN}`), phone);
         await page.keyboard.press("Escape");
 
-        const chip = (name: string): Locator => dialog.locator("[data-let-in-chosen] > *").filter({ hasText: name }).first();
+        const chip = (name: string): Locator => dialog.locator("[data-room-chosen] > *").filter({ hasText: name }).first();
 
         await drawsPicture(chip(`team-${RUN}`), team);
         await drawsMark(chip(`crew-${RUN}`), "i-material-symbols-groups-outline");
