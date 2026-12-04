@@ -106,15 +106,32 @@
                       />
                     </UTooltip>
 
-                    <IconButton
-                      v-if="single !== null && addOf(single.value) !== null"
-                      size="sm"
-                      :icon="TAB_ADD_ICON"
-                      :label="addOf(single.value)!.label"
-                      :disabled="addOf(single.value)!.disabled"
-                      data-tab-add
-                      @click="addOf(single.value)!.open()"
-                    />
+                    <!-- The add of a page of one section: the row's grey icon on a phone, named by its tooltip, and
+                         wider its name beside the icon, so it is found at a glance. -->
+                    <template v-if="single !== null && addOf(single.value) !== null">
+                      <IconButton
+                        v-if="narrow"
+                        size="sm"
+                        :icon="TAB_ADD_ICON"
+                        :label="addOf(single.value)!.label"
+                        :disabled="addOf(single.value)!.disabled"
+                        data-tab-add
+                        @click="addOf(single.value)!.open()"
+                      />
+                      <UButton
+                        v-else
+                        size="sm"
+                        color="neutral"
+                        variant="ghost"
+                        class="shrink-0"
+                        :icon="TAB_ADD_ICON"
+                        :label="addOf(single.value)!.label"
+                        :aria-label="addOf(single.value)!.label"
+                        :disabled="addOf(single.value)!.disabled"
+                        data-tab-add
+                        @click="addOf(single.value)!.open()"
+                      />
+                    </template>
                   </div>
 
                   <!-- The body stands empty in the server's draw and says it is busy only once the browser has taken the

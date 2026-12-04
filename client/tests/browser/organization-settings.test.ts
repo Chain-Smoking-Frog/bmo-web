@@ -680,6 +680,8 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
           await create.and(page.locator(":enabled")).waitFor({ timeout: 10_000 });
           await create.click();
+          // Opened on the organisation itself, the dialog chooses no unit: one is pressed for the link.
+          await page.getByRole("dialog").getByRole("treeitem").first().click();
           await page.getByRole("button", { name: wording("invites.action.make"), exact: true }).click();
 
           const answered = await page.waitForFunction(

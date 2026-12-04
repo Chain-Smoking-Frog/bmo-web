@@ -9314,8 +9314,9 @@ settings on the research screen (「Research screen」).
   the node rather than to the reader: an address naming a tab it holds no view of is drawn on that node's arrival tab
   at once, and its address is replaced once the reader is known. So the page never holds a tab the reader did not ask
   for.
-- **A section's add** stands at the head row's right end where the page holds that section alone, and at the right
-  end of the section's heading where the page holds several, the row's grey icon on a phone too (「The title bar」):
+- **A section's add** stands at the head row's right end where the page holds that section alone, the row's grey
+  icon on a phone and, wider, naming what it makes beside its icon so it is found at a glance; and at the right end
+  of the section's heading where the page holds several, the heading's grey icon at every width (「The title bar」):
   조직 추가 on 조직도, 종류 추가 on 비밀 종류 and 초대 링크 만들기 on 초대. The head row's line meets the trees' head lines, and
   on a narrow screen the trees' buttons stand at its start, giving way to the page's name, which is cut short with its
   whole name in its tooltip.
@@ -9700,9 +9701,11 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 - **조직 is the link's own field,** a tree of the units the reader may invite into, as 조직 이동 offers its units
   for the people it moves: the organisation itself at its top for the administrator, a head's own unit at its top
   for a head, every unit under its parent to any depth. A press chooses a unit, the organisation itself among them,
-  and the chosen unit's path from the organisation down stands above the tree. It opens on the node chosen in the
-  organisation tree where the reader may invite into it, and on the top of its own tree otherwise, with the
-  branches down to it open.
+  and the chosen unit's path from the organisation down stands above the tree. It opens on the unit chosen in the
+  organisation tree where that unit stands below the organisation and the reader may invite into it, with the
+  branches down to it open; on the organisation itself, or a node the reader may not invite into, it opens at the
+  top of its own tree with no unit chosen, and 링크 만들고 복사 stands off until one is pressed, so a link never lands
+  on the organisation by itself unless it is chosen for it.
 - **역할 is the person's role in the unit,** 구성원 or 조직장, 구성원 at first. 조직장 is the administrator's alone
   to give, so for a head it stands in the list and cannot be chosen.
 - **A link is made into the unit and role chosen** for the span of hours. Made, it is copied at once with its

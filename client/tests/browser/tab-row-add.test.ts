@@ -148,8 +148,12 @@ describe.skipIf(!origin)("the row adds", () => {
       try {
         const page = await context.newPage();
 
-        // The row's small square button, as every button of a tab row is.
+        // The row's small button, as every button of a tab row is.
         expect(new Set(await readEveryScreen(page))).toEqual(new Set([28]));
+
+        // The organisation page's add names what it makes beside its icon (docs/web.md, 「System and organisation」).
+        await open(page, "/organization", HEAD_ROW.add);
+        expect((await page.locator(HEAD_ROW.add).first().innerText()).trim()).toBe(wording("organization.action.add"));
 
         // The shared tooltip, the library's floating content, names what the add makes, once the page has settled at the
         // section its address named (docs/web.md, 「System and organisation」).
@@ -191,6 +195,10 @@ describe.skipIf(!origin)("the row adds", () => {
 
         // One size on every screen, the row's own small button.
         expect(new Set(await readEveryScreen(page)).size).toBe(1);
+
+        // The organisation page's add is the row's grey icon on a phone, its words left to its tooltip.
+        await open(page, "/organization", HEAD_ROW.add);
+        expect((await page.locator(HEAD_ROW.add).first().innerText()).trim()).toBe("");
 
         // The new chat button stands beside the rooms' heading in the drawer the title bar's toggle opens.
         await page.locator("[data-title-bar] [data-slot='toggle']").tap();

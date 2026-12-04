@@ -187,6 +187,8 @@ async function makeLink(page: Page): Promise<void> {
   await create.and(page.locator(":enabled")).waitFor({ timeout: 10_000 });
   await create.click();
   await page.locator("[data-invite-name]").fill(MADE.fullName);
+  // Opened on the organisation itself, the dialog chooses no unit: the organisation is pressed for the link.
+  await page.getByRole("dialog").getByRole("treeitem", { name: new RegExp(`copy-company-${RUN}`) }).first().click();
   await page.getByRole("button", { name: wording("invites.action.make"), exact: true }).click();
 }
 

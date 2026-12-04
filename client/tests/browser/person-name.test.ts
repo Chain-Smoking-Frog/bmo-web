@@ -187,6 +187,11 @@ describe.skipIf(!origin || !touchReady())("the person's name", () => {
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
         await form.locator('input[name="fullName"]').fill(" Person I ");
+        // Opened on the organisation itself, the dialog chooses no unit and makes nothing until one is pressed: the
+        // organisation is pressed for the link.
+        expect(await page.getByRole("button", { name: wording("invites.action.make"), exact: true }).isDisabled()).toBe(true);
+        await form.getByRole("treeitem", { name: new RegExp(UNIT.name) }).first().click();
+        expect(await page.getByRole("button", { name: wording("invites.action.make"), exact: true }).isEnabled()).toBe(true);
         await page.getByRole("button", { name: wording("invites.action.make"), exact: true }).click();
         await form.waitFor({ state: "detached", timeout: 20_000 });
         expect(made).toEqual([{ unit: UNIT.id, head: false, hours: 72, fullName: "Person I" }]);

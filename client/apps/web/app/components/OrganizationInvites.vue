@@ -179,12 +179,10 @@ const roleItems = computed(() => [
   { label: t("organization.label.role_head"), value: "head", disabled: !administrator.value }
 ]);
 
-// The top of the organisation's tree is chosen at first, its first branches open.
-function chooseTop(): void {
-  const roots = unitBranches(treeUnits.value).map((branch) => branch.unit.id);
-
-  unit.value = roots[0] ?? null;
-  expanded.value = roots.map(String);
+// The tree opened at its top, its first branches open, with no unit chosen.
+function openTop(): void {
+  unit.value = null;
+  expanded.value = unitBranches(treeUnits.value).map((branch) => String(branch.unit.id));
 }
 
 const spans = computed(() => [24, 72, 168, 720].map((span) => ({ label: t("invites.label.span", { hours: span }), value: String(span) })));
@@ -200,7 +198,7 @@ async function load(): Promise<void> {
     [units.value, invites.value] = await Promise.all([$fetch<InviteUnit[]>("/api/invites/units"), $fetch<Invite[]>("/api/invites")]);
     readFailure.value = "";
     loaded.value = true;
-    if (unit.value === null) chooseTop();
+    if (unit.value === null) openTop();
   } catch (error) {
     readFailure.value = failureText(error, t("invites.error.failed"));
   } finally {
@@ -269,15 +267,17 @@ async function copy(invite: Invite): Promise<void> {
   }
 }
 
-// The dialog opens on the node chosen in the organisation tree where the reader may invite into it, the branches down to
-// it open, and on the top of its own tree otherwise.
+// The dialog opens on the unit chosen in the organisation tree where it stands below the organisation and the reader
+// may invite into it, the branches down to it open; on the organisation itself, or a node the reader may not invite
+// into, it opens with no unit chosen, so the link is made only into a unit pressed for it and never lands on the
+// organisation by itself.
 function openMake(): void {
   const node = Number(route.query[UNIT_KEY] ?? props.company.id);
 
-  if (treeUnits.value.some((one) => one.id === node)) {
+  if (node !== props.company.id && treeUnits.value.some((one) => one.id === node)) {
     unit.value = node;
     expanded.value = [...new Set([...expanded.value, ...branchesAbove(treeUnits.value, node).map(String)])];
-  } else chooseTop();
+  } else openTop();
   makeFailure.value = "";
   fullName.value = "";
   made.value = null;
