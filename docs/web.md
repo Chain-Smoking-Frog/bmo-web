@@ -7720,11 +7720,16 @@ Four bounds keep it from growing forever.
     gather at the top. The only group asking the owner something, so first. Who asked in which room stands, and it does not enter the queue before approval.
   - **대기열** — approved unfinished items stand. With several workers this one line splits into per-worker lines to run, but
     what stands on screen is one list and each line's worker tag says which line it belongs to. **Every line a job is still going on for stands at the top** — 시작 중,
-    진행 중, 중단 대기 중, 중지 중, 마무리 중 and 결과 보고 중 alike — and below them the rest in **the queue's own order**:
+    진행 중, 중단 대기 중, 중지 중, 마무리 중 and 결과 보고 중 alike — the lines whose job is at work this moment first, waiting on
+    nothing, and under them the lines whose job waits — on the work it left running, a seat, a checkout — stands under
+    its orderer's examination or winds down, each group in the queue's own order; below them the rest in **the queue's own order**:
     bmo-job's priority, then the place it holds among the items of that priority, then its number. The board is drawn in
     that order because it is the order the agency's free seats ask for work in, so the top of the screen is the item asked
     about first; dragging a line, or moving one up or down, saves that place (bmo-job's `docs/api.md`, 「Its place in a
-    queue」). Whether a job is still going on for a line is one judgement of the panel's, the same one that answers an
+    queue」). The queue orders by priority before place, so a moved line takes the priority of where it lands with a place
+    there: 맨 위로 the highest priority among its queue's unfinished lines and a place before them all, 맨 아래로 the lowest
+    and a place after them all, one line up or down the priority of the line it passes, and a line set down the priority
+    of the line it now stands over, or of the one it stands under where it lands last. Whether a job is still going on for a line is one judgement of the panel's, the same one that answers an
     item with an unfinished job line, so the pin, the 진행 중 filter and its badge never disagree about a line. Each line has a number, title and state;
     under the title stand the lines the row says in words, and its chips — the state, the model, the worker and every other tag —
     stand last, at the row's foot,

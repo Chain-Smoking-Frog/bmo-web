@@ -19,6 +19,9 @@ let itemReports: Record<string, unknown>[] = [];
 // The reports kept of the other items, by item.
 const otherReports = new Map<number, Record<string, unknown>[]>();
 
+// The items bmo-job lists, for the moves that read the queue they are made in.
+let listed: { id: number; queueName: string; state: string; priority: number; position: number }[] = [];
+
 // A job's unfinished note on an item, as bmo-job labels its held report.
 const noteOn = (itemId: number, body: string) =>
   ({ id: itemId * 10, itemId, kind: "held", body, actorName: "worker-a", labels: { account: "unfinished" }, createdAt: 1_790_000_000_000 });
@@ -47,7 +50,7 @@ const job = standIn("JOB", (one) => {
   }
 
   if (one.method === "GET" && one.path.startsWith("/items/7/notes")) return answer({ items: [], more: false });
-  if (one.method === "GET" && one.path.startsWith("/items?")) return answer({ items: [], more: false });
+  if (one.method === "GET" && one.path.startsWith("/items?")) return answer({ items: listed, more: false });
 
   return answer({ id: 7, itemId: 7, title: "Item 7", brief: "do it", goal: null, background: null, conversation: [], queueName: "default", priority: 0, state: itemState, assigneeName: null, requesterName: "tester", labels: itemLabels, approvals: [], createdAt: 0, changedAt: 1_790_000_050_000, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null, hold: null, noticesOff: null, rejections: 0 });
 });
@@ -514,5 +517,51 @@ describe("resolving an unfinished note", () => {
     itemState = "open";
     itemReports = [];
     itemLabels = {};
+  });
+});
+
+// The queue orders by priority before place, so a move gives the moved item the priority of where it lands as well as a
+// place there (docs/web.md, the TODO panel's section).
+describe("moving an item in its queue", () => {
+  const queue = [
+    { id: 7, queueName: "default", state: "open", priority: 0, position: 50 },
+    { id: 8, queueName: "default", state: "leased", priority: 90, position: 10 },
+    { id: 9, queueName: "default", state: "open", priority: 80, position: 5 },
+    { id: 10, queueName: "default", state: "done", priority: 99, position: 1 },
+    { id: 11, queueName: "other", state: "open", priority: 100, position: 0 }
+  ];
+  const patches = () => job.asked.filter((one) => one.method === "PATCH").map((one) => [one.path, one.body]);
+
+  test("to the top takes the highest priority of its queue's unfinished items and a place before them all", async () => {
+    listed = queue;
+    fresh();
+    expect((await post({ action: "top", id: 7 })).status).toBe(200);
+    expect(patches()).toEqual([["/items/7", { priority: 90, position: 4 }]]);
+  });
+
+  test("to the bottom takes the lowest priority and a place after them all", async () => {
+    listed = queue;
+    fresh();
+    expect((await post({ action: "bottom", id: 8 })).status).toBe(200);
+    expect(patches()).toEqual([["/items/8", { priority: 0, position: 51 }]]);
+  });
+
+  test("one line up passes the line above it, taking its priority", async () => {
+    listed = queue;
+    fresh();
+    expect((await post({ action: "move", id: 7, direction: "up" })).status).toBe(200);
+    expect(patches()).toEqual([["/items/7", { priority: 80, position: 4 }]]);
+  });
+
+  test("a line set down takes the priority of the line it now stands over, the order's places settling the rest", async () => {
+    listed = queue;
+    fresh();
+    expect((await post({ action: "reorder", id: 7, order: [7, 8, 9] })).status).toBe(200);
+    expect(patches()).toEqual([
+      ["/items/7", { priority: 90, position: 0 }],
+      ["/items/8", { position: 1 }],
+      ["/items/9", { position: 2 }]
+    ]);
+    listed = [];
   });
 });

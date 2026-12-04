@@ -18,6 +18,17 @@ const JOB_GOING_ON: readonly ItemPlaceState[] = [
   "stopping"
 ];
 
+// The places where a job of the item does its work itself: launched, at work, merging its change, worked on the
+// running system or writing its report out. Standing under its orderer's examination or winding down into a hold is
+// no work of its own.
+const JOB_AT_WORK: readonly ItemPlaceState[] = ["starting", "working", "closing", "checking-live", "reporting"];
+
+// Whether the job of the item is at work this moment: at a place of its own work and waiting on nothing, neither on
+// the work it left running nor on a seat, a checkout, a road or an answer.
+export function jobAtWork(place: ItemPlace): boolean {
+  return JOB_AT_WORK.includes(place.state) && place.jobWaiting === null;
+}
+
 // Whether a job of the item still goes on at this place.
 export function jobGoingOn(code: ItemPlaceState): boolean {
   return JOB_GOING_ON.includes(code);

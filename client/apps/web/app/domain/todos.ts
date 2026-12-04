@@ -5,7 +5,7 @@ import { receivedWord } from "./received-word";
 import { heldLabel } from "~/domain/queue-place";
 import { queueTurnWord } from "~/domain/queue-place";
 import { jobWaitParts, jobWaitWords } from "#shared/job-wait";
-import { heldForDeploy, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
+import { heldForDeploy, jobAtWork, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
 import { standingLine, waitingWords } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
 import { tokenText } from "./usage";
@@ -1381,9 +1381,11 @@ function queueWith(queue: TodoItem[], reporting: TodoItem[]): TodoItem[] {
 }
 
 // The one pin, and the section and a drop's saved order both come through it, so the list shown
-// and the list saved cannot be two lists: a row a job is going on for stands at the head, and
-// everything under it keeps the order it came in with — the owner's numbering where the section
-// stands the rows up, the drop's own arrangement where a row has just been let go of. A row
+// and the list saved cannot be two lists: a row whose job is at work this moment stands at the
+// head, then a row whose job goes on but waits — on the work it left running, a seat, a checkout —
+// or stands under examination or winds down, and everything under them keeps the order it came in
+// with — the owner's numbering where the section stands the rows up, the drop's own arrangement
+// where a row has just been let go of. Each of the two pinned groups keeps that order too. A row
 // wearing reporting is lifted with them: its job has not ended, and a row that dropped back to its
 // number the moment the job marked it done would jump down the list while the job still runs.
 //
@@ -1399,7 +1401,9 @@ function pinned(rows: TodoItem[]): TodoItem[] {
     return rows;
   }
 
-  return [...running, ...rows.filter((row) => !going(row))];
+  const atWork = (row: TodoItem): boolean => jobAtWork(row.place);
+
+  return [...running.filter(atWork), ...running.filter((row) => !atWork(row)), ...rows.filter((row) => !going(row))];
 }
 
 // Which sections a filter leaves standing: the state a section holds is the state it is named

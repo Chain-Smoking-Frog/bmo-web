@@ -565,6 +565,19 @@ describe("where an item stands is the code the agency answers", () => {
 
     expect(queueSection({ ...board, queue: rows }).map((one) => one.id)).toEqual([34, 35, 31, 32, 33]);
   });
+
+  test("a row whose job is at work stands above one whose job waits, whatever their places in the queue", () => {
+    const resting = { for: "background-work" as const, since: null, resting: true, seat: null, checkout: null, service: null, question: null, parked: null, waits: [] };
+    const rows = [
+      item(41, { place: place(41, "working", { job: 410, jobWaiting: resting }) }),
+      item(42, { place: place(42, "reviewing", { job: 420 }) }),
+      item(43, { place: place(43, "waiting") }),
+      item(44, { place: place(44, "working", { job: 440 }) }),
+      item(45, { place: place(45, "closing", { job: 450 }) })
+    ];
+
+    expect(queueSection({ ...board, queue: rows }).map((one) => one.id)).toEqual([44, 45, 41, 42, 43]);
+  });
 });
 
 describe("an item whose job is still writing its report", () => {

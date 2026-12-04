@@ -417,12 +417,21 @@ async function frozenByJob(id: number, error: unknown): Promise<unknown> {
 // Where a row stands among its queue's others: a step, the head, the foot, or the whole order the drag leaves.
 async function reposition(action: "move" | "top" | "bottom" | "reorder", id: number, direction: unknown, order: unknown): Promise<void> {
   const items = await readTodoBoardItems();
-  const positions = new Map(items.map((item) => [item.id, item.position]));
+  const moved = items.find((item) => item.id === id);
 
   if (action === "reorder") {
+    const ids = order as number[];
+    const at = ids.indexOf(id);
+    const byId = new Map(items.map((item) => [item.id, item]));
+    // The queue orders by priority before place, so the line set down takes the priority of the line it now stands
+    // over, or of the one it stands under where it lands last, and the order's own places settle the rest.
+    const beside = byId.get(ids[at + 1] ?? ids[at - 1] ?? id);
     // Every patch is waited out before a refusal among them is answered, so none is still out on bmo-job.
-    const patched = await Promise.allSettled((order as number[]).map(async (itemId, at) => {
-      if (positions.get(itemId) !== at) await patchItem(itemId, { position: at });
+    const patched = await Promise.allSettled(ids.map(async (itemId, place) => {
+      const item = byId.get(itemId);
+      const priority = itemId === id && beside !== undefined ? beside.priority : item?.priority;
+
+      if (item?.position !== place || item.priority !== priority) await patchItem(itemId, priority === item?.priority ? { position: place } : { priority, position: place });
     }));
     const refused = patched.find((one) => one.status === "rejected");
 
@@ -431,13 +440,42 @@ async function reposition(action: "move" | "top" | "bottom" | "reorder", id: num
     return;
   }
 
-  const current = positions.get(id);
+  if (moved === undefined) return;
 
-  if (current === undefined) return;
+  // The lines the move is among: the moved item's own queue, not yet ended, in the order its free seats read it.
+  const queue = items.filter((item) => item.queueName === moved.queueName && !ENDED.has(item.state)).sort(byQueueOrder);
+  const others = queue.filter((item) => item.id !== id);
+  const place = queue.findIndex((item) => item.id === id);
 
-  const next = action === "move" ? current + (direction === "up" ? -1 : 1) : action === "top" ? Math.min(0, ...positions.values()) - 1 : Math.max(0, ...positions.values()) + 1;
+  if (others.length === 0) return;
 
-  await patchItem(id, { position: next });
+  const next = (() => {
+    if (action === "top") {
+      return { priority: Math.max(...others.map((item) => item.priority)), position: Math.min(...others.map((item) => item.position)) - 1 };
+    }
+
+    if (action === "bottom") {
+      return { priority: Math.min(...others.map((item) => item.priority)), position: Math.max(...others.map((item) => item.position)) + 1 };
+    }
+
+    // One line up or down passes the line next to it, taking its priority and the place on its far side.
+    const neighbour = queue[place + (direction === "up" ? -1 : 1)];
+
+    return neighbour === undefined ? null : { priority: neighbour.priority, position: neighbour.position + (direction === "up" ? -1 : 1) };
+  })();
+
+  if (next === null || (next.priority === moved.priority && next.position === moved.position)) return;
+
+  await patchItem(id, next.priority === moved.priority ? { position: next.position } : next);
+}
+
+// The states an item has ended in, which stand in no queue's order.
+const ENDED = new Set(["done", "dropped", "merged"]);
+
+// The queue's own order, as bmo-job lists it and the agency's free seats ask for work in it: the higher priority
+// first, then the lower position, then the lower number (bmo-job's docs/api.md, 「Its place in a queue」).
+function byQueueOrder(left: Item, right: Item): number {
+  return right.priority - left.priority || left.position - right.position || left.id - right.id;
 }
 
 // Every item as the queue orders it, read for the positions a move changes.
