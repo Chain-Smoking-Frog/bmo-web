@@ -2556,7 +2556,9 @@ join:
 
       Ask the person who invited you for a new link.'
     used: This invite has already been used.
+    joined: "The account this invite made is ready.\nSign in to use it."
     created: "Your account has been created.\nIt's activated once you connect the PC you'll use with it."
+    resumed: "The account this invitation made is still waiting for its PC.\nIt's activated once you connect the PC you'll use with it."
     install: "Run one of the commands below on the PC you'll use with this account to install jake."
     desktop_download: "Install the BMO desktop app on the PC you'll use with this account."
     desktop_open: "Open the app you installed. When it asks for the BMO server address, enter the address below."
@@ -5237,6 +5239,7 @@ supply:
     secrets_loading: Loading your secrets…
     ledger_loading: Loading ledger…
     audit_loading: Loading audit log…
+    space_preparing: Preparing the server space your sign-in runs in… The sign-in starts as soon as it's ready.
   message:
     login_delete: "Delete supply login {name}?"
     login_delete_effect: Runs that used this login will move to the next in the supply order.

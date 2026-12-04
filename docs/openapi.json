@@ -9842,6 +9842,63 @@
         ]
       }
     },
+    "/invites/{token}/connection": {
+      "post": {
+        "operationId": "inviteConnection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: not-found, invite-open, account-active, left, no-hub, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The connection of the account an invitation made, while it waits for its machine, as the acceptance answered it.",
+        "tags": [
+          "Invitations"
+        ],
+        "x-codes": [
+          "not-found",
+          "invite-open",
+          "account-active",
+          "left",
+          "no-hub",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
     "/invites/{token}/pairings/{code}/approve": {
       "post": {
         "operationId": "approveInvitePairing",

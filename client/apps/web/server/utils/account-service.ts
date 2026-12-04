@@ -1100,6 +1100,14 @@ export async function acceptInvite(token: string, acceptance: Acceptance, option
   return answered(reply);
 }
 
+/** The connection of the account an invitation made, while it waits for its machine, as its acceptance answered it. */
+export async function inviteConnection(token: string, options: ServiceOptions = {}): Promise<Accepted> {
+  const client = clientOf(options);
+  const reply = await sent(options, client.POST("/invites/{token}/connection", { params: { path: { token } } }));
+
+  return answered(reply);
+}
+
 /** Whether the invited account's machine is attached, the account enabled where it is. */
 export async function proveInvite(token: string, options: ServiceOptions = {}): Promise<Proof> {
   const client = clientOf(options);

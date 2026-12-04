@@ -190,6 +190,11 @@
          address opens in the reader's browser, the code that page shows comes back, and closing gives it up. -->
     <SettingsDialog v-model:open="signingIn" :title="$t('agents.title.sign_in', { name: signInName })" :dirty="signInChanges" @update:open="(standing: boolean) => { if (!standing) void giveUpSignIn(); }">
       <p class="text-sm text-toned">{{ $t("agents.message.sign_in_steps") }}</p>
+      <!-- The reader's server space still being prepared: the start is asked again on its own, and goes on once it answers. -->
+      <p v-if="signInPreparing" role="status" class="flex items-center gap-2 break-keep text-sm text-toned" data-sign-in-space-preparing>
+        <UIcon name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
+        <span>{{ $t("supply.status.space_preparing") }}</span>
+      </p>
       <UButton v-if="signInUrl !== ''" :to="signInUrl" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" data-sign-in-open />
       <UFormField v-if="signInId !== ''" :label="$t('agents.label.sign_in_code')" name="code">
         <UInput v-model="signInCode" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" :aria-label="$t('agents.label.sign_in_code')" data-sign-in-code />
@@ -271,6 +276,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { useConfirm } from "~/domain/confirm";
+import { startWhenReady } from "~/domain/sign-in-wait";
 import { movedOrder } from "~/domain/agents";
 import { PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
 import { costText, creditsText, keyStatus, loginStatus, meSetting, movedSourceOrder, orderIsOverridable, orderRows, roadLabel, sourceLabel, sourceReasonText, SUPPLY_ROADS } from "~/domain/supply";
@@ -502,13 +508,38 @@ const signInChanges = useOpenedWith(() => signInCode.value, { open: signingIn })
 // A new login is named by the agency, which holds every account's name where the reader sees only their own; the box
 // is titled by the number that name gives the login among the reader's own, and by the name itself where it numbers
 // nothing — and by "Claude" until it has answered.
+// Whether the start waits for the reader's server space; the box stands open while it does, and closing it stops the wait.
+const signInPreparing = ref(false);
+
 async function openSignIn(account: ClaudeAccountView | null): Promise<void> {
   signInFailed.value = "";
   const name = account === null ? "Claude" : labelOf(account);
+  // Whether the box was opened on the wait, so a box closed meanwhile ends it and takes nothing the start answers.
+  let waited = false;
+  const opening = watch(signInPreparing, (waiting) => {
+    if (!waiting) return;
+    waited = true;
+    signInName.value = name;
+    signingIn.value = true;
+  });
+  const closed = () => waited && !signingIn.value;
 
   busy.value = "sign-in";
   try {
-    const started = await $fetch<ClaudeLoginStarted>("/api/supply/signin", { method: "POST", body: account === null ? {} : { account: account.id } });
+    // A start refused while the reader's server space is still being prepared is asked again on its own until it
+    // answers, the box open and saying so.
+    const started = await startWhenReady(
+      () => $fetch<ClaudeLoginStarted>("/api/supply/signin", { method: "POST", body: account === null ? {} : { account: account.id } }),
+      signInPreparing,
+      () => !closed()
+    );
+
+    // A start that answered once its box was closed is given up at once.
+    if (closed()) {
+      void $fetch(`/api/supply/signin/${encodeURIComponent(started.login)}`, { method: "DELETE" }).catch(() => undefined);
+
+      return;
+    }
 
     signInId.value = started.login;
     signInUrl.value = started.url;
@@ -516,10 +547,13 @@ async function openSignIn(account: ClaudeAccountView | null): Promise<void> {
     signInCode.value = "";
     signingIn.value = true;
   } catch (error) {
+    if (closed()) return;
+
     signInFailed.value = failureText(error, t("supply.error.signin_failed"));
     signInName.value = name;
     signingIn.value = true;
   } finally {
+    opening();
     busy.value = "";
   }
 }

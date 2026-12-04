@@ -731,6 +731,14 @@ section states what each does.
   agency's link to a person's PC its two ports from its first start (agency's `docs/person-nodes.md`, 「What the PC
   needs」) and the PC's workplace is set up and linked with nothing done on the PC by hand. Either way the service asks the jake hub whether an agent of that name is
   attached. Attached, the account is enabled and the machine recorded as proven.
+- **An invitation used by an account that waits for its machine still connects it.** Asked again while the account it
+  made is not yet enabled, it answers that account's connection — the machine the account is bound to, bound afresh
+  where the administrator took it away, that machine's credential, the hub's address and the one-line installs, as
+  the acceptance answered them — and it approves a desktop pairing for the account as before, so a person who left
+  the join page before connecting, or whose app showed no code, carries on where they left off rather than being
+  stranded on an account whose login is taken. Once the account is enabled, the invitation answers no connection
+  and its link says the account is ready, with the way to its login. The invitation's token is what reaches it, as the token alone reached the
+  acceptance.
 - **One machine, one agent.** A machine name is served by the desktop app's built-in agent or by an installed jake
   agent, never by both attached at once: the desktop app keeps its built-in agent off where a jake agent of its
   machine's name is installed on the PC, offering to switch to it by stopping the installed one through its own

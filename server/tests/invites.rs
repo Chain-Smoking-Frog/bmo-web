@@ -1300,3 +1300,57 @@ async fn a_password_shorter_than_eight_characters_makes_no_account_and_leaves_th
 
   assert!(user > 0, "a password of eight characters takes the invitation");
 }
+
+// An invitation used by an account that waits for its machine answers that account's connection as its acceptance
+// answered it, so a person who left the join page carries on; none before it is accepted and none once the account is
+// enabled (docs/accounts.md, 「Invitations and a person's machine」).
+#[tokio::test]
+async fn a_used_invitation_answers_its_waiting_account_s_connection_until_the_account_is_enabled() {
+  ready();
+  let stood = stood().await;
+  let (_, invite) = asked(
+    &stood.app,
+    Method::POST,
+    "/invites",
+    Some(json!({ "unit": stood.team })),
+    Some((stood.head, "member")),
+  )
+  .await;
+  let token = invite["token"].as_str().unwrap().to_owned();
+  let path = format!("/invites/{token}/connection");
+  let (status, said) = asked(&stood.app, Method::POST, &path, None, None).await;
+
+  assert_eq!(status, StatusCode::CONFLICT, "{said}");
+  assert_eq!(said["code"], "invite-open", "no connection before the invitation is accepted");
+
+  let (status, accepted) = asked(
+    &stood.app,
+    Method::POST,
+    &format!("/invites/{token}/accept"),
+    Some(json!({ "name": "person-resumed", "password": "fixture-password" })),
+    None,
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::CREATED, "{accepted}");
+
+  let (status, again) = asked(&stood.app, Method::POST, &path, None, None).await;
+
+  assert_eq!(status, StatusCode::OK, "{again}");
+  for field in ["user", "agent", "credential", "hubUrl", "install"] {
+    assert_eq!(again[field], accepted[field], "{field} as the acceptance answered it");
+  }
+
+  stood
+    .scratch
+    .run(
+      r#"UPDATE "users" SET "is_enabled" = true WHERE "username" = $1"#,
+      vec!["person-resumed".into()],
+    )
+    .await;
+
+  let (status, said) = asked(&stood.app, Method::POST, &path, None, None).await;
+
+  assert_eq!(status, StatusCode::CONFLICT, "{said}");
+  assert_eq!(said["code"], "account-active", "no connection once the account is enabled");
+}

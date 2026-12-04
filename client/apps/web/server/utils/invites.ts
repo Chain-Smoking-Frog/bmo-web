@@ -11,6 +11,9 @@ import { wording } from "#shared/wording";
 const INVITE_CODES: Record<string, string> = {
   "invite-closed": "invites.error.closed",
   "name-taken": "invites.error.name_taken",
+  "weak-password": "security.error.weak_password",
+  "account-active": "join.error.account_active",
+  left: "pairing.error.left",
   "no-hub": "invites.error.no_hub",
   "not-ready": "invites.error.not_ready",
   "not-found": "invites.error.not_found",

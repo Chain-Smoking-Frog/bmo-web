@@ -2568,7 +2568,9 @@ join:
 
       请向邀请人索取新链接。'
     used: 此邀请已被使用。
+    joined: "通过此邀请创建的账号已准备就绪。\n请登录。"
     created: "账号已创建。\n连接将使用此账号的电脑后，账号即会激活。"
+    resumed: "通过此邀请创建的账号仍在等待连接电脑。\n连接将使用此账号的电脑后，账号即会激活。"
     install: "请在将使用此账号的电脑上运行以下任一命令来安装 jake。"
     desktop_download: "在将使用此账号的电脑上安装 BMO 桌面应用。"
     desktop_open: "打开已安装的应用。应用询问 BMO 服务器地址时，输入下面的地址。"
@@ -5263,6 +5265,7 @@ supply:
     secrets_loading: 正在加载你的密钥…
     ledger_loading: 正在加载账本…
     audit_loading: 正在加载审计记录…
+    space_preparing: 正在准备运行登录的服务器空间… 准备好后将立即开始登录。
   message:
     login_delete: "要删除 {name} 供给登录吗？"
     login_delete_effect: 使用此登录的运行将按供给顺序转到下一项。

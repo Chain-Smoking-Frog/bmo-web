@@ -11,6 +11,11 @@
         <div class="flex justify-end">
           <UButton :label="$t('guide.action.sign_in')" icon="i-material-symbols-login" :loading="busy" data-guide-sign-in @click="void startSignIn()" />
         </div>
+        <!-- The reader's server space still being prepared: the start is asked again on its own, and goes on once it answers. -->
+        <p v-if="preparing" role="status" class="flex items-center gap-2 break-keep text-sm text-toned" data-guide-space-preparing>
+          <UIcon name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
+          <span>{{ $t("supply.status.space_preparing") }}</span>
+        </p>
       </template>
       <template v-else>
         <p class="break-keep text-sm text-toned">{{ $t("agents.message.sign_in_steps") }}</p>
@@ -64,6 +69,8 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { REGISTRY_ROAD } from "#shared/guide";
 
+import { startWhenReady } from "~/domain/sign-in-wait";
+
 import type { GuideFlow, GuideRoad } from "#shared/guide";
 import type { ClaudeLoginStarted } from "#shared/types";
 
@@ -98,14 +105,33 @@ function refused(error: unknown, otherwise: string): void {
 const signIn = ref<ClaudeLoginStarted | null>(null);
 const code = ref("");
 const platform = computed(() => props.flow === "platform");
+// Whether the start waits for the reader's server space, and whether the step still stands to take the sign-in.
+const preparing = ref(false);
+let standing = true;
 
 async function startSignIn(): Promise<void> {
   busy.value = true;
   failure.value = "";
   try {
     // No name is sent: account names are one namespace across every owner, of which the reader's list shows only
-    // their own, so the agency names the new login past them all.
-    signIn.value = await $fetch<ClaudeLoginStarted>(platform.value ? "/api/claude-logins" : "/api/supply/signin", { method: "POST", body: {} });
+    // their own, so the agency names the new login past them all. A start refused while the reader's server space is
+    // still being prepared is asked again on its own until it answers.
+    const started = await startWhenReady(
+      () => $fetch<ClaudeLoginStarted>(platform.value ? "/api/claude-logins" : "/api/supply/signin", { method: "POST", body: {} }),
+      preparing,
+      () => standing
+    );
+
+    // A start that answered once the step was left is given up at once.
+    if (!standing) {
+      const at = platform.value ? `/api/claude-logins/${encodeURIComponent(started.login)}` : `/api/supply/signin/${encodeURIComponent(started.login)}`;
+
+      void $fetch(at, { method: "DELETE" }).catch(() => undefined);
+
+      return;
+    }
+
+    signIn.value = started;
     code.value = "";
   } catch (error) {
     refused(error, "supply.error.signin_failed");
@@ -135,8 +161,11 @@ async function finishSignIn(): Promise<void> {
   }
 }
 
-// A sign-in left standing as the step is left is given up, as closing the settings' box gives it up.
+// A sign-in left standing as the step is left is given up, as closing the settings' box gives it up, and a start still
+// waiting for the server space waits no more.
 onBeforeUnmount(() => {
+  standing = false;
+
   const started = signIn.value;
 
   if (started === null) return;

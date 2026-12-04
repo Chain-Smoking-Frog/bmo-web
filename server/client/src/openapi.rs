@@ -1041,6 +1041,19 @@ pub fn openapi() -> Value {
   );
   add!(
     "POST",
+    "/invites/{token}/connection",
+    "inviteConnection",
+    "Invitations",
+    "The connection of the account an invitation made, while it waits for its machine, as the acceptance answered it.",
+    params: vec![string_path("token")],
+    body: None,
+    answers: vec![(200, json_answer::<Accepted>(&mut generator))],
+    codes: vec!["not-found", "invite-open", "account-active", "left", "no-hub", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
     "/invites/{token}/proof",
     "proveInvite",
     "Invitations",

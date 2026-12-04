@@ -8563,7 +8563,8 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
   - Where none stands, the step says so in one line and offers 나중에 alone.
 - **연결 does what the choice asks:**
   - a member's Claude: the sign-in the agency runs on the person's isolation node, as 공급 로그인 runs it, naming no name
-    (「공급」, 「나」);
+    and waiting for the person's server space as it waits, the line beside a spinner standing under 로그인 while it
+    does (「공급」, 「나」);
   - a member's key: 키, typed once, written into the person's own space of the secret store under `{road}-key`, a name
     standing there replaced, then added as their 공급 키 for the road under that name (`POST /api/supply/personal`); the
     value goes to the secret store alone;
@@ -8587,7 +8588,11 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
   — no source of the kind on, a login needed, not ready yet (a few seconds more), the key refused, the provider
   switched off, the try failed, their organisation forbidding a local AI, no PC of their own, or their PC not
   reaching it —
-  with 다시 시험. 다음 opens once the test has passed; an optional supply may go on with 나중에 all the same.
+  with 다시 시험. 다음 opens once the test has passed; an optional supply may go on with 나중에 all the same. A member's
+  test that passes on a provider's road also puts their own BMO, their first own supervisor, onto that provider where
+  it stands on another — the provider's first model, at medium effort with no advisor, a provider that takes no
+  medium effort keeping its own — so the road they chose and connected is the one their BMO answers on from its
+  first turn; a local AI, a test that fails and the administrator's own test move no supervisor.
 - **기기** stands where the person's machine is not attached (`GET /api/me/machine`): the desktop app's way of the join
   page — the download, the console's address for the app, and the code from the app's title bar, approved for the
   reader as the desktop pairing page approves one (「The desktop pairing page」) — and it asks every few seconds whether
@@ -9655,7 +9660,11 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 
 - **`/join/<token>` stands on no shell and asks for no sign-in,** as the login does. It shows the unit and its
   company the invitation is for, and whether it makes the unit's head; an invitation expired or used says so and
-  takes nothing.
+  takes nothing. An invitation used by an account that still waits for its machine opens on that account's
+  connection instead (`docs/accounts.md`, 「Invitations and a person's machine」): a line saying the account the
+  invitation made waits for its PC, and the two ways below as the acceptance leaves them, so the person carries on
+  where they left off; once the account is enabled, the page says the account the invitation made is ready and
+  offers 로그인, so no reload and no second visit ever leaves the person at a dead end.
 - **The person's name, a login and a password make the account.** 이름 comes first, filled with the name the
   invitation was made with for the person to correct; the page does not take the account without it. 아이디 and
   비밀번호 follow, the login taken by the rule the sign-in reads it by (`docs/accounts.md`, 「Users and senders」) and refused
@@ -10678,9 +10687,12 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   title carries the number that name gives it among the reader's own logins, or the name it answered where that name
   numbers nothing. The box opens the sign-in's address in the reader's browser, the code that page shows is pasted
   into 인증 코드 and handed back with 로그인 완료, and closing the box gives the sign-in up, each as the platform's Claude 계정
-  box does (「공급」); a reader whose isolation node is still being set up, its Claude Code among it, is told to try again
-  in a few minutes, one whose node is ready and not reached now is told that, each naming the space on the server
-  rather than a 기기, since the node list's 연결됨 is their PC's, and nothing starts. Every refusal is said in the box in a
+  box does (「공급」). A reader whose server space, their isolation node, is still being prepared — stood up for the
+  first time, its Claude Code among it, or its link not up yet — is not sent away: the box opens saying so beside a
+  spinner, the start is asked again on its own every five seconds, and the sign-in goes on in the box as soon as the
+  space answers, so nobody presses again; closing the box ends the wait, and a start that answers after it is given
+  up. Past ten minutes the box says the space is not ready yet in that refusal's own words, naming the space on the
+  server rather than a 기기, since the node list's 연결됨 is their PC's, and nothing starts. Every refusal is said in the box in a
   sentence of its own, never the one for a refused value: a sign-in the agency no longer holds — ended, past its time,
   or lost to the agency's restart — as expired, to be started again; a code the sign-in did not take, a code missing,
   a name another account holds and a sign-in that gave no address each as what it is; and for a login signed in again,

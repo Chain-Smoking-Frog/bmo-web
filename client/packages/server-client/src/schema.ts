@@ -527,6 +527,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invites/{token}/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The connection of the account an invitation made, while it waits for its machine, as the acceptance answered it. */
+        post: operations["inviteConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invites/{token}/pairings/{code}/approve": {
         parameters: {
             query?: never;
@@ -6097,6 +6114,37 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, weak-password, not-found, invite-closed, name-taken, no-hub, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    inviteConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description A refusal or failure: not-found, invite-open, account-active, left, no-hub, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

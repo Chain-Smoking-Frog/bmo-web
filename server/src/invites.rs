@@ -38,6 +38,7 @@ pub fn routes() -> Router<Service> {
     .route("/invites/units", get(units_route))
     .route("/invites/{token}", get(view_route).delete(drop_route))
     .route("/invites/{token}/accept", post(accept_route))
+    .route("/invites/{token}/connection", post(connection_route))
     .route("/invites/{token}/proof", post(proof_route))
     .route("/users/{user}/node", get(node_route))
 }
@@ -369,6 +370,28 @@ pub async fn account_of<C: ConnectionTrait>(db: &C, token: &str) -> Result<i32, 
   })
 }
 
+/// The connection of the account an invitation made, while it waits for its machine: the machine it is bound to,
+/// bound afresh where it is bound to none, that machine's credential, the hub's address and the installs, as the
+/// acceptance answered them, so a person who left the join page before connecting carries on (docs/accounts.md,
+/// 「Invitations and a person's machine」).
+pub async fn connection<C: ConnectionTrait>(
+  db: &C,
+  nodes: &Nodes,
+  token: &str,
+) -> Result<Accepted, Refusal> {
+  let user = waiting_account(db, token).await?;
+  let agent = crate::pairings::machine_of(db, nodes, user).await?;
+  let (linux, windows) = nodes.installs(&agent);
+
+  Ok(Accepted {
+    user: shown(user),
+    credential: nodes.credential(&agent),
+    agent,
+    hub_url: nodes.hub_url.clone(),
+    install: Installs { linux, windows },
+  })
+}
+
 /// An invited account enabled once the hub holds its machine.
 pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, token: &str) -> Result<Proof, Refusal> {
   let invite = stored(db, token).await?;
@@ -505,6 +528,12 @@ async fn accept_route(
   let nodes = hub(&service)?;
 
   Ok((StatusCode::CREATED, Json(accept(&service.db, nodes, &token, &ask).await?)))
+}
+
+async fn connection_route(State(service): State<Service>, Path(token): Path<String>) -> Answer<Accepted> {
+  let nodes = hub(&service)?;
+
+  Ok(Json(connection(&service.db, nodes, &token).await?))
 }
 
 async fn proof_route(State(service): State<Service>, Path(token): Path<String>) -> Answer<Proof> {

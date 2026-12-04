@@ -20,7 +20,7 @@
           <UAlert
             color="warning"
             variant="subtle"
-            :description="view.state === 'used' ? $t('join.message.used') : $t('join.message.expired')"
+            :description="view.state === 'used' ? $t(joined ? 'join.message.joined' : 'join.message.used') : $t('join.message.expired')"
             :ui="{ description: 'whitespace-pre-line' }"
           />
         </template>
@@ -42,7 +42,7 @@
         </template>
 
         <template v-else-if="accepted">
-          <p class="whitespace-pre-line break-keep">{{ $t("join.message.created") }}</p>
+          <p class="whitespace-pre-line break-keep" data-join-connect-line>{{ $t(resumed ? "join.message.resumed" : "join.message.created") }}</p>
 
           <!-- The two ways at the card's full width, each label wrapping rather than cut at a phone's width. -->
           <UTabs
@@ -98,6 +98,7 @@
           <UButton v-else-if="accepted && !active" color="neutral" variant="subtle" :label="$t('join.action.check')" :loading="pending" data-join-check @click="prove" />
           <UButton v-else-if="active && agentLogin" :label="$t('guide.action.login_setup')" :loading="leaving" data-join-agent-login @click="signInAsNew()" />
           <UButton v-else-if="active" :label="$t('app.action.login')" :loading="leaving" data-join-login @click="signInAsNew()" />
+          <UButton v-else-if="joined" :label="$t('app.action.login')" :loading="leaving" data-join-login @click="signInAsNew()" />
         </div>
       </template>
     </UCard>
@@ -138,6 +139,10 @@ const pending = ref(false);
 const copied = ref<string | null>(null);
 const island = useIsland(t);
 const form = reactive({ fullName: "", name: "", password: "" });
+// Whether the page opened on the connection of the account an invitation made earlier, and whether that account is
+// enabled already, so the page offers the login rather than a connection.
+const resumed = ref(false);
+const joined = ref(false);
 const installs = computed(() =>
   accepted.value === null
     ? []
@@ -249,13 +254,38 @@ function validate(state: typeof form): FormError[] {
 }
 
 async function read(): Promise<void> {
+  let invitation: InviteView;
+
   try {
-    view.value = await $fetch<InviteView>(`/api/join/${token.value}`);
-    // The name the invitation was made for stands for the person to correct.
-    form.fullName = view.value.fullName ?? "";
+    invitation = await $fetch<InviteView>(`/api/join/${token.value}`);
   } catch (error) {
     failure.value = failureText(error, t("invites.error.not_found"));
+
+    return;
   }
+
+  // The name the invitation was made for stands for the person to correct.
+  form.fullName = invitation.fullName ?? "";
+  // A used invitation's connection is asked before the page is drawn, so the page never says it is used first.
+  if (invitation.state === "used") await resume();
+  view.value = invitation;
+}
+
+// An invitation used by an account that still waits for its machine opens on that account's connection, so a person
+// who left before connecting carries on where they left off; an account enabled already opens on the way to its
+// login, and none leaves the page saying the invitation is used (docs/web.md, 「The join page」).
+async function resume(): Promise<void> {
+  try {
+    accepted.value = await $fetch<Accepted>(`/api/join/${token.value}/connection`, { method: "POST" });
+  } catch (error) {
+    joined.value = (error as { data?: { data?: { code?: unknown } } } | null)?.data?.data?.code === "account-active";
+
+    return;
+  }
+
+  resumed.value = true;
+  timer = setInterval(() => void prove(), 5000);
+  void prove();
 }
 
 async function accept(): Promise<void> {

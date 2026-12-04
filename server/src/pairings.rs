@@ -393,8 +393,12 @@ impl Pairings {
   }
 }
 
-/// The machine a pairing approved by `user` is for.
-async fn machine_of<C: ConnectionTrait>(db: &C, nodes: &Nodes, user: i32) -> Result<String, Refusal> {
+/// The machine a pairing approved by `user` is for, bound afresh where the account is bound to none.
+pub(crate) async fn machine_of<C: ConnectionTrait>(
+  db: &C,
+  nodes: &Nodes,
+  user: i32,
+) -> Result<String, Refusal> {
   let node = node_of(db, None, user).await?;
 
   if node.left {

@@ -2575,7 +2575,9 @@ join:
     until: "{time}까지 유효한 초대입니다."
     expired: "만료된 초대입니다.\n초대한 사람에게 새 링크를 받아 주세요."
     used: 이미 사용된 초대입니다.
+    joined: "이 초대로 만든 계정은 이미 준비를 마쳤습니다.\n로그인해 주세요."
     created: "계정을 만들었습니다.\n이 계정을 쓸 PC를 연결하면 계정이 활성화됩니다."
+    resumed: "이 초대로 만든 계정이 아직 PC 연결을 기다리고 있습니다.\n이 계정을 쓸 PC를 연결하면 계정이 활성화됩니다."
     install: "이 계정을 쓸 PC에서 아래 명령 중 하나를 실행해 jake를 설치합니다."
     desktop_download: "이 계정을 쓸 PC에 BMO 데스크탑 앱을 설치합니다."
     desktop_open: "설치한 앱을 엽니다. 앱이 BMO 서버 주소를 물으면 아래 주소를 입력합니다."
@@ -5259,6 +5261,7 @@ supply:
     secrets_loading: 내 비밀 불러오는 중…
     ledger_loading: 장부 불러오는 중…
     audit_loading: 감사 기록 불러오는 중…
+    space_preparing: 로그인을 실행할 서버 공간을 준비하는 중… 준비되면 바로 로그인을 시작합니다.
   message:
     login_delete: "{name} 공급 로그인을 삭제할까요?"
     login_delete_effect: 이 로그인을 쓰던 실행은 공급 순서의 다음을 따릅니다.
