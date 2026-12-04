@@ -1,5 +1,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
 
+import "../../support/nitro";
+
 import { forgetPreviews, githubApi, readDesktopRelease } from "../../../apps/web/server/utils/desktop-release";
 import { wording } from "../../../apps/web/shared/wording";
 
