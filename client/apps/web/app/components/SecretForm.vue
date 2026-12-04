@@ -11,7 +11,7 @@
         <ChoiceSelect v-model="form.kind" :items="kindItems" value-key="value" class="w-full" :placeholder="$t('secrets.label.kind')" data-secret-kind @update:model-value="kindChosen = true" />
       </UFormField>
 
-      <UFormField :label="$t('secrets.label.name')" name="name" required :hint="$t('secrets.label.name_hint')" :error="nameError">
+      <UFormField :label="$t('secrets.label.name')" name="name" required :help="$t('secrets.label.name_hint')" :error="nameError">
         <UInput v-model="form.name" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-secret-name />
       </UFormField>
 
@@ -60,7 +60,7 @@
       <template v-if="composing && administrator">
         <USwitch v-model="form.saveAsKind" :label="$t('secrets.label.save_as_kind')" data-secret-save-kind />
         <div v-if="form.saveAsKind" class="flex min-w-0 gap-2">
-          <UFormField :label="$t('secrets.label.kind_key')" :hint="$t('secrets.label.kind_key_hint')" class="min-w-0 flex-1" :error="newKindErrors.key">
+          <UFormField :label="$t('secrets.label.kind_key')" :help="$t('secrets.label.kind_key_hint')" class="min-w-0 flex-1" :error="newKindErrors.key">
             <UInput v-model="form.kindKey" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-secret-kind-key />
           </UFormField>
           <UFormField :label="$t('secrets.label.new_kind_name')" class="min-w-0 flex-1" :error="newKindErrors.name">

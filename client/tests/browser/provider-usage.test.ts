@@ -243,6 +243,19 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
         await form.waitFor({ timeout: 30_000 });
         await form.scrollIntoViewIfNeeded();
 
+        // The save stands beside the key's box on its line, and the field's line under both.
+        const placed = await form.evaluate((root) => {
+          const input = root.querySelector("[data-provider-key-input]")!.getBoundingClientRect();
+          const button = root.querySelector("[data-provider-key-save]")!.getBoundingClientRect();
+          const help = root.querySelector("[data-provider-key] [data-slot=help]")!.getBoundingClientRect();
+
+          return { top: Math.abs(button.top - input.top), beside: button.left >= input.right, under: Math.round(help.top - Math.max(input.bottom, button.bottom)) };
+        });
+
+        expect(placed.top).toBeLessThanOrEqual(1);
+        expect(placed.beside).toBe(true);
+        expect(placed.under).toBe(8);
+
         // The key, typed and saved, goes to the secret store under the provider's key file, and the field empties.
         await form.locator("[data-provider-key-input]").fill("sk-ant-example");
         await form.locator("[data-provider-key-save]").click();

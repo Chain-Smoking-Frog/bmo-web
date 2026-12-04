@@ -4,7 +4,7 @@
        fields' shapes and never a value, and the rules the server holds it to are said under the field they name. -->
   <SettingsDialog v-model:open="open" :title="props.kind === null ? $t('secrets.title.kind_add') : $t('secrets.title.kind_edit')" :dirty="changes" wide>
     <UForm id="secret-kind-form" :state="form" class="flex flex-col gap-4" autocomplete="off" data-secret-kind-form @submit="submit">
-      <UFormField v-if="props.kind === null" :label="$t('secrets.label.kind_key')" name="key" required :hint="$t('secrets.label.kind_key_hint')" :error="faultOf('key')">
+      <UFormField v-if="props.kind === null" :label="$t('secrets.label.kind_key')" name="key" required :help="$t('secrets.label.kind_key_hint')" :error="faultOf('key')">
         <UInput v-model="form.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-kind-key />
       </UFormField>
 

@@ -93,7 +93,7 @@
           <ChoiceSelect v-model="section" :items="sectionItems" value-key="value" class="w-full sm:hidden" :aria-label="$t('agents.label.agent_prompt')" data-agent-prompt-select />
 
           <div class="flex min-w-0 flex-1 flex-col gap-2" :data-agent-prompt-section="section">
-            <UFormField v-if="section === OWN" :label="$t('agents.label.agent_prompt_own')" name="prompt" :hint="$t('agents.label.agent_inherits')" :error="errorAt('prompt')">
+            <UFormField v-if="section === OWN" :label="$t('agents.label.agent_prompt_own')" name="prompt" :help="$t('agents.label.agent_inherits')" :error="errorAt('prompt')">
               <GrowingTextarea v-model="form.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('agents.label.agent_prompt_own')" />
             </UFormField>
             <template v-else>

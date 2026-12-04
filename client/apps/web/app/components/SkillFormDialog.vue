@@ -11,7 +11,7 @@
     <FailedRead v-else-if="failure !== ''" :message="failure" :reading="loading" @retry="void load()" />
 
     <UForm v-else id="skill-form" :state="form" class="flex flex-col gap-4" autocomplete="off" data-skill-form @submit="void submit()">
-      <UFormField :label="$t('skills.label.name')" name="name" required :hint="props.name === null ? $t('skills.label.name_hint') : undefined" :error="nameFault">
+      <UFormField :label="$t('skills.label.name')" name="name" required :help="props.name === null ? $t('skills.label.name_hint') : undefined" :error="nameFault">
         <UInput
           v-model="form.name"
           class="w-full font-mono"

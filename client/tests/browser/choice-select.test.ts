@@ -275,4 +275,43 @@ describe("a list searches once it holds more than seven choices, and only then",
       await context.close();
     }
   }, 120_000);
+
+  for (const width of WIDTHS) {
+    test(`a composed secret's fields start their boxes on one line, the removal beside the last, at ${width.width}px`, async () => {
+      if (!browser) return;
+
+      const context = await opened(width);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/organization?company=platform&tab=secrets`, { waitUntil: "load" });
+        await page.locator('[data-organization-section="secrets"] [data-section-add]:enabled').click({ timeout: 30_000 });
+        await page.locator("[data-secret-kind]").click({ timeout: 10_000 });
+        await page.getByRole("option", { name: wording("secrets.label.compose"), exact: true }).click();
+        await page.locator("[data-secret-field-add]").click({ timeout: 10_000 });
+
+        const row = page.locator("[data-secret-composed]").first();
+
+        await row.waitFor({ timeout: 10_000 });
+
+        const removalLabel = wording("secrets.action.field_remove");
+        const placed = await row.evaluate((root, label) => {
+          const key = root.querySelector("[data-secret-field-key]")!.getBoundingClientRect();
+          const boxes = [...root.querySelectorAll<HTMLElement>("button[role=combobox], [data-slot=base]")].map((box) => box.getBoundingClientRect()).filter((box) => box.left >= key.right);
+          const removal = root.querySelector(`button[aria-label="${label}"]`)!.getBoundingClientRect();
+
+          return { tops: boxes.map((box) => Math.abs(box.top - key.top)), removal: Math.abs(removal.top - key.top), inside: removal.right <= document.documentElement.clientWidth };
+        }, removalLabel);
+
+        expect(placed.tops.length).toBeGreaterThan(0);
+        for (const top of placed.tops) expect(top).toBeLessThanOrEqual(1);
+        expect(placed.removal).toBeLessThanOrEqual(1);
+        expect(placed.inside).toBe(true);
+      } finally {
+        await context.unrouteAll({ behavior: "ignoreErrors" });
+        await context.close();
+      }
+    }, 120_000);
+  }
 });
