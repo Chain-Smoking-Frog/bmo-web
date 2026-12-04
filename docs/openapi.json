@@ -1880,6 +1880,11 @@
           "head": {
             "type": "boolean"
           },
+          "state": {
+            "$ref": "#/components/schemas/InviteState",
+            "default": "open",
+            "description": "Whether it is still to be accepted, or accepted by an account that waits for its machine."
+          },
           "token": {
             "type": "string"
           },
@@ -1893,7 +1898,8 @@
           "company",
           "head",
           "fullName",
-          "expiresAt"
+          "expiresAt",
+          "state"
         ],
         "type": "object"
       },
@@ -1928,6 +1934,14 @@
           "head"
         ],
         "type": "object"
+      },
+      "InviteState": {
+        "description": "Where an invitation a login reads stands: still to be accepted, or accepted by an account that waits for its\nmachine, whose link opens on that account's connection.",
+        "enum": [
+          "open",
+          "waiting"
+        ],
+        "type": "string"
       },
       "InviteUnit": {
         "description": "One unit a login may invite into: its parent, absent for a company, and its company, itself for a company.",
@@ -2008,7 +2022,7 @@
         "type": "object"
       },
       "Invites": {
-        "description": "The open invitations a login reads.",
+        "description": "The invitations a login reads: the open ones and those whose account waits for its machine.",
         "properties": {
           "invites": {
             "items": {
@@ -6764,6 +6778,11 @@
       "UserNode": {
         "description": "The machine an account is bound to and whether it is attached, with the further machines it is designated onto.",
         "properties": {
+          "active": {
+            "default": false,
+            "description": "Whether the account is enabled with its machine proven.",
+            "type": "boolean"
+          },
           "agent": {
             "type": [
               "string",
@@ -6828,6 +6847,7 @@
           "default",
           "attached",
           "left",
+          "active",
           "designations"
         ],
         "type": "object"
@@ -9503,7 +9523,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The open invitations the login made, or every open one for the administrator.",
+        "summary": "The open invitations the login made and those whose account waits for its machine, or every such one for the administrator.",
         "tags": [
           "Invitations"
         ],
@@ -10022,6 +10042,85 @@
           "invite-open",
           "no-hub",
           "upstream-failed",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/invites/{token}/renewal": {
+      "post": {
+        "operationId": "renewInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invite"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: forbidden, not-found, account-active, left, invite-closed, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "An open invitation, or one whose account waits for its machine, given a fresh token by its maker or the administrator, its old link opening nothing.",
+        "tags": [
+          "Invitations"
+        ],
+        "x-codes": [
+          "forbidden",
+          "not-found",
+          "account-active",
+          "left",
+          "invite-closed",
           "unauthorized",
           "not-in-force",
           "database",
@@ -17936,6 +18035,95 @@
           "bad-request",
           "forbidden",
           "not-found",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/users/{user}/pairings/{code}/approve": {
+      "post": {
+        "operationId": "approveUserPairing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingApproved"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, not-found, pairing-closed, left, no-hub, upstream-failed, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the person's own approval binds it.",
+        "tags": [
+          "Desktop pairing"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "not-found",
+          "pairing-closed",
+          "left",
+          "no-hub",
+          "upstream-failed",
           "unauthorized",
           "not-in-force",
           "database",

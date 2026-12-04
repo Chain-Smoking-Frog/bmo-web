@@ -49,6 +49,7 @@ pub fn routes() -> Router<Service> {
     .route("/desktop/pairings/code/{code}/approve", post(approve_route))
     .route("/desktop/pairings/code/{code}/refuse", post(refuse_route))
     .route("/invites/{token}/pairings/{code}/approve", post(invite_approve_route))
+    .route("/users/{user}/pairings/{code}/approve", post(user_approve_route))
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -483,6 +484,23 @@ async fn refuse_route(
   service.pairings.refuse(&code)?;
 
   Ok(StatusCode::NO_CONTENT)
+}
+
+/// A pairing approved by the administrator for a person's account, bound to that account's machine as the person's own
+/// approval binds it, so a person who cannot sign in and holds no invitation link is connected all the same
+/// (docs/accounts.md, 「Desktop pairing」).
+async fn user_approve_route(
+  State(service): State<Service>,
+  headers: HeaderMap,
+  Path((user, code)): Path<(String, String)>,
+) -> Answer<PairingApproved> {
+  crate::units::administrator(&headers).map_err(|_| {
+    Refusal::forbidden("a pairing is approved for another person's account by the administrator alone")
+  })?;
+  let nodes = hub(&service)?;
+  let user = crate::routes::user_in(&user)?;
+
+  Ok(Json(service.pairings.approve(&service.db, nodes, &code, user).await?))
 }
 
 /// A pairing approved with the invitation that made the account, while that account waits for its machine.

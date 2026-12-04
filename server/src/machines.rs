@@ -374,6 +374,7 @@ pub async fn revoke<C: ConnectionTrait>(
 
 /// The account's machine as the hub holds it now, the moment recorded as its proof where the hub holds it.
 pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, user: i32) -> Result<UserNode, Refusal> {
+  let waited = crate::invites::waits(db, user).await?;
   let mut node = node_of(db, Some(nodes), user).await?;
 
   if node.attached {
@@ -386,6 +387,24 @@ pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, user: i32) -> Resu
     )
     .await?;
     node.proven_at = Some(now);
+
+    // An account an invitation made that waited for its machine is enabled with it, as the invitation's own proof
+    // enables it; one the administrator disabled once its machine was proven stays as it is.
+    if waited {
+      run(
+        db,
+        r#"UPDATE "users" SET "is_enabled" = true, "updated_at" = now() WHERE "id" = $1::bigint"#,
+        vec![user.into()],
+      )
+      .await?;
+    }
+
+    node.active = waited
+      || one(db, r#"SELECT "is_enabled" FROM "users" WHERE "id" = $1::bigint"#, vec![user.into()])
+        .await?
+        .map(|row| row.try_get::<bool>("", "is_enabled"))
+        .transpose()?
+        .unwrap_or(false);
   }
 
   Ok(node)

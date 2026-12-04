@@ -28,11 +28,14 @@
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="load" />
       </div>
       <EmptyState v-else-if="shownInvites.length === 0" :text="$t('invites.label.none')" />
+      <!-- An invitation whose account waits for its machine stays here, its link opening on the join page's
+           connection, renewed in place of taken back (docs/web.md, the invitations tab). -->
       <SettingsRow
         v-for="invite in shownInvites"
         :key="invite.token"
         :label="inviteLine(invite)"
-        :description="$t('invites.label.until', { time: formatStamp(invite.expiresAt / 1000) })"
+        :description="invite.state === 'waiting' ? $t('invites.label.waiting') : $t('invites.label.until', { time: formatStamp(invite.expiresAt / 1000) })"
+        :data-invite-waiting="invite.state === 'waiting' ? '' : undefined"
         data-invite
       >
         <IconButton
@@ -41,7 +44,16 @@
           data-invite-copy
           @click="copy(invite)"
         />
-        <IconButton color="error" icon="i-material-symbols-link-off" :label="$t('invites.action.drop')" data-invite-drop @click="drop(invite.token)" />
+        <IconButton
+          v-if="invite.state === 'waiting'"
+          icon="i-material-symbols-autorenew"
+          :label="$t('invites.action.renew')"
+          :loading="renewing === invite.token"
+          :disabled="renewing !== ''"
+          data-invite-renew
+          @click="void renew(invite)"
+        />
+        <IconButton v-else color="error" icon="i-material-symbols-link-off" :label="$t('invites.action.drop')" data-invite-drop @click="drop(invite.token)" />
       </SettingsRow>
     </SettingsGroup>
 
@@ -109,6 +121,7 @@ import { companyUnits, placeOf } from "~/domain/invites";
 import { UNIT_KEY, branchesAbove, unitBranches, unitPath } from "~/domain/organization";
 
 import { useAdministrator } from "~/domain/access";
+import { useConfirm } from "~/domain/confirm";
 
 import type { Organization } from "~/domain/organization";
 import type { Invite, InviteUnit } from "@web/server-client";
@@ -146,6 +159,9 @@ const makeFailure = ref("");
 // The link just made whose copy the browser refused, which the dialog then shows with its own copy.
 const made = ref<Invite | null>(null);
 const copied = ref("");
+// The invitation whose link is being made anew.
+const renewing = ref("");
+const confirm = useConfirm();
 // The dialog asks before it closes on a choice changed from what it opened with; a link made stands as what it opened
 // with from then on, since the making went through.
 const makeChanges = useOpenedWith(() => ({ name: fullName.value, unit: unit.value, role: role.value, hours: hours.value, made: made.value?.token ?? "" }), { open: making });
@@ -199,11 +215,47 @@ function inviteLine(invite: Invite): string {
   return (invite.fullName ? [invite.fullName, ...parts] : parts).join(" · ");
 }
 
-// The words copied with a link: who invites whom into what, the link, and when it closes.
+// The words copied with a link: who invites whom into what, the link, and when it closes; for an invitation whose account
+// waits for its machine, that the account stands and the link connects its PC.
 function inviteText(invite: Invite): string {
   const words = { place: placeOf(invite), link: link(invite.token), time: formatStamp(invite.expiresAt / 1000) };
 
+  if (invite.state === "waiting") {
+    return invite.fullName ? t("invites.message.text_waiting_named", { ...words, name: invite.fullName }) : t("invites.message.text_waiting", words);
+  }
+
   return invite.fullName ? t("invites.message.text_named", { ...words, name: invite.fullName }) : t("invites.message.text", words);
+}
+
+// A waiting invitation's link made anew once asked: the old one opens nothing from then, the row takes the new one and
+// its words are copied, the copy beginning as the answer is asked so the browser still counts the press.
+async function renew(invite: Invite): Promise<void> {
+  const taken = await confirm({ title: t("invites.message.renew_ask"), effect: t("invites.message.renew_effect"), confirm: t("invites.action.renew") });
+
+  if (!taken) return;
+
+  renewing.value = invite.token;
+  failure.value = "";
+
+  const asked = $fetch<Invite>(`/api/invites/${invite.token}/renewal`, { method: "POST" });
+  const copying = copyPending(asked.then(inviteText));
+
+  try {
+    const renewed = await asked;
+
+    invites.value = invites.value.map((one) => (one.token === invite.token ? renewed : one));
+    if (await copying) {
+      copied.value = renewed.token;
+      island.say({ title: t("invites.status.renewed") });
+    } else {
+      copied.value = "";
+      island.say({ title: t("common.error.copy_failed"), tone: "error" });
+    }
+  } catch (error) {
+    failure.value = failureText(error, t("invites.error.failed"));
+  } finally {
+    renewing.value = "";
+  }
 }
 
 // An open link's words copied again; its mark turns to a check once they land, and a copy the browser refuses is said

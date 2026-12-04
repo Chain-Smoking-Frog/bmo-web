@@ -2138,6 +2138,7 @@ permissions:
     write_of: "{name}の編集"
 organization:
   label:
+    app_code: アプリの接続コード
     choose_description: "設定する会社または組織を選んでください"
     organization: "組織"
     group_organization: 組織
@@ -2216,6 +2217,7 @@ organization:
     end_acting: 職務代行を解除しますか？
     remove_post: 兼務を解除しますか？
   message:
+    app_code: この人のPCでBMOデスクトップアプリのタイトルバーに表示されるコードを入力すると、そのPCがこのアカウントに接続されます。
     mark_left: この人はログインできなくなり、この人のスーパーバイザーも再び起動しなくなります。この人が担当している組織の業務はそのまま残り、組織長が引き続き閲覧・変更できます。個人の業務と個人トーク、スーパーバイザーの記憶はプラットフォーム管理者のみ閲覧できます。元に戻せません。
     unbind: このアカウントは接続されたデバイスなしでログインでき、この人のスーパーバイザーとエージェントはこのデバイスで実行されなくなります。
     end_acting: この人はすぐに組織長の権限を失います。
@@ -2224,6 +2226,7 @@ organization:
 
       接続されると、この人のBMOとエージェントがこのデバイスで実行されます。'
   action:
+    app_connect: 接続
     add: 組織を追加
     add_company: 会社を追加
     mark_left: "{name}を退会処理"
@@ -2258,6 +2261,7 @@ organization:
     remove_post: "{name}の兼務を解除"
     remove_post_confirm: 解除
   status:
+    app_paired: コードを承認しました。アプリの接続を待っています。
     loading: 組織を読み込み中…
     attached: 接続済み
     waiting: 接続待ち
@@ -2410,6 +2414,7 @@ catalogue:
     read_failed: 一覧を読み込めませんでした。
 invites:
   label:
+    waiting: PC接続待ち
     make: 招待リンクを作成
     full_name: 名前
     company: 会社
@@ -2426,22 +2431,28 @@ invites:
     share_holders: "使用中のアカウント: {names}"
     share_no_holders: "使用中のアカウントなし"
   action:
+    renew: 作り直す
     make: リンクを作成してコピー
     copy: 招待文をコピー
     drop: 取り消す
     approve: "承認"
     refuse: "拒否"
   status:
+    renewed: 新しいリンクを作ってコピーしました。
     copied: コピーしました
     loading: 招待を読み込み中…
     share_approved: "{name}さんのデバイス共有を承認しました。"
     share_refused: "{name}さんのデバイス共有リクエストを拒否しました。"
   message:
+    renew_ask: この招待のリンクを作り直しますか？
+    renew_effect: 今のリンクは開けなくなり、新しいリンクがコピーされます。
+    text_waiting: "{place}のBMOアカウントが作成されました。下のリンクを開いてPCを接続すると、アカウントが有効になります。{link}"
+    text_waiting_named: "{name}さんの{place}のBMOアカウントが作成されました。下のリンクを開いてPCを接続すると、アカウントが有効になります。{link}"
     made_uncopied: '招待リンクを作成しましたが、ブラウザーが自動コピーをブロックしました。
 
       「招待文をコピー」を押してください。'
-    text: "{place}に招待します。以下のリンクからアカウントを作成し、案内に従ってPCにjakeをインストールすると、アカウントが有効になります。{link}（有効期限: {time}まで）"
-    text_named: "{name}さんを{place}に招待します。以下のリンクからアカウントを作成し、案内に従ってPCにjakeをインストールすると、アカウントが有効になります。{link}（有効期限: {time}まで）"
+    text: "{place}に招待します。以下のリンクからアカウントを作成し、案内に従ってPCを接続すると、アカウントが有効になります。{link}（有効期限: {time}まで）"
+    text_named: "{name}さんを{place}に招待します。以下のリンクからアカウントを作成し、案内に従ってPCを接続すると、アカウントが有効になります。{link}（有効期限: {time}まで）"
   error:
     bad_request: 組織または値が正しくありません。
     closed: 期限切れか、すでに使用された招待です。

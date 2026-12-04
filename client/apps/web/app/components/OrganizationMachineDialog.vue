@@ -34,6 +34,19 @@
           <EmptyState v-else :text="$t('organization.label.machine_none')" />
         </div>
 
+        <!-- The code the person's desktop app shows, approved for their account from here while the machine is not
+             connected, so a person who cannot sign in and holds no invitation link is connected all the same
+             (docs/accounts.md, 「Desktop pairing」). -->
+        <form v-if="administrator && machine !== null && !machine.attached" class="flex flex-col gap-2" data-machine-app-code @submit.prevent="void pairApp()">
+          <div class="flex items-end gap-2">
+            <UFormField :label="$t('organization.label.app_code')" :help="$t('organization.message.app_code')" class="min-w-0 flex-1">
+              <UInput v-model="appCode" class="w-full font-mono uppercase" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" data-machine-app-code-input />
+            </UFormField>
+            <UButton type="submit" :label="$t('organization.action.app_connect')" :loading="machineBusy === 'pair'" :disabled="machineBusy !== null || appCode.trim() === ''" data-machine-app-connect />
+          </div>
+          <p v-if="appPaired" role="status" class="break-keep text-sm text-toned" data-machine-app-paired>{{ $t("organization.status.app_paired") }}</p>
+        </form>
+
         <UFormField v-if="administrator" :label="$t('organization.label.machine_name')">
           <UInput v-model="machineName" :placeholder="$t('organization.label.machine_name_placeholder')" class="w-full" />
         </UFormField>
@@ -199,7 +212,10 @@ const machineName = ref("");
 const machineCoOwned = ref(false);
 const rebound = ref<Rebound | null>(null);
 const machineFailure = ref("");
-const machineBusy = ref<"bind" | "unbind" | "check" | "coOwn" | "designate" | `undesignate:${string}` | `default:${string}` | null>(null);
+const machineBusy = ref<"bind" | "unbind" | "check" | "coOwn" | "pair" | "designate" | `undesignate:${string}` | `default:${string}` | null>(null);
+// The code the person's desktop app shows, and whether one was approved and the app is now waited for.
+const appCode = ref("");
+const appPaired = ref(false);
 // The name of the further machine to designate the account onto.
 const designationName = ref("");
 const copied = ref<string | null>(null);
@@ -212,7 +228,7 @@ let machineTimer: ReturnType<typeof setInterval> | undefined;
 
 // A name typed or the co-owned switch thrown and not yet sent asks before the dialog closes; taken back, it asks
 // nothing.
-const dirty = computed(() => machineName.value.trim() !== "" || machineCoOwned.value || designationName.value.trim() !== "");
+const dirty = computed(() => machineName.value.trim() !== "" || machineCoOwned.value || designationName.value.trim() !== "" || appCode.value.trim() !== "");
 const bound = computed(() => typeof machine.value?.agent === "string");
 const waiting = computed(() => bound.value && machine.value?.attached === false);
 const installs = computed(() =>
@@ -256,6 +272,8 @@ watch(
     machine.value = null;
     machineName.value = "";
     machineCoOwned.value = false;
+    appCode.value = "";
+    appPaired.value = false;
     designationName.value = "";
     rebound.value = null;
     machineFailure.value = "";
@@ -274,6 +292,7 @@ async function check(): Promise<void> {
     machine.value = await $fetch<UserNode>(`${machinePath()}/proof`, { method: "POST" });
     if (machine.value.attached) {
       stopWatching();
+      appPaired.value = false;
       emit("changed");
     }
   } catch (error) {
@@ -281,6 +300,26 @@ async function check(): Promise<void> {
   } finally {
     machineBusy.value = null;
   }
+}
+
+// The person's app approved by its code for the account's machine, a fresh binding where it is bound to none; the
+// machine is then asked after every few seconds until the app attaches, as a machine just bound is.
+async function pairApp(): Promise<void> {
+  stopWatching();
+  machineBusy.value = "pair";
+  machineFailure.value = "";
+  try {
+    await $fetch(`${machinePath()}/pair`, { method: "POST", body: { code: appCode.value.trim() } });
+    appCode.value = "";
+    appPaired.value = true;
+    machineTimer = setInterval(() => void check(), MACHINE_CHECK_MS);
+    emit("changed");
+  } catch (error) {
+    machineFailure.value = failureText(error, t("organization.error.failed"));
+  } finally {
+    machineBusy.value = null;
+  }
+  await readMachine();
 }
 
 async function bind(): Promise<void> {

@@ -848,9 +848,22 @@ pub struct Invite {
   #[serde(default)]
   pub full_name: String,
   pub expires_at: i64,
+  /// Whether it is still to be accepted, or accepted by an account that waits for its machine.
+  #[serde(default)]
+  pub state: InviteState,
 }
 
-/// The open invitations a login reads.
+/// Where an invitation a login reads stands: still to be accepted, or accepted by an account that waits for its
+/// machine, whose link opens on that account's connection.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum InviteState {
+  #[default]
+  Open,
+  Waiting,
+}
+
+/// The invitations a login reads: the open ones and those whose account waits for its machine.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Invites {
   pub invites: Vec<Invite>,
@@ -955,6 +968,9 @@ pub struct UserNode {
   /// Whether the account has left.
   #[serde(default)]
   pub left: bool,
+  /// Whether the account is enabled with its machine proven.
+  #[serde(default)]
+  pub active: bool,
   /// The further machines the account is designated onto beside its binding, oldest first, each co-owned.
   #[serde(default)]
   pub designations: Vec<NodeDesignation>,

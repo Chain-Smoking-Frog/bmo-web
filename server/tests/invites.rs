@@ -1302,10 +1302,11 @@ async fn a_password_shorter_than_eight_characters_makes_no_account_and_leaves_th
 }
 
 // An invitation used by an account that waits for its machine answers that account's connection as its acceptance
-// answered it, so a person who left the join page carries on; none before it is accepted and none once the account is
-// enabled (docs/accounts.md, 「Invitations and a person's machine」).
+// answered it, so a person who left the join page carries on; none before it is accepted, still while the
+// administrator enabled the account with its machine unproven, since it signs in nowhere then, and none once its
+// machine is proven (docs/accounts.md, 「Invitations and a person's machine」).
 #[tokio::test]
-async fn a_used_invitation_answers_its_waiting_account_s_connection_until_the_account_is_enabled() {
+async fn a_used_invitation_answers_its_waiting_account_s_connection_until_its_machine_is_proven() {
   ready();
   let stood = stood().await;
   let (_, invite) = asked(
@@ -1349,8 +1350,185 @@ async fn a_used_invitation_answers_its_waiting_account_s_connection_until_the_ac
     )
     .await;
 
+  let (status, enabled) = asked(&stood.app, Method::POST, &path, None, None).await;
+
+  assert_eq!(
+    status,
+    StatusCode::OK,
+    "an account enabled with its machine unproven still connects: {enabled}"
+  );
+
+  stood
+    .scratch
+    .run(
+      r#"UPDATE "user_nodes" SET "proven_at" = 1 WHERE "user_id" = (SELECT "id" FROM "users" WHERE "username" = $1)"#,
+      vec!["person-resumed".into()],
+    )
+    .await;
+
   let (status, said) = asked(&stood.app, Method::POST, &path, None, None).await;
 
   assert_eq!(status, StatusCode::CONFLICT, "{said}");
-  assert_eq!(said["code"], "account-active", "no connection once the account is enabled");
+  assert_eq!(said["code"], "account-active", "no connection once the account's machine is proven");
+}
+
+// The invitation of an account that waits for its machine stays listed for its maker, marked waiting, so its link can
+// be handed on again; renewed, it takes a fresh token and its old link opens nothing; once the machine is proven it
+// leaves the list and is renewed no more, and nobody but its maker or the administrator renews it (docs/accounts.md,
+// 「Invitations and a person's machine」).
+#[tokio::test]
+async fn an_invitation_whose_account_waits_is_listed_and_renewed_with_a_fresh_token() {
+  ready();
+  let stood = stood().await;
+  let (_, invite) = asked(
+    &stood.app,
+    Method::POST,
+    "/invites",
+    Some(json!({ "unit": stood.team })),
+    Some((stood.head, "member")),
+  )
+  .await;
+  let token = invite["token"].as_str().unwrap().to_owned();
+  let (status, accepted) = asked(
+    &stood.app,
+    Method::POST,
+    &format!("/invites/{token}/accept"),
+    Some(json!({ "name": "person-renewed", "password": "fixture-password" })),
+    None,
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::CREATED, "{accepted}");
+
+  let (_, listed) = asked(&stood.app, Method::GET, "/invites", None, Some((stood.head, "member"))).await;
+  let row = listed["invites"].as_array().unwrap().iter().find(|one| one["token"] == token).cloned();
+
+  assert_eq!(row.map(|row| row["state"].clone()), Some(json!("waiting")), "{listed}");
+
+  let renewal = format!("/invites/{token}/renewal");
+  let (status, refused) =
+    asked(&stood.app, Method::POST, &renewal, None, Some((stood.member, "member"))).await;
+
+  assert_eq!(status, StatusCode::FORBIDDEN, "{refused}");
+
+  let (status, renewed) =
+    asked(&stood.app, Method::POST, &renewal, None, Some((stood.head, "member"))).await;
+  let fresh = renewed["token"].as_str().unwrap().to_owned();
+
+  assert_eq!(status, StatusCode::OK, "{renewed}");
+  assert_ne!(fresh, token);
+  assert_eq!(renewed["state"], "waiting");
+  assert_eq!(
+    asked(&stood.app, Method::POST, &format!("/invites/{token}/connection"), None, None)
+      .await
+      .0,
+    StatusCode::NOT_FOUND,
+    "the old link opens nothing"
+  );
+
+  let (status, connection) =
+    asked(&stood.app, Method::POST, &format!("/invites/{fresh}/connection"), None, None).await;
+
+  assert_eq!(status, StatusCode::OK, "{connection}");
+  assert_eq!(connection["user"], accepted["user"]);
+
+  stood
+    .scratch
+    .run(
+      r#"UPDATE "user_nodes" SET "proven_at" = 1 WHERE "user_id" = (SELECT "id" FROM "users" WHERE "username" = $1)"#,
+      vec!["person-renewed".into()],
+    )
+    .await;
+
+  let (status, said) = asked(
+    &stood.app,
+    Method::POST,
+    &format!("/invites/{fresh}/renewal"),
+    None,
+    Some((stood.head, "member")),
+  )
+  .await;
+
+  assert_eq!(
+    (status, said["code"].clone()),
+    (StatusCode::CONFLICT, json!("account-active")),
+    "{said}"
+  );
+
+  let (_, listed) = asked(&stood.app, Method::GET, "/invites", None, Some((stood.head, "member"))).await;
+
+  assert!(
+    listed["invites"].as_array().unwrap().iter().all(|one| one["token"] != fresh),
+    "{listed}"
+  );
+}
+
+// A machine proven from the organisation screen enables an account an invitation made that waited for it, as the
+// invitation's own proof does, and answers it active; an account disabled once its machine was proven stays disabled
+// (docs/accounts.md, 「Desktop pairing」).
+#[tokio::test]
+async fn a_machine_proven_from_the_organisation_screen_enables_an_account_that_waited_for_it() {
+  ready();
+  let stood = stood().await;
+  let (_, invite) = asked(
+    &stood.app,
+    Method::POST,
+    "/invites",
+    Some(json!({ "unit": stood.team })),
+    Some((stood.head, "member")),
+  )
+  .await;
+  let token = invite["token"].as_str().unwrap().to_owned();
+  let (_, accepted) = asked(
+    &stood.app,
+    Method::POST,
+    &format!("/invites/{token}/accept"),
+    Some(json!({ "name": "person-proven", "password": "fixture-password" })),
+    None,
+  )
+  .await;
+  let user = accepted["user"].as_str().unwrap().to_owned();
+  let agent = accepted["agent"].as_str().unwrap().to_owned();
+  let proof = format!("/users/{user}/node/proof");
+  let enabled = |user: String| {
+    let db = stood.scratch.db().clone();
+    async move {
+      one(
+        &db,
+        r#"SELECT "is_enabled" FROM "users" WHERE "id" = $1::bigint"#,
+        vec![user.parse::<i64>().unwrap().into()],
+      )
+      .await
+      .unwrap()
+      .unwrap()
+      .try_get::<bool>("", "is_enabled")
+      .unwrap()
+    }
+  };
+
+  let (_, unheld) = asked(&stood.app, Method::POST, &proof, None, None).await;
+
+  assert_eq!(
+    (unheld["active"].clone(), enabled(user.clone()).await),
+    (json!(false), false),
+    "{unheld}"
+  );
+
+  stood.hub.attach(&agent, DESKTOP);
+
+  let (_, held) = asked(&stood.app, Method::POST, &proof, None, None).await;
+
+  assert_eq!((held["active"].clone(), enabled(user.clone()).await), (json!(true), true), "{held}");
+
+  stood
+    .scratch
+    .run(
+      r#"UPDATE "users" SET "is_enabled" = false WHERE "id" = $1::bigint"#,
+      vec![user.parse::<i64>().unwrap().into()],
+    )
+    .await;
+
+  let (_, again) = asked(&stood.app, Method::POST, &proof, None, None).await;
+
+  assert_eq!((again["active"].clone(), enabled(user).await), (json!(false), false), "{again}");
 }

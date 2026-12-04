@@ -21,14 +21,14 @@ export { ownTitles, type OwnTitles } from "./bmo-profile";
  * road named by the name it is shown by and linked to it (docs/accounts.md, 「Users and senders」), the agents its
  * declarations give it, and its machine as the node its runs stand on. The BMO and the agents are made once, the identity is the
  * same one every time, and the BMO's titles and the node are set every time; a part that cannot be made is written to
- * the log and the rest goes on.
+ * the log and the rest goes on. A caller that sets the node itself, saying agency's refusal of it, leaves it out.
  */
-export async function standAccount(user: number, administrator: () => Promise<string | null> = moveAdministratorKey): Promise<void> {
+export async function standAccount(user: number, administrator: () => Promise<string | null> = moveAdministratorKey, options: { node?: boolean } = {}): Promise<void> {
   await standSupervisor(user).catch((error: unknown) => console.error(`account ${user}: its BMO could not be made: ${String(error)}`));
   await standNamedRecordIdentity(user, administrator).catch((error: unknown) => console.error(`account ${user}: its record identity could not be linked: ${String(error)}`));
   await standOwnBmo(user, { profile: true }).catch((error: unknown) => console.error(`account ${user}: its BMO could not take its name and profile: ${String(error)}`));
   await standAgents(user).catch((error: unknown) => console.error(`account ${user}: its agents could not be made: ${String(error)}`));
-  await standNode(user).catch((error: unknown) => console.error(`account ${user}: its node could not be set: ${String(error)}`));
+  if (options.node !== false) await standNode(user).catch((error: unknown) => console.error(`account ${user}: its node could not be set: ${String(error)}`));
 }
 
 // Whether a person is given a supervisor as they sign up: the delegation chain's word down their path, given where it

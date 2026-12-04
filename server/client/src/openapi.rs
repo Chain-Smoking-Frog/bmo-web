@@ -979,7 +979,7 @@ pub fn openapi() -> Value {
     "/invites",
     "invites",
     "Invitations",
-    "The open invitations the login made, or every open one for the administrator.",
+    "The open invitations the login made and those whose account waits for its machine, or every such one for the administrator.",
     params: vec![owner_key(), owner_role()],
     body: None,
     answers: vec![(200, json_answer::<Invites>(&mut generator))],
@@ -1049,6 +1049,19 @@ pub fn openapi() -> Value {
     body: None,
     answers: vec![(200, json_answer::<Accepted>(&mut generator))],
     codes: vec!["not-found", "invite-open", "account-active", "left", "no-hub", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
+    "/invites/{token}/renewal",
+    "renewInvite",
+    "Invitations",
+    "An open invitation, or one whose account waits for its machine, given a fresh token by its maker or the administrator, its old link opening nothing.",
+    params: vec![string_path("token"), owner_key(), owner_role()],
+    body: None,
+    answers: vec![(200, json_answer::<Invite>(&mut generator))],
+    codes: vec!["forbidden", "not-found", "account-active", "left", "invite-closed", "unauthorized", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );
@@ -1309,6 +1322,19 @@ pub fn openapi() -> Value {
     body: None,
     answers: vec![(200, json_answer::<PairingApproved>(&mut generator))],
     codes: vec!["forbidden", "not-found", "pairing-closed", "left", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
+    "/users/{user}/pairings/{code}/approve",
+    "approveUserPairing",
+    "Desktop pairing",
+    "A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the person's own approval binds it.",
+    params: vec![string_path("user"), string_path("code"), owner_key(), owner_role()],
+    body: None,
+    answers: vec![(200, json_answer::<PairingApproved>(&mut generator))],
+    codes: vec!["bad-request", "forbidden", "not-found", "pairing-closed", "left", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );

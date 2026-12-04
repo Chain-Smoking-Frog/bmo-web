@@ -2134,6 +2134,7 @@ permissions:
     write_of: "Write {name}"
 organization:
   label:
+    app_code: App connection code
     choose_description: "Pick the company or unit to set"
     organization: "Organisation"
     group_organization: Organization
@@ -2212,12 +2213,14 @@ organization:
     end_acting: End the acting role?
     remove_post: Remove the concurrent post?
   message:
+    app_code: Enter the code the BMO desktop app shows in its title bar on this person's PC to connect that PC to this account.
     mark_left: "This person will no longer be able to sign in, and their supervisor won't wake up again. Work this person owns for an organization stays, and its heads can keep reading and changing it. Their personal work, private chats and supervisor's memories can be read only by platform administrators. This can't be undone."
     unbind: "This account can sign in without a connected machine, and this person's supervisor and agents will no longer run on this machine."
     end_acting: This person loses head permissions right away.
     remove_post: The position and head role in this organization are removed too.
     install: "Run one of the commands below on the PC to connect to install jake.\nOnce it connects, this person's supervisor and agents run on that machine."
   action:
+    app_connect: Connect
     add: Add organization
     add_company: Add company
     mark_left: "Mark {name} as left"
@@ -2252,6 +2255,7 @@ organization:
     remove_post: "Remove {name}'s concurrent post"
     remove_post_confirm: Remove
   status:
+    app_paired: Code approved. Waiting for the app to connect.
     loading: Loading organizations…
     attached: Connected
     waiting: Waiting to connect
@@ -2400,6 +2404,7 @@ catalogue:
     read_failed: "Couldn't load the list."
 invites:
   label:
+    waiting: Waiting for the PC to connect
     make: Create invite link
     full_name: Name
     company: Company
@@ -2416,20 +2421,26 @@ invites:
     share_holders: "Accounts on it: {names}"
     share_no_holders: "No account on it yet"
   action:
+    renew: Make a new link
     make: Create and copy link
     copy: Copy invite text
     drop: Cancel
     approve: "Approve"
     refuse: "Refuse"
   status:
+    renewed: Made a new link and copied it.
     copied: Copied
     loading: Loading invites…
     share_approved: "Approved {name}'s machine share."
     share_refused: "Refused {name}'s machine share request."
   message:
+    renew_ask: Make a new link for this invitation?
+    renew_effect: The current link stops opening, and the new one is copied.
+    text_waiting: "Your BMO account in {place} is made. Open the link below and connect your PC to activate it. {link}"
+    text_waiting_named: "{name}, your BMO account in {place} is made. Open the link below and connect your PC to activate it. {link}"
     made_uncopied: "The invite link was created, but the browser blocked automatic copying.\nPress Copy invite text."
-    text: "You're invited to {place}. Create an account at the link below and install jake on your PC as instructed to activate it. {link} (Valid until {time})"
-    text_named: "{name}, you're invited to {place}. Create an account at the link below and install jake on your PC as instructed to activate it. {link} (Valid until {time})"
+    text: "You're invited to {place}. Create an account at the link below and connect your PC as instructed to activate it. {link} (Valid until {time})"
+    text_named: "{name}, you're invited to {place}. Create an account at the link below and connect your PC as instructed to activate it. {link} (Valid until {time})"
   error:
     bad_request: The organization or a value is not valid.
     closed: This invite has expired or has already been used.

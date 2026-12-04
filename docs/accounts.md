@@ -732,12 +732,20 @@ section states what each does.
   needs」) and the PC's workplace is set up and linked with nothing done on the PC by hand. Either way the service asks the jake hub whether an agent of that name is
   attached. Attached, the account is enabled and the machine recorded as proven.
 - **An invitation used by an account that waits for its machine still connects it.** Asked again while the account it
-  made is not yet enabled, it answers that account's connection — the machine the account is bound to, bound afresh
+  made waits for its machine — none of its bindings proven yet, whether or not the administrator enabled the account
+  meanwhile, since an account whose machine is not proven signs in nowhere — it answers that account's connection — the machine the account is bound to, bound afresh
   where the administrator took it away, that machine's credential, the hub's address and the one-line installs, as
   the acceptance answered them — and it approves a desktop pairing for the account as before, so a person who left
   the join page before connecting, or whose app showed no code, carries on where they left off rather than being
-  stranded on an account whose login is taken. Once the account is enabled, the invitation answers no connection
-  and its link says the account is ready, with the way to its login. The invitation's token is what reaches it, as the token alone reached the
+  stranded on an account whose login is taken. Once its machine is proven, the invitation answers no connection
+  and its link says the account is ready, with the way to its login.
+- **The invitation of an account that waits for its machine stays listed,** for the administrator and for its
+  maker, beside the open ones (`GET /invites`, each with its `state`, `open` or `waiting`), so its link can be
+  handed to the person again while their account signs in nowhere. **Renewed** (`POST /invites/{token}/renewal`), by
+  the administrator or its maker, an open or a waiting invitation is given a fresh token and closes 72 hours from
+  then, and its old link opens nothing; one whose account's machine is proven is refused 409 `account-active`, one
+  whose account has left 409 `left`, and an expired one that was never accepted 409 `invite-closed`, since a new
+  invitation stands in for it. The invitation's token is what reaches it, as the token alone reached the
   acceptance.
 - **One machine, one agent.** A machine name is served by the desktop app's built-in agent or by an installed jake
   agent, never by both attached at once: the desktop app keeps its built-in agent off where a jake agent of its
@@ -971,8 +979,13 @@ section states what each does.
   join page approves with the invitation's token and no sign-in (`POST /invites/{token}/pairings/{code}/approve`):
   the pairing is bound to the account's machine `u<user>` exactly as the account's own approval binds it, and the
   app's agent attaching proves the machine as the invitation's proof reads it. An invitation not yet accepted is
-  refused 409 `invite-open`, and one whose account is enabled already 409 `account-active`, so a link kept past
-  the account's first proof approves nothing; its person signs in and approves on the pairing page instead.
+  refused 409 `invite-open`, and one whose account's machine is proven already 409 `account-active`, so a link kept
+  past the account's first proof approves nothing; its person signs in and approves on the pairing page instead.
+- **The administrator approves a pairing for a person** from the person's machine dialog
+  (`POST /users/{user}/pairings/{code}/approve`): the code the person's app shows, bound to the machine the account
+  is bound to, or to a fresh binding where it is bound to none, exactly as the person's own approval binds it, so a
+  person who cannot sign in yet and holds no invitation link is connected all the same. Anyone else is refused 403,
+  and an account that has left 409 `left`.
 - **Refusing closes the pairing.** A pairing approved, refused or expired is approved or refused no more, 410
   `pairing-closed`, and one being approved at that moment is refused to a second approver the same way.
 - **The app reads its pairing by the id:** 202 while it waits; once approved, 200 with the machine's name, its
@@ -989,7 +1002,10 @@ section states what each does.
   asks again.
 - **The machine is proven as any binding is,** once the app's agent attaches: the console's page asks the approver's
   machine's proof, `POST /users/{user}/node/proof`, and sets agency's record of the account's node, as the
-  organisation screen's check does (「Invitations and a person's machine」).
+  organisation screen's check does (「Invitations and a person's machine」). That proof enables an account an
+  invitation made that waits for its machine, as the invitation's own proof does, and answers `active`, whether the
+  account is enabled with its machine proven; an account the administrator disabled once its machine was proven
+  stays as it is.
 - **A service whose settings name no hub makes no pairing,** 503 `no-hub`.
 
 ### A person who leaves

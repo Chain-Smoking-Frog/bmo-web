@@ -464,7 +464,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The open invitations the login made, or every open one for the administrator. */
+        /** The open invitations the login made and those whose account waits for its machine, or every such one for the administrator. */
         get: operations["invites"];
         put?: never;
         /** An invitation made into a unit: by the administrator, or by a head for their unit or one below, never a head's. */
@@ -572,6 +572,23 @@ export interface paths {
         put?: never;
         /** Whether the invited account's machine is attached; attached, the account is enabled. */
         post: operations["proveInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invites/{token}/renewal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** An open invitation, or one whose account waits for its machine, given a fresh token by its maker or the administrator, its old link opening nothing. */
+        post: operations["renewInvite"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1986,6 +2003,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/{user}/pairings/{code}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the person's own approval binds it. */
+        post: operations["approveUserPairing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{user}/password": {
         parameters: {
             query?: never;
@@ -2899,6 +2933,11 @@ export interface components {
              */
             fullName: string;
             head: boolean;
+            /**
+             * @description Whether it is still to be accepted, or accepted by an account that waits for its machine.
+             * @default open
+             */
+            state: components["schemas"]["InviteState"];
             token: string;
             unit: components["schemas"]["UnitRef"];
         };
@@ -2913,6 +2952,12 @@ export interface components {
             /** Format: int64 */
             unit: number;
         };
+        /**
+         * @description Where an invitation a login reads stands: still to be accepted, or accepted by an account that waits for its
+         *     machine, whose link opens on that account's connection.
+         * @enum {string}
+         */
+        InviteState: "open" | "waiting";
         /** @description One unit a login may invite into: its parent, absent for a company, and its company, itself for a company. */
         InviteUnit: {
             company: components["schemas"]["UnitRef"];
@@ -2940,7 +2985,7 @@ export interface components {
             state: string;
             unit: components["schemas"]["UnitRef"];
         };
-        /** @description The open invitations a login reads. */
+        /** @description The invitations a login reads: the open ones and those whose account waits for its machine. */
         Invites: {
             invites: components["schemas"]["Invite"][];
         };
@@ -4541,6 +4586,11 @@ export interface components {
         };
         /** @description The machine an account is bound to and whether it is attached, with the further machines it is designated onto. */
         UserNode: {
+            /**
+             * @description Whether the account is enabled with its machine proven.
+             * @default false
+             */
+            active: boolean;
             agent?: string | null;
             attached: boolean;
             /**
@@ -6215,6 +6265,42 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: not-found, invite-open, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    renewInvite: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invite"];
+                };
+            };
+            /** @description A refusal or failure: forbidden, not-found, account-active, left, invite-closed, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -10187,6 +10273,43 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    approveUserPairing: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                user: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairingApproved"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, pairing-closed, left, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

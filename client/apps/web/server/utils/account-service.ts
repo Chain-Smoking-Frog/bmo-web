@@ -1117,6 +1117,30 @@ export async function proveInvite(token: string, options: ServiceOptions = {}): 
 }
 
 /** A desktop pairing approved with the invitation that made the account, while that account waits for its machine. */
+/** A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the
+ *  person's own approval binds it (docs/accounts.md, 「Desktop pairing」). */
+export async function approveUserPairing(user: string, code: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<PairingApproved> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.POST("/users/{user}/pairings/{code}/approve", { params: { path: { user, code }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+  );
+
+  return answered(reply);
+}
+
+/** An open invitation, or one whose account waits for its machine, given a fresh link by its maker or the
+ *  administrator, the old one opening nothing (docs/accounts.md, 「Invitations and a person's machine」). */
+export async function renewInvite(token: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Invite> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.POST("/invites/{token}/renewal", { params: { path: { token }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+  );
+
+  return answered(reply);
+}
+
 export async function approveInvitePairing(token: string, code: string, options: ServiceOptions = {}): Promise<PairingApproved> {
   const client = clientOf(options);
   const reply = await sent(options, client.POST("/invites/{token}/pairings/{code}/approve", { params: { path: { token, code } } }));

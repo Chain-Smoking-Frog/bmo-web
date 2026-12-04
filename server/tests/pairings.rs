@@ -131,6 +131,35 @@ impl Stood {
     )
   }
 
+  /// A call as a login of the role named, where one is.
+  async fn asked_as(
+    &self,
+    method: Method,
+    path: &str,
+    user: i32,
+    role: Option<&str>,
+  ) -> (StatusCode, Value) {
+    let mut request = Request::builder()
+      .method(method)
+      .uri(path)
+      .header("x-real-ip", "192.0.2.9")
+      .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+      .header("owner-key", user.to_string());
+
+    if let Some(role) = role {
+      request = request.header("owner-role", role);
+    }
+
+    let answer = self.app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+    let status = answer.status();
+    let bytes = answer.into_body().collect().await.unwrap().to_bytes();
+
+    (
+      status,
+      if bytes.is_empty() { Value::Null } else { serde_json::from_slice(&bytes).unwrap() },
+    )
+  }
+
   /// A pairing asked from one address: its id and its code.
   async fn paired(&self) -> (String, String) {
     let (status, made) = self.asked(Method::POST, "/desktop/pairings", None, "192.0.2.1").await;
@@ -427,11 +456,22 @@ async fn an_invitation_approves_a_pairing_for_its_account_only_while_that_accoun
   let (status, closed) = approve("accepted", code).await;
   assert_eq!(status, StatusCode::NOT_FOUND, "{closed}");
 
-  // Once the account is enabled, the link approves nothing: its person signs in and approves there.
+  // Enabled by the administrator with its machine unproven, the account still waits: the link approves for it.
   stood
     .scratch
     .run(
       r#"UPDATE "users" SET "is_enabled" = true WHERE "id" = $1::bigint"#,
+      vec![stood.bound.into()],
+    )
+    .await;
+  let (_, code) = stood.paired().await;
+  assert_eq!(approve("accepted", code).await.0, StatusCode::OK, "an unproven account still waits");
+
+  // Once its machine is proven, the link approves nothing: its person signs in and approves there.
+  stood
+    .scratch
+    .run(
+      r#"UPDATE "user_nodes" SET "proven_at" = 1 WHERE "user_id" = $1::bigint"#,
       vec![stood.bound.into()],
     )
     .await;
@@ -443,4 +483,29 @@ async fn an_invitation_approves_a_pairing_for_its_account_only_while_that_accoun
     "{refused}"
   );
   assert_eq!(stood.view(&code, stood.bound).await.1["state"], "waiting");
+}
+
+// The administrator approves a pairing for a person's account, bound to that account's machine as the person's own
+// approval binds it, so a person who cannot sign in and holds no invitation link is connected from the machine
+// dialog; anyone else is refused (docs/accounts.md, 「Desktop pairing」).
+#[tokio::test]
+async fn the_administrator_approves_a_pairing_for_a_person_s_account() {
+  ready();
+  let stood = stood().await;
+  let machine = format!("u{}", stood.bound);
+  let (pairing, code) = stood.paired().await;
+  let path = format!("/users/{}/pairings/{code}/approve", stood.bound);
+  let (status, refused) = stood.asked_as(Method::POST, &path, stood.bound, None).await;
+
+  assert_eq!(status, StatusCode::FORBIDDEN, "{refused}");
+
+  let (status, approved) = stood.asked_as(Method::POST, &path, 1, Some("administrator")).await;
+
+  assert_eq!(status, StatusCode::OK, "{approved}");
+  assert_eq!(approved["machine"], json!(machine));
+
+  let (status, read) = stood.read(&pairing).await;
+
+  assert_eq!(status, StatusCode::OK, "{read}");
+  assert!(verified(read["credential"].as_str().unwrap(), &machine), "{read}");
 }

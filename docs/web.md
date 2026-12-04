@@ -9375,7 +9375,13 @@ settings on the research screen (「Research screen」).
     are read again. A refusal is said in the dialog and nobody is moved; where someone moved a person meanwhile,
     the units are read again and the dialog says to look again.
   - The machine mark opens the person's machine in a dialog: the machine their account is bound to and whether it
-    is connected, and while it is, how — 데스크탑 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
+    is connected, and while it is, how — 데스크탑 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. **앱 연결 코드**
+    with **연결** takes the code the person's desktop app shows, while the machine is not connected, and approves its
+    pairing for the machine the account is bound to, or a fresh binding where it is bound to none, as the person's
+    own approval would (`docs/accounts.md`, 「Desktop pairing」), so a person who cannot sign in and holds no
+    invitation link is connected from here; the machine is then asked after as below, and once it connects an
+    account that waited for its machine is enabled and given its own BMO and its agents, as the join page's proof
+    gives them (「The join page」). 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
     기기 이름, or to a fresh name where it is left empty, and as a machine several accounts own together where 여러
     계정이 공동 소유하는 기기 is turned on; a machine not yet connected shows its one-line installs, Linux or WSL and Windows,
     each with its copy mark, which copies and turns to a check as the join page's does (「The join page」), and is
@@ -9393,7 +9399,7 @@ settings on the research screen (「Research screen」).
     of the person signed in, agency judging it before the account service is written, so agency refuses the
     administrator a machine another account owns, and its refusal says who may make it: the machine's owners, or the
     head of the unit holding it. 추가 연결 해제 takes agency's record away first in the reader's name, so a reader agency
-    does not let remove it is told so in the dialog and the designation stands. A company's head opens the same dialog from 사용자 (「사용자」), without 기기 이름, 여러
+    does not let remove it is told so in the dialog and the designation stands. A company's head opens the same dialog from 사용자 (「사용자」), without 앱 연결 코드, 기기 이름, 여러
     계정이 공동 소유하는 기기, the installs, 확인하기, 기기 연결 and 기기 연결 해제, which stay the administrator's. A name typed in either 기기 이름 or 여러
     계정이 공동 소유하는 기기 turned on
     and not yet sent asks before the dialog closes, and asks nothing once taken back. 기기 연결 해제 takes the machine away,
@@ -9683,6 +9689,12 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   back by its two marks; the copy mark turns to a check once the link is copied, and a copy the browser refuses
   is said on the island, as on the join page (「The join page」). A reader who may invite into no unit
   is told so.
+- **An invitation whose account waits for its machine stays in the list,** marked 연결 대기 in place of when it
+  closes: its person made the account and has not connected their PC, so they sign in nowhere, and its link opens
+  on the join page's connection, where the code their app shows is entered. Its copy mark copies that link as an
+  open one's does, and **다시 만들기** stands in place of taking it back: asked first, it gives the invitation a fresh
+  link, the old one opening nothing from then, and copies the new one (`docs/accounts.md`, 「Invitations and a
+  person's machine」).
 - **기기 공동 소유 요청 lists the asks the reader may decide** (`docs/accounts.md`, 「A machine shared at an invitation's
   ask」), above the open invitations and only where one waits: each by the person's name, where they were invited,
   the machine they ask to share and the accounts already on it, and when they asked, with 승인 and 거절. 승인 binds the

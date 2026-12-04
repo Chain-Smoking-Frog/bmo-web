@@ -10,8 +10,8 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
 use bmo_web_client::{
-  AcceptAsk, Accepted, HistoryChange, Installs, Invite, InviteAsk, InviteUnit, InviteUnits, InviteView,
-  Invites, NodeDesignation, OWNER_KEY, OWNER_ROLE, Proof, UnitRef, UserNode,
+  AcceptAsk, Accepted, HistoryChange, Installs, Invite, InviteAsk, InviteState, InviteUnit, InviteUnits,
+  InviteView, Invites, NodeDesignation, OWNER_KEY, OWNER_ROLE, Proof, UnitRef, UserNode,
 };
 use rand::RngCore;
 use sea_orm::{ConnectionTrait, TransactionTrait};
@@ -40,6 +40,7 @@ pub fn routes() -> Router<Service> {
     .route("/invites/{token}/accept", post(accept_route))
     .route("/invites/{token}/connection", post(connection_route))
     .route("/invites/{token}/proof", post(proof_route))
+    .route("/invites/{token}/renewal", post(renewal_route))
     .route("/users/{user}/node", get(node_route))
 }
 
@@ -136,6 +137,7 @@ async fn as_invite<C: ConnectionTrait>(db: &C, invite: &Stored) -> Result<Invite
     head: invite.head,
     full_name: invite.full_name.clone(),
     expires_at: invite.expires_at,
+    state: if invite.used_by.is_some() { InviteState::Waiting } else { InviteState::Open },
   })
 }
 
@@ -300,6 +302,11 @@ pub async fn node_of<C: ConnectionTrait>(
   };
   let kind_of =
     |agent: &str| held.as_ref().and_then(|held| attached_named(held, agent)).map(AttachedAgent::kind);
+  let enabled = one(db, r#"SELECT "is_enabled" FROM "users" WHERE "id" = $1::bigint"#, vec![user.into()])
+    .await?
+    .map(|row| row.try_get::<bool>("", "is_enabled"))
+    .transpose()?
+    .unwrap_or(false);
   let mut node = UserNode {
     agent: None,
     co_owned: false,
@@ -309,6 +316,7 @@ pub async fn node_of<C: ConnectionTrait>(
     proven_at: None,
     bound_at: None,
     left,
+    active: false,
     designations: Vec::new(),
   };
 
@@ -334,33 +342,69 @@ pub async fn node_of<C: ConnectionTrait>(
     }
   }
 
+  node.active = enabled && node.proven_at.is_some();
+
   Ok(node)
 }
 
-/// The account an invitation made, while it waits for its machine: the invitation accepted and the account not yet
-/// enabled, so the invitation may approve a desktop pairing for it (docs/accounts.md, 「Desktop pairing」).
+/// The account an invitation made, while it waits for its machine: the invitation accepted and none of the account's
+/// bindings proven yet, whether or not the administrator enabled the account meanwhile, since an account whose machine
+/// is not proven signs in nowhere; so the invitation may hand its connection on and approve a desktop pairing for it
+/// (docs/accounts.md, 「Invitations and a person's machine」 and 「Desktop pairing」).
 pub async fn waiting_account<C: ConnectionTrait>(db: &C, token: &str) -> Result<i32, Refusal> {
   let invite = stored(db, token).await?;
   let user = invite.used_by.ok_or_else(|| {
     Refusal::new(StatusCode::CONFLICT, "the invitation is not accepted yet").coded("invite-open")
   })?;
-  let enabled: bool =
-    one(db, r#"SELECT "is_enabled" FROM "users" WHERE "id" = $1::bigint"#, vec![user.into()])
-      .await?
-      .ok_or_else(|| Refusal::absent("the invitation's account is gone"))?
-      .try_get("", "is_enabled")?;
 
-  if enabled {
-    return Err(
-      Refusal::new(
-        StatusCode::CONFLICT,
-        "the invitation's account is enabled, so its person approves signed in",
-      )
-      .coded("account-active"),
-    );
+  if proven(db, user)
+    .await?
+    .ok_or_else(|| Refusal::absent("the invitation's account is gone"))?
+  {
+    return Err(machine_proven());
   }
 
   Ok(user)
+}
+
+/// Whether one of an account's bindings is proven; none where the account is gone.
+async fn proven<C: ConnectionTrait>(db: &C, user: i32) -> Result<Option<bool>, Refusal> {
+  let row = one(
+    db,
+    r#"SELECT EXISTS (SELECT 1 FROM "user_nodes" n WHERE n."user_id" = u."id" AND n."proven_at" IS NOT NULL)
+         AS "proven"
+       FROM "users" u WHERE u."id" = $1::bigint"#,
+    vec![user.into()],
+  )
+  .await?;
+
+  Ok(row.map(|row| row.try_get("", "proven")).transpose()?)
+}
+
+/// The refusal of an invitation whose account's machine is proven: its person approves and connects signed in.
+fn machine_proven() -> Refusal {
+  Refusal::new(
+    StatusCode::CONFLICT,
+    "the invitation's account has its machine proven, so its person approves signed in",
+  )
+  .coded("account-active")
+}
+
+/// Whether an account an invitation made still waits for its machine: none of its bindings proven, and the account not
+/// left (docs/accounts.md, 「Desktop pairing」).
+pub async fn waits<C: ConnectionTrait>(db: &C, user: i32) -> Result<bool, Refusal> {
+  Ok(
+    one(
+      db,
+      r#"SELECT 1 AS "one" FROM "user_invites" i WHERE i."used_by" = $1::bigint
+           AND NOT EXISTS (SELECT 1 FROM "user_nodes" n WHERE n."user_id" = i."used_by" AND n."proven_at" IS NOT NULL)
+           AND NOT EXISTS (SELECT 1 FROM "user_departures" d WHERE d."user_id" = i."used_by")
+         LIMIT 1"#,
+      vec![user.into()],
+    )
+    .await?
+    .is_some(),
+  )
 }
 
 /// The account an invitation made, whether or not it is enabled yet; refused `invite-open` before it is accepted.
@@ -441,9 +485,14 @@ async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answe
   let (by, administrator) = login(&headers)?;
   let rows = all(
     &service.db,
-    r#"SELECT "token" FROM "user_invites"
-       WHERE "used_by" IS NULL AND "expires_at" > $1 AND ($2 OR "made_by" = $3::bigint)
-       ORDER BY "created_at" DESC"#,
+    r#"SELECT i."token" FROM "user_invites" i
+       WHERE ($2 OR i."made_by" = $3::bigint)
+         AND ((i."used_by" IS NULL AND i."expires_at" > $1)
+           OR (i."used_by" IS NOT NULL
+             AND EXISTS (SELECT 1 FROM "users" u WHERE u."id" = i."used_by")
+             AND NOT EXISTS (SELECT 1 FROM "user_nodes" n WHERE n."user_id" = i."used_by" AND n."proven_at" IS NOT NULL)
+             AND NOT EXISTS (SELECT 1 FROM "user_departures" d WHERE d."user_id" = i."used_by")))
+       ORDER BY i."created_at" DESC"#,
     vec![now_ms().into(), administrator.into(), by.into()],
   )
   .await?;
@@ -485,6 +534,66 @@ async fn units_route(State(service): State<Service>, headers: HeaderMap) -> Answ
   }
 
   Ok(Json(InviteUnits { units }))
+}
+
+/// An invitation renewed by whoever made it, or the administrator: a fresh token, closing the default span from now, so
+/// its old link opens nothing; an open one, or one whose account waits for its machine (docs/accounts.md,
+/// 「Invitations and a person's machine」).
+async fn renewal_route(
+  State(service): State<Service>,
+  headers: HeaderMap,
+  Path(token): Path<String>,
+) -> Answer<Invite> {
+  let (by, administrator) = login(&headers)?;
+  let invite = stored(&service.db, &token).await?;
+
+  if !administrator && invite.made_by != by {
+    return Err(Refusal::forbidden("an invitation is renewed by whoever made it, or the administrator"));
+  }
+
+  match invite.used_by {
+    None if invite.expires_at <= now_ms() => {
+      return Err(
+        Refusal::new(
+          StatusCode::CONFLICT,
+          "the invitation closed before it was accepted; a new one stands in for it",
+        )
+        .coded("invite-closed"),
+      );
+    }
+    None => {}
+    Some(user) => {
+      let left = one(
+        &service.db,
+        r#"SELECT 1 AS "one" FROM "user_departures" WHERE "user_id" = $1::bigint"#,
+        vec![user.into()],
+      )
+      .await?
+      .is_some();
+
+      if left {
+        return Err(Refusal::new(StatusCode::CONFLICT, "the invitation's account has left").coded("left"));
+      }
+
+      if proven(&service.db, user)
+        .await?
+        .ok_or_else(|| Refusal::absent("the invitation's account is gone"))?
+      {
+        return Err(machine_proven());
+      }
+    }
+  }
+
+  let renewed = fresh_token();
+
+  run(
+    &service.db,
+    r#"UPDATE "user_invites" SET "token" = $1, "expires_at" = $2 WHERE "token" = $3"#,
+    vec![renewed.clone().into(), (now_ms() + DEFAULT_HOURS * 3_600_000).into(), token.into()],
+  )
+  .await?;
+
+  Ok(Json(as_invite(&service.db, &stored(&service.db, &renewed).await?).await?))
 }
 
 async fn drop_route(

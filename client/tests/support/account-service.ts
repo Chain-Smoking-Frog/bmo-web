@@ -20,6 +20,8 @@ export interface StandInUser {
   designations?: string[];
   // The machine the account marks its default node, none where it marks none.
   defaultNode?: string;
+  // An account an invitation made that waits for its machine: enabled once its machine is proven.
+  waiting?: boolean;
 }
 
 export interface StandInSeed {
@@ -231,6 +233,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
     attached: user.node?.attached ?? false,
     provenAt: user.node?.provenAt ?? null,
     left: false,
+    active: user.waiting !== true && user.node?.provenAt !== undefined,
     designations: (user.designations ?? []).map((agent) => ({ agent, attached: hub.has(agent), default: user.defaultNode === agent }))
   });
 
@@ -387,6 +390,25 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json({ machine: reader.node.agent });
       }
 
+      // A pairing approved by the administrator for a person's account, bound to that account's machine, a fresh one
+      // where it is bound to none.
+      const forPerson = path.match(/^\/users\/([^/]+)\/pairings\/([^/]+)\/approve$/);
+
+      if (forPerson !== null && request.method === "POST") {
+        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "the administrator alone approves for a person");
+
+        const user = userNamed(decodeURIComponent(forPerson[1]!));
+        const pending = [...pairings.values()].find((one) => one.code === decodeURIComponent(forPerson[2]!).toUpperCase());
+
+        if (user === undefined || pending === undefined) return refused(404, "not-found", "no such user or pairing");
+        if (pending.state !== "waiting") return refused(410, "pairing-closed", "the pairing is closed");
+
+        user.node ??= { agent: `u${user.id}-fresh`, attached: false };
+        Object.assign(pending, { state: "approved", user: user.id, machine: user.node.agent });
+
+        return json({ machine: user.node.agent });
+      }
+
       // The machine a user is bound to; a user bound to none answers no agent.
       const nodeRoute = path.match(/^\/users\/([^/]+)\/node$/);
 
@@ -469,7 +491,10 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
           return json(nodeOf(user));
         }
         if (bindRoute[2] === "/proof" && request.method === "POST") {
-          if (user.node !== undefined && (user.node.attached || hub.has(user.node.agent))) user.node = { ...user.node, attached: true, provenAt: Date.now() };
+          if (user.node !== undefined && (user.node.attached || hub.has(user.node.agent))) {
+            user.node = { ...user.node, attached: true, provenAt: Date.now() };
+            user.waiting = false;
+          }
 
           return json(nodeOf(user));
         }

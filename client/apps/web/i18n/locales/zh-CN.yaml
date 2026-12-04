@@ -2138,6 +2138,7 @@ permissions:
     write_of: "写入{name}"
 organization:
   label:
+    app_code: 应用连接码
     choose_description: "选择要设置的公司或组织"
     organization: "组织"
     group_organization: 组织
@@ -2216,6 +2217,7 @@ organization:
     end_acting: 要解除代理职务吗？
     remove_post: 要解除兼职吗？
   message:
+    app_code: 输入此人电脑上 BMO 桌面应用标题栏显示的代码，即可将该电脑连接到此账号。
     mark_left: 此人将无法再登录，其主管也不会再被唤醒。此人负责的组织工作会保留，负责人仍可继续查看和修改。个人工作、私聊及主管的记忆仅平台管理员可以查看。此操作无法撤销。
     unbind: 此账号可在未连接设备的情况下登录，此人的主管和智能体将不再在这台设备上运行。
     end_acting: 此人将立即失去负责人权限。
@@ -2224,6 +2226,7 @@ organization:
 
       连接后，此人的 BMO 和智能体将在这台设备上运行。'
   action:
+    app_connect: 连接
     add: 添加组织
     add_company: 添加公司
     mark_left: "为{name}办理离职"
@@ -2258,6 +2261,7 @@ organization:
     remove_post: "解除{name}的兼职"
     remove_post_confirm: 解除
   status:
+    app_paired: 已批准代码，正在等待应用连接。
     loading: 正在加载组织…
     attached: 已连接
     waiting: 等待连接
@@ -2410,6 +2414,7 @@ catalogue:
     read_failed: 无法加载列表。
 invites:
   label:
+    waiting: 等待连接电脑
     make: 创建邀请链接
     full_name: 姓名
     company: 公司
@@ -2426,22 +2431,28 @@ invites:
     share_holders: "正在使用的账号：{names}"
     share_no_holders: "暂无使用的账号"
   action:
+    renew: 重新生成
     make: 创建并复制链接
     copy: 复制邀请文字
     drop: 取消
     approve: "批准"
     refuse: "拒绝"
   status:
+    renewed: 已生成新链接并复制。
     copied: 已复制
     loading: 正在加载邀请…
     share_approved: "已批准 {name} 的设备共享。"
     share_refused: "已拒绝 {name} 的设备共享请求。"
   message:
+    renew_ask: 要为此邀请重新生成链接吗？
+    renew_effect: 当前链接将无法再打开，新链接会被复制。
+    text_waiting: "已在{place}创建 BMO 账号。打开下方链接并连接电脑后，账号即可启用。{link}"
+    text_waiting_named: "已为{name}在{place}创建 BMO 账号。打开下方链接并连接电脑后，账号即可启用。{link}"
     made_uncopied: '已创建邀请链接，但浏览器阻止了自动复制。
 
       请点击“复制邀请文字”。'
-    text: "邀请你加入{place}。请通过下方链接创建账号，并按提示在电脑上安装 jake，账号即可激活。{link}（有效期至 {time}）"
-    text_named: "邀请{name}加入{place}。请通过下方链接创建账号，并按提示在电脑上安装 jake，账号即可激活。{link}（有效期至 {time}）"
+    text: "邀请你加入{place}。请通过下方链接创建账号，并按提示连接电脑，账号即可激活。{link}（有效期至 {time}）"
+    text_named: "邀请{name}加入{place}。请通过下方链接创建账号，并按提示连接电脑，账号即可激活。{link}（有效期至 {time}）"
   error:
     bad_request: 组织或值无效。
     closed: 该邀请已过期或已被使用。
