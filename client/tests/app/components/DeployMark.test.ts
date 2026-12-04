@@ -33,3 +33,12 @@ describe("the running mark", () => {
     expect(template).not.toContain("hover:");
   });
 });
+
+// A step that failed wears its cross at rest while the run still stands at it: only the work-in-progress mark turns
+// (docs/web.md, 「No other mark turns」).
+describe("a deployment's steps", () => {
+  test("spin the mark of the step under way and hold a failed step's cross still", () => {
+    expect(mark).toContain(":name=\"one.code !== null ? 'i-material-symbols-close' : STATE_ICONS[one.state]\"");
+    expect(mark).toContain("one.code === null && one.state === 'current' ? 'animate-spin' : ''");
+  });
+});

@@ -60,7 +60,7 @@
                     <UIcon
                       :name="one.code !== null ? 'i-material-symbols-close' : STATE_ICONS[one.state]"
                       class="size-4 shrink-0"
-                      :class="[one.code !== null ? '' : STATE_TONES[one.state], one.state === 'current' ? 'animate-spin' : '']"
+                      :class="[one.code !== null ? '' : STATE_TONES[one.state], one.code === null && one.state === 'current' ? 'animate-spin' : '']"
                       :aria-label="$t(one.code !== null ? 'deploy.label.state_failed' : STATE_WORDS[one.state])"
                       role="img"
                     />

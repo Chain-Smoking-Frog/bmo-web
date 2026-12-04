@@ -209,3 +209,93 @@ describe("the work-in-progress mark", () => {
     expect(spun).toEqual([]);
   });
 });
+
+// No other mark turns: a mark that pictures a thing stands still wherever it is drawn, so work under way wears the
+// work-in-progress mark (docs/web.md, 「No other mark turns」). A look flagged to turn names that mark where it names
+// its icon as text, and an element spun by its own class names it where its name is written out.
+function turnedInScript(code: string, line: number): number[] {
+  const turned: number[] = [];
+
+  function walk(node: ScriptNode): void {
+    if (node.type === "ObjectExpression" && flaggedToTurn(node)) {
+      const icon = (node.properties ?? []).find((property) => keyName(property) === "icon");
+      const value = nodeOf(icon?.value);
+      const text = value === null ? null : textOf(value);
+
+      if (text !== null && !text.includes(MARK)) turned.push((value?.loc?.start.line ?? 1) + line - 1);
+    }
+
+    for (const child of childrenOf(node)) walk(child);
+  }
+
+  walk(babelParse(code, { sourceType: "module", plugins: ["typescript"] }).program);
+
+  return turned;
+}
+
+function flaggedToTurn(object: ScriptNode): boolean {
+  return (object.properties ?? []).some((property) => {
+    const value = nodeOf(property.value);
+
+    return SPIN_FLAGS.has(keyName(property) ?? "") && value?.type === "BooleanLiteral" && value.value === true;
+  });
+}
+
+function turnedInTemplate(root: TemplateNode): number[] {
+  return elements(root)
+    .filter((element) => (element.props ?? []).some((prop) => prop.type === ATTRIBUTE && prop.name === "class" && prop.loc.source.includes(SPIN)))
+    .filter((element) => (element.props ?? []).some((prop) => prop.type === ATTRIBUTE && prop.name === "name" && !prop.loc.source.includes(MARK)))
+    .map((element) => element.loc.start.line);
+}
+
+function turnedMarks(path: string, text: string): string[] {
+  if (!path.endsWith(".vue")) return turnedInScript(text, 1).map((line) => `${path}:${line}`);
+
+  const { descriptor } = parse(text, { filename: path });
+  const template = descriptor.template?.ast;
+  const lines = template === undefined ? [] : turnedInTemplate(template);
+
+  for (const script of [descriptor.script, descriptor.scriptSetup]) {
+    if (script !== null) lines.push(...turnedInScript(script.content, script.loc.start.line));
+  }
+
+  return lines.map((line) => `${path}:${line}`);
+}
+
+async function spinning(): Promise<{ path: string; text: string }[]> {
+  const files: { path: string; text: string }[] = [];
+
+  for (const folder of ["app", "shared"]) {
+    for await (const file of new Glob("**/*.{vue,ts}").scan({ cwd: `${app}${folder}` })) {
+      const text = await Bun.file(`${app}${folder}/${file}`).text();
+
+      if (text.includes("spin")) files.push({ path: `${folder}/${file}`, text });
+    }
+  }
+
+  return files;
+}
+
+describe("a mark that pictures a thing", () => {
+  test("never turns where the console spins a mark", async () => {
+    const files = await spinning();
+    const turned = files.flatMap((file) => turnedMarks(file.path, file.text));
+
+    expect(files.length).toBeGreaterThan(10);
+    expect(turned).toEqual([]);
+  });
+
+  test("is answered as turned where a spun look or element names it", () => {
+    const turned = [
+      ...turnedMarks("Turned.vue", `<template>\n  <UIcon name="i-material-symbols-merge" class="size-4 ${SPIN}" />\n</template>\n`),
+      ...turnedMarks("looks.ts", `export const LOOK = { icon: "i-material-symbols-merge", spins: true };\n`)
+    ];
+    const still = [
+      ...turnedMarks("Still.vue", `<template>\n  <UIcon name="i-material-symbols-merge" class="size-4" />\n  <UIcon name="i-material-symbols-${MARK}" class="size-4 ${SPIN}" />\n</template>\n`),
+      ...turnedMarks("at-rest.ts", `export const LOOK = { icon: "i-material-symbols-merge", spins: false };\nexport const RUN = { icon: "i-material-symbols-${MARK}", spin: true };\n`)
+    ];
+
+    expect(turned).toEqual(["Turned.vue:2", "looks.ts:1"]);
+    expect(still).toEqual([]);
+  });
+});

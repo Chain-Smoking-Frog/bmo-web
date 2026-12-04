@@ -369,9 +369,9 @@ export function stateColour(item: TodoItem): PlaceColour {
 // Where an item stands, worn as one face: the word, its colour and its mark, read off the code the agency answers
 // the item's place by and from nothing else (its `docs/api.md`, 「item states」). Every screen that says where an
 // item stands is worded off this one table, so the list, the item's page and the job's page cannot say two things
-// about one item. A wait is told apart from the work it stands outside by its mark as much as by its colour: each
-// code wears a mark of its own, and only the codes whose run is under way spin theirs, since the layer turns no
-// mark of its own accord.
+// about one item. A wait is told apart from the work it stands outside by its mark as much as by its colour: a code
+// at rest or waiting wears a mark of its own, held still, and a code whose run is under way wears the
+// work-in-progress mark and spins it, the one mark that turns, since the layer turns no mark of its own accord.
 export type PlaceColour = "primary" | "secondary" | "info" | "success" | "warning" | "neutral";
 
 export interface PlaceFace {
@@ -419,8 +419,8 @@ const PLACE_FACES: Record<ItemPlaceState, PlaceFace> = {
   stopping: { label: "todo.label.state_stopping", colour: "warning", icon: "i-material-symbols-pause-circle-outline", spins: false },
   held: { label: "todo.label.state_held", colour: "neutral", icon: "i-material-symbols-pause-circle-outline", spins: false },
   "awaiting-approval": { label: "todo.label.state_awaiting_approval", colour: "warning", icon: "i-material-symbols-approval-outline", spins: false },
-  // Its examination passed and its commit is being merged: the merge's mark, turning while the close runs.
-  closing: { label: "todo.label.state_closing", colour: "primary", icon: "i-material-symbols-merge", spins: true },
+  // Its examination passed and its commit is being merged: work under way, so the work-in-progress mark turns.
+  closing: { label: "todo.label.state_closing", colour: "primary", icon: "i-material-symbols-progress-activity", spins: true },
   // Work already merged stands apart from the queue's own: waiting for its deployment, or being put live by one.
   "awaiting-deploy": { label: "todo.label.state_awaiting_deploy", colour: "info", icon: "i-material-symbols-rocket-outline", spins: false },
   deploying: { label: "todo.label.state_deploying", colour: "secondary", icon: "i-material-symbols-rocket-launch-outline", spins: false },
@@ -431,8 +431,9 @@ const PLACE_FACES: Record<ItemPlaceState, PlaceFace> = {
   starting: { label: "todo.label.state_starting", colour: "primary", icon: "i-material-symbols-progress-activity", spins: true },
   // The report is written and stands under its orderer's examination: ahead of the queue, not under anybody's hand.
   reviewing: { label: "todo.label.state_reviewing", colour: "info", icon: "i-material-symbols-rate-review-outline", spins: false },
-  // Work past the first stage its plan marks as worked on the running system, read there rather than in a checkout.
-  "checking-live": { label: "todo.label.state_checking_live", colour: "primary", icon: "i-material-symbols-visibility-outline", spins: true },
+  // Work past the first stage its plan marks as worked on the running system, read there rather than in a checkout:
+  // work under way, so the work-in-progress mark turns.
+  "checking-live": { label: "todo.label.state_checking_live", colour: "primary", icon: "i-material-symbols-progress-activity", spins: true },
   working: { label: "todo.label.state_working", colour: "primary", icon: "i-material-symbols-progress-activity", spins: true },
   // In the queue with nobody on it yet, which is the queue's own rest and nothing else.
   waiting: { label: "todo.label.state_waiting", colour: "neutral", icon: "i-material-symbols-schedule-outline", spins: false }

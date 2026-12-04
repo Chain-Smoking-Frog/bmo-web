@@ -1037,6 +1037,10 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     hidden, it stands still. A test holds every place the console's code names the mark to its spin: an element
     carrying it in its template carries `animate-spin` or the library's loading state, and a look handing it out
     as data says it spins.
+  - **No other mark turns.** A mark that pictures a thing — a merge, an eye, a cross, a restart's arrow — stands
+    still wherever it is drawn. Work under way, a close merging and a stage worked on the running system among it,
+    wears the work-in-progress mark, and its word says which work it is; a deployment's step that failed wears its
+    cross at rest while the run still stands at it.
   - **An icon first drawn after the page has loaded never redraws the page's letters.** The icon library
     puts the style of each icon it draws for the first time into the page's head, ahead of every other
     stylesheet. A sheet put in ahead of the others makes the browser rebuild its whole set of fonts, and for

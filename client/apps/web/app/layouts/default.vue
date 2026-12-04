@@ -598,7 +598,7 @@ interface StreamNotice {
 // break means what the screens show may be stale, so it is said in the error colour.
 const streamNotice = computed<StreamNotice | null>(() => {
   if (stream.restarting.value) {
-    return { label: t("screens.status.restarting"), icon: "i-material-symbols-restart-alt", tone: "text-muted", spin: true };
+    return { label: t("screens.status.restarting"), icon: "i-material-symbols-progress-activity", tone: "text-muted", spin: true };
   }
 
   if (stream.dropped.value) {

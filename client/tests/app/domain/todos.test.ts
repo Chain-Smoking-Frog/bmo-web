@@ -1899,14 +1899,14 @@ describe("the face a place wears", () => {
     ["stopping", "todo.label.state_stopping", "warning", "i-material-symbols-pause-circle-outline", false],
     ["held", "todo.label.state_held", "neutral", "i-material-symbols-pause-circle-outline", false],
     ["awaiting-approval", "todo.label.state_awaiting_approval", "warning", "i-material-symbols-approval-outline", false],
-    ["closing", "todo.label.state_closing", "primary", "i-material-symbols-merge", true],
+    ["closing", "todo.label.state_closing", "primary", "i-material-symbols-progress-activity", true],
     ["awaiting-deploy", "todo.label.state_awaiting_deploy", "info", "i-material-symbols-rocket-outline", false],
     ["deploying", "todo.label.state_deploying", "secondary", "i-material-symbols-rocket-launch-outline", false],
     ["waiting-seat", "todo.label.state_waiting_seat", "warning", "i-material-symbols-engineering-outline", false],
     ["waiting-model", "todo.label.state_waiting_model", "warning", "i-material-symbols-memory-outline", false],
     ["starting", "todo.label.state_starting", "primary", "i-material-symbols-progress-activity", true],
     ["reviewing", "todo.label.state_reviewing", "info", "i-material-symbols-rate-review-outline", false],
-    ["checking-live", "todo.label.state_checking_live", "primary", "i-material-symbols-visibility-outline", true],
+    ["checking-live", "todo.label.state_checking_live", "primary", "i-material-symbols-progress-activity", true],
     ["working", "todo.label.state_working", "primary", "i-material-symbols-progress-activity", true],
     ["waiting", "todo.label.state_waiting", "neutral", "i-material-symbols-schedule-outline", false]
   ];
