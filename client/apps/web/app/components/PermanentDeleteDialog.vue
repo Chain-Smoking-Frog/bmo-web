@@ -26,7 +26,6 @@
             {{ person.left ? $t("removal.label.left_person", { name: person.name }) : person.name }}
           </li>
         </ul>
-        <UCheckbox v-model="withPeople" :label="$t('removal.label.with_people')" data-removal-with-people />
       </div>
 
       <section v-for="one in counted" :key="one.unit" class="flex flex-col gap-1 text-sm" :data-removal-unit="one.unit">
@@ -44,9 +43,12 @@
 
       <div class="flex flex-col gap-2">
         <p class="break-all font-mono text-sm text-highlighted" data-removal-name>{{ view.name }}</p>
-        <UFormField :label="$t('removal.label.confirm')" :help="$t('removal.label.confirm_help')" name="confirm">
+        <UFormField :label="$t('removal.label.confirm')" :help="$t('removal.label.confirm_help')" name="confirm" data-removal-confirm-field>
           <UInput v-model="typed" class="w-full" autocomplete="off" spellcheck="false" :disabled="busy" data-removal-confirm />
         </UFormField>
+        <!-- Deleting the members takes other people's accounts too, so the choice stands with the name and the button
+             that confirm it rather than up with the list. -->
+        <UCheckbox v-if="people.length > 0" v-model="withPeople" class="text-sm" :label="$t('removal.label.with_people')" :disabled="busy" data-removal-with-people />
       </div>
     </template>
 

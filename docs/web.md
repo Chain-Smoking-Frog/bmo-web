@@ -9637,7 +9637,9 @@ the platform administrator alone; nobody else sees it, and its routes answer any
   deletes them; nothing more is chosen for it, the typed name standing for both, and the removal marks them left
   first in the same act.
 - **A unit where people stand** lists them, each by name with (탈퇴) beside one who left, and offers 구성원도 영구
-  삭제, which must be chosen to go on; the removal then deletes each person's account first. A unit where a platform
+  삭제, which must be chosen to go on; the removal then deletes each person's account first. Since it takes other
+  people's accounts, the choice stands with the name it is confirmed by, right under the name field and so right
+  over the foot's 영구 삭제, rather than up with the list. A unit where a platform
   administrator stands is refused whatever is chosen.
 - **A refusal** — the reader's own account, the move's administrator's, the last platform administrator, an
   administrator standing in the unit — is said in the pack's sentence, and the foot carries 닫기 alone.

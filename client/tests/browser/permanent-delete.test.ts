@@ -98,6 +98,59 @@ async function overflow(page: Page): Promise<number> {
   return await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
+describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holding people", () => {
+  // Before any person of the company is deleted, so its people still stand. Nothing is run: the dialog is read and left.
+  test("keeps the choice to delete the members with the name field and the button, which opens only with both, at 360px", async () => {
+    const page = await opened(360, cookie);
+
+    try {
+      await page.goto(`${origin}/organization?company=${unit}`, { waitUntil: "load" });
+      await standing(page);
+
+      const mark = page.locator("[data-unit-delete]");
+
+      await mark.waitFor({ timeout: 20_000 });
+      await mark.click();
+
+      const dialog = page.getByRole("dialog");
+      const run = dialog.locator("[data-removal-run]");
+      const typed = dialog.locator("[data-removal-confirm] input, input[data-removal-confirm]").first();
+      const choice = dialog.locator("[data-removal-with-people]");
+
+      await dialog.locator('[data-removal-unit="web"]').waitFor({ timeout: 20_000 });
+      await typed.fill(`removal-company-${RUN}`);
+      expect(await run.isDisabled()).toBe(true);
+
+      // The choice stands right under the field, after every unit's count, and with it scrolled into view the button
+      // stands right under it.
+      await choice.scrollIntoViewIfNeeded();
+
+      const boxes = await dialog.evaluate((one) => {
+        const box = (selector: string) => one.querySelector(selector)!.getBoundingClientRect();
+        const sections = [...one.querySelectorAll("[data-removal-unit]")].map((section) => section.getBoundingClientRect().bottom);
+
+        return { field: box("[data-removal-confirm-field]"), choice: box("[data-removal-with-people]"), run: box("[data-removal-run]"), counts: Math.max(...sections) };
+      });
+
+      expect(boxes.choice.top).toBeGreaterThanOrEqual(boxes.field.bottom);
+      expect(boxes.choice.top - boxes.field.bottom).toBeLessThanOrEqual(16);
+      expect(boxes.choice.top).toBeGreaterThan(boxes.counts);
+      expect(boxes.run.top).toBeGreaterThan(boxes.choice.bottom);
+      expect(boxes.run.top - boxes.choice.bottom).toBeLessThanOrEqual(64);
+      expect(boxes.run.bottom).toBeLessThanOrEqual(900);
+
+      const box = dialog.getByRole("checkbox");
+
+      expect(await uncovered(box)).toBe(true);
+      await box.click();
+      expect(await run.isDisabled()).toBe(false);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    } finally {
+      await page.context().close();
+    }
+  }, 120_000);
+});
+
 describe.skipIf(!origin || !touchReady())("the permanent delete of a person", () => {
   for (const width of [1280, 360] as const) {
     test(`reads each unit's count, opens once the name is typed, and says what each unit removed, at ${width}px`, async () => {
