@@ -4545,6 +4545,7 @@ deploy:
     refused: 배포 거부됨
     rolled_back: 배포 실패 · 롤백
     running: 배포 중
+    unchanged: 배포 변경 없음
     withdrawn: 배포 중단됨
   action:
     collapse_items: 항목 축소
@@ -4554,7 +4555,9 @@ deploy:
     log_failed: 로그를 읽지 못했습니다.
   label:
     commit: 커밋
+    contained_in: "{live}에 이미 포함"
     exit_code: "종료 코드 {code}"
+    go_back: 되돌리기는 deploy rollback
     items: 항목
     line: 순서 대기
     line_more: "{unit} 외 {n}"

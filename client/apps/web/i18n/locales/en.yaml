@@ -4530,6 +4530,7 @@ deploy:
     refused: Deploy refused
     rolled_back: Deploy failed · Rolled back
     running: Deploying
+    unchanged: Deploy unchanged
     withdrawn: Deploy stopped
   action:
     collapse_items: Collapse items
@@ -4539,7 +4540,9 @@ deploy:
     log_failed: "Couldn't read the log."
   label:
     commit: Commit
+    contained_in: "already in {live}"
     exit_code: "Exit code {code}"
+    go_back: go back with deploy rollback
     items: Items
     line: Waiting in line
     line_more: "{unit} and {n} more"

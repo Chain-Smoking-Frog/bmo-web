@@ -3635,7 +3635,7 @@ export interface DeployCommit {
  * failed; failed, at a stage the testbed judged or with its process gone unasked; refused before it began; or
  * withdrawn, its unit stopped on request before it ended.
  */
-export type DeployEnd = "live" | "rolled-back" | "failed" | "refused" | "withdrawn";
+export type DeployEnd = "live" | "unchanged" | "rolled-back" | "failed" | "refused" | "withdrawn";
 
 // A deployment as the title bar reads it (docs/web.md, 「Deployment in the title bar」), out of the testbed's
 // progress record. A run whose process went without ending its record is cut off, and its end is the record's
@@ -3649,6 +3649,8 @@ export interface DeployRunView {
   /** How it ended; null while it runs. */
   end: DeployEnd | null;
   commit: string | null;
+  /** The live commit, which already contains this run's own, where the run laid nothing down; none otherwise. */
+  containedIn?: string | null;
   /** The commits it brings live, oldest first: those since the deploy line before it, which its popover lists and a
    * TODO row is carried by. */
   brings: DeployCommit[];

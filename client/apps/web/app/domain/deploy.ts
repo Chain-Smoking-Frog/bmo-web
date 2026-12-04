@@ -206,6 +206,8 @@ function endedMark(t: Translate, run: DeployRunView): DeployMark {
   switch (run.end) {
     case "live":
       return { kind: "ended", tone: "success", icon: "i-material-symbols-check-circle-outline", spin: false, label: t("deploy.status.live"), detail: runDetail(run) };
+    case "unchanged":
+      return { kind: "ended", tone: "neutral", icon: "i-material-symbols-check-circle-outline", spin: false, label: t("deploy.status.unchanged"), detail: runDetail(run, t("deploy.label.contained_in", { live: (run.containedIn ?? "").slice(0, 7) }), t("deploy.label.go_back")) };
     case "rolled-back":
       return { kind: "ended", tone: "error", icon: "i-material-symbols-undo", spin: false, label: t("deploy.status.rolled_back"), detail: failedDetail(t, run) };
     case "refused":

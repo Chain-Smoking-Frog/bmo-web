@@ -75,6 +75,8 @@ export interface DeployProgress {
   rolledBack: boolean;
   /** Whether it ended on a refusal, before it stood in the deployment line and before anything changed. */
   refused: boolean;
+  /** The live commit, which already contains the one asked for, where the run laid nothing down; null otherwise. */
+  containedIn: string | null;
   /** How it ended, null while it runs. */
   ending: { outcome: DeployEnding; at: number; why: string | null } | null;
 }
@@ -149,6 +151,7 @@ export function readDeployProgress(text: string | null): DeployProgress | null {
     running: readUnderWay(said.running),
     rolledBack: said.rolledBack === true,
     refused: said.refused === true,
+    containedIn: typeof said.containedIn === "string" && said.containedIn !== "" ? said.containedIn : null,
     ending:
       ending !== null && typeof ending === "object" && ENDINGS.includes(ending.outcome) && typeof ending.at === "number"
         ? { outcome: ending.outcome, at: ending.at, why: typeof ending.why === "string" ? ending.why : null }

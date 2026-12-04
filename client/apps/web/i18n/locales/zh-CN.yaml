@@ -4552,6 +4552,7 @@ deploy:
     refused: 部署被拒绝
     rolled_back: 部署失败 · 已回滚
     running: 部署中
+    unchanged: 部署无变更
     withdrawn: 部署已中止
   action:
     collapse_items: 收起条目
@@ -4561,7 +4562,9 @@ deploy:
     log_failed: 无法读取日志。
   label:
     commit: 提交
+    contained_in: "已包含在 {live} 中"
     exit_code: "退出码 {code}"
+    go_back: 回退请用 deploy rollback
     items: 条目
     line: 排队中
     line_more: "{unit} 等 {n} 项"

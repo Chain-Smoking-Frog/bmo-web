@@ -51,6 +51,7 @@ const record: DeployProgress = {
   running: { name: "wait", stage: "restart", at: 2_100 },
   rolledBack: false,
   refused: false,
+  containedIn: null,
   ending: null
 };
 const hold = { since: 1, until: 2, commits: [], breaks: [], waitingOn: [], waitingFor: [], passing: [] };
@@ -330,7 +331,7 @@ describe("the deployment a tab is handed", () => {
       release: "r1",
       detailed: true,
       hold,
-      run: { unitName: "unit-a", phase: "running", startedAt: 1_000, endedAt: null, end: null, commit: record.commit, brings: [], plan: record.plan, stages: record.stages, steps: record.steps, ahead: record.ahead, running: record.running },
+      run: { unitName: "unit-a", phase: "running", startedAt: 1_000, endedAt: null, end: null, commit: record.commit, containedIn: null, brings: [], plan: record.plan, stages: record.stages, steps: record.steps, ahead: record.ahead, running: record.running },
       runs: [],
       line: []
     });
@@ -354,6 +355,8 @@ describe("the deployment a tab is handed", () => {
     expect(ended({ ending: { ...stopped, outcome: "failed" } })).toBe("failed");
     expect(ended({ ending: { ...stopped, outcome: "rolled-back" } })).toBe("rolled-back");
     expect(ended({ ending: { ...stopped, outcome: "live" } })).toBe("live");
+    // A run ended live that names the live commit as containing its own laid nothing down.
+    expect(ended({ ending: { ...stopped, outcome: "live" }, containedIn: "d".repeat(40) })).toBe("unchanged");
     expect(ended({}, false, true)).toBe("withdrawn");
     expect(ended({}, false, false)).toBe("failed");
     expect(ended({ unit: null }, false, true)).toBe("failed");

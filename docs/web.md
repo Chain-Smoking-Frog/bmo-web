@@ -1592,9 +1592,13 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     the limit, said as what happens then — 「02:37까지 끝나지 않으면 대기를 해제합니다.」 — and the 해제
     button, which lets that one hold go, named by its queue and key, leaving any hold another caller stood on a
     queue. A hold standing with no run behind it is shown the same way.
-- **The end stands for two minutes, then goes,** with the run's unit after it, in one of five words. Its popover is
+- **The end stands for two minutes, then goes,** with the run's unit after it, in one of six words. Its popover is
   the same as the run's, with the end at its head on a short bar.
   - 「배포 완료」 in the success colour, for a run that went live.
+  - 「배포 변경 없음」 in the quiet neutral colour, for a run that laid nothing down because the commit live already
+    contains the one it was asked for: the record ends live and names that live commit as `containedIn` (the
+    testbed's `docs/deploy.md`, 「The deployment line」). After the unit stand the live commit and the way back:
+    「배포 변경 없음 · bmo-agency · 1a2b3c4에 이미 포함 · 되돌리기는 deploy rollback」, never 「배포 완료」.
   - 「배포 실패」 in the error colour, for every run that stopped because something failed: a gate that did not
     pass, which the testbed writes as stopped rather than failed; a stage after it that failed; and a run whose
     process went without ending its record while nobody asked its unit to stop. After the unit stand the stage it

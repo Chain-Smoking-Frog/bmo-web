@@ -386,7 +386,8 @@ export function unitStopAsked(unit: string): boolean {
 /**
  * How a run ended, as the console tells it (docs/web.md, 「Deployment in the title bar」). The testbed writes a gate
  * that did not pass and a refusal alike as stopped, and only the refusal is a run that never began; a run whose
- * process went without ending its record was withdrawn where its unit was stopped on request, and failed otherwise.
+ * process went without ending its record was withdrawn where its unit was stopped on request, and failed otherwise. A
+ * run ended live that names the live commit as containing its own laid nothing down, so it ended unchanged.
  */
 export function runEnd(record: DeployProgress, phase: DeployRunView["phase"], stopAsked: (unit: string) => boolean = unitStopAsked): DeployEnd | null {
   if (phase === "running") return null;
@@ -394,7 +395,7 @@ export function runEnd(record: DeployProgress, phase: DeployRunView["phase"], st
 
   switch (record.ending!.outcome) {
     case "live":
-      return "live";
+      return record.containedIn !== null ? "unchanged" : "live";
     case "rolled-back":
       return "rolled-back";
     case "stopped":
@@ -415,6 +416,7 @@ export function deployRunView(record: DeployProgress, writtenAt: number | null, 
     endedAt: record.ending?.at ?? (phase === "cut" ? (writtenAt ?? record.startedAt) : null),
     end: runEnd(record, phase, stopAsked),
     commit: record.commit,
+    containedIn: record.containedIn,
     brings,
     plan: record.plan,
     stages: record.stages,

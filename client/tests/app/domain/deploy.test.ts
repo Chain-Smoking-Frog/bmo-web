@@ -82,10 +82,18 @@ describe("the deployment mark", () => {
     const rolled = run({ phase: "ended", end: "rolled-back", endedAt: NOW - 1_000 });
     const refused = run({ phase: "ended", end: "refused", stages: [], endedAt: NOW - 1_000 });
     const withdrawn = run({ phase: "cut", end: "withdrawn", endedAt: NOW - 1_000 });
+    const unchanged = run({ phase: "ended", end: "unchanged", containedIn: "d".repeat(40), endedAt: NOW - 1_000 });
 
     expect(deployMarkOf(wording, view({ run: rolled }), RELEASE, NOW)).toMatchObject({ kind: "ended", tone: "error", label: wording("deploy.status.rolled_back") });
     expect(deployMarkOf(wording, view({ run: refused }), RELEASE, NOW)).toMatchObject({ tone: "warning", label: wording("deploy.status.refused"), detail: "" });
     expect(deployMarkOf(wording, view({ run: withdrawn }), RELEASE, NOW)).toMatchObject({ tone: "neutral", label: wording("deploy.status.withdrawn"), detail: wording("deploy.label.stage_build") });
+    // A run that laid nothing down never says it went live: it names the live commit and the way back.
+    expect(deployMarkOf(wording, view({ run: unchanged }), RELEASE, NOW)).toMatchObject({
+      kind: "ended",
+      tone: "neutral",
+      label: wording("deploy.status.unchanged"),
+      detail: [wording("deploy.label.contained_in", { live: "ddddddd" }), wording("deploy.label.go_back")].join(" · ")
+    });
     expect(deployMarkOf(wording, view({ run: rolled }), RELEASE, NOW + ENDING_SHOWN_MS)).toBeNull();
     expect(deployMarkOf(wording, view({ run: rolled }), "build-old", NOW + ENDING_SHOWN_MS)).toMatchObject({ kind: "newer", label: wording("deploy.status.newer") });
   });

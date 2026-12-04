@@ -4552,6 +4552,7 @@ deploy:
     refused: デプロイ拒否
     rolled_back: デプロイ失敗 · ロールバック
     running: デプロイ中
+    unchanged: デプロイ変更なし
     withdrawn: デプロイ中断
   action:
     collapse_items: 項目を折りたたむ
@@ -4561,7 +4562,9 @@ deploy:
     log_failed: ログを読み込めませんでした。
   label:
     commit: コミット
+    contained_in: "{live} に既に含まれる"
     exit_code: "終了コード {code}"
+    go_back: 戻すには deploy rollback
     items: 項目
     line: 順番待ち
     line_more: "{unit} ほか {n}"
