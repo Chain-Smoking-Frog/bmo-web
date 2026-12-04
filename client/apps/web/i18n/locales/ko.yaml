@@ -4564,6 +4564,7 @@ deploy:
   error:
     log_failed: 로그를 읽지 못했습니다.
   label:
+    also_running: 함께 배포 중
     commit: 커밋
     contained_in: "{live}에 이미 포함"
     exit_code: "종료 코드 {code}"
@@ -4576,6 +4577,7 @@ deploy:
     part_pack: 압축
     part_snapshot: 스냅샷
     rest: "외 {n}"
+    runs_more: "{unit} 외 {n}"
     stage_after: 마무리
     stage_backup: 백업
     stage_before: 전환 전 단계

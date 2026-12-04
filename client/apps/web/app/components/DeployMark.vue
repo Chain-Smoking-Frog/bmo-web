@@ -76,6 +76,20 @@
             </component>
           </div>
 
+          <!-- The deployments under way beside the one the popover is of, built at the same time on the other machine
+               the testbed's deployment line has a seat for: each by its unit, the stage it stands in and its time. -->
+          <div v-if="others.length > 0" class="flex flex-col gap-1" data-deploy-others>
+            <p class="text-muted">{{ $t("deploy.label.also_running") }}</p>
+            <ul class="flex flex-col gap-1">
+              <li v-for="one in others" :key="`${one.unitName}-${one.startedAt}`" class="flex min-w-0 items-center gap-2" data-deploy-other>
+                <UIcon :name="STATE_ICONS.current" class="size-4 shrink-0 animate-spin" :class="STATE_TONES.current" aria-hidden="true" />
+                <span class="min-w-0 flex-1 truncate">{{ one.unitName }}</span>
+                <span class="shrink-0 text-muted">{{ stageLabel($t, currentStage(one)) }}</span>
+                <span class="shrink-0 tabular-nums text-muted">{{ spanClock($t, Math.max(0, (now - one.startedAt) / 1000)) }}</span>
+              </li>
+            </ul>
+          </div>
+
           <!-- What goes live: the items a hold waits to put up, or every commit the deploy carries, oldest
                first, then the commit itself. A commit whose subject names an item opens that item in the TODO
                panel. Past three entries the list stands folded as a long quote of a Telegram message does: the
@@ -194,7 +208,7 @@
 </template>
 
 <script setup lang="ts">
-import { DEPLOY_ICON, ENDING_SHOWN_MS, currentStage, deployMarkOf, holdLimit, stageLabel, stageRows, standingRun, stepLabel } from "~/domain/deploy";
+import { DEPLOY_ICON, ENDING_SHOWN_MS, currentStage, deployMarkOf, holdLimit, otherRuns, stageLabel, stageRows, standingRun, stepLabel } from "~/domain/deploy";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
 import { useTitleBarShort } from "~/domain/title-bar";
@@ -305,6 +319,8 @@ const items = computed(() => view.value?.hold?.commits.flatMap((one) => (one.tod
 // under a hold or the line.
 const run = computed(() => standingRun(view.value, now.value));
 const line = computed(() => view.value?.line ?? []);
+// The runs under way beside the one the popover is of.
+const others = computed(() => otherRuns(view.value, run.value));
 const brings = computed(() => run.value?.brings ?? []);
 const commit = computed(() => run.value?.commit ?? null);
 

@@ -4549,6 +4549,7 @@ deploy:
   error:
     log_failed: "Couldn't read the log."
   label:
+    also_running: Also deploying
     commit: Commit
     contained_in: "already in {live}"
     exit_code: "Exit code {code}"
@@ -4561,6 +4562,7 @@ deploy:
     part_pack: Pack
     part_snapshot: Snapshot
     rest: "and {n} more"
+    runs_more: "{unit} and {n} more"
     stage_after: Wrap-up
     stage_backup: Backup
     stage_before: Pre-switch steps

@@ -378,4 +378,51 @@ describe.skipIf(!origin || !touchReady())("the deployment's mark", () => {
       }
     }, 120_000);
   }
+
+  // Several runs under way stand together: the bar names the one it stands for and how many more, and the popover lists
+  // the others under their own heading, each row whole inside the popover at a phone's width as at a desk's.
+  for (const viewport of [{ width: 1600, height: 800 }, { width: 360, height: 780 }]) {
+    test(`lists the runs under way beside the one it stands for at ${viewport.width}`, async () => {
+      const context = await browser!.newContext({ viewport, serviceWorkers: "block" });
+      const at = cookie.indexOf("=");
+      const shown = run("running", "build", "unit-a");
+      const others = [{ ...run("running", "check", "unit-b"), startedAt: Date.now() - 120_000 }, { ...run("running", "tree", "unit-c"), startedAt: Date.now() - 30_000 }];
+      const view: DeployView = { release: "release-a", detailed: true, hold: null, run: shown, runs: [shown, ...others] };
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+      await context.route(/\/api\/deploy$/, (route) => route.fulfill({ json: view }));
+      await context.route(/\/api\/deploy\/log$/, (route) => route.fulfill({ json: [] }));
+
+      try {
+        const page = await context.newPage();
+        const mark = page.locator("[data-title-bar-actions] [data-deploy-mark]");
+
+        await page.goto(`${origin}/`, { waitUntil: "load" });
+        await mark.waitFor({ timeout: 20_000 });
+        expect(await mark.getAttribute("aria-label")).toContain(wording("deploy.label.runs_more", { unit: "unit-a", n: "2" }));
+
+        await mark.click();
+
+        const list = page.locator("[data-deploy-others]");
+        const rows = list.locator("[data-deploy-other]");
+
+        await list.waitFor();
+        expect(await list.textContent()).toContain(wording("deploy.label.also_running"));
+        expect(await rows.count()).toBe(2);
+        expect(await rows.nth(0).textContent()).toContain("unit-c");
+        expect(await rows.nth(0).textContent()).toContain(wording("deploy.label.stage_tree"));
+        expect(await rows.nth(1).textContent()).toContain("unit-b");
+        expect(await page.locator("[data-deploy-waiting]").count()).toBe(0);
+
+        for (let index = 0; index < 2; index += 1) {
+          const box = (await rows.nth(index).boundingBox())!;
+
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+        }
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+  }
 });

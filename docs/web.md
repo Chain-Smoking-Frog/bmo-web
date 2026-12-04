@@ -1527,6 +1527,11 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     several run at once; with none under way, the one that ended last. For the administrator the run is
     named by its unit, the deploy root's own folder name, at the head of what the mark says after its
     state: 「배포 중 · bmo-web · 빌드 · 2분 14초」; a member hears nothing of a run (「Access」).
+  - **Several runs under way stand together.** The testbed's deployment line has a seat for each machine that
+    builds, so deployments of several units run at once. The mark stands for the one begun last and names how many
+    more run beside it, 「배포 중 · bmo-web 외 1 · 빌드 · 2분 14초」, and the popover lists those others under 함께 배포
+    중, the one begun last first, each by its unit, the stage it stands in and its time ticking. The testbed's
+    status names every seat's holder as holding the line, so none of them stands under 순서 대기.
   - **What stands first.** A run under way, then the deployment's hold, then the deployments waiting in the line,
     then a run ended within its two minutes, then a page older than the console.
   - **A deployment waiting its turn stands too.** The testbed starts every deployment in a unit of its own,

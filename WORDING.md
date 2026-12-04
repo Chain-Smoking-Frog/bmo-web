@@ -806,8 +806,9 @@
 - where a change stands on its way live, in the title bar and on a TODO row → 배포 대기 for a merged commit waiting
   for its repository's batch deployment, and for the deployment's hold on the queue; 배포 순서 대기 for a deployment
   started and waiting its turn in the testbed's deployment line; 배포 중 for a deployment under way. Each names its
-  repository after ` · ` where one is known: 배포 중 · bmo-drive, 배포 순서 대기 · bmo-job 외 4. The list of the
-  deployments waiting in the line → 순서 대기. Never 줄 서는 중, 대기열 or 배포 큐 for the line.
+  repository after ` · ` where one is known: 배포 중 · bmo-drive, 배포 중 · bmo-web 외 1, 배포 순서 대기 · bmo-job
+  외 4. The list of the deployments waiting in the line → 순서 대기; the list of the deployments under way beside
+  the one shown → 함께 배포 중. Never 줄 서는 중, 대기열 or 배포 큐 for the line.
 - the minutes between the agency's flushes, each putting every commit 배포 대기 live at once → 일괄 배포 주기, its
   group 배포, its figure followed by 분. Never 플러시, 배포 큐 비우기 or 큐 간격.
 - the database the deploy, backup, restore and bench lines speak of → 데이터베이스. Never 아카이브.

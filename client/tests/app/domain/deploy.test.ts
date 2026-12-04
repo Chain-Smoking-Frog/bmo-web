@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { deployMarkOf, ENDING_SHOWN_MS, holdLimit, holdWaits, ITEM_DEPLOY_COLOURS, itemWaysLive, itemWayLiveLabel, stageRows, stageSpans, standingRun, stepLabel } from "../../../apps/web/app/domain/deploy";
+import { deployMarkOf, ENDING_SHOWN_MS, holdLimit, holdWaits, ITEM_DEPLOY_COLOURS, itemWaysLive, itemWayLiveLabel, otherRuns, stageRows, stageSpans, standingRun, stepLabel } from "../../../apps/web/app/domain/deploy";
 import { placeOf } from "../../support/item-place";
 import type { ItemOnItsWayLive } from "../../../apps/web/app/domain/deploy";
 
@@ -58,6 +58,19 @@ describe("the deployment mark", () => {
     expect(deployMarkOf(wording, view({ run: run({ unitName: "unit-a" }) }), RELEASE, NOW)?.detail).toBe(`unit-a · ${wording("deploy.label.stage_build")} · ${CLOCK}`);
     expect(deployMarkOf(wording, view({ run: run({ unitName: "unit-a", phase: "ended", end: "live", endedAt: NOW - 1_000 }) }), RELEASE, NOW)?.detail).toBe("unit-a");
     expect(deployMarkOf(wording, view({ run: run({ unitName: "unit-a", phase: "cut", end: "withdrawn", endedAt: NOW - 1_000 }) }), RELEASE, NOW)?.detail).toBe(`unit-a · ${wording("deploy.label.stage_build")}`);
+  });
+
+  test("names how many more runs are under way beside the one it stands for, and lists them the one begun last first", () => {
+    const shown = run({ unitName: "unit-a" });
+    const earlier = run({ unitName: "unit-b", startedAt: NOW - 900_000 });
+    const later = run({ unitName: "unit-c", startedAt: NOW - 30_000 });
+    const ended = run({ unitName: "unit-d", phase: "ended", end: "live", endedAt: NOW - 1_000 });
+    const several = view({ run: shown, runs: [shown, earlier, later, ended] });
+
+    expect(deployMarkOf(wording, several, RELEASE, NOW)?.detail).toBe(`${wording("deploy.label.runs_more", { unit: "unit-a", n: "2" })} · ${wording("deploy.label.stage_build")} · ${CLOCK}`);
+    expect(otherRuns(several, shown).map((one) => one.unitName)).toEqual(["unit-c", "unit-b"]);
+    expect(deployMarkOf(wording, view({ run: shown, runs: [shown] }), RELEASE, NOW)?.detail).toBe(`unit-a · ${wording("deploy.label.stage_build")} · ${CLOCK}`);
+    expect(otherRuns(view({ run: shown }), shown)).toEqual([]);
   });
 
   test("a hold with no run under way stands as the hold, named by the items it goes up after, and a run under way stands before it", () => {

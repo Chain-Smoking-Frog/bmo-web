@@ -4571,6 +4571,7 @@ deploy:
   error:
     log_failed: ログを読み込めませんでした。
   label:
+    also_running: 同時にデプロイ中
     commit: コミット
     contained_in: "{live} に既に含まれる"
     exit_code: "終了コード {code}"
@@ -4583,6 +4584,7 @@ deploy:
     part_pack: 圧縮
     part_snapshot: スナップショット
     rest: "ほか {n}"
+    runs_more: "{unit} ほか {n}"
     stage_after: 仕上げ
     stage_backup: バックアップ
     stage_before: 切り替え前の段階

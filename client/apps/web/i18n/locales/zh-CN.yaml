@@ -4571,6 +4571,7 @@ deploy:
   error:
     log_failed: 无法读取日志。
   label:
+    also_running: 同时部署中
     commit: 提交
     contained_in: "已包含在 {live} 中"
     exit_code: "退出码 {code}"
@@ -4583,6 +4584,7 @@ deploy:
     part_pack: 打包
     part_snapshot: 快照
     rest: "等 {n} 项"
+    runs_more: "{unit} 等 {n} 项"
     stage_after: 收尾
     stage_backup: 备份
     stage_before: 切换前步骤

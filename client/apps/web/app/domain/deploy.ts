@@ -242,6 +242,16 @@ export function lineWaits(t: Translate, line: readonly DeployWaiting[]): string 
   return line.length > 1 ? t("deploy.label.line_more", { unit: first, n: countText(line.length - 1) }) : first;
 }
 
+/**
+ * The runs under way beside the one the mark stands for, the one begun last first: deployments built at once on the
+ * machines the testbed's deployment line has a seat for.
+ */
+export function otherRuns(view: DeployView | null | undefined, shown: DeployRunView | null): DeployRunView[] {
+  const same = (one: DeployRunView): boolean => shown !== null && one.unitName === shown.unitName && one.startedAt === shown.startedAt;
+
+  return (view?.runs ?? []).filter((one) => one.phase === "running" && !same(one)).sort((one, other) => other.startedAt - one.startedAt);
+}
+
 /** The run that stands in the popover: one under way, or one ended within the two minutes its end stands. */
 export function standingRun(view: DeployView | null | undefined, now: number): DeployRunView | null {
   const run = view?.run ?? null;
@@ -280,8 +290,12 @@ export function deployMarkOf(t: Translate, view: DeployView | null, pageRelease:
   // A member is handed no run, so only the administrator's bar stands one.
   if (run !== null && run.phase === "running" && view.detailed) {
     const elapsed = spanClock(t, (now - run.startedAt) / 1000);
+    const others = otherRuns(view, run).length;
+    const unit = run.unitName ?? "";
+    const named = others > 0 && unit !== "" ? t("deploy.label.runs_more", { unit, n: countText(others) }) : unit;
+    const detail = [named, stageLabel(t, currentStage(run)), elapsed].filter((part) => part !== "").join(" · ");
 
-    return { kind: "running", tone: "primary", icon: "i-material-symbols-progress-activity", spin: true, label: t("deploy.status.running"), detail: runDetail(run, stageLabel(t, currentStage(run)), elapsed) };
+    return { kind: "running", tone: "primary", icon: "i-material-symbols-progress-activity", spin: true, label: t("deploy.status.running"), detail };
   }
 
   const line = view.line ?? [];
