@@ -6952,12 +6952,26 @@ Four bounds keep it from growing forever.
 
 - **Anyone with an account opens a group room in the console,** with no chat service and no head's say
   (`STRUCTURE.md`, 「Accounts, companies and units」). The sidebar's 새 채팅, beside the rooms' heading for every
-  reader whose rooms section writes, opens, at once or through its 콘솔 방 만들기 (「Sidebar」), a dialog with one
-  field, 방 이름, and 만들기. The console's server asks the receiver for a room on the record alone (`POST /rooms` with no provider): titled as typed, naming the opener's
-  own BMO, their first supervisor, as the one that answers it, and `openedBy` the opener's account, its first
-  member. The room stands in the opener's company and belongs to the opener's unit, since a room belongs to its
-  leader's unit and its leader is the opener (`docs/accounts.md`, 「A room's callers」). A reader with no BMO of their
-  own is told so and nothing is made; the console goes to the room once it stands.
+  reader whose rooms section writes, opens, at once or through its 콘솔 방 만들기 (「Sidebar」), a dialog with 방 이름,
+  one 대화상대 picker and 만들기. The picker is 대화상대 추가's own (below), its rows drawn alike: the people of the
+  reader's own company, the opener left out, whole as it opens and searched with words; the organisations of that
+  company once words are typed; and, under 감독관, the agents the reader may name. The reader's own BMO, their first
+  supervisor, stands chosen as the dialog opens. Only the administrator, who writes any room's supervisors, may take
+  it away and choose among every agent filed under someone; for anyone else it stands chosen and cannot be taken
+  away, and no other agent is offered. Either choice may stand empty, the people always and the agents for the
+  administrator, as far as the receiver takes a room with no supervisor.
+  - One press of 만들기 opens the room with all of them. The console's server asks the receiver for a room on the
+    record alone (`POST /rooms` with no provider): titled as typed, naming the agents chosen as the ones that answer
+    it, and `openedBy` the opener's account, its first member. A reader with no BMO of their own is told so and
+    nothing is made, and so is an organisation outside the reader's reach.
+  - Once the room stands, each person chosen, and each person of an organisation chosen, is asked of on their own,
+    as 대화상대 추가 asks (`POST /checks/entry`, letting in): those allowed are let in, an organisation whose people
+    all pass by its name, and the rest one by one. Everyone refused, or whose letting in the receiver did not take,
+    is named with the pack's reason in the answer. The room stays, and the opener is told in a notice standing until
+    it is read, one line for each reason with the people it kept out.
+  - The room stands in the opener's company and belongs to the opener's unit while it names their BMO, since a room
+    belongs to its leader's unit (`docs/accounts.md`, 「A room's callers」). The console goes to the room once it
+    stands. Closing the dialog while it holds a name or a choice of the reader's asks first.
 - **People are let in only in a room the console made.** A room a messenger carries — any chat service on its list
   beside the record — takes its people from that messenger: its dialog shows no people to choose and says in their
   place 대화상대는 메신저에서 직접 추가합니다, and the console's server refuses a letting in there however it is
@@ -6979,11 +6993,16 @@ Four bounds keep it from growing forever.
   the reader's company and the supervisors the room may still call in, every group matched on the words its rows
   show.
   - What the search found stands in groups under their headings — 사람, then 조직, then, for the administrator who
-    sees supervisors in the dialog, 감독관 — an organisation with the
+    sees supervisors in the dialog, 감독관. Every row of a picker that chooses people or agents is drawn alike: a
+    person wears their profile picture, or their letter where none is kept (「Profile photos」), with the dot of
+    their presence, and their organisation beside their name; an agent wears its face and 에이전트 beside its label,
+    then its name where it differs; so two of the same name are told apart. Every other select of the console that picks a person
+    by account or an agent draws its rows the same way, a person's picture and unit read once for the reader's
+    company (`/api/people/marks`). An organisation stands with the
     names of the organisations above it and 구성원 and its count. Each pressed joins the choice, which stands in the
-    field as a chip each, an organisation's wearing its mark; pressing a chosen one again lets it go. A person
-    already a member is not offered. The supervisors offered are the ones the agency registers less the ones
-    standing in the room, each by its label with its name under it, as the receiver's answerers say who stands
+    field as a chip each, wearing the row's picture or an organisation's mark; pressing a chosen one again lets it go.
+    A person already a member is not offered. The supervisors offered are the ones the agency registers less the ones
+    standing in the room, as the receiver's answerers say who stands
     (「대화상대」). Where a messenger carries the room the dialog holds no people and no organisations at all: the
     people guide line stands in their place, and the choice is supervisors alone.
   - The words searched for are marked where a row shows them, as every list's search marks them (「List search」), and a
@@ -12695,6 +12714,10 @@ journalctl --user -u <unit> -f
   that same account they share no room with, and nothing beyond that account's face is reached by it: a picture a chat
   service handed in under such a number is no face, and stays out of reach. What a reader
   shares is read again at most every thirty seconds.
+- **A picker shows the faces of the people it offers.** A person the reader's own directory holds is one the reader
+  already finds by name and unit, so the roads that offer people to let into a room or to open one with hand each
+  person's face with them, the photo standing under the first of the account's numbers that keeps one, and its address
+  answers that reader too, though no room is shared yet. The list of what a reader shares stays as it is.
 - When a photo is added, changed or deleted the receiver's stream carries a refresh event and the left room list and
   conversation profiles re-read the common list. While disconnected it checks at one-minute intervals, and re-reads at
   once on reconnect. Opening a screen calls no chat service.

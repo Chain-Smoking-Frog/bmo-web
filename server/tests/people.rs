@@ -339,7 +339,7 @@ async fn a_login_that_names_no_user_is_refused_and_an_empty_search_answers_nobod
 }
 
 #[tokio::test]
-async fn the_members_list_is_the_whole_company_by_key_and_name_alone() {
+async fn the_members_list_is_the_whole_company_by_key_name_and_unit_alone() {
   ready();
   let scratch = moved("member-f").await;
   let app = app(&scratch).await;
@@ -377,8 +377,8 @@ async fn the_members_list_is_the_whole_company_by_key_and_name_alone() {
     )
     .await;
 
-  // A member reads every person of their company, the administrator and themselves among them, each by key and
-  // name and nothing else, and nobody of another company or who has left.
+  // A member reads every person of their company, the administrator and themselves among them, each by key, name
+  // and unit and nothing else, and nobody of another company or who has left.
   let key = member.to_string();
   let (status, said) = asked(&app, "/users/members", Some(&key), Some("member")).await;
 
@@ -394,11 +394,23 @@ async fn the_members_list_is_the_whole_company_by_key_and_name_alone() {
     let mut fields: Vec<&str> = one.as_object().unwrap().keys().map(String::as_str).collect();
 
     fields.sort_unstable();
-    assert_eq!(fields, vec!["name", "user"], "{said}");
+    assert_eq!(fields, vec!["name", "organization", "user"], "{said}");
   }
   let named = members.iter().find(|one| one["user"] == key.as_str()).unwrap();
 
+  let unit = one(
+    scratch.db(),
+    r#"SELECT o."name" FROM "users" u JOIN "organizations" o ON o."id" = u."organization_id" WHERE u."id" = $1"#,
+    vec![member.into()],
+  )
+  .await
+  .unwrap()
+  .unwrap()
+  .try_get::<String>("", "name")
+  .unwrap();
+
   assert_eq!(named["name"], "member-f", "{said}");
+  assert_eq!(named["organization"], unit.as_str(), "{said}");
 
   // A call naming no user of the deployment is refused, as a search is.
   for key in [None, Some("999999")] {
@@ -513,7 +525,7 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
 
   assert!(people(&said).is_empty(), "{said}");
 
-  // The members list named for the room answers the same set, each by key and name alone, with no limit.
+  // The members list named for the room answers the same set, each by key, name and unit alone, with no limit.
   let (status, said) =
     asked(&app, &format!("/users/members?room={ROOM}"), Some(&key), Some("member")).await;
 
@@ -526,7 +538,7 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
     let mut fields: Vec<&str> = one.as_object().unwrap().keys().map(String::as_str).collect();
 
     fields.sort_unstable();
-    assert_eq!(fields, vec!["name", "user"], "{said}");
+    assert_eq!(fields, vec!["name", "organization", "user"], "{said}");
   }
 
   // A room standing in no company bounds on the reader's own company, and only once the reader may let in at all; the

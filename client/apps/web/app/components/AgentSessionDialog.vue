@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import { useChoiceLooks } from "~/domain/room-choices";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
 
@@ -84,7 +85,9 @@ watch(
 );
 
 const label = (name: string): string => agentLabel(t, name, catalogue.value.agents);
-const agentItems = computed(() => (props.ask?.agents ?? []).map((name) => ({ label: label(name), value: name })));
+// Each agent drawn as every picker of agents draws it (`~/domain/room-choices`).
+const { agentLook } = useChoiceLooks();
+const agentItems = computed(() => (props.ask?.agents ?? []).map((name) => ({ label: label(name), value: name, ...agentLook(name, label(name)) })));
 const title = computed(() =>
   props.ask === null ? "" : t(props.ask.kind === "reset" ? "agent_session.title.reset" : "agent_session.title.handoff", { name: label(agent.value) })
 );

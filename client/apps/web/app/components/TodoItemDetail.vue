@@ -971,6 +971,7 @@
 </template>
 
 <script setup lang="ts">
+import { useChoiceLooks } from "~/domain/room-choices";
 import {
   APPEND_LIMIT,
   NOTE_LIMIT,
@@ -1080,6 +1081,8 @@ interface Props {
 
 const props = defineProps<Props>();
 const { t } = useI18n();
+// Each agent drawn as every picker of agents draws it (`~/domain/room-choices`).
+const { agentLook } = useChoiceLooks();
 const island = useIsland(t);
 const emit = defineEmits<{
   close: [];
@@ -1103,7 +1106,7 @@ const workers = computed(() => agents.value.agents.filter((agent) => agent.kind 
 
 const workerOptions = computed(() => [
   { label: t("todo.label.unassigned_builtin"), value: UNASSIGNED },
-  ...workers.value.map((agent) => ({ label: agent.label ?? agent.name, value: agent.name }))
+  ...workers.value.map((agent) => ({ label: agent.label ?? agent.name, value: agent.name, ...agentLook(agent.name, agent.label ?? agent.name) }))
 ]);
 
 // What the line beside the select says: where the work will actually be done, which is the one

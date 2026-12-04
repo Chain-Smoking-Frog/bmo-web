@@ -993,6 +993,8 @@ room:
     draft_outcome_no_verdict: 无理由跳过
     draft_slow: 耗时较长的轮次
   message:
+    room_open_missed: "已创建房间，但有 {count} 人未能添加。"
+    room_open_missed_one: "{names}：{reason}"
     supervisor_by_account: "邀请其机器人进房间即召唤了它。要让它停止回复，请在聊天软件中将机器人移出房间。"
     supervisors_room_rule: "此房间由机器人在房间里的主管以及这里指定的主管回复：机器人在时用机器人回复，否则用你的账号回复。聊天软件的房间若两者都没有，则无人回复。"
     owner_voice_down: "{service}无法用我的账号发送，因此此房间里没有自己机器人账号的主管无法回复。"
@@ -2496,6 +2498,7 @@ members:
     person: 人员
     unit: 组织
     unit_people: "{count} 名成员"
+    agent: 智能体
     choice: 成员
     find: 按姓名、组织或主管搜索
     no_wake: 不因此用户的消息唤醒

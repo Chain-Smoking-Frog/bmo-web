@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { useChoiceLooks } from "~/domain/room-choices";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useFootInView } from "bmo-ui/app/domain/foot";
 import { useNextPages } from "bmo-ui/app/domain/next-pages";
@@ -151,6 +152,8 @@ const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ added: [RoomAdded] }>();
 
 const { t } = useI18n();
+// Each agent drawn as every picker of agents draws it (`~/domain/room-choices`).
+const { agentLook } = useChoiceLooks();
 const { user } = useUserSession();
 
 // A page of a service's rooms is as long as the service makes it; the dialog asks for this many at a time. The
@@ -212,7 +215,7 @@ const ownSupervisors = computed(() => {
   return account === undefined ? [] : supervisors.value.filter((one) => one.ownerAccount === account);
 });
 const supervisorItems = computed(() => [
-  ...ownSupervisors.value.map((one) => ({ label: one.label, value: one.name, description: one.name })),
+  ...ownSupervisors.value.map((one) => ({ label: one.label, value: one.name, ...agentLook(one.name, one.label) })),
   { label: t("settings.label.supervisor_none"), value: NONE }
 ]);
 const chosenTitle = computed(() => {

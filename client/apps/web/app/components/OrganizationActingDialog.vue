@@ -33,12 +33,13 @@ import { getLocalTimeZone, today as todayIn } from "@internationalized/date";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+import type { LookedChoice } from "~/domain/room-choices";
 import type { CalendarDate } from "@internationalized/date";
 
 interface Props {
   unit: number;
-  // The people of the unit's company who may act, each a label and a value.
-  people: { label: string; value: string }[];
+  // The people of the unit's company who may act, each a label and a value with the look a picker gives a person.
+  people: LookedChoice[];
   // The name of the person acting now, where an appointment runs.
   acting: string | null;
 }

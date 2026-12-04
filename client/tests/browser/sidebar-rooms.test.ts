@@ -204,7 +204,9 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
       await dialog.waitFor({ state: "hidden", timeout: 20_000 });
       await page.waitForURL(`**/rooms/${RECORD_CHAT}`, { timeout: 20_000 });
 
-      expect(asked).toEqual([{ title: "made-room" }]);
+      // Nobody was picked, so the room is asked for with no people and no organisations, the agents standing as the
+      // dialog opened.
+      expect(asked).toEqual([{ title: "made-room", accounts: [], units: [], supervisors: expect.any(Array) }]);
     } finally {
       await context.close();
     }

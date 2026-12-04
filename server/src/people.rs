@@ -5,7 +5,7 @@
 //! the people the reader may let into that room, on the entry check's own rule (docs/accounts.md, 「A room's
 //! callers」), and none of them marked left. The contact details stand only for the platform administrator and
 //! for the person themselves, and a search matches only the fields its reader may see, so a refused field is not
-//! an answer either. The members list answers the reader's whole company, each person by key and name alone.
+//! an answer either. The members list answers the reader's whole company, each person by key, name and unit.
 
 use axum::Json;
 use axum::Router;
@@ -256,7 +256,7 @@ async fn search<C: ConnectionTrait>(
   rows.iter().map(|row| person_of(row, reader)).collect()
 }
 
-/// Every member of the reader's own company who has not left, by account key and name alone, in the directory's
+/// Every member of the reader's own company who has not left, by account key, name and unit, in the directory's
 /// order; or, with a room, the people the reader may let into it, none marked left, in the same order. The
 /// administrator's own company is the one his unit stands in, as any other reader's.
 async fn members<C: ConnectionTrait>(
@@ -273,8 +273,9 @@ async fn members<C: ConnectionTrait>(
     },
   };
   let sql = format!(
-    r#"SELECT u."id", COALESCE(NULLIF(u."full_name", ''), u."username") AS "name"
+    r#"SELECT u."id", COALESCE(NULLIF(u."full_name", ''), u."username") AS "name", o."name" AS "organization"
        FROM "users" u
+       JOIN "organizations" o ON o."id" = u."organization_id"
        WHERE {IN_COMPANY}
          AND {NOT_LEFT}
        {ORDER}"#
@@ -287,6 +288,7 @@ async fn members<C: ConnectionTrait>(
       Ok(Member {
         user: shown(row.try_get("", "id")?),
         name: row.try_get("", "name")?,
+        organization: row.try_get("", "organization")?,
       })
     })
     .collect()

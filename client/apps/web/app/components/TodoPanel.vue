@@ -398,6 +398,7 @@
 </template>
 
 <script setup lang="ts">
+import { useChoiceLooks } from "~/domain/room-choices";
 import { APPEND_LIMIT, DONE_PAGE_SIZE, HOLD_REASON_LIMIT } from "#shared/config";
 import { todoOfQuery } from "#shared/paths";
 import { todoClosed, useAskedTodo } from "~/domain/todo-address";
@@ -485,6 +486,8 @@ interface Props {
 
 const props = defineProps<Props>();
 const { t } = useI18n();
+// Each agent drawn as every picker of agents draws it (`~/domain/room-choices`).
+const { agentLook } = useChoiceLooks();
 // The model each row names as the one its work will go out on, read while the panel stands (docs/web.md, the TODO
 // panel's section).
 useTodoModelPlan();
@@ -660,8 +663,8 @@ const conditionFields = computed<{ key: keyof TodoConditions; label: string; ite
       label: t("todo.label.field_worker"),
       items: [
         any,
-        ...workers.value.map((agent) => ({ label: agent.label ?? agent.name, value: agent.name })),
-        ...choices.workers.filter((name) => !known.has(name)).map((name) => ({ label: name, value: name }))
+        ...workers.value.map((agent) => ({ label: agent.label ?? agent.name, value: agent.name, ...agentLook(agent.name, agent.label ?? agent.name) })),
+        ...choices.workers.filter((name) => !known.has(name)).map((name) => ({ label: name, value: name, ...agentLook(name) }))
       ]
     },
     {

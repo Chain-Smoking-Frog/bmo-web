@@ -105,7 +105,7 @@ describe.skipIf(!origin || !touchReady())("a person let into a room from its scr
         await page.keyboard.type(guest.name);
         await press(page.getByRole("option").filter({ hasText: guest.name }).first(), phone);
         await page.keyboard.press("Escape");
-        await dialog.locator("[data-let-in-chosen]").filter({ hasText: guest.name }).waitFor({ timeout: 10_000 });
+        await dialog.locator("[data-room-chosen]").filter({ hasText: guest.name }).waitFor({ timeout: 10_000 });
         await press(dialog.getByRole("button", { name: wording("common.action.add"), exact: true }), phone);
         await dialog.waitFor({ state: "hidden", timeout: 30_000 });
 

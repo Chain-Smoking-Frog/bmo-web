@@ -993,6 +993,8 @@ room:
     draft_outcome_no_verdict: Passed without a reason
     draft_slow: Slow turn
   message:
+    room_open_missed: "The room was made, but {count} could not be added."
+    room_open_missed_one: "{names}: {reason}"
     supervisor_by_account: "Inviting its bot called it here. To stop it answering, take the bot out of the room in the messenger."
     supervisors_room_rule: "This room is answered by the supervisors whose bots are in it and the ones named here: as the bot where its bot is here, otherwise in your own account. A messenger room with neither is answered by nobody."
     owner_voice_down: "{service} can't send as you, so a supervisor without its own bot in this room can't answer here."
@@ -2484,6 +2486,7 @@ members:
     person: Person
     unit: Organization
     unit_people: "{count} members"
+    agent: Agent
     choice: Members
     find: Search by name, organization or supervisor
     no_wake: Don't wake on this user's messages

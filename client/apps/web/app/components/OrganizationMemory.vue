@@ -123,11 +123,13 @@ import { formatDateClock } from "bmo-ui/app/domain/time";
 import { useConfirm } from "~/domain/confirm";
 import { UNIT_KEY, useOrgMemoryUnits } from "~/domain/organization";
 import { countText } from "~/domain/numbers";
+import { useChoiceLooks } from "~/domain/room-choices";
 
 import type { Organization } from "~/domain/organization";
 import type { OrgMemory, OrgMemoryDraft, OrgMemoryUnitView, OrgMemoryView, OrgMemoryWritersView } from "#shared/org-memory";
 
 const { t } = useI18n();
+const { personLook } = useChoiceLooks();
 const route = useRoute();
 const confirm = useConfirm();
 const props = defineProps<{
@@ -161,7 +163,7 @@ const inheritedCount = computed(() => (view.value?.inherited ?? []).reduce((sum,
 const grantable = computed(() => {
   const granted = new Set((writers.value?.writers ?? []).map((one) => one.user));
 
-  return (writers.value?.people ?? []).filter((one) => !granted.has(one.user)).map((one) => ({ label: one.name, value: one.user }));
+  return (writers.value?.people ?? []).filter((one) => !granted.has(one.user)).map((one) => ({ label: one.name, value: one.user, ...personLook(one.user, one.name) }));
 });
 const editTitle = computed(() => t(edited.value === null ? "org_memory.action.add" : "org_memory.action.edit"));
 

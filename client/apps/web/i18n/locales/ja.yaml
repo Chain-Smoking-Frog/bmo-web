@@ -993,6 +993,8 @@ room:
     draft_outcome_no_verdict: 理由なしで見送り
     draft_slow: 時間のかかったターン
   message:
+    room_open_missed: "ルームを作成しましたが、{count}人を追加できませんでした。"
+    room_open_missed_one: "{names}: {reason}"
     supervisor_by_account: "ボットをルームに招待したため応答します。応答をやめさせるには、メッセンジャーでボットをルームから退出させてください。"
     supervisors_room_rule: "このルームでは、ボットがルームにいるスーパーバイザーと、ここで指定したスーパーバイザーが応答します。ボットがいればボットで、いなければあなたのアカウントで応答し、メッセンジャーのルームにどちらもいなければ、誰も応答しません。"
     owner_voice_down: "{service}では自分のアカウントで送れないため、このルームにボットアカウントがない監督者は応答できません。"
@@ -2496,6 +2498,7 @@ members:
     person: メンバー
     unit: 組織
     unit_people: "メンバー {count}人"
+    agent: エージェント
     choice: メンバー
     find: 名前・組織・監督者で検索
     no_wake: このユーザーのメッセージでは起動しない

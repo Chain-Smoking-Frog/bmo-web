@@ -10,6 +10,7 @@ export { tokenText } from "./usage";
 
 import type { RoomSummary, SirenCause, SirenEvent, SirenWatch } from "#shared/types";
 import type { Translate } from "#shared/wording";
+import type { AvatarProps } from "@nuxt/ui";
 
 // What one kind of request means and how loudly it reads. The words are the watch's own; these
 // are what they are called on screen and the colour each is worth.
@@ -184,6 +185,9 @@ export const sirenPollMs = SIREN_POLL_MS;
 export interface SirenChoice {
   value: string;
   label: string;
+  // An agent's face and the line under it, as every picker of agents draws it.
+  avatar?: AvatarProps;
+  description?: string;
 }
 
 // Every request, and every request the app could not name an agent for. Neither is an agent's

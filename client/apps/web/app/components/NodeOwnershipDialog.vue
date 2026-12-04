@@ -27,6 +27,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { accountName, ownershipNodeWord, useAccountNames } from "~/domain/nodes";
+import { useChoiceLooks } from "~/domain/room-choices";
 
 import type { MonitorNode, NodeOwnership, NodeOwnershipChange } from "#shared/types";
 
@@ -35,6 +36,7 @@ const emit = defineEmits<{ saved: [node: MonitorNode] }>();
 const open = defineModel<boolean>("open", { default: false });
 
 const { t } = useI18n();
+const { personLook } = useChoiceLooks();
 const { users, names, error: usersError } = useAccountNames();
 
 // The choice of no account, which a personal node may stand with; a select's value is never null.
@@ -49,7 +51,11 @@ const ownershipItems = computed(() => (["shared", "personal"] as const).map((val
 // Every user by their person's name, and an account the node names that no user holds, so what it stands with is
 // always among the choices.
 const accountItems = computed(() => {
-  const listed = (users.value ?? []).map((user) => ({ value: user.user, label: names.value.get(user.user) ?? user.name }));
+  const listed = (users.value ?? []).map((user) => {
+    const label = names.value.get(user.user) ?? user.name;
+
+    return { value: user.user, label, ...personLook(user.user, label) };
+  });
   const held = props.node.account;
   const stray = held !== null && !listed.some((one) => one.value === held) ? [{ value: held, label: accountName(t, names.value, held) ?? held }] : [];
 

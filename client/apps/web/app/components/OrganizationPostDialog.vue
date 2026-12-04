@@ -36,6 +36,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+import type { LookedChoice } from "~/domain/room-choices";
 import type { RoleView } from "#shared/roster";
 
 interface Props {
@@ -44,7 +45,7 @@ interface Props {
   unit: number | null;
   user: string | null;
   // The choices the form offers where it asks: people and units, each a label and a value.
-  people?: { label: string; value: string }[];
+  people?: LookedChoice[];
   units?: { label: string; value: string }[];
   // The company's roles, lowest first.
   roles: readonly RoleView[];

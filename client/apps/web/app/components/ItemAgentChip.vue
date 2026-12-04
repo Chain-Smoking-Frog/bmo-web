@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import { useChoiceLooks } from "~/domain/room-choices";
 import { assignmentChoices, assignmentLabel, assignmentOf, assignmentValue, namedAssignment } from "~/domain/item-assignment";
 
 import type { RolesView } from "#shared/axes";
@@ -69,7 +70,9 @@ const running = computed(() => props.item.jobAgent ?? null);
 const named = computed(() => namedAssignment(props.item));
 const chosen = computed(() => (named.value === null ? undefined : assignmentValue(named.value)));
 const shown = computed(() => (named.value === null ? t("todo.label.agent_unnamed") : assignmentLabel(t, named.value)));
-const items = computed(() => assignmentChoices(t, view.value?.roles ?? [], named.value));
+// Each agent drawn as every picker of agents draws it (`~/domain/room-choices`).
+const { agentLook } = useChoiceLooks();
+const items = computed(() => assignmentChoices(t, view.value?.roles ?? [], named.value, (name, label) => agentLook(name, label).avatar));
 
 function pick(value: unknown): void {
   if (typeof value !== "string" || value === chosen.value || props.busy) return;

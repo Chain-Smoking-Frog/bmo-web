@@ -182,11 +182,13 @@ pub struct People {
 }
 
 /// One member of the reader's company as a picker finds and shows them (docs/accounts.md, 「The people
-/// directory」): the account key and the name, nothing more.
+/// directory」): the account key, the name and the name of the unit the person stands in, which tells two people of
+/// one name apart.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Member {
   pub user: String,
   pub name: String,
+  pub organization: String,
 }
 
 /// Every member of the reader's company who has not left, in the directory's order.

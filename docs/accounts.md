@@ -261,8 +261,8 @@ section states what each does.
 - **`GET /users/{user}/person`** — one person of the reader's directory: their own company, and for the platform
   administrator those further companies too; 404 where the user does not stand or stands beyond the reader's
   reach (「The people directory」).
-- **`GET /users/members`** — every person of the reader's own company who has not left, by user id and name
-  alone, with no limit (「The people directory」).
+- **`GET /users/members`** — every person of the reader's own company who has not left, by user id, name and the
+  name of their unit alone, with no limit (「The people directory」).
 
 ### Showing one's presence
 
@@ -1148,9 +1148,9 @@ section states what each does.
   in the company reads the name, the unit, the title, the rank, the role, the duty and the posts alone; the three
   contact fields are absent from the answer, not empty.
 - **The members list is every person of the reader's company who has not left,** the users of the company at the
-  top of the reader's branch of the tree but those marked left (「A person who leaves」), each by their user id and
-  their name alone, in the directory's order and with no limit: what a picker needs to find a person and show
-  them, and nothing of their unit, job title or contact.
+  top of the reader's branch of the tree but those marked left (「A person who leaves」), each by their user id, their
+  name and the name of their unit alone, in the directory's order and with no limit: what a picker needs to find a
+  person and tell two of one name apart, and nothing of their job title or contact.
   It is refused as a search is, for a call naming no user of the deployment or a reader whose unit stands in no
   company. The console hands it to the screens a unit brings (`docs/web.md`, 「Screens a unit brings」).
 - **A room names whom a reader may let in.** Asked with `room`, the search and the members list answer the

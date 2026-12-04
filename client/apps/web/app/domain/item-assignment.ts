@@ -1,5 +1,6 @@
 import { keyBeside, roadText, shownName } from "./axes";
 
+import type { AvatarProps } from "@nuxt/ui";
 import type { RoleView } from "#shared/axes";
 import type { Translate } from "#shared/wording";
 import type { CellChoice } from "./settings-cells";
@@ -58,7 +59,13 @@ function agentDescription(t: Translate, agent: RoleView["agents"][number]): stri
  * the agents running it, then each of those agents by its label with its key and its road, its value its key. What
  * the labels name stands first, alone, where the listing does not hold it.
  */
-export function assignmentChoices(t: Translate, roles: readonly RoleView[], named: ItemAssignment | null): CellChoice[][] {
+export function assignmentChoices(
+  t: Translate,
+  roles: readonly RoleView[],
+  named: ItemAssignment | null,
+  // The face an agent's row wears, as every picker of agents draws it; the agent's mark where none is handed.
+  face?: (name: string, label: string) => AvatarProps
+): CellChoice[][] {
   const groups: CellChoice[][] = roles.map((role) => {
     const on = role.agents.filter((agent) => agent.enabled);
     const models = [...new Set(on.flatMap((agent) => (agent.model === null ? [] : [agent.model])))];
@@ -74,8 +81,8 @@ export function assignmentChoices(t: Translate, roles: readonly RoleView[], name
       ...on.map((agent) => ({
         value: agent.name,
         label: shownName(agent),
-        icon: "i-material-symbols-smart-toy-outline",
-        description: agentDescription(t, agent)
+        ...(face === undefined ? { icon: "i-material-symbols-smart-toy-outline" } : { avatar: face(agent.name, shownName(agent)) }),
+        description: `${t("members.label.agent")} · ${agentDescription(t, agent)}`
       }))
     ];
   });

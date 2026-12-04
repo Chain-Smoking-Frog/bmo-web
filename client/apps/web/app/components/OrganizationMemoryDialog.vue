@@ -32,6 +32,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+import { useChoiceLooks } from "~/domain/room-choices";
 import { topicKey } from "#shared/org-memory";
 
 import type { OrgMemory, OrgMemoryDraft, OrgMemoryPerson } from "#shared/org-memory";
@@ -56,6 +57,7 @@ const emit = defineEmits<{ saved: [] }>();
 const open = defineModel<boolean>("open", { default: false });
 
 const { t } = useI18n();
+const { personLook } = useChoiceLooks();
 
 // The brain takes a memory's text up to this many characters (bmo-brain's `docs/boundary-api.md`, 「Strings」).
 const TEXT_LIMIT = 64000;
@@ -70,7 +72,7 @@ const failure = ref("");
 const topicItems = computed(() => [...new Set([...props.topics, ...(draft.topic === "" ? [] : [draft.topic])])]);
 const personItems = computed(() => [
   { label: t("org_memory.label.person_none"), value: NOBODY },
-  ...props.people.map((person) => ({ label: person.name, value: person.user }))
+  ...props.people.map((person) => ({ label: person.name, value: person.user, ...personLook(person.user, person.name) }))
 ]);
 const ready = computed(() => draft.text.trim() !== "");
 const changes = useOpenedWith(() => draft, { open });

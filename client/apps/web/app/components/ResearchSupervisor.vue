@@ -31,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { useChoiceLooks } from "~/domain/room-choices";
 import { tableHeaders } from "bmo-ui/app/domain/column-widths";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useReadFailure } from "~/domain/events";
@@ -41,6 +42,8 @@ import type { TableColumn } from "@nuxt/ui";
 
 const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
 const { t } = useI18n();
+// Each agent drawn as every picker of agents draws it (`~/domain/room-choices`).
+const { agentLook } = useChoiceLooks();
 
 // No supervisor stands after every supervisor, as a value no supervisor's name can be: a name starts with a letter, and a
 // list's value is never empty.
@@ -66,7 +69,7 @@ const readFailure = useReadFailure({ failed: () => !!error.value && !held.value,
 
 // Every supervisor under its own label with its name under it, then none.
 const items = computed<CellChoice[]>(() => [
-  ...(held.value?.supervisors ?? []).map((one) => ({ value: one.name, label: one.label, description: one.name })),
+  ...(held.value?.supervisors ?? []).map((one) => ({ value: one.name, label: one.label, ...agentLook(one.name, one.label) })),
   { value: NONE, label: t("settings.label.supervisor_none") }
 ]);
 

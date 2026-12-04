@@ -4,35 +4,63 @@ import { wording } from "#shared/wording";
 import { signedInUser } from "../utils/accounts";
 import { supervisorsOwnedBy } from "../utils/axes";
 import { acting, openRecordRoom } from "../utils/console-rooms";
+import { letChosenIn } from "../utils/room-opening";
 import { roomReachChanged } from "../utils/room-reach";
+import { unitsPeople } from "../utils/room-units";
 
 import type { RoomAdded } from "#shared/types";
 import type { H3Event } from "h3";
 
 const isId = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value);
 
+// A list whose every member reads as the kind asked; none where it is not a list or holds anything else. An absent list
+// is empty.
+function listOf<T>(value: unknown, reads: (one: unknown) => one is T): T[] | null {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || !value.every(reads)) return null;
+
+  return value;
+}
+
+const isAccount = (one: unknown): one is string => typeof one === "string" && /^\d+$/.test(one);
+const isName = (one: unknown): one is string => typeof one === "string" && one.trim() !== "";
+
 // A group room opened in the console by any account (docs/web.md, the room screen's section on opening a room and
-// letting people in): a room on the record alone, titled as typed, naming the opener's own BMO, their first
-// supervisor, as the one that answers it, and the opener's account as its first member. The room stands in the
-// opener's company and belongs to the opener's unit, since a room belongs to its leader's unit; a person with no BMO
-// of their own opens none.
-async function openedRoom(event: H3Event, asked: unknown): Promise<RoomAdded> {
+// letting people in): a room on the record alone, titled as typed, the opener's account its first member, the people
+// and organisations chosen let in once it stands, and answered by the supervisors chosen. A person with no BMO of their
+// own opens none. The opener's own BMO, their first supervisor, is named unless the administrator, who writes any
+// room's supervisors, chose otherwise, none among it; every other opener names their own BMO alone, whatever was asked.
+// The room stands in the opener's company and belongs to the opener's unit while it names their BMO, since a room
+// belongs to its leader's unit. An organisation outside the reader's reach refuses the whole before anything is made;
+// a person who cannot be let in is named in the answer, and the room stands with everyone else.
+async function openedRoom(event: H3Event, asked: { title?: unknown; accounts?: unknown; units?: unknown; supervisors?: unknown }): Promise<RoomAdded> {
   const signed = await signedInUser(event);
-  const title = typeof asked === "string" ? asked.trim() : "";
+  const title = typeof asked.title === "string" ? asked.title.trim() : "";
+  const accounts = listOf(asked.accounts, isAccount);
+  const units = listOf(asked.units, isId);
+  const names = listOf(asked.supervisors, isName);
 
   if (title === "") throw fail(400, wording("room.error.open_title"));
   if (title.length > ROOM_TITLE_LIMIT) throw fail(400, wording("common.error.too_long", { n: ROOM_TITLE_LIMIT }));
+  if (accounts === null || units === null || names === null) throw fail(400, wording("room.error.open_failed"));
   if (signed.id === null) throw fail(403, wording("room.error.no_account"));
 
   const own = (await supervisorsOwnedBy(signed.id))[0];
 
   if (own === undefined) throw fail(409, wording("room.error.open_no_bmo"));
 
-  const room = await openRecordRoom(title, own.name, String(signed.id));
+  const organisations = await unitsPeople(signed, [...new Set(units)]);
+
+  if (organisations === null) throw fail(403, wording("members.error.entry_forbidden"));
+
+  const supervisors = signed.administrator && asked.supervisors !== undefined ? [...new Set(names.map((name) => name.trim()))] : [own.name];
+  const room = await openRecordRoom(title, supervisors, String(signed.id));
 
   roomReachChanged({ account: signed.id, room: room.id, left: false });
 
-  return { chatId: room.id, title: room.title ?? title };
+  const missed = await letChosenIn(signed, room.id, accounts, organisations);
+
+  return { chatId: room.id, title: room.title ?? title, ...(missed.length > 0 ? { missed } : {}) };
 }
 
 // A room added from a chat service, for the administrator: the service, a title that may be left out, and one of the room as the service numbers it, a contact to start a one-to-one with, or the
@@ -43,9 +71,9 @@ async function openedRoom(event: H3Event, asked: unknown): Promise<RoomAdded> {
 // chosen, in the signed-in person's own account as the contacts were listed in, and its refusals are said in the
 // pack's words.
 export default defineEventHandler(async (event): Promise<RoomAdded> => {
-  const body = await readBody<{ provider?: unknown; roomId?: unknown; contactId?: unknown; contactIds?: unknown; title?: unknown; supervisor?: unknown }>(event);
+  const body = await readBody<{ provider?: unknown; roomId?: unknown; contactId?: unknown; contactIds?: unknown; title?: unknown; supervisor?: unknown; accounts?: unknown; units?: unknown; supervisors?: unknown }>(event);
 
-  if (body?.provider === undefined || body.provider === null) return await openedRoom(event, body?.title);
+  if (body?.provider === undefined || body.provider === null) return await openedRoom(event, body ?? {});
 
   const signed = await requireAdministrator(event);
   const title = typeof body?.title === "string" && body.title.trim() !== "" ? body.title.trim() : null;

@@ -316,6 +316,7 @@
 </template>
 
 <script setup lang="ts">
+import { useChoiceLooks } from "~/domain/room-choices";
 import { NuxtLink } from "#components";
 import { useFootInView } from "bmo-ui/app/domain/foot";
 
@@ -330,6 +331,7 @@ import { useNarrow } from "bmo-ui/app/domain/screen";
 import { useNextPages } from "bmo-ui/app/domain/next-pages";
 import {
   SIREN_ALL,
+  SIREN_UNNAMED,
   barHeight,
   emptyWatch,
   eventTime,
@@ -401,7 +403,13 @@ const { agent, kind, model, setAgent, setKind, setModel } = useSirenFilters();
 // How many of the three filters narrow the list, which the folded button carries.
 const filtered = computed<number>(() => [agent.value, kind.value, model.value].filter((value) => value !== SIREN_ALL).length);
 
-const agentChoices = computed<SirenChoice[]>(() => sirenAgentChoices(t, watch.value.events, rooms.value, agent.value));
+// Each agent drawn as every picker of agents draws it (`~/domain/room-choices`); all and the unnamed stand as words.
+const { agentLook } = useChoiceLooks();
+const agentChoices = computed<SirenChoice[]>(() =>
+  sirenAgentChoices(t, watch.value.events, rooms.value, agent.value).map((one) =>
+    one.value === SIREN_ALL || one.value === SIREN_UNNAMED ? one : { ...one, ...agentLook(one.value, one.label) }
+  )
+);
 const kindChoices = computed<SirenChoice[]>(() => sirenKindChoices(t, watch.value.events, kind.value));
 const modelChoices = computed<SirenChoice[]>(() => sirenModelChoices(t, watch.value.events, model.value));
 

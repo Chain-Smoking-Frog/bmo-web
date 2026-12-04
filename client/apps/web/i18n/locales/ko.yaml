@@ -1000,6 +1000,8 @@ room:
     draft_outcome_no_verdict: 사유 없이 넘김
     draft_slow: 오래 걸린 턴
   message:
+    room_open_missed: "방을 만들었지만 {count}명을 추가하지 못했습니다."
+    room_open_missed_one: "{names}: {reason}"
     supervisor_by_account: "봇을 방에 초대해서 답합니다. 그만 답하게 하려면 메신저에서 봇을 방에서 내보내세요."
     supervisors_room_rule: "이 방에서는 봇이 방에 있는 감독관과 여기서 지정한 감독관이 답합니다. 봇이 있으면 봇으로, 없으면 내 계정으로 답하고, 메신저 방에 둘 다 없으면 아무도 답하지 않습니다."
     owner_voice_down: "{service}에서 내 계정으로 보낼 수 없어서, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다."
@@ -2505,6 +2507,7 @@ members:
     person: 사람
     unit: 조직
     unit_people: "구성원 {count}명"
+    agent: 에이전트
     choice: 대화상대
     find: 이름·조직·감독관으로 찾기
     no_wake: 이 사용자의 메시지로는 깨우지 않기

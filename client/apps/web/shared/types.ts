@@ -3100,6 +3100,24 @@ export interface RoomAddContactPage {
 export interface RoomAdded {
   chatId: number;
   title: string | null;
+  // The people a room opened in the console could not let in, each by name with the pack's sentence for why; the room
+  // stands with everyone else (docs/web.md, the room screen's section on opening a room and letting people in).
+  missed?: RoomOpenMiss[];
+}
+
+// One person a room opened in the console could not let in: their name and the reason in the pack's words.
+export interface RoomOpenMiss {
+  name: string;
+  reason: string;
+}
+
+// A supervisor a reader may name on a room as they open it: whether it stands chosen as the dialog opens, and whether
+// the reader may take it away.
+export interface RoomOpenSupervisor {
+  name: string;
+  label: string;
+  chosen: boolean;
+  fixed: boolean;
 }
 
 // The largest file a place takes, and who declares it, by the name a person reads: for a room, the chat service on

@@ -205,10 +205,10 @@ export function roomMuteRoute(room: number, member: { account: string | null; pe
   return key === null ? null : `/rooms/${room}/${key.family}/${key.key}/mutes`;
 }
 
-/** A room on the record alone, opened by an account: titled as asked, answered by the supervisor named, the account its
- * first member. */
-export async function openRecordRoom(title: string, supervisor: string, openedBy: string): Promise<OpenedRoom> {
-  const said = await receiverRoute<{ id?: unknown; title?: unknown } | null>("/rooms", { method: "POST", body: { title, supervisors: [supervisor], openedBy: Number(openedBy) } });
+/** A room on the record alone, opened by an account: titled as asked, answered by the supervisors named, none handing
+ * it to the default answerer, the account its first member. */
+export async function openRecordRoom(title: string, supervisors: readonly string[], openedBy: string): Promise<OpenedRoom> {
+  const said = await receiverRoute<{ id?: unknown; title?: unknown } | null>("/rooms", { method: "POST", body: { title, supervisors: [...supervisors], openedBy: Number(openedBy) } });
 
   if (typeof said?.id !== "number" || !Number.isSafeInteger(said.id)) throw new Error("the receiver answered no room");
 

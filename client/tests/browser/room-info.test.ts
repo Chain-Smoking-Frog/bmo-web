@@ -404,7 +404,7 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
         expect(await withBot.getAttribute("data-disabled")).not.toBeNull();
         await press(page.getByRole("option").filter({ hasText: "Agent B" }).first(), phone);
         await page.keyboard.press("Escape");
-        await dialog.locator("[data-let-in-chosen]").filter({ hasText: "Agent B" }).waitFor({ timeout: 10_000 });
+        await dialog.locator("[data-room-chosen]").filter({ hasText: "Agent B" }).waitFor({ timeout: 10_000 });
         await press(dialog.getByRole("button", { name: wording("common.action.add"), exact: true }), phone);
         await dialog.waitFor({ state: "hidden", timeout: 30_000 });
         await section.locator('[data-room-supervisor="agent-b"]').waitFor({ timeout: 10_000 });

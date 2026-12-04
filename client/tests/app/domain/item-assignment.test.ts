@@ -31,12 +31,12 @@ describe("the assignment chooser", () => {
     });
   });
 
-  test("shows an agent by its label with its key and its road under it, its value still its key", () => {
+  test("shows an agent by its label with the word for an agent, its key and its road under it, its value still its key", () => {
     const [group] = assignmentChoices(wording, [role("role-a", [seat("agent-a", "model-a", true, "Agent A"), seat("agent-b", "model-a")])], null);
 
     expect(group!.find((one) => one.value === "model:role-a:model-a")?.description).toBe(wording("todo.label.assign_model_agents", { agents: "Agent A, agent-b" }));
-    expect(group!.find((one) => one.value === "agent-a")).toMatchObject({ label: "Agent A", description: "agent-a · provider-a · model-a" });
-    expect(group!.find((one) => one.value === "agent-b")).toMatchObject({ label: "agent-b", description: "provider-a · model-a" });
+    expect(group!.find((one) => one.value === "agent-a")).toMatchObject({ label: "Agent A", description: `${wording("members.label.agent")} · agent-a · provider-a · model-a` });
+    expect(group!.find((one) => one.value === "agent-b")).toMatchObject({ label: "agent-b", description: `${wording("members.label.agent")} · provider-a · model-a` });
   });
 
   test("stands what the labels name first, alone, only where the listing does not hold it", () => {

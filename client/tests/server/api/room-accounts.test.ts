@@ -31,6 +31,15 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms" && one.method === "POST") {
     return typeof one.body?.openedBy === "number" ? answer({ id: GROUP, title: one.body.title ?? null }, 201) : answer({ code: "bad-request", error: "openedBy is a number." }, 400);
   }
+  // Several let in at once, the receiver answering the keys it let in.
+  if (/^\/rooms\/-?\d+\/accounts$/.test(path) && one.method === "POST") {
+    const room = Number(path.split("/")[2]);
+    const asked: number[] = Array.isArray(one.body?.accounts) ? one.body.accounts : [];
+
+    for (const key of asked) members.get(room)?.add(String(key));
+
+    return answer({ letIn: asked });
+  }
   if (account !== null && one.method === "PUT" && typeof one.body?.by !== "number") return answer({ code: "bad-request", error: "by is a number." }, 400);
   // The room list says whose private room each room is; the invited account's BMO answers both rooms.
   if (path === "/rooms") return answer({ items: [GROUP, CHAT, PRIVATE].map((id) => ({ id, title: null, privateOf: id === PRIVATE ? INVITED : null })), more: false });
@@ -71,11 +80,14 @@ const receiver = standIn("RECEIVER", (one) => {
 // The invited account owns the BMO `u3`; the account `5` owns none.
 const agency = standIn("AGENCY", () => answer({ items: [{ name: `u${INVITED}`, label: "invited's BMO", ownerAccount: INVITED }] }));
 
+// The account the account service says is the platform administrator, none but where a test names one.
+let administrator: string | null = null;
+
 // The colleague stands in the invited account's company, the outsider in another.
 const accounts = standIn("WEB_SERVER", (one) => {
   const user = one.path.match(/^\/users\/(\d+)$/)?.[1];
 
-  if (user !== undefined) return answer({ user, name: `account-${user}`, administrator: false, senders: [] });
+  if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: "", administrator: user === administrator, senders: [] });
   if (one.path === "/checks/entry") {
     const allowed = one.body?.actor === String(INVITED) && [String(INVITED), String(COLLEAGUE)].includes(String(one.body?.user));
 
@@ -119,6 +131,45 @@ describe("an account with no chat service's identity", () => {
 
     expect((await asked(open, { body: { title: "Team" } })).answer).toEqual({ chatId: GROUP, title: "Team" });
     expect(writes()).toEqual([["POST", "/rooms", { title: "Team", supervisors: [`u${INVITED}`], openedBy: INVITED }]]);
+  });
+
+  test("opens a group room with the people chosen, naming each it could not let in and why", async () => {
+    signedAs(INVITED);
+    receiver.asked.length = 0;
+    members.set(GROUP, new Set([String(INVITED)]));
+
+    const read = await asked(open, { body: { title: "Team", accounts: [String(COLLEAGUE), String(OUTSIDER)], supervisors: ["agent-b"] } });
+
+    expect(read.answer).toEqual({ chatId: GROUP, title: "Team", missed: [{ name: `account-${OUTSIDER}`, reason: wording("members.error.entry_forbidden") }] });
+    // The supervisors asked by one who may not write a room's names leave the opener's own BMO standing alone.
+    expect(writes()).toEqual([
+      ["POST", "/rooms", { title: "Team", supervisors: [`u${INVITED}`], openedBy: INVITED }],
+      ["POST", `/rooms/${GROUP}/accounts`, { accounts: [COLLEAGUE], by: INVITED }]
+    ]);
+    expect(members.get(GROUP)).toEqual(new Set([String(INVITED), String(COLLEAGUE)]));
+  });
+
+  test("names the supervisors the administrator chose, none among them where he took his own away", async () => {
+    // A session of its own, since the console holds a session's standing for a while.
+    session = { user: { name: `account-${INVITED}`, id: INVITED }, sid: "bmo.sid=administrator", administrator: false };
+    administrator = String(INVITED);
+
+    for (const supervisors of [["agent-b"], []]) {
+      receiver.asked.length = 0;
+
+      expect((await asked(open, { body: { title: "Team", supervisors } })).answer).toEqual({ chatId: GROUP, title: "Team" });
+      expect(writes()).toEqual([["POST", "/rooms", { title: "Team", supervisors, openedBy: INVITED }]]);
+    }
+
+    administrator = null;
+  });
+
+  test("refuses a list of people that is not one before anything is made", async () => {
+    signedAs(INVITED);
+    receiver.asked.length = 0;
+
+    expect((await asked(open, { body: { title: "Team", accounts: [COLLEAGUE] } })).status).toBe(400);
+    expect(writes()).toEqual([]);
   });
 
   test("opens none where it has no BMO of its own", async () => {

@@ -273,8 +273,10 @@ import { useConfirm } from "~/domain/confirm";
 import { countText } from "~/domain/numbers";
 import { ORGANIZATION_UNITS_KEY, UNIT_KEY, isCompany, organizationNodeAddress, unitPath } from "~/domain/organization";
 import { shownName } from "~/domain/people";
+import { useChoiceLooks } from "~/domain/room-choices";
 
 import type { Organization, TreeDrop } from "~/domain/organization";
+import type { LookedChoice } from "~/domain/room-choices";
 import type { Ref } from "vue";
 import type { RoleView } from "#shared/roster";
 import type { Unit, UnitRow, UserSummary } from "@web/server-client";
@@ -287,6 +289,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const { t } = useI18n();
+const { personLook } = useChoiceLooks();
 const route = useRoute();
 const router = useRouter();
 const narrow = useNarrow();
@@ -351,8 +354,8 @@ function gone(user: string): boolean {
   return chosen.value?.left?.includes(user) ?? false;
 }
 
-function people(except: string[]): { label: string; value: string }[] {
-  return users.value.filter((one) => !except.includes(one.user)).map((one) => ({ label: shownName(one), value: one.user }));
+function people(except: string[]): LookedChoice[] {
+  return users.value.filter((one) => !except.includes(one.user)).map((one) => ({ label: shownName(one), value: one.user, ...personLook(one.user, shownName(one)) }));
 }
 
 // The parents a unit may stand under, each by its path from the organisation: for a new unit any unit of it, the
@@ -481,13 +484,13 @@ function rolesOf(unit: number): RoleView[] {
 }
 
 // The people of a unit's company but those named, for a picker.
-function companyPeople(unit: number, except: string[]): { label: string; value: string }[] {
+function companyPeople(unit: number, except: string[]): LookedChoice[] {
   const company = companyOf(unit);
   const homes = new Map((units.value ?? []).flatMap((one) => one.members.map((member) => [member, one.id] as const)));
 
   return users.value
     .filter((one) => !except.includes(one.user) && !gone(one.user) && companyOf(homes.get(one.user) ?? -1) === company)
-    .map((one) => ({ label: shownName(one), value: one.user }));
+    .map((one) => ({ label: shownName(one), value: one.user, ...personLook(one.user, shownName(one)) }));
 }
 
 // --- A person's role in the unit chosen, set as it is chosen ---

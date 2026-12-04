@@ -8,6 +8,9 @@ export interface PersonView {
   user: string;
   name: string;
   organization: string;
+  // The address of the picture the person's account wears, for a picker's row; null where it wears none, and absent
+  // where the road does not read it.
+  picture?: string | null;
   // The title as one line: the rank and the role where either is set, the job title kept otherwise.
   jobTitle: string;
   rank?: string;
@@ -18,6 +21,14 @@ export interface PersonView {
   landline?: string;
   mobile?: string;
   email?: string;
+}
+
+/** What a picker shows beside a person it knows by account: the name of their unit and the address of the picture
+ * their account wears, null where it wears none. */
+export interface PersonMark {
+  user: string;
+  organization: string;
+  picture: string | null;
 }
 
 /** An organisation offered to let into a room: its number, its name and short name, the names of the units above it

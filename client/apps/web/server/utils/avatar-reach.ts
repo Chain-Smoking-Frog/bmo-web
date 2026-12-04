@@ -7,6 +7,7 @@ import { avatarRows } from "./avatars";
 import { roomAccounts } from "./console-rooms";
 import { SENDERS_WORD, onConsoleEvent } from "./console-events";
 import { receiver, receiverCall } from "./receiver";
+import { inDirectoryOf } from "./people-faces";
 import { onRoomReachChange, readableRooms } from "./room-reach";
 import { unitAt } from "./units";
 
@@ -219,15 +220,17 @@ export function reaches(reach: AvatarReach, kind: AvatarKind, id: number): boole
 }
 
 /** Whether the request's signed-in user sees one subject's picture: a room's by the rooms they read alone, a person's
- * by the people they share a room with, and for the administrator a person of the platform's own besides. */
+ * by the people they share a room with or find in their directory, where a picker shows them by name and unit, and for
+ * the administrator a person of the platform's own besides. */
 export async function seesAvatar(event: H3Event, kind: AvatarKind, id: number): Promise<boolean> {
   const rooms = await readableRooms(event);
 
   if (kind === "room") return rooms.has(id);
 
-  const reach = await avatarReachOf(await signedInUser(event), rooms, [id]);
+  const signed = await signedInUser(event);
+  const reach = await avatarReachOf(signed, rooms, [id]);
 
-  return reaches(reach, kind, id) || (await sharesOneFace(reach.people, id));
+  return reaches(reach, kind, id) || (await sharesOneFace(reach.people, id)) || (await inDirectoryOf(signed, id));
 }
 
 // Whether the picture under `person` is one set in the console and `person` belongs to an account some number of which

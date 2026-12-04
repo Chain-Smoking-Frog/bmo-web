@@ -6,7 +6,7 @@ import { answer, standIn } from "../../support/units";
 
 import type { PersonView } from "../../../apps/web/shared/people";
 
-// The people a reader may let into a room (docs/accounts.md, 「A room's callers」; docs/web.md, the room screen's
+// The people a reader may let into a room, each with their unit and the picture their account wears (docs/accounts.md, 「A room's callers」; docs/web.md, the room screen's
 // section on opening a room and letting people in): the console asks the account service the room's own road, so
 // the set is the entry check's rule and not the reader's directory at large. No words answer the whole set, from
 // the members list named for the room; words search it, from the search named for the room. A reader who may let
@@ -20,7 +20,9 @@ const globals = globalThis as Record<string, unknown>;
 globalsRestoredAfter(["requireUserSession"]);
 globals.requireUserSession = async () => ({ sid: "bmo.sid=tester", user: { name: "tester", id: 1 }, administrator: true });
 
+// The receiver keeps one picture, handed in under person 40, a number of person-twelve's account.
 const receiver = standIn("RECEIVER", (one) => {
+  if (one.path.split("?")[0] === "/avatars") return answer({ items: [{ kind: "person", id: 40, takenAt: 5, set: false }], more: false });
   if (/^\/rooms\/-?\d+$/.test(one.path.split("?")[0] ?? "")) return answer({ id: ROOM, title: null, privateOf: null, sealed: false });
 
   return answer({ code: "failed", error: "Not served here." }, 500);
@@ -37,11 +39,14 @@ const server = standIn("WEB_SERVER", (one) => {
   if (path === "/users/members") {
     return answer({
       members: [
-        { user: "12", name: "person-twelve" },
-        { user: "7", name: "person-seven" }
+        { user: "12", name: "person-twelve", organization: "team-a" },
+        { user: "7", name: "person-seven", organization: "team-b" }
       ]
     });
   }
+
+  if (path === "/users/senders") return answer({ users: [{ user: "12", senders: [40] }, { user: "7", senders: [] }] });
+  if (path === "/senders/users") return answer({ links: [] });
 
   if (path === "/users/search") {
     return answer({
@@ -62,8 +67,8 @@ describe("the people a reader may let into a room", () => {
 
     expect(status).toBe(200);
     expect(said).toEqual([
-      { user: "12", name: "person-twelve", organization: "", jobTitle: "" },
-      { user: "7", name: "person-seven", organization: "", jobTitle: "" }
+      { user: "12", name: "person-twelve", organization: "team-a", jobTitle: "", picture: "/api/avatars/person/40?v=5" },
+      { user: "7", name: "person-seven", organization: "team-b", jobTitle: "", picture: null }
     ]);
     expect(server.asked.map((one) => one.path).filter((path) => path.startsWith("/users/members"))).toEqual([
       "/users/members?room=-7"
@@ -80,7 +85,7 @@ describe("the people a reader may let into a room", () => {
 
     expect(status).toBe(200);
     expect(said).toEqual([
-      { user: "12", name: "person-twelve", organization: "team-a", jobTitle: "", rank: "", duty: "" }
+      { user: "12", name: "person-twelve", organization: "team-a", jobTitle: "", rank: "", duty: "", picture: "/api/avatars/person/40?v=5" }
     ]);
     expect(server.asked.map((one) => one.path).filter((path) => path.startsWith("/users/search"))).toEqual([
       "/users/search?q=person-twelve&room=-7"
