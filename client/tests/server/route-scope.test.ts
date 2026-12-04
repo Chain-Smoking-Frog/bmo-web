@@ -149,6 +149,20 @@ describe("a console route as another user meets it", () => {
     }
   });
 
+  // docs/web.md, 「Profile photos」: every list that shows or chooses units draws a unit's picture for whoever reads it,
+  // while setting and deleting it stay the administrator's.
+  test("a member reads a unit's picture and neither sets nor deletes it", async () => {
+    session = { user: { name: "member", id: 2 }, sid: "bmo.sid=member", administrator: false };
+
+    for (const [route, status] of [
+      [{ file: "organization/units/[unit]/picture.get", method: "GET", path: "/api/organization/units/1/picture" }, 200],
+      [{ file: "organization/units/[unit]/picture.put", method: "PUT", path: "/api/organization/units/1/picture" }, 404],
+      [{ file: "organization/units/[unit]/picture.delete", method: "DELETE", path: "/api/organization/units/1/picture" }, 404]
+    ] as const) {
+      expect({ route: route.file, status: await answer(route) }).toEqual({ route: route.file, status });
+    }
+  });
+
   // What a person shares of themselves with their organisation, and their own repositories, are theirs to read and
   // change whatever sections they hold (docs/web.md, 「Settings」).
   test("a member reaches what they share of themselves and their own repositories", async () => {

@@ -229,6 +229,9 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // and runs are the administrator's alone.
   { method: "GET", path: /^\/api\/organization\/people(?:\/companies)?$/, scope: "user" },
   { method: "GET", path: /^\/api\/organization\/people\/\d+(?:\/bmo(?:\/picture)?)?$/, scope: "user" },
+  // A unit's picture, which every list that shows or chooses units draws for whoever reads it (docs/web.md, 「Profile
+  // photos」); setting and deleting it stay the administrator's.
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/picture$/, scope: "user" },
   { method: "GET", path: /^\/api\/join\/[0-9a-f]+$/, scope: "user" },
   { method: "POST", path: /^\/api\/join\/[0-9a-f]+\/(accept|proof|pair)$/, scope: "user" },
   // The desktop app's pairing, asked and read with or without a session; its code read and answered by every

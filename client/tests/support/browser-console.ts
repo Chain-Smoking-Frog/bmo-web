@@ -119,6 +119,9 @@ const ACCOUNTS: readonly [string, string][] = [
   ["todo-testbed", "fixture-password-2771"],
   ["todo-row-unfold", "fixture-password-2784"],
   ["org-settings", "fixture-password-2666"],
+  // The head of a company whose units keep pictures, who reads its BMO permission rows
+  // (tests/browser/organization-unit-picture-lists.test.ts).
+  ["picture-head", "fixture-password-4505"],
   ["org-agents", "fixture-password-3901"],
   // The administrator of a platform with no working source, whom the start guide leads through its flow
   // (tests/browser/start-guide.test.ts).

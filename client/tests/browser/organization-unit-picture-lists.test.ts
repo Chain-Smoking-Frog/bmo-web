@@ -18,6 +18,8 @@ import type { UnitChoice } from "../../apps/web/shared/people";
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "org-settings", password: "fixture-password-2666" };
+// A unit's BMO permission rows are read by a head of the unit, so the company's head reads them.
+const HEAD = { name: "picture-head", password: "fixture-password-4505" };
 const RUN = `${Date.now().toString(36)}-faces`;
 // One grey pixel.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==", "base64");
@@ -28,6 +30,7 @@ const WIDTHS = [
 
 let browser: Browser | null = null;
 let cookie = "";
+let headCookie = "";
 // A company keeping no picture, a team under it keeping one, and a crew beside the team keeping none.
 let company = 0;
 let team = 0;
@@ -57,6 +60,17 @@ beforeAll(async () => {
   company = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `company-${RUN}`, parent: null })).id;
   team = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `team-${RUN}`, parent: company })).id;
   crew = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `crew-${RUN}`, parent: company })).id;
+
+  const users = await administer<{ user: string; name: string }[]>("/api/users", "GET");
+  const head = encodeURIComponent(users.find((one) => one.name === HEAD.name)!.user);
+
+  await administer(`/api/organization/users/${head}/unit`, "PUT", { unit: company });
+  await administer(`/api/organization/units/${company}/heads/${head}`, "PUT");
+
+  const headLogin = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(HEAD) });
+
+  expect(headLogin.ok).toBe(true);
+  headCookie = headLogin.headers.get("set-cookie")!.split(";")[0]!;
 
   const form = new FormData();
 
@@ -91,9 +105,17 @@ async function standing(page: Page, path: string): Promise<void> {
   await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 }
 
-// A press where a person's hand lands: the element itself is what stands at its centre, nothing over it.
-async function press(page: Page, target: Locator, phone: boolean): Promise<void> {
-  await target.scrollIntoViewIfNeeded();
+// A press where a person's hand lands: the element itself is what stands at its centre, nothing over it. A list that
+// draws its rows again under the press, as a search list does once a choice is made, is pressed on its row drawn anew.
+async function press(page: Page, target: Locator, phone: boolean, tries = 3): Promise<void> {
+  try {
+    await target.scrollIntoViewIfNeeded();
+  } catch (error) {
+    if (tries <= 1 || !String(error).includes("not attached")) throw error;
+    await target.waitFor({ timeout: 10_000 });
+
+    return await press(page, target, phone, tries - 1);
+  }
 
   const box = (await target.boundingBox())!;
   const x = box.x + box.width / 2;
@@ -185,15 +207,28 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
         await drawsMark(option(`company-${RUN}`), "i-material-symbols-domain");
         await press(page, option(`team-${RUN}`), phone);
         await drawsPicture(parent, team);
+        // The form closes with a change in it, so it asks first; the question's discard lets it go.
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+
         await page.keyboard.press("Escape");
-        await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).click();
+        if (!(await discard.waitFor({ timeout: 2_000 }).then(() => true, () => false))) await page.keyboard.press("Escape");
+        await press(page, discard, phone);
         await parent.waitFor({ state: "detached", timeout: 10_000 });
 
-        // The BMO permission rows: the team's own row leads with its picture, the crew's with its mark.
-        await standing(page, `/organization?unit=${team}&tab=agents`);
-        await drawsPicture(page.locator(`[data-bmo-permission="unit:${team}"]`), team);
-        await standing(page, `/organization?unit=${crew}&tab=agents`);
-        await drawsMark(page.locator(`[data-bmo-permission="unit:${crew}"]`), "i-material-symbols-account-tree-outline");
+        // The BMO permission rows, read by the company's head: the team's own row leads with its picture, the crew's
+        // with its mark.
+        const headContext = await signedIn(headCookie, width, height, phone);
+
+        try {
+          const headPage = await headContext.newPage();
+
+          await standing(headPage, `/organization?company=${company}&unit=${team}&tab=agents`);
+          await drawsPicture(headPage.locator(`[data-bmo-permission="unit:${team}"]`), team);
+          await standing(headPage, `/organization?company=${company}&unit=${crew}&tab=agents`);
+          await drawsMark(headPage.locator(`[data-bmo-permission="unit:${crew}"]`), "i-material-symbols-account-tree-outline");
+        } finally {
+          await headContext.close();
+        }
 
         // The invitations' unit tree: the team leads with its picture, the crew and the company with their marks.
         await standing(page, `/organization?company=${company}&tab=invites`);
@@ -229,7 +264,7 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
           { id: crew, name: `crew-${RUN}`, shortName: null, path: [`company-${RUN}`], picture: null, people: 0 }
         ];
 
-        await page.route("**/api/people/units?*", (route) => route.fulfill({ json: found }));
+        await page.route((url) => url.pathname.endsWith("/api/people/units"), (route) => route.fulfill({ json: found }));
         await page.goto(`${origin}/rooms/${INVITE_ROOM}`, { waitUntil: "load" });
         await page.getByText(OPENING_WORDS).first().waitFor({ timeout: 60_000 });
         await press(page, page.locator("[data-title-bar] [data-room-menu]"), phone);
