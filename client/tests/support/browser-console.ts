@@ -7,7 +7,7 @@
 // Usage, from `client/`: `bun tests/support/browser-console.ts`, on the checkout's own server build, or on the
 // binary `BMO_WEB_SERVER_BIN` names.
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -972,7 +972,44 @@ function formatEntities(words: string, placed: readonly [phrase: string, type: s
   });
 }
 
-const scratch = mkdtempSync(join(tmpdir(), "bmo-web-browser-console-"));
+const SCRATCH_PREFIX = "bmo-web-browser-console-";
+// How long a scratch folder that names no console is left before a sweep takes it: past any console's run.
+const UNNAMED_SCRATCH_MS = 24 * 3_600_000;
+
+// Every other console's scratch folder whose console is gone taken away, however that console ended: one naming a
+// process that no longer runs here, and one naming none that last changed past a day ago (docs/checks.md, 「Running
+// the console-driven browser files」). A folder it cannot take is named on the error stream and left.
+function sweepScratchFolders(own: string): void {
+  for (const name of readdirSync(tmpdir())) {
+    const folder = join(tmpdir(), name);
+
+    if (!name.startsWith(SCRATCH_PREFIX) || folder === own) continue;
+
+    try {
+      const named = readFileSync(join(folder, "console.pid"), "utf8").trim();
+      const gone = /^\d+$/.test(named)
+        ? !existsSync(`/proc/${named}`)
+        : Date.now() - statSync(folder).mtimeMs > UNNAMED_SCRATCH_MS;
+
+      if (gone) rmSync(folder, { recursive: true, force: true });
+    } catch (error) {
+      const unnamed = (error as NodeJS.ErrnoException).code === "ENOENT";
+
+      try {
+        if (unnamed && Date.now() - statSync(folder).mtimeMs > UNNAMED_SCRATCH_MS) rmSync(folder, { recursive: true, force: true });
+      } catch (left) {
+        console.error(`the scratch sweep leaves ${folder}: ${left}`);
+      }
+    }
+  }
+}
+
+const scratch = mkdtempSync(join(tmpdir(), SCRATCH_PREFIX));
+
+// The process this console runs as, kept in its scratch folder, so a later console takes the folder once this one is
+// gone, however it ended.
+writeFileSync(join(scratch, "console.pid"), `${process.pid}\n`);
+sweepScratchFolders(scratch);
 const servers: { stop: (force?: boolean) => void }[] = [];
 // The stand-in bmo-mail's address, once it stands.
 let mailAddress = "";

@@ -63,7 +63,10 @@ which stands.
 
 ### Running the console-driven browser files
 
-`client/tests/support/browser-console.ts` stands up the console they drive:
+`client/tests/support/browser-console.ts` stands up the console they drive. Its scratch folder under the system's
+temporary folder holds its console's process id, and a console starting takes away every other scratch folder whose
+console no longer runs on the machine, or that names none and last changed past a day ago, so a console ended without
+its interrupt, which alone takes its own folder and scratch database away, leaves nothing standing for long:
 
 - **What it starts:**
   - the account service, the checkout's own server build or the binary `BMO_WEB_SERVER_BIN` names
