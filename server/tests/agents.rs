@@ -358,7 +358,9 @@ async fn the_permission_is_read_nearest_first_and_withheld_where_none_is_set() {
 
   assert_eq!(status, StatusCode::OK, "{said}");
   let centre_picture = format!("/units/{}/picture?v=1700", tree.centre);
-  let units: Vec<(i64, &str, Option<i64>, Option<&str>, &str, bool)> = said["units"]
+  // Each unit as the answer lists it: its number, name, parent, picture, setting and whether its agents are allowed.
+  type UnitRow<'a> = (i64, &'a str, Option<i64>, Option<&'a str>, &'a str, bool);
+  let units: Vec<UnitRow> = said["units"]
     .as_array()
     .unwrap()
     .iter()
