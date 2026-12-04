@@ -5622,6 +5622,8 @@ messengers:
     mode_node: "The account signed in on my PC"
     node: "Node to connect {service} from"
     node_default: "{node} (default)"
+    node_gone: "{node} (unavailable)"
+    node_summary_gone: "Signed in on {node} · node unavailable"
   message:
     sign_in_ask: "BMO signs in to this service as you.\nEnter what you sign in with.\nIt is kept in your own secrets alone and never shown again."
     sign_in_kept: "Your sign-in is kept in your secrets.\nEnter only a field you change; the others keep what they hold."
@@ -5635,6 +5637,8 @@ messengers:
     node_needs: "This messenger must be installed and signed in on your PC."
     no_node: "You have no node to connect from."
     node_only: "Connects from {node}."
+    node_gone: "{node} is no longer a node you can use.\nChoose another node and save."
+    nodes_unread: "Your nodes could not be read.\nOpen this again later."
   action:
     keeping_rooms: "Settings"
     keeping_more: "Show more"

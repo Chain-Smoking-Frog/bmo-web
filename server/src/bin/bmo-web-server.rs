@@ -211,7 +211,6 @@ async fn serve(settings: Settings) -> Result<(), String> {
   let service = service
     .calling_agency(agency.clone())
     .probing_nodes(probe)
-    .on_this_machine(settings.node_service.this_machine.clone())
     .sending_mail(mail)
     .in_zone(settings.time.zone()?);
   // The membership domain's expiry, renewal and notices, run hourly on this service's own state and its

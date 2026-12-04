@@ -5648,6 +5648,8 @@ messengers:
     mode_node: "我电脑上已登录的账号"
     node: "{service} 连接所用的节点"
     node_default: "{node}（默认）"
+    node_gone: "{node}（不可用）"
+    node_summary_gone: "在 {node} 上登录的账号 · 不可用的节点"
   message:
     sign_in_ask: "BMO 会用你的账号直接登录此服务。\n请输入登录信息。\n仅保存在你的密钥中，不会再显示。"
     sign_in_kept: "登录信息已保存在你的密钥中。\n只需填写要更改的字段，其他字段保持不变。"
@@ -5661,6 +5663,8 @@ messengers:
     node_needs: "你的电脑上必须已安装并登录这个通讯软件。"
     no_node: "没有可连接的节点。"
     node_only: "从 {node} 连接。"
+    node_gone: "{node} 节点已不可用。\n请选择其他节点并保存。"
+    nodes_unread: "无法读取节点列表。\n请稍后重新打开。"
   action:
     keeping_rooms: "设置"
     keeping_more: "显示更多"

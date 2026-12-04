@@ -3,12 +3,14 @@
 //! writes which link, a lock withholding the links below it, rules and groups.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use crate::support::{Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_client::{ChainDelegation, ChainKind, ChainLevel, ChainMode, ChainPersonWriter, ChainShape};
+use bmo_web_server::agency::PersonNode;
 use bmo_web_server::chain::{Entry, Link, Path, Who, resolve_on};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::routes::in_force;
@@ -1070,39 +1072,32 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
 
   assert_eq!((status, &refused["code"]), (StatusCode::FORBIDDEN, &json!("not-offered")), "{refused}");
 
-  // An account read through a node needs a node the person reaches, and takes their own where it names none.
-  let (status, refused) = asked(
-    &tree.app,
-    Method::PUT,
-    &format!("{path}/teams"),
-    Some(json!({ "mode": "node" })),
-    person,
-  )
-  .await;
+  // An account read through a node needs a node agency's records say the person reaches, a node of another account
+  // being none of theirs, and takes the one they reach where it names none.
+  let agency = NodeRecords::labelled(&[("pc-a", "PC A")]);
+  let app = in_force(tree._scratch.service.clone().calling_agency(Arc::new(agency.clone())), TOKEN.into())
+    .await
+    .unwrap();
+
+  agency.hold(vec![record(tree.outsider, "pc-z", true, false, true)]);
+
+  let (status, refused) =
+    asked(&app, Method::PUT, &format!("{path}/teams"), Some(json!({ "mode": "node" })), person).await;
 
   assert_eq!((status, &refused["code"]), (StatusCode::CONFLICT, &json!("no-node")), "{refused}");
 
-  tree
-    ._scratch
-    .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "bound_at") VALUES ($1::bigint, 'pc-a', true, 1)"#,
-      vec![i64::from(person.0).into()],
-    )
-    .await;
+  agency.hold(vec![
+    record(tree.outsider, "pc-z", true, false, true),
+    record(person, "pc-a", false, true, false),
+  ]);
 
-  let (status, said) = asked(
-    &tree.app,
-    Method::PUT,
-    &format!("{path}/teams"),
-    Some(json!({ "mode": "node" })),
-    person,
-  )
-  .await;
+  let (status, said) =
+    asked(&app, Method::PUT, &format!("{path}/teams"), Some(json!({ "mode": "node" })), person).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
   assert_eq!(said["account"], json!({ "mode": "node", "node": "pc-a" }));
 
-  let (_, listed) = asked(&tree.app, Method::GET, &path, None, person).await;
+  let (_, listed) = asked(&app, Method::GET, &path, None, person).await;
 
   assert_eq!(
     listed["items"],
@@ -1114,7 +1109,7 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
       { "service": "teams", "offered": true, "account": { "mode": "node", "node": "pc-a" } },
     ])
   );
-  assert_eq!(listed["nodes"], json!([{ "node": "pc-a", "default": false }]));
+  assert_eq!(listed["nodes"], json!([{ "node": "pc-a", "label": "PC A", "default": false }]));
 
   // Nobody else reads or sets them: neither a person of another company, nor the platform administrator while
   // the person's company made him no head of its own unit.
@@ -1152,6 +1147,88 @@ impl bmo_web_server::node_probe::NodeProbe for Holds {
     self.1.lock().unwrap().push(node.to_owned());
 
     Some(self.0)
+  }
+}
+
+/// Each account's records of the nodes it reaches, by its account; none while agency refuses.
+type HeldRecords = Option<Vec<(String, PersonNode)>>;
+
+/// A stand-in agency holding the records of the nodes each account reaches, which it refuses to read where it holds
+/// none, and the label of each node it labels.
+#[derive(Clone)]
+struct NodeRecords {
+  records: Arc<std::sync::Mutex<HeldRecords>>,
+  labels: Vec<(&'static str, &'static str)>,
+}
+
+impl NodeRecords {
+  /// One holding no records yet, which reads as none for every account, and these labels.
+  fn labelled(labels: &[(&'static str, &'static str)]) -> Self {
+    Self {
+      records: Arc::new(std::sync::Mutex::new(Some(Vec::new()))),
+      labels: labels.to_vec(),
+    }
+  }
+
+  fn hold(&self, records: Vec<(String, PersonNode)>) {
+    *self.records.lock().unwrap() = Some(records);
+  }
+
+  /// Its records refused from now on, as an agency that does not answer.
+  fn refuse(&self) {
+    *self.records.lock().unwrap() = None;
+  }
+}
+
+/// One record of agency's: the node `node` that `account` reaches, its own machine, a node it co-owns, or designated
+/// to it where neither, and whether it is the account's default.
+fn record(account: Login, node: &str, own: bool, co_owned: bool, default: bool) -> (String, PersonNode) {
+  (
+    account.0.to_string(),
+    PersonNode {
+      node: node.to_owned(),
+      own,
+      co_owned,
+      default,
+    },
+  )
+}
+
+#[async_trait::async_trait]
+impl bmo_web_server::agency::Agency for NodeRecords {
+  async fn register_supply(&self, _url: &str, _token: &str) -> Result<(), bmo_web_server::Refusal> {
+    Ok(())
+  }
+
+  async fn supply_roads(&self, _user: &str) -> Result<Vec<String>, bmo_web_server::Refusal> {
+    Ok(Vec::new())
+  }
+
+  async fn person_nodes(&self, account: &str) -> Result<Vec<PersonNode>, bmo_web_server::Refusal> {
+    let records = self.records.lock().unwrap().clone().ok_or_else(|| {
+      bmo_web_server::Refusal::new(
+        StatusCode::BAD_GATEWAY,
+        "the agency did not answer the nodes a person reaches",
+      )
+    })?;
+
+    Ok(
+      records
+        .into_iter()
+        .filter(|(owner, _)| owner == account)
+        .map(|(_, record)| record)
+        .collect(),
+    )
+  }
+
+  async fn node_labels(&self) -> Option<HashMap<String, String>> {
+    Some(
+      self
+        .labels
+        .iter()
+        .map(|(node, label)| ((*node).to_owned(), (*label).to_owned()))
+        .collect(),
+    )
   }
 }
 
@@ -1256,12 +1333,10 @@ async fn an_account_read_through_the_node_asks_that_the_node_holds_the_service_s
     sign_in: None,
     account_ways: Vec::new(),
   }];
-  scratch
-    .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "bound_at") VALUES ($1::bigint, 'pc-a', true, 1)"#,
-      vec![i64::from(person.0).into()],
-    )
-    .await;
+
+  let agency = NodeRecords::labelled(&[]);
+
+  agency.hold(vec![record(person, "pc-a", true, false, true)]);
 
   let path = format!("/users/{}/messengers/teams", person.0);
 
@@ -1269,9 +1344,13 @@ async fn an_account_read_through_the_node_asks_that_the_node_holds_the_service_s
     (false, StatusCode::CONFLICT, json!("not-installed")),
     (true, StatusCode::OK, Value::Null),
   ] {
-    let probed = std::sync::Arc::default();
+    let probed = Arc::default();
     let app = in_force(
-      scratch.service.clone().probing_nodes(std::sync::Arc::new(Holds(held, probed))),
+      scratch
+        .service
+        .clone()
+        .calling_agency(Arc::new(agency.clone()))
+        .probing_nodes(Arc::new(Holds(held, probed))),
       TOKEN.into(),
     )
     .await
@@ -1282,49 +1361,72 @@ async fn an_account_read_through_the_node_asks_that_the_node_holds_the_service_s
   }
 }
 
-// An account read through a node connects from the node it names among those the person reaches, their default
-// The platform administrator reaches the node the deployment's machine is kept as, beside his own, and reads an
-// account through it; nobody else reaches it (docs/accounts.md, 「A person's messenger accounts」).
+// An account keeps the node it names, a hub-added node's name among them, while agency's records name it; once they
+// no longer do, the list still answers the account's node beside nodes that leave it out, and a set naming it is
+// refused; where those records cannot be read, the list answers no nodes at all and a set through a node is refused,
+// keeping what stands (docs/accounts.md, 「A person's messenger accounts」).
 #[tokio::test]
-async fn the_administrator_reaches_the_deployment_s_own_machine_as_a_node_and_nobody_else_does() {
+async fn an_account_keeps_its_node_and_is_told_apart_from_nodes_that_could_not_be_read() {
   let tree = tree().await;
-  let (person, admin) = (tree.person, tree.admin);
+  let person = tree.person;
   let scratch = &tree._scratch;
 
   *scratch.rooms.chat_services.lock().unwrap() = vec![bmo_web_server::receiver::ChatService {
-    key: "telegram".to_owned(),
+    key: "teams".to_owned(),
     registration: None,
     node_probe: None,
     sign_in: None,
     account_ways: vec!["node".to_owned()],
   }];
 
-  let app = in_force(scratch.service.clone().on_this_machine(Some("this-box".to_owned())), TOKEN.into())
+  let agency = NodeRecords::labelled(&[("pc-wsl", "pc_wsl")]);
+  let app = in_force(scratch.service.clone().calling_agency(Arc::new(agency.clone())), TOKEN.into())
     .await
     .unwrap();
-  let mine = format!("/users/{}/messengers", admin.0);
-  let (status, listed) = asked(&app, Method::GET, &mine, None, admin).await;
+  let path = format!("/users/{}/messengers", person.0);
+  let set = json!({ "mode": "node", "node": "pc-wsl" });
+  let kept = json!({ "mode": "node", "node": "pc-wsl" });
+
+  agency.hold(vec![
+    record(person, "pc-wsl", false, true, false),
+    record(person, "pc-a", true, false, true),
+  ]);
+
+  let (status, said) = asked(&app, Method::PUT, &format!("{path}/teams"), Some(set.clone()), person).await;
+
+  assert_eq!((status, &said["account"]), (StatusCode::OK, &kept), "{said}");
+
+  agency.hold(vec![record(person, "pc-a", true, false, true)]);
+
+  let (status, listed) = asked(&app, Method::GET, &path, None, person).await;
 
   assert_eq!(status, StatusCode::OK, "{listed}");
-  assert_eq!(listed["nodes"], json!([{ "node": "this-box", "default": false }]));
+  assert_eq!(listed["items"][0]["account"], kept);
+  assert_eq!(listed["nodes"], json!([{ "node": "pc-a", "label": "pc-a", "default": true }]));
 
-  let set = json!({ "mode": "node", "node": "this-box" });
-  let (status, said) =
-    asked(&app, Method::PUT, &format!("{mine}/telegram"), Some(set.clone()), admin).await;
-
-  assert_eq!((status, &said["account"]["node"]), (StatusCode::OK, &json!("this-box")), "{said}");
-
-  let theirs = format!("/users/{}/messengers", person.0);
-  let (status, listed) = asked(&app, Method::GET, &theirs, None, person).await;
-
-  assert_eq!(status, StatusCode::OK, "{listed}");
-  assert_eq!(listed["nodes"], json!([]));
-
-  let (status, refused) = asked(&app, Method::PUT, &format!("{theirs}/telegram"), Some(set), person).await;
+  let (status, refused) =
+    asked(&app, Method::PUT, &format!("{path}/teams"), Some(set.clone()), person).await;
 
   assert_eq!((status, &refused["code"]), (StatusCode::CONFLICT, &json!("not-your-node")), "{refused}");
+
+  agency.refuse();
+
+  let (status, listed) = asked(&app, Method::GET, &path, None, person).await;
+
+  assert_eq!(status, StatusCode::OK, "{listed}");
+  assert_eq!((&listed["items"][0]["account"], &listed["nodes"]), (&kept, &Value::Null));
+
+  let (status, refused) = asked(&app, Method::PUT, &format!("{path}/teams"), Some(set), person).await;
+
+  assert_eq!(
+    (status, &refused["code"]),
+    (StatusCode::BAD_GATEWAY, &json!("upstream-failed")),
+    "{refused}"
+  );
+  assert_eq!(asked(&app, Method::GET, &path, None, person).await.1["items"][0]["account"], kept);
 }
 
+// An account read through a node connects from the node it names among those the person reaches, their default
 // where it names none, and the probe asks that node (docs/accounts.md, 「A person's messenger accounts」).
 #[tokio::test]
 async fn an_account_read_through_a_node_connects_from_a_node_its_person_reaches_and_their_default_by_itself()
@@ -1344,20 +1446,22 @@ async fn an_account_read_through_a_node_connects_from_a_node_its_person_reaches_
     sign_in: None,
     account_ways: Vec::new(),
   }];
-  scratch
-    .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound", "is_default", "bound_at")
-         VALUES ($1::bigint, 'pc-a', true, false, 1), ($1::bigint, 'pc-b', false, true, 2)"#,
-      vec![i64::from(person.0).into()],
-    )
-    .await;
 
-  let probed = std::sync::Arc::default();
+  let agency = NodeRecords::labelled(&[("pc-a", "Desk")]);
+
+  agency.hold(vec![
+    record(person, "pc-b", false, false, true),
+    record(person, "pc-a", false, true, false),
+    record(person, "pc-c", true, false, false),
+  ]);
+
+  let probed = Arc::default();
   let app = in_force(
     scratch
       .service
       .clone()
-      .probing_nodes(std::sync::Arc::new(Holds(true, std::sync::Arc::clone(&probed)))),
+      .calling_agency(Arc::new(agency))
+      .probing_nodes(Arc::new(Holds(true, Arc::clone(&probed)))),
     TOKEN.into(),
   )
   .await
@@ -1370,7 +1474,11 @@ async fn an_account_read_through_a_node_connects_from_a_node_its_person_reaches_
   assert_eq!(status, StatusCode::OK, "{listed}");
   assert_eq!(
     listed["nodes"],
-    json!([{ "node": "pc-a", "default": false }, { "node": "pc-b", "default": true }])
+    json!([
+      { "node": "pc-c", "label": "pc-c", "default": false },
+      { "node": "pc-a", "label": "Desk", "default": false },
+      { "node": "pc-b", "label": "pc-b", "default": true },
+    ])
   );
 
   let (status, said) =

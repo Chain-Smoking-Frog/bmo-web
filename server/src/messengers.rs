@@ -17,6 +17,7 @@ use serde_json::{Value, json};
 
 use sea_orm::ConnectionTrait;
 
+use crate::agency::PersonNode;
 use crate::chain::{Link, Subject};
 use crate::readers::{Reader, reader};
 use crate::receiver::Receiver;
@@ -260,49 +261,55 @@ pub async fn set(
   Ok(account)
 }
 
-/// The nodes a person reaches, which an account of theirs read through a node may connect from: their own node, then
-/// each node designated to them, each with whether it is their default, and for the platform administrator the node
-/// the deployment's machine is kept as last, his own machine, which is no hub's and his alone.
-async fn reached(service: &Service, user: i32) -> Result<Vec<MessengerNode>, Refusal> {
-  let standing = crate::invites::node_of(&service.db, None, user).await?;
-  let own = standing.agent.map(|node| MessengerNode {
-    node,
-    default: standing.default,
-  });
-  let designated = standing.designations.into_iter().map(|one| MessengerNode {
-    node: one.agent,
-    default: one.default,
-  });
-  let mut nodes: Vec<MessengerNode> = own.into_iter().chain(designated).collect();
+/// The nodes a person reaches, which an account of theirs read through a node may connect from, as agency's records
+/// name them: their own machine first, then the nodes they co-own, then those designated to them, each group by name;
+/// refused where those records cannot be read.
+async fn reached(service: &Service, user: i32) -> Result<Vec<PersonNode>, Refusal> {
+  let mut nodes = service.agency.person_nodes(&user.to_string()).await?;
 
-  if let Some(machine) = &service.this_machine
-    && administrator(service).await? == Some(user)
-    && !nodes.iter().any(|one| &one.node == machine)
-  {
-    nodes.push(MessengerNode {
-      node: machine.clone(),
-      default: false,
-    });
-  }
+  nodes.sort_by(|one, other| standing(one).cmp(&standing(other)).then_with(|| one.node.cmp(&other.node)));
 
   Ok(nodes)
 }
 
-/// The platform administrator's user, the one the data move made the administrator; none where none stands.
-async fn administrator(service: &Service) -> Result<Option<i32>, Refusal> {
-  let row = crate::one(&service.db, r#"SELECT "bmo_administrator"() AS "id""#, vec![]).await?;
+/// Where a record stands among a person's nodes: their own machine, a node they co-own, a node designated to them.
+fn standing(record: &PersonNode) -> u8 {
+  match (record.own, record.co_owned) {
+    (true, _) => 0,
+    (false, true) => 1,
+    (false, false) => 2,
+  }
+}
 
-  Ok(
-    row
-      .and_then(|row| row.try_get::<Option<i64>>("", "id").ok().flatten())
-      .and_then(|id| i32::try_from(id).ok()),
+/// The nodes a person reaches as the list answers them, each by the label the node service keeps for it, else its
+/// name; none where agency's records of them cannot be read, so no account's node is taken for one not reached.
+async fn listed_nodes(service: &Service, user: i32) -> Option<Vec<MessengerNode>> {
+  let (nodes, labels) = tokio::join!(reached(service, user), service.agency.node_labels());
+  let nodes = match nodes {
+    Ok(nodes) => nodes,
+    Err(refusal) => {
+      eprintln!("the nodes person {user} reaches could not be read: {}", refusal.detail);
+      return None;
+    }
+  };
+  let labels = labels.unwrap_or_default();
+
+  Some(
+    nodes
+      .into_iter()
+      .map(|record| MessengerNode {
+        label: labels.get(&record.node).cloned().unwrap_or_else(|| record.node.clone()),
+        node: record.node,
+        default: record.default,
+      })
+      .collect(),
   )
 }
 
 /// The node an account read through a node connects from: the one it names, which the person must reach, else their
 /// default, else the first they reach; refused `not-your-node` for a node they do not reach and `no-node` where they
 /// reach none.
-fn connecting(nodes: &[MessengerNode], named: Option<&str>) -> Result<String, Refusal> {
+fn connecting(nodes: &[PersonNode], named: Option<&str>) -> Result<String, Refusal> {
   if let Some(named) = named.map(str::trim).filter(|named| !named.is_empty()) {
     return match nodes.iter().find(|one| one.node == named) {
       Some(one) => Ok(one.node.clone()),
@@ -359,7 +366,7 @@ async fn list_route(
 
   Ok(Json(Messengers {
     items: messengers(&service, user).await?,
-    nodes: reached(&service, user).await?,
+    nodes: listed_nodes(&service, user).await,
   }))
 }
 

@@ -8,7 +8,8 @@ import type { Browser, Locator, Page } from "playwright-core";
 
 // The settings' messengers section as a hand works it (docs/web.md, 「Settings」, the messengers section): each chat
 // service the receiver lists stands as a row, whose dialog sets the reader's own sign-in with its name or the account
-// signed in on a node they reach, chosen only where they reach several, asks before a change is thrown away, and takes
+// signed in on a node they reach, shown by its label and chosen only where there is a choice, keeps a node the account
+// names that they no longer reach marked so until another is chosen, asks before a change is thrown away, and takes
 // the account away again. Where the
 // service declares a credential the reader supplies themselves, the dialog asks it masked, names it by the pack's word
 // for the field, and later says only that a value stands. It drives the console
@@ -21,13 +22,16 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "pictures", password: "fixture-password-2262" };
 // One that stands on a node of its own and is designated onto a second, its default.
 const NODES_ACCOUNT = { name: "messenger-nodes", password: "fixture-password-4010" };
-// One that reaches a single node, which is taken with no choice offered.
+// One that reaches a single node, labelled by the agency, which is taken with no choice offered.
 const ONE_NODE_ACCOUNT = { name: "messenger-one-node", password: "fixture-password-4407" };
+// One whose accounts on both chat services name a node they no longer reach, beside a node they co-own.
+const GONE_NODE_ACCOUNT = { name: "messenger-gone-node", password: "fixture-password-4408" };
 
 let browser: Browser | null = null;
 let cookie = "";
 let nodesCookie = "";
 let oneNodeCookie = "";
+let goneNodeCookie = "";
 
 async function signedIn(account: { name: string; password: string }): Promise<string> {
   const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
@@ -43,6 +47,7 @@ beforeAll(async () => {
   cookie = await signedIn(ACCOUNT);
   nodesCookie = await signedIn(NODES_ACCOUNT);
   oneNodeCookie = await signedIn(ONE_NODE_ACCOUNT);
+  goneNodeCookie = await signedIn(GONE_NODE_ACCOUNT);
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
 
@@ -237,18 +242,66 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
         const service = phone ? "chat-b" : "chat-a";
         const { row, form } = await editing(page, service, 2);
 
-        await form.getByText(wording("messengers.message.node_only", { node: "node-alone" }), { exact: true }).waitFor({ timeout: 15_000 });
+        await form.getByText(wording("messengers.message.node_only", { node: "Node A" }), { exact: true }).waitFor({ timeout: 15_000 });
         expect(await form.locator("[data-messenger-node]").count()).toBe(0);
         expect(await gapUnder(form, "[data-messenger-one-node]")).toBe(8);
 
         await page.locator("[data-messenger-save]").click();
         await form.waitFor({ state: "detached", timeout: 15_000 });
-        await row.getByText(wording("messengers.label.node_summary", { node: "node-alone" }), { exact: true }).waitFor({ timeout: 15_000 });
+        await row.getByText(wording("messengers.label.node_summary", { node: "Node A" }), { exact: true }).waitFor({ timeout: 15_000 });
 
         const away = await editing(page, service, 0);
 
         await page.locator("[data-messenger-save]").click();
         await away.form.waitFor({ state: "detached", timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`marks a node the account names that the reader no longer reaches, until another is chosen, ${width}px wide`, async () => {
+      const { context, page } = await opened(goneNodeCookie, width, height, phone);
+
+      try {
+        const service = phone ? "chat-b" : "chat-a";
+        const row = page.locator(`[data-messenger='${service}']`);
+
+        // The row says the account's node can no longer be used, rather than standing empty.
+        await row.getByText(wording("messengers.label.node_summary_gone", { node: "node-retired" }), { exact: true }).waitFor({ timeout: 30_000 });
+        expect(await reached(page, `[data-messenger='${service}'] [data-messenger-edit]`)).toBe(true);
+        await row.locator("[data-messenger-edit]").click();
+
+        // The dialog keeps the node, marked so, warns above the choice and offers the node the reader reaches by its label.
+        const form = page.locator("[data-messenger-form]");
+        const node = form.locator("[data-messenger-node]");
+        const warning = form.locator("[data-messenger-node-gone]");
+
+        await node.waitFor({ timeout: 15_000 });
+        await warning.getByText(wording("messengers.message.node_gone", { node: "node-retired" }).split("\n")[0]!).waitFor({ timeout: 10_000 });
+        expect((await node.textContent())?.trim()).toBe(wording("messengers.label.node_gone", { node: "node-retired" }));
+        expect((await warning.boundingBox())!.y).toBeLessThan((await node.boundingBox())!.y);
+        expect(await gapUnder(form, "[data-messenger-node]")).toBe(8);
+
+        // Opened and closed untouched, nothing was replaced, so it asks nothing.
+        const cancel = page.getByRole("button", { name: wording("common.action.cancel"), exact: true });
+
+        await cancel.first().click();
+        await form.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).count()).toBe(0);
+
+        // Another node chosen and saved, the warning is gone and the row names it by its label.
+        await row.locator("[data-messenger-edit]").click();
+        await node.waitFor({ timeout: 15_000 });
+        expect(await reached(page, "[data-messenger-node]")).toBe(true);
+        await node.click();
+        await page.getByRole("option", { name: "Node B", exact: true }).click();
+        await page.locator("[data-messenger-save]").click();
+        await form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(wording("messengers.label.node_summary", { node: "Node B" }), { exact: true }).waitFor({ timeout: 15_000 });
+
+        await row.locator("[data-messenger-edit]").click();
+        await form.locator("[data-messenger-one-node], [data-messenger-node]").first().waitFor({ timeout: 15_000 });
+        expect(await warning.count()).toBe(0);
       } finally {
         await context.close();
       }

@@ -540,7 +540,10 @@
   node the monitor does not read says on its screen 개인 노드는 모니터링하지 않습니다.
 - the node a messenger account signed in on a PC connects from, in 메신저 계정 → 연결할 노드: `{service}에 연결할 노드`, the
   reader's own 기본 노드 marked `{node} (기본값)` as every default value is; a reader who reaches one, offered no
-  choice → `{node}에서 연결해요`; a reader who reaches none → 연결할 노드가 없어요. Never 접속 기기 or 연결 PC.
+  choice → `{node}에서 연결해요`; a reader who reaches none → 연결할 노드가 없어요. A node an account names that the
+  reader no longer reaches → 사용할 수 없는 노드: `{node} (사용할 수 없음)` in the choice, `{node} 노드는 이제 사용할 수
+  없어요.` above it; nodes that could not be read → 노드 목록을 읽지 못했어요. Never 접속 기기 or 연결 PC, and never
+  연결할 수 없음 for a node no longer reached, which is a node's state.
 - the credential that opens a person's own account on a chat service whose sign-in BMO cannot walk, asked in 메신저
   계정 → 토큰: its field labelled 토큰, masked as a password's is; the line above the fields says the token is the
   reader's own account's, where they read it themselves, that the service's terms forbid running an account by

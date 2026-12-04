@@ -2445,10 +2445,13 @@
         "type": "string"
       },
       "MessengerNode": {
-        "description": "A node a person reaches, which an account read through a node may connect from, and whether it is their default.",
+        "description": "A node a person reaches, which an account read through a node may connect from: the node service's name for it,\nthe label it is shown by, and whether it is their default.",
         "properties": {
           "default": {
             "type": "boolean"
+          },
+          "label": {
+            "type": "string"
           },
           "node": {
             "type": "string"
@@ -2456,6 +2459,7 @@
         },
         "required": [
           "node",
+          "label",
           "default"
         ],
         "type": "object"
@@ -2515,7 +2519,7 @@
         "type": "object"
       },
       "Messengers": {
-        "description": "Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from.",
+        "description": "Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from:\nnone where the records of those nodes cannot be read, which says nothing of whether an account's node is reached.",
         "properties": {
           "items": {
             "items": {
@@ -2524,11 +2528,14 @@
             "type": "array"
           },
           "nodes": {
-            "default": [],
+            "default": null,
             "items": {
               "$ref": "#/components/schemas/MessengerNode"
             },
-            "type": "array"
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [

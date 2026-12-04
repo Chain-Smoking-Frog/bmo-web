@@ -8659,15 +8659,21 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     nothing of its own, is not shown 기기, 내 개인 앱 or 내 스킬, what they set standing against that user.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
     messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」) saying the account set there, 정하지
-    않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`; one their organisation does not let them use
+    않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`, the node by its label, and
+    `{node}에 로그인된 계정 · 사용할 수 없는 노드` where the account names a node the reader no longer reaches; one their organisation does not let them use
     says 조직에서 허용하지 않음 and offers nothing. On one it does, a pencil icon named 변경 opens a dialog of its own, titled by the service,
     which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음 and the ways the service
     reads an account by, as it declares them (its `accountWays`, both where it names none): 내 로그인 with 계정 이름 (선택)
     under it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC. A
-    person's account is read on their one own node, so the node is chosen only by a reader who reaches several: to
-    them it offers 연결할 노드, the nodes they reach with their 기본 노드 marked (기본값) and taken until they choose;
-    to one who reaches a single node it offers no choice, takes that node and names it on a muted line (`{node}에서
-    연결해요`); and to one who reaches none it says 연결할 노드가 없어요. Under that, held to it at the gap a field keeps
+    person's account is read on one node they reach, each node shown by its label (docs/accounts.md, 「A person's
+    messenger accounts」), so the node is chosen only by a reader who reaches several: to them it offers 연결할 노드,
+    the nodes they reach with their 기본 노드 marked (기본값), the one the account names taken, else the default
+    until they choose; to one who reaches a single node it offers no choice, takes that node and names it on a muted
+    line (`{node}에서 연결해요`); and to one who reaches none it says 연결할 노드가 없어요. An account that names a
+    node the reader no longer reaches keeps it: the choice holds it marked 사용할 수 없음 beside the nodes they reach,
+    even a single one, so it is never silently swapped, and a warning line above says it can no longer be used and to choose
+    another node and save. Where their nodes could not be read, a line says so (노드 목록을 읽지 못했어요) and to open the dialog again later, and no node is
+    marked unreached. Under that, held to it at the gap a field keeps
     to its help line so the two read as one group, stands the sentence that says what must stand on that node for the
     account to work there — the pack's own for the service where it holds one, named after the service, and the
     general one else, which says the messenger is installed and signed in there. A service that declares an app registration says under the choice that the

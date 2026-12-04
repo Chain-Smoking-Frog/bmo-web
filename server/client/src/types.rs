@@ -1368,11 +1368,13 @@ pub struct MessengerAccount {
   pub node: Option<String>,
 }
 
-/// A node a person reaches, which an account read through a node may connect from, and whether it is their default.
+/// A node a person reaches, which an account read through a node may connect from: the node service's name for it,
+/// the label it is shown by, and whether it is their default.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct MessengerNode {
   pub node: String,
+  pub label: String,
   pub default: bool,
 }
 
@@ -1422,12 +1424,13 @@ pub struct Messenger {
   pub account_ways: Vec<String>,
 }
 
-/// Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from.
+/// Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from:
+/// none where the records of those nodes cannot be read, which says nothing of whether an account's node is reached.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Messengers {
   pub items: Vec<Messenger>,
   #[serde(default)]
-  pub nodes: Vec<MessengerNode>,
+  pub nodes: Option<Vec<MessengerNode>>,
 }
 
 /// The account a person set on a chat service.

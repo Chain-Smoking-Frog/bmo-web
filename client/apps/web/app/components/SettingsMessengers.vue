@@ -3,8 +3,10 @@
        as a row, with the messenger account the reader uses there, their own login or the one signed in on a node they
        reach; a service their organisation does not let them use is marked so and takes no account. A service it does
        is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
-       their own login, the node it connects from, chosen only by a reader who reaches several, their default taken
-       until they choose, and named alone where they reach one, the guide a service
+       their own login, the node it connects from, each by its label, chosen only by a reader who reaches several, the
+       account's own node or else their default taken until they choose, and named alone where they reach one; a node
+       the account names that they no longer reach is kept and marked so, with the choice to take another, and nodes
+       that could not be read are said so rather than taken for none; the guide a service
        declares, as Telegram's app registration, and the fields the service signs the reader's own account in with,
        each masked where its name says a credential and never read back. Under them, the reader is shown whether the
        rooms their own accounts read that were never added are kept. -->
@@ -47,7 +49,9 @@
         <!-- The node and what must stand on it are one group, held at the gap a field keeps to its help. -->
         <template v-if="draft.mode === 'node'">
           <div class="flex flex-col gap-2" data-messenger-node-group>
-            <UFormField v-if="nodes.length > 1" :label="$t('messengers.label.node_field')" name="node">
+            <UAlert v-if="nodes === null" color="warning" variant="subtle" :description="$t('messengers.message.nodes_unread')" data-messenger-nodes-unread />
+            <UAlert v-else-if="goneNode !== null" color="warning" variant="subtle" :description="$t('messengers.message.node_gone', { node: goneNode })" data-messenger-node-gone />
+            <UFormField v-if="nodeChoices.length > 1" :label="$t('messengers.label.node_field')" name="node">
               <ChoiceSelect
                 v-model="draft.node"
                 :items="nodeChoices"
@@ -57,8 +61,8 @@
                 data-messenger-node
               />
             </UFormField>
-            <p v-else-if="nodes.length === 1" class="text-sm text-toned" data-messenger-one-node>{{ $t("messengers.message.node_only", { node: draft.node }) }}</p>
-            <EmptyState v-else data-messenger-no-node :text="$t('messengers.message.no_node')" />
+            <p v-else-if="nodes?.length === 1" class="text-sm text-toned" data-messenger-one-node>{{ $t("messengers.message.node_only", { node: labelOf(draft.node) }) }}</p>
+            <EmptyState v-else-if="nodes?.length === 0" data-messenger-no-node :text="$t('messengers.message.no_node')" />
             <p class="text-sm text-toned whitespace-pre-line" data-messenger-node-needs>{{ said("needs") }}</p>
           </div>
         </template>
@@ -106,6 +110,7 @@ interface Account {
 
 interface Node {
   node: string;
+  label: string;
   default: boolean;
 }
 
@@ -125,7 +130,8 @@ type Mode = "own" | "node" | "none";
 const { t } = useI18n();
 
 const items = ref<Item[] | null>(null);
-const nodes = ref<Node[]>([]);
+// The nodes the reader reaches, or null where they could not be read, which says nothing of an account's node.
+const nodes = ref<Node[] | null>([]);
 const failed = ref("");
 const editing = ref(false);
 const editingItem = ref<Item | null>(null);
@@ -207,9 +213,28 @@ const modes = computed(() => {
   ];
 });
 
-const nodeChoices = computed(() =>
-  nodes.value.map((one) => ({ label: one.default ? t("messengers.label.node_default", { node: one.node }) : one.node, value: one.node }))
-);
+// A node by the label it is shown by, or its name where the reader reaches no node of that name.
+function labelOf(node: string): string {
+  return nodes.value?.find((one) => one.node === node)?.label ?? node;
+}
+
+// A node an account names that the reader's nodes, read as they stand, no longer hold; never one where they could not
+// be read.
+function goneFrom(account: Account | null | undefined): string | null {
+  const named = account?.mode === "node" ? account.node : null;
+
+  if (named === null || named === undefined || named === "" || nodes.value === null) return null;
+
+  return nodes.value.some((one) => one.node === named) ? null : named;
+}
+
+// The account being changed names a node the reader no longer reaches: kept in the choice, marked so, until they choose.
+const goneNode = computed(() => goneFrom(editingItem.value?.account));
+
+const nodeChoices = computed(() => [
+  ...(goneNode.value === null ? [] : [{ label: t("messengers.label.node_gone", { node: goneNode.value }), value: goneNode.value }]),
+  ...(nodes.value ?? []).map((one) => ({ label: one.default ? t("messengers.label.node_default", { node: one.label }) : one.label, value: one.node }))
+]);
 
 // What a row says of its service: that the organisation does not let the reader use it, or the account set there.
 function summary(item: Item): string {
@@ -217,17 +242,18 @@ function summary(item: Item): string {
   if (item.account === null) return t("messengers.label.mode_none");
   if (item.account.mode === "own") return item.account.handle ? t("messengers.label.own_summary", { handle: item.account.handle }) : t("messengers.label.mode_own");
 
-  return item.account.node ? t("messengers.label.node_summary", { node: item.account.node }) : t("messengers.label.mode_node");
+  if (!item.account.node) return t("messengers.label.mode_node");
+  if (goneFrom(item.account) !== null) return t("messengers.label.node_summary_gone", { node: item.account.node });
+
+  return t("messengers.label.node_summary", { node: labelOf(item.account.node) });
 }
 
-// The node a draft starts on: the one node a reader who reaches one has, else the one the account names, else the
+// The node a draft starts on: the one the account names, reached or not, so nothing replaces it unasked, else the
 // reader's default, else the first they reach.
 function startingNode(account: Account | null): string {
-  const [only, ...others] = nodes.value;
+  const reached = nodes.value ?? [];
 
-  if (only !== undefined && others.length === 0) return only.node;
-
-  return account?.node ?? nodes.value.find((one) => one.default)?.node ?? only?.node ?? "";
+  return account?.node ?? reached.find((one) => one.default)?.node ?? reached[0]?.node ?? "";
 }
 
 function open(item: Item): void {
@@ -242,9 +268,9 @@ function open(item: Item): void {
 
 async function read(): Promise<void> {
   try {
-    const read = await $fetch<{ items: Item[]; nodes: Node[] }>("/api/account/messengers");
+    const read = await $fetch<{ items: Item[]; nodes?: Node[] | null }>("/api/account/messengers");
 
-    nodes.value = read.nodes;
+    nodes.value = read.nodes ?? null;
     items.value = read.items;
     failed.value = "";
   } catch (error) {

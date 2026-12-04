@@ -3080,9 +3080,13 @@ export interface components {
          * @enum {string}
          */
         MessengerMode: "own" | "node";
-        /** @description A node a person reaches, which an account read through a node may connect from, and whether it is their default. */
+        /**
+         * @description A node a person reaches, which an account read through a node may connect from: the node service's name for it,
+         *     the label it is shown by, and whether it is their default.
+         */
         MessengerNode: {
             default: boolean;
+            label: string;
             node: string;
         };
         /**
@@ -3107,11 +3111,14 @@ export interface components {
             fields: string[];
             secret: string;
         };
-        /** @description Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from. */
+        /**
+         * @description Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from:
+         *     none where the records of those nodes cannot be read, which says nothing of whether an account's node is reached.
+         */
         Messengers: {
             items: components["schemas"]["Messenger"][];
-            /** @default [] */
-            nodes: components["schemas"]["MessengerNode"][];
+            /** @default null */
+            nodes: components["schemas"]["MessengerNode"][] | null;
         };
         /** @description Where the account model stands, and why it is not in force where it is not. */
         ModelState: {

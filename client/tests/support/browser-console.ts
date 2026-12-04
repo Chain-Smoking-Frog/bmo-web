@@ -87,6 +87,8 @@ const ACCOUNTS: readonly [string, string][] = [
   // (tests/browser/settings-messenger-keeping.test.ts), and one who reaches a single node (tests/browser/settings-messengers.test.ts).
   ["messenger-keeping", "fixture-password-4406"],
   ["messenger-one-node", "fixture-password-4407"],
+  // One whose accounts on both chat services name a node they no longer reach (tests/browser/settings-messengers.test.ts).
+  ["messenger-gone-node", "fixture-password-4408"],
   ["stickers", "fixture-password-3303"],
   ["skeleton259", "fixture-password-259"],
   ["stepper", "fixture-password-2206"],
@@ -605,6 +607,9 @@ const OWN_BMO_CHAT = -9_006_000_000_001;
 const OWN_BMO = "agent-room-bmo";
 const OWN_BMO_PERSON = "agent-room-person";
 let ownBmoAccount: number | null = null;
+// The nodes each account reaches, as the agency's `GET /person-nodes` answers them across every account (its
+// docs/api.md): the messengers section's readers' records, written once the accounts stand.
+const personNodes: { ownerAccount: string; node: string; own: boolean; coOwned: boolean; default: boolean; setAt: number; linked: boolean }[] = [];
 // The account whose own node the agency's stand-in supplies no agent on, so its table stands empty.
 const OWN_NONE_PERSON = "own-agents-none";
 let ownNoneAccount: string | null = null;
@@ -1877,6 +1882,7 @@ async function personalFace(path: string, request: Request): Promise<Response | 
 // not-found. The tests serve the rest of what they measure through the page's routes themselves.
 const UNITS: Record<string, (path: string, request: Request) => Response | null | Promise<Response | null>> = {
   AGENCY: async (path, request) => {
+    if (path === "/person-nodes") return Response.json({ items: personNodes, more: false });
     // Where the state-word fixtures stand, as one reading of the mode file says (tests/browser/todo-state-word.test.ts).
     if (MODE_FILE !== null && path === "/item-states") {
       const mode = stateWordMode();
@@ -3736,29 +3742,36 @@ try {
     if (!linked.ok) throw new Error(`the ${name} sender link was refused: ${linked.status} ${await linked.text()}`);
   }
 
-  // The messengers section's reader of nodes stands on a node of their own and is designated onto a second, their
-  // default, as an administrator's binding and a designation leave them (docs/accounts.md, 「Invitations and a
-  // person's machine」); no hub is asked of them.
-  const nodesReader = users.find((user) => user.name === "messenger-nodes");
+  // The messengers section's readers' nodes, as the agency's records hold them (docs/accounts.md, 「A person's messenger
+  // accounts」): one stands on a node of their own and is designated onto a second, their default; one reaches a single
+  // node, which the agency's node list labels; one reaches a node their accounts were set on while it was theirs, then
+  // no longer does.
+  const accountOf = (name: string): string => {
+    const reader = users.find((user) => user.name === name);
 
-  if (nodesReader === undefined) throw new Error("messenger-nodes stands in no users list");
+    if (reader === undefined) throw new Error(`${name} stands in no users list`);
 
-  const nodesDb = new SQL(connectionOf(databaseUrl) as SQL.Options);
+    return reader.user;
+  };
+  const record = (ownerAccount: string, node: string, own: boolean, coOwned: boolean, isDefault: boolean) =>
+    ({ ownerAccount, node, own, coOwned, default: isDefault, setAt: 1, linked: false });
+  const goneReader = accountOf("messenger-gone-node");
 
-  await nodesDb.unsafe(
-    `INSERT INTO "user_nodes" ("user_id", "agent", "bound", "is_default", "bound_at")
-     VALUES ($1::bigint, 'node-own', true, false, 1), ($1::bigint, 'node-shared', false, true, 2)`,
-    [nodesReader.user]
+  personNodes.push(
+    record(accountOf("messenger-nodes"), "node-own", true, false, false),
+    record(accountOf("messenger-nodes"), "node-shared", false, false, true),
+    record(accountOf("messenger-one-node"), "node-a", true, false, true),
+    record(goneReader, "node-retired", true, false, true),
+    record(goneReader, "node-b", false, true, false)
   );
-  const oneNodeReader = users.find((user) => user.name === "messenger-one-node");
 
-  if (oneNodeReader === undefined) throw new Error("messenger-one-node stands in no users list");
+  for (const chat of ["chat-a", "chat-b"]) {
+    const set = await service(`/users/${goneReader}/messengers/${chat}`, { method: "PUT", body: JSON.stringify({ mode: "node", node: "node-retired" }) });
 
-  await nodesDb.unsafe(
-    `INSERT INTO "user_nodes" ("user_id", "agent", "bound", "is_default", "bound_at") VALUES ($1::bigint, 'node-alone', true, true, 1)`,
-    [oneNodeReader.user]
-  );
-  await nodesDb.close();
+    if (!set.ok) throw new Error(`the ${chat} account of messenger-gone-node was refused: ${set.status} ${await set.text()}`);
+  }
+
+  personNodes.splice(personNodes.findIndex((one) => one.node === "node-retired"), 1);
 
   // The conversation history's reader holds their own messenger account on both chat services, which the rows of the
   // group are.

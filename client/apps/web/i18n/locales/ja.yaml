@@ -5648,6 +5648,8 @@ messengers:
     mode_node: "自分のPCでログイン中のアカウント"
     node: "{service}に接続するノード"
     node_default: "{node}（デフォルト）"
+    node_gone: "{node}（使用不可）"
+    node_summary_gone: "{node}でログイン中のアカウント · 使用できないノード"
   message:
     sign_in_ask: "このサービスにはBMOがあなたのアカウントで直接サインインします。\nサインイン情報を入力してください。\nあなたのシークレットにのみ保存され、再表示されません。"
     sign_in_kept: "サインイン情報はシークレットに保存されています。\n変更する項目だけ入力すれば、ほかの項目はそのまま残ります。"
@@ -5661,6 +5663,8 @@ messengers:
     node_needs: "このメッセンジャーがPCにインストールされ、ログインしている必要があります。"
     no_node: "接続できるノードがありません。"
     node_only: "{node}から接続します。"
+    node_gone: "{node} ノードはもう使用できません。\n別のノードを選んで保存してください。"
+    nodes_unread: "ノードの一覧を読み込めませんでした。\nしばらくしてからもう一度開いてください。"
   action:
     keeping_rooms: "設定"
     keeping_more: "もっと見る"
