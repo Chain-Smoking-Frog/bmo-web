@@ -21,14 +21,15 @@ const INVITE_CODES: Record<string, string> = {
   forbidden: "invites.error.forbidden"
 };
 
-/** What a call came to, said in the pack's words. */
+/** What a call came to, said in the pack's words, the account service's code beside them, so a page that acts on one
+ *  refusal apart from the others reads it there. */
 export function inviteFailure(error: unknown): Error {
   if (error instanceof AccountServiceDown) return fail(503, wording("invites.error.unreachable"));
 
   if (error instanceof AccountRefusal) {
     const key = INVITE_CODES[error.code];
 
-    return fail(key === undefined ? 502 : error.status, wording(key ?? "invites.error.failed"));
+    return createError({ statusCode: key === undefined ? 502 : error.status, message: wording(key ?? "invites.error.failed"), data: { code: error.code } });
   }
 
   return fail(500, wording("invites.error.failed"));

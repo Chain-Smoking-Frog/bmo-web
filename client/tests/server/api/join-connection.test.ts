@@ -47,6 +47,8 @@ describe("the join page's roads to the invited account", () => {
 
     expect([active.status, left.status, none.status]).toEqual([409, 409, 404]);
     expect(active.message).toBe(wording("join.error.account_active"));
+    // The code stands beside the words, which the join page reads to offer the login.
+    expect(active.data).toEqual({ code: "account-active" });
     expect(left.message).toBe(wording("pairing.error.left"));
     expect(none.message).toBe(wording("invites.error.not_found"));
   });

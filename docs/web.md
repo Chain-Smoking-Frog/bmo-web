@@ -758,6 +758,17 @@ nothing.
   page's (「The desktop pairing page」), in one neutral line above the fields, so a person the app sent to sign in
   knows why, and a second line that a person joining by an invitation types the code in the window's title bar
   into the join page instead (「The join page」), since their account signs in only once the app has connected.
+- **In the desktop app's window the login screen also connects this PC,** under the fields, so nobody at a PC whose
+  app stands on the sign-in is left without a way on:
+  - this PC's connection code, read off the window's title where the app is pairing (「The desktop app's window」),
+    large in the monospace face under 이 PC의 연결 코드, with the line that a person joining by an invitation enters it
+    where the join page asks for the code; it is read again every few seconds, as the app changes its title;
+  - 이 PC 다시 연결, which asks first and has the app forget this PC's connection to the server and start again on it,
+    showing a new code (jake's `docs/desktop.md`, 「Connecting this PC again」); an app too old to offer it is said
+    so, with the update as the way on;
+  - 서버 변경, which opens the server's address as the app holds it, changed with 변경 as the settings' 데스크탑 row
+    changes it, the app starting again on the new server.
+  In a browser none of this stands.
 - **A login named in the login screen's address, as `name`, stands filled in 아이디,** as the join page hands over
   the login it just made (「The join page」); the password is never carried in an address.
 - **The next login returns to the screen the tab was on,** its address carried in the login screen's

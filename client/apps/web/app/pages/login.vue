@@ -35,6 +35,8 @@
           </div>
 
           <UAlert v-if="failure" color="error" variant="subtle" :description="failure" :ui="{ description: 'whitespace-pre-line' }" />
+
+          <DesktopLoginConnect />
         </div>
       </UForm>
 

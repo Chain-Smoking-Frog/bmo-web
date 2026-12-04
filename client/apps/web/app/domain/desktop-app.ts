@@ -117,6 +117,18 @@ export function changeDesktopServer(address: string): Promise<DesktopSettings> {
   return call<DesktopSettings>("change_setting", { setting: "consoleUrl", value: address });
 }
 
+/** This PC connected again through the bridge: the app forgets its connection to the server and starts again on it,
+ *  showing a new code (jake's docs/desktop.md, 「Connecting this PC again」); an app too old to offer it refuses. */
+export function reconnectDesktop(): Promise<void> {
+  return call<void>("reconnect");
+}
+
+/** The pairing code a window's title carries while the app pairs, in the console's own shape of two groups of four of
+ *  its code letters; none where the title carries none. */
+export function pairingCodeIn(title: string): string | null {
+  return /(?:^|[^A-Z0-9])([A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})(?![A-Z0-9])/.exec(title)?.[1] ?? null;
+}
+
 /** Asks the bridge whether the page stands in the app, and what the app says of its window; nothing where none answers. */
 export async function probeDesktopApp(): Promise<DesktopApp | null> {
   if (bridge() === null) return null;

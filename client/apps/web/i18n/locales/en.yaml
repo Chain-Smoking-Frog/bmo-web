@@ -3045,8 +3045,10 @@ desktop:
     default_value: "{value} (default)"
     server: BMO server
     server_address: BMO server address
+    pc_code: This PC's connection code
   action:
     change_server: Change
+    reconnect: Connect this PC again
     download: Download
     minimize: Minimize
     maximize: Maximize
@@ -3056,6 +3058,9 @@ desktop:
     server_address: Enter an https address. http works only on localhost.
     server_change: Changing the server restarts the app and connects it again on the new server.
     server_restarting: Restarting the app.
+    pc_code: If you're joining from an invite link, enter this code where the invite page asks for the connection code.
+    reconnect_ask: Disconnect this PC and connect it again from the start?
+    reconnect_effect: The app restarts and shows a new connection code.
     step_install: Download and run the installer.
     step_open: "When you open the desktop app, a connection code appears in its title bar and the app connection page opens."
     step_approve: "Check that the code on the app connection page matches the one in the app's title bar, then approve."
@@ -3075,6 +3080,7 @@ desktop:
     settings_failed: "Couldn't load desktop app settings."
     settings_unreadable: "The settings file can't be read, so it can't be changed."
     change_failed: "Couldn't make the change."
+    reconnect_unsupported: This version of the app can't connect again. Update the app to the latest version.
 secrets:
   title:
     add: Add secret
