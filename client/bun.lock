@@ -5,7 +5,7 @@
     "": {
       "name": "bmo-web-client",
       "dependencies": {
-        "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261201.6.tgz",
+        "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261204.2.tgz",
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "20.14.5",
@@ -973,7 +973,7 @@
 
     "bmo-text": ["bmo-text@../../vendor/bmo-text-0.0.0-07f90b5.tgz", {}, "sha512-usJMBxZLtX+BNpRZaG+n18lOVFfnljGkq/tZHOVf4ufn8ksOcZuN23bUnnnTDzZEqQ7gkh9dwzBFk1HEe+IA9A=="],
 
-    "bmo-ui": ["bmo-ui@./vendor/bmo-ui-1.1.0-0.nightly.20261201.6.tgz", { "dependencies": { "@iconify-json/material-icon-theme": "^1.2.72", "@iconify-json/material-symbols": "^1.2.93", "@modelcontextprotocol/sdk": "^1.32.1", "@nuxt/ui": "4.12.2", "@tanstack/vue-table": "8.21.3", "dayjs": "^1.11.23", "mermaid": "12.0.0", "monaco-editor": "^0.56.0", "postcss": "^8.5.30", "postcss-value-parser": "^4.2.0", "tailwindcss": "^4.1.16", "vue": "^3.5.24", "vue-router": "^5.2.0", "zod": "^4.6.7" }, "peerDependencies": { "@nuxtjs/i18n": "^10.6.0", "nuxt": "^4.5.2", "vue-i18n": "^11.4.8" }, "bin": { "bmo-ui": "./bin/bmo-ui.ts" } }, "sha512-7SwwS28FpnzeswAtLBYHZVYKgkdqfrfd5wAef2CShQ7oaNY+6CBG94vdhKsrXvxqnxOm0EcFcYfKKXY0m6rMlw=="],
+    "bmo-ui": ["bmo-ui@./vendor/bmo-ui-1.1.0-0.nightly.20261204.2.tgz", { "dependencies": { "@iconify-json/material-icon-theme": "^1.2.72", "@iconify-json/material-symbols": "^1.2.93", "@modelcontextprotocol/sdk": "^1.32.1", "@nuxt/ui": "4.12.2", "@tanstack/vue-table": "8.21.3", "dayjs": "^1.11.23", "mermaid": "12.0.0", "monaco-editor": "^0.56.0", "postcss": "^8.5.30", "postcss-value-parser": "^4.2.0", "tailwindcss": "^4.1.16", "vue": "^3.5.24", "vue-router": "^5.2.0", "zod": "^4.6.7" }, "peerDependencies": { "@nuxtjs/i18n": "^10.6.0", "nuxt": "^4.5.2", "vue-i18n": "^11.4.8" }, "bin": { "bmo-ui": "./bin/bmo-ui.ts" } }, "sha512-9vCBvnVl91MIdYfMHLOwl5coy79DuT63URpBqS0qpy466My+TS0xQVTDSQkwGE7kwV74Qyh+y9iFg2AjvdgQzQ=="],
 
     "bmo-web": ["bmo-web@workspace:apps/web"],
 

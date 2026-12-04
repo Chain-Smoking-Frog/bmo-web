@@ -23,22 +23,20 @@
     :class="props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
     :style="props.place === 'aside' ? { width: `${width}px` } : undefined"
   >
-    <!-- The edge is the handle: dragging it sets the width, and the width is kept. -->
-    <div
-      v-if="props.place === 'aside'"
-      class="absolute inset-y-0 -start-1 z-10 w-2 cursor-col-resize focus-visible:bg-primary/40 focus-visible:outline-none"
-      role="separator"
-      aria-orientation="vertical"
-      :aria-label="$t('todo.aria.panel_width')"
-      :aria-valuenow="width"
-      :aria-valuemin="PANEL_MIN_WIDTH"
-      :aria-valuemax="PANEL_MAX_WIDTH"
-      tabindex="0"
-      @pointerdown="onDragStart"
-      @keydown.left.prevent="setWidth(width + DRAG_STEP_PX)"
-      @keydown.right.prevent="setWidth(width - DRAG_STEP_PX)"
-    >
-      <div class="absolute inset-y-0 end-1/2 w-px transition-colors" :class="dragging ? 'bg-primary' : ''" />
+    <!-- The edge is the handle: the shared splitter (bmo-ui's `docs/components.md`, "Parting two regions"),
+         dragged or stepped by the arrow keys, and the width it settles at is kept. It is laid exactly over
+         this panel's own leading border, so its line is that border, lit while it is dragged. -->
+    <div v-if="props.place === 'aside'" class="absolute inset-y-0 -start-px z-10 flex">
+      <SplitHandle
+        :label="$t('todo.aria.panel_width')"
+        :size="width"
+        :min="PANEL_MIN_WIDTH"
+        :max="PANEL_MAX_WIDTH"
+        sized="after"
+        @update:size="width = $event"
+        @dragging="(on) => on || setWidth(width)"
+        @nudge="setWidth(width)"
+      />
     </div>
 
     <!-- The head stands at the height of the page's own top bar: the panel's tabs, then its one closing button. -->
@@ -84,7 +82,7 @@ import { TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { COUNT_BADGE } from "~/domain/numbers";
 import { useOwnerNotices, useSideTab, type SideTab } from "~/domain/side-panel";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
-import { clampPanelWidth, PANEL_MAX_WIDTH, PANEL_MIN_WIDTH } from "~/domain/todos";
+import { PANEL_MAX_WIDTH, PANEL_MIN_WIDTH } from "~/domain/todos";
 
 const props = defineProps<{
   place: "aside" | "drawer";
@@ -95,8 +93,6 @@ const { t } = useI18n();
 const tab = useSideTab();
 const notices = useOwnerNotices(t);
 const { width, collapsed, setWidth, setCollapsed } = useTodoPanelLayout();
-const dragging = ref(false);
-const DRAG_STEP_PX = 16;
 
 // The three tabs, the notices one carrying how many things wait on him.
 const tabs = computed(() =>
@@ -110,38 +106,4 @@ const tabs = computed(() =>
     { label: t("side.label.artifacts"), value: "artifacts" as SideTab }
   ]
 );
-
-// Dragging the edge: leftward widens, and the width is written down as it settles.
-function onDragStart(event: PointerEvent): void {
-  if (event.button > 0) return;
-
-  event.preventDefault();
-
-  const handle = event.currentTarget as HTMLElement;
-  const startX = event.clientX;
-  const startWidth = width.value;
-
-  dragging.value = true;
-
-  try {
-    handle.setPointerCapture(event.pointerId);
-  } catch {
-    // A pointer the browser will not let us hold is still one we can follow while it is down.
-  }
-
-  const onMove = (moved: PointerEvent): void => {
-    width.value = clampPanelWidth(startWidth + (startX - moved.clientX));
-  };
-  const onUp = (): void => {
-    dragging.value = false;
-    setWidth(width.value);
-    handle.removeEventListener("pointermove", onMove);
-    handle.removeEventListener("pointerup", onUp);
-    handle.removeEventListener("pointercancel", onUp);
-  };
-
-  handle.addEventListener("pointermove", onMove);
-  handle.addEventListener("pointerup", onUp);
-  handle.addEventListener("pointercancel", onUp);
-}
 </script>

@@ -29,6 +29,8 @@ app:
     login: 로그인
     logout: 로그아웃
     reload: 새로고침
+  aria:
+    sidebar_width: 사이드바 너비 조절
   message:
     new_build: 새 버전이 배포됐습니다.
     manifest_description: 방 대화와 에이전트 판정을 보고, 방의 에이전트에게 메시지를 보냅니다.

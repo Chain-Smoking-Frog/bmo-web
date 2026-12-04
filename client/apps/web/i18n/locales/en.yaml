@@ -29,6 +29,8 @@ app:
     login: Sign in
     logout: Sign out
     reload: Reload
+  aria:
+    sidebar_width: Resize sidebar
   message:
     new_build: A new version has been deployed.
     manifest_description: "See room conversations and agent verdicts, and send messages to a room's agent."

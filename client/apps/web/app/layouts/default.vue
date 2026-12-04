@@ -9,8 +9,12 @@
       v-bind="SIDEBAR_WIDTH"
       mode="drawer"
       :menu="{ direction: 'left', handle: false, handleOnly: true }"
-      :ui="{ content: 'flex-col w-4/5 max-w-xs', header: sidebarFolded ? 'bmo-window-inset-folded' : 'bmo-window-inset' }"
+      :ui="{ root: 'border-e-0', content: 'flex-col w-4/5 max-w-xs', header: sidebarFolded ? 'bmo-window-inset-folded' : 'bmo-window-inset' }"
     >
+      <template #resize-handle="{ onMouseDown, onTouchStart, onDoubleClick }">
+        <SidebarSplitHandle :on-mouse-down="onMouseDown" :on-touch-start="onTouchStart" :on-double-click="onDoubleClick" />
+      </template>
+
       <template #header="{ collapsed }">
         <!-- In the desktop app's window the head is the window's drag region beside the title bar, and leaves the room
              of the system's own window buttons where they stand inset (docs/web.md, 「The desktop app's window」). -->

@@ -353,23 +353,15 @@ describe("the edge the queue stands against", () => {
     expect(layout).toMatch(/<BundleScreenFrame>\s*<slot \/>\s*<\/BundleScreenFrame>\s*<SidePanel place="aside" \/>/);
   });
 
-  test("the line inside the handle is nothing at all until a drag begins", () => {
-    // Painted at rest it would either double the boundary or, in the background's own colour,
-    // rub it out. Its whole job is to light the boundary while the edge is being carried.
-    const strip = tagOf('dragging ? \'bg-primary\'');
+  test("the edge is the shared splitter handle, laid exactly over that border", () => {
+    // The handle draws its own line in the border colour; standing beside the border instead of on it, it
+    // would read as one line twice as thick. Its look and its drag are the shared handle's, and its browser
+    // test is bmo-ui's.
+    const over = tagOf("-start-px");
 
-    expect(strip).toContain("w-px");
-    expect(strip).not.toContain("bg-default");
-    expect(strip).toContain("dragging ? 'bg-primary' : ''");
-  });
-
-  test("and it lies on that boundary rather than beside it", () => {
-    // The handle straddles the edge, so a line whose far side is the handle's own midline covers
-    // the panel's border exactly. Centred in the handle instead, it would sit a pixel off it.
-    const strip = tagOf('dragging ? \'bg-primary\'');
-
-    expect(strip).toContain("end-1/2");
-    expect(strip).not.toContain("mx-auto");
+    expect(over).toContain("absolute");
+    expect(over).toContain("inset-y-0");
+    expect(template).toMatch(/-start-px[^>]*>\s*<SplitHandle/);
   });
 });
 

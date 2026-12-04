@@ -26,31 +26,25 @@
     :class="props.inTab ? 'h-full min-h-0 flex-1' : props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
     :style="props.place === 'aside' && !props.inTab ? { width: `${width}px` } : undefined"
   >
-    <!-- The edge is the handle: dragging it sets the width, and the width is kept.
+    <!-- The edge is the handle: the shared splitter (bmo-ui's `docs/components.md`, "Parting two regions"),
+         dragged or stepped by the arrow keys, and the width it settles at is kept.
 
          The boundary to the page is this panel's own leading border. The page stands in a box of
          its own beside this panel, where its last panel is the last of that box and draws no
-         trailing edge, so this line is the only one down the boundary. The line inside the handle
-         is nothing at all until a drag begins, when it lights that same border rather than
-         standing a stripe of its own next to it. Two 1px lines butted together read as one 2px
-         line, which is the whole of what that looks like. -->
-    <div
-      v-if="props.place === 'aside' && !props.inTab"
-      class="absolute inset-y-0 -start-1 z-10 w-2 cursor-col-resize focus-visible:bg-primary/40 focus-visible:outline-none"
-      role="separator"
-      aria-orientation="vertical"
-      :aria-label="$t('todo.aria.panel_width')"
-      :aria-valuenow="width"
-      :aria-valuemin="PANEL_MIN_WIDTH"
-      :aria-valuemax="PANEL_MAX_WIDTH"
-      tabindex="0"
-      @pointerdown="onDragStart"
-      @keydown.left.prevent="setWidth(width + DRAG_STEP_PX)"
-      @keydown.right.prevent="setWidth(width - DRAG_STEP_PX)"
-    >
-      <!-- Exactly over the boundary: the handle straddles it, so a line whose far edge is the
-           handle's own midline is the panel's border and not a neighbour of it. -->
-      <div class="absolute inset-y-0 end-1/2 w-px transition-colors" :class="dragging ? 'bg-primary' : ''" />
+         trailing edge, so this line is the only one down the boundary. The handle is laid exactly
+         over that border, so its line is the border itself, lit while it is dragged, and never a
+         stripe of its own beside it. -->
+    <div v-if="props.place === 'aside' && !props.inTab" class="absolute inset-y-0 -start-px z-10 flex">
+      <SplitHandle
+        :label="$t('todo.aria.panel_width')"
+        :size="width"
+        :min="PANEL_MIN_WIDTH"
+        :max="PANEL_MAX_WIDTH"
+        sized="after"
+        @update:size="width = $event"
+        @dragging="(on) => on || setWidth(width)"
+        @nudge="setWidth(width)"
+      />
     </div>
 
     <!-- The head stands at the height the page's own top bar stands at, from the same token, so
@@ -436,7 +430,6 @@ import {
   searchTally,
   busyKey,
   canDrag,
-  clampPanelWidth,
   filterCount,
   filterLabel,
   PANEL_MAX_WIDTH,
@@ -514,9 +507,6 @@ const EMPTY: TodoBoard = {
   paused: false,
   deployHold: null
 };
-
-// How much one arrow key moves the edge, for a hand that is on the keyboard.
-const DRAG_STEP_PX = 16;
 
 // How often the countdown on an open question is redrawn. It is a clock and nothing else: what
 // the questions say is read when the bot says one was asked or settled.
@@ -638,8 +628,6 @@ const busy = ref(new Set<string>());
 
 const { width, collapsed, setWidth, setCollapsed } = useTodoPanelLayout();
 const { view, setView } = useTodoView();
-
-const dragging = ref(false);
 
 // Whether a line is being carried by its handle, and whether an order is on its way to the bot.
 // The panel does not re-read while either is going on: a re-read in the middle of it would put the
@@ -805,44 +793,6 @@ function moveLine(from: number, to: number): Promise<void> | undefined {
   const onto = queueRows.value[to];
 
   return moved === undefined || onto === undefined ? undefined : saveOrder(moved.id, onto.id);
-}
-
-// Dragging the edge: leftward widens, and the width is written down as it settles.
-function onDragStart(event: PointerEvent): void {
-  if (event.button > 0) {
-    return;
-  }
-
-  // Without this the drag takes the text beside it with it.
-  event.preventDefault();
-
-  const handle = event.currentTarget as HTMLElement;
-  const startX = event.clientX;
-  const startWidth = width.value;
-
-  dragging.value = true;
-
-  try {
-    handle.setPointerCapture(event.pointerId);
-  } catch {
-    // A pointer the browser will not let us hold is still one we can follow while it is down.
-  }
-
-  const onMove = (moved: PointerEvent): void => {
-    width.value = clampPanelWidth(startWidth + (startX - moved.clientX));
-  };
-
-  const onUp = (): void => {
-    dragging.value = false;
-    setWidth(width.value);
-    handle.removeEventListener("pointermove", onMove);
-    handle.removeEventListener("pointerup", onUp);
-    handle.removeEventListener("pointercancel", onUp);
-  };
-
-  handle.addEventListener("pointermove", onMove);
-  handle.addEventListener("pointerup", onUp);
-  handle.addEventListener("pointercancel", onUp);
 }
 
 // One read of the whole board. The finished list comes as far back as it is asked for, and what

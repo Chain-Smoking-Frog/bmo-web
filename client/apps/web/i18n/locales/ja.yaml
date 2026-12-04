@@ -29,6 +29,8 @@ app:
     login: ログイン
     logout: ログアウト
     reload: 再読み込み
+  aria:
+    sidebar_width: サイドバーの幅を調整
   message:
     new_build: 新しいバージョンがデプロイされました。
     manifest_description: ルームの会話とエージェントの判定を確認し、ルームのエージェントにメッセージを送ります。

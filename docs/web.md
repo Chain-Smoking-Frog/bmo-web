@@ -1765,6 +1765,11 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   folded.
 - Dragging the sidebar border to adjust its width does not cap the maximum. Even on a narrow window it can be
   widened past a fixed proportion of the screen width, unbound. It narrows no further than 12rem.
+- **The sidebar's edge is the shared splitter** (bmo-ui's `docs/components.md`, 「Parting two regions」), its one line
+  the only line between the sidebar and the page. The library's sidebar keeps the width and its fold; the handle holds
+  the pointer from press to release and keeps every frame on the page from taking it, so the width follows the
+  pointer over a screen standing in a frame too, and the drag ends wherever the button is let go. An arrow key moves
+  the edge one step, and a double press sets the opening width again.
 - **Search stands at the top of the sidebar, under the console's mark** — Nuxt UI's `ContentSearchButton`, opening
   `ContentSearch` as a command palette. Ctrl+K (⌘K on a Mac) opens and closes it from anywhere, in a text box
   too; nothing else in the console takes that key. Folded to icons, the button is the search icon alone with
@@ -8384,13 +8389,14 @@ Four bounds keep it from growing forever.
   and if the road to stand a branch as a line were only in the shell, that rule could not be followed in the console. Where to cut a branch a
   person decides — with no divider in the paragraph, only the reader can say which branch it is, so they write the title and content. A line
   stood here is their request. What they typed is the instruction original, and they are the requester.
-- **Width and folding.** The panel's left edge is a handle. Dragging changes the width, and it does not get too narrow or too wide. Folding by
+- **Width and folding.** The panel's left edge is the shared splitter (bmo-ui's `docs/components.md`, 「Parting two
+  regions」), laid over the panel's own border. Dragging changes the width, and it does not get too narrow or too wide. Folding by
   the header button leaves one vertical band, and pressing that band unfolds it. Width and fold stay in that browser, so entering next it is as
   left — in the same place as the verdict chip setting or the cache siren's filters. A panel stood as a drawer has no width or fold. What is
   inside is as when it stands beside, and it closes by the header's close button or an outside press.
 - **One line per border.** That line is drawn by the panel in front at its end — the same as the line splitting the sidebar and the screen — and the panel behind draws nothing at its head. Drawing one more where the front already drew
-  puts two 1-pixels side by side reading as one twice-thick line. The line inside a handle is absent before dragging, and dragging stands it over
-  that border colouring that line — not standing a new line beside it. The panel drawing its end is also only when something really stands behind.
+  puts two 1-pixels side by side reading as one twice-thick line. The handle's line is that border itself, lit while it is dragged, never a new
+  line beside it. The panel drawing its end is also only when something really stands behind.
   At a width where the panel does not stand, the panel is still a sibling, so otherwise one line dividing nothing would stay along the window edge.
 - **Filter.** Below the search is the state filter, drawn as the component library's tabs in one row, with the
   conditions button at its right end. Choosing one — all, waiting, in progress, awaiting approval, held, complete — leaves
