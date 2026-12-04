@@ -4,8 +4,10 @@ import { emptyFallbackView } from "../../app/domain/agent-settings";
 
 import { policyBody, sourceList, sourceOwner, sourceScope, supplyAgency, supplyService, textValue, wholeValue } from "./supply";
 import { signedInUser } from "./accounts";
+import { carryOwnOnto } from "./own-road";
 import { keepLocalAi, localAiAsked, localAiIncomplete, localAis, removeLocalAi, switchLocalAi, tryLocalAi } from "./local-ai";
 import { mayRead, mayWrite } from "#shared/sections";
+import { CLAUDE_ROAD } from "#shared/guide";
 import { sectionAccessOf } from "./section-access";
 
 import { wording } from "#shared/wording";
@@ -199,7 +201,11 @@ async function keys(event: H3Event, method: string, parts: string[], body: Recor
 
       setResponseStatus(event, 201);
 
-      return await supplyAgency<PersonalSupplyKey>(event, "POST", "/personal-supply", { road, secret });
+      const added = await supplyAgency<PersonalSupplyKey>(event, "POST", "/personal-supply", { road, secret });
+
+      await ownCarriedOnto(event, road);
+
+      return added;
     }
 
     throw absent();
@@ -350,11 +356,24 @@ async function signIn(event: H3Event, method: string, parts: string[], body: Rec
     if (code === null) throw createError({ statusCode: 400, message: wording("agents.error.login_code_needed"), data: { field: "code" } });
 
     await supplyAgency<void>(event, "POST", `/claude-logins/${encodeURIComponent(login)}/code`, { code });
+    await ownCarriedOnto(event, CLAUDE_ROAD);
 
     return null;
   }
 
   throw absent();
+}
+
+// A source the reader just gained carries their own BMO onto its provider where its own road takes no turn now, as a
+// member's BMO born on a road they supply nothing for stands (docs/web.md, 「Settings」, the supply section). The source
+// stands either way: a BMO that could not be carried keeps its road, said on the server's log. The administrator's
+// BMO answers on the platform's supply and is never moved here.
+async function ownCarriedOnto(event: H3Event, provider: string): Promise<void> {
+  const signed = await signedInUser(event);
+
+  if (signed.administrator || signed.id === null) return;
+
+  await carryOwnOnto(event, signed.id, provider, "where-closed").catch((error: unknown) => console.warn("supply: the reader's BMO was not carried onto", provider, error));
 }
 
 function unitOf(parts: readonly string[]): number {

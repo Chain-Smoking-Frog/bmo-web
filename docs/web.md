@@ -10718,6 +10718,15 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   it holds none; the form hands the name alone, and a provider the reader already carries a key for, or one the
   gateways serve none of, is refused in the dialog. The names are read apart from the rest of the tab: where that read
   fails its reason stands in the secret's place with 새로고침, and the form offers no name until it answers.
+- **A login signed in or a key added carries the reader's own BMO onto its provider where its road takes no turn
+  now.** Once 로그인 완료 is taken or a key added, the console's server asks the agency whether the reader's own BMO,
+  their first own supervisor, can take a turn on its road now (`GET /supervisors/{supervisorName}/road`). Where it
+  cannot, as a BMO born on a road the reader supplies nothing for cannot, it is put onto the provider the new source
+  serves, Claude Code for a login and the key's road for a key, at that provider's first model, medium effort and no
+  advisor, a provider that takes no medium effort keeping its own, as the start guide's test puts it (「The start
+  guide」). A BMO whose road answers keeps it, the administrator's is never moved here, and the source stands whatever
+  the carry comes to, a refused carry written to the console's log. Each call is made in the reader's name on a row
+  filed under their own account, which the console lets through with no section of agent management (「Access」).
 - **로컬 AI** lists the reader's own local AIs (the agency's `docs/supply.md`, 「A person's local AI」), one row each:
   the name they gave it as the label, its address in the monospace face and its model under it, and its switch and
   its 삭제, asked first. A local AI is their own supply, so it goes out where 개인 공급 stands in 공급 순서, for an

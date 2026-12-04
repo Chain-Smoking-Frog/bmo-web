@@ -20,7 +20,9 @@ let tested = true;
 const agency = standIn("AGENCY", (one) => {
   if (one.method === "POST" && one.path === "/supply-test") return answer({ ok: tested, reasonCode: tested ? null : "login-needed" });
   if (one.method === "GET" && one.path === "/supervisors") return answer({ items: [{ name: OWN, label: "Dear", ownerAccount: MEMBER }], more: false });
-  if (one.method === "GET" && one.path === `/supervisors/${OWN}`) return answer({ name: OWN, provider: held, model: held === "deepseek" ? "deepseek-flash" : "claude-opus-5-5" });
+  if (one.method === "GET" && one.path === `/supervisors/${OWN}`) {
+    return answer({ name: OWN, ownerAccount: MEMBER, provider: held, model: held === "deepseek" ? "deepseek-flash" : "claude-opus-5-5" });
+  }
   if (one.method === "GET" && one.path === "/provider-models/claude-code") {
     return answer({ provider: "claude-code", models: [{ id: "claude-opus-5-5" }, { id: "claude-sonnet-5-5" }], staleReadAt: null });
   }
@@ -29,11 +31,17 @@ const agency = standIn("AGENCY", (one) => {
   return answer({ code: "not-found", error: "none" }, 404);
 });
 
+// The member's console sections, none of agent management, as a new member holds none: the carry reaches their BMO as
+// a row filed under their own account (docs/web.md, 「Access」).
+standIn("WEB_SERVER", (one) => (/^\/users\/[^/]+\/sections/.test(one.path) ? answer({ sections: [{ section: "account", read: true, write: true }] }) : answer({ code: "not-found", error: "none" }, 404)));
+
 const globals: Record<string, unknown> = globalThis;
 let reader = { name: "member-a", id: MEMBER as number | null, administrator: false };
 
-globalsRestoredAfter(["signedInUser"]);
+// The reader as the route reads them, and as the agency's calls carry them: a member's session, or the administrator's.
+globalsRestoredAfter(["signedInUser", "requireUserSession"]);
 globals.signedInUser = async () => reader;
+globals.requireUserSession = async () => ({ sid: `session-${reader.name}`, user: { id: reader.id ?? undefined, name: reader.name }, administrator: reader.administrator });
 
 const route = await routeOf<GuideTest>("../../apps/web/server/api/me/guide/test.post");
 const patches = () => agency.asked.filter((one) => one.method === "PATCH").map((one) => [one.path, one.body]);

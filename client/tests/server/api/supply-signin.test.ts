@@ -65,10 +65,11 @@ test("the reader's own login is signed in again by its id, and its refusals are 
 
   expect(await call("signin", { account: "elsewhere" })).toMatchObject({ status: 409, message: wording("agents.error.login_elsewhere") });
   expect(await call("signin", { account: "theirs" })).toMatchObject({ status: 404, message: wording("agents.error.login_unknown") });
-  // The node the sign-in runs on still being set up, its Claude Code among what is being laid, or ready and not reached now.
-  expect(await call("signin", { name: "early" })).toMatchObject({ status: 409, message: wording("supply.error.node_setting_up") });
-  expect(await call("signin", { name: "bare" })).toMatchObject({ status: 409, message: wording("supply.error.node_setting_up") });
-  expect(await call("signin", { name: "dropped" })).toMatchObject({ status: 409, message: wording("supply.error.node_off") });
+  // The node the sign-in runs on still being set up, its Claude Code among what is being laid, or ready and not reached
+  // now; each carries the agency's code beside its words, which the sign-in box reads to wait for the space.
+  expect(await call("signin", { name: "early" })).toMatchObject({ status: 409, message: wording("supply.error.node_setting_up"), data: { code: "node-not-ready" } });
+  expect(await call("signin", { name: "bare" })).toMatchObject({ status: 409, message: wording("supply.error.node_setting_up"), data: { code: "no-cli" } });
+  expect(await call("signin", { name: "dropped" })).toMatchObject({ status: 409, message: wording("supply.error.node_off"), data: { code: "node-not-attached" } });
 });
 
 test("a name another account holds, one that is no name and a sign-in with no address are each said as what they are", async () => {
