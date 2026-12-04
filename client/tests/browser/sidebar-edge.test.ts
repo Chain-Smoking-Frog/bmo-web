@@ -7,7 +7,8 @@ import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 import type { Browser, Locator, Page } from "playwright-core";
 
 // The shell sidebar's edge at a desktop width (docs/web.md, 「Sidebar」): it is the shared splitter, its one line the
-// only line between the sidebar and the page, and its width follows the pointer over a frame standing beside it, the
+// only line between the sidebar and the page in light and dark alike, kept as it is under a hovering pointer, its
+// grab room lit when the keyboard holds it and its line lit while dragged; and its width follows the pointer over a frame standing beside it, the
 // way a unit's screen stands there, with the drag ending where the button is let go over that frame. The arrow keys
 // and a finger move it too.
 //
@@ -35,11 +36,23 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function desktopPage(options: { hasTouch?: boolean } = {}): Promise<Page> {
-  const context = await browser!.newContext({ viewport: DESKTOP, serviceWorkers: "block", reducedMotion: "reduce", hasTouch: options.hasTouch ?? false });
+type Scheme = "light" | "dark";
+
+async function desktopPage(options: { hasTouch?: boolean; scheme?: Scheme } = {}): Promise<Page> {
+  const scheme = options.scheme ?? "light";
+  const context = await browser!.newContext({
+    viewport: DESKTOP,
+    colorScheme: scheme,
+    serviceWorkers: "block",
+    reducedMotion: "reduce",
+    hasTouch: options.hasTouch ?? false
+  });
   const at = cookie.indexOf("=");
 
-  await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+  await context.addCookies([
+    { name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! },
+    { name: "nuxt-color-mode", value: scheme, url: origin! }
+  ]);
 
   const page = await context.newPage();
 
@@ -70,54 +83,77 @@ async function frameBeside(page: Page, handle: Locator): Promise<void> {
 }
 
 describe.skipIf(!origin || !touchReady())("the sidebar's edge at a desktop width", () => {
-  test("is one line in the border colour with no line of the sidebar's own beside it, lit while it is dragged", async () => {
-    const page = await desktopPage();
+  for (const scheme of ["light", "dark"] as const) {
+    test(`is one line in the border colour in ${scheme}, unchanged under a hovering pointer, its grab room lit by the keyboard and its line lit while dragged`, async () => {
+      const page = await desktopPage({ scheme });
 
-    try {
-      const handle = page.getByRole("separator", { name: LABEL });
+      try {
+        const handle = page.getByRole("separator", { name: LABEL });
 
-      await handle.waitFor({ timeout: 20_000 });
+        await handle.waitFor({ timeout: 20_000 });
 
-      const rest = await handle.evaluate((edge) => {
-        const sidebar = edge.previousElementSibling as HTMLElement;
-        const probe = document.createElement("div");
+        const look = () =>
+          handle.evaluate((edge) => {
+            const probe = document.createElement("div");
 
-        probe.className = "border-default border";
-        document.body.append(probe);
+            probe.className = "border-default border";
+            document.body.append(probe);
 
-        const border = getComputedStyle(probe).borderTopColor;
+            const border = getComputedStyle(probe).borderTopColor;
 
-        probe.remove();
+            probe.remove();
 
-        return {
-          width: edge.getBoundingClientRect().width,
-          line: getComputedStyle(edge, "::before").backgroundColor,
-          border,
-          sidebarEdge: getComputedStyle(sidebar).borderInlineEndWidth,
-          cursor: getComputedStyle(edge).cursor
-        };
-      });
+            return {
+              dark: document.documentElement.classList.contains("dark"),
+              width: edge.getBoundingClientRect().width,
+              line: getComputedStyle(edge, "::before").backgroundColor,
+              room: getComputedStyle(edge, "::after").backgroundColor,
+              border,
+              sidebarEdge: getComputedStyle(edge.previousElementSibling as HTMLElement).borderInlineEndWidth,
+              cursor: getComputedStyle(edge).cursor,
+              state: edge.dataset.state
+            };
+          });
 
-      expect(rest.width).toBe(1);
-      expect(rest.line).toBe(rest.border);
-      expect(rest.sidebarEdge).toBe("0px");
-      expect(rest.cursor).toBe("col-resize");
+        const rest = await look();
 
-      const box = (await handle.boundingBox())!;
+        expect(rest.dark).toBe(scheme === "dark");
+        expect(rest.width).toBe(1);
+        expect(rest.line).toBe(rest.border);
+        expect(rest.sidebarEdge).toBe("0px");
+        expect(rest.cursor).toBe("col-resize");
 
-      await page.mouse.move(box.x + 0.5, box.y + box.height / 2);
-      await page.mouse.down();
+        const box = (await handle.boundingBox())!;
 
-      const dragged = await handle.evaluate((edge) => ({ state: edge.dataset.state, line: getComputedStyle(edge, "::before").backgroundColor }));
+        await page.mouse.move(box.x + 0.5, box.y + box.height / 2);
 
-      await page.mouse.up();
+        const hovered = await look();
 
-      expect(dragged.state).toBe("drag");
-      expect(dragged.line).not.toBe(rest.border);
-    } finally {
-      await page.context().close();
-    }
-  }, 60_000);
+        expect(hovered.line).toBe(rest.line);
+        expect(hovered.room).toBe(rest.room);
+
+        await page.mouse.down();
+
+        const dragged = await look();
+
+        await page.mouse.up();
+
+        expect(dragged.state).toBe("drag");
+        expect(dragged.line).not.toBe(rest.border);
+
+        await page.mouse.move(box.x + 400, box.y + box.height / 2);
+        await handle.evaluate((edge) => (edge as HTMLElement).blur());
+        await page.keyboard.press("Tab");
+        await handle.focus();
+
+        const focused = await look();
+
+        expect(focused.room).not.toBe(rest.room);
+      } finally {
+        await page.context().close();
+      }
+    }, 60_000);
+  }
 
   test("follows the mouse over a frame beside it, and stops where the button is let go over that frame", async () => {
     const page = await desktopPage();
