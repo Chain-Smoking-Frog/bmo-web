@@ -11,10 +11,8 @@ is a placeholder.
 
 ## Rules
 
-- **`docs/` is canonical.** Read the document covering a change before changing code. A change that would
-  make it wrong or incomplete repairs it first, stating what is true now, and the code is then written to
-  match. `docs/boundary.md` states every route this repository serves, every call it makes on another unit
-  and every code it answers with; `docs/inventory.md` states where each member of the old repository stands.
+- **A document is optional.** Where one is written, it states concise structural facts and goals only, as
+  "feature A works through B"; an existing one that says far more may be cut down to that.
 - **No `bmo-*` dependency but the base libraries** `bmo-app-transport`, `bmo-chat`, `bmo-chat-client`,
   `bmo-ui` and `bmo-text`, the published clients of the units the console calls (`@agency/client`,
   `bmo-job-client` and `@bmo/receiver-client`), and the repository's own crates
@@ -41,7 +39,6 @@ is a placeholder.
 - **No directory named after its parent** (no `x/x`), and **one manifest at the root**: the Cargo workspace's,
   whose members are `server/` and `server/client/`. The client is a Bun project of its own, its `package.json`
   and lockfile in `client/`.
-- **Documents state what is true now**: no change history, no quoted source and no file-and-line pins.
 
 ## Checks
 
