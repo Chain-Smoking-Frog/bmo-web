@@ -9,8 +9,8 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { UnitChoice } from "../../apps/web/shared/people";
 
 // A unit's picture where units are shown and chosen (docs/web.md, 「Profile photos」, 「System and organisation」 and the
-// room screen's 「방 만들기와 대화상대 추가」): the scope bar's 조직 and the organisation dialog's tree, the invitations'
-// unit tree, a select choosing a unit's parent, the BMO permission rows and 대화상대 추가's organisations each lead a
+// room screen's section on making a room and adding a contact): the scope bar's organisation entry and the organisation dialog's tree, the invitations'
+// unit tree, a select choosing a unit's parent, the BMO permission rows and the add-a-contact dialog's organisations each lead a
 // unit keeping a picture with it, drawn, and a unit keeping none with its mark. Read at a desk's width and a phone's, by
 // the finger on a phone.
 //
@@ -21,8 +21,8 @@ const ADMINISTRATOR = { name: "org-settings", password: "fixture-password-2666" 
 // A unit's BMO permission rows are read by a head of the unit, so the company's head reads them.
 const HEAD = { name: "picture-head", password: "fixture-password-4505" };
 const RUN = `${Date.now().toString(36)}-faces`;
-// One grey pixel.
-const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==", "base64");
+// A grey square, wide enough that the smallest place it is drawn in still reads it at a width of a pixel or more.
+const SQUARE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAAAAACPAi4CAAAAKUlEQVR42u3MQREAAAwCIKMb3RD77SAA6VEEAoFAIBAIBAKBQCAQfA8G320AeXC6efoAAAAASUVORK5CYII=", "base64");
 const WIDTHS = [
   [1280, 900, false],
   [360, 780, true]
@@ -74,7 +74,7 @@ beforeAll(async () => {
 
   const form = new FormData();
 
-  form.append("picture", new Blob([PIXEL], { type: "image/png" }), "team.png");
+  form.append("picture", new Blob([SQUARE], { type: "image/png" }), "team.png");
 
   const set = await fetch(`${origin}/api/organization/units/${team}/picture`, { method: "PUT", headers: { cookie }, body: form });
 
@@ -137,7 +137,9 @@ async function drawsPicture(place: Locator, unit: number): Promise<void> {
   const face = place.locator("img").first();
 
   await face.waitFor({ timeout: 10_000 });
-  await face.evaluate((img: HTMLImageElement) => (img.complete ? undefined : new Promise((done) => img.addEventListener("load", done, { once: true }))));
+  // An image just put in can read as complete before its file is decoded, so the check waits on its decoding; a file
+  // that cannot be drawn is let through to the check below, which names it.
+  await face.evaluate((img: HTMLImageElement) => img.decode().catch(() => undefined));
   expect(await face.evaluate((img: HTMLImageElement) => ({ drawn: img.naturalWidth > 0, from: new URL(img.currentSrc || img.src).pathname }))).toEqual({
     drawn: true,
     from: expect.stringContaining(`/api/organization/units/${unit}/picture`)
@@ -159,7 +161,7 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
         const page = await context.newPage();
         const scope = page.locator("[data-organization-scope-node='organization']");
 
-        // The scope bar's 조직 leads with the team's picture while the team is chosen, and with the building otherwise.
+        // The scope bar's organisation entry leads with the team's picture while the team is chosen, and with the building otherwise.
         await standing(page, `/organization?unit=${team}`);
         await page.locator(`[data-unit-chosen="${team}"]`).waitFor({ timeout: 20_000 });
         await drawsPicture(scope, team);
@@ -249,7 +251,7 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
       }
     }, 120_000);
 
-    test(`leads 대화상대 추가's organisations and their chips for a member, ${width}px wide`, async () => {
+    test(`leads the add-a-contact dialog's organisations and their chips for a member, ${width}px wide`, async () => {
       const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(INVITE_ACCOUNTS.writer) });
 
       expect(login.ok).toBe(true);
@@ -283,6 +285,8 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
         await drawsPicture(option(`team-${RUN}`), team);
         await drawsMark(option(`crew-${RUN}`), "i-material-symbols-groups-outline");
         await press(page, option(`team-${RUN}`), phone);
+        // A choice clears the search, so the crew is found again before it is chosen.
+        await page.locator("[data-reka-popper-content-wrapper] input").first().fill(RUN);
         await press(page, option(`crew-${RUN}`), phone);
         await page.keyboard.press("Escape");
 
