@@ -5492,8 +5492,7 @@ removal:
     nothing: 没有要删除的记录
     unset: 未设置，已跳过
     unread: 无法确认
-    not_left: 该账号尚未办理离职。
-    leave_first: 办理离职后永久删除
+    not_left: "该账号尚未办理离职。\n永久删除时会先办理离职，然后再删除。"
     people: "成员{count}人"
     with_people: 同时永久删除成员
     left_person: "{name}（已离职）"

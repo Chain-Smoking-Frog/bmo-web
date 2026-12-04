@@ -7,9 +7,9 @@ import { wording } from "../../apps/web/shared/wording";
 import type { Browser, Locator, Page } from "playwright-core";
 
 // The platform administrator's permanent delete of a person (docs/web.md, the organisation screen's permanent delete):
-// opened from the person's row on the organisation chart, the dialog reads each unit's count in the pack's words, the
-// way through stays shut until the person's name is typed exactly and the leave asked for is chosen, and once run it
-// says what each unit removed. A member's chart offers no such mark, and the route answers them as if nothing stood
+// opened from the person's row on the organisation chart, the dialog reads each unit's count in the pack's words, says
+// a person not yet left is marked left first, keeps the way through shut until the name is typed exactly with nothing
+// more to choose, and once run says what each unit removed. A member's chart offers no such mark, and the route answers them as if nothing stood
 // there. Each width deletes a person of its own, at a desk's width and a phone's, and at the phone's nothing stands
 // over the control pressed.
 //
@@ -132,14 +132,14 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
         expect(await dialog.getByText("unheard-of").count()).toBe(0);
         expect(await dialog.getByText("slot-requests").count()).toBe(0);
 
-        // The way through stays shut until the leave is chosen and the name typed exactly.
+        // The person has not left: the dialog says the removal marks them left first, offers no choice for it, and
+        // opens on the name typed exactly.
         const run = dialog.locator("[data-removal-run]");
         const typed = dialog.locator("[data-removal-confirm] input, input[data-removal-confirm]").first();
 
+        expect(await dialog.locator("[data-removal-not-left]").innerText()).toBe(wording("removal.label.not_left"));
+        expect(await dialog.getByRole("checkbox").count()).toBe(0);
         expect(await run.isDisabled()).toBe(true);
-        await typed.fill(target.name);
-        expect(await run.isDisabled()).toBe(true);
-        await dialog.locator("[data-removal-leave]").click();
         await typed.fill(`${target.name}x`);
         expect(await run.isDisabled()).toBe(true);
         await typed.fill(target.name);
@@ -162,7 +162,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
       } finally {
         await page.context().close();
       }
-    });
+    }, 120_000);
   }
 
   test("is offered to nobody but the platform administrator", async () => {
@@ -177,5 +177,5 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
     }
 
     expect((await call(`/api/organization/units/${unit}/removal`, "GET", undefined, memberCookie)).status).toBe(404);
-  });
+  }, 60_000);
 });

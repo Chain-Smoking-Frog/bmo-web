@@ -5492,8 +5492,7 @@ removal:
     nothing: 削除する記録なし
     unset: 未設定のためスキップ
     unread: 確認できません
-    not_left: まだ退職処理されていないアカウントです。
-    leave_first: 退職処理してから完全に削除
+    not_left: "まだ退職処理されていないアカウントです。\n完全に削除すると、先に退職処理してから削除します。"
     people: "メンバー{count}人"
     with_people: メンバーも完全に削除
     left_person: "{name}（退職）"

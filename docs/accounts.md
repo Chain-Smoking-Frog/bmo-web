@@ -1037,7 +1037,7 @@ section states what each does.
   itself, and nothing of it is kept to be brought back; only the removal record says it happened
   (「The removal record」).
 - **The console runs it as one cascade, unit by unit** (`docs/web.md`, 「영구 삭제」): it asks this service whether the
-  account may go and what would go, marks it left where the administrator asked for both in one act, asks each
+  account may go and what would go, marks it left first where it has not left, in the same act, asks each
   content unit — the agency, the receiver, the brain, bmo-artifact, bmo-note, bmo-mail, the tool host and
   bmo-calendar, in that order — to remove what it keeps of the account, and asks this service last to remove its own
   rows and the person's secret space, handing it every unit's result to keep. A unit whose address the console's

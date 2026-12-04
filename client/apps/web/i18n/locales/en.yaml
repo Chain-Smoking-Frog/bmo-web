@@ -5466,8 +5466,7 @@ removal:
     nothing: Nothing to delete
     unset: Not set up, skipped
     unread: Could not be checked
-    not_left: This account has not been marked as left.
-    leave_first: Mark as left, then delete permanently
+    not_left: "This account has not been marked as left.\nDeleting it permanently marks it as left first, then deletes it."
     people: "{count} members"
     with_people: Delete the members permanently too
     left_person: "{name} (left)"

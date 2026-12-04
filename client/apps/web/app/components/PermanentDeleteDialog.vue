@@ -16,10 +16,8 @@
     <template v-else-if="view !== null && outcome === null">
       <p class="whitespace-pre-line text-sm text-toned">{{ $t("removal.label.irreversible") }}</p>
 
-      <div v-if="needsLeave" class="flex flex-col gap-2 text-sm">
-        <p class="text-warning">{{ $t("removal.label.not_left") }}</p>
-        <UCheckbox v-model="leave" :label="$t('removal.label.leave_first')" data-removal-leave />
-      </div>
+      <!-- An account not yet left is marked left by the removal itself, so the typed name is all it asks. -->
+      <p v-if="notLeft" class="whitespace-pre-line text-sm text-warning" data-removal-not-left>{{ $t("removal.label.not_left") }}</p>
 
       <div v-if="people.length > 0" class="flex flex-col gap-2 text-sm">
         <p class="text-muted">{{ $t("removal.label.people", { count: countText(people.length) }) }}</p>
@@ -120,7 +118,6 @@ const outcome = ref<RemovalOutcome | null>(null);
 const failed = ref("");
 const busy = ref(false);
 const typed = ref("");
-const leave = ref(false);
 const withPeople = ref(false);
 
 // The dialog stays open while the removal runs; every way out is held until it ends.
@@ -136,9 +133,10 @@ const route = computed(() => `/api/organization/${props.kind === "account" ? "us
 const title = computed(() => t(props.kind === "account" ? "removal.title.account" : "removal.title.unit", { name: view.value?.name ?? props.name }));
 const counted = computed<RemovalUnitCount[]>(() => (view.value === null ? [] : view.value.kind === "account" ? view.value.units : view.value.counted));
 const people = computed<RemovalPersonView[]>(() => (view.value?.kind === "unit" ? view.value.people : []));
-const needsLeave = computed(() => view.value?.kind === "account" && !view.value.left);
+const notLeft = computed(() => view.value?.kind === "account" && !view.value.left);
 
-// A refusal a choice answers — an account not yet left, a unit holding people — is no refusal here.
+// A refusal the dialog answers itself is no refusal here: an account not yet left, which the removal marks left
+// first, and a unit holding people, which its choice answers.
 const refused = computed(() => {
   const code = view.value?.refusal ?? null;
 
@@ -147,9 +145,9 @@ const refused = computed(() => {
   return refusalSentence(code, t);
 });
 const offered = computed(() => view.value !== null && refused.value === null);
-const ready = computed(() => view.value !== null && typed.value === view.value.name && (!needsLeave.value || leave.value) && (people.value.length === 0 || withPeople.value));
+const ready = computed(() => view.value !== null && typed.value === view.value.name && (people.value.length === 0 || withPeople.value));
 // A name typed or a choice made is held as a change until the removal has run.
-const dirty = computed(() => outcome.value === null && (typed.value !== "" || leave.value || withPeople.value));
+const dirty = computed(() => outcome.value === null && (typed.value !== "" || withPeople.value));
 
 const headline = computed(() => {
   const done = outcome.value;
@@ -199,7 +197,6 @@ watch(open, (now) => {
   outcome.value = null;
   failed.value = "";
   typed.value = "";
-  leave.value = false;
   withPeople.value = false;
   void read();
 }, { immediate: true });
@@ -211,7 +208,7 @@ async function run(): Promise<void> {
   failed.value = "";
 
   try {
-    const body = props.kind === "account" ? { confirm: typed.value, leave: leave.value } : { confirm: typed.value, withPeople: withPeople.value };
+    const body = props.kind === "account" ? { confirm: typed.value } : { confirm: typed.value, withPeople: withPeople.value };
 
     outcome.value = await $fetch<RemovalOutcome>(route.value, { method: "POST", body });
 

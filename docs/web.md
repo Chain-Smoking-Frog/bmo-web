@@ -9633,8 +9633,9 @@ the platform administrator alone; nobody else sees it, and its routes answer any
   word for it and every kind the pack holds no word for summed on one line, 기타 기록; a unit with nothing to delete
   says 삭제할 기록 없음, one whose address is not set 설정되지 않아 건너뜀, and one that could not be read 확인하지 못함
   in the error colour, the removal asking it all the same. No kind's key, code or JSON stands in the dialog.
-- **A person not marked left** is said so in one line, with the choice 탈퇴 처리 후 영구 삭제, which must be chosen
-  to go on; the removal then marks them left first, in the same act.
+- **A person not marked left** is said so, with the sentence that the removal marks them left first and then
+  deletes them; nothing more is chosen for it, the typed name standing for both, and the removal marks them left
+  first in the same act.
 - **A unit where people stand** lists them, each by name with (탈퇴) beside one who left, and offers 구성원도 영구
   삭제, which must be chosen to go on; the removal then deletes each person's account first. A unit where a platform
   administrator stands is refused whatever is chosen.
@@ -9650,7 +9651,7 @@ the platform administrator alone; nobody else sees it, and its routes answer any
   tree are read again, a unit gone handing the choice to its parent, and a person gone leaves 사용자's list.
 - **The routes:** `GET /api/organization/users/<user>/removal` and `GET /api/organization/units/<unit>/removal` read
   the account service's counts and each unit's; `POST` to the same addresses runs it, with `confirm`, the name
-  typed, and `leave` for a person or `withPeople` for a unit. A `confirm` that is not the name exactly is refused 400
+  typed, and for a unit `withPeople`; a person not yet left is always marked left first. A `confirm` that is not the name exactly is refused 400
   before anything is asked.
 
 #### 직책·종류

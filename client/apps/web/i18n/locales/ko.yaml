@@ -5488,8 +5488,7 @@ removal:
     nothing: 삭제할 기록 없음
     unset: 설정되지 않아 건너뜀
     unread: 확인하지 못함
-    not_left: 아직 탈퇴 처리되지 않은 계정입니다.
-    leave_first: 탈퇴 처리 후 영구 삭제
+    not_left: "아직 탈퇴 처리되지 않은 계정입니다.\n영구 삭제하면 먼저 탈퇴 처리한 뒤 삭제합니다."
     people: "구성원 {count}명"
     with_people: 구성원도 영구 삭제
     left_person: "{name} (탈퇴)"

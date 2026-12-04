@@ -6,7 +6,7 @@ import { removalFailureLines, removalOutcome, runAccountRemoval } from "../../..
 
 import type { RemovalOutcome } from "#shared/removal";
 
-// A person's account deleted for good, marked left first where `leave` asks for it, once `confirm` is the name the
+// A person's account deleted for good, marked left first where it has not left yet, once `confirm` is the name the
 // person is shown by, typed exactly: the platform administrator's alone (docs/web.md, the organisation screen's permanent delete). The cascade runs to
 // its end or to the unit that stopped it, and running it again resumes it.
 export default defineEventHandler(async (event): Promise<RemovalOutcome> => {
@@ -14,7 +14,6 @@ export default defineEventHandler(async (event): Promise<RemovalOutcome> => {
   const user = String(getRouterParam(event, "user") ?? "");
   const body: unknown = await readBody(event).catch(() => null);
   const confirm = typeof body === "object" && body !== null ? Reflect.get(body, "confirm") : null;
-  const leave = typeof body === "object" && body !== null && Reflect.get(body, "leave") === true;
 
   if (!/^\d+$/.test(user)) throw fail(400, wording("organization.error.bad_request"));
 
@@ -29,7 +28,7 @@ export default defineEventHandler(async (event): Promise<RemovalOutcome> => {
 
     if (confirm !== shown) throw fail(400, wording("removal.error.confirm"));
 
-    const run = await runAccountRemoval(user, { leave }, context);
+    const run = await runAccountRemoval(user, { leave: true }, context);
 
     for (const line of removalFailureLines(run, `account ${user}`)) console.warn(line);
 
