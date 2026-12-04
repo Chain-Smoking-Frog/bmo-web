@@ -1035,7 +1035,7 @@ pub fn openapi() -> Value {
     params: vec![string_path("token")],
     body: Some(json!(generator.subschema_for::<AcceptAsk>())),
     answers: vec![(201, json_answer::<Accepted>(&mut generator))],
-    codes: vec!["bad-request", "not-found", "invite-closed", "name-taken", "no-hub", "unauthorized", "not-in-force", "database", "failed"],
+    codes: vec!["bad-request", "weak-password", "not-found", "invite-closed", "name-taken", "no-hub", "unauthorized", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );

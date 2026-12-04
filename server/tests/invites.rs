@@ -212,7 +212,7 @@ async fn accepted_as(stood: &Stood, token: &str, name: &str) -> i32 {
     &stood.app,
     Method::POST,
     &format!("/invites/{token}/accept"),
-    Some(json!({ "name": name, "password": "pw" })),
+    Some(json!({ "name": name, "password": "fixture-password" })),
     None,
   )
   .await;
@@ -377,7 +377,7 @@ async fn a_renamed_company_still_takes_in_invited_and_made_accounts() {
     &stood.app,
     Method::POST,
     &format!("/invites/{token}/accept"),
-    Some(json!({ "name": "newcomer", "password": "pw" })),
+    Some(json!({ "name": "newcomer", "password": "fixture-password" })),
     None,
   )
   .await;
@@ -445,7 +445,7 @@ async fn an_invitation_made_with_a_persons_name_gives_it_to_the_account_unless_a
     &stood.app,
     Method::POST,
     &format!("/invites/{corrected}/accept"),
-    Some(json!({ "name": "person-b", "password": "pw", "fullName": " Person Bee " })),
+    Some(json!({ "name": "person-b", "password": "fixture-password", "fullName": " Person Bee " })),
     None,
   )
   .await;
@@ -490,7 +490,7 @@ async fn an_accepted_invitation_makes_a_disabled_account_enabled_once_its_machin
     &stood.app,
     Method::POST,
     &format!("/invites/{token}/accept"),
-    Some(json!({ "name": "newcomer", "password": "pw" })),
+    Some(json!({ "name": "newcomer", "password": "fixture-password" })),
     None,
   )
   .await;
@@ -538,7 +538,7 @@ async fn an_accepted_invitation_makes_a_disabled_account_enabled_once_its_machin
     &stood.app,
     Method::POST,
     &format!("/invites/{token}/accept"),
-    Some(json!({ "name": "other", "password": "pw" })),
+    Some(json!({ "name": "other", "password": "fixture-password" })),
     None,
   )
   .await;
@@ -606,7 +606,7 @@ async fn an_expired_invitation_opens_nothing() {
     &stood.app,
     Method::POST,
     &format!("/invites/{token}/accept"),
-    Some(json!({ "name": "late", "password": "pw" })),
+    Some(json!({ "name": "late", "password": "fixture-password" })),
     None,
   )
   .await;
@@ -1255,4 +1255,48 @@ async fn the_asking_browsers_own_machine_binds_at_once_and_a_refused_ask_reads_r
   let (_, read) = asked(&stood.app, Method::GET, &share, None, None).await;
   assert_eq!(read["state"], "refused", "{read}");
   assert_eq!(binding_of(&stood, user).await, (format!("u{user}"), false));
+}
+
+// An invitation's acceptance holds the password to the rule every password is, eight characters or more, as a
+// password reset holds it (docs/accounts.md, 「Invitations and a person's machine」): a shorter one makes nothing and
+// leaves the invitation open for the person to accept with a longer one.
+#[tokio::test]
+async fn a_password_shorter_than_eight_characters_makes_no_account_and_leaves_the_invitation_open() {
+  ready();
+  let stood = stood().await;
+  let (_, invite) = asked(
+    &stood.app,
+    Method::POST,
+    "/invites",
+    Some(json!({ "unit": stood.team })),
+    Some((stood.head, "member")),
+  )
+  .await;
+  let token = invite["token"].as_str().unwrap().to_owned();
+  let (status, said) = asked(
+    &stood.app,
+    Method::POST,
+    &format!("/invites/{token}/accept"),
+    Some(json!({ "name": "person-short", "password": "seven-7" })),
+    None,
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
+  assert_eq!(said["code"], "weak-password");
+
+  let made = stood
+    .scratch
+    .count(r#"SELECT count(*) FROM "users" WHERE "username" = $1"#, vec!["person-short".into()])
+    .await;
+
+  assert_eq!(made, 0, "no account is made");
+
+  let (_, view) = asked(&stood.app, Method::GET, &format!("/invites/{token}"), None, None).await;
+
+  assert_eq!(view["state"], "open", "the invitation stays open");
+
+  let user = accepted_as(&stood, &token, "person-short").await;
+
+  assert!(user > 0, "a password of eight characters takes the invitation");
 }

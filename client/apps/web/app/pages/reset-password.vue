@@ -40,6 +40,8 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import { PASSWORD_LEAST } from "~/domain/account-security";
+
 definePageMeta({ layout: false });
 
 const { t } = useI18n();
@@ -64,7 +66,7 @@ async function read(): Promise<void> {
 async function submit(): Promise<void> {
   failure.value = "";
 
-  if (form.password.length < 8) {
+  if (form.password.length < PASSWORD_LEAST) {
     failure.value = t("security.error.weak_password");
 
     return;

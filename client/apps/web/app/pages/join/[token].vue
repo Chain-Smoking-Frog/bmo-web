@@ -109,6 +109,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
+import { PASSWORD_LEAST } from "~/domain/account-security";
 import { GUIDE_PATH } from "~/domain/guide";
 import { copyText } from "~/domain/copy";
 
@@ -235,9 +236,16 @@ async function pair(code: string): Promise<void> {
   }
 }
 
-// The account is not taken without the person's name, so everyone made through an invitation has one.
+// The account is not taken without the person's name, so everyone made through an invitation has one, nor with a
+// password shorter than the rule every password is held to, said under its field before anything is sent in the words
+// the password reset says it in (docs/web.md, 「The join page」).
 function validate(state: typeof form): FormError[] {
-  return state.fullName.trim() === "" ? [{ name: "fullName", message: t("join.error.full_name_empty") }] : [];
+  const errors: FormError[] = [];
+
+  if (state.fullName.trim() === "") errors.push({ name: "fullName", message: t("join.error.full_name_empty") });
+  if (state.password !== "" && state.password.length < PASSWORD_LEAST) errors.push({ name: "password", message: t("security.error.weak_password") });
+
+  return errors;
 }
 
 async function read(): Promise<void> {

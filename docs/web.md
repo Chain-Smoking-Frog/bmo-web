@@ -9659,7 +9659,8 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 - **The person's name, a login and a password make the account.** 이름 comes first, filled with the name the
   invitation was made with for the person to correct; the page does not take the account without it. 아이디 and
   비밀번호 follow, the login taken by the rule the sign-in reads it by (`docs/accounts.md`, 「Users and senders」) and refused
-  with that rule's words where it falls outside it. A call that gives no name, as a script may, leaves the account the invitation's name.
+  with that rule's words where it falls outside it, and the password by the rule every password is, eight characters
+  or more: a shorter one is said under 비밀번호 in the words the password reset says it in, and nothing is sent. A call that gives no name, as a script may, leaves the account the invitation's name.
 - **The account made, the page connects the person's machine, one of two ways, as two tabs:** 데스크탑 앱으로 시작
   and jake 명령으로 시작 (`docs/accounts.md`, 「Invitations and a person's machine」). The desktop tab stands first and
   is chosen, where the desktop app's release read (「The desktop app's download page」) answers a release; where it

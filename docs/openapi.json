@@ -9816,7 +9816,7 @@
                 }
               }
             },
-            "description": "A refusal or failure: bad-request, not-found, invite-closed, name-taken, no-hub, unauthorized, not-in-force, database, failed"
+            "description": "A refusal or failure: bad-request, weak-password, not-found, invite-closed, name-taken, no-hub, unauthorized, not-in-force, database, failed"
           }
         },
         "security": [
@@ -9830,6 +9830,7 @@
         ],
         "x-codes": [
           "bad-request",
+          "weak-password",
           "not-found",
           "invite-closed",
           "name-taken",

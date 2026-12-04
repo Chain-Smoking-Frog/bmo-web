@@ -715,7 +715,8 @@ section states what each does.
   it, their own unit standing at the top of what they read under its company.
 - **The link is opened with no sign-in.** It shows the unit and its company and the person's name the invitation
   was made for, and asks for a login, the person's name and a password, the name standing as the invitation gave
-  it for the person to correct. Accepting it makes the account disabled, in the unit, a head where the invitation
+  it for the person to correct. The password is held to the rule every password is, eight characters or more, as a
+  password reset holds it (「Account security」): a shorter one is refused 400 `weak-password` and makes nothing. Accepting it makes the account disabled, in the unit, a head where the invitation
   says so, with the person's name as its full name (the invitation's where the acceptance gives none), the
   console sections every user is given, and binds it to the machine name `u<user>`.
 - **Acceptance needs the invitation open, the login free and the default role standing.** The account's

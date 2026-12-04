@@ -6,6 +6,12 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import type { AccountSecurityView } from "#shared/account-security";
 
+/**
+ * The fewest characters a password holds, the account service's rule (docs/accounts.md, 「Account security」), which a
+ * page that takes a new password says before it sends one the service would refuse.
+ */
+export const PASSWORD_LEAST = 8;
+
 /** Whether the sign-in just made asks the reader to set up a second factor, which the account section answers once. */
 export function useEnrolAsked(): Ref<boolean> {
   return useState<boolean>("security-enrol-asked", () => false);

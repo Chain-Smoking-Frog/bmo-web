@@ -195,6 +195,8 @@ pub async fn accept<C: ConnectionTrait + TransactionTrait>(
     return Err(Refusal::bad("an account needs a login and a password"));
   }
 
+  crate::security::links::strong(&ask.password)?;
+
   let txn = db.begin().await?;
   let invite = stored(&txn, token).await?;
 

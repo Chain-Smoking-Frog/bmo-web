@@ -6096,7 +6096,7 @@ export interface operations {
                     "application/json": components["schemas"]["Accepted"];
                 };
             };
-            /** @description A refusal or failure: bad-request, not-found, invite-closed, name-taken, no-hub, unauthorized, not-in-force, database, failed */
+            /** @description A refusal or failure: bad-request, weak-password, not-found, invite-closed, name-taken, no-hub, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;
