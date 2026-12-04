@@ -9,6 +9,7 @@ import { stageFigures } from "./stage-figures";
 import { planOf } from "../../app/domain/tool-view";
 
 import type { Job as AgencyJob } from "@agency/client";
+import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 import type { ItemJob, ItemRuns, JobLine, JobPrompt, JobRecord, LiveRun, RanOn } from "#shared/types";
 import type { RunFigures } from "./run-tally";
@@ -247,17 +248,9 @@ const RUN_LINES = 500;
 const RUNS_PAGE = 500;
 const RUNS_PAGES = 10;
 
-// One run of the ledger, as far as the figures need it: `stage` is answered by an agency that keeps it and
+// One run of the ledger as the agency answers it, with the run's `stage`: answered by an agency that keeps it and
 // absent from one that does not yet (the agency's `docs/api.md`, 「runs」), which reads as a run working no stage.
-interface LedgerRow {
-  id: number;
-  unitName: string;
-  startedAt: number;
-  endedAt: number | null;
-  counts: unknown;
-  usage: unknown;
-  stage?: number | null;
-}
+type LedgerRow = components["schemas"]["Run"] & { stage?: number | null };
 
 // The runs the item's jobs left, newest first over the pages: every run whose unit is one of their names, in one
 // read of the ledger.
@@ -272,7 +265,7 @@ async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]> {
         params: { query: { names: unique.join(","), limit: RUNS_PAGE, ...(before === undefined ? {} : { before }) } }
       })
     );
-    const items = read.items as unknown as LedgerRow[];
+    const items: LedgerRow[] = read.items;
 
     rows.push(...items);
 
@@ -284,7 +277,7 @@ async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]> {
 
   return rows.map((row) => {
     const counts = (row.counts ?? {}) as { tools?: unknown };
-    const usage = row.usage as { inputTokens?: unknown; outputTokens?: unknown; cacheReadTokens?: unknown; cacheWriteTokens?: unknown } | null;
+    const usage = row.usage;
     const figure = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
     return {
