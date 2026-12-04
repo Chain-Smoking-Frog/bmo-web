@@ -58,7 +58,11 @@ beforeAll(async () => {
   team = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `team-${RUN}`, parent: company })).id;
   crew = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `crew-${RUN}`, parent: company })).id;
 
-  const set = await fetch(`${origin}/api/organization/units/${team}/picture`, { method: "PUT", headers: { cookie, "content-type": "image/png" }, body: PIXEL });
+  const form = new FormData();
+
+  form.append("picture", new Blob([PIXEL], { type: "image/png" }), "team.png");
+
+  const set = await fetch(`${origin}/api/organization/units/${team}/picture`, { method: "PUT", headers: { cookie }, body: form });
 
   expect(set.ok).toBe(true);
 
@@ -120,7 +124,7 @@ async function drawsPicture(place: Locator, unit: number): Promise<void> {
 
 // The mark a place leads with where its unit keeps no picture, and no picture.
 async function drawsMark(place: Locator, icon: string): Promise<void> {
-  await place.locator(`.${icon}`).first().waitFor({ timeout: 10_000 });
+  await place.locator(`.${icon.replace("i-material-symbols-", "i-material-symbols\\:")}`).first().waitFor({ timeout: 10_000 });
   expect(await place.locator("img").count()).toBe(0);
 }
 
