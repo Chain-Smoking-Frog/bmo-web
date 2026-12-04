@@ -35,7 +35,7 @@
                 data-supervisor-account-number
               />
             </UFormField>
-            <UFormField :label="$t('agents.label.bot_account_secret')" :name="`${row.service}-secret`" :help="$t('agents.message.bot_account_secret_help')" :error="errorAt(row.service, 'secret')">
+            <UFormField :label="$t('agents.label.bot_account_secret')" :name="`${row.service}-secret`" :error="errorAt(row.service, 'secret')">
               <UInput
                 v-model="draftOf(row.service).secret"
                 class="w-full font-mono"

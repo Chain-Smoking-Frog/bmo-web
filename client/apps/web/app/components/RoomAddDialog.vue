@@ -69,7 +69,9 @@
             <p v-else-if="!more && roomPages > 1" class="px-3 py-2 text-center text-sm text-muted">{{ $t("room.status.room_add_end") }}</p>
           </li>
         </ul>
-        <p v-if="roomsFailed !== ''" role="alert" class="mt-2 text-sm text-error">{{ roomsFailed }}</p>
+        <template v-if="roomsFailed !== ''" #error>
+          <span role="alert" class="break-words">{{ roomsFailed }}</span>
+        </template>
       </UFormField>
 
       <UFormField
@@ -110,7 +112,9 @@
             </button>
           </li>
         </ul>
-        <p v-if="contactsFailed !== ''" role="alert" class="mt-2 text-sm text-error">{{ contactsFailed }}</p>
+        <template v-if="contactsFailed !== ''" #error>
+          <span role="alert" class="break-words">{{ contactsFailed }}</span>
+        </template>
       </UFormField>
 
       <div v-if="chosen" class="grid gap-4">

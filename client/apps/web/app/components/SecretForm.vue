@@ -25,16 +25,20 @@
 
       <template v-if="composing">
         <div v-for="(field, at) in composed" :key="field.id" class="flex flex-col gap-2" data-secret-composed>
-          <div class="flex min-w-0 items-end gap-2">
+          <!-- The two fields start their boxes on one line, the key's error standing under its own box; the
+               removal stands beside the last box. -->
+          <div class="flex min-w-0 items-start gap-2">
             <UFormField :label="$t('secrets.label.field_key')" class="min-w-0 flex-1" :error="composedErrors[at]">
               <UInput v-model="field.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-secret-field-key />
             </UFormField>
             <UFormField :label="$t('secrets.label.field_input')" class="shrink-0">
-              <ChoiceSelect v-model="field.input" :items="inputItems" value-key="value" class="w-28" />
+              <div class="flex gap-2">
+                <ChoiceSelect v-model="field.input" :items="inputItems" value-key="value" class="w-28" />
+                <UTooltip :text="$t('secrets.action.field_remove')">
+                  <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :aria-label="$t('secrets.action.field_remove')" @click="removeComposed(at)" />
+                </UTooltip>
+              </div>
             </UFormField>
-            <UTooltip :text="$t('secrets.action.field_remove')">
-              <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" :aria-label="$t('secrets.action.field_remove')" @click="removeComposed(at)" />
-            </UTooltip>
           </div>
           <USwitch v-if="field.input !== 'file'" v-model="field.masked" :label="$t('secrets.label.field_masked')" />
         </div>

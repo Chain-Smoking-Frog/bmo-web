@@ -72,8 +72,8 @@
         </UFormField>
 
         <!-- The link's own unit, from the tree of the units the reader may invite into; the path down to the unit
-             chosen reads above it. -->
-        <UFormField :label="$t('invites.label.unit')" :description="unit === null ? $t('invites.message.unit_choose') : chosenPath" name="unit">
+             chosen reads under it. -->
+        <UFormField :label="$t('invites.label.unit')" :description="unit === null ? undefined : chosenPath" name="unit">
           <div role="group" class="overflow-x-auto [scrollbar-width:thin]" :aria-label="$t('invites.label.unit')" data-invite-unit-tree>
             <OrganizationUnitTree v-model:expanded="expanded" class="w-max min-w-full" :units="treeUnits" :chosen="unit" @choose="(id: number) => (unit = id)" />
           </div>

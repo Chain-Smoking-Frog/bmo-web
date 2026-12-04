@@ -20,7 +20,7 @@
       <SettingsRow v-for="setting in NOTICE_SETTINGS" :key="setting.field" :label="$t(setting.label)" :data-notice-setting="setting.field">
         <template #description>
           <span v-if="boxes[setting.field].refusal !== ''" class="text-sm text-error" data-notice-setting-refusal>{{ boxes[setting.field].refusal }}</span>
-          <span v-else class="text-sm text-muted">{{ $t(setting.note) }}</span>
+          <span v-else-if="setting.note !== null" class="text-sm text-muted">{{ $t(setting.note) }}</span>
         </template>
         <UInput
           v-model="boxes[setting.field].written"

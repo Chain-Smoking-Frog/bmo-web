@@ -881,6 +881,12 @@
 - the platform's document service, its screen and what a removal counts of it → 아티팩트: 아티팩트, 아티팩트 사본. Never
   아카이브.
 - a completed document filed in the artifact service → 아티팩트 등록. Never 보관, which is retiring a thing.
+- the platform's file service, its screen and every sentence naming it → 드라이브, the same word on every screen:
+  드라이브, 드라이브에서 열기, 드라이브에 저장. Never 파일함, 파일 저장소, 클라우드.
+- a sentence naming a service → the service's own word from this guide in a `{service}` slot, the sentence written
+  once for every service: `{service} 서비스에서는 찾을 수 없습니다.`, with 노트, 드라이브, 캘린더, 아티팩트 or 극장 in the
+  slot. A particle after the slot is the one that follows 서비스, so it holds for every name; never one sentence per
+  service, and never the service's repository name.
 - the kinds an artifact document is filed as, 리서치, 기록, 학습자료, 원문 and 페이지 → 카테고리: 카테고리, 모든 카테고리,
   each opening its list; a document's category label, the filer's own word for the work that made it → 분류: 분류, 모든 분류.
   Never 종류 for an artifact document's kind: the owner's own choice of the word. The artifact's front page → 최신 문서, 많이 본

@@ -2457,7 +2457,6 @@ invites:
       请点击“复制邀请文字”。'
     text: "邀请你加入{place}。请通过下方链接创建账号，并按提示连接电脑，账号即可激活。{link}（有效期至 {time}）"
     text_named: "邀请{name}加入{place}。请通过下方链接创建账号，并按提示连接电脑，账号即可激活。{link}（有效期至 {time}）"
-    unit_choose: 请选择要邀请加入的组织。
   error:
     bad_request: 组织或值无效。
     closed: 该邀请已过期或已被使用。
@@ -3692,7 +3691,6 @@ agents:
     deploy_flush_note: 每隔此间隔部署所有待部署的提交。
     deploy_flush_unit: 分钟
     notice_standing_most_items: 等待项显示数
-    notice_standing_most_items_note: 通知中列出的等待项的最大数量。
     notice_standing_fresh_seconds: 等待状况保留时间
     notice_standing_fresh_seconds_note: 读取一次的等待状况在此时间内重复使用。
     notice_notice_retell_seconds: 通知重发间隔
@@ -3700,7 +3698,6 @@ agents:
     notice_notice_owe_grace_seconds: 通知宽限时间
     notice_notice_owe_grace_seconds_note: Job 结束或开始等待后，等待此时间再通知。
     notice_wait_retell_seconds: 等待 Job 再通知间隔
-    notice_wait_retell_seconds_note: 按此间隔再次通知等待中的 Job。
     notice_wait_raise_seconds: 等待 Job 所有者通知
     notice_wait_raise_seconds_note: 等待中的 Job 超过此时间也会通知所有者。
     notice_starting_seconds: 启动延迟通知
@@ -3708,7 +3705,6 @@ agents:
     notice_deploy_stale_minutes: 部署延迟通知
     notice_deploy_stale_minutes_note: 待部署的提交超过此时间会通知未上线。
     notice_deploy_journal_lines: 部署失败日志行数
-    notice_deploy_journal_lines_note: 部署失败通知附带的日志行数。
     notice_unit_items: 项
     notice_unit_seconds: 秒
     notice_unit_minutes: 分钟
@@ -3726,7 +3722,6 @@ agents:
   message:
     provider_key_line: "按名称选择保存在密钥库中的密钥。"
     provider_addresses_line: "并发请求留空表示不限制。"
-    provider_models_line: "这些地址提供的已注册模型。"
     provider_delete_confirm: "要删除此提供方吗？"
     roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。Claude Code 路径指定一个订阅或 API 密钥账号。"
     account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
@@ -3734,7 +3729,6 @@ agents:
     roads_none: "没有路径。"
     bot_accounts_none: "没有可设置机器人账号的聊天服务。"
     bot_account_number_help: "房间成员列表中显示的编号"
-    bot_account_secret_help: "令牌在密钥保管库中保存的名称"
     name_tag_hint: "用你的账号代为回答时加在回答前面。留空则使用默认值。"
     provider_key_hint: "已保存的密钥不再显示；保存新的会替换它。"
     provider_key_saved: "密钥已保存。"
@@ -5215,7 +5209,6 @@ supply:
     window_full: 窗口已满
     refused: 密钥被拒绝
     personal_credit_cap: 个人积分每月上限
-    personal_credit_cap_note: 每月可用个人积分支付的最大额度。
     cap_none: 无上限
     usage_none: 无用量
     global_remaining: 套餐剩余供给

@@ -38,12 +38,13 @@
              connected, so a person who cannot sign in and holds no invitation link is connected all the same
              (docs/accounts.md, 「Desktop pairing」). -->
         <form v-if="administrator && machine !== null && !machine.attached" class="flex flex-col gap-2" data-machine-app-code @submit.prevent="void pairApp()">
-          <div class="flex items-end gap-2">
-            <UFormField :label="$t('organization.label.app_code')" :help="$t('organization.message.app_code')" class="min-w-0 flex-1">
-              <UInput v-model="appCode" class="w-full font-mono uppercase" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" data-machine-app-code-input />
-            </UFormField>
-            <UButton type="submit" :label="$t('organization.action.app_connect')" :loading="machineBusy === 'pair'" :disabled="machineBusy !== null || appCode.trim() === ''" data-machine-app-connect />
-          </div>
+          <!-- The button stands beside the code's box, and the field's line under both. -->
+          <UFormField :label="$t('organization.label.app_code')" :help="$t('organization.message.app_code')">
+            <div class="flex min-w-0 gap-2">
+              <UInput v-model="appCode" class="min-w-0 flex-1 font-mono uppercase" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" data-machine-app-code-input />
+              <UButton type="submit" :label="$t('organization.action.app_connect')" :loading="machineBusy === 'pair'" :disabled="machineBusy !== null || appCode.trim() === ''" data-machine-app-connect />
+            </div>
+          </UFormField>
           <p v-if="appPaired" role="status" class="break-keep text-sm text-toned" data-machine-app-paired>{{ $t("organization.status.app_paired") }}</p>
         </form>
 

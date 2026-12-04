@@ -4,11 +4,14 @@
        the key typed once into the platform's secret store under the file the provider reads, never read back, and the
        workspace its requests are spent in — the key's default, or a workspace's id — each saved on its own. -->
   <div class="flex w-full min-w-0 flex-col gap-3 pt-2" :data-provider-workspace="props.provider.name">
-    <form class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end" data-provider-key @submit.prevent="void saveKey()">
-      <UFormField :label="$t('agents.label.provider_key')" :help="$t('agents.message.provider_key_hint')" name="key" class="min-w-0 flex-1">
-        <UInput v-model="key" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy" data-provider-key-input />
+    <!-- The save stands beside the key's box, and the field's line under both. -->
+    <form class="min-w-0" data-provider-key @submit.prevent="void saveKey()">
+      <UFormField :label="$t('agents.label.provider_key')" :help="$t('agents.message.provider_key_hint')" name="key">
+        <div class="flex min-w-0 gap-2">
+          <UInput v-model="key" class="min-w-0 flex-1 font-mono" type="password" autocomplete="off" spellcheck="false" :disabled="busy" data-provider-key-input />
+          <UButton type="submit" color="neutral" variant="soft" :label="$t('common.action.save')" :loading="busy && saving === 'key'" :disabled="busy || key.trim() === ''" data-provider-key-save />
+        </div>
       </UFormField>
-      <UButton type="submit" color="neutral" variant="soft" :label="$t('common.action.save')" :loading="busy && saving === 'key'" :disabled="busy || key.trim() === ''" data-provider-key-save />
     </form>
     <p v-if="keySaved" role="status" class="text-sm text-success" data-provider-key-saved>{{ $t("agents.message.provider_key_saved") }}</p>
 

@@ -159,7 +159,7 @@
               </div>
               <div v-if="row.source === 'personal_credits' && row.kind === 'live'" class="flex min-w-0 items-center gap-x-2">
                 <SortableHandle v-if="orderOverridable" />
-                <SettingsRow class="min-w-0 flex-1" :label="$t('supply.label.monthly_cap')" :description="$t('supply.label.personal_credit_cap_note')" data-supply-cap>
+                <SettingsRow class="min-w-0 flex-1" :label="$t('supply.label.monthly_cap')" data-supply-cap>
                   <UInput v-model="capWords" class="w-32 text-end tabular-nums" inputmode="numeric" :placeholder="$t('supply.label.cap_none')" :aria-label="$t('supply.label.personal_credit_cap')" :disabled="busy !== ''" @keyup.enter="saveCap" @blur="saveCap" />
                 </SettingsRow>
               </div>

@@ -23,7 +23,7 @@
         />
       </UFormField>
 
-      <UFormField :label="$t('skills.label.description')" name="description" required :hint="$t('skills.label.description_hint')">
+      <UFormField :label="$t('skills.label.description')" name="description" required :help="$t('skills.label.description_hint')">
         <GrowingTextarea v-model="form.description" class="w-full" :rows="2" autocomplete="off" data-skill-description />
       </UFormField>
 

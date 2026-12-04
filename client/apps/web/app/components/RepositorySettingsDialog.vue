@@ -150,7 +150,10 @@
             @update:model-value="(value: string) => (form.pinModel = value)"
           />
         </div>
-        <p v-if="pinModels.failure !== null" role="alert" class="mt-1 break-words text-sm text-error">{{ pinModels.failure }}</p>
+        <!-- The models that could not be read stand where the field's error stands, said as they come. -->
+        <template v-if="pinModels.failure !== null && errorAt('pin') === undefined" #error>
+          <span role="alert" class="break-words">{{ pinModels.failure }}</span>
+        </template>
       </UFormField>
 
       <!-- The sampling a run on a pinned registration is sent: a setting the repository leaves out is the engine's own. -->

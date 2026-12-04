@@ -42,7 +42,7 @@
         </div>
       </UFormField>
 
-      <UFormField :label="$t('agents.label.provider_models')" :description="$t('agents.message.provider_models_line')" name="models" :error="errorAt('models')">
+      <UFormField :label="$t('agents.label.provider_models')" name="models" :error="errorAt('models')">
         <ChoiceSelect v-model="form.models" :items="modelChoices" value-key="value" multiple class="w-full" :loading="models === undefined" :aria-label="$t('agents.label.provider_models')" />
       </UFormField>
 

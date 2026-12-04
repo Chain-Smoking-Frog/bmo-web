@@ -2445,7 +2445,6 @@ invites:
     made_uncopied: "The invite link was created, but the browser blocked automatic copying.\nPress Copy invite text."
     text: "You're invited to {place}. Create an account at the link below and connect your PC as instructed to activate it. {link} (Valid until {time})"
     text_named: "{name}, you're invited to {place}. Create an account at the link below and connect your PC as instructed to activate it. {link} (Valid until {time})"
-    unit_choose: Choose the unit to invite into.
   error:
     bad_request: The organization or a value is not valid.
     closed: This invite has expired or has already been used.
@@ -3674,7 +3673,6 @@ agents:
     deploy_flush_note: Every commit waiting to deploy is deployed at this interval.
     deploy_flush_unit: min
     notice_standing_most_items: Waiting items shown
-    notice_standing_most_items_note: The most waiting items a notice lists.
     notice_standing_fresh_seconds: Queue standing kept
     notice_standing_fresh_seconds_note: A standing once read is reused for this long.
     notice_notice_retell_seconds: Notice resend interval
@@ -3682,7 +3680,6 @@ agents:
     notice_notice_owe_grace_seconds: Notice grace
     notice_notice_owe_grace_seconds_note: After a job ends or starts waiting, the notice waits this long.
     notice_wait_retell_seconds: Waiting job reminder
-    notice_wait_retell_seconds_note: A waiting job is told again at this interval.
     notice_wait_raise_seconds: Waiting job owner notice
     notice_wait_raise_seconds_note: A job waiting longer than this is told to the owner too.
     notice_starting_seconds: Slow start notice
@@ -3690,7 +3687,6 @@ agents:
     notice_deploy_stale_minutes: Deploy delay notice
     notice_deploy_stale_minutes_note: A commit waiting to deploy longer than this is told as not live.
     notice_deploy_journal_lines: Failed deploy log lines
-    notice_deploy_journal_lines_note: The log lines a failed deploy notice carries.
     notice_unit_items: items
     notice_unit_seconds: s
     notice_unit_minutes: min
@@ -3708,7 +3704,6 @@ agents:
   message:
     provider_key_line: "Choose a key saved in the secret store by its name."
     provider_addresses_line: "Leave the most requests at once empty for no limit."
-    provider_models_line: "The registered models these addresses serve."
     provider_delete_confirm: "Remove this provider?"
     roads_hint: "A run takes the first road from the top that can answer. A road below is used only where those above clearly cannot: the provider off, no key, balance or login, or blocked for access or a limit; an error a run met never moves it. A Claude Code road names its account, a subscription or an API key."
     account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
@@ -3716,7 +3711,6 @@ agents:
     roads_none: "No roads."
     bot_accounts_none: "No chat service to hold a bot account on."
     bot_account_number_help: "The number a room's member list shows"
-    bot_account_secret_help: "The name its token is saved under in the secret store"
     name_tag_hint: "Goes before its answers when it replies from your own account. Leave it empty to use the default."
     provider_key_hint: "A saved key is never shown again; saving a new one replaces it."
     provider_key_saved: "The key is saved."
@@ -5189,7 +5183,6 @@ supply:
     window_full: Window full
     refused: Key refused
     personal_credit_cap: Personal credit monthly cap
-    personal_credit_cap_note: The most that can be spent from personal credits in a month.
     cap_none: No cap
     usage_none: No usage
     global_remaining: Supply left on plan

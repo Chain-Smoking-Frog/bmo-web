@@ -2457,7 +2457,6 @@ invites:
       「招待文をコピー」を押してください。'
     text: "{place}に招待します。以下のリンクからアカウントを作成し、案内に従ってPCを接続すると、アカウントが有効になります。{link}（有効期限: {time}まで）"
     text_named: "{name}さんを{place}に招待します。以下のリンクからアカウントを作成し、案内に従ってPCを接続すると、アカウントが有効になります。{link}（有効期限: {time}まで）"
-    unit_choose: 招待する組織を選んでください。
   error:
     bad_request: 組織または値が正しくありません。
     closed: 期限切れか、すでに使用された招待です。
@@ -3692,7 +3691,6 @@ agents:
     deploy_flush_note: デプロイ待ちのコミットを、この間隔ですべてデプロイします。
     deploy_flush_unit: 分
     notice_standing_most_items: 待機項目の表示数
-    notice_standing_most_items_note: 通知に載せる待機項目の最大数です。
     notice_standing_fresh_seconds: 待機状況の保持時間
     notice_standing_fresh_seconds_note: 一度読んだ待機状況をこの時間使い回します。
     notice_notice_retell_seconds: 通知の再送間隔
@@ -3700,7 +3698,6 @@ agents:
     notice_notice_owe_grace_seconds: 通知の猶予時間
     notice_notice_owe_grace_seconds_note: Job の終了や待機の開始から、この時間待って通知します。
     notice_wait_retell_seconds: 待機 Job の再通知間隔
-    notice_wait_retell_seconds_note: 待機中の Job をこの間隔で再通知します。
     notice_wait_raise_seconds: 待機 Job のオーナー通知
     notice_wait_raise_seconds_note: 待機中の Job がこの時間を超えるとオーナーにも通知します。
     notice_starting_seconds: 開始遅延の通知
@@ -3708,7 +3705,6 @@ agents:
     notice_deploy_stale_minutes: デプロイ遅延の通知
     notice_deploy_stale_minutes_note: デプロイ待ちのコミットがこの時間を超えると未デプロイとして通知します。
     notice_deploy_journal_lines: デプロイ失敗ログの行数
-    notice_deploy_journal_lines_note: デプロイ失敗の通知に載せるログの行数です。
     notice_unit_items: 件
     notice_unit_seconds: 秒
     notice_unit_minutes: 分
@@ -3726,7 +3722,6 @@ agents:
   message:
     provider_key_line: "シークレット保管庫に保存したキーを名前で選びます。"
     provider_addresses_line: "同時リクエストを空にすると制限はありません。"
-    provider_models_line: "これらのアドレスが提供する登録モデルです。"
     provider_delete_confirm: "このプロバイダーを削除しますか?"
     roads_hint: "実行は上から応答できる最初の経路で出ます。下の経路は上の経路が明らかに使えないときだけ使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限でブロックされたときで、エラーが出ても移りません。Claude Code の経路はサブスクリプションか API キーのアカウントを指定します。"
     account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
@@ -3734,7 +3729,6 @@ agents:
     roads_none: "経路がありません。"
     bot_accounts_none: "ボットアカウントを置けるチャットサービスがありません。"
     bot_account_number_help: "ルームのメンバー一覧に表示される番号"
-    bot_account_secret_help: "シークレット保管庫にトークンを保存した名前"
     name_tag_hint: "あなたのアカウントで代わりに答えるとき、答えの前に付きます。空にすると既定値を使います。"
     provider_key_hint: "保存したキーは再び表示しません。新しく保存すると置き換わります。"
     provider_key_saved: "キーを保存しました。"
@@ -5215,7 +5209,6 @@ supply:
     window_full: 枠が上限
     refused: キー拒否
     personal_credit_cap: 個人クレジットの月間上限
-    personal_credit_cap_note: 1か月に個人クレジットで使える最大量です。
     cap_none: 上限なし
     usage_none: 利用量なし
     global_remaining: プランの残り供給

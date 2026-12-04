@@ -1,21 +1,28 @@
 import { DEFAULT_THEME } from "bmo-ui/shared/themes";
 
-// What every list dropped from a control stands as: as wide as its longest item, but at most the
-// screen less a gutter each side, its items scrolling sideways together past that. The width is the
-// content's own rather than a floor of "fit": a floor always beats a ceiling, and a list held only by
-// a floor runs off a phone. The floor each kind of list adds is named whole, class and all, since the
-// stylesheet is built from the words written here.
-// An item's trailing column — a check, a key, a submenu's arrow — is drawn on every row whether it
-// holds one or not, and an empty one still costs the row its gap, so it stands only where it holds
-// something.
-function dropdown(floor: string) {
+// What every menu dropped from a button or a pointer stands as: as wide as its longest item, but at
+// most the screen less a gutter each side, its items scrolling sideways together past that, as the
+// layer sets it. The console's own slot classes replace the layer's whole, so the layer's are said
+// again here with the console's stacking layer added; the stylesheet is built from the words written
+// here.
+function menu() {
   return {
-    content: `w-max max-w-[calc(100vw-1rem)] ${floor} ${GROWS} ${POPPER_LAYER}`,
+    content: `w-max max-w-[calc(100vw-1rem)] min-w-0 ${GROWS} ${POPPER_LAYER}`,
     viewport: "overflow-x-auto",
     group: "w-max min-w-full",
-    itemTrailing: "empty:hidden",
+    itemTrailing: "empty:hidden gap-2",
     itemLabel: "text-clip whitespace-nowrap",
     itemDescription: "text-clip whitespace-nowrap"
+  };
+}
+
+// What every list dropped for a value its control shows stands as: the control's own width, capped at
+// the screen less a gutter each side, its choices cut at their end, as the layer sets it, with the
+// console's stacking layer added.
+function valueList() {
+  return {
+    content: `max-w-[calc(100vw-1rem)] ${GROWS} ${POPPER_LAYER}`,
+    itemTrailing: "empty:hidden gap-2"
   };
 }
 
@@ -211,31 +218,22 @@ export default defineAppConfig({
     container: {
       base: "[--bmo-inset:2rem] sm:[--bmo-inset:3rem] lg:[--bmo-inset:4rem] max-w-[calc(var(--ui-container)+var(--bmo-inset))]"
     },
-    // A dropdown is never narrower than its longest item, so no choice is cut, and never wider than
-    // the screen, so none runs off a phone. Where the longest item is wider than the screen the
-    // list stands at the screen's width and its items scroll sideways together, uncut: a choice
-    // shortened with an ellipsis is one that cannot be told from its neighbour. Every list that
-    // drops from a control is held to it here, so a list written later cannot be the one that
-    // forgot. The cap is the screen rather than the room measured beside the control: a list
-    // opened near an edge is slid back inside rather than squeezed against it.
-    // A select's own list stands as a popper, and its growing is said on that position rather than on
-    // the list itself, so the console's timing is said there too. The heading of a group of choices is
-    // drawn under the floor at the two small sizes, and takes the caption size instead.
+    // A list that drops for a value is its control's width and a menu dropped from a button or a
+    // pointer its content's own, as the layer sets them (bmo-ui's `docs/components.md`, "Choosing a
+    // value"). A select's own list stands as a popper, and its growing is said on that position rather
+    // than on the list itself. The heading of a group of choices is drawn under the floor at the two
+    // small sizes, and takes the caption size instead.
     select: {
-      slots: dropdown("min-w-[min(var(--reka-select-trigger-width),calc(100vw-1rem))]"),
+      slots: valueList(),
       variants: { position: { popper: { content: GROWS } }, size: HEADINGS_AT_CAPTION }
     },
     selectMenu: {
-      slots: dropdown("min-w-[min(var(--reka-combobox-trigger-width),calc(100vw-1rem))]"),
+      slots: valueList(),
       variants: { position: { popper: { content: GROWS } }, size: HEADINGS_AT_CAPTION }
     },
-    inputMenu: { slots: dropdown("min-w-[min(var(--reka-combobox-trigger-width),calc(100vw-1rem))]") },
-    // A list that drops for a value it shows is floored at its control's width, so it lines up under
-    // what it replaces. A menu dropped from a button or a pointer is not: the button says nothing
-    // of the menu's content, and the library's own fixed minimum leaves a short menu standing half
-    // empty, so it is taken back to none.
-    dropdownMenu: { slots: dropdown("min-w-0") },
-    contextMenu: { slots: dropdown("min-w-0") },
+    inputMenu: { slots: valueList() },
+    dropdownMenu: { slots: menu() },
+    contextMenu: { slots: menu() },
     // A dialog stands in the part of the screen that can be seen. On a phone the keyboard covers
     // the foot of the window while a field in the dialog is being written in, and a dialog centred
     // on the whole window puts its field and its buttons behind the keys; centred on what is

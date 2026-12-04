@@ -123,6 +123,19 @@ describe.skipIf(!origin || !touchReady())("a person who never connected their PC
         const field = page.locator("[data-machine-app-code-input]");
 
         await field.waitFor({ timeout: 20_000 });
+
+        // The connect button stands beside the code's box on its line, and the field's line under both.
+        const placed = await page.evaluate(() => {
+          const input = document.querySelector("[data-machine-app-code-input]")!.getBoundingClientRect();
+          const button = document.querySelector("[data-machine-app-connect]")!.getBoundingClientRect();
+          const help = document.querySelector("[data-machine-app-code] [data-slot=help]")!.getBoundingClientRect();
+
+          return { top: Math.abs(button.top - input.top), beside: button.left >= input.right, under: Math.round(help.top - Math.max(input.bottom, button.bottom)) };
+        });
+
+        expect(placed.top).toBeLessThanOrEqual(1);
+        expect(placed.beside).toBe(true);
+        expect(placed.under).toBe(8);
         await field.fill(CODE.toLowerCase());
         await press(page, page.locator("[data-machine-app-connect]"), phone);
         await page.locator("[data-machine-app-paired]").getByText(wording("organization.status.app_paired"), { exact: true }).waitFor({ timeout: 10_000 });
