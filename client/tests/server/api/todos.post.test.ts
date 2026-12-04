@@ -539,6 +539,16 @@ describe("moving an item in its queue", () => {
     expect(patches()).toEqual([["/items/7", { priority: 90, position: 4 }]]);
   });
 
+  test("reads the items not yet ended, since the ended ones would fill the list's first page by themselves", async () => {
+    listed = queue;
+    fresh();
+    await post({ action: "top", id: 7 });
+
+    const read = job.asked.find((one) => one.method === "GET" && one.path.startsWith("/items?"));
+
+    expect(new URL(`http://unit${read?.path}`).searchParams.get("state")).toBe("draft,open,leased,held");
+  });
+
   test("to the bottom takes the lowest priority and a place after them all", async () => {
     listed = queue;
     fresh();

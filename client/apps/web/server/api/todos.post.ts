@@ -478,12 +478,27 @@ function byQueueOrder(left: Item, right: Item): number {
   return right.priority - left.priority || left.position - right.position || left.id - right.id;
 }
 
-// Every item as the queue orders it, read for the positions a move changes.
+// Every item not yet ended, as the queue orders it, every page of them, read for the places a move changes. The items
+// that ended outnumber them by far, so a list unfiltered by state fills its first pages with ended items alone.
 async function readTodoBoardItems(): Promise<Item[]> {
-  const page = await jobCall(job().GET("/items", { params: { query: { limit: 500 } } }));
+  const items: Item[] = [];
+  let after: number | undefined;
 
-  return page.items;
+  for (;;) {
+    const page = await jobCall(job().GET("/items", { params: { query: { state: UNENDED, limit: 500, after } } }));
+
+    items.push(...page.items);
+
+    const last = page.items.at(-1);
+
+    if (!page.more || last === undefined) return items;
+
+    after = last.id;
+  }
 }
+
+// The states of an item not yet ended, the ones a queue's order holds.
+const UNENDED = "draft,open,leased,held";
 
 // The item as bmo-job holds it. bmo-job replaces an item's labels whole, so an assignment is written over the labels
 // read here, every other label kept as it stood (docs/web.md, the TODO panel's agent chooser).
