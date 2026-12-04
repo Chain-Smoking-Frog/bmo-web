@@ -41,6 +41,9 @@ export interface AccountRemovalView {
   // The name the person is shown by, their login where none stands, which the confirmation is typed as.
   name: string;
   login: string;
+  // The unit the person stands in and its company, which the dialog shows beside the name so two people of one
+  // name are told apart; null where they stand in none or it could not be read.
+  home: { company: string; unit: string } | null;
   left: boolean;
   // The code the removal would be refused with now, or null.
   refusal: string | null;

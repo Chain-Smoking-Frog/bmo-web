@@ -27,11 +27,14 @@ const TARGETS: Record<number, { name: string; password: string }> = {
 const RUN = Date.now().toString(36);
 // The company of this run, its name holding a composed accented letter (NFC) for the dialog to be typed a decomposed one.
 const COMPANY = `removal-caf\u00e9-${RUN}`;
+const TEAM = `removal-team-${RUN}`;
 
 let browser: Browser | null = null;
 let cookie = "";
 let memberCookie = "";
 let unit = 0;
+// The team of that company the desk's person stands in.
+let team = 0;
 const users: Record<string, string> = {};
 
 async function signIn(account: { name: string; password: string }): Promise<string> {
@@ -54,8 +57,10 @@ beforeAll(async () => {
   cookie = await signIn(ADMINISTRATOR);
   memberCookie = await signIn(MEMBER);
 
-  // A company of this run with both people standing in it, neither marked left.
+  // A company of this run with both people standing under it, neither marked left: the desk's in a team of the
+  // company, the phone's in the company itself.
   unit = (await call<{ id: number }>("/api/organization/units", "POST", { name: COMPANY, parent: null })).body.id;
+  team = (await call<{ id: number }>("/api/organization/units", "POST", { name: TEAM, parent: unit })).body.id;
 
   const listed = (await call<{ user: string; name: string }[]>("/api/users", "GET")).body;
 
@@ -63,7 +68,7 @@ beforeAll(async () => {
     const user = listed.find((one) => one.name === target.name)!.user;
 
     users[target.name] = user;
-    expect((await call(`/api/organization/users/${encodeURIComponent(user)}/unit`, "PUT", { unit })).status).toBe(200);
+    expect((await call(`/api/organization/users/${encodeURIComponent(user)}/unit`, "PUT", { unit: target === TARGETS[1280] ? team : unit })).status).toBe(200);
   }
 
   browser = await chromium.launch();
@@ -183,7 +188,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
       const page = await opened(width, cookie);
 
       try {
-        await page.goto(`${origin}/organization?company=${unit}`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${unit}${width === 1280 ? `&unit=${team}` : ""}`, { waitUntil: "load" });
         await standing(page);
 
         const mark = page.locator(`[data-member-row="${user}"] [data-member-delete]`);
@@ -197,6 +202,17 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
 
         await dialog.locator('[data-removal-unit="web"]').waitFor({ timeout: 20_000 });
         expect(await dialog.getByText(wording("removal.title.account", { name: target.name }), { exact: true }).count()).toBeGreaterThan(0);
+
+        // Under the name, the person's sign-in and the unit they stand in, its company after it where the two differ,
+        // so two people of one name are told apart.
+        const home = width === 1280 ? wording("removal.label.home_in", { unit: TEAM, company: COMPANY }) : wording("removal.label.home", { unit: COMPANY });
+        const identity = dialog.locator("[data-removal-identity]");
+
+        expect(await identity.innerText()).toBe(`${wording("removal.label.login", { login: target.name })} \u00b7 ${home}`);
+
+        const [name, said] = [await dialog.locator("[data-removal-name]").boundingBox(), await identity.boundingBox()];
+
+        expect(name !== null && said !== null && said.y >= name.y + name.height && said.y - (name.y + name.height) <= 8).toBe(true);
 
         // Each unit under its name, each kind in its word, a kind the pack holds no word for among the other records,
         // and no key of a kind standing.

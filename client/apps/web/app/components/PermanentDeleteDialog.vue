@@ -43,6 +43,8 @@
 
       <div class="flex flex-col gap-2">
         <p class="break-all font-mono text-sm text-highlighted" data-removal-name>{{ view.name }}</p>
+        <!-- A person's sign-in and the unit they stand in, so two people of one name are told apart. -->
+        <p v-if="identity !== ''" class="break-words text-sm text-muted" data-removal-identity>{{ identity }}</p>
         <UFormField :label="$t('removal.label.confirm')" :help="$t('removal.label.confirm_help')" name="confirm" data-removal-confirm-field>
           <UInput v-model="typed" class="w-full" autocomplete="off" spellcheck="false" :disabled="busy" data-removal-confirm />
         </UFormField>
@@ -137,6 +139,20 @@ const title = computed(() => t(props.kind === "account" ? "removal.title.account
 const counted = computed<RemovalUnitCount[]>(() => (view.value === null ? [] : view.value.kind === "account" ? view.value.units : view.value.counted));
 const people = computed<RemovalPersonView[]>(() => (view.value?.kind === "unit" ? view.value.people : []));
 const notLeft = computed(() => view.value?.kind === "account" && !view.value.left);
+
+// A person's sign-in name, then the unit they stand in with its company where the two differ; nothing for a unit.
+const identity = computed(() => {
+  if (view.value?.kind !== "account") return "";
+
+  const parts = [t("removal.label.login", { login: view.value.login })];
+  const home = view.value.home;
+
+  if (home !== null) {
+    parts.push(home.unit === home.company ? t("removal.label.home", { unit: home.unit }) : t("removal.label.home_in", { unit: home.unit, company: home.company }));
+  }
+
+  return parts.join(" · ");
+});
 
 // A refusal the dialog answers itself is no refusal here: an account not yet left, which the removal marks left
 // first, and a unit holding people, which its choice answers.

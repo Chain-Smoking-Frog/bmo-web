@@ -5468,6 +5468,9 @@ removal:
     unset: Not set up, skipped
     unread: Could not be checked
     not_left: "This account has not been marked as left.\nDeleting it permanently marks it as left first, then deletes it."
+    login: "Username {login}"
+    home: "Organisation {unit}"
+    home_in: "Organisation {unit} ({company})"
     people: "{count} members"
     with_people: Delete the members permanently too
     left_person: "{name} (left)"
