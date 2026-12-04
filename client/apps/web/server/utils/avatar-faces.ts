@@ -7,14 +7,14 @@ import { receiver, receiverCall } from "./receiver";
 import type { AvatarRef, KeptPicture, WornPicture } from "#shared/types";
 
 // The one place the console answers the pictures it shows (docs/web.md, 「Profile photos」): what the receiver keeps,
-// every number of an account wearing that account's one face, and a one-to-one wearing the photo its person set.
+// every number of an account wearing the photo set for it in the console, and a one-to-one wearing that photo too.
 // Every screen reads the answer here gives, so the face of a person who speaks from several chat services is decided
 // once for the whole console and no screen decides one for itself.
 
 /** The face each numbered person wears, by their number: the newest of the pictures set in the console on one
- * account's numbers, or where none of them was set the newest picture any of them carries, worn by every number that
- * account holds. A number linked to no account, and an account with no picture on any of its numbers, are absent,
- * which leaves each of them standing on its own. */
+ * account's numbers, worn by every number that account holds. A number linked to no account, and every number of an
+ * account that set no picture in the console, are absent, which leaves each of them on its own picture or its
+ * letter: a picture a chat service handed in is never another number's face. */
 export async function wornFaces(kept: readonly KeptPicture[]): Promise<ReadonlyMap<number, WornPicture>> {
   const rows = new Map(kept.filter((picture) => picture.kind === "person").map((picture) => [picture.id, picture]));
 
@@ -40,6 +40,8 @@ export async function wornFaces(kept: readonly KeptPicture[]): Promise<ReadonlyM
     const pictures = held.get(account)!;
     const worn = faceOf(pictures);
 
+    if (worn === undefined) continue;
+
     const every = new Set([...(numbers.find((holder) => holder.user === account)?.senders ?? []), ...pictures.map((picture) => picture.id)]);
 
     for (const number of every) faces.set(number, worn);
@@ -48,17 +50,16 @@ export async function wornFaces(kept: readonly KeptPicture[]): Promise<ReadonlyM
   return faces;
 }
 
-// The one picture an account wears: the newest of those set in the console, or the newest of them all where it set
-// none. Where two were taken at one moment the lower number stands, so the same list always answers the same face.
-function faceOf(pictures: readonly KeptPicture[]): WornPicture {
-  const set = pictures.filter((picture) => picture.set);
-  const worn = [...(set.length > 0 ? set : pictures)].sort((one, other) => other.takenAt - one.takenAt || one.id - other.id)[0]!;
+// The one picture an account wears: the newest of those set in the console, none where it set none. Where two were
+// taken at one moment the lower number stands, so the same list always answers the same face.
+function faceOf(pictures: readonly KeptPicture[]): WornPicture | undefined {
+  const worn = pictures.filter((picture) => picture.set).sort((one, other) => other.takenAt - one.takenAt || one.id - other.id)[0];
 
-  return { id: worn.id, takenAt: worn.takenAt, set: worn.set };
+  return worn === undefined ? undefined : { id: worn.id, takenAt: worn.takenAt };
 }
 
-/** Every picture the console can show the reader: the ones the receiver keeps, each account's people wearing one
- * face, and the one-to-ones among `rooms` wearing the photo their person set. */
+/** Every picture the console can show the reader: the ones the receiver keeps, the numbers of each account that set a
+ * photo in the console wearing it, and the one-to-ones among `rooms` wearing the photo their person set. */
 export async function avatarFaces(rooms: ReadonlySet<number>): Promise<AvatarRef[]> {
   const kept = await avatarRows();
   const faces = await wornFaces(kept);
@@ -75,8 +76,8 @@ export async function avatarFaces(rooms: ReadonlySet<number>): Promise<AvatarRef
     });
   }
 
-  // A number of an account that carries no picture of its own wears that account's face the same as the rest of them,
-  // so a messenger that has handed nothing in still stands with the person's own photo.
+  // A number of an account that carries no picture of its own wears the photo that account set the same as the rest
+  // of them, so a messenger that has handed nothing in still stands with the person's own photo.
   for (const [number, worn] of faces) {
     if (keptPeople.has(number)) continue;
 
@@ -91,9 +92,9 @@ export async function avatarFaces(rooms: ReadonlySet<number>): Promise<AvatarRef
 }
 
 // The readable rooms the console names from a person (「Sidebar」): no title of their own, not the owner's private
-// chat, and a person wearing, under this very number, a photo set in the console. Those rooms are answered that
-// photo, so the room list and the conversation read alike. Where nobody set a photo nothing is asked of the receiver,
-// and a room keeps the picture its chat service gave it.
+// chat, and a person wearing, under this very number, a photo set in the console, the only face `faces` holds. Those
+// rooms are answered that photo, so the room list and the conversation read alike. Where nobody set a photo nothing is
+// asked of the receiver, and a room keeps the picture its chat service gave it.
 async function oneToOnes(
   rooms: ReadonlySet<number>,
   faces: ReadonlyMap<number, WornPicture>
@@ -101,7 +102,7 @@ async function oneToOnes(
   const worn = new Map<number, WornPicture>();
 
   for (const [number, face] of faces) {
-    if (face.set && rooms.has(number)) worn.set(number, face);
+    if (rooms.has(number)) worn.set(number, face);
   }
 
   if (worn.size === 0) return worn;

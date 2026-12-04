@@ -1643,9 +1643,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 
 - Rooms and people stand with the photo the receiver keeps for them, whichever chat service handed it in or the
   console set it: the console reads every picture from the receiver alone and asks no chat service for one (the
-  section 「Profile photos」 near this document's end). A person wears one photo across every number they speak from,
-  the one the console set wherever they set one, so the same face stands beside their bubbles, in the member list and
-  wherever else they are drawn. The room in the sidebar and that room's
+  section 「Profile photos」 near this document's end). A person who set a photo in the console wears it across every
+  number they speak from, so the same face stands beside their bubbles, in the member list and wherever else they are
+  drawn; a person who set none stands, under each number, on the picture that number's chat service gave. The room in the sidebar and that room's
   the chat agent, the room header and beside a bubble are all the same photo. The chat agent stands with its own photo too. The
   photo beside a bubble attaches to the side that bubble stands on — words on the left on the left, words on
   the right on the right.
@@ -12639,15 +12639,16 @@ journalctl --user -u <unit> -f
   moment it was taken, so a browser keeps what it holds until a new picture changes the address. A list the
   receiver stops answering partway leaves the pictures already read standing, a receiver not reached or not named
   in the settings leaves none, and a room or a person with no picture in the list stands as its letter.
-- **One account wears one photo, whichever chat service its words came on,** and the console decides it in one place:
+- **An account's face is the photo set in the console, and nothing else,** and the console decides it in one place:
   its own picture answer, which every screen reads and no screen decides for itself. It asks the account service
-  which account each numbered picture belongs to and what else that account is numbered as, and chooses one face for
-  each account: the newest of the pictures set in the console on that account's numbers, or, where none of them was
-  set, the newest picture any of them carries. That face is then answered under every number of the account, the
-  numbers carrying no picture of their own among them, and every one of those addresses names the number the face is
-  kept under, so a person is known by one face however many messengers they spoke from and a browser holds one copy
-  of it. An account with no picture on any of its numbers, and a number linked to no account at all, keep what the
-  receiver answers for each of them, and one with nothing to answer stands as its letter. The choice reads only what
+  which account each numbered picture belongs to and what else that account is numbered as. Where a picture was set
+  in the console on one of the account's numbers, the newest of those set is the account's face: it is answered under
+  every number of the account, though another number's chat service gave a newer picture and the numbers carrying no
+  picture of their own among them, and every one of those addresses names the number the face is kept under, so a
+  person is known by one face however many messengers they spoke from and a browser holds one copy of it.
+- **An account with no picture set in the console has no face of its own.** Each of its numbers keeps the picture its
+  own chat service gave it, a number with none stands as its letter, and no number's picture is taken as the face of
+  another; a number linked to no account stands the same way. The choice reads only what
   the receiver says of each picture and never which chat service a number came from, so a chat service added to the
   system adds nothing here, and a picture a chat service handed over is never overwritten nor sent anywhere.
 - **A one-to-one wears the person's own photo where the person set one.** A room the console names from a person (its
@@ -12667,15 +12668,16 @@ journalctl --user -u <unit> -f
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
   the number it is kept under, reaches a member. A face is the account's, not the one number it was set on: whoever
   shares a room with any number of an account is answered that account's face, though its address names a number of
-  that same account they share no room with, and nothing beyond that account's face is reached by it. What a reader
+  that same account they share no room with, and nothing beyond that account's face is reached by it: a picture a chat
+  service handed in under such a number is no face, and stays out of reach. What a reader
   shares is read again at most every thirty seconds.
 - When a photo is added, changed or deleted the receiver's stream carries a refresh event and the left room list and
   conversation profiles re-read the common list. While disconnected it checks at one-minute intervals, and re-reads at
   once on reconnect. Opening a screen calls no chat service.
 - **A link between a person and an account moves that list too.** The console's server says its `senders` word as it
   makes a link and as it removes the account holding one, every open tab hears it, and the server forgets the pictures
-  it had kept of whom each reader shares. A tab reading the list after a link stands wears the account's face on every
-  number the account holds, and one reading it after the account went leaves each number to stand on its own again. A
+  it had kept of whom each reader shares. A tab reading the list after a link stands wears the account's face, where it set
+  one, on every number the account holds, and one reading it after the account went leaves each number to stand on its own again. A
   link made on the account service's own road, by a caller the console's server does not see, arrives with the next
   read of the list rather than at the moment.
 

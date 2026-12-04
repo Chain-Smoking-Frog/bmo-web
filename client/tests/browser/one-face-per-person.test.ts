@@ -16,6 +16,9 @@ import type { Browser, Locator, Page } from "playwright-core";
 // one photo the browser holds once, the room's bar wears that same one picture, and the do-not-wake switch stands
 // under that one row — at a desk's width and at a phone's, where the face and the switch are what a finger reaches and
 // nothing may stand past the window.
+// Where the person set no photo in the console the account has no face of its own: each number is answered its own
+// chat service's picture, the room keeps its own, and the run stands on the picture of its first line's number, or on
+// its letter where that number carries none, never on the newer picture another number of theirs carries.
 // Joining the numbers and choosing the face are the server's own, and its tests read them; this reads what the screen
 // draws from the answer. It drives the console tests/support/browser-console.ts stands up; the suite stands up no
 // console, so there it skips.
@@ -33,6 +36,11 @@ const ACCOUNT_ID = "7";
 const FACE = `/api/avatars/person/${SECOND}?v=777`;
 const OTHER_FACE = `/api/avatars/person/${OTHER}?v=111`;
 const NOW = 1_788_000_000;
+
+// The pictures each number and the room carry where nothing was set in the console: the second number's, the newer,
+// is the one a chat service handed in last.
+const FIRST_OWN = `/api/avatars/person/${FIRST}?v=555`;
+const ROOM_OWN = `/api/avatars/room/${CHAT}?v=222`;
 
 // A one-pixel picture, for every face the screen draws.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -80,6 +88,14 @@ const PEOPLE = {
   mayMute: true
 } satisfies RoomMembersView;
 
+// The console's picture answer where the person set no photo: each number its own chat service's, the room its own.
+const OWN_AVATARS: AvatarRef[] = [
+  { kind: "person", id: FIRST, url: FIRST_OWN },
+  { kind: "person", id: SECOND, url: FACE },
+  { kind: "person", id: OTHER, url: OTHER_FACE },
+  { kind: "room", id: CHAT, url: ROOM_OWN }
+];
+
 let browser: Browser | null = null;
 let cookie = "";
 
@@ -98,12 +114,12 @@ afterAll(async () => {
 }, BROWSER_HOOK_MS);
 
 // The room open at one size, its line, its pictures and its people answered as the console's server gives them.
-async function opened(width: number, height: number, phone: boolean): Promise<{ page: Page; close: () => Promise<void> }> {
+async function opened(width: number, height: number, phone: boolean, avatars: AvatarRef[] = AVATARS): Promise<{ page: Page; close: () => Promise<void> }> {
   const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce", locale: "ko-KR" });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-  await context.route("**/api/avatars", (route) => route.fulfill({ json: AVATARS }));
+  await context.route("**/api/avatars", (route) => route.fulfill({ json: avatars }));
   await context.route("**/api/avatars/**", (route) => route.fulfill({ contentType: "image/png", body: PIXEL }));
   await context.route(new RegExp(`/api/rooms/${CHAT}/messages(\\?|$)`), (route) => route.fulfill({ json: LINE }));
   await context.route(`**/api/rooms/${CHAT}/members`, (route) => route.fulfill({ json: PEOPLE }));
@@ -242,6 +258,47 @@ describe.skipIf(!origin || !touchReady())("one person's face and run on the scre
         expect(worn).toHaveLength(2);
         expect(worn.filter((one) => one.endsWith(FACE))).toHaveLength(1);
         expect(worn.filter((one) => one.endsWith(OTHER_FACE))).toHaveLength(1);
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+      } finally {
+        await close();
+      }
+    }, 90_000);
+  }
+});
+
+describe.skipIf(!origin || !touchReady())("one person's numbers where they set no photo in the console", () => {
+  for (const [where, width, height, phone] of [["a desk", 1_280, 900, false], ["a phone", 360, 780, true]] as const) {
+    test(`stands the run on its first number's own picture, and the room on its own, on ${where}`, async () => {
+      const { page, close } = await opened(width, height, phone, OWN_AVATARS);
+
+      try {
+        // The run's face is the picture the first line's number carries, inside the window and wide enough for a finger.
+        const faces = page.locator(`[data-run] img[src*="${FIRST_OWN}"]`);
+
+        expect(await reached(faces, width, height)).toBe(1);
+
+        // The room's bar keeps the room's own picture, and the newer picture of the second number is worn nowhere.
+        expect(await reached(page.locator(`[data-room-mark] img[src*="${ROOM_OWN}"]`), width, height)).toBe(1);
+        expect(await page.locator(`img[src*="${FACE}"]`).count()).toBe(0);
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+      } finally {
+        await close();
+      }
+    }, 90_000);
+
+    test(`stands the run on its letter where its first number carries no picture, on ${where}`, async () => {
+      const { page, close } = await opened(width, height, phone, OWN_AVATARS.filter((one) => !(one.kind === "person" && one.id === FIRST)));
+
+      try {
+        // The run that opens on the pictureless number stands as its letter, not on its other number's picture.
+        const run = page.locator("[data-run]").filter({ has: page.locator(`[data-message-id="${9_402}"]`) });
+        const face = run.locator("[data-profile-face]").first();
+
+        await face.waitFor({ timeout: 10_000 });
+        expect(await face.locator("img").count()).toBe(0);
+        expect((await face.innerText()).trim()).toBe("C");
+        await reached(face, width, height);
+        expect(await page.locator(`img[src*="${FACE}"]`).count()).toBe(0);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
       } finally {
         await close();

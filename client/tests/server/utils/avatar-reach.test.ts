@@ -37,11 +37,12 @@ const STRANGERS_UNITS_AGENT = 962;
 // People linked to no account: one who has stood in the deployment's room, one who stands in no room.
 const NOBODYS_SENDER = 700;
 const NOBODYS_LONE = 701;
-// An account the member met through one number only: the photo it set stands under its other number, which the
-// reader shares no room by (docs/web.md, 「Profile photos」).
+// An account the member met through one number only: the photo it set stands under its second number, and a chat
+// service's photo under its third, neither of which the reader shares a room by (docs/web.md, 「Profile photos」).
 const WIDENER = 64;
 const WIDENERS_SENDER = 640;
 const WIDENERS_FACE = 641;
+const WIDENERS_MESSENGER = 642;
 const WIDENERS_ROOM = -9_000_000_000_600;
 
 const service = standInAccountService({
@@ -50,7 +51,7 @@ const service = standInAccountService({
     { id: MEMBER, name: "member", senders: [MEMBERS_SENDER, MEMBERS_OTHER_SENDER] },
     { id: STRANGER, name: "stranger", senders: [STRANGERS_SENDER] },
     { id: COLLEAGUE, name: "colleague", senders: [COLLEAGUES_SENDER] },
-    { id: WIDENER, name: "widener", senders: [WIDENERS_SENDER, WIDENERS_FACE] },
+    { id: WIDENER, name: "widener", senders: [WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER] },
     { id: HEAD, name: "head" }
   ],
   units: { [STRANGER]: STRANGERS_UNIT },
@@ -75,7 +76,7 @@ const accounts = new Map<number, number[]>([
 const numbers: Record<string, number> = { bmo: DEPLOYMENTS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO, "team-b": STRANGERS_UNITS_AGENT };
 const pictures = [
   ...rooms.map((room) => ({ kind: "room", id: room.id })),
-  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO, STRANGERS_UNITS_AGENT, NOBODYS_SENDER, NOBODYS_LONE, WIDENERS_SENDER, WIDENERS_FACE].map((id) => ({
+  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO, STRANGERS_UNITS_AGENT, NOBODYS_SENDER, NOBODYS_LONE, WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER].map((id) => ({
     kind: "person",
     id
   }))
@@ -282,9 +283,11 @@ describe("the face of an account a reader met through one number", () => {
     expect([
       await sees("person", WIDENERS_SENDER),
       await sees("person", WIDENERS_FACE),
+      // A chat service's photo under another number of the account is no face, so it stays out of reach.
+      await sees("person", WIDENERS_MESSENGER),
       // Another account's person, unshared, stays out of reach.
       await sees("person", STRANGERS_SENDER)
-    ]).toEqual([true, true, false]);
+    ]).toEqual([true, true, false, false]);
   });
 
   test("leaves the account's other number out of the list, which holds only what the reader shares", async () => {

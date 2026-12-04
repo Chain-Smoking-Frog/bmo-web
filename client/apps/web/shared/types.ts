@@ -271,12 +271,11 @@ export interface KeptPicture {
   set: boolean;
 }
 
-// The picture a numbered person wears: the number it is kept under, the moment it was taken, and whether the console
-// set it. One account's every number answers the same one of these (docs/web.md, 「Profile photos」).
+// The photo set in the console that a numbered person wears: the number it is kept under and the moment it was taken.
+// Every number of the account that set it answers the same one of these (docs/web.md, 「Profile photos」).
 export interface WornPicture {
   id: number;
   takenAt: number;
-  set: boolean;
 }
 
 // The person number a chat agent's own words stand under, by which it wears that person's picture (docs/web.md,
