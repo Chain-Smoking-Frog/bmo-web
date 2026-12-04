@@ -1677,6 +1677,9 @@ export interface RunProgress {
   thinking?: string | null;
   // The Job the turn waits on, in the waiting phase alone.
   waitingFor?: EngineHold | null;
+  // What the agency holds the turn's program back for, as its own reason code (`server-concurrency` among them), in
+  // whatever the phase, since the program may already be at work; null or absent where nothing holds it.
+  waitingOn?: string | null;
 }
 
 // One gate run as the archive kept it: the verdict is what it ended with, and no detail is

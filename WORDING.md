@@ -204,7 +204,8 @@
   differently. A seat at rest still takes a run named for it, so its row never says it is off; switched off is
   `enabled`, another thing. Never 자동 수령, 대기, 유휴.
 - a job or a seat waiting because the model's own server refused it for the runs it serves at once → exactly
-  `서버 동접 한계 도달`, on the waiting item's reason line and on the agent's row whose road it is, with nothing added
+  `서버 동접 한계 도달`, on the waiting item's reason line, on the agent's row whose road it is and on a room's working
+  line while a turn's request waits on that server, with nothing added
   and nothing taken away. Its kind is the agency's reason code `server-concurrency`. Never 동시 접속 초과, 서버
   대기, 처리량 한도.
 - the place an agent takes work of its own from, the supervisors' own queue or one project → 소속, its values

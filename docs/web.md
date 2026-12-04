@@ -6491,6 +6491,11 @@ Four bounds keep it from growing forever.
     no tool says 툴 사용 중. A supervisor's turn whose engine a Job holds names the item whose Job it waits on until
     that Job ends (the agency's `docs/supervisors.md`, 「The engine it shares」), read off the bot's picture as well
     as its events, so a screen opened in the middle of the wait shows it; the agents list's row says "Job 종료 대기 중".
+    A turn whose program the agency holds back says why in the console's own words for the agency's reason code, the
+    receiver's picture carrying it as `waitingOn` from the agency's `turn.changed` (the receiver's `docs/api.md`,
+    `run-progress`): `서버 동접 한계 도달`, exactly those words, while the model server already serves all of its runs at
+    once and the gateway holds the turn's request in its line, whatever the turn was at before, until the agency says
+    the wait cleared; a code the console has no words for yet leaves the line saying what the turn is at.
   - **The line says the state through the round's instruction pipeline too** (the receiver's
     `docs/instruction.md`), whichever supervisor's turn it is. The receiver tells each turn of the pipeline just
     before it goes out, as a `draft` event of kind `start` naming what the turn carries (its `input`), and the

@@ -4,6 +4,7 @@ import { subjectOf as joinedSubject } from "#shared/particles";
 
 import { contextStateLook, lineLook, toolCall, toolChip } from "./log";
 import { countText } from "./numbers";
+import { reasonWords } from "#shared/queue-standing";
 import { toolFace } from "./spans";
 import { timerClock } from "bmo-ui/app/domain/time";
 
@@ -89,7 +90,13 @@ function systemStepText(t: Translate, step: PipelineStep): string {
 // no word for a phase the stream named.
 export function phaseDetail(t: Translate, progress: RunProgress | null, step: PipelineStep | null = null): string | null {
   if (step?.input === "system") return systemStepText(t, step);
-  if (progress === null || progress.phase === "thinking") return null;
+  if (progress === null) return null;
+
+  const held = agencyWait(t, progress);
+
+  if (held !== null) return held;
+
+  if (progress.phase === "thinking") return null;
 
   if (progress.phase === "writing") return step === null ? t("room.status.step_writing") : messageStepText(t);
 
@@ -104,8 +111,20 @@ export function phaseDetail(t: Translate, progress: RunProgress | null, step: Pi
   return named === null ? t("room.status.step_tool") : t("room.status.step_tool_named", { tool: named });
 }
 
+// What the agency holds a turn's program back for — the model server already serving all of its runs at once among
+// it — in the console's own words for its reason code (its `docs/api.md`, 「sessions」); null where nothing holds it
+// or the console has no words for the code, the line then saying what the turn is at as ever.
+function agencyWait(t: Translate, progress: RunProgress): string | null {
+  return progress.waitingOn === undefined || progress.waitingOn === null ? null : reasonWords(t, progress.waitingOn);
+}
+
 function stateLook(t: Translate, name: string, progress: RunProgress | null): WorkingLook {
   const subject = subjectOf(t, name);
+
+  // A turn the agency holds back says why in the console's own words for the agency's code, exactly those words.
+  const held = progress === null ? null : agencyWait(t, progress);
+
+  if (held !== null) return { label: held };
 
   if (progress === null || progress.phase === "thinking") {
     return { label: t("room.status.agent_thinking", { subject }) };

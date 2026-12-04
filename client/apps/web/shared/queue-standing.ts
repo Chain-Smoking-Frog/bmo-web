@@ -38,7 +38,13 @@ const CODED: Readonly<Record<string, StandingCode>> = {
 /** Why one item does not start, in the console's own words; nothing where the agency has no reason for it, or one
  * this console has no words for yet. */
 export function standingLine(t: Translate, reason: QueueReason | undefined | null): string | null {
-  const coded = reason === undefined || reason === null ? undefined : CODED[reason.code];
+  return reason === undefined || reason === null ? null : reasonWords(t, reason.code);
+}
+
+/** One of the agency's reason codes in the console's own words, wherever the agency names it — the queue's standing
+ * or what a room's turn waits for; nothing for a code this console has no words for yet. */
+export function reasonWords(t: Translate, code: string): string | null {
+  const coded = CODED[code];
 
   return coded === undefined ? null : t(coded.key);
 }

@@ -107,6 +107,18 @@ describe("what the room says the answering agent is doing", () => {
       .toEqual({ label: wording("room.status.agent_waiting_engine", { subject: KO.line_126 }) });
   });
 
+  // The agency holding a turn's program back names why in its own code, which the line says in the console's one
+  // set of words for it, whatever the turn was at; a code with no words leaves the line saying what the turn is at.
+  test("a turn the model server holds back says the server's limit was reached, and nothing else", () => {
+    const held = progress({ phase: "waiting", waitingOn: "server-concurrency" });
+
+    expect(phaseLook(wording, KO.line_125, held)).toEqual({ label: wording("todo.label.standing_server") });
+    expect(stateLine(wording, held, null)).toBe(wording("todo.label.standing_server"));
+    expect(phaseLook(wording, KO.line_125, progress({ phase: "tool", tool: "Read", waitingOn: "server-concurrency" })))
+      .toEqual({ label: wording("todo.label.standing_server") });
+    expect(phaseLook(wording, KO.line_114, progress({ phase: "tool", tool: "Read", waitingOn: "card" }))).toEqual({ label: KO.line_114_2 });
+  });
+
   test("a phase the stream gave no tool name to says the tool without naming it", () => {
     expect(phaseLook(wording, KO.line_130, progress({ phase: "tool", tool: null }))).toEqual({ label: KO.line_130_2 });
   });
