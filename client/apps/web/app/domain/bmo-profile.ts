@@ -56,6 +56,8 @@ export interface PermissionRow {
   // Whether a unit is a company, which offers no following, and whether it has people to open.
   company: boolean;
   people: number;
+  // A unit's picture's address, as a unit reference carries it; none for a person and a unit keeping none.
+  picture: string | null;
 }
 
 /**
@@ -86,7 +88,8 @@ export function permissionRows(tree: PermissionTree, open: ReadonlySet<number>):
         allowed: unit.allowed,
         subject: String(unit.id),
         company: unit.parent === null,
-        people: people.length
+        people: people.length,
+        picture: unit.picture
       });
 
       if (open.has(unit.id)) {
@@ -100,7 +103,8 @@ export function permissionRows(tree: PermissionTree, open: ReadonlySet<number>):
             allowed: person.allowed,
             subject: person.user,
             company: false,
-            people: 0
+            people: 0,
+            picture: null
           });
         }
       }

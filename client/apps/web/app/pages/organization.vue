@@ -33,7 +33,8 @@
             <UButton
               :color="link === null && chosen !== null ? 'primary' : 'neutral'"
               :variant="link === null && chosen !== null ? 'soft' : 'ghost'"
-              icon="i-material-symbols-domain"
+              :icon="chosenFace === undefined ? COMPANY_ICON : undefined"
+              :avatar="chosenFace"
               :label="link === null && chosen !== null ? chosenName : $t('organization.label.organization')"
               trailing-icon="i-material-symbols-unfold-more"
               :aria-pressed="link === null && chosen !== null"
@@ -232,6 +233,7 @@ import { useHeldHeads } from "~/domain/held-heads";
 
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import {
+  COMPANY_ICON,
   LINK_NODES,
   ORGANIZATION_KEY,
   ORGANIZATION_PATH,
@@ -255,6 +257,7 @@ import {
   pageKeyOf,
   platformOnlyTab,
   sectionAsked,
+  unitPicture,
   useOrganizationReader,
   useOrganizations
 } from "~/domain/organization";
@@ -364,6 +367,15 @@ const link = computed<LinkNode | null>(() => {
   return listed.value !== null && listed.value.length === 0 ? (linkNodesFor(reach.value)[0] ?? null) : null;
 });
 const chosenNode = computed(() => link.value ?? chosenUnit.value?.id ?? chosen.value?.id ?? null);
+// The picture of the organisation or unit chosen, which the scope bar's button leads with in place of its building.
+const chosenFace = computed(() => {
+  if (link.value !== null || chosen.value === null) return undefined;
+
+  const company = chosen.value;
+  const picture = chosenUnit.value?.picture ?? company.picture ?? treeUnits.value?.find((unit) => unit.id === company.id)?.picture;
+
+  return unitPicture({ name: chosenName.value ?? company.name, picture });
+});
 const chosenName = computed(() => (link.value !== null ? t(LINK_NODES[link.value].label) : (chosenUnit.value?.name ?? chosen.value?.name)));
 
 // The organisations the picker offers, each company's units under it; none until both are read. The reader's own and

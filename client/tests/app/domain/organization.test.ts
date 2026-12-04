@@ -461,9 +461,9 @@ describe("the organisation tree", () => {
       [2, "i-material-symbols-domain"],
       [6, "i-material-symbols-domain"]
     ]);
-    // A unit under a company carries no mark of its own.
-    expect(nodes[0]!.children![0]!.icon).toBeUndefined();
-    expect(nodes[0]!.children![0]!.children![0]!.icon).toBeUndefined();
+    // A unit under a company keeping no picture carries its people's mark.
+    expect(nodes[0]!.children![0]!.icon).toBe("i-material-symbols-groups-outline");
+    expect(nodes[0]!.children![0]!.children![0]!.icon).toBe("i-material-symbols-groups-outline");
     expect(units.map((unit) => unit.company)).toEqual([2, 2, 2, 6]);
   });
 
@@ -475,15 +475,15 @@ describe("the organisation tree", () => {
       { id: 7, name: "part-b", parent: 4, company }
     ];
     const memory = [
-      { id: 4, name: "part-a", parent: 3, company, head: true },
-      { id: 5, name: "team-b", parent: 2, company, head: false }
+      { id: 4, name: "part-a", parent: 3, picture: null, company, head: true },
+      { id: 5, name: "team-b", parent: 2, picture: null, company, head: false }
     ];
 
     expect(outline(organizationNodes(COMPANIES, memberTreeUnits(invite, memory)))).toEqual([["company-a", [["part-a", ["part-b"]], "team-b"]], "company-b"]);
   });
 
   test("names the company a node stands in, itself for a company, and none for a node it does not hold", () => {
-    const units = memberTreeUnits([], [{ id: 5, name: "team-b", parent: 2, company: { id: 2, name: "company-a" }, head: false }]);
+    const units = memberTreeUnits([], [{ id: 5, name: "team-b", parent: 2, picture: null, company: { id: 2, name: "company-a" }, head: false }]);
 
     expect(companyOfNode(COMPANIES, units, 6)).toBe(6);
     expect(companyOfNode(COMPANIES, units, 5)).toBe(2);

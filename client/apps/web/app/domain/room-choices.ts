@@ -2,6 +2,7 @@ import { useNowSeconds } from "bmo-ui/app/domain/time";
 import { matchFields } from "bmo-ui/shared/search";
 
 import { useSignedUser } from "./access";
+import { UNIT_ICON, unitPicture } from "./organization";
 import { avatarFor, identityMark, pictureMark, useAvatars } from "./avatars";
 import { accountEntry, memberPresenceLook, useAccountsPresence } from "./presence";
 import { agentAvatar } from "./room";
@@ -41,7 +42,6 @@ export const PERSON_CHOICE = "person:";
 export const UNIT_CHOICE = "unit:";
 export const AGENT_CHOICE = "sup:";
 
-const UNIT_ICON = "i-material-symbols-groups-outline";
 // The directory carries no person number, so a person with no picture wears their letter.
 const NO_PICTURES: AvatarIndex = new Map();
 
@@ -106,7 +106,8 @@ export function useRoomChoices() {
     };
   }
 
-  // An organisation as the picker offers it, under the units above it with how many people it lets in.
+  // An organisation as the picker offers it, under the units above it with how many people it lets in, leading with its
+  // picture or its mark.
   function offerUnit(unit: UnitChoice, words: string): RoomChoice {
     const hidden = hiddenMatch(
       [
@@ -117,10 +118,13 @@ export function useRoomChoices() {
     );
     const count = t("members.label.unit_people", { count: unit.people.toLocaleString("ko-KR") });
 
+    const face = unitPicture(unit);
+
     return {
       label: unit.name,
       description: [unit.path.join(" › "), count, hidden].filter((part) => part !== "").join(" · "),
-      icon: UNIT_ICON,
+      // Its own picture where it keeps one, in the list and on its chip; its people's mark otherwise.
+      ...(face === undefined ? { icon: UNIT_ICON } : { avatar: face }),
       value: `${UNIT_CHOICE}${unit.id}`
     };
   }

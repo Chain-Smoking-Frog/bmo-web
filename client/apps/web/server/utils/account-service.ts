@@ -1521,7 +1521,7 @@ export async function permissionTreeOf(unit: number, caller: ProfileCaller = APP
   const answer = answered(reply);
 
   return {
-    units: answer.units.map((one) => ({ id: one.id, name: one.name, parent: one.parent ?? null, setting: one.setting, allowed: one.allowed })),
+    units: answer.units.map((one) => ({ id: one.id, name: one.name, parent: one.parent ?? null, picture: one.picture ?? null, setting: one.setting, allowed: one.allowed })),
     people: answer.people.map((one) => ({ user: one.user, name: one.name, unit: one.unit, setting: one.setting, allowed: one.allowed }))
   };
 }

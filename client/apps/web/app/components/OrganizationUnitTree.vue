@@ -15,6 +15,11 @@
     :on-toggle="keepOnPress"
     @update:model-value="(item: unknown) => choose(item as UnitItem | undefined)"
   >
+    <!-- A unit leads with its picture where it keeps one, in the place and at the size of the mark it leads with otherwise. -->
+    <template #item-leading="{ item, ui }">
+      <UAvatar v-if="item.face" v-bind="item.face" size="2xs" :class="ui.linkLeadingIcon()" data-unit-tree-picture />
+      <UIcon v-else :name="item.mark" :class="ui.linkLeadingIcon()" data-unit-tree-icon />
+    </template>
     <template #item-label="{ item }">
       <span class="flex flex-col items-start gap-1">
         <span>{{ item.label }}</span>
@@ -45,20 +50,21 @@
 </template>
 
 <script setup lang="ts">
-import { isCompany, unitBranches } from "~/domain/organization";
+import { unitBranches, unitIcon, unitPicture } from "~/domain/organization";
 
-import type { TreeItem } from "@nuxt/ui";
+import type { AvatarProps, TreeItem } from "@nuxt/ui";
 import type { UnitBranch, UnitPlace } from "~/domain/organization";
 
-// A unit as the tree draws it: where it stands, and the kind it carries in its company's words, shown after its name.
-type TreeUnit = UnitPlace & { kind?: { name: string } | null };
+// A unit as the tree draws it: where it stands, its picture's address where it keeps one, and the kind it carries in its
+// company's words, shown after its name.
+type TreeUnit = UnitPlace & { kind?: { name: string } | null; picture?: string | null };
 
 interface Props {
   units: readonly TreeUnit[];
   chosen: number | null;
 }
 
-type UnitItem = TreeItem & { id: number; label: string; kind?: string; children?: UnitItem[] };
+type UnitItem = TreeItem & { id: number; label: string; kind?: string; face?: AvatarProps; mark: string; children?: UnitItem[] };
 
 const props = defineProps<Props>();
 const emit = defineEmits<{ choose: [unit: number] }>();
@@ -72,7 +78,8 @@ function itemOf(branch: UnitBranch<TreeUnit>): UnitItem {
     id: unit.id,
     label: unit.name,
     kind: unit.kind?.name,
-    icon: isCompany(unit) ? "i-material-symbols-domain" : "i-material-symbols-groups-outline",
+    face: unitPicture(unit),
+    mark: unitIcon(unit),
     children: children.length === 0 ? undefined : children.map(itemOf)
   };
 }

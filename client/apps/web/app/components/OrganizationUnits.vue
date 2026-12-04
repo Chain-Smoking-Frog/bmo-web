@@ -206,7 +206,7 @@
           <UInput v-model="draft.name" class="w-full" />
         </UFormField>
         <UFormField :label="$t('organization.label.parent')" name="parent">
-          <ChoiceSelect v-model="draft.parent" :items="parents(null)" value-key="value" class="w-full" data-unit-add-parent />
+          <ChoiceSelect v-model="draft.parent" :items="parents(null)" v-bind="chosenLead(parents(null), draft.parent)" value-key="value" class="w-full" data-unit-add-parent />
         </UFormField>
         <UAlert v-if="formFailure !== ''" color="error" variant="subtle" :description="formFailure" />
       </UForm>
@@ -227,7 +227,7 @@
           <UInput v-model="edit.name" class="w-full" />
         </UFormField>
         <UFormField v-if="editOf !== null && !isCompany(editOf)" :label="$t('organization.label.parent')" name="parent">
-          <ChoiceSelect v-model="edit.parent" :items="parents(editOf.id)" value-key="value" class="w-full" />
+          <ChoiceSelect v-model="edit.parent" :items="parents(editOf.id)" v-bind="chosenLead(parents(editOf.id), edit.parent)" value-key="value" class="w-full" data-unit-edit-parent />
         </UFormField>
         <UFormField :label="$t('organization.label.kind')" name="kind">
           <ChoiceSelect v-model="edit.kind" :items="editKindItems" value-key="value" class="w-full" data-unit-edit-kind />
@@ -236,7 +236,7 @@
           <UInput v-model="edit.shortName" class="w-full" :maxlength="20" data-unit-edit-short-name />
         </UFormField>
         <UFormField v-if="editOf !== null && !isCompany(editOf)" :label="$t('organization.label.reports_to')" name="reportsTo">
-          <ChoiceSelect v-model="edit.reportsTo" :items="reportsToItems(editOf.id)" value-key="value" class="w-full" data-unit-edit-reports-to />
+          <ChoiceSelect v-model="edit.reportsTo" :items="reportsToItems(editOf.id)" v-bind="chosenLead(reportsToItems(editOf.id), edit.reportsTo)" value-key="value" class="w-full" data-unit-edit-reports-to />
         </UFormField>
         <UAlert v-if="formFailure !== ''" color="error" variant="subtle" :description="formFailure" />
       </UForm>
@@ -276,11 +276,11 @@ import { dayKey, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { useAdministrator } from "~/domain/access";
 import { useConfirm } from "~/domain/confirm";
 import { countText } from "~/domain/numbers";
-import { ORGANIZATION_UNITS_KEY, UNIT_KEY, isCompany, organizationNodeAddress, unitAvatar, unitPath } from "~/domain/organization";
+import { ORGANIZATION_UNITS_KEY, UNIT_KEY, chosenLead, isCompany, organizationNodeAddress, unitAvatar, unitLead, unitPath } from "~/domain/organization";
 import { shownName } from "~/domain/people";
 import { useChoiceLooks } from "~/domain/room-choices";
 
-import type { Organization, TreeDrop } from "~/domain/organization";
+import type { Organization, TreeDrop, UnitChoiceItem } from "~/domain/organization";
 import type { LookedChoice } from "~/domain/room-choices";
 import type { Ref } from "vue";
 import type { RoleView } from "#shared/roster";
@@ -365,9 +365,9 @@ function people(except: string[]): LookedChoice[] {
 
 // The parents a unit may stand under, each by its path from the organisation: for a new unit any unit of it, the
 // organisation first; for a unit standing, those that do not stand under it.
-function parents(of: number | null): { label: string; value: string }[] {
+function parents(of: number | null): UnitChoiceItem[] {
   const all = units.value ?? [];
-  const choice = (unit: UnitRow) => ({ label: pathText(unit.id, true), value: String(unit.id) });
+  const choice = (unit: UnitRow): UnitChoiceItem => ({ label: pathText(unit.id, true), value: String(unit.id), ...unitLead(unit) });
 
   if (of === null) return all.map(choice);
 
@@ -756,7 +756,7 @@ const editKindItems = computed(() => [
 
 // The units a unit's matters may go up through: those of its company but itself, its parent marked as the default,
 // which it reports to where none is set.
-function reportsToItems(of: number): { label: string; value: string }[] {
+function reportsToItems(of: number): UnitChoiceItem[] {
   const unit = unitOf(of);
   const company = companyOf(of);
   const parent = unit === null ? undefined : String(unit.parent ?? "");
@@ -766,7 +766,7 @@ function reportsToItems(of: number): { label: string; value: string }[] {
     .map((one) => {
       const label = pathText(one.id, true);
 
-      return { label: String(one.id) === parent ? t("organization.label.default_mark", { label }) : label, value: String(one.id) };
+      return { label: String(one.id) === parent ? t("organization.label.default_mark", { label }) : label, value: String(one.id), ...unitLead(one) };
     });
 }
 

@@ -5,7 +5,7 @@
   <SettingsDialog v-model:open="open" :title="step === 'form' ? $t('organization.action.move') : $t('organization.action.preview')" :dirty="changes">
     <UForm v-if="step === 'form'" id="unit-move-form" :state="draft" class="flex flex-col gap-4" @submit="preview">
       <UFormField :label="$t('organization.label.move_to')" name="to" required>
-        <ChoiceSelect v-model="draft.to" :items="destinations" value-key="value" class="w-full" data-move-to />
+        <ChoiceSelect v-model="draft.to" :items="destinations" v-bind="chosenLead(destinations, draft.to)" value-key="value" class="w-full" data-move-to />
       </UFormField>
       <UFormField v-if="positionItems.length > 2" :label="$t('organization.label.position')" name="position">
         <ChoiceSelect v-model="draft.position" :items="positionItems" value-key="value" class="w-full" data-move-position />
@@ -50,7 +50,9 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { movePlan, unitPath } from "~/domain/organization";
+import { chosenLead, movePlan, unitLead, unitPath } from "~/domain/organization";
+
+import type { UnitChoiceItem } from "~/domain/organization";
 
 import type { RoleView } from "#shared/roster";
 import type { UnitRow } from "@web/server-client";
@@ -102,7 +104,7 @@ const positionLine = computed(() => {
 
   return role === undefined ? null : t("organization.label.position_line", { name: role.name });
 });
-const destinations = computed(() => props.units.map((unit) => ({ label: pathText(unit.id), value: String(unit.id) })));
+const destinations = computed<UnitChoiceItem[]>(() => props.units.map((unit) => ({ label: pathText(unit.id), value: String(unit.id), ...unitLead(unit) })));
 const roleItems = computed(() => [
   { label: t("organization.label.role_member"), value: "member" },
   { label: t("organization.label.role_head"), value: "head" }

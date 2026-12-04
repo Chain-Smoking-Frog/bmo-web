@@ -459,8 +459,9 @@ section states what each does.
   `picture-too-large`. A unit keeps one, with its type, who set it and when; setting another replaces it.
 - **Its address travels with the unit.** Every unit reference the organisation's own routes answer —
   `GET /units/{unit}` (the unit, its company, its path and its children), each row of `GET /units`, and
-  `GET /users/{user}/unit` (the unit, its company and its path), and each unit of `GET /units/{unit}/subtree`, the
-  read the other units take a tree from — carries `picture?`: the path of this service's
+  `GET /users/{user}/unit` (the unit, its company and its path), each unit of `GET /units/{unit}/subtree`, the
+  read the other units take a tree from, and each unit of the lists a reader chooses a unit from —
+  `GET /invites/units`, `GET /org-memory/units` and `GET /units/{unit}/agent-permissions` — carries `picture?`: the path of this service's
   `GET /units/{unit}/picture` with `v`, the moment the picture was set, so the address changes as the picture does
   and a caller keeps what it read under one address for good. It is absent where no picture stands. A caller reads
   the bytes on its own road to this service and serves them to its own screens; no caller asks a browser to reach
@@ -609,7 +610,8 @@ section states what each does.
   company who heads it not is refused 403, and a unit of another company the reader heads not, a platform
   administrator's alike, is answered 404.
 - **`GET /org-memory/units`** answers the units whose org memory the reader in `Owner-Key` writes, in the tree's
-  order, each with its parent, its company and whether the reader heads it: the units they head, every unit of
+  order, each with its parent, its picture's address (「A unit's picture」), its company and whether the reader
+  heads it: the units they head, every unit of
   his own company for a platform administrator, and those they hold the grant on.
 - **`POST /checks/org-memory`** answers whether a user writes a unit's org memory, by heading it as the
   organisation's reads count a head or holding its grant, the grant asked for named as `bmo_org_memory:<unit>#may_write`, so a caller names the brain write's standing
@@ -715,7 +717,8 @@ section states what each does.
     as the company's are. For the user themselves alone, 403 `personalize-withheld` where they may not personalise
     their BMO, so nothing is kept for a person who may not.
   - **`GET /units/{unit}/agent-permissions`** answers `units`, the unit and every unit below it, each after its
-    parent, each with its `id`, `name`, `parent?` (absent for a company alone), `setting` (`allow`, `deny` or
+    parent, each with its `id`, `name`, `picture?` (「A unit's picture」), `parent?` (absent for a company alone),
+    `setting` (`allow`, `deny` or
     `inherit`) and `allowed`, what a person standing in it with no setting of their own resolves to; and `people`,
     every person standing in one of them, each with `user`, `name` (the person's name, the login where none
     stands), `unit`, the unit they stand in, `setting` and `allowed`. For a head of the unit.

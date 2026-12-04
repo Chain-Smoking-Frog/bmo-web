@@ -72,7 +72,9 @@ export interface OrgMemoryUnitView {
   id: number;
   name: string;
   parent: number | null;
-  company: { id: number; name: string };
+  // Its picture's address, as a unit reference carries it (docs/accounts.md, 「A unit's picture」).
+  picture: string | null;
+  company: { id: number; name: string; picture?: string | null };
   head: boolean;
 }
 

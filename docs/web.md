@@ -1695,7 +1695,11 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   picture stands, which leaves the unit's mark. The console reads it at `GET /api/organization/units/{unit}/picture`
   for whoever is signed in, its address the one the account service carries on the unit's reference with
   `/api/organization` before it, drawn small and kept by the browser as every face is (「A picture drawn small」).
-  Where a unit keeps none it stands as its mark: a company's building, a unit's people.
+  It leads the unit wherever a list shows or chooses one: the organisation dialog's tree and the scope bar's 조직,
+  the invitations' unit tree, 대화상대 추가's organisations and their chips, the selects that choose a unit's parent,
+  its reports-to, a move's destination and a post's unit, both in the list and on the control showing the unit
+  chosen, and a unit's row of BMO 설정 권한. Where a unit keeps none it stands as its mark: a company's building, a
+  unit's people.
   Each is one shape: the picture standing now, 사진 고르기 picking a file, the picked one shown in its place with
   저장 and 취소, and 제공자 사진으로 되돌리기, which drops the console's picture so the provider's stands again (the
   receiver's `DELETE`). A refusal is said in the pack's words for its code — too large, not a picture, an agent
@@ -7007,7 +7011,8 @@ Four bounds keep it from growing forever.
     by account or an agent draws its rows the same way, a person's picture and unit read once for the reader's
     company (`/api/people/marks`). An organisation stands with the
     names of the organisations above it and 구성원 and its count. Each pressed joins the choice, which stands in the
-    field as a chip each, wearing the row's picture or an organisation's mark; pressing a chosen one again lets it go.
+    field as a chip each, wearing the row's picture, an organisation's own where it keeps one, or an organisation's
+    mark; pressing a chosen one again lets it go.
     A person already a member is not offered. The supervisors offered are the ones the agency registers less the ones
     standing in the room, as the receiver's answerers say who stands
     (「대화상대」). Where a messenger carries the room the dialog holds no people and no organisations at all: the
@@ -9217,8 +9222,9 @@ settings on the research screen (「Research screen」).
 - **It stands at `/organization`: a scope bar at its head, the node chosen under it.**
   - **The scope bar** stands under the title bar across the screen, one row of the link nodes and the organisation:
     first 나, the reader's own link, led by a person, for every reader with a user of the account service; then 플랫폼
-    전체, the platform itself, led by a globe, for the administrator alone; then 조직, led by a building, which names
-    the company or the unit chosen where one is. The one chosen stands pressed. 나 and 플랫폼 전체 are chosen by their
+    전체, the platform itself, led by a globe, for the administrator alone; then 조직, led by the picture of the company or the
+    unit chosen and by a building where it keeps none or none is chosen, which names the company or the unit chosen
+    where one is. The one chosen stands pressed. 나 and 플랫폼 전체 are chosen by their
     press; 조직 opens the organisation dialog.
   - **The organisation dialog** (조직 선택) holds a search box at its head and the organisation tree under it: every
     company the reader may set anything in at its top level, in the tree's order whichever read named it, and each
@@ -9226,8 +9232,9 @@ settings on the research screen (「Research screen」).
     administrator's tree holds every unit; a member's holds the companies where they head a unit, hold a part of the
     supply — its policy and credits, or its plan — write a unit's org memory, or head the company itself, and under
     each the units they may invite into and the units whose org memory they write, each under its parent where the
-    parent stands among them and under its company otherwise. Only the top level carries a mark: a company leads with
-    a building, and every unit under it stands as its name alone, its depth told by its indentation. What a unit is
+    parent stands among them and under its company otherwise. Every node leads with its unit's picture, and where it
+    keeps none with its mark, a company with a building and a unit under it with its people, its depth told by its
+    indentation. What a unit is
     called — 본부, 센터, 팀, 파트 — is its name alone (`docs/accounts.md`, 「Companies and organisation units」); a unit
     carrying a kind wears it as a small neutral badge after its name, in its company's words. The search narrows the
     tree as it is typed to the nodes whose name holds the words, each standing in its place under the nodes over it,

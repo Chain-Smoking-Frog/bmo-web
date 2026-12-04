@@ -12,9 +12,9 @@ const t = (key: string) => key;
 
 const TREE: PermissionTree = {
   units: [
-    { id: 1, name: "company-a", parent: null, setting: "allow", allowed: true },
-    { id: 2, name: "unit-b", parent: 1, setting: "inherit", allowed: true },
-    { id: 3, name: "unit-c", parent: 2, setting: "deny", allowed: false }
+    { id: 1, name: "company-a", parent: null, picture: null, setting: "allow", allowed: true },
+    { id: 2, name: "unit-b", parent: 1, picture: null, setting: "inherit", allowed: true },
+    { id: 3, name: "unit-c", parent: 2, picture: null, setting: "deny", allowed: false }
   ],
   people: [
     { user: "12", name: "person-d", unit: 2, setting: "inherit", allowed: true },

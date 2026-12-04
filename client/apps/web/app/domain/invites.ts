@@ -4,6 +4,8 @@
 interface Named {
   id: number;
   name: string;
+  // Its picture's address, as a unit reference carries it, where it keeps one.
+  picture?: string | null;
 }
 
 /** The company and the unit an invitation leads into, the unit left out where it is the company. */

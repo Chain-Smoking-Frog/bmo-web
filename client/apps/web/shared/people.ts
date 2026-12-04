@@ -38,5 +38,7 @@ export interface UnitChoice {
   name: string;
   shortName: string | null;
   path: string[];
+  // Its picture's address, as a unit reference carries it (docs/accounts.md, 「A unit's picture」).
+  picture: string | null;
   people: number;
 }

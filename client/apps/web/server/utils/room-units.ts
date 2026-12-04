@@ -90,6 +90,7 @@ export async function findUnits(signed: SignedIn, words: string): Promise<UnitCh
       name: row.name,
       shortName: row.shortName ?? null,
       path: tree.line(row).slice(0, -1).map((one) => one.name),
+      picture: row.picture ?? null,
       people: people(row).length
     }));
 }

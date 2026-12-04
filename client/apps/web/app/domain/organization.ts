@@ -483,21 +483,27 @@ export function linkNode(node: LinkNode, t: (key: string) => string): SideNode {
 export interface TreeUnit extends UnitPlace {
   company: number;
   kind?: string;
+  picture?: string | null;
 }
 
-// The tree's mark of a company, a building. Only the top level carries a mark: every node under a company is a unit,
-// told apart by its indentation and its branch's chevron alone.
-const COMPANY_ICON = "i-material-symbols-domain";
+/** A node of the organisation tree: a side tree's node, which leads with its picture where the unit keeps one and
+ * with its mark otherwise. */
+export interface OrganizationNode extends SideNode {
+  face?: AvatarProps;
+  children?: OrganizationNode[];
+}
 
 /**
  * The organisation tree (docs/web.md, 「System and organisation」): each company the reader may set at the top level, in its
  * order, and under it the units given of that company, each under its parent where the parent is among them and
  * under the company otherwise, keyed by their numbers. A unit given that is a company itself stands as that company.
+ * Every node leads with its picture, and without one with its mark: a company's building, a unit's people.
  */
-export function organizationNodes(companies: readonly Organization[], units: readonly TreeUnit[]): SideNode[] {
-  const nodeOf = (branch: UnitBranch<TreeUnit>): SideNode => ({
+export function organizationNodes(companies: readonly Organization[], units: readonly TreeUnit[], at: (path: string) => string = appUrl): OrganizationNode[] {
+  const nodeOf = (branch: UnitBranch<TreeUnit>): OrganizationNode => ({
     key: branch.unit.id,
     label: branch.unit.name,
+    ...unitMark(branch.unit, UNIT_ICON, at),
     ...(branch.unit.kind ? { badge: branch.unit.kind } : {}),
     ...(branch.children.length === 0 ? {} : { children: branch.children.map(nodeOf) })
   });
@@ -507,20 +513,27 @@ export function organizationNodes(companies: readonly Organization[], units: rea
     const under = units.filter((unit) => unit.company === company.id && unit.id !== company.id).map((unit) => (unit.parent === company.id ? { ...unit, parent: null } : unit));
     const children = unitBranches(under).map(nodeOf);
 
-    return { key: company.id, label: company.name, icon: COMPANY_ICON, ...(own?.kind ? { badge: own.kind } : {}), ...(children.length === 0 ? {} : { children }) };
+    return { key: company.id, label: company.name, ...unitMark({ name: company.name, picture: company.picture ?? own?.picture }, COMPANY_ICON, at), ...(own?.kind ? { badge: own.kind } : {}), ...(children.length === 0 ? {} : { children }) };
   });
 }
 
+// What a node leads with: the unit's picture as its face, or the mark given.
+function unitMark(unit: { name: string; picture?: string | null }, icon: string, at: (path: string) => string): { face: AvatarProps } | { icon: string } {
+  const face = unitPicture(unit, at);
+
+  return face === undefined ? { icon } : { face };
+}
+
 /** Every unit as the administrator's tree holds it, each with its company and its kind. */
-export function administratorTreeUnits(units: readonly (UnitPlace & { kind?: { name: string } | null })[]): TreeUnit[] {
-  return units.map((unit) => ({ id: unit.id, name: unit.name, parent: unit.parent ?? null, company: unitPath(units, unit.id)[0]?.id ?? unit.id, ...(unit.kind ? { kind: unit.kind.name } : {}) }));
+export function administratorTreeUnits(units: readonly (UnitPlace & { kind?: { name: string } | null; picture?: string | null })[]): TreeUnit[] {
+  return units.map((unit) => ({ id: unit.id, name: unit.name, parent: unit.parent ?? null, company: unitPath(units, unit.id)[0]?.id ?? unit.id, ...(unit.kind ? { kind: unit.kind.name } : {}), ...(unit.picture ? { picture: unit.picture } : {}) }));
 }
 
 /** The units a member's tree holds: those they may invite into and those whose org memory they write, each once. */
 export function memberTreeUnits(inviteUnits: readonly InviteUnit[], memoryUnits: readonly OrgMemoryUnitView[]): TreeUnit[] {
   const all = new Map<number, TreeUnit>();
 
-  for (const unit of [...inviteUnits, ...memoryUnits]) if (!all.has(unit.id)) all.set(unit.id, { id: unit.id, name: unit.name, parent: unit.parent ?? null, company: unit.company.id });
+  for (const unit of [...inviteUnits, ...memoryUnits]) if (!all.has(unit.id)) all.set(unit.id, { id: unit.id, name: unit.name, parent: unit.parent ?? null, company: unit.company.id, ...(unit.picture ? { picture: unit.picture } : {}) });
 
   return [...all.values()];
 }
@@ -544,6 +557,8 @@ export interface TreeDrop {
 export interface Organization {
   id: number;
   name: string;
+  // Its picture's address, as a unit reference carries it, where it keeps one.
+  picture?: string | null;
 }
 
 /**
@@ -569,7 +584,13 @@ export function chosenOrganization(query: LocationQuery, organizations: readonly
 export function memberOrganizations(inviteUnits: readonly InviteUnit[], ...more: readonly (readonly Organization[])[]): Organization[] {
   const all = new Map<number, Organization>();
 
-  for (const one of [...inviteCompanies(inviteUnits), ...more.flat()]) if (!all.has(one.id)) all.set(one.id, { id: one.id, name: one.name });
+  // Every source names a company by the same number, and not every one carries its picture: the one any carries is kept.
+  for (const one of [...inviteCompanies(inviteUnits), ...more.flat()]) {
+    const kept = all.get(one.id);
+
+    if (kept === undefined) all.set(one.id, { id: one.id, name: one.name, ...(one.picture ? { picture: one.picture } : {}) });
+    else if (!kept.picture && one.picture) kept.picture = one.picture;
+  }
 
   return [...all.values()].sort((one, other) => one.id - other.id);
 }
@@ -732,7 +753,7 @@ export function useOrganizations(failed: (error: unknown) => string): Organizati
   }
 
   const list = computed<Organization[] | null>(() => {
-    if (administrator.value) return units.status.value === "success" ? (units.data.value ?? []).filter(isCompany).map((one) => ({ id: one.id, name: one.name })) : null;
+    if (administrator.value) return units.status.value === "success" ? (units.data.value ?? []).filter(isCompany).map((one) => ({ id: one.id, name: one.name, ...(one.picture ? { picture: one.picture } : {}) })) : null;
     if (!invitesAnswered.value || !rosterAnswered.value || !supply.value.known || !memoryAnswered.value) return null;
 
     return memberOrganizations(invites.status.value === "success" ? (invites.data.value ?? []) : [], roster.companies.value, supplied.value, memory.units.value.map((one) => one.company));
@@ -778,7 +799,10 @@ export interface UnitBranch<Unit extends UnitPlace> {
 }
 
 // The mark a unit keeping no picture stands with: a company's building, and the people of a unit under it.
-const UNIT_ICON = "i-material-symbols-groups-outline";
+/** The mark of a company where it keeps no picture, a building. */
+export const COMPANY_ICON = "i-material-symbols-domain";
+/** The mark of a unit under a company where it keeps no picture, its people. */
+export const UNIT_ICON = "i-material-symbols-groups-outline";
 
 /** The console's address of a unit's picture, read off the address the account service carries on the unit's
  * reference (docs/accounts.md, 「A unit's picture」), its moment kept so a new picture is a new address. */
@@ -789,9 +813,38 @@ export function unitPictureAddress(picture: string): string {
 /** A unit's face: its picture where it keeps one, at the console's address `at` makes of a path, and its mark
  * otherwise. */
 export function unitAvatar(unit: UnitPlace & { picture?: string | null }, at: (path: string) => string = appUrl): AvatarProps {
-  if (typeof unit.picture === "string" && unit.picture !== "") return pictureMark(at(unitPictureAddress(unit.picture)), unit.name);
+  return unitPicture(unit, at) ?? { icon: unitIcon(unit), alt: unit.name };
+}
 
-  return { icon: isCompany(unit) ? COMPANY_ICON : UNIT_ICON, alt: unit.name };
+/** A unit's picture as a face, where it keeps one; none otherwise, so the place it stands in keeps its own mark. */
+export function unitPicture(unit: { name: string; picture?: string | null }, at: (path: string) => string = appUrl): AvatarProps | undefined {
+  return typeof unit.picture === "string" && unit.picture !== "" ? pictureMark(at(unitPictureAddress(unit.picture)), unit.name) : undefined;
+}
+
+/** What a unit's choice leads with in a list and on the control showing it chosen: its picture where it keeps one,
+ * its mark otherwise. */
+export type UnitLead = { avatar: AvatarProps; icon?: undefined } | { icon: string; avatar?: undefined };
+
+/** A unit offered in a select: its words, its number as text and what it leads with. */
+export type UnitChoiceItem = { label: string; value: string } & UnitLead;
+
+/** What a unit leads with where it is listed or chosen. */
+export function unitLead(unit: UnitPlace & { picture?: string | null }, at: (path: string) => string = appUrl): UnitLead {
+  const face = unitPicture(unit, at);
+
+  return face === undefined ? { icon: unitIcon(unit) } : { avatar: face };
+}
+
+/** What a select's control leads with for the unit chosen among its choices; nothing where none is chosen. */
+export function chosenLead(items: readonly UnitChoiceItem[], value: string | null | undefined): UnitLead | Record<string, never> {
+  const item = items.find((one) => one.value === value);
+
+  return item === undefined ? {} : item.avatar === undefined ? { icon: item.icon } : { avatar: item.avatar };
+}
+
+/** A unit's mark where it keeps no picture: a company's building, a unit's people. */
+export function unitIcon(unit: UnitPlace): string {
+  return isCompany(unit) ? COMPANY_ICON : UNIT_ICON;
 }
 
 /** Whether a unit stands at the tree's top: a company, with no parent. */

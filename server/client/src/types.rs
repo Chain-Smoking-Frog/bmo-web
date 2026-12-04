@@ -487,6 +487,9 @@ pub struct AgentPermissionUnit {
   /// The unit it stands under, absent for a company.
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub parent: Option<i64>,
+  /// Its picture's address, as a unit reference carries it.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub picture: Option<String>,
   pub setting: AgentSetting,
   pub allowed: bool,
 }
@@ -906,6 +909,9 @@ pub struct InviteUnit {
   pub name: String,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub parent: Option<i64>,
+  /// Its picture's address, as a unit reference carries it.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub picture: Option<String>,
   pub company: UnitRef,
 }
 

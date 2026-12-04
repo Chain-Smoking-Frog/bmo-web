@@ -42,6 +42,8 @@ export interface PermissionUnit {
   id: number;
   name: string;
   parent: number | null;
+  // Its picture's address, as a unit reference carries it (docs/accounts.md, 「A unit's picture」).
+  picture: string | null;
   setting: PermissionSetting;
   allowed: boolean;
 }

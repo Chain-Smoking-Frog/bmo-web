@@ -273,6 +273,13 @@
               "null"
             ]
           },
+          "picture": {
+            "description": "Its picture's address, as a unit reference carries it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "setting": {
             "$ref": "#/components/schemas/AgentSetting"
           }
@@ -1962,6 +1969,13 @@
               "integer",
               "null"
             ]
+          },
+          "picture": {
+            "description": "Its picture's address, as a unit reference carries it.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2777,6 +2791,13 @@
             "format": "int64",
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "picture": {
+            "description": "Its picture's address, as a unit reference carries it.",
+            "type": [
+              "string",
               "null"
             ]
           }

@@ -14,7 +14,8 @@
         <UTree v-else :items="shown" :get-key="(item: PickItem) => String(item.key)" :default-expanded="expanded" :model-value="chosenItem" :ui="{ listWithChildren: 'ms-5 border-s border-default ps-1' }" @update:model-value="picked">
           <template #item-label="{ item }">
             <span class="flex min-w-0 items-center gap-2" :data-organization-picker-node="item.key" :data-choice-tree-row="`${typeof item.key}:${item.key}`">
-              <UIcon v-if="item.mark" :name="item.mark" class="size-5 shrink-0 text-muted" data-choice-tree-icon />
+              <UAvatar v-if="item.face" v-bind="item.face" size="2xs" class="shrink-0" data-choice-tree-picture />
+              <UIcon v-else-if="item.mark" :name="item.mark" class="size-5 shrink-0 text-muted" data-choice-tree-icon />
               <span class="truncate">{{ item.label }}</span>
               <UBadge v-if="item.badge" color="neutral" variant="subtle" size="sm">{{ item.badge }}</UBadge>
             </span>
@@ -29,11 +30,12 @@
 import { computed, ref, watch } from "vue";
 import { TAB_ADD_ICON } from "~/domain/tab-create";
 
-import type { SideNode } from "bmo-ui/app/domain/side-parts";
+import type { AvatarProps } from "@nuxt/ui";
+import type { OrganizationNode } from "~/domain/organization";
 
 interface Props {
   /** The companies the reader may set and their units, none until read. */
-  nodes: SideNode[] | null;
+  nodes: OrganizationNode[] | null;
   /** The node standing chosen, where it is one of the tree's. */
   chosen: string | number | null;
   administrator: boolean;
@@ -51,14 +53,15 @@ const words = ref("");
 interface PickItem {
   key: string | number;
   label: string;
-  // The mark a node leads with, a company's building; drawn by the row itself rather than handed to the tree.
+  // What a node leads with, its unit's picture or else its mark; drawn by the row itself rather than handed to the tree.
+  face?: AvatarProps;
   mark?: string;
   badge?: string;
   children?: PickItem[];
 }
 
-function item(node: SideNode): PickItem {
-  return { key: node.key, label: node.label, ...(node.icon ? { mark: node.icon } : {}), ...(node.badge ? { badge: node.badge } : {}), ...(node.children === undefined ? {} : { children: node.children.map(item) }) };
+function item(node: OrganizationNode): PickItem {
+  return { key: node.key, label: node.label, ...(node.face ? { face: node.face } : {}), ...(node.icon ? { mark: node.icon } : {}), ...(node.badge ? { badge: node.badge } : {}), ...(node.children === undefined ? {} : { children: node.children.map(item) }) };
 }
 
 // The nodes whose own words or a descendant's hold every word typed, each kept with the path to a match.

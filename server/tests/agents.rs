@@ -338,6 +338,14 @@ async fn the_permission_is_read_nearest_first_and_withheld_where_none_is_set() {
   // Across the company: each unit after its parent with its setting and what it resolves to, and each person.
   tree.permit(Some(tree.centre), None, "deny").await;
   tree.permit(None, Some(person.0), "allow").await;
+  // The centre keeps a picture of its own; the others keep none.
+  tree
+    .scratch
+    .run(
+      r#"INSERT INTO "unit_pictures" ("unit_id", "picture", "picture_type", "set_at") VALUES ($1, $2, 'image/png', 1700)"#,
+      vec![tree.centre.into(), b"\x89PNG".to_vec().into()],
+    )
+    .await;
 
   let (status, said) = asked(
     &tree.app,
@@ -349,7 +357,8 @@ async fn the_permission_is_read_nearest_first_and_withheld_where_none_is_set() {
   .await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
-  let units: Vec<(i64, &str, Option<i64>, &str, bool)> = said["units"]
+  let centre_picture = format!("/units/{}/picture?v=1700", tree.centre);
+  let units: Vec<(i64, &str, Option<i64>, Option<&str>, &str, bool)> = said["units"]
     .as_array()
     .unwrap()
     .iter()
@@ -358,6 +367,7 @@ async fn the_permission_is_read_nearest_first_and_withheld_where_none_is_set() {
         unit["id"].as_i64().unwrap(),
         unit["name"].as_str().unwrap(),
         unit["parent"].as_i64(),
+        unit["picture"].as_str(),
         unit["setting"].as_str().unwrap(),
         unit["allowed"].as_bool().unwrap(),
       )
@@ -367,9 +377,16 @@ async fn the_permission_is_read_nearest_first_and_withheld_where_none_is_set() {
   assert_eq!(
     units,
     [
-      (tree.company, "company-a", None, "allow", true),
-      (tree.centre, "centre-a", Some(tree.company), "deny", false),
-      (tree.team, "team-a", Some(tree.centre), "inherit", false),
+      (tree.company, "company-a", None, None, "allow", true),
+      (
+        tree.centre,
+        "centre-a",
+        Some(tree.company),
+        Some(centre_picture.as_str()),
+        "deny",
+        false
+      ),
+      (tree.team, "team-a", Some(tree.centre), None, "inherit", false),
     ],
     "{said}"
   );

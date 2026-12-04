@@ -14,7 +14,7 @@
         />
       </UFormField>
       <UFormField v-if="props.unit === null" :label="$t('organization.label.post_unit')" name="unit" required>
-        <ChoiceSelect v-model="draft.unit" :items="props.units" value-key="value" class="w-full" data-post-unit />
+        <ChoiceSelect v-model="draft.unit" :items="props.units" v-bind="chosenLead(props.units, draft.unit)" value-key="value" class="w-full" data-post-unit />
       </UFormField>
       <UFormField :label="$t('organization.label.position')" name="role">
         <ChoiceSelect v-model="draft.role" :items="roleItems" value-key="value" class="w-full" data-post-role />
@@ -36,17 +36,21 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+import { chosenLead } from "~/domain/organization";
+
 import type { LookedChoice } from "~/domain/room-choices";
 import type { RoleView } from "#shared/roster";
+import type { UnitChoiceItem } from "~/domain/organization";
 
 interface Props {
   title: string;
   // The unit and the person the post is for, where the opener fixes them; null where the form asks.
   unit: number | null;
   user: string | null;
-  // The choices the form offers where it asks: people and units, each a label and a value.
+  // The choices the form offers where it asks: people, each with their look, and units, each leading with its
+  // picture or its mark.
   people?: LookedChoice[];
-  units?: { label: string; value: string }[];
+  units?: UnitChoiceItem[];
   // The company's roles, lowest first.
   roles: readonly RoleView[];
   // The post as it stands where one is changed: its role's key, none for no role, and whether it carries the head.

@@ -77,7 +77,8 @@
           <li v-for="row in rows" :key="row.key" class="flex flex-col gap-1 py-2" :data-bmo-permission="row.key">
             <div class="flex min-w-0 items-center gap-2" :style="{ paddingInlineStart: `${row.depth * 16}px` }">
               <span class="flex size-8 shrink-0 items-center justify-center">
-                <UIcon :name="row.kind === 'person' ? 'i-material-symbols-person-outline' : 'i-material-symbols-account-tree-outline'" class="size-5 text-muted" />
+                <UAvatar v-if="rowPicture(row)" v-bind="rowPicture(row)" size="2xs" data-bmo-permission-picture />
+                <UIcon v-else :name="row.kind === 'person' ? 'i-material-symbols-person-outline' : 'i-material-symbols-account-tree-outline'" class="size-5 text-muted" />
               </span>
               <div class="flex min-w-0 flex-1 flex-col">
                 <span class="truncate text-sm text-highlighted">{{ row.name }}</span>
@@ -117,6 +118,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { followsLine, headsCompany, nameShown, nodeRows, settingItems, shownSetting } from "~/domain/bmo-profile";
 import { useAdministrator } from "~/domain/access";
 import { inviteCompanies } from "~/domain/invites";
+import { unitPicture } from "~/domain/organization";
 
 import type { PermissionRow } from "~/domain/bmo-profile";
 import type { Organization } from "~/domain/organization";
@@ -180,6 +182,10 @@ const tree = ref<PermissionTree | null>(null);
 const treeFailure = ref("");
 const saving = ref<string | null>(null);
 const refusals = ref<Record<string, string>>({});
+// A unit row's picture, where the unit keeps one; it leads the row in place of the unit's mark.
+function rowPicture(row: PermissionRow): AvatarProps | undefined {
+  return row.kind === "unit" ? unitPicture(row) : undefined;
+}
 const rows = computed<PermissionRow[]>(() => (tree.value === null ? [] : nodeRows(tree.value, node.value)));
 
 const defaultPicture = computed<AvatarProps>(() => ({

@@ -115,7 +115,7 @@ import { identityMark } from "~/domain/avatars";
 import { useConfirm } from "~/domain/confirm";
 import { copyText } from "~/domain/copy";
 import { keepDialogFocus } from "~/domain/menu-focus";
-import { organizationAddress } from "~/domain/organization";
+import { organizationAddress, unitLead } from "~/domain/organization";
 import { PERSON_PANES, personAdministrator, personBase, personPaneOf, personPaneRefused, personPanesFor, withPersonPane } from "~/domain/person-panes";
 import { useSupplyReader, useSupplyUnits } from "~/domain/supply";
 import { ROSTER_STATE_FACES, rosterActs } from "~/domain/roster";
@@ -123,6 +123,7 @@ import { revealOpenTab } from "~/domain/tab-row";
 
 import type { SecurityAct } from "~/domain/account-security";
 import type { RosterAct } from "~/domain/roster";
+import type { UnitChoiceItem } from "~/domain/organization";
 import type { RoleView, RosterDetail, RosterPerson } from "#shared/roster";
 import type { InviteUnit, UnitRow } from "@web/server-client";
 import type { UserProfile } from "#shared/types";
@@ -331,7 +332,7 @@ function rolesOfUnit(unit: number): RoleView[] {
 // A post given to the person: the units of their company the reader may give one in, but their home unit, and the
 // company's roles.
 const postOpen = ref(false);
-const postUnits = ref<{ label: string; value: string }[]>([]);
+const postUnits = shallowRef<UnitChoiceItem[]>([]);
 const personRoles = ref<RoleView[]>([]);
 
 async function startPost(): Promise<void> {
@@ -359,7 +360,7 @@ async function startPost(): Promise<void> {
     return names.join(" › ");
   };
 
-  postUnits.value = mayGive.filter((unit) => unit.company.id === one.company.id && unit.id !== one.unit.id).map((unit) => ({ label: path(unit), value: String(unit.id) }));
+  postUnits.value = mayGive.filter((unit) => unit.company.id === one.company.id && unit.id !== one.unit.id).map((unit): UnitChoiceItem => ({ label: path(unit), value: String(unit.id), ...unitLead(unit) }));
   personRoles.value = roles;
   postOpen.value = true;
 }

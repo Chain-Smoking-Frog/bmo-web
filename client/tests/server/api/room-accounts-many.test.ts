@@ -31,7 +31,7 @@ const OTHER_COMPANY = 10;
 // A person whose account left still stands in the team, as the account service lists it.
 const units = [
   { id: COMPANY, name: "company-a", heads: [], members: [String(COLLEAGUE)], concurrent: [], acting: [], left: [] },
-  { id: TEAM, name: "team-a", parent: COMPANY, heads: [], members: [String(READER), String(TEAMMATE), String(GONE)], concurrent: [], acting: [], left: [String(GONE)] },
+  { id: TEAM, name: "team-a", picture: "/units/2/picture?v=1700", parent: COMPANY, heads: [], members: [String(READER), String(TEAMMATE), String(GONE)], concurrent: [], acting: [], left: [String(GONE)] },
   { id: PART, name: "part-a", shortName: "zq", parent: TEAM, heads: [], members: [], concurrent: [String(POSTED)], acting: [], left: [] },
   { id: OTHER_COMPANY, name: "company-b", heads: [], members: [String(OUTSIDER)], concurrent: [], acting: [], left: [] }
 ];
@@ -109,16 +109,16 @@ const reset = () => {
 const serviceWrites = () => accounts.asked.filter((one) => one.method === "PUT" || one.method === "DELETE");
 
 describe("people let into a room at once", () => {
-  test("finds the organisations of the reader's company alone, each with the units above it and its people who have not left", async () => {
+  test("finds the organisations of the reader's company alone, each with the units above it, its picture and its people who have not left", async () => {
     expect((await asked(findUnits, { query: { q: "-a" } })).answer).toEqual([
-      { id: COMPANY, name: "company-a", shortName: null, path: [], people: 1 },
-      { id: TEAM, name: "team-a", shortName: null, path: ["company-a"], people: 2 },
-      { id: PART, name: "part-a", shortName: "zq", path: ["company-a", "team-a"], people: 1 }
+      { id: COMPANY, name: "company-a", shortName: null, path: [], picture: null, people: 1 },
+      { id: TEAM, name: "team-a", shortName: null, path: ["company-a"], picture: "/units/2/picture?v=1700", people: 2 },
+      { id: PART, name: "part-a", shortName: "zq", path: ["company-a", "team-a"], picture: null, people: 1 }
     ]);
   });
 
   test("finds an organisation by its short name too, as the rows' search reads it", async () => {
-    expect((await asked(findUnits, { query: { q: "ZQ" } })).answer).toEqual([{ id: PART, name: "part-a", shortName: "zq", path: ["company-a", "team-a"], people: 1 }]);
+    expect((await asked(findUnits, { query: { q: "ZQ" } })).answer).toEqual([{ id: PART, name: "part-a", shortName: "zq", path: ["company-a", "team-a"], picture: null, people: 1 }]);
   });
 
   test("an organisation goes to the receiver in a call of its own, its departed account never asked about, and nothing is written on the account service", async () => {

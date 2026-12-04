@@ -2488,6 +2488,8 @@ export interface components {
              * @description The unit it stands under, absent for a company.
              */
             parent?: number | null;
+            /** @description Its picture's address, as a unit reference carries it. */
+            picture?: string | null;
             setting: components["schemas"]["AgentSetting"];
         };
         /**
@@ -2985,6 +2987,8 @@ export interface components {
             name: string;
             /** Format: int64 */
             parent?: number | null;
+            /** @description Its picture's address, as a unit reference carries it. */
+            picture?: string | null;
         };
         /** @description The units a login may invite into, companies first and each unit after its parent. */
         InviteUnits: {
@@ -3270,6 +3274,8 @@ export interface components {
             name: string;
             /** Format: int64 */
             parent?: number | null;
+            /** @description Its picture's address, as a unit reference carries it. */
+            picture?: string | null;
         };
         /** @description The units whose org memory a login writes, companies first and each unit after its parent. */
         OrgMemoryUnits: {

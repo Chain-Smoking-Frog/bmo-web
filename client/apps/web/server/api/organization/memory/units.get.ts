@@ -12,7 +12,7 @@ export default defineEventHandler(async (event): Promise<OrgMemoryUnitView[]> =>
   if (caller.key === "") return [];
 
   try {
-    return (await orgMemoryUnits(caller)).map((one) => ({ id: one.id, name: one.name, parent: one.parent ?? null, company: one.company, head: one.head }));
+    return (await orgMemoryUnits(caller)).map((one) => ({ id: one.id, name: one.name, parent: one.parent ?? null, picture: one.picture ?? null, company: one.company, head: one.head }));
   } catch (error) {
     throw organizationFailure(error);
   }

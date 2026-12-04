@@ -29,6 +29,7 @@ use crate::ids::shown;
 use crate::pictures::{PICTURE_MOST, picture_answer, picture_in};
 use crate::profiles::ADMINISTRATOR;
 use crate::routes::{Answer, Body, user_in};
+use crate::unit_pictures;
 use crate::units::{company_of, heads, path_of, unit_of_user};
 use crate::users::user_subject;
 use crate::{Refusal, Service, all, now_ms, one, run};
@@ -976,10 +977,11 @@ pub async fn permissions<C: ConnectionTrait>(db: &C, unit: i32) -> Result<AgentP
   let held = chain::entries(db, &kind.key, None).await?;
   let rows = all(
     db,
-    r#"SELECT o."id", o."name", o."parent_id",
+    r#"SELECT o."id", o."name", o."parent_id", p."set_at" AS "picture_at",
          (SELECT string_agg(lpad(c."ancestor_id"::text, 10, '0'), '/' ORDER BY c."depth" DESC)
             FROM "org_closure" c WHERE c."descendant_id" = o."id") AS "place"
        FROM "organizations" o
+       LEFT JOIN "unit_pictures" p ON p."unit_id" = o."id"
        WHERE o."id" IN (SELECT "descendant_id" FROM "org_closure" WHERE "ancestor_id" = $1)
        ORDER BY "place""#,
     vec![unit.into()],
@@ -1006,6 +1008,7 @@ pub async fn permissions<C: ConnectionTrait>(db: &C, unit: i32) -> Result<AgentP
       id: i64::from(id),
       name: row.try_get("", "name")?,
       parent: parent.map(i64::from),
+      picture: unit_pictures::address_in(row, i64::from(id), "picture_at")?,
       setting: setting_of(own(Link::Unit(id))),
       allowed,
     });

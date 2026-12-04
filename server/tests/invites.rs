@@ -194,7 +194,15 @@ async fn a_head_invites_a_member_into_their_unit_and_no_one_else_does() {
   .await;
   assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
 
-  // The head lists it, and reads their unit, with its parent and its company, as all they may invite into.
+  // The head lists it, and reads their unit, with its parent, its picture and its company, as all they may
+  // invite into.
+  stood
+    .scratch
+    .run(
+      r#"INSERT INTO "unit_pictures" ("unit_id", "picture", "picture_type", "set_at") VALUES ($1, $2, 'image/png', 1700)"#,
+      vec![stood.team.into(), b"\x89PNG".to_vec().into()],
+    )
+    .await;
   let (_, listed) = asked(&stood.app, Method::GET, "/invites", None, Some((stood.head, "member"))).await;
   assert_eq!(listed["invites"].as_array().unwrap().len(), 1, "{listed}");
   let (_, units) =
@@ -202,6 +210,7 @@ async fn a_head_invites_a_member_into_their_unit_and_no_one_else_does() {
   assert_eq!(
     units["units"],
     json!([{ "id": stood.team, "name": "team-a", "parent": stood.company,
+             "picture": format!("/units/{}/picture?v=1700", stood.team),
              "company": { "id": stood.company, "name": "company-a" } }]),
   );
 }

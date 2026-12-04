@@ -549,6 +549,7 @@ async fn units_route(State(service): State<Service>, headers: HeaderMap) -> Answ
         id: unit.id,
         name: unit.name,
         parent: unit.parent,
+        picture: unit.picture,
         company,
       });
     }

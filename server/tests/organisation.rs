@@ -1172,6 +1172,21 @@ async fn the_administrator_reaches_another_companys_organisation_only_where_it_m
   }
   assert!(administrator_writes(&world, site).await);
   assert!(administrator_memory_units(&world).await.contains(&i64::from(site)));
+
+  // A unit he writes carries its picture's address in the list; one keeping none carries no address.
+  world
+    .scratch
+    .run(
+      r#"INSERT INTO "unit_pictures" ("unit_id", "picture", "picture_type", "set_at") VALUES ($1, $2, 'image/png', 1700)"#,
+      vec![site.into(), b"\x89PNG".to_vec().into()],
+    )
+    .await;
+  let (_, said) = world.admin(Method::GET, "/org-memory/units", None).await;
+  let picture_of = |unit: i32| {
+    said["units"].as_array().unwrap().iter().find(|listed| listed["id"] == unit).unwrap()["picture"].clone()
+  };
+  assert_eq!(picture_of(site), json!(format!("/units/{site}/picture?v=1700")), "{said}");
+  assert_eq!(picture_of(company), serde_json::Value::Null, "{said}");
 }
 
 /// The units whose org memory the administrator writes, as `GET /org-memory/units` answers them.
