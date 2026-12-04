@@ -45,7 +45,9 @@ const UNFOLDS =
 const SHEET_LAYER = "z-(--bmo-layer-sheet)";
 const POPPER_LAYER = "z-(--bmo-layer-popper)";
 const NOTICE_LAYER = "z-(--bmo-layer-notice)";
-const SHEET = { overlay: SHEET_LAYER, content: SHEET_LAYER };
+// A shade on its way out takes no press: a tap made while it fades reaches what stands under it, so a sheet closing
+// over another never reads that tap as one outside the sheet beneath and closes it too.
+const SHEET = { overlay: `${SHEET_LAYER} data-[state=closed]:pointer-events-none!`, content: SHEET_LAYER };
 
 const SHADES =
   "data-[state=open]:animate-[fade-in_var(--bmo-motion-pop)_var(--bmo-ease-enter)] data-[state=closed]:animate-[fade-out_var(--bmo-motion-pop)_var(--bmo-ease-exit)]";

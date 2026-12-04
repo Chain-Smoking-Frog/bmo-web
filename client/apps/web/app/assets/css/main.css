@@ -758,3 +758,9 @@ html[data-window-controls="inset"] .bmo-window-inset-folded {
     padding-inline-start: var(--bmo-window-inset);
   }
 }
+
+/* A sheet opened from the side drawer leaves the drawer unpressable while it closes, and a tap in that moment would
+   fall through to the drawer's shade and close the drawer: while any sheet is closing, the drawer takes presses. */
+body:has([role="dialog"][data-state="closed"]) .side-drawer {
+  pointer-events: auto !important;
+}
