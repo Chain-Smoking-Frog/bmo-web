@@ -32,12 +32,15 @@ const FACES: AgentFace[] = [
   { name: "agent-a", personId: AGENT_A_NUMBER, rooms: [] },
   { name: "agent-room-bmo", personId: OWN_BMO_NUMBER, rooms: [] }
 ];
-// Each agent's picture under its number, and each room's own picture, which neither room may wear.
+// Each agent's picture under its number, each room's own picture, which neither room may wear, and the photo the
+// owner set in the console under his own number, which his private chat does not wear either: it stands as its agent.
+const OWNER_NUMBER = 1;
 const AVATARS: AvatarRef[] = [
   { kind: "person", id: AGENT_A_NUMBER, url: "/api/images/agent-a-face.png" },
   { kind: "person", id: OWN_BMO_NUMBER, url: "/api/images/own-bmo-face.png" },
   { kind: "room", id: OWNER_CHAT, url: "/api/images/owner-room-face.png" },
-  { kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" }
+  { kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" },
+  { kind: "person", id: OWNER_NUMBER, url: "/api/images/owner-set-face.png" }
 ];
 const MEMBERS = { members: [{ person: null, name: PERSON.name, status: null, account: null, inConsole: true, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false } satisfies RoomMembersView;
 
@@ -163,6 +166,7 @@ describe.skipIf(!origin || !touchReady())("an agent's private room", () => {
         expect(await barFace(page, "Agent A")).toContain("/api/images/agent-a-face.png");
         if (!viewport.phone) expect(await rowFace(page, OWNER_CHAT, "Agent A")).toContain("/api/images/agent-a-face.png");
         expect(await page.locator('img[src*="owner-room-face"]').count()).toBe(0);
+        expect(await page.locator('[data-room-mark] img[src*="owner-set-face"]').count()).toBe(0);
 
         const sheet = await openRoomInfo(page);
 

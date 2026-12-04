@@ -108,14 +108,14 @@ async function oneToOnes(
   if (worn.size === 0) return worn;
 
   const owner = await ownerChat();
-  const titled = new Set<number>();
+  const named = new Set<number>();
 
   for (const room of await receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => [])) {
-    if (room.id !== owner && !untitled(room.title)) titled.add(room.id);
+    if (room.id !== owner && untitled(room.title)) named.add(room.id);
   }
 
   for (const number of [...worn.keys()]) {
-    if (titled.has(number)) worn.delete(number);
+    if (!named.has(number)) worn.delete(number);
   }
 
   return worn;

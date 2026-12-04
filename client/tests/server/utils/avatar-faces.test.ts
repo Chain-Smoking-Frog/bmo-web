@@ -30,7 +30,8 @@ const SETTERS_ROOM = 6_101;
 const PLAIN_ROOM = 6_001;
 const TITLED_ROOM = 6_102;
 const TEAM_ROOM = -5_001;
-const OWNERS_ROOM = -5_000;
+// The owner's private chat stands under a number of the account that set a photo.
+const OWNERS_ROOM = 6_104;
 
 const SETTER = 61;
 const PLAIN = 60;
@@ -75,7 +76,7 @@ process.env.RECEIVER_TOKEN = "the receiver's token";
 const service = standInAccountService({
   users: [
     { id: ADMINISTRATOR, name: "boss", administrator: true },
-    { id: SETTER, name: "setter", senders: [SETTERS_CONSOLE, SETTERS_MESSENGER, SETTERS_NEW] },
+    { id: SETTER, name: "setter", senders: [SETTERS_CONSOLE, SETTERS_MESSENGER, SETTERS_NEW, OWNERS_ROOM] },
     { id: PLAIN, name: "plain", senders: [PLAIN_ONE, PLAIN_TWO, PLAIN_BARE] }
   ]
 });
@@ -105,6 +106,7 @@ beforeEach(() => {
     { kind: "room", id: SETTERS_ROOM, takenAt: 60 },
     { kind: "room", id: PLAIN_ROOM, takenAt: 70 },
     { kind: "room", id: TITLED_ROOM, takenAt: 80 },
+    { kind: "room", id: OWNERS_ROOM, takenAt: 90 },
     { kind: "person", id: SETTERS_MESSENGER, takenAt: 900 },
     { kind: "person", id: SETTERS_CONSOLE, takenAt: 300, set: true },
     { kind: "person", id: PLAIN_ONE, takenAt: 100 },
@@ -150,6 +152,11 @@ describe("a one-to-one", () => {
 
   test("keeps its chat service's picture where it has a title of its own", async () => {
     expect(await shown("room", TITLED_ROOM)).toBe("/api/avatars/room/6102?v=80");
+  });
+
+  test("is never the owner's private chat, which keeps its own picture though its person set a photo", async () => {
+    expect(await shown("person", OWNERS_ROOM)).toBe(face(300));
+    expect(await shown("room", OWNERS_ROOM, new Set([...READS, OWNERS_ROOM]))).toBe("/api/avatars/room/6104?v=90");
   });
 
   test("keeps its own picture where the reader does not read it", async () => {
