@@ -107,6 +107,22 @@ const voiced = [
   message(21, { room: -9, senderId: 33, senderName: "person-owner", agentName: "agent-a", voice: "bot-account" }),
   message(22, { room: -9, senderId: 33, senderName: "person-owner", round: "round:-9:1:2" })
 ];
+// A one-to-one room read through the owner's own messenger account, where the voice agent answers in that account: the
+// owner's line put in on the console, the line he typed in the messenger, the other person's, and the agent's answer
+// sent through his account, filed under his number and the name the service sent it with, said last on the page.
+const OWN_NUMBER = 55;
+const throughOwn = [
+  message(80, { room: -27, senderId: OWN_NUMBER, senderName: "person-owner", via: "record" }),
+  message(81, { room: -27, senderId: OWN_NUMBER, senderName: "person-owner", via: "chat-a", readerAccount: 1 }),
+  message(82, { room: -27, senderId: 56, senderName: "person-friend", via: "chat-a", readerAccount: 1 }),
+  message(83, { room: -27, senderId: OWN_NUMBER, senderName: "sent-as", via: "chat-a", readerAccount: 1, round: "round:-27:1:1", agentName: "agent-a", voice: "human-avatar" })
+];
+// The same room's page holding no line read through the account: the receiver's word that the number is the owner's
+// tells his console line from the agent's.
+const consoleOnly = [
+  message(90, { room: -28, senderId: OWN_NUMBER, senderName: "person-owner", via: "record" }),
+  message(91, { room: -28, senderId: OWN_NUMBER, senderName: "sent-as", round: "round:-28:1:1", agentName: "agent-a", voice: "human-avatar" })
+];
 // A room's change in its members as the record files it, a fixed line under no sender of the room, and a person's
 // words that read the same under no kind; then the service's stop as rows kept before it was kept as a fixed line
 // hold it, its mark in each language it was written in, filed under a sender the room does not answer as.
@@ -208,6 +224,11 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms/-15/messages") return answer({ items: handedOver, more: false });
   if (path === "/rooms/-16/messages") return answer({ items: reacted, more: false });
   if (path === "/rooms/-26/messages") return answer({ items: quotedPage, more: false });
+  if (path === "/rooms/-27/answerers" || path === "/rooms/-28/answerers") return answer({ default: "agent-a", voice: "agent-a", items: [{ agentName: "agent-a", defaultAnswerer: true }], more: false });
+  if (path === "/rooms/-27/own-number" || path === "/rooms/-28/own-number") return answer({ number: OWN_NUMBER });
+  if (path === "/rooms/-27/messages") return answer({ items: throughOwn, more: false });
+  if (path === "/rooms/-28/messages") return answer({ items: consoleOnly, more: false });
+  if (path === "/rooms/-28/messages/90/sender-is-owner") return answer({ owner: true });
 
   if (path === "/rooms") return answer({ items: rooms, more: false });
   // A person's own BMO's private room, one line its agent said in it.
@@ -280,12 +301,16 @@ const agency = standIn("AGENCY", (one) => {
 const accounts = standIn("WEB_SERVER", (one) => {
   const code = one.body?.code;
 
-  // Of the senders asked, the two numbers of the person quoted below are linked to one account; every other sender of
-  // these pages stands unlinked and keeps the name the archive filed their line with, so no other reading changes.
+  // Of the senders asked, the two numbers of the person quoted below are linked to one account, and so is the owner's
+  // number in the room read through his account; every other sender of these pages stands unlinked and keeps the name the archive filed their line with, so no other reading changes.
   const askedSenders = one.body?.senders;
 
   if (one.path === "/senders/users" && Array.isArray(askedSenders)) {
-    const links = askedSenders.flatMap((sender) => (sender === QUOTED_ONE || sender === QUOTED_TWO ? [{ sender, user: "8", signsIn: true }] : []));
+    const links = askedSenders.flatMap((sender) => {
+      if (sender === QUOTED_ONE || sender === QUOTED_TWO) return [{ sender, user: "8", signsIn: true }];
+
+      return sender === OWN_NUMBER ? [{ sender, user: "9", signsIn: true }] : [];
+    });
 
     return answer({ links });
   }
@@ -433,6 +458,35 @@ describe("a page of a room", () => {
     ]);
     // The two sends that name their agent need no question; the one written before the receiver named it is asked once.
     expect(receiver.asked.filter((one) => one.path.includes("sender-is-owner")).map((one) => one.path)).toEqual(["/rooms/-9/messages/22/sender-is-owner"]);
+  });
+
+  test("in a room read through a person's own account, keeps that person's lines theirs and the agent's answer the agent's, one by one", async () => {
+    receiver.asked.length = 0;
+
+    const read = await readMessagePage(-27, null, 50);
+
+    // The number is the same on all three of the owner's and the agent's lines; the receiver's verdict on each line
+    // decides, and the line read through the account naming no agent says the number is a person's, so nothing is
+    // asked of the owner (docs/web.md, 「An answer sent in a person's own account wears the agent's face」).
+    expect(read.messages.map((one) => [one.messageId, one.agent, one.voicedBy, one.speakerLabel, one.senderName, one.personKey])).toEqual([
+      ["80", false, undefined, undefined, "person-owner", "a9"],
+      ["81", false, undefined, undefined, "person-owner", "a9"],
+      ["82", false, undefined, undefined, "person-friend", undefined],
+      ["83", true, "agent-a", "Agent A", "sent-as", undefined]
+    ]);
+    expect(receiver.asked.filter((one) => one.path.includes("sender-is-owner"))).toEqual([]);
+
+    // A page holding none of the lines read through the account asks the receiver once whether the number is the
+    // owner's, through the line that names no agent.
+    receiver.asked.length = 0;
+
+    const console = await readMessagePage(-28, null, 50);
+
+    expect(console.messages.map((one) => [one.messageId, one.agent, one.voicedBy])).toEqual([
+      ["90", false, undefined],
+      ["91", true, "agent-a"]
+    ]);
+    expect(receiver.asked.filter((one) => one.path.includes("sender-is-owner")).map((one) => one.path)).toEqual(["/rooms/-28/messages/90/sender-is-owner"]);
   });
 
   test("names every line of one account's person, and the line a reply quotes, by the one name that person went by", async () => {

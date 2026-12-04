@@ -396,6 +396,29 @@ describe("which side a row is laid out from", () => {
     expect(sideOf(null, [owner])).toBe("left");
   });
 
+  test("an agent's answer sent in the owner's own account stands on the left with its own face, apart from his lines under the same number", () => {
+    const faces: AvatarIndex = new Map([["agent:agent-a", "/api/avatars/agent-a.jpg"]]);
+    const said = [
+      archived(1, "the owner's line"),
+      { ...archived(2, "the agent's answer through his account", "sent-as"), agent: true, voicedBy: "agent-a", speaker: "agent-a", speakerLabel: "Agent A" },
+      archived(3, "the owner's next line")
+    ];
+    const rows = buildDays(wording, said, new Map(), imageUrl, faces, [], [owner]).flatMap((day) => day.items);
+
+    expect(rows.map((row) => [row.look.side, row.senderName])).toEqual([
+      ["right", "owner"],
+      ["left", "Agent A"],
+      ["right", "owner"]
+    ]);
+    expect(rows[1]?.look.avatar).toMatchObject({ src: "/api/avatars/agent-a.jpg" });
+    expect(rows[0]?.look.avatar).not.toMatchObject({ src: "/api/avatars/agent-a.jpg" });
+
+    // Read by someone else, every line stands on the left, and the agent's answer still never joins the owner's run.
+    const elsewhere = buildDays(wording, said, new Map(), imageUrl, faces, [], [4_218_991]).flatMap((day) => day.items);
+
+    expect(senderRuns(elsewhere, "day:1").map((run) => run.rows.map((row) => row.messageId))).toEqual([["1"], ["2"], ["3"]]);
+  });
+
   test("an agent's words wear its own face, wherever they stand under no number of their own", () => {
     const faces: AvatarIndex = new Map([["agent:agent-a", "/api/avatars/agent-a.jpg"]]);
     const [row] = buildDays(wording, [{ ...archived(1, "an answer on the record road", "agent-a"), senderId: null, speaker: "agent-a" }], new Map(), imageUrl, faces, [], [owner])

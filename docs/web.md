@@ -2018,7 +2018,8 @@ Four groups.
     the room it serves its own line under it.
   - **A message stands under the agent that said it.** The room view names a sender by the agent the record carries on
     the message — its `agentName` — wherever that name is, whichever voice the words went out in, and an agent's words
-    the record names no agent on by the agent whose own number they went out under. That agent's row stands under its
+    the record names no agent on by the agent whose own number they went out under, where that number is no person's
+    own account (「An answer sent in a person's own account wears the agent's face」). That agent's row stands under its
     label as the agency holds it (the agency's `GET /supervisors`, `label`), which the server reads and hands on with the
     row, so every reader sees the same name whatever console sections they hold: a person's own BMO answers in its room
     under its label, not its registration name. An agent the agency gives no label stands under its own name, the
@@ -4799,26 +4800,32 @@ Four bounds keep it from growing forever.
   the left, the same rule in their own chat as in a group. The side says whose message it is and nothing
   about how it reads: an agent's answer, whichever supervisor gave it, is markdown, and what
   a person wrote is still the characters it is. Which messages an agent sent is the
-  server's answer, carried on each message, and never a name the screen compares: the server asks the receiver,
-  once for each sender on a page, whether a message of that sender's is one an agent filed. So a row standing for a
-  turn and the answer that takes its place wear one look, whichever agent answers.
-  - **An answer sent in the owner's own account wears the agent's face.** An agent whose own bot account is
-    not in a room answers it in the chat service's `human-avatar` voice, its words going out under the owner's account, so the archive files them
-    under the owner's number and name. A send the receiver archived itself names the agent whose words they are and
-    the voice it went out in (`human-avatar`, `human-reader` or the agent's own `bot-account`; the receiver's
-    `docs/api.md`, 「Messages」). The row of a send in a person's account wears that agent's name — its label in the
-    `agents` table — and its picture, and beside the name a small mark naming the account it went out in,
-    "〈이름〉 계정으로 보냄"; a send in the agent's own bot account is the agent's alone. A message that names no
-    agent was written before the receiver named one on its sends, so the server asks once for each agent's number on
-    a page whose messages went out in a round whether that number is the owner's, and a message under it that went out
-    in no round stands under the account's own name and picture.
+  server's answer, carried on each message and judged for each message, never for a sender and never a name the
+  screen compares: a message is an agent's where the receiver names the agent on it (its `agentName`), and one
+  that names none is an agent's where it stands under one of the room's answerers' own numbers that is no
+  person's own account. So a row standing for a turn and the answer that takes its place wear one look, whichever
+  agent answers, and a person's words and an agent's under one and the same number stay apart.
+  - **An answer sent in a person's own account wears the agent's face.** An agent whose own bot account is
+    not in a room answers it in the chat service's `human-avatar` voice, its words going out under a person's
+    account, the owner's among them, so the archive files them under that person's number. A send the receiver
+    archived itself names the agent whose words they are and the voice it went out in (`human-avatar`,
+    `human-reader` or the agent's own `bot-account`; the receiver's `docs/api.md`, 「Messages」), and in a room read
+    through a person's account the receiver names the agent on every line that is the agent's and on no line of the
+    person's. The row of a send in a person's account wears that agent's name — its label in the `agents` table —
+    and its picture and stands on the left, and the person's own lines under the same number keep the person's own
+    name and picture; a send in the agent's own bot account is the agent's alone. An answerer's number is a
+    person's own account where the page holds a line under it read through a person's account that names no
+    agent, or where the receiver says the number is the owner's, asked once for each answerer's number on a page.
+    Under such a number a message that names no agent is the person's, except one written before the receiver
+    named the agent on its sends that went out in a round, which is the agent's.
   - **Which messages stand on the right.** A message is the signed-in person's, and stands on the right, when
     its sender is any of the senders linked to their account on the account service (`docs/accounts.md`, 「Users
     and senders」), or, for the owner's account alone (`docs/accounts.md`, 「The owner's account」), the sender the
     receiver names as the owner's (its `GET /owner`), under which the receiver archives every message the owner sends
-    from the console; another platform administrator's own are their linked senders alone. It holds in
-    every room alike, one a chat service carries and one the console made on the record road. Where no sender is
-    known as theirs the room reads down the left.
+    from the console; another platform administrator's own are their linked senders alone. An agent's message
+    stands on the left even where it went out under one of those senders, as an answer in a person's own account
+    does. It holds in every room alike, one a chat service carries and one the console made on the record road.
+    Where no sender is known as theirs the room reads down the left.
   Times are all Seoul time. A date mark goes
   where the date changes, holding to the top while its day is read. Pressing it opens a calendar centred under
   it, and the day chosen there brings the room to the first thing said that day or after it; a day after which
@@ -4854,7 +4861,8 @@ Four bounds keep it from growing forever.
   minutes of the one before it, on the same day, with nothing standing between them. The same sender is one
   person as the console knows them: the account behind the number that said the words where one stands, and that
   number where none does, so a person whose words came in on two chat services stands in one run and not two
-  (「Profile photos」).
+  (「Profile photos」). An agent's message and a person's never share a run, even under one number, and the account
+  behind a number is the person's alone: an agent's line under it carries no account and lends that person no name.
   - Two messages of a run stand half the step apart that two runs stand, so a run reads as one block beside its
     name, its corners, its tail and its photo (「The conversation's measures」).
   - The sender's name stands once, at the head of the run's first bubble, inside it. Where the console knows the

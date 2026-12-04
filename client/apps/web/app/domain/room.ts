@@ -204,9 +204,9 @@ export const RUN_JOIN_SECONDS = 600;
 // Whether a row joins the run of the row before it (docs/web.md, 「One sender's run is one block」): the
 // same sender on the same side, within a run's join time of it, whatever either carries — words, a
 // picture, an album, a file, a voice — and nothing standing between them. A notice, a turn passed
-// over and the day changing each end the run.
+// over and the day changing each end the run, and an agent's row never joins a person's, even under one number.
 function sameSender(before: FeedItem, next: FeedItem): boolean {
-  if (before.notice || next.notice || before.skipped > 0 || before.look.side !== next.look.side) {
+  if (before.notice || next.notice || before.skipped > 0 || before.look.side !== next.look.side || before.look.role !== next.look.role) {
     return false;
   }
 
@@ -1261,7 +1261,7 @@ function lookOf(message: ArchivedMessage, avatars: AvatarIndex, mine: readonly n
 
   return {
     role: agent ? "assistant" : "user",
-    side: sideOf(message.senderId, mine),
+    side: agent ? "left" : sideOf(message.senderId, mine),
     variant: bare ? "naked" : "soft",
     avatar: faceOf(message, avatars),
     markdown: agent
@@ -1338,8 +1338,9 @@ export function bareMedia(shownText: string, kinds: readonly string[], headed = 
   return kinds.every((kind) => kind === "sticker") || (!headed && kinds.length === 1 && LONE_PICTURES.includes(kinds[0]!));
 }
 
-// Which side one message stands on, which is the one rule the feed has: the signed-in person's own — a sender linked to
-// them, or the owner's for the administrator (docs/web.md, 「Which messages stand on the right」) — or the left.
+// Which side a person's message stands on, which is the one rule the feed has: the signed-in person's own — a sender
+// linked to them, or the owner's for the administrator (docs/web.md, 「Which messages stand on the right」) — or the left.
+// An agent's message stands on the left whoever's number it went out under, which the row's look settles before this.
 export function sideOf(senderId: number | null, mine: readonly number[]): MessageSide {
   return senderId !== null && mine.includes(senderId) ? "right" : "left";
 }
