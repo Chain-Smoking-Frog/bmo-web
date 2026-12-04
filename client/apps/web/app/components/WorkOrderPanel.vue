@@ -137,8 +137,9 @@
       </p>
       <!-- What the runs of every job that carried the item worked, over all its stages: the worked time, the
            tokens whole and the calls, a turn going now counted to this moment (docs/web.md, 「The progress
-           stepper」). Nothing is said where the agency answers no stages. -->
-      <p v-if="figuresLine !== ''" class="text-sm text-muted tabular-nums" data-item-figures>{{ figuresLine }}</p>
+           stepper」), and under it what of that whole no stage shown holds, said only where some run is such. -->
+      <p v-if="figuresLines.whole !== ''" class="text-sm text-muted tabular-nums" data-item-figures>{{ figuresLines.whole }}</p>
+      <p v-if="figuresLines.rest !== ''" class="text-sm text-muted tabular-nums" data-item-figures-rest>{{ figuresLines.rest }}</p>
       <!-- The procedure on the console's one stepper, a stage each in the order the steps ran (docs/web.md, 「The
            progress stepper」): its dot, title, roles, models, time and figures, a stage of several branches holding
            them as its sub-stages. Pressing a stage or a sub-stage opens the co-work step dialog at it. -->
@@ -198,7 +199,7 @@ import { usePolling } from "~/domain/polling";
 import { useLastRead } from "bmo-ui/app/domain/loading";
 import { spanClock, formatStamp } from "bmo-ui/app/domain/time";
 import { countText, progressText } from "~/domain/numbers";
-import { figuresTokensText, figuresToolsText, orderSpan, phaseName, planBundles, taskCounts, taskStageKey, workStages, workSteps } from "~/domain/workorder";
+import { itemFiguresLines, orderSpan, phaseName, planBundles, taskCounts, taskStageKey, workStages, workSteps } from "~/domain/workorder";
 import { receivedWord } from "~/domain/received-word";
 import { planStages } from "~/domain/stepper";
 import type { PlanStep } from "~/domain/tool-view";
@@ -275,17 +276,9 @@ const steps = computed<WorkStep[]>(() => order.value ? workSteps(t, order.value)
 // Each step as the stepper stands it, its time counted against the panel's clock.
 const stages = computed(() => workStages(t, steps.value, order.value?.ended ?? {}, props.now, props.figures ?? null));
 
-// The whole over the stages: its worked time counting a turn going now to the panel's clock, and nothing at
-// all where the agency answers no stage for any of the item's runs.
-const figuresLine = computed(() => {
-  const figures = props.figures;
-
-  if (figures === null || figures === undefined || figures.stages.length === 0) return "";
-
-  const seconds = figures.total.seconds + (figures.running === null ? 0 : Math.max(0, props.now - figures.readAt));
-
-  return [t("todo.label.figures_total"), spanClock(t, seconds), figuresTokensText(t, figures.total.spent), figuresToolsText(t, figures.total.tools)].join(" · ");
-});
+// The whole over the stages and, under it, what of the whole no stage shown holds, each counting a turn going now
+// to the panel's clock.
+const figuresLines = computed(() => itemFiguresLines(t, props.figures, steps.value, props.now));
 // A stage opens the dialog at its first task, a sub-stage at its own.
 function openStage(key: string) {
   for (const step of steps.value) {

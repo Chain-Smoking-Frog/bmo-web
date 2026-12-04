@@ -96,10 +96,12 @@ describe("the stage figures of an item", () => {
 
     // Stage 2 took both jobs' turns; the stage-less row counts to the whole and to no stage.
     expect(figures.stages).toEqual([
-      { stage: 1, figures: { seconds: 60, tools: 3, spent: { inputTokens: 100, outputTokens: 50, cacheReadTokens: 20, cacheWriteTokens: 5 } } },
-      { stage: 2, figures: { seconds: 40, tools: 6, spent: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 } } }
+      { stage: 1, runs: 1, figures: { seconds: 60, tools: 3, spent: { inputTokens: 100, outputTokens: 50, cacheReadTokens: 20, cacheWriteTokens: 5 } } },
+      { stage: 2, runs: 2, figures: { seconds: 40, tools: 6, spent: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 } } }
     ]);
     expect(figures.total).toEqual({ seconds: 105, tools: 10, spent: { inputTokens: 110, outputTokens: 55, cacheReadTokens: 20, cacheWriteTokens: 5 } });
+    // What the stages fall short of the whole by stands apart, with the one run that holds it.
+    expect(figures.unstaged).toEqual({ runs: 1, figures: { seconds: 5, tools: 1, spent: null } });
     expect(figures.running).toBeNull();
     // One read of the ledger, naming every run name of the item's jobs, newest job first.
     const reads = agency.asked.filter((one) => one.path.startsWith("/runs"));
@@ -126,6 +128,7 @@ describe("the stage figures of an item", () => {
     expect(stageOf(figures, 2)).toEqual({ seconds: 45, tools: 2, spent: { inputTokens: 200, outputTokens: 40, cacheReadTokens: 0, cacheWriteTokens: 0 } });
     expect(figures.total).toEqual({ seconds: 165, tools: 7, spent: { inputTokens: 300, outputTokens: 60, cacheReadTokens: 0, cacheWriteTokens: 0 } });
     expect(figures.running).toEqual({ stage: 2, from: Math.floor((now - 45_000) / 1000) });
+    expect(figures.unstaged).toBeNull();
     expect(Math.abs(figures.readAt - Math.floor(now / 1000))).toBeLessThanOrEqual(1);
   });
 
@@ -143,7 +146,7 @@ describe("the stage figures of an item", () => {
 
     // Two calls and one small spend tallied, nine calls and a larger spend stored: the live part is nought, and the
     // open turn still counts its seconds.
-    expect(figures.stages).toEqual([{ stage: 1, figures: { seconds: 90, tools: 9, spent: { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 } } }]);
+    expect(figures.stages).toEqual([{ stage: 1, runs: 2, figures: { seconds: 90, tools: 9, spent: { inputTokens: 500, outputTokens: 90, cacheReadTokens: 40, cacheWriteTokens: 8 } } }]);
     expect(figures.running).toEqual({ stage: 1, from: Math.floor((now - 60_000) / 1000) });
   });
 
@@ -156,7 +159,27 @@ describe("the stage figures of an item", () => {
 
     expect(figures.stages).toEqual([]);
     expect(figures.total).toEqual({ seconds: 90, tools: 6, spent: { inputTokens: 70, outputTokens: 9, cacheReadTokens: 0, cacheWriteTokens: 0 } });
+    expect(figures.unstaged).toEqual({ runs: 1, figures: figures.total });
     expect(figures.running).toBeNull();
+  });
+
+  test("a turn going now that names no stage counts its live part to the runs naming none", async () => {
+    const now = Date.now();
+
+    jobs = new Map([[708, [jobRow(971, 708, { state: "running", startedAt: now - 100_000, endedAt: null })]]]);
+    lines = new Map([[971, [toolResult(1), toolResult(2), spentLine(3, "req-1", 30, 6)]]]);
+    runsAnswer = () => ({
+      items: [runRow(71, "job-971", undefined, now - 20_000, null, {}, null), runRow(70, "job-971", 1, T0, T0 + 10_000, { tools: 1 }, null)],
+      more: false
+    });
+
+    const figures = (await itemRunsOf(708)).figures!;
+
+    expect(stageOf(figures, 1)).toEqual({ seconds: 10, tools: 1, spent: null });
+    expect(figures.unstaged?.runs).toBe(1);
+    expect(figures.unstaged?.figures.tools).toBe(1);
+    expect(figures.unstaged?.figures.spent).toEqual({ inputTokens: 30, outputTokens: 6, cacheReadTokens: 0, cacheWriteTokens: 0 });
+    expect(figures.running?.stage).toBeNull();
   });
 
   test("no run read, or a ledger that does not answer, leaves the item without figures; the jobs read stands", async () => {
@@ -187,7 +210,7 @@ describe("the stage figures of an item", () => {
 
     const figures = (await itemRunsOf(707)).figures!;
 
-    expect(figures.stages).toEqual([{ stage: 1, figures: { seconds: 50, tools: 9, spent: null } }]);
+    expect(figures.stages).toEqual([{ stage: 1, runs: 3, figures: { seconds: 50, tools: 9, spent: null } }]);
     const reads = agency.asked.filter((one) => one.path.startsWith("/runs"));
 
     expect(new URL(reads[reads.length - 1]!.path, "http://agency").searchParams.get("before")).toBe("300");

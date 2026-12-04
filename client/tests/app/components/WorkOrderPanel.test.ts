@@ -73,10 +73,10 @@ describe("how a step and a task are opened", () => {
   // The item's runs give each stage its figures and the panel its whole (docs/web.md, 「The progress stepper」):
   // the stages are built with them, and the whole stands under the order's span line only where the runs named a
   // stage — an agency that answers none leaves both away.
-  test("the whole over the stages stands under the span line only where the runs named a stage", () => {
-    expect(source).toContain('data-item-figures');
-    expect(source).toContain('if (figures === null || figures === undefined || figures.stages.length === 0) return "";');
-    expect(source).toContain("figures.total.seconds + (figures.running === null ? 0 : Math.max(0, props.now - figures.readAt))");
+  test("the whole over the stages, and what of it no stage shown holds, stand from the item's figures on the panel's clock", () => {
+    expect(source).toContain("data-item-figures>");
+    expect(source).toContain("data-item-figures-rest>");
+    expect(source).toContain("itemFiguresLines(t, props.figures, steps.value, props.now)");
   });
 
   test("a stage opens the dialog at its first task, and a sub-stage at its own", () => {

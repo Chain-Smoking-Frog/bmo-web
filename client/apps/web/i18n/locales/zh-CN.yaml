@@ -1774,6 +1774,7 @@ todo:
     step_time: "运行 {time}"
     step_tokens: "令牌 {tokens}"
     figures_total: 总计
+    figures_unstaged: "未计入任何阶段的运行 {n} 次"
     stop_failures: "失败 {n} 次"
     stop_reason: 停止原因
     hold_reason: 暂缓原因

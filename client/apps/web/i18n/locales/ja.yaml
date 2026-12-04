@@ -1774,6 +1774,7 @@ todo:
     step_time: "実行 {time}"
     step_tokens: "トークン {tokens}"
     figures_total: 合計
+    figures_unstaged: "どの段階にも入らない実行 {n}回"
     stop_failures: "失敗 {n} 回"
     stop_reason: 停止理由
     hold_reason: 保留理由

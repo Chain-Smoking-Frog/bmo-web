@@ -91,6 +91,15 @@ export interface StageFigures {
 // A stage's figures beside the stage number the item's plan and review count from 1.
 export interface StageFiguresAt {
   stage: number;
+  // How many runs named the stage.
+  runs: number;
+  figures: StageFigures;
+}
+
+// The runs that name no stage, a turn run before the agency stamped stages among them: how many, and what they
+// worked, which the whole counts and no stage does.
+export interface UnstagedFigures {
+  runs: number;
   figures: StageFigures;
 }
 
@@ -101,6 +110,8 @@ export interface ItemFigures {
   // Over every run of every job of the item, numbered or not, so the stages' sum meets it where every run named
   // its stage.
   total: StageFigures;
+  // What of the whole the runs naming no stage hold; null where every run named one, so the stages add up to it.
+  unstaged: UnstagedFigures | null;
   // When the reading was made, in epoch seconds: the run going now holds no figures until it ends, so a screen
   // counts its seconds on from here. Null where no turn is going; its stage is null where the agency answers no
   // stage on its runs, which is where the seconds go to the whole but to no stage line.

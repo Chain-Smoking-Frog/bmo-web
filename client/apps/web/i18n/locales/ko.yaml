@@ -1783,6 +1783,7 @@ todo:
     step_time: "실행 {time}"
     step_tokens: "토큰 {tokens}"
     figures_total: 전체
+    figures_unstaged: "어느 단계에도 들지 않은 실행 {n}번"
     stop_failures: "실패 {n}번"
     stop_reason: 중지 사유
     hold_reason: 보류 사유

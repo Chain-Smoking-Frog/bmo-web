@@ -2365,7 +2365,13 @@ Four groups.
   ledger yet, and a skipped stage carries none, since no work ran on it. Where the runs could not be read at all,
   no stage says anything of figures.
   Over the stages, under the order's start-and-span line, one line gives the whole in the same words, led by
-  **전체**, and it stands where the runs were read and name at least one stage. The figures reach the console on the same read as the item's jobs
+  **전체**, and it stands wherever the runs were read. The whole counts every run, so where some run is counted to
+  no stage the stepper shows, the stages' sum falls short of it, and a second line under the whole says where the
+  rest comes from, in the same muted words: **어느 단계에도 들지 않은 실행 {n}번**, then those runs' time, tokens and
+  calls. Such a run is one that names no stage, a turn run before the agency stamped stages among them, or one
+  naming a stage the plan does not hold; a turn going now that is such a run moves its time on with the screen's
+  clock. The line stands only where such a run was read, so where every run falls to a stage the stepper shows, the
+  stages add up to the whole and nothing more is said. The figures reach the console on the same read as the item's jobs
   (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」).
 - **A stage of several tasks holds them as sub-stages** — a co-work stage's branches, a research stage's items —
   one line each under the stage, with its dot, its title, its owner, its model and its time.

@@ -9,7 +9,7 @@ import { placeOf } from "../support/item-place";
 import { spanClock } from "bmo-ui/app/domain/time";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { ItemRuns, JobLine, TodoBoard, TodoItem, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
+import type { ItemFigures, ItemRuns, JobLine, TodoBoard, TodoItem, WorkOrderView, WorkTask } from "../../apps/web/shared/types";
 import { countText } from "../../apps/web/app/domain/numbers";
 import { tokenText } from "../../apps/web/app/domain/usage";
 
@@ -88,11 +88,12 @@ const RUNS: ItemRuns = {
   jobs: [{ job: JOB, run: `job-${JOB}`, agent: AGENT, state: "running", startedAt: NOW - 6_400, finishedAt: null }],
   figures: {
     stages: [
-      { stage: 1, figures: { seconds: 5_400, tools: 137, spent: STAGE1_SPENT } },
-      { stage: 2, figures: { seconds: 300, tools: 42, spent: STAGE2_SPENT } },
-      { stage: 3, figures: { seconds: 60, tools: null, spent: null } }
+      { stage: 1, runs: 2, figures: { seconds: 5_400, tools: 137, spent: STAGE1_SPENT } },
+      { stage: 2, runs: 1, figures: { seconds: 300, tools: 42, spent: STAGE2_SPENT } },
+      { stage: 3, runs: 1, figures: { seconds: 60, tools: null, spent: null } }
     ],
     total: { seconds: 5_760, tools: 179, spent: { inputTokens: 1_244_567, outputTokens: 236_567, cacheReadTokens: 8_951_234, cacheWriteTokens: 124_456 } },
+    unstaged: null,
     running: { stage: 2, from: NOW - 300 },
     readAt: NOW
   }
@@ -155,6 +156,15 @@ async function openProgress(context: BrowserContext): Promise<Page> {
 
   return page;
 }
+
+// The same item where every run ran before stages were stamped: twelve runs, all of the whole, held by no stage.
+const UNSTAMPED: ItemFigures = { ...RUNS.figures!, stages: [], unstaged: { runs: 12, figures: RUNS.figures!.total }, running: null };
+const REST = [
+  wording("todo.label.figures_unstaged", { n: countText(12) }),
+  spanClock(wording, 5_760),
+  wording("todo.label.step_tokens", { tokens: tokenText(1_244_567 + 236_567 + 8_951_234 + 124_456) }),
+  wording("agents.label.job_tools", { n: countText(179) })
+].join(" · ");
 
 const stageLine = (page: Page, at: number) => page.getByRole("dialog").locator("[data-stage-figures]").nth(at);
 const oneLine = (page: Page): Promise<string> => page.getByRole("dialog").locator("[data-item-figures]").evaluate((one) => (one.textContent ?? "").replace(/\s+/g, " ").trim());
@@ -233,6 +243,8 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
               wording("agents.label.job_tools", { n: countText(179) })
             ].join(" · ")
           );
+          // Every run falls to a stage shown, so nothing more is said under the whole.
+          expect(await page.getByRole("dialog").locator("[data-item-figures-rest]").count()).toBe(0);
 
           // The numbers keep tabular figures wherever they tick.
           for (const at of [0, 1, 2]) {
@@ -335,7 +347,7 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
       await context.route(new RegExp(`/api/todos/${ITEM}/work-order(\\?|$)`), (route) =>
         route.request().method() === "GET" ? route.fulfill({ json: ORDER }) : route.continue()
       );
-      await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: { ...RUNS, figures: { ...RUNS.figures!, stages: [], running: null } } }));
+      await context.route(new RegExp(`/api/todos/${ITEM}/runs(\\?|$)`), (route) => route.fulfill({ json: { ...RUNS, figures: UNSTAMPED } }));
       await context.route(new RegExp(`/api/todos/${ITEM}/(notes|approvals|reports|reviews)$`), (route) => route.fulfill({ json: [] }));
       await context.route(new RegExp(`/api/todos/${ITEM}/talk(\\?|$)`), (route) => route.fulfill({ json: { turns: [], answering: false, unanswered: null } }));
 
@@ -357,7 +369,9 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
         expect(states).toEqual(["done", "done", "running", "pending"]);
         expect(said).toEqual([wording("common.label.no_record"), wording("common.label.no_record")]);
         expect(await sheet.locator("[data-stage-figures]").count()).toBe(0);
-        expect(await sheet.locator("[data-item-figures]").count()).toBe(0);
+        // The whole stands, and under it the line saying all of it lies in runs no stage holds.
+        expect(await sheet.locator("[data-item-figures]").count()).toBe(1);
+        expect(await sheet.locator("[data-item-figures-rest]").evaluate((one) => (one.textContent ?? "").replace(/\s+/g, " ").trim())).toBe(REST);
 
         // A reader hears it after the state and the title; the stage not begun says nothing of it.
         expect(await buttons.nth(0).getAttribute("aria-label")).toEndWith(` · ${wording("common.label.no_record")}`);
@@ -382,8 +396,20 @@ describe.skipIf(!origin || !touchReady())("what the runs worked beside each stag
           };
         });
 
+        // The rest line stands under the whole, inside the dialog and clear of it, its words whole on the screen.
+        const rest = await sheet.evaluate((dialog) => {
+          const d = dialog.getBoundingClientRect();
+          const whole = dialog.querySelector("[data-item-figures]")!.getBoundingClientRect();
+          const line = dialog.querySelector("[data-item-figures-rest]") as HTMLElement;
+          const r = line.getBoundingClientRect();
+
+          return { under: r.top >= whole.bottom - 0.5, inside: r.left >= d.left && r.right <= d.right + 0.5, whole: line.scrollWidth <= line.clientWidth + 0.5 };
+        });
+
         expect(boxes).toEqual({ placed: [true, true], sideways: false });
+        expect(rest).toEqual({ under: true, inside: true, whole: true });
         expect(Math.min(...(await contrast(page, "[data-stage-unrecorded]")).map((one) => one.ratio))).toBeGreaterThanOrEqual(4.5);
+        expect(Math.min(...(await contrast(page, "[data-item-figures-rest]")).map((one) => one.ratio))).toBeGreaterThanOrEqual(4.5);
       } finally {
         await context.close();
       }

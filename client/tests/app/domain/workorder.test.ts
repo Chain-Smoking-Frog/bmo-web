@@ -8,6 +8,7 @@ import { countText } from "../../../apps/web/app/domain/numbers";
 import { tokenText } from "../../../apps/web/app/domain/usage";
 import {
   figuresTokensText,
+  itemFiguresLines,
   figuresToolsText,
   orderSpan,
   planBundles,
@@ -487,10 +488,11 @@ describe("the plan's bundles", () => {
 describe("the stage figures on a step's line", () => {
   const figures: ItemFigures = {
     stages: [
-      { stage: 1, figures: { seconds: 100, tools: 4, spent: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 1, cacheWriteTokens: 1 } } },
-      { stage: 2, figures: { seconds: 45, tools: 2, spent: { inputTokens: 20, outputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0 } } }
+      { stage: 1, runs: 2, figures: { seconds: 100, tools: 4, spent: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 1, cacheWriteTokens: 1 } } },
+      { stage: 2, runs: 1, figures: { seconds: 45, tools: 2, spent: { inputTokens: 20, outputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0 } } }
     ],
     total: { seconds: 145, tools: 6, spent: { inputTokens: 30, outputTokens: 15, cacheReadTokens: 1, cacheWriteTokens: 1 } },
+    unstaged: null,
     running: { stage: 2, from: 900 },
     readAt: 940
   };
@@ -541,6 +543,36 @@ describe("the stage figures on a step's line", () => {
     expect(stageFiguresText(wording, stages[4]!)).toBe("");
     // A stage the runs do name is recorded, whatever its state.
     expect(workStages(wording, workSteps(wording, settled), {}, 1_000, figures).map((one) => one.unrecorded)).toEqual([false, false, false, false, false]);
+  });
+
+  test("the whole counts on with the clock, and says nothing more where every run falls to a stage shown", () => {
+    const lines = itemFiguresLines(wording, figures, workSteps(wording, order()), 1_000);
+
+    expect(lines.whole).toBe(
+      [wording("todo.label.figures_total"), spanClock(wording, 145 + 60), wording("todo.label.step_tokens", { tokens: tokenText(47) }), wording("agents.label.job_tools", { n: countText(6) })].join(" · ")
+    );
+    expect(lines.rest).toBe("");
+    expect(itemFiguresLines(wording, null, workSteps(wording, order()), 1_000)).toEqual({ whole: "", rest: "" });
+  });
+
+  test("what of the whole no stage shown holds is said under it: the runs naming none and a stage off the plan", () => {
+    const apart: ItemFigures = {
+      stages: [...figures.stages, { stage: 9, runs: 1, figures: { seconds: 30, tools: 2, spent: null } }],
+      total: { seconds: 275, tools: 9, spent: { inputTokens: 130, outputTokens: 15, cacheReadTokens: 1, cacheWriteTokens: 1 } },
+      unstaged: { runs: 3, figures: { seconds: 100, tools: 1, spent: { inputTokens: 100, outputTokens: null, cacheReadTokens: null, cacheWriteTokens: null } } },
+      running: { stage: null, from: 900 },
+      readAt: 940
+    };
+    const lines = itemFiguresLines(wording, apart, workSteps(wording, order()), 1_000);
+
+    // Four runs, the unstaged ones' and the off-plan stage's together, the turn going now among them counting on.
+    expect(lines.rest).toBe(
+      [wording("todo.label.figures_unstaged", { n: countText(4) }), spanClock(wording, 100 + 30 + 60), wording("todo.label.step_tokens", { tokens: tokenText(100) }), wording("agents.label.job_tools", { n: countText(3) })].join(" · ")
+    );
+    // The turn going now on a stage shown counts on in the whole alone.
+    const shownRunning = itemFiguresLines(wording, { ...apart, running: { stage: 2, from: 900 } }, workSteps(wording, order()), 1_000);
+
+    expect(shownRunning.rest.split(" · ")[1]).toBe(spanClock(wording, 130));
   });
 
   test("where the item's runs were not read, no stage carries figures and none counts on", () => {

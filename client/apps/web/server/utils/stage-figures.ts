@@ -67,16 +67,18 @@ function beyondSpent(live: TokenSplit | null, stored: TokenSplit | null): TokenS
 }
 
 interface Sums {
+  runs: number;
   seconds: number;
   tools: number | null;
   spent: TokenSplit | null;
 }
 
-const emptySums = (): Sums => ({ seconds: 0, tools: null, spent: null });
+const emptySums = (): Sums => ({ runs: 0, seconds: 0, tools: null, spent: null });
 
 const figuresOf = (sums: Sums): StageFigures => ({ seconds: sums.seconds, tools: sums.tools, spent: sums.spent });
 
-// The figures a closed run stored, into the sums of the whole, of its stage, and of its job alike.
+// The figures a closed run stored, into the sums of the whole, of its stage or of the runs naming none, and of its
+// job alike.
 function addClosed(sums: Sums, run: LedgerRun): void {
   sums.tools = addFigure(sums.tools, run.tools);
   sums.spent = addSpent(sums.spent, run.spent);
@@ -85,7 +87,8 @@ function addClosed(sums: Sums, run: LedgerRun): void {
 /**
  * The item's stage figures from the runs its jobs left, read at `readAt` (epoch milliseconds). Null where no
  * run was read at all; empty `stages` where none of them names a stage, which is what an agency that does not
- * keep stages yet leaves the stage lines without. `live` names the running job and what its lines have
+ * keep stages yet leaves the stage lines without. The runs naming no stage are summed apart as `unstaged`, so the
+ * stages and they together make the whole. `live` names the running job and what its lines have
  * reported so far, and that turn's share is counted to the stage its open run names.
  */
 export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: LiveFigures | null): ItemFigures | null {
@@ -93,6 +96,7 @@ export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: L
 
   const byStage = new Map<number, Sums>();
   const whole = emptySums();
+  const unstaged = emptySums();
   const liveUnit = live === null ? null : `job-${live.job}`;
   const jobClosed = emptySums();
   let running: { stage: number | null; from: number } | null = null;
@@ -102,19 +106,16 @@ export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: L
     const open = run.endedAt === null;
     const seconds = Math.max(0, Math.floor((((open ? readAt : run.endedAt) ?? run.startedAt) - run.startedAt) / 1000));
 
+    const sums = run.stage === null ? unstaged : (byStage.get(run.stage) ?? emptySums());
+
     whole.seconds += seconds;
-
-    if (run.stage !== null) {
-      const sums = byStage.get(run.stage) ?? emptySums();
-
-      sums.seconds += seconds;
-      byStage.set(run.stage, sums);
-    }
+    sums.runs += 1;
+    sums.seconds += seconds;
+    if (run.stage !== null) byStage.set(run.stage, sums);
 
     if (!open) {
       addClosed(whole, run);
-
-      if (run.stage !== null) addClosed(byStage.get(run.stage)!, run);
+      addClosed(sums, run);
       if (liveUnit !== null && run.unit === liveUnit) addClosed(jobClosed, run);
     }
 
@@ -132,21 +133,20 @@ export function stageFigures(runs: readonly LedgerRun[], readAt: number, live: L
     whole.tools = addFigure(whole.tools, extraTools);
     whole.spent = addSpent(whole.spent, extraSpent);
 
-    if (running.stage !== null) {
-      const sums = byStage.get(running.stage);
+    const sums = running.stage === null ? unstaged : byStage.get(running.stage);
 
-      if (sums !== undefined) {
-        sums.tools = addFigure(sums.tools, extraTools);
-        sums.spent = addSpent(sums.spent, extraSpent);
-      }
+    if (sums !== undefined) {
+      sums.tools = addFigure(sums.tools, extraTools);
+      sums.spent = addSpent(sums.spent, extraSpent);
     }
   }
 
   return {
     stages: [...byStage.entries()]
       .sort(([one], [other]) => one - other)
-      .map(([stage, sums]) => ({ stage, figures: figuresOf(sums) })),
+      .map(([stage, sums]) => ({ stage, runs: sums.runs, figures: figuresOf(sums) })),
     total: figuresOf(whole),
+    unstaged: unstaged.runs === 0 ? null : { runs: unstaged.runs, figures: figuresOf(unstaged) },
     running,
     readAt: Math.floor(readAt / 1000)
   };

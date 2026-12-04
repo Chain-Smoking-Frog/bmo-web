@@ -830,7 +830,8 @@
   standing whole with their kinds apart under them: the stage line reads `토큰 {tokens} · 툴 {n}회` under its owner and
   model, under it the kinds' bar names 읽기, 쓰기, 캐시읽기 and 캐시쓰기 each beside its figure, a kind no run reported
   standing as its word and —, its tooltip `실행 {time} · 총 {tokens} · 툴 {n}회`, and the whole over every stage
-  `전체 · {time} · 토큰 {tokens} · 툴 {n}회`. 실행 counts only the turns that ran: the examination, the
+  `전체 · {time} · 토큰 {tokens} · 툴 {n}회`, and under the whole, for the runs no stage shown holds,
+  `어느 단계에도 들지 않은 실행 {n}번 · {time} · 토큰 {tokens} · 툴 {n}회`. 실행 counts only the turns that ran: the examination, the
   deployment and the waits between turns are none of it. A figure no run reported reads as —, and a stage not begun
   says nothing at all. Never 공수, 사용 시간 or 소모량 for the worked time, and never 호출 for the tool calls, which
   stays the mention's never-word.

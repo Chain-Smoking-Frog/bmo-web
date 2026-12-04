@@ -1054,7 +1054,8 @@ for it, and no file or table of that unit is read meanwhile.
   `GET /runs?names=<run names>`, each row answering the `stage` its turn worked, which the agency stamps when the
   turn opens (the agency's `docs/run-records.md`, 「The run ledger」), so the console sums each stage's figures off
   the ledger instead of building them from the review entries' moments. A row from an agency that stamps no stage
-  answers none, and the console counts such a run to no stage and shows no figures for the item.
+  answers none, and the console counts such a run to the whole and to no stage, and sums such runs apart with
+  their count, so the item's line says what of the whole no stage holds.
 - **What a job has called and spent so far.** The agency's `GET /jobs` answers a job's usage only once its turn
   has ended, and no count of its calls. Each line of a job's run keeps the metadata its writer filed, and a line a
   model's request produced carries that request's id and its usage there, the same usage on every line of one

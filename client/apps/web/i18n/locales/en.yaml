@@ -1774,6 +1774,7 @@ todo:
     step_time: "Worked {time}"
     step_tokens: "{tokens} tokens"
     figures_total: Total
+    figures_unstaged: "Runs counted to no stage: {n}"
     stop_failures: "Failed {n} times"
     stop_reason: Stop reason
     hold_reason: Reason for putting on hold

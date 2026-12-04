@@ -116,7 +116,7 @@ test("the read sums the runs the item's jobs left into the stage each turn worke
   runsReply = null;
 
   // The stage row's turn counts to stage 1; the row naming no stage counts to the whole and to no stage.
-  expect(read?.figures?.stages).toEqual([{ stage: 1, figures: { seconds: 10, tools: 3, spent: { inputTokens: 7, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } } }]);
+  expect(read?.figures?.stages).toEqual([{ stage: 1, runs: 1, figures: { seconds: 10, tools: 3, spent: { inputTokens: 7, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } } }]);
   expect(read?.figures?.total).toEqual({ seconds: 15, tools: 4, spent: { inputTokens: 7, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } });
   expect(read?.figures?.running).toBeNull();
 });

@@ -616,3 +616,52 @@ export function stageFiguresTip(t: Translate, stage: Stage): string {
     .filter((part): part is string => part !== null)
     .join(" · ");
 }
+
+// A figure kept where any part reported it, summed over the parts that did.
+function joinFigure(held: number | null, one: number | null): number | null {
+  return one === null ? held : (held ?? 0) + one;
+}
+
+function joinSpent(held: TokenSplit | null, one: TokenSplit | null): TokenSplit | null {
+  if (one === null) return held;
+  if (held === null) return one;
+
+  return {
+    inputTokens: joinFigure(held.inputTokens, one.inputTokens),
+    outputTokens: joinFigure(held.outputTokens, one.outputTokens),
+    cacheReadTokens: joinFigure(held.cacheReadTokens, one.cacheReadTokens),
+    cacheWriteTokens: joinFigure(held.cacheWriteTokens, one.cacheWriteTokens)
+  };
+}
+
+// The item's figures as the lines over its stages read them (docs/web.md, 「The progress stepper」): the whole over
+// every run, and the rest, what of it no stage the stepper shows holds, with how many runs that was. A turn going
+// now counts its seconds to the panel's clock in the whole, and in the rest where no stage shown holds it. Both are
+// empty where the runs could not be read, and the rest is empty where every run falls to a stage shown.
+export function itemFiguresLines(
+  t: Translate,
+  figures: ItemFigures | null | undefined,
+  steps: readonly WorkStep[],
+  now: number
+): { whole: string; rest: string } {
+  if (figures === null || figures === undefined) return { whole: "", rest: "" };
+
+  const going = figures.running === null ? 0 : Math.max(0, now - figures.readAt);
+  const shown = new Set(steps.map(stepStage).filter((stage): stage is number => stage !== null));
+  const whole = [t("todo.label.figures_total"), spanClock(t, figures.total.seconds + going), figuresTokensText(t, figures.total.spent), figuresToolsText(t, figures.total.tools)].join(" · ");
+  const parts = [...(figures.unstaged === null ? [] : [figures.unstaged]), ...figures.stages.filter((one) => !shown.has(one.stage))];
+
+  if (parts.length === 0) return { whole, rest: "" };
+
+  const runningStage = figures.running?.stage ?? null;
+  const restGoing = figures.running !== null && (runningStage === null || !shown.has(runningStage)) ? going : 0;
+  const rest = parts.reduce(
+    (sum, one) => ({ runs: sum.runs + one.runs, seconds: sum.seconds + one.figures.seconds, tools: joinFigure(sum.tools, one.figures.tools), spent: joinSpent(sum.spent, one.figures.spent) }),
+    { runs: 0, seconds: restGoing, tools: null as number | null, spent: null as TokenSplit | null }
+  );
+
+  return {
+    whole,
+    rest: [t("todo.label.figures_unstaged", { n: countText(rest.runs) }), spanClock(t, rest.seconds), figuresTokensText(t, rest.spent), figuresToolsText(t, rest.tools)].join(" · ")
+  };
+}
