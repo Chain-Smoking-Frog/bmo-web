@@ -216,8 +216,13 @@
       </template>
     </SettingsDialog>
 
-    <SettingsDialog v-model:open="editing" :title="editOf?.name ?? ''" :dirty="editChanges">
+    <SettingsDialog v-model:open="editing" :title="editOf?.name ?? ''" :dirty="editChanges.dirty.value || pictureHolding">
       <UForm id="unit-edit-form" :state="edit" class="flex flex-col gap-4" @submit="saveEdit">
+        <!-- The unit's picture, saved on its own press, as every picture the console sets is; a picture picked and not
+             saved keeps the dialog from closing without asking. -->
+        <UFormField v-if="editOf !== null" :label="$t('picture.label.unit')" name="picture">
+          <PictureSetting v-model:holding="pictureHolding" kind="unit" :subject="editOf.id" :avatar="unitAvatar(editOf)" @changed="read" />
+        </UFormField>
         <UFormField :label="$t('organization.label.name')" name="name" required>
           <UInput v-model="edit.name" class="w-full" />
         </UFormField>
@@ -271,7 +276,7 @@ import { dayKey, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { useAdministrator } from "~/domain/access";
 import { useConfirm } from "~/domain/confirm";
 import { countText } from "~/domain/numbers";
-import { ORGANIZATION_UNITS_KEY, UNIT_KEY, isCompany, organizationNodeAddress, unitPath } from "~/domain/organization";
+import { ORGANIZATION_UNITS_KEY, UNIT_KEY, isCompany, organizationNodeAddress, unitAvatar, unitPath } from "~/domain/organization";
 import { shownName } from "~/domain/people";
 import { useChoiceLooks } from "~/domain/room-choices";
 
@@ -773,6 +778,8 @@ function savedEdit(unit: UnitRow): typeof edit {
 }
 
 const editChanges = useOpenedWith(() => edit, { open: editing });
+// Whether the unit's picture holds a pick not yet saved.
+const pictureHolding = ref(false);
 
 function openEdit(): void {
   const unit = chosen.value;

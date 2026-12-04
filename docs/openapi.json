@@ -4995,6 +4995,13 @@
               "null"
             ]
           },
+          "picture": {
+            "description": "The address of the unit's own picture, absent where it keeps none (`docs/accounts.md`, 「A unit's picture」).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "shortName": {
             "type": [
               "string",
@@ -6462,7 +6469,7 @@
         "type": "object"
       },
       "UnitRef": {
-        "description": "One organisation unit as another names it: its number and its name.",
+        "description": "One organisation unit as another names it: its number, its name and, where the reference is read with the\nunit's path or children and the unit keeps one, its picture's address.",
         "properties": {
           "id": {
             "format": "int64",
@@ -6470,6 +6477,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "picture": {
+            "description": "The path of `GET /units/{unit}/picture` with `v`, the moment the picture was set.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6592,6 +6606,13 @@
               "null"
             ]
           },
+          "picture": {
+            "description": "Its picture's address, as a unit reference carries it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "reportsTo": {
             "description": "The unit it reports to, by its number.",
             "format": "int64",
@@ -6710,6 +6731,13 @@
               "$ref": "#/components/schemas/UnitRef"
             },
             "type": "array"
+          },
+          "picture": {
+            "description": "Its picture's address, as a unit reference carries it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "reportsTo": {
             "anyOf": [
@@ -15202,6 +15230,222 @@
           "not-found",
           "other-company",
           "left",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/units/{unit}/picture": {
+      "delete": {
+        "operationId": "deleteUnitPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Takes a unit's own picture away, by whoever changes the unit's name.",
+        "tags": [
+          "Organisation units"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "get": {
+        "operationId": "unitPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The moment the picture was set, as its address names it; the route does not read it.",
+            "in": "query",
+            "name": "v",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The bytes of a unit's own picture with their type; 404 where the unit keeps none.",
+        "tags": [
+          "Organisation units"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "put": {
+        "operationId": "setUnitPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/*": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, not-a-picture, picture-too-large, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Sets a unit's own picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by whoever changes the unit's name.",
+        "tags": [
+          "Organisation units"
+        ],
+        "x-codes": [
+          "bad-request",
+          "not-a-picture",
+          "picture-too-large",
+          "unauthorized",
+          "forbidden",
+          "not-found",
           "not-in-force",
           "database",
           "failed"

@@ -158,6 +158,7 @@ pub async fn line<C: ConnectionTrait>(db: &C, unit: i32, company: i32) -> Result
       unit: UnitRef {
         id: i64::from(at),
         name: unit_name(db, at).await?,
+        picture: None,
       },
       kind: attributes.kind,
       short_name: attributes.short_name,
@@ -200,6 +201,7 @@ pub async fn stand<C: ConnectionTrait>(
       let unit = UnitRef {
         id: i64::from(*at),
         name: unit_name(db, *at).await?,
+        picture: None,
       };
       let acting = role.id != asked.id;
 

@@ -4735,6 +4735,7 @@ picture:
   action:
     choose: 选择照片
     clear: 恢复为提供方照片
+    remove: "删除照片"
   error:
     failed: 无法更换照片。
     no_number: 此智能体尚无编号，无法设置照片。
@@ -4746,9 +4747,12 @@ picture:
     own: 头像
     preview_note: 保存后，将显示此照片而非提供方照片。
     room: 房间照片
+    unit: "组织照片"
+    unit_note: "保存后，将显示此照片而非组织图标。"
   message:
     cleared: 已恢复为提供方照片。
     saved: 照片已更换。
+    removed: "照片已删除。"
 bmo_profile:
   title:
     signup_supervisors: "注册时的监督者"
@@ -5550,6 +5554,7 @@ removal:
       secrets: 密钥
       units: 组织
       unit_attributes: 组织属性
+      unit_pictures: "组织照片"
       unit_kinds: 组织类型
       company_agents: 公司主管头像
       supervisors: 主管

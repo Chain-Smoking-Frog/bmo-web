@@ -24,7 +24,7 @@ use crate::ids::{parsed, shown};
 use crate::readers::{Reader, actor, reader};
 use crate::routes::{Answer, Body, user_in};
 use crate::users::user_subject;
-use crate::{Refusal, Service, acting, all, attributes, one, posts, run};
+use crate::{Refusal, Service, acting, all, attributes, one, posts, run, unit_pictures};
 
 /// The kind a unit is in sumida's rules, and the permission that says its holder heads it.
 pub const UNIT: &str = "organization";
@@ -49,9 +49,10 @@ pub fn routes() -> Router<Service> {
 pub async fn path_of<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Vec<UnitRef>, Refusal> {
   let rows = all(
     db,
-    r#"SELECT o."id", o."name"
+    r#"SELECT o."id", o."name", p."set_at" AS "picture_at"
        FROM "org_closure" c
        JOIN "organizations" o ON o."id" = c."ancestor_id"
+       LEFT JOIN "unit_pictures" p ON p."unit_id" = o."id"
        WHERE c."descendant_id" = $1
        ORDER BY c."depth" DESC"#,
     vec![unit.into()],
@@ -61,9 +62,12 @@ pub async fn path_of<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Vec<UnitRe
   rows
     .iter()
     .map(|row| {
+      let id = i64::from(row.try_get::<i32>("", "id")?);
+
       Ok(UnitRef {
-        id: i64::from(row.try_get::<i32>("", "id")?),
+        id,
         name: row.try_get("", "name")?,
+        picture: unit_pictures::address_in(row, id, "picture_at")?,
       })
     })
     .collect()
@@ -139,15 +143,22 @@ pub async fn unit<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Unit, Refusal
   let (own, company, path) = split(path_of(db, unit).await?, unit)?;
   let children = all(
     db,
-    r#"SELECT "id", "name" FROM "organizations" WHERE "parent_id" = $1 ORDER BY "name", "id""#,
+    r#"SELECT o."id", o."name", p."set_at" AS "picture_at"
+       FROM "organizations" o
+       LEFT JOIN "unit_pictures" p ON p."unit_id" = o."id"
+       WHERE o."parent_id" = $1
+       ORDER BY o."name", o."id""#,
     vec![unit.into()],
   )
   .await?
   .iter()
   .map(|row| {
+    let id = i64::from(row.try_get::<i32>("", "id")?);
+
     Ok(UnitRef {
-      id: i64::from(row.try_get::<i32>("", "id")?),
+      id,
       name: row.try_get("", "name")?,
+      picture: unit_pictures::address_in(row, id, "picture_at")?,
     })
   })
   .collect::<Result<Vec<_>, Refusal>>()?;
@@ -179,6 +190,7 @@ pub async fn unit<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Unit, Refusal
   Ok(Unit {
     id: own.id,
     name: own.name,
+    picture: own.picture,
     parent: parent.map(i64::from),
     company,
     path,
@@ -387,7 +399,7 @@ pub async fn units_listed<C: ConnectionTrait>(db: &C, kind: Option<&str>) -> Res
   let rows = all(
     db,
     r#"SELECT o."id", o."name", o."parent_id", k."key" AS "kind_key", k."name" AS "kind_name",
-         a."short_name", a."reports_to",
+         a."short_name", a."reports_to", p."set_at" AS "picture_at",
          (SELECT string_agg(up."user_id"::text, ',' ORDER BY up."user_id") FROM "unit_posts" up
             WHERE up."unit_id" = o."id") AS "concurrent",
          (SELECT string_agg(t."subject_id", ',' ORDER BY t."subject_id")
@@ -408,6 +420,7 @@ pub async fn units_listed<C: ConnectionTrait>(db: &C, kind: Option<&str>) -> Res
        FROM "organizations" o
        LEFT JOIN "unit_attributes" a ON a."unit_id" = o."id"
        LEFT JOIN "unit_kinds" k ON k."id" = a."kind_id"
+       LEFT JOIN "unit_pictures" p ON p."unit_id" = o."id"
        WHERE ($1::text IS NULL OR k."key" = $1)
        ORDER BY "place""#,
     vec![kind.map(str::to_owned).into()],
@@ -422,9 +435,12 @@ pub async fn units_listed<C: ConnectionTrait>(db: &C, kind: Option<&str>) -> Res
   rows
     .iter()
     .map(|row| {
+      let id = i64::from(row.try_get::<i32>("", "id")?);
+
       Ok(UnitRow {
-        id: i64::from(row.try_get::<i32>("", "id")?),
+        id,
         name: row.try_get("", "name")?,
+        picture: unit_pictures::address_in(row, id, "picture_at")?,
         parent: row.try_get::<Option<i32>>("", "parent_id")?.map(i64::from),
         heads: split(row.try_get("", "heads")?),
         members: split(row.try_get("", "members")?),

@@ -1689,6 +1689,13 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   「A person's BMO profile」): a company's default for its people's BMOs, on 플랫폼's 에이전트 at the company, its way back 사진 지우기, and
   one's own BMO's, on 플랫폼's 에이전트 at 나, its way back 회사 사진으로 되돌리기. Neither is a receiver's picture until the
   console's server applies it to a person's BMO (「A person's BMO profile on the agency and the receiver」).
+  A unit's own picture, a company's or any unit's under it, is kept by the account service too (`docs/accounts.md`,
+  「A unit's picture」): set in the unit's 편집 on the chart, 조직 사진, by whoever edits the unit there, through the
+  console's `PUT` and `DELETE /api/organization/units/{unit}/picture`, its way back 사진 삭제, offered only while a
+  picture stands, which leaves the unit's mark. The console reads it at `GET /api/organization/units/{unit}/picture`
+  for whoever is signed in, its address the one the account service carries on the unit's reference with
+  `/api/organization` before it, drawn small and kept by the browser as every face is (「A picture drawn small」).
+  Where a unit keeps none it stands as its mark: a company's building, a unit's people.
   Each is one shape: the picture standing now, 사진 고르기 picking a file, the picked one shown in its place with
   저장 and 취소, and 제공자 사진으로 되돌리기, which drops the console's picture so the provider's stands again (the
   receiver's `DELETE`). A refusal is said in the pack's words for its code — too large, not a picture, an agent
@@ -9382,11 +9389,12 @@ settings on the research screen (「Research screen」).
 - **The unit chosen** is headed by its name on a row of its own, with the path above it standing whole, wrapping onto
   more lines between its steps where the row is too narrow. 편집 stands on the row under the name, at its right end,
   with 영구 삭제 after it for the platform administrator alone, which opens the unit's permanent delete (「영구 삭제」).
-  편집 opens the unit's form: its name; for a unit under a company, its parent among the units of its company that do not
+  편집 opens the unit's form: at its head 조직 사진, the unit's picture in the shape every picture the console sets
+  takes, saved on its own press (「Profile photos」); its name; for a unit under a company, its parent among the units of its company that do not
   stand under it; 종류, 없음 or one of its company's kinds; 약칭, one line of at most 20 characters; and, for a unit
   under a company, 결재 상위 조직, a unit of its company offered by its path, its parent marked `(기본값)`, which it
   reports to where none is set, so choosing the parent sets none. One 저장 stands at its foot, open only while a field differs
-  from what is saved. A refusal — a parent in another company, a parent under the unit itself, an approval line that
+  from what is saved; a picked picture not yet saved holds the form as a changed field does. A refusal — a parent in another company, a parent under the unit itself, an approval line that
   comes back round, a short name another unit holds — is said under the form in words.
 - **The unit's attributes stand under its name,** each only where set: its kind as the tree's badge, 약칭 and the short
   name, and 결재 상위 조직 with that unit's path, a link that chooses it in the tree. The unit chosen is read whole as

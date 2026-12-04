@@ -1533,6 +1533,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/units/{unit}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The bytes of a unit's own picture with their type; 404 where the unit keeps none. */
+        get: operations["unitPicture"];
+        /** Sets a unit's own picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by whoever changes the unit's name. */
+        put: operations["setUnitPicture"];
+        post?: never;
+        /** Takes a unit's own picture away, by whoever changes the unit's name. */
+        delete: operations["deleteUnitPicture"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/units/{unit}/posts/{user}": {
         parameters: {
             query?: never;
@@ -4007,6 +4026,8 @@ export interface components {
              * @description The unit it stands under, absent for a company.
              */
             parent?: number | null;
+            /** @description The address of the unit's own picture, absent where it keeps none (`docs/accounts.md`, 「A unit's picture」). */
+            picture?: string | null;
             shortName?: string | null;
         };
         /**
@@ -4488,11 +4509,16 @@ export interface components {
             /** Format: int64 */
             unit: number;
         };
-        /** @description One organisation unit as another names it: its number and its name. */
+        /**
+         * @description One organisation unit as another names it: its number, its name and, where the reference is read with the
+         *     unit's path or children and the unit keeps one, its picture's address.
+         */
         UnitRef: {
             /** Format: int64 */
             id: number;
             name: string;
+            /** @description The path of `GET /units/{unit}/picture` with `v`, the moment the picture was set. */
+            picture?: string | null;
         };
         /**
          * @description What removing a unit and every unit under it would take now: the subtree the deepest first, the people standing
@@ -4536,6 +4562,8 @@ export interface components {
             name: string;
             /** Format: int64 */
             parent?: number | null;
+            /** @description Its picture's address, as a unit reference carries it. */
+            picture?: string | null;
             /**
              * Format: int64
              * @description The unit it reports to, by its number.
@@ -4574,6 +4602,8 @@ export interface components {
             /** Format: int64 */
             parent?: number | null;
             path: components["schemas"]["UnitRef"][];
+            /** @description Its picture's address, as a unit reference carries it. */
+            picture?: string | null;
             reportsTo?: components["schemas"]["UnitRef"] | null;
             roles: components["schemas"]["MemberRole"][];
             shortName?: string | null;
@@ -8887,6 +8917,112 @@ export interface operations {
             path: {
                 unit: number;
                 user: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    unitPicture: {
+        parameters: {
+            query?: {
+                /** @description The moment the picture was set, as its address names it; the route does not read it. */
+                v?: number;
+            };
+            header?: never;
+            path: {
+                unit: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    setUnitPicture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                unit: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/*": string;
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, not-a-picture, picture-too-large, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    deleteUnitPicture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                unit: number;
             };
             cookie?: never;
         };

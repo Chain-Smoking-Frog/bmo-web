@@ -1470,6 +1470,21 @@ export async function dropCompanyBmoPicture(company: number, caller: ProfileCall
   await pictureCall(`/companies/${company}/agent/picture`, caller, { method: "DELETE" }, options);
 }
 
+/** A unit's own picture (docs/accounts.md, 「A unit's picture」). */
+export async function unitPictureOf(unit: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<PictureBytes> {
+  return (await pictureCall(`/units/${unit}/picture`, caller, { method: "GET" }, options))!;
+}
+
+/** A unit's own picture set from its bytes, by whoever changes the unit's name. */
+export async function setUnitPicture(unit: number, picture: PictureBytes, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+  await pictureCall(`/units/${unit}/picture`, caller, { method: "PUT", picture }, options);
+}
+
+/** A unit's own picture taken away, so its mark stands again. */
+export async function dropUnitPicture(unit: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+  await pictureCall(`/units/${unit}/picture`, caller, { method: "DELETE" }, options);
+}
+
 /** The profile standing for a person, read as the administrator where no caller is named. */
 export async function standingBmoOf(user: UserId | number, caller: ProfileCaller = APPLYING, options: ServiceOptions = {}): Promise<Omit<OwnBmoView, "hasBmo">> {
   const reply = await sent(options, clientOf(options).GET("/users/{user}/agent", { params: { path: { user: userPath(user) }, header: profileHeaders(caller) } }));

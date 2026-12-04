@@ -197,6 +197,7 @@ fn unit_ref(row: &QueryResult) -> Result<UnitRef, Refusal> {
   Ok(UnitRef {
     id: i64::from(row.try_get::<i32>("", "id")?),
     name: row.try_get("", "name")?,
+    picture: None,
   })
 }
 
@@ -278,6 +279,7 @@ async fn person_of<C: ConnectionTrait>(
         .map(|row| row.try_get::<String>("", "name"))
         .transpose()?
         .unwrap_or_default(),
+      picture: None,
     }),
     None => None,
   };
@@ -289,10 +291,12 @@ async fn person_of<C: ConnectionTrait>(
     company: UnitRef {
       id: i64::from(row.try_get::<i32>("", "company_id")?),
       name: row.try_get("", "company_name")?,
+      picture: None,
     },
     unit: UnitRef {
       id: i64::from(row.try_get::<i32>("", "unit_id")?),
       name: row.try_get("", "unit_name")?,
+      picture: None,
     },
     head: row.try_get("", "head")?,
     acting: row.try_get("", "acting")?,

@@ -19,7 +19,7 @@ use crate::posts::{POST_HEAD, ROLE_COLUMNS};
 use crate::readers::reader;
 use crate::routes::Answer;
 use crate::units::{HEAD_GRANT, UNIT};
-use crate::{Refusal, Service, all};
+use crate::{Refusal, Service, all, unit_pictures};
 
 /// The units of the subtree of the unit `$1` names, itself among them.
 const UNDER: &str = r#"(SELECT "descendant_id" FROM "org_closure" WHERE "ancestor_id" = $1)"#;
@@ -124,6 +124,7 @@ async fn posts<C: ConnectionTrait>(db: &C, unit: i32) -> Result<ByUnit<SubtreePo
 struct Node {
   id: i32,
   name: String,
+  picture: Option<String>,
   parent: Option<i32>,
   kind: Option<KindRef>,
   short_name: Option<String>,
@@ -132,10 +133,12 @@ struct Node {
 /// The units of the subtree, siblings by name and then by id.
 async fn nodes<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Vec<Node>, Refusal> {
   let sql = format!(
-    r#"SELECT o."id", o."name", o."parent_id", k."key" AS "kind_key", k."name" AS "kind_name", a."short_name"
+    r#"SELECT o."id", o."name", o."parent_id", k."key" AS "kind_key", k."name" AS "kind_name", a."short_name",
+         p."set_at" AS "picture_at"
        FROM "organizations" o
        LEFT JOIN "unit_attributes" a ON a."unit_id" = o."id"
        LEFT JOIN "unit_kinds" k ON k."id" = a."kind_id"
+       LEFT JOIN "unit_pictures" p ON p."unit_id" = o."id"
        WHERE o."id" IN {UNDER}
        ORDER BY o."name", o."id""#
   );
@@ -145,10 +148,12 @@ async fn nodes<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Vec<Node>, Refus
     .iter()
     .map(|row| {
       let key: Option<String> = row.try_get("", "kind_key")?;
+      let id: i32 = row.try_get("", "id")?;
 
       Ok(Node {
-        id: row.try_get("", "id")?,
+        id,
         name: row.try_get("", "name")?,
+        picture: unit_pictures::address_in(row, i64::from(id), "picture_at")?,
         parent: row.try_get("", "parent_id")?,
         kind: match key {
           Some(key) => Some(KindRef {
@@ -207,6 +212,7 @@ pub async fn subtree<C: ConnectionTrait>(db: &C, unit: i32) -> Result<UnitSubtre
       .map(|node| SubtreeUnit {
         id: i64::from(node.id),
         name: node.name,
+        picture: node.picture,
         parent: node.parent.map(i64::from),
         kind: node.kind,
         short_name: node.short_name,

@@ -850,6 +850,14 @@ async fn a_units_subtree_answers_everyone_under_it_in_tree_order_to_its_heads_al
   // A unit under the office, the first sibling, so tree order and level order part; a person in it who has left.
   let crew = unit(&world.scratch, "crew-a", Some(office)).await;
   let gone = placed(&world.scratch, "member-gone", crew).await;
+  // The crew keeps a picture of its own; the others keep none.
+  world
+    .scratch
+    .run(
+      r#"INSERT INTO "unit_pictures" ("unit_id", "picture", "picture_type", "set_at") VALUES ($1, $2, 'image/png', 1700)"#,
+      vec![crew.into(), b"\x89PNG".to_vec().into()],
+    )
+    .await;
   let (status, _) = world.admin(Method::POST, &format!("/users/{gone}/leave"), None).await;
   assert_eq!(status, StatusCode::NO_CONTENT);
   // The site's member carries a role there and holds a post heading the office; the office's member acts for the
@@ -904,6 +912,9 @@ async fn a_units_subtree_answers_everyone_under_it_in_tree_order_to_its_heads_al
   assert_eq!(office_unit["concurrent"][0]["user"], world.in_site.to_string());
   assert_eq!(office_unit["concurrent"][0]["role"]["key"], "associate");
   assert_eq!(office_unit["concurrent"][0]["head"], true);
+  // The crew carries its picture's address; a unit with none carries no address.
+  assert_eq!(at(crew)["picture"], format!("/units/{crew}/picture?v=1700"));
+  assert_eq!(top.get("picture"), None);
   // The crew: the person who left, marked.
   assert_eq!(
     at(crew)["members"],

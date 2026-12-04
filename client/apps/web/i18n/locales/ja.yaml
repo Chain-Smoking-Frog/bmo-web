@@ -4735,6 +4735,7 @@ picture:
   action:
     choose: 写真を選ぶ
     clear: 提供元の写真に戻す
+    remove: "写真を削除"
   error:
     failed: 写真を変更できませんでした。
     no_number: このエージェントにはまだ番号がないため、写真を設定できません。
@@ -4746,9 +4747,12 @@ picture:
     own: プロフィール写真
     preview_note: 保存すると、提供元の写真の代わりにこの写真が表示されます。
     room: ルームの写真
+    unit: "組織の写真"
+    unit_note: "保存すると、組織アイコンの代わりにこの写真が表示されます。"
   message:
     cleared: 提供元の写真に戻しました。
     saved: 写真を変更しました。
+    removed: "写真を削除しました。"
 bmo_profile:
   title:
     signup_supervisors: "登録時の監督者"
@@ -5550,6 +5554,7 @@ removal:
       secrets: シークレット
       units: 組織
       unit_attributes: 組織の属性
+      unit_pictures: "組織の写真"
       unit_kinds: 組織の種類
       company_agents: 会社のスーパーバイザー写真
       supervisors: スーパーバイザー

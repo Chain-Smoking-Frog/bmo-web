@@ -204,6 +204,9 @@ pub struct SubtreePost {
 pub struct SubtreeUnit {
   pub id: i64,
   pub name: String,
+  /// The address of the unit's own picture, absent where it keeps none (`docs/accounts.md`, 「A unit's picture」).
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub picture: Option<String>,
   /// The unit it stands under, absent for a company.
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub parent: Option<i64>,

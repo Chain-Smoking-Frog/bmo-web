@@ -1443,6 +1443,49 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
+    "GET",
+    "/units/{unit}/picture",
+    "unitPicture",
+    "Organisation units",
+    "The bytes of a unit's own picture with their type; 404 where the unit keeps none.",
+    params: vec![
+      integer_path("unit"),
+      described_parameter("v", "integer", false, "The moment the picture was set, as its address names it; the route does not read it."),
+    ],
+    body: None,
+    answers: vec![(200, picture_answer())],
+    codes: vec!["bad-request", "unauthorized", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/units/{unit}/picture",
+    "setUnitPicture",
+    "Organisation units",
+    "Sets a unit's own picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by whoever changes the unit's name.",
+    params: vec![integer_path("unit"), owner_key(), owner_role()],
+    body: Some(picture()),
+    media: PICTURE,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "not-a-picture", "picture-too-large", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/units/{unit}/picture",
+    "deleteUnitPicture",
+    "Organisation units",
+    "Takes a unit's own picture away, by whoever changes the unit's name.",
+    params: vec![integer_path("unit"), owner_key(), owner_role()],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
     "PATCH",
     "/units/{unit}",
     "changeUnit",

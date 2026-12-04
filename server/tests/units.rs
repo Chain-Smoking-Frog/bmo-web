@@ -634,3 +634,92 @@ async fn a_company_names_its_heads_from_above_and_the_administrator_names_anyone
   let (status, said) = asked_as(&app, Method::PUT, &team_head(in_beside), None, None).await;
   assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
 }
+
+/// A picture call made in the role named, with the bytes it sends: the status, the type answered and the bytes.
+async fn pictured(
+  app: &Router,
+  method: Method,
+  path: &str,
+  sent: Option<&[u8]>,
+  role: &str,
+) -> (StatusCode, String, Vec<u8>) {
+  let request = Request::builder()
+    .method(method)
+    .uri(path)
+    .header("x-real-ip", "127.0.0.1")
+    .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+    .header("owner-key", "1")
+    .header("owner-role", role)
+    .body(sent.map(|bytes| Body::from(bytes.to_vec())).unwrap_or_else(Body::empty))
+    .unwrap();
+  let answer = app.clone().oneshot(request).await.unwrap();
+  let status = answer.status();
+  let kind = answer
+    .headers()
+    .get(header::CONTENT_TYPE)
+    .and_then(|kind| kind.to_str().ok())
+    .unwrap_or_default()
+    .to_owned();
+  let bytes = answer.into_body().collect().await.unwrap().to_bytes().to_vec();
+
+  (status, kind, bytes)
+}
+
+#[tokio::test]
+async fn a_units_picture_is_the_administrators_to_set_and_its_address_travels_with_the_unit() {
+  ready();
+  let tree = tree().await;
+  let app = &app(&tree.scratch).await;
+  let picture = format!("/units/{}/picture", tree.team);
+  const PNG: &[u8] = b"\x89PNG\r\n\x1a\nthe rest of a picture";
+
+  assert_eq!(pictured(app, Method::PUT, &picture, Some(PNG), "member").await.0, StatusCode::FORBIDDEN);
+  assert_eq!(pictured(app, Method::GET, &picture, None, "member").await.0, StatusCode::NOT_FOUND);
+  assert_eq!(
+    pictured(app, Method::PUT, "/units/999999/picture", Some(PNG), "administrator").await.0,
+    StatusCode::NOT_FOUND
+  );
+  assert_eq!(
+    pictured(app, Method::PUT, &picture, Some(PNG), "administrator").await.0,
+    StatusCode::NO_CONTENT
+  );
+  assert_eq!(
+    pictured(app, Method::GET, &picture, None, "member").await,
+    (StatusCode::OK, "image/png".to_owned(), PNG.to_vec())
+  );
+
+  // The unit, its parent's child, the user's unit and path, and the administrator's list all carry one address.
+  let (_, unit) = asked(app, Method::GET, &format!("/units/{}", tree.team), None).await;
+  let address = unit["picture"].as_str().unwrap().to_owned();
+
+  assert!(address.starts_with(&format!("{picture}?v=")), "{address}");
+  assert_eq!(unit["company"].get("picture"), None, "a unit with no picture carries none");
+
+  let (_, centre) = asked(app, Method::GET, &format!("/units/{}", tree.centre), None).await;
+
+  assert_eq!(centre["children"][0]["picture"], address.as_str());
+
+  let (_, standing) = asked(app, Method::GET, &format!("/users/{}/unit", tree.in_team), None).await;
+
+  assert_eq!(
+    (&standing["unit"]["picture"], &standing["path"][2]["picture"]),
+    (&json!(address), &json!(address))
+  );
+
+  let (_, listed) = asked_as(app, Method::GET, "/units", None, Some("administrator")).await;
+  let row = listed["units"].as_array().unwrap().iter().find(|row| row["id"] == tree.team).unwrap();
+
+  assert_eq!(row["picture"], address.as_str());
+
+  // Taken away, the unit carries no address and its picture does not stand.
+  assert_eq!(pictured(app, Method::DELETE, &picture, None, "member").await.0, StatusCode::FORBIDDEN);
+  assert_eq!(
+    pictured(app, Method::DELETE, &picture, None, "administrator").await.0,
+    StatusCode::NO_CONTENT
+  );
+  assert_eq!(pictured(app, Method::GET, &picture, None, "member").await.0, StatusCode::NOT_FOUND);
+  assert_eq!(
+    asked(app, Method::GET, &format!("/units/{}", tree.team), None).await.1.get("picture"),
+    None
+  );
+}

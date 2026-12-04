@@ -1,7 +1,7 @@
 <template>
   <!-- One picture the console sets (docs/web.md, 「Profile photos」, a picture set in the console): the one standing
        now, a file picked and shown in its place until it is saved or let go, and the way back: to the provider's for a
-       picture the receiver keeps, and for a BMO profile's to the company's or to none. -->
+       picture the receiver keeps, for a BMO profile's to the company's or to none, and for a unit's to its mark. -->
   <div class="flex min-w-0 items-center gap-4" :data-picture-setting="props.kind">
     <UAvatar v-bind="shown" size="3xl" class="shrink-0" />
 
@@ -20,10 +20,11 @@
             @click="chooser?.click()"
           />
           <UButton
+            v-if="!words.toNone || props.avatar.src"
             size="sm"
             color="neutral"
             variant="ghost"
-            icon="i-material-symbols-undo"
+            :icon="words.clearIcon ?? 'i-material-symbols-undo'"
             :label="$t(words.clear)"
             :loading="busy === 'clear'"
             :disabled="busy !== null"
@@ -66,6 +67,8 @@ const props = defineProps<Props>();
 // Whether a picture picked and not yet saved waits here, which a dialog holding the setting asks about before it closes
 // (docs/web.md, 「Forms」).
 const holding = defineModel<boolean>("holding", { default: false });
+// Told once a picture was saved or taken away, for a screen that reads its subject on its own to read it again.
+const emit = defineEmits<{ changed: [] }>();
 const { t } = useI18n();
 
 const chooser = useTemplateRef<HTMLInputElement>("chooser");
@@ -117,7 +120,10 @@ function refused(error: unknown): string {
 
 // Every screen reads its pictures again, this one at once; the others as the receiver tells of the change.
 async function reread(): Promise<void> {
-  await refreshNuxtData(pictureReads(props.kind));
+  const reads = pictureReads(props.kind);
+
+  if (reads.length > 0) await refreshNuxtData(reads);
+  emit("changed");
 }
 
 async function save(): Promise<void> {

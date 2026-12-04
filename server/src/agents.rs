@@ -10,10 +10,10 @@ use std::collections::HashMap;
 use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::rejection::{BytesRejection, FailedToBufferBody};
+use axum::extract::rejection::BytesRejection;
 use axum::extract::{DefaultBodyLimit, Path, State};
-use axum::http::{HeaderMap, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::Response;
 use axum::routing::{get, put};
 use bmo_web_client::{
   AgentCallNames, AgentName, AgentPermissionAsk, AgentPermissionPerson, AgentPermissionUnit,
@@ -26,14 +26,13 @@ use sumida::api::authz::Authz;
 
 use crate::chain::{self, Link, Subject};
 use crate::ids::shown;
+use crate::pictures::{PICTURE_MOST, picture_answer, picture_in};
 use crate::profiles::ADMINISTRATOR;
 use crate::routes::{Answer, Body, user_in};
 use crate::units::{company_of, heads, path_of, unit_of_user};
 use crate::users::user_subject;
 use crate::{Refusal, Service, all, now_ms, one, run};
 
-/// The most bytes a picture may hold.
-pub const PICTURE_MOST: usize = 10 * 1024 * 1024;
 /// The most characters a name or a call name may hold.
 pub const NAME_MOST: usize = 40;
 /// The most call names a profile may hold.
@@ -225,42 +224,6 @@ pub fn call_names_of(names: &[String]) -> Result<Vec<String>, Refusal> {
   }
 
   Ok(kept)
-}
-
-/// The type of a picture's bytes, read off their first bytes: a PNG, JPEG, WebP or GIF, or none.
-pub fn picture_type(bytes: &[u8]) -> Option<&'static str> {
-  if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-    Some("image/png")
-  } else if bytes.starts_with(b"\xff\xd8\xff") {
-    Some("image/jpeg")
-  } else if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
-    Some("image/gif")
-  } else if bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP" {
-    Some("image/webp")
-  } else {
-    None
-  }
-}
-
-/// A picture sent as the request's body, with its type; refused where it is no picture or larger than 10 MB.
-fn picture_in(body: Result<Bytes, BytesRejection>) -> Result<(Vec<u8>, &'static str), Refusal> {
-  let bytes = body.map_err(|why| match why {
-    BytesRejection::FailedToBufferBody(FailedToBufferBody::LengthLimitError(_)) => {
-      Refusal::new(StatusCode::PAYLOAD_TOO_LARGE, format!("a picture holds at most {PICTURE_MOST} bytes"))
-        .coded("picture-too-large")
-    }
-    other => Refusal::bad(format!("the picture does not read: {}", other.body_text())),
-  })?;
-  let kind = picture_type(&bytes).ok_or_else(|| {
-    Refusal::bad("the bytes are no PNG, JPEG, WebP or GIF picture").coded("not-a-picture")
-  })?;
-
-  Ok((bytes.to_vec(), kind))
-}
-
-/// A picture's bytes answered with their type.
-fn picture_answer(bytes: Vec<u8>, kind: String) -> Response {
-  ([(header::CONTENT_TYPE, kind)], bytes).into_response()
 }
 
 /// Call names as a statement binds them: a JSON array, which the statement reads into the column's array.

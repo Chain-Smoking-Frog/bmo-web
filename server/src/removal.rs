@@ -233,6 +233,10 @@ fn unit_kinds(ids: &[i32]) -> Vec<Kind> {
       "unit-attributes",
       vec![Rows::new("unit_attributes", format!(r#""unit_id" IN ({numbers})"#))],
     ),
+    kind(
+      "unit-pictures",
+      vec![Rows::new("unit_pictures", format!(r#""unit_id" IN ({numbers})"#))],
+    ),
     // A company's own lists are keyed by the company, so they match only where a company stands among the ids.
     kind("roles", vec![Rows::new("company_roles", format!(r#""company_id" IN ({numbers})"#))]),
     kind("unit-kinds", vec![Rows::new("unit_kinds", format!(r#""company_id" IN ({numbers})"#))]),
@@ -537,6 +541,7 @@ async fn subtree<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Subtree, Refus
     Ok(UnitRef {
       id: i64::from(row.try_get::<i32>("", "id")?),
       name: row.try_get("", "name")?,
+      picture: None,
     })
   })
   .collect::<Result<Vec<_>, Refusal>>()?;

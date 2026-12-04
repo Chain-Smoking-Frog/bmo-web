@@ -6,9 +6,12 @@ import type { OrgMemoryUnitView } from "#shared/org-memory";
 import type { AgentSection } from "#shared/sections";
 import type { AgentTab } from "./agent-settings";
 import type { SideNode } from "bmo-ui/app/domain/side-parts";
+import type { AvatarProps } from "@nuxt/ui";
 
 import { useAdministrator } from "./access";
 import { AGENT_TABS } from "./agent-settings";
+import { pictureMark } from "./avatars";
+import { appUrl } from "./urls";
 import { inviteCompanies } from "./invites";
 import { PERSON_PANE_KEY } from "./person-panes";
 import { useRosterCompanies } from "./roster";
@@ -772,6 +775,23 @@ export interface UnitPlace {
 export interface UnitBranch<Unit extends UnitPlace> {
   unit: Unit;
   children: UnitBranch<Unit>[];
+}
+
+// The mark a unit keeping no picture stands with: a company's building, and the people of a unit under it.
+const UNIT_ICON = "i-material-symbols-groups-outline";
+
+/** The console's address of a unit's picture, read off the address the account service carries on the unit's
+ * reference (docs/accounts.md, 「A unit's picture」), its moment kept so a new picture is a new address. */
+export function unitPictureAddress(picture: string): string {
+  return `/api/organization${picture}`;
+}
+
+/** A unit's face: its picture where it keeps one, at the console's address `at` makes of a path, and its mark
+ * otherwise. */
+export function unitAvatar(unit: UnitPlace & { picture?: string | null }, at: (path: string) => string = appUrl): AvatarProps {
+  if (typeof unit.picture === "string" && unit.picture !== "") return pictureMark(at(unitPictureAddress(unit.picture)), unit.name);
+
+  return { icon: isCompany(unit) ? COMPANY_ICON : UNIT_ICON, alt: unit.name };
 }
 
 /** Whether a unit stands at the tree's top: a company, with no parent. */

@@ -447,6 +447,28 @@ section states what each does.
 - **The console's 플랫폼 screen,** its 조직도 tab, draws the units as a tree and does each of these for
   the administrator (`docs/web.md`, 「조직도」).
 
+### A unit's picture
+
+- **Every unit may carry a picture of its own,** a company and every unit under it alike: the face it stands with
+  wherever it is listed, drawn or chosen. A unit with none stands as the mark its reader draws for a unit.
+- **Whoever changes a unit's name sets, changes and takes away its picture,** on the same judgement as
+  `PATCH /units/{unit}`: the platform administrator, by `Owner-Role: administrator`. No other caller has a road of
+  its own to it.
+- **A picture is taken as every picture this service keeps is** (「A person's BMO profile」): the bytes as they are,
+  a PNG, JPEG, WebP or GIF of at most 10 MB, anything else refused 400 `not-a-picture` and more 413
+  `picture-too-large`. A unit keeps one, with its type, who set it and when; setting another replaces it.
+- **Its address travels with the unit.** Every unit reference the organisation's own routes answer —
+  `GET /units/{unit}` (the unit, its company, its path and its children), each row of `GET /units`, and
+  `GET /users/{user}/unit` (the unit, its company and its path), and each unit of `GET /units/{unit}/subtree`, the
+  read the other units take a tree from — carries `picture?`: the path of this service's
+  `GET /units/{unit}/picture` with `v`, the moment the picture was set, so the address changes as the picture does
+  and a caller keeps what it read under one address for good. It is absent where no picture stands. A caller reads
+  the bytes on its own road to this service and serves them to its own screens; no caller asks a browser to reach
+  this service. A path another answer carries — a person's in the roster, a post's, an invitation's — carries it the
+  same way; a reference that stands alone elsewhere, such as a line's step or a history entry, may carry none, and
+  its reader takes the unit's own answer for it.
+- **The picture goes with its unit:** the permanent delete removes it (「Deleting a unit or a company」).
+
 ### Roles and unit kinds
 
 - **Each company keeps two lists in its own words:** its roles, ordered lowest first, and its unit kinds. An
@@ -1109,6 +1131,7 @@ section states what each does.
   - `memberships`: sumida's wallets, subscriptions, purchases and coupons the units own;
   - `invitations`: the invitations into them;
   - `unit-attributes`: their kinds, short names and the units they report to;
+  - `unit-pictures`: their pictures (「A unit's picture」);
   - `roles`, `unit-kinds` and `company-agents`: a removed company's roles, unit kinds and its default picture for its
     people's BMOs;
   - `secrets`: the files standing in the units' secret spaces.
@@ -2082,6 +2105,7 @@ Beside sumida's own, the schema holds:
 | `remembered_devices` | each browser remembered for the second factor: the token hashed, the user and when it stands until |
 | `account_devices` | each session the sign-in made: its id hashed, the user, the address, the user agent, when it was made, last seen and ended |
 | `company_agents` | the picture of an organisation's default for its people's BMOs, by the unit whose link of `agent-profile.picture` holds it: the bytes with their type, and who set it and when (「A person's BMO profile」) |
+| `unit_pictures` | each unit's own picture: the bytes with their type, and who set it and when (「A unit's picture」) |
 | `own_agents` | each person's own BMO profile: the name, the call names, the persona and the picture with its type, kept whether or not they may use it |
 | `secret_kinds` | each secret kind: its key, name, description and fields, and the order kinds were added in |
 | `settings` | the service's own keys: the mark that the move is written, the move's administrator's user (「The platform administrators」), and the system mail (「The platform's own mail」) |

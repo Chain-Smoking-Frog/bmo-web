@@ -4728,6 +4728,7 @@ picture:
   action:
     choose: 사진 고르기
     clear: 제공자 사진으로 되돌리기
+    remove: "사진 삭제"
   error:
     failed: 사진을 바꾸지 못했습니다.
     no_number: 이 에이전트는 아직 번호가 없어 사진을 둘 수 없습니다.
@@ -4739,9 +4740,12 @@ picture:
     own: 프로필 사진
     preview_note: 저장하면 이 사진이 제공자 사진 대신 보입니다.
     room: 방 사진
+    unit: "조직 사진"
+    unit_note: "저장하면 이 사진이 조직 아이콘 대신 보입니다."
   message:
     cleared: 제공자 사진으로 되돌렸습니다.
     saved: 사진을 바꿨습니다.
+    removed: "사진을 삭제했습니다."
 bmo_profile:
   title:
     signup_supervisors: "가입 구성 · 감독관"
@@ -5546,6 +5550,7 @@ removal:
       secrets: 비밀
       units: 조직
       unit_attributes: 조직 속성
+      unit_pictures: "조직 사진"
       unit_kinds: 조직 종류
       company_agents: 회사 감독관 사진
       supervisors: 감독관

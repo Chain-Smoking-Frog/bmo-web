@@ -55,6 +55,7 @@ pub async fn of<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Attributes, Ref
       Some(id) => Some(UnitRef {
         id,
         name: row.try_get::<Option<String>>("", "reports_name")?.unwrap_or_default(),
+        picture: None,
       }),
       None => None,
     },

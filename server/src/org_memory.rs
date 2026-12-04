@@ -196,6 +196,7 @@ async fn units_route(State(service): State<Service>, headers: HeaderMap) -> Answ
     let own = UnitRef {
       id: unit.id,
       name: unit.name.clone(),
+      picture: unit.picture.clone(),
     };
     let company = unit.parent.and_then(|parent| companies.get(&parent).cloned()).unwrap_or(own);
 

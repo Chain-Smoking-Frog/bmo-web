@@ -144,6 +144,7 @@ fn unit_of(row: &QueryResult, id: &str, name: &str) -> Result<Option<UnitRef>, R
   Ok(id.map(|id| UnitRef {
     id,
     name: name.unwrap_or_default(),
+    picture: None,
   }))
 }
 

@@ -4713,6 +4713,7 @@ picture:
   action:
     choose: Choose photo
     clear: Revert to provider photo
+    remove: "Delete photo"
   error:
     failed: "Couldn't change the photo."
     no_number: "This agent doesn't have a number yet, so it can't have a photo."
@@ -4724,9 +4725,12 @@ picture:
     own: Profile photo
     preview_note: "Once saved, this photo is shown instead of the provider's photo."
     room: Room photo
+    unit: "Organization photo"
+    unit_note: "Once saved, this photo is shown instead of the organization icon."
   message:
     cleared: "Reverted to the provider's photo."
     saved: Photo changed.
+    removed: "Photo deleted."
 bmo_profile:
   title:
     signup_supervisors: "Supervisors given at sign-up"
@@ -5524,6 +5528,7 @@ removal:
       secrets: Secrets
       units: Organizations
       unit_attributes: Organization attributes
+      unit_pictures: "Organization photos"
       unit_kinds: Organization kinds
       company_agents: Company supervisor pictures
       supervisors: Supervisors

@@ -96,6 +96,7 @@ pub async fn acting_for<C: ConnectionTrait>(db: &C, user: i32) -> Result<Vec<Act
         unit: UnitRef {
           id: row.try_get("", "unit_id")?,
           name: row.try_get("", "name")?,
+          picture: None,
         },
         until: row.try_get("", "until")?,
       })

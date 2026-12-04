@@ -256,6 +256,7 @@ fn own() -> Router<Service> {
     .merge(crate::secrets::routes())
     .merge(crate::secret_kinds::routes())
     .merge(crate::units::routes())
+    .merge(crate::unit_pictures::routes())
     .merge(crate::catalogue::routes())
     .merge(crate::acting::routes())
     .merge(crate::messengers::routes())

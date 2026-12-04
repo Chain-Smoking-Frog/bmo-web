@@ -90,6 +90,7 @@ pub async fn posts_of<C: ConnectionTrait>(db: &C, user: i32) -> Result<Vec<Post>
       unit: UnitRef {
         id: unit,
         name: row.try_get("", "unit_name")?,
+        picture: None,
       },
       path: path_of(db, i32::try_from(unit).unwrap_or_default()).await?,
       role: role_of(&row)?.as_ref().map(Entry::role),

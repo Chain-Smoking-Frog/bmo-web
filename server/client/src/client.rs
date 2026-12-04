@@ -365,6 +365,24 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["units", &unit.to_string()])).await
   }
 
+  /// `GET /units/{unit}/picture`: the bytes of a unit's own picture and their type, as its reference's address
+  /// names it.
+  pub async fn unit_picture(&self, unit: i64) -> Answer<KeptPicture> {
+    let answer = Self::sent(self.request(Method::GET, &["units", &unit.to_string(), "picture"])).await?;
+    let kind = answer
+      .headers()
+      .get(reqwest::header::CONTENT_TYPE)
+      .and_then(|kind| kind.to_str().ok())
+      .unwrap_or("application/octet-stream")
+      .to_owned();
+    let bytes = answer.bytes().await.map_err(|why| ClientFailure::Unreadable(why.to_string()))?;
+
+    Ok(KeptPicture {
+      bytes: bytes.to_vec(),
+      kind,
+    })
+  }
+
   /// `GET /units/{unit}/subtree`, read for the login `key`.
   pub async fn unit_subtree(&self, unit: i64, key: &str) -> Answer<UnitSubtree> {
     Self::answered(

@@ -696,11 +696,33 @@ pub struct EntryCheckAsk {
   pub act: EntryAct,
 }
 
-/// One organisation unit as another names it: its number and its name.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// One organisation unit as another names it: its number, its name and, where the reference is read with the
+/// unit's path or children and the unit keeps one, its picture's address.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct UnitRef {
   pub id: i64,
   pub name: String,
+  /// The path of `GET /units/{unit}/picture` with `v`, the moment the picture was set.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub picture: Option<String>,
+}
+
+impl UnitRef {
+  /// A unit named by its number and name alone, with no picture.
+  pub fn named(id: i64, name: impl Into<String>) -> Self {
+    Self {
+      id,
+      name: name.into(),
+      picture: None,
+    }
+  }
+}
+
+/// A picture this service keeps, as it hands it back: its bytes and their type.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptPicture {
+  pub bytes: Vec<u8>,
+  pub kind: String,
 }
 
 /// The unit a user stands in, its company, and the units from the company down to it.
@@ -717,6 +739,9 @@ pub struct UserUnit {
 pub struct Unit {
   pub id: i64,
   pub name: String,
+  /// Its picture's address, as a unit reference carries it.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub picture: Option<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub parent: Option<i64>,
   pub company: UnitRef,
@@ -731,6 +756,9 @@ pub struct Unit {
 pub struct UnitRow {
   pub id: i64,
   pub name: String,
+  /// Its picture's address, as a unit reference carries it.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub picture: Option<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub parent: Option<i64>,
   pub heads: Vec<String>,
