@@ -7380,13 +7380,16 @@ Four bounds keep it from growing forever.
 - **The modal is built as an approval document to read one item.** The list line's shape is not carried over — a line
   shape fitted to a narrow column only lines up cell by cell in a wide place. The body is the document's content and
   takes the dialog's height; what heads it takes no more than its rows below.
-  - **The head is the document's head, in rows:** at its top a row of its own holding the close mark at the right,
-    and on an item carrying an unfinished-item **항목 만들기** just before it (the dialog's contained create button,
-    「An add that belongs to a row stays in that row at every width」); under it the number and the title, uncut, at
-    the title's size, with nothing beside them; under that, on a line of its own, the item's state; under the state,
-    where the item was set to wait for something, its **기다리는 조건** on a line of its own and the note left under
-    **적어 둔 사정** (below, under that name); and last the row of the **실행 기록** and the form block. No chip or
-    mark stands beside the title.
+  - **The head is the document's head, in rows:** at its top one row holding the number and the title, uncut, at the
+    title's size, taking the row's width; after them the item's state chips; and at the row's right end the close mark,
+    with an unfinished-item **항목 만들기** just before it on an item carrying one (the dialog's contained create button,
+    「An add that belongs to a row stays in that row at every width」). The state and the buttons stand at the row's top:
+    where the title wraps the row grows to its lines, and the close mark stays at the head's top right corner. Where the
+    row is narrow, the state's chips stand one under another before the title is narrowed further. A title read in
+    another language carries its reading line over it in the title's own column, and the state and the buttons then
+    stand beside that line. The close mark is still the first thing the dialog focuses. Under that row, where the item
+    was set to wait for something, its **기다리는 조건** on a line of its own and the note left under **적어 둔 사정** (below,
+    under that name); and last the row of the **실행 기록** and the form block.
   - **The 실행 기록 stands on the head's last row, at its left** (`data-item-run-log`), in a bordered box, as one
     line: its title and what it states stand side by side, the title as the label and the line as its value, and after
     them the item's last job and its time, as 「실행 기록」 below gives them. That line is made of groups that are

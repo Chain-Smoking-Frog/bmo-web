@@ -23,8 +23,9 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "todo-form-box", password: "fixture-password-3767" };
 const ITEM = 3767;
 const NOW = Math.floor(Date.now() / 1000);
-// The share of the dialog's height the content keeps at least, at each width: the head's rows — the close row, the
-// title, the state and the run log with the form block — leave it near 65% on a wide dialog and 43% on a phone's sheet.
+// The share of the dialog's height the content keeps at least, at each width: the head's rows — the row of the title,
+// the state and the close, and the run log with the form block — leave it near 65% on a wide dialog and 43% on a
+// phone's sheet.
 const WIDTHS = [
   { width: 1280, height: 900, phone: false, content: 0.6 },
   { width: 360, height: 780, phone: true, content: 0.4 }
@@ -162,7 +163,7 @@ async function drawnAt(viewport: Size) {
 
 describe.skipIf(!origin || !touchReady())("the TODO modal as an approval document", () => {
   for (const viewport of WIDTHS) {
-    test(`the title stands alone, the form block holds the approval line, and the content keeps the height, ${viewport.width}px wide`, async () => {
+    test(`the form block holds the approval line, and the content keeps the height, ${viewport.width}px wide`, async () => {
       const context = await open(viewport);
 
       try {
@@ -173,10 +174,6 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
         const drawn = await boxes(page);
         const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
-        // The close mark stands on a row of its own above the title, and no chip beside the title: the state stands on
-        // a line of its own under it.
-        expect(drawn.title.top).toBeGreaterThanOrEqual(drawn.close!.bottom);
-        expect(drawn.state.top).toBeGreaterThanOrEqual(drawn.title.bottom);
         // The approval line names who asked, who recommended and who approved.
         expect(await dialog.locator("[data-approval-cell]").evaluateAll((all) => all.map((one) => one.getAttribute("data-approval-cell")))).toEqual(["request", "recommend", "approve"]);
         expect(await dialog.locator('[data-approval-cell="request"]').innerText()).toContain("requester-a");
@@ -187,7 +184,7 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
         expect(ratios.filter((one) => one.ratio < 4.5)).toEqual([]);
 
         if (!viewport.phone) {
-          // Under the state, the run log at the left of the head's last row and the form block with it — beside the
+          // Under the top row, the run log at the left of the head's last row and the form block with it — beside the
           // log where the row holds both at the widths each needs, on a row under it where the row cannot.
           expect(drawn.runLog.top).toBeGreaterThanOrEqual(drawn.state.bottom);
           expect(drawn.form.top).toBeGreaterThanOrEqual(drawn.runLog.top);

@@ -23,58 +23,75 @@
       <!-- Where the tabs stand as one row, the head, the row and the tab shown are one scroll whose row holds to its top,
            and the scroll is the size container the talk takes its height from (docs/web.md, the TODO modal). -->
       <div class="flex h-full min-h-0 flex-col" :class="twoColumns ? '' : 'overflow-y-auto overscroll-contain [container-type:size]'" data-item-scroll>
-        <!-- The document's head (docs/web.md, the TODO modal), in rows: the close mark on a row of its own at the top, the
-             create button before it; the number and the title; the state on a line of its own; and last the run log at
-             the left and the form block at the right, the approval line's box and the assignment's side by side. Where
-             the dialog is too narrow for the last row's boxes side by side, the run log and the approval box stand one
-             over the other, and the assignment heads the manage tab. -->
+        <!-- The document's head (docs/web.md, the TODO modal), in rows: the number and the title, the state and the close
+             mark on one row at the top, the create button before the close; then what the item waits for; and last the
+             run log at the left and the form block at the right, the approval line's box and the assignment's side by
+             side. Where the dialog is too narrow for the last row's boxes side by side, the run log and the approval box
+             stand one over the other, and the assignment heads the manage tab. -->
         <div class="flex shrink-0 flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
-          <!-- The close mark comes first among what can be focused, so the dialog opens with the focus on it rather than
-               on a field of the box. The dialog's one add, a new item raised out of the unfinished note, belongs to this
-               row and stands before it at the row's own button size (docs/web.md, the add that belongs to a row). -->
-          <div class="flex items-center justify-end gap-2">
-            <UTheme v-if="openedItem !== null && openedItem.unfinished !== null" :props="ROW_BUTTONS">
-              <CreateButton contained :label="$t('todo.action.create_item')" @click="startRaise(openedItem.id)" />
-            </UTheme>
+          <!-- The title takes the row's width and wraps onto as many lines as it needs; the state and the buttons hold to
+               the row's top, so the close mark stays at the head's top right corner however tall the title grows. Where
+               the row is narrow, the chips stand one under another before the title gives up any more of its width. -->
+          <div class="flex min-w-0 items-start gap-2" data-item-top>
+            <!-- The close mark is first in the source, so the dialog opens with the focus on it rather than on the
+                 running state's chip or a field of the box, and the row's last place puts it at the right end. -->
             <UTooltip :text="$t('common.action.close')">
-              <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('common.action.close')" data-item-close @click="void closeGuard.leave()" />
-            </UTooltip>
-          </div>
-
-          <!-- The title a job filed in a worker's language is read in the reader's own, its line over the number and the
-               title putting the title as filed back (docs/web.md, 「The original, and its translation in its place」). -->
-          <TranslatedText :text="openedItem?.title ?? ''">
-            <template #default="{ text }">
-              <div class="flex min-w-0 items-baseline gap-2">
-                <span class="shrink-0 text-sm tabular-nums text-muted">#{{ openedItem?.id }}</span>
-                <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted" data-item-title>{{ text }}</h2>
-              </div>
-            </template>
-          </TranslatedText>
-
-          <div v-if="openedItem !== null" class="flex flex-wrap items-center gap-2 text-sm" data-item-state>
-            <!-- A running item's state is pressed for its job's log, as the line's job log entry is (docs/web.md, the TODO
-                 panel): a chip like the state it stands for, among the chips beside it. -->
-            <UTooltip v-if="openedItem.running" :text="$t('todo.action.job_log')">
-              <ChipButton
-                :color="stateColour(openedItem)"
-                :icon="stateIcon(openedItem)"
-                :ui="{ leadingIcon: stateIconClass(openedItem) }"
-                :label="stateLabel($t, openedItem)"
-                data-item-state-log
-                @click="emit('log', openedItem)"
+              <UButton
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                icon="i-material-symbols-close"
+                class="order-last shrink-0"
+                :aria-label="$t('common.action.close')"
+                data-item-close
+                @click="void closeGuard.leave()"
               />
             </UTooltip>
-            <UBadge v-else :color="stateColour(openedItem)" variant="subtle" size="sm" :icon="stateIcon(openedItem)" :ui="{ leadingIcon: stateIconClass(openedItem) }">
-              {{ stateLabel($t, openedItem) }}
-            </UBadge>
 
-            <!-- Its job waits on the owner's answer: pressed, the card it is answered on comes into view. -->
-            <TodoQuestionBadge :questions="waitingQuestions" @press="showQuestion" />
+            <!-- The title a job filed in a worker's language is read in the reader's own, its line over the number and
+                 the title putting the title as filed back (docs/web.md, 「The original, and its translation in its
+                 place」). -->
+            <div class="min-w-0 grow basis-1/2 self-center" data-item-heading>
+              <TranslatedText :text="openedItem?.title ?? ''">
+                <template #default="{ text }">
+                  <div class="flex min-w-0 items-baseline gap-2">
+                    <span class="shrink-0 text-sm tabular-nums text-muted">#{{ openedItem?.id }}</span>
+                    <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted" data-item-title>{{ text }}</h2>
+                  </div>
+                </template>
+              </TranslatedText>
+            </div>
+
+            <div v-if="openedItem !== null" class="flex min-h-7 shrink-[100] flex-wrap items-center justify-end gap-2 text-sm" data-item-state>
+              <!-- A running item's state is pressed for its job's log, as the line's job log entry is (docs/web.md, the
+                   TODO panel): a chip like the state it stands for, among the chips beside it. -->
+              <UTooltip v-if="openedItem.running" :text="$t('todo.action.job_log')">
+                <ChipButton
+                  :color="stateColour(openedItem)"
+                  :icon="stateIcon(openedItem)"
+                  :ui="{ leadingIcon: stateIconClass(openedItem) }"
+                  :label="stateLabel($t, openedItem)"
+                  data-item-state-log
+                  @click="emit('log', openedItem)"
+                />
+              </UTooltip>
+              <UBadge v-else :color="stateColour(openedItem)" variant="subtle" size="sm" :icon="stateIcon(openedItem)" :ui="{ leadingIcon: stateIconClass(openedItem) }">
+                {{ stateLabel($t, openedItem) }}
+              </UBadge>
+
+              <!-- Its job waits on the owner's answer: pressed, the card it is answered on comes into view. -->
+              <TodoQuestionBadge :questions="waitingQuestions" @press="showQuestion" />
+            </div>
+
+            <!-- The dialog's one add, a new item raised out of the unfinished note, belongs to this row and stands just
+                 before the close mark at the row's own button size (docs/web.md, the add that belongs to a row). -->
+            <UTheme v-if="openedItem !== null && openedItem.unfinished !== null" :props="ROW_BUTTONS">
+              <CreateButton contained class="shrink-0" :label="$t('todo.action.create_item')" @click="startRaise(openedItem.id)" />
+            </UTheme>
           </div>
 
-          <!-- What this item was set to wait for, on a line of its own under the state (docs/web.md, the TODO modal):
-               one line per part of the condition, in the order whoever set it waiting wrote them, the item a part
+          <!-- What this item was set to wait for, on a line of its own under the head's top row (docs/web.md, the TODO
+               modal): one line per part of the condition, in the order whoever set it waiting wrote them, the item a part
                names pressed opening that item, and the note left beside them as it was written. Its words are the
                console's own, made from the parts the agency read off the labels (`#shared/queue-standing`), so the
                label is never split here. -->

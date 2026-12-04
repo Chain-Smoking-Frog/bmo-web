@@ -600,10 +600,11 @@ describe("the result of an item", () => {
 
   // A new item raised out of the note is the dialog's one add, so it stands just before the close mark as the
   // layer's contained create button, which never floats and answers no key, and only where there is a note to raise
-  // from: on the title's line of a narrow dialog, at the form block's top right on a wide one, never both.
+  // from: on the head's top row at every width, once.
   test("raises a new item from the head's contained create button, which brings the result forward with its form", () => {
-    // The close row heads the head at every width, above the title.
-    const head = detailTemplate.slice(0, detailTemplate.indexOf("data-item-title"));
+    // The head's top row, the title's, the state's and the close mark's, holds it; where it stands on that row is the
+    // browser's to read (tests/browser/todo-head-row.test.ts).
+    const head = detailTemplate.slice(detailTemplate.indexOf("data-item-top"), detailTemplate.indexOf("data-item-wait"));
     const raising = detailSource.slice(detailSource.indexOf("function startRaise("), detailSource.indexOf("// The notes he may name"));
     const button = tagOf("<CreateButton", head);
 
@@ -612,7 +613,6 @@ describe("the result of an item", () => {
     expect(button).toContain(`:label="$t('todo.action.create_item')"`);
     expect(button).toContain('@click="startRaise(openedItem.id)"');
     expect(button).not.toContain("shortcut");
-    expect(head.indexOf("<CreateButton")).toBeLessThan(head.indexOf("common.action.close"));
     expect(detailTemplate.split("todo.action.create_item").length).toBe(2);
     expect(raising).toContain('leftTab.value = "result"');
     expect(raising).toContain('singleTab.value = "result"');
