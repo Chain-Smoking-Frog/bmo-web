@@ -2498,7 +2498,7 @@ members:
     unit_people: "{count} 名成员"
     choice: 成员
     find: 按姓名、组织或主管搜索
-    no_wake: 不因TA的消息唤醒
+    no_wake: 不因此用户的消息唤醒
   status:
     loading: 正在加载成员…
   action:

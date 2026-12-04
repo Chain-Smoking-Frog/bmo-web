@@ -6912,8 +6912,8 @@ Four bounds keep it from growing forever.
   listed at all stands as a row of its own, as every account let into the room in the console does.
 - **A member the platform does not know stands as a member alone:** their face, name and status line, with no
   mark and nothing guessed from their name or anything else.
-- **A do-not-wake switch stands under each member's row**, on the member's own column, wearing the words 이 사람
-  말로는 깨우지 않기. It is the receiver's mute of that member in that room: while it stands, the receiver wakes no
+- **A do-not-wake switch stands under each member's row**, on the member's own column, wearing the words 이 사용자의
+  메시지로는 깨우지 않기. It is the receiver's mute of that member in that room: while it stands, the receiver wakes no
   supervisor on the member's words there, though the words are still kept and read (the receiver's `docs/rooms.md`,
   「Mute」). A row holding several numbers of one person is read for every one of them and stands thrown while any
   one is held back; the press writes the number the row stands under, and the receiver keeps each number's mute

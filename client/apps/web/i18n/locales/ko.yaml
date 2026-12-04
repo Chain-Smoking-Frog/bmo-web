@@ -2507,7 +2507,7 @@ members:
     unit_people: "구성원 {count}명"
     choice: 대화상대
     find: 이름·조직·감독관으로 찾기
-    no_wake: 이 사람 말로는 깨우지 않기
+    no_wake: 이 사용자의 메시지로는 깨우지 않기
   status:
     loading: 대화상대 불러오는 중…
   action:
@@ -2527,7 +2527,7 @@ members:
     mute_forbidden: 이 방에서 깨우지 않기 설정을 바꿀 권한이 없습니다.
     mute_owner: 플랫폼 관리자에게는 깨우지 않기 설정을 할 수 없습니다.
   aria:
-    no_wake: "{name} 말로는 깨우지 않기"
+    no_wake: "{name}님의 메시지로는 깨우지 않기"
 room_info:
   title:
     sheet: 방 정보

@@ -682,8 +682,8 @@
   가입, and never a count of people in place of their names.
 - taking a member out of a room → 내보내기: 내보내기, 내보냈습니다, 내보내지 못했습니다; a member taking themselves
   out → 나가기: 나가기, 나갔습니다, 나가지 못했습니다. Never 강퇴, 추방, 퇴장.
-- a member's words held back from waking a supervisor in the room → 이 사람 말로는 깨우지 않기: the switch wears
-  이 사람 말로는 깨우지 않기 and is named for the member `{name} 말로는 깨우지 않기`; the act is 깨우다 and its
+- a member's messages held back from waking a supervisor in the room → 이 사용자의 메시지로는 깨우지 않기: the switch
+  wears 이 사용자의 메시지로는 깨우지 않기 and is named for the member `{name}님의 메시지로는 깨우지 않기`; the act is 깨우다 and its
   denial 깨우지 않기, and the setting is 깨우지 않기 설정 (바꾸지 못했습니다 in every inflection). Never 음소거, which
   is the volume word, nor 무시, 차단, 잠금, and never 권한, which named the rights this switch replaced.
 - whether the messages of a room never registered are kept → 기록 for the choice and 저장 for the state, its group

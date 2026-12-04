@@ -2498,7 +2498,7 @@ members:
     unit_people: "メンバー {count}人"
     choice: メンバー
     find: 名前・組織・監督者で検索
-    no_wake: この人の発言では起動しない
+    no_wake: このユーザーのメッセージでは起動しない
   status:
     loading: メンバーを読み込み中…
   action:
@@ -2518,7 +2518,7 @@ members:
     mute_forbidden: このルームでは起動しない設定を変更する権限がありません。
     mute_owner: プラットフォーム管理者には起動しない設定はできません。
   aria:
-    no_wake: "{name}さんの発言では起動しない"
+    no_wake: "{name}さんのメッセージでは起動しない"
 room_info:
   title:
     sheet: ルーム情報

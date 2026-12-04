@@ -2486,7 +2486,7 @@ members:
     unit_people: "{count} members"
     choice: Members
     find: Search by name, organization or supervisor
-    no_wake: Don't wake on this member's words
+    no_wake: Don't wake on this user's messages
   status:
     loading: Loading members…
   action:
@@ -2506,7 +2506,7 @@ members:
     mute_forbidden: "You don't have permission to change the don't-wake setting in this room."
     mute_owner: "The don't-wake setting can't be made for the platform administrator."
   aria:
-    no_wake: "Don't wake on {name}'s words"
+    no_wake: "Don't wake on {name}'s messages"
 room_info:
   title:
     sheet: Room info
