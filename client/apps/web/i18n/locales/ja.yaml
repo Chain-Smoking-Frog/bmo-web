@@ -5716,3 +5716,23 @@ messengers:
     no_account: "{service}にメッセンジャーアカウントが設定されていません。"
     room_not_yours: "自分のメッセンジャーアカウントにないルームです。"
     no_node: "接続できるノードがありません。"
+side:
+  title:
+    panel: "サイドパネル"
+  action:
+    expand: "パネルを開く"
+    collapse: "パネルを閉じる"
+    close: "パネルを閉じる"
+    open_notices: "通知"
+    open_new: "新しいタブで開く"
+  aria:
+    tabs: "サイドパネル"
+  label:
+    notices: "通知"
+    todo: "TODO"
+    artifacts: "アーティファクト"
+    decide: "決定"
+    approve: "承認待ち"
+  status:
+    no_notices: "通知はありません。"
+    no_artifact: "会話のアーティファクトのリンクを押すとここに開きます。"

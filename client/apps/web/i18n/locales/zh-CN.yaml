@@ -5716,3 +5716,23 @@ messengers:
     no_account: "你没有在 {service} 上设置通讯账号。"
     room_not_yours: "这个房间不在你的通讯账号中。"
     no_node: "没有可连接的节点。"
+side:
+  title:
+    panel: "侧边面板"
+  action:
+    expand: "打开面板"
+    collapse: "关闭面板"
+    close: "关闭面板"
+    open_notices: "通知"
+    open_new: "在新标签页中打开"
+  aria:
+    tabs: "侧边面板"
+  label:
+    notices: "通知"
+    todo: "TODO"
+    artifacts: "工件"
+    decide: "待决定"
+    approve: "待批准"
+  status:
+    no_notices: "没有通知。"
+    no_artifact: "点击对话中的工件链接即可在此打开。"

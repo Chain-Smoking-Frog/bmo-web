@@ -145,7 +145,7 @@
         <BundleScreenFrame>
           <slot />
         </BundleScreenFrame>
-        <TodoPanel place="aside" />
+        <SidePanel place="aside" />
       </div>
     </div>
     <UContentSearch
@@ -173,14 +173,14 @@
       v-model:open="todoOpen"
       portal="#teleports"
       direction="right"
-      title="TODO"
+      :title="$t('side.title.panel')"
       :description="$t('screens.label.todo_description')"
       :handle="false"
       :handle-only="true"
       :ui="{ content: 'flex-col w-4/5 max-w-sm xl:hidden' }"
     >
       <template #content>
-        <TodoPanel place="drawer" @close="todoOpen = false" />
+        <SidePanel place="drawer" @close="todoOpen = false" />
       </template>
     </UDrawer>
 
@@ -216,6 +216,7 @@ import { PLATFORM_NODE, organizationLinkAddress, organizationTabNamed, useOrgani
 import { peopleGroup, rosterGroup } from "~/domain/people";
 import { ROSTER_TAB } from "~/domain/roster";
 import { useModelNames } from "~/domain/model-names";
+import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
 import { SCREEN_FRAME, useNarrow } from "bmo-ui/app/domain/screen";
 import { useVisibleShell } from "~/domain/overlay";
 import { useRoomList, useRoomReading } from "~/domain/room-list";
@@ -269,11 +270,19 @@ const asideShown = useNarrow("(min-width: 1280px)");
 
 const askedTodo = useAskedTodo();
 
+const sideTab = useSideTab();
+
 function openAskedTodo(): void {
-  if (askedTodo() !== null && !asideShown.value) {
-    todoOpen.value = true;
-  }
+  if (askedTodo() === null) return;
+
+  sideTab.value = "todo";
+  if (!asideShown.value) todoOpen.value = true;
 }
+
+// A link to a share page opens in the side panel's artifacts tab, the drawer opened for it on a narrow screen.
+useShareLinksInSide(() => {
+  if (!asideShown.value) todoOpen.value = true;
+});
 
 watch(() => route.query.todo, openAskedTodo);
 onMounted(() => nextTick(openAskedTodo));

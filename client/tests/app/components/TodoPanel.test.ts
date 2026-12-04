@@ -349,7 +349,7 @@ describe("the edge the queue stands against", () => {
   test("and the page beside it stays the last of its box, so it draws no second line", () => {
     // Anything standing after the page in its box would make the page's panel a not-last child, which
     // draws its trailing edge.
-    expect(layout).toMatch(/<BundleScreenFrame>\s*<slot \/>\s*<\/BundleScreenFrame>\s*<TodoPanel place="aside" \/>/);
+    expect(layout).toMatch(/<BundleScreenFrame>\s*<slot \/>\s*<\/BundleScreenFrame>\s*<SidePanel place="aside" \/>/);
   });
 
   test("the line inside the handle is nothing at all until a drag begins", () => {
@@ -546,7 +546,7 @@ describe("the detail of a row", () => {
   });
 
   test("names itself TODO in its head and leaves the counts to the tabs", () => {
-    expect(template).toContain('<h2 class="shrink-0 text-base font-semibold text-highlighted">TODO</h2>');
+    expect(template).toContain('<h2 v-if="!props.inTab" class="shrink-0 text-base font-semibold text-highlighted">TODO</h2>');
     expect(source).toContain("filterCount(board.value, choice)");
   });
 

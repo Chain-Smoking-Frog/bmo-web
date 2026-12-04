@@ -2,7 +2,7 @@
   <!-- Folded away: a strip of its own width, and the one button that brings it back. It draws the
        boundary to the page as its own leading edge, as the open panel below does. -->
   <aside
-    v-if="props.place === 'aside' && collapsed"
+    v-if="props.place === 'aside' && collapsed && !props.inTab"
     class="hidden w-10 shrink-0 flex-col items-center gap-2 border-s border-default bg-default py-3 xl:flex"
   >
     <UTooltip :text="$t('todo.action.panel_expand')">
@@ -23,8 +23,8 @@
   <aside
     v-else
     class="relative flex flex-col bg-default"
-    :class="props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
-    :style="props.place === 'aside' ? { width: `${width}px` } : undefined"
+    :class="props.inTab ? 'h-full min-h-0 flex-1' : props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
+    :style="props.place === 'aside' && !props.inTab ? { width: `${width}px` } : undefined"
   >
     <!-- The edge is the handle: dragging it sets the width, and the width is kept.
 
@@ -35,7 +35,7 @@
          standing a stripe of its own next to it. Two 1px lines butted together read as one 2px
          line, which is the whole of what that looks like. -->
     <div
-      v-if="props.place === 'aside'"
+      v-if="props.place === 'aside' && !props.inTab"
       class="absolute inset-y-0 -start-1 z-10 w-2 cursor-col-resize focus-visible:bg-primary/40 focus-visible:outline-none"
       role="separator"
       aria-orientation="vertical"
@@ -55,9 +55,12 @@
 
     <!-- The head stands at the height the page's own top bar stands at, from the same token, so
          the two bottom edges are one line across the window. -->
-    <div class="flex h-(--ui-header-height) shrink-0 items-center justify-between border-b border-default px-4">
+    <div
+      class="flex shrink-0 items-center justify-between border-b border-default px-4"
+      :class="props.inTab ? 'h-10' : 'h-(--ui-header-height)'"
+    >
       <div class="flex min-w-0 items-center gap-2">
-        <h2 class="shrink-0 text-base font-semibold text-highlighted">TODO</h2>
+        <h2 v-if="!props.inTab" class="shrink-0 text-base font-semibold text-highlighted">TODO</h2>
         <!-- The questions waiting on him, pressed to stand every item they wait on in one list. Its words say more
              than the count does, so a finger reads them by resting on it. -->
         <HintTip v-if="questionCount !== null" :text="$t('todo.action.show_awaiting')" press>
@@ -103,7 +106,7 @@
             @click="reload"
           />
         </UTooltip>
-        <UTooltip v-if="props.place === 'aside'" :text="$t('todo.action.panel_collapse')">
+        <UTooltip v-if="props.place === 'aside' && !props.inTab" :text="$t('todo.action.panel_collapse')">
           <UButton
             icon="i-material-symbols-right-panel-close-outline"
             color="neutral"
@@ -113,7 +116,7 @@
             @click="setCollapsed(true)"
           />
         </UTooltip>
-        <UTooltip v-else :text="$t('todo.action.panel_close')">
+        <UTooltip v-else-if="props.place === 'drawer' && !props.inTab" :text="$t('todo.action.panel_close')">
           <UButton
             icon="i-material-symbols-close"
             color="neutral"
@@ -478,6 +481,8 @@ interface Props {
   // opens over it. The drawer has no width of its own and nothing to fold away, so it closes
   // rather than collapses and the page it belongs to is the one that closes it.
   place: "aside" | "drawer";
+  // Whether it stands as a tab of the side panel, which holds the frame, the width and the closing itself.
+  inTab?: boolean;
 }
 
 const props = defineProps<Props>();

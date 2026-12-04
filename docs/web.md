@@ -7298,6 +7298,16 @@ Four bounds keep it from growing forever.
   image's original ratio is unknown, only a representative size is reserved, so exact height matching is not
   guaranteed.
 
+#### The side panel
+
+- **The panel beside the page holds three tabs:** notices, TODO and artifacts, over the same width, folding and drawer the
+  TODO panel had. Beside the page from 1280 pixels; below that it is the drawer the title bar opens.
+- **The notices tab lists what waits on the owner:** the questions put to him, which open his own room where they are answered,
+  and the drafts waiting for his approval, which open in the TODO tab. Their count stands on the tab and on the title
+  bar's notices button, which opens the panel on its notices.
+- **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
+  the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen.
+
 #### TODO 패널
 
 - **An address naming an item opens it, and an item the reader closed is not opened again by going back.** The

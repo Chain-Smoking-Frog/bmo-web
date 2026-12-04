@@ -5712,3 +5712,23 @@ messengers:
     no_account: "{service}에 정한 메신저 계정이 없어요."
     room_not_yours: "내 메신저 계정에 없는 방이에요."
     no_node: "연결할 노드가 없어요."
+side:
+  title:
+    panel: "사이드 패널"
+  action:
+    expand: "패널 열기"
+    collapse: "패널 닫기"
+    close: "패널 닫기"
+    open_notices: "알림"
+    open_new: "새 탭에서 열기"
+  aria:
+    tabs: "사이드 패널"
+  label:
+    notices: "알림"
+    todo: "TODO"
+    artifacts: "아티팩트"
+    decide: "결정"
+    approve: "승인 대기"
+  status:
+    no_notices: "알림이 없어요."
+    no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."

@@ -5690,3 +5690,23 @@ messengers:
     no_account: "You have no messenger account set on {service}."
     room_not_yours: "That room isn't on your messenger account."
     no_node: "You have no node to connect from."
+side:
+  title:
+    panel: "Side panel"
+  action:
+    expand: "Open panel"
+    collapse: "Close panel"
+    close: "Close panel"
+    open_notices: "Notices"
+    open_new: "Open in a new tab"
+  aria:
+    tabs: "Side panel"
+  label:
+    notices: "Notices"
+    todo: "TODO"
+    artifacts: "Artifacts"
+    decide: "To decide"
+    approve: "Awaiting approval"
+  status:
+    no_notices: "No notices."
+    no_artifact: "Press an artifact link in a conversation to open it here."
