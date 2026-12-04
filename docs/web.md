@@ -9704,7 +9704,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   and the chosen unit's path from the organisation down stands above the tree. It opens on the unit chosen in the
   organisation tree where that unit stands below the organisation and the reader may invite into it, with the
   branches down to it open; on the organisation itself, or a node the reader may not invite into, it opens at the
-  top of its own tree with no unit chosen, and 링크 만들고 복사 stands off until one is pressed, so a link never lands
+  top of its own tree with no unit chosen, the path's line asking for one, and 링크 만들고 복사 stands off until one is pressed, so a link never lands
   on the organisation by itself unless it is chosen for it.
 - **역할 is the person's role in the unit,** 구성원 or 조직장, 구성원 at first. 조직장 is the administrator's alone
   to give, so for a head it stands in the list and cannot be chosen.
@@ -9723,7 +9723,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 - **An invitation whose account waits for its machine stays in the list,** marked 연결 대기 in place of when it
   closes: its person made the account and has not connected their PC, so they sign in nowhere, and its link opens
   on the join page's connection, where the code their app shows is entered. Its copy mark copies that link as an
-  open one's does, and **다시 만들기** stands in place of taking it back: asked first, it gives the invitation a fresh
+  open one's does, and **다시 만들기**, the administrator's alone, stands in place of taking it back: asked first, it gives the invitation a fresh
   link, the old one opening nothing from then, and copies the new one (`docs/accounts.md`, 「Invitations and a
   person's machine」).
 - **기기 공동 소유 요청 lists the asks the reader may decide** (`docs/accounts.md`, 「A machine shared at an invitation's

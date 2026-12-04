@@ -743,10 +743,12 @@ section states what each does.
   and its link says the account is ready, with the way to its login.
 - **The invitation of an account that waits for its machine stays listed,** for the administrator and for its
   maker, beside the open ones (`GET /invites`, each with its `state`, `open` or `waiting`), so its link can be
-  handed to the person again while their account signs in nowhere. **Renewed** (`POST /invites/{token}/renewal`), by
-  the administrator or its maker, an open or a waiting invitation is given a fresh token and closes 72 hours from
-  then, and its old link opens nothing; one whose account's machine is proven is refused 409 `account-active`, one
-  whose account has left 409 `left`, and an expired one that was never accepted 409 `invite-closed`, since a new
+  handed to the person again while their account signs in nowhere. **Renewed** (`POST /invites/{token}/renewal`), an
+  open invitation by the administrator or its maker and a waiting one by the administrator alone, since its renewal
+  opens the account's first connection again and a proof within the fresh span enables the account, an invitation
+  is given a fresh token and closes 72 hours from then, and its old link opens nothing; one whose account is in use,
+  its machine proven or the account enabled past the invitation's span, is refused 409 `account-active`, one whose
+  account has left 409 `left`, and an expired one that was never accepted 409 `invite-closed`, since a new
   invitation stands in for it. The invitation's token is what reaches it, as the token alone reached the
   acceptance.
 - **One machine, one agent.** A machine name is served by the desktop app's built-in agent or by an installed jake

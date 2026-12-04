@@ -151,16 +151,16 @@ describe.skipIf(!origin)("the row adds", () => {
         // The row's small button, as every button of a tab row is.
         expect(new Set(await readEveryScreen(page))).toEqual(new Set([28]));
 
-        // The organisation page's add names what it makes beside its icon (docs/web.md, 「System and organisation」).
-        await open(page, "/organization", HEAD_ROW.add);
-        expect((await page.locator(HEAD_ROW.add).first().innerText()).trim()).toBe(wording("organization.action.add"));
-
         // The shared tooltip, the library's floating content, names what the add makes, once the page has settled at the
         // section its address named (docs/web.md, 「System and organisation」).
         await page.waitForTimeout(3_500);
         await page.locator(sectionRow("secret-kinds").add).hover();
         await page.locator("[data-reka-popper-content-wrapper]").filter({ hasText: wording("secrets.action.kind_add") }).first().waitFor({ timeout: 5_000 });
         await page.mouse.move(0, 0);
+
+        // The organisation page's add names what it makes beside its icon (docs/web.md, 「System and organisation」).
+        await open(page, "/organization", HEAD_ROW.add);
+        expect((await page.locator(HEAD_ROW.add).first().innerText()).trim()).toBe(wording("organization.action.add"));
 
         // A secret, made in the platform's space on the organisation screen's secrets page, is its section's add, named
         // by what it makes.
@@ -198,7 +198,8 @@ describe.skipIf(!origin)("the row adds", () => {
 
         // The organisation page's add is the row's grey icon on a phone, its words left to its tooltip.
         await open(page, "/organization", HEAD_ROW.add);
-        expect((await page.locator(HEAD_ROW.add).first().innerText()).trim()).toBe("");
+        // The phone's width is read once the page is the browser's, so the row turns to the icon a moment after.
+        await page.waitForFunction((add) => document.querySelector<HTMLElement>(add)?.innerText.trim() === "", HEAD_ROW.add, { timeout: 10_000 });
 
         // The new chat button stands beside the rooms' heading in the drawer the title bar's toggle opens.
         await page.locator("[data-title-bar] [data-slot='toggle']").tap();

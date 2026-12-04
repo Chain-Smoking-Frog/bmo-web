@@ -2451,6 +2451,7 @@ invites:
     made_uncopied: '已创建邀请链接，但浏览器阻止了自动复制。
 
       请点击“复制邀请文字”。'
+    unit_choose: 请选择要邀请加入的组织。
     text: "邀请你加入{place}。请通过下方链接创建账号，并按提示连接电脑，账号即可激活。{link}（有效期至 {time}）"
     text_named: "邀请{name}加入{place}。请通过下方链接创建账号，并按提示连接电脑，账号即可激活。{link}（有效期至 {time}）"
   error:

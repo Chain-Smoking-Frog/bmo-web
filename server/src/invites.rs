@@ -358,6 +358,13 @@ pub async fn waiting_account<C: ConnectionTrait>(db: &C, token: &str) -> Result<
     Refusal::new(StatusCode::CONFLICT, "the invitation is not accepted yet").coded("invite-open")
   })?;
 
+  refuse_in_use(db, user, &invite).await?;
+  Ok(user)
+}
+
+/// Refused where the account an invitation made is in use, so its link reaches it no more: its machine proven, or the
+/// account enabled past the invitation's span, one whose machine was taken away.
+async fn refuse_in_use<C: ConnectionTrait>(db: &C, user: i32, invite: &Stored) -> Result<(), Refusal> {
   if proven(db, user)
     .await?
     .ok_or_else(|| Refusal::absent("the invitation's account is gone"))?
@@ -375,7 +382,7 @@ pub async fn waiting_account<C: ConnectionTrait>(db: &C, token: &str) -> Result<
     return Err(machine_proven());
   }
 
-  Ok(user)
+  Ok(())
 }
 
 /// Whether one of an account's bindings is proven; none where the account is gone.
@@ -576,6 +583,14 @@ async fn renewal_route(
     }
     None => {}
     Some(user) => {
+      // A renewal opens the account's first connection again, its proof within the fresh span enabling the account,
+      // so it is the administrator's word alone once the invitation made an account.
+      if !administrator {
+        return Err(Refusal::forbidden(
+          "an invitation that made an account is renewed by the administrator alone",
+        ));
+      }
+
       let left = one(
         &service.db,
         r#"SELECT 1 AS "one" FROM "user_departures" WHERE "user_id" = $1::bigint"#,
@@ -588,12 +603,7 @@ async fn renewal_route(
         return Err(Refusal::new(StatusCode::CONFLICT, "the invitation's account has left").coded("left"));
       }
 
-      if proven(&service.db, user)
-        .await?
-        .ok_or_else(|| Refusal::absent("the invitation's account is gone"))?
-      {
-        return Err(machine_proven());
-      }
+      refuse_in_use(&service.db, user, &invite).await?;
     }
   }
 

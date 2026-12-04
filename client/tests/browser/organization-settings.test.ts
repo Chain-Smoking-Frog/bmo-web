@@ -687,7 +687,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           const answered = await page.waitForFunction(
             ([before, refusal]) => {
               const made = document.querySelectorAll("[data-invite-drop]").length === before + 1;
-              const refused = document.querySelector('[role="alert"]')?.textContent?.trim() === refusal;
+              const refused = document.querySelector('[role="dialog"] [role="alert"]')?.textContent?.trim() === refusal;
 
               return made ? "made" : refused ? "refused" : false;
             },

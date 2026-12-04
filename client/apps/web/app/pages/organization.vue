@@ -123,7 +123,7 @@
                         size="sm"
                         color="neutral"
                         variant="ghost"
-                        class="shrink-0"
+                        class="h-7 shrink-0"
                         :icon="TAB_ADD_ICON"
                         :label="addOf(single.value)!.label"
                         :aria-label="addOf(single.value)!.label"

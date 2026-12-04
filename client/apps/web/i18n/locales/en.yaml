@@ -2441,6 +2441,7 @@ invites:
     made_uncopied: "The invite link was created, but the browser blocked automatic copying.\nPress Copy invite text."
     text: "You're invited to {place}. Create an account at the link below and connect your PC as instructed to activate it. {link} (Valid until {time})"
     text_named: "{name}, you're invited to {place}. Create an account at the link below and connect your PC as instructed to activate it. {link} (Valid until {time})"
+    unit_choose: Choose the unit to invite into.
   error:
     bad_request: The organization or a value is not valid.
     closed: This invite has expired or has already been used.

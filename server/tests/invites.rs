@@ -1373,8 +1373,8 @@ async fn a_used_invitation_answers_its_waiting_account_s_connection_until_its_ma
 }
 
 // The invitation of an account that waits for its machine stays listed for its maker, marked waiting, so its link can
-// be handed on again; renewed, it takes a fresh token and its old link opens nothing; once the machine is proven it
-// leaves the list and is renewed no more, and nobody but its maker or the administrator renews it (docs/accounts.md,
+// be handed on again; renewed by the administrator alone, never by its maker or anyone else, it takes a fresh token and
+// its old link opens nothing; once the machine is proven it leaves the list and is renewed no more (docs/accounts.md,
 // 「Invitations and a person's machine」).
 #[tokio::test]
 async fn an_invitation_whose_account_waits_is_listed_and_renewed_with_a_fresh_token() {
@@ -1411,8 +1411,16 @@ async fn an_invitation_whose_account_waits_is_listed_and_renewed_with_a_fresh_to
 
   assert_eq!(status, StatusCode::FORBIDDEN, "{refused}");
 
-  let (status, renewed) =
+  let (status, refused) =
     asked(&stood.app, Method::POST, &renewal, None, Some((stood.head, "member"))).await;
+
+  assert_eq!(
+    status,
+    StatusCode::FORBIDDEN,
+    "its maker renews it no more once it made an account: {refused}"
+  );
+
+  let (status, renewed) = asked(&stood.app, Method::POST, &renewal, None, Some((1, "administrator"))).await;
   let fresh = renewed["token"].as_str().unwrap().to_owned();
 
   assert_eq!(status, StatusCode::OK, "{renewed}");
@@ -1445,7 +1453,7 @@ async fn an_invitation_whose_account_waits_is_listed_and_renewed_with_a_fresh_to
     Method::POST,
     &format!("/invites/{fresh}/renewal"),
     None,
-    Some((stood.head, "member")),
+    Some((1, "administrator")),
   )
   .await;
 
@@ -1534,8 +1542,9 @@ async fn a_machine_proven_from_the_organisation_screen_enables_an_account_that_w
 }
 
 // An account in use whose machine the administrator took away is no longer reached by its old invitation once that
-// invitation's span is over: its link answers no connection, it leaves the list, and a proof of a machine bound to it
-// enables nothing for it; within the span it still waits (docs/accounts.md, 「Invitations and a person's machine」).
+// invitation's span is over: its link answers no connection, it leaves the list, the administrator renews it no more,
+// and a proof of a machine bound to it enables nothing for it; within the span it still waits (docs/accounts.md,
+// 「Invitations and a person's machine」).
 #[tokio::test]
 async fn an_account_past_its_invitation_s_span_is_reached_by_its_link_no_more() {
   ready();
@@ -1591,6 +1600,21 @@ async fn an_account_past_its_invitation_s_span_is_reached_by_its_link_no_more() 
   assert!(
     listed["invites"].as_array().unwrap().iter().all(|one| one["token"] != token.as_str()),
     "{listed}"
+  );
+
+  let (status, said) = asked(
+    &stood.app,
+    Method::POST,
+    &format!("/invites/{token}/renewal"),
+    None,
+    Some((1, "administrator")),
+  )
+  .await;
+
+  assert_eq!(
+    (status, said["code"].clone()),
+    (StatusCode::CONFLICT, json!("account-active")),
+    "a renewal opens no fresh span for it: {said}"
   );
 
   // Disabled since, a machine of its attaching enables it no more.
