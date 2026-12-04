@@ -3943,8 +3943,9 @@ at their own link; agents the node answers none of stand nowhere on it.
   - **A run whose job waits on something reads as waiting, never as working and never as 일 없음.** The same `GET /jobs`
     read that names a run's run carries what that job waits on, as the agency's kind and its facts (its `docs/api.md`,
     「assignments and jobs」), and the cell then stands a still pending mark in the warning tone where the working mark
-    would turn, the wait's own words beside the run's line (the same words the row of the TODO panel says it), and
-    how long the wait has stood after them, counted from when the wait began rather than from when the seat was taken.
+    would turn, the wait's own words on a line under the run's (the same words the row of the TODO panel says it),
+    wrapped within the cell so the cell keeps its width and the time the run has been at it keeps its place, and
+    how long the wait has stood counted from when the wait began rather than from when the seat was taken.
     A cell that waits is `data-agent-state="waiting"` and its words carry `data-agent-wait`; a finger resting on the
     cell, a screen reader, and the menu a cell with several runs opens each say the wait beside the run. Where every run
     of an agent waits the agent still stands under its state, so an agent holding up a job of its own is never read as
@@ -7857,7 +7858,8 @@ Four bounds keep it from growing forever.
     carries: the agent whose seat, the repository whose checkout, the card service, or the words the program launched
     its work with, and where the wait stands on more than one thing the line says how many. The time
     is counted from the moment the agency says the wait began, in the shortest true figure: seconds under a minute,
-    whole minutes after. A command is no wait until the agency says it is one: a short command is a step of the work
+    whole minutes after. The line wraps inside the row at its spaces alone, so a figure is never parted from its unit
+    and a word never cut in two; a token too long for the row still breaks where it must. A command is no wait until the agency says it is one: a short command is a step of the work
     going on, and the agency tells one only once the oldest of them has stood as long as its
     `policy/machine-turn.toml` `command_wait_seconds` asks, so a job running a quick check keeps saying 진행 중 with no
     line under it. The words are `todo.label.job_wait_*`, made by the one shared reading `#shared/job-wait` that the

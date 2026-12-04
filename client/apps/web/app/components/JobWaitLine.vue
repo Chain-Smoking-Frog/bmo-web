@@ -7,13 +7,16 @@
        this line alone. Where the screen has room, each thing the wait stands on comes under it with how far its runner
        says it has come and when its log last grew. It stands in the row's quiet tone, as every waiting line of it
        does: what tells it from work going on is its mark, not a colour. The standing time ticks, so its figures
-       stand tabular and the line keeps its width as they move. -->
-  <p class="flex items-start gap-1 pt-1 text-sm break-words text-muted tabular-nums" data-item-job-wait>
+       stand tabular and the line keeps its width as they move. It is bound to the row's own width (`min-w-0`), so a
+       long thing's name wraps inside the row rather than running past it. Korean words break only at spaces
+       (`keep-all`), so a figure is never parted from its unit nor a word cut in two; a token too long for the row
+       still breaks where it must. -->
+  <p class="flex min-w-0 items-start gap-1 pt-1 text-sm [word-break:keep-all] break-words text-muted tabular-nums" data-item-job-wait>
     <UIcon name="i-material-symbols-pending-outline" class="mt-0.5 size-4 shrink-0" />
     <SearchText class="min-w-0" :text="line" :query="query" />
   </p>
 
-  <ul v-if="props.detail && parts.length > 0" class="flex flex-col gap-0.5 ps-5 text-sm text-muted" data-item-job-wait-parts>
+  <ul v-if="props.detail && parts.length > 0" class="flex min-w-0 flex-col gap-0.5 ps-5 text-sm text-muted" data-item-job-wait-parts>
     <li v-for="one in parts" :key="one.key" class="flex min-w-0 flex-wrap gap-x-1 tabular-nums">
       <span class="min-w-0 [overflow-wrap:anywhere]">{{ one.what }}</span>
       <span v-if="one.detail !== ''" class="text-toned">· {{ one.detail }}</span>

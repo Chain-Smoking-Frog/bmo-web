@@ -16,7 +16,7 @@
     as="button"
     type="button"
     press
-    :class="CELL_BUTTON_LINE"
+    :class="[CELL_BUTTON_LINE, 'flex-wrap']"
     :aria-label="ariaLines.join(', ')"
     :data-agent-state="stateOf(single)"
     @click="emit('open', 0)"
@@ -36,7 +36,7 @@
 
   <!-- Several runs: a press offers the log of each, every one named whole with what it works on and how long. -->
   <UDropdownMenu v-else-if="props.doings.length > 1" :items="runItems" :content="{ align: 'start' }">
-    <HintTip as="button" type="button" press :label="ariaLines.join(', ')" :class="CELL_BUTTON_LINE" :aria-label="ariaLines.join(', ')" :data-agent-state="stateOf(props.doings[0]!)">
+    <HintTip as="button" type="button" press :label="ariaLines.join(', ')" :class="[CELL_BUTTON_LINE, 'flex-wrap']" :aria-label="ariaLines.join(', ')" :data-agent-state="stateOf(props.doings[0]!)">
       <AgentStateLine :doing="props.doings[0]!" :elapsed="elapsedOf(props.doings[0]!)" :count="props.doings.length" :stopping="props.stopping" />
 
       <template #content>

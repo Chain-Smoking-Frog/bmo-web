@@ -45,8 +45,13 @@ describe("the wait line of a running row", () => {
 
 describe("an agent's cell for a run whose job waits", () => {
   test("stands the still mark where the working mark would turn, and the wait's words beside the run's line", () => {
-    expect(agentLine).toContain('<UIcon v-if="props.doing.waiting === null" name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin text-primary [animation-duration:3s]" />');
+    expect(agentLine).toContain('<UIcon v-if="props.doing.waiting === null" name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin text-primary [animation-duration:3s]" data-agent-run-mark />');
+    // Each mark names itself, so a browser file reads the one that is drawn rather than the first box it finds.
+    expect(agentLine).toContain("data-agent-run-mark");
     expect(agentLine).toContain('v-else name="i-material-symbols-pending-outline" class="size-4 shrink-0 text-warning" data-agent-wait-mark');
+    // The wait's words stand under the run's line and wrap within the cell, which keeps the time's place on the line.
+    expect(agentLine).toContain('class="w-full [word-break:keep-all] break-words text-sm text-warning" data-agent-wait');
+    expect(agentCell).toContain("CELL_BUTTON_LINE, 'flex-wrap'");
     expect(agentLine).toContain('data-agent-wait>{{ props.doing.waiting }}');
     // The wait's words stand in the warning tone, so the telling does not rest on colour alone: the mark above it
     // turns none, and the cell under it is read as waiting by a screen reader and by a press alike.

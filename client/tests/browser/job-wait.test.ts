@@ -1,12 +1,15 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
+import { join } from "node:path";
+
 import { wording } from "../../apps/web/shared/wording";
+import { shot } from "./shot";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { placeOf, withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
-import type { TodoBoard, TodoItem, JobWait, JobWaitItem } from "../../apps/web/shared/types";
+import type { TodoBoard, TodoItem, JobWait, JobWaitItem, JobWaitKind } from "../../apps/web/shared/types";
 
 // What a job under way waits for, worked by hand on the two screens that say it: a running row of the TODO panel and
 // an agent's cell on agent management's agents tab (docs/web.md, the TODO panel's section and 「What each agent is
@@ -18,6 +21,8 @@ import type { TodoBoard, TodoItem, JobWait, JobWaitItem } from "../../apps/web/s
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "todo-job-wait", password: "fixture-password-6127" };
 const ITEM = 1;
+// Where the hand look keeps its pictures, named by the run that asks for them.
+const shots = process.env.BMO_JOB_WAIT_SHOTS?.trim() ?? "";
 const TITLE = "job-wait-fixture";
 
 const now = () => Date.now();
@@ -66,10 +71,10 @@ const short = (): JobWait => ({
   waits: [thing({ id: "run-c", description: null, command: "bun run shot", lastWroteAt: null, passed: null, failed: null })]
 });
 
-function item(place: TodoItem["place"]): TodoItem {
+function item(id: number, place: TodoItem["place"]): TodoItem {
   return withPlace({
-    id: ITEM,
-    title: TITLE,
+    id,
+    title: id === ITEM ? TITLE : `${TITLE} ${id}`,
     instruction: "job-wait-brief",
     goal: null,
     background: null,
@@ -139,22 +144,32 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-/** A context on the console, its queue holding one running row whose job waits as `waiting` says. */
-// `moving` stands the machine's own motion: a mark's stillness can only be read where a working mark is left turning.
-async function openPanel(waiting: () => JobWait | null, size: readonly [number, number], moving = false): Promise<{ page: Page; context: BrowserContext }> {
-  // The console's words follow the reader's language, so the run asks for the source language it is judged in.
-  const context = await browser!.newContext({ viewport: { width: size[0], height: size[1] }, locale: "ko-KR", serviceWorkers: "block", reducedMotion: moving ? "no-preference" : "reduce" });
+/** A context on the console, its queue holding the rows the test names, at `size`.
+ * `moving` stands the machine's own motion: a mark's stillness can only be read where a working mark is left turning. */
+async function openRows(rows: () => TodoItem[], size: readonly [number, number], moving = false): Promise<{ page: Page; context: BrowserContext }> {
+  // The console's words follow the reader's language, so the run asks for the source language it is judged in, and a
+  // narrow width is worked as the phone it is, not as a desk squeezed down.
+  const phone = size[0] < 500;
+  const context = await browser!.newContext({ viewport: { width: size[0], height: size[1] }, locale: "ko-KR", isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: moving ? "no-preference" : "reduce" });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+  // The row the panel is waited on is the first of the rows the test serves, whatever numbers it gave them.
+  const first = rows()[0]?.id ?? ITEM;
+
   await context.route(/\/api\/todos(\?|$)/, async (route) => {
     if (route.request().method() !== "GET") return await route.continue();
 
     const board = (await (await route.fetch()).json()) as TodoBoard;
-    const jobWaiting = waiting();
+    const shown = rows();
 
     await route.fulfill({
-      json: { ...board, queue: [item(placeOf(ITEM, "working", { job: 91, jobWaiting }))], standing: { ...board.standing, queue: 1, running: 1 } }
+      json: {
+        ...board,
+        queue: shown,
+        standing: { ...board.standing, queue: shown.length, running: shown.length }
+      }
     });
   });
 
@@ -162,7 +177,7 @@ async function openPanel(waiting: () => JobWait | null, size: readonly [number, 
 
   await page.goto(`${origin}/`, { waitUntil: "load" });
 
-  const row = page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
+  const row = page.locator(`[data-todo-id="${first}"]:visible`).first();
 
   if (!(await row.waitFor({ timeout: 10_000 }).then(() => true, () => false))) {
     await page.getByRole("button", { name: wording("todo.action.open_todo") }).click();
@@ -171,6 +186,10 @@ async function openPanel(waiting: () => JobWait | null, size: readonly [number, 
 
   return { page, context };
 }
+
+// The panel with one running row whose job waits as `waiting` says.
+const openPanel = (waiting: () => JobWait | null, size: readonly [number, number], moving = false) =>
+  openRows(() => [item(ITEM, placeOf(ITEM, "working", { job: 91, jobWaiting: waiting() }))], size, moving);
 
 async function refresh(page: Page): Promise<void> {
   const reads = page.waitForResponse((answer) => /\/api\/todos(\?|$)/.test(answer.url()) && answer.request().method() === "GET");
@@ -188,6 +207,40 @@ function drawnMark(mark: Locator): Promise<{ glyph: string; spins: boolean }> {
 
     return { glyph: style.maskImage || style.webkitMaskImage, spins: style.animationName !== "none" };
   });
+}
+
+/** Whether the last part of a wait line, how long it has stood, is drawn on one line, its figure never parted from its
+ * unit. */
+function stoodOnOneLine(line: Locator): Promise<boolean> {
+  return line.evaluate((one) => {
+    const text = one.textContent ?? "";
+    const start = text.lastIndexOf(" · ") + 3;
+    const walker = document.createTreeWalker(one, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let seen = 0;
+    let begun = false;
+
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const length = node.textContent?.length ?? 0;
+
+      if (!begun && seen + length > start) {
+        range.setStart(node, start - seen);
+        begun = true;
+      }
+
+      seen += length;
+      range.setEnd(node, length);
+    }
+
+    const tops = new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top)));
+
+    return tops.size === 1;
+  });
+}
+
+/** Waits until every animation that ends has ended, so a picture shows what stands rather than what is fading in. */
+function settled(page: Page): Promise<unknown> {
+  return page.waitForFunction(() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== "running"), undefined, { timeout: 5_000, polling: 100 });
 }
 
 describe.skipIf(!origin || !touchReady())("what a job under way waits for, on a running row", () => {
@@ -224,6 +277,11 @@ describe.skipIf(!origin || !touchReady())("what a job under way waits for, on a 
       expect(await parts.count()).toBe(2);
       expect((await parts.first().innerText()).replace(/\s+/g, " ")).toContain(wording("todo.label.job_wait_progress", { passed: 7, failed: 1 }));
       expect(await parts.nth(1).innerText()).toContain(wording("todo.label.job_wait_kind_subagent"));
+
+      if (shots !== "") {
+        await settled(page);
+        await shot(page, join(shots, `item-${1280}.png`), { width: 1280 });
+      }
 
       // Where the agency answers no wait, nothing stands under the row at all.
       await page.keyboard.press("Escape");
@@ -298,6 +356,11 @@ describe.skipIf(!origin || !touchReady())("what a job under way waits for, on a 
         // is reached by opening the item, which a press of the title still does.
         if (phone) expect(box!.width).toBeLessThanOrEqual(rowBox!.width);
 
+        if (shots !== "") {
+          await settled(page);
+          await shot(page, join(shots, `row-${size[0]}.png`), { width: size[0] });
+        }
+
         await row.getByText(TITLE).first().click();
         await page.locator("[data-item-job-wait-parts]").first().waitFor({ timeout: 10_000 });
         await page.getByRole("dialog").first().waitFor({ state: "visible", timeout: 10_000 });
@@ -361,9 +424,9 @@ describe.skipIf(!origin || !touchReady())("an agent whose job waits on something
 
         // Its mark stands still, and the working agent's beside it turns on a glyph of its own: the two are told apart
         // by their marks, not by colour alone.
-        const waitingMark = await drawnMark(waiting.locator("span").first());
+        const waitingMark = await drawnMark(waiting.locator("[data-agent-wait-mark]").first());
         const working = row("worker-02").locator('[data-agent-state="working"]').first();
-        const workingMark = await drawnMark(working.locator("span").first());
+        const workingMark = await drawnMark(working.locator("[data-agent-run-mark]").first());
 
         expect(waitingMark.spins).toBe(false);
         expect(waitingMark.glyph).not.toBe("none");
@@ -371,8 +434,22 @@ describe.skipIf(!origin || !touchReady())("an agent whose job waits on something
         expect(waitingMark.glyph).not.toBe(workingMark.glyph);
         expect(await working.innerText()).not.toContain(wording("todo.label.job_wait_seat"));
 
-        // How long the cell says it has stood is counted from the wait, not from when the seat was taken.
-        const elapsed = (await waiting.locator(".tabular-nums").first().innerText()) ?? "";
+        // The wait's words stand under the run's line and stay within the cell, which keeps its width: nothing of the
+        // cell, least of all the time the run has been at it, is pushed past the table's own edge.
+        const cellBox = await waiting.boundingBox();
+        const wordsBox = await waiting.locator("[data-agent-wait]").first().boundingBox();
+
+        // The wait's words stand under the run's line and stay within the cell's own width: nothing is cut off at the
+        // edge of what the cell draws.
+        expect(wordsBox!.y).toBeGreaterThanOrEqual(cellBox!.y + cellBox!.height / 2);
+        expect(wordsBox!.x + wordsBox!.width).toBeLessThanOrEqual(cellBox!.x + cellBox!.width + 1);
+
+        // How long the cell says it has stood is counted from the wait, not from when the seat was taken, and the
+        // figure keeps its place on the run's own line.
+        const elapsedBox = await waiting.locator(".tabular-nums").first().boundingBox();
+
+        expect(elapsedBox!.x + elapsedBox!.width).toBeLessThanOrEqual(cellBox!.x + cellBox!.width + 1);
+        const elapsed = await waiting.locator(".tabular-nums").first().innerText();
         const minutes = new RegExp(`(\\d+)${ELAPSED_MINUTE}`).exec(elapsed)?.[1];
 
         expect(minutes).not.toBeUndefined();
@@ -381,11 +458,127 @@ describe.skipIf(!origin || !touchReady())("an agent whose job waits on something
         // The words are spoken to a screen reader whole, where the drawn line is cut at a phone's width.
         expect(await waiting.getAttribute("aria-label")).toContain(wording("todo.label.job_wait_seat"));
 
+        if (shots !== "") {
+          await settled(page);
+          await shot(page, join(shots, `agents-${size[0]}.png`), { width: size[0] });
+        }
+
         // A press of the waiting cell still opens its log.
         await waiting.click();
         await page.getByRole("dialog").first().waitFor({ timeout: 15_000 });
         await page.keyboard.press("Escape");
         await page.getByRole("dialog").first().waitFor({ state: "detached", timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+  }
+});
+
+// Every kind of waiting the agency answers, stood on the same page at once: the words are the pack's, the marks are
+// drawn, and nothing of a long line runs past the row it belongs to (docs/web.md, the TODO panel's section).
+interface KindCase {
+  id: number;
+  wait: () => JobWait;
+  head: string;
+  // The one thing the kind names, which the line carries beside its own word, where the kind names one.
+  subject: string | null;
+}
+
+const stood = (over: Partial<JobWait>): JobWait => ({
+  for: "seat",
+  since: now() - 29 * 60 * 1_000,
+  resting: null,
+  seat: null,
+  checkout: null,
+  service: null,
+  question: null,
+  parked: null,
+  waits: [],
+  ...over
+});
+
+const KINDS: KindCase[] = [
+  {
+    id: 21,
+    wait: () => stood({ for: "background-work", waits: [thing(), thing({ id: "run-b", kind: "subagent", description: null, command: null, lastWroteAt: null, passed: null, failed: null })] }),
+    head: wording("todo.label.job_wait_background"),
+    subject: "photo test of the album screen"
+  },
+  { id: 22, wait: () => stood({ for: "command", waits: [thing({ description: null })] }), head: wording("todo.label.job_wait_command"), subject: "bun run shot" },
+  { id: 23, wait: () => stood({ for: "answer", question: 5 }), head: wording("todo.label.job_wait_answer"), subject: null },
+  { id: 24, wait: () => stood({ for: "answer", question: 5, parked: true }), head: wording("todo.label.job_wait_answer_parked"), subject: null },
+  { id: 25, wait: () => stood({ for: "seat", seat: "worker-03" }), head: wording("todo.label.job_wait_seat"), subject: "worker-03" },
+  { id: 26, wait: () => stood({ for: "road" }), head: wording("todo.label.job_wait_road"), subject: null },
+  { id: 27, wait: () => stood({ for: "supply" }), head: wording("todo.label.job_wait_supply"), subject: null },
+  { id: 28, wait: () => stood({ for: "card", service: "card-a" }), head: wording("todo.label.job_wait_card"), subject: "card-a" },
+  { id: 29, wait: () => stood({ for: "work-order" }), head: wording("todo.label.job_wait_work_order"), subject: null },
+  { id: 30, wait: () => stood({ for: "checkout", checkout: "repo-a" }), head: wording("todo.label.job_wait_checkout"), subject: "repo-a" },
+  // A kind the console has no word for yet is still a waiting line, said by the name it arrived with.
+  { id: 31, wait: () => stood({ for: "moon-battery" as JobWaitKind }), head: wording("todo.label.job_wait_unknown", { kind: "moon-battery" }), subject: null }
+];
+
+describe.skipIf(!origin || !touchReady())("every kind of waiting, on the rows of the queue", () => {
+  for (const size of [[1280, 900], [360, 780]] as const) {
+    test(`says each kind the agency answers, with the thing it stands on and how long it has stood, ${size[0]}px wide`, async () => {
+      const { page, context } = await openRows(() => KINDS.map((one) => item(one.id, placeOf(one.id, "working", { job: 90 + one.id, jobWaiting: one.wait() }))), size, true);
+
+      try {
+        const heads: string[] = [];
+
+        for (const one of KINDS) {
+          const row = page.locator(`[data-todo-id="${one.id}"]:visible`).first();
+          const line = waitLine(row);
+
+          await line.waitFor({ timeout: 10_000 });
+          const words = (await line.innerText()).replace(/\s+/g, " ").trim();
+
+          expect(words.startsWith(one.head)).toBe(true);
+          if (one.subject !== null) expect(words).toContain(one.subject);
+          // The time it has stood closes the line, in the shortest true figure.
+          expect(words).toMatch(new RegExp(`\\d+${STOOD_MINUTE}$`));
+          // And however the line wraps, the figure of that time is never parted from its unit.
+          expect(await stoodOnOneLine(line)).toBe(true);
+          // Its mark is drawn and stands still, wherever the kind takes it.
+          const drawn = await drawnMark(line.locator("span").first());
+
+          expect(drawn.glyph).not.toBe("none");
+          expect(drawn.spins).toBe(false);
+          // The row still says the item stands at work under the wait.
+          await row.getByText(wording("todo.label.state_working"), { exact: true }).first().waitFor({ timeout: 5_000 });
+
+          const said = words.split(" · ")[0]!;
+
+          if (!heads.includes(said)) heads.push(said);
+        }
+
+        // No two kinds are read by the same words: each of the ten the console has words for says its own, and the
+        // kind it has none for is said by the name it arrived with, inside the frame for an unknown wait.
+        expect(heads.length).toBe(KINDS.length);
+
+        // The line is a line of its row at this width too: within its edges, under its title, and the page does not
+        // run sideways under the longest of them.
+        for (const one of KINDS) {
+          const row = page.locator(`[data-todo-id="${one.id}"]:visible`).first();
+          const line = waitLine(row);
+          const box = await line.boundingBox();
+          const rowBox = await row.boundingBox();
+          const titleBox = await row.getByText(TITLE).first().boundingBox();
+
+          expect(box).not.toBeNull();
+          expect(box!.x).toBeGreaterThanOrEqual(rowBox!.x - 1);
+          expect(box!.x + box!.width).toBeLessThanOrEqual(rowBox!.x + rowBox!.width + 1);
+          expect(box!.y).toBeGreaterThanOrEqual(titleBox!.y + titleBox!.height - 1);
+        }
+
+        const across = await page.evaluate(() => ({ scroll: (document.scrollingElement as HTMLElement | null)?.scrollWidth ?? 0, view: window.innerWidth }));
+
+        expect(across.scroll).toBeLessThanOrEqual(across.view + 1);
+
+        if (shots !== "") {
+          await settled(page);
+          await shot(page, join(shots, `kinds-${size[0]}.png`), { width: size[0] });
+        }
       } finally {
         await context.close();
       }
