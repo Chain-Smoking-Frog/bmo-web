@@ -406,7 +406,7 @@
 
                   <TodoJobRecord :jobs="itemJobs" :now="now" :reading="runsReading" @open="(job: ItemJob) => emit('job-log', job)" @reread="void readRuns()" />
 
-                  <TodoWorkspace :item-id="openedItem.id" :title="openedItem.title" @changed="void readRuns()" />
+                  <TodoWorkspace :item-id="openedItem.id" :title="openedItem.title" :standing="workspaceStanding" @changed="void readRuns()" />
 
                   <!-- The question its job waits on the owner's answer to, first of what the tab reads and answered
                        here (docs/web.md, 「A job standing on a question says so where the owner looks」): the same card the
@@ -1215,6 +1215,10 @@ const itemJobs = computed<ItemJob[] | null | undefined>(() => {
 
   return runsFailed.value ? null : undefined;
 });
+
+// Where the item and its jobs stand, which the workspace reads itself again on as it moves, so a job reaching its last
+// stage brings its merge up while the dialog stands open.
+const workspaceStanding = computed(() => [openedItem.value?.place.state ?? "", String(openedItem.value?.place.stage ?? ""), ...(itemRuns.value?.jobs ?? []).map((job) => `${job.job}:${job.state}`)].join(" "));
 
 // Whether a job of the item goes on at all: read off its place, the one answer every screen asks the same question
 // with (`#shared/item-place`).

@@ -156,19 +156,24 @@ describe.skipIf(!origin || !touchReady())("an item's workspace", () => {
         expect(await section.locator("[data-workspace-overlaps]").innerText()).toContain(`#${OTHER}`);
 
         // The diff opens on a press and is drawn as a highlighted diff, not as plain text.
-        await section.locator("[data-workspace-diff] summary").click();
+        await section.locator("[data-workspace-diff] > button").click();
         await section.locator("[data-workspace-diff] pre").first().waitFor({ timeout: 10_000 });
         expect(await section.locator("[data-workspace-diff]").innerText()).toContain("fn helper() {}");
 
+        // The dev server's last lines open the same way, in the code viewer.
+        await section.locator("[data-workspace-log] > button").click();
+        await section.locator("[data-workspace-log] pre").first().waitFor({ timeout: 10_000 });
+        expect(await section.locator("[data-workspace-log]").innerText()).toContain("ready on 3999");
+
         // Nothing in the section runs past the page's width, the long path and the diff included.
-        const overflow = await page.evaluate(() => {
-          const box = document.querySelector<HTMLElement>("[data-item-workspace]")!;
+        const overflow = await section.evaluate((box) => {
           const right = box.getBoundingClientRect().right;
           const wide = [...box.querySelectorAll<HTMLElement>("*")].filter((one) => one.closest("pre") === null && one.getBoundingClientRect().right > right + 1);
 
-          return { section: right - document.documentElement.clientWidth, wide: wide.length };
+          return { width: box.getBoundingClientRect().width, section: right - document.documentElement.clientWidth, wide: wide.length };
         });
 
+        expect(overflow.width).toBeGreaterThan(0);
         expect(overflow.section).toBeLessThanOrEqual(0);
         expect(overflow.wide).toBe(0);
 
@@ -221,6 +226,30 @@ describe.skipIf(!origin || !touchReady())("an item's workspace", () => {
         await cleaned;
         expect(sent.length).toBe(2);
         expect(sent[1]!.path).toBe(`/api/todos/${ITEM}/workspace/clean`);
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
+
+    test(`a refused merge is told in the console's one message, at ${width}px`, async () => {
+      const context = await open(width, []);
+
+      try {
+        // The agency refuses the pass: the job moved off its last stage meanwhile.
+        await context.route(new RegExp(`/api/todos/${ITEM}/workspace/merge$`), (route) =>
+          route.fulfill({ status: 409, json: { statusCode: 409, message: wording("todo.error.merge_not_reviewing") } })
+        );
+
+        const page = await openedItem(context);
+        const section = page.locator("[data-item-workspace]:visible").first();
+
+        await section.locator("[data-workspace-merge]").click();
+        await page.getByRole("button", { name: wording("todo.action.workspace_merge"), exact: true }).last().click();
+
+        const island = page.locator(".bmo-island");
+
+        await island.waitFor({ state: "visible", timeout: 10_000 });
+        expect(await island.innerText()).toContain(wording("todo.error.merge_not_reviewing"));
       } finally {
         await context.close();
       }

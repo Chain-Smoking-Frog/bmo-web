@@ -7,37 +7,39 @@
     <div class="flex min-h-8 flex-wrap items-center gap-2">
       <p class="text-sm font-medium">{{ $t("todo.title.workspace") }}</p>
       <span v-if="workspace !== null && workspace !== undefined" class="min-w-0 break-all font-mono text-sm text-muted">{{ workspace.branch }}</span>
-      <div class="ms-auto flex flex-wrap items-center gap-2">
-        <UButton
-          v-if="mergeable !== null"
-          size="sm"
-          color="primary"
-          icon="i-material-symbols-merge"
-          :label="$t('todo.action.workspace_merge')"
-          :loading="acting === 'merge'"
-          :disabled="acting !== null"
-          data-workspace-merge
-          @click="void merge(mergeable)"
-        />
-        <UButton
-          v-if="workspace !== null && workspace !== undefined && workspace.branches.length > 0"
-          size="sm"
-          color="neutral"
-          variant="subtle"
-          icon="i-material-symbols-cleaning-services-outline"
-          :label="$t('todo.action.workspace_clean')"
-          :loading="acting === 'clean'"
-          :disabled="acting !== null || workspace.atWork"
-          data-workspace-clean
-          @click="void clean()"
-        />
+      <!-- Three or fewer, so icon buttons, each named by its tooltip. -->
+      <div class="ms-auto flex items-center gap-1">
+        <UTooltip v-if="mergeable !== null" :text="$t('todo.action.workspace_merge')">
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            icon="i-material-symbols-merge"
+            :aria-label="$t('todo.action.workspace_merge')"
+            :loading="acting === 'merge'"
+            :disabled="acting !== null"
+            data-workspace-merge
+            @click="void merge(mergeable)"
+          />
+        </UTooltip>
+        <UTooltip v-if="workspace !== null && workspace !== undefined && workspace.branches.length > 0" :text="$t('todo.action.workspace_clean')">
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            icon="i-material-symbols-cleaning-services-outline"
+            :aria-label="$t('todo.action.workspace_clean')"
+            :loading="acting === 'clean'"
+            :disabled="acting !== null || workspace.atWork"
+            data-workspace-clean
+            @click="void clean()"
+          />
+        </UTooltip>
         <UTooltip :text="$t('common.action.refresh')">
           <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-refresh" :loading="reading" :aria-label="$t('common.action.refresh')" @click="void read()" />
         </UTooltip>
       </div>
     </div>
-
-    <p v-if="refusal !== null" class="mt-1 text-sm text-error" data-workspace-refusal>{{ refusal }}</p>
 
     <div v-if="workspace === undefined" class="mt-2 flex flex-col gap-1" aria-busy="true" :aria-label="$t('todo.title.workspace')">
       <USkeleton class="h-5 w-48" />
@@ -79,10 +81,20 @@
             </template>
             <span v-else class="text-muted">{{ branch.devServer.running ? $t("todo.status.workspace_server_no_address") : $t("todo.status.workspace_server_stopped") }}</span>
           </p>
-          <details v-if="branch.devServer.logTail.length > 0" class="text-sm">
-            <summary class="cursor-pointer text-muted hover:text-default">{{ $t("todo.action.workspace_server_log", { n: countText(branch.devServer.logTail.length) }) }}</summary>
-            <pre class="mt-1 max-h-60 overflow-auto rounded-md bg-elevated p-2 font-mono text-sm break-words whitespace-pre-wrap">{{ branch.devServer.logTail.join("\n") }}</pre>
-          </details>
+          <UCollapsible v-if="branch.devServer.logTail.length > 0" class="flex min-w-0 flex-col gap-1" data-workspace-log>
+            <UButton
+              size="sm"
+              color="neutral"
+              variant="ghost"
+              class="group self-start"
+              trailing-icon="i-material-symbols-keyboard-arrow-down"
+              :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 motion-safe:transition-transform' }"
+              :label="$t('todo.action.workspace_server_log', { n: countText(branch.devServer.logTail.length) })"
+            />
+            <template #content>
+              <MarkdownText :text="fenced(branch.devServer.logTail.join('\n'), 'text')" kind="document" />
+            </template>
+          </UCollapsible>
         </div>
 
         <ul v-if="branch.files.length > 0" class="flex flex-col text-sm" data-workspace-files>
@@ -94,11 +106,21 @@
           </li>
         </ul>
 
-        <details v-if="branch.patch !== ''" class="min-w-0 text-sm" data-workspace-diff>
-          <summary class="cursor-pointer text-muted hover:text-default">{{ $t("todo.action.workspace_diff") }}</summary>
-          <MarkdownText :text="fenced(branch.patch)" kind="document" class="mt-1" />
-          <p v-if="branch.patchCut" class="text-muted">{{ $t("todo.status.workspace_diff_cut") }}</p>
-        </details>
+        <UCollapsible v-if="branch.patch !== ''" class="flex min-w-0 flex-col gap-1" data-workspace-diff>
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            class="group self-start"
+            trailing-icon="i-material-symbols-keyboard-arrow-down"
+            :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 motion-safe:transition-transform' }"
+            :label="$t('todo.action.workspace_diff')"
+          />
+          <template #content>
+            <MarkdownText :text="fenced(branch.patch, 'diff')" kind="document" />
+            <p v-if="branch.patchCut" class="text-sm text-muted">{{ $t("todo.status.workspace_diff_cut") }}</p>
+          </template>
+        </UCollapsible>
       </article>
     </template>
   </section>
@@ -106,24 +128,26 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
 import { countText } from "~/domain/numbers";
 
 import type { Workspace, WorkspaceJob, WorkspaceOverlap } from "#shared/workspace";
 
-// `itemId` is the item the dialog stands open on; `title` names it in the merge's question. `changed` is emitted once
-// a merge or a clean went through, so the dialog reads the item's jobs again.
-const props = defineProps<{ itemId: number; title: string }>();
+// `itemId` is the item the dialog stands open on; `title` names it in the merge's question; `standing` says where the
+// item and its jobs stand, and the section reads itself again each time it moves. `changed` is emitted once a merge or
+// a clean went through, so the dialog reads the item's jobs again.
+const props = defineProps<{ itemId: number; title: string; standing: string }>();
 const emit = defineEmits<{ changed: [] }>();
 const { t } = useI18n();
 const askFirst = useConfirm();
+const island = useIsland(t);
 
 // Undefined while the first read is out, null where it could not be read.
 const workspace = ref<Workspace | null | undefined>(undefined);
 const failure = ref<string | null>(null);
 const reading = ref(false);
 const acting = ref<"merge" | "clean" | null>(null);
-const refusal = ref<string | null>(null);
 
 // The job a merge passes: the newest under review at the last stage of its plan.
 const mergeable = computed<WorkspaceJob | null>(() => workspace.value?.jobs.find((job) => job.lastStage) ?? null);
@@ -150,12 +174,13 @@ async function read(): Promise<void> {
   }
 }
 
-// The patch as a fenced block the console colours as a diff, the fence longer than any run of backticks in it.
-function fenced(patch: string): string {
-  const longest = Math.max(0, ...[...patch.matchAll(/`+/g)].map((run) => run[0].length));
+// Text as a fenced block of the language named, which the console's code viewer draws and colours, the fence longer
+// than any run of backticks in it.
+function fenced(text: string, language: string): string {
+  const longest = Math.max(0, ...[...text.matchAll(/`+/g)].map((run) => run[0].length));
   const fence = "`".repeat(Math.max(3, longest + 1));
 
-  return `${fence}diff\n${patch}\n${fence}`;
+  return `${fence}${language}\n${text}\n${fence}`;
 }
 
 function overlapLine(overlap: WorkspaceOverlap): string {
@@ -194,14 +219,14 @@ async function clean(): Promise<void> {
 
 async function act(kind: "merge" | "clean", call: () => Promise<unknown>): Promise<void> {
   acting.value = kind;
-  refusal.value = null;
 
   try {
     await call();
     emit("changed");
     await read();
   } catch (error) {
-    refusal.value = failureText(error, t(kind === "merge" ? "todo.error.workspace_merge_failed" : "todo.error.workspace_clean_failed"));
+    // A press that failed is news, told in the console's one message in the agency's own words where it gave any.
+    island.fail(error, t(kind === "merge" ? "todo.error.workspace_merge_failed" : "todo.error.workspace_clean_failed"));
   } finally {
     acting.value = null;
   }
@@ -211,9 +236,15 @@ watch(
   () => props.itemId,
   () => {
     workspace.value = undefined;
-    refusal.value = null;
     void read();
   },
   { immediate: true }
+);
+
+watch(
+  () => props.standing,
+  () => {
+    if (acting.value === null) void read();
+  }
 );
 </script>
