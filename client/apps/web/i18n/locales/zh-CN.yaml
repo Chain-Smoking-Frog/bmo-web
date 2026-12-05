@@ -1722,9 +1722,9 @@ todo:
     state_held: 暂缓
     state_merged: 已合并
     state_pending: 待审批
-    state_progress: "{state} · {progress}"
     state_reporting: 结果汇报中
     state_reviewing: 审查中
+    state_stage: "{state} {stage}/{stages}"
     state_starting: 正在启动
     state_stopping: 停止中
     state_stopped: 已停止

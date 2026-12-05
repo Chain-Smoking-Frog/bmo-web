@@ -1731,9 +1731,9 @@ todo:
     state_held: 보류
     state_merged: 병합됨
     state_pending: 결재 대기
-    state_progress: "{state} · {progress}"
     state_reporting: 결과 보고 중
     state_reviewing: 검토 중
+    state_stage: "{state} {stage}/{stages}"
     state_starting: 시작 중
     state_stopping: 멈추는 중
     state_stopped: 중지됨

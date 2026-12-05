@@ -60,7 +60,6 @@ function item(): TodoItem {
     mergedIntoTitle: null,
     mergedFrom: [],
     attempts: 1,
-    progress: null,
     stopped: null,
     holding: null,
     waiting: null,

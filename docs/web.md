@@ -7887,17 +7887,13 @@ Four bounds keep it from growing forever.
     대기 tab's badge the rest of the queue. The queue's own figures — how many lines a job works on, how many wait on
     a deployment, how many are being put live — are read off the same codes the rows wear their words and their tabs
     off, at the console's server as on the screen, so a badge, the strip and a row can never say three things of one
-    item. The number a person sees is the item number alone, so no job number stands anywhere. **A line whose job works a plan says which step of it is under way, by the step's name**, beside
-    whatever word its place wears: 진행 중 · 조사, 배포 확인 중 · 검증 1/4 (bmo-job's `docs/work-orders.md`, 「What a step is
-    called」). A report standing under examination and a close taking its commit in stand no step beside their word. Only a build step is counted, among the build
-    steps alone: the to-dos synthesis set each run in turn, so which of them is under way is how far the work has come.
-    The numerator is the step running now, and a skipped step counts as a passed place. A design step — 계획, 조사, 검토,
-    설계 종합 — and 최종 검증 stand as their names alone: a stage's place among the stages says how the plan was cut, not how
-    far the order came. A reopened work order carries which round in front. A job whose work order holds no step has no count at all so stands
-    as one **진행 중**. How many times an item was run is not progress but past history, so it does not stand on this tag and
-    is read as the run count on the time line after it ends. This some/some is the one set of rules the bot reads from a work
-    order, and the TODO panel, the running-run line, the home screen's worker cell and the in-progress board in the owner's private
-    chat all use that one set. The panel re-reads each time the work order takes a step. An item with a set model attaches
+    item. The number a person sees is the item number alone, so no job number stands anywhere. **A line whose job works a plan of more than one stage says which stage of how many it stands in**, beside
+    whatever word its place wears: 진행 중 3/5, 배포 확인 중 4/5, and 검토 중 2/4 while a stage's report is under
+    examination. Both figures are the agency's own on the item's place (`stage` and `stages`), never a reading of the work
+    order's words. A one-stage job, a review past its stages for the final report, a close, and a place whose figures cannot
+    be read stand their word alone, as one **진행 중**. The chip keeps its height and its place on the row either way, at
+    every width. How many times an item was run is not progress but past history, so it does not stand on this tag and
+    is read as the run count on the time line after it ends. The panel re-reads each time the work order takes a step. An item with a set model attaches
     that model too. An item with an assigned worker attaches that worker name too — a line with no assignment stands no tag,
     and such a line is taken by the Built-in worker. No line is told apart as co-work: how a job reaches its steps,
     alone or with subagents of its own, is its agent's. An item bmo-job marks done while the agency's job for it is

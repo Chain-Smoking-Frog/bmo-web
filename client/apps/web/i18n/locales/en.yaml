@@ -1722,9 +1722,9 @@ todo:
     state_held: On hold
     state_merged: Merged
     state_pending: Awaiting approval
-    state_progress: "{state} · {progress}"
     state_reporting: Reporting result
     state_reviewing: Under review
+    state_stage: "{state} {stage}/{stages}"
     state_starting: Starting
     state_stopping: Stopping
     state_stopped: Stopped

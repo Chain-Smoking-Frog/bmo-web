@@ -90,7 +90,6 @@ function item(
     mergedIntoTitle: null,
     mergedFrom: [],
     attempts: 0,
-    progress: null,
     stopped: null,
     holding: null,
     waiting: null,

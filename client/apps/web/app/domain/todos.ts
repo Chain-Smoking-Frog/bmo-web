@@ -12,9 +12,10 @@ import { tokenText } from "./usage";
 import { itemRanModel } from "#shared/ran-model";
 import { shortModel } from "#shared/model-short";
 import { todoModelPlan } from "./todo-models";
+import { countText } from "./numbers";
 
 import type { SearchField } from "bmo-ui/shared/search";
-import type { ItemPlaceState, ItemTestbedTurn, JobChosenBy, QueueReason, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
+import type { ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, QueueReason, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
 import type { JobWaitPart } from "#shared/job-wait";
 import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
@@ -306,10 +307,10 @@ export function itemModelTip(t: Translate, item: Pick<TodoItem, "id" | "model" |
 
 // The word a row wears: the one word the console has for the place the agency answered, beside the three facts
 // that stand outside a place — a work order stopped, the item a merge carried the work into, and who set a hold.
-// Where the job works a plan, the word carries how far the order has come in the bot's own words — investigate,
-// build 1/4, plan. How many times the item has been run is not said here: that is history rather than progress,
-// and the time line under the account says it once the runs have ended. A one-session job has nothing to count, so
-// it stands its word alone.
+// Where the job works a plan of more than one stage, the word carries which stage of how many the job stands in, as
+// the agency answered it on the place: the stage worked on, or the stage under examination while a review reads it.
+// A one-stage job, a review past its stages for the final report, and a place that names no stage stand their word
+// alone. How many times the item has been run is not said here: that is history rather than progress.
 export function stateLabel(t: Translate, item: TodoItem): string {
   const code = item.place.state;
 
@@ -330,14 +331,27 @@ export function stateLabel(t: Translate, item: TodoItem): string {
   }
 
   const word = t(placeFace(code).label);
+  const at = stageAt(item.place);
 
-  return item.progress === null || !worksAPlan(code) ? word : t("todo.label.state_progress", { state: word, progress: item.progress });
+  return at === null ? word : t("todo.label.state_stage", { state: word, stage: countText(at.stage), stages: countText(at.stages) });
 }
 
-// Whether a place wears the stage of the plan its job runs: the work itself, and the work read off the running
-// system. A report under examination or a close merging its commit stands no step beside its word.
-function worksAPlan(code: ItemPlaceState): boolean {
-  return code === "working" || code === "checking-live";
+// The stage of how many a place stands in, where it wears one: the work itself, the work read off the running
+// system and a report under examination, in a plan of more than one stage, with both numbers whole and the stage
+// inside the plan. Any other place, or one whose figures cannot be read, wears none.
+function stageAt(place: ItemPlace): { stage: number; stages: number } | null {
+  if (!wearsAStage(place.state)) return null;
+
+  const { stage, stages } = place;
+
+  if (stage === null || stages === null || !Number.isInteger(stage) || !Number.isInteger(stages)) return null;
+  if (stages < 2 || stage < 1 || stage > stages) return null;
+
+  return { stage, stages };
+}
+
+function wearsAStage(code: ItemPlaceState): boolean {
+  return code === "working" || code === "checking-live" || code === "reviewing";
 }
 
 // The colour that word wears and the mark beside it, both read off the same code the word is read off, so the

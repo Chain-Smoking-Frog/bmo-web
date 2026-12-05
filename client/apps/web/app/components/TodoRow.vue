@@ -105,7 +105,9 @@
         data-item-deploy
       ><SearchText :text="itemWayLiveLabel($t, way)" :query="query" /></UBadge>
     </template>
-    <UBadge v-else :color="stateColour(item)" variant="subtle" size="sm" :icon="stateIcon(item)" :ui="{ leadingIcon: stateIconClass(item) }"><SearchText :text="stateLabel($t, item)" :query="query" /></UBadge>
+    <!-- The state chip: its word, and where the job works a plan of more than one stage, which stage of how many, in
+         figures of one width so a stage turning moves nothing beside it. -->
+    <UBadge v-else :color="stateColour(item)" variant="subtle" size="sm" :icon="stateIcon(item)" :ui="{ leadingIcon: stateIconClass(item) }" class="tabular-nums" data-item-state-chip><SearchText :text="stateLabel($t, item)" :query="query" /></UBadge>
 
     <!-- A job standing still behind a question put to the owner, pressed for the card it is answered on. -->
     <TodoQuestionBadge v-if="questions !== null" :questions="questions" @press="emit('question', item.id)" />

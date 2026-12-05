@@ -72,7 +72,7 @@ function item(id: number): TodoItem {
     priority: id, status: "waiting", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     position: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null, mergedInto: null,
-    mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 0, progress: null, stopped: null, holding: null, waiting: null,
+    mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 0, stopped: null, holding: null, waiting: null,
     deployWaits: false, orderActive: false, seconds: null, spans: [],
     createdAt: NOW - 120, doneAt: null
   });

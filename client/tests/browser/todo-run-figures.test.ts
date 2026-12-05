@@ -44,7 +44,7 @@ function item(running: boolean): TodoItem {
     status: running ? "running" : "done", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     dropReason: null,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null, mergedInto: null,
-    mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,
+    mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, stopped: null, holding: null, waiting: null,
     deployWaits: false, orderActive: false, seconds: null,
     spans: running ? [] : SPANS, createdAt: NOW - 7_200, doneAt: running ? null : ENDED
   });

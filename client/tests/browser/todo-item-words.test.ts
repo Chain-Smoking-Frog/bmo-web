@@ -77,7 +77,7 @@ function item(id: number, over: Partial<TodoItem>): TodoItem {
     done: false, worker: "worker-a", priority: 1, position: id, status: "open",
     model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, dropReason: null, heldKind: null,
-    noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null,
+    noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1,
     stopped: null, holding: null, waiting: null, deployWaits: false,
     orderActive: false, seconds: null, spans: [], createdAt: 1_790_000_000, doneAt: null,
     ...over

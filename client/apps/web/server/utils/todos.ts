@@ -440,7 +440,6 @@ function itemOf(
     ranOn: null,
     worker: item.assigneeName,
     attempts: 1,
-    progress: null,
     stopped: null,
     holding: null,
     waiting: null,

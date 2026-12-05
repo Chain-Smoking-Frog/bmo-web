@@ -66,7 +66,6 @@ function item(id: number, unfinished: string | null, resolution: string | null):
     mergedIntoTitle: null,
     mergedFrom: [],
     attempts: 1,
-    progress: null,
     stopped: null,
     holding: null,
     waiting: null,

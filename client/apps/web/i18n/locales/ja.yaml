@@ -1722,9 +1722,9 @@ todo:
     state_held: 保留
     state_merged: 統合済み
     state_pending: 承認待ち
-    state_progress: "{state} · {progress}"
     state_reporting: 結果報告中
     state_reviewing: レビュー中
+    state_stage: "{state} {stage}/{stages}"
     state_starting: 開始中
     state_stopping: 停止中
     state_stopped: 停止済み

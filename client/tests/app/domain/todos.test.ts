@@ -142,7 +142,6 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     mergedIntoTitle: null,
     mergedFrom: [],
     attempts: 0,
-    progress: null,
     stopped: null,
     holding: null,
     waiting: null,
@@ -261,15 +260,32 @@ describe("the panel's sections", () => {
 });
 
 describe("what a row shows", () => {
-  test("a row that a run has says so, and a step of a work order says how far the order has come", () => {
-    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 1 }))).toBe(wording("todo.label.state_working"));
-    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 3, progress: "step 2/3" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "step 2/3" }));
-    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 5, progress: "synthesis" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "synthesis" }));
+  test("a running row says which stage of how many its job stands in", () => {
+    const staged = (state: string, stage: string, stages: string) => wording("todo.label.state_stage", { state: wording(state), stage, stages });
+
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 3, stages: 5 }) }))).toBe(staged("todo.label.state_working", "3", "5"));
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 1, stages: 2 }) }))).toBe(staged("todo.label.state_working", "1", "2"));
+  });
+
+  test("a one-stage job and a stage that cannot be read stand the word alone", () => {
+    const alone = wording("todo.label.state_working");
+
+    expect(stateLabel(wording, item(2, { place: place(2, "working") }))).toBe(alone);
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 1, stages: 1 }) }))).toBe(alone);
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: null, stages: 4 }) }))).toBe(alone);
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 2, stages: null }) }))).toBe(alone);
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 5, stages: 4 }) }))).toBe(alone);
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 0, stages: 4 }) }))).toBe(alone);
   });
 
   test("how many times the item has been run is history, never the progress a running row wears", () => {
     expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 3 }))).toBe(wording("todo.label.state_working"));
-    expect(stateLabel(wording, item(2, { place: place(2, "working"), attempts: 3, progress: "build 1/4" }))).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_working"), progress: "build 1/4" }));
+    expect(stateLabel(wording, item(2, { place: place(2, "working", { stage: 1, stages: 4 }), attempts: 3 }))).toBe(wording("todo.label.state_stage", { state: wording("todo.label.state_working"), stage: "1", stages: "4" }));
+  });
+
+  test("a place whose job stands in no stage wears none even where the place names one", () => {
+    expect(stateLabel(wording, item(2, { place: place(2, "closing", { stage: 2, stages: 4 }) }))).toBe(wording("todo.label.state_closing"));
+    expect(stateLabel(wording, item(2, { place: place(2, "reporting", { stage: 2, stages: 4 }) }))).toBe(wording("todo.label.state_reporting"));
   });
 
   test("no row anywhere wears a job number", () => {
@@ -496,18 +512,20 @@ describe("where an item stands is the code the agency answers", () => {
     expect(shownUnder("running", row)).toBe(false);
   });
 
-  test("work at or past the stage of its plan that works on the running system says so and carries its step", () => {
-    const row = item(5, { place: place(5, "checking-live"), progress: "verify 1/2" });
+  test("work at or past the stage of its plan that works on the running system says so and carries its stage", () => {
+    const row = item(5, { place: place(5, "checking-live", { stage: 4, stages: 5, liveStage: 4 }) });
 
-    expect(stateLabel(wording, row)).toBe(wording("todo.label.state_progress", { state: wording("todo.label.state_checking_live"), progress: "verify 1/2" }));
+    expect(stateLabel(wording, row)).toBe(wording("todo.label.state_stage", { state: wording("todo.label.state_checking_live"), stage: "4", stages: "5" }));
     expect(jobGoingOn("checking-live")).toBe(true);
     expect(shownUnder("running", row)).toBe(true);
   });
 
-  test("a report under its orderer's examination says so, wears no step, and counts with the work going on", () => {
-    const row = item(6, { place: place(6, "reviewing"), progress: "build 2/4" });
+  test("a report under its orderer's examination says so, carries the stage under examination, and counts with the work going on", () => {
+    const row = item(6, { place: place(6, "reviewing", { stage: 2, stages: 4 }) });
 
-    expect(stateLabel(wording, row)).toBe(wording("todo.label.state_reviewing"));
+    expect(stateLabel(wording, row)).toBe(wording("todo.label.state_stage", { state: wording("todo.label.state_reviewing"), stage: "2", stages: "4" }));
+    // The review of the final report has left the stages behind, so it stands its word alone.
+    expect(stateLabel(wording, item(6, { place: place(6, "reviewing", { stage: null, stages: 4 }) }))).toBe(wording("todo.label.state_reviewing"));
     expect(stateColour(row)).toBe("info");
     expect(jobGoingOn("reviewing")).toBe(true);
     expect(shownUnder("running", row)).toBe(true);

@@ -68,7 +68,7 @@ function item(): TodoItem {
     place: placeOf(ITEM, "working", { job: 91 }), worker: null, priority: 1, position: 0, status: "running", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null,
     rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, heldKind: null, noticesOff: null,
-    mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, progress: null, stopped: null, holding: null, waiting: null,
+    mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, stopped: null, holding: null, waiting: null,
     deployWaits: false, orderActive: true, seconds: null, spans: [], createdAt: NOW - 4_000, doneAt: null
   });
 }

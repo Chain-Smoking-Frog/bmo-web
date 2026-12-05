@@ -86,7 +86,6 @@ function row(id: number, over: Partial<TodoItem> = {}): TodoItem {
     mergedIntoTitle: null,
     mergedFrom: [],
     attempts: 0,
-    progress: null,
     stopped: null,
     holding: null,
     waiting: null,

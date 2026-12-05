@@ -27,7 +27,7 @@ function item(): TodoItem {
     awaitingApproval: false, recommended: false, done: true, worker: "repo-a", priority: 1, position: 0,
     status: "dropped", model: null, agent: null, ranOn: null, note: null, reports: [], unfinished: null, rejections: 0,
     unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, dropReason: null, heldKind: null,
-    noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 2, progress: null,
+    noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 2,
     stopped: null, holding: null, waiting: null, deployWaits: false,
     orderActive: false, seconds: null, spans: [], createdAt: NOW - 7_200, doneAt: NOW - 600
   });

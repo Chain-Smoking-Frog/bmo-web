@@ -998,10 +998,6 @@ export interface TodoItem {
   // How many times this item has been run. One run needs no saying; more than one is what makes
   // a row read as an attempt of this item rather than as a thing of its own.
   attempts: number;
-  // How far the item's work order has come while a run of it is going — stage 2/3, building 1/4, design —
-  // in the words the bot's board uses. Null on a row nothing is running for and on a one-session
-  // job, which has nothing to count.
-  progress: string | null;
   // Where the item's stopped work order stands — what it stopped for, its place at the head of its
   // worker's queue and why it is not resumed yet, the failures counted — as the bot left it on the
   // order. Null where no order of the item is stopped.
