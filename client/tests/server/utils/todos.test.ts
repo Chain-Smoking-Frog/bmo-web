@@ -226,9 +226,10 @@ const agency = standIn("AGENCY", async (asked: Asked) => {
   return answer({ items: held.jobs.filter((one) => itemId === null || String(one.itemId) === itemId), more: false });
 });
 
-// A wait as the agency answers it: the orderer's two words, and the parts read from the one it named.
+// A wait as the agency answers it: the orderer's two words, and the parts read from the one it named, each carrying
+// only the keys of its own form, as the agency writes them.
 function waits(named: string, parts: { kind: string; raw: string; item?: number; seat?: string; at?: number }[], reason: string | null = null): Record<string, unknown> {
-  return { named, reason, parts: parts.map((one) => ({ item: null, seat: null, at: null, come: false, ...one })) };
+  return { named, reason, parts: parts.map((one) => ({ come: false, ...one })) };
 }
 
 afterEach(() => {
@@ -611,6 +612,25 @@ describe("the items an item's wait names", () => {
     expect(named(3)).toBeUndefined();
     // Two rows naming one item cost one read of that item, however many rows ask for it.
     expect(job.asked.filter((one) => one.path.includes("ids=4"))).toHaveLength(1);
+  });
+
+  test("are none on the board where a wait is a moment and a seat exactly as the agency answers them, and nothing is asked for them", async () => {
+    stand([item(9), item(6)]);
+    // The agency's own answer, word for word: each part holds only the keys of its form, so neither carries `item`.
+    stands(9, "waiting", { wait: JSON.parse('{"named":"1700000000000","reason":null,"parts":[{"kind":"moment","at":1700000000000,"raw":"1700000000000","come":false}]}') });
+    stands(6, "waiting", {
+      wait: JSON.parse('{"named":"@coder-02, 1700000000000","reason":null,"parts":[{"kind":"seat","seat":"coder-02","raw":"@coder-02","come":false},{"kind":"moment","at":1700000000000,"raw":"1700000000000","come":false}]}')
+    });
+    job.asked.length = 0;
+    held.asks = [];
+
+    const board = await readTodoBoard();
+
+    expect(board.queue.find((one) => one.id === 9)?.waitingOn).toBeUndefined();
+    expect(board.queue.find((one) => one.id === 6)?.waitingOn).toBeUndefined();
+    // No title is asked of the job service for an item no part names, and the agency is asked only of the board's own rows.
+    expect(job.asked.some((one) => one.path.includes("ids="))).toBe(false);
+    expect(held.asks.flat().every((id) => id === 9 || id === 6)).toBe(true);
   });
 });
 

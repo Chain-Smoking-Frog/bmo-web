@@ -60,7 +60,13 @@ export function standingBlocks(reason: QueueReason | null | undefined): boolean 
 /** The items a wait's parts name, in the order they are written: what the console reads its named items against, so
  * the label's own words are split by the agency and nowhere else (its `docs/api.md`, 「item states」). */
 export function waitedItems(wait: ItemWait | null | undefined): number[] {
-  return [...new Set((wait?.parts ?? []).map((part) => part.item).filter((item): item is number => item !== null))];
+  return [...new Set((wait?.parts ?? []).map(partItem).filter((item): item is number => item !== null))];
+}
+
+// The item a part names: a whole number under `item`, and none where the key holds anything else or is missing,
+// which is how the agency answers every part whose form names no item.
+function partItem(part: WaitPart): number | null {
+  return Number.isInteger(part.item) ? (part.item as number) : null;
 }
 
 // One line of a wait: what the part names, what is waited of it, and whether it has come. `said` stands alone and
@@ -141,14 +147,16 @@ function partLine(t: Translate, part: WaitPart, known: Map<number, WaitedItem>, 
   // could have come, so its having come is never asked of it; and a part whose reading failed is said as that.
   const come = met || part.kind === "unknown" ? null : part.come === true ? t("todo.label.wait_come") : part.come === null ? t("todo.label.wait_come_unknown") : null;
 
-  if (part.item !== null) {
+  const item = partItem(part);
+
+  if (item !== null) {
     const form = t(part.kind === "item-deploy" ? "todo.label.wait_form_deploy" : "todo.label.wait_form_end");
 
-    return line(reference(t, part.item, known.get(part.item), placeWord), form, come, part.item);
+    return line(reference(t, item, known.get(item), placeWord), form, come, item);
   }
 
   if (part.kind === "seat") return line("", t("todo.label.wait_form_seat", { seat: part.seat ?? part.raw }), come, null);
-  if (part.kind === "moment") return line("", t("todo.label.wait_form_moment", { at: part.at === null ? part.raw : moment(part.at) }), come, null);
+  if (part.kind === "moment") return line("", t("todo.label.wait_form_moment", { at: typeof part.at === "number" ? moment(part.at) : part.raw }), come, null);
 
   return line("", t("todo.label.wait_form_unknown", { said: part.raw }), null, null);
 }

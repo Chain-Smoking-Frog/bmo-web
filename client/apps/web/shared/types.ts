@@ -846,14 +846,15 @@ export interface ItemWait {
 }
 
 // One part of what an item was set to wait on: `kind` is the form its words are written in, and the value of that
-// form stands under the key it names (`item`, `seat`, `at`), null under every other. `raw` is the part as the label
+// form stands under the key it names (`item`, `seat`, `at`). The agency answers only the keys of a part's own form,
+// so every other key may be missing as well as null, and a reader takes none of them as present. `raw` is the part as the label
 // holds it, and `come` whether that thing has come: null where the agency could not tell, where the form is unknown,
 // or where the seat whose own ask carried the wait could not be read.
 export interface WaitPart {
   kind: "item-end" | "item-deploy" | "seat" | "moment" | "unknown";
-  item: number | null;
-  seat: string | null;
-  at: number | null;
+  item?: number | null;
+  seat?: string | null;
+  at?: number | null;
   raw: string;
   come: boolean | null;
 }

@@ -20,10 +20,10 @@ const said: Translate = (key, params) => (params === undefined ? key : `${key} $
 // A moment read as the figure it was handed at, so the check sees what the screen's own form would be given.
 const moment = (at: number): string => `at:${at}`;
 
-// A part as the agency answers it. `come` stands at its usual answer, that the thing has yet to come; the cases
-// below name the other two readings where they check them.
+// A part as the agency answers it: only the keys of its own form, every other key missing. `come` stands at its
+// usual answer, that the thing has yet to come; the cases below name the other two readings where they check them.
 function part(over: Partial<WaitPart>): WaitPart {
-  return { kind: "item-end", item: null, seat: null, at: null, raw: "", come: false, ...over };
+  return { kind: "item-end", raw: "", come: false, ...over };
 }
 
 // A wait as the agency answers it: the orderer's two words, and the parts, absent where the list is not answered.
@@ -52,6 +52,21 @@ describe("the standing line", () => {
 });
 
 describe("the items a wait's parts name", () => {
+  test("are none where the parts are a moment and a seat exactly as the agency answers them, keys of other forms missing", () => {
+    const answered = JSON.parse(
+      '{"named":"@coder-02, 1700000000000","reason":null,"parts":[{"kind":"seat","seat":"coder-02","raw":"@coder-02","come":false},{"kind":"moment","at":1700000000000,"raw":"1700000000000","come":false}]}'
+    ) as ItemWait;
+
+    expect(waitedItems(answered)).toEqual([]);
+    expect(waitedItems(JSON.parse('{"named":"1700000000000","reason":null,"parts":[{"kind":"moment","at":1700000000000,"raw":"1700000000000","come":false}]}') as ItemWait)).toEqual([]);
+  });
+
+  test("take no value under `item` that is not a whole number as an item", () => {
+    const odd = [{ item: "9" }, { item: 9.5 }, { item: null }, {}].map((over) => ({ kind: "item-end", raw: "#9", come: false, ...over })) as unknown as WaitPart[];
+
+    expect(waitedItems(wait(odd))).toEqual([]);
+  });
+
   test("are each read once, in the order the label wrote them, and no seat or moment among them", () => {
     expect(
       waitedItems(
@@ -223,5 +238,20 @@ describe("the tooltip over the standing's short words", () => {
       `todo.label.wait_note: the orderer's own reason`,
       `todo.label.standing_since ${JSON.stringify({ since: `at:${held}` })}`
     ]);
+  });
+});
+
+describe("what an item waits for, read off the agency's own answer", () => {
+  test("says a moment and a seat whose answer holds no item key as those, no line of them naming an item", () => {
+    const answered = JSON.parse(
+      '{"named":"@coder-02, 1700000000000","reason":null,"parts":[{"kind":"seat","seat":"coder-02","raw":"@coder-02","come":false},{"kind":"moment","at":1700000000000,"raw":"1700000000000","come":false}]}'
+    ) as ItemWait;
+    const words = waitingWords(said, answered, [], moment, placeWord)!;
+
+    expect(texts(words)).toEqual([
+      `todo.label.wait_form_seat ${JSON.stringify({ seat: "coder-02" })}`,
+      `todo.label.wait_form_moment ${JSON.stringify({ at: "at:1700000000000" })}`
+    ]);
+    expect(words.lines.map((one) => one.item)).toEqual([null, null]);
   });
 });
