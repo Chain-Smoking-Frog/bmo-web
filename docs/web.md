@@ -9265,7 +9265,8 @@ settings on the research screen (「Research screen」).
     reader's own link, led by a person, for every reader with a user of the account service. The administrator's tree
     holds every unit; a member's holds the companies where they head a unit, hold a part of the supply, write a unit's
     org memory, or head the company itself, and under each the units they may invite into and whose org memory they
-    write. A unit leads with its picture, else its mark; a unit carrying a kind wears it as a small neutral badge.
+    write. A unit leads with its mark, the side tree drawing icons alone, its picture standing in 조직 구성's rows; a unit
+    carrying a kind wears it as a small neutral badge.
     Its search narrows the nodes by name, saying 찾은 조직 없음 where none matches. The administrator finds 회사 추가
     at the tree's head, a form of one name making a new company, which is then chosen. People carried from the page
     onto a unit of the tree are moved there where the page takes them.
@@ -9424,7 +9425,7 @@ settings on the research screen (「Research screen」).
   (「영구 삭제」); each entry stands where the account service says the reader may. A head deletes only a unit with
   no people, and the console runs its cleanup across the units for them once the account service confirms the head.
   A row whose opening the reader holds — its parent's head, or the administrator — carries the switch 하위 조직 편집
-  허용, which lets that unit's own heads edit under it; a row open to its heads that the reader cannot switch carries
+  허용, its label beside it where the list is wide and in its tooltip always, which lets that unit's own heads edit under it; a row open to its heads that the reader cannot switch carries
   an open lock named 편집 허용 by its tooltip. Every change reads the scope tree again, and a refusal is said under the form in the pack's words.
 - **조직 정보**, the administrator's, shows the unit chosen: its head, its heads, its acting head, its people, its
   posts and the nodes it holds, as the points below say.

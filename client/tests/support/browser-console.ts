@@ -2125,7 +2125,10 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       const asker = request.headers.get("owner-key");
       const ownRoom = ownBmoAccount !== null && (asker === null || asker === String(ownBmoAccount)) ? [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })] : [];
 
-      return Response.json({ items: [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request), ...owned, ...ownRoom], more: false });
+      // The account whose own node holds no agent is handed none of the deployment's either, though it administers.
+      const deployment = asker !== null && asker === ownNoneAccount ? [] : [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
+
+      return Response.json({ items: [...deployment, ...owned, ...ownRoom], more: false });
     }
     // One agent of a role changed as the agency changes it: a label another agent is shown by or keyed as, case
     // aside, refused 409 `label-taken` with no field, every other field laid over the seat (the agency's

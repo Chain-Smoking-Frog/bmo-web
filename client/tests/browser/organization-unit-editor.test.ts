@@ -245,6 +245,18 @@ describe.skipIf(!origin || !touchReady())("the organisation's structure", () => 
       await page.keyboard.press("Escape");
       await removal.waitFor({ state: "detached", timeout: 10_000 });
       expect((await structure(company)).some((row) => row.id === inner)).toBe(true);
+
+      // The unit the head added, where nobody stands, the head deletes for good.
+      const own = (await structure(company)).find((row) => row.name === added)!;
+
+      await fromMenu(page, own.id, wording("removal.action.delete"), phone);
+
+      const deletion = page.getByRole("dialog").last();
+
+      await deletion.locator("[data-removal-confirm] input, input[data-removal-confirm]").first().fill(added);
+      await press(page, deletion.locator("[data-removal-run]"), phone);
+      await page.locator(`[data-unit-tree-row="${own.id}"]`).waitFor({ state: "detached", timeout: 20_000 });
+      expect((await structure(company)).some((row) => row.id === own.id)).toBe(false);
       await page.close();
     }, TEST_MS);
   }
