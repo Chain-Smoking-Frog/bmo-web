@@ -7741,7 +7741,8 @@ Four bounds keep it from growing forever.
     read. 의논 takes exactly that height, its turns scrolling above its box as a room's do, so once the head has
     scrolled away the talk fills the sheet under the row.
   - Opening an item selects the row's first tab — the one holding the most recent record, or **요청 원문** where no
-    tab holds one yet — in the left column and in the single row each, the single row's first tab possibly **의논**,
+    tab holds one yet, and **결과** on a finished item that carries one — in the left column and in the single row
+    each, the single row's first tab possibly **의논**,
     and the right column opens on **의논**. The tabs' records are read as the item opens, so until those reads land
     the selection follows the rows' first tabs; a tab pressed before then keeps the reader where he pressed. Two
     ways in ask for another place and take it: an item's own question chip asks for **진행**, where that question's

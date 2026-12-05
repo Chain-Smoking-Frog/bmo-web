@@ -297,27 +297,34 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
     // The talk is read after the item opens, and its last turn is newer than the closing report. The one row of a
     // phone stands every tab by its newest record and opens on the talk once its read lands; a desktop's left column
     // opens on the result, its own newest, beside the talk (docs/web.md, the TODO modal's section).
-    test(`opens on the tab whose record is newest once the talk is read, at ${viewport.width}px`, async () => {
+    test(`a finished item opens on its result however newer its talk, at ${viewport.width}px`, async () => {
       const context = await open(viewport, "light");
 
       try {
         const page = await context.newPage();
-        const sheet = await visit(page, TALKED, viewport.phone ? wording("todo.label.discussion") : wording("todo.label.result"));
+        const sheet = await visit(page, TALKED, wording("todo.label.result"));
 
-        await sheet.getByText("talk-after-the-report").first().waitFor({ state: "visible", timeout: 30_000 });
+        // The talk's read has landed once its turn stands in the right column, or once the phone's row stands the talk
+        // behind the result.
+        if (viewport.phone) {
+          await sheet.getByRole("tab").nth(1).filter({ hasText: wording("todo.label.discussion") }).waitFor({ timeout: 30_000 });
+        } else {
+          await sheet.getByText("talk-after-the-report").first().waitFor({ state: "visible", timeout: 30_000 });
+        }
         const names = await sheet.getByRole("tab").evaluateAll((all) => all.map((one) => one.textContent?.trim()));
         const chosen = await sheet.getByRole("tab", { selected: true }).evaluateAll((all) => all.map((one) => one.textContent?.trim()));
 
+        // The result leads; the talk, the newest record, stands right behind it on the phone's one row.
         if (viewport.phone) {
           expect(names).toEqual([
-            wording("todo.label.discussion"),
             wording("todo.label.result"),
+            wording("todo.label.discussion"),
             wording("todo.label.request_text"),
             wording("todo.label.progress"),
             wording("todo.label.field_instruction"),
             wording("todo.label.control")
           ]);
-          expect(chosen).toEqual([wording("todo.label.discussion")]);
+          expect(chosen).toEqual([wording("todo.label.result")]);
         } else {
           expect(names).toEqual([
             wording("todo.label.result"),
