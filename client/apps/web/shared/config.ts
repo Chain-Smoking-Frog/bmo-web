@@ -20,6 +20,8 @@ export const POLL_INTERVAL_MS = 10_000;
 // How often the TODO board reads again which items at work change the same files: the agency reads it off git, so
 // it is read on a slower clock than the board itself.
 export const WORKSPACE_OVERLAP_POLL_MS = 60_000;
+// How long an item's workspace read stands before the progress tab built again reads it afresh.
+export const WORKSPACE_FRESH_MS = 30_000;
 
 // How long the live stream waits before its first try to open again after it dropped. A bot
 // restart is over in one to three seconds, so the first try comes about when the bot is back.

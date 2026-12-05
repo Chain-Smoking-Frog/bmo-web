@@ -17,8 +17,9 @@
     <UBadge v-if="notices.count.value > 0" color="warning" v-bind="COUNT_BADGE" :label="String(notices.count.value)" />
   </aside>
 
+  <!-- Folded, it stays built and only hidden, so unfolding draws what it held instead of reading it all again. -->
   <aside
-    v-else
+    v-show="!(props.place === 'aside' && collapsed)"
     class="relative flex flex-col bg-default"
     :class="props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
     :style="props.place === 'aside' ? { width: `${width}px` } : undefined"
@@ -71,9 +72,13 @@
       </UTooltip>
     </div>
 
-    <NoticePanel v-if="tab === 'notices'" :place="props.place" @opened="emit('close')" />
-    <TodoPanel v-else-if="tab === 'todo'" :place="props.place" in-tab @close="emit('close')" />
-    <ArtifactPanel v-else />
+    <!-- A tab once opened stays built behind the others, so going back to it draws what it held at once and its own
+         polling keeps it current, instead of reading the whole board again on every switch. -->
+    <KeepAlive>
+      <NoticePanel v-if="tab === 'notices'" key="notices" :place="props.place" @opened="emit('close')" />
+      <TodoPanel v-else-if="tab === 'todo'" key="todo" :place="props.place" in-tab @close="emit('close')" />
+      <ArtifactPanel v-else key="artifacts" />
+    </KeepAlive>
   </aside>
 </template>
 

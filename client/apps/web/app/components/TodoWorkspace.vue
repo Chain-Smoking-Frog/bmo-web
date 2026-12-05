@@ -131,6 +131,8 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { useConfirm } from "~/domain/confirm";
 import { countText } from "~/domain/numbers";
+import { keepWorkspace, keptWorkspace, workspaceFresh } from "~/domain/workspace-reads";
+import { WORKSPACE_FRESH_MS } from "#shared/config";
 
 import type { Workspace, WorkspaceJob, WorkspaceOverlap } from "#shared/workspace";
 
@@ -163,6 +165,7 @@ async function read(): Promise<void> {
     if (asked === props.itemId) {
       workspace.value = answer;
       failure.value = null;
+      keepWorkspace(asked, answer, props.standing, Date.now());
     }
   } catch (error) {
     if (asked === props.itemId && workspace.value === undefined) {
@@ -232,11 +235,14 @@ async function act(kind: "merge" | "clean", call: () => Promise<unknown>): Promi
   }
 }
 
+// The item's last read stands at once where there is one, and is read afresh only once it has grown old or the
+// item has moved since.
 watch(
   () => props.itemId,
-  () => {
-    workspace.value = undefined;
-    void read();
+  (item) => {
+    workspace.value = keptWorkspace(item) ?? undefined;
+
+    if (!workspaceFresh(item, props.standing, Date.now(), WORKSPACE_FRESH_MS)) void read();
   },
   { immediate: true }
 );

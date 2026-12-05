@@ -7341,6 +7341,8 @@ Four bounds keep it from growing forever.
 
 - **The panel beside the page holds three tabs:** notices, TODO and artifacts, over the same width, folding and drawer the
   TODO panel had. Beside the page from 1280 pixels; below that it is the drawer the title bar opens.
+- **A tab once opened stays built behind the others, and the folded panel stays built behind its strip,** so a
+  switch or an unfolding shows what the tab held at once and its own reads keep it current.
 - **The notices tab lists the questions put to the owner,** each opening his own room where it is answered. Their
   count stands on the tab and on the title bar's notices button, which opens the panel on its notices; the TODO
   button opens it on TODO.
@@ -8602,6 +8604,8 @@ Four bounds keep it from growing forever.
   `GET /items/{itemId}/workspace`: the item's job branch in each repository, how far it stands ahead of and behind
   main, the files it changes with their counts, its diff in a closed section coloured as a diff, the dev server of
   the checkout on it with its addresses and last log lines, and the other items at work changing the same files.
+  The tab built again shows the item's last read at once, and reads it afresh only once that read is thirty seconds
+  old or the item has moved.
   Its 병합 button stands while a job of the item waits under review at its plan's last stage and passes that stage
   as the owner, so the job's close lands the branch on main; its 정리 button takes the item's checkouts and dev
   servers down and deletes a branch already on main, refused while a job of the item is at work. Each asks first.
