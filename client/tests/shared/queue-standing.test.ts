@@ -62,7 +62,9 @@ describe("the items a wait's parts name", () => {
   });
 
   test("take no value under `item` that is not a whole number as an item", () => {
-    const odd = [{ item: "9" }, { item: 9.5 }, { item: null }, {}].map((over) => ({ kind: "item-end", raw: "#9", come: false, ...over })) as unknown as WaitPart[];
+    const odd = JSON.parse(
+      '[{"kind":"item-end","item":"9","raw":"#9","come":false},{"kind":"item-end","item":9.5,"raw":"#9","come":false},{"kind":"item-end","item":null,"raw":"#9","come":false},{"kind":"item-end","raw":"#9","come":false}]'
+    ) as WaitPart[];
 
     expect(waitedItems(wait(odd))).toEqual([]);
   });
