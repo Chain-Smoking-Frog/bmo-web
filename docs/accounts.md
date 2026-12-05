@@ -1289,6 +1289,11 @@ section states what each does.
   becomes a secured key of that user, so the phone goes on without signing in again.
 - **`POST /phones/who`** — a key; answers whose it is, or 401 where it is no live key of a user who may sign in.
 - **`DELETE /phones/{hash}`** — a key taken away.
+- **A key is made as `sk-bmo-` followed by 64 random letters and digits,** so the platform's secret shapes
+  (bmo-chat's `secret-shapes`, the `sk-key` shape) know it by its start alone. A key made before it, bare, still
+  answers, since a key is looked up by its hash whatever its form; a phone is moved onto the new form by making
+  it a new key (`POST /phones`) and taking the old one away (`DELETE /phones/{hash}`). sumida keeps the mark and
+  the first eight characters after it to tell keys apart on a screen.
 
 ### The secret store
 

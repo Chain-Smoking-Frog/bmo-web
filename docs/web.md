@@ -12669,6 +12669,13 @@ The console stands as the systemd user unit this repository's `deploy/` holds, `
   is written as plain `KEY=value` lines, the keys `client/apps/web/.env.example` lists. The listen address, the
   ports, the base path and the public name are among them, the listen address named by the install. A deployment
   finding either file missing is refused, and neither unit starts without its own.
+- **The install makes the two tokens these settings carry,** each kept under the data root and written as
+  `sk-bmo-` followed by 64 hex characters; a token made before that, bare, still works, since each is compared
+  whole. The server's bearer, `web.server`, stands in `env/web.token`; `bmo install --rotate web.server` makes it
+  anew, writes it into the settings files holding the old value and restarts both units. The key the console seals
+  its session cookie with, `web.session`, stands in `env/web-session.key`; `bmo install --rotate web.session` makes
+  it anew the same way, and since every seal made under the old key no longer opens, everyone signed in to the
+  console is signed out.
 
 - **A stop waits for each process to end.** Both units end on the stop systemd sends — the server once the
   requests it holds have answered, the console once its relays are told of the restart and its close hooks have

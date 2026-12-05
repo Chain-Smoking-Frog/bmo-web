@@ -361,6 +361,28 @@ async fn a_phone_key_is_made_read_adopted_and_taken_away() {
   );
 }
 
+/// The platform's `sk-key` secret shape (bmo-chat's `secret-shapes`), assembled at run time.
+fn secret_shape() -> regex::Regex {
+  regex::Regex::new(&format!(r"(?-u:\b){}-[A-Za-z0-9_-]{{20,}}", "sk")).unwrap()
+}
+
+#[tokio::test]
+async fn a_new_phone_key_carries_the_mark_and_is_found_by_the_secret_shape_alone() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let user = owner_user(&app).await;
+  let (status, made) = ask(&app, Method::POST, "/phones", Some(json!({ "user": user }))).await;
+
+  assert_eq!(status, StatusCode::OK, "{made}");
+
+  let key = made["key"].as_str().unwrap();
+  let found: Vec<&str> = secret_shape().find_iter(key).map(|found| found.as_str()).collect();
+
+  assert!(key.starts_with(&["sk", "bmo", ""].join("-")), "{key}");
+  assert_eq!(found, [key]);
+}
+
 #[tokio::test]
 async fn a_body_that_does_not_read_is_refused_naming_why() {
   ready();
