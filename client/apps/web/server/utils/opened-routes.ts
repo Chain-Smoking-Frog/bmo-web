@@ -237,7 +237,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // The desktop app's pairing, asked and read with or without a session; its code read and answered by every
   // signed-in login for their own machine, and that machine's proof.
   { method: "POST", path: /^\/api\/desktop\/pairings$/, scope: "user" },
-  { method: "GET", path: /^\/api\/desktop\/pairings\/[0-9a-f]+$/, scope: "user" },
+  { method: "GET", path: /^\/api\/desktop\/pairings\/[A-Za-z0-9_-]+$/, scope: "user" },
   { method: "GET", path: /^\/api\/desktop\/pair\/[0-9A-Za-z-]+$/, scope: "user" },
   { method: "POST", path: /^\/api\/desktop\/pair\/[0-9A-Za-z-]+\/(approve|refuse)$/, scope: "user" },
   // The desktop app's current release, which its download page reads for every signed-in login, and the app itself

@@ -347,6 +347,18 @@ describe("a console route as another user meets it", () => {
     expect(await answer({ file: "me/machine/index.delete", method: "DELETE", path: "/api/me/machine" })).toBe(200);
   });
 
+  // docs/accounts.md, 「Desktop pairing」: a pairing's id is the account service's mark and 64 hex, or the bare 64 hex
+  // of one issued before the mark, and the app reads it signed in or not.
+  test("a member's desktop app reads its pairing by an id with the mark or bare", async () => {
+    session = { user: { name: "member", id: 2 }, sid: "bmo.sid=member", administrator: false };
+
+    const bare = "0123456789abcdef".repeat(4);
+
+    for (const pairing of [bare, ["sk", "bmo", bare].join("-")]) {
+      expect(await answer({ file: "desktop/pairings/[pairing].get", method: "GET", path: `/api/desktop/pairings/${pairing}` })).toBe(200);
+    }
+  });
+
   test("the administrator and a console login reach every route", async () => {
     for (const standing of [{ user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true }, { user: { name: "boss" } }]) {
       session = standing;

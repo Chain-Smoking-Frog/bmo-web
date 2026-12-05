@@ -981,6 +981,8 @@ section states what each does.
   letters and digits, leaving out 0, 1, I and O and written as two groups of four, which the app and the console's
   page both show so the person can see they are one; when it closes; and how many seconds the app waits between
   reads. A pairing stands ten minutes.
+- **The id is `sk-bmo-` followed by 64 hex characters,** so the platform's secret shapes know it by its start
+  alone. It is read whole, so an id made bare before that is read as well, and it lives only as long as its pairing.
 - **Asking is limited by the asker's address.** The console hands on the address its proxy names, as it does for a
   sign-in (「sumida's own routes」). An address that asked ten pairings in the last ten minutes is refused 429
   `too-many-pairings` until the oldest of them is ten minutes old, and at most a thousand pairings wait at once, past
@@ -1882,6 +1884,11 @@ What keeps an account its holder's beyond the password: the mail the platform se
 a forgotten password set again by mail, a second factor, the sessions a person sees and ends, the guard on the
 sign-in, and what the administrator and a person's heads do to an account. Every route here is the service's own,
 under its token; the console is the one caller, and a browser reaches none of them.
+
+A token made here — a reset or verification link's, a sign-in's ticket, a remembered browser's — is `sk-bmo-`
+followed by 32 random bytes in URL-safe base64 with no padding, so the platform's secret shapes (bmo-chat's
+`secret-shapes`, the `sk-key` shape) know it by its start alone. One made bare before that still answers, since each
+is looked up by its hash, and each turns over by itself as it expires or is used, so none is rotated by hand.
 
 ### The platform's own mail
 

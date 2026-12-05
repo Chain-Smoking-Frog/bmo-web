@@ -19,6 +19,7 @@ use rand::{Rng, RngCore};
 use sea_orm::ConnectionTrait;
 
 use crate::invites::{node_of, waiting_account};
+use crate::issued::marked;
 use crate::machines::rebind;
 use crate::nodes::Nodes;
 use crate::routes::Answer;
@@ -210,11 +211,13 @@ fn fresh_code() -> String {
     .collect()
 }
 
+/// A pairing's id, which the app alone holds and reads the credential by: the mark the service's secrets carry,
+/// then 32 random bytes in hex.
 fn fresh_id() -> String {
   let mut bytes = [0u8; 32];
 
   rand::rng().fill_bytes(&mut bytes);
-  bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+  marked(&bytes.iter().map(|byte| format!("{byte:02x}")).collect::<String>())
 }
 
 impl Pairings {

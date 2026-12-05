@@ -66,6 +66,8 @@ fn hub(service: &Service) -> Result<&Nodes, Refusal> {
   })
 }
 
+/// An invitation's token: 24 random bytes in hex, bare of the mark the service's other secrets carry, since the
+/// desktop app's link (jake's `bmo://connect`) takes an invitation's token only as 48 hex characters.
 fn fresh_token() -> String {
   let mut bytes = [0u8; 24];
 

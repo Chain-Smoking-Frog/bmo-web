@@ -15,12 +15,13 @@ use bmo_web_server::Refusal;
 use bmo_web_server::chain::{Link, put_value, value_at};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::routes::in_force;
+use bmo_web_server::security::hashed;
 use bmo_web_server::security::mail::{MailService, Outgoing, seed_once, system_kind};
 use bmo_web_server::users::set_sign_in;
 use bmo_web_server::{all, one, run};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use support::{Scratch, console_hash, ready};
+use support::{Scratch, console_hash, found_whole_by_the_secret_shape, ready};
 use tower::ServiceExt;
 
 const TOKEN: &str = "the server's token";
@@ -633,6 +634,9 @@ async fn a_second_factor_is_enrolled_then_asked_at_the_sign_in_and_taken_once() 
   assert!(asked.cookie().is_none());
 
   let ticket = asked.body["ticket"].as_str().unwrap().to_owned();
+
+  found_whole_by_the_secret_shape(&ticket);
+
   let taken = code(&secret, 1);
   let finished = ask(
     &world.app,
@@ -647,6 +651,8 @@ async fn a_second_factor_is_enrolled_then_asked_at_the_sign_in_and_taken_once() 
   assert!(finished.cookie().is_some());
 
   let device = finished.body["deviceToken"].as_str().unwrap().to_owned();
+
+  found_whole_by_the_secret_shape(&device);
 
   // The same code is taken once.
   let again = sign_in(&world, "member-a", "member password").await;
@@ -700,6 +706,62 @@ async fn a_second_factor_is_enrolled_then_asked_at_the_sign_in_and_taken_once() 
   );
 }
 
+/// A token in the form the service issued before its secrets carried the mark: 32 bytes, URL-safe base64 with no
+/// padding.
+const BARE: &str = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";
+
+#[tokio::test]
+async fn a_remembered_browser_and_a_link_issued_bare_still_answer() {
+  let world = world().await;
+  let far = i64::MAX / 2;
+  let path = format!("/users/{}/second-factor", world.member);
+  let enrolment = ask(&world.app, Method::POST, &path, None, &by(world.member)).await;
+  let secret = enrolment.body["secret"].as_str().unwrap().to_owned();
+  let confirmed = ask(
+    &world.app,
+    Method::POST,
+    &format!("{path}/confirm"),
+    Some(json!({ "code": code(&secret, 0) })),
+    &by(world.member),
+  )
+  .await;
+
+  assert_eq!(confirmed.status, StatusCode::OK, "{}", confirmed.body);
+
+  world
+    .scratch
+    .run(
+      r#"INSERT INTO "remembered_devices" ("token_hash", "user_id", "expires_at") VALUES ($1, $2::bigint, $3)"#,
+      vec![hashed(BARE).into(), world.member.into(), far.into()],
+    )
+    .await;
+
+  let remembered = ask(
+    &world.app,
+    Method::POST,
+    "/sign-ins",
+    Some(json!({ "login": "member-a", "password": "member password", "deviceToken": BARE })),
+    &[],
+  )
+  .await;
+
+  assert_eq!(remembered.body["outcome"], json!("signed-in"), "{}", remembered.body);
+
+  world
+    .scratch
+    .run(
+      r#"INSERT INTO "account_links" ("kind", "user_id", "token_hash", "made_at", "expires_at")
+         VALUES ('reset', $1::bigint, $2, 0, $3)"#,
+      vec![world.member.into(), hashed(BARE).into(), far.into()],
+    )
+    .await;
+
+  let read = ask(&world.app, Method::GET, &format!("/password-resets/{BARE}"), None, &[]).await;
+
+  assert_eq!(read.status, StatusCode::OK, "{}", read.body);
+  assert_eq!(read.body["login"], json!("member-a"));
+}
+
 #[tokio::test]
 async fn a_forgotten_password_is_set_again_by_a_mailed_link_once_and_every_session_ends() {
   let world = world().await;
@@ -725,6 +787,9 @@ async fn a_forgotten_password_is_set_again_by_a_mailed_link_once_and_every_sessi
   assert_eq!(world.mailbox.kinds().iter().filter(|kind| *kind == "password-reset").count(), 1);
 
   let token = world.mailbox.token("password-reset");
+
+  found_whole_by_the_secret_shape(&token);
+
   let read = ask(&world.app, Method::GET, &format!("/password-resets/{token}"), None, &[]).await;
 
   assert_eq!(read.body["login"], json!("member-a"));

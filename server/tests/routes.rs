@@ -9,12 +9,15 @@ use axum::http::{Method, Request, StatusCode, header};
 use axum::routing::get;
 use axum::{Json, Router};
 use bmo_web_server::data_move::{MoveAsk, run_move};
+use bmo_web_server::issued::marked;
 use bmo_web_server::receiver::{Receiver, ReceiverClient};
 use bmo_web_server::routes::in_force;
 use bmo_web_server::users::{link, set_sign_in, user_for_sender};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use support::{OWNER, ROOM, Scratch, SharedDatabase, console_hash, link_owner, ready};
+use support::{
+  OWNER, ROOM, Scratch, SharedDatabase, console_hash, found_whole_by_the_secret_shape, link_owner, ready,
+};
 use tower::ServiceExt;
 
 const TOKEN: &str = "the server's token";
@@ -361,11 +364,6 @@ async fn a_phone_key_is_made_read_adopted_and_taken_away() {
   );
 }
 
-/// The platform's `sk-key` secret shape (bmo-chat's `secret-shapes`), assembled at run time.
-fn secret_shape() -> regex::Regex {
-  regex::Regex::new(&format!(r"(?-u:\b){}-[A-Za-z0-9_-]{{20,}}", "sk")).unwrap()
-}
-
 #[tokio::test]
 async fn a_new_phone_key_carries_the_mark_and_is_found_by_the_secret_shape_alone() {
   ready();
@@ -375,12 +373,44 @@ async fn a_new_phone_key_carries_the_mark_and_is_found_by_the_secret_shape_alone
   let (status, made) = ask(&app, Method::POST, "/phones", Some(json!({ "user": user }))).await;
 
   assert_eq!(status, StatusCode::OK, "{made}");
+  found_whole_by_the_secret_shape(made["key"].as_str().unwrap());
+}
 
-  let key = made["key"].as_str().unwrap();
-  let found: Vec<&str> = secret_shape().find_iter(key).map(|found| found.as_str()).collect();
+#[tokio::test]
+async fn a_bare_phone_key_of_64_letters_and_digits_still_answers() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let user = owner_user(&app).await;
+  let bare = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01";
+  let (status, adopted) =
+    ask(&app, Method::POST, "/phones/adopt", Some(json!({ "token": bare, "user": user }))).await;
 
-  assert!(key.starts_with(&["sk", "bmo", ""].join("-")), "{key}");
-  assert_eq!(found, [key]);
+  assert_eq!(status, StatusCode::OK, "{adopted}");
+
+  let (status, held) = ask(&app, Method::POST, "/phones/who", Some(json!({ "key": bare }))).await;
+
+  assert_eq!(status, StatusCode::OK, "{held}");
+  assert_eq!(held["user"], json!(user));
+}
+
+#[tokio::test]
+async fn the_server_s_bearer_is_taken_bare_or_with_the_mark() {
+  ready();
+  let scratch = moved().await;
+  let bare = "0123456789abcdef".repeat(4);
+  let path = format!("/senders/{OWNER}/user");
+
+  for token in [bare.clone(), marked(&bare)] {
+    let app = in_force(scratch.service.clone(), token.clone()).await.unwrap();
+
+    assert_eq!(asked(&app, Method::GET, &path, None, Some(&token)).await.0, StatusCode::OK, "{token}");
+    assert_eq!(
+      asked(&app, Method::GET, &path, None, Some(TOKEN)).await.0,
+      StatusCode::UNAUTHORIZED,
+      "{token}"
+    );
+  }
 }
 
 #[tokio::test]

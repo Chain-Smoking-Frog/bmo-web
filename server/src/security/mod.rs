@@ -19,6 +19,7 @@ use sea_orm::ConnectionTrait;
 use sha2::{Digest, Sha256};
 use sumida::api::authz::Authz;
 
+use crate::issued::marked;
 use crate::lang::Language;
 use crate::readers::actor;
 use crate::users::user_subject;
@@ -34,12 +35,12 @@ pub fn routes() -> Router<Service> {
     .merge(account::routes())
 }
 
-/// A fresh token: 32 random bytes, URL-safe base64 with no padding.
+/// A fresh token: the mark the service's secrets carry, then 32 random bytes, URL-safe base64 with no padding.
 pub fn token() -> String {
   let mut bytes = [0u8; 32];
 
   rand::rng().fill_bytes(&mut bytes);
-  URL_SAFE_NO_PAD.encode(bytes)
+  marked(&URL_SAFE_NO_PAD.encode(bytes))
 }
 
 /// What a token, a code or a session id is kept as: its SHA-256, in lower-case hex.

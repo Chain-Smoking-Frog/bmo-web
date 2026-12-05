@@ -10,6 +10,7 @@ use serde::Serialize;
 use sumida::api::service::api_key::hash_api_key;
 
 use crate::ids::shown;
+use crate::issued::{MARK, marked};
 use crate::{Refusal, one, run};
 
 /// A key as it is handed to the phone, once, with the hash it is kept by.
@@ -29,11 +30,6 @@ pub struct Holder {
   pub hash: String,
 }
 
-/// The mark a key made here begins with, ahead of its random part, so the platform's secret shapes know it by
-/// its start alone (bmo-chat's `secret-shapes`, the `sk-key` shape). A key made before the mark, bare, still
-/// answers: a key is looked up by its hash, whatever its form.
-pub const KEY_MARK: &str = "sk-bmo-";
-
 /// How many random characters follow the mark.
 const KEY_RANDOM: usize = 64;
 
@@ -43,7 +39,7 @@ const SHOWN: usize = 8;
 /// The first characters of a key, which sumida keeps to tell keys apart on a screen: the mark, where the key
 /// carries it, and the first characters after it.
 fn prefix(key: &str) -> String {
-  let mark = if key.starts_with(KEY_MARK) { KEY_MARK.len() } else { 0 };
+  let mark = if key.starts_with(MARK) { MARK.len() } else { 0 };
 
   key.chars().take(mark + SHOWN).collect()
 }
@@ -69,7 +65,7 @@ async fn insert<C: ConnectionTrait>(db: &C, key: &str, user: i32) -> Result<Stri
 /// A new key for a user's phone.
 pub async fn make<C: ConnectionTrait>(db: &C, user: i32) -> Result<Made, Refusal> {
   let random: String = rand::rng().sample_iter(&Alphanumeric).take(KEY_RANDOM).map(char::from).collect();
-  let key = format!("{KEY_MARK}{random}");
+  let key = marked(&random);
   let hash = insert(db, &key, user).await?;
 
   Ok(Made { key, hash })

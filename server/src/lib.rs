@@ -17,6 +17,7 @@ pub mod history;
 pub mod ids;
 pub mod import;
 pub mod invites;
+pub mod issued;
 pub mod lang;
 pub mod lines;
 pub mod machine_shares;

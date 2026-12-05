@@ -340,7 +340,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         if (pairingAddresses.filter((one) => one === address).length >= 10) return refused(429, "too-many-pairings", "too many pairings");
         pairingAddresses.push(address);
 
-        const pairing = (pairings.size + 1).toString(16).padStart(64, "0");
+        const pairing = ["sk", "bmo", (pairings.size + 1).toString(16).padStart(64, "0")].join("-");
         const code = `ABCD-${String(pairings.size + 1).padStart(4, "0")}`;
 
         pairings.set(pairing, { code, state: "waiting" });
@@ -348,7 +348,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json({ pairing, code, expiresAt: 600_000, pollAfterSeconds: 3 }, 201);
       }
 
-      const pairingRead = path.match(/^\/desktop\/pairings\/([0-9a-f]{64})$/);
+      const pairingRead = path.match(/^\/desktop\/pairings\/([A-Za-z0-9_-]+)$/);
 
       if (pairingRead !== null && request.method === "GET") {
         const pending = pairings.get(pairingRead[1]!);

@@ -6,7 +6,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use crate::support::{Scratch, console_hash, ready};
+use crate::support::{Scratch, console_hash, found_whole_by_the_secret_shape, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -260,6 +260,14 @@ async fn a_pairing_approved_for_the_approvers_machine_is_read_once_with_its_cred
   // Answered once: the pairing is gone, and its code with it.
   assert_eq!(stood.read(&pairing).await.0, StatusCode::NOT_FOUND);
   assert_eq!(stood.view(&code, stood.bound).await.0, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_new_pairing_id_carries_the_mark_and_is_found_by_the_secret_shape_alone() {
+  ready();
+  let stood = stood().await;
+
+  found_whole_by_the_secret_shape(&stood.paired().await.0);
 }
 
 #[tokio::test]

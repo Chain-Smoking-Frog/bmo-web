@@ -452,6 +452,17 @@ pub fn console_hash(password: &str) -> String {
   argon2::Argon2::default().hash_password(password.as_bytes(), &salt).unwrap().to_string()
 }
 
+/// That a secret the service issued carries the mark and is found whole by the platform's `sk-key` secret shape
+/// (bmo-chat's `secret-shapes`), the shape written here since this repository takes no dependency on that crate.
+/// The shape is put together at run time, so the file's own text holds nothing it would find.
+pub fn found_whole_by_the_secret_shape(secret: &str) {
+  let shape = regex::Regex::new(&format!(r"(?-u:\b){}-[A-Za-z0-9_-]{{20,}}", "sk")).unwrap();
+  let found: Vec<&str> = shape.find_iter(secret).map(|found| found.as_str()).collect();
+
+  assert!(secret.starts_with(bmo_web_server::issued::MARK), "{secret}");
+  assert_eq!(found, [secret]);
+}
+
 /// The fixed numbers a test names the owner and a group room by, the values the testbed's test ids hold.
 pub const OWNER: i64 = 42;
 pub const ROOM: i64 = -100;
