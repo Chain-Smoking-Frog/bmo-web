@@ -131,7 +131,7 @@
   상위 조직을 따라 막음 (전역 설정을 따라 허용 or 막음 on a company); the platform's own row → 자기 감독관 설정, its choices
   기본값을 따름, 허용 and 막음. Never 개인화 권한, 커스터마이즈.
 - a program on a person's PC a service other than a messenger reads through, such as Outlook → 프로그램: 내 PC에 이 프로그램이
-  설치돼 있고 로그인돼 있어야 해요. Never 앱 for it, which is the console's own.
+  설치돼 있고 로그인돼 있어야 합니다. Never 앱 for it, which is the console's own.
 - a screen and its tools switched on and off as one → 앱; where they are switched → 앱·도구·스킬 on 플랫폼, at every node
   of its tree 나 among them, a shared skill and MCP server switched there as an app is. Its state → 켬 or 끔; a unit's choice of it → 켬, 끔 or 상위 조직 따름 (전역 설정 따름 on a company), a following
   row saying 상위 조직을 따라 켬 or 전역 설정을 따라 끔; a person's row → 직접 정함 or 조직을 따름, their own word taken
@@ -560,13 +560,13 @@
   node the monitor does not read says on its screen 개인 노드는 모니터링하지 않습니다.
 - the node a messenger account signed in on a PC connects from, in 메신저 계정 → 연결할 노드: `{service}에 연결할 노드`, the
   reader's own 기본 노드 marked `{node} (기본값)` as every default value is; a reader who reaches one, offered no
-  choice → `{node}에서 연결해요`; a reader who reaches none → 연결할 노드가 없어요. A node an account names that the
+  choice → `{node}에서 연결합니다`; a reader who reaches none → 연결할 노드가 없습니다. A node an account names that the
   reader no longer reaches → 사용할 수 없는 노드: `{node} (사용할 수 없음)` in the choice, `{node} 노드는 이제 사용할 수
-  없어요.` above it; nodes that could not be read → 노드 목록을 읽지 못했어요. Never 접속 기기 or 연결 PC, and never
+  없습니다.` above it; nodes that could not be read → 노드 목록을 읽지 못했습니다. Never 접속 기기 or 연결 PC, and never
   연결할 수 없음 for a node no longer reached, which is a node's state.
 - the fields a person's own messenger account signs in with, asked in 메신저 계정 → 로그인 계정(이메일), 비밀번호,
   전화번호(국가 번호 포함), 로그인 코드, and 토큰 for a service that asks for one; 비밀번호 and 토큰 are masked. A kept
-  sign-in says 로그인 정보가 내 비밀 보관함에 저장돼 있어요 and 바꿀 칸만 입력하면 나머지 칸은 그대로 남아요. Where the service's
+  sign-in says 로그인 정보가 내 비밀 보관함에 저장돼 있습니다 and 바꿀 칸만 입력하면 나머지 칸은 그대로 남습니다. Where the service's
   terms forbid running an account by program, the line above the fields says so, that it can end the account, and that
   connecting it is the reader's own decision; a second sign-in step is 2단계 인증 and a confirmation of a new place
   새 위치 로그인 확인. Never 계정 열쇠, API 키, 시크릿 키, 인증 번호, nor 봇 토큰, which names the supervisor's own secret.
@@ -706,8 +706,8 @@
   is the volume word, nor 무시, 차단, 잠금, and never 권한, which named the rights this switch replaced.
 - whether the messages of a room never registered are kept → 기록 for the choice and 저장 for the state, its group
   대화 기록, the room 등록하지 않은 방, a room's own choice 서비스 설정을 따름, 저장 or 저장 안 함 behind the settings
-  icon named 설정; a room the reader's own messenger account does not list → 내 메신저 계정에 없는 방이에요, and a
-  service they set no account on → `{service}에 정한 메신저 계정이 없어요`. Never 보관 or 수집 for it.
+  icon named 설정; a room the reader's own messenger account does not list → 내 메신저 계정에 없는 방입니다, and a
+  service they set no account on → `{service}에 정한 메신저 계정이 없습니다`. Never 보관 or 수집 for it.
 - the sidebar's one entry that brings a room in, however the reader may → 새 채팅. Its menu names each way by what it
   brings: a room added from a chat service → 채팅 서비스 방 추가, its dialog 방 추가; a group room opened in the console →
   콘솔 방 만들기. Never 새 방, 대화 시작, 방 가져오기.
