@@ -86,8 +86,8 @@
           <SkeletonBar class="h-9 w-full rounded-md" />
         </ContentSkeleton>
         <EmptyState v-else-if="contacts.length === 0 && !contactsReading" :text="$t('room.status.room_add_no_contacts')" />
-        <EmptyState v-else-if="found.length === 0" :text="$t('room.status.room_add_no_match')" />
-        <ul v-else role="listbox" :aria-multiselectable="service.startsGroups" :aria-label="$t('room.label.room_add_tab_contacts')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
+        <EmptyState v-else-if="found.length === 0 && !(people !== null && people.length > 0)" :text="$t('room.status.room_add_no_match')" />
+        <ul v-else-if="found.length > 0" role="listbox" :aria-multiselectable="service.startsGroups" :aria-label="$t('room.label.room_add_tab_contacts')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
           <RoomAddContactOption
             v-for="contact in found"
             :key="contact.id"
@@ -114,8 +114,11 @@
             :loading="peopleReading"
             @click="void findPeople()"
           />
-          <EmptyState v-else-if="people.length === 0" :text="$t('room.status.room_add_no_people', { service: service.label })" />
-          <template v-else>
+          <ContentSkeleton v-if="peopleReading && people === null" :rows="1" listClass="flex flex-col gap-1" :label="$t('room.status.room_add_people_loading', { service: service.label })">
+            <SkeletonBar class="h-9 w-full rounded-md" />
+          </ContentSkeleton>
+          <EmptyState v-else-if="people !== null && people.length === 0" :text="$t('room.status.room_add_no_people', { service: service.label })" />
+          <template v-else-if="people !== null">
             <p class="text-sm text-muted">{{ $t("room.label.room_add_people", { service: service.label }) }}</p>
             <ul role="listbox" :aria-label="$t('room.label.room_add_people', { service: service.label })" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
               <RoomAddContactOption

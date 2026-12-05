@@ -9,8 +9,8 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 // The sidebar holds the rooms that have been added and none that was not, though the owner's words stand in it
 // (docs/web.md, 「Sidebar」), on a desk's width and in a phone's drawer alike. Its new chat button offers the
 // administrator a menu of the two ways to bring a room in: the room add dialog, which brings such a room in at once,
-// and once its registration is removed it leaves, and lists the contacts of the reader's own account, searching the service for a name no contact holds; and the room
-// open dialog, which opens a console room and goes to it. A member whose rooms section writes has the second way
+// and once its registration is removed it leaves, and lists the contacts of the reader's own account, searching the
+// service for a name no contact holds; and the room open dialog, which opens a console room and goes to it. A member whose rooms section writes has the second way
 // alone, and the button opens its dialog with no menu. It drives the console tests/support/browser-console.ts stands
 // up, whose receiver lists one such room beside the added ones; the suite stands up no console, so there it skips.
 
@@ -200,12 +200,28 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
 
       // No contact holds the name, so the list says so and the service may be searched for it.
       await search.fill("far-person");
-      await dialog.getByText(wording("room.status.room_add_no_match"), { exact: true }).waitFor({ timeout: 5_000 });
+      const noMatch = dialog.getByText(wording("room.status.room_add_no_match"), { exact: true });
+
+      await noMatch.waitFor({ timeout: 5_000 });
+
+      // The search is held until its place is seen kept by a skeleton under the button that asked, which spins.
+      let release: () => void = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+
+      await context.route(/\/api\/room-add\/[^/]+\/people\?/, async (route) => {
+        await held;
+        await route.fallback();
+      });
       await find.tap();
+      await dialog.getByRole("status", { name: wording("room.status.room_add_people_loading", { service }) }).waitFor({ timeout: 5_000 });
+      release();
 
       const people = dialog.getByRole("listbox", { name: wording("room.label.room_add_people", { service }) });
 
       await people.getByRole("option").first().waitFor({ timeout: 20_000 });
+
+      // The people found take the place of the line that said no contact holds the name.
+      expect(await noMatch.count()).toBe(0);
 
       // Both people of the name are offered, neither chosen for the reader, and nothing can be added yet.
       expect(await people.getByRole("option").count()).toBe(2);
