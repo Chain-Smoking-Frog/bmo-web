@@ -406,6 +406,8 @@
 
                   <TodoJobRecord :jobs="itemJobs" :now="now" :reading="runsReading" @open="(job: ItemJob) => emit('job-log', job)" @reread="void readRuns()" />
 
+                  <TodoWorkspace :item-id="openedItem.id" :title="openedItem.title" @changed="void readRuns()" />
+
                   <!-- The question its job waits on the owner's answer to, first of what the tab reads and answered
                        here (docs/web.md, 「A job standing on a question says so where the owner looks」): the same card the
                        questions window stands, so there is one card to answer with. The chip that asks for it brings it

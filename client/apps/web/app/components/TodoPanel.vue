@@ -309,6 +309,7 @@
                   :match="rowMatches.get(item.id) ?? null"
                   :rooms="roomNames"
                   :standing="standing[item.id] ?? null"
+                  :overlap="overlapsOf.get(item.id) ?? null"
                   @open="toggle"
                   @question="openQuestion"
                 />
@@ -399,7 +400,7 @@
 
 <script setup lang="ts">
 import { useChoiceLooks } from "~/domain/room-choices";
-import { APPEND_LIMIT, DONE_PAGE_SIZE, HOLD_REASON_LIMIT } from "#shared/config";
+import { APPEND_LIMIT, DONE_PAGE_SIZE, HOLD_REASON_LIMIT, WORKSPACE_OVERLAP_POLL_MS } from "#shared/config";
 import { todoOfQuery } from "#shared/paths";
 import { todoClosed, useAskedTodo } from "~/domain/todo-address";
 import { useAgentCatalogue } from "~/domain/catalogue";
@@ -469,6 +470,7 @@ import type {
   TodoItem
 } from "#shared/types";
 import type { SearchMatch } from "bmo-ui/shared/search";
+import type { RowOverlap, WorkspaceOverlaps } from "#shared/workspace";
 import type { RowVerb, TodoActFields, TodoConditions, TodoFilter } from "~/domain/todos";
 import { jobRunNameOf } from "#shared/run-name";
 import type { RunIdentity } from "#shared/run-name";
@@ -553,6 +555,30 @@ useTestbedEvents(() => {
 });
 
 const testbedTurns = computed(() => new Map((testbedRead.value?.items ?? []).map((turn) => [turn.itemId, turn])));
+
+// Which items at work change the same files as another, read off the agency for the whole board on a slow clock of its
+// own (docs/web.md, 「An item's workspace」): each row is handed the items it shares files with and whether git could
+// not merge them.
+const { data: overlapRead, refresh: readOverlaps } = useFetch<WorkspaceOverlaps>("/api/workspace-overlaps", { key: "todo-workspace-overlaps", lazy: true, server: false });
+
+usePolling(() => {
+  void readOverlaps();
+}, WORKSPACE_OVERLAP_POLL_MS);
+
+const overlapsOf = computed(() => {
+  const found = new Map<number, RowOverlap>();
+
+  for (const overlap of overlapRead.value?.overlaps ?? []) {
+    for (const item of overlap.items) {
+      const known = found.get(item) ?? { items: [], clash: false };
+      const others = overlap.items.filter((other) => other !== item && !known.items.includes(other));
+
+      found.set(item, { items: [...known.items, ...others], clash: known.clash || overlap.clash.length > 0 });
+    }
+  }
+
+  return found;
+});
 
 // Why each row is not starting, as the agency's queue standing read it at its last look (its `docs/api.md`,
 // 「queue」): one read for the whole board, kept under its own key and read again on the agency's own clock, and

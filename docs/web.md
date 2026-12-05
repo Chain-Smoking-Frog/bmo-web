@@ -8604,6 +8604,16 @@ Four bounds keep it from growing forever.
   resolved note opens it again (「Where a 미결 is read from」 above), and once that line is done the note resolves
   again with every line named. Only a line raised with the label counts, so a line the console raised before it
   wrote the label resolves nothing.
+- **An item's workspace** stands in the dialog's progress tab, under the job record, read off the agency's
+  `GET /items/{itemId}/workspace`: the item's job branch in each repository, how far it stands ahead of and behind
+  main, the files it changes with their counts, its diff in a closed section coloured as a diff, the dev server of
+  the checkout on it with its addresses and last log lines, and the other items at work changing the same files.
+  Its 병합 button stands while a job of the item waits under review at its plan's last stage and passes that stage
+  as the owner, so the job's close lands the branch on main; its 정리 button takes the item's checkouts and dev
+  servers down and deletes a branch already on main, refused while a job of the item is at work. Each asks first.
+  The board reads `GET /workspace-overlaps` on a slow clock of its own, and a row whose files another item at work
+  changes too wears a 파일 겹침 badge, in error where git could not merge the two branches, the other items named on
+  hover.
 - **A new item is not made here.** An item's worth is in the instruction original, and that original comes only from the conversation the owner had with the chat agent in their private chat. Putting an input box in the panel would make a line with no such conversation. New work is spoken in the owner's private chat's input box, and the chat agent files it as the
   original.
 - The panel is updated by the events the bot flows. On a word naming the items it moved — an item changed, a lease, a

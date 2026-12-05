@@ -994,6 +994,10 @@
   파생 항목; a work no item carries any more → 실행 항목 없음, one whose item is held → 항목 보류; keeping the work open
   past its items → 항목 완료 후에도 진행; an entry an item wrote → TODO 작성, `TODO #{item} 작성`. Never 캐리어, 운반,
   수행 항목, 버려짐.
+- an item's job branches with their checkouts and dev servers → 작업 공간; landing a branch on main from it → 병합,
+  landed → 병합됨; taking its checkouts and dev servers down → 정리; the diff → 변경 내용, shown by 변경 내용 보기; a
+  change not yet committed → 커밋 전; a checkout's development server → 개발 서버, stopped → 꺼짐; another item at work
+  changing the same files → 파일 겹침. Never 워크스페이스, 머지, 클린업.
 - a meeting's record → 회의록, the action items it lists → 임무. A template a new work opens on → 템플릿, each standing
   by its own name in the pack (단기 업무, 단계·게이트 …).
 - what a record belongs to, a unit, and the company a person belongs to → 소속: 소속, 소속 조직 구성원, 소속 회사가

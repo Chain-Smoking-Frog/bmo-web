@@ -1419,6 +1419,11 @@ siren:
     recent_requests: Recent requests
 todo:
   error:
+    workspace_at_work: "A job is at work, so the workspace cannot be cleaned."
+    merge_not_reviewing: "The job is not under review, so it cannot be merged."
+    merge_awaits_owner: "The job is waiting on a question's answer, so it cannot be merged."
+    workspace_merge_failed: "Could not merge."
+    workspace_clean_failed: "Could not clean up."
     approvals_load_failed: "Couldn't load the approval history."
     questions_load_failed: "Couldn't load the answered questions."
     auto_change_failed: "Couldn't change auto-advance."
@@ -1475,6 +1480,10 @@ todo:
     agent_change_failed: "Couldn't change the agent."
     job_runs_on: "A Job (#{job}) is running on the {agent} agent, so it can't be changed.\nStop the Job to change it."
   action:
+    workspace_merge: "Merge"
+    workspace_clean: "Clean up"
+    workspace_diff: "Show changes"
+    workspace_server_log: "Last {n} log lines"
     approve: Approve
     auto_pause: Pause auto-advance
     auto_resume: Resume auto-advance
@@ -1520,6 +1529,10 @@ todo:
     strands: Open issues the new item takes on
     search: Search TODO
   label:
+    workspace_counts: "{ahead} commits ahead · {behind} behind {main}"
+    workspace_dev_server: "Dev server"
+    workspace_overlap_badge: "Same files"
+    workspace_overlap_tip: "Changes the same files as {items}"
     approval_given: Approval
     approval_no_caller: Caller unknown
     approval_recommended: Recommended
@@ -1749,6 +1762,10 @@ todo:
     waiting_unit: "Waiting: {what} · unit {name} · {left}"
     awaiting_question: Awaiting answer
   message:
+    workspace_merge_question: "Merge this item's branch?"
+    workspace_merge_effect: "Passes the review of the last stage.\nThe merge then lands the branch on main."
+    workspace_clean_question: "Clean up this item's workspace?"
+    workspace_clean_effect: "Stops the dev server and removes the checkout.\nA branch main already holds is deleted; one with work main lacks is kept."
     discard_confirm: "Discard #{id}?"
     discard_effect: "The item moves to Discarded and can't be restored."
     done_all_found: "Loaded all {n} completed items found."
@@ -1786,6 +1803,14 @@ todo:
     say_to_bmo: Message the chat agent
     search: Search
   status:
+    no_workspace: "No branch yet"
+    workspace_landed: "Merged"
+    workspace_open: "Uncommitted"
+    workspace_server_no_address: "Running · no address"
+    workspace_server_stopped: "Off"
+    workspace_diff_cut: "The changes are long, so only the first part is shown."
+    workspace_overlap: "Item #{item} changes the same files in {repository}:"
+    workspace_clash: "Merging with item #{item} conflicts in {repository}:"
     approvals_loading: Loading approval history…
     change_handed: "Handed to the Job at {time}"
     change_no_job: No Job running · the next Job reads it
@@ -1817,6 +1842,7 @@ todo:
     talk_loading: Loading conversation…
     unreadable: "Couldn't read"
   title:
+    workspace: "Workspace"
     brief: Brief
     brief_changes: "Chat agent's edits"
     conversation: Conversation

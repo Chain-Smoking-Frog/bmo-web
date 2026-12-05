@@ -110,6 +110,12 @@
     <!-- A job standing still behind a question put to the owner, pressed for the card it is answered on. -->
     <TodoQuestionBadge v-if="questions !== null" :questions="questions" @press="emit('question', item.id)" />
 
+    <!-- Another item at work changing the same files: in error where git could not merge the branches, the items
+         named on hover (docs/web.md, 「An item's workspace」). -->
+    <HintTip v-if="overlap !== null" :text="$t('todo.label.workspace_overlap_tip', { items: overlap.items.map((other) => `#${other}`).join(', ') })" press>
+      <UBadge :color="overlap.clash ? 'error' : 'warning'" variant="subtle" size="sm" icon="i-material-symbols-warning-outline" data-item-overlap>{{ $t("todo.label.workspace_overlap_badge") }}</UBadge>
+    </HintTip>
+
     <!-- The chat agent's recommendation stands apart from approval: the row still waits on the owner. -->
     <UBadge v-if="item.recommended && item.awaitingApproval" color="info" variant="subtle" size="sm" icon="i-material-symbols-thumb-up-outline" data-recommended>{{ $t("todo.label.approval_recommended") }}</UBadge>
 
@@ -199,6 +205,7 @@ import {
 import type { ItemTestbedTurn, JobQuestion, QueueReason, RoomSummary, TodoItem } from "#shared/types";
 import type { ItemWayLive } from "~/domain/deploy";
 import type { SearchMatch } from "bmo-ui/shared/search";
+import type { RowOverlap } from "#shared/workspace";
 
 const props = defineProps<{
   item: TodoItem;
@@ -218,6 +225,8 @@ const props = defineProps<{
   // Why this line is not starting, as the panel's one reading of the agency's queue standing has it; none where
   // the standing says nothing of it.
   standing: QueueReason | null;
+  // The other items at work changing the same files, and whether git could not merge them; none where none does.
+  overlap: RowOverlap | null;
 }>();
 
 // Every press is the panel's to act on, which knows the board and the menu.

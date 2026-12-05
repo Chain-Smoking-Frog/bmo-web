@@ -1419,6 +1419,11 @@ siren:
     recent_requests: 最近的请求
 todo:
   error:
+    workspace_at_work: "Job 正在工作，无法清理。"
+    merge_not_reviewing: "Job 不在审核中，无法合并。"
+    merge_awaits_owner: "Job 正在等待问题的回答，无法合并。"
+    workspace_merge_failed: "无法合并。"
+    workspace_clean_failed: "无法清理。"
     approvals_load_failed: 无法加载审批记录。
     questions_load_failed: 无法加载已有答复的问题。
     auto_change_failed: 无法更改自动推进。
@@ -1475,6 +1480,10 @@ todo:
     agent_change_failed: 无法更改智能体。
     job_runs_on: "{agent} 智能体上有正在运行的 Job（#{job}），无法更改。\n停止该 Job 后即可更改。"
   action:
+    workspace_merge: "合并"
+    workspace_clean: "清理"
+    workspace_diff: "查看更改"
+    workspace_server_log: "日志最后 {n} 行"
     approve: 批准
     auto_pause: 暂停自动推进
     auto_resume: 恢复自动推进
@@ -1520,6 +1529,10 @@ todo:
     strands: 新条目承接的待决事项
     search: 搜索 TODO
   label:
+    workspace_counts: "比 {main} 领先 {ahead} 个提交 · 落后 {behind} 个"
+    workspace_dev_server: "开发服务器"
+    workspace_overlap_badge: "文件重叠"
+    workspace_overlap_tip: "与 {items} 修改相同的文件"
     approval_given: 审批
     approval_no_caller: 调用者不明
     approval_recommended: 推荐
@@ -1749,6 +1762,10 @@ todo:
     waiting_unit: "等待中：{what} · 单元 {name} · {left}"
     awaiting_question: 等待答复
   message:
+    workspace_merge_question: "要合并此条目的分支吗？"
+    workspace_merge_effect: "通过最后阶段的审核。\n之后合并会把分支并入 main。"
+    workspace_clean_question: "要清理此条目的工作区吗？"
+    workspace_clean_effect: "停止开发服务器并移除检出。\n已并入 main 的分支会被删除，仍有 main 缺少的工作的分支会保留。"
     discard_confirm: "要丢弃 #{id} 吗？"
     discard_effect: 该条目将移至已丢弃，且无法恢复。
     done_all_found: "已加载找到的全部 {n} 个已完成条目。"
@@ -1790,6 +1807,14 @@ todo:
     say_to_bmo: 给聊天智能体发消息
     search: 搜索
   status:
+    no_workspace: "尚无分支"
+    workspace_landed: "已合并"
+    workspace_open: "未提交"
+    workspace_server_no_address: "运行中 · 无地址"
+    workspace_server_stopped: "已关闭"
+    workspace_diff_cut: "更改内容较长，仅显示前面部分。"
+    workspace_overlap: "条目 #{item} 也在 {repository} 中修改相同的文件："
+    workspace_clash: "在 {repository} 中与条目 #{item} 合并会冲突："
     approvals_loading: 正在加载审批记录…
     change_handed: "{time} 已送达 Job"
     change_no_job: 无运行中的 Job · 由下一个 Job 读取
@@ -1821,6 +1846,7 @@ todo:
     talk_loading: 正在加载对话…
     unreadable: 无法读取
   title:
+    workspace: "工作区"
     brief: 整理好的指示
     brief_changes: 聊天智能体修改的内容
     conversation: 往来对话

@@ -1419,6 +1419,11 @@ siren:
     recent_requests: 最近のリクエスト
 todo:
   error:
+    workspace_at_work: "Job が作業中のため、整理できません。"
+    merge_not_reviewing: "Job がレビュー中ではないため、マージできません。"
+    merge_awaits_owner: "Job が質問の回答を待っているため、マージできません。"
+    workspace_merge_failed: "マージできませんでした。"
+    workspace_clean_failed: "整理できませんでした。"
     approvals_load_failed: 承認履歴を読み込めませんでした。
     questions_load_failed: 回答済みの質問を読み込めませんでした。
     auto_change_failed: 自動進行を変更できませんでした。
@@ -1475,6 +1480,10 @@ todo:
     agent_change_failed: エージェントを変更できませんでした。
     job_runs_on: "{agent} エージェントで実行中の Job (#{job}) があるため変更できません。\nJob を停止すると変更できます。"
   action:
+    workspace_merge: "マージ"
+    workspace_clean: "整理"
+    workspace_diff: "変更内容を表示"
+    workspace_server_log: "ログの最後 {n} 行"
     approve: 承認
     auto_pause: 自動進行を一時停止
     auto_resume: 自動進行を再開
@@ -1520,6 +1529,10 @@ todo:
     strands: 新しい項目が引き受ける未決事項
     search: TODO を検索
   label:
+    workspace_counts: "{main} より {ahead} コミット先 · {behind} 後"
+    workspace_dev_server: "開発サーバー"
+    workspace_overlap_badge: "ファイル重複"
+    workspace_overlap_tip: "{items} と同じファイルを変更"
     approval_given: 承認
     approval_no_caller: 呼び出し元不明
     approval_recommended: 推奨
@@ -1749,6 +1762,10 @@ todo:
     waiting_unit: "待機中: {what} · ユニット {name} · {left}"
     awaiting_question: 回答待ち
   message:
+    workspace_merge_question: "この項目のブランチをマージしますか？"
+    workspace_merge_effect: "最後の段階のレビューを通過させます。\nその後、マージがブランチを main に反映します。"
+    workspace_clean_question: "この項目の作業スペースを整理しますか？"
+    workspace_clean_effect: "開発サーバーを止め、チェックアウトを片付けます。\nmain に反映済みのブランチは削除し、main にない作業が残るブランチはそのまま残します。"
     discard_confirm: "#{id} を破棄しますか？"
     discard_effect: 項目は破棄済みに移り、元に戻せません。
     done_all_found: "検索された完了項目 {n} 件をすべて読み込みました。"
@@ -1790,6 +1807,14 @@ todo:
     say_to_bmo: チャットエージェントにメッセージを送る
     search: 検索
   status:
+    no_workspace: "まだブランチなし"
+    workspace_landed: "マージ済み"
+    workspace_open: "未コミット"
+    workspace_server_no_address: "実行中 · アドレスなし"
+    workspace_server_stopped: "オフ"
+    workspace_diff_cut: "変更内容が長いため、最初の部分だけを表示します。"
+    workspace_overlap: "{repository} で項目 #{item} も同じファイルを変更しています:"
+    workspace_clash: "{repository} で項目 #{item} とマージの競合があります:"
     approvals_loading: 承認履歴を読み込み中…
     change_handed: "{time} に Job へ伝達済み"
     change_no_job: 実行中の Job なし · 次の Job が読み込みます
@@ -1821,6 +1846,7 @@ todo:
     talk_loading: 会話を読み込み中…
     unreadable: 読み込めません
   title:
+    workspace: "作業スペース"
     brief: 整理された指示
     brief_changes: チャットエージェントが修正した内容
     conversation: やり取りした会話

@@ -17,6 +17,10 @@ export const ROUND_FIGURES_AT_ONCE = 100;
 // this clock is what a screen falls back to for as long as the stream is down.
 export const POLL_INTERVAL_MS = 10_000;
 
+// How often the TODO board reads again which items at work change the same files: the agency reads it off git, so
+// it is read on a slower clock than the board itself.
+export const WORKSPACE_OVERLAP_POLL_MS = 60_000;
+
 // How long the live stream waits before its first try to open again after it dropped. A bot
 // restart is over in one to three seconds, so the first try comes about when the bot is back.
 export const EVENT_FIRST_RETRY_MS = 1_000;
