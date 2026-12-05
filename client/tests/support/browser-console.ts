@@ -3914,6 +3914,11 @@ try {
 
   personNodes.splice(personNodes.findIndex((one) => one.node === "node-retired"), 1);
 
+  // A node service a unit declares, read on a node alone and shown by its own name (docs/accounts.md, 「Node services」).
+  const declared = await service("/node-services/desk-mail", { method: "PUT", body: JSON.stringify({ key: "desk-mail", label: "Desk Mail" }) });
+
+  if (!declared.ok) throw new Error(`the node service desk-mail was refused: ${declared.status} ${await declared.text()}`);
+
   // The conversation history's reader holds their own messenger account on both chat services, which the rows of the
   // group are.
   const keepingReader = users.find((user) => user.name === "messenger-keeping");

@@ -1240,7 +1240,7 @@ section states what each does.
   login on the service, with `handle` naming it where the service shows one, or `node`, the account already signed
   in on one of their nodes, as Teams is used today, with `node` naming the node it connects from. It is kept at their own link of `chat.<service>.account`, which this
   service judges and writes alone: an account for a service the chain does not let the person use is refused
-  `not-offered`, naming who lets it, one for a service the receiver does not list `unknown-service`, and one by a way
+  `not-offered`, naming who lets it, one for a service neither the receiver lists nor a unit declared (「Node services」) `unknown-service`, and one by a way
   the service does not read an account by, as its `accountWays` names them, `bad-mode`.
 - **A person's messenger accounts are their own:** the person reads and sets them, and the platform administrator
   does for anyone of his own company and for a person of another only where that company made him a head of its own
@@ -1395,6 +1395,20 @@ section states what each does.
   value before under; the store refuses any other name, and one that stands in its folder as something other than a
   file (`docs/boundary.md`, 「The secret store」). In the platform's space this service refuses `users` and `units` as
   names besides, since those folders are where every other space stands.
+
+### Node services
+
+- **A node service is a service a unit reads on a person's own node that is no chat service,** as Outlook is read for
+  a person's sent mail and calendar. The unit reading it declares it as it starts on `PUT /node-services/{key}`: its
+  key, the name a screen shows it by in every language, and the probe a node is asked with, shaped as a chat
+  service's `nodeProbe`. Several units reading the same service declare it alike, any of them again, the latest
+  declaration standing.
+- **It stands among the messenger accounts as a service read through a node alone.** Each one whose key no chat
+  service the receiver lists holds is listed after the chat services, on the same `chat.services` offer and its own
+  `chat.<key>.account`, set and judged as a chat service's account is with `accountWays` `node`; it reads no room, so
+  it stands out of the keeping of rooms never added.
+- **The unit reads the choice through the receiver,** as a chat service reads its accounts (the receiver's `GET
+  /chat/accounts/{accountId}?via=<key>`); where the person set none, the unit decides what stands.
 
 ### Secret kinds
 
@@ -2099,6 +2113,7 @@ Beside sumida's own, the schema holds:
 | `remembered_devices` | each browser remembered for the second factor: the token hashed, the user and when it stands until |
 | `account_devices` | each session the sign-in made: its id hashed, the user, the address, the user agent, when it was made, last seen and ended |
 | `company_agents` | the picture of an organisation's default for its people's BMOs, by the unit whose link of `agent-profile.picture` holds it: the bytes with their type, and who set it and when (「A person's BMO profile」) |
+| `node_services` | each service a unit reads on a person's own node: its key, its name, its probe and when it was last declared (「Node services」) |
 | `unit_pictures` | each unit's own picture: the bytes with their type, and who set it and when (「A unit's picture」) |
 | `own_agents` | each person's own BMO profile: the name, the call names, the persona and the picture with its type, kept whether or not they may use it |
 | `secret_kinds` | each secret kind: its key, name, description and fields, and the order kinds were added in |

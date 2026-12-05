@@ -716,6 +716,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/node-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every node service a unit declared: a service read on a person's own node that is no chat service, by key. */
+        get: operations["nodeServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/node-services/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Declares a node service, or declares it again, by any unit reading it: its key, the name it is shown by and the probe a node is asked with; a person then chooses among their own nodes the one it reads on. */
+        put: operations["declareNodeService"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/org-memory/units": {
         parameters: {
             query?: never;
@@ -2697,6 +2731,16 @@ export interface components {
             /** @default null */
             value: unknown;
         };
+        /**
+         * @description How a person's node is asked whether it holds what a chat service reads their account through there, as the
+         *     service declares it: a command for each shell a node takes one in, exiting 0 where it does, and what the person
+         *     installs where it does not.
+         */
+        ChatNodeProbe: {
+            linux?: string | null;
+            missing: string;
+            powershell?: string | null;
+        };
         /** @description What a check answered. */
         CheckAnswer: {
             allowed: boolean;
@@ -3130,7 +3174,17 @@ export interface components {
             account: components["schemas"]["MessengerAccount"] | null;
             /** @description The ways the service reads a messenger account, `own` and `node`; none named offers both. */
             accountWays?: string[];
+            /**
+             * @description The name the service is shown by in every language, where a unit declared it as a node service; none for a
+             *     chat service the receiver lists, which the console names by its key.
+             */
+            label?: string | null;
             offered: boolean;
+            /**
+             * @description Whether the service reads rooms through the account, as a chat service does, so the rooms it reads may be
+             *     kept; false for a node service, which reads no room, and answered only then.
+             */
+            readsRooms?: boolean;
             registration?: components["schemas"]["MessengerRegistration"] | null;
             service: string;
             signIn?: components["schemas"]["MessengerSignIn"] | null;
@@ -3259,6 +3313,20 @@ export interface components {
              * @default false
              */
             default: boolean;
+        };
+        /**
+         * @description A service a unit reads on a person's own node, declared by that unit so a person chooses, among their nodes,
+         *     the one it reads on (docs/accounts.md, 「Node services」): its key, the name it is shown by, and how a node is
+         *     asked whether it holds what the service reads there.
+         */
+        NodeService: {
+            key: string;
+            label: string;
+            nodeProbe?: components["schemas"]["ChatNodeProbe"] | null;
+        };
+        /** @description Every node service declared, by key. */
+        NodeServices: {
+            items: components["schemas"]["NodeService"][];
         };
         /**
          * @description One unit whose org memory a login writes: its parent, absent for a company, its company, itself for a company,
@@ -6640,6 +6708,70 @@ export interface operations {
                 content?: never;
             };
             /** @description A refusal or failure: bad-request, bad-mail, unauthorized, forbidden, mail-unset, mail-failed, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    nodeServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeServices"];
+                };
+            };
+            /** @description A refusal or failure: unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    declareNodeService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeService"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeService"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, bad-node-service, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

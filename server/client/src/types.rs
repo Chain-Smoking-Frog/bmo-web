@@ -1471,6 +1471,36 @@ pub struct Messenger {
   /// The ways the service reads a messenger account, `own` and `node`; none named offers both.
   #[serde(default, rename = "accountWays", skip_serializing_if = "Vec::is_empty")]
   pub account_ways: Vec<String>,
+  /// The name the service is shown by in every language, where a unit declared it as a node service; none for a
+  /// chat service the receiver lists, which the console names by its key.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub label: Option<String>,
+  /// Whether the service reads rooms through the account, as a chat service does, so the rooms it reads may be
+  /// kept; false for a node service, which reads no room, and answered only then.
+  #[serde(default = "reads_rooms", rename = "readsRooms", skip_serializing_if = "Clone::clone")]
+  pub reads_rooms: bool,
+}
+
+fn reads_rooms() -> bool {
+  true
+}
+
+/// A service a unit reads on a person's own node, declared by that unit so a person chooses, among their nodes,
+/// the one it reads on (docs/accounts.md, 「Node services」): its key, the name it is shown by, and how a node is
+/// asked whether it holds what the service reads there.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeService {
+  pub key: String,
+  pub label: String,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub node_probe: Option<ChatNodeProbe>,
+}
+
+/// Every node service declared, by key.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct NodeServices {
+  pub items: Vec<NodeService>,
 }
 
 /// Every chat service the receiver lists, as a person reads them, and the nodes an account of theirs may connect from:

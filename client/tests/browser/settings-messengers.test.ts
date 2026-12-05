@@ -111,7 +111,8 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
 
       try {
         await page.locator("[data-messenger='chat-a']").waitFor({ timeout: 30_000 });
-        expect(await page.locator("[data-messenger]").count()).toBe(2);
+        // The two chat services and the node service a unit declared.
+        expect(await page.locator("[data-messenger]").count()).toBe(3);
 
         // A reader who reaches no node is told so where the account signed in on a PC would connect from.
         const { row, form } = await editing(page, "chat-a", 2);
@@ -227,6 +228,40 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
         expect(await discard.count()).toBe(0);
 
         const away = await editing(page, service, 0);
+
+        await page.locator("[data-messenger-save]").click();
+        await away.form.waitFor({ state: "detached", timeout: 15_000 });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`chooses the node a node service a unit declared is read on, by the name it declares, ${width}px wide`, async () => {
+      const { context, page } = await opened(nodesCookie, width, height, phone);
+
+      try {
+        const row = page.locator("[data-messenger='desk-mail']");
+
+        await row.getByText("Desk Mail", { exact: true }).waitFor({ timeout: 30_000 });
+
+        // It is read through a node alone, so the ways offered are none and a node.
+        const { form } = await editing(page, "desk-mail", 1);
+
+        expect(await page.locator("[data-messenger-handle]").count()).toBe(0);
+        await form.locator("[data-messenger-node-needs]").getByText(wording("messengers.message.node_service_needs"), { exact: true }).waitFor({ timeout: 15_000 });
+
+        const node = form.locator("[data-messenger-node]");
+
+        await node.waitFor({ timeout: 15_000 });
+        expect((await node.textContent())?.trim()).toBe(wording("messengers.label.node_default", { node: "node-shared" }));
+        await node.click();
+        await page.getByRole("option", { name: "node-own", exact: true }).click();
+        expect(await reached(page, "[data-messenger-save]")).toBe(true);
+        await page.locator("[data-messenger-save]").click();
+        await form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(wording("messengers.label.node_summary", { node: "node-own" }), { exact: true }).waitFor({ timeout: 15_000 });
+
+        const away = await editing(page, "desk-mail", 0);
 
         await page.locator("[data-messenger-save]").click();
         await away.form.waitFor({ state: "detached", timeout: 15_000 });

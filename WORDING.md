@@ -130,6 +130,8 @@
   supervisor → 감독관 설정 권한, each row 허용, 막음 or 상위 조직 따름 (전역 설정 따름 on a company), a following row saying 상위 조직을 따라 허용 or
   상위 조직을 따라 막음 (전역 설정을 따라 허용 or 막음 on a company); the platform's own row → 자기 감독관 설정, its choices
   기본값을 따름, 허용 and 막음. Never 개인화 권한, 커스터마이즈.
+- a program on a person's PC a service other than a messenger reads through, such as Outlook → 프로그램: 내 PC에 이 프로그램이
+  설치돼 있고 로그인돼 있어야 해요. Never 앱 for it, which is the console's own.
 - a screen and its tools switched on and off as one → 앱; where they are switched → 앱·도구·스킬 on 플랫폼, at every node
   of its tree 나 among them, a shared skill and MCP server switched there as an app is. Its state → 켬 or 끔; a unit's choice of it → 켬, 끔 or 상위 조직 따름 (전역 설정 따름 on a company), a following
   row saying 상위 조직을 따라 켬 or 전역 설정을 따라 끔; a person's row → 직접 정함 or 조직을 따름, their own word taken

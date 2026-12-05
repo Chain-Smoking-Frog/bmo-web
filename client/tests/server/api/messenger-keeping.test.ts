@@ -41,11 +41,15 @@ const receiver = standIn("RECEIVER", (one) => {
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
 
-// The reader's messenger accounts as the account service answers them: one on each service of `SET`.
+// The reader's messenger accounts as the account service answers them: one on each service of `SET`, and one on a
+// node service, which reads no rooms.
 standIn("WEB_SERVER", (one) => {
   if (one.path.startsWith(`/users/${READER}/messengers`)) {
     return answer({
-      items: ["chat-a", "chat-b", "chat-c"].map((service) => ({ service, offered: true, account: SET.includes(service) ? { mode: "own" } : null })),
+      items: [
+        ...["chat-a", "chat-b", "chat-c"].map((service) => ({ service, offered: true, account: SET.includes(service) ? { mode: "own" } : null })),
+        { service: "desk-mail", label: "Desk Mail", offered: true, readsRooms: false, account: { mode: "node", node: "pc" } }
+      ],
       nodes: []
     });
   }
@@ -93,8 +97,10 @@ describe("a reader's own conversation history", () => {
     expect((await asked(setService, { params: { service: "chat-b" }, body: { keep: true } })).answer).toEqual({ keep: true });
 
     const elsewhere = await asked(setService, { params: { service: "chat-c" }, body: { keep: true } });
+    const nodeService = await asked(setService, { params: { service: "desk-mail" }, body: { keep: true } });
 
     expect(elsewhere.status).toBe(403);
+    expect(nodeService.status).toBe(403);
     expect(calls()).toEqual([["PUT", `/providers/chat-b/keeping?account=${READER}`]]);
   });
 

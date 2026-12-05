@@ -929,6 +929,30 @@
         ],
         "type": "object"
       },
+      "ChatNodeProbe": {
+        "description": "How a person's node is asked whether it holds what a chat service reads their account through there, as the\nservice declares it: a command for each shell a node takes one in, exiting 0 where it does, and what the person\ninstalls where it does not.",
+        "properties": {
+          "linux": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "missing": {
+            "type": "string"
+          },
+          "powershell": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "missing"
+        ],
+        "type": "object"
+      },
       "CheckAnswer": {
         "description": "What a check answered.",
         "properties": {
@@ -2410,7 +2434,18 @@
             },
             "type": "array"
           },
+          "label": {
+            "description": "The name the service is shown by in every language, where a unit declared it as a node service; none for a\nchat service the receiver lists, which the console names by its key.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "offered": {
+            "type": "boolean"
+          },
+          "readsRooms": {
+            "description": "Whether the service reads rooms through the account, as a chat service does, so the rooms it reads may be\nkept; false for a node service, which reads no room, and answered only then.",
             "type": "boolean"
           },
           "registration": {
@@ -2756,6 +2791,47 @@
           "agent",
           "attached",
           "default"
+        ],
+        "type": "object"
+      },
+      "NodeService": {
+        "description": "A service a unit reads on a person's own node, declared by that unit so a person chooses, among their nodes,\nthe one it reads on (docs/accounts.md, 「Node services」): its key, the name it is shown by, and how a node is\nasked whether it holds what the service reads there.",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "nodeProbe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatNodeProbe"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "type": "object"
+      },
+      "NodeServices": {
+        "description": "Every node service declared, by key.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NodeService"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -10720,6 +10796,112 @@
           "forbidden",
           "mail-unset",
           "mail-failed",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/node-services": {
+      "get": {
+        "operationId": "nodeServices",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeServices"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Every node service a unit declared: a service read on a person's own node that is no chat service, by key.",
+        "tags": [
+          "Messenger accounts"
+        ],
+        "x-codes": [
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/node-services/{key}": {
+      "put": {
+        "operationId": "declareNodeService",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeService"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeService"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, bad-node-service, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Declares a node service, or declares it again, by any unit reading it: its key, the name it is shown by and the probe a node is asked with; a person then chooses among their own nodes the one it reads on.",
+        "tags": [
+          "Messenger accounts"
+        ],
+        "x-codes": [
+          "bad-request",
+          "bad-node-service",
+          "unauthorized",
           "not-in-force",
           "database",
           "failed"

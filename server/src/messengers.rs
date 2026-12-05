@@ -2,7 +2,8 @@
 //! organisation lets its people use, on the delegation chain as `chat.services`, and, for each service a person
 //! is let use, the messenger account they use there, their own login or the one already signed in on a node they
 //! reach, kept at their own link of the service's `chat.<service>.account`. The service judges an account's value
-//! before the chain keeps it, so no account stands for a service the person is not let use.
+//! before the chain keeps it, so no account stands for a service the person is not let use. A node service a unit
+//! declared (`crate::node_services`) stands among them as a service read through a node alone, reading no room.
 
 use axum::Json;
 use axum::Router;
@@ -20,7 +21,7 @@ use sea_orm::ConnectionTrait;
 use crate::agency::PersonNode;
 use crate::chain::{Link, Subject};
 use crate::readers::{Reader, reader};
-use crate::receiver::Receiver;
+use crate::receiver::{ChatService, Receiver};
 use crate::routes::{Answer, Body, user_in};
 use crate::units::{company_of, unit_of_user};
 use crate::{Refusal, Service};
@@ -76,25 +77,70 @@ pub fn account_kind(service: &str) -> ChainKind {
   }
 }
 
-/// The kinds declared for the chat services the receiver lists now: their offer and an account kind for each.
-async fn declared(service: &Service) -> Result<Vec<crate::receiver::ChatService>, Refusal> {
+/// A service a person may set a messenger account on: a chat service the receiver lists, or a node service a unit
+/// declared, read through a node alone, shown by the name its declaration gives and reading no room.
+pub struct Listed {
+  pub chat: ChatService,
+  pub label: Option<String>,
+  pub reads_rooms: bool,
+}
+
+impl Listed {
+  fn key(&self) -> &str {
+    &self.chat.key
+  }
+}
+
+/// The kinds declared for the services listed now: their offer and an account kind for each.
+async fn declared(service: &Service) -> Result<Vec<Listed>, Refusal> {
   declare(&service.db, service.receiver.as_ref()).await
 }
 
-async fn declare<C: ConnectionTrait>(
-  db: &C,
-  receiver: &dyn Receiver,
-) -> Result<Vec<crate::receiver::ChatService>, Refusal> {
-  let services = chat_services(receiver).await?;
-  let keys: Vec<String> = services.iter().map(|one| one.key.clone()).collect();
+async fn declare<C: ConnectionTrait>(db: &C, receiver: &dyn Receiver) -> Result<Vec<Listed>, Refusal> {
+  let services = services(db, receiver).await?;
+  let keys: Vec<String> = services.iter().map(|one| one.key().to_owned()).collect();
 
   crate::chain::declare(db, &services_kind(keys)).await?;
 
   for one in &services {
-    crate::chain::declare(db, &account_kind(&one.key)).await?;
+    crate::chain::declare(db, &account_kind(one.key())).await?;
   }
 
   Ok(services)
+}
+
+/// Every service a person may set an account on: the chat services the receiver lists, then each node service
+/// declared whose key no chat service holds.
+async fn services<C: ConnectionTrait>(db: &C, receiver: &dyn Receiver) -> Result<Vec<Listed>, Refusal> {
+  let mut listed: Vec<Listed> = chat_services(receiver)
+    .await?
+    .into_iter()
+    .map(|chat| Listed {
+      chat,
+      label: None,
+      reads_rooms: true,
+    })
+    .collect();
+
+  for declared in crate::node_services::list(db).await? {
+    if listed.iter().any(|one| one.key() == declared.key) {
+      continue;
+    }
+
+    listed.push(Listed {
+      chat: ChatService {
+        key: declared.key,
+        registration: None,
+        node_probe: declared.node_probe,
+        sign_in: None,
+        account_ways: vec!["node".to_owned()],
+      },
+      label: Some(declared.label),
+      reads_rooms: false,
+    });
+  }
+
+  Ok(listed)
 }
 
 /// The key the receiver names the road it keeps itself by: the record every room stands on, which is no chat service
@@ -118,8 +164,9 @@ async fn chat_services(receiver: &dyn Receiver) -> Result<Vec<crate::receiver::C
 /// them before anyone reads their messenger accounts; a receiver that cannot be asked then leaves them to the first
 /// read, and the journal says so.
 pub async fn declare_at_start<C: ConnectionTrait>(db: &C, receiver: &dyn Receiver) {
-  // A receiver that lists no chat service gives the setting nothing to choose among, so nothing is declared.
-  match chat_services(receiver).await {
+  // A receiver that lists no chat service and no node service declared give the setting nothing to choose among, so
+  // nothing is declared.
+  match services(db, receiver).await {
     Ok(services) if services.is_empty() => {}
     Ok(_) => {
       if let Err(why) = declare(db, receiver).await {
@@ -160,16 +207,19 @@ pub async fn messengers(service: &Service, user: i32) -> Result<Vec<Messenger>, 
   let mut listed = Vec::new();
 
   for one in services {
-    let kind = crate::chain::kind(&service.db, &account_key(&one.key)).await?;
+    let kind = crate::chain::kind(&service.db, &account_key(one.key())).await?;
     let (_, resolved) = crate::chain::resolve(&service.db, &kind, Subject::Person(user)).await?;
+    let chat = one.chat;
 
     listed.push(Messenger {
-      offered: offered.contains(&one.key),
+      offered: offered.contains(&chat.key),
       account: resolved.value.and_then(|value| serde_json::from_value(value).ok()),
-      registration: one.registration,
-      sign_in: one.sign_in,
-      account_ways: one.account_ways,
-      service: one.key,
+      registration: chat.registration,
+      sign_in: chat.sign_in,
+      account_ways: chat.account_ways,
+      label: one.label,
+      reads_rooms: one.reads_rooms,
+      service: chat.key,
     });
   }
 
@@ -177,7 +227,7 @@ pub async fn messengers(service: &Service, user: i32) -> Result<Vec<Messenger>, 
 }
 
 /// A person's account on a chat service set, refused `not-offered` where the chain does not let them use it and
-/// `unknown-service` for a service the receiver does not list; the account as kept, an account read through a node
+/// `unknown-service` for a service neither the receiver lists nor a unit declared; the account as kept, an account read through a node
 /// naming the node taken, or none where it was taken away.
 pub async fn set(
   service: &Service,
@@ -188,7 +238,7 @@ pub async fn set(
 ) -> Result<Option<Account>, Refusal> {
   let services = declared(service).await?;
 
-  if !services.iter().any(|one| one.key == chat) {
+  if !services.iter().any(|one| one.key() == chat) {
     return Err(Refusal::bad(format!("no chat service is named {chat}")).coded("unknown-service"));
   }
 
@@ -205,8 +255,8 @@ pub async fn set(
   if let Some(account) = account {
     let ways = services
       .iter()
-      .find(|one| one.key == chat)
-      .map(|one| one.account_ways.clone())
+      .find(|one| one.key() == chat)
+      .map(|one| one.chat.account_ways.clone())
       .unwrap_or_default();
     let way = match account.mode {
       bmo_web_client::MessengerMode::Own => "own",
@@ -225,8 +275,10 @@ pub async fn set(
     Some(account) if account.mode == bmo_web_client::MessengerMode::Node => {
       let node = connecting(&reached(service, user).await?, account.node.as_deref())?;
 
-      if let Some(probe) =
-        services.iter().find(|one| one.key == chat).and_then(|one| one.node_probe.clone())
+      if let Some(probe) = services
+        .iter()
+        .find(|one| one.key() == chat)
+        .and_then(|one| one.chat.node_probe.clone())
         && service.node_probe.holds(&node, user, &probe).await == Some(false)
       {
         return Err(

@@ -5612,6 +5612,7 @@ messengers:
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."
     intro: "You can set an account only on a service your organization allows."
     node_needs: "This messenger must be installed and signed in on your PC."
+    node_service_needs: "This program must be installed and signed in on your PC."
     no_node: "You have no node to connect from."
     node_only: "Connects from {node}."
     node_gone: "{node} is no longer a node you can use.\nChoose another node and save."

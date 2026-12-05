@@ -5638,6 +5638,7 @@ messengers:
     registration: "{service} 需要先注册应用才能读取消息。请在 {url} 创建应用，并把得到的 {fields} 保存到设置中的密钥里。"
     intro: "只能在组织允许的服务上设置。"
     node_needs: "你的电脑上必须已安装并登录这个通讯软件。"
+    node_service_needs: "你的电脑上必须已安装并登录这个程序。"
     no_node: "没有可连接的节点。"
     node_only: "从 {node} 连接。"
     node_gone: "{node} 节点已不可用。\n请选择其他节点并保存。"

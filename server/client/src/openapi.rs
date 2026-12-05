@@ -832,6 +832,32 @@ pub fn openapi() -> Value {
   );
   add!(
     "GET",
+    "/node-services",
+    "nodeServices",
+    "Messenger accounts",
+    "Every node service a unit declared: a service read on a person's own node that is no chat service, by key.",
+    params: vec![],
+    body: None,
+    answers: vec![(200, json_answer::<NodeServices>(&mut generator))],
+    codes: vec!["unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/node-services/{key}",
+    "declareNodeService",
+    "Messenger accounts",
+    "Declares a node service, or declares it again, by any unit reading it: its key, the name it is shown by and the probe a node is asked with; a person then chooses among their own nodes the one it reads on.",
+    params: vec![string_path("key")],
+    body: Some(json!(generator.subschema_for::<NodeService>())),
+    answers: vec![(200, json_answer::<NodeService>(&mut generator))],
+    codes: vec!["bad-request", "bad-node-service", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
     "/users/{user}/agent",
     "userAgent",
     "BMO profiles",

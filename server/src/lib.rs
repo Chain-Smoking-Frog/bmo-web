@@ -25,6 +25,7 @@ pub mod marks;
 pub mod messengers;
 pub mod migration;
 pub mod node_probe;
+pub mod node_services;
 pub mod nodes;
 pub mod org_memory;
 pub mod pairings;

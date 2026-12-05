@@ -13,11 +13,12 @@ import type { SignedIn } from "./accounts";
 // reader with a user of the account service sets their own, the administrator as anyone, on the chat services they
 // set a messenger account on, and a room's own choice only on a room their account there lists.
 
-/** The chat services the person set a messenger account on, read as the messengers section reads their accounts. */
+/** The chat services the person set a messenger account on that read rooms, read as the messengers section reads
+ * their accounts; a node service, which reads none, stands out of it. */
 export async function ownServices(id: number, signed: SignedIn): Promise<Set<string>> {
   const read = await messengersOf(id, callerOf(signed));
 
-  return new Set(read.items.filter((item) => item.offered && item.account !== null).map((item) => item.service));
+  return new Set(read.items.filter((item) => item.offered && item.account !== null && item.readsRooms !== false).map((item) => item.service));
 }
 
 /** The reader's account-service user, refused where the login has none or they set no messenger account on the

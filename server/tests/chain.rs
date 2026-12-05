@@ -1624,3 +1624,113 @@ async fn a_messenger_account_is_set_by_a_way_its_service_reads_and_names_its_sig
 
   assert_eq!((status, said["code"].clone()), (StatusCode::BAD_REQUEST, json!("bad-mode")), "{said}");
 }
+
+#[tokio::test]
+async fn a_node_service_a_unit_declares_stands_among_the_messengers_read_through_a_node_alone() {
+  let tree = tree().await;
+  let person = tree.person;
+  let path = format!("/users/{}/messengers", person.0);
+
+  *tree._scratch.rooms.chat_services.lock().unwrap() = vec![bmo_web_server::receiver::ChatService {
+    key: "teams".to_owned(),
+    registration: None,
+    node_probe: None,
+    sign_in: None,
+    account_ways: Vec::new(),
+  }];
+
+  let declaration = json!({
+    "key": "desk-mail",
+    "label": "Desk Mail",
+    "nodeProbe": { "powershell": "exit 0", "missing": "Desk Mail" },
+  });
+  let (status, said) =
+    asked(&tree.app, Method::PUT, "/node-services/desk-mail", Some(declaration.clone()), person).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  // A second unit reading the same service declares it alike.
+  let (status, said) = asked(
+    &tree.app,
+    Method::PUT,
+    "/node-services/desk-mail",
+    Some(json!({ "key": "desk-mail", "label": " Desk Mail " })),
+    person,
+  )
+  .await;
+
+  assert_eq!((status, &said["label"]), (StatusCode::OK, &json!("Desk Mail")), "{said}");
+
+  let (status, refused) = asked(
+    &tree.app,
+    Method::PUT,
+    "/node-services/Desk",
+    Some(json!({ "key": "Desk", "label": "Desk" })),
+    person,
+  )
+  .await;
+
+  assert_eq!(
+    (status, &refused["code"]),
+    (StatusCode::BAD_REQUEST, &json!("bad-node-service")),
+    "{refused}"
+  );
+
+  let (_, listed) = asked(&tree.app, Method::GET, "/node-services", None, person).await;
+
+  assert_eq!(listed["items"], json!([{ "key": "desk-mail", "label": "Desk Mail" }]));
+
+  let agency = NodeRecords::labelled(&[("pc-a", "PC A")]);
+  let app = in_force(tree._scratch.service.clone().calling_agency(Arc::new(agency.clone())), TOKEN.into())
+    .await
+    .unwrap();
+
+  agency.hold(vec![
+    record(person, "pc-a", true, false, true),
+    record(person, "pc-b", false, true, false),
+  ]);
+
+  let (status, listed) = asked(&app, Method::GET, &path, None, person).await;
+
+  assert_eq!(status, StatusCode::OK, "{listed}");
+  assert_eq!(
+    listed["items"],
+    json!([
+      { "service": "teams", "offered": true, "account": null },
+      {
+        "service": "desk-mail", "offered": true, "account": null, "accountWays": ["node"],
+        "label": "Desk Mail", "readsRooms": false,
+      },
+    ])
+  );
+
+  let (status, refused) =
+    asked(&app, Method::PUT, &format!("{path}/desk-mail"), Some(json!({ "mode": "own" })), person).await;
+
+  assert_eq!((status, &refused["code"]), (StatusCode::BAD_REQUEST, &json!("bad-mode")), "{refused}");
+
+  // The person picks the node that is not their default; the choice is kept as named.
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    &format!("{path}/desk-mail"),
+    Some(json!({ "mode": "node", "node": "pc-b" })),
+    person,
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["account"], json!({ "mode": "node", "node": "pc-b" }));
+
+  let (status, resolved) = asked(
+    &app,
+    Method::GET,
+    &format!("/chain/kinds/chat.desk-mail.account/resolve?person={}", person.0),
+    None,
+    person,
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::OK, "{resolved}");
+  assert_eq!(resolved["value"], json!({ "mode": "node", "node": "pc-b" }), "{resolved}");
+}

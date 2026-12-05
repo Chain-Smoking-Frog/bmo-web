@@ -1,6 +1,6 @@
 <template>
   <!-- The messengers section (docs/web.md, 「Settings」, the messengers section): every chat service the receiver lists
-       as a row, with the messenger account the reader uses there, their own login or the one signed in on a node they
+       and every node service a unit declared, shown by the name it declares and read through a node alone, as a row, with the messenger account the reader uses there, their own login or the one signed in on a node they
        reach; a service their organisation does not let them use is marked so and takes no account. A service it does
        is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
        their own login, the node it connects from, each by its label, chosen only by a reader who reaches several, the
@@ -18,7 +18,7 @@
     </ContentSkeleton>
 
     <SettingsGroup v-else-if="items !== null" data-messenger-rows>
-      <SettingsRow v-for="item in items" :key="item.service" :label="roadName(t, item.service)" :description="summary(item)" :data-messenger="item.service">
+      <SettingsRow v-for="item in items" :key="item.service" :label="nameOf(item)" :description="summary(item)" :data-messenger="item.service">
         <UTooltip v-if="item.offered" :text="$t('messengers.action.change')">
           <UButton color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
         </UTooltip>
@@ -29,14 +29,14 @@
 
     <SettingsMessengerKeeping ref="keeping" />
 
-    <SettingsDialog v-model:open="editing" :title="editingItem === null ? '' : roadName(t, editingItem.service)" :dirty="changes">
+    <SettingsDialog v-model:open="editing" :title="editingItem === null ? '' : nameOf(editingItem)" :dirty="changes">
       <UForm id="messenger-form" :state="draft" class="flex flex-col gap-4" data-messenger-form @submit="save">
         <UFormField :label="$t('messengers.label.way')" name="mode">
           <ChoiceSelect
             v-model="draft.mode"
             :items="modes"
             value-key="value"
-            :aria-label="$t('messengers.label.mode', { service: editingItem === null ? '' : roadName(t, editingItem.service) })"
+            :aria-label="$t('messengers.label.mode', { service: editingItem === null ? '' : nameOf(editingItem) })"
             class="w-full"
             data-messenger-mode
           />
@@ -56,7 +56,7 @@
                 v-model="draft.node"
                 :items="nodeChoices"
                 value-key="value"
-                :aria-label="$t('messengers.label.node', { service: editingItem === null ? '' : roadName(t, editingItem.service) })"
+                :aria-label="$t('messengers.label.node', { service: editingItem === null ? '' : nameOf(editingItem) })"
                 class="w-full"
                 data-messenger-node
               />
@@ -82,7 +82,7 @@
         </template>
 
         <p v-if="editingItem?.registration" class="text-sm text-toned" data-messenger-registration>
-          {{ $t("messengers.message.registration", { service: roadName(t, editingItem.service), url: editingItem.registration.url, fields: editingItem.registration.fields.join(", ") }) }}
+          {{ $t("messengers.message.registration", { service: nameOf(editingItem), url: editingItem.registration.url, fields: editingItem.registration.fields.join(", ") }) }}
         </p>
 
         <UAlert v-if="refused !== ''" color="error" variant="subtle" :description="refused" />
@@ -123,6 +123,8 @@ interface Item {
   signIn?: { secret: string; fields: string[]; kept?: boolean } | null;
   // The ways the service reads an account, `own` and `node`; none named offers both.
   accountWays?: string[];
+  // The name a node service a unit declared is shown by in every language; none for a chat service.
+  label?: string | null;
 }
 
 type Mode = "own" | "node" | "none";
@@ -191,6 +193,9 @@ function said(kind: Said): string {
   const words = service === undefined || !Object.hasOwn(SERVICE_WORDS, service) ? undefined : SERVICE_WORDS[service];
   const own = words === undefined ? undefined : words[kind];
 
+  // A node service a unit declared is a program on the PC, never a messenger.
+  if (own === undefined && kind === "needs" && editingItem.value?.label) return t("messengers.message.node_service_needs");
+
   return own === undefined ? t(GENERAL[kind]) : t(own);
 }
 
@@ -212,6 +217,11 @@ const modes = computed(() => {
     ...(offers("node") ? [{ label: t("messengers.label.mode_node"), value: "node" }] : [])
   ];
 });
+
+// A service by the name its declaration gives, else as the console names a chat road by its key.
+function nameOf(item: Item): string {
+  return item.label ?? roadName(t, item.service);
+}
 
 // A node by the label it is shown by, or its name where the reader reaches no node of that name.
 function labelOf(node: string): string {
