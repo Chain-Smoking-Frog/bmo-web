@@ -230,7 +230,9 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
   test("warns on an outside engine for a supervisor of no account, and not on the owner's own engine", async () => {
     await roadAPutBack();
 
-    const { context } = await signedIn();
+    // The deployment's own supervisors are filed under the owner, so the outside-engine warning stands for the
+    // owner's own reading of them alone (docs/accounts.md, 「Whose BMO a supervisor is」).
+    const { context } = await signedIn(ownerCookie);
 
     try {
       const page = await context.newPage();
@@ -241,7 +243,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
 
       await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
 
-      // Agent C, filed under no account, stands on DeepSeek, which declares its engine not the owner's own.
+      // Agent C runs as the owner's own user and stands on DeepSeek, which declares its engine not the owner's own.
       const cellC = page.getByRole("button", { name: wording("agents.aria.road_of", { name: "Agent C" }), exact: true });
 
       await cellC.waitFor({ timeout: 15_000 });
