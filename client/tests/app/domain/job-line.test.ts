@@ -50,6 +50,6 @@ describe("what a worker's job line reads", () => {
     const spent = { inputTokens: 3, outputTokens: 52_000, cacheReadTokens: 900_000, cacheWriteTokens: 4_000 };
     const model = { model: "claude-opus-5", inputTokens: null, outputTokens: 7_000, cacheReadTokens: null, cacheWriteTokens: null };
 
-    expect(jobLineView(wording, job({ spent, models: [model] }), 1_000).written).toBe("56K");
+    expect(jobLineView(wording, job({ spent, models: [model] }), 1_000).written).toBe("52K");
   });
 });

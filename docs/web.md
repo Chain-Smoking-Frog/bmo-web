@@ -1435,8 +1435,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   reader's to decide, and a figure chosen for them is no answer to their question. Nor is the total hidden
   — the traffic exchanged is a fact of its own. On a narrow row the two caches fold under one name as
   「캐시 읽기 / 쓰기 A / B」, and even then both values stand in full.
-- **Every figure a run, a job or a stage is read by is its new tokens:** 읽기, 쓰기 and 캐시쓰기 together, never
-  캐시읽기, which is the session's context carried in again on every request. It is the token chip on an agent's
+- **Every figure a run, a job or a stage is read by is its new tokens:** 읽기 and 쓰기 together, what went through
+  no cache, never 캐시읽기 or 캐시쓰기, the session's context carried in again or stored for it. It is the token chip on an agent's
   answer's chip line on the room screen, beside a run's end on an agent's screen, on a job worker's job line, on
   an item's run record and on each stage of its progress (「Room screen」, 「Agent screen」): the token mark and one
   figure, 「50K」. 캐시읽기 stands only in the spread, named beside the others. A round none of whose runs was
@@ -1447,7 +1447,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     The question the chip answers is what one answer cost, and a stretch's total says nothing about any
     one answer.
 - **Where a row's kinds stand as one bar,** the row's name and 「총 …」 stand on the top
-  line, below it one track crossing that row's new tokens cut into the three new kinds' shares, 캐시읽기 named in
+  line, below it one track crossing that row's new tokens cut into 읽기's and 쓰기's shares, 캐시읽기 and 캐시쓰기 named in
   the legend with its figure and drawn no share, and below that the four names
   lie horizontally in one line with their coloured dot and figure — folding onward if room is short. The
   width is each's share of that row's total, so what ate the row is read before the figures are summed by
@@ -2372,7 +2372,7 @@ Four groups.
   says none.
 - **A stage's line carries what its runs worked.** Under the owner and the model stand the tokens whole and the
   tool calls, `새 토큰 {tokens} · 툴 {n}회`, the new tokens as every figure of a run is read (「Usage in the title bar」), in tabular figures, and under them the tokens apart as the console's kinds
-  bar (「Usage in the title bar」): the stage's new tokens cut into 읽기, 쓰기 and 캐시쓰기, 캐시읽기 named beside them,
+  bar (「Usage in the title bar」): the stage's new tokens cut into 읽기 and 쓰기, 캐시읽기 and 캐시쓰기 named beside them,
   each named in the legend beside its figure, the legend standing at every width and folding onward where the width runs short. The
   bar stands where some run reported tokens, and a reader who cannot see it hears the kinds after the whole. A
   tooltip on the first line holds the time worked, the tokens whole and the calls. The figures are the item's runs summed by the stage each

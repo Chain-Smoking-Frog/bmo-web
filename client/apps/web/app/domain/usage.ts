@@ -421,8 +421,9 @@ interface TokenKind {
   color: BarColor;
   // The field of a split the kind's count is kept in.
   key: keyof TokenSplit;
-  // Whether it is a new token: a cache read is the context carried in again, named beside the others but never
-  // counted in a figure or drawn as a share of one.
+  // Whether it is a new token, one that went through no cache: a cache read is the context carried in again and a
+  // cache write the context stored for it, each named beside the others but never counted in a figure or drawn as a
+  // share of one.
   counted: boolean;
 }
 
@@ -430,12 +431,11 @@ const KINDS: TokenKind[] = [
   { label: "usage.label.kind_input", color: "primary", key: "inputTokens", counted: true },
   { label: "usage.label.kind_output", color: "secondary", key: "outputTokens", counted: true },
   { label: "usage.label.kind_cache_read", color: "success", key: "cacheReadTokens", counted: false },
-  { label: "usage.label.kind_cache_write", color: "warning", key: "cacheWriteTokens", counted: true }
+  { label: "usage.label.kind_cache_write", color: "warning", key: "cacheWriteTokens", counted: false }
 ];
 
-// The new tokens of a split: what went in uncached, what was written into the cache and what came back. A cache
-// read is not among them, so every figure a job or a stage reads says the same count. None where none of the
-// three was reported.
+// The new tokens of a split: what went in uncached and what came back, none of what the cache read or wrote, so every
+// figure a job or a stage reads says the same count. None where neither was reported.
 export function newTokens(split: TokenSplit): number | null {
   const known = KINDS.filter((kind) => kind.counted)
     .map((kind) => split[kind.key])
@@ -461,14 +461,14 @@ export function figureText(t: Translate, one: TokenFigure): string {
 // What the account saw go past, whichever kinds it divided into. It stands with the kinds
 // rather than in place of them: the kinds are the answer to what a run cost, and this is the
 // answer to how much traffic there was.
-export function totalText(t: Translate, tally: { tokens: number; cacheReadTokens: number | null }): string {
+export function totalText(t: Translate, tally: { tokens: number; cacheReadTokens: number | null; cacheWriteTokens: number | null }): string {
   return t("usage.label.total", { tokens: tokenText(countedTotal(tally)) });
 }
 
-// A row's total in new tokens: everything that went past but the cache reads, so the part no kind covers stays in
-// it and a bar over it still stops short by that part.
-function countedTotal(tally: { tokens: number; cacheReadTokens: number | null }): number {
-  return Math.max(0, tally.tokens - (tally.cacheReadTokens ?? 0));
+// A row's total in new tokens: everything that went past but what the cache read or wrote, so the part no kind covers
+// stays in it and a bar over it still stops short by that part.
+function countedTotal(tally: { tokens: number; cacheReadTokens: number | null; cacheWriteTokens: number | null }): number {
+  return Math.max(0, tally.tokens - (tally.cacheReadTokens ?? 0) - (tally.cacheWriteTokens ?? 0));
 }
 
 // One kind as a bar draws it: how wide it stands, the colour it wears, and the very figure the

@@ -50,7 +50,7 @@ const STAGES: Stage[] = [
 ];
 
 // The shared kinds' labels, as the key-reading translator writes each named figure.
-const KINDS = ["usage.label.figure", "usage.label.figure", "usage.label.figure"];
+const KINDS = ["usage.label.figure", "usage.label.figure"];
 
 // A stage whose runs reported everything, one whose road reported no tokens, and one the runs named none for.
 const WITH_FIGURES: Stage[] = [
