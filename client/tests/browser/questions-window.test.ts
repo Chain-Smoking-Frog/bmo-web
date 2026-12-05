@@ -1077,7 +1077,7 @@ describe.skipIf(!origin || !touchReady())("answering and opening the questions w
 });
 
 // A question naming the account that answers it says whose answer it waits on, on its own line under who asked
-// (docs/web.md, 「Job의 질문」): read off the phone's sheet, kept inside its card, in the card's caption size.
+// (docs/web.md, 「The questions window」): read off the phone's sheet, kept inside its card, in the card's caption size.
 describe.skipIf(!origin || !touchReady())("the person a question is put to", () => {
   for (const scheme of SCHEMES) {
     test(`stands under who asked, inside the card on a phone, ${scheme}`, async () => {
