@@ -497,7 +497,7 @@ export interface NotCarried {
 // file to; the code says a size was the reason.
 export interface UnsentFile {
   name: string;
-  bytes?: number;
+  bytes?: number | null;
 }
 
 // One reaction on a message: its emoji, who put it there, an agent's name or a person's number, and the name the
@@ -2848,7 +2848,7 @@ export interface RoomRemovalPreview {
 // the receiver names, by its key and its own label, the keys the room is on in order, and whether that list was set
 // or is the one the receiver reads off where the room stands.
 // A chat service a room may be added from, as the room-add dialog offers it: its key and label, and what it lists
-// and starts (the receiver's `docs/api.md`, 「Rooms」).
+// and starts, and whether it finds people by name beyond the contacts (the receiver's `docs/api.md`, 「Rooms」).
 export interface RoomAddService {
   key: string;
   label: string;
@@ -2856,6 +2856,7 @@ export interface RoomAddService {
   listsContacts: boolean;
   startsChats: boolean;
   startsGroups: boolean;
+  findsPeople: boolean;
 }
 
 // One room of a chat service's account, with whether the receiver holds it and whether it was added.

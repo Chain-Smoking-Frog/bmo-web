@@ -88,32 +88,52 @@
         <EmptyState v-else-if="contacts.length === 0 && !contactsReading" :text="$t('room.status.room_add_no_contacts')" />
         <EmptyState v-else-if="found.length === 0" :text="$t('room.status.room_add_no_match')" />
         <ul v-else role="listbox" :aria-multiselectable="service.startsGroups" :aria-label="$t('room.label.room_add_tab_contacts')" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
-          <li v-for="contact in found" :key="contact.id" role="option" :aria-selected="contactIds.includes(contact.id)" :aria-disabled="!starts">
-            <button
-              type="button"
-              class="flex w-full flex-col gap-1 px-3 py-2 text-start text-sm transition-colors enabled:hover:bg-elevated disabled:opacity-60"
-              :class="contactIds.includes(contact.id) ? 'bg-elevated' : ''"
-              :disabled="!starts"
-              @click="chooseContact(contact)"
-            >
-              <span class="flex w-full min-w-0 items-center gap-3">
-                <span class="min-w-0 flex-1 truncate text-highlighted">{{ contact.name }}</span>
-                <span class="shrink-0 text-muted">{{ contactKindLabel(contact.kind) }}</span>
-              </span>
-              <span v-if="contactMark(contact) !== null" class="flex flex-wrap items-center gap-1">
-                <UBadge
-                  color="neutral"
-                  variant="subtle"
-                  size="sm"
-                  :icon="heldLabel(contact) === null ? 'i-material-symbols-chat-outline' : 'i-material-symbols-check-circle-outline'"
-                  :label="contactMark(contact) ?? ''"
-                />
-              </span>
-            </button>
-          </li>
+          <RoomAddContactOption
+            v-for="contact in found"
+            :key="contact.id"
+            :contact="contact"
+            :selected="contactIds.includes(contact.id)"
+            :disabled="!starts"
+            :kind="contactKindLabel(contact.kind)"
+            :mark="contactMark(contact)"
+            :held="heldLabel(contact) !== null"
+            @choose="chooseContact(contact)"
+          />
         </ul>
-        <template v-if="contactsFailed !== ''" #error>
-          <span role="alert" class="break-words">{{ contactsFailed }}</span>
+        <!-- A name the contacts do not hold is searched on the service itself, where it finds people by name and starts a
+             one-to-one: every person found is listed to pick from, none opened by the search, and a search that
+             found nobody says so. Changing the name lets the search go. -->
+        <div v-if="findable" class="mt-2 flex flex-col gap-2">
+          <UButton
+            v-if="people === null"
+            :label="$t('room.label.room_add_people_search', { service: service.label })"
+            icon="i-material-symbols-person-search-outline"
+            color="neutral"
+            variant="outline"
+            block
+            :loading="peopleReading"
+            @click="void findPeople()"
+          />
+          <EmptyState v-else-if="people.length === 0" :text="$t('room.status.room_add_no_people', { service: service.label })" />
+          <template v-else>
+            <p class="text-sm text-muted">{{ $t("room.label.room_add_people", { service: service.label }) }}</p>
+            <ul role="listbox" :aria-label="$t('room.label.room_add_people', { service: service.label })" class="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-default">
+              <RoomAddContactOption
+                v-for="person in people"
+                :key="person.id"
+                :contact="person"
+                :selected="contactIds.includes(person.id)"
+                :disabled="false"
+                :kind="contactKindLabel(person.kind)"
+                :mark="contactMark(person)"
+                :held="heldLabel(person) !== null"
+                @choose="choosePerson(person)"
+              />
+            </ul>
+          </template>
+        </div>
+        <template v-if="contactsFailed !== '' || peopleFailed !== ''" #error>
+          <span role="alert" class="break-words">{{ contactsFailed !== "" ? contactsFailed : peopleFailed }}</span>
         </template>
       </UFormField>
 
@@ -180,6 +200,11 @@ const contactsReading = ref(false);
 const contactsFailed = ref("");
 const contactIds = ref<number[]>([]);
 const search = ref("");
+// The people the service found by the name searched, null before a search; a search goes for one name and a
+// different name lets it go.
+const people = ref<RoomAddContact[] | null>(null);
+const peopleReading = ref(false);
+const peopleFailed = ref("");
 const title = ref("");
 const supervisors = ref<SupervisorView[]>([]);
 const supervisorName = ref<string>(NONE);
@@ -210,6 +235,13 @@ const found = computed(() => {
 
   return [...matching].sort((one, other) => one.name.localeCompare(other.name));
 });
+// The service is searched for a name only where it finds people and starts a one-to-one, once a name typed matches no
+// contact.
+const findable = computed(
+  () => service.value !== null && service.value.findsPeople && service.value.startsChats && !contactsReading.value && search.value.trim() !== "" && found.value.length === 0
+);
+// Whether the one chosen is a person the service found rather than a contact.
+const personChosen = computed(() => contactIds.value.length === 1 && (people.value ?? []).some((person) => person.id === contactIds.value[0]));
 const chosenRoom = computed(() => (tab.value === "rooms" ? (rooms.value.find((room) => room.id === roomId.value) ?? null) : null));
 // A group names the signed-in person's own supervisor or none: the supervisors the agency files under their account,
 // and no other person's.
@@ -226,7 +258,7 @@ const chosenTitle = computed(() => {
   if (tab.value === "rooms") return chosenRoom.value?.title ?? "";
   if (group.value) return "";
 
-  return contacts.value.find((contact) => contact.id === contactIds.value[0])?.name ?? "";
+  return [...contacts.value, ...(people.value ?? [])].find((contact) => contact.id === contactIds.value[0])?.name ?? "";
 });
 // Whose contacts are listed, and so whose account a start goes out in: the reader's own where the session names
 // their user, which the console's routes name as the account, else the service's own.
@@ -235,7 +267,9 @@ const startHelp = computed(() => {
   if (!starts.value) return t("room.message.room_add_no_start");
   if (contactIds.value.length === 0) return undefined;
 
-  return group.value ? t("room.message.room_add_group", { n: contactIds.value.length }) : t("room.message.room_add_one_to_one");
+  if (group.value) return t("room.message.room_add_group", { n: contactIds.value.length });
+
+  return personChosen.value ? t("room.message.room_add_person_one_to_one") : t("room.message.room_add_one_to_one");
 });
 
 
@@ -303,12 +337,22 @@ watch(serviceKey, () => {
   contactIds.value = [];
   contactsFailed.value = "";
   search.value = "";
+  people.value = null;
+  peopleFailed.value = "";
   title.value = "";
   failed.value = "";
   tab.value = tabs.value[0]?.value ?? "rooms";
 
   if (service.value?.listsRooms) void readRooms();
   if (service.value?.listsContacts) void readContacts();
+});
+
+// A name changed lets the last search go, and a person it found that was chosen with it.
+watch(search, () => {
+  if (personChosen.value) contactIds.value = [];
+
+  people.value = null;
+  peopleFailed.value = "";
 });
 
 // Changing tabs lets go of what the other tab chose.
@@ -384,6 +428,29 @@ async function readContacts(): Promise<void> {
   }
 }
 
+// The people the service finds by the name typed. Nothing is opened: the person picks one, as a contact is picked.
+async function findPeople(): Promise<void> {
+  const key = serviceKey.value;
+  const name = search.value.trim();
+
+  if (key === undefined || name === "") return;
+
+  peopleReading.value = true;
+  peopleFailed.value = "";
+
+  try {
+    const page = await $fetch<RoomAddContactPage>(`/api/room-add/${encodeURIComponent(key)}/people`, { query: { name } });
+
+    if (key !== serviceKey.value || name !== search.value.trim()) return;
+
+    people.value = page.items;
+  } catch (error) {
+    peopleFailed.value = failureText(error, t("room.error.room_add_people_failed"));
+  } finally {
+    peopleReading.value = false;
+  }
+}
+
 function chooseRoom(room: RoomAddCandidate): void {
   if (room.added) return;
 
@@ -397,8 +464,16 @@ function chooseContact(contact: RoomAddContact): void {
   if (contactIds.value.includes(contact.id)) {
     contactIds.value = contactIds.value.filter((id) => id !== contact.id);
   } else {
-    contactIds.value = service.value?.startsGroups ? [...contactIds.value, contact.id] : [contact.id];
+    // A person the service found starts a one-to-one alone, so a contact chosen beside one lets it go.
+    const kept = contactIds.value.filter((id) => contacts.value.some((one) => one.id === id));
+
+    contactIds.value = service.value?.startsGroups ? [...kept, contact.id] : [contact.id];
   }
+}
+
+// A person the service found, chosen or let go: one at a time, for a one-to-one.
+function choosePerson(person: RoomAddContact): void {
+  contactIds.value = contactIds.value.length === 1 && contactIds.value[0] === person.id ? [] : [person.id];
 }
 
 async function add(): Promise<void> {

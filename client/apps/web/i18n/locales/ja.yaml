@@ -544,6 +544,8 @@ room:
     room_add_contacts_loading: 連絡先を読み込み中
     room_add_no_contacts: このアカウントには連絡先がありません。
     room_add_no_match: 一致する名前がありません。
+    room_add_people_loading: "{service}で検索中"
+    room_add_no_people: "{service}でも見つかった人はいません。"
     step_stage: "{name}段階を確認中"
     step_arrived: 届いたメッセージを確認中
     step_audit: 呼び方を確認中
@@ -675,6 +677,8 @@ room:
     room_add_contact_unknown: チャットサービスが認識していない連絡先です。
     room_add_start_refused: チャットサービスが会話を開始しませんでした。
     room_add_contacts_failed: 連絡先を読み込めませんでした。
+    room_add_people_unsearched: このチャットサービスは名前で人を検索しません。
+    room_add_people_failed: チャットサービスで検索できませんでした。
     room_add_supervisor: グループのスーパーバイザーは自分のスーパーバイザーの中からのみ選べます。
   action:
     supervisor_remove: 外す
@@ -896,6 +900,8 @@ room:
     room_add_kind_group: グループ
     room_add_kind_owner: 個人
     room_add_kind_person: 人
+    room_add_people: "{service}で見つかった人"
+    room_add_people_search: "{service}で検索"
     room_add_room: ルーム
     room_add_search: 名前を検索
     road_record: 会話記録
@@ -1031,6 +1037,7 @@ room:
     room_add_contacts_service: チャットサービスのアカウントの連絡先
     room_add_no_start: このチャットサービスは新しい会話を開始しません。
     room_add_one_to_one: この連絡先と1対1の会話を始めます。
+    room_add_person_one_to_one: この人と1対1の会話を始めます。
     room_add_group: "{n}人と新しいグループを作成します。"
     room_add_supervisor: 自分のスーパーバイザーの中から選びます。選ばない場合はスーパーバイザーなしで追加されます。
   title:

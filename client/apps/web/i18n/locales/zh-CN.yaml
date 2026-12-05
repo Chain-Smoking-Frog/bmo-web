@@ -544,6 +544,8 @@ room:
     room_add_contacts_loading: 正在加载联系人
     room_add_no_contacts: 此账号没有联系人。
     room_add_no_match: 未找到该名称。
+    room_add_people_loading: "正在 {service} 中搜索"
+    room_add_no_people: "在 {service} 中也未找到此人。"
     step_stage: "正在检查{name}阶段"
     step_arrived: 正在检查收到的消息
     step_audit: 正在检查称呼
@@ -675,6 +677,8 @@ room:
     room_add_contact_unknown: 聊天服务不认识此联系人。
     room_add_start_refused: 聊天服务未能发起对话。
     room_add_contacts_failed: 无法加载联系人。
+    room_add_people_unsearched: 此聊天服务不支持按名称查找人员。
+    room_add_people_failed: 无法在聊天服务中搜索。
     room_add_supervisor: 群组的主管只能从你自己的主管中选择。
   action:
     supervisor_remove: 移除
@@ -896,6 +900,8 @@ room:
     room_add_kind_group: 群组
     room_add_kind_owner: 个人
     room_add_kind_person: 人员
+    room_add_people: "在 {service} 中找到的人"
+    room_add_people_search: "在 {service} 中搜索"
     room_add_room: 房间
     room_add_search: 搜索名称
     road_record: 对话记录
@@ -1031,6 +1037,7 @@ room:
     room_add_contacts_service: 聊天服务账号联系人
     room_add_no_start: 此聊天服务不会发起新对话。
     room_add_one_to_one: 将与此联系人开始一对一对话。
+    room_add_person_one_to_one: 将与此人开始一对一对话。
     room_add_group: "将与{n}人创建新群组。"
     room_add_supervisor: 从你自己的主管中选择；不选择则以无主管状态添加。
   title:

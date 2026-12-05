@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@agency/client": "file:../../vendor/agency-client-0.0.0-2742bb8c.tgz",
-    "@bmo/receiver-client": "file:../../vendor/bmo-receiver-client-0.0.0-7424a91.tgz",
+    "@bmo/receiver-client": "file:../../vendor/bmo-receiver-client-0.0.0-16d9e17.tgz",
     "@internationalized/date": "3.12.4",
     "@nuxt/ui": "4.12.2",
     "@nuxtjs/i18n": "^10.6.0",

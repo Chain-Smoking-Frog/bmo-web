@@ -738,6 +738,9 @@
   stays only where it names something else, as a service manager (서비스 관리자).
 - the account on a chat service a contact listing and a started conversation are for → 계정: 내 계정, 채팅 서비스
   계정, 내 계정 연락처, 채팅 서비스 계정 연락처. Never 어카운트, 아이디.
+- a chat service searched by a name for people beyond the account's contacts → 찾기: `{service}에서 찾기`, `{service}에서
+  찾은 사람`, `{service}에서 찾는 중`, and a search that found nobody `{service}에서도 찾은 사람이 없습니다.`; a person found,
+  chosen for a one-to-one → 이 사람과 일대일 대화를 시작합니다. Never 디렉터리 검색, 전체 검색, 결과 없음.
 - the organisation screen's tab where accounts are looked up across companies → 사용자: 사용자, 사용자 없음, 사용자를
   선택해 주세요, 찾은 사용자 {n}명; where an account stands → 상태: 활성, 기기 연결 대기, 탈퇴; when it was made → 만든
   날짜; when it last signed in → 최근 로그인; a person's latest runs → 최근 활동; the menu of what may be done for one →

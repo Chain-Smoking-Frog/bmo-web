@@ -9,7 +9,7 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 // The sidebar holds the rooms that have been added and none that was not, though the owner's words stand in it
 // (docs/web.md, 「Sidebar」), on a desk's width and in a phone's drawer alike. Its new chat button offers the
 // administrator a menu of the two ways to bring a room in: the room add dialog, which brings such a room in at once,
-// and once its registration is removed it leaves, and lists the contacts of the reader's own account; and the room
+// and once its registration is removed it leaves, and lists the contacts of the reader's own account, searching the service for a name no contact holds; and the room
 // open dialog, which opens a console room and goes to it. A member whose rooms section writes has the second way
 // alone, and the button opens its dialog with no menu. It drives the console tests/support/browser-console.ts stands
 // up, whose receiver lists one such room beside the added ones; the suite stands up no console, so there it skips.
@@ -171,6 +171,69 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
 
       expect(await contacts.getByRole("option").allInnerTexts()).toEqual([expect.stringMatching(/^contact-of-account-\d+\b/)]);
       await dialog.getByText(wording("room.message.room_add_contacts_mine"), { exact: true }).waitFor({ timeout: 5_000 });
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
+
+  test("on a phone, a name no contact holds is searched on the service, every person found offered to pick and none opened, and nobody found said", async () => {
+    const context = await contextFor(PHONE);
+
+    try {
+      const page = await context.newPage();
+
+      await shownRooms(page, true);
+      await newChatMenu(page);
+      await page.getByRole("menuitem", { name: wording("room.action.new_chat_add") }).tap();
+
+      const dialog = page.getByRole("dialog", { name: wording("room.title.room_add") });
+      const service = wording("room.label.road_other", { key: "chat-a" });
+
+      await dialog.getByRole("button", { name: wording("room.label.room_add_service") }).tap();
+      await page.getByRole("option", { name: service }).tap();
+      await dialog.getByRole("tab", { name: wording("room.label.room_add_tab_contacts") }).tap();
+      await dialog.getByRole("listbox", { name: wording("room.label.room_add_tab_contacts") }).getByRole("option").first().waitFor({ timeout: 20_000 });
+
+      const search = dialog.getByRole("textbox", { name: wording("room.label.room_add_search") });
+      const find = dialog.getByRole("button", { name: wording("room.label.room_add_people_search", { service }) });
+      const add = page.getByRole("button", { name: wording("common.action.add") });
+
+      // No contact holds the name, so the list says so and the service may be searched for it.
+      await search.fill("far-person");
+      await dialog.getByText(wording("room.status.room_add_no_match"), { exact: true }).waitFor({ timeout: 5_000 });
+      await find.tap();
+
+      const people = dialog.getByRole("listbox", { name: wording("room.label.room_add_people", { service }) });
+
+      await people.getByRole("option").first().waitFor({ timeout: 20_000 });
+
+      // Both people of the name are offered, neither chosen for the reader, and nothing can be added yet.
+      expect(await people.getByRole("option").count()).toBe(2);
+      expect(await people.getByRole("option", { selected: true }).count()).toBe(0);
+      expect(await add.isDisabled()).toBe(true);
+
+      // The search's rows lie inside a phone's width, each at least a button's height, as a contact's row is.
+      const rows = await people.getByRole("option").evaluateAll((options) => options.map((option) => option.getBoundingClientRect()).map((box) => ({ left: box.left, right: box.right, height: box.height })));
+
+      for (const row of rows) {
+        expect(row.left).toBeGreaterThanOrEqual(0);
+        expect(row.right).toBeLessThanOrEqual(PHONE.width);
+        expect(row.height).toBeGreaterThanOrEqual(32);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
+
+      // The second one picked is the one chosen, and the dialog says a one-to-one starts with that person.
+      await people.getByRole("option").nth(1).locator("button").tap();
+      expect(await people.getByRole("option").nth(1).getAttribute("aria-selected")).toBe("true");
+      expect(await people.getByRole("option").nth(0).getAttribute("aria-selected")).toBe("false");
+      await dialog.getByText(wording("room.message.room_add_person_one_to_one"), { exact: true }).waitFor({ timeout: 5_000 });
+      expect(await add.isDisabled()).toBe(false);
+
+      // Another name lets the search and its pick go; a name nobody holds is said plainly.
+      await search.fill("nobody-here");
+      await find.tap();
+      await dialog.getByText(wording("room.status.room_add_no_people", { service }), { exact: true }).waitFor({ timeout: 20_000 });
+      expect(await add.isDisabled()).toBe(true);
     } finally {
       await context.close();
     }

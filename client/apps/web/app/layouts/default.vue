@@ -69,7 +69,7 @@
           </div>
         </ContentSkeleton>
         <p v-if="roomsError" class="text-sm text-error">{{ $t("screens.error.rooms_failed") }}</p>
-        <SidebarRooms :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" addable openable @add="roomAdding = true" @open="roomOpening = true" />
+        <SidebarRooms :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" addable openable @add="addRoom()" @open="openRoom()" />
         <ContentSkeleton v-if="agentsWaiting" :rows="3" listClass="flex flex-col" :label="$t('screens.status.agents_loading')">
           <div class="flex h-8 items-center gap-1.5 px-2.5">
             <SkeletonBar class="size-5 shrink-0 rounded-sm" />
@@ -336,6 +336,17 @@ const { data: rooms, status: roomsStatus, error: roomsError } = useRoomList();
 const roomAdding = ref(false);
 // A group room opened in the console stands in the list the same way.
 const roomOpening = ref(false);
+
+// Either dialog opened from the sidebar lets the phone's drawer go, so the drawer's veil stands over nothing it opened.
+function addRoom(): void {
+  open.value = false;
+  roomAdding.value = true;
+}
+
+function openRoom(): void {
+  open.value = false;
+  roomOpening.value = true;
+}
 
 async function roomAdded(added: RoomAdded): Promise<void> {
   await refreshNuxtData("rooms");

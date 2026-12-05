@@ -128,6 +128,7 @@ export const RECEIVER_CODES: Readonly<Record<string, string>> = {
   "room-unknown": "room.error.room_add_unknown",
   "room-added": "room.error.room_add_added",
   "contacts-unlisted": "room.error.room_add_contacts_unlisted",
+  "people-unsearched": "room.error.room_add_people_unsearched",
   "chats-unstarted": "room.error.room_add_unstarted",
   "contact-unknown": "room.error.room_add_contact_unknown",
   "start-refused": "room.error.room_add_start_refused",

@@ -73,7 +73,7 @@ export function carryFiles(say: Translate, one: NotCarried): string | undefined 
     return undefined;
   }
 
-  const named = held.slice(0, NAMED_MOST).map((file) => (file.bytes === undefined ? file.name : `${file.name} (${fileSizeText(file.bytes)})`));
+  const named = held.slice(0, NAMED_MOST).map((file) => (file.bytes === undefined || file.bytes === null ? file.name : `${file.name} (${fileSizeText(file.bytes)})`));
   const left = held.length - named.length;
 
   if (left > 0) {

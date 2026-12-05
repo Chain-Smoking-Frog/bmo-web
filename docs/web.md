@@ -1948,7 +1948,12 @@ Four groups.
       the reader has no user, the chat service's own (채팅 서비스 계정 연락처). Choosing one contact starts a
       one-to-one where the service starts one (`startsChats`); where it starts groups (`startsGroups`), several may be
       chosen, and a group's name is then asked. A service that lists contacts but starts neither shows them and
-      says that it starts no conversation. A tab the service does not offer does not stand.
+      says that it starts no conversation. Where a name typed matches no contact and the service finds people by
+      name (`findsPeople`) and starts a one-to-one, one button searches the service for that name in the same
+      account the contacts are for (the receiver's `GET /providers/{key}/people`): every person found is listed as
+      a contact is, to pick one, the search itself opening nothing and the first found never chosen for the reader;
+      a search that found nobody says so, and changing the name lets the search and a person it found go.
+      A tab the service does not offer does not stand.
     - **A title** that may be left empty, which a group needs. Nothing else is chosen: who answers the room is the
       supervisors standing in it, each in its own bot account where that is in the room and in the owner's account
       where it is not (the receiver's `docs/receiver.md`, 「A room's chat providers」), which its members tab shows
@@ -1962,7 +1967,7 @@ Four groups.
     a group's chosen supervisor is named on it as it stands, and a naming the receiver refuses leaves the group standing without one. A refusal the receiver
     answers with a code is said in the pack's sentence under the dialog: a service
     that lists no rooms or no contacts, a conversation of a kind the service does not start, a contact it does
-    not know, a start it refused, a room the service does not know, a room already added, a service that did not answer; and a group's supervisor that is not the
+    not know, a start it refused, a service that does not find people by name, a room the service does not know, a room already added, a service that did not answer; and a group's supervisor that is not the
     signed-in person's own is refused before the receiver is asked. The dialog keeps no unsaved-changes guard: it
     opens, lists, adds and closes, and closing it asks nothing whatever was chosen.
   - **A room carries how many of its messages the reader has not read**, as a number at the line's end

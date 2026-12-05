@@ -33,7 +33,7 @@ const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/providers") {
     return answer({
       items: [
-        { key: "service-a", label: "Service A", listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false },
+        { key: "service-a", label: "Service A", listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false, findsPeople: true },
         { key: "service-b", label: "Service B", listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false },
         { key: "record", label: "Record", listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false }
       ],
@@ -62,6 +62,22 @@ const receiver = standIn("RECEIVER", (call) => {
     });
   }
 
+  if (call.path.startsWith("/providers/service-a/people")) {
+    if (call.path.includes("name=Nobody")) return answer({ items: [], more: false });
+
+    return answer({
+      items: [
+        { id: 61, name: "Far Person", kind: "person", roomId: null, held: false, added: false },
+        { id: 62, name: "Far Person", kind: "person", roomId: null, held: false, added: false }
+      ],
+      more: false
+    });
+  }
+
+  if (call.path.startsWith("/providers/service-b/people")) {
+    return answer({ code: "people-unsearched", error: "Service B does not find people by name" }, 409);
+  }
+
   if (call.path.startsWith("/providers/service-b/contacts")) {
     return answer({ code: "contacts-unlisted", error: "Service B does not list the contacts of its account" }, 409);
   }
@@ -82,13 +98,14 @@ const receiver = standIn("RECEIVER", (call) => {
 const services = await routeOf<unknown>("../../apps/web/server/api/room-add/index.get");
 const page = await routeOf<unknown>("../../apps/web/server/api/room-add/[key]/index.get");
 const contacts = await routeOf<unknown>("../../apps/web/server/api/room-add/[key]/contacts.get");
+const people = await routeOf<unknown>("../../apps/web/server/api/room-add/[key]/people.get");
 const add = await routeOf<unknown>("../../apps/web/server/api/rooms.post");
 
 describe("adding a room", () => {
   test("offers every chat service, by its name in the pack, with what it lists and starts, the record left out", async () => {
     expect((await asked(services, {})).answer).toEqual([
-      { key: "service-a", label: wording("room.label.road_other", { key: "service-a" }), listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false },
-      { key: "service-b", label: wording("room.label.road_other", { key: "service-b" }), listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false }
+      { key: "service-a", label: wording("room.label.road_other", { key: "service-a" }), listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false, findsPeople: true },
+      { key: "service-b", label: wording("room.label.road_other", { key: "service-b" }), listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, findsPeople: false }
     ]);
   });
 
@@ -125,6 +142,35 @@ describe("adding a room", () => {
 
     expect(read.status).toBe(409);
     expect(read.message).toBe(wording("room.error.room_add_contacts_unlisted"));
+  });
+
+  test("finds every person a service holds by a name, trimmed, in the owner's account, and an empty page for nobody", async () => {
+    const read = await asked(people, { params: { key: "service-a" }, query: { name: "  Far Person ", accountId: "5" } });
+
+    expect(read.answer).toEqual({
+      items: [
+        { id: 61, name: "Far Person", kind: "person", roomId: null, held: false, added: false },
+        { id: 62, name: "Far Person", kind: "person", roomId: null, held: false, added: false }
+      ],
+      more: false
+    });
+    // The owner's account is the deployment's own, so the search names none, whatever the query says.
+    expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/people?name=Far%20Person");
+
+    expect((await asked(people, { params: { key: "service-a" }, query: { name: "Nobody" } })).answer).toEqual({ items: [], more: false });
+  });
+
+  test("refuses a blank name asking the receiver nothing, and says a service that finds nobody by name in the pack's sentence", async () => {
+    const before = receiver.asked.length;
+    const blank = await asked(people, { params: { key: "service-a" }, query: { name: "  " } });
+
+    expect(blank.status).toBe(400);
+    expect(receiver.asked.length).toBe(before);
+
+    const unsearched = await asked(people, { params: { key: "service-b" }, query: { name: "Far Person" } });
+
+    expect(unsearched.status).toBe(409);
+    expect(unsearched.message).toBe(wording("room.error.room_add_people_unsearched"));
   });
 
   test("adds a room with an empty title left out, and answers the room's number", async () => {
@@ -166,7 +212,7 @@ describe("adding a room", () => {
     }
   });
 
-  test("names another administrator's own account, never the owner's, for the contacts and a start", async () => {
+  test("names another administrator's own account, never the owner's, for the contacts, a search and a start", async () => {
     const globals: Record<string, unknown> = globalThis;
     const administrator = globals.requireAdministrator;
     const signed = globals.signedInUser;
@@ -178,6 +224,9 @@ describe("adding a room", () => {
     try {
       await asked(contacts, { params: { key: "service-a" }, query: { limit: "200" } });
       expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/contacts?limit=200&accountId=6");
+
+      await asked(people, { params: { key: "service-a" }, query: { name: "Far Person", accountId: "1" } });
+      expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/people?name=Far%20Person&accountId=6");
 
       await asked(add, { body: { provider: "service-a", contactId: 52 } });
       expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52, accountId: 6 });

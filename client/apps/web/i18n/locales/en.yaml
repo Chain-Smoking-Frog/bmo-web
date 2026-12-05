@@ -544,6 +544,8 @@ room:
     room_add_contacts_loading: Loading contacts
     room_add_no_contacts: This account has no contacts.
     room_add_no_match: No matching names.
+    room_add_people_loading: "Searching {service}"
+    room_add_no_people: "Nobody by that name on {service} either."
     step_stage: "Checking the {name} stage"
     step_arrived: Checking arrived messages
     step_audit: Checking forms of address
@@ -675,6 +677,8 @@ room:
     room_add_contact_unknown: "The chat service doesn't know this contact."
     room_add_start_refused: "The chat service didn't start the conversation."
     room_add_contacts_failed: "Couldn't load contacts."
+    room_add_people_unsearched: "This chat service doesn't find people by name."
+    room_add_people_failed: "Couldn't search the chat service."
     room_add_supervisor: "A group's supervisor can only be chosen from your own supervisors."
   action:
     supervisor_remove: Remove
@@ -896,6 +900,8 @@ room:
     room_add_kind_group: Group
     room_add_kind_owner: Private
     room_add_kind_person: Person
+    room_add_people: "People found on {service}"
+    room_add_people_search: "Search {service}"
     room_add_room: Room
     room_add_search: Search names
     road_record: Room record
@@ -1031,6 +1037,7 @@ room:
     room_add_contacts_service: "Chat service account's contacts"
     room_add_no_start: "This chat service doesn't start new conversations."
     room_add_one_to_one: Starts a one-to-one conversation with this contact.
+    room_add_person_one_to_one: Starts a one-to-one conversation with this person.
     room_add_group: "Creates a new group with {n} people."
     room_add_supervisor: "Choose from your own supervisors; if you choose none, the room is added without a supervisor."
   title:

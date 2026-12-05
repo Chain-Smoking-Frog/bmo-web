@@ -2812,14 +2812,14 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     const listed = { ...room, id: NUMBERED_CHAT, title: "numbered-room", ownerRoom: false, listened: false, workRoom: NUMBERED_CHAT, lastMessageAt: LINE_AT - 100, messageCount: 1, senders: [1], added: numbered.added };
 
     // The one chat service rooms are added from, listing its account's rooms and the contacts of the account a listing
-    // names and reading a room's past back; and a second that does none of it, which the
+    // names, starting a one-to-one, finding people by name and reading a room's past back; and a second that does none of it, which the
     // rooms read back to their oldest line are on. The room's record stands first, as the receiver lists it, under its
     // own English label, which the console never shows.
     if (path === "/providers") {
       return Response.json({
         items: [
           { key: "record", label: "the room's record", can: ["text", "photo", "document"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false },
-          { key: "chat-a", label: "Chat A", can: ["text", "history"], listsRooms: true, listsContacts: true, startsChats: false, startsGroups: false },
+          { key: "chat-a", label: "Chat A", can: ["text", "history"], listsRooms: true, listsContacts: true, startsChats: true, startsGroups: false, findsPeople: true },
           { key: "chat-b", label: "Chat B", can: ["text"], listsRooms: false, listsContacts: false, startsChats: false, startsGroups: false, fileBytes: CHAT_B_FILE_BYTES, signIn: { secret: "chat-b-sign-in", fields: ["login", "code", "token"] } }
         ],
         more: false
@@ -2863,6 +2863,16 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       const account = new URL(request.url).searchParams.get("accountId");
 
       return Response.json({ items: [{ id: 61, name: account === null ? "contact-of-service" : `contact-of-account-${account}`, kind: "person", roomId: null, held: false, added: false }], more: false });
+    }
+    // People beyond the contacts are found by name: two of the same name for "far-person", and nobody for any other
+    // name.
+    if (path === "/providers/chat-a/people") {
+      const name = new URL(request.url).searchParams.get("name") ?? "";
+
+      return Response.json({
+        items: name === "far-person" ? [71, 72].map((id) => ({ id, name: "far-person", kind: "person", roomId: null, held: false, added: false })) : [],
+        more: false
+      });
     }
     if (path === "/rooms" && request.method === "POST") {
       const body = (await request.json()) as { roomId?: number };
