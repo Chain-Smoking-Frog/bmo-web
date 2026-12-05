@@ -5,14 +5,14 @@ import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { withPlace } from "../support/item-place";
 
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
-// An item's title a job filed in English, read on a phone in the reader's language (docs/web.md, 「The original, and
-// its translation in its place」): where the browser reads on opening, the TODO drawer's row and the opened item's head
-// stand the reading in the title's place, the head's line puts the title as filed back, and the item the opened one
-// was merged from is listed by its reading too. Where the browser does not read on opening, the row stands the title
-// as filed and nothing is asked.
+// An item's title a job filed in English, read in the reader's language (docs/web.md, 「The original, and its
+// translation in its place」), at a phone's drawer width and a wide screen's modal width alike: where the browser
+// reads on opening, the TODO panel's row and the opened item's head stand the reading in the title's place, the
+// head's line puts the title as filed back, and the item the opened one was merged from is listed by its reading
+// too. Where the browser does not read on opening, the row stands the title as filed and nothing is asked.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
 // serves the board, the item and the translator through the page's own routes.
@@ -22,6 +22,14 @@ const ACCOUNT = { name: "todo-title-reading", password: "fixture-password-4315" 
 const ITEM = 4315;
 const MERGED = 4316;
 const NOW = Math.floor(Date.now() / 1000);
+
+// The two widths the reading stands at: a phone's drawer, where the dialog rises from the bottom edge and one row of
+// tabs carries every place, and a wide screen's modal, where the dialog stands in the middle and the tabs stand as
+// two rows over two columns.
+const WIDTHS = [
+  { width: 1280, height: 900, phone: false },
+  { width: 360, height: 780, phone: true }
+] as const;
 
 const TITLE = "Carry the two-call confirmation on the console's repository removal";
 const MERGED_TITLE = "Name the repository the removal confirms";
@@ -61,9 +69,16 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// A phone holding one item in the queue; `asked` gathers every original the translator was asked for.
-async function open(autoTranslate: boolean, asked: string[]): Promise<BrowserContext> {
-  const context = await browser!.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, serviceWorkers: "block", reducedMotion: "reduce" });
+// A press the way the screen takes it: a finger's tap on a phone, a pointer's click on a wide screen.
+async function press(at: Locator, phone: boolean): Promise<void> {
+  if (phone) await at.tap();
+  else await at.click();
+}
+
+// A console holding one item in the queue, at the viewport's width; `asked` gathers every original the translator
+// was asked for.
+async function open(viewport: (typeof WIDTHS)[number], autoTranslate: boolean, asked: string[]): Promise<BrowserContext> {
+  const context = await browser!.newContext({ viewport: { width: viewport.width, height: viewport.height }, hasTouch: viewport.phone, isMobile: viewport.phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
 
   await context.addCookies([
@@ -105,89 +120,95 @@ async function visit(page: Page, path: string): Promise<void> {
   );
 }
 
-// The drawer's row of the item, as it is laid out on the screen.
+// The panel's row of the item, as it is laid out on the screen, in the drawer or in the aside alike.
 function row(page: Page) {
   return page.locator(`[data-todo-id="${ITEM}"]:visible`).first();
 }
 
-describe.skipIf(!origin || !touchReady())("an item's title filed in English, on a phone", () => {
-  test("stands in the reader's language in the drawer's row and the opened head, the head's line putting it back", async () => {
-    const asked: string[] = [];
-    const context = await open(true, asked);
+describe.skipIf(!origin || !touchReady())("an item's title filed in English, read in the reader's language", () => {
+  for (const viewport of WIDTHS) {
+    test(`stands in the reader's language in the row and the opened head, the head's line putting it back, ${viewport.width}px wide`, async () => {
+      const asked: string[] = [];
+      const context = await open(viewport, true, asked);
 
-    try {
-      const page = await context.newPage();
+      try {
+        const page = await context.newPage();
 
-      await visit(page, `/?todo=${ITEM}`);
+        await visit(page, `/?todo=${ITEM}`);
 
-      // The opened item's head stands the reading in the title's place, and lists the merged item by its reading.
-      const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-item-title]") });
-      const head = dialog.locator("[data-item-title]");
+        // The opened item's head stands the reading in the title's place, and lists the merged item by its reading.
+        const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-item-title]") });
+        const head = dialog.locator("[data-item-title]");
 
-      await dialog.locator("[data-item-title]", { hasText: READINGS[TITLE]! }).waitFor({ state: "visible", timeout: 30_000 });
-      expect((await head.innerText()).trim()).toBe(READINGS[TITLE]!);
-      // The merge stands on the progress tab, a press past the item's own words.
-      await dialog.getByRole("tab", { name: wording("todo.label.progress"), exact: true }).locator("visible=true").first().tap();
-      await dialog.getByText(READINGS[MERGED_TITLE]!, { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
+        await dialog.locator("[data-item-title]", { hasText: READINGS[TITLE]! }).waitFor({ state: "visible", timeout: 30_000 });
+        expect((await head.innerText()).trim()).toBe(READINGS[TITLE]!);
+        // The merge stands on the progress tab, a press past the item's own words.
+        await press(dialog.getByRole("tab", { name: wording("todo.label.progress"), exact: true }).locator("visible=true").first(), viewport.phone);
+        await dialog.getByText(READINGS[MERGED_TITLE]!, { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
 
-      // The line over the title puts the title as filed back, reached by a finger.
-      const original = dialog.locator("[data-reading-original]").first();
+        // The line over the title puts the title as filed back, reached by a finger on a phone and by a pointer on a
+        // wide screen.
+        const original = dialog.locator("[data-reading-original]").first();
 
-      await original.scrollIntoViewIfNeeded();
-      await original.tap();
-      expect((await head.innerText()).trim()).toBe(TITLE);
+        await original.scrollIntoViewIfNeeded();
+        await press(original, viewport.phone);
+        expect((await head.innerText()).trim()).toBe(TITLE);
 
-      // Closed, the drawer's row under it stands the reading too, and a tap on it opens the item again.
-      await page.keyboard.press("Escape");
-      await dialog.waitFor({ state: "hidden", timeout: 10_000 });
-      await row(page).scrollIntoViewIfNeeded();
-      await row(page).getByText(READINGS[TITLE]!, { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
-      expect((await row(page).innerText()).includes(TITLE)).toBe(false);
+        // Closed, the panel's row under it stands the reading too, and a press on it opens the item again.
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        await row(page).scrollIntoViewIfNeeded();
+        await row(page).getByText(READINGS[TITLE]!, { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
+        expect((await row(page).innerText()).includes(TITLE)).toBe(false);
 
-      const title = row(page).getByText(READINGS[TITLE]!, { exact: true });
-      const box = (await title.boundingBox())!;
-      // Nothing stands over the title where a finger presses it.
-      const top = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("[data-todo-id]")?.getAttribute("data-todo-id") ?? null, [
-        box.x + box.width / 2,
-        box.y + box.height / 2
-      ]);
+        const title = row(page).getByText(READINGS[TITLE]!, { exact: true });
+        const box = (await title.boundingBox())!;
+        // Nothing stands over the title where a press lands on it.
+        const top = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("[data-todo-id]")?.getAttribute("data-todo-id") ?? null, [
+          box.x + box.width / 2,
+          box.y + box.height / 2
+        ]);
 
-      expect(top).toBe(String(ITEM));
-      await title.tap();
-      await head.waitFor({ state: "visible", timeout: 10_000 });
+        expect(top).toBe(String(ITEM));
+        await press(title, viewport.phone);
+        await head.waitFor({ state: "visible", timeout: 10_000 });
 
-      // Each title was asked for in its own right.
-      expect(asked).toContain(TITLE);
-      expect(asked).toContain(MERGED_TITLE);
-    } finally {
-      await context.close();
-    }
-  }, 180_000);
+        // Each title was asked for in its own right.
+        expect(asked).toContain(TITLE);
+        expect(asked).toContain(MERGED_TITLE);
+      } finally {
+        await context.close();
+      }
+    }, 180_000);
 
-  test("stands as filed in the drawer's row where the browser does not read on opening, asking nothing", async () => {
-    const asked: string[] = [];
-    const context = await open(false, asked);
+    test(`stands as filed in the row where the browser does not read on opening, asking nothing, ${viewport.width}px wide`, async () => {
+      const asked: string[] = [];
+      const context = await open(viewport, false, asked);
 
-    try {
-      const page = await context.newPage();
+      try {
+        const page = await context.newPage();
 
-      await visit(page, "/");
-      await page.evaluate(async (id) => {
-        await window.useNuxtApp?.().$router.push({ query: { todo: String(id) } });
-      }, ITEM);
+        await visit(page, "/");
+        await page.evaluate(async (id) => {
+          await window.useNuxtApp?.().$router.push({ query: { todo: String(id) } });
+        }, ITEM);
 
-      const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-item-title]") });
+        const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-item-title]") });
 
-      await dialog.locator("[data-item-title]").waitFor({ state: "visible", timeout: 30_000 });
-      expect((await dialog.locator("[data-item-title]").innerText()).trim()).toBe(TITLE);
-      await page.keyboard.press("Escape");
-      await dialog.waitFor({ state: "hidden", timeout: 10_000 });
-      await row(page).waitFor({ state: "visible", timeout: 30_000 });
-      expect((await row(page).innerText()).includes(TITLE)).toBe(true);
-      await page.waitForTimeout(1_000);
-      expect(asked).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  }, 180_000);
+        await dialog.locator("[data-item-title]").waitFor({ state: "visible", timeout: 30_000 });
+        expect((await dialog.locator("[data-item-title]").innerText()).trim()).toBe(TITLE);
+        // The close mark closes the dialog however it was opened. At a wide screen the dialog opens with the focus
+        // on the mark and its tooltip standing over the dialog, so a first Escape lifts the tooltip rather than the
+        // dialog; the mark closes it at every width.
+        await dialog.locator("[data-item-close]").click();
+        await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+        await row(page).waitFor({ state: "visible", timeout: 30_000 });
+        expect((await row(page).innerText()).includes(TITLE)).toBe(true);
+        await page.waitForTimeout(1_000);
+        expect(asked).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    }, 180_000);
+  }
 });
