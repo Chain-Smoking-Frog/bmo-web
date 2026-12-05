@@ -250,6 +250,20 @@ describe.skipIf(!origin || !touchReady())("the sidebar's rooms", () => {
       await find.tap();
       await dialog.getByText(wording("room.status.room_add_no_people", { service }), { exact: true }).waitFor({ timeout: 20_000 });
       expect(await add.isDisabled()).toBe(true);
+
+      // With a found person chosen, Back takes the dialog away and leaves the page where it stood; the dialog keeps
+      // no unsaved-changes guard (docs/web.md, 「Sidebar」), so nothing is asked.
+      await search.fill("far-person");
+      await find.tap();
+      await people.getByRole("option").first().waitFor({ timeout: 20_000 });
+      await people.getByRole("option").first().locator("button").tap();
+
+      const address = page.url();
+
+      await page.goBack();
+      await dialog.waitFor({ state: "hidden", timeout: 10_000 });
+      expect(page.url()).toBe(address);
+      expect(await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).count()).toBe(0);
     } finally {
       await context.close();
     }
