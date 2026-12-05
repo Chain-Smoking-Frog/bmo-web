@@ -7,7 +7,7 @@ import { withPlace } from "../support/item-place";
 
 import type { Locator } from "playwright-core";
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import type { TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/types";
+import type { TodoBoard, TodoItem, TodoReport, TodoTalk } from "../../apps/web/shared/types";
 
 // An item says three things of itself, and the dialog opens on them in that order: the conversation it was asked
 // in, each line with who wrote it and when, its background and its goal. Under them stands its plan, cut into bundles
@@ -35,6 +35,7 @@ const WITH_WORDS = 1;
 const LEGACY = 2;
 const NO_ORDER = 3;
 const ENDED = 4;
+const TALKED = 5;
 
 // The words the item was asked in, and the two texts written from them.
 const SPOKEN = [
@@ -58,6 +59,12 @@ const LEGACY_INSTRUCTION = [
 
 // How a row that has ended was told: bmo-job keeps each report's kind, its words, who wrote them and when.
 const CLOSING: TodoReport = { id: 41, kind: "final", body: "the three texts stand, and the plan reads under them", actor: "worker-a", at: 1_790_000_900 };
+// A talk about an ended item, its last turn said after the closing report.
+const TALK: TodoTalk = {
+  turns: [{ id: 51, todoId: TALKED, speaker: "owner", text: "talk-after-the-report", saidAt: 1_790_001_000 }],
+  answering: false,
+  failure: null
+};
 
 function item(id: number, over: Partial<TodoItem>): TodoItem {
   return withPlace({
@@ -128,6 +135,10 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
   await context.route(new RegExp(`/api/todos/${ENDED}$`), (route) => route.fulfill({ json: item(ENDED, { done: true, status: "done", reports: [CLOSING] }) }));
   // The ended row answers the reports the dialog reads when it opens, as bmo-job answers them.
   await context.route(new RegExp(`/api/todos/${ENDED}/reports$`), (route) => route.fulfill({ json: [CLOSING] }));
+  // An ended row talked about after it ended, read on its own the same way, its talk answered as the dialog reads it.
+  await context.route(new RegExp(`/api/todos/${TALKED}$`), (route) => route.fulfill({ json: item(TALKED, { done: true, status: "done", reports: [CLOSING] }) }));
+  await context.route(new RegExp(`/api/todos/${TALKED}/reports$`), (route) => route.fulfill({ json: [CLOSING] }));
+  await context.route(new RegExp(`/api/todos/${TALKED}/talk$`), (route) => route.fulfill({ json: TALK }));
 
   return context;
 }
@@ -281,5 +292,46 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
         }
       }, 120_000);
     }
+  }
+  for (const viewport of WIDTHS) {
+    // The talk is read after the item opens, and its last turn is newer than the closing report. The one row of a
+    // phone stands every tab by its newest record and opens on the talk once its read lands; a desktop's left column
+    // opens on the result, its own newest, beside the talk (docs/web.md, the TODO modal's section).
+    test(`opens on the tab whose record is newest once the talk is read, at ${viewport.width}px`, async () => {
+      const context = await open(viewport, "light");
+
+      try {
+        const page = await context.newPage();
+        const sheet = await visit(page, TALKED, viewport.phone ? wording("todo.label.discussion") : wording("todo.label.result"));
+
+        await sheet.getByText("talk-after-the-report").first().waitFor({ state: "visible", timeout: 30_000 });
+        const names = await sheet.getByRole("tab").evaluateAll((all) => all.map((one) => one.textContent?.trim()));
+        const chosen = await sheet.getByRole("tab", { selected: true }).evaluateAll((all) => all.map((one) => one.textContent?.trim()));
+
+        if (viewport.phone) {
+          expect(names).toEqual([
+            wording("todo.label.discussion"),
+            wording("todo.label.result"),
+            wording("todo.label.request_text"),
+            wording("todo.label.progress"),
+            wording("todo.label.field_instruction"),
+            wording("todo.label.control")
+          ]);
+          expect(chosen).toEqual([wording("todo.label.discussion")]);
+        } else {
+          expect(names).toEqual([
+            wording("todo.label.result"),
+            wording("todo.label.request_text"),
+            wording("todo.label.progress"),
+            wording("todo.label.field_instruction"),
+            wording("todo.label.discussion"),
+            wording("todo.label.control")
+          ]);
+          expect(chosen).toEqual([wording("todo.label.result"), wording("todo.label.discussion")]);
+        }
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
   }
 });
