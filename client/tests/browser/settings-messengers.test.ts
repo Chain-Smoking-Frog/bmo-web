@@ -244,27 +244,42 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
 
         await row.getByText("Desk Mail", { exact: true }).waitFor({ timeout: 30_000 });
 
+        // Set to nothing, it says the reader's own machine it is read on then, marked as the value it runs on.
+        const unset = wording("messengers.label.node_summary", { node: wording("messengers.label.node_default", { node: "node-own" }) });
+
+        await row.getByText(unset, { exact: true }).waitFor({ timeout: 15_000 });
+
         // It is read through a node alone, so the ways offered are none and a node.
         const { form } = await editing(page, "desk-mail", 1);
 
         expect(await page.locator("[data-messenger-handle]").count()).toBe(0);
         await form.locator("[data-messenger-node-needs]").getByText(wording("messengers.message.node_service_needs"), { exact: true }).waitFor({ timeout: 15_000 });
 
+        // It starts on the reader's own machine, never the node their runs default to, and saved untouched keeps it.
         const node = form.locator("[data-messenger-node]");
 
         await node.waitFor({ timeout: 15_000 });
-        expect((await node.textContent())?.trim()).toBe(wording("messengers.label.node_default", { node: "node-shared" }));
-        await node.click();
-        await page.getByRole("option", { name: "node-own", exact: true }).click();
+        expect((await node.textContent())?.trim()).toBe(wording("messengers.label.node_default", { node: "node-own" }));
         expect(await reached(page, "[data-messenger-save]")).toBe(true);
         await page.locator("[data-messenger-save]").click();
         await form.waitFor({ state: "detached", timeout: 15_000 });
         await row.getByText(wording("messengers.label.node_summary", { node: "node-own" }), { exact: true }).waitFor({ timeout: 15_000 });
 
+        // Another node chosen is kept as chosen.
+        const again = await editing(page, "desk-mail", 1);
+        const chosen = again.form.locator("[data-messenger-node]");
+
+        await chosen.click();
+        await page.getByRole("option", { name: "node-shared", exact: true }).click();
+        await page.locator("[data-messenger-save]").click();
+        await again.form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(wording("messengers.label.node_summary", { node: "node-shared" }), { exact: true }).waitFor({ timeout: 15_000 });
+
         const away = await editing(page, "desk-mail", 0);
 
         await page.locator("[data-messenger-save]").click();
         await away.form.waitFor({ state: "detached", timeout: 15_000 });
+        await row.getByText(unset, { exact: true }).waitFor({ timeout: 15_000 });
       } finally {
         await context.close();
       }
@@ -329,7 +344,8 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
         await node.waitFor({ timeout: 15_000 });
         expect(await reached(page, "[data-messenger-node]")).toBe(true);
         await node.click();
-        await page.getByRole("option", { name: "Node B", exact: true }).click();
+        // With no default among the nodes it reaches, the first is the one an account naming none takes, marked so.
+        await page.getByRole("option", { name: wording("messengers.label.node_default", { node: "Node B" }), exact: true }).click();
         await page.locator("[data-messenger-save]").click();
         await form.waitFor({ state: "detached", timeout: 15_000 });
         await row.getByText(wording("messengers.label.node_summary", { node: "Node B" }), { exact: true }).waitFor({ timeout: 15_000 });

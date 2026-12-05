@@ -1261,15 +1261,17 @@ section states what each does.
 - **A node is shown by its label.** Each node's label is the one the node service keeps, read through agency's
   `GET /nodes`; a node it does not list, or an agency that does not answer within three seconds, leaves the node
   shown by its name.
-- **The list answers the nodes as `nodes`,** each `node`, `label` and whether it is their `default`. Where agency's
+- **The list answers the nodes as `nodes`,** each `node`, `label` and whether it is their `default`, and each
+  service's `startsOn`, the node an account on it naming none connects from, which the screen starts a choice on. Where agency's
   records cannot be read (no agency named, a refusal, no answer, or more than one page), `nodes` is null, so the
   screen tells the person their nodes could not be read and never takes an account's node for one they no longer
   reach; an empty list says they reach none.
 - **A node is set and checked against that same list.** Setting `node` names one of the nodes they reach, and
-  changes it the same way; one that names none takes their default node, else the first listed, and the account is
-  kept naming the node taken. A node the person does not reach is refused 409 `not-your-node`, a person who reaches
-  none 409 `no-node`, and where agency's records cannot be read the set is refused 502 `upstream-failed`, or 503
-  `no-agency` where no agency is named, and nothing is kept.
+  changes it the same way; one that names none takes the node its service picks, and the account is kept naming
+  the node taken. A chat service picks their default node, else the first listed; a node service picks their own
+  machine alone, never their default node. A node the person does not reach is refused 409 `not-your-node`, one
+  naming none where the service picks none of theirs 409 `no-node`, and where agency's records cannot be read the
+  set is refused 502 `upstream-failed`, or 503 `no-agency` where no agency is named, and nothing is kept.
 - **An account's node is kept as stored.** An account whose node is no longer among the ones the person reaches
   still answers that node, so the screen shows it as one they no longer reach, with the way to choose another;
   nothing replaces it until they choose.
@@ -1406,7 +1408,8 @@ section states what each does.
 - **It stands among the messenger accounts as a service read through a node alone.** Each one whose key no chat
   service the receiver lists holds is listed after the chat services, on the same `chat.services` offer and its own
   `chat.<key>.account`, set and judged as a chat service's account is with `accountWays` `node`; it reads no room, so
-  it stands out of the keeping of rooms never added.
+  it stands out of the keeping of rooms never added. Where the person set none, the screen shows their own machine
+  marked (기본값), the node its unit reads on then.
 - **The unit reads the choice through the receiver,** as a chat service reads its accounts (the receiver's `GET
   /chat/accounts/{accountId}?via=<key>`); where the person set none, the unit decides what stands.
 

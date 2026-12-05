@@ -1098,8 +1098,9 @@ async fn a_person_sets_a_messenger_account_on_the_chat_services_their_organisati
       {
         "service": "telegram", "offered": false, "account": null,
         "registration": { "url": "https://my.telegram.org", "fields": ["api_id", "api_hash"] },
+        "startsOn": "pc-a",
       },
-      { "service": "teams", "offered": true, "account": { "mode": "node", "node": "pc-a" } },
+      { "service": "teams", "offered": true, "account": { "mode": "node", "node": "pc-a" }, "startsOn": "pc-a" },
     ])
   );
   assert_eq!(listed["nodes"], json!([{ "node": "pc-a", "label": "PC A", "default": false }]));
@@ -1685,9 +1686,10 @@ async fn a_node_service_a_unit_declares_stands_among_the_messengers_read_through
     .await
     .unwrap();
 
+  // The person's own machine is not the node their runs are placed on by default.
   agency.hold(vec![
-    record(person, "pc-a", true, false, true),
-    record(person, "pc-b", false, true, false),
+    record(person, "pc-a", true, false, false),
+    record(person, "pc-b", false, true, true),
   ]);
 
   let (status, listed) = asked(&app, Method::GET, &path, None, person).await;
@@ -1696,12 +1698,13 @@ async fn a_node_service_a_unit_declares_stands_among_the_messengers_read_through
   assert_eq!(
     listed["items"],
     json!([
-      { "service": "teams", "offered": true, "account": null },
+      { "service": "teams", "offered": true, "account": null, "startsOn": "pc-b" },
       {
         "service": "desk-mail", "offered": true, "account": null, "accountWays": ["node"],
-        "label": "Desk Mail", "readsRooms": false,
+        "label": "Desk Mail", "readsRooms": false, "startsOn": "pc-a",
       },
-    ])
+    ]),
+    "a chat service starts on the default node, a node service on the person's own machine"
   );
 
   let (status, refused) =
@@ -1709,7 +1712,14 @@ async fn a_node_service_a_unit_declares_stands_among_the_messengers_read_through
 
   assert_eq!((status, &refused["code"]), (StatusCode::BAD_REQUEST, &json!("bad-mode")), "{refused}");
 
-  // The person picks the node that is not their default; the choice is kept as named.
+  // Set naming no node, a node service takes the person's own machine, never their default node.
+  let (status, said) =
+    asked(&app, Method::PUT, &format!("{path}/desk-mail"), Some(json!({ "mode": "node" })), person).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(said["account"], json!({ "mode": "node", "node": "pc-a" }));
+
+  // The person picks another node; the choice is kept as named.
   let (status, said) = asked(
     &app,
     Method::PUT,
@@ -1733,4 +1743,20 @@ async fn a_node_service_a_unit_declares_stands_among_the_messengers_read_through
 
   assert_eq!(status, StatusCode::OK, "{resolved}");
   assert_eq!(resolved["value"], json!({ "mode": "node", "node": "pc-b" }), "{resolved}");
+
+  // A person with no machine of their own is started on no node, and naming none takes none: their default node
+  // is never taken for it.
+  agency.hold(vec![record(person, "pc-b", false, true, true)]);
+
+  let (_, listed) = asked(&app, Method::GET, &path, None, person).await;
+
+  assert_eq!(
+    (&listed["items"][0]["startsOn"], &listed["items"][1]["startsOn"]),
+    (&json!("pc-b"), &Value::Null)
+  );
+
+  let (status, refused) =
+    asked(&app, Method::PUT, &format!("{path}/desk-mail"), Some(json!({ "mode": "node" })), person).await;
+
+  assert_eq!((status, &refused["code"]), (StatusCode::CONFLICT, &json!("no-node")), "{refused}");
 }

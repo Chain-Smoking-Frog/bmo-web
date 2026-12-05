@@ -3188,6 +3188,13 @@ export interface components {
             registration?: components["schemas"]["MessengerRegistration"] | null;
             service: string;
             signIn?: components["schemas"]["MessengerSignIn"] | null;
+            /**
+             * @description The node, among those the person reaches, an account read through a node on this service connects from where
+             *     it names none: a chat service's takes their default node, else the first they reach; a node service's their
+             *     own machine alone, the one its unit reads on where they set nothing; none where their nodes could not be read
+             *     or none stands to take.
+             */
+            startsOn?: string | null;
         };
         /**
          * @description A person's messenger account on one chat service: how they use it, the handle of their own login where the

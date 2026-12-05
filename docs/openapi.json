@@ -2470,6 +2470,13 @@
                 "type": "null"
               }
             ]
+          },
+          "startsOn": {
+            "description": "The node, among those the person reaches, an account read through a node on this service connects from where\nit names none: a chat service's takes their default node, else the first they reach; a node service's their\nown machine alone, the one its unit reads on where they set nothing; none where their nodes could not be read\nor none stands to take.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

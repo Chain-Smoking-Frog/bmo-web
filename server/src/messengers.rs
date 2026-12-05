@@ -5,6 +5,8 @@
 //! before the chain keeps it, so no account stands for a service the person is not let use. A node service a unit
 //! declared (`crate::node_services`) stands among them as a service read through a node alone, reading no room.
 
+use std::collections::HashMap;
+
 use axum::Json;
 use axum::Router;
 use axum::extract::{Path, State};
@@ -83,6 +85,26 @@ pub struct Listed {
   pub chat: ChatService,
   pub label: Option<String>,
   pub reads_rooms: bool,
+  /// The node an account read through a node connects from where it names none.
+  pub unnamed: Unnamed,
+}
+
+/// Which of a person's nodes an account read through a node takes where it names none: a chat service's takes the
+/// node agency marks their default, else the first they reach; a node service's their own machine alone, the one the
+/// unit reading it reads on where the person set nothing, so a person with none chooses one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unnamed {
+  Default,
+  Own,
+}
+
+impl Unnamed {
+  fn pick(self, nodes: &[PersonNode]) -> Option<&PersonNode> {
+    match self {
+      Self::Default => nodes.iter().find(|one| one.default).or_else(|| nodes.first()),
+      Self::Own => nodes.iter().find(|one| one.own),
+    }
+  }
 }
 
 impl Listed {
@@ -119,6 +141,7 @@ async fn services<C: ConnectionTrait>(db: &C, receiver: &dyn Receiver) -> Result
       chat,
       label: None,
       reads_rooms: true,
+      unnamed: Unnamed::Default,
     })
     .collect();
 
@@ -137,6 +160,7 @@ async fn services<C: ConnectionTrait>(db: &C, receiver: &dyn Receiver) -> Result
       },
       label: Some(declared.label),
       reads_rooms: false,
+      unnamed: Unnamed::Own,
     });
   }
 
@@ -200,8 +224,13 @@ async fn offered(service: &Service, user: i32) -> Result<Vec<String>, Refusal> {
   )
 }
 
-/// Every chat service the receiver lists, with whether the person is let use it and the account they set there.
-pub async fn messengers(service: &Service, user: i32) -> Result<Vec<Messenger>, Refusal> {
+/// Every chat service the receiver lists, with whether the person is let use it, the account they set there and,
+/// among the nodes they reach where those were read, the one an account naming none would connect from.
+pub async fn messengers(
+  service: &Service,
+  user: i32,
+  reached: Option<&[PersonNode]>,
+) -> Result<Vec<Messenger>, Refusal> {
   let services = declared(service).await?;
   let offered = offered(service, user).await?;
   let mut listed = Vec::new();
@@ -219,6 +248,7 @@ pub async fn messengers(service: &Service, user: i32) -> Result<Vec<Messenger>, 
       account_ways: chat.account_ways,
       label: one.label,
       reads_rooms: one.reads_rooms,
+      starts_on: reached.and_then(|nodes| one.unnamed.pick(nodes)).map(|node| node.node.clone()),
       service: chat.key,
     });
   }
@@ -268,12 +298,16 @@ pub async fn set(
     }
   }
 
-  // An account read through a node names one the person reaches, their default where it names none, and asks that
+  // An account read through a node names one the person reaches, the service's own pick where it names none, and asks that
   // node holds the service's app (its declared probe): a node that answers that it does not is refused, saying what
   // to install, and one that cannot be asked is not.
   let account = match account {
     Some(account) if account.mode == bmo_web_client::MessengerMode::Node => {
-      let node = connecting(&reached(service, user).await?, account.node.as_deref())?;
+      let unnamed = services
+        .iter()
+        .find(|one| one.key() == chat)
+        .map_or(Unnamed::Default, |one| one.unnamed);
+      let node = connecting(&reached(service, user).await?, account.node.as_deref(), unnamed)?;
 
       if let Some(probe) = services
         .iter()
@@ -334,21 +368,17 @@ fn standing(record: &PersonNode) -> u8 {
 }
 
 /// The nodes a person reaches as the list answers them, each by the label the node service keeps for it, else its
-/// name; none where agency's records of them cannot be read, so no account's node is taken for one not reached.
-async fn listed_nodes(service: &Service, user: i32) -> Option<Vec<MessengerNode>> {
-  let (nodes, labels) = tokio::join!(reached(service, user), service.agency.node_labels());
-  let nodes = match nodes {
-    Ok(nodes) => nodes,
-    Err(refusal) => {
-      eprintln!("the nodes person {user} reaches could not be read: {}", refusal.detail);
-      return None;
-    }
-  };
+/// name; none where agency's records of them could not be read, so no account's node is taken for one not reached.
+fn listed_nodes(
+  nodes: Option<&[PersonNode]>,
+  labels: Option<HashMap<String, String>>,
+) -> Option<Vec<MessengerNode>> {
   let labels = labels.unwrap_or_default();
 
   Some(
-    nodes
-      .into_iter()
+    nodes?
+      .iter()
+      .cloned()
       .map(|record| MessengerNode {
         label: labels.get(&record.node).cloned().unwrap_or_else(|| record.node.clone()),
         node: record.node,
@@ -358,10 +388,10 @@ async fn listed_nodes(service: &Service, user: i32) -> Option<Vec<MessengerNode>
   )
 }
 
-/// The node an account read through a node connects from: the one it names, which the person must reach, else their
-/// default, else the first they reach; refused `not-your-node` for a node they do not reach and `no-node` where they
-/// reach none.
-fn connecting(nodes: &[PersonNode], named: Option<&str>) -> Result<String, Refusal> {
+/// The node an account read through a node connects from: the one it names, which the person must reach, else the one
+/// its service picks (`Unnamed`); refused `not-your-node` for a node they do not reach and `no-node` where they reach
+/// none.
+fn connecting(nodes: &[PersonNode], named: Option<&str>, unnamed: Unnamed) -> Result<String, Refusal> {
   if let Some(named) = named.map(str::trim).filter(|named| !named.is_empty()) {
     return match nodes.iter().find(|one| one.node == named) {
       Some(one) => Ok(one.node.clone()),
@@ -372,15 +402,13 @@ fn connecting(nodes: &[PersonNode], named: Option<&str>) -> Result<String, Refus
     };
   }
 
-  nodes
-    .iter()
-    .find(|one| one.default)
-    .or_else(|| nodes.first())
-    .map(|one| one.node.clone())
-    .ok_or_else(|| {
-      Refusal::new(StatusCode::CONFLICT, "the person reaches no node to read the account through")
-        .coded("no-node")
-    })
+  unnamed.pick(nodes).map(|one| one.node.clone()).ok_or_else(|| {
+    Refusal::new(
+      StatusCode::CONFLICT,
+      "the account names no node and the service takes none of the person's for it",
+    )
+    .coded("no-node")
+  })
 }
 
 // The person a call reads or writes the messenger accounts of: the reader themself, and the platform
@@ -415,10 +443,16 @@ async fn list_route(
   headers: HeaderMap,
 ) -> Answer<Messengers> {
   let (user, _) = whose(&service, &headers, &user).await?;
+  let (reached, labels) = tokio::join!(reached(&service, user), service.agency.node_labels());
+  let reached = reached
+    .inspect_err(|refusal| {
+      eprintln!("the nodes person {user} reaches could not be read: {}", refusal.detail)
+    })
+    .ok();
 
   Ok(Json(Messengers {
-    items: messengers(&service, user).await?,
-    nodes: listed_nodes(&service, user).await,
+    items: messengers(&service, user, reached.as_deref()).await?,
+    nodes: listed_nodes(reached.as_deref(), labels),
   }))
 }
 

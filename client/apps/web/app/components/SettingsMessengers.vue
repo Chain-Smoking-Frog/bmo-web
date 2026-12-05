@@ -2,15 +2,15 @@
   <!-- The messengers section (docs/web.md, 「Settings」, the messengers section): every chat service the receiver lists
        and every node service a unit declared, shown by the name it declares and read through a node alone, as a row,
        with the messenger account the reader uses there, their own login or the one signed in on a node they reach; a
-       service their organisation does not let them use is marked so and takes no account. A service it does
-       is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
-       their own login, the node it connects from, each by its label, chosen only by a reader who reaches several, the
-       account's own node or else their default taken until they choose, and named alone where they reach one; a node
-       the account names that they no longer reach is kept and marked so, with the choice to take another, and nodes
-       that could not be read are said so rather than taken for none; the guide a service
-       declares, as Telegram's app registration, and the fields the service signs the reader's own account in with,
-       each masked where its name says a credential and never read back. Under them, the reader is shown whether the
-       rooms their own accounts read that were never added are kept. -->
+       service their organisation does not let them use is marked so and takes no account. A service it does is changed
+       in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of their own
+       login, the node it connects from, each by its label, chosen only by a reader who reaches several, the account's
+       own node or else the one the service takes until they choose, their default for a chat service and their own
+       machine for a node service, and named alone where they reach one; a node the account names that they no longer
+       reach is kept and marked so, with the choice to take another, and nodes that could not be read are said so rather
+       than taken for none; the guide a service declares, as Telegram's app registration, and the fields the service
+       signs the reader's own account in with, each masked where its name says a credential and never read back. Under
+       them, the reader is shown whether the rooms their own accounts read that were never added are kept. -->
   <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
     <p class="text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.intro") }}</p>
 
@@ -112,7 +112,6 @@ interface Account {
 interface Node {
   node: string;
   label: string;
-  default: boolean;
 }
 
 interface Item {
@@ -126,6 +125,9 @@ interface Item {
   accountWays?: string[];
   // The name a node service a unit declared is shown by in every language; none for a chat service.
   label?: string | null;
+  // The node an account naming none connects from: a chat service's their default node, else the first they reach;
+  // a node service's their own machine alone, the one its unit reads on where they set nothing.
+  startsOn?: string | null;
 }
 
 type Mode = "own" | "node" | "none";
@@ -244,12 +246,14 @@ const goneNode = computed(() => goneFrom(editingItem.value?.account));
 
 const nodeChoices = computed(() => [
   ...(goneNode.value === null ? [] : [{ label: t("messengers.label.node_gone", { node: goneNode.value }), value: goneNode.value }]),
-  ...(nodes.value ?? []).map((one) => ({ label: one.default ? t("messengers.label.node_default", { node: one.label }) : one.label, value: one.node }))
+  ...(nodes.value ?? []).map((one) => ({ label: one.node === editingItem.value?.startsOn ? t("messengers.label.node_default", { node: one.label }) : one.label, value: one.node }))
 ]);
 
 // What a row says of its service: that the organisation does not let the reader use it, or the account set there.
 function summary(item: Item): string {
   if (!item.offered) return t("messengers.label.not_offered");
+  // A node service set to nothing is read on the node it starts on, which the row shows as the value it runs on.
+  if (item.account === null && item.label && item.startsOn) return t("messengers.label.node_summary", { node: t("messengers.label.node_default", { node: labelOf(item.startsOn) }) });
   if (item.account === null) return t("messengers.label.mode_none");
   if (item.account.mode === "own") return item.account.handle ? t("messengers.label.own_summary", { handle: item.account.handle }) : t("messengers.label.mode_own");
 
@@ -259,19 +263,17 @@ function summary(item: Item): string {
   return t("messengers.label.node_summary", { node: labelOf(item.account.node) });
 }
 
-// The node a draft starts on: the one the account names, reached or not, so nothing replaces it unasked, else the
-// reader's default, else the first they reach.
-function startingNode(account: Account | null): string {
-  const reached = nodes.value ?? [];
-
-  return account?.node ?? reached.find((one) => one.default)?.node ?? reached[0]?.node ?? "";
+// The node a draft starts on: the one the account names, reached or not, so nothing replaces it unasked, else the one
+// the service connects an account naming none from.
+function startingNode(item: Item): string {
+  return item.account?.node ?? item.startsOn ?? "";
 }
 
 function open(item: Item): void {
   editingItem.value = item;
   draft.mode = item.account?.mode ?? "none";
   draft.handle = item.account?.handle ?? "";
-  draft.node = startingNode(item.account);
+  draft.node = startingNode(item);
   draft.signIn = Object.fromEntries((item.signIn?.fields ?? []).map((field) => [field, ""]));
   refused.value = "";
   editing.value = true;

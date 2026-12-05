@@ -8772,14 +8772,16 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」), and after them each node service a unit declared (docs/accounts.md, 「Node services」) under the name it declares, read through a node alone and saying 내 PC에 이 프로그램이 설치돼 있고 로그인돼 있어야 해요. for what must stand there, each row saying the account set there, 정하지
     않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`, the node by its label, and
     `{node}에 로그인된 계정 · 사용할 수 없는 노드` where the account names a node the reader no longer reaches; one their organisation does not let them use
-    says 조직에서 허용하지 않음 and offers nothing. On one it does, a pencil icon named 변경 opens a dialog of its own, titled by the service,
+    says 조직에서 허용하지 않음 and offers nothing; a node service the person set nothing on says the own PC its unit
+    reads on then, marked (기본값). On one it does, a pencil icon named 변경 opens a dialog of its own, titled by the service,
     which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음 and the ways the service
     reads an account by, as it declares them (its `accountWays`, both where it names none): 내 로그인 with 계정 이름 (선택)
     under it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC. A
     person's account is read on one node they reach, each node shown by its label (docs/accounts.md, 「A person's
     messenger accounts」), so the node is chosen only by a reader who reaches several: to them it offers 연결할 노드,
-    the nodes they reach with their 기본 노드 marked (기본값), the one the account names taken, else the default
-    until they choose; to one who reaches a single node it offers no choice, takes that node and names it on a muted
+    the nodes they reach with the one the service takes where none is named marked (기본값), their 기본 노드 for a
+    chat service and their own PC for a node service, the one the account names taken, else that marked one until
+    they choose; to one who reaches a single node it offers no choice, takes that node and names it on a muted
     line (`{node}에서 연결해요`); and to one who reaches none it says 연결할 노드가 없어요. An account that names a
     node the reader no longer reaches keeps it: the choice holds it marked 사용할 수 없음 beside the nodes they reach,
     even a single one, so it is never silently swapped, and a warning line above says it can no longer be used and to choose

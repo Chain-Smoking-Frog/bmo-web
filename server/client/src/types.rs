@@ -1479,6 +1479,12 @@ pub struct Messenger {
   /// kept; false for a node service, which reads no room, and answered only then.
   #[serde(default = "reads_rooms", rename = "readsRooms", skip_serializing_if = "Clone::clone")]
   pub reads_rooms: bool,
+  /// The node, among those the person reaches, an account read through a node on this service connects from where
+  /// it names none: a chat service's takes their default node, else the first they reach; a node service's their
+  /// own machine alone, the one its unit reads on where they set nothing; none where their nodes could not be read
+  /// or none stands to take.
+  #[serde(default, rename = "startsOn", skip_serializing_if = "Option::is_none")]
+  pub starts_on: Option<String>,
 }
 
 fn reads_rooms() -> bool {
