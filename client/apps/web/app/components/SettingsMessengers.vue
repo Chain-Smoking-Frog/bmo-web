@@ -1,7 +1,8 @@
 <template>
   <!-- The messengers section (docs/web.md, 「Settings」, the messengers section): every chat service the receiver lists
-       and every node service a unit declared, shown by the name it declares and read through a node alone, as a row, with the messenger account the reader uses there, their own login or the one signed in on a node they
-       reach; a service their organisation does not let them use is marked so and takes no account. A service it does
+       and every node service a unit declared, shown by the name it declares and read through a node alone, as a row,
+       with the messenger account the reader uses there, their own login or the one signed in on a node they reach; a
+       service their organisation does not let them use is marked so and takes no account. A service it does
        is changed in a dialog of its own, which asks before a change is thrown away: the way of the account, the name of
        their own login, the node it connects from, each by its label, chosen only by a reader who reaches several, the
        account's own node or else their default taken until they choose, and named alone where they reach one; a node
