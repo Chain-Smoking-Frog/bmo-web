@@ -1,3 +1,5 @@
+import { signedInUser } from "../utils/accounts";
+
 import type { JobQuestion } from "#shared/types";
 
 // What the jobs have stopped to ask the owner and still wait on, as bmo-job's fixed API reads them (bmo-job's
@@ -5,7 +7,9 @@ import type { JobQuestion } from "#shared/types";
 // would take by itself and why, and how long it waits before that recommendation settles it. Only the questions put to
 // a person are his, and a stopped one still waits on him, so it stays on its card.
 export default defineEventHandler(async (event): Promise<JobQuestion[]> => {
-  await requireUserSession(event);
+  const reach = await questionReach(event, await signedInUser(event));
+  const questions = await ownersWaitingQuestions(reach);
+  const names = await answererNames(questions);
 
-  return (await ownersWaitingQuestions()).map((question) => consoleQuestion(question));
+  return questions.map((question) => consoleQuestion(question, null, names));
 });

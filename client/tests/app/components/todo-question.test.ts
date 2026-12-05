@@ -31,9 +31,10 @@ describe("a job standing on a question", () => {
   });
 
   // The questions stand in a window over the owner's room rather than in its foot (docs/web.md, 「The questions
-  // window」), the same cards in it as one list, for a login the live section opens them to.
+  // window」), the same cards in it as one list, over the room the login's own questions are answered in.
   test("stand in the questions window over the owner's room, out of the room's foot, for a login they are opened to", () => {
-    expect(room).toContain('<QuestionWindow v-if="ownsTodo && owner.questions && writable"');
+    expect(room).toContain('<QuestionWindow v-if="questionsHere && writable"');
+    expect(room).toContain("owner.value.questionRoom === chatId");
     expect(room).not.toContain("<QuestionAsk");
     expect(window).toContain("<FloatingWindow");
     expect(window).toContain("<QuestionAsk listed");

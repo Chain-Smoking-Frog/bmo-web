@@ -40,7 +40,7 @@ export default defineEventHandler(async (event): Promise<QuestionAnswerResult> =
     throw fail(400, wording("question.error.bad_own_answer"));
   }
 
-  const question = await ownersQuestion(id);
+  const question = await ownersQuestion(id, await questionReach(event, signed));
   const option = typeof chosen === "number" ? question.choices[chosen] : undefined;
   const text = typeof answer === "string" ? answer.trim() : (option ?? "");
 
@@ -65,7 +65,7 @@ async function settledInstead(question: Awaited<ReturnType<typeof ownersQuestion
 
   if (settling === null) return refusal;
 
-  const settled = consoleQuestion(question, settling);
+  const settled = consoleQuestion(question, settling, await answererNames([question]));
 
   return fail(409, questionSettledNotice(wording, settled.settledBy, questionAnswerText(settled)));
 }

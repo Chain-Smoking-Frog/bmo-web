@@ -438,6 +438,8 @@ question:
   label:
     asked: "Job의 질문 · 항목 #{id}"
     asked_by: "{asker} · {since} 전"
+    answerer: "답할 사람: {name}"
+    answerer_unnamed: 이름 없는 계정
     asked_prefix: Job의 질문 · 항목
     job: "Job #{id}"
     question: "질문 #{id}"

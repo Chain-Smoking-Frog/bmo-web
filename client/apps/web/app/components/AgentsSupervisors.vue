@@ -219,7 +219,7 @@ const { data: supervisors, error, refresh, status } = useFetch<SupervisorView[]>
 });
 // Whether the one signed in is the deployment's own account: a supervisor they add is filed under it, and so runs as
 // the owner's own user.
-const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, name: null }) });
+const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, questionRoom: null, name: null }) });
 // A supervisor's repository chooser reads the repositories tab, which this reader may not read.
 const access = useSectionAccess();
 const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", { key: "repositories", lazy: true, server: false, immediate: mayRead(access.value, "repositories") });

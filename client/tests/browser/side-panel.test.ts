@@ -20,6 +20,7 @@ const QUESTION: JobQuestion = {
   id: 81,
   todoId: 1,
   asker: "job-1",
+  answerer: null,
   question: "question-words",
   options: ["way-a", "way-b"],
   recommended: 0,

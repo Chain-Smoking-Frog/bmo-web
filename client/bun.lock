@@ -30,7 +30,7 @@
         "@nuxtjs/i18n": "^10.6.0",
         "@remix-run/multipart-parser": "1.1.1",
         "@web/server-client": "workspace:*",
-        "bmo-job-client": "file:../../vendor/bmo-job-client-0.0.0-07619ed.tgz",
+        "bmo-job-client": "file:../../vendor/bmo-job-client-0.0.0-6f77e65.tgz",
         "bmo-text": "file:../../vendor/bmo-text-0.0.0-07f90b5.tgz",
         "bowser": "2.14.1",
         "confbox": "0.2.4",
@@ -969,7 +969,7 @@
 
     "birpc": ["birpc@4.2.0", "", {}, "sha512-KxgKcZPfrtzJDDALHPguGpGJUrzdgpymyiQQgzFjWreHMOpWrnFNVREr5J48x2DBh8ZVioscrV1SBkDipGiX+Q=="],
 
-    "bmo-job-client": ["bmo-job-client@../../vendor/bmo-job-client-0.0.0-07619ed.tgz", { "dependencies": { "openapi-fetch": "0.17.0" } }, "sha512-GeKfFJgMseQ+00cImixWfsvASajBc3IER8wVP2MMISwefWnkGxCnKK9QHlW9e+yzmg80jbeACMyeQC0yrG8kMA=="],
+    "bmo-job-client": ["bmo-job-client@../../vendor/bmo-job-client-0.0.0-6f77e65.tgz", { "dependencies": { "openapi-fetch": "0.17.0" } }, "sha512-eiYtix8dBsj/ZQjAgDpdchEuJeRELxuhccMNs2Iu+TQdWoLYs/bTovwlTxnZdcSMyZpB3eALUfJ8XwpemFzKZg=="],
 
     "bmo-text": ["bmo-text@../../vendor/bmo-text-0.0.0-07f90b5.tgz", {}, "sha512-usJMBxZLtX+BNpRZaG+n18lOVFfnljGkq/tZHOVf4ufn8ksOcZuN23bUnnnTDzZEqQ7gkh9dwzBFk1HEe+IA9A=="],
 

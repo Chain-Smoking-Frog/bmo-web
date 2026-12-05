@@ -432,6 +432,8 @@ question:
   label:
     asked: "Job からの質問 · 項目 #{id}"
     asked_by: "{asker} · {since}前"
+    answerer: "回答する人: {name}"
+    answerer_unnamed: 名前のないアカウント
     asked_prefix: Job からの質問 · 項目
     job: "Job #{id}"
     question: "質問 #{id}"

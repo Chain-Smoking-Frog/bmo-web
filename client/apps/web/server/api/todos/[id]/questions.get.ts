@@ -12,5 +12,7 @@ export default defineEventHandler(async (event): Promise<JobQuestion[]> => {
     job().GET("/questions", { params: { query: { itemId, addressee: "person", state: "answered", limit: 500 } } })
   );
 
-  return await Promise.all(page.items.map(async (question) => consoleQuestion(question, await settlingReply(question.id))));
+  const names = await answererNames(page.items);
+
+  return await Promise.all(page.items.map(async (question) => consoleQuestion(question, await settlingReply(question.id), names)));
 });

@@ -202,7 +202,7 @@ describe("an administrator the account command made, whose seal recorded none", 
 
     const owner = await asked(await route("owner.get"), {});
 
-    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: 1006, senders: [1006], administrator: true, deployment: false, questions: true, name: "account-6" });
+    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: 1006, senders: [1006], administrator: true, deployment: false, questions: true, questionRoom: OWNER_CHAT, name: "account-6" });
 
     // The owner's chat answers him as any account's private room does, and nothing is said there.
     expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });
@@ -223,7 +223,7 @@ describe("the move's administrator beside a second one", () => {
     expect((await ownRooms(boss)).has(OWNER_CHAT)).toBe(true);
     expect(await ownSenders(boss)).toEqual([OWNER_SENDER]);
     expect(await chatAccountOf(boss)).toEqual({});
-    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, deployment: true, questions: true, name: "account-1" });
+    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, deployment: true, questions: true, questionRoom: OWNER_CHAT, name: "account-1" });
   });
 });
 
@@ -236,10 +236,17 @@ describe("a member", () => {
     expect(member.administrator).toBe(false);
     expect(await guarded("GET", "/api/organization/units")).toBe(404);
     expect(await guarded("GET", "/api/users")).toBe(404);
-    // A job's questions, the talk about a document or an item and a word to a worker open by a section alone, which
-    // this member holds none of.
-    for (const [method, path] of [["POST", "/api/questions"], ["POST", "/api/question-talk"], ["GET", "/api/documents/talk"], ["POST", "/api/documents/talk"], ["POST", "/api/todos/5/talk"], ["POST", "/api/worker-word"]] as const) {
+    // The talk about a document or an item and a word to a worker open by a section alone, which this member holds
+    // none of.
+    for (const [method, path] of [["GET", "/api/documents/talk"], ["POST", "/api/documents/talk"], ["POST", "/api/todos/5/talk"], ["POST", "/api/worker-word"]] as const) {
       expect({ path, status: await guarded(method, path) }).toEqual({ path, status: 404 });
+    }
+    // A job's questions open to them narrowed to the ones put to their own account, which the routes judge.
+    for (const [method, path] of [["GET", "/api/questions"], ["POST", "/api/questions"], ["GET", "/api/question-talk"], ["POST", "/api/question-talk"], ["POST", "/api/question-pause"]] as const) {
+      const context: Record<string, unknown> = {};
+
+      await guard({ path: `/bmo${path}`, method, context });
+      expect({ path, context }).toEqual({ path, context: { routeScope: "user", questionsOwnOnly: true } });
     }
     expect(await asked(await route("organization/units.get"), {})).toMatchObject({ status: 403, message: wording("common.error.administrator_only") });
     expect(await chatAccountOf(member)).toEqual({ accountId: MEMBER });

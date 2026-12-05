@@ -1188,6 +1188,9 @@ export interface JobQuestion {
   todoId: number;
   // Who asked: the name the asking run gave, which its talk turns carry too.
   asker: string;
+  // The person the question is put to, where it names the account whose person answers it: that account's name, null
+  // where the account service does not name it; null where the question names no account.
+  answerer: { name: string | null } | null;
   question: string;
   options: string[];
   // Which option the job would take by itself, counted from zero, where its recommendation is that option word for word;
@@ -2468,8 +2471,13 @@ export interface OwnerChat {
   // Whether the signed-in person's account is the deployment's own, the move's administrator's, so a supervisor they
   // add runs as the owner's own user on this machine.
   deployment: boolean;
-  // Whether the one signed in answers a job's question: the administrator, and a member who writes the live section.
+  // Whether the one signed in answers the job questions that name no account: the administrator, and a member who
+  // writes the live section.
   questions: boolean;
+  // The room the signed-in person's job questions are answered in, where their card stands: the owner's private chat
+  // for one who answers the questions naming no account, their own account's private room for any other; null where
+  // none stands.
+  questionRoom: number | null;
   // The name the signed-in person's messages are archived under: their own name, else their login; null where nobody
   // is signed in.
   name: string | null;

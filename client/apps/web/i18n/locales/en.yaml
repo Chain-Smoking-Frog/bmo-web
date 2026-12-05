@@ -432,6 +432,8 @@ question:
   label:
     asked: "Job question · item #{id}"
     asked_by: "{asker} · {since} ago"
+    answerer: "Waiting on: {name}"
+    answerer_unnamed: An unnamed account
     asked_prefix: Job question · item
     job: "Job #{id}"
     question: "Question #{id}"

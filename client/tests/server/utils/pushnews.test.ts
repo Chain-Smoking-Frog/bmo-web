@@ -21,6 +21,7 @@ function question(over: Partial<JobQuestion> = {}): JobQuestion {
     id: 7,
     todoId: 90,
     asker: "agent-a",
+    answerer: null,
     question: "what should be the default",
     options: ["first", "second"],
     recommended: 0,

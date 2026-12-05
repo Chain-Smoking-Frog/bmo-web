@@ -432,6 +432,8 @@ question:
   label:
     asked: "Job 提问 · 条目 #{id}"
     asked_by: "{asker} · {since}前"
+    answerer: "回答人：{name}"
+    answerer_unnamed: 未命名的帐户
     asked_prefix: Job 提问 · 条目
     job: "Job #{id}"
     question: "问题 #{id}"

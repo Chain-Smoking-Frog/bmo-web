@@ -519,6 +519,8 @@
 - ask (a job's question) → 질문, 질문하다: Job의 질문, and 질문 #{number} for one asked with no item; answering it →
   답하기, {number}번으로 답을 보냈습니다, 이대로 답을 보냈습니다, 답을 보내지 못했습니다; none left → 기다리는 질문이
   없습니다. Never 물다, 물어본 것, 묻기, nor 응답 for the answer.
+- the person a job's question is put to, where it names the account that answers it → 답할 사람: 답할 사람: {name},
+  and 이름 없는 계정 where the account has no name to show. Never 수신자, 응답자, 결재자.
 - a TODO item whose job waits on a question put to the owner → 답변 대기: the chip on its row and in the opened item,
   and the choice of the TODO filter's 질문 condition; the head's count pressed → 답변 대기 항목만 보기. Never 질문에
   답을 기다리는 중, 결정 대기, which reads as 결재 대기 at a glance, nor 응답 대기.

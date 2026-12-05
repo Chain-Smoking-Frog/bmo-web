@@ -488,7 +488,7 @@
        who alone answers it: another administrator reading his chat sees no window. It is stood up once the input bar is
        drawn, since its first place is read from the conversation's top bar and input bar, and placed before them it
        would stand against the whole screen, over the question bar. -->
-  <QuestionWindow v-if="ownsTodo && owner.questions && writable" :area="questionArea" :foot="footHeight" />
+  <QuestionWindow v-if="questionsHere && writable" :area="questionArea" :foot="footHeight" />
 
   <!-- A message the reader's own edited: its words in a box, saved to the record (docs/web.md, the room screen's
        message menu). -->
@@ -692,7 +692,7 @@ const { control, link: controlState, reachable, read: readControl } = useControl
 // message stands on hangs on it.
 const { data: owner } = useFetch<OwnerChat>("/api/owner", {
   key: "owner",
-  default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, name: null })
+  default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, questionRoom: null, name: null })
 });
 // What has been handed to the bot and is not standing in the archive yet: it is in the feed
 // from the moment send is pressed, marked as on its way.
@@ -1127,7 +1127,8 @@ function rowSkipReason(item: FeedItem): SkipReason | null {
 }
 
 // Asking a worker a question remains available in the owner room.
-const ownsTodo = computed<boolean>(() => owner.value.chatId === chatId);
+// The room the signed-in person's job questions are answered in: the owner's chat, or their own private room.
+const questionsHere = computed<boolean>(() => owner.value.questionRoom === chatId);
 // The owner's own private chat, where nobody but him and his BMO writes.
 const ownersOwnChat = computed<boolean>(() => (owner.value.chatId ?? control.value?.ownerChatId ?? null) === chatId);
 // Whether the room's typing picture stands, its fade out included, as the picture tells it.

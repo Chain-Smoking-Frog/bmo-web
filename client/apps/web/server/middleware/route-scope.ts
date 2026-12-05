@@ -85,6 +85,19 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  // A member who does not hold the live section for the act reads, answers, talks over and pauses the questions put to
+  // their own account, and no other (docs/web.md, 「Access」); the question routes narrow themselves by it.
+  if (key !== null && QUESTION_ROUTES.test(path) && ["GET", "POST"].includes(event.method)) {
+    const access = await sectionAccessOf(key, { key, role: "member" });
+
+    if (!(event.method === "GET" ? mayRead(access, "live") : mayWrite(access, "live"))) {
+      event.context.routeScope = "user";
+      event.context.questionsOwnOnly = true;
+
+      return;
+    }
+  }
+
   const opened = openedRoute(event.method, path);
 
   if (opened === null || opened.administrator === true) {
@@ -106,6 +119,9 @@ export default defineEventHandler(async (event) => {
 
   event.context.routeScope = opened.scope;
 });
+
+// The routes of a job's questions: the waiting list, an answer, a talk and a pause.
+const QUESTION_ROUTES = /^\/api\/(questions|question-talk|question-pause)$/;
 
 // Whether a member's TODO read stands on their own items: the board and its lines, narrowed by their routes, and an item
 // whose `account` label names the reader, with what it holds.

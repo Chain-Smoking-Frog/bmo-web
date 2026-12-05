@@ -69,6 +69,7 @@ function asked(id: number, todoId: number, over: Partial<JobQuestion> = {}): Job
     id,
     todoId,
     asker: "agent-a",
+    answerer: null,
     question: `Which storage should item ${todoId} keep its index in?`,
     options: ["Keep the index in the service's own table", "Move the index to the shared cache", "Drop the index and read the rows each time"],
     recommended: 0,
@@ -1068,6 +1069,52 @@ describe.skipIf(!origin || !touchReady())("answering and opening the questions w
         await openButton(page).click();
         await page.getByText(wording("question.message.none_waiting")).waitFor({ timeout: 10_000 });
         await openButton(page).waitFor({ state: "detached", timeout: 10_000 });
+      } finally {
+        await context.close();
+      }
+    }, TEST_MS);
+  }
+});
+
+// A question naming the account that answers it says whose answer it waits on, on its own line under who asked
+// (docs/web.md, 「Job의 질문」): read off the phone's sheet, kept inside its card, in the card's caption size.
+describe.skipIf(!origin || !touchReady())("the person a question is put to", () => {
+  for (const scheme of SCHEMES) {
+    test(`stands under who asked, inside the card on a phone, ${scheme}`, async () => {
+      const stand = stood();
+      const long = "person-b-with-a-name-long-enough-to-reach-past-a-phone-card";
+
+      stand.questions = [asked(1, 41, { answerer: { name: "person-b" } }), asked(2, 42, { answerer: { name: long } }), asked(3, 43)];
+
+      const context = await open(PHONE, scheme, stand);
+      const page = await context.newPage();
+
+      try {
+        await openRoom(page);
+
+        const line = (name: string) => page.getByText(wording("question.label.answerer", { name }), { exact: true });
+
+        await line("person-b").waitFor({ timeout: 30_000 });
+
+        for (const [todoId, name] of [[41, "person-b"], [42, long]] as const) {
+          const card = page.locator(`section[aria-label="${wording("question.label.asked", { id: todoId })}"]`);
+
+          await card.scrollIntoViewIfNeeded();
+
+          const box = (await card.boundingBox())!;
+          const said = (await line(name).boundingBox())!;
+          const asker = (await card.getByText(/^agent-a · /).boundingBox())!;
+
+          expect(said.y).toBeGreaterThanOrEqual(asker.y + asker.height - 1);
+          expect(said.x).toBeGreaterThanOrEqual(box.x);
+          expect(said.x + said.width).toBeLessThanOrEqual(box.x + box.width + 1);
+          expect(await line(name).evaluate((element) => getComputedStyle(element).fontSize)).toBe("14px");
+        }
+
+        const third = page.locator(`section[aria-label="${wording("question.label.asked", { id: 43 })}"]`);
+
+        expect(await third.getByText(wording("question.label.answerer", { name: "" }).trim()).count()).toBe(0);
+        await shoot(page, `${PHONE.width}-${scheme}-answerer`);
       } finally {
         await context.close();
       }

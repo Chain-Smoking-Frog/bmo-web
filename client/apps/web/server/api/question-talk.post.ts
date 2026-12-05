@@ -30,7 +30,7 @@ export default defineEventHandler(async (event): Promise<QuestionTalkResult> => 
     throw fail(400, wording("question.error.bad_talk"));
   }
 
-  const question = await ownersQuestion(id);
+  const question = await ownersQuestion(id, await questionReach(event, signed));
 
   // A question already answered or taken back has nobody waiting on it to hear the word.
   if (question.state !== "open" && question.state !== "paused") {

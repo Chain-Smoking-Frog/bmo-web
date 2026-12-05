@@ -101,6 +101,7 @@ const QUESTION: JobQuestion = {
   id: 71,
   todoId: ASKING.id,
   asker: "job-1",
+  answerer: null,
   question: "Which way?",
   options: ["way-a", "way-b"],
   recommended: 0,

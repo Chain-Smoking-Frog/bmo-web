@@ -42,6 +42,9 @@
       <p v-else class="text-sm font-medium break-words text-warning">{{ $t("question.label.question", { id: card.id }) }}</p>
 
       <p class="mt-1 text-sm text-muted">{{ card.asked }}</p>
+      <!-- Whose answer it waits on, where it names the account whose person answers it: a machine's approval is its
+           owner's, whoever asked. -->
+      <p v-if="card.answerer !== null" class="text-sm break-words text-muted">{{ card.answerer }}</p>
 
       <!-- The clock, and the one press that stops it, on a line of their own: the time left takes the room
            and the press stands at the line's right end, so the words changing never move it. A minute is

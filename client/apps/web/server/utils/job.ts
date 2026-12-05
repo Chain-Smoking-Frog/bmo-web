@@ -8,11 +8,16 @@ import { wording } from "#shared/wording";
 import { JOB_CODES } from "./job-codes";
 import { unitAt } from "./units";
 import { answered } from "./unit-answer";
+import { userOf } from "./account-service";
+import { moveAdministratorKey } from "./owner-key";
+import { questionsOwnOnly } from "./question-reach";
 
 import type { JobQuestion } from "#shared/types";
 import type { Client } from "openapi-fetch";
 import type { components, paths } from "bmo-job-client/schema";
 import type { UnitAnswerCall } from "./unit-answer";
+import type { SignedIn } from "./accounts";
+import type { H3Event } from "h3";
 
 // bmo-job's fixed API as its published package states it (bmo-job's `docs/api.md`): one document, its types in
 // `bmo-job-client/schema`, and one call for each route over them. A refusal is answered with its code and an
@@ -43,29 +48,77 @@ export async function jobCall<T, E extends { code?: string; error?: string; fiel
 type JobQuestionRow = components["schemas"]["Question"];
 
 /**
- * A question the owner answers, talks over or stops the clock of, read from bmo-job. A question a job's supervisor
- * holds is the supervisor's until it puts it to a person (bmo-job's `docs/api.md`, 「The addressee」), and the
- * console stands it nowhere, so it is refused here as nothing he may act on.
+ * Whose questions a request may act on (docs/web.md, 「Access」): `account`, the account the signed-in login acts for,
+ * and `unnamed`, whether it answers the questions that name no account, which the administrator and a writer of the
+ * live section do. A question naming the account whose person answers it is that account's alone (bmo-job's
+ * `docs/api.md`, 「The addressee」), the administrator's and the live section's writers' included, so a question about
+ * one person's machine is never settled by another.
  */
-export async function ownersQuestion(id: number): Promise<JobQuestionRow> {
+export interface QuestionReach {
+  account: string | null;
+  unnamed: boolean;
+}
+
+/** The reach of a signed-in login: its own account, else the deployment's own for a console login. */
+export async function questionReach(event: H3Event, signed: SignedIn): Promise<QuestionReach> {
+  const account = signed.id !== null ? String(signed.id) : signed.administrator ? await moveAdministratorKey().catch(() => null) : null;
+
+  return { account, unnamed: !questionsOwnOnly(event) };
+}
+
+/** Whether a question put to a person is one the reach acts on. */
+export function questionReached(question: JobQuestionRow, reach: QuestionReach): boolean {
+  if (question.addressee !== "person") return false;
+
+  const named = question.addresseeAccount ?? null;
+
+  return named === null ? reach.unnamed : named === reach.account;
+}
+
+/**
+ * A question the login answers, talks over or stops the clock of, read from bmo-job. A question a job's supervisor
+ * holds is the supervisor's until it puts it to a person (bmo-job's `docs/api.md`, 「The addressee」), and the
+ * console stands it nowhere; one put to another account's person is that person's. Either is refused here as nothing
+ * the login may act on.
+ */
+export async function ownersQuestion(id: number, reach: QuestionReach): Promise<JobQuestionRow> {
   const question = await jobCall(job().GET("/questions/{questionId}", { params: { path: { questionId: id } } }));
 
-  if (question.addressee !== "person") throw fail(409, wording("question.error.not_put_to_owner"));
+  if (!questionReached(question, reach)) throw fail(409, wording("question.error.not_put_to_owner"));
 
   return question;
 }
 
 /**
- * The questions still waiting on the owner, as bmo-job holds them: those put to a person, open or stopped, since a
+ * The questions still waiting on a person, as bmo-job holds them: those put to a person, open or stopped, since a
  * stopped one still waits on him. One a job's supervisor holds is the supervisor's to settle, talk over or put to him
- * (bmo-job's `docs/api.md`, 「The addressee」), and is none of them until it is put to him.
+ * (bmo-job's `docs/api.md`, 「The addressee」), and is none of them until it is put to him. With a reach, only those
+ * it acts on.
  */
-export async function ownersWaitingQuestions(): Promise<JobQuestionRow[]> {
+export async function ownersWaitingQuestions(reach: QuestionReach | null = null): Promise<JobQuestionRow[]> {
   const pages = await Promise.all(
     (["open", "paused"] as const).map((state) => jobCall(job().GET("/questions", { params: { query: { state, addressee: "person", limit: 500 } } })))
   );
+  const all = pages.flatMap((page) => page.items);
 
-  return pages.flatMap((page) => page.items);
+  return reach === null ? all : all.filter((question) => questionReached(question, reach));
+}
+
+/**
+ * The names of the accounts the questions name as the ones whose person answers, by account: the full name the account
+ * service keeps, else the login; an account it does not answer for is left out, and the card says it unnamed.
+ */
+export async function answererNames(questions: readonly JobQuestionRow[]): Promise<Map<string, string>> {
+  const accounts = [...new Set(questions.flatMap((question) => (question.addresseeAccount ? [question.addresseeAccount] : [])))];
+  const named = await Promise.all(
+    accounts.map(async (account) => {
+      const user = Number.isSafeInteger(Number(account)) ? await userOf(Number(account)).catch(() => null) : null;
+
+      return [account, user === null ? "" : user.fullName.trim() || user.name] as const;
+    })
+  );
+
+  return new Map(named.filter(([, name]) => name !== ""));
 }
 
 /** One of bmo-job's replies to a question, as its fixed API reads it. */
@@ -99,7 +152,13 @@ export async function settlingReply(id: number): Promise<JobReplyRow | null> {
  * beside it (「The recommendation」); nothing is guessed. A settling reply whose source is the recommendation is the
  * question's time running out on it (「When the due time passes」).
  */
-export function consoleQuestion(question: JobQuestionRow, settling: JobReplyRow | null = null): JobQuestion {
+export function consoleQuestion(
+  question: JobQuestionRow,
+  settling: JobReplyRow | null = null,
+  names: ReadonlyMap<string, string> = new Map()
+): JobQuestion {
+  const addressee = question.addresseeAccount ?? null;
+
   const named = question.recommendation?.answer ?? null;
   const at = named === null ? -1 : question.choices.indexOf(named);
   const chosen = settling?.choice === null || settling?.choice === undefined ? -1 : question.choices.indexOf(settling.choice);
@@ -108,6 +167,7 @@ export function consoleQuestion(question: JobQuestionRow, settling: JobReplyRow 
     id: question.id,
     todoId: question.itemId ?? 0,
     asker: question.askerName,
+    answerer: addressee === null ? null : { name: names.get(addressee) ?? null },
     question: question.text,
     options: question.choices,
     recommended: at === -1 ? null : at,

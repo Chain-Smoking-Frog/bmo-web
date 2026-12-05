@@ -32,6 +32,9 @@ export interface QuestionCard {
   hasItem: boolean;
   // Who asked and how long ago, in one line under the job and item that asked.
   asked: string;
+  // The person it is put to, where it names the account whose person answers it, in one line under that; null where
+  // it names none.
+  answerer: string | null;
   question: string;
   why: string;
   // The answer the job recommends where it names no choice, in its own words; null where it names one, or none.
@@ -74,6 +77,8 @@ export function questionCard(t: Translate, question: JobQuestion, now: number = 
     todoId: question.todoId,
     hasItem: question.todoId > 0,
     asked: t("question.label.asked_by", { asker: question.asker, since: elapsedText(t, now - question.askedAt) }),
+    answerer:
+      question.answerer === null ? null : t("question.label.answerer", { name: question.answerer.name ?? t("question.label.answerer_unnamed") }),
     question: question.question,
     why: question.why,
     recommendation: question.recommendation,
@@ -308,7 +313,7 @@ function hold(): QuestionsState {
     void reload();
     void $fetch<OwnerChat>("/api/owner")
       .then((owner) => {
-        made.ownerChatId.value = owner.chatId;
+        made.ownerChatId.value = owner.questionRoom;
       })
       .catch(() => {
         // Without it the strip still says a job is waiting; only the way to it goes missing.

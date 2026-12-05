@@ -1,5 +1,7 @@
 import { wording } from "#shared/wording";
 
+import { signedInUser } from "../utils/accounts";
+
 import type { QuestionTalk, QuestionTalkTurn } from "#shared/types";
 
 // The most bmo-job hands in one page of replies; a talk longer than that is read page by page.
@@ -9,7 +11,7 @@ const PAGE = 500;
 // settle nothing, in the order they were said, each with whether the job that asked said it, and how far that job
 // has heard them. bmo-job keeps all of it with the question (its `docs/api.md`, 「Questions and replies」).
 export default defineEventHandler(async (event): Promise<QuestionTalk> => {
-  await requireUserSession(event);
+  const reach = await questionReach(event, await signedInUser(event));
 
   const id = Number(getQuery(event).id);
 
@@ -17,7 +19,7 @@ export default defineEventHandler(async (event): Promise<QuestionTalk> => {
     throw fail(400, wording("question.error.bad_question_id"));
   }
 
-  const question = await ownersQuestion(id);
+  const question = await ownersQuestion(id, reach);
   const turns: QuestionTalkTurn[] = [];
   let after: number | undefined;
 

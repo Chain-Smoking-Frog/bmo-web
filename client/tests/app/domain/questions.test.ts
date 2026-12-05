@@ -26,6 +26,7 @@ function question(over: Partial<JobQuestion> = {}): JobQuestion {
     id: 1,
     todoId: 12,
     asker: "agent-a",
+    answerer: null,
     question: KO.line_24,
     options,
     recommended: 1,
@@ -55,6 +56,14 @@ describe("how a question reads on the screen", () => {
       { number: 1, text: options[0] as string, recommended: false, chosen: false },
       { number: 2, text: options[1] as string, recommended: true, chosen: false }
     ]);
+  });
+
+  test("one naming the account that answers it says whose answer it waits on, and one naming none says nothing of it", () => {
+    expect(questionCard(wording, question({ answerer: { name: "person-b" } }), askedAt).answerer).toBe(wording("question.label.answerer", { name: "person-b" }));
+    expect(questionCard(wording, question({ answerer: { name: null } }), askedAt).answerer).toBe(
+      wording("question.label.answerer", { name: wording("question.label.answerer_unnamed") })
+    );
+    expect(questionCard(wording, question(), askedAt).answerer).toBeNull();
   });
 
   test("the last minute of the wait is counted in seconds, as the chat's own question is", () => {
@@ -166,7 +175,7 @@ describe("what stands over every screen while a job waits", () => {
 
   function asked(over: Partial<JobQuestion> = {}): JobQuestion {
     return {
-      id: 1, todoId: 42, asker: "agent-a", question: KO.line_139,
+      id: 1, todoId: 42, asker: "agent-a", answerer: null, question: KO.line_139,
       options: [KO.line_140, KO.line_140_2], recommended: 1, recommendation: null, why: KO.line_140_3,
       askedAt: now - 60, dueAt: now + 540, chosen: null, answer: null, pausedLeft: null,
       settledAt: null, settledBy: null, ...over

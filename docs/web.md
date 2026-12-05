@@ -8166,7 +8166,8 @@ Four bounds keep it from growing forever.
   awaiting his answer stands **in the questions window over the owner's private chat** (「The questions window」).
   The conversation side, not the queue beside it, because a question is words handed to them — where their eye and hand already are
   when the bot asks them something, and no scroll of the conversation takes it off the screen. The queue beside is a place to read
-  work, not to exchange words. Which job and item asked, who asked and since when, what it asks, the choices and which is
+  work, not to exchange words. Which job and item asked, who asked and since when, whose answer it waits on where it
+  names the account that answers it (답할 사람, that account's name), what it asks, the choices and which is
   recommended, one line why it cannot decide itself, and how much is left and what number it goes to if left, stand together. There
   are two roads to answer — press a choice, or write into the box an answer the choices do not hold. What the job reads is one line
   either way — a chosen one is that choice's words, a written one those words as is.
@@ -8174,6 +8175,13 @@ Four bounds keep it from growing forever.
   `docs/cli.md`, 「`bmo-job job ask`」), and the window stands for whoever writes the live section (`docs/accounts.md`,
   「The owner's account」): reading the questions and their talk takes the section's read, and answering a question,
   talking it over and stopping its clock its write, the route scope refusing anyone else.
+- **A question naming the account that answers it is that account's alone.** bmo-job carries the account whose person
+  answers a question, a machine's approval naming the account the machine belongs to (bmo-job's `docs/api.md`, 「The
+  addressee」). Such a question is read, answered, talked over and paused by that account's login and by no other, the
+  administrator and the live section's writers included, so one person's machine is never approved by another; a member
+  holding no section reaches the question routes for those alone, the route scope narrowing them to their account. Its
+  window stands over that account's own private room, and over the owner's private chat for the deployment's own
+  account. A question naming no account stays the live section's as above.
 - **A question the supervisor holds is not his yet.** The console reads only the questions bmo-job holds as put to a
   person, and the window, the question bar, the TODO badge and the item's card all stand on that one reading, as a
   question's notification does, so a question the supervisor holds is never shown to him, counted or rung. Answering
