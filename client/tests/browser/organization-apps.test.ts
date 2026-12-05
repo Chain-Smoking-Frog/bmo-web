@@ -190,36 +190,30 @@ async function applications(page: Page, phone: boolean): Promise<string[]> {
   return (await menu.locator("[data-slot='link'] [data-slot='linkLabel']").allInnerTexts()).map((one) => one.trim());
 }
 
-// The organisation tree where the hand reaches it: in the dialog the scope bar's organisation button opens, at every width.
+// The organisation tree where the hand reaches it: beside the node chosen at a desk's width, in its drawer on a phone,
+// opened from the button at the start of the tab row.
 async function tree(page: Page, phone: boolean): Promise<Locator> {
-  await press(page, page.locator("[data-organization-scope-node='organization']"), phone);
+  if (!phone) return page.locator("[data-choice-sidebar-list]");
+
+  await press(page, page.locator("[data-choice-sidebar-open]").first(), phone);
 
   const drawer = page.getByRole("dialog").last();
 
-  await drawer.locator("[data-organization-picker]").waitFor({ timeout: 10_000 });
+  await drawer.locator("[data-choice-sidebar-list]").waitFor({ timeout: 10_000 });
 
-  return drawer;
+  return drawer.locator("[data-choice-sidebar-list]");
 }
 
 // A node of the tree chosen by the hand, by its key.
 async function chooseNode(page: Page, key: string, phone: boolean): Promise<void> {
-  // The reader's own and the platform stand on the scope bar; an organisation is chosen in its dialog.
-  const link = /^string:(me|platform)$/.exec(key)?.[1];
-
-  if (link !== undefined) {
-    await press(page, page.locator(`[data-organization-scope-node='${link}']`), phone);
-
-    return;
-  }
-
   const list = await tree(page, phone);
   const row = list.locator(`[data-choice-tree-row="${key}"]`);
 
   await row.waitFor({ timeout: 20_000 });
   await press(page, row, phone);
 
-  // Choosing closes the dialog, which stands over nothing once it has gone.
-  await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+  // Choosing closes the drawer, which stands over nothing once it has gone.
+  if (phone) await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 }
 
 // The app's row on the apps tab of the node the address names.

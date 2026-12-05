@@ -136,6 +136,14 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "POST", path: /^\/api\/organization\/units\/\d+\/secrets$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/organization\/units\/\d+\/secrets\/[^/]+$/, scope: "user" },
   { method: "PUT", path: /^\/api\/organization\/units\/\d+\/brain-layers$/, scope: "user" },
+  // The organisation tree read and edited: every signed-in login asks, and the account service decides by its tree
+  // editing rule who may make, change, open and delete a unit (docs/boundary.md, 「Organisation units」).
+  { method: "GET", path: /^\/api\/organization\/companies\/\d+\/unit-tree$/, scope: "user" },
+  { method: "PUT", path: /^\/api\/organization\/units\/\d+\/tree-edit$/, scope: "user" },
+  { method: "POST", path: /^\/api\/organization\/units$/, scope: "user" },
+  { method: "PATCH", path: /^\/api\/organization\/units\/\d+$/, scope: "user" },
+  { method: "GET", path: /^\/api\/organization\/units\/\d+\/removal$/, scope: "user" },
+  { method: "POST", path: /^\/api\/organization\/units\/\d+\/removal$/, scope: "user" },
   { method: "GET", path: /^\/api\/users\/\d+\/sections$/, scope: "user" },
   { method: "PUT", path: /^\/api\/users\/\d+\/sections$/, scope: "user" },
   // A company's own shared app recalled for a unit: every signed-in login asks, and the agency judges who heads it

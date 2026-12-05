@@ -42,6 +42,7 @@ import {
   type PairingView,
   type UserNode,
   type UnitRow,
+  type UnitTreeRow,
   type UserUnit,
   type UserList,
   type ProfileAsk as WireProfileAsk,
@@ -900,6 +901,21 @@ export async function setHead(unit: number, user: UserId, head: boolean, caller:
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
 
+/** The units of a company the caller reaches as a head, the administrator every one, each after its parent, with
+ * whether each is open to tree editing and what the caller may do on it (docs/boundary.md, 「Organisation units」). */
+export async function unitTree(company: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<UnitTreeRow[]> {
+  const reply = await sent(options, clientOf(options).GET("/units/tree", { params: { query: { company }, header: profileHeaders(caller) } }));
+
+  return answered(reply).units;
+}
+
+/** A unit opened to tree editing by its own heads, or closed; the account service judges who may. */
+export async function setTreeEdit(unit: number, open: boolean, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+  const reply = await sent(options, clientOf(options).PUT("/units/{unit}/tree-edit", { params: { path: { unit }, header: profileHeaders(caller) }, body: { open } }));
+
+  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
+}
+
 /** One unit read whole: its heads and members, its kind, short name and the unit it reports to, the roles its
  * people carry, the people holding a post in it and the appointment running (docs/boundary.md, 「Organisation units」). */
 export async function unitView(unit: number, options: ServiceOptions = {}): Promise<Unit> {
@@ -1592,8 +1608,8 @@ export async function unitSubtree(unit: number, caller: ProfileCaller, options: 
 export type RemovalUnits = Record<string, Record<string, number>>;
 
 // The administrator's headers a removal is asked under.
-function removerHeaders(administrator: string): { "Owner-Key": string; "Owner-Role": OwnerRole } {
-  return { "Owner-Key": administrator, "Owner-Role": "administrator" };
+function removerHeaders(administrator: string, role: OwnerRole = "administrator"): { "Owner-Key": string; "Owner-Role": OwnerRole } {
+  return { "Owner-Key": administrator, "Owner-Role": role };
 }
 
 // A removal's answer, or null where what it names does not stand, which a resumed removal takes as done.
@@ -1622,16 +1638,17 @@ export async function removeAccount(user: UserId, units: RemovalUnits, administr
   return gone;
 }
 
-/** What removing a unit and every unit under it would take now, or null where it does not stand. */
-export async function unitRemoval(unit: number, administrator: string, options: ServiceOptions = {}): Promise<UnitRemoval | null> {
-  const params = { path: { unit }, header: removerHeaders(administrator) };
+/** What removing a unit and every unit under it would take now, or null where it does not stand: asked as the platform
+ * administrator, or as a member the account service judges as a head by its tree editing rule. */
+export async function unitRemoval(unit: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<UnitRemoval | null> {
+  const params = { path: { unit }, header: removerHeaders(caller.key, caller.role) };
 
   return standingOrGone(await sent(options, clientOf(options).GET("/units/{unit}/removal", { params })));
 }
 
 /** A unit and every unit under it removed for good; null where it no longer stands. */
-export async function removeUnit(unit: number, units: RemovalUnits, administrator: string, options: ServiceOptions = {}): Promise<Removed | null> {
-  const params = { path: { unit }, header: removerHeaders(administrator) };
+export async function removeUnit(unit: number, units: RemovalUnits, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Removed | null> {
+  const params = { path: { unit }, header: removerHeaders(caller.key, caller.role) };
 
   return standingOrGone(await sent(options, clientOf(options).DELETE("/units/{unit}", { params, body: { units } })));
 }

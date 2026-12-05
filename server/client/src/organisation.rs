@@ -382,3 +382,34 @@ pub struct OrgMemoryUnit {
 pub struct OrgMemoryUnits {
   pub units: Vec<OrgMemoryUnit>,
 }
+
+/// One unit of a company as the reader sees it for tree editing (`docs/accounts.md`, 「Companies and organisation
+/// units」): its parent, null for the company and for no unit else, whether its heads may edit under it, whether the
+/// reader may open or close it, whether the reader may add under it or move a unit into it, and whether the reader may
+/// rename, change, move or delete it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UnitTreeRow {
+  pub id: i64,
+  pub name: String,
+  pub parent: Option<i64>,
+  /// Its picture's address, as a unit reference carries it.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub picture: Option<String>,
+  pub open: bool,
+  pub may_open: bool,
+  pub may_edit_under: bool,
+  pub may_edit: bool,
+}
+
+/// The units of a company the reader reaches as a head, the administrator every one, each after its parent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct UnitTree {
+  pub units: Vec<UnitTreeRow>,
+}
+
+/// Whether a unit is to be open to tree editing by its own heads.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct TreeEditAsk {
+  pub open: bool,
+}

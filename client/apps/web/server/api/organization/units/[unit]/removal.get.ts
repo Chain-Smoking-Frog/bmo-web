@@ -1,14 +1,15 @@
 import { wording } from "#shared/wording";
 
-import { organizationFailure } from "../../../../utils/organization";
+import { TREE_EDIT_CODES, callerOf, organizationFailure } from "../../../../utils/organization";
 import { unitRemovalPreview } from "../../../../utils/removal";
 
 import type { UnitRemovalView } from "#shared/removal";
 
 // What deleting a unit and every unit under it for good would take now, unit by unit, with the people standing in it
-// and nothing changed: the platform administrator's alone (docs/web.md, the organisation screen's permanent delete).
+// and nothing changed (docs/web.md, the organisation screen's permanent delete): the administrator's, and a head's
+// where the account service's tree editing rule lets them delete the unit.
 export default defineEventHandler(async (event): Promise<UnitRemovalView> => {
-  const signed = await requireAdministrator(event);
+  const signed = await signedInUser(event);
   const unit = Number(getRouterParam(event, "unit"));
 
   if (!Number.isSafeInteger(unit) || unit <= 0) throw fail(400, wording("organization.error.bad_request"));
@@ -16,9 +17,11 @@ export default defineEventHandler(async (event): Promise<UnitRemovalView> => {
   let preview: Awaited<ReturnType<typeof unitRemovalPreview>>;
 
   try {
-    preview = await unitRemovalPreview(unit, { administrator: String(signed.id ?? "") });
+    const caller = callerOf(signed);
+
+    preview = await unitRemovalPreview(unit, { administrator: caller.key, role: caller.role });
   } catch (error) {
-    throw organizationFailure(error);
+    throw organizationFailure(error, TREE_EDIT_CODES);
   }
 
   if (preview === null) throw fail(404, wording("organization.error.not_found"));

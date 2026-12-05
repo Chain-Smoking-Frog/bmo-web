@@ -2113,8 +2113,6 @@ permissions:
 organization:
   label:
     app_code: 앱 연결 코드
-    choose_description: "설정할 회사나 조직을 고르세요"
-    organization: "조직"
     group_organization: 조직
     group_agents: 에이전트
     group_services: 서비스
@@ -2184,8 +2182,16 @@ organization:
     post_person: 대상자
     post_unit: 조직
     post_head: 조직장 겸임
+    page_policies: 정책
+    unit_tree: 조직 구성
+    unit_detail: 조직 정보
+    page_empty: 없음
+    tree_none: 편집할 수 있는 조직 없음
+    tree_open_mark: 편집 허용
+    tree_edit_open: 하위 조직 편집 허용
+    tree_edit_open_of: "{name} 하위 조직 편집 허용"
+    unit_actions: "{name} 메뉴"
   title:
-    choose: "조직 선택"
     mark_left: 탈퇴 처리할까요?
     unbind: "{name} 기기 연결을 해제할까요?"
     end_acting: 직무대행을 해제할까요?
@@ -2197,9 +2203,9 @@ organization:
     end_acting: 이 사람은 바로 조직장 권한을 잃습니다.
     remove_post: 이 조직의 직책과 조직장 겸임도 함께 해제됩니다.
     install: "연결할 PC에서 아래 명령 중 하나를 실행해 jake를 설치하세요.\n연결되면 이 사람의 감독관과 에이전트가 이 기기에서 실행됩니다."
+    page_elsewhere: 이 범위에서 설정할 내용 없음
   action:
     app_connect: 연결
-    add: 조직 추가
     add_company: 회사 추가
     mark_left: "{name} 탈퇴 처리"
     mark_left_confirm: 탈퇴 처리
@@ -2232,6 +2238,12 @@ organization:
     edit_post: "{name} 겸직 편집"
     remove_post: "{name} 겸직 해제"
     remove_post_confirm: 해제
+    add_child: 하위 조직 추가
+    add_child_of: "{name}에 하위 조직 추가"
+    rename: 이름 변경
+    rename_of: "{name} 이름 변경"
+    move_unit: 이동
+    move_unit_of: "{name} 이동"
   status:
     app_paired: 코드를 승인했습니다. 앱이 연결되기를 기다리는 중입니다.
     loading: 조직 불러오는 중…
@@ -2279,6 +2291,7 @@ organization:
     unit_nodes_failed: "조직 노드를 불러오지 못했습니다."
     no_account: "계정으로 로그인해야 합니다."
     unreachable: 계정 서비스에 연결되지 않았습니다.
+    tree_edit_refused: "상위 조직장이 허용한 조직장만 여기를 편집할 수 있습니다."
 org_memory:
   label:
     tab: 조직 기억
@@ -2736,6 +2749,7 @@ org_agents:
     source_personal_local_ai: "개인 로컬 AI"
     withheld_models: 제외한 모델
     withheld_none: 없음
+    own_agents: 내 에이전트
   aria:
     declaration_road: "{name} 공급자 · 모델 변경"
     declaration_switch: "{name} 켜기"
@@ -5553,6 +5567,7 @@ removal:
       seen_marks: 확인 표시
       catalogue_apps: 카탈로그 앱
       other: 기타 기록
+      unit_tree_edits: "조직 편집 허용"
     unit:
       web: 계정 서비스
       agency: 플랫폼

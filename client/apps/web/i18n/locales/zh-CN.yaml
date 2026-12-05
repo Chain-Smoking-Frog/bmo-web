@@ -2094,8 +2094,6 @@ permissions:
 organization:
   label:
     app_code: 应用连接码
-    choose_description: "选择要设置的公司或组织"
-    organization: "组织"
     group_organization: 组织
     group_agents: 智能体
     group_services: 服务
@@ -2165,8 +2163,16 @@ organization:
     post_person: 对象
     post_unit: 组织
     post_head: 兼任负责人
+    page_policies: 策略
+    unit_tree: 组织结构
+    unit_detail: 组织信息
+    page_empty: 无
+    tree_none: 没有可编辑的组织
+    tree_open_mark: 允许编辑
+    tree_edit_open: 允许编辑下级组织
+    tree_edit_open_of: "允许编辑 {name} 的下级组织"
+    unit_actions: "{name} 菜单"
   title:
-    choose: "选择组织"
     mark_left: 要办理离职吗？
     unbind: "要断开{name}的设备连接吗？"
     end_acting: 要解除代理职务吗？
@@ -2180,9 +2186,9 @@ organization:
     install: '请在要连接的电脑上运行以下任一命令来安装 jake。
 
       连接后，此人的 BMO 和智能体将在这台设备上运行。'
+    page_elsewhere: 此范围内没有可设置的内容
   action:
     app_connect: 连接
-    add: 添加组织
     add_company: 添加公司
     mark_left: "为{name}办理离职"
     mark_left_confirm: 办理离职
@@ -2215,6 +2221,12 @@ organization:
     edit_post: "编辑{name}的兼职"
     remove_post: "解除{name}的兼职"
     remove_post_confirm: 解除
+    add_child: 添加下级组织
+    add_child_of: "为 {name} 添加下级组织"
+    rename: 重命名
+    rename_of: "重命名 {name}"
+    move_unit: 移动
+    move_unit_of: "移动 {name}"
   status:
     app_paired: 已批准代码，正在等待应用连接。
     loading: 正在加载组织…
@@ -2266,6 +2278,7 @@ organization:
     unit_nodes_failed: "无法加载组织节点。"
     no_account: "需要使用账号登录。"
     unreachable: 无法连接到账号服务。
+    tree_edit_refused: "只有上级组织负责人允许的负责人才能在此编辑。"
 org_memory:
   label:
     tab: 组织记忆
@@ -2731,6 +2744,7 @@ org_agents:
     source_personal_local_ai: "个人本地 AI"
     withheld_models: 已排除的模型
     withheld_none: 无
+    own_agents: 我的智能体
   aria:
     declaration_road: "更改 {name} 的提供方 · 模型"
     declaration_switch: "开启 {name}"
@@ -5557,6 +5571,7 @@ removal:
       seen_marks: 已查看标记
       catalogue_apps: 目录应用
       other: 其他记录
+      unit_tree_edits: "组织编辑许可"
     unit:
       web: 账号服务
       agency: 平台

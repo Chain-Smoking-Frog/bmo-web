@@ -118,16 +118,17 @@ async function companyIs(page: Page, id: number): Promise<void> {
   await page.locator(`[data-organization-chosen="${id}"]`).waitFor({ timeout: 15_000 });
 }
 
-// The organisation tree where it stands: in the dialog the scope bar's organisation button opens, at every width.
+// The organisation tree where it stands: beside the node chosen at a desk's width, in its drawer on a phone.
 async function organizationList(page: Page, width: number): Promise<Locator> {
-  void width;
-  await page.locator("[data-organization-scope-node='organization']").click();
+  if (width >= 640) return page.locator("[data-choice-sidebar-list]").first();
+
+  await page.locator("[data-choice-sidebar-open]").first().click();
 
   const drawer = page.getByRole("dialog").last();
 
-  await drawer.locator("[data-organization-picker]").waitFor({ timeout: 10_000 });
+  await drawer.locator("[data-choice-sidebar-list]").waitFor({ timeout: 10_000 });
 
-  return drawer;
+  return drawer.locator("[data-choice-sidebar-list]");
 }
 
 // The rows of this run's nodes the tree shows, top to bottom.
@@ -156,52 +157,77 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         await open(page, `/organization?company=${alpha}`);
         await companyIs(page, alpha);
 
-        // The scope bar names the company chosen, and no organisation tree stands beside the settings.
-        expect(await page.locator("[data-organization-scope-node='organization']").innerText()).toContain(`alpha-${RUN}`);
-        expect(await page.locator("[data-organization-picker]").count()).toBe(0);
+        // At a desk's width the two lists' heads and the page's head row beside them draw one straight line under them.
+        if (width >= 640) {
+          const lines = await page.evaluate(() => {
+            const lists = document.querySelectorAll("[data-choice-sidebar-list]");
+
+            return {
+              head: lists[0]!.firstElementChild!.getBoundingClientRect().bottom,
+              pages: lists[1]?.firstElementChild?.getBoundingClientRect().bottom ?? null,
+              row: document.querySelector("[data-organization-head]")!.getBoundingClientRect().bottom
+            };
+          });
+
+          expect(lines.head).toBe(lines.row);
+          if (lines.pages !== null) expect(lines.pages).toBe(lines.row);
+        }
+
+        // On a phone the organisation's head carries its name, and the list is in the drawer it opens.
+        if (width < 640) {
+          expect(await page.locator("[data-choice-sidebar-list]").first().count()).toBe(0);
+          expect(await page.locator("[data-choice-sidebar-open]").first().innerText()).toBe(`alpha-${RUN}`);
+        }
 
         let list = await organizationList(page, width);
 
-        // Companies at the top, the one chosen marked, every branch open: the second's team stands under it.
-        expect(await runRows(list)).toEqual([`alpha-${RUN}`, `beta-${RUN}`, `team-${RUN}`]);
+        // Companies at the top, the one chosen open; the second's team stands folded under it.
+        expect(await runRows(list)).toEqual([`alpha-${RUN}`, `beta-${RUN}`]);
         expect(await nodeRow(list, alpha).getAttribute("aria-selected")).toBe("true");
         expect(await nodeRow(list, beta).getAttribute("aria-level")).toBe("1");
-        expect(await nodeRow(list, team).getAttribute("aria-level")).toBe("2");
-        // The administrator adds a company from the dialog's head.
+        // The administrator adds a company from the tree's head.
         expect(await list.locator("[data-organization-add]").count()).toBe(1);
 
-        // The search narrows the whole tree as it is typed, keeping the nodes over a match, and says so where none
-        // matches.
-        const search = list.locator("[data-organization-picker-search]");
+        // The search narrows the whole tree as it is typed, marking where it matched, keeping the nodes over a match
+        // open, and says so where none matches.
+        const search = list.locator("[data-choice-sidebar-search]");
 
         await search.fill(`BETA-${RUN}`);
         await list.locator(`[data-choice-tree-row="number:${alpha}"]`).waitFor({ state: "detached", timeout: 5_000 });
-        expect(await runRows(list)).toEqual([`beta-${RUN}`, `team-${RUN}`]);
+        expect(await runRows(list)).toEqual([`beta-${RUN}`]);
+        expect(await list.locator(`[data-choice-tree-row="number:${beta}"] mark`).innerText()).toBe(`beta-${RUN}`);
         await search.fill(`TEAM-${RUN}`);
-        await list.locator(`[data-choice-tree-row="number:${alpha}"]`).waitFor({ state: "detached", timeout: 5_000 });
+        await list.locator(`[data-choice-tree-row="number:${team}"] mark`).waitFor({ timeout: 5_000 });
         expect(await runRows(list)).toEqual([`beta-${RUN}`, `team-${RUN}`]);
+        expect(await nodeRow(list, team).getAttribute("aria-level")).toBe("2");
         await search.fill(`nowhere-${RUN}`);
-        expect(await list.locator("[data-organization-picker-empty]").innerText({ timeout: 5_000 })).toBe(wording("organization.label.list_no_match"));
+        expect(await list.locator("[data-choice-sidebar-empty]").innerText({ timeout: 5_000 })).toBe(wording("organization.label.list_no_match"));
         await search.fill("");
 
-        // Choosing a company stands in the address as a step of the history and closes the dialog.
+        // Choosing a company stands in the address as a step of the history, and on a phone closes the drawer.
         await nodeRow(list, beta).locator("[data-choice-tree-row]").click();
         await companyIs(page, beta);
         await nodeIs(page, beta);
-        await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+        if (width < 640) await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 
-        // A unit under it is chosen the same way, beside its company, the scope bar then naming it.
+        // A unit under it is chosen the same way, beside its company; the company above it stands open and marked.
         list = await organizationList(page, width);
         await nodeRow(list, team).locator("[data-choice-tree-row]").click();
         await page.waitForURL((url) => url.searchParams.get("unit") === String(team), { timeout: 15_000 });
         await nodeIs(page, team);
         expect(company(page)).toBe(String(beta));
-        await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
-        expect(await page.locator("[data-organization-scope-node='organization']").innerText()).toContain(`team-${RUN}`);
-        list = await organizationList(page, width);
+        if (width < 640) {
+          await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+          expect(await page.locator("[data-choice-sidebar-open]").first().innerText()).toBe(`team-${RUN}`);
+          list = await organizationList(page, width);
+        }
         expect(await nodeRow(list, team).getAttribute("aria-selected")).toBe("true");
-        await page.keyboard.press("Escape");
-        await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+        expect(await nodeRow(list, beta).getAttribute("aria-expanded")).toBe("true");
+        expect(await nodeRow(list, beta).locator("[data-choice-tree-way]").count()).toBe(1);
+        if (width < 640) {
+          await page.goBack();
+          await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+        }
 
         // Moving between pages keeps the node chosen.
         await choosePage(page, wording("roster.label.tab"));
@@ -224,11 +250,13 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         await page.goBack();
         await companyIs(page, alpha);
 
-        // Back closes the open dialog and leaves the node where it is.
-        list = await organizationList(page, width);
-        await page.goBack();
-        await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
-        expect(company(page)).toBe(String(alpha));
+        // On a phone Back closes the drawer and leaves the node where it is.
+        if (width < 640) {
+          list = await organizationList(page, width);
+          await page.goBack();
+          await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+          expect(company(page)).toBe(String(alpha));
+        }
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       } finally {
@@ -262,9 +290,8 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
       await open(page, "/organization?tab=catalogue");
       await page.waitForURL((url) => url.searchParams.get("company") !== null, { timeout: 15_000 });
 
-      // The first company is the dialog's first row.
-      const list = await organizationList(page, 1280);
-      const first = (await list.locator('[data-choice-tree-row^="number:"]').first().getAttribute("data-choice-tree-row"))!;
+      // The link nodes stand above the companies, so the first company is the first row naming a number.
+      const first = (await page.locator('[data-choice-tree-row^="number:"]').first().getAttribute("data-choice-tree-row"))!;
 
       expect(`number:${company(page)}`).toBe(first);
       expect(new URL(page.url()).searchParams.get("tab")).toBe("catalogue");
@@ -326,7 +353,6 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         // The company, and under it the unit they head.
         expect(await runRows(await organizationList(page, width))).toEqual([`beta-${RUN}`, `team-${RUN}`]);
         expect(await page.locator("[data-organization-add]").count()).toBe(0);
-        await page.keyboard.press("Escape");
         await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(member)}`, "DELETE");
 
         // Heading nothing, the company whose plan they hold, as the account service's supply reach names it, stands
@@ -340,8 +366,10 @@ describe.skipIf(!origin || !touchReady())("the organisation list", () => {
         await fresh.waitForURL((url) => url.searchParams.get("tab") === "supply", { timeout: 15_000 });
         await companyIs(fresh, alpha);
         expect(await runRows(await organizationList(fresh, width))).toEqual([`alpha-${RUN}`]);
-        await fresh.keyboard.press("Escape");
-        await fresh.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+        if (width < 640) {
+          await fresh.goBack();
+          await fresh.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+        }
         await fresh.locator("[data-plans-applied-row]").waitFor({ timeout: 20_000 });
         expect(await platformTabs(fresh)).toEqual(["settings.label.invites", "organization.label.page_supply", "apps.label.tab"].map((key) => wording(key)));
       } finally {

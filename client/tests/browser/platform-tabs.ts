@@ -4,11 +4,17 @@ import type { Page } from "playwright-core";
 
 // The platform screen's pages the node holds, in the settings tree's order (docs/web.md, 「System and organisation」):
 // a branch the tree stands closed is opened by its chevron as a hand opens it, and the pages are read off the rows,
-// a branch's own row being no page. On a narrow screen the tree stands in a drawer, which is opened from the head
-// row's button and closed again once read.
+// a branch's own row being no page, and a page the menu marks as holding nothing at the node being none of them. On a narrow screen the tree stands in a drawer, which is opened from the head
+// row's second button and closed again once read.
 export async function platformTabs(page: Page): Promise<string[]> {
+  return (await menuPages(page)).filter((one) => one.held).map((one) => one.name);
+}
+
+// Every page of the settings menu in its order, each with whether the node holds it: the menu is the same at every
+// node, a page holding nothing there marked by its badge.
+export async function menuPages(page: Page): Promise<{ name: string; held: boolean }[]> {
   const tree = page.locator(`[data-choice-tree][aria-label="${wording("organization.label.settings_list")}"]`).last();
-  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").first();
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
 
   await headStands(page);
 
@@ -33,11 +39,14 @@ export async function platformTabs(page: Page): Promise<string[]> {
   const names = await tree.locator('[role="treeitem"]').evaluateAll((items) =>
     items
       .filter((item) => !item.hasAttribute("aria-expanded"))
-      .map((item) => item.querySelector("[data-choice-tree-row]")?.textContent?.trim() ?? "")
-      .filter((name) => name !== "")
+      .map((item) => ({ name: item.querySelector("[data-choice-tree-row]")?.textContent?.trim() ?? "", held: item.querySelector("[data-choice-tree-badge]") === null }))
+      .filter((one) => one.name !== "")
   );
 
-  if (drawn) await page.keyboard.press("Escape");
+  if (drawn) {
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+  }
 
   return names;
 }
@@ -50,7 +59,7 @@ async function headStands(page: Page): Promise<void> {
       const shown = (one: Element | null | undefined) => one instanceof HTMLElement && one.offsetParent !== null;
       const openers = document.querySelectorAll("[data-organization-head] [data-choice-sidebar-open]");
 
-      return shown(document.querySelector("[data-organization-page-title]")) || shown(openers[0]);
+      return shown(document.querySelector("[data-organization-page-title]")) || shown(openers[1]);
     },
     null,
     { timeout: 20_000 }
@@ -66,7 +75,7 @@ export async function sectionsShown(page: Page): Promise<string[]> {
 // button in the head row where they stand in drawers.
 export async function pageOpen(page: Page): Promise<string> {
   const title = page.locator("[data-organization-page-title]");
-  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").first();
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
 
   await headStands(page);
 
@@ -76,7 +85,7 @@ export async function pageOpen(page: Page): Promise<string> {
 // A page chosen in the settings tree as a hand chooses it: its drawer opened first on a narrow screen, the branch
 // holding it opened by its chevron where it stands closed, and its row pressed.
 export async function choosePage(page: Page, name: string): Promise<void> {
-  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").first();
+  const opener = page.locator("[data-organization-head] [data-choice-sidebar-open]").nth(1);
 
   await headStands(page);
 

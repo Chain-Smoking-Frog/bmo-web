@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { contrast } from "./contrast";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { pageOpen, platformTabs } from "./platform-tabs";
-import { leaveFocus, pickUp } from "./row-carry";
+import { centre, leaveFocus, pickUp } from "./row-carry";
 import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -200,10 +200,11 @@ async function ringed(page: Page, selector: string): Promise<{ visible: boolean;
   });
 }
 
-// The organisation tree where it stands: in the dialog the scope bar's organisation button opens, at every width.
+// The organisation tree where it stands: beside the node chosen at a desk's width, in its drawer on a phone.
 async function unitTree(page: Page, width: number): Promise<Locator> {
-  void width;
-  await page.locator("[data-organization-scope-node='organization']").click();
+  if (width >= 1024) return page.locator("[data-choice-sidebar-list]").first();
+
+  await page.locator("[data-choice-sidebar-open]").first().click();
 
   const drawer = page.getByRole("dialog").last();
 
@@ -226,43 +227,81 @@ async function shownUnits(tree: Locator): Promise<string[]> {
 
 describe.skipIf(!origin || !touchReady())("the settings dialog and the organisation settings screen", () => {
   for (const [width, height] of [[1280, 900], [360, 780]] as const) {
-    test(`the organisation dialog stands three levels open, each further in, and a press chooses a unit, at ${width}px`, async () => {
+    test(`the organisation tree opens and closes three levels in place, at ${width}px`, async () => {
       const context = await contextFor(ADMINISTRATOR.name, width, height, "light");
       const [first, second, third] = [`1:company-${RUN}`, `2:team-${RUN}`, `3:part-${RUN}`];
 
       try {
         const page = await context.newPage();
 
+        // At first the company chosen stands open and the team under it closed.
         await page.goto(`${origin}/organization?unit=${company}`, { waitUntil: "load" });
         await standing(page);
         await page.locator(`[data-unit-chosen="${company}"]`).waitFor({ timeout: 20_000 });
 
-        // The dialog stands every branch open, so the company, the team and the part under it are in view at once.
         const tree = await unitTree(page, width);
         const row = (name: string) => tree.locator('[role="treeitem"]', { hasText: `${name}-${RUN}` });
+        const toggle = (name: string) => row(name).locator("[data-choice-tree-toggle]");
 
-        await tree.locator("[data-organization-picker-search]").fill(`-${RUN}`);
+        expect(await shownUnits(tree)).toEqual([first, second]);
+        expect(await row("part").count()).toBe(0);
+        expect(await row("team").getAttribute("aria-expanded")).toBe("false");
+
+        // A branch's chevron names what a press does in its tooltip.
+        await toggle("team").hover();
+        expect((await page.locator('[role="tooltip"]').first().innerText({ timeout: 5_000 })).trim()).toBe(wording("common.action.expand"));
+        await page.mouse.move(0, 0);
+        await page.locator('[role="tooltip"]').waitFor({ state: "detached", timeout: 5_000 });
+        await toggle("company").hover();
+        expect((await page.locator('[role="tooltip"]').first().innerText({ timeout: 5_000 })).trim()).toBe(wording("common.action.collapse"));
+        await page.mouse.move(0, 0);
+        await page.locator('[role="tooltip"]').waitFor({ state: "detached", timeout: 5_000 });
+
+        // The team's chevron opens the third level without choosing the team, and the drawer stays open.
+        await toggle("team").click();
+        await row("part").waitFor({ timeout: 10_000 });
+        expect(await shownUnits(tree)).toEqual([first, second, third]);
+        expect(await row("team").getAttribute("aria-expanded")).toBe("true");
+        expect(new URL(page.url()).searchParams.get("company")).toBe(String(company));
+        expect(new URL(page.url()).searchParams.get("unit")).toBeNull();
+        expect(await row("part").locator("[data-choice-tree-toggle]").count()).toBe(0);
+
+        // Only the company carries a mark; each unit stands as its name alone, a level further in than its parent's
+        // row, so the team's name stands under the company's, past its building, and the part's further in again.
+        const boxes = await Promise.all(["company", "team", "part"].map(async (name) => (await row(name).locator('[data-slot="linkLabel"]').boundingBox())!));
+        const building = (await row("company").locator("[data-choice-tree-icon]").boundingBox())!;
+
+        expect(await row("team").locator("[data-choice-tree-icon]").count()).toBe(0);
+        expect(await row("part").locator("[data-choice-tree-icon]").count()).toBe(0);
+        expect(building.x).toBeLessThan(boxes[1]!.x);
+        expect(boxes[0]!.x).toBeLessThanOrEqual(boxes[1]!.x);
+        expect(boxes[1]!.x).toBeLessThan(boxes[2]!.x);
+
+        // The company's chevron closes both levels under it, and opening it again shows them as they were left.
+        await toggle("company").click();
+        await row("team").waitFor({ state: "detached", timeout: 10_000 });
+        expect(await shownUnits(tree)).toEqual([first]);
+        await toggle("company").click();
         await row("part").waitFor({ timeout: 10_000 });
         expect(await shownUnits(tree)).toEqual([first, second, third]);
 
-        // Each unit stands a level further in than its parent's row.
-        const boxes = await Promise.all(["company", "team", "part"].map(async (name) => (await row(name).locator(`[data-choice-tree-row]`).boundingBox())!));
-
-        expect(boxes[0]!.x).toBeLessThan(boxes[1]!.x);
-        expect(boxes[1]!.x).toBeLessThan(boxes[2]!.x);
-
-        // A press on the team chooses it and closes the dialog, the scope bar then naming it.
+        // A press on a unit with units under it chooses it and leaves its branch open, the company above it marked.
         await row("team").locator("[data-choice-tree-row]").click();
         await page.waitForURL((url) => url.searchParams.get("unit") === String(team), { timeout: 10_000 });
         await page.locator(`[data-unit-chosen="${team}"]`).waitFor({ timeout: 10_000 });
-        await tree.waitFor({ state: "hidden", timeout: 10_000 });
-        expect(await page.locator("[data-organization-scope-node='organization']").innerText()).toContain(`team-${RUN}`);
 
-        // A link to the third level chooses it, its path above it.
+        const again = await unitTree(page, width);
+        const marked = (name: string) => again.locator('[role="treeitem"]', { hasText: `${name}-${RUN}` }).locator("[data-choice-tree-way]");
+
+        expect(await shownUnits(again)).toEqual([first, second, third]);
+        expect([await marked("company").count(), await marked("team").count()]).toEqual([1, 0]);
+
+        // A link to the third level opens the branches down to it.
         await page.goto(`${origin}/organization?unit=${part}`, { waitUntil: "load" });
         await standing(page);
         await page.locator(`[data-unit-chosen="${part}"]`).waitFor({ timeout: 20_000 });
         expect(await page.locator(`[data-unit-chosen="${part}"]`).innerText()).toContain(`company-${RUN} › team-${RUN}`);
+        expect(await shownUnits(await unitTree(page, width))).toEqual([first, second, third]);
       } finally {
         await context.close();
       }
@@ -312,7 +351,6 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             pathLines: Math.round(box("[data-unit-path]")!.height / parseFloat(getComputedStyle(document.querySelector("[data-unit-path]")!).lineHeight)),
             name: box("[data-unit-chosen] h2"),
             edit: box("[data-unit-edit]"),
-            remove: box("[data-unit-delete]"),
             heading: box("[data-unit-chosen] h3"),
             addHead: box("[data-unit-add-head]"),
             // A row's own height, its hairline above it left out.
@@ -324,13 +362,10 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           };
         });
 
-        // The path stands whole, wrapping on a phone; the name takes its own row, and the act row under it ends on the
-        // column's edge, the administrator's taking of the unit standing last among its buttons.
+        // The path stands whole, wrapping on a phone; the name takes its own row, and the act row stands under it.
         expect(shape.pathCut).toBe(false);
         if (width < 1024) expect(shape.pathLines).toBeGreaterThan(1);
         expect(shape.edit!.top).toBeGreaterThanOrEqual(shape.name!.bottom);
-        expect(shape.remove!.left).toBeGreaterThan(shape.edit!.right);
-        expect(Math.abs(shape.remove!.right - shape.column!.right)).toBeLessThanOrEqual(1);
 
         // A head's row and a person's row stand at one height.
         expect(shape.rows[0]).toBe(shape.rows[1]);
@@ -339,21 +374,34 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
         expect(Math.abs(shape.addHead!.top + shape.addHead!.height / 2 - (shape.heading!.top + shape.heading!.height / 2))).toBeLessThanOrEqual(1);
 
         if (width >= 1024) {
-          // Two regions, the settings tree and the page, meeting the splitter's one-pixel line, each scrolling on its own.
-          expect(shape.handle).toBeNull();
-          expect(shape.pagesHandle!.width).toBe(1);
+          // Two regions meeting the splitter's one-pixel line, each scrolling on its own; the tree's names whole,
+          // wrapping inside its region rather than running past it.
+          expect(shape.handle!.width).toBe(1);
+          expect(Math.abs(shape.tree!.right - shape.handle!.left)).toBeLessThanOrEqual(0.5);
+          // The settings tree stands between the two splitters, and the page right of the second.
+          expect(shape.pagesHandle!.left).toBeGreaterThan(shape.handle!.right);
           expect(Math.abs(shape.unit!.left - shape.pagesHandle!.right)).toBeLessThanOrEqual(0.5);
-          expect(shape.unitScrolls).toBe("auto");
+          expect({ unit: shape.unitScrolls, tree: shape.treeScrolls }).toEqual({ unit: "auto", tree: "auto" });
+          expect(shape.cutNames).toBe(0);
+          expect(shape.treeWider).toBe(false);
+        } else {
+          expect(shape.tree).toBeNull();
         }
 
-        // On a phone the head row holds the settings tree's one button, and the scope bar names the unit chosen.
+        // On a phone the node's name, cut short by the button at the head row's start that opens the tree, reads whole
+        // in its tooltip, and the page's button stands beside it in the same row.
         if (width < 1024) {
-          const openers = await page.locator("[data-organization-head] [data-choice-sidebar-open]").count();
+          const name = page.locator("[data-choice-sidebar-open] .truncate").first();
+          const openers = await page.locator("[data-organization-head] [data-choice-sidebar-open]").evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
 
-          expect(openers).toBe(1);
+          expect(openers).toHaveLength(2);
+          expect(Math.abs(openers[0]! - openers[1]!)).toBeLessThanOrEqual(1);
+
+          expect(await name.evaluate((one) => one.scrollWidth > one.clientWidth)).toBe(true);
+          await name.hover();
+          expect(await page.locator('[role="tooltip"]').first().innerText({ timeout: 5_000 })).toBe(`${words}_${RUN}`);
+          await page.mouse.move(0, 0);
         }
-
-        expect(await page.locator("[data-organization-scope-node='organization']").innerText()).toContain(`${words}_${RUN}`);
 
         // A first read refused says why in the tab's place, and its refresh button spins while the read is asked again.
         let refused = true;
@@ -538,30 +586,43 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
           expect(unnamed).toBe(0);
 
-          // The scope bar names the team; its dialog holds the company, whose press chooses it and closes the dialog.
-          expect(await page.locator("[data-organization-scope-node='organization']").innerText()).toContain(`team-${RUN}`);
+          if (width >= 1024) {
+            const tree = page.locator("[data-choice-sidebar-list]").first();
 
-          const tree = await unitTree(page, width);
+            expect(await tree.innerText()).toContain(`team-${RUN}`);
+            await tree.getByText(`company-${RUN}`, { exact: true }).click();
+          } else {
+            expect(await page.locator("[data-choice-sidebar-list]").count()).toBe(0);
+            await page.locator("[data-choice-sidebar-open]").first().click();
 
-          await tree.locator(`[data-choice-tree-row="number:${company}"]`).click();
-          await tree.waitFor({ state: "hidden", timeout: 10_000 });
+            const drawer = page.getByRole("dialog").last();
+
+            await drawer.getByText(`company-${RUN}`, { exact: true }).click();
+            await drawer.waitFor({ state: "hidden", timeout: 10_000 });
+          }
+
           await page.waitForURL((url) => url.searchParams.get("unit") === null && url.searchParams.get("company") === String(company), { timeout: 10_000 });
           await page.locator(`[data-unit-chosen="${company}"]`).waitFor({ timeout: 10_000 });
 
-          // The back gesture closes the open dialog and leaves the node where it was.
-          const again = await unitTree(page, width);
+          // On a phone the back gesture closes the tree's drawer and leaves the node where it was.
+          if (width < 1024) {
+            await page.locator("[data-choice-sidebar-open]").first().click();
 
-          await page.goBack();
-          await again.waitFor({ state: "hidden", timeout: 10_000 });
-          expect(new URL(page.url()).searchParams.get("company")).toBe(String(company));
-          expect(new URL(page.url()).searchParams.get("unit")).toBeNull();
+            const drawer = page.getByRole("dialog").last();
 
-          // Back on the team: its words read at 4.5:1 or better on their ground.
+            await drawer.waitFor({ timeout: 10_000 });
+            await page.goBack();
+            await drawer.waitFor({ state: "hidden", timeout: 10_000 });
+            expect(new URL(page.url()).searchParams.get("company")).toBe(String(company));
+            expect(new URL(page.url()).searchParams.get("unit")).toBeNull();
+          }
+
+          // Back on the team: its words read at 4.5:1 or better on their ground, the tree's too where it stands.
           await page.goto(`${origin}/organization?unit=${team}`, { waitUntil: "load" });
           await standing(page);
           await chosen.waitFor({ timeout: 20_000 });
 
-          const low = (await contrast(page, `[data-unit-chosen="${team}"] :is(h2, span, p, button, [data-slot="label"]), [data-organization-page-title]`)).filter((one) => one.ratio < 4.5);
+          const low = (await contrast(page, `[data-unit-chosen="${team}"] :is(h2, span, p, button, [data-slot="label"]), [data-choice-tree] [data-slot="linkLabel"], [data-organization-page-title]`)).filter((one) => one.ratio < 4.5);
 
           expect(low).toEqual([]);
 
@@ -573,7 +634,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             expect({ selector, hover: seen.hover !== seen.rest, press: seen.press !== seen.rest }).toEqual({ selector, hover: true, press: true });
           }
 
-          for (const selector of ["[data-unit-edit]", "[data-organization-scope-node='organization']"]) {
+          for (const selector of ["[data-unit-edit]", ...(width >= 1024 ? ["[data-choice-tree] [role=\"treeitem\"]"] : ["[data-choice-sidebar-open]"])]) {
             const focus = await ringed(page, selector);
 
             expect({ selector, visible: focus.visible, ringed: focus.ring !== "", width: focus.ring.startsWith("2px") || focus.ring.includes("0px 0px 0px 2px") }).toEqual({ selector, visible: true, ringed: true, width: true });
@@ -741,6 +802,87 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
       }
     }, 120_000);
   }
+
+  test("people dragged onto a unit of the organisation tree light it and open the move's preview there, and the move stands after a reload", async () => {
+    // Two units of this run under the company, the three people standing in the first.
+    const from = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `drag-from-${RUN}`, parent: company })).id;
+    const to = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `drag-to-${RUN}`, parent: company })).id;
+    const everyone = await administer<{ user: string; name: string }[]>("/api/users", "GET");
+    const [first, second, third] = MOVERS.map((name) => everyone.find((one) => one.name === name)!.user);
+
+    for (const user of [first!, second!, third!]) await administer(`/api/organization/users/${encodeURIComponent(user)}/unit`, "PUT", { unit: from });
+
+    const unitRow = async (id: number) => (await administer<{ id: number; heads: string[]; members: string[] }[]>("/api/organization/units", "GET")).find((one) => one.id === id)!;
+    const context = await contextFor(ADMINISTRATOR.name, 1280, 800, "light");
+
+    try {
+      const page = await context.newPage();
+
+      await page.goto(`${origin}/organization?unit=${from}`, { waitUntil: "load" });
+      await standing(page);
+
+      const rowOf = (name: string) => page.locator("[data-unit-member]").filter({ hasText: name });
+      const mark = (unit: number) => `[data-choice-tree] [data-choice-tree-row="number:${unit}"]`;
+      const target = page.locator(mark(to));
+      const lit = async (unit: number) => (await page.locator(`[data-choice-tree-lit] [data-choice-tree-row="number:${unit}"]`).count()) === 1;
+
+      await rowOf(MOVERS[2]!).waitFor({ timeout: 20_000 });
+      // The tree keeps every unit the console holds, so the one dropped on is brought into the tree's view first.
+      await target.scrollIntoViewIfNeeded({ timeout: 10_000 });
+
+      // The first two chosen, the second's row carried: over the unit it would land in, that unit stands lit, and
+      // over the unit they stand in now, nothing is.
+      await rowOf(MOVERS[0]!).locator("[data-member-check]").click();
+      await rowOf(MOVERS[1]!).locator("[data-member-check]").click();
+
+      const grip = await centre(rowOf(MOVERS[1]!).locator("[data-member-check] + *"));
+
+      await page.mouse.move(grip.x, grip.y);
+      await page.mouse.down();
+
+      const home = await centre(page.locator(mark(from)));
+
+      await page.mouse.move(home.x, home.y, { steps: 12 });
+      expect(await lit(from)).toBe(false);
+
+      const over = await centre(target);
+
+      await page.mouse.move(over.x, over.y, { steps: 12 });
+      await page.locator(`[data-choice-tree-lit] [data-choice-tree-row="number:${to}"]`).waitFor({ timeout: 5_000 });
+      await page.mouse.up();
+      expect(await lit(to)).toBe(false);
+
+      // The drop opens the move at its preview, the unit dropped on as where they go and each staying a member.
+      const dialog = page.getByRole("dialog").last();
+      const rows = dialog.locator("[data-move-row]");
+
+      await rows.nth(1).waitFor({ timeout: 10_000 });
+
+      const said = await rows.allInnerTexts();
+
+      expect(said).toHaveLength(2);
+      for (const row of said) expect(row).toContain(`company-${RUN} › drag-from-${RUN} → company-${RUN} › drag-to-${RUN}`);
+      expect(await unitRow(to)).toMatchObject({ members: [] });
+
+      // Confirmed, the two move and the third stays; the screen loaded afresh shows each where they now stand.
+      await dialog.locator("[data-move-apply]").click();
+      await page.locator("[data-move-preview]").waitFor({ state: "detached", timeout: 10_000 });
+      expect(await unitRow(to)).toMatchObject({ heads: [], members: [first, second] });
+      expect(await unitRow(from)).toMatchObject({ heads: [], members: [third] });
+
+      await page.reload({ waitUntil: "load" });
+      await standing(page);
+      await rowOf(MOVERS[2]!).waitFor({ timeout: 20_000 });
+      expect(await page.locator("[data-unit-member]").count()).toBe(1);
+
+      await page.goto(`${origin}/organization?unit=${to}`, { waitUntil: "load" });
+      await standing(page);
+      await rowOf(MOVERS[1]!).waitFor({ timeout: 20_000 });
+      expect(await page.locator("[data-unit-member]").allInnerTexts()).toEqual([expect.stringContaining(MOVERS[0]!), expect.stringContaining(MOVERS[1]!)]);
+    } finally {
+      await context.close();
+    }
+  }, 120_000);
 
   for (const [width, height] of [[1280, 800], [360, 780]] as const) {
     test(`several people move into another unit with their roles in one confirmed act, at ${width}px`, async () => {

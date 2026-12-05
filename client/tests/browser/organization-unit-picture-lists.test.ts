@@ -9,7 +9,7 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { UnitChoice } from "../../apps/web/shared/people";
 
 // A unit's picture where units are shown and chosen (docs/web.md, 「Profile photos」, 「System and organisation」 and the
-// room screen's section on making a room and adding a contact): the scope bar's organisation entry and the organisation dialog's tree, the invitations'
+// room screen's section on making a room and adding a contact): the organisation's structure, the invitations'
 // unit tree, a select choosing a unit's parent, the BMO permission rows and the add-a-contact dialog's organisations each lead a
 // unit keeping a picture with it, drawn, and a unit keeping none with its mark. Read at a desk's width and a phone's, by
 // the finger on a phone.
@@ -154,28 +154,18 @@ async function drawsMark(place: Locator, icon: string): Promise<void> {
 
 describe.skipIf(!origin || !touchReady())("a unit's picture where units are shown and chosen", () => {
   for (const [width, height, phone] of WIDTHS) {
-    test(`leads the scope bar, the organisation dialog, the invitations' tree, a parent's select and the BMO rows, ${width}px wide`, async () => {
+    test(`leads the organisation's structure, a parent's select, the invitations' tree and the BMO rows, ${width}px wide`, async () => {
       const context = await signedIn(cookie, width, height, phone);
 
       try {
         const page = await context.newPage();
-        const scope = page.locator("[data-organization-scope-node='organization']");
+        // The organisation's structure: the team leads with its picture, the crew beside it with its people's mark and
+        // the company with its building, the two siblings' names starting at one indent in rows of one height.
+        await standing(page, `/organization?company=${company}&tab=unit-tree`);
 
-        // The scope bar's organisation entry leads with the team's picture while the team is chosen, and with the building otherwise.
-        await standing(page, `/organization?unit=${team}`);
-        await page.locator(`[data-unit-chosen="${team}"]`).waitFor({ timeout: 20_000 });
-        await drawsPicture(scope, team);
-        await standing(page, `/organization?unit=${crew}`);
-        await page.locator(`[data-unit-chosen="${crew}"]`).waitFor({ timeout: 20_000 });
-        await drawsMark(scope, "i-material-symbols-domain");
+        const row = (unit: number): Locator => page.locator(`[data-unit-tree-row="${unit}"]`);
 
-        // The organisation dialog's tree: the team leads with its picture, the crew beside it with its people's mark and
-        // the company with its building, the two siblings' names starting on one line in rows of one height.
-        await press(page, scope, phone);
-        await page.locator("[data-organization-picker-search]").fill(RUN);
-
-        const row = (unit: number): Locator => page.locator(`[data-organization-picker-node="${unit}"]`);
-
+        await row(crew).waitFor({ timeout: 20_000 });
         await drawsPicture(row(team), team);
         await drawsMark(row(crew), "i-material-symbols-groups-outline");
         await drawsMark(row(company), "i-material-symbols-domain");
@@ -183,21 +173,20 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
         const lines = await Promise.all(
           [team, crew].map((unit) =>
             row(unit).evaluate((one) => {
-              const name = [...one.querySelectorAll("span")].find((span) => span.className.includes("truncate"))!.getBoundingClientRect();
+              const name = one.querySelector("span")!.getBoundingClientRect();
 
-              return { start: Math.round(name.left), height: Math.round(one.closest("[data-slot='link']")!.getBoundingClientRect().height) };
+              return { start: Math.round(name.left), height: Math.round(one.getBoundingClientRect().height) };
             })
           )
         );
 
         expect(lines[0]).toEqual(lines[1]!);
-        await page.keyboard.press("Escape");
-        await page.locator("[data-organization-picker]").waitFor({ state: "detached", timeout: 10_000 });
 
-        // A select choosing the crew's parent leads each choice and the control with the unit's picture or its mark.
-        await press(page, page.locator("[data-unit-edit]"), phone);
+        // A select choosing the crew's new parent leads each choice and the control with the unit's picture or its mark.
+        await press(page, row(crew).locator("[data-unit-tree-actions]"), phone);
+        await press(page, page.getByRole("menuitem", { name: wording("organization.action.move_unit") }), phone);
 
-        const parent = page.locator("[data-unit-edit-parent]");
+        const parent = page.locator("[data-unit-tree-parent]");
 
         await parent.waitFor({ timeout: 10_000 });
         await drawsMark(parent, "i-material-symbols-domain");
@@ -224,9 +213,9 @@ describe.skipIf(!origin || !touchReady())("a unit's picture where units are show
         try {
           const headPage = await headContext.newPage();
 
-          await standing(headPage, `/organization?company=${company}&unit=${team}&tab=agents`);
+          await standing(headPage, `/organization?company=${company}&unit=${team}&tab=policies`);
           await drawsPicture(headPage.locator(`[data-bmo-permission="unit:${team}"]`), team);
-          await standing(headPage, `/organization?company=${company}&unit=${crew}&tab=agents`);
+          await standing(headPage, `/organization?company=${company}&unit=${crew}&tab=policies`);
           await drawsMark(headPage.locator(`[data-bmo-permission="unit:${crew}"]`), "i-material-symbols-account-tree-outline");
         } finally {
           await headContext.close();

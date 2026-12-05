@@ -129,6 +129,7 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   "units": "removal.label.kind.units",
   "unit-attributes": "removal.label.kind.unit_attributes",
   "unit-pictures": "removal.label.kind.unit_pictures",
+  "unit-tree-edits": "removal.label.kind.unit_tree_edits",
   "unit-kinds": "removal.label.kind.unit_kinds",
   "company-agents": "removal.label.kind.company_agents",
   "supervisors": "removal.label.kind.supervisors",

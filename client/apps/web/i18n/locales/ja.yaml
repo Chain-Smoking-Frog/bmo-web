@@ -2094,8 +2094,6 @@ permissions:
 organization:
   label:
     app_code: アプリの接続コード
-    choose_description: "設定する会社または組織を選んでください"
-    organization: "組織"
     group_organization: 組織
     group_agents: エージェント
     group_services: サービス
@@ -2165,8 +2163,16 @@ organization:
     post_person: 対象者
     post_unit: 組織
     post_head: 組織長を兼任
+    page_policies: ポリシー
+    unit_tree: 組織構成
+    unit_detail: 組織情報
+    page_empty: なし
+    tree_none: 編集できる組織なし
+    tree_open_mark: 編集を許可
+    tree_edit_open: 下位組織の編集を許可
+    tree_edit_open_of: "{name} の下位組織の編集を許可"
+    unit_actions: "{name} のメニュー"
   title:
-    choose: "組織を選択"
     mark_left: 退会処理しますか？
     unbind: "{name}のデバイス接続を解除しますか？"
     end_acting: 職務代行を解除しますか？
@@ -2180,9 +2186,9 @@ organization:
     install: '接続するPCで以下のコマンドのいずれかを実行して、jakeをインストールしてください。
 
       接続されると、この人のBMOとエージェントがこのデバイスで実行されます。'
+    page_elsewhere: この範囲で設定する内容なし
   action:
     app_connect: 接続
-    add: 組織を追加
     add_company: 会社を追加
     mark_left: "{name}を退会処理"
     mark_left_confirm: 退会処理
@@ -2215,6 +2221,12 @@ organization:
     edit_post: "{name}の兼務を編集"
     remove_post: "{name}の兼務を解除"
     remove_post_confirm: 解除
+    add_child: 下位組織を追加
+    add_child_of: "{name} に下位組織を追加"
+    rename: 名前を変更
+    rename_of: "{name} の名前を変更"
+    move_unit: 移動
+    move_unit_of: "{name} を移動"
   status:
     app_paired: コードを承認しました。アプリの接続を待っています。
     loading: 組織を読み込み中…
@@ -2266,6 +2278,7 @@ organization:
     unit_nodes_failed: "組織ノードを読み込めませんでした。"
     no_account: "アカウントでログインする必要があります。"
     unreachable: アカウントサービスに接続できませんでした。
+    tree_edit_refused: "上位組織の長が許可した組織の長だけがここを編集できます。"
 org_memory:
   label:
     tab: 組織の記憶
@@ -2731,6 +2744,7 @@ org_agents:
     source_personal_local_ai: "個人のローカルAI"
     withheld_models: 除外したモデル
     withheld_none: なし
+    own_agents: 自分のエージェント
   aria:
     declaration_road: "{name} のプロバイダー · モデルを変更"
     declaration_switch: "{name} をオン"
@@ -5557,6 +5571,7 @@ removal:
       seen_marks: 確認済みマーク
       catalogue_apps: カタログアプリ
       other: その他の記録
+      unit_tree_edits: "組織の編集許可"
     unit:
       web: アカウントサービス
       agency: プラットフォーム

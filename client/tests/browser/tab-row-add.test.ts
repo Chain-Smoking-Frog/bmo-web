@@ -28,7 +28,6 @@ const SCREENS = [
   { path: "/organization?company=platform&tab=roles", label: "agents.title.role_add", ...sectionRow("roles") },
   { path: "/organization?company=platform&tab=providers", label: "agents.title.provider_add", ...sectionRow("providers") },
   { path: "/research", label: "research.title.ask", ...TAB_ROW },
-  { path: "/organization", label: "organization.action.add", ...HEAD_ROW },
   { path: "/organization?tab=invites", label: "invites.label.make", ...HEAD_ROW },
   { path: "/organization?company=platform&tab=secret-kinds", label: "secrets.action.kind_add", ...sectionRow("secret-kinds") }
 ];
@@ -158,10 +157,6 @@ describe.skipIf(!origin)("the row adds", () => {
         await page.locator("[data-reka-popper-content-wrapper]").filter({ hasText: wording("secrets.action.kind_add") }).first().waitFor({ timeout: 5_000 });
         await page.mouse.move(0, 0);
 
-        // The organisation page's add names what it makes beside its icon (docs/web.md, 「System and organisation」).
-        await open(page, "/organization", HEAD_ROW.add);
-        expect((await page.locator(HEAD_ROW.add).first().innerText()).trim()).toBe(wording("organization.action.add"));
-
         // A secret, made in the platform's space on the organisation screen's secrets page, is its section's add, named
         // by what it makes.
         await open(page, "/organization?company=platform&tab=secrets", sectionRow("secrets").add);
@@ -196,8 +191,8 @@ describe.skipIf(!origin)("the row adds", () => {
         // One size on every screen, the row's own small button.
         expect(new Set(await readEveryScreen(page)).size).toBe(1);
 
-        // The organisation page's add is the row's grey icon on a phone, its words left to its tooltip.
-        await open(page, "/organization", HEAD_ROW.add);
+        // The invitations page's add is the row's grey icon on a phone, its words left to its tooltip.
+        await open(page, "/organization?tab=invites", HEAD_ROW.add);
         // The phone's width is read once the page is the browser's, so the row turns to the icon a moment after.
         await page.waitForFunction((add) => document.querySelector<HTMLElement>(add)?.innerText.trim() === "", HEAD_ROW.add, { timeout: 10_000 });
 

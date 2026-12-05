@@ -11,7 +11,7 @@
 import { AccountRefusal, accountRemoval, markLeft, removeAccount, removeUnit, unitRemoval } from "./account-service";
 import { unitAt, unitHeaders } from "./units";
 
-import type { RemovalUnits, ServiceOptions } from "./account-service";
+import type { OwnerRole, ProfileCaller, RemovalUnits, ServiceOptions } from "./account-service";
 import type { AccountRemoval, UnitRemoval } from "@web/server-client";
 import type { RemovalCounts, RemovalFailure, RemovalOutcome, RemovalStep, RemovalUnitCount } from "#shared/removal";
 import { roadFetch } from "./road";
@@ -41,10 +41,13 @@ export const REMOVAL_UNITS: readonly ContentUnit[] = [
 /** The name the account service's own step is kept under. */
 export const SERVICE_UNIT = "web";
 
-/** What a removal runs with: the administrator it acts as, the environment the units' settings stand in, the account
- * service's address, the content units it asks, and a hook told each step as it ends. */
+/** What a removal runs with: the user it acts as, whom the content units are told as the administrator; the role the
+ * account service is asked in, the administrator's where none is named and a member's where a head removes a unit
+ * under the service's tree editing rule; the environment the units' settings stand in, the account service's address,
+ * the content units it asks, and a hook told each step as it ends. */
 export interface RemovalContext {
   administrator: string;
+  role?: OwnerRole;
   environment?: Record<string, string | undefined>;
   service?: ServiceOptions;
   units?: readonly ContentUnit[];
@@ -66,6 +69,11 @@ type UnitAnswer = { state: "answered"; counts: RemovalCounts } | { state: "unset
 
 /** The unit's own words for a failed step, kept beside the steps for the script and the log; never for a page. */
 export const failureWords = new WeakMap<RemovalStep, string>();
+
+// The caller the account service is asked a unit's removal as.
+function serviceCaller(context: RemovalContext): ProfileCaller {
+  return { key: context.administrator, role: context.role ?? "administrator" };
+}
 
 function unitsOf(context: RemovalContext): readonly ContentUnit[] {
   return context.units ?? REMOVAL_UNITS;
@@ -170,7 +178,7 @@ export async function accountRemovalPreview(user: string, context: RemovalContex
 /** What removing a unit and every unit under it would take now, each content unit's count summed over the subtree,
  * the account service's own last; null where it does not stand. */
 export async function unitRemovalPreview(unit: number, context: RemovalContext): Promise<{ plan: UnitRemoval; units: RemovalUnitCount[] } | null> {
-  const plan = await unitRemoval(unit, context.administrator, context.service);
+  const plan = await unitRemoval(unit, serviceCaller(context), context.service);
 
   if (plan === null) return null;
 
@@ -292,7 +300,7 @@ export async function runAccountRemoval(user: string, ask: { leave: boolean }, c
 /** A unit and every unit under it removed for good: checked, its people's accounts removed first where `withPeople`
  * asks for it, every content unit's part of each unit, the deepest first, and the account service's own last. */
 export async function runUnitRemoval(unit: number, ask: { withPeople: boolean }, context: RemovalContext): Promise<RemovalRun> {
-  const plan = await unitRemoval(unit, context.administrator, context.service);
+  const plan = await unitRemoval(unit, serviceCaller(context), context.service);
 
   if (plan === null) return { finished: true, already: true, refusal: null, steps: [], people: [] };
 
@@ -320,7 +328,7 @@ export async function runUnitRemoval(unit: number, ask: { withPeople: boolean },
   const steps = content.steps;
 
   try {
-    const removed = await removeUnit(unit, content.gathered, context.administrator, context.service);
+    const removed = await removeUnit(unit, content.gathered, serviceCaller(context), context.service);
 
     stepped(steps, { unit: SERVICE_UNIT, state: "removed", removed: removed?.removed ?? {}, failure: null }, subject, context);
   } catch (error) {

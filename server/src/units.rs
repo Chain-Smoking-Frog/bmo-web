@@ -24,7 +24,7 @@ use crate::ids::{parsed, shown};
 use crate::readers::{Reader, actor, reader};
 use crate::routes::{Answer, Body, user_in};
 use crate::users::user_subject;
-use crate::{Refusal, Service, acting, all, attributes, one, posts, run, unit_pictures};
+use crate::{Refusal, Service, acting, all, attributes, one, posts, run, tree_edits, unit_pictures};
 
 /// The kind a unit is in sumida's rules, and the permission that says its holder heads it.
 pub const UNIT: &str = "organization";
@@ -851,7 +851,7 @@ async fn make_route(
   headers: HeaderMap,
   Body(ask): Body<NewUnit>,
 ) -> Result<(StatusCode, Json<UnitView>), Refusal> {
-  administrator(&headers)?;
+  tree_edits::may_make(&service.db, &headers, ask.parent).await?;
   let txn = service.db.begin().await?;
   let made = match make(&txn, &ask).await {
     Ok(made) => {
@@ -874,8 +874,8 @@ async fn change_route(
   Path(asked): Path<String>,
   Body(ask): Body<UnitChange>,
 ) -> Answer<UnitView> {
-  administrator(&headers)?;
   let asked = unit_in(&asked)?;
+  tree_edits::may_change(&service.db, &headers, asked, &ask).await?;
   let txn = service.db.begin().await?;
 
   match change(&txn, asked, &ask).await {

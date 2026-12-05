@@ -48,7 +48,6 @@
         </div>
         <div class="flex justify-end gap-2">
           <UButton color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit')" data-unit-edit @click="openEdit" />
-          <UButton v-if="administrator" color="error" variant="subtle" icon="i-material-symbols-delete-forever-outline" :label="$t('removal.action.delete')" data-unit-delete @click="openRemoval('unit', String(chosen.id), chosen.name)" />
         </div>
       </div>
 
@@ -200,34 +199,12 @@
     </section>
 
 
-    <SettingsDialog v-model:open="adding" :title="$t('organization.action.add')" :dirty="addChanges">
-      <UForm id="unit-add-form" :state="draft" class="flex flex-col gap-4" @submit="add">
-        <UFormField :label="$t('organization.label.name')" name="name" required>
-          <UInput v-model="draft.name" class="w-full" />
-        </UFormField>
-        <UFormField :label="$t('organization.label.parent')" name="parent">
-          <ChoiceSelect v-model="draft.parent" :items="parents(null)" v-bind="chosenLead(parents(null), draft.parent)" value-key="value" class="w-full" data-unit-add-parent />
-        </UFormField>
-        <UAlert v-if="formFailure !== ''" color="error" variant="subtle" :description="formFailure" />
-      </UForm>
-      <template #footer="{ close }">
-        <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-        <UButton type="submit" form="unit-add-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || draft.name.trim() === ''" />
-      </template>
-    </SettingsDialog>
-
     <SettingsDialog v-model:open="editing" :title="editOf?.name ?? ''" :dirty="editChanges.dirty.value || pictureHolding">
       <UForm id="unit-edit-form" :state="edit" class="flex flex-col gap-4" @submit="saveEdit">
         <!-- The unit's picture, saved on its own press, as every picture the console sets is; a picture picked and not
              saved keeps the dialog from closing without asking. -->
         <UFormField v-if="editOf !== null" :label="$t('picture.label.unit')" name="picture">
           <PictureSetting v-model:holding="pictureHolding" kind="unit" :subject="editOf.id" :avatar="unitAvatar(editOf)" @changed="read" />
-        </UFormField>
-        <UFormField :label="$t('organization.label.name')" name="name" required>
-          <UInput v-model="edit.name" class="w-full" />
-        </UFormField>
-        <UFormField v-if="editOf !== null && !isCompany(editOf)" :label="$t('organization.label.parent')" name="parent">
-          <ChoiceSelect v-model="edit.parent" :items="parents(editOf.id)" v-bind="chosenLead(parents(editOf.id), edit.parent)" value-key="value" class="w-full" data-unit-edit-parent />
         </UFormField>
         <UFormField :label="$t('organization.label.kind')" name="kind">
           <ChoiceSelect v-model="edit.kind" :items="editKindItems" value-key="value" class="w-full" data-unit-edit-kind />
@@ -242,7 +219,7 @@
       </UForm>
       <template #footer="{ close }">
         <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-        <UButton type="submit" form="unit-edit-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !editChanges.dirty.value || edit.name.trim() === ''" />
+        <UButton type="submit" form="unit-edit-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !editChanges.dirty.value" />
       </template>
     </SettingsDialog>
 
@@ -363,23 +340,6 @@ function people(except: string[]): LookedChoice[] {
   return users.value.filter((one) => !except.includes(one.user)).map((one) => ({ label: shownName(one), value: one.user, ...personLook(one.user, shownName(one)) }));
 }
 
-// The parents a unit may stand under, each by its path from the organisation: for a new unit any unit of it, the
-// organisation first; for a unit standing, those that do not stand under it.
-function parents(of: number | null): UnitChoiceItem[] {
-  const all = units.value ?? [];
-  const choice = (unit: UnitRow): UnitChoiceItem => ({ label: pathText(unit.id, true), value: String(unit.id), ...unitLead(unit) });
-
-  if (of === null) return all.map(choice);
-
-  const company = pathOf(of)[0]?.id;
-  const below = new Set<number>([of]);
-
-  for (const unit of all) if (!isCompany(unit) && below.has(unit.parent!)) below.add(unit.id);
-
-  return all.filter((unit) => pathOf(unit.id)[0]?.id === company && !below.has(unit.id)).map(choice);
-}
-
-
 // The organisation's units and the people read; a failure stands until a read goes through, so a read asked again
 // from it spins on its button rather than giving way to the skeleton. The unit chosen is read whole beside them, and
 // the organisation's own lists with them.
@@ -400,29 +360,18 @@ async function read(): Promise<void> {
   }
 }
 
-// --- The platform administrator's permanent delete of the unit chosen or of a person in it (docs/web.md, the organisation screen's permanent delete) ---
+// --- The platform administrator's permanent delete of a person in the unit (docs/web.md, the organisation screen's permanent delete) ---
 
-const removal = ref<{ kind: "account" | "unit"; subject: string; name: string } | null>(null);
+const removal = ref<{ kind: "account"; subject: string; name: string } | null>(null);
 const removalOpen = ref(false);
 
-function openRemoval(kind: "account" | "unit", subject: string, name: string): void {
+function openRemoval(kind: "account", subject: string, name: string): void {
   removal.value = { kind, subject, name };
   removalOpen.value = true;
 }
 
-// Once a removal has finished the units are read again; a unit gone hands the choice to its parent, and a company gone
-// to the screen's first organisation.
+// Once a removal has finished the units are read again.
 async function removed(): Promise<void> {
-  if (removal.value?.kind === "unit") {
-    const parent = unitOf(Number(removal.value.subject))?.parent ?? null;
-
-    if (parent === null || parent === undefined) {
-      await router.replace({ query: { ...route.query, company: undefined, [UNIT_KEY]: undefined } });
-    } else {
-      choose(parent);
-    }
-  }
-
   await read();
 }
 
@@ -720,30 +669,7 @@ const treeDrop: TreeDrop = {
 // A person picker's words name its action rather than hint at a value, so they read at the words' own colour.
 const PICKER_UI = { placeholder: "text-default" };
 
-// A new unit of the organisation: a name and a parent, the node chosen at first. A new company is the organisation
-// tree's own add.
-const adding = ref(false);
-const draft = reactive({ name: "", parent: String(props.company.id) });
-const addChanges = useOpenedWith(() => draft, { open: adding });
-
-function openAdd(): void {
-  Object.assign(draft, { name: "", parent: String(chosen.value?.id ?? props.company.id) });
-  formFailure.value = "";
-  adding.value = true;
-}
-
-// The unit made is chosen once the units are read again, so it stands in view in the tree.
-async function add(): Promise<void> {
-  const body = { name: draft.name.trim(), parent: Number(draft.parent) };
-  let made: number | null = null;
-
-  if (!(await acting(async () => (made = (await $fetch<{ id: number }>("/api/organization/units", { method: "POST", body })).id), formFailure))) return;
-
-  adding.value = false;
-  if (made !== null) choose(made);
-}
-
-// The unit's own form: its name and its parent, held until its one save sends what differs from what is saved.
+// The unit's own form: its kind, its short name and the unit it reports to, held until its one save sends what differs from what is saved.
 const editing = ref(false);
 const editId = ref<number | null>(null);
 const editOf = computed(() => (editId.value === null ? null : unitOf(editId.value)));
@@ -798,10 +724,8 @@ async function saveEdit(): Promise<void> {
   if (unit === null || !editChanges.dirty.value) return;
 
   const saved = savedEdit(unit);
-  const body: { name?: string; parent?: number; kind?: string | null; shortName?: string | null; reportsTo?: number | null } = {};
+  const body: { kind?: string | null; shortName?: string | null; reportsTo?: number | null } = {};
 
-  if (edit.name.trim() !== saved.name) body.name = edit.name.trim();
-  if (edit.parent !== saved.parent) body.parent = Number(edit.parent);
   if (edit.kind !== saved.kind) body.kind = edit.kind === NO_KIND ? null : edit.kind;
   if (edit.shortName.trim() !== saved.shortName) body.shortName = edit.shortName.trim() === "" ? null : edit.shortName.trim();
   // Reporting to the unit's own parent is reporting to none: the line goes up through the parent then.
@@ -823,7 +747,7 @@ function openMachine(user: string): void {
 
 onMounted(() => void read());
 
-// The tab's create: a unit, by its form.
-// And what it takes carried onto the organisation tree.
-defineExpose({ addLabel: computed(() => t("organization.action.add")), openAdd, treeDrop });
+// What the section takes carried onto the scope tree. A unit is made, renamed, moved and deleted in the unit tree
+// section above it.
+defineExpose({ treeDrop });
 </script>

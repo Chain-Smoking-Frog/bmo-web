@@ -111,13 +111,15 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a unit holdin
     const page = await opened(360, cookie);
 
     try {
-      await page.goto(`${origin}/organization?company=${unit}`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=${unit}&tab=unit-tree`, { waitUntil: "load" });
       await standing(page);
 
-      const mark = page.locator("[data-unit-delete]");
+      // The delete stands in the unit's menu on the organisation's structure.
+      const mark = page.locator(`[data-unit-tree-row="${unit}"] [data-unit-tree-actions]`);
 
       await mark.waitFor({ timeout: 20_000 });
       await mark.click();
+      await page.getByRole("menuitem", { name: wording("removal.action.delete") }).click();
 
       const dialog = page.getByRole("dialog");
       const run = dialog.locator("[data-removal-run]");
@@ -271,7 +273,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
     try {
       await page.goto(`${origin}/organization?company=${unit}`, { waitUntil: "load" });
       await standing(page);
-      expect(await page.locator("[data-member-delete], [data-unit-delete]").count()).toBe(0);
+      expect(await page.locator("[data-member-delete], [data-unit-tree-actions]").count()).toBe(0);
     } finally {
       await page.context().close();
     }

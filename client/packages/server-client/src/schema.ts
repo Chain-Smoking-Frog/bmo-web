@@ -1384,8 +1384,25 @@ export interface paths {
         /** Every unit, or the units of one kind, companies first and each unit after its parent, for the administrator alone. */
         get: operations["units"];
         put?: never;
-        /** A unit made under a parent, or a new company where none is named, by the administrator. */
+        /** A unit made under a parent, or a new company where none is named: by the administrator, or under a parent by a head whose unit on the parent's path the head above opened to tree editing. */
         post: operations["makeUnit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The units of a company the reader reaches as a head, the administrator every one, each after its parent: each with whether it is open to tree editing, whether the reader may open or close it, add under it or move a unit into it, and rename, change, move or delete it. */
+        get: operations["unitTree"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1403,11 +1420,11 @@ export interface paths {
         get: operations["unit"];
         put?: never;
         post?: never;
-        /** A unit and every unit under it deleted for good with every row of them and their secret spaces, the units' results kept in the removal record; for a platform administrator. */
+        /** A unit and every unit under it deleted for good with every row of them and their secret spaces, the units' results kept in the removal record; for a platform administrator, or a head of an open unit strictly above it where nobody stands in the subtree. */
         delete: operations["removeUnit"];
         options?: never;
         head?: never;
-        /** A unit renamed, moved under another parent of its company, or given its kind, short name and the unit it reports to, by the administrator. */
+        /** A unit renamed, moved under another parent of its company, or given its kind, short name and the unit it reports to: by the administrator, or by a head of an open unit strictly above it, a move keeping the unit and its new parent under that one open unit. */
         patch: operations["changeUnit"];
         trace?: never;
     };
@@ -1611,7 +1628,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What deleting a unit and every unit under it for good would take now, changing nothing: the subtree the deepest first, the people standing in it, the refusal that would stop it or none, and the count of each kind of row; for a platform administrator. */
+        /** What deleting a unit and every unit under it for good would take now, changing nothing: the subtree the deepest first, the people standing in it, the refusal that would stop it or none, and the count of each kind of row; for a platform administrator, or a head of an open unit strictly above it. */
         get: operations["unitRemoval"];
         put?: never;
         post?: never;
@@ -1666,6 +1683,23 @@ export interface paths {
         /** A unit and every unit below it in tree order, each with its heads, the acting one marked, its members with their roles and the people holding a post in it, for a head of the unit or of a unit above and the platform administrator in his own company. */
         get: operations["unitSubtree"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/{unit}/tree-edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** A unit opened to tree editing by its own heads, or closed: by a head of its parent or the platform administrator, a company by the administrator alone. */
+        put: operations["setTreeEdit"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4547,6 +4581,10 @@ export interface components {
              */
             server: string | null;
         };
+        /** @description Whether a unit is to be open to tree editing by its own heads. */
+        TreeEditAsk: {
+            open: boolean;
+        };
         /**
          * @description How a sign-in tried ended.
          * @enum {string}
@@ -4656,6 +4694,29 @@ export interface components {
          */
         UnitSubtree: {
             units: components["schemas"]["SubtreeUnit"][];
+        };
+        /** @description The units of a company the reader reaches as a head, the administrator every one, each after its parent. */
+        UnitTree: {
+            units: components["schemas"]["UnitTreeRow"][];
+        };
+        /**
+         * @description One unit of a company as the reader sees it for tree editing (`docs/accounts.md`, 「Companies and organisation
+         *     units」): its parent, null for the company and for no unit else, whether its heads may edit under it, whether the
+         *     reader may open or close it, whether the reader may add under it or move a unit into it, and whether the reader may
+         *     rename, change, move or delete it.
+         */
+        UnitTreeRow: {
+            /** Format: int64 */
+            id: number;
+            mayEdit: boolean;
+            mayEditUnder: boolean;
+            mayOpen: boolean;
+            name: string;
+            open: boolean;
+            /** Format: int64 */
+            parent: number | null;
+            /** @description Its picture's address, as a unit reference carries it. */
+            picture?: string | null;
         };
         /**
          * @description One organisation unit read whole: what `Unit` answers, and beside it the unit's kind, short name and the unit
@@ -8549,6 +8610,42 @@ export interface operations {
             };
         };
     };
+    unitTree: {
+        parameters: {
+            query: {
+                company: number;
+            };
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitTree"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
     unit: {
         parameters: {
             query?: never;
@@ -9434,6 +9531,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UnitSubtree"];
                 };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    setTreeEdit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                unit: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TreeEditAsk"];
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
             default: {

@@ -24,7 +24,7 @@ use crate::routes::{Answer, Body, user_in};
 use crate::secrets::Space;
 use crate::units::unit_in;
 use crate::users::user_subject;
-use crate::{Refusal, Service, all, one, run};
+use crate::{Refusal, Service, all, one, run, tree_edits};
 
 /// The name a removal record keeps this service's own result under, beside the content units'.
 pub const OWN_RESULT: &str = "web";
@@ -244,6 +244,10 @@ fn unit_kinds(ids: &[i32]) -> Vec<Kind> {
       "company-agents",
       vec![Rows::new("company_agents", format!(r#""company_id" IN ({numbers})"#))],
     ),
+    kind(
+      "unit-tree-edits",
+      vec![Rows::new("unit_tree_edits", format!(r#""unit_id" IN ({numbers})"#))],
+    ),
     kind("units", vec![Rows::new("organizations", format!(r#""id" IN ({numbers})"#))]),
   ]
 }
@@ -314,6 +318,27 @@ async fn remover(service: &Service, headers: &HeaderMap) -> Result<i32, Refusal>
   }
 
   Ok(caller.user)
+}
+
+/// Who removes a unit and every unit under it: the platform administrator as `remover` reads him where the call
+/// names `Owner-Role: administrator`; otherwise a head of a unit strictly above it that the head above opened to tree
+/// editing, judged as the tree's other edits are (docs/accounts.md, 「Companies and organisation units」). 404 before 403
+/// for a unit that does not stand, so a resumed removal reads it as done.
+async fn unit_remover(service: &Service, headers: &HeaderMap, unit: i32) -> Result<i32, Refusal> {
+  if crate::units::administrator(headers).is_ok() {
+    return remover(service, headers).await;
+  }
+
+  let caller = reader(&service.db, headers).await?;
+
+  if tree_edits::head_edits(&service.db, &caller, unit).await? {
+    return Ok(caller.user);
+  }
+
+  Err(Refusal::forbidden(
+    "a unit is deleted by the platform administrator, or by a head of a unit above it the head above that opened to \
+     tree editing",
+  ))
 }
 
 async fn administrator<C: ConnectionTrait>(db: &C, user: i32) -> Result<bool, Refusal> {
@@ -593,8 +618,9 @@ async fn unit_read(
   headers: HeaderMap,
   Path(unit): Path<String>,
 ) -> Answer<UnitRemoval> {
-  remover(&service, &headers).await?;
-  let tree = subtree(&service.db, unit_in(&unit)?).await?;
+  let unit = unit_in(&unit)?;
+  unit_remover(&service, &headers, unit).await?;
+  let tree = subtree(&service.db, unit).await?;
   let ids = tree.ids();
   let mut counts = counted(&service.db, &unit_kinds(&ids), &[]).await?;
 
@@ -619,8 +645,9 @@ async fn unit_delete(
   Path(unit): Path<String>,
   Body(ask): Body<RemovalAsk>,
 ) -> Answer<Removed> {
-  let caller = remover(&service, &headers).await?;
-  let tree = subtree(&service.db, unit_in(&unit)?).await?;
+  let unit = unit_in(&unit)?;
+  let caller = unit_remover(&service, &headers, unit).await?;
+  let tree = subtree(&service.db, unit).await?;
 
   if let Some(refused) = tree.refusal() {
     return Err(refused);

@@ -6434,6 +6434,18 @@
         ],
         "type": "object"
       },
+      "TreeEditAsk": {
+        "description": "Whether a unit is to be open to tree editing by its own heads.",
+        "properties": {
+          "open": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "open"
+        ],
+        "type": "object"
+      },
       "TryOutcome": {
         "description": "How a sign-in tried ended.",
         "enum": [
@@ -6743,6 +6755,69 @@
         },
         "required": [
           "units"
+        ],
+        "type": "object"
+      },
+      "UnitTree": {
+        "description": "The units of a company the reader reaches as a head, the administrator every one, each after its parent.",
+        "properties": {
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitTreeRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "units"
+        ],
+        "type": "object"
+      },
+      "UnitTreeRow": {
+        "description": "One unit of a company as the reader sees it for tree editing (`docs/accounts.md`, 「Companies and organisation\nunits」): its parent, null for the company and for no unit else, whether its heads may edit under it, whether the\nreader may open or close it, whether the reader may add under it or move a unit into it, and whether the reader may\nrename, change, move or delete it.",
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "mayEdit": {
+            "type": "boolean"
+          },
+          "mayEditUnder": {
+            "type": "boolean"
+          },
+          "mayOpen": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "parent": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "picture": {
+            "description": "Its picture's address, as a unit reference carries it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "parent",
+          "open",
+          "mayOpen",
+          "mayEditUnder",
+          "mayEdit"
         ],
         "type": "object"
       },
@@ -14306,7 +14381,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A unit made under a parent, or a new company where none is named, by the administrator.",
+        "summary": "A unit made under a parent, or a new company where none is named: by the administrator, or under a parent by a head whose unit on the parent's path the head above opened to tree editing.",
         "tags": [
           "Organisation units"
         ],
@@ -14319,6 +14394,83 @@
           "cycle",
           "short-name-taken",
           "no-such-kind",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/units/tree": {
+      "get": {
+        "operationId": "unitTree",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "company",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitTree"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The units of a company the reader reaches as a head, the administrator every one, each after its parent: each with whether it is open to tree editing, whether the reader may open or close it, add under it or move a unit into it, and rename, change, move or delete it.",
+        "tags": [
+          "Organisation units"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-found",
           "not-in-force",
           "database",
           "failed"
@@ -14398,7 +14550,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A unit and every unit under it deleted for good with every row of them and their secret spaces, the units' results kept in the removal record; for a platform administrator.",
+        "summary": "A unit and every unit under it deleted for good with every row of them and their secret spaces, the units' results kept in the removal record; for a platform administrator, or a head of an open unit strictly above it where nobody stands in the subtree.",
         "tags": [
           "Permanent delete"
         ],
@@ -14539,7 +14691,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A unit renamed, moved under another parent of its company, or given its kind, short name and the unit it reports to, by the administrator.",
+        "summary": "A unit renamed, moved under another parent of its company, or given its kind, short name and the unit it reports to: by the administrator, or by a head of an open unit strictly above it, a move keeping the unit and its new parent under that one open unit.",
         "tags": [
           "Organisation units"
         ],
@@ -15864,7 +16016,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "What deleting a unit and every unit under it for good would take now, changing nothing: the subtree the deepest first, the people standing in it, the refusal that would stop it or none, and the count of each kind of row; for a platform administrator.",
+        "summary": "What deleting a unit and every unit under it for good would take now, changing nothing: the subtree the deepest first, the people standing in it, the refusal that would stop it or none, and the count of each kind of row; for a platform administrator, or a head of an open unit strictly above it.",
         "tags": [
           "Permanent delete"
         ],
@@ -16158,6 +16310,87 @@
           }
         ],
         "summary": "A unit and every unit below it in tree order, each with its heads, the acting one marked, its members with their roles and the people holding a post in it, for a head of the unit or of a unit above and the platform administrator in his own company.",
+        "tags": [
+          "Organisation units"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/units/{unit}/tree-edit": {
+      "put": {
+        "operationId": "setTreeEdit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreeEditAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A unit opened to tree editing by its own heads, or closed: by a head of its parent or the platform administrator, a company by the administrator alone.",
         "tags": [
           "Organisation units"
         ],

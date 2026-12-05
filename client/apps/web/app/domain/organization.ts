@@ -21,10 +21,11 @@ import { SETTINGS_QUERY } from "./settings-dialog";
 
 import { AGENT_SECTIONS, agentSectionsRead } from "#shared/sections";
 
-// The system and organisation screen (docs/web.md, 「System and organisation」): one tree of the organisations at
-// its left, the node chosen at its right, and inside it a tab to a section, the platform's own settings among the
-// tabs the platform node holds. Each tab is a component of its own; this is only the order they
-// stand in, what each tab is called and who may open it, the tree, and which node the address chooses.
+// The system and organisation screen (docs/web.md, 「System and organisation」): one scope tree at its left, the
+// platform, the companies with their units and the reader's own; beside it the settings menu, the same pages in the
+// same order at every scope; and the page open, its sections the scope holds. Each section is a component of its own;
+// this is only the order they stand in, what each is called and who may open it, the trees, and which scope and page
+// the address chooses.
 
 export const ORGANIZATION_PATH = "/organization";
 
@@ -97,6 +98,7 @@ export const ORGANIZATION_PAGES: readonly OrganizationPage[] = [
   { value: "catalogue", label: "catalogue.label.tab", icon: "i-material-symbols-category-outline", group: "organization" },
   { value: "invites", label: "settings.label.invites", icon: "i-material-symbols-person-add-outline", group: "organization" },
   { value: "agents", label: "organization.label.page_agents", icon: "i-material-symbols-smart-toy-outline", group: "agents" },
+  { value: "policies", label: "organization.label.page_policies", icon: "i-material-symbols-policy-outline", group: "agents" },
   { value: "repositories", label: "agents.label.tab_repositories", icon: "i-material-symbols-folder-outline", group: "agents" },
   { value: "memory", label: "org_memory.label.tab", icon: "i-material-symbols-psychology-outline", group: "agents" },
   { value: "supply", label: "organization.label.page_supply", icon: "i-material-symbols-bolt-outline", group: null },
@@ -211,7 +213,10 @@ const PEOPLE_TAB = "people";
 const PERMISSIONS_TAB = "permissions";
 
 export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
-  { value: "organization", label: "organization.label.chart", page: "organization", icon: "i-material-symbols-account-tree-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
+  // The units under the node chosen, added, renamed, moved and deleted in place: the administrator's everywhere, and a
+  // head's under a unit the head above opened to them, which the account service judges row by row.
+  { value: "unit-tree", label: "organization.label.unit_tree", page: "organization", icon: "i-material-symbols-account-tree-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitEditor.vue") },
+  { value: "organization", label: "organization.label.unit_detail", page: "organization", icon: "i-material-symbols-groups-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
   // Whether the people under a node must hold a second factor: its heads and the administrator, and the platform's own
   // link for the administrator (docs/web.md, 「System and organisation」, the security tab).
   { value: "security", label: "security.label.security_tab", page: "people", icon: "i-material-symbols-shield-lock-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecurity.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecurity.vue") } },
@@ -221,7 +226,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // What it sets is a link made into a unit of the organisation chosen and the asks to share a machine into that
   // company, so it declares no view of a link of the chain and stands at an organisation node alone.
   { value: "invites", label: "settings.label.invites", page: "invites", icon: "i-material-symbols-person-add-outline", opens: everyReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationInvites.vue") },
-  { value: "agents", label: "org_agents.label.tab", page: "agents", icon: "i-material-symbols-smart-toy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue"), me: () => import("~/components/OrganizationPersonAgents.vue") } },
+  // The agents page is the list of agents and each one's own detail; what a node sets for its people's agents stands on
+  // the policies page. The reader's own agents are their list at their own node.
+  { value: "agents", label: "org_agents.label.own_agents", page: "agents", icon: "i-material-symbols-smart-toy-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPersonAgents.vue"), links: { me: () => import("~/components/OrganizationPersonAgents.vue") } },
   {
     value: "supervisors", page: "agents",
     label: agentWord("supervisors"),
@@ -233,7 +240,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
     links: { platform: () => import("~/components/AgentsSupervisors.vue"), me: () => import("~/components/AgentsSupervisors.vue") },
     opensLink: agentRowsLinkOpens("supervisors")
   },
-  { value: "roles", page: "agents", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
+  // What a node sets for the agents of its people and what the links below may change of it.
+  { value: "policies", label: "org_agents.label.tab", page: "policies", icon: "i-material-symbols-policy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue") } },
+  { value: "roles", page: "policies", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
   {
     value: "repositories", page: "repositories",
     label: agentWord("repositories"),
@@ -245,6 +254,8 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
     links: { platform: () => import("~/components/AgentsRepositories.vue"), me: () => import("~/components/AgentsRepositories.vue") },
     opensLink: agentRowsLinkOpens("repositories")
   },
+  // The repositories filed under the reader's own account, at their own node alone.
+  { value: "own-repositories", label: "org_agents.title.own_repositories", page: "repositories", icon: "i-material-symbols-folder-shared-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/SettingsOwnRepositories.vue"), links: { me: () => import("~/components/SettingsOwnRepositories.vue") } },
   { value: "memory", label: "org_memory.label.tab", page: "memory", icon: "i-material-symbols-psychology-outline", opens: memoryReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMemory.vue"), links: { platform: () => import("~/components/OrganizationPlatformMemory.vue") } },
   // The supply tab stands for a reader who holds any part of the organisation's supply — its policy and credits, or
   // its plan alone — the administrator everywhere (docs/web.md, 「System and organisation」, the supply tab).
@@ -279,9 +290,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
 // settings dialog over this screen. `carries` names the
 // keys of the old address the new one keeps, such as the person it was open at.
 const MOVED_AWAY: Readonly<Record<string, { path: string; query: LocationQuery; carries?: readonly string[] }>> = {
-  // A company's BMO default, and an address still naming the reader's own agents `agent` or `own-agents`, stand on the
-  // agents tab, and the plans on the supply tab.
-  agent: { path: ORGANIZATION_PATH, query: { tab: "agents" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
+  // A company's BMO default stands on the policies page, an address still naming the reader's own agents `own-agents`
+  // on the agents page, and the plans on the supply page.
+  agent: { path: ORGANIZATION_PATH, query: { tab: "policies" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
   "own-agents": { path: ORGANIZATION_PATH, query: { tab: "agents" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
   plans: { path: ORGANIZATION_PATH, query: { tab: "supply" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
   research: { path: "/research", query: { tab: "settings" } },
@@ -390,11 +401,38 @@ export function organizationPageOf(asked: unknown, reader: OrganizationReader, l
   const key = asked === undefined ? arrivalPage(pages, link) : pageKeyOf(asked);
   const named = pages.find((view) => view.page.value === key);
 
-  // A link node's tree stands whatever the reader rights turn out to be, so an address naming a page it does not hold
-  // is answered on the spot rather than waiting for the reads to say who reads.
-  if (named === undefined && link !== null) return pages[0] ?? null;
+  if (named !== undefined) return named;
 
-  return named ?? (reader.known ? (pages[0] ?? null) : null);
+  // A link node's tree stands whatever the reader rights turn out to be, so it is answered on the spot rather than
+  // waiting for the reads to say who reads.
+  const settled = link !== null || reader.known;
+
+  if (!settled) return null;
+
+  // With no page named, the node arrives on the first it holds. A page the menu offers that holds nothing here stands
+  // as itself, empty, so the menu keeps every page in its place at every node.
+  if (asked === undefined) return pages[0] ?? null;
+
+  const page = ORGANIZATION_PAGES.find((one) => one.value === key);
+
+  return page === undefined ? (pages[0] ?? null) : { page, sections: [] };
+}
+
+/** The menu of the settings tree: every page in its order, the same at every node, whether or not the node holds any
+ * of its sections. */
+export function organizationMenu(): readonly OrganizationPage[] {
+  return ORGANIZATION_PAGES;
+}
+
+/** The link nodes, beyond the one chosen, where a page holds sections for the reader: the doors an empty page offers. */
+export function pageHeldAtLinks(page: string, reader: OrganizationReader, reach: LinkReach, link: LinkNode | null): LinkNode[] {
+  return linkNodesFor(reach).filter((node) => node !== link && organizationPagesFor(reader, node).some((view) => view.page.value === page));
+}
+
+/** Whether a page holds a section a company or a unit of one offers some reader, so an empty page at a link node may
+ * point to the organisations of the tree. */
+export function pageHeldInOrganizations(page: string): boolean {
+  return ORGANIZATION_TABS.some((tab) => tab.page === page && tab.opens !== platformNodeOnlyOpens);
 }
 
 // Every key a tab owns, so whichever tab the address stood on, its keys go as the reader moves to another.

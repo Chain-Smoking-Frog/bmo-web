@@ -5,7 +5,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::chain::{ChainEntry, ChainKind, ChainResolution, ChainResolveAsk, ChainValueAsk};
-use crate::organisation::{MemoryWriters, OrgMemoryUnits, UnitSubtree};
+use crate::organisation::{MemoryWriters, OrgMemoryUnits, TreeEditAsk, UnitSubtree, UnitTree};
 use crate::removal::{AccountRemoval, RemovalAsk, Removals, Removed, UnitRemoval};
 use crate::security::SignInAsk;
 use crate::supply::*;
@@ -451,6 +451,29 @@ impl AccountClient {
     Self::answered(
       self
         .send(Method::PATCH, &["units", &unit.to_string()], ask)
+        .header(OWNER_KEY, key)
+        .header(OWNER_ROLE, role),
+    )
+    .await
+  }
+
+  /// `GET /units/tree?company=`, read for the login `key` in `role`.
+  pub async fn unit_tree(&self, company: i64, key: &str, role: &str) -> Answer<UnitTree> {
+    Self::answered(
+      self
+        .request(Method::GET, &["units", "tree"])
+        .query(&[("company", company)])
+        .header(OWNER_KEY, key)
+        .header(OWNER_ROLE, role),
+    )
+    .await
+  }
+
+  /// `PUT /units/{unit}/tree-edit`, asked as the login `key` acts for in `role`.
+  pub async fn set_tree_edit(&self, unit: i64, open: bool, key: &str, role: &str) -> Answer<()> {
+    Self::nothing(
+      self
+        .send(Method::PUT, &["units", &unit.to_string(), "tree-edit"], &TreeEditAsk { open })
         .header(OWNER_KEY, key)
         .header(OWNER_ROLE, role),
     )

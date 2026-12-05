@@ -50,6 +50,7 @@ pub mod settings;
 pub mod store;
 pub mod subtree;
 pub mod supply;
+pub mod tree_edits;
 pub mod unit_pictures;
 pub mod units;
 pub mod users;

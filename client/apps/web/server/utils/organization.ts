@@ -74,6 +74,11 @@ export const HEAD_CODES: Readonly<Record<string, string>> = {
   "other-company": "organization.error.post_other_company"
 };
 
+/** The codes of the organisation tree's edits — a unit made, changed, opened to tree editing or deleted — which the
+ * administrator and the heads the account service's tree editing rule lets may make (docs/boundary.md, 「Organisation
+ * units」), over the section's own. */
+export const TREE_EDIT_CODES: Readonly<Record<string, string>> = { forbidden: "organization.error.tree_edit_refused" };
+
 /** The login a section's call is made for. */
 export function callerOf(signed: SignedIn): ProfileCaller {
   return { key: ownerKeyOf(signed) ?? "", role: ownerRoleOf(signed) };

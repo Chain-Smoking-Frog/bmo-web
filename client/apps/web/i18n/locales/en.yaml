@@ -2090,8 +2090,6 @@ permissions:
 organization:
   label:
     app_code: App connection code
-    choose_description: "Pick the company or unit to set"
-    organization: "Organisation"
     group_organization: Organization
     group_agents: Agents
     group_services: Services
@@ -2161,8 +2159,16 @@ organization:
     post_person: Person
     post_unit: Organization
     post_head: Also head
+    page_policies: Policies
+    unit_tree: Structure
+    unit_detail: Unit details
+    page_empty: None
+    tree_none: No unit you may edit
+    tree_open_mark: Editing allowed
+    tree_edit_open: Allow editing below
+    tree_edit_open_of: "Allow editing below {name}"
+    unit_actions: "{name} menu"
   title:
-    choose: "Choose an organisation"
     mark_left: Mark as left?
     unbind: "Disconnect {name}'s machine?"
     end_acting: End the acting role?
@@ -2174,9 +2180,9 @@ organization:
     end_acting: This person loses head permissions right away.
     remove_post: The position and head role in this organization are removed too.
     install: "Run one of the commands below on the PC to connect to install jake.\nOnce it connects, this person's supervisor and agents run on that machine."
+    page_elsewhere: Nothing to set at this scope
   action:
     app_connect: Connect
-    add: Add organization
     add_company: Add company
     mark_left: "Mark {name} as left"
     mark_left_confirm: Mark as left
@@ -2209,6 +2215,12 @@ organization:
     edit_post: "Edit {name}'s concurrent post"
     remove_post: "Remove {name}'s concurrent post"
     remove_post_confirm: Remove
+    add_child: Add sub-unit
+    add_child_of: "Add a sub-unit to {name}"
+    rename: Rename
+    rename_of: "Rename {name}"
+    move_unit: Move
+    move_unit_of: "Move {name}"
   status:
     app_paired: Code approved. Waiting for the app to connect.
     loading: Loading organizations…
@@ -2256,6 +2268,7 @@ organization:
     unit_nodes_failed: "Couldn't load the organisation nodes."
     no_account: "Sign in with an account to do this."
     unreachable: "Couldn't reach the account service."
+    tree_edit_refused: "Only a head the unit above allowed may edit here."
 org_memory:
   label:
     tab: Organization memory
@@ -2719,6 +2732,7 @@ org_agents:
     source_personal_local_ai: "Personal local AI"
     withheld_models: Excluded models
     withheld_none: None
+    own_agents: My agents
   aria:
     declaration_road: "Change provider · model of {name}"
     declaration_switch: "Turn on {name}"
@@ -5531,6 +5545,7 @@ removal:
       seen_marks: Seen marks
       catalogue_apps: Catalogue apps
       other: Other records
+      unit_tree_edits: "Unit editing allowances"
     unit:
       web: Account service
       agency: Platform

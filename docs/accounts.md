@@ -406,7 +406,8 @@ section states what each does.
   head of a unit above it is a head of it too, and so is a person whose acting appointment runs (「Acting」).
 - **Making, naming and moving units, setting their kind, short name and the unit they report to, and placing
   users in them** are the platform administrator's, on the routes `docs/boundary.md` lists under 「Organisation
-  units」, opened by `Owner-Role: administrator`. Granting and taking away a unit's heads is judged otherwise
+  units」, opened by `Owner-Role: administrator`; making, naming, moving and deleting units are also a head's where
+  tree editing lets them (below). Granting and taking away a unit's heads is judged otherwise
   (「Who names a unit's heads」). A unit stays in its company: a move under a parent of
   another company, or under the unit itself or one below it, is refused, and a unit with no parent is a new
   company. A unit reports to a unit of its own company alone, and never so that its line passes one unit twice
@@ -426,6 +427,15 @@ section states what each does.
   every post, since a post stands in the home unit's company alone. Placing one person in a unit
   (`PUT /users/{user}/unit`) moves them as a move does, but for heads, which it leaves as they stand: the role
   they carried stood in the unit they left and goes with it, and their posts end as above.
+- **Tree editing by heads:** a unit is open to tree editing where the platform administrator or a head of its parent
+  opened it (`PUT /units/{unit}/tree-edit`, kept in `unit_tree_edits`); no head opens their own unit, and a company
+  is opened by the administrator alone. An open unit the caller heads is an editing root for them:
+  - a unit is made under a parent with an editing root on its path, the parent itself included;
+  - a unit is renamed, given its attributes or deleted where an editing root stands strictly above it;
+  - a unit is moved where one and the same editing root stands strictly above it and at or above its new parent;
+  - anything else is 403 `forbidden`, a unit that does not stand 404 first. A head never makes a company.
+  `GET /units/tree?company=` answers the units of a company the caller heads, in tree order, each with whether it is
+  open and whether the caller may open it, edit under it and edit it; the administrator reads every unit.
 - **Who names a unit's heads:** `PUT` and `DELETE /units/{unit}/heads/{user}` are judged by the caller
   `Owner-Key` names, never by `Owner-Role`, so a company names its own heads:
   - a head of a unit above the unit, by sumida's `manage` on its parent, grants and takes its heads, so a head
@@ -1105,8 +1115,10 @@ section states what each does.
 
 ### Deleting a unit or a company
 
-- **The platform administrator alone deletes a unit for good, with every unit under it;** a company is a unit with
-  no parent, so the same removal deletes a whole company.
+- **The platform administrator deletes a unit for good, with every unit under it;** a company is a unit with
+  no parent, so the same removal deletes a whole company. A head deletes a unit where tree editing lets them edit it
+  (「Companies and organisation units」), the read and the delete judged alike; a head's delete never takes people with
+  it, so a subtree people stand in stays refused.
 - **Nobody may stand in what goes:** a unit whose subtree is any person's home unit is refused until each such person
   is deleted for good, the console deleting them first where the administrator asks for it in the same act, and a
   subtree any platform administrator stands in is refused whatever is asked, so the platform's own company stays
@@ -1128,6 +1140,7 @@ section states what each does.
   - `invitations`: the invitations into them;
   - `unit-attributes`: their kinds, short names and the units they report to;
   - `unit-pictures`: their pictures (「A unit's picture」);
+  - `unit-tree-edits`: their openings to tree editing;
   - `roles`, `unit-kinds` and `company-agents`: a removed company's roles, unit kinds and its default picture for its
     people's BMOs;
   - `secrets`: the files standing in the units' secret spaces.
@@ -2130,6 +2143,7 @@ Beside sumida's own, the schema holds:
 | `company_agents` | the picture of an organisation's default for its people's BMOs, by the unit whose link of `agent-profile.picture` holds it: the bytes with their type, and who set it and when (「A person's BMO profile」) |
 | `node_services` | each service a unit reads on a person's own node: its key, its name, its probe and when it was last declared (「Node services」) |
 | `unit_pictures` | each unit's own picture: the bytes with their type, and who set it and when (「A unit's picture」) |
+| `unit_tree_edits` | each unit open to tree editing by its heads, and who opened it and when (「Companies and organisation units」) |
 | `own_agents` | each person's own BMO profile: the name, the call names, the persona and the picture with its type, kept whether or not they may use it |
 | `secret_kinds` | each secret kind: its key, name, description and fields, and the order kinds were added in |
 | `settings` | the service's own keys: the mark that the move is written, the move's administrator's user (「The platform administrators」), and the system mail (「The platform's own mail」) |
