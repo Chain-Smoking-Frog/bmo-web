@@ -69,7 +69,8 @@ const receiver = standIn("RECEIVER", (one) => {
   const rooms = [OWNER_CHAT, PRIVATE, GROUP];
 
   if (one.method === "GET" && path === "/owner") return answer({ room: OWNER_CHAT, senderId: OWNER_SENDER });
-  // Each account's identity on the record road, which its console words stand under.
+  // The sender each account's console words stand under; no account here is linked to the owner's sender, so each is
+  // its identity on the record road.
   if (one.method === "PUT" && /^\/accounts\/\d+\/identity$/.test(path)) return answer({ account: Number(path.split("/")[2]), sender: 1000 + Number(path.split("/")[2]) });
   if (one.method === "GET" && path === "/rooms") return answer({ items: rooms.map((id) => ({ id, title: null, senders: [], supervisors: [], ...marks(id), ...privacy(id) })), more: false });
   if (one.method === "GET" && /^\/rooms\/-?\d+$/.test(path)) return answer({ id: room, title: null, ...privacy(room) });

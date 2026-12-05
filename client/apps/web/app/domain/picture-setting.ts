@@ -8,8 +8,9 @@ import type { OwnerChat } from "#shared/types";
 export type PictureKind = "room" | "person" | "agent" | "company-bmo" | "own-bmo" | "unit";
 
 /**
- * Whose picture is one's own: the sender the account's console words stand under, its identity on the record road, for
- * every account alike; the first sender linked to the account where that is not known, and none where no sender is.
+ * Whose picture is one's own: the sender the account's console words stand under, the owner's own sender for his
+ * account and its identity on the record road for any other; the first sender linked to the account where that is not
+ * known, and none where no sender is.
  */
 export function ownSenderOf(owner: OwnerChat): number | null {
   return owner.senderId ?? owner.senders[0] ?? null;

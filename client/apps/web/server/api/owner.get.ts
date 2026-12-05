@@ -7,7 +7,8 @@ import { mayWrite } from "#shared/sections";
 import type { OwnerChat } from "#shared/types";
 
 // Whose chat is the owner's own, as the receiver names it (the receiver's `docs/boundary-api.md`, `GET /owner`), and of
-// the one signed in: the sender their console words stand under, their identity on the record road; the senders whose
+// the one signed in: the sender their console words stand under, the owner's own sender for his account and their
+// identity on the record road for anyone else; the senders whose
 // messages are their own (docs/web.md, 「Which messages stand on the right」), every identity linked to their account;
 // whether they are the administrator, whether their account is the deployment's own, and whether they answer a job's
 // question, which writing the live section gives. A receiver or an account service that is not reached names none.

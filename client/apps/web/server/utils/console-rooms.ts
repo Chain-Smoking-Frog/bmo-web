@@ -49,7 +49,8 @@ function unserved(error: unknown): boolean {
 // A change the receiver refuses in a private room, 403 `private-room`, is said as the refusal it is.
 const CHANGES = { passStatus: [403] };
 
-/** The account's identity on the record road, made where it does not stand and the same one ever after; a name given
+/** The sender the account's console words stand under: the owner's own sender for his account, and for any other its
+ * identity on the record road, made where it does not stand and the same one ever after; a name given
  * is the name it goes by from then on every reading of the person, and none leaves the name it goes by as it stands. */
 export async function recordIdentity(account: number, name: string | null = null): Promise<number> {
   const said = await receiverRoute<{ sender?: unknown } | null>(`/accounts/${account}/identity`, { method: "PUT", ...(name === null ? {} : { body: { name } }) });
