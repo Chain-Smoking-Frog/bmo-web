@@ -72,10 +72,12 @@ describe("the messenger dialog's node", () => {
     expect(component).toContain("nodes.value === null) return null");
   });
 
-  test("starts on the node the account names, reached or not, before the reader's default", () => {
+  test("starts on the node the account names, reached or not, before the node the service starts on", () => {
     const starting = component.slice(component.indexOf("function startingNode("), component.indexOf("function open("));
 
     expect(starting).not.toContain("others.length === 0");
-    expect(starting.indexOf("account?.node")).toBeLessThan(starting.indexOf("one.default"));
+    expect(starting).not.toContain("one.default");
+    expect(starting.indexOf("account?.node")).toBeGreaterThan(-1);
+    expect(starting.indexOf("account?.node")).toBeLessThan(starting.indexOf("startsOn"));
   });
 });
