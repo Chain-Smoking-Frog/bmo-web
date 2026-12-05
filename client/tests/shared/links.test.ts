@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { linkParts, messageLinks } from "../../apps/web/shared/links";
+import { linkParts, messageLinks, previewLinks } from "../../apps/web/shared/links";
 import KO from "../fixtures/shared/links.test.ko.json";
 
 describe("the addresses in a message", () => {
@@ -57,5 +57,33 @@ describe("the addresses in a message", () => {
 
     expect(messageLinks(text)).toEqual(["https://words.example/docs_(a)", "https://linked.example/p", "https://cell-words.example"]);
     expect(messageLinks(KO.line_58)).toEqual(["https://a.example"]);
+  });
+});
+
+describe("the addresses that stand a preview card", () => {
+  const BASE = "https://console.example";
+
+  test("a secret request's address is left out, and another address keeps its card", () => {
+    const text = `${BASE}/rooms/44?secret=foo&kind=api-key https://other.example/page`;
+
+    expect(previewLinks(text, [BASE])).toEqual(["https://other.example/page"]);
+  });
+
+  test("an address carrying a secret request under no console address keeps its card", () => {
+    expect(previewLinks("https://other.example/page?secret=foo", [BASE])).toEqual(["https://other.example/page?secret=foo"]);
+  });
+
+  test("a console address carrying no secret request keeps its card", () => {
+    expect(previewLinks(`${BASE}/rooms/44`, [BASE])).toEqual([`${BASE}/rooms/44`]);
+  });
+
+  test("a message carrying no secret request is read as messageLinks reads it", () => {
+    expect(previewLinks("https://a.example https://b.example", [BASE])).toEqual(["https://a.example", "https://b.example"]);
+  });
+
+  test("the limit counts the cards that stand, so it is applied after the filtering", () => {
+    const text = `${BASE}/r?secret=x https://a.example https://b.example https://c.example`;
+
+    expect(previewLinks(text, [BASE])).toEqual(["https://a.example", "https://b.example", "https://c.example"]);
   });
 });

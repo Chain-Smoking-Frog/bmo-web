@@ -1,5 +1,6 @@
 import { Lexer } from "marked";
 
+import { secretRequestOfLink, SECRET_QUERY } from "./secret-kinds";
 import { webAddresses } from "./web-address";
 
 import type { FoundAddress } from "./web-address";
@@ -109,4 +110,16 @@ export function messageLinks(text: string, limit: number = MAX_LINK_PREVIEWS): s
   }
 
   return seen.slice(0, limit);
+}
+
+// The addresses a message stands a preview card for: those carrying no secret request, which stands as its
+// request card instead (docs/web.md, the link previews rule and the secret store section). The limit counts the
+// cards that stand, so it is applied after the filtering. A message carrying no `secret=` at all is passed over
+// before its words are read for requests, as `secretRequestsOf` does.
+export function previewLinks(text: string, bases: readonly string[], limit: number = MAX_LINK_PREVIEWS): string[] {
+  if (!text.includes(`${SECRET_QUERY}=`)) return messageLinks(text, limit);
+
+  return messageLinks(text, Number.POSITIVE_INFINITY)
+    .filter((url) => secretRequestOfLink(url, bases) === null)
+    .slice(0, limit);
 }

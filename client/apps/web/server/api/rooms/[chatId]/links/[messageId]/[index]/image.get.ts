@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
 
   if (!Number.isSafeInteger(index) || index < 0) throw fail(404, wording("common.error.image_unavailable"));
 
-  const picture = await roomLinkPicture(chatId, messageId, index);
+  const picture = await roomLinkPicture(chatId, messageId, index, previewBases(event));
 
   if (picture === null) throw fail(404, wording("common.error.image_unavailable"));
 

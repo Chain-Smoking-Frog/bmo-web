@@ -54,7 +54,10 @@
 </template>
 
 <script setup lang="ts">
-import { messageLinks } from "#shared/links";
+import { previewLinks } from "#shared/links";
+import { secretRequestOfLink } from "#shared/secret-kinds";
+
+import { useConsoleBases } from "~/domain/secret-form";
 import { appUrl } from "~/domain/urls";
 
 import type { ExactMessageId, LinkPreview } from "#shared/types";
@@ -67,15 +70,17 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const bases = useConsoleBases();
 const previews = ref<LinkPreview[] | null>(null);
 const reading = ref(false);
 const broken = ref<Set<number>>(new Set());
 
-// What stands before the server has answered: the addresses themselves, by their site.
+// What stands before the server has answered: the addresses themselves, by their site, a secret request's address
+// left out as it stands its request card instead.
 const cards = computed<LinkPreview[]>(
   () =>
     previews.value ??
-    messageLinks(props.text).map((url, index) => ({
+    previewLinks(props.text, bases.value).map((url, index) => ({
       index,
       url,
       host: new URL(url).hostname.replace(/^www\./, ""),
@@ -94,7 +99,12 @@ async function read(): Promise<void> {
   reading.value = true;
 
   try {
-    previews.value = await $fetch<LinkPreview[]>(`/api/rooms/${props.chatId}/links/${props.messageId}`);
+    const answered = await $fetch<LinkPreview[]>(`/api/rooms/${props.chatId}/links/${props.messageId}`);
+
+    // A card whose address carries a secret request is dropped: the server leaves it out already, and this keeps the
+    // cards the client draws on the client's own addresses. Each card keeps the index the server gave it, so an
+    // image request still points at its address.
+    previews.value = answered.filter((card) => secretRequestOfLink(card.url, bases.value) === null);
   } catch {
     // An address whose page could not be read keeps its plain card.
   } finally {

@@ -107,15 +107,23 @@ describe("LinkPreviews", () => {
 describe("a room message's link cards", () => {
   const globals = globalThis as Record<string, unknown>;
   const PLAIN = "https://plain.example/";
+  // A console address a secret request may stand under, as the server's own filter reads it.
+  const BASES = ["https://console.example"];
 
   globalsRestoredAfter(["readOneMessage"]);
-  globals.readOneMessage = async () => ({ messages: [{ text: `look at ${PAGE} and ${PLAIN}` }] });
 
   const web = () => standIn({ ...pageOf(preview(HEAD)), ...pictureOf(raster(JPEG)) });
   const message = "5" as ExactMessageId;
 
+  // The words the message under test carries, which linksOf reads through the stand-in.
+  const messageWords = (text: string) => {
+    globals.readOneMessage = async () => ({ messages: [{ text }] });
+  };
+
   test("fills each card from its page, and leaves an address whose page could not be read plain", async () => {
-    const cards = await roomLinkPreviews(1, message, new LinkPreviews(web().reading));
+    messageWords(`look at ${PAGE} and ${PLAIN}`);
+
+    const cards = await roomLinkPreviews(1, message, BASES, new LinkPreviews(web().reading));
 
     expect(cards).toEqual([
       { index: 0, url: PAGE, host: "site.example", title: "Page title", description: "Page description", siteName: "Site", image: true },
@@ -124,10 +132,34 @@ describe("a room message's link cards", () => {
   });
 
   test("serves the picture the page at an address's place names, and none past the addresses or for a page naming none", async () => {
+    messageWords(`look at ${PAGE} and ${PLAIN}`);
+
     const previews = new LinkPreviews(web().reading);
 
-    expect((await roomLinkPicture(1, message, 0, previews))?.type).toBe("image/jpeg");
-    expect(await roomLinkPicture(1, message, 1, previews)).toBeNull();
-    expect(await roomLinkPicture(1, message, 2, previews)).toBeNull();
+    expect((await roomLinkPicture(1, message, 0, BASES, previews))?.type).toBe("image/jpeg");
+    expect(await roomLinkPicture(1, message, 1, BASES, previews)).toBeNull();
+    expect(await roomLinkPicture(1, message, 2, BASES, previews)).toBeNull();
+  });
+
+  test("leaves out a secret request's address and reads no page for it", async () => {
+    const SECRET = "https://console.example/rooms/44?secret=deploy.token&kind=api-key";
+
+    messageWords(`hand me the key ${SECRET} and read ${PAGE}`);
+
+    // The stand-in would answer the secret request's page too, so a card standing for it is caught, not masked by a
+    // failed read.
+    const host = standIn({
+      ...pageOf(preview(HEAD)),
+      ...pictureOf(raster(JPEG)),
+      [`explorer/link_preview ${SECRET}`]: preview({ url: SECRET, title: "Console room", description: null, siteName: "Console", image: null })
+    });
+
+    const cards = await roomLinkPreviews(1, message, BASES, new LinkPreviews(host.reading));
+
+    expect(cards).toEqual([
+      { index: 0, url: PAGE, host: "site.example", title: "Page title", description: "Page description", siteName: "Site", image: true }
+    ]);
+    // No page is read for the secret request's address: it stands as its request card, not a preview.
+    expect(host.calls.map((call) => String(call.input.address))).toEqual([PAGE]);
   });
 });

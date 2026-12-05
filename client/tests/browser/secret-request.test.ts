@@ -358,6 +358,37 @@ describe.skipIf(!origin || !touchReady())("a secret handed to an agent", () => {
     }
   }, TEST_MS);
 
+  test("a secret request's link stands its request card and no preview card, while another link keeps its preview", async () => {
+    const room = new Room();
+    const sent: Sent[] = [];
+    const plain = "https://example.com/readme";
+
+    room.say(`Hand me the key: ${requestLink(`secret=preview-${RUN}.token&kind=api-key&for=the%20preview`)} and read ${plain}`, false);
+
+    // At a phone's width, as every screen is checked: the room holds this one message, so the cards it draws are
+    // the ones under test. The fixture answers the links route with a refusal, so the cards stand as the console
+    // reads the message's words, which is where a secret request's address is left out.
+    const context = await open(room, sent, { width: 360, height: 780, phone: true });
+
+    try {
+      const page = await context.newPage();
+
+      await visit(page, `/rooms/${CHAT}`);
+
+      // The secret request's link stands its request card.
+      await page.locator(`[data-secret-request="preview-${RUN}.token"]`).waitFor({ timeout: 20_000 });
+
+      // It stands no preview card of the console's own page; the other link keeps its own.
+      await page.locator("[data-link-preview]").first().waitFor({ timeout: 20_000 });
+
+      const previews = await page.locator("[data-link-preview]").evaluateAll((elements) => elements.map((element) => element.getAttribute("href")));
+
+      expect(previews).toEqual([plain]);
+    } finally {
+      await context.close();
+    }
+  }, TEST_MS);
+
   test("a request's card stands inside its bubble in three lines of one height at every width, while its list is read and after, and its button opens the form", async () => {
     const room = new Room();
     const sent: Sent[] = [];

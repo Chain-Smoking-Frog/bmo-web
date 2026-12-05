@@ -505,7 +505,7 @@
 </template>
 
 <script setup lang="ts">
-import { messageLinks } from "#shared/links";
+import { previewLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
 
 import { fileSizeText } from "#shared/file-sizes";
@@ -593,11 +593,12 @@ const live = computed<LiveTurn | null>(() => {
   };
 });
 
-const links = computed(() => messageLinks(props.item.text));
+const consoleBases = useConsoleBases();
+// The addresses that stand a preview card, a secret request's address left out as it stands its request card instead.
+const links = computed(() => previewLinks(props.item.text, consoleBases.value));
 
 // The requests for a secret the words carry, each pressed in place rather than followed (docs/web.md, the secret
 // store section).
-const consoleBases = useConsoleBases();
 const secretRequests = computed(() =>
   props.item.run === null && props.item.pending === null ? secretRequestsOf(props.item.text, props.item.formats, consoleBases.value) : []
 );

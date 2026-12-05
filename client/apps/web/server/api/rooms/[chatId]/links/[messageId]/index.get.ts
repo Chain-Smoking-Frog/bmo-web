@@ -10,7 +10,7 @@ export default defineEventHandler(async (event): Promise<LinkPreview[]> => {
 
   await requireReadableRoom(event, chatId);
 
-  const previews = await roomLinkPreviews(chatId, requireMessageId(event));
+  const previews = await roomLinkPreviews(chatId, requireMessageId(event), previewBases(event));
 
   setResponseHeader(event, "cache-control", "private, max-age=3600");
 
