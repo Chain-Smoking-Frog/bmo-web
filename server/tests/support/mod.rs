@@ -456,6 +456,13 @@ pub fn console_hash(password: &str) -> String {
 pub const OWNER: i64 = 42;
 pub const ROOM: i64 = -100;
 
+/// The owner linking his own sender to the account the move made, as any person links one: the move links none.
+pub async fn link_owner(scratch: &Scratch, moved: &bmo_web_server::data_move::Moved) {
+  let administrator = moved.administrator.expect("the move made an administrator");
+
+  bmo_web_server::users::link(scratch.db(), OWNER, administrator).await.unwrap();
+}
+
 /// The name a test's chat agent goes by.
 pub const CHAT_AGENT: &str = "agent-1";
 

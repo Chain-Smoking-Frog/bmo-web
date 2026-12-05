@@ -11,7 +11,7 @@ export default defineEventHandler(async (event): Promise<RoomRead> => {
   // The message is named by its exact id, as the room's rows carry it (docs/web.md, 「A message's id」).
   const body = (await readBody(event)) as { messageId?: unknown } | null;
   const messageId = requireExactMessageId(body?.messageId);
-  const unread = await markRead(signed, await ownSenders(signed, await ownerChat()), chatId, messageId, nowSeconds());
+  const unread = await markRead(signed, await ownSenders(signed), chatId, messageId, nowSeconds());
 
   // Every other open tab of the account hears the mark and reads its count again (docs/web.md, 「Unread messages」).
   publishConsoleEvent("room-read", { user: signed.name, chatId });

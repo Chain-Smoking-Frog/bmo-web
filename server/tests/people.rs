@@ -4,7 +4,7 @@
 //! their own, and neither a member nor the administrator by the standing alone finds or reads a person of another
 //! company.
 
-use crate::support::{OWNER, ROOM, Scratch, console_hash, ready};
+use crate::support::{OWNER, ROOM, Scratch, console_hash, link_owner, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -23,14 +23,9 @@ async fn moved(name: &str) -> Scratch {
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let the_move = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+
+  link_owner(&scratch, &the_move).await;
   let user = set_sign_in(scratch.db(), name, "the password", false).await.unwrap().user;
   let profile = ProfileAsk {
     full_name: String::new(),
@@ -454,14 +449,9 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let the_move = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+
+  link_owner(&scratch, &the_move).await;
 
   let company = deep_unit(&scratch, "company-a", None).await;
   let team = deep_unit(&scratch, "team-a", Some(company)).await;

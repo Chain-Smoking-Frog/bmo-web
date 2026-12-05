@@ -1,20 +1,24 @@
 import { describe, expect, test } from "bun:test";
 
+import { SQL } from "bun";
+
 import { wording } from "../../../apps/web/shared/wording";
+import { connectionOf } from "../../../apps/web/server/utils/db";
 import { carriesSession } from "../../../apps/web/server/utils/session-cookie";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { rawNumber } from "../../support/raw-number";
 import { standInHandler } from "../../support/route-handler";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 import type { RouteEvent } from "../../support/nitro";
 
 // Every platform administrator is the administrator, by the account service's word alone (docs/accounts.md, 「The
 // platform administrators」; docs/web.md, 「Access」): one the account command made after the move passes the route
 // guard and every administrator's route though the seal it signed in with recorded nothing, is refused another account's
-// private room as if it did not stand, as anyone is, and holds nothing of the owner's, whose account is the move's
-// administrator's.
+// private room as if it did not stand, as anyone is, and holds nothing of the deployment's own account, which is the
+// move's administrator's.
 // The service no longer naming them takes the standing away at the next request once the session's window lapses, and
 // from an open stream at its next read. A member gains nothing.
 
@@ -47,7 +51,7 @@ const accounts = standIn(
     if (Number.isSafeInteger(user)) {
       return answer({ user: String(user), name: `account-${user}`, administrator: administrators.has(user), senders: user === BOSS ? [OWNER_SENDER] : [] });
     }
-    // The owner's sender stands linked to the move's administrator.
+    // The owner linked his sender to his account as any person links one.
     if (path === "/senders/users") return answer({ links: [{ sender: OWNER_SENDER, user: String(BOSS), signsIn: true }] });
     if (path === "/units") return role === "administrator" ? answer({ units: [] }) : answer({ code: "forbidden", error: "the administrator's" }, 403);
     if (path === "/invites") return answer({ invites: role === "administrator" ? [INVITE] : [] });
@@ -63,6 +67,8 @@ const receiver = standIn("RECEIVER", (one) => {
   const rooms = [OWNER_CHAT, PRIVATE, GROUP];
 
   if (one.method === "GET" && path === "/owner") return answer({ room: OWNER_CHAT, senderId: OWNER_SENDER });
+  // Each account's identity on the record road, which its console words stand under.
+  if (one.method === "PUT" && /^\/accounts\/\d+\/identity$/.test(path)) return answer({ account: Number(path.split("/")[2]), sender: 1000 + Number(path.split("/")[2]) });
   if (one.method === "GET" && path === "/rooms") return answer({ items: rooms.map((id) => ({ id, title: null, senders: [], supervisors: [], ...marks(id), ...privacy(id) })), more: false });
   if (one.method === "GET" && /^\/rooms\/-?\d+$/.test(path)) return answer({ id: room, title: null, ...privacy(room) });
   // No account leads any room here, so the group room the owner allowed is the deployment's.
@@ -93,9 +99,15 @@ globals.getCookie = () => "sealed";
 globals.useRuntimeConfig = () => ({ session: { name: "nuxt-session" }, app: { baseURL: "/bmo/" } });
 globals.carriesSession = carriesSession;
 
+// The move's administrator the database names: the owner's account, the deployment's own.
+const database = await scratchWebDatabase();
+const sql = new SQL(connectionOf(database) as SQL.Options);
+
+await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT ${BOSS}::bigint'`);
+await sql.close();
+
 const { forgetSession, signedInOf, chatAccountOf } = signedIn;
 const { LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
-const { onOwnersRoad, isOwnerLogin } = await import("../../../apps/web/server/utils/owner");
 const { speakerOf } = await import("../../../apps/web/server/utils/console-rooms");
 const { ownSenders } = await import("../../../apps/web/server/utils/room-reads");
 
@@ -107,8 +119,6 @@ const AS_SECOND = { user: { name: `account-${SECOND}`, id: SECOND }, sid: "bmo.s
 const AS_BOSS = { user: { name: `account-${BOSS}`, id: BOSS }, sid: "bmo.sid=boss", administrator: true };
 const AS_MEMBER = { user: { name: `account-${MEMBER}`, id: MEMBER }, sid: "bmo.sid=member", administrator: false };
 
-const LINKED = async () => ({ account: BOSS, linked: true });
-const UNLINKED = async () => ({ account: BOSS, linked: false });
 
 // What the route guard answers a request with: 200 where it passes it on to the route.
 async function guarded(method: string, path: string): Promise<number> {
@@ -175,45 +185,25 @@ describe("an administrator the account command made, whose seal recorded none", 
     expect(receiverWrites()).toEqual([]);
   });
 
-  test("holds nothing of the owner's: the owner's chat is another's private room to him, and his own road is not his", async () => {
+  test("holds nothing of the owner's: the owner's chat is another's private room to him, and he speaks as himself", async () => {
     session = AS_SECOND;
     receiver.asked.length = 0;
 
     const second = await signedInOf(AS_SECOND);
 
     expect(second).toEqual({ name: `account-${SECOND}`, id: SECOND, administrator: true });
-    expect(await isOwnerLogin(second)).toBe(false);
-    expect(await onOwnersRoad(second, LINKED)).toBe(false);
-    expect(await onOwnersRoad(second, UNLINKED)).toBe(false);
     expect(await speakerOf(second)).toEqual({ account: String(SECOND), name: `account-${SECOND}` });
     expect((await ownRooms(second)).has(OWNER_CHAT)).toBe(false);
-    expect(await ownSenders(second, OWNER_SENDER)).toEqual([]);
+    expect(await ownSenders(second)).toEqual([]);
     expect(await chatAccountOf(second)).toEqual({ accountId: SECOND });
 
     const owner = await asked(await route("owner.get"), {});
 
-    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: OWNER_SENDER, senders: [], administrator: true, owner: false, name: "account-6" });
+    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: 1006, senders: [1006], administrator: true, deployment: false, questions: true, name: "account-6" });
 
-    // The owner's chat answers him as any account's private room does, and nothing goes on his road.
+    // The owner's chat answers him as any account's private room does, and nothing is said there.
     expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });
-    expect(receiverWrites()).toEqual([]);
-  });
-
-  test("is refused every act that is the owner's, before anything is asked of the unit it would reach", async () => {
-    session = AS_SECOND;
-
-    const OWNERS: { file: string; event: RouteEvent; refusal: string }[] = [
-      { file: "questions.post", event: { body: { id: 5, chosen: 0 } }, refusal: "question.error.owner_only" },
-      { file: "question-talk.post", event: { body: { id: 5, say: "Why?" } }, refusal: "question.error.owner_only" },
-      { file: "question-pause.post", event: { body: { id: 5, paused: true } }, refusal: "question.error.owner_only" },
-      { file: "worker-word.post", event: { body: { agent: "agent-a", text: "go on" } }, refusal: "agents.error.word_owner_only" },
-      { file: "documents/talk.get", event: { query: { repository: "a", path: "docs/a.md" } }, refusal: "documents.error.talk_owner_only" },
-      { file: "documents/talk.post", event: { body: { repository: "a", path: "docs/a.md", say: "Why?" } }, refusal: "documents.error.talk_owner_only" }
-    ];
-
-    for (const one of OWNERS) {
-      expect({ file: one.file, ...(await asked(await route(one.file), one.event)) }).toMatchObject({ file: one.file, status: 403, message: wording(one.refusal) });
-    }
+    expect(receiverWrites().filter((one) => !one.path.endsWith("/identity"))).toEqual([]);
   });
 
   test("is never linked to the owner's sender", () => {
@@ -222,16 +212,15 @@ describe("an administrator the account command made, whose seal recorded none", 
 });
 
 describe("the move's administrator beside a second one", () => {
-  test("is the owner still: his chat, his sender's words and the deployment's own chat account are his", async () => {
+  test("is the deployment's own account: his chat, his linked sender's words and the chat account are his", async () => {
     session = AS_BOSS;
 
     const boss = await signedInOf(AS_BOSS);
 
-    expect(await isOwnerLogin(boss)).toBe(true);
     expect((await ownRooms(boss)).has(OWNER_CHAT)).toBe(true);
-    expect(await ownSenders(boss, OWNER_SENDER)).toEqual([OWNER_SENDER]);
+    expect(await ownSenders(boss)).toEqual([OWNER_SENDER]);
     expect(await chatAccountOf(boss)).toEqual({});
-    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: OWNER_SENDER, senders: [OWNER_SENDER], administrator: true, owner: true, name: "account-1" });
+    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, deployment: true, questions: true, name: "account-1" });
   });
 });
 
@@ -244,9 +233,14 @@ describe("a member", () => {
     expect(member.administrator).toBe(false);
     expect(await guarded("GET", "/api/organization/units")).toBe(404);
     expect(await guarded("GET", "/api/users")).toBe(404);
+    // A job's questions, the talk about a document or an item and a word to a worker open by a section alone, which
+    // this member holds none of.
+    for (const [method, path] of [["POST", "/api/questions"], ["POST", "/api/question-talk"], ["GET", "/api/documents/talk"], ["POST", "/api/documents/talk"], ["POST", "/api/todos/5/talk"], ["POST", "/api/worker-word"]] as const) {
+      expect({ path, status: await guarded(method, path) }).toEqual({ path, status: 404 });
+    }
     expect(await asked(await route("organization/units.get"), {})).toMatchObject({ status: 403, message: wording("common.error.administrator_only") });
     expect(await chatAccountOf(member)).toEqual({ accountId: MEMBER });
-    expect((await asked(await route("owner.get"), {})).answer).toMatchObject({ senders: [], administrator: false, owner: false });
+    expect((await asked(await route("owner.get"), {})).answer).toMatchObject({ administrator: false, deployment: false });
   });
 });
 

@@ -680,23 +680,14 @@ export async function checkUnit(unit: number, id: UserId | number, options: Serv
   return answered(reply).allowed;
 }
 
-/** What the data move is handed: the senders the deployment's configuration names as the owner's (docs/accounts.md,
- * 「The data move」). */
-export interface MoveRequest {
-  ownerSenders: number[];
-}
-
 /** The data move, run once; a second call answers that it is done. */
 export async function runMove(
-  request: MoveRequest,
   options: ServiceOptions = {}
 ): Promise<{ done: boolean; written: boolean; administrator: UserId | null }> {
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.POST("/accounts/move", {
-      body: { ownerSenders: request.ownerSenders }
-    })
+    client.POST("/accounts/move", { body: {} })
   );
   const said = answered(reply);
 

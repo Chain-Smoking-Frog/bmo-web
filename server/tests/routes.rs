@@ -14,7 +14,7 @@ use bmo_web_server::routes::in_force;
 use bmo_web_server::users::{link, set_sign_in, user_for_sender};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use support::{OWNER, ROOM, Scratch, SharedDatabase, console_hash, ready};
+use support::{OWNER, ROOM, Scratch, SharedDatabase, console_hash, link_owner, ready};
 use tower::ServiceExt;
 
 const TOKEN: &str = "the server's token";
@@ -29,14 +29,9 @@ async fn moved() -> Scratch {
 
 async fn seed(scratch: Scratch) -> Scratch {
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let the_move = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+
+  link_owner(&scratch, &the_move).await;
 
   scratch
 }
@@ -185,7 +180,8 @@ async fn the_model_stands_once_the_move_is_written_and_nothing_needing_it_answer
   assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
   assert_eq!(said["code"], "not-in-force", "{said}");
 
-  // A field the move reads no more, such as the rooms it once granted on, is passed over.
+  // A field the move reads no more, such as the rooms it once granted on or the senders it once linked, is passed
+  // over.
   let the_move = json!({ "ownerSenders": [OWNER], "rooms": [ROOM] });
   let (status, said) = ask(&app, Method::POST, "/accounts/move", Some(the_move.clone())).await;
 
@@ -197,6 +193,12 @@ async fn the_model_stands_once_the_move_is_written_and_nothing_needing_it_answer
   let (_, again) = ask(&app, Method::POST, "/accounts/move", Some(the_move)).await;
 
   assert_eq!(again["written"], false);
+
+  // The move links no sender: the owner links his own as any person does.
+  assert_eq!(
+    ask(&app, Method::GET, &format!("/senders/{OWNER}/user"), None).await.0,
+    StatusCode::NOT_FOUND
+  );
 
   assert_eq!(ask(&app, Method::GET, "/senders/9999/user", None).await.0, StatusCode::NOT_FOUND);
 }
@@ -265,14 +267,9 @@ async fn a_password_changes_on_the_current_one_and_a_name_another_user_holds_is_
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let the_move = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+
+  link_owner(&scratch, &the_move).await;
   set_sign_in(scratch.db(), "someone else", "their password", false).await.unwrap();
 
   let app = app(&scratch).await;

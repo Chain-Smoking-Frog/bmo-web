@@ -8,15 +8,8 @@ import { answer, standIn } from "../../support/units";
 
 // The console's own road for a word said to a worker. It launches nothing: the screen's worker is the repository
 // whose worker the words are for, and the agency hands them to that worker's own session (the agency's `docs/api.md`,
-// `POST /repositories/{repositoryName}/words`), taking them as the owner's alone, so any other account is refused here.
-
-const OWNER_SENDER = 900;
-// The signed-in login, account 1, is the owner's while the account service links the owner's sender to it.
-let ownersLogin = true;
-
-standIn("RECEIVER", () => answer({ room: -1, senderId: OWNER_SENDER }));
-// The owner's sender stands linked to the login's account, or to another account's.
-standIn("WEB_SERVER", () => answer({ links: [{ sender: OWNER_SENDER, user: ownersLogin ? "1" : "5", signsIn: true }] }));
+// `POST /repositories/{repositoryName}/words`). Who may send them is the route scope's to judge, by the agent page's
+// section.
 
 let said: "delivered" | "waiting" | "refused" = "delivered";
 let reason: string | null = null;
@@ -126,17 +119,5 @@ describe("a word from the console to one worker", () => {
 
     expect(await asked(handler, { body: { worker: "worker-b", text: "a".repeat(1_000_001) } })).toMatchObject({ status: 400 });
     expect(agency.asked).toEqual([]);
-  });
-
-  test("refuses any account but the owner's before asking the agency", async () => {
-    agency.asked.length = 0;
-    ownersLogin = false;
-
-    expect(await asked(handler, { body: { worker: "worker-b", text: "stop" } })).toMatchObject({
-      status: 403,
-      message: wording("agents.error.word_owner_only")
-    });
-    expect(agency.asked).toEqual([]);
-    ownersLogin = true;
   });
 });

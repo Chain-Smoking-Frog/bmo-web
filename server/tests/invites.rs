@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use crate::support::{OWNER, Scratch, console_hash, ready};
+use crate::support::{Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -75,14 +75,7 @@ async fn stood() -> Stood {
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
   let made = |name: &'static str, parent: Option<i32>| {
     let db = scratch.db().clone();
     async move {

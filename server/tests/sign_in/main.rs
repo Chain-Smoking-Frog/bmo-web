@@ -43,14 +43,7 @@ async fn the_moved_account_signs_in_with_its_own_password() {
   }
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![1],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let app = in_force(scratch.service.clone(), "a token".into()).await.unwrap();
   let refused = app.clone().oneshot(sign_in("boss", "not the password")).await.unwrap();

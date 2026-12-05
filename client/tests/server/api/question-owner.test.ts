@@ -7,21 +7,15 @@ import { answer, standIn } from "../../support/units";
 
 import type { RouteEvent } from "../../support/nitro";
 
-// A job's question is the owner's (docs/web.md, 「The questions window」): it is put to him in his private chat and the
-// job that asked takes every word on it as his, so answering it, talking it over and stopping its clock are the
-// owner's login's alone. Another administrator reading his chat is refused each, and nothing reaches bmo-job. A
-// question the job's supervisor holds is nobody's in the console until it is put to a person (「A question the
-// supervisor holds is not his yet」): the owner is refused each act on it and its talk, and nothing is written.
+// A job's question (docs/web.md, 「The questions window」): answering it, talking it over and stopping its clock are
+// open to whoever writes the live section, which the route scope judges before the route runs, so every
+// administrator acts on it alike. A question the job's supervisor holds is nobody's in the console until it is put to
+// a person (「A question the supervisor holds is not his yet」): each act on it and its talk is refused, and nothing is
+// written.
 
 const OWNER = 1;
 const OTHER = 2;
-const OWNER_SENDER = 900;
-
-standIn("RECEIVER", () => answer({ room: -1, senderId: OWNER_SENDER }));
-// The owner's sender stands linked to the owner's account.
-standIn("WEB_SERVER", (one) =>
-  one.path === "/senders/users" ? answer({ links: [{ sender: OWNER_SENDER, user: String(OWNER), signsIn: true }] }) : answer({ code: "failed", error: "Not served here." }, 500)
-);
+standIn("WEB_SERVER", () => answer({ code: "failed", error: "Not served here." }, 500));
 
 const QUESTION = { id: 5, itemId: 9, askerName: "job-9", addressee: "person", text: "Which way?", choices: ["a", "b"], recommendation: null, createdAt: 1, dueAt: null, state: "open", heardThrough: null };
 const HELD = { ...QUESTION, id: 6, addressee: "supervisor" };
@@ -58,20 +52,14 @@ const writes = () => job.asked.filter((one) => one.method !== "GET");
 
 describe("a job's question", () => {
   for (const act of ACTS) {
-    test(`is refused to another administrator to ${act.name}, nothing reaching bmo-job`, async () => {
-      session = { user: { name: "other", id: OTHER }, sid: "bmo.sid=other", administrator: true };
-      job.asked.length = 0;
+    test(`is any administrator's to ${act.name}, the owner's or another's`, async () => {
+      for (const one of [OWNER_SESSION, { user: { name: "other", id: OTHER }, sid: "bmo.sid=other", administrator: true }]) {
+        session = one;
+        job.asked.length = 0;
 
-      expect(await asked(act.handler, { body: act.body(QUESTION.id) })).toMatchObject({ status: 403, message: wording("question.error.owner_only") });
-      expect(writes()).toEqual([]);
-    });
-
-    test(`is the owner's login's to ${act.name}`, async () => {
-      session = OWNER_SESSION;
-      job.asked.length = 0;
-
-      expect((await asked(act.handler, { body: act.body(QUESTION.id) })).status).toBe(200);
-      expect(writes().length).toBeGreaterThan(0);
+        expect((await asked(act.handler, { body: act.body(QUESTION.id) })).status).toBe(200);
+        expect(writes().length).toBeGreaterThan(0);
+      }
     });
 
     test(`is not the owner's to ${act.name} while the job's supervisor holds it, nothing written`, async () => {

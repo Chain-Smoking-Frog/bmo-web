@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use crate::support::secret_store::Secrets;
-use crate::support::{OWNER, Scratch, console_hash, ready};
+use crate::support::{Scratch, console_hash, ready};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::routes::in_force;
 use bmo_web_server::users::set_sign_in;
@@ -32,14 +32,7 @@ async fn stood() -> Stood {
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  let moved = run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let moved = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
   let administrator = i64::from(moved.administrator.expect("the move made an administrator"));
   let company: i64 = bmo_web_server::one(
     scratch.db(),

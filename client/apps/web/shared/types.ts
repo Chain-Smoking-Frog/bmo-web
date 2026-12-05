@@ -2458,16 +2458,18 @@ export interface RoomOverlay {
 
 export interface OwnerChat {
   chatId: number | null;
-  // The sender the receiver archives every message the owner sends under, the console's among them.
+  // The sender the signed-in person's console words stand under: their account's identity on the record road.
   senderId: number | null;
-  // The senders whose messages are the signed-in person's own, and so stand on the right: those linked to their
-  // account, and the owner's for the administrator (docs/web.md, 「Which messages stand on the right」).
+  // The senders whose messages are the signed-in person's own, and so stand on the right: every one linked to their
+  // account (docs/web.md, 「Which messages stand on the right」).
   senders: number[];
-  // Whether the one signed in is the platform administrator, who alone is offered what only the owner may do.
+  // Whether the one signed in is the platform administrator.
   administrator: boolean;
-  // Whether the one signed in is the owner's login: the owner's account, or a console login standing before the account
-  // model (docs/accounts.md, 「The owner's account」), who alone answers a job's question.
-  owner: boolean;
+  // Whether the signed-in person's account is the deployment's own, the move's administrator's, so a supervisor they
+  // add runs as the owner's own user on this machine.
+  deployment: boolean;
+  // Whether the one signed in answers a job's question: the administrator, and a member who writes the live section.
+  questions: boolean;
   // The name the signed-in person's messages are archived under: their own name, else their login; null where nobody
   // is signed in.
   name: string | null;

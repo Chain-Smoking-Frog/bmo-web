@@ -61,9 +61,9 @@ describe("a scratch console's account model", () => {
 
     await expect(listUsers(ADMINISTRATOR, options)).rejects.toMatchObject({ status: 503, code: "not-in-force" });
 
-    expect(await bringModelIntoForce(scratch, firstAccount("agent-a"), [7], options)).toBe(true);
+    expect(await bringModelIntoForce(scratch, firstAccount("agent-a"), options)).not.toBeNull();
 
-    expect(service.moves).toEqual([{ ownerSenders: [7] }]);
+    expect(service.moves).toEqual([{}]);
     expect((await listUsers(ADMINISTRATOR, options)).map((user) => user.name)).toEqual(["agent-a"]);
     expect(await loginsHeld()).toEqual([{ name: "agent-a" }]);
   });
@@ -74,7 +74,7 @@ describe("a scratch console's account model", () => {
 
     const { service, options } = fresh(true);
 
-    expect(await bringModelIntoForce(scratch, firstAccount("agent-c"), [], options)).toBe(false);
+    expect(await bringModelIntoForce(scratch, firstAccount("agent-c"), options)).toBeNull();
 
     expect(service.moves).toEqual([]);
     expect(await loginsHeld()).toEqual([{ name: "agent-a" }, { name: "agent-b" }]);
@@ -89,9 +89,9 @@ describe("a scratch console's account model", () => {
 
     const { service, options } = fresh(false);
 
-    expect(await bringModelIntoForce(scratch, firstAccount("tester"), [7], options)).toBe(true);
+    expect(await bringModelIntoForce(scratch, firstAccount("tester"), options)).not.toBeNull();
 
-    expect(service.moves).toEqual([{ ownerSenders: [7] }]);
+    expect(service.moves).toEqual([{}]);
     expect(await loginsHeld()).toEqual([{ name: "tester" }]);
   });
 });

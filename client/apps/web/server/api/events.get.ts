@@ -2,15 +2,16 @@ import { relayBotStream } from "../utils/bot-relay";
 import { companyPeopleOf } from "../utils/company-people";
 import { accountPresenceFrames, maskedPresence } from "../utils/presence-frames";
 import { presenceSwitches } from "../utils/presence-switches";
-import { isOwnerLogin } from "../utils/owner";
-import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomStreamFilter } from "../utils/room-stream";
+import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomStreamFilter, talkWordsOf } from "../utils/room-stream";
+import { sectionAccessOf } from "../utils/section-access";
 
 // The units' live streams — the receiver's, bmo-job's and the agency's — relayed event by event, with the
 // console's own events written between them. The browser cannot carry the units' tokens, so the session is
 // checked here and the tokens are added on this side. A receiver that is not there ends the stream, and the
 // browser opens it again on its own. A member hears only the news of the rooms they read, and nothing of bmo-job's or
 // the agency's; the administrator hears the deployment's own streams, which its live picture reads, all but what they
-// say of another room, and of the rooms' news only his own rooms' and the deployment's (docs/web.md, 「Access」). The rooms and the login itself are read again while the stream is open. Every reader is handed an account's presence only where the account shows it,
+// say of another room, and of the rooms' news only his own rooms' and the deployment's (docs/web.md, 「Access」). A
+// document's or an item's talk is heard by whoever reads its section. The rooms and the login itself are read again while the stream is open. Every reader is handed an account's presence only where the account shows it,
 // and the presence of the people of their own company by account as well, those people read again while the stream
 // is open (docs/web.md, 「Presence and typing」).
 export default defineEventHandler(async (event) => {
@@ -28,9 +29,10 @@ export default defineEventHandler(async (event) => {
     return await signedInOf(session);
   });
   const ownWord = ownConsoleWord(signed);
-  const filter = signed.administrator
-    ? administratorStreamFilter(rooms, { id: signed.id, name: signed.name, owner: await isOwnerLogin(signed).catch(() => false) })
-    : roomStreamFilter(rooms);
+  // A talk's words are heard by whoever reads the section the talk stands in, the administrator passing every one.
+  const key = signed.id === null ? null : String(signed.id);
+  const talks = signed.administrator || key === null ? talkWordsOf("every") : talkWordsOf(await sectionAccessOf(key, { key, role: "member" }).catch(() => ({})));
+  const filter = signed.administrator ? administratorStreamFilter(rooms, { id: signed.id, name: signed.name, talks }) : roomStreamFilter(rooms, talks);
   // Read before the stream opens, so the present handed after the replay already finds them.
   const company = companyPeopleOf(signed);
 

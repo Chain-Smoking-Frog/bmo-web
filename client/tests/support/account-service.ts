@@ -53,10 +53,8 @@ export interface StandInSection {
   write: boolean;
 }
 
-// What the data move was handed, as the stand-in kept it.
-export interface StandInMove {
-  ownerSenders?: number[];
-}
+// What the data move was handed, as the stand-in kept it: a body whose fields the move passes over.
+export type StandInMove = Record<string, unknown>;
 
 // A body any route of the stand-in reads. A route reads the fields it names; the rest stand unused.
 interface StandInBody {

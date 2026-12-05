@@ -2,7 +2,7 @@
 //! unit with no parent, a user stands in one unit and belongs to its company, a unit answers its path, its
 //! children, its heads and its members, and a head of a unit heads every unit below it and none above.
 
-use crate::support::{OWNER, Scratch, console_hash, ready};
+use crate::support::{Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -68,14 +68,7 @@ async fn tree() -> Tree {
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
   let company = unit(&scratch, "company-a", None).await;
   let centre = unit(&scratch, "centre-a", Some(company)).await;
   let team = unit(&scratch, "team-a", Some(centre)).await;

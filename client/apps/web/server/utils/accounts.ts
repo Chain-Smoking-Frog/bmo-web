@@ -1,7 +1,7 @@
 import { getRequestHeader } from "h3";
 
 import { AccountServiceDown, modelState, sessionUser, userOf } from "./account-service";
-import { isOwnerLogin } from "./owner";
+import { moveAdministratorKey } from "./owner-key";
 import { sessionLapsed, sessionWrite, sessionRemembers } from "./session-life";
 import { wording } from "#shared/wording";
 
@@ -96,12 +96,11 @@ export async function signedInOf(session: Sealed, standing: AdministratorStandin
 
 /**
  * The account a chat service's call is for, as bmo-chat's contract names it: the signed-in person's user id, or none
- * for the owner, whose account is the deployment's own, and for a login the account model names no user for, so the
- * service's own account answers (docs/web.md, the room add's contacts). The owner is a platform administrator, so only
- * an administrator is asked whether they are the owner; any other administrator's call is for their own account.
+ * for the deployment's own account, the move's administrator's, and for a login the account model names no user for,
+ * so the service's own account answers (docs/web.md, the room add's contacts).
  */
 export async function chatAccountOf(signed: SignedIn): Promise<{ accountId?: number }> {
-  if (signed.id === null || (signed.administrator && (await isOwnerLogin(signed)))) return {};
+  if (signed.id === null || (signed.administrator && (await moveAdministratorKey().catch(() => null)) === String(signed.id))) return {};
 
   return { accountId: signed.id };
 }

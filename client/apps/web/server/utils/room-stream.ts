@@ -1,3 +1,4 @@
+import { mayRead } from "#shared/sections";
 import { TURN_ENDED } from "#shared/types";
 
 import { SIDEBAR_COUNTS_WORD } from "./bundle-streams";
@@ -5,6 +6,7 @@ import { SENDERS_WORD } from "./console-events";
 import { frameEvent } from "./sse-frames";
 import { UnitFrameRooms, unitRoomReads } from "./unit-frame-rooms";
 
+import type { SectionAccessMap } from "#shared/sections";
 import type { BotEventType, ChatTurn, ExactMessageId, LiveSnapshot, PresenceWho, TurnReceived, TurnSpeaker } from "#shared/types";
 import type { SignedIn } from "./accounts";
 import type { RelayFilter } from "./bot-relay";
@@ -63,8 +65,8 @@ export function ownConsoleWord(signed: Pick<SignedIn, "id" | "name">): (said: Co
   };
 }
 
-/** The relay's filter for a user who reads these rooms. */
-export function roomStreamFilter(rooms: ReadRooms): RelayFilter {
+/** The relay's filter for a user who reads these rooms and hears the talk words `talks`. */
+export function roomStreamFilter(rooms: ReadRooms, talks: ReadonlySet<string> = new Set()): RelayFilter {
   return {
     frame: (frame) => {
       const name = frameEvent(frame)?.name;
@@ -75,8 +77,9 @@ export function roomStreamFilter(rooms: ReadRooms): RelayFilter {
     // that a run is under way (docs/web.md, 「Deployment in the title bar」); the sidebar counts' word carries nothing
     // but that a count may have moved, and the route it sends them to reads their own (docs/web.md, 「Sidebar」).
     // The word that the accounts behind people's numbers moved carries nothing but that they did, and every
-    // reader's pictures are read again on it (docs/web.md, 「Profile photos」).
-    consoleEvent: (event) => event.name === "deploy" || event.name === SIDEBAR_COUNTS_WORD || event.name === SENDERS_WORD,
+    // reader's pictures are read again on it (docs/web.md, 「Profile photos」). A talk's word passes where the reader
+    // reads its section.
+    consoleEvent: (event) => event.name === "deploy" || event.name === SIDEBAR_COUNTS_WORD || event.name === SENDERS_WORD || talks.has(event.name),
     // bmo-job's and the agency's events are the deployment's running, which a member's stream carries none of.
     units: false,
     derived: () => (frame) => {
@@ -87,16 +90,22 @@ export function roomStreamFilter(rooms: ReadRooms): RelayFilter {
   };
 }
 
-/** Who an administrator's stream is for: his login, his account, and whether that account is the owner's, whose
- * private chat a document's talk is (docs/documents-viewer.md, 「Asking about a passage」). */
+/** The console's words that a document's or an item's talk moved, each by the console section its talk stands in, and
+ * heard by whoever reads that section (docs/web.md, 「Access」). */
+const TALK_WORDS: Readonly<Record<string, string>> = { "document-talk": "documents", "todo-talk": "live" };
+
+/** The talk words a reader hears: every one where the reader passes every section, and otherwise those whose section
+ * the reader's permission reads. */
+export function talkWordsOf(access: SectionAccessMap | "every"): ReadonlySet<string> {
+  return new Set(Object.entries(TALK_WORDS).filter(([, section]) => access === "every" || mayRead(access, section)).map(([word]) => word));
+}
+
+/** Who an administrator's stream is for: his login, his account, and the talk words he hears. */
 export interface StreamReader {
   id: number | null;
   name: string;
-  owner: boolean;
+  talks: ReadonlySet<string>;
 }
-
-/** The console's words that a document's or an item's talk moved, each the owner's talk alone. */
-const OWNER_TALK_WORDS: ReadonlySet<string> = new Set(["document-talk", "todo-talk"]);
 
 /** The relay's filter for the administrator, who reads these rooms (docs/web.md, 「Access」): the deployment's own
  * streams, bmo-job's, the agency's and the voice engine's, pass where a frame is of no room or of one of his, so the
@@ -104,7 +113,7 @@ const OWNER_TALK_WORDS: ReadonlySet<string> = new Set(["document-talk", "todo-ta
  * room cannot be told (`UnitFrameRooms`); every event of the bot's that names no room
  * or one of his passes, an event of another room is dropped, and the bot's picture is written again with the turns,
  * the queue and the compactions of his rooms alone. Of the console's own words one naming an account or a login passes
- * only where it is his, and a document's or an item's talk only where his account is the owner's; the documents' translations are
+ * only where it is his, and a document's or an item's talk only where he reads its section; the documents' translations are
  * of the deployment's documents, which are no account's, and pass. */
 export function administratorStreamFilter(rooms: ReadRooms, reader: StreamReader, reads: UnitRoomReads = unitRoomReads()): RelayFilter {
   const unitRooms = new UnitFrameRooms(reads);
@@ -126,7 +135,7 @@ export function administratorStreamFilter(rooms: ReadRooms, reader: StreamReader
       if (data?.account !== undefined && data.account !== reader.id) return false;
       if (data?.user !== undefined && data.user !== reader.name) return false;
 
-      return !OWNER_TALK_WORDS.has(event.name) || reader.owner;
+      return !(event.name in TALK_WORDS) || reader.talks.has(event.name);
     },
     units: true,
     unitFrame: async (frame, signal) => {

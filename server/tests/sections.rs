@@ -2,7 +2,7 @@
 //! a user is made with, and the administrator's written set. A permitted read and write open through sumida's
 //! point check, and a refused one does not.
 
-use crate::support::{OWNER, Scratch, SharedDatabase, console_hash, ready};
+use crate::support::{OWNER, Scratch, SharedDatabase, console_hash, link_owner, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -25,14 +25,9 @@ async fn moved() -> Scratch {
 
 async fn seed(scratch: Scratch) -> Scratch {
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let the_move = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+
+  link_owner(&scratch, &the_move).await;
 
   scratch
 }
@@ -46,14 +41,9 @@ async fn fresh() -> Scratch {
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let the_move = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+
+  link_owner(&scratch, &the_move).await;
 
   scratch
 }

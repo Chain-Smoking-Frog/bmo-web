@@ -1,20 +1,15 @@
 import { TALK_LIMIT } from "#shared/config";
 import { wording } from "#shared/wording";
 
-import { signedInUser } from "../../../utils/accounts";
-import { isOwnerLogin } from "../../../utils/owner";
-
 interface TalkBody {
   text?: unknown;
 }
 
 // One turn of the talk about an item: the words are written down at once and the chat agent's answer later, and
-// every tab of the owner's hears the talk move. The talk is the owner's private chat, so any other account's words
-// are refused before anything is written (docs/web.md, 「Talking about an item」).
+// every tab reading the live section hears the talk move. Whoever may write the item talks, as the console's route
+// scope judges (docs/web.md, 「Talking about an item」).
 export default defineEventHandler(async (event): Promise<{ ok: true }> => {
   await requireUserSession(event);
-
-  if (!(await isOwnerLogin(await signedInUser(event)))) throw fail(403, wording("todo.error.talk_owner_only"));
 
   const id = requireTodoId(event);
   const body = await readBody<TalkBody>(event);

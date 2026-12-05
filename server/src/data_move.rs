@@ -6,7 +6,7 @@ use serde::Serialize;
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleWrite};
 
-use crate::users::{ORGANIZATION, ROLE, link};
+use crate::users::{ORGANIZATION, ROLE};
 use crate::{Refusal, all, now_ms, one, run};
 
 /// The settings key the move is marked done under.
@@ -56,11 +56,11 @@ async fn write<C: ConnectionTrait>(
 /// only queues its rollback on the pooled connection, which holds the move's locks until the pool next runs.
 pub async fn run_move<C: ConnectionTrait + TransactionTrait>(
   db: &C,
-  ask: MoveAsk,
+  _ask: MoveAsk,
 ) -> Result<Moved, Refusal> {
   let txn = db.begin().await?;
 
-  match written(&txn, ask).await {
+  match written(&txn).await {
     Ok(moved) => {
       txn.commit().await?;
 
@@ -74,7 +74,7 @@ pub async fn run_move<C: ConnectionTrait + TransactionTrait>(
   }
 }
 
-async fn written<C: ConnectionTrait>(txn: &C, ask: MoveAsk) -> Result<Moved, Refusal> {
+async fn written<C: ConnectionTrait>(txn: &C) -> Result<Moved, Refusal> {
   if moved(txn).await? {
     return Ok(Moved {
       done: true,
@@ -124,10 +124,6 @@ async fn written<C: ConnectionTrait>(txn: &C, ask: MoveAsk) -> Result<Moved, Ref
   .try_get("", "id")?;
 
   write(txn, "platform", "root", "admin", SubjectKey::user(administrator)).await?;
-
-  for sender in &ask.owner_senders {
-    link(txn, *sender, administrator).await?;
-  }
 
   for table in USER_KEYED {
     run(

@@ -3195,10 +3195,8 @@ export interface components {
             inForce: boolean;
             why?: string | null;
         };
-        /** @description What the data move is handed: the senders the deployment's configuration names as the owner's. */
-        MoveAsk: {
-            ownerSenders: number[];
-        };
+        /** @description What the data move is handed: nothing, any field a caller sends being passed over. */
+        MoveAsk: Record<string, never>;
         /** @description What the data move answered. */
         Moved: {
             administrator?: string | null;

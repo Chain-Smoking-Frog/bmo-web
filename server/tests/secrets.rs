@@ -21,7 +21,7 @@ use serde_json::{Value, json};
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleFilter};
 use support::secret_store::Secrets;
-use support::{OWNER, Scratch, console_hash};
+use support::{Scratch, console_hash};
 use tower::ServiceExt;
 
 const VALUE: &str = "the value itself, never answered";
@@ -36,14 +36,7 @@ async fn moved() -> (Scratch, i32, i32) {
 
   scratch.console_account("boss", &console_hash("the password")).await;
 
-  let moved = run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  let moved = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
   let boss = moved.administrator.expect("the move names the platform administrator");
   let member = user_for_sender(scratch.db(), MEMBER).await.unwrap();
 

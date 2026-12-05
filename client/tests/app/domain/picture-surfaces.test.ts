@@ -49,15 +49,15 @@ describe("a picture the receiver's road alone brings", () => {
     expect(avatarFor(index, "room", ROOM_ID, room.title)).toMatchObject({ src: `/console/api/avatars/room/${ROOM_ID}?v=500` });
   });
 
-  test("stands as one's own picture in one's account, the owner's sender chosen for the administrator", () => {
-    const own = ownSenderOf({ chatId: OWNER_ID, senderId: OWNER_ID, senders: [SENDER, OWNER_ID], administrator: true, owner: true, name: null });
+  test("stands as one's own picture in one's account by the account's own identity, the administrator's as anyone's", () => {
+    const own = ownSenderOf({ chatId: OWNER_ID, senderId: OWNER_ID, senders: [SENDER, OWNER_ID], administrator: true, deployment: true, questions: true, name: null });
 
     expect(own).toBe(OWNER_ID);
     expect(avatarFor(index, "person", own, "owner")).toMatchObject({ src: `/console/api/avatars/person/${OWNER_ID}?v=5000` });
   });
 
-  test("stands as one's own picture for a member by the first sender linked to the account", () => {
-    const own = ownSenderOf({ chatId: null, senderId: OWNER_ID, senders: [SENDER], administrator: false, owner: false, name: null });
+  test("stands as one's own picture by the first sender linked to the account where its own identity is not read", () => {
+    const own = ownSenderOf({ chatId: null, senderId: null, senders: [SENDER], administrator: false, deployment: false, questions: false, name: null });
 
     expect(avatarFor(index, "person", own, "member")).toMatchObject({ src: `/console/api/avatars/person/${SENDER}?v=3000` });
   });

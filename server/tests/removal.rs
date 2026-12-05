@@ -3,7 +3,7 @@
 //! order, the secret spaces taken with the rows, another account's rows left standing, and the record kept.
 
 use crate::support::secret_store::Secrets;
-use crate::support::{OWNER, Scratch, console_hash, ready};
+use crate::support::{Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -66,14 +66,7 @@ async fn world() -> World {
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
   let administrator = one(scratch.db(), r#"SELECT "id" FROM "users" WHERE "username" = 'boss'"#, vec![])
     .await
     .unwrap()

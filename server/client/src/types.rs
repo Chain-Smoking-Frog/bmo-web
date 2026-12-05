@@ -30,12 +30,9 @@ pub struct Administrator {
   pub user: String,
 }
 
-/// What the data move is handed: the senders the deployment's configuration names as the owner's.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct MoveAsk {
-  pub owner_senders: Vec<i64>,
-}
+/// What the data move is handed: nothing, any field a caller sends being passed over.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct MoveAsk {}
 
 /// What the data move answered.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

@@ -3,7 +3,7 @@
 //! sumida stand as every other test file has them; the clock is never waited on, and every moment a test
 //! names is fixed into the rows it reads back.
 
-use crate::support::{OWNER, Scratch, console_hash, ready};
+use crate::support::{Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -22,14 +22,7 @@ async fn fresh() -> Scratch {
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   scratch
 }

@@ -415,7 +415,6 @@ question:
     talk_failed: 相談メッセージを送信できませんでした。
     talk_read_failed: 相談を読み込めませんでした。
     talk_settled: すでに回答が決まった質問のため、相談できません。
-    owner_only: Job の質問に回答・相談できるのはオーナーだけです。
     not_put_to_owner: スーパーバイザーが担当している質問のため、回答・相談できません。
   action:
     answer: 回答する
@@ -1442,7 +1441,6 @@ todo:
     bad_worker: ワーカー名が正しくありません。
     hold_reason_too_long: "保留理由が長すぎます。\n{n} 文字まで入力できます。"
     queue_unknown: 作業を入れるキューがまだ決まっていません。
-    talk_owner_only: 項目についての会話は所有者だけが行えます。
     cannot_append: 完了した項目には指示を追加できません。再度開いてから追加してください。
     cannot_finish: すでに完了した項目、Job が実行中の項目、停止・再開待ちの項目は完了にできません。
     cannot_hold: 完了した項目か、すでに保留した項目です。
@@ -3295,7 +3293,6 @@ agents:
     supervisor_seeded_refused: "{label} はデプロイが設定したスーパーバイザーのため削除できません。"
     supervisor_unknown: "スーパーバイザー {supervisor} がありません。"
     word_empty: メッセージを入力してください。
-    word_owner_only: ワーカーへのメッセージはオーナーだけが送れます。
     supervisor_own_only: 追加できるのは自分のスーパーバイザーだけです。ほかの人のスーパーバイザーは管理者が追加します。
     supervisor_unit_head_only: この組織のスーパーバイザーは、組織長か管理者だけが追加できます。
     role_delete_refused: 実行中または待機中の実行があるか、ポリシーで定められたロールのため削除できませんでした。
@@ -4596,7 +4593,6 @@ documents:
     toolbar: 文書ツールバー
   error:
     editor_failed: 原文エディターを読み込めませんでした。
-    talk_owner_only: 文書についての会話は所有者のみ行えます。
     list_failed: 文書一覧を読み込めませんでした。
     no_such_document: 文書が見つかりません。
     question_too_long: "質問が長すぎます。{n}文字まで入力できます。"

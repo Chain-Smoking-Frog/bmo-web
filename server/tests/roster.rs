@@ -3,7 +3,7 @@
 //! company and every further company that made him a head of its own unit, a head of a company's own unit through
 //! that company alone and without contact details, and a head of a unit below a company or a member through none.
 
-use crate::support::{OWNER, Scratch, SharedDatabase, console_hash, ready};
+use crate::support::{Scratch, SharedDatabase, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -104,14 +104,7 @@ async fn head(scratch: &Scratch, user: i32, unit: i32) {
 /// own reads him before that is done.
 async fn stand(scratch: Scratch) -> Scratch {
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let company = unit(&scratch, "company-a", None).await;
   let centre = unit(&scratch, "centre-a", Some(company)).await;

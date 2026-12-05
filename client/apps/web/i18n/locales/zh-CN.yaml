@@ -415,7 +415,6 @@ question:
     talk_failed: 讨论消息发送失败。
     talk_read_failed: 无法加载讨论。
     talk_settled: 此问题已有答案，无法讨论。
-    owner_only: 只有所有者可以回答或讨论 Job 的提问。
     not_put_to_owner: 此问题由主管负责，无法回答或讨论。
   action:
     answer: 回答
@@ -1442,7 +1441,6 @@ todo:
     bad_worker: 工作器名称无效。
     hold_reason_too_long: "暂缓原因过长。\n最多可输入 {n} 个字符。"
     queue_unknown: 尚未确定放入任务的队列。
-    talk_owner_only: 只有所有者可以讨论项目。
     cannot_append: 已完成的条目无法添加指示。请重新打开后再添加。
     cannot_finish: 已完成、Job 正在运行或正在等待停止·恢复的条目无法标记为完成。
     cannot_hold: 该条目已完成或已暂缓。
@@ -3295,7 +3293,6 @@ agents:
     supervisor_seeded_refused: "{label} 是由部署创建的主管，无法删除。"
     supervisor_unknown: "没有主管 {supervisor}。"
     word_empty: 请输入消息。
-    word_owner_only: 只有所有者可以向工作器发送消息。
     supervisor_own_only: 只能添加你自己的主管。其他人的主管由管理员添加。
     supervisor_unit_head_only: 只有该组织的负责人或管理员可以为其添加主管。
     role_delete_refused: 该角色有正在运行或等待中的运行，或由策略指定，无法删除。
@@ -4596,7 +4593,6 @@ documents:
     toolbar: 文档工具栏
   error:
     editor_failed: 无法加载原文编辑器。
-    talk_owner_only: 只有所有者可以就文档进行对话。
     list_failed: 无法读取文档列表。
     no_such_document: 找不到该文档。
     question_too_long: "问题过长，最多可输入 {n} 个字符。"

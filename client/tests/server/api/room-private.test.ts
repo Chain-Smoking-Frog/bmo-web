@@ -11,7 +11,7 @@ import type { RouteEvent } from "../../support/nitro";
 
 // A private room in the console (docs/web.md, 「Access」): whose private room a room is, is the receiver's to say, its
 // `privateOf` and `sealed` of the room. A sealed private room, whose account is not known yet, is read and changed by
-// nobody off the owner's road. Another account's private room answers the administrator as if it did not stand, as it
+// nobody. Another account's private room answers the administrator as if it did not stand, as it
 // answers anyone, before anything is asked, and every change the console makes for a person names the account it is
 // made as, so the receiver refuses the same where the console did not. The account whose private room it is changes
 // it as any member changes a room. A group room every other member has left is no one's private room.
@@ -26,14 +26,11 @@ const OWN_CHAT = -1;
 const LEFT = -24;
 const REFUSED = -23;
 const GROUP = -7;
-// The owner's private chat while his sender is linked to no account: sealed.
+// A private chat whose sender is linked to no account yet: sealed.
 const SEALED = -2;
 const HIGH = "3973025898369060353";
 
 const PRIVATE_OF: Record<number, number> = { [PRIVATE]: OWNER, [OWN_CHAT]: ADMINISTRATOR };
-// Whose the owner's account is: the administrator's, its link standing or not yet.
-const LINKED = async () => ({ account: ADMINISTRATOR, linked: true });
-const UNLINKED = async () => ({ account: ADMINISTRATOR, linked: false });
 const privacy = (room: number) => ({ privateOf: PRIVATE_OF[room] ?? null, sealed: room === SEALED });
 const marks = (room: number) => ({ added: false, listened: room === GROUP });
 // The administrator's console memberships, his own private chat among them.
@@ -124,7 +121,7 @@ globalsRestoredAfter(["requireUserSession", "signedInUser"]);
 globals.requireUserSession = async () => session;
 globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
-const { actingAccount, changeJudge } = await import("../../../apps/web/server/utils/room-reach");
+const { changeJudge } = await import("../../../apps/web/server/utils/room-reach");
 const { roomPrivacies } = await import("../../../apps/web/server/utils/room-privacy");
 
 const AS_ADMINISTRATOR = { user: { name: "boss", id: ADMINISTRATOR }, sid: "bmo.sid=boss", administrator: true };
@@ -262,25 +259,16 @@ describe("a sealed private room", () => {
     });
   }
 
-  test("is changed by no account, and on the owner's own road only where it is his own private chat", async () => {
+  test("is changed by no account, the administrator and a console login before the model among them", async () => {
     const sealed = { privateOf: null, sealed: true };
-    const boss = { name: "boss", id: ADMINISTRATOR, administrator: true };
-    const consoleLogin = { name: "boss", id: null, administrator: true };
-    const member = { name: "member", id: OWNER, administrator: false };
 
-    // While the owner's sender stands linked to none, the owner's account and the console login before the model write
-    // on the owner's own road, in his own private chat alone; nobody else writes in a sealed room.
-    expect(await changeJudge(boss, UNLINKED)(SEALED, sealed)).toBe(true);
-    expect(await changeJudge(boss, UNLINKED)(-99, sealed)).toBe(false);
-    expect(await changeJudge(consoleLogin, UNLINKED)(SEALED, sealed)).toBe(true);
-    expect(await changeJudge(consoleLogin, UNLINKED)(-99, sealed)).toBe(false);
-    expect(await changeJudge(member, UNLINKED)(SEALED, sealed)).toBe(false);
-    // Once it is linked the owner is his account like any other, and a room still sealed is changed by nobody.
-    expect(await changeJudge(boss, LINKED)(SEALED, sealed)).toBe(false);
-    // On the road while unlinked he writes in no account's private room, his own BMO's among them, as the receiver
-    // takes the owner's road; once linked he writes in his own as any account does.
-    expect(await changeJudge(boss, UNLINKED)(-50, { privateOf: ADMINISTRATOR, sealed: false })).toBe(false);
-    expect(await changeJudge(boss, LINKED)(-50, { privateOf: ADMINISTRATOR, sealed: false })).toBe(true);
+    for (const signed of [
+      { name: "boss", id: ADMINISTRATOR, administrator: true },
+      { name: "boss", id: null, administrator: true },
+      { name: "member", id: OWNER, administrator: false }
+    ]) {
+      expect(await changeJudge(signed)(SEALED, sealed)).toBe(false);
+    }
   });
 });
 
@@ -307,20 +295,12 @@ describe("a change the receiver refuses in a room it holds as private", () => {
 });
 
 describe("the account a change is made as", () => {
-  const consoleLogin = { name: "boss", id: null, administrator: true };
-
-  test("is the signed-in account, or for a console login on the owner's road the owner's account once it is linked", async () => {
-    expect(await actingAccount({ name: "member", id: 7, administrator: false })).toBe(7);
-    expect(await actingAccount(consoleLogin, LINKED)).toBe(ADMINISTRATOR);
-    // While the owner's sender stands linked to none the owner's road acts for no account, as the receiver takes it.
-    expect(await actingAccount(consoleLogin, UNLINKED)).toBeNull();
-  });
-
-  test("judges the owner's road in the administrator's own private room by the same fact the receiver does", async () => {
+  test("changes its own private room as any account does, and another's or one with no account at all never", async () => {
     const own = { privateOf: ADMINISTRATOR, sealed: false };
 
-    expect(await changeJudge(consoleLogin, UNLINKED)(-50, own)).toBe(false);
-    expect(await changeJudge(consoleLogin, LINKED)(-50, own)).toBe(true);
+    expect(await changeJudge({ name: "boss", id: ADMINISTRATOR, administrator: true })(-50, own)).toBe(true);
+    expect(await changeJudge({ name: "member", id: OWNER, administrator: false })(-50, own)).toBe(false);
+    expect(await changeJudge({ name: "boss", id: null, administrator: true })(-50, own)).toBe(false);
   });
 });
 

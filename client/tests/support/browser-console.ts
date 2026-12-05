@@ -15,6 +15,7 @@ import { SQL } from "bun";
 import { LAYER_VERSION } from "bmo-ui/shared/console-manifest";
 import sharp from "sharp";
 
+import { linkSender } from "../../apps/web/server/utils/account-service";
 import { connectionOf } from "../../apps/web/server/utils/db";
 import { bringModelIntoForce, serverBinary } from "./account-model";
 import { WatchedChildren } from "./children";
@@ -840,30 +841,28 @@ const ANSWERED_ROOMS: Record<string, { id: number; title: string | null }[]> = {
 
 // The rooms a write to the receiver changes, and the account it names in its query, its body or the relay's
 // `Owner-Key`; null where it changes no room.
-async function writeOf(path: string, request: Request): Promise<{ rooms: number[]; account: number | null; ownersRoad: boolean } | null> {
+async function writeOf(path: string, request: Request): Promise<{ rooms: number[]; account: number | null } | null> {
   if (request.method === "GET" || request.method === "HEAD") return null;
 
   const url = new URL(request.url);
   const body = (request.headers.get("content-type") ?? "").includes("application/json") ? ((await request.clone().json().catch(() => null)) as Record<string, unknown> | null) : null;
   const named = [url.searchParams.get("account"), body?.account, request.headers.get("owner-key")].map((one) => Number(one ?? NaN)).find(Number.isSafeInteger) ?? null;
   const room = /^\/(?:rooms|pinned-rooms|avatars\/room)\/(-?\d+)/.exec(path)?.[1] ?? (path === "/pinned-rooms" ? body?.room : null);
-  const ownersRoad = path.startsWith("/owner/");
-  const rooms = [room, path.endsWith("/forwards") ? body?.to : null, ownersRoad ? body?.chatId : null].map(Number).filter(Number.isSafeInteger);
+  const rooms = [room, path.endsWith("/forwards") ? body?.to : null].map(Number).filter(Number.isSafeInteger);
 
-  return rooms.length === 0 ? null : { rooms, account: named, ownersRoad };
+  return rooms.length === 0 ? null : { rooms, account: named };
 }
 
 // The receiver's refusal of a write in another account's private room or a sealed one, or null where it stands.
 async function privateRefusal(path: string, request: Request): Promise<Response | null> {
   const write = await writeOf(path, request);
 
-  if (write === null || (write.account === null && !write.ownersRoad)) return null;
+  if (write === null || write.account === null) return null;
 
   for (const room of write.rooms) {
     const { privateOf, sealed } = privacyOf(room);
-    const own = write.ownersRoad && room === OWNER_CHAT;
 
-    if (!own && (sealed || (privateOf !== null && privateOf !== write.account))) {
+    if (sealed || (privateOf !== null && privateOf !== write.account)) {
       return Response.json({ code: "private-room", error: "another account's private room", room, account: write.account ?? 0 }, { status: 403 });
     }
   }
@@ -2929,7 +2928,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     if (path === `/rooms/${RECORD_CHAT}/providers`) return Response.json({ providers: ["record", "chat-a", "chat-b"], chosen: true, fileLimit: null });
     // Files said there, kept as the receiver keeps them: each named for the bytes it should carry (`<n>.bin`), and
     // answered sent where that many came, or not sent with how many did, so the screen says a file cut on its way.
-    if ((path === `/rooms/${RECORD_CHAT}/word-files` || path === "/owner/message-files") && request.method === "POST") {
+    if (path === `/rooms/${RECORD_CHAT}/word-files` && request.method === "POST") {
       const form = await request.formData();
       const files = form.getAll("file").filter((one): one is File => one instanceof File);
       const sent = files.filter((one) => one.size === Number(one.name.split(".")[0]));
@@ -3530,12 +3529,16 @@ try {
   // service's and a member's sections are read through sumida. The move takes the console's one account as the
   // platform administrator's, which is why it runs before any other account stands. The database was made for this
   // run, so the accounts the step clears there are none.
-  await bringModelIntoForce(
+  const serviceOptions = { address: `http://127.0.0.1:${serverPort}`, token: TOKEN };
+  const moveAdministrator = await bringModelIntoForce(
     consoleDatabase,
     () => run("bun", ["scripts/user.ts", "set", ACCOUNTS[0]![0], ACCOUNTS[0]![1], "--administrator"], userEnv, CONSOLE_DIR),
-    [1],
-    { address: `http://127.0.0.1:${serverPort}`, token: TOKEN }
+    serviceOptions
   );
+
+  // The first account links the fixture's sender 1 as any person links their own, so the messages filed under it
+  // stand as that account's.
+  if (moveAdministrator !== null) await linkSender(moveAdministrator, 1, moveAdministrator, serviceOptions);
 
   for (const [name, password] of ACCOUNTS) {
     await run("bun", ["scripts/user.ts", "set", name, password, "--administrator"], userEnv, CONSOLE_DIR);

@@ -527,11 +527,10 @@ console page. No answer says which framework drew it. Strict transport is the re
   linked to no account. The console guesses it from nothing else — not from who leads the room, which chat services
   carry it or how many members it holds — so a group room every other member has left is no one's private room, and
   a room once an account's stays that account's, a retired BMO's own room among them.
-- **A sealed room is read and changed by nobody, but on the owner's own road.** Of the rooms a person's identities
-  reach, a sealed room and another account's private room are none of theirs, the administrator's included, and a
-  sealed room is no room of the deployment's either. The owner's own road — a console login standing before the
-  account model, and the owner's account while his sender stands linked to none — reaches the owner's private chat
-  whether it is sealed or not.
+- **A sealed room is read and changed by nobody.** Of the rooms a person's identities reach, a sealed room and
+  another account's private room are none of theirs, the administrator's included, and a sealed room is no room of
+  the deployment's either. It opens to its account once its sender is linked to one, the owner's private chat as
+  anyone's.
 - **Who reads a private room.** A person's private room with their own BMO is read by that person alone; no other
   account reads it, a platform administrator and a head of the person's unit among them. This is the one place the
   rule stands. In a room he reads, a platform administrator's acts stand only where he governs the room as anyone
@@ -568,22 +567,19 @@ console page. No answer says which framework drew it. Strict transport is the re
   room's pin, its picture, a group's own supervisor, the room's whole list of supervisors,
   its removal and its members. A read
   mark is the console's own row and reaches the receiver as nothing. The account whose private room it is changes it as any member does a room, its
-  members alone being the receiver's to keep as they stand. A console login standing before the account model writes
-  on the owner's own road, which acts for the owner's account where his sender stands linked to one and for no account
-  where it stands linked to none, as the receiver takes it, so another account's private room refuses it as it
-  refuses the administrator.
-- **The owner is his account** (`docs/accounts.md`, 「The owner's account」): the user the owner's sender is linked
-  to, linked at this server's start, or at the first request that needs it, to the user the data move made the
-  platform administrator where it stands linked to none. What is granted to the owner — words to a worker, the talk
-  about a document, a job's questions — hangs on that account, and so does the owner's private chat as his own room,
-  his sender's words as his own and the deployment's own account on a chat service. While the link cannot be made,
-  the move's administrator keeps the owner's own road: his words go on the owner's routes, his private chat is his
-  own and writable to him, and he is the owner's login. Being a platform administrator is none of this: any other
-  administrator reads the owner's private chat no more than another account's private room, and holds nothing of
-  the owner's.
+  members alone being the receiver's to keep as they stand. A console login standing before the account model names
+  no account: it says nothing in a room, and another account's private room or a sealed one refuses it as it refuses
+  the administrator.
+- **The owner is a person like any other** (`docs/accounts.md`, 「The owner's account」): he links his own senders
+  to his account as anyone links theirs, and his private chat is his own room and his senders' words his own by that
+  link alone. His words go on the one road every account's go on, under his account. The deployment's own account on
+  a chat service is the user the data move made the platform administrator. A job's questions, a word to a worker and
+  the talk about a document or an item are each opened by the section they stand in, as the route scope judges,
+  never by whose login it is. Being a platform administrator gives no other account's private room: any other
+  administrator reads the owner's private chat no more than another account's private room.
 - **The administrator's read of a room that is not his own leaves nothing its people or its BMO can see.** His
   own rooms are those he reads by his account as any person does (above); the owner's private chat is his own only
-  where his account is the owner's, as the receiver's memberships of his account say. In a room of the
+  where the receiver's memberships of his account say so. In a room of the
   deployment's that is not his own his tab counts as looking only for his own devices, which it keeps quiet as any tab does: no other
   person's notification count starts afresh because he looked, and the rooms the console reports open to the
   account service (`PUT /watching`) leave it out, so nothing the receiver serves moves either. A tab saying it
@@ -1690,7 +1686,8 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     its name, for the administrator — the picture standing under every number the agent's words stand under;
   - **a room's,** from 방 정보's head, 방 사진, for whoever governs the room (「Access」, 「방 정보」), the
     receiver's `picture-forbidden` said in the pack's sentence;
-  - **one's own,** in 설정 › 계정, 프로필 사진: the sender linked to the account, the owner's for the administrator.
+  - **one's own,** in 설정 › 계정, 프로필 사진: the account's own identity on the record road, which its console words
+    stand under, else the first sender linked to it, the administrator's as anyone's.
   Two more stand in the same shape but are kept by the account service rather than the receiver (`docs/accounts.md`,
   「A person's BMO profile」): a company's default for its people's BMOs, on 플랫폼's 에이전트 at the company, its way back 사진 지우기, and
   one's own BMO's, on 플랫폼's 에이전트 at 나, its way back 회사 사진으로 되돌리기. Neither is a receiver's picture until the
@@ -2123,7 +2120,7 @@ Four groups.
 - **Unread messages.** Each account is counted for itself, the administrator and a member alike, in
   the rooms it reads.
   - **What is counted** is every message past the place the account has read to, but its own — said by
-    any identity linked to it, and for the administrator the owner's own identity — and the opening line a Telegram
+    any identity linked to it — and the opening line a Telegram
     client sends, which no screen shows.
   - **The place read to is the later of two:** the mark the console keeps for the account, and the
     account's own last message in the room, from whichever provider it wrote. A provider does not
@@ -3782,7 +3779,7 @@ archive and this week's tokens remain. That is all that can actually be known th
     sentence for a refused advisor.
 - **A road whose engine is not the owner's own carries a warning under the road's fields for a supervisor that runs as the
   owner's own user** (the agency's `docs/supervisors.md`, 「What confines a session allowed files」). Such a supervisor
-  is one the agency files under no account or under the owner's account (「The owner's account」 in
+  is one the agency files under no account or under the deployment's own account (「The owner's account」 in
   `docs/accounts.md`); an account's supervisor works on its own node and carries none. Whether a provider's engine
   is the owner's own is the provider's own declaration, its `ownersEngine` in `GET /providers` (the agency's
   `docs/api.md`, 「providers, models and model files」), read as it stands and never worked out from `registered` or
@@ -3885,8 +3882,8 @@ at their own link; agents the node answers none of stand nowhere on it.
   `sessionScope` `agent` beside it, so one session answers every room their supervisor speaks in (the agency's
   `docs/supervisors.md`, 「Adding and removing a supervisor」), while the console's own account and an add naming
   no account leave the field out and keep the agency's `room` scope. The supervisor an add makes runs as the
-  owner's own user where the one adding it is the owner's login, so for that login alone the road carries the
-  warning a road on an outside engine carries (「A road whose engine is not the owner's own」 above). A supervisor already standing keeps the
+  owner's own user where the one adding it is the deployment's own account, the data move's administrator, so for
+  that account alone the road carries the warning a road on an outside engine carries (「A road whose engine is not the owner's own」 above). A supervisor already standing keeps the
   account its row holds, and no row is written again. It is one action: where any part is refused, nothing
   of it stands and the refusal stands under the field it names, in the pack's sentence for the receiver's code. An
   added supervisor stands as a row at once, and its room in the sidebar's rooms. Where the receiver took back a
@@ -4646,9 +4643,9 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   the same log, in the run that word opened; what it answers inside a running job is part of that job's own
   run and report. Neither is sent to any room: the owner's private chat is the chat agent's, and a word said to a worker
   never becomes something the chat agent said there.
-- **A word to a worker is the owner's alone.** The agency takes it as the owner's (its `by` is `owner`) and the
-  worker's turn reads it so, so the console hands it on for the owner's login alone and refuses any other account
-  403 before anything reaches the agency, whatever sections it holds.
+- **A word to a worker is sent by whoever writes the agent's page.** The agency takes it as the console's (its `by` is
+  `owner`) and the worker's turn reads it so; the route scope refuses anyone the section does not open before anything
+  reaches the agency.
 - **This box is the room's own box** (「Room screen」): the same Enter rule, growth, draft, long-paste marks and
   attachment tray, from one component. On a worker's screen it takes files too — by the clip, a paste or a drop,
   up to ten at 8 MiB each, the most the agency takes with one word (its `policy/worker-words.toml`), a file past
@@ -4817,7 +4814,7 @@ Four bounds keep it from growing forever.
 ### Room screen
 
 - **The room is the receiver's.** Its list, its name and its line, page by page, past a message, one message and
-  where a day begins, are read from the receiver's console routes, and the owner's words and files go out through
+  where a day begins, are read from the receiver's console routes, and every account's words and files go out through
   its sends (`docs/boundary.md`, 「Calls the console makes」). A message that carries files is read again for them
   and for the metadata it arrived with; a photo, a file's bytes, the room's pictures, its figures and the chat
   agent's window come from the receiver's routes for each; the verdicts a message was judged by come from the
@@ -4849,9 +4846,8 @@ Four bounds keep it from growing forever.
     named the agent on its sends that went out in a round, which is the agent's.
   - **Which messages stand on the right.** A message is the signed-in person's, and stands on the right, when
     its sender is any of the senders linked to their account on the account service (`docs/accounts.md`, 「Users
-    and senders」), or, for the owner's account alone (`docs/accounts.md`, 「The owner's account」), the sender the
-    receiver names as the owner's (its `GET /owner`), under which the receiver archives every message the owner sends
-    from the console; another platform administrator's own are their linked senders alone. An agent's message
+    and senders」), or the account's own identity on the record road, under which the receiver archives every
+    message it sends from the console; the owner's are found the same way as anyone's. An agent's message
     stands on the left even where it went out under one of those senders, as an answer in a person's own account
     does. It holds in every room alike, one a chat service carries and one the console made on the record road.
     Where no sender is known as theirs the room reads down the left.
@@ -6018,11 +6014,9 @@ Four bounds keep it from growing forever.
   sender for the owner's account, and for every other account its identity on the record road, made the first time it is needed
   (`docs/accounts.md`, 「Users and senders」). A person's words therefore enter as their own, never under another's
   name or the owner's, and what is granted to the owner follows his account, never the console it was typed in
-  (`STRUCTURE.md`, 「Accounts, companies and units」). No console route says words through the receiver's owner
-  routes for an account that is not the owner's: such a call is refused 403. Only a console login standing before
-  the account model, which is the owner's alone and has no account, says them on the owner's route. The owner's
-  words go out on the Telegram provider's owner-account road, no different from words typed directly in Telegram;
-  another account's go out on a chat service as that service declares it can, as the person's linked identity where
+  (`STRUCTURE.md`, 「Accounts, companies and units」). Every account says them on the one road, the receiver's
+  account-named room routes, the owner's among them; a console login standing before the account model names no
+  account and is refused 403. Words go out on a chat service as that service declares it can, as the person's linked identity where
   it can speak as them, else in its own voice with the person named. They stay in the archive as the speaker's
   message, and that room's chat agent takes them like any words and answers. If the reader is not connected it is
   not sent and says so. Up to 100,000 characters are sent at once. A Telegram message holds up to 4,096, so words
@@ -8172,11 +8166,10 @@ Four bounds keep it from growing forever.
   recommended, one line why it cannot decide itself, and how much is left and what number it goes to if left, stand together. There
   are two roads to answer — press a choice, or write into the box an answer the choices do not hold. What the job reads is one line
   either way — a chosen one is that choice's words, a written one those words as is.
-- **A job's question is the owner's.** It is put to him in his private chat, and the job that asked takes every word on it
-  as his (bmo-job's `docs/cli.md`, 「`bmo-job job ask`」), so the window stands for the owner's login alone (`docs/accounts.md`,
-  「The owner's account」): answering a question, talking it over and stopping its clock are refused 403 to anyone else, the
-  administrator reading the owner's chat among them, who sees no window there. The questions and their talk are read by the
-  administrator and never by a member, whatever sections they hold.
+- **A job's question is answered under the live section.** It is put to the owner in his private chat (bmo-job's
+  `docs/cli.md`, 「`bmo-job job ask`」), and the window stands for whoever writes the live section (`docs/accounts.md`,
+  「The owner's account」): reading the questions and their talk takes the section's read, and answering a question,
+  talking it over and stopping its clock its write, the route scope refusing anyone else.
 - **A question the supervisor holds is not his yet.** The console reads only the questions bmo-job holds as put to a
   person, and the window, the question bar, the TODO badge and the item's card all stand on that one reading, as a
   question's notification does, so a question the supervisor holds is never shown to him, counted or rung. Answering
@@ -8375,10 +8368,9 @@ Four bounds keep it from growing forever.
   `item` topic, the item's number, title and state, and the turns said before it, and the chat agent reads the item
   itself with its TODO verb; one turn of an item's talk is answered at a time, a word sent while the last is answered
   is refused by its own sentence, and while one is answered the talk reads as answering. A turn that comes back with
-  nothing leaves the reason under the talk, the words the document talk uses for it. Every tab of the owner's hears the
-  talk move, by the console's own `todo-talk` word; a member's stream carries none of it. Only the owner's account
-  talks: another's word is refused before anything is written, by its own sentence, and the words stay in the box to
-  send again; an empty box sends nothing, and a word past the talk's length is refused by its own sentence. The chat agent rewrites no item from here, and
+  nothing leaves the reason under the talk, the words the document talk uses for it. Every tab of a reader of the live
+  section hears the talk move, by the console's own `todo-talk` word; a stream of anyone else carries none of it. Whoever
+  writes the live section talks, as the route scope judges, and anyone else is refused before anything is written; an empty box sends nothing, and a word past the talk's length is refused by its own sentence. The chat agent rewrites no item from here, and
   approval, hold, discard and order stay with their buttons on 제어.
 - **What can be done with an unfinished-item is right there.** Over an unfinished-item the owner has three acts — mark that unfinished-item
   resolved, stand a new item from it, or leave it. Resolving stands as a button in the unfinished-item cell, and standing a new item is
@@ -8855,8 +8847,8 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   row or a group the reader is not shown leaves the rest in that order. A save of the login form or the profile form
   says 계정 정보를 변경했습니다 directly under that group, until either form is opened again.
 - **프로필 사진** heads the section, a group under that name holding the reader's own picture in the shape every
-  picture set in the console takes (「Profile photos」, a picture set in the console): the sender linked to the
-  account, the owner's for the administrator. A login with no sender linked to it is shown no such group.
+  picture set in the console takes (「Profile photos」, a picture set in the console): the account's own identity on
+  the record road, else the first sender linked to it. A login with neither is shown no such group.
 - **로그인 정보** carries the account's login as its line and 변경, which opens the form: the current
   password, the new login and the new password, which may be left empty. The current password must be
   entered for either change, and 저장 is open only while the name or the password differs; closing

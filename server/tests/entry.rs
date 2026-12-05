@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::support::{OWNER, ROOM, Scratch, console_hash, ready};
+use crate::support::{ROOM, Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -84,14 +84,7 @@ async fn a_person_is_let_into_a_room_by_its_opener_or_a_head_of_the_openers_unit
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let company = unit(&scratch, "company-a", None).await;
   let centre = unit(&scratch, "centre-a", Some(company)).await;
@@ -202,14 +195,7 @@ async fn a_room_an_organisation_unit_leads_is_its_heads_to_let_people_into_and_n
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let company = unit(&scratch, "company-a", None).await;
   let team = unit(&scratch, "team-a", Some(company)).await;
@@ -275,14 +261,7 @@ async fn a_room_naming_a_supervisor_counts_as_led_where_no_agency_can_say_whom_i
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let company = unit(&scratch, "company-a", None).await;
   let colleague = placed(&scratch, "colleague-a", company, false).await;
@@ -313,14 +292,7 @@ async fn every_member_of_a_room_lets_a_person_in_and_only_its_leaders_and_their_
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let company = unit(&scratch, "company-a", None).await;
   let other = unit(&scratch, "company-b", None).await;
@@ -431,14 +403,7 @@ async fn a_platform_administrator_links_a_sender_to_a_user_once_and_never_moves_
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let company = unit(&scratch, "company-a", None).await;
   let member = placed(&scratch, "member-a", company, false).await;

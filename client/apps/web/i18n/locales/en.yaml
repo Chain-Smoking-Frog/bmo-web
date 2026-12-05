@@ -415,7 +415,6 @@ question:
     talk_failed: "Couldn't send the discussion message."
     talk_read_failed: "Couldn't load the discussion."
     talk_settled: "This question already has an answer, so it can't be discussed."
-    owner_only: "Only the owner can answer or discuss a Job's question."
     not_put_to_owner: "A supervisor is handling this question, so you can't answer or discuss it."
   action:
     answer: Answer
@@ -1442,7 +1441,6 @@ todo:
     bad_worker: Invalid worker name.
     hold_reason_too_long: "The reason for putting on hold is too long.\nYou can enter up to {n} characters."
     queue_unknown: "The queue for this work hasn't been decided yet."
-    talk_owner_only: Only the owner can talk about an item.
     cannot_append: "You can't add instructions to a completed item. Reopen it first."
     cannot_finish: "An item that's already done, has a Job running, or is waiting to stop or resume can't be marked done."
     cannot_hold: The item is completed or already on hold.
@@ -3277,7 +3275,6 @@ agents:
     supervisor_seeded_refused: "{label} is a supervisor set up by the deployment and can't be deleted."
     supervisor_unknown: "There's no supervisor {supervisor}."
     word_empty: Enter a message.
-    word_owner_only: Only the owner can message a worker.
     supervisor_own_only: "You can only add your own supervisor. An admin adds other people's supervisors."
     supervisor_unit_head_only: "Only the unit's head or an admin can add a supervisor for this unit."
     role_delete_refused: "Couldn't delete the role because it has running or waiting runs, or a policy defines it."
@@ -4574,7 +4571,6 @@ documents:
     toolbar: Document toolbar
   error:
     editor_failed: "Couldn't load the source editor."
-    talk_owner_only: Only the owner can talk about documents.
     list_failed: "Couldn't read the document list."
     no_such_document: Document not found.
     question_too_long: "The question is too long. You can enter up to {n} characters."

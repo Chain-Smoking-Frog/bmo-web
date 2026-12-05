@@ -3,7 +3,6 @@ import { wording } from "#shared/wording";
 
 import { linkSender, listUsers, shownName, userOf } from "./account-service";
 import { fail } from "./fail";
-import { onOwnersRoad } from "./owner";
 import { moveAdministratorKey } from "./owner-key";
 import { MESSAGE_IDS, receiver, receiverCall, receiverRoute } from "./receiver";
 import { streamedForm } from "./streamed-forms";
@@ -249,14 +248,15 @@ export async function nameRecordIdentity(account: number): Promise<void> {
   if (name !== null) await recordIdentity(account, name);
 }
 
-/** Whose words a console send stands under: the signed-in account with the name it is shown by, or the owner's own
- * route for a console login standing before the account model, which is the owner's alone and has no account, and for
- * the owner's account while the owner's sender stands linked to none (docs/web.md, the room screen's input box). Any
- * other login is refused 403, so no other account reaches the owner's routes. */
-export type Speaker = { account: string; name: string } | "owner";
+/** Whose words a console send stands under: the signed-in account with the name it is shown by, the same road for
+ * every account (docs/web.md, the room screen's input box). A login with no account has nobody to speak as and is
+ * refused 403. */
+export interface Speaker {
+  account: string;
+  name: string;
+}
 
 export async function speakerOf(signed: SignedIn): Promise<Speaker> {
-  if (await onOwnersRoad(signed)) return "owner";
   if (signed.id !== null) return { account: String(signed.id), name: await accountShownName(signed.id, signed.name) };
 
   throw fail(403, wording("room.error.no_account"));
@@ -264,7 +264,7 @@ export async function speakerOf(signed: SignedIn): Promise<Speaker> {
 
 /** Words said in a room by an account, filed under the account's own sender with the name it is shown by; the
  * message's exact id answers. */
-export async function sayAsAccount(room: number, speaker: { account: string; name: string }, text: string, replyTo: ExactMessageId | null): Promise<ExactMessageId> {
+export async function sayAsAccount(room: number, speaker: Speaker, text: string, replyTo: ExactMessageId | null): Promise<ExactMessageId> {
   const said = await receiverRoute<{ id?: ExactMessageId } | null>(
     `/rooms/${room}/words`,
     { method: "POST", body: { account: Number(speaker.account), name: speaker.name, text, ...(replyTo === null ? {} : { replyTo }) } },
@@ -276,17 +276,10 @@ export async function sayAsAccount(room: number, speaker: { account: string; nam
   return said.id;
 }
 
-/** Files said in a room by the signed-in account, as one send: the owner's on the owner's files route, which the room
- * is named on, and every other account's on the room's own with the account and the name it is shown by. The form
- * goes as a stream read back from the files' scratch copies (docs/web.md, the room screen's input box), and the
- * receiver's answer of each file comes back with its message ids exact. */
+/** Files said in a room by the signed-in account, as one send on the room's own files route with the account and the
+ * name it is shown by. The form goes as a stream read back from the files' scratch copies (docs/web.md, the room
+ * screen's input box), and the receiver's answer of each file comes back with its message ids exact. */
 export async function sayRoomFiles<T>(room: number, speaker: Speaker, fields: readonly [string, string][], files: readonly SpooledFile[]): Promise<T> {
-  if (speaker === "owner") {
-    const form = streamedForm([["chatId", String(room)], ...fields], files, "file");
-
-    return await receiverRoute<T>("/owner/message-files", { method: "POST", body: form }, { exactIds: MESSAGE_IDS });
-  }
-
   const form = streamedForm([...fields, ["account", speaker.account], ["name", speaker.name]], files, "file");
 
   return await receiverRoute<T>(`/rooms/${room}/word-files`, { method: "POST", body: form }, { ...CHANGES, exactIds: MESSAGE_IDS });

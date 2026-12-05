@@ -137,8 +137,9 @@ its interrupt, which alone takes its own folder and scratch database away, leave
   - the fixture accounts each file signs in with, made by the console's own `user` script. Every account made
     with the administrator flag is a platform administrator by the account service's word, and the members, made
     without it, stay members, whose console sections are written whole as the 플랫폼's 권한 tab writes them.
-    The first account is the data move's administrator, and the move links the owner's sender to it, so it is the
-    owner's account: a file that reads the owner's words as the reader's own signs in with it. The accounts the media
+    The first account is the data move's administrator, and the harness links the fixture's first sender to it the
+    way any person's sender is linked, so it is the owner's account: a file that reads the owner's words as the
+    reader's own signs in with it. The accounts the media
     room's and the sticker room's files sign in with each have a sender of their own linked to them, so what each said
     in its room stands on the right;
   - the second stand-in screen's two app kinds on the delegation chain (`docs/accounts.md`, 「An app's two settings」),
@@ -250,8 +251,7 @@ and no job writes the move or the logins by hand (`docs/accounts.md`, 「The dat
   move has not been written, the script first empties the console's own account table (`web_users`), because a
   database that outlives a run keeps a row there for every login an earlier run made, and the move carries one
   account. Then the script makes the console's one account with the `user` script and the administrator flag and
-  runs the move, which makes that account the platform administrator and links the owner's senders the script names
-  to it, and reads the model in force before anything else stands. A service already in force is left as it stands,
+  runs the move, which makes that account the platform administrator and links no sender, and reads the model in force before anything else stands. A service already in force is left as it stands,
   its table with it: past the move each account keeps its own row there, for the services of the machine that check
   the same login against it (`docs/web.md`, 「Access」), and such a row is the account's to keep or lose, never a
   checking run's to clear. What a screen keeps keyed by a login (a theme, a language, a room's read marks, a push
@@ -292,8 +292,7 @@ database and a folder that outlive it, so its logins and what was pressed there 
   the console's data; `WEB_DATABASE_URL`, the scratch database it stands its console on, made where it does not
   stand yet; `BMO_DEV_CONSOLE_PORT` and `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console and of the
   account service; and, where wanted, `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is
-  named, and
-  `BMO_DEV_CONSOLE_OWNER_SENDERS`, the owner's senders the move links, comma separated, none where none are named.
+  named.
   Every other variable it is started with reaches both processes as it stands: the server's settings as
   `BMO_WEB_SERVER_` variables, the chat agent's name among them, which the server does not stand without, and the
   console's base path, build folder, allowed hosts and public names as the console's own (`docs/web.md`,

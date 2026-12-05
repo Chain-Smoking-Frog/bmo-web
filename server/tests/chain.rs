@@ -400,14 +400,7 @@ async fn tree() -> Tree {
 
   scratch.console_account("boss", &console_hash("the password")).await;
 
-  let moved = run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![],
-    },
-  )
-  .await
-  .unwrap();
+  let moved = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
   let admin = Login(moved.administrator.expect("the move names the administrator"), "administrator");
   let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
   let company = unit(&app, admin, "company-a", None).await;

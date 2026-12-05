@@ -144,8 +144,8 @@ section states what each does.
 
 ### The data move
 
-- **`POST /accounts/move`** — the caller hands the service what the move needs out of the deployment's
-  configuration: the sender ids the configuration names as the owner's. The console's one account becomes the
+- **`POST /accounts/move`** — the caller hands nothing of its own; any field it sends is passed over. The console's
+  one account becomes the
   platform administrator's user, its password carried as it stands; a console holding more than one account is
   refused with 409. The service writes the whole move in one transaction with sumida's own machinery and marks it
   done in its own `settings` table; a second call answers that it is done and writes nothing.
@@ -153,8 +153,9 @@ section states what each does.
   company is named `bmo` at first and may be renamed like any unit; nothing reads it by its name after the
   move. A user made outside an invitation, by the account command or for a sender, goes into the first
   company, the unit with no parent made before every other one.
-- **What the move writes is the service's own:** the administrator's user and its standing, the owner's senders
-  linked to it, and that user's id on the console's own tables that are keyed by user. A table of another unit is
+- **What the move writes is the service's own:** the administrator's user and its standing, and that user's id on
+  the console's own tables that are keyed by user. It links no sender: the owner links his own as every person does
+  (「The owner's account」). A table of another unit is
   that unit's to key.
 
 ### The platform administrators
@@ -186,7 +187,7 @@ section states what each does.
   anyone is, and from then on he reaches that unit as its head.
 - **The move's administrator is a fact of its own:** the one user the data move made the administrator, written
   once in the service's `settings` and changed by no route, and readable in SQL as `bmo_administrator()`. It is
-  the anchor the owner's account is linked to (「The owner's account」), and the user the console's own reads
+  the deployment's own account (「The owner's account」), and the user the console's own reads
   stand under where nobody is signed in. It says nothing of who administers the platform now: the move's
   administrator is one while the relation stands, and no other administrator becomes the owner by holding it.
 
@@ -289,26 +290,15 @@ section states what each does.
 
 ### The owner's account
 
-- **The owner's account is the user the owner's sender is linked to:** the sender the receiver names as the owner's
-  (its `GET /owner`, from its own configuration), linked to a user in `user_senders` as any identity is. The
-  receiver files the owner's account's words under that sender and takes his private chat as that account's.
-- **The console stands the link where it stands linked to none,** to the user the data move made the platform
-  administrator (「The data move」: the console's one account before the model, which was the owner's, written once
-  in `settings` and changed by no route). It asks at its start, in the pass that stands every account's record
-  identity, and again at the first request that needs the owner's account, so the owner is his account from the
-  start with nothing for him to do. A link that stands is never moved: the service refuses one sender linked to two
-  users. Where the receiver names no owner's sender, no move names an administrator or the service does not answer,
-  the console writes so to its log and the request goes on.
-- **Being a platform administrator makes nobody the owner.** The console links the owner's sender to the move's
-  administrator alone, never to another administrator, and everything the owner holds — his private chat as his own
-  room, his own road, his sender's words as his own, the deployment's own account on a chat service — hangs on his
-  account, whatever administrators the platform holds beside it.
-- **Until the link stands the move's administrator keeps the owner's own road:** the console sends his words on the
-  receiver's owner routes, holds the owner's private chat as his own room, and takes him for the owner's login, as it
-  did before accounts had rooms of their own. On that road he writes in his own private chat always and in no
-  account's private room, his own BMO's among them, until the link names his account, as the receiver takes the
-  owner's road. A console login standing before the account model writes on the same road, for the owner's account
-  once the link stands and for no account while it does not.
+- **The owner is a person like any other:** he links his senders to his account as every person does
+  (「Users and senders」), and the console neither picks his account from the sender the receiver names as the
+  owner's nor links any sender for him. His words in the console go on the one road every account speaks on and
+  stand under his account's record identity.
+- **The deployment's own account is the move's administrator's** (「The data move」): a chat service's call made
+  for it names no account, so the service's own account answers, and a supervisor filed under it runs as the
+  owner's own user on this machine.
+- **What a talk or a job's question opens is a console section's permission,** never who the owner is: a job's
+  questions and an item's talk under `live`, a document's talk under `documents` (「Console sections」).
 
 ### Console sections
 

@@ -2595,19 +2595,7 @@
         "type": "object"
       },
       "MoveAsk": {
-        "description": "What the data move is handed: the senders the deployment's configuration names as the owner's.",
-        "properties": {
-          "ownerSenders": {
-            "items": {
-              "format": "int64",
-              "type": "integer"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "ownerSenders"
-        ],
+        "description": "What the data move is handed: nothing, any field a caller sends being passed over.",
         "type": "object"
       },
       "Moved": {

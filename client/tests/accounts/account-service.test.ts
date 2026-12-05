@@ -78,10 +78,10 @@ describe("the model", () => {
   });
 
   test("the move is handed in the common wire format and answers its administrator", async () => {
-    const moved = await runMove({ ownerSenders: [OWNER_ID] }, options);
+    const moved = await runMove(options);
 
     expect(moved).toEqual({ done: true, written: true, administrator: "1" });
-    expect(service.moves.at(-1)).toEqual({ ownerSenders: [OWNER_ID] });
+    expect(service.moves.at(-1)).toEqual({});
   });
 });
 

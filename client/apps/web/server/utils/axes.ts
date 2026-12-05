@@ -3,7 +3,8 @@ import { wording } from "#shared/wording";
 
 import { agency, agencyAnswer, agencyCall, agencyRoute } from "./agency";
 import { filedAccount, supervisorOwner } from "./agent-ownership";
-import { defaultAnswerer, ownerStanding } from "./owner";
+import { defaultAnswerer } from "./owner";
+import { moveAdministratorKey } from "./owner-key";
 import { bundleWordOf, providerLabelOf, roadReasonOf } from "./agency-words";
 
 import type { Provider, Repository, Role, Supervisor } from "@agency/client";
@@ -162,9 +163,12 @@ export async function readProviderModels(name: string): Promise<ProviderModelsVi
   return { provider: answer.provider, models: answer.models.flatMap(providerModelOf), staleReadAt: number(answer.staleReadAt) };
 }
 
-/** The owner's account, as the console's account standing names it; none where it cannot be told. */
+/** The deployment's own account, the move's administrator's, which the agency runs as the owner's own user; none where
+ * it cannot be told. */
 async function ownersAccount(): Promise<number | null> {
-  return ownerStanding().then((standing) => standing.account, () => null);
+  const key = await moveAdministratorKey().catch(() => null);
+
+  return key === null ? null : Number(key);
 }
 
 /**

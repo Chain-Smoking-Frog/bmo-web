@@ -10,7 +10,7 @@ export default defineEventHandler(async (event): Promise<ListedRoom[]> => {
   const [listed, privacies] = await Promise.all([listRooms(), roomPrivacies()]);
   const judge = changeJudge(signed);
   const readable = listed.filter((room) => rooms.has(room.chatId));
-  const unread = await unreadCounts(signed, await ownSenders(signed, await ownerChat()), readable.map(roomLast), nowSeconds());
+  const unread = await unreadCounts(signed, await ownSenders(signed), readable.map(roomLast), nowSeconds());
 
   return await Promise.all(
     readable.map(async (room) => {

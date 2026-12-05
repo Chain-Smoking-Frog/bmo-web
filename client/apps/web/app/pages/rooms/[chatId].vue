@@ -488,7 +488,7 @@
        who alone answers it: another administrator reading his chat sees no window. It is stood up once the input bar is
        drawn, since its first place is read from the conversation's top bar and input bar, and placed before them it
        would stand against the whole screen, over the question bar. -->
-  <QuestionWindow v-if="ownsTodo && owner.owner && writable" :area="questionArea" :foot="footHeight" />
+  <QuestionWindow v-if="ownsTodo && owner.questions && writable" :area="questionArea" :foot="footHeight" />
 
   <!-- A message the reader's own edited: its words in a box, saved to the record (docs/web.md, the room screen's
        message menu). -->
@@ -692,7 +692,7 @@ const { control, link: controlState, reachable, read: readControl } = useControl
 // message stands on hangs on it.
 const { data: owner } = useFetch<OwnerChat>("/api/owner", {
   key: "owner",
-  default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, owner: false, name: null })
+  default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, name: null })
 });
 // What has been handed to the bot and is not standing in the archive yet: it is in the feed
 // from the moment send is pressed, marked as on its way.
@@ -1402,14 +1402,14 @@ const mentionAgents = computed<MentionAgent[]>(() => {
 });
 const mentionSources = computed(() => ({ people: mentionPeople.value, agents: mentionAgents.value }));
 
-// Whom the console speaks as here: the signed-in person, under the sender and the name their own messages are
-// archived with, so a message on its way reads as the one that replaces it — their last message here, else the name
+// Whom the console speaks as here: the signed-in person, under the sender their console words stand under and the name
+// their own messages there are archived with, so a message on its way reads as the one that replaces it — their last message here, else the name
 // their account is shown by.
 const speaker = computed<Speaker>(() => {
-  const own = owner.value.senders.length > 0 ? owner.value.senders : owner.value.senderId === null ? [] : [owner.value.senderId];
-  const said = [...roomFeed.messages.value].reverse().find((message) => message.senderId !== null && own.includes(message.senderId));
+  const own = owner.value.senderId;
+  const said = own === null ? undefined : [...roomFeed.messages.value].reverse().find((message) => message.senderId === own);
 
-  return { id: said?.senderId ?? own[0] ?? null, name: said?.senderName ?? owner.value.name ?? t("room.label.me") };
+  return { id: own, name: said?.senderName ?? owner.value.name ?? t("room.label.me") };
 });
 
 // The mode the screen goes into to pick messages is a layer of the back gesture like anything

@@ -653,14 +653,9 @@ async fn an_account_line_names_each_account_by_its_shown_name_and_one_not_held_b
   let scratch = Scratch::new().await;
 
   scratch.console_account("boss", &support::console_hash("the password")).await;
-  bmo_web_server::data_move::run_move(
-    scratch.db(),
-    bmo_web_server::data_move::MoveAsk {
-      owner_senders: vec![support::OWNER],
-    },
-  )
-  .await
-  .unwrap();
+  bmo_web_server::data_move::run_move(scratch.db(), bmo_web_server::data_move::MoveAsk::default())
+    .await
+    .unwrap();
 
   let opener = bmo_web_server::users::set_sign_in(scratch.db(), "opener-a", "the password", false)
     .await

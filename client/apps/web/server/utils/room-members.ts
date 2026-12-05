@@ -4,7 +4,6 @@ import { wording } from "#shared/wording";
 import { AccountRefusal, AccountServiceDown, senderLinks, shownName, userOf } from "./account-service";
 import { roomAccounts, roomMute } from "./console-rooms";
 import { fail } from "./fail";
-import { ownerSender } from "./owner";
 import { RECEIVER_CODES } from "./receiver";
 import { roomEntry } from "./room-entry";
 import { unitFetch } from "./units";
@@ -202,22 +201,6 @@ function muteRoute(room: number, key: string): string {
   return `/rooms/${room}/${key}/mutes`;
 }
 
-// The numbers the owner stands under in a room: his sender on the record road, whose words every room hears, and the
-// account linked to it where one stands. The receiver mutes him nowhere, so a mute read of either would say no more
-// than that, and a row that can only be refused is never offered (docs/web.md, the room screen's members entry).
-async function ownerMuteKeys(): Promise<Set<string>> {
-  const sender = await ownerSender();
-
-  if (sender === null) return new Set();
-
-  const keys = new Set<string>([`members/${sender}`]);
-  const [linked] = await senderLinks([sender]).catch(() => []);
-
-  if (linked !== undefined) keys.add(`accounts/${linked.user}`);
-
-  return keys;
-}
-
 // Whether a row stands muted, of the mutes read beside it: true wherever one of its numbers is held back, false
 // where every one of them stands free, and nothing where none could be read.
 function mutedOf(member: MemberRow, read: ReadonlyMap<string, boolean>, room: number): boolean | null {
@@ -245,10 +228,7 @@ async function memberMutes(signed: SignedIn, roomId: number, members: readonly M
 
   if (signed.id === null || keys.length === 0 || !entry.leaves) return noMutes();
 
-  const owner = await ownerMuteKeys();
-  const routes = [...new Set(keys.filter((key) => !owner.has(key)))].map((key) => muteRoute(roomId, key));
-
-  if (routes.length === 0) return noMutes();
+  const routes = keys.map((key) => muteRoute(roomId, key));
 
   const by = String(signed.id);
   const first = await askMute(routes[0]!, by);

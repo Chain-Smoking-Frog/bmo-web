@@ -2,7 +2,6 @@ import { MAX_SAY_TEXT_LENGTH } from "#shared/config";
 import { wording } from "#shared/wording";
 
 import { sayAsAccount, speakerOf } from "../../../utils/console-rooms";
-import { exactAnswer, receiver } from "../../../utils/receiver";
 import { requireWritableRoom } from "../../../utils/room-reach";
 
 import type { SentMessage } from "#shared/types";
@@ -16,10 +15,9 @@ interface SayBody {
 }
 
 // What a person types here is said in the room as their own words, through the receiver, under the signed-in account
-// (docs/web.md, the room screen's input box): the receiver files it under the account's own sender, the owner's for
-// the owner's account. Only a console login standing before the account model, which is the owner's and has no
-// account, says it on the owner's own route. From there it is an ordinary message: the receiver keeps it and the
-// room's agent answers it.
+// (docs/web.md, the room screen's input box): the receiver files it under the account's own sender, on the one road
+// every account speaks on. From there it is an ordinary message: the receiver keeps it and the room's agent answers
+// it.
 export default defineEventHandler(async (event): Promise<SentMessage> => {
   await requireUserSession(event);
 
@@ -47,18 +45,7 @@ export default defineEventHandler(async (event): Promise<SentMessage> => {
   return sendOnce<SentMessage>(
     chatId,
     sendKeyOf(body?.key),
-    async () => {
-      if (speaker !== "owner") return { messageId: await sayAsAccount(chatId, speaker, text, replyTo) };
-
-      const said = await exactAnswer<{ id: number }>(
-        receiver().POST("/owner/messages", {
-          body: { chatId, text, replyTo },
-          parseAs: "text"
-        })
-      );
-
-      return { messageId: said.id };
-    },
+    async () => ({ messageId: await sayAsAccount(chatId, speaker, text, replyTo) }),
     () => {
       throw fail(504, wording("room.status.checking"));
     }

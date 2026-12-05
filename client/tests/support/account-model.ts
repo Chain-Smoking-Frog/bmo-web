@@ -80,31 +80,30 @@ async function clearConsoleAccounts(database: ScratchDatabase): Promise<void> {
 /**
  * Brings the account model into force on a service whose data move has not been written, on the scratch database
  * the calling harness stands its console on: the console's own accounts are cleared there, `firstAccount` makes the
- * console's one account, which the move makes the platform administrator, and the move links `ownerSenders` to it.
- * A service already in force is left as it stands: `firstAccount` is not called, nothing is cleared and no move
- * runs. Answers whether this call wrote the move; a service that does not answer, refuses the move, or is still not
- * in force after it is a failure.
+ * console's one account, which the move makes the platform administrator. A service already in force is left as it
+ * stands: `firstAccount` is not called, nothing is cleared and no move runs. Answers the administrator this call's
+ * move made, or null where it wrote none; a service that does not answer, refuses the move, or is still not in force
+ * after it is a failure.
  */
 export async function bringModelIntoForce(
   database: ScratchDatabase,
   firstAccount: () => Promise<void>,
-  ownerSenders: number[],
   options: ServiceOptions
-): Promise<boolean> {
+): Promise<string | null> {
   const before = await modelState(options);
 
   if (before === null) throw new Error(`the account service does not answer at ${options.address}`);
-  if (before.inForce) return false;
+  if (before.inForce) return null;
 
   await clearConsoleAccounts(database);
   await firstAccount();
 
-  const moved = await runMove({ ownerSenders }, options);
+  const moved = await runMove(options);
   const after = await modelState(options);
 
   if (after?.inForce !== true) {
     throw new Error(`the account model is not in force after the data move: ${after?.reason ?? "no answer"}`);
   }
 
-  return moved.written;
+  return moved.written ? moved.administrator : null;
 }

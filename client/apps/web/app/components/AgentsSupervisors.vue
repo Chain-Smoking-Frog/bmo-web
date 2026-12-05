@@ -145,7 +145,7 @@
           <UInput v-model="draft.room" class="w-full" :aria-label="$t('agents.label.room_title')" />
         </UFormField>
 
-        <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false" :refusal="addRefusal" :disabled="addBusy" :runs-as-owner="owner.owner" />
+        <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false" :refusal="addRefusal" :disabled="addBusy" :runs-as-owner="owner.deployment" />
 
         <UFormField :label="$t('agents.label.work_repository')" name="repository" :error="addErrorAt('repository')">
           <ChoiceSelect v-model="draft.repository" :items="repositoryItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.work_repository')" />
@@ -217,9 +217,9 @@ const { data: supervisors, error, refresh, status } = useFetch<SupervisorView[]>
   lazy: true,
   server: false
 });
-// Whether the one signed in is the owner's login: a supervisor they add is filed under the owner's account, or under
-// none, and so runs as the owner's own user.
-const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, owner: false, name: null }) });
+// Whether the one signed in is the deployment's own account: a supervisor they add is filed under it, and so runs as
+// the owner's own user.
+const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, name: null }) });
 // A supervisor's repository chooser reads the repositories tab, which this reader may not read.
 const access = useSectionAccess();
 const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", { key: "repositories", lazy: true, server: false, immediate: mayRead(access.value, "repositories") });

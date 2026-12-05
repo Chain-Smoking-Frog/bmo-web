@@ -78,14 +78,7 @@ async fn world() -> World {
 
   scratch.console_account("boss", &console_hash("the password")).await;
 
-  let moved = run_move(
-    scratch.db(),
-    MoveAsk {
-      owner_senders: vec![],
-    },
-  )
-  .await
-  .unwrap();
+  let moved = run_move(scratch.db(), MoveAsk::default()).await.unwrap();
   let boss = moved.administrator.expect("the move names the administrator");
   let member = set_sign_in(scratch.db(), "member-a", "member password", false).await.unwrap().user;
   let mailbox = Mailbox::default();

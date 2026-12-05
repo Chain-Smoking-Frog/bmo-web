@@ -62,7 +62,7 @@ types; `server/client/` is the Rust crate the server answers with and that docum
 | Route | Request | Answer |
 |---|---|---|
 | `GET /accounts/model` | | `inForce`; `why?`, where it is not in force |
-| `POST /accounts/move` | `ownerSenders` (each a sender); any other field is passed over | `done`, `written`: true where this call wrote the move, false where it stood already, and `administrator?`, the user the move made the platform administrator |
+| `POST /accounts/move` | nothing; any field sent is passed over | `done`, `written`: true where this call wrote the move, false where it stood already, and `administrator?`, the user the move made the platform administrator |
 | `GET /accounts/administrator` | | `user`, the move's administrator (`docs/accounts.md`, 「The platform administrators」), the account the agent verbs act as (`docs/verbs.md`); 404 `no-administrator` where none stands |
 
 - **The model is in force** once the move has been written; the server stands only on its database with

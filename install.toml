@@ -236,7 +236,7 @@ field() { sed -n "s/^$1=//p" "$env" | tail -n 1; }
 header="$(mktemp)"
 trap 'rm -f "$header"' EXIT
 printf 'Authorization: Bearer %s\n' "$(field WEB_SERVER_TOKEN)" > "$header"
-printf '%s' '{"ownerSenders": [], "rooms": []}' |
+printf '%s' '{}' |
   curl -sf -o /dev/null -H @"$header" -H 'Content-Type: application/json' --data-binary @- "$(field WEB_SERVER_ADDRESS)/accounts/move"
 '''
 done = '''

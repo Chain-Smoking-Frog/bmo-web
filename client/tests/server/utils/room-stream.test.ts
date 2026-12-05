@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomFrame, roomStreamFilter } from "../../../apps/web/server/utils/room-stream";
+import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomFrame, roomStreamFilter, talkWordsOf } from "../../../apps/web/server/utils/room-stream";
 import { ROOM_ID } from "../../support/ids";
 
 import type { UnitRoomReads } from "../../../apps/web/server/utils/unit-frame-rooms";
@@ -118,7 +118,7 @@ describe("a room given another number", () => {
 
   test("is told a reader of either number, by the old one alone, and nobody else", () => {
     for (const reads of [new Set([-100]), new Set([-200])]) {
-      const administrator = administratorStreamFilter(reads, { id: 1, name: "boss", owner: false });
+      const administrator = administratorStreamFilter(reads, { id: 1, name: "boss", talks: new Set<string>() });
 
       expect(roomStreamFilter(reads).derived!()(moved).map(data)).toEqual([told]);
       expect(administrator.frame!(moved)).toBe(false);
@@ -128,7 +128,7 @@ describe("a room given another number", () => {
     const other = new Set([-300]);
 
     expect(roomStreamFilter(other).derived!()(moved)).toEqual([]);
-    expect(administratorStreamFilter(other, { id: 1, name: "boss", owner: false }).derived!()(moved)).toEqual([]);
+    expect(administratorStreamFilter(other, { id: 1, name: "boss", talks: new Set<string>() }).derived!()(moved)).toEqual([]);
   });
 
   test("is read off its own frame alone", () => {
@@ -171,7 +171,7 @@ const reads: UnitRoomReads & { asked: string[] } = {
 };
 
 describe("the administrator's stream cut to his own rooms and the deployment's", () => {
-  const filter = administratorStreamFilter(rooms, { id: 1, name: "account-a", owner: false }, reads);
+  const filter = administratorStreamFilter(rooms, { id: 1, name: "account-a", talks: new Set<string>() }, reads);
 
   test("his rooms' news, a turn's steps and verdicts pass whole, and so does news that names no room, never another room's", () => {
     for (const event of [
@@ -271,7 +271,7 @@ describe("the administrator's stream cut to his own rooms and the deployment's",
     const asked: { session: string; signal: AbortSignal | undefined }[] = [];
     const slow = administratorStreamFilter(
       rooms,
-      { id: 1, name: "account-a", owner: false },
+      { id: 1, name: "account-a", talks: new Set<string>() },
       {
         ...reads,
         async sessionRoom(one, given) {
@@ -299,8 +299,8 @@ describe("the administrator's stream cut to his own rooms and the deployment's",
     expect(reads.asked).toEqual([]);
   });
 
-  test("of the console's words, one naming another account or login and a document's talk not his are dropped", () => {
-    const owners = administratorStreamFilter(rooms, { id: 1, name: "account-a", owner: true });
+  test("of the console's words, one naming another account or login and a talk his sections do not open are dropped", () => {
+    const opened = administratorStreamFilter(rooms, { id: 1, name: "account-a", talks: talkWordsOf("every") });
     const words = [
       { name: "mail", data: { account: 2 } },
       { name: "mail", data: { user: "account-b" } },
@@ -311,6 +311,22 @@ describe("the administrator's stream cut to his own rooms and the deployment's",
     ];
 
     expect(words.map((word) => filter.consoleEvent!(word))).toEqual([false, false, true, false, true, true]);
-    expect(owners.consoleEvent!({ name: "document-talk", data: { document: "docs/a.md" } })).toBe(true);
+    expect(opened.consoleEvent!({ name: "document-talk", data: { document: "docs/a.md" } })).toBe(true);
+  });
+});
+
+describe("the talks a reader's sections open", () => {
+  test("are a document's under the documents section and an item's under the live section, each read alone", () => {
+    expect([...talkWordsOf("every")].sort()).toEqual(["document-talk", "todo-talk"]);
+    expect([...talkWordsOf({ documents: { read: true, write: false } })]).toEqual(["document-talk"]);
+    expect([...talkWordsOf({ live: { read: true, write: true } })]).toEqual(["todo-talk"]);
+    expect([...talkWordsOf({})]).toEqual([]);
+  });
+
+  test("let a member's stream carry a talk only where a section opens it", () => {
+    const words = [{ name: "document-talk", data: { document: "docs/a.md" } }, { name: "todo-talk", data: { id: 5 } }];
+
+    expect(words.map((word) => roomStreamFilter(new Set(), talkWordsOf({ documents: { read: true, write: false } })).consoleEvent!(word))).toEqual([true, false]);
+    expect(words.map((word) => roomStreamFilter(new Set()).consoleEvent!(word))).toEqual([false, false]);
   });
 });
