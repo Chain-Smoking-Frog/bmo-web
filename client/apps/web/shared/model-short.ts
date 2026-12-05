@@ -13,26 +13,34 @@ import type { ModelView } from "./agency";
 const REGISTERED_PROVIDER = "registered";
 
 /** One registration as the shortening reads it: the name a run records, and the engine behind it. */
-export type ModelRegistration = Pick<ModelView, "key" | "provider" | "model">;
+export type ModelRegistration = Pick<ModelView, "key" | "provider" | "model" | "label">;
 
 // What each registration's alias names, as the deployment holds them. The shell that holds the rows naming a model
 // fills this in; a short name read before it is filled falls back to the alias itself, never to `registered::…`.
 const engines = shallowRef<ReadonlyMap<string, string>>(new Map());
 
+// The name each registration is shown by, by alias, where the owner gave it one: it stands for the registration in
+// place of any shortening of its engine.
+const labels = shallowRef<ReadonlyMap<string, string>>(new Map());
+
 /** The registrations whose aliases a short name resolves, by alias, to the engine each names. */
 export function setModelRegistrations(models: readonly ModelRegistration[]): void {
   const held = new Map<string, string>();
+  const named = new Map<string, string>();
 
   for (const model of models) {
     if (model.provider !== REGISTERED_PROVIDER) continue;
 
     const at = model.key.indexOf("::");
     const alias = at === -1 ? model.key : model.key.slice(at + 2);
+    const label = model.label?.trim() ?? "";
 
     if (alias !== "" && model.model !== "") held.set(alias, model.model);
+    if (alias !== "" && label !== "") named.set(alias, label);
   }
 
   engines.value = held;
+  labels.value = named;
 }
 
 // The providers whose names shorten, and to what.
@@ -137,8 +145,8 @@ function engineOf(model: string): string {
 /**
  * A model's short name: `DS/DSF` for `deepseek-flash`, `DS/DSPv4` for `deepseek-v4-pro`, `QFN38` for a registered
  * engine whose registration or own name is `qwen3.8-flash-next`, `CC/CO55` for `claude-code/claude-opus-5-5`,
- * `CX/G56sol` for `gpt-5.6-sol`. A registered engine carries no provider: `QFNC38`, or its alias as it is where no
- * registration names it.
+ * `CX/G56sol` for `gpt-5.6-sol`. A registered engine carries no provider: the name its registration is shown by
+ * where the owner gave one (`Q4`), else `QFNC38`, or its alias as it is where no registration names it.
  */
 export function shortModel(road: string): string {
   const pair = road.includes("::") ? "::" : "/";
@@ -146,6 +154,10 @@ export function shortModel(road: string): string {
   const provider = at === -1 ? null : road.slice(0, at);
   const model = at === -1 ? road : road.slice(at + pair.length);
   const registered = provider === REGISTERED_PROVIDER;
+  const label = registered ? labels.value.get(model) : undefined;
+
+  if (label !== undefined) return label;
+
   const named = registered ? engineOf(model) : model;
 
   for (const maker of MAKERS) {

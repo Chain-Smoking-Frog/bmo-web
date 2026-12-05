@@ -2245,7 +2245,8 @@ Four groups.
   to it, that its runs went out on more than one — nor the model the work asked for. Where a reason is read, it is
   read in the tooltip that names the model whole — a TODO row's chip names there what chose a running job's road
   (「TODO 패널」).
-- **The short name is one reading for every such place.** A registered engine is its alias resolved through the
+- **The short name is one reading for every such place.** A registered engine the owner gave a name to stands as
+  that name (`Q4`). Any other registered engine is its alias resolved through the
   deployment's registrations to the engine it names, and carries no provider before it: `QFNC38` for a registration
   whose engine is `qwen3.8-flash-next-coder`, or the alias itself where no registration names it. Every other road
   is `<provider>/<model>`, a slash and no fillers: the provider's letters are `DS` for DeepSeek, `CC` for Claude Code,

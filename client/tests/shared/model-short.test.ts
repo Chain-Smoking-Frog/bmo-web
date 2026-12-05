@@ -29,6 +29,18 @@ test("a registered engine resolves its alias and carries no provider", () => {
   expect(shortModel("registered::qwen3.8-flash-next-coder")).toBe("QFNC38");
 });
 
+test("a registered engine the owner named stands as that name, ahead of its engine's letters", () => {
+  setModelRegistrations([
+    { key: "registered::bong-q4", provider: "registered", model: "qwen3.8-flash-next", label: "Q4" },
+    { key: "registered::flash-next-coder", provider: "registered", model: "qwen3.8-flash-next-coder", label: " " }
+  ]);
+
+  expect(shortModel("registered::bong-q4")).toBe("Q4");
+  expect(shortModel("registered/bong-q4")).toBe("Q4");
+  // A blank name is no name: the engine's letters stand.
+  expect(shortModel("registered::flash-next-coder")).toBe("QFNC38");
+});
+
 test("a registered alias no registration names stands as the alias itself", () => {
   setModelRegistrations([{ key: "registered::flash-next-coder", provider: "registered", model: "qwen3.8-flash-next-coder" }]);
 
