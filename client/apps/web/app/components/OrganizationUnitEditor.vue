@@ -17,7 +17,7 @@
 
     <EmptyState v-else-if="shown.length === 0" :text="$t('organization.label.tree_none')" />
 
-    <ul v-else class="flex flex-col divide-y divide-default" :aria-label="$t('organization.label.unit_tree')">
+    <ul v-else class="@container flex flex-col divide-y divide-default" :aria-label="$t('organization.label.unit_tree')">
       <li
         v-for="row in shown"
         :key="row.unit.id"
@@ -34,7 +34,8 @@
           v-if="row.unit.mayOpen"
           class="shrink-0"
           :model-value="row.unit.open"
-          :label="narrow ? undefined : $t('organization.label.tree_edit_open')"
+          :label="$t('organization.label.tree_edit_open')"
+          :ui="{ wrapper: 'hidden @lg:block' }"
           :aria-label="$t('organization.label.tree_edit_open_of', { name: row.unit.name })"
           :loading="working === `open:${row.unit.id}`"
           :disabled="busy"
@@ -110,7 +111,6 @@ const props = defineProps<Props>();
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
-const narrow = useNarrow();
 
 // How far each level of the tree stands in from the one above it.
 const INDENT_REM = 1.5;

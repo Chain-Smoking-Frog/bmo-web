@@ -7,11 +7,11 @@ import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
-// The sidebar's organisation entry and the agents tab (docs/web.md, 「Sidebar」 and 「System and organisation」, the agents and
-// supply tabs), and what a company decided read at a person's own node. The entry stands among the administrator
-// services by its name, under their heading beside the store for a member who opens no other of them, and opens the
-// organisation screen, which keeps its own tab row; the agents tab sets a company's instructions, persona and repositories, each with
-// what the units below may do; and a person under the company reads the persona it locked as decided by the company,
+// The sidebar's organisation entry and the policies page (docs/web.md, 「Sidebar」 and 「System and organisation」, the
+// policies and supply pages), and what a company decided read at a person's own node. The entry stands among the
+// administrator services by its name, under their heading beside the store for a member who opens no other of them, and
+// opens the organisation screen, which keeps its own settings menu; the policies page sets a company's instructions,
+// persona and repositories for its people's agents, each with what the units below may do; and a person under the company reads the persona it locked as decided by the company,
 // named, with nothing to change, and the supply its policy closed as closed by the organisation. Each is worked as a hand
 // works it at a phone's width and a desk's: what a press lands on is the control it names, nothing runs off the side,
 // and what a press does is read back off the screen after the page is read again.
@@ -157,9 +157,9 @@ async function choose(page: Page, select: Locator, option: string): Promise<void
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
-describe.skipIf(!origin || !touchReady())("the organisation entry and the agents tab", () => {
+describe.skipIf(!origin || !touchReady())("the organisation entry and the policies page", () => {
   for (const width of WIDTHS) {
-    test(`the administrator's sidebar stands the organisation screen among the administrator services by its name, and the entry opens the screen with its tab row, at ${width}px`, async () => {
+    test(`the administrator's sidebar stands the organisation screen among the administrator services by its name, and the entry opens the screen with its settings menu, at ${width}px`, async () => {
       const context = await contextFor(ADMINISTRATOR.name, width);
 
       try {
@@ -186,15 +186,16 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
         await page.waitForURL((url) => url.pathname.endsWith("/organization"), { timeout: 15_000 });
 
         // The screen keeps its settings tree, every page of it the administrator's, and the entry is lit on any of them.
-        // The tree holds the people page under the organisation's branch, and the agents page under the agents' branch.
-        expect(await platformTabs(page)).toContain(wording("roster.label.tab"));
+        // The tree holds the people page under the organisation's branch, and the policies page under the agents' branch,
+        // where what a company sets for its people's agents stands.
+        expect(await platformTabs(page)).toEqual(expect.arrayContaining([wording("roster.label.tab"), wording("organization.label.page_policies")]));
 
         const lit = await organizationSection(page, width);
 
         expect(await lit.locator('a[aria-current="page"]').allInnerTexts()).toEqual([name]);
         if (width < 1024) await page.keyboard.press("Escape");
-        await choosePage(page, wording("organization.label.page_agents"));
-        await page.waitForURL((url) => url.searchParams.get("tab") === "agents", { timeout: 15_000 });
+        await choosePage(page, wording("organization.label.page_policies"));
+        await page.waitForURL((url) => url.searchParams.get("tab") === "policies", { timeout: 15_000 });
         await page.locator("[data-org-agents]").waitFor({ timeout: 20_000 });
 
         const still = await organizationSection(page, width);
@@ -206,13 +207,13 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
       }
     }, 120_000);
 
-    test(`the company's head sets its instructions, persona, supply source and repositories on the agents tab, each with what the units below may do, at ${width}px`, async () => {
+    test(`the company's head sets its instructions, persona, supply source and repositories on the policies page, each with what the units below may do, at ${width}px`, async () => {
       const context = await contextFor(HEAD.name, width);
 
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=${company}&tab=agents`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=policies`, { waitUntil: "load" });
         await standing(page);
 
         // The company's instructions, typed in their form and read back under the row after the page is read again.
@@ -335,7 +336,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the agents
         expect(await overflows(page)).toBe(false);
 
         // The entry stands for them already, heading nothing of the company: the screen holds their own link of the
-        // chain, whose agents and supply tabs they have just read (docs/web.md, 「Sidebar」).
+        // chain, whose agents and supply pages they have just read (docs/web.md, 「Sidebar」).
         await page.goto(`${origin}/rooms`, { waitUntil: "load" });
         await standing(page);
         await organizationSection(page, width);

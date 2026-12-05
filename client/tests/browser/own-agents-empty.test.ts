@@ -6,7 +6,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser } from "playwright-core";
 
-// The reader's own node with no agent at all (docs/web.md, 「System and organisation」, the agents tab with the reader's
+// The reader's own node with no agent at all (docs/web.md, 「System and organisation」, the agents page with the reader's
 // own node chosen), read at a desk's width and a phone's: the table stands empty and says so in the pack's words, inside
 // the screen's width. It drives the console tests/support/browser-console.ts stands up, whose agency stand-in supplies
 // this reader no agent; the suite stands up no console, so there it skips.

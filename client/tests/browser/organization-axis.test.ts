@@ -6,7 +6,7 @@ import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
-// One setting on one tab, drawn by the reader's reach (docs/web.md, 「System and organisation」, the agents, apps and supply tabs):
+// One setting on one tab, drawn by the reader's reach (docs/web.md, 「System and organisation」, the policies, agents, apps and supply pages):
 // the administrator reads the platform's own supply and agents at the platform node and opens organisation supply and a
 // personal app's network to a company from its node and takes them back; the head he names on the company reads a lock
 // it set at the company named by that company on a unit below it; a member follows the settings' doors to their own
@@ -146,7 +146,7 @@ async function overflow(page: Page): Promise<number> {
 }
 
 // The organisation tree where the hand reaches it: beside the node chosen at a desk's width, in its drawer on a phone,
-// opened from the button at the start of the tab row.
+// opened from the first button of the head row.
 async function tree(page: Page, phone: boolean): Promise<Locator> {
   if (!phone) return page.locator("[data-choice-sidebar-list]").first();
 
@@ -222,8 +222,8 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         await page.keyboard.press("Escape");
         await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 
-        // The agents tab at the same node: the platform's own BMO default and who may personalise one.
-        await page.goto(`${origin}/organization?company=platform&tab=agents`, { waitUntil: "load" });
+        // The policies page at the same node: the platform's own BMO default and who may personalise one.
+        await page.goto(`${origin}/organization?company=platform&tab=policies`, { waitUntil: "load" });
         await standing(page);
         await page.locator("[data-org-platform-agents]").waitFor({ timeout: 20_000 });
         await page.locator("[data-signup-supervisors]").waitFor({ timeout: 20_000 });
@@ -277,7 +277,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
 
         const page = await owner.newPage();
 
-        await page.goto(`${origin}/organization?company=${company}&tab=agents`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=policies`, { waitUntil: "load" });
         await standing(page);
         await page.locator("[data-signup-supervisors]").waitFor({ timeout: 20_000 });
 

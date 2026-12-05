@@ -70,12 +70,12 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
         await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 15_000 });
         expect(await page.locator("#setting-supervisor-agent-c").count()).toBe(1);
-        // The five agent sections stand on the organisation screen's pages: the supervisors and the roles on the agents
-        // page with its settings, the repositories on a page of their own, the models and their files on the supply page.
+        // The five agent sections stand on the organisation screen's pages: the supervisors on the agents page, the roles
+        // on the policies page, the repositories on a page of their own, the models and their files on the supply page.
         const shown = await platformTabs(page);
 
         for (const key of ["organization.label.page_agents", "agents.label.tab_repositories", "organization.label.page_supply"]) expect(shown).toContain(wording(key));
-        expect(await sectionsShown(page)).toEqual(["agents", "supervisors", "roles"]);
+        expect(await sectionsShown(page)).toEqual(["supervisors"]);
 
         await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
         await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });

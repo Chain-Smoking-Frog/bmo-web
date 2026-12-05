@@ -464,6 +464,24 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "supervisors", read: true, write: false }
     ]
   },
+  // The head of a team who edits the units under it once the head above allowed it, and a person standing in a unit
+  // under that team, which the head is refused deleting (tests/browser/organization-unit-editor.test.ts).
+  {
+    name: "editor-head",
+    password: "fixture-password-4622",
+    sections: [
+      { section: "rooms", read: true, write: true },
+      { section: "account", read: true, write: true }
+    ]
+  },
+  {
+    name: "editor-member",
+    password: "fixture-password-4623",
+    sections: [
+      { section: "rooms", read: true, write: false },
+      { section: "account", read: true, write: true }
+    ]
+  },
   // The heads the administrator names on the companies the organisation files make for their run, who keep each
   // company's settings, so the administrator heads no unit of another company the file made
   // (docs/accounts.md, 「Who names a unit's heads」).

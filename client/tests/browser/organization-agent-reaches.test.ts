@@ -150,18 +150,19 @@ async function supervisorsText(page: Page): Promise<string> {
   return (await page.locator("[data-supervisors-table] tbody tr").allInnerTexts()).join("\n");
 }
 
-const urlTab = (page: Page): Promise<string | null> => Promise.resolve(new URL(page.url()).searchParams.get("tab"));
-
 describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () => {
   test("the platform's node keeps the whole for the administrator: every tab, every row of every unit", async () => {
     const page = await opened(ADMINISTRATOR, address({ company: "platform" }, "supervisors"));
 
     try {
       await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 20_000 });
-      // Every agent section stands: the supervisors and the roles on the agents page, the repositories on their own,
-      // the models and their files on the supply page.
-      expect(await sectionsShown(page)).toEqual(["agents", "supervisors", "roles"]);
+      // Every agent section stands: the supervisors on the agents page, the platform's agent policy and the roles on
+      // the policies page, the repositories on their own, the models and their files on the supply page. The reader's
+      // own agents list stands at their own node alone.
+      expect(await sectionsShown(page)).toEqual(["supervisors"]);
       expect(await tabRow(page)).toContain(REPOS);
+      expect(await sectionsAt(page, { company: "platform" }, "roles", (shown) => shown.includes("roles"))).toEqual(["policies", "roles"]);
+      expect(await sectionsAt(page, { company: "platform" }, "repositories", (shown) => shown.includes("repositories"))).toEqual(["repositories"]);
       expect(await sectionsAt(page, { company: "platform" }, "models", (shown) => shown.includes("models"))).toEqual(["supply", "providers", "models", "model-files"]);
 
       await moved(page, address({ company: "platform" }, "repositories"));
@@ -181,13 +182,14 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
     const page = await opened(HEAD, address({ company }, "supervisors"));
 
     try {
-      // The page completes once the reads have said the reader heads this company: the agent settings, which stand
-      // for no one who heads nothing, say it has settled; the scoped answers stand in an empty table.
-      const agents = await until(() => sectionsShown(page), (shown) => shown.includes("supervisors") && shown.includes("agents"));
+      // The page completes once the reads have said the reader heads this company: the supervisors, which stand for
+      // no one who heads nothing, say it has settled; the scoped answers stand in an empty table.
+      expect(await until(() => sectionsShown(page), (shown) => shown.includes("supervisors"))).toEqual(["supervisors"]);
 
       expect(await tabRow(page)).toContain(REPOS);
-      // The roles and the model files are the platform's presets and files: no head reads a section of them at a company.
-      expect(agents).not.toContain("roles");
+      // The roles and the model files are the platform's presets and files: no head reads a section of them at a
+      // company, where the policies page holds the company's own agent policy alone.
+      expect(await sectionsAt(page, { company }, "policies", (shown) => shown.includes("policies"))).toEqual(["policies"]);
       expect(await sectionsAt(page, { company }, "models", (shown) => shown.includes("models"))).not.toContain("model-files");
       await moved(page, address({ company }, "supervisors"));
 
@@ -195,9 +197,7 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
       expect(await until(() => supervisorsText(page), (text) => text === "" || text.length >= 0)).not.toContain("agent-a");
 
       // A section the reader may not open at the node lands on its page as the node holds it, the section absent.
-      await moved(page, address({ company }, "roles"));
-      await until(() => urlTab(page), (tab) => tab !== null && tab !== "roles");
-      expect(await until(() => sectionsShown(page), (shown) => shown.length > 0)).not.toContain("roles");
+      expect(await sectionsAt(page, { company }, "roles")).toEqual(["policies"]);
 
       // The unit's repository reads at the company, the subtree ask carrying the unit below it.
       await moved(page, address({ company }, "repositories"));
@@ -227,9 +227,10 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
       expect(text).toContain("reach-bmo");
       expect(text).not.toContain("agent-a");
 
-      // The repositories and the models are no sections they read: they stand nowhere for them.
+      // The repositories and the models are no sections they read: they stand nowhere for them, the repositories page
+      // at their own node holding the repositories filed under their own account alone.
       expect(await sectionsShown(page)).toContain("supervisors");
-      expect(await tabRow(page)).not.toContain(REPOS);
+      expect(await sectionsAt(page, { company: "me" }, "repositories")).toEqual(["own-repositories"]);
       expect(await sectionsAt(page, { company: "me" }, "models")).not.toContain("models");
 
       // A company they head not hands them none of its rows: wherever the screen lands them, the deployment's
@@ -245,13 +246,10 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
     const page = await opened(OUTSIDER, address({ company: "me" }, "supervisors"));
 
     try {
-      // The address naming a tab they may not open is taken to the first one they may.
-      await until(() => urlTab(page), (tab) => tab !== null && tab !== "supervisors");
-
-      // No agent section stands at their own node: the agents page holds their own agent settings alone, and the
-      // repositories have no page there.
+      // The address naming a section they may not open lands on its page as their own node holds it: the agents page
+      // holds their own agents list alone, and the repositories page their own account's repositories alone.
       expect(await until(() => sectionsShown(page), (shown) => shown.length > 0)).toEqual(["agents"]);
-      expect(await tabRow(page)).not.toContain(REPOS);
+      expect(await sectionsAt(page, { company: "me" }, "repositories")).toEqual(["own-repositories"]);
       expect(await sectionsAt(page, { company: "me" }, "models")).not.toContain("models");
     } finally {
       await page.context().close();

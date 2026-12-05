@@ -9717,10 +9717,13 @@ account's rooms or agents (「Access」).
 
 #### 영구 삭제
 
-The platform administrator's permanent delete of a person's account, or of a unit with everything under it, a
-company among them (`docs/accounts.md`, 「Deleting an account for good」, 「Deleting a unit or a company」). It is
-offered on 조직도 for the unit chosen and for each person of its 구성원, and in 사용자's 관리 for the person open, to
-the platform administrator alone; nobody else sees it, and its routes answer anyone else as if nothing stood there.
+The permanent delete of a person's account, or of a unit with everything under it, a company among them
+(`docs/accounts.md`, 「Deleting an account for good」, 「Deleting a unit or a company」). A person's is the platform
+administrator's alone, offered for each person of 구성원 and in 사용자's 관리 for the person open; nobody else sees it,
+and its routes answer anyone else as if nothing stood there. A unit's is offered in the row menu of 조직 구성 to the
+administrator and to a head the unit above allowed to edit there, the account service judging it; anyone else is
+answered `forbidden`, a unit that does not exist not found. A head never deletes people with it: 구성원도 영구 삭제 is
+the administrator's, so a head deletes only a unit where nobody stands.
 
 - **It opens a centred dialog whose title is the question,** `{name} 계정을 영구 삭제할까요?` or `{name} 조직을 영구
   삭제할까요?`, the person named by their name, their login where none stands, and the unit by its name. It reads

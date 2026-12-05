@@ -6,8 +6,8 @@ import { wording } from "../../apps/web/shared/wording";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
-// An organisation's agents and its own supply (docs/web.md, 「System and organisation」, the agents and supply tabs, and 「The join
-// page」): the supply tab's group of the unit's own supply and its keys, the providers and models its people may use, the agents tab's declarations with a road for each agent it declares, and what
+// An organisation's agents and its own supply (docs/web.md, 「System and organisation」, the policies and supply sections, and 「The join
+// page」): the supply tab's group of the unit's own supply and its keys, the providers and models its people may use, the policies section's declarations with a road for each agent it declares, and what
 // its people may change of the agents it supplies. Each is worked as a hand works it at a phone's width and a desk's: what a
 // press lands on is the control it names, nothing runs off the side, and what a press does is read back off the screen
 // after the page is read again.
@@ -270,7 +270,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
-      await tab(page, "agents");
+      await tab(page, "policies");
 
       // An agent of the worker role declared for the unit's people, from the add menu.
       const add = page.locator("[data-declaration-add]");
@@ -324,7 +324,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
-      await tab(page, "agents");
+      await tab(page, "policies");
 
       // An agent of the builder role, following the asker until the unit chooses its road.
       const add = page.locator("[data-declaration-add]");

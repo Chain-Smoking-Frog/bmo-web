@@ -1,6 +1,7 @@
 <template>
-  <!-- The platform administrator's permanent delete of a person's account or of a unit with everything under it
-       (docs/web.md, the organisation screen's permanent delete): what each unit would delete read first and listed unit by unit in the pack's words,
+  <!-- The permanent delete of a person's account or of a unit with everything under it, a unit's open to a head allowed
+       to edit there too (docs/web.md, the organisation screen's permanent delete): what each unit would delete read
+       first and listed unit by unit in the pack's words,
        the choices a removal asks for, and the name typed before it goes; once run, what each unit removed or where
        it stopped, with its retry carrying on from there. -->
   <SettingsDialog v-model:open="shown" :title="title" wide :dirty="dirty" data-permanent-delete>
@@ -50,7 +51,7 @@
         </UFormField>
         <!-- Deleting the members takes other people's accounts too, so the choice stands with the name and the button
              that confirm it rather than up with the list. -->
-        <UCheckbox v-if="people.length > 0" v-model="withPeople" class="text-sm" :label="$t('removal.label.with_people')" :disabled="busy" data-removal-with-people />
+        <UCheckbox v-if="choosesPeople" v-model="withPeople" class="text-sm" :label="$t('removal.label.with_people')" :disabled="busy" data-removal-with-people />
       </div>
     </template>
 
@@ -97,6 +98,7 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { useAdministrator } from "~/domain/access";
 import { countText } from "~/domain/numbers";
 import { STEP_WORDS, confirmedName, failureSentence, kindLines, refusalSentence, sameName, unitLabel } from "#shared/removal";
 
@@ -115,6 +117,9 @@ const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ removed: [] }>();
 
 const { t } = useI18n();
+// Deleting the members takes other people's accounts, which is the platform administrator's alone; a head the unit
+// above allowed to edit deletes only a unit where nobody stands.
+const administrator = useAdministrator();
 
 type View = (AccountRemovalView & { kind: "account" }) | (UnitRemovalView & { kind: "unit" });
 
@@ -138,6 +143,7 @@ const route = computed(() => `/api/organization/${props.kind === "account" ? "us
 const title = computed(() => t(props.kind === "account" ? "removal.title.account" : "removal.title.unit", { name: view.value?.name ?? props.name }));
 const counted = computed<RemovalUnitCount[]>(() => (view.value === null ? [] : view.value.kind === "account" ? view.value.units : view.value.counted));
 const people = computed<RemovalPersonView[]>(() => (view.value?.kind === "unit" ? view.value.people : []));
+const choosesPeople = computed(() => administrator.value && people.value.length > 0);
 const notLeft = computed(() => view.value?.kind === "account" && !view.value.left);
 
 // A person's sign-in name, then the unit they stand in with its company where the two differ; nothing for a unit.
@@ -155,11 +161,12 @@ const identity = computed(() => {
 });
 
 // A refusal the dialog answers itself is no refusal here: an account not yet left, which the removal marks left
-// first, and a unit holding people, which its choice answers.
+// first, and a unit holding people, which its choice answers for the administrator.
 const refused = computed(() => {
   const code = view.value?.refusal ?? null;
 
-  if (code === null || code === "not-left" || code === "unit-holds-people") return null;
+  if (code === null || code === "not-left" || (code === "unit-holds-people" && administrator.value)) return null;
+  if (code === "unit-holds-people") return t("removal.error.unit_holds_people_head");
 
   return refusalSentence(code, t);
 });
@@ -172,7 +179,7 @@ const missing = computed<string[]>(() => {
 
   if (confirmedName(typed.value) === "") lines.push(t("removal.message.missing_name"));
   else if (!sameName(typed.value, view.value.name)) lines.push(t("removal.message.name_differs"));
-  if (people.value.length > 0 && !withPeople.value) lines.push(t("removal.message.missing_with_people"));
+  if (choosesPeople.value && !withPeople.value) lines.push(t("removal.message.missing_with_people"));
 
   return lines;
 });

@@ -151,6 +151,14 @@ async function choose(page: Page, select: Locator, option: string | RegExp): Pro
   await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
 }
 
+// One person chosen in a select of people, the list closed after it: a person's row wears their mark and their unit
+// beside their name, so the row is found by the name it holds.
+async function choosePerson(page: Page, select: Locator, name: string): Promise<void> {
+  await select.click();
+  await page.getByRole("option").filter({ has: page.getByText(name, { exact: true }) }).first().click();
+  await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+}
+
 // A route whose answers are held while it is armed until the test lets them land, each laid over by `change` first.
 function heldAnswer(change: (body: unknown) => unknown): { armed: { on: boolean }; land: () => void; handle: (route: Route) => Promise<void> } {
   const armed = { on: false };
@@ -234,7 +242,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await closesAtOnce(page, role, "back");
 
         await open();
-        await choose(page, page.locator("[data-post-person]"), ACCOUNT.name);
+        await choosePerson(page, page.locator("[data-post-person]"), ACCOUNT.name);
         await asksThenDiscards(page, role);
 
         // A role changed asks; changed back to none, the dialog holds nothing again.

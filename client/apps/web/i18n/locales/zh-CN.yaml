@@ -5603,6 +5603,7 @@ removal:
     not_left: 只有已办理离职的账号才能永久删除。
     unit_holds_administrator: 不能永久删除平台管理员所在的组织。
     unit_holds_people: "该组织中有成员。\n请选择同时永久删除成员。"
+    unit_holds_people_head: "该组织中有成员。\n只有平台管理员可以永久删除。"
     refused_code: "无法永久删除。\n未知代码 `{code}`"
     unit_unreachable: 无法连接。
     unit_status: "以 {status} 响应失败。"

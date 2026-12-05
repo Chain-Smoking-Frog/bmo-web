@@ -284,11 +284,12 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's one apps ta
         expect(await relayed()).toEqual({ status: 200, code: null });
         expect(await applications(memberPage, viewport.phone)).toContain(APP);
 
-        // The platform holds only the pages of the sections declaring a view of it, so the people list stands nowhere
-        // there, its page holding the platform's security alone, and no line saying a page has nothing to set is drawn.
+        // The menu stands every page at the platform too, and the platform holds only those of the sections declaring a
+        // view of it, the rest marked as holding nothing there: the people page holds the platform's security alone,
+        // the policies page its own agent policy, and the apps page the apps view they worked on.
         const platformRow = await platformTabs(page);
 
-        expect(platformRow).toEqual(["roster.label.tab", "organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)));
+        expect(platformRow).toEqual(["roster.label.tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)));
         expect(await sectionsShown(page)).toEqual(["apps"]);
         // The tab drawn is the apps view they worked on, its rows standing rather than a line saying there is nothing.
         expect(await page.locator("[data-app-row]").count()).toBeGreaterThan(0);

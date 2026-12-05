@@ -8,12 +8,15 @@ import type { Browser, Locator, Page } from "playwright-core";
 
 // The organisation's structure on the organisation page (docs/web.md, 「System and organisation」): its units drawn as one indented
 // tree, each with its menu adding a unit under it, renaming, moving and deleting it, and the switch that lets the head
-// below edit their own units. Worked by hand at a desk's width and a phone's, each width on a company of its own, and
+// below edit their own units; and a head below, who edits under their unit only once allowed and is refused a unit
+// where people stand. Worked by hand at a desk's width and a phone's, each width on a company of its own, and
 // every change read back from the account service's answer. It drives the console tests/support/browser-console.ts
 // stands up.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "qa-admin", password: "fixture-password-3765" };
+const HEAD = { name: "editor-head", password: "fixture-password-4622" };
+const MEMBER = "editor-member";
 const RUN = Date.now().toString(36);
 const TEST_MS = 120_000;
 const WIDTHS = [1280, 360] as const;
@@ -27,14 +30,17 @@ interface Row {
 
 let browser: Browser | null = null;
 let cookie = "";
+let headCookie = "";
 const companies = new Map<number, { company: number; team: number; other: number }>();
+// Per width, a company of its own whose team the head heads, with a unit under the team where a person stands.
+const headed = new Map<number, { company: number; team: number; inner: number }>();
 
 async function administer<T>(path: string, method: string, body?: unknown): Promise<T> {
   const answer = await fetch(`${origin}${path}`, { method, headers: { cookie, "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
 
   expect(answer.ok).toBe(true);
 
-  return (await answer.json()) as T;
+  return (await answer.json().catch(() => null)) as T;
 }
 
 async function structure(company: number): Promise<Row[]> {
@@ -55,7 +61,18 @@ beforeAll(async () => {
     const other = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `editor-other-${width}-${RUN}`, parent: company })).id;
 
     companies.set(width, { company, team, other });
+
+    const headCompany = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `headed-${width}-${RUN}`, parent: null })).id;
+    const headTeam = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `headed-team-${width}-${RUN}`, parent: headCompany })).id;
+    const inner = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `headed-inner-${width}-${RUN}`, parent: headTeam })).id;
+
+    headed.set(width, { company: headCompany, team: headTeam, inner });
   }
+
+  const headLogin = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(HEAD) });
+
+  expect(headLogin.ok).toBe(true);
+  headCookie = headLogin.headers.get("set-cookie")!.split(";")[0]!;
 
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
@@ -64,10 +81,10 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function signedIn(viewport: { width: number; height: number }): Promise<Page> {
+async function signedIn(viewport: { width: number; height: number }, as = cookie): Promise<Page> {
   const phone = viewport.width < 600;
   const context = await browser!.newContext({ viewport, hasTouch: phone, isMobile: phone, locale: "ko-KR" });
-  const [name, value] = cookie.split("=");
+  const [name, value] = as.split("=");
 
   await context.addCookies([{ name: name!, value: value!, url: origin! }]);
 
@@ -179,6 +196,55 @@ describe.skipIf(!origin || !touchReady())("the organisation's structure", () => 
       await press(page, removal.locator("[data-removal-run]"), phone);
       await page.locator(`[data-unit-tree-row="${added.id}"]`).waitFor({ state: "detached", timeout: 20_000 });
       expect((await structure(company)).some((row) => row.id === added.id)).toBe(false);
+      await page.close();
+    }, TEST_MS);
+  }
+
+  for (const width of WIDTHS) {
+    const phone = width < 600;
+
+    test(`lets a team's head edit under the team only once the head above allowed it, ${width}px wide`, async () => {
+      const { company, team, inner } = headed.get(width)!;
+      const users = await administer<{ user: string; name: string }[]>("/api/users", "GET");
+      const user = (name: string) => encodeURIComponent(users.find((one) => one.name === name)!.user);
+
+      await administer(`/api/organization/users/${user(HEAD.name)}/unit`, "PUT", { unit: team });
+      await administer(`/api/organization/units/${team}/heads/${user(HEAD.name)}`, "PUT");
+      await administer(`/api/organization/users/${user(MEMBER)}/unit`, "PUT", { unit: inner });
+
+      const page = await signedIn({ width, height: phone ? 780 : 900 }, headCookie);
+      const address = `/organization?company=${company}&unit=${team}&tab=unit-tree`;
+
+      // Not yet allowed: the team and the unit under it carry no menu.
+      await visit(page, address);
+      await page.locator(`[data-unit-tree-row="${inner}"]`).waitFor({ timeout: 20_000 });
+      expect(await page.locator("[data-unit-tree-actions]").count()).toBe(0);
+
+      // Allowed by the administrator above: the team says so by its mark, and its menu adds a unit under it.
+      const allowed = await fetch(`${origin}/api/organization/units/${team}/tree-edit`, { method: "PUT", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ open: true }) });
+
+      expect(allowed.ok).toBe(true);
+      await visit(page, address);
+      await page.locator(`[data-unit-tree-row="${team}"] [data-unit-tree-open-mark]`).waitFor({ timeout: 20_000 });
+
+      const added = `headed-new-${width}-${RUN}`;
+
+      await fromMenu(page, team, wording("organization.action.add_child"), phone);
+      await named(page, added, phone);
+      await page.locator("[data-unit-tree-row]", { hasText: added }).waitFor({ timeout: 10_000 });
+      expect((await structure(company)).find((row) => row.name === added)?.parent).toBe(team);
+
+      // A unit where a person stands is the administrator's to delete: the head is told so and offered no choice.
+      await fromMenu(page, inner, wording("removal.action.delete"), phone);
+
+      const removal = page.getByRole("dialog").last();
+
+      await removal.locator("[data-removal-refused]").waitFor({ timeout: 20_000 });
+      expect(await removal.locator("[data-removal-refused]").innerText()).toBe(wording("removal.error.unit_holds_people_head"));
+      expect(await removal.locator("[data-removal-with-people], [data-removal-run]").count()).toBe(0);
+      await page.keyboard.press("Escape");
+      await removal.waitFor({ state: "detached", timeout: 10_000 });
+      expect((await structure(company)).some((row) => row.id === inner)).toBe(true);
       await page.close();
     }, TEST_MS);
   }

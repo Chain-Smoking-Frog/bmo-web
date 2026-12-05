@@ -9,9 +9,10 @@ import type { Browser, Locator, Page } from "playwright-core";
 // The platform administrator's permanent delete of a person (docs/web.md, the organisation screen's permanent delete):
 // opened from the person's row on the organisation chart, the dialog reads each unit's count in the pack's words, says
 // a person not yet left is marked left first, keeps the way through shut until the name is typed exactly with nothing
-// more to choose, and once run says what each unit removed. A member's chart offers no such mark, and the route answers them as if nothing stood
-// there. Each width deletes a person of its own, at a desk's width and a phone's, and at the phone's nothing stands
-// over the control pressed.
+// more to choose, and once run says what each unit removed. A member heading nothing finds no such mark, and a unit's
+// removal, which a head takes only where the account service's tree editing rule lets them, refuses them
+// (docs/accounts.md, 「Companies and organisation units」). Each width deletes a person of its own, at a desk's width
+// and a phone's, and at the phone's nothing stands over the control pressed.
 //
 // It drives the console tests/support/browser-console.ts stands up, whose content units answer their removal routes
 // (tests/support/removal-units.ts) and whose account service removes the person for good on its scratch database. The
@@ -267,7 +268,7 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
     }, 120_000);
   }
 
-  test("is offered to nobody but the platform administrator", async () => {
+  test("is offered to no member the tree editing rule does not let", async () => {
     const page = await opened(360, memberCookie);
 
     try {
@@ -278,6 +279,6 @@ describe.skipIf(!origin || !touchReady())("the permanent delete of a person", ()
       await page.context().close();
     }
 
-    expect((await call(`/api/organization/units/${unit}/removal`, "GET", undefined, memberCookie)).status).toBe(404);
+    expect((await call(`/api/organization/units/${unit}/removal`, "GET", undefined, memberCookie)).status).toBe(403);
   }, 60_000);
 });

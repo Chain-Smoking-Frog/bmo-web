@@ -5577,6 +5577,7 @@ removal:
     not_left: Only an account marked as left can be deleted permanently.
     unit_holds_administrator: An organization a platform administrator belongs to cannot be deleted permanently.
     unit_holds_people: "Members belong to this organization.\nChoose to delete the members permanently too."
+    unit_holds_people_head: "Members belong to this organization.\nOnly a platform administrator can delete it permanently."
     refused_code: "This cannot be deleted permanently.\nUnknown code `{code}`"
     unit_unreachable: It could not be reached.
     unit_status: "It failed with a {status} answer."

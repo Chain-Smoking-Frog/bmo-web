@@ -53,9 +53,9 @@ const SECTION_POOL = [
 ];
 const PERSONAL = ["settings.label.account", "settings.label.machine", "settings.label.personal_apps", "settings.label.skills", "settings.label.theme", "settings.label.palette"];
 const ADMINISTRATOR_PERSONAL = [...PERSONAL, "settings.label.notifications", "settings.label.briefing"];
-const TABS = ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"];
+const TABS = ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"];
 // The pages the platform node holds: exactly those of the sections declaring a view of it.
-const PLATFORM_TABS = ["roster.label.tab", "organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"];
+const PLATFORM_TABS = ["roster.label.tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"];
 
 let browser: Browser | null = null;
 const cookies = new Map<string, string>();
@@ -97,6 +97,12 @@ beforeAll(async () => {
   part = (await administer<{ id: number }>("/api/organization/units", "POST", { name: `part-${RUN}`, parent: team })).id;
   member = (await administer<{ user: string; name: string }[]>("/api/users", "GET")).find((one) => one.name === MEMBER.name)!.user;
   await administer(`/api/organization/users/${encodeURIComponent(member)}/unit`, "PUT", { unit: team });
+
+  // The member heads nothing to begin with: a unit an earlier run of this file left them heading would choose its
+  // company and its pages for them on a screen asked with no company.
+  for (const unit of await administer<{ id: number; heads: string[] }[]>("/api/organization/units", "GET")) {
+    if (unit.heads.includes(member)) await administer(`/api/organization/units/${unit.id}/heads/${encodeURIComponent(member)}`, "DELETE");
+  }
 
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
@@ -266,15 +272,17 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
         expect(new URL(page.url()).searchParams.get("unit")).toBeNull();
         expect(await row("part").locator("[data-choice-tree-toggle]").count()).toBe(0);
 
-        // Only the company carries a mark; each unit stands as its name alone, a level further in than its parent's
-        // row, so the team's name stands under the company's, past its building, and the part's further in again.
+        // Each node leads with its mark, the company its building and each unit keeping no picture its people's mark,
+        // a level further in than its parent's row, so the team's mark stands past the company's building and its name
+        // past the company's name, and the part's further in again.
         const boxes = await Promise.all(["company", "team", "part"].map(async (name) => (await row(name).locator('[data-slot="linkLabel"]').boundingBox())!));
-        const building = (await row("company").locator("[data-choice-tree-icon]").boundingBox())!;
+        const marks = await Promise.all(["company", "team", "part"].map(async (name) => (await row(name).locator("[data-choice-tree-icon]").boundingBox())!));
 
-        expect(await row("team").locator("[data-choice-tree-icon]").count()).toBe(0);
-        expect(await row("part").locator("[data-choice-tree-icon]").count()).toBe(0);
-        expect(building.x).toBeLessThan(boxes[1]!.x);
-        expect(boxes[0]!.x).toBeLessThanOrEqual(boxes[1]!.x);
+        expect(await row("team").locator("[data-choice-tree-icon]").count()).toBe(1);
+        expect(await row("part").locator("[data-choice-tree-icon]").count()).toBe(1);
+        expect(marks[0]!.x).toBeLessThan(marks[1]!.x);
+        expect(marks[1]!.x).toBeLessThan(marks[2]!.x);
+        expect(boxes[0]!.x).toBeLessThan(boxes[1]!.x);
         expect(boxes[1]!.x).toBeLessThan(boxes[2]!.x);
 
         // The company's chevron closes both levels under it, and opening it again shows them as they were left.
@@ -467,26 +475,27 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?tab=catalogue`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=catalogue`, { waitUntil: "load" });
 
         for (const pass of ["opened", "reloaded"]) {
           if (pass === "reloaded") await page.reload({ waitUntil: "load" });
 
           await standing(page);
           await column(page).getByText(wording("catalogue.label.kinds"), { exact: true }).waitFor({ timeout: 20_000 });
-          // A head of a company writes the org memory of the units they head, sets their agents and manages that company's
-          // supply, so the agents, org memory, supply and plans tabs stand for them too (docs/web.md, 「System and organisation」).
-          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["roster.label.tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_agents", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)) });
+          // A head of a company edits the units under it, writes the org memory of the units they head, sets the policies
+          // of their people's agents and manages that company's supply, so the chart, policies, org memory and supply
+          // pages stand for them too (docs/web.md, 「System and organisation」).
+          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_policies", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)) });
           expect(await pageOpen(page)).toBe(wording("catalogue.label.tab"));
           expect({ pass, invites: await column(page).getByText(wording("invites.label.open"), { exact: true }).count() }).toEqual({ pass, invites: 0 });
         }
 
-        // With no tab named, the first the head opens stands once they are known, and stays as it reads the roster again.
-        await page.goto(`${origin}/organization`, { waitUntil: "load" });
+        // With no tab named, the company arrives on its first page, the chart, which holds the head's unit tree.
+        await page.goto(`${origin}/organization?company=${company}`, { waitUntil: "load" });
         await standing(page);
-        await page.locator("[data-roster-search]").waitFor({ timeout: 20_000 });
+        await page.locator(`[data-unit-tree-row="${team}"]`).waitFor({ timeout: 20_000 });
         expect(await page.locator("[data-organization-waiting]").count()).toBe(0);
-        expect(await pageOpen(page)).toBe(wording("roster.label.tab"));
+        expect(await pageOpen(page)).toBe(wording("organization.label.chart"));
       } finally {
         await context.close();
         await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(member)}`, "DELETE").catch(() => null);
@@ -549,8 +558,9 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             expect({ old, open: await pageOpen(page) }).toEqual({ old, open: wording(label) });
           }
 
-          // The organisation screen keeps the chart, the people, the roles and kinds, the invitations, the BMO, the
-          // agents, the apps, the org memory and, for a reader who manages a unit's supply, the supply and plans tabs.
+          // At a company the administrator holds every page of the menu: the chart, the people, the roles and kinds, the
+          // invitations, the agents, the policies, the repositories, the org memory, the supply, the apps, the storage,
+          // the mail and the secrets.
           await page.goto(`${origin}/organization`, { waitUntil: "load" });
           await standing(page);
           expect(await tabNames(page)).toEqual(TABS.map((key) => wording(key)));
@@ -706,7 +716,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             await standing(page);
             const row = await tabNames(page);
 
-            expect(row).toEqual([wording("organization.label.page_agents"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_secrets")]);
+            expect(row).toEqual([wording("organization.label.page_agents"), wording("agents.label.tab_repositories"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_secrets")]);
             expect(await pageOpen(page)).toBe(wording("organization.label.page_agents"));
             expect(await page.locator("[data-org-person-agents]").count()).toBe(1);
             expect(await page.locator("[data-organization-body]").count()).toBe(1);
@@ -714,17 +724,15 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           }
 
           await administer(`/api/organization/units/${team}/heads/${encodeURIComponent(member)}`, "PUT");
-          await page.goto(`${origin}/organization`, { waitUntil: "load" });
+          // The agents page holds nothing at a company for a head reading no agent section: once every read that says
+          // who reads has answered, the page says so and points to the head's own node, where their agents stand. The
+          // menu is read then, every read in, the org memory and the supply among the pages a unit's head holds
+          // (docs/web.md, 「System and organisation」).
+          await page.goto(`${origin}/organization?company=${company}&tab=agents`, { waitUntil: "load" });
           await standing(page);
-          // The row holds the tabs every member opens until the org memory read says which units the head writes, and
-          // the org memory tab comes in then (docs/web.md, 「System and organisation」), so the row is read once it stands.
-          // The org memory stands among the values, under the current-values group, read across the groups and the page put back as it stood.
-          const deadline = Date.now() + 20_000;
-
-          while (!(await platformTabs(page)).includes(wording("org_memory.label.tab")) && Date.now() < deadline) await page.waitForTimeout(500);
-          // A head of a unit holds its supply too, so the supply tab comes in once the supply reach has answered.
-          while (!(await platformTabs(page)).includes(wording("organization.label.page_supply")) && Date.now() < deadline + 20_000) await page.waitForTimeout(500);
-          expect(await tabNames(page)).toEqual([wording("roster.label.tab"), wording("settings.label.invites"), wording("organization.label.page_agents"), wording("org_memory.label.tab"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("organization.label.page_mail"), wording("organization.label.page_secrets")]);
+          await page.locator("[data-organization-elsewhere]").waitFor({ timeout: 20_000 });
+          expect(await page.locator("[data-organization-door='me']").count()).toBe(1);
+          expect(await tabNames(page)).toEqual([wording("organization.label.chart"), wording("roster.label.tab"), wording("settings.label.invites"), wording("organization.label.page_policies"), wording("org_memory.label.tab"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("organization.label.page_mail"), wording("organization.label.page_secrets")]);
 
           // A head asks for a link into their unit from the invitations page's add and its dialog, and the service
           // takes the ask as theirs: a link stands among the open ones, or, where the deployment names no machine hub
@@ -732,7 +740,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           // not invite.
           const drop = page.locator("[data-invite-drop]");
 
-          await page.goto(`${origin}/organization?tab=invites`, { waitUntil: "load" });
+          await page.goto(`${origin}/organization?company=${company}&tab=invites`, { waitUntil: "load" });
           await standing(page);
           await page.locator(`[aria-label="${wording("invites.status.loading")}"]`).waitFor({ state: "detached", timeout: 20_000 });
 
@@ -1006,7 +1014,7 @@ describe.skipIf(!origin || !touchReady())("a company's catalogue carried in its 
         await page.locator("[data-catalogue-rows]").waitFor({ timeout: 20_000 });
       };
 
-      await page.goto(`${origin}/organization?tab=catalogue`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=${company}&tab=catalogue`, { waitUntil: "load" });
       await standing(page);
       await open();
       expect(await names()).toEqual(["Team", "Group", "Office"]);
@@ -1037,6 +1045,7 @@ describe.skipIf(!origin || !touchReady())("a company's catalogue carried in its 
       expect(writes).toEqual([{ kinds: [{ key: "group", name: "Group" }, { key: "team", name: "Team" }, { key: "office", name: "Office" }] }]);
     } finally {
       await context.close();
+      await administer(`/api/organization/units/${company}/heads/${encodeURIComponent(member)}`, "DELETE").catch(() => null);
     }
   }, 120_000);
 });

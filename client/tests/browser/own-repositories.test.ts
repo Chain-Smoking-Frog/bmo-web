@@ -6,7 +6,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import type { Browser, Locator, Page } from "playwright-core";
 
 // The reader's own repositories (docs/web.md, 「Settings」, the own repositories), worked by hand at a desk's width and a phone's:
-// at the reader's own node the agents tab lists the repositories of their account, and its add, open while the
+// at the reader's own node the repositories page lists the repositories of their account, and its add, open while the
 // chain lets them, adds one in their name, which then stands in the list. Every press lands on the control it says.
 // It drives the console tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
@@ -70,7 +70,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own repositories", () =>
       const page = await signedIn(viewport);
       const name = `mine-${viewport.width}`;
 
-      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=me&tab=own-repositories`, { waitUntil: "load" });
 
       const group = page.locator("[data-own-repositories]");
 

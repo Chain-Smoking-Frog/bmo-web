@@ -8,10 +8,10 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { SecretKind } from "../../apps/web/shared/secret-kinds";
 
 // The settings the organisation screen's tree holds beside the apps, as a hand works them (docs/web.md,
-// 「System and organisation」): the tree marking its top level alone, the secrets tab at each node — the platform's space at the platform node, a unit's own at a unit, the
+// 「System and organisation」): the secrets tab at each node — the platform's space at the platform node, a unit's own at a unit, the
 // reader's own at their own node and the administrator's door from there to the platform's, the settings dialog's section a door
 // to it — the org memory tab's base with its review and its read layers, the permissions tab where a head gives a
-// person of their unit only a section they hold, and a unit's repository opened in agent management's dialog. Every
+// person of their unit only a section they hold, and a unit's repository opened from the policies page in agent management's dialog. Every
 // press lands on what the browser draws at that point, a finger's tap at a phone's width and a mouse's click at a
 // desk's, and nothing runs past the screen sideways.
 //
@@ -216,22 +216,6 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
         await page.locator(`[data-secret-space="${team}"] [data-secrets-none], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
 
-        // In the scope tree only the top level carries a mark: the company leads with its building, the team under it
-        // stands as its name alone. On a phone the tree rises from the head row's first button.
-        if (phone) await press(page, page.locator("[data-organization-head] [data-choice-sidebar-open]").first(), phone);
-
-        const companyRow = page.locator(`[role=treeitem]:has([data-choice-tree-row="number:${company}"])`).first();
-        const teamRow = page.locator(`[role=treeitem]:has([data-choice-tree-row="number:${team}"])`).last();
-
-        await teamRow.waitFor({ timeout: 20_000 });
-        expect(await companyRow.locator("[data-choice-tree-icon]").count()).toBeGreaterThanOrEqual(1);
-        expect(await teamRow.locator("[data-choice-tree-icon]").count()).toBe(0);
-
-        if (phone) {
-          await page.keyboard.press("Escape");
-          await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
-        }
-
         await press(page, page.locator("[data-tab-add]"), phone);
         await page.locator("[data-secret-form]").waitFor({ timeout: 10_000 });
         await page.locator("[data-secret-kind]").click();
@@ -373,7 +357,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       }
     }, 120_000);
 
-    test(`opens a unit's repository in agent management's dialog from the agents tab, at ${width}px`, async () => {
+    test(`opens a unit's repository in agent management's dialog from the policies page, at ${width}px`, async () => {
       // The team's head adds it and opens it: a unit's repositories are read at its link, which is its heads'.
       const context = await contextFor(HEAD.name, width, height, phone);
       const name = `tree-repo-${RUN}-${width}`;
@@ -383,7 +367,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       try {
         const page = await context.newPage();
 
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=agents`);
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=policies`);
 
         const settings = page.locator(`[data-org-repository="${name}"] [data-org-repository-settings]`);
 

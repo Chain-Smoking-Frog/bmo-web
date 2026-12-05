@@ -5603,6 +5603,7 @@ removal:
     not_left: 退職処理したアカウントのみ完全に削除できます。
     unit_holds_administrator: プラットフォーム管理者が所属する組織は完全に削除できません。
     unit_holds_people: "メンバーがいる組織です。\nメンバーも完全に削除を選んでください。"
+    unit_holds_people_head: "メンバーがいる組織です。\nプラットフォーム管理者のみ完全に削除できます。"
     refused_code: "完全に削除できません。\n不明なコード `{code}`"
     unit_unreachable: 接続できませんでした。
     unit_status: "{status}の応答で失敗しました。"
