@@ -335,7 +335,13 @@
                         <!-- A sound stands as its player, the recording's length beside it and, on a voice note, the words
                              heard in it under them — or the one line that it could not be heard (docs/web.md, the room
                              screen's sound messages). -->
-                        <div v-else-if="heard(attachment)" data-sound class="flex w-80 max-w-full min-w-full flex-col gap-1">
+                        <div
+                          v-else-if="heard(attachment)"
+                          data-sound
+                          class="flex w-80 max-w-full min-w-full flex-col gap-1"
+                          :data-meta-room="playerLast && index === filed.length - 1 && metaRoom !== null ? '' : undefined"
+                          :style="playerLast && index === filed.length - 1 && metaRoom !== null ? { '--chat-meta-room': `${metaRoom}px` } : undefined"
+                        >
                           <div class="flex min-w-0 items-center gap-2">
                             <AudioPlayer
                               class="min-w-0 flex-1"
@@ -1131,6 +1137,18 @@ function onClick(event: MouseEvent): void {
   content: "";
   display: block;
   height: calc(var(--chat-meta-gap) + var(--chat-meta-line));
+}
+
+/* The blank a voice note's heard words keep for the meta line standing at the end of their last
+   line (docs/web.md, the room screen's sound section): the words stand under the player, so the
+   blank they keep is the one the player's own line would have kept — the same float at the end of
+   their last line, as wide as the line and the step before it. The sound's column is the element
+   that keeps the room, so the rule reads it on the column itself. */
+[data-sound][data-meta-room] > [data-transcript]:last-child::after {
+  content: "";
+  float: inline-end;
+  width: calc(var(--chat-meta-room) + var(--spacing) * 2);
+  height: 1lh;
 }
 </style>
 

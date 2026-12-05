@@ -5508,7 +5508,9 @@ Four bounds keep it from growing forever.
       stands there. The blank never takes a letter of the words with it: they stand on as many lines as they
       would with no line at their end, so words that fit one line keep it.
     - Standing straight after a sound player, the same line stands at the end of the player's own meta line,
-      which keeps a blank as wide as it (「소리 듣기」), so a voice message takes no line under its player.
+      which keeps a blank as wide as it (「소리 듣기」), so a voice message takes no line under its player. Where the
+      player's bubble also stands the words heard in it, those words keep the same blank at the end of their last
+      line, so the line stands over that blank and never over their letters.
     - Chips at its leading end, an answer's waiting time, anything standing between the words and the line (a link card, a file line), words
       ending in anything but a paragraph or a heading (a list, a code block, a table, a quote) and a chip's
       spread standing open each put the line on a line of its own under the words, its trailing end at the
@@ -7178,7 +7180,9 @@ Four bounds keep it from growing forever.
   beside the player, then the words under it as its own paragraph, in the room's reading and wrapping as words do. A
   recording that could not be heard stands one muted line, 듣지 못함, where the words would have stood, and the player
   plays it all the same. A sound that is no voice note — an audio file, a briefing sent as a file — keeps its player
-  alone. The words are the bubble's own to find: 대화에서 찾기 matches them as it matches the message's text.
+  alone. The words are the bubble's own to find: 대화에서 찾기 matches them as it matches the message's text. Where the
+  player is the last thing in its bubble, the words keep a blank as wide as the meta line at the end of their last
+  line, as the words of a message do (「메타 줄」), so the send time stands over that blank and never over their letters.
 - **The player is laid out as a Telegram voice message is,** with no frame of its own: it stands on whatever ground
   holds it. It is one component, and every sound of the console stands in it — a room's sounds here, a line's
   spoken reading (「칩 줄」), and a document's sounds in the 아티팩트 and under its share link (bmo-artifact's `docs/artifact.md`).

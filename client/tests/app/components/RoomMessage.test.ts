@@ -133,6 +133,14 @@ describe("a voice bubble", () => {
     expect(template).toContain(':after-words="wordsLast || playerLast"');
     expect(template).toContain(':data-meta-room="wordsLast && metaRoom !== null ? \'\' : undefined"');
   });
+
+  test("keeps a blank for the meta line at the end of the heard words' last line", () => {
+    // The heard words stand under the player, so the column that holds them keeps the room the meta
+    // line needs at the end of their last line, as the words of a message do.
+    expect(player).toContain(':data-meta-room="playerLast && index === filed.length - 1 && metaRoom !== null ? \'\' : undefined"');
+    expect(source).toContain("[data-sound][data-meta-room] > [data-transcript]:last-child::after");
+    expect(source).toContain("width: calc(var(--chat-meta-room) + var(--spacing) * 2)");
+  });
 });
 
 // The choosing mark stands on the centre of its row's first line (docs/web.md, choosing and copying):
