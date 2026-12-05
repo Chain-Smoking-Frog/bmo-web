@@ -6,14 +6,14 @@ import { TURN_ENDED, useLiveRefresh } from "./events";
 import { countText } from "./numbers";
 import { usePolling } from "./polling";
 import { uptimeClock } from "./status";
-import { tokenText, totalText } from "./usage";
+import { newTokens, tokenText, totalText } from "./usage";
 
 import type { JobLine, JobPrompt, TokenSplit } from "#shared/types";
 import type { Translate } from "#shared/wording";
 import type { Ref } from "vue";
 
 // A worker's job as the foot of its screen shows it, the way the CLI's own status line does: which
-// item, how long, how many tool calls, and the tokens it wrote — the one figure a run's chip reads —
+// item, how long, how many tool calls, and its new tokens — the one figure a run's chip reads —
 // folded into one line, with every model's four kinds in its spread (docs/web.md, 「Agent screen」).
 
 // What a figure reads where nothing was measured.
@@ -59,17 +59,19 @@ function tallyOf(split: TokenSplit): TokenSplit & { tokens: number } {
   };
 }
 
-// The tokens the job wrote: what its turn has spent, else every model's together, or null where nothing said what it
-// wrote.
+// The job's new tokens: what its turn has spent, else every model's together, or null where nothing said what it
+// spent.
 export function writtenTokens(job: JobLine): number | null {
-  if (job.spent !== null && job.spent.outputTokens !== null) return job.spent.outputTokens;
+  const spent = job.spent === null ? null : newTokens(job.spent);
 
-  const written = job.models.filter((model) => model.outputTokens !== null);
+  if (spent !== null) return spent;
 
-  return written.length === 0 ? null : written.reduce((sum, model) => sum + (model.outputTokens ?? 0), 0);
+  const counts = job.models.map(newTokens).filter((one): one is number => one !== null);
+
+  return counts.length === 0 ? null : counts.reduce((sum, one) => sum + one, 0);
 }
 
-// Those tokens as a line reads them, or a dash where nothing said what the job wrote.
+// Those tokens as a line reads them, or a dash where nothing said what the job spent.
 function writtenText(job: JobLine): string {
   const tokens = writtenTokens(job);
 

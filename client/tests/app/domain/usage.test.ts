@@ -238,7 +238,6 @@ describe("a row's traffic as a bar", () => {
     expect(bar.segments.map((one) => [one.figure.label, one.color])).toEqual([
       [KO.line_341, "primary"],
       [KO.line_342, "secondary"],
-      [KO.line_343, "success"],
       [KO.line_344, "warning"],
     ]);
 
@@ -251,24 +250,25 @@ describe("a row's traffic as a bar", () => {
     }
   });
 
-  test("and the segments say what the kinds say, in the order the kinds stand in", () => {
+  test("and the segments say what the new kinds say, in the order the kinds stand in, the cache read drawn none", () => {
     const row = tally();
 
     // The very figures, not figures worked out a second time: a bar and a line of text on the
     // same screen cannot say two different numbers about one kind.
-    expect(usageBar(wording, row)?.segments.map((one) => one.figure)).toEqual(kindFigures(wording, row));
+    expect(usageBar(wording, row)?.segments.map((one) => one.figure)).toEqual(kindFigures(wording, row).filter((_, at) => at !== 2));
   });
 
   // A line can hold rows written before the kinds were kept apart, and such a row carries a total
   // with nothing under it. The max stays the row's own total, so where the kinds do not cover the
   // row the segments stop short of the end by exactly what is unaccounted — which is the true
   // picture of that row, and what the before-the-split line under the list is there to name.
-  test("the widths are shares of the row's own total, so an uncovered remainder stays visible", () => {
+  test("the widths are shares of the row's own new tokens, so an uncovered remainder stays visible", () => {
     const row = tally({ tokens: 2_500_000, unsplitRuns: 3, unsplitTokens: 500_000 });
     const bar = usageBar(wording, row) as UsageBar;
 
-    expect(bar.max).toBe(2_500_000);
-    expect(bar.segments.reduce((sum, one) => sum + one.tokens, 0)).toBe(2_000_000);
+    // Everything that went past but the cache reads: 2.5M less 1.9M.
+    expect(bar.max).toBe(600_000);
+    expect(bar.segments.reduce((sum, one) => sum + one.tokens, 0)).toBe(100_000);
   });
 
   // A kind no run reported is not a kind that came to nought: it keeps its word in the legend with a dash, and no width.
@@ -279,7 +279,6 @@ describe("a row's traffic as a bar", () => {
     expect(bar.segments.map((one) => [one.figure.label, one.figure.text, one.tokens])).toEqual([
       [KO.line_341, "600", 600],
       [KO.line_342, "400", 400],
-      [KO.line_343, "—", 0],
       [KO.line_344, "—", 0],
     ]);
   });
@@ -310,15 +309,15 @@ describe("a row's traffic as a bar", () => {
       tokens: 182_701_500,
       inputTokens: 1_500,
       outputTokens: 0,
-      cacheReadTokens: 182_700_000,
-      cacheWriteTokens: 0,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 182_700_000,
     });
     const bar = usageBar(wording, row) as UsageBar;
 
     // A hundred-thousandth of the row, drawn as a hundred-thousandth and as no pixels at all. A
     // floor lifting it to something the eye can catch would overstate it by thousands of times,
     // and a width allowed to lie in the small kind's favour has stopped meaning a share.
-    expect(bar.segments.map((one) => one.tokens)).toEqual([1_500, 0, 182_700_000, 0]);
+    expect(bar.segments.map((one) => one.tokens)).toEqual([1_500, 0, 182_700_000]);
     expect((bar.segments[0] as UsageSegment).tokens / bar.max).toBeLessThan(0.0001);
     // Nothing is hidden by the honesty: the sliver keeps its word and its number under the bar,
     // which is where a figure that small is read anyway.

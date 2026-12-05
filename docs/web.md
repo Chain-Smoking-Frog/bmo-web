@@ -1438,19 +1438,20 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   reader's to decide, and a figure chosen for them is no answer to their question. Nor is the total hidden
   — the traffic exchanged is a fact of its own. On a narrow row the two caches fold under one name as
   「캐시 읽기 / 쓰기 A / B」, and even then both values stand in full.
-- **What one answer spent stands as one figure: the tokens it wrote.** It is the token chip on an agent's
-  answer's chip line on the room screen, beside a run's end on an agent's screen and on a job
-  worker's job line (「Room screen」, 「Agent screen」): the token mark and one figure, 「50K」, with no letter and no word. Read, cache read and
-  cache write are what each request carried in, and a continued session carries the whole of itself in
-  again on every turn, so they say how long the session has grown rather than what the answer made; they
-  stand only in the chip's spread. A round none of whose runs was measured reads one 「—」.
+- **Every figure a run, a job or a stage is read by is its new tokens:** 읽기, 쓰기 and 캐시쓰기 together, never
+  캐시읽기, which is the session's context carried in again on every request. It is the token chip on an agent's
+  answer's chip line on the room screen, beside a run's end on an agent's screen, on a job worker's job line, on
+  an item's run record and on each stage of its progress (「Room screen」, 「Agent screen」): the token mark and one
+  figure, 「50K」. 캐시읽기 stands only in the spread, named beside the others. A round none of whose runs was
+  measured reads one 「—」.
   - Pressing the chip spreads one line per run, each with its four kinds as one bar (below): 「읽기」,
     「쓰기」, 「캐시읽기」, 「캐시쓰기」 named beside their figures.
   - No screen header and no room's session info carries a week's or an all-time total in this form.
     The question the chip answers is what one answer cost, and a stretch's total says nothing about any
     one answer.
-- **Where a row's four stand as one bar,** the row's name and 「총 …」 stand on the top
-  line, below it one track crossing that row's total cut into four shares, and below that the four names
+- **Where a row's kinds stand as one bar,** the row's name and 「총 …」 stand on the top
+  line, below it one track crossing that row's new tokens cut into the three new kinds' shares, 캐시읽기 named in
+  the legend with its figure and drawn no share, and below that the four names
   lie horizontally in one line with their coloured dot and figure — folding onward if room is short. The
   width is each's share of that row's total, so what ate the row is read before the figures are summed by
   eye. The four divide the total with nothing left, so no note is added below the bar — a track filled to
@@ -2371,9 +2372,9 @@ Four groups.
   a stage not begun carries none. A plan's step carries no model, no time and no figures of its own where the plan
   says none.
 - **A stage's line carries what its runs worked.** Under the owner and the model stand the tokens whole and the
-  tool calls, `토큰 {tokens} · 툴 {n}회`, in tabular figures, and under them the tokens apart as the console's kinds
-  bar (「Usage in the title bar」): the stage's own tokens cut into 읽기, 쓰기, 캐시읽기 and 캐시쓰기, each named in the
-  legend beside its figure, the legend standing at every width and folding onward where the width runs short. The
+  tool calls, `새 토큰 {tokens} · 툴 {n}회`, the new tokens as every figure of a run is read (「Usage in the title bar」), in tabular figures, and under them the tokens apart as the console's kinds
+  bar (「Usage in the title bar」): the stage's new tokens cut into 읽기, 쓰기 and 캐시쓰기, 캐시읽기 named beside them,
+  each named in the legend beside its figure, the legend standing at every width and folding onward where the width runs short. The
   bar stands where some run reported tokens, and a reader who cannot see it hears the kinds after the whole. A
   tooltip on the first line holds the time worked, the tokens whole and the calls. The figures are the item's runs summed by the stage each
   turn worked (bmo-agency's `docs/run-records.md`, 「The run ledger」): every job that carried the item counts to

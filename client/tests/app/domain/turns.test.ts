@@ -44,9 +44,10 @@ describe("what a chip reads", () => {
     ...over,
   });
 
-  test("one figure, the tokens the round wrote, and nothing of what it read or cached", () => {
-    expect(spendText(figure())).toBe("49K");
-    expect(spendText(figure({ unmeasured: 1 }))).toBe("49K");
+  test("one figure, the round's new tokens, and nothing of what it read back from the cache", () => {
+    expect(spendText(figure())).toBe("361K");
+    expect(spendText(figure({ cacheReadTokens: 900_000 }))).toBe("361K");
+    expect(spendText(figure({ unmeasured: 1 }))).toBe("361K");
   });
 
   test("a round nobody measured reads a dash rather than a nought", () => {
@@ -83,10 +84,10 @@ describe("what a turn still running reads", () => {
     ...over,
   });
 
-  test("what it has written so far, marked as an estimate, with the requests' own read and cache in the spread", () => {
+  test("its new tokens so far, marked as an estimate, with the requests' own read and cache in the spread", () => {
     const chip = liveChip(wording, progress({ spent: { inputTokens: 12, cacheReadTokens: 96_000, cacheWriteTokens: 1_500 }, thinkingTokens: 1_200, writtenTokens: 300 }));
 
-    expect(chip.text).toBe("~1.5K");
+    expect(chip.text).toBe("~3.0K");
     expect(chip.estimated).toBe(true);
     expect(chip.lines[0]?.tally).toMatchObject({ inputTokens: 12, outputTokens: 1_500, cacheReadTokens: 96_000, cacheWriteTokens: 1_500 });
   });

@@ -3,7 +3,7 @@ import { POLL_INTERVAL_MS } from "#shared/config";
 import { TURN_ENDED, useLiveRefresh } from "./events";
 import { roadName, roadOutcome, stageLabel } from "./judgements";
 import { countText } from "./numbers";
-import { tokenText } from "./usage";
+import { newTokens, tokenText } from "./usage";
 import { shortModel } from "#shared/model-short";
 
 import type { RoundSpend, RunProgress, SpendFigure, TokenSplit, TurnFigures, TurnRoad } from "#shared/types";
@@ -97,9 +97,15 @@ function splitOf(figure: SpendFigure): TokenSplit {
   return figure.measured === 0 ? UNMEASURED : figure;
 }
 
-// What the chip reads: the tokens written over the measured runs, or a dash where none was.
+// What the chip reads: the new tokens over the measured runs, or a dash where none was.
+function spendCount(figure: SpendFigure): number | null {
+  return figure.measured === 0 ? null : newTokens(figure);
+}
+
 export function spendText(figure: SpendFigure): string {
-  return figure.measured === 0 ? NOTHING : tokenText(figure.outputTokens);
+  const count = spendCount(figure);
+
+  return count === null ? NOTHING : tokenText(count);
 }
 
 // The chip of one run or one round. A figure with runs of its own spreads into them; one without
@@ -134,7 +140,7 @@ export function spendChip(t: Translate, figure: SpendFigure & { contextTokens?: 
           }
         ];
 
-  return { text: spendText(figure), figure: figure.measured === 0 ? null : figure.outputTokens, estimated: false, lines };
+  return { text: spendText(figure), figure: spendCount(figure), estimated: false, lines };
 }
 
 export function roundChip(t: Translate, spend: RoundSpend): SpendChip {
@@ -158,9 +164,11 @@ export function liveChip(t: Translate, progress: RunProgress | null): SpendChip 
     cacheWriteTokens: spent?.cacheWriteTokens ?? null
   };
 
+  const count = written === null ? null : newTokens(split);
+
   return {
-    text: written === null ? NOTHING : `~${tokenText(written)}`,
-    figure: written,
+    text: count === null ? NOTHING : `~${tokenText(count)}`,
+    figure: count,
     estimated: true,
     lines: [{ key: 0, stage: t("agents.status.running"), road: "", outcome: null, took: "", tally: tallyOf(split), requests: null }]
   };

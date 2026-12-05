@@ -762,7 +762,7 @@ room:
     chip_record: 判定記録
     chip_drafts: 下書き
     chip_records: 記録
-    chip_tokens: 使用トークン
+    chip_tokens: 新規トークン
     chip_tools: ツール使用
     chip_verdicts: 判定
     chip_verdicts_judging: 判定中
@@ -1728,7 +1728,7 @@ todo:
     state_working: 進行中
     step_rejections: "差し戻し {n} 回"
     step_time: "実行 {time}"
-    step_tokens: "トークン {tokens}"
+    step_tokens: "新規トークン {tokens}"
     figures_total: 合計
     stop_failures: "失敗 {n} 回"
     stop_reason: 停止理由

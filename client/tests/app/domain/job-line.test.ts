@@ -24,7 +24,7 @@ const job = (over: Partial<JobLine>): JobLine => ({
 });
 
 describe("what a worker's job line reads", () => {
-  test("a running job ticks its clock, counts its tools and adds every model's written tokens", () => {
+  test("a running job ticks its clock, counts its tools and adds every model's new tokens", () => {
     const view = jobLineView(wording, job({
       models: [
         { model: "claude-opus-5", inputTokens: 2, outputTokens: 40_000, cacheReadTokens: 1_000_000, cacheWriteTokens: 300 },
@@ -46,10 +46,10 @@ describe("what a worker's job line reads", () => {
     expect(view).toMatchObject({ running: false, title: KO.line_41, time: KO.line_41_2, written: "—", models: [] });
   });
 
-  test("a job whose turn has reported its spend reads what it wrote, ahead of any model's", () => {
+  test("a job whose turn has reported its spend reads its new tokens, ahead of any model's", () => {
     const spent = { inputTokens: 3, outputTokens: 52_000, cacheReadTokens: 900_000, cacheWriteTokens: 4_000 };
     const model = { model: "claude-opus-5", inputTokens: null, outputTokens: 7_000, cacheReadTokens: null, cacheWriteTokens: null };
 
-    expect(jobLineView(wording, job({ spent, models: [model] }), 1_000).written).toBe("52K");
+    expect(jobLineView(wording, job({ spent, models: [model] }), 1_000).written).toBe("56K");
   });
 });

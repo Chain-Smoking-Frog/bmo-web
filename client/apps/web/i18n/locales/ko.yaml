@@ -769,7 +769,7 @@ room:
     chip_record: 판정 기록
     chip_drafts: 드래프트
     chip_records: 기록함
-    chip_tokens: 사용 토큰
+    chip_tokens: 새 토큰
     chip_tools: 툴 사용
     chip_verdicts: 판정
     chip_verdicts_judging: 판정 중
@@ -1737,7 +1737,7 @@ todo:
     state_working: 진행 중
     step_rejections: "반려 {n}회"
     step_time: "실행 {time}"
-    step_tokens: "토큰 {tokens}"
+    step_tokens: "새 토큰 {tokens}"
     figures_total: 전체
     stop_failures: "실패 {n}번"
     stop_reason: 중지 사유
