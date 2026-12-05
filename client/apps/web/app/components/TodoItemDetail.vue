@@ -146,13 +146,14 @@
             {{ $t("todo.label.stop_failures", { n: countText(openedStop.failures) }) }}
           </p>
 
-          <!-- The run log and the form block's two boxes stand on one row, each at the width its own content asks
-               for: the assignment takes the width its cells side by side ask for and no more, the approval line takes
-               the rest of the block and every step the block grows by, and the log takes exactly its own line. So a
-               wider dialog widens the line of names and moments, and where the row cannot hold the log's line beside
-               the block at those widths, the block stands on a row under the log rather than either of them being
-               squeezed. -->
-          <div class="flex min-w-0 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-start">
+          <!-- The run log and the form block's two boxes stand on one row at every width the dialog is wide, each at
+               the width its own content asks for: the assignment takes the width its cells side by side ask for and no
+               more, the approval line takes the rest of the block and every step the block grows by, and the log takes
+               exactly its own line and is never squeezed. So a wider dialog widens the line of names and moments, and
+               where the row is short the block yields width — its cells wrapping inside their boxes — rather than
+               dropping to a row under the log; only the narrow sheet, where the document allows no two columns, stands
+               them one over the other. -->
+          <div class="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-start">
             <!-- How long it took, across every run, the phases it was divided into and what the run went to inside
                  them — or which run is going, or that none has — on one line: the title and what it states side by
                  side, its figures and stamps following them, never parted at a dot. The time record stands under it. -->
@@ -167,7 +168,7 @@
               <TodoTime :item="ranItem ?? openedItem" />
             </div>
 
-            <TodoFormBox v-if="openedItem !== null" class="min-w-0 lg:max-w-full lg:grow lg:shrink-0" :cells="approvalLine">
+            <TodoFormBox v-if="openedItem !== null" class="min-w-0 lg:grow" :cells="approvalLine">
               <template v-if="twoColumns" #default>
                 <TodoAssignFields class="flex-1 auto-rows-fr border-t-0!" v-bind="assignment" shape="cells" @agent="(chosen: ItemAssignment) => void setAgent(openedItem!.id, chosen)" @worker="(chosen: string) => assignWorker(openedItem!.id, chosen)" />
               </template>

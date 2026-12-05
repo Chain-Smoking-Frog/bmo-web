@@ -27,7 +27,7 @@
           :model-value="props.item.worker ?? props.unassigned"
           :items="props.workerOptions"
           value-key="value"
-          class="min-w-40"
+          class="max-w-full"
           size="sm"
           :aria-label="$t('todo.aria.item_worker')"
           :ui="{ value: 'whitespace-normal break-keep wrap-anywhere text-start' }"

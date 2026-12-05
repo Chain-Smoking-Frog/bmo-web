@@ -12,8 +12,9 @@ import type { AgentList, TodoApproval, TodoBoard, TodoItem } from "../../apps/we
 // The TODO modal as an approval document, as the browser lays it out (docs/web.md, 「The modal is built as an approval
 // document to read one item」): the title with the close mark at the row's right end, and the state on a row of its own
 // under the title; on a wide dialog the head's last row carrying the run log at the left in a box as
-// wide as its one line, with the form block beside it where the row holds both at the widths each needs and on a row
-// under it where the row cannot, the approval line's box and the assignment's standing inside the block; on a narrow
+// wide as its one line, with the form block beside it on that same row at every width — the block yielding width,
+// its cells wrapping inside their boxes, rather than dropping to a row under the log — the approval line's box and the
+// assignment's standing inside the block; on a narrow
 // one the run log under the state and the approval box under it alone, the assignment heading the control tab; at both
 // widths every word of the box readable on its cells, and the content taking most of the dialog's height.
 // What each approval cell says is the domain's own test; here it is only seen drawn.
@@ -184,11 +185,11 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
         expect(ratios.filter((one) => one.ratio < 4.5)).toEqual([]);
 
         if (!viewport.phone) {
-          // Under the top row, the run log at the left of the head's last row and the form block with it — beside the
-          // log where the row holds both at the widths each needs, on a row under it where the row cannot.
+          // Under the top row, the run log at the left of the head's last row and the form block beside it on that
+          // same row: the block never drops to a row under the log however short the row is.
           expect(drawn.runLog.top).toBeGreaterThanOrEqual(drawn.state.bottom);
-          expect(drawn.form.top).toBeGreaterThanOrEqual(drawn.runLog.top);
-          expect(drawn.form.left).toBeGreaterThanOrEqual(drawn.runLog.left);
+          expect(Math.abs(drawn.form.top - drawn.runLog.top)).toBeLessThanOrEqual(1);
+          expect(drawn.form.left).toBeGreaterThan(drawn.runLog.right);
           // The whole record of the run stands on one line, in a box as wide as that line and no wider — the box's
           // own padding is all it adds — and the box is not stretched to the height of the block beside it.
           expect(drawn.runLine.height).toBeLessThanOrEqual(24);
@@ -233,15 +234,14 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
     // screen; the approval line is the box the dialog grows.
     expect(Math.abs(at1600.assignment.width - at1280.assignment.width)).toBeLessThanOrEqual(1);
     expect(at1600.approvals.width - at1280.approvals.width).toBeGreaterThanOrEqual(gained - 1);
-    // The log's line still stands on one line on the wider screen, and the row is filled at either width: the log's
-    // box and the block divide it between them where they stand side by side, and where they cannot the block takes a
-    // row to itself across it, so no width stands empty beside them.
+    // The log's line still stands on one line on the wider screen, and at either width the two boxes stand side by
+    // side on the one row, filling it between them: the log's box and the block divide the row, the block yielding
+    // width rather than dropping to a row under the log.
     expect(at1600.runLine.height).toBeLessThanOrEqual(24);
     for (const drawn of [at1280, at1600]) {
-      const sideBySide = Math.abs(drawn.row - (drawn.runLog.width + drawn.form.width + 8));
-      const oneAboveTheOther = Math.abs(drawn.form.width - drawn.row);
-
-      expect(Math.min(sideBySide, oneAboveTheOther)).toBeLessThanOrEqual(1);
+      expect(Math.abs(drawn.row - (drawn.runLog.width + drawn.form.width + 8))).toBeLessThanOrEqual(1);
+      expect(Math.abs(drawn.form.top - drawn.runLog.top)).toBeLessThanOrEqual(1);
+      expect(drawn.form.left).toBeGreaterThan(drawn.runLog.right);
     }
   }, 60_000);
 

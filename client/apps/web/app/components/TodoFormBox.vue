@@ -4,8 +4,9 @@
        the dialog stands as the document's fields, where it stands any, both as tall as the block. Each takes the width
        it needs and no more: the assignment the width its cells side by side ask for, at most 32rem, and the approval
        line the rest of the block and every step the block grows by, so a wider dialog widens the line of names and
-       moments rather than the space beside it. Inside each box the cells are parted by lines and a tint, never boxed
-       again. -->
+       moments rather than the space beside it. Where the row is short the block yields width rather than dropping to a
+       row of its own: the assignment shrinks with the row, its cells wrapping inside their boxes, and the approval
+       line takes what is left. Inside each box the cells are parted by lines and a tint, never boxed again. -->
   <section class="flex min-w-0 items-stretch gap-2 text-sm" :aria-label="$t('todo.aria.item_form')" data-item-form>
     <ol class="grid min-w-0 grow grid-cols-3 divide-x divide-default overflow-hidden rounded-lg border border-default" data-item-approvals>
       <li v-for="cell in props.cells" :key="cell.key" class="flex min-w-0 flex-col" :data-approval-cell="cell.key">
@@ -20,7 +21,7 @@
       </li>
     </ol>
 
-    <div v-if="$slots.default" class="flex min-w-0 shrink-0 max-w-128 flex-col overflow-hidden rounded-lg border border-default">
+    <div v-if="$slots.default" class="flex min-w-0 max-w-128 flex-col overflow-hidden rounded-lg border border-default">
       <slot />
     </div>
   </section>

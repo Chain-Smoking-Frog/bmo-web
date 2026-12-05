@@ -7543,9 +7543,10 @@ Four bounds keep it from growing forever.
     the assignment's on the right, each as tall as the block it stands in, its cells taking the height. Each takes the
     width it needs and no more: the assignment the width its cells side by side ask for, at most 32rem, the approval
     line all the rest of the block and every step the block grows by. So a wider dialog widens the line of names and
-    moments, and where the row is not wide enough to hold the log's line and the block side by side at those widths,
-    the block stands on a row under the log and the approval line takes the whole of the dialog's width there rather
-    than being squeezed beside them. The approval line is three cells **요청**, **추천** and **결재**, each its
+    moments. The two boxes stand side by side at every width the dialog is wide: where the row is short the block
+    yields width — the assignment shrinking with the row, its cells wrapping inside their boxes, the approval line
+    taking what is left — rather than dropping to a row under the log, which stands its one line whole at every width.
+    The approval line is three cells **요청**, **추천** and **결재**, each its
     name over who gave it and when (month, day and clock): 요청 the person and room that asked and when the item was
     filed; 추천 the chat agent's latest recommendation, in its own colour so it is never read as an approval; 결재 the
     latest approval, or where none was given 결재 대기, the item's state in its own words, in the warning colour, or

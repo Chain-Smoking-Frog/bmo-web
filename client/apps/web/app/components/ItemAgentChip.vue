@@ -15,7 +15,7 @@
     :placeholder="$t('todo.label.agent_unnamed')"
     value-key="value"
     size="sm"
-    class="min-w-44"
+    class="max-w-full"
     :loading="props.busy || reading"
     :disabled="props.busy"
     :aria-label="$t('todo.aria.item_agent')"
