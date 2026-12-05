@@ -11,7 +11,7 @@ import type { AgentFace, AvatarRef, RoomMembersView } from "../../apps/web/share
 // An agent's private room stands as its agent (docs/web.md, 「An agent's private room stands as its agent」): a person's
 // own BMO's private room, which the receiver titles by the person and whose BMO the agency labels with the person's
 // name, stands for that person in the sidebar, the room's bar and the room information's head under the name the BMO's
-// profile stands with, its letter that name's where a member's sidebar draws every room as its letter, and never wears
+// profile stands with, wearing the face its BMO wears in the member's sidebar and the room's bar, and never wears
 // the room's own picture; the person stands among its members alone. The owner's own private chat stands as the chat agent with its face in the bar, the sidebar and
 // the room information's head, and neither room carries the room picture's button. Each is read at a desk's width and
 // a phone's. The faces are served through the page's own routes, since the harness's receiver keeps no pictures; it
@@ -126,15 +126,6 @@ async function rowFace(page: Page, chat: number, name: string): Promise<string> 
   return (await face.getAttribute("src")) ?? "";
 }
 
-// The letter a room's row in the sidebar wears where it stands with no picture.
-async function rowLetter(page: Page, chat: number, name: string): Promise<string> {
-  const face = page.locator(`a[href$="/rooms/${chat}"]`).filter({ hasText: name }).first().locator('[data-slot="linkLeadingAvatar"]');
-
-  await face.waitFor({ timeout: 20_000 });
-
-  return (await face.innerText()).trim();
-}
-
 describe.skipIf(!origin || !touchReady())("an agent's private room", () => {
   for (const viewport of WIDTHS) {
     test(`stands as its agent for its person, the person among its members alone, ${viewport.width}px wide`, async () => {
@@ -142,8 +133,9 @@ describe.skipIf(!origin || !touchReady())("an agent's private room", () => {
 
       try {
         expect(await barName(page, OWN_BMO_NAME)).toBe(OWN_BMO_NAME);
-        // A member's sidebar draws every room as its letter: here the agent's own name's, never the person's.
-        if (!viewport.phone) expect(await rowLetter(page, OWN_BMO_CHAT, OWN_BMO_NAME)).toBe("D");
+        // A member's screens lay in the agent faces as the administrator's do: the room wears its BMO's own face.
+        expect(await barFace(page, OWN_BMO_NAME)).toContain("/api/images/own-bmo-face.png");
+        if (!viewport.phone) expect(await rowFace(page, OWN_BMO_CHAT, OWN_BMO_NAME)).toContain("/api/images/own-bmo-face.png");
         expect(await page.locator('img[src*="own-room-face"]').count()).toBe(0);
 
         const sheet = await openRoomInfo(page);
