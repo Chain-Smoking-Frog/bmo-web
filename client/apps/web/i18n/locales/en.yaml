@@ -5606,9 +5606,9 @@ messengers:
   message:
     sign_in_ask: "BMO signs in to this service as you.\nEnter what you sign in with.\nIt is kept in your own secrets alone and never shown again."
     sign_in_kept: "Your sign-in is kept in your secrets.\nEnter only a field you change; the others keep what they hold."
-    discord_ask: "BMO does not sign in to Discord for you: type the token of the Discord account you use yourself.\nYou can read it in Discord's developer tools, as the authorization value of a request your account sends.\nDiscord's terms forbid automating a user account and can end an account for it, so connecting one is your own decision about your own account.\nThe token you type is kept in your own secrets alone and never shown again."
-    discord_kept: "Your Discord token is kept in your own secrets.\nType it again only when you mean to change it."
-    discord_needs: "Discord needs no install and no sign-in on that node: it reaches Discord from there with the token you set here."
+    discord_ask: "BMO signs in to your own Discord account itself.\nEnter the account's login and password, and with two-factor sign-in on, the login code from your authenticator app as well.\nWhere Discord mails you to confirm a sign-in from a new place, approve it in the mail; BMO signs in again shortly after.\nDiscord's terms forbid automating a user account and can end an account for it, so connecting one is your own decision about your own account.\nWhat you enter is kept in your own secrets alone and never shown again."
+    discord_kept: "Your Discord sign-in is kept in your own secrets.\nEnter only a field you change; the others keep what they hold."
+    discord_needs: "Discord needs no install and no sign-in on that node: it reaches Discord from there with the sign-in you set here."
     keeping_intro: "Choose whether messages of rooms you have not registered are recorded too.\nTurning it off leaves messages already kept as they are."
     keeping_rooms_empty: "No rooms that are not registered."
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in Settings › Secrets."

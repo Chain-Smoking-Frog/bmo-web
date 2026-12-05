@@ -175,7 +175,7 @@ const GENERAL: Record<Said, string> = {
 
 // The sentences a service has words of its own for, by the service's key. A service opened by a value the reader
 // supplies, rather than by a sign-in walked for them and an app installed where it connects, has its own to say
-// so: Discord's asks for the account's token and says what automating one costs.
+// so: Discord's asks for the account's login and password and says what automating one costs.
 const SERVICE_WORDS: Readonly<Record<string, Record<Said, string>>> = {
   discord: {
     ask: "messengers.message.discord_ask",

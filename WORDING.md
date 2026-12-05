@@ -560,11 +560,12 @@
   reader no longer reaches → 사용할 수 없는 노드: `{node} (사용할 수 없음)` in the choice, `{node} 노드는 이제 사용할 수
   없어요.` above it; nodes that could not be read → 노드 목록을 읽지 못했어요. Never 접속 기기 or 연결 PC, and never
   연결할 수 없음 for a node no longer reached, which is a node's state.
-- the credential that opens a person's own account on a chat service whose sign-in BMO cannot walk, asked in 메신저
-  계정 → 토큰: its field labelled 토큰, masked as a password's is; the line above the fields says the token is the
-  reader's own account's, where they read it themselves, that the service's terms forbid running an account by
-  program and can end the account for it, and that connecting such an account is the reader's own decision. Never
-  계정 열쇠, API 키, 시크릿 키, nor 봇 토큰, which names the supervisor's own secret.
+- the fields a person's own messenger account signs in with, asked in 메신저 계정 → 로그인 계정(이메일), 비밀번호,
+  전화번호(국가 번호 포함), 로그인 코드, and 토큰 for a service that asks for one; 비밀번호 and 토큰 are masked. A kept
+  sign-in says 로그인 정보가 내 비밀 보관함에 저장돼 있어요 and 바꿀 칸만 입력하면 나머지 칸은 그대로 남아요. Where the service's
+  terms forbid running an account by program, the line above the fields says so, that it can end the account, and that
+  connecting it is the reader's own decision; a second sign-in step is 2단계 인증 and a confirmation of a new place
+  새 위치 로그인 확인. Never 계정 열쇠, API 키, 시크릿 키, 인증 번호, nor 봇 토큰, which names the supervisor's own secret.
 - the nodes an organisation unit holds, for its people to be designated onto → 조직 노드: 조직 노드, 조직 노드 없음, 노드
   추가, `{name} 노드 제거`. Never 부서 노드, 팀 노드, 조직 기기.
 - the console's desktop app → 데스크탑 앱; its pairing with an account → 앱 연결: 앱 연결, 연결 코드, 승인, 거부,
