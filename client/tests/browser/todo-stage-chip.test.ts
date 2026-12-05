@@ -58,7 +58,7 @@ afterAll(async () => {
 
 async function open(width: number, place: ItemPlace): Promise<BrowserContext> {
   const phone = width < 640;
-  const context = await browser!.newContext({ viewport: { width, height: phone ? 780 : 900 }, locale: "en-US", isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
+  const context = await browser!.newContext({ viewport: { width, height: phone ? 780 : 900 }, locale: "ko-KR", isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const at = cookie.indexOf("=");
 
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
