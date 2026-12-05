@@ -515,10 +515,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   three, and nobody needs a chat service's identity for any of them:
   1. **its console memberships:** the rooms it was let into or opened, and its own BMO's private room (3.), as the
      receiver answers them now (`GET /accounts/{account}/rooms`);
-  2. **for a platform administrator, the rooms his linked identities reach:** a room one of the senders linked to
-     his account has stood as a sender in, and the one-to-one each such identity is. Anyone else's identities reach
-     no room of their own: the account service keeps no grant on a room (`docs/accounts.md`, 「What it is」), so a
-     chat service's room is read in the console by being let into it;
+  2. **the rooms its linked identities reach, for every account alike:** a room one of the senders linked to the
+     account has stood as a sender in, and the one-to-one each such identity is. A sender is linked only through
+     its own sign-in or pairing, so its person already stands in those rooms; the reading is kept for thirty seconds;
   3. **its own BMO's private room:** the room the receiver says is the account's private room (the `privateOf` of the
      room, its `docs/api.md`, 「Rooms」), its BMO's own record room.
 - **Whose private room a room is, is the receiver's to say,** by the `privateOf` and `sealed` it keeps for every room
@@ -528,7 +527,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   carry it or how many members it holds — so a group room every other member has left is no one's private room, and
   a room once an account's stays that account's, a retired BMO's own room among them.
 - **A sealed room is read and changed by nobody.** Of the rooms a person's identities reach, a sealed room and
-  another account's private room are none of theirs, the administrator's included, and a sealed room is no room of
+  another account's private room are none of theirs, the administrator's as anyone's, and a sealed room is no room of
   the deployment's either. It opens to its account once its sender is linked to one, the owner's private chat as
   anyone's.
 - **Who reads a private room.** A person's private room with their own BMO is read by that person alone; no other

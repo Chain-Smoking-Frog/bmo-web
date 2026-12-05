@@ -19,8 +19,8 @@ import type { SupervisorUnits } from "./room-leadership";
 import type { H3Event } from "h3";
 
 // The rooms a signed-in user reads on the console (docs/web.md, 「Access」): the rooms they read by their account,
-// their console memberships and their own BMO's private room, and for the administrator the rooms his linked
-// identities reach beside them, all of them his own rooms, and the deployment's rooms. Being the administrator reaches
+// their console memberships, their own BMO's private room and the rooms their linked identities reach, all of them
+// their own rooms, and for the administrator the deployment's rooms beside them. Being the administrator reaches
 // no other account's room: a room outside them answers as if it did not stand, to him as to anyone. A deployment's
 // room he reads that is not his own leaves nothing its people can see.
 
@@ -40,11 +40,12 @@ async function roomsSpokenIn(senders: readonly number[]): Promise<number[]> {
   return page.items.filter((room) => room.senders.some((sender) => ours.has(sender))).map((room) => room.id);
 }
 
-// The rooms an administrator's linked identities reach: where one has a message, and the one-to-one each is. Anyone
-// else's identities reach no room of their own, since the account service keeps no grant on a room.
-async function linkedRooms(account: number, administrator: boolean): Promise<number[]> {
-  if (!administrator) return [];
+// The rooms an account's linked identities reach, as for anyone: where one has a message, and the one-to-one each
+// is. An identity is linked only through its own sign-in or pairing, so its person already stands in those rooms.
+// Each account's reading is kept for KEPT_MS, since every read of a room asks it.
+const linkedKept = new Map<number, { at: number; rooms: Promise<number[]> }>();
 
+async function linkedRoomsRead(account: number): Promise<number[]> {
   const senders = (await userOf(account))?.senders ?? [];
 
   if (senders.length === 0) return [];
@@ -52,8 +53,23 @@ async function linkedRooms(account: number, administrator: boolean): Promise<num
   return [...new Set([...(await roomsSpokenIn(senders)), ...senders])];
 }
 
+function linkedRooms(account: number, now: number = Date.now()): Promise<number[]> {
+  const held = linkedKept.get(account);
+
+  if (held !== undefined && now - held.at < KEPT_MS) return held.rooms;
+
+  const rooms = linkedRoomsRead(account);
+
+  linkedKept.set(account, { at: now, rooms });
+  rooms.catch(() => {
+    if (linkedKept.get(account)?.rooms === rooms) linkedKept.delete(account);
+  });
+
+  return rooms;
+}
+
 /** The rooms an account reads as any person does: its console memberships, its own private rooms among them as the
- * receiver answers them, and, for an administrator, his linked identities' rooms, each held to whose private room it
+ * receiver answers them, and its linked identities' rooms, each held to whose private room it
  * is now, so a membership never outlives its room becoming another's or sealed. A login with no account holds no room
  * of its own. */
 export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
@@ -62,7 +78,7 @@ export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
   // The receiver's memberships hold the account's private rooms beside the rooms it was let into or opened; of the
   // rooms its identities reach, another account's private room and a sealed one are no rooms of its own.
   const account = signed.id;
-  const [memberships, linked, privacies] = await Promise.all([accountRooms(account), linkedRooms(account, signed.administrator), roomPrivacies()]);
+  const [memberships, linked, privacies] = await Promise.all([accountRooms(account), linkedRooms(account), roomPrivacies()]);
 
   return new Set([...memberships, ...linked].filter((room) => readableBy(privacies.get(room) ?? SHARED, account)));
 }
@@ -89,6 +105,7 @@ export function onRoomReachChange(listener: (change: ReachChange) => void): () =
  * are read again whether or not the room's own news has reached them. */
 export function roomReachChanged(change: ReachChange): void {
   administratorsKept.clear();
+  linkedKept.clear();
 
   for (const listener of reachListeners) {
     try {
@@ -257,6 +274,7 @@ export async function administratorsRooms(signed: SignedIn, now: number = Date.n
 /** The rooms the administrators read forgotten, so the next ask reads them anew: a room was given another number. */
 export function forgetAdministratorsRooms(): void {
   administratorsKept.clear();
+  linkedKept.clear();
 }
 
 async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<number>> {

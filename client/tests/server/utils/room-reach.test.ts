@@ -142,12 +142,18 @@ const read = async () => [...(await readableRooms(event()))].sort((a, b) => a - 
 const status = async (room: number) => await requireReadableRoom(event(), room).then(() => 200, (error: { statusCode: number }) => error.statusCode);
 
 describe("the rooms a user reads on the console", () => {
-  test("for a person reached through a messenger with no console membership, are none: an identity reaches no room of its own", async () => {
+  test("for a person with a linked messenger identity, are the rooms it has spoken in and its one-to-one, as for anyone", async () => {
     signedAs(2, "member");
 
-    expect(await read()).toEqual([]);
+    expect(await read()).toEqual([-300, ROOM_ID, member].sort((a, b) => a - b));
 
-    for (const absent of [ROOM_ID, member, -200, -300, -310, -320, PRIVATE, GROUP]) {
+    for (const read of [ROOM_ID, member, -300]) {
+      expect(await status(read)).toBe(200);
+    }
+
+    // Where the identity never spoke, a sealed room, another account's private room and rooms it was never let into
+    // stay closed.
+    for (const absent of [-200, -310, -320, PRIVATE, GROUP]) {
       expect(await status(absent)).toBe(404);
     }
   });
