@@ -105,6 +105,9 @@
   --chat-choose-mark: 20px;
   --chat-choose-hang: 4px;
   --chat-choose-room: calc(var(--chat-choose-mark) - var(--chat-choose-hang) + var(--chat-face-gap));
+  /* A bubble of words never grows past this, however wide the room around it is (docs/web.md,
+     「One width for both sides」); a phone's width binds below it, so the bubble runs to the screen there. */
+  --chat-bubble-max: 768px;
   --chat-meta-line: 20px;
   --chat-meta-gap: 4px;
   /* What a sound player adds to the step between the parts of a bubble, so it stands a full inner

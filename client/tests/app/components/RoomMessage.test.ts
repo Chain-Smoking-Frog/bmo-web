@@ -143,6 +143,20 @@ describe("a voice bubble", () => {
   });
 });
 
+// The bubble of words is held to its own widest: the conversation's measure, --chat-bubble-max, however
+// wide the room grows, and to the room below that ceiling on a phone's width (docs/web.md, 「One width
+// for both sides」). The picture and album bubbles keep their own narrower caps.
+describe("the bubble's widest", () => {
+  test("is the conversation's measure held against the room, never past it", () => {
+    expect(source).toContain("w-fit max-w-[min(100%,var(--chat-bubble-max))]");
+  });
+
+  test("leaves the picture and album bubbles to their own caps", () => {
+    expect(source).toContain("w-fit max-w-80");
+    expect(source).toContain("albumed ? 'w-80 max-w-full'");
+  });
+});
+
 // The choosing mark stands on the centre of its row's first line (docs/web.md, choosing and copying):
 // its cell is one line of that line's own type tall with the mark centred in it, and keeps no room
 // of its own above the line, so a system line of one line has its mark at its middle.

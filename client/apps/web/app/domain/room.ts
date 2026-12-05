@@ -71,9 +71,9 @@ export const bubbleBottomPad = "pb-0";
 // chosen and is never cut, and the marks stand beside a row on the right. From the width the whole
 // app changes its mind at (see NARROW_MAX_PX) it leaves the photo's column of the other side clear,
 // wider than the choosing column, so a bubble on the left never reaches where one on the right could
-// begin, and is also at most three quarters of the row, which a desktop has room for (docs/web.md,
-// 「One width for both sides」).
-export const rowWidth = "max-w-[calc(100%-var(--chat-choose-room))] sm:max-w-[min(calc(100%-var(--chat-face-room)),75%)]";
+// begin. The bubble inside is held to its own widest, `--chat-bubble-max`, however wide the room grows
+// (docs/web.md, 「One width for both sides」).
+export const rowWidth = "max-w-[calc(100%-var(--chat-choose-room))] sm:max-w-[calc(100%-var(--chat-face-room))]";
 
 // The one length and easing everything choosing moves takes as it opens and closes (docs/web.md, how
 // several messages are chosen and copied): the top bar's ground and row, a day mark held at the top,

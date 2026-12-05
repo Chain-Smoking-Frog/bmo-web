@@ -148,7 +148,7 @@
                   ref="bubble"
                   data-bubble
                   class="relative"
-                  :class="[bubbleClass, albumed ? 'w-80 max-w-full' : pictured ? 'w-fit max-w-80' : 'w-fit max-w-full', props.arriving ? 'bubble-rise' : '', !bare && stuck && props.item.look.side === 'right' ? 'ms-auto' : '', bare && pictured ? 'rounded-(--chat-radius)' : '']"
+                  :class="[bubbleClass, albumed ? 'w-80 max-w-full' : pictured ? 'w-fit max-w-80' : 'w-fit max-w-[min(100%,var(--chat-bubble-max))]', props.arriving ? 'bubble-rise' : '', !bare && stuck && props.item.look.side === 'right' ? 'ms-auto' : '', bare && pictured ? 'rounded-(--chat-radius)' : '']"
                 >
                   <!-- A message being judged says so to a screen reader, as its beat says it to the eye. -->
                   <span v-if="beating" data-judging class="sr-only">{{ $t("room.label.chip_verdicts_judging") }}</span>

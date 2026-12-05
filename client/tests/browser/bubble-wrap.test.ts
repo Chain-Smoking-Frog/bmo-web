@@ -606,3 +606,61 @@ describe.skipIf(!origin || !touchReady())("what a bubble holds keeps inside it",
     }, TEST_MS);
   }
 });
+
+describe.skipIf(!origin || !touchReady())("a bubble's widest", () => {
+  // A message long enough to fill any bubble its room allows: its widest line reaches the room, so the
+  // bubble stands at that room and no further, however wide the screen is.
+  const LONG_WORDED = row(Array.from({ length: 300 }, (_, at) => POOL[at % POOL.length]).join(" "), false);
+
+  for (const viewport of WIDTHS) {
+    test(`never past the room it may take nor 768px, and to the screen on a phone's, at ${viewport.width}px`, async () => {
+      const context = await open(viewport);
+
+      served = [LONG_WORDED];
+
+      try {
+        const page = await context.newPage();
+
+        await enter(page);
+        await page.locator(`[data-message="m${LONG_WORDED.messageId}"] [data-bubble]`).waitFor({ state: "attached", timeout: 20_000 });
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
+        const measured = await page.locator(`[data-message="m${LONG_WORDED.messageId}"] [data-bubble]`).evaluate((bubble) => {
+          const feed = document.querySelector("[data-flight-layer]")!;
+          const look = getComputedStyle(feed);
+          const box = bubble.getBoundingClientRect();
+
+          return {
+            width: box.width,
+            left: box.left,
+            right: box.right,
+            // The feed's content width, the room the rows read in.
+            feed: feed.clientWidth - Number.parseFloat(look.paddingLeft) - Number.parseFloat(look.paddingRight)
+          };
+        });
+
+        // The room a bubble may take: the feed less the photo columns a row keeps clear on either side of
+        // its bubble, and never past the bubble's own widest, 768px (docs/web.md, 「One width for both
+        // sides」).
+        const may = Math.min(measured.feed - (viewport.phone ? 64 : 80), 768);
+
+        // The bubble never grows past that room, 768px being the ceiling on any screen.
+        expect(measured.width).toBeLessThanOrEqual(may + 2);
+
+        if (viewport.phone) {
+          // On a phone's width it runs to the screen as before: nothing of it stands past the screen.
+          expect(measured.left).toBeGreaterThanOrEqual(0);
+          expect(measured.right).toBeLessThanOrEqual(viewport.width);
+        } else {
+          // On a wide screen the bubble takes the room it may, wider than the three quarters of the feed
+          // the old rule held it to: the room and the ceiling, not a smaller share, are what stop it.
+          expect(measured.width).toBeGreaterThan(0.75 * measured.feed - 40);
+        }
+      } finally {
+        served = ROWS;
+        await context.close();
+      }
+    }, TEST_MS);
+  }
+});

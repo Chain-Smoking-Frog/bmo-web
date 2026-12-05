@@ -325,12 +325,13 @@ describe("which side a row is laid out from", () => {
   });
 
   // A bubble on either side is at most one width: on a phone the row less the choosing column, over
-  // most of the far side's photo column; from the width the app changes its mind at, the row less that column and three quarters of
-  // the row as well, so a bubble on the left never reaches where one on the right could begin.
+  // most of the far side's photo column; from the width the app changes its mind at, the row less that
+  // column, so a bubble on the left never reaches where one on the right could begin. The bubble itself
+  // is held to its own widest, --chat-bubble-max, by its own class however wide the room grows.
   test("and both sides share one widest, which leaves the choosing column clear on a phone and the far photo column from there up", () => {
     expect(sideLayout("right").container).toContain(rowWidth);
     expect(sideLayout("left").container).toContain(rowWidth);
-    expect(rowWidth).toBe("max-w-[calc(100%-var(--chat-choose-room))] sm:max-w-[min(calc(100%-var(--chat-face-room)),75%)]");
+    expect(rowWidth).toBe("max-w-[calc(100%-var(--chat-choose-room))] sm:max-w-[calc(100%-var(--chat-face-room))]");
   });
 
   test("the photo stands the conversation's own step from its bubble, and nothing hangs under the bubble", () => {

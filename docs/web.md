@@ -4916,16 +4916,17 @@ Four bounds keep it from growing forever.
     A photo or a step of another size draws another tail, and no measure of the tail's own stands anywhere.
   - It reaches a pixel into the bubble, painted in the same colour, so no seam stands between the two at any
     pixel ratio.
-- **One width for both sides.** A bubble on either side is at most the same width, set by the room's width.
+- **One width for both sides.** A bubble on either side is at most the same width, set by the room's width, and never past the bubble's own widest.
   - Under 640px, a phone's width, it is the row less its own photo's column and the choosing column
     (「Choosing and copying」), so it runs on over most of the far side's photo column: a phone has no room to keep that
     column clear, and a meta line of chips needs it to stand on one line. The choosing column stays clear on the far
     side at all times, so a message on the left slid aside by it while choosing is never cut or narrowed, and the
     owner's messages on the right leave it free for the marks.
   - From 640px it is the row less the photo's column on its own side and the photo's column on the other, so the
-    far column stays clear and a bubble on the left never reaches where one on the right could begin, and also
-    at most three quarters of the row less its own photo's column. The far photo column is wider than the
-    choosing column, so it keeps that clear too.
+    far column stays clear and a bubble on the left never reaches where one on the right could begin. The far photo
+    column is wider than the choosing column, so it keeps that clear too.
+  - On any screen a bubble never grows past 768px, its own widest (`--chat-bubble-max`): on a wide screen that
+    ceiling is what stops it, and on a narrow one the room's width binds before the ceiling does.
 - **A bubble is as wide as its widest line.** Words that wrap, a meta line that drops under them and a
   chip line that wraps leave the bubble as wide as the longest line they actually stand on — a line of
   the words with any blank kept at its end, a line of the meta line, the sender's name and the quote — never as wide as the room it could have taken, so no blank stands at the trailing side of
@@ -4962,7 +4963,7 @@ Four bounds keep it from growing forever.
   | Photo to bubble | 8px | 7px |
   | Tail | an arc on the photo's centre, 24px round, from the photo's centre height to the foot; 16px tall, 8px across, reaching 1px into the bubble | 11 × 20px |
   | Choosing column | 24px: the mark's 20px square hung 4px outside the reading column, and the photo's 8px gap from it | |
-  | Bubble's widest | under 640px the row less its own photo column and the choosing column; from 640px the row less both photo columns, and at most three quarters of the row less one | 430px |
+  | Bubble's widest | under 640px the row less its own photo column and the choosing column; from 640px the row less both photo columns; on any screen at most 768px, `--chat-bubble-max` | 430px |
   | Name to what follows it | 4px | 4px |
   | Name colour | one of eight theme colours — red, orange, amber, emerald, teal, sky, violet, pink — at the 700 step in the light theme and the 400 step in the dark, chosen by the sender's number, so a person, an agent included, wears one colour in every room | a colour per person |
   | Meta line | 14px letters on a 20px line, muted, tabular figures, 4px between its parts | 13px |
