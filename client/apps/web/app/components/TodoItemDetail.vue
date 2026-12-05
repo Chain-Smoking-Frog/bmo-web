@@ -190,6 +190,7 @@
           <div v-if="!twoColumns" class="sticky top-0 z-10 shrink-0 bg-default" data-item-tabs>
             <UTabs
               v-model="singleTab"
+              @update:model-value="pressedTab"
               :items="detailTabs"
               :content="false"
               color="neutral"
@@ -205,6 +206,7 @@
             <UTabs
               v-if="twoColumns"
               v-model="leftTab"
+              @update:model-value="pressedTab"
               :items="leftTabs"
               :content="false"
               color="neutral"
@@ -636,6 +638,7 @@
             <UTabs
               v-if="twoColumns"
               v-model="rightTab"
+              @update:model-value="pressedTab"
               :items="RIGHT_TABS"
               :content="false"
               color="neutral"
@@ -1380,8 +1383,10 @@ const singleTab = ref("conversation");
 // Every item opens on the row's first tab — the one holding the most recent record, or the declared first where none
 // is read yet — and the talk on the right. The one way in that asks for another place is the item's question chip,
 // which stands the state tab where its card is.
-// The place is chosen when an item is opened and not as it changes, so an item that ends while it is being read
-// keeps the tab he is on; one whose result goes away while he stands on it falls back to the row's first place
+// The tabs' moments arrive with the reads the item opens with, so until those reads have landed the opening place
+// follows the row's first tab; once they have, or once the reader presses a tab, the place is his.
+// The place is not chosen again as the item changes, so an item that ends while it is being read keeps the tab he is
+// on; one whose result goes away while he stands on it falls back to the row's first place
 // rather than to a tab that is no longer there.
 // The open item whose tabs were chosen, so a re-read that hands it back after a moment of none keeps the tab being
 // read. The reader closing it lets it go, so the same item opened again opens on its first tab.
@@ -1389,11 +1394,29 @@ let tabsChosenFor: number | null = null;
 // Whether the item's question chip asked for its card, which then stands its state tab and is brought into view once it
 // is drawn, however the item came to be opened.
 let seekingQuestion = false;
+// Whether a tab of the open item was chosen by hand, a press on a row or a way in that asks for a place; the place
+// then stands where it was put and the reads the item opens with leave it.
+let tabsPressed = false;
 
-// The row's first place as the tabs stand now, which is where an item opens and where a tab that goes away under
-// the reader falls back to.
+// The rows' first places as the tabs stand now, the left column's and the narrow row's, which is where an item opens
+// and where a tab that goes away under the reader falls back to.
 function firstLeftTab(): string {
   return leftTabs.value[0]?.value ?? "conversation";
+}
+function firstSingleTab(): string {
+  return detailTabs.value[0]?.value ?? "conversation";
+}
+
+function pressedTab(): void {
+  tabsPressed = true;
+}
+
+// The opening place, stood again on the first tabs as the rows now stand, unless a tab was chosen by hand.
+function standFirstTabs(): void {
+  if (tabsPressed || seekingQuestion) return;
+
+  leftTab.value = firstLeftTab();
+  singleTab.value = firstSingleTab();
 }
 
 watch(
@@ -1401,10 +1424,14 @@ watch(
   (id) => {
     if (id !== null && id !== tabsChosenFor) {
       tabsChosenFor = id;
-      const first = seekingQuestion ? "progress" : firstLeftTab();
-      leftTab.value = first;
-      singleTab.value = first;
+      tabsPressed = seekingQuestion;
       rightTab.value = "talk";
+      if (seekingQuestion) {
+        leftTab.value = "progress";
+        singleTab.value = "progress";
+      } else {
+        standFirstTabs();
+      }
     }
   },
   { immediate: true }
@@ -1413,9 +1440,8 @@ watch(
   () => hasResult.value,
   (has) => {
     if (!has) {
-      const back = firstLeftTab();
-      leftTab.value = leftTab.value === "result" ? back : leftTab.value;
-      singleTab.value = singleTab.value === "result" ? back : singleTab.value;
+      leftTab.value = leftTab.value === "result" ? firstLeftTab() : leftTab.value;
+      singleTab.value = singleTab.value === "result" ? firstSingleTab() : singleTab.value;
     }
   }
 );
@@ -1435,6 +1461,7 @@ const questionPlace = ref<HTMLElement | null>(null);
 // as it opens.
 function showQuestion(): void {
   seekingQuestion = true;
+  tabsPressed = true;
   leftTab.value = "progress";
   singleTab.value = "progress";
   void nextTick(() => reveal(questionPlace.value));
@@ -1653,9 +1680,13 @@ async function asked(id: number, word: string): Promise<void> {
 }
 
 // Everything the dialog reads of an item it has just opened, however it came to be opened: its talk, its added words,
-// its reports, its review, its approval and its settled questions.
+// its reports, its review, its approval and its settled questions. Once they have landed the tabs carry their moments,
+// and the item opens on the row's first tab as it now stands.
 async function readOpened(id: number): Promise<void> {
+  const generation = detailGeneration;
+
   await Promise.all([loadTalk(id), loadNotes(id), loadReports(id), loadReviews(id), loadApprovals(id), loadSettled(id)]);
+  if (generation === detailGeneration && opened.value === id && tabsChosenFor === id) standFirstTabs();
 }
 
 // The talk is read when the item is opened, and only then: it is about that one item, and there
@@ -2001,6 +2032,7 @@ function clearRaise(): void {
 // The head's create button: the result comes forward wherever the reader stood, with the raising form
 // open under the note and its title box holding the typing. A form already open keeps what is typed in it.
 function startRaise(id: number): void {
+  tabsPressed = true;
   leftTab.value = "result";
   singleTab.value = "result";
   if (!raising.value.has(id)) {

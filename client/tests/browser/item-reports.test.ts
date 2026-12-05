@@ -16,7 +16,8 @@ import type { TodoBoard, TodoItem, TodoReport, TodoReview } from "../../apps/web
 // English text opens in its original with the show-translation line above it, the Korean reading taking the original's place when it
 // is pressed and the show-original press putting the original back, each text asked of the translator once however often it is
 // pressed; each approval stands with its caller and kind, a recommendation apart from approval; and an item opened by an
-// address reads its own reports and review as a press on its row does, so its review tab stands at once.
+// address reads its own reports and review as a press on its row does, so its review tab stands at once and the row
+// stands by what each tab holds newest, the result first.
 // It drives the console tests/support/browser-console.ts stands up, serving what each place reads through the page's
 // own routes; the suite stands up no console, so there it skips.
 
@@ -141,12 +142,10 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
 
         const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
-        // An item that has ended opens on its own words, not on how it ended. The result stands behind them, a press
-        // away, and holds every report, the closing one first, each headed by its kind and moment.
-        await dialog.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
-        expect(await dialog.locator("[data-report]").count()).toBe(0);
-
-        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+        // An item that has ended opens on how it ended, its closing report being the newest record it holds
+        // (docs/web.md, the TODO modal's section). The result holds every report, the closing one first, each headed by
+        // its kind and moment.
+        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
         await dialog.locator("[data-report]").first().waitFor({ timeout: 20_000 });
         expect(await dialog.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.result"));
         expect(await dialog.locator("[data-report]").evaluateAll((all) => all.map((one) => one.getAttribute("data-report-kind")))).toEqual(["final", "progress"]);
@@ -199,12 +198,11 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
           await router.push({ query: {} });
           await router.push({ query: { todo: "${ITEM}" } });
         })()`);
-        // The same item opened again opens on its own words, not on the tab it was closed on, and on the originals;
-        // its result a press away, a reading press stands at once from what the tab kept.
+        // The same item opened again opens on the row's first tab, its result, not on the tab it was closed on, and on
+        // the originals; a reading press stands at once from what the tab kept.
         const again = itemDialogs.last();
 
-        await again.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
-        await again.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+        await again.getByRole("tab", { name: wording("todo.label.result"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
         await again.locator("[data-report]").first().waitFor({ timeout: 20_000 });
         await again.locator("[data-report]").first().locator("[data-reading-translate]").click();
         await until(async () => await again.locator("[data-report]").first().innerText(), (text) => text.includes("ko-reading:"));
@@ -249,19 +247,23 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
         const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
         const reviewTab = dialog.getByRole("tab", { name: `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}` }).first();
 
-        // The row stands on the item's own words, which is where the dialog opened: the result comes after them,
-        // carrying the times sent back the dialog read, and the progress behind that.
-        await dialog.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+        // The row stands by what each tab holds newest, as the dialog's own reads bring it: the result, whose closing
+        // report is the newest record, then the progress carrying the times sent back, whose last entry is older, then
+        // the item's own words, which hold no record with a moment. The dialog opens on the first of them.
         await reviewTab.waitFor({ timeout: 20_000 });
-        expect(await dialog.getByRole("tab").evaluateAll((all) => all.slice(0, 3).map((one) => one.textContent?.trim()))).toEqual([
-          wording("todo.label.request_text"),
+        expect(
+          await until(
+            async () => await dialog.getByRole("tab").evaluateAll((all) => all.slice(0, 3).map((one) => one.textContent?.trim())),
+            (names) => names[1] === `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}`
+          )
+        ).toEqual([
           wording("todo.label.result"),
-          `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}`
+          `${wording("todo.label.progress")} · ${wording("todo.label.rejections", { n: 1 })}`,
+          wording("todo.label.request_text")
         ]);
+        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
 
-        // Pressed, the result holds the reports the dialog read, not the board's one. The read landed while the
-        // words stood: nothing carried the reader there on its own.
-        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+        // The result holds the reports the dialog read, not the board's one.
         expect(
           await until(
             async () => await dialog.locator("[data-report]").evaluateAll((all) => all.map((one) => one.getAttribute("data-report-kind"))),
@@ -295,9 +297,8 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
 
       const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
 
-      // The item opens on its own words, and how it ended stands behind them: this case reads that sheet.
-      await dialog.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
-      await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+      // The item opens on how it ended, its closing report being the newest record it holds: this case reads that sheet.
+      await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
       await dialog.locator("[data-report]").first().waitFor({ timeout: 20_000 });
 
       const closing = dialog.locator("[data-report]").first();

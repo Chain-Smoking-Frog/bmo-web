@@ -658,9 +658,21 @@ describe("the result of an item", () => {
     expect(detailSource).toContain("const talkMoment = computed(");
     // Its question's chip asks for the progress tab instead, where the question's card stands; otherwise the row's
     // first place, wherever the ordering has it standing.
-    expect(detailSource).toContain('const first = seekingQuestion ? "progress" : firstLeftTab();');
+    expect(detailSource).toContain("tabsPressed = seekingQuestion;");
+    expect(detailSource).toContain('leftTab.value = "progress";\n        singleTab.value = "progress";\n      } else {\n        standFirstTabs();');
+    // The narrow row opens on its own first tab, which may be one of the right column's, and the left column on its.
+    expect(detailSource).toContain("leftTab.value = firstLeftTab();\n  singleTab.value = firstSingleTab();");
+    expect(detailSource).toContain('return detailTabs.value[0]?.value ?? "conversation";');
+    // The moments arrive with the reads the item opens with: once they have landed the opening place stands again on
+    // the rows' first tabs, unless the reader pressed a tab or a way in asked for a place.
+    expect(detailSource).toContain("if (generation === detailGeneration && opened.value === id && tabsChosenFor === id) standFirstTabs();");
+    expect(detailSource).toContain("if (tabsPressed || seekingQuestion) return;");
+    for (const row of ["singleTab", "leftTab", "rightTab"]) {
+      expect(detailTemplate).toContain(`v-model="${row}"\n              @update:model-value="pressedTab"`);
+    }
     // A result that goes away under the reader lets the row's first place take it.
-    expect(detailSource).toContain("leftTab.value = leftTab.value === \"result\" ? back : leftTab.value;");
+    expect(detailSource).toContain('leftTab.value = leftTab.value === "result" ? firstLeftTab() : leftTab.value;');
+    expect(detailSource).toContain('singleTab.value = singleTab.value === "result" ? firstSingleTab() : singleTab.value;');
     // A report coming in while the item stands open lands in its tab and moves nobody off the words they read.
     expect(detailSource).toContain("if (latest() && opened.value === id) readReports.value = { id, reports: answer };");
     expect(detailSource).not.toContain('"progress" ? "result"');

@@ -19,7 +19,8 @@ import type { TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/type
 //
 // Nothing is pressed to reach them: the row stands by what each tab holds newest (docs/web.md, the TODO modal's
 // section), and where no tab holds a more recent record than the item's own words they lead the declared order and
-// the item opens there, an item that has ended among them, with its result and its progress standing a press behind.
+// the item opens there. An item that has ended opens on its result, its report being the newest record it holds, with
+// its own words and its progress a press behind.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
 // serves the board and the items' work orders through the page's own routes.
@@ -133,15 +134,16 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
 
 // The dialog, opened on the item's address and on nothing pressed. The row stands by what each tab holds newest
 // (docs/web.md, the TODO modal's section): the item's own words lead the declared order, and where no tab holds a
-// more recent record the row opens on them, its cells read as they stand with no finger having asked for them.
-async function visit(page: Page, id: number): Promise<Locator> {
+// more recent record the row opens on them, its cells read as they stand with no finger having asked for them. An
+// item whose newest record is elsewhere opens on that tab, the one named.
+async function visit(page: Page, id: number, first = wording("todo.label.request_text")): Promise<Locator> {
   await page.goto(`${origin}/?todo=${id}`, { waitUntil: "load" });
   await page.getByText(`item-title-${id}`).filter({ visible: true }).first().waitFor({ state: "visible", timeout: 30_000 });
 
   const sheet = page.locator('[role="dialog"][data-state="open"]').filter({ hasText: `item-title-${id}` }).last();
 
-  await sheet.getByRole("tab", { name: wording("todo.label.request_text"), exact: true, selected: true }).first().waitFor({ state: "visible", timeout: 30_000 });
-  expect(await sheet.getByRole("tab", { selected: true }).first().innerText()).toContain(wording("todo.label.request_text"));
+  await sheet.getByRole("tab", { name: first, exact: true, selected: true }).first().waitFor({ state: "visible", timeout: 30_000 });
+  expect(await sheet.getByRole("tab", { selected: true }).first().innerText()).toContain(first);
 
   return sheet;
 }
@@ -221,43 +223,44 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
 
   for (const viewport of WIDTHS) {
     for (const scheme of SCHEMES) {
-      // An item that has ended is opened for what it was before it is read for how it ended: its own words lead the
-      // declared order and stand first where no tab holds a more recent record, and its result and its progress stand
-      // behind them, a press away (docs/web.md, the TODO panel's section).
-      test(`opens an ended item on its own words as well, its result and its progress standing behind, at ${viewport.width}px in ${scheme}`, async () => {
+      // An item that has ended is opened on how it ended: its report is the newest record it holds, so the result
+      // leads the row, and its own words, holding no more recent record, keep the declared order behind it with its
+      // progress, a press away (docs/web.md, the TODO modal's section).
+      test(`opens an ended item on its result, its own words and its progress standing behind, at ${viewport.width}px in ${scheme}`, async () => {
         const context = await open(viewport, scheme);
 
         try {
           const page = await context.newPage();
-          const sheet = await visit(page, ENDED);
+          const sheet = await visit(page, ENDED, wording("todo.label.result"));
 
-          // The whole row's order, the tabs without a more recent record than the item's own words keeping their
-          // declared order: the item's own words, then the result its reports bring in, then its progress and what
-          // the work is told, then the talk and what he does to it.
+          // The whole row's order: the result its report brings in, then the tabs holding no more recent record in
+          // their declared order — the item's own words, its progress and what the work is told, the talk and what he
+          // does to it.
           expect(await sheet.getByRole("tab").evaluateAll((all) => all.map((one) => one.textContent?.trim()))).toEqual([
-            wording("todo.label.request_text"),
             wording("todo.label.result"),
+            wording("todo.label.request_text"),
             wording("todo.label.progress"),
             wording("todo.label.field_instruction"),
             wording("todo.label.discussion"),
             wording("todo.label.control")
           ]);
 
-          // Where it opened stand its own words — its background and its goal, this row having left no conversation —
-          // and no report shows itself here.
-          const cells = sheet.locator("[data-item-text]");
-
-          expect(await cells.count()).toBe(2);
-          expect(await cells.nth(1).innerText()).toContain(GOAL);
-          expect(await sheet.locator("[data-report]").count()).toBe(0);
-
-          // Behind them, pressed: how it ended, every report whole.
-          await sheet.getByRole("tab", { name: wording("todo.label.result"), exact: true }).first().click();
+          // Where it opened stands how it ended, every report whole.
           await sheet.locator("[data-report]").first().waitFor({ state: "visible", timeout: 30_000 });
           expect(await sheet.locator("[data-report]").count()).toBe(1);
           expect(await sheet.locator("[data-report]").innerText()).toContain(CLOSING.body);
 
-          // And the progress behind the result, where the stages and the job record stand.
+          // Behind it, pressed: its own words — its background and its goal, this row having left no conversation —
+          // and no report shows itself there.
+          await sheet.getByRole("tab", { name: wording("todo.label.request_text"), exact: true }).first().click();
+          const cells = sheet.locator("[data-item-text]");
+
+          await cells.first().waitFor({ state: "visible", timeout: 30_000 });
+          expect(await cells.count()).toBe(2);
+          expect(await cells.nth(1).innerText()).toContain(GOAL);
+          expect(await sheet.locator("[data-report]").count()).toBe(0);
+
+          // And the progress, where the stages and the job record stand.
           await sheet.getByRole("tab", { name: wording("todo.label.progress"), exact: true }).first().click();
           expect(await sheet.getByRole("region", { name: wording("todo.label.progress") }).count()).toBe(1);
 
