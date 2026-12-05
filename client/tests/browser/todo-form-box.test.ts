@@ -29,6 +29,7 @@ const NOW = Math.floor(Date.now() / 1000);
 // and the close, the state row under it, and the run log with the form block — leave it near 65% on a wide dialog and
 // 43% on a phone's sheet.
 const WIDTHS = [
+  { width: 1024, height: 900, phone: false, content: 0.6 },
   { width: 1280, height: 900, phone: false, content: 0.6 },
   { width: 360, height: 780, phone: true, content: 0.4 }
 ] as const;
@@ -124,12 +125,17 @@ async function boxes(page: Page) {
       parseFloat(logStyle.paddingLeft) + parseFloat(logStyle.paddingRight) + parseFloat(logStyle.borderLeftWidth) + parseFloat(logStyle.borderRightWidth);
     // No part of the record's line stands past the box it is drawn in, however many lines the box holds it on.
     const leaves = [...logBox.querySelectorAll("*")].filter((one) => (one as HTMLElement).getBoundingClientRect().width > 0 && (one as HTMLElement).getBoundingClientRect().right > log.right + 0.5).length;
+    // Nor does any part of the form block stand past the block's own right edge, however short the row it yields to.
+    const formBox = root.querySelector("[data-item-form]") as HTMLElement;
+    const formRight = formBox.getBoundingClientRect().right;
+    const formLeaves = [...formBox.querySelectorAll("*")].filter((one) => (one as HTMLElement).getBoundingClientRect().width > 0 && (one as HTMLElement).getBoundingClientRect().right > formRight + 0.5).length;
 
     return {
       dialog: root.getBoundingClientRect().height,
       dialogWidth: root.getBoundingClientRect().width,
       logFrame,
       runLogPast: leaves,
+      formPast: formLeaves,
       title: rect("[data-item-title]")!,
       state: rect("[data-item-state]")!,
       form: rect("[data-item-form]")!,
@@ -202,6 +208,7 @@ describe.skipIf(!origin || !touchReady())("the TODO modal as an approval documen
           expect(Math.abs(drawn.approvals.height - drawn.form.height)).toBeLessThanOrEqual(1);
           expect(Math.abs(drawn.form.width - (drawn.approvals.width + drawn.assignment.width + 8))).toBeLessThanOrEqual(1);
           expect(drawn.formFields).toBe(4);
+          expect(drawn.formPast).toBe(0);
         } else {
           // The run log stands under the state and the box under it with its approval line alone; the assignment heads
           // the control tab.

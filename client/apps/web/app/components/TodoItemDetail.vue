@@ -26,9 +26,9 @@
         <!-- The document's head (docs/web.md, the TODO modal), in rows: the number and the title on one row at the top
              with the create button before the close; then the state chip and the question badge on a row of their own
              under the title; then what the item waits for; and last the run log at the left and the form block at the
-             right, the approval line's box and the assignment's side by side. Where the dialog is too narrow for the
-             last row's boxes side by side, the run log and the approval box stand one over the other, and the
-             assignment heads the manage tab. -->
+             right, the approval line's box and the assignment's side by side, on one row at every width the dialog has
+             two columns. Only the narrow sheet, which has one column, stands the run log and the approval box one over
+             the other, and there the assignment heads the manage tab. -->
         <div class="flex shrink-0 flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
           <!-- The title takes the row's width and wraps onto as many lines as it needs; the buttons hold to the row's
                top, so the close mark stays at the head's top right corner however tall the title grows. -->
