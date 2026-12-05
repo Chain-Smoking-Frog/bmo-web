@@ -69,22 +69,18 @@
         />
       </div>
 
-      <!-- An agent asks in its own language; the question, its reason and its options are read in the reader's
-           together, under the question's one line, and showing the original there puts all of them back. What is sent is
-           always the option as it was written. -->
-      <TranslatedText :text="card.question" class="mt-1" @shown="readingShown[card.id] = $event" />
+      <!-- The supervisor puts a question to the owner in his own language and its own words, so it stands as written. -->
+      <MarkdownText :text="card.question" class="mt-1 text-sm break-words text-highlighted" />
       <p class="mt-1 text-sm break-words text-muted">
         {{ $t("question.label.why") }}
-        <TranslatedInline v-slot="{ text }" :text="card.why" :follow="readingShown[card.id] === true">
-          <MarkdownText :text="text" kind="line" />
-        </TranslatedInline>
+        <MarkdownText :text="card.why" kind="line" />
       </p>
 
       <!-- A recommendation the choices do not hold wears no choice's mark, so it stands in its own words here, in the
            recommended choice's colour: it is what the silence settles, and is read whether or not it names a choice. -->
       <p v-if="card.recommendation !== null" class="mt-1 text-sm break-words text-primary">
         {{ $t("question.label.recommended_words") }}
-        <TranslatedInline :text="card.recommendation" :follow="readingShown[card.id] === true" />
+        {{ card.recommendation }}
       </p>
 
       <!-- The talk over this question with the job that asked it, between what the question says and what answers
@@ -111,7 +107,7 @@
         >
           <!-- One run of text, so a long option wraps as a sentence rather than as the button's flex
                items side by side, and the mark stands at its head, where wrapping cannot split it. -->
-          <span>{{ option.number }}. <span v-if="option.recommended" class="whitespace-nowrap">{{ $t("question.label.recommended") }}</span> <TranslatedInline :text="option.text" :follow="readingShown[card.id] === true" /></span>
+          <span>{{ option.number }}. <span v-if="option.recommended" class="whitespace-nowrap">{{ $t("question.label.recommended") }}</span> {{ option.text }}</span>
         </UButton>
 
         <!-- The talk over the question, opened and closed, right under the choices it is about and drawn as one
@@ -217,8 +213,6 @@ const pausing = ref<number | null>(null);
 const questionFailure = ref<string | null>(null);
 
 watch(questionFailure, (failure) => emit("failure", failure !== null));
-// Whether each card's question stands as its reading, which its reason and its options follow.
-const readingShown = ref<Record<number, boolean>>({});
 
 // Which questions have their talk open, for the whole tab, so a talk stays open wherever its question stands.
 const talksOpen = useOpenTalks();

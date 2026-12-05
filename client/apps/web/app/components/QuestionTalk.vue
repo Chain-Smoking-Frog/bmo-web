@@ -20,9 +20,7 @@
 
     <div v-for="turn in talk?.turns ?? []" :key="turn.id" class="flex min-w-0 flex-col gap-1">
       <p class="text-sm font-medium" :class="turn.byAsker ? 'text-warning' : 'text-primary'">{{ speaker(turn) }}</p>
-      <!-- The job writes in its own language, as it asked; a person's words stand as they were said. -->
-      <TranslatedText v-if="turn.byAsker" :text="turn.text" />
-      <MarkdownText v-else :text="turn.text" class="text-sm break-words text-highlighted" />
+      <MarkdownText :text="turn.text" class="text-sm break-words text-highlighted" />
     </div>
 
     <p v-if="wait === 'writing'" role="status" class="flex items-center gap-1 text-sm text-muted">

@@ -7652,10 +7652,9 @@ Four bounds keep it from growing forever.
     item raised before them and each change to it, the
     running work order's purpose and instruction, each report, each entry of the item's 보고 턴 — a report, a
     question, an answer, a rejection, a pass —, a co-work task's work order and result, a brain memory opened
-    from a room's record, the room's situation note, the note each call waiting in a room's 진행 중 was set with,
-    and a job's question card waiting for an answer — its
-    question, its reason and each option, read together under the question's one line, so 원문 보기 puts all of
-    them back at once, while the answer sent is always the option as it was written. A text in another language
+    from a room's record, the room's situation note and the note each call waiting in a room's 진행 중 was set
+    with. A question card waiting for the owner is not among them: the supervisor puts it to him in his language and
+    its own words, so its question, reason and options stand as written, and so does a talk on it. A text in another language
     than the reader's carries one line above it. Where 자동 번역 is on (「테마」 under the settings), the default, the reading is asked as the text
     opens and takes its place the moment it comes; where it is off the text opens as it was written, the line
     offering **번역 보기** at its right end, which, pressed, asks the reading, and the reading takes the original's place whole; the line then says the language it was translated from — 영어에서 번역됨 — and
