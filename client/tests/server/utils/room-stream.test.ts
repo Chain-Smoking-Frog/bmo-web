@@ -51,11 +51,43 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     expect(roomFrame(present({ ...presence, chatId: -200 }), rooms)).toBeNull();
   });
 
-  test("another room's news, a turn's steps, the verdicts and the queue never pass", () => {
+  test("a turn's progress in a room read passes as its phase and counts alone, none of its steps", () => {
+    const progress = {
+      phase: "tool",
+      tool: "Bash",
+      thinkingTokens: 1_200,
+      contextTokens: 40_000,
+      cacheReadTokens: 38_000,
+      requestId: "req_1",
+      spent: { inputTokens: 12, cacheReadTokens: 38_000, cacheWriteTokens: 900 },
+      writtenTokens: 300,
+      actions: [{ kind: "tool", name: "Bash" }],
+      droppedActions: 0,
+      droppedContext: 0,
+      thinking: "a thought"
+    };
+    const passed = JSON.parse(roomFrame(bot({ id: 7, at: 1, type: "run-progress", chatId: ROOM_ID, messageId: null, progress }), rooms)!.split("data: ")[1]!);
+
+    expect(passed.progress).toEqual({
+      phase: "thinking",
+      tool: null,
+      thinkingTokens: 1_200,
+      contextTokens: 40_000,
+      cacheReadTokens: 38_000,
+      requestId: null,
+      spent: { inputTokens: 12, cacheReadTokens: 38_000, cacheWriteTokens: 900 },
+      writtenTokens: 300,
+      actions: [],
+      droppedActions: 0,
+      droppedContext: 0
+    });
+    expect(roomFrame(bot({ id: 7, at: 1, type: "run-progress", chatId: -200, messageId: null, progress }), rooms)).toBeNull();
+  });
+
+  test("another room's news, the verdicts and the queue never pass", () => {
     for (const event of [
       { id: 6, at: 1, type: "message", chatId: -200, messageId: 1 },
       { id: 11, at: 1, type: "room-removed", chatId: -200, messageId: null },
-      { id: 7, at: 1, type: "run-progress", chatId: ROOM_ID, messageId: null, progress: { phase: "tool", tool: "Bash" } },
       { id: 8, at: 1, type: "judgement", chatId: ROOM_ID, messageId: 12, stage: "gate", verdict: "pass" },
       { id: 9, at: 1, type: "todo", chatId: 0, messageId: null }
     ]) {

@@ -7,7 +7,7 @@ import { frameEvent } from "./sse-frames";
 import { UnitFrameRooms, unitRoomReads } from "./unit-frame-rooms";
 
 import type { SectionAccessMap } from "#shared/sections";
-import type { BotEventType, ChatTurn, ExactMessageId, LiveSnapshot, PresenceWho, TurnReceived, TurnSpeaker } from "#shared/types";
+import type { BotEventType, ChatTurn, ExactMessageId, LiveSnapshot, PresenceWho, RunProgress, TurnReceived, TurnSpeaker } from "#shared/types";
 import type { SignedIn } from "./accounts";
 import type { RelayFilter } from "./bot-relay";
 import type { ConsoleEvent } from "./console-events";
@@ -30,6 +30,7 @@ interface RoomEvent {
   messageId: ExactMessageId | null;
   speaker?: TurnSpeaker;
   received?: TurnReceived;
+  progress?: RunProgress;
   live?: LiveSnapshot;
   who?: PresenceWho;
   on?: boolean;
@@ -44,7 +45,7 @@ interface RoomEvent {
  * open (`LiveRooms`) is read as it stands now. */
 export type ReadRooms = Pick<ReadonlySet<number>, "has">;
 
-const CARRIED: readonly BotEventType[] = ["message", "run-started", ...TURN_ENDED, "room-removed", "typing", "presence"];
+const CARRIED: readonly BotEventType[] = ["message", "run-started", "run-progress", ...TURN_ENDED, "room-removed", "typing", "presence"];
 
 /** The console's word that an account's rooms changed, which that account's open tabs alone hear, carrying the
  * account it is said for and nothing of the room (docs/web.md, the room screen's section on opening a room and
@@ -224,6 +225,23 @@ export function roomFrame(frame: string, rooms: ReadRooms): string | null {
   return `${cut.id === null ? "" : `id: ${cut.id}\n`}event: bot\ndata: ${JSON.stringify(cut)}\n\n`;
 }
 
+// A turn's progress as a member reads it: where it stands and what it has counted, none of its steps.
+function countedProgress(progress: RunProgress): RunProgress {
+  return {
+    phase: progress.phase === "tool" ? "thinking" : progress.phase,
+    tool: null,
+    thinkingTokens: progress.thinkingTokens,
+    contextTokens: progress.contextTokens,
+    cacheReadTokens: progress.cacheReadTokens,
+    requestId: null,
+    spent: progress.spent,
+    writtenTokens: progress.writtenTokens,
+    actions: [],
+    droppedActions: 0,
+    droppedContext: 0
+  };
+}
+
 function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
   const head = { id: event.id, at: event.at, type: event.type, chatId: event.chatId, messageId: event.messageId };
 
@@ -236,6 +254,9 @@ function roomEvent(event: RoomEvent, rooms: ReadRooms): RoomEvent | null {
     ...head,
     ...(event.speaker === undefined ? {} : { speaker: event.speaker }),
     ...(event.type === "run-started" && event.received !== undefined ? { received: event.received } : {}),
+    // A turn's progress in a room the reader reads, so its live chip climbs for them as it does for the owner: its
+    // phase and counts alone, never its steps — the tool, the actions, the thinking and what it said.
+    ...(event.type === "run-progress" && event.progress !== undefined ? { progress: countedProgress(event.progress) } : {}),
     ...(event.type === "typing" ? { who: event.who, on: event.on, lastsMs: event.lastsMs ?? null } : {}),
     ...(event.type === "presence" ? { who: event.who, state: event.state ?? null, lastSeenAt: event.lastSeenAt ?? null } : {}),
   };

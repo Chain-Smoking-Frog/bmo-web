@@ -696,9 +696,11 @@ nothing.
     message and who answered, the word that a room's registration was removed, and the word that a room was given
     another number (「A room given another number」); of the bot's
     picture, the turns going in those rooms and how much each was handed, and the message each holds
-    queued for a turn. Beside the rooms, it carries the presence of the people of their own company, by
-    account and with no room (「Presence and typing」).
-  - What a turn is doing step by step, the verdicts, the other work running anywhere, the queue, the
+    queued for a turn; and a turn's progress, its phase and what it has counted alone — its thinking and written
+    tokens, its context and what its requests spent — so its live chip climbs for them, none of its steps. Beside
+    the rooms, it carries the presence of the people of their own company, by account and with no room (「Presence
+    and typing」).
+  - What a turn is doing step by step — its tool, its actions, its thinking and what it said —, the verdicts, the other work running anywhere, the queue, the
     console's own events, bmo-job's and the agency's events, and anything of a room they do not read never reach
     them. The console words that do are `deploy`, which carries nothing but
     that the deployment moved (「Deployment in the title bar」), and `sidebar-counts`, which carries nothing
