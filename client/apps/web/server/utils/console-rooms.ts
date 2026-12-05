@@ -163,27 +163,30 @@ export async function takeOutOfRoom(room: number, account: string, by: string): 
   await receiverRoute(`/rooms/${room}/accounts/${account}?by=${encodeURIComponent(by)}`, { method: "DELETE" }, CHANGES);
 }
 
-/** Whether one member is muted in a room, and whether the account asking may write the mutes there. */
+/** Whether one member is muted in a room, whether the member may be muted at all, and whether the account asking may
+ * write the mutes there. */
 export interface RoomMuteRead {
   muted: boolean;
+  mutable: boolean;
   mayWrite: boolean;
 }
 
 // The receiver refuses a mute change to a reader whose standing in the room does not reach it, and refuses any
-// writing of the owner's, which are the sentences the members tab says a refused mute change in.
+// writing of a member it mutes nowhere, which are the sentences the members tab says a refused mute change in.
 const MUTES = { ...CHANGES, codes: { "not-room-leader": "members.error.mute_forbidden", "owner-not-muted": "members.error.mute_owner" } };
 
-/** One member's mute, and whether `by` may write mutes in the room, read at the receiver's route the caller names
- * (`roomMuteRoute` gives it). */
+/** One member's mute, whether the receiver mutes that member at all (a member it does not say of is mutable), and
+ * whether `by` may write mutes in the room, read at the receiver's route the caller names (`roomMuteRoute` gives
+ * it). */
 export async function roomMute(at: string, by: string): Promise<RoomMuteRead> {
-  const said = await receiverRoute<{ muted?: unknown; mayWrite?: unknown } | null>(`${at}?${new URLSearchParams({ by })}`);
+  const said = await receiverRoute<{ muted?: unknown; mutable?: unknown; mayWrite?: unknown } | null>(`${at}?${new URLSearchParams({ by })}`);
 
-  return { muted: said?.muted === true, mayWrite: said?.mayWrite === true };
+  return { muted: said?.muted === true, mutable: said?.mutable !== false, mayWrite: said?.mayWrite === true };
 }
 
 /** A member muted in a room by `by` at the route the caller names — the receiver wakes no supervisor on their words
- * there — the mute as it now stands. Whose standing in the room reaches writing mutes, and that the owner is muted
- * nowhere, is the receiver's own word, refused in the pack's sentence. */
+ * there — the mute as it now stands. Whose standing in the room reaches writing mutes, and who is muted nowhere, is
+ * the receiver's own word, refused in the pack's sentence. */
 export async function muteRoomMember(at: string, by: string): Promise<boolean> {
   const said = await receiverRoute<{ muted?: unknown } | null>(at, { method: "PUT", body: { by: Number(by) } }, MUTES);
 

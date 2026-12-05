@@ -48,6 +48,8 @@ const accounts = standIn(
     const user = Number(/^\/users\/(\d+)$/.exec(path)?.[1]);
     const role = one.headers?.["owner-role"];
 
+    // A member here holds no section, so a route a section opens stands closed to them.
+    if (/^\/users\/\d+\/sections$/.test(path)) return answer({ sections: [] });
     if (Number.isSafeInteger(user)) {
       return answer({ user: String(user), name: `account-${user}`, administrator: administrators.has(user), senders: user === BOSS ? [OWNER_SENDER] : [] });
     }

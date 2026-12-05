@@ -66,11 +66,14 @@ const receiver = standIn("RECEIVER", (one) => {
   if (query.get("by") !== BY && (one.method === "GET" || one.method === "DELETE")) return answer({ code: "bad-request", error: "by is the asking account." }, 400);
   if (one.method === "PUT" && String(one.body?.by ?? "") !== BY) return answer({ code: "bad-request", error: "by is the asking account." }, 400);
 
-  if (one.method === "GET") return answer({ muted: muted.has(at), mayWrite: accepts });
+  // The owner is muted nowhere, which the receiver says of him by either of his numbers.
+  const owners = (keyed[2] === "members" && Number(keyed[3]) === OWNER) || (keyed[2] === "accounts" && keyed[3] === OWNER_ACCOUNT);
+
+  if (one.method === "GET") return answer({ muted: muted.has(at), mutable: !owners, mayWrite: accepts });
 
   // Nobody's own words stand outside the waking of his supervisor, and a reader whose standing does not reach the
   // room is refused; both in the pack's own sentence.
-  if (keyed[2] === "members" && Number(keyed[3]) === OWNER) return answer({ code: "owner-not-muted", error: "The owner is muted nowhere." }, 403);
+  if (owners) return answer({ code: "owner-not-muted", error: "The owner is muted nowhere." }, 403);
   if (!accepts) return answer({ code: "not-room-leader", error: "The reader does not lead this room." }, 403);
 
   if (one.method === "DELETE") {
@@ -187,8 +190,8 @@ describe("a member's mute in a room", () => {
     });
   }
 
-  // The owner is muted nowhere, so his row never carries a switch: neither of the numbers he stands under is asked.
-  test("of the owner are not asked at all, by his number or by his account, and leave his row without a mute", async () => {
+  // The owner is muted nowhere, which the receiver says of each of his numbers, so his row never carries a switch.
+  test("of the owner are read as any member's and leave his row without a mute, the receiver muting him nowhere", async () => {
     receiver.asked.length = 0;
 
     const view = (await asked(read, { params: { chatId: String(OWNERED) } })).answer!;
@@ -198,16 +201,17 @@ describe("a member's mute in a room", () => {
       [OWNER, OWNER_ACCOUNT, null],
       [LINKED, OTHER, true]
     ]);
-    expect(mutes()).toEqual([["GET", `/rooms/${OWNERED}/members/${LINKED}/mutes?by=${BY}`, null]]);
+    expect(receiver.asked.filter((one) => one.path.includes("/mutes")).map((one) => [one.method, one.path.split("?")[0]])).toEqual([
+      ["GET", `/rooms/${OWNERED}/members/${OWNER}/mutes`],
+      ["GET", `/rooms/${OWNERED}/members/${LINKED}/mutes`]
+    ]);
 
-    // A room whose only member is the owner's account has nothing to ask, and stands with no controls at all.
+    // A room whose only member is the owner's account offers no switch to anyone.
     receiver.asked.length = 0;
 
     const alone = (await asked(read, { params: { chatId: String(OWNERED_ACCOUNT) } })).answer!;
 
     expect(alone.members.map((member) => [member.person, member.account, member.muted])).toEqual([[null, OWNER_ACCOUNT, null]]);
-    expect(alone.mayMute).toBe(false);
-    expect(mutes()).toEqual([]);
   });
 
   test("of a room whose people stand as they are kept is not asked for at all", async () => {

@@ -235,11 +235,12 @@ async function memberMutes(signed: SignedIn, roomId: number, members: readonly M
 
   if (first === null || !first.mayWrite) return noMutes();
 
-  const held = new Map<string, boolean>([[routes[0]!, first.muted]]);
+  // A member the receiver mutes nowhere keeps no switch, as one whose mute could not be read keeps none.
   const rest = await Promise.all(routes.slice(1).map((at) => askMute(at, by)));
+  const held = new Map<string, boolean>();
 
-  for (const [place, one] of rest.entries()) {
-    if (one !== null) held.set(routes[place + 1]!, one.muted);
+  for (const [place, one] of [first, ...rest].entries()) {
+    if (one !== null && one.mutable) held.set(routes[place]!, one.muted);
   }
 
   return { mayMute: true, byRoute: held };

@@ -1,8 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
+import { SQL } from "bun";
+
 import { wording } from "../../../apps/web/shared/wording";
+import { connectionOf } from "../../../apps/web/server/utils/db";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 import type { ProviderModelsView, ProviderView, RepositoryRemovalView, RepositoryView, RoleAgentView, RolesView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "../../../apps/web/shared/axes";
 
@@ -82,6 +86,13 @@ standIn("WEB_SERVER", (call) => {
 
 // Supervisors filed under the owner's account, under another account, and under an organisation unit and no account,
 // beside one the agency files under neither owner, which stands in no list and opens nowhere.
+// The move's administrator the database names: the owner's account, the deployment's own.
+const database = await scratchWebDatabase();
+const sql = new SQL(connectionOf(database) as SQL.Options);
+
+await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT ${OWNER_ACCOUNT}::bigint'`);
+await sql.close();
+
 const FILED = [
   { ...SUPERVISOR, name: "agent-c", ownerAccount: OWNER_ACCOUNT },
   { ...SUPERVISOR, name: "agent-d", ownerAccount: 7 },

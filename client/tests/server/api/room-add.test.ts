@@ -1,20 +1,31 @@
 import { describe, expect, test } from "bun:test";
 
+import { SQL } from "bun";
+
 import { wording } from "../../../apps/web/shared/wording";
+import { connectionOf } from "../../../apps/web/server/utils/db";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 // A room added from a chat service (the receiver's docs/api.md, 「Rooms」): every chat service with what
 // each lists and starts, a page of one service's rooms with the ones the receiver holds, a page of its contacts,
 // and the add itself, from a room or from a conversation started, each refusal said in the pack's sentence for
-// its code. The administrator the routes stand in is the owner, whose account is the deployment's own: the owner's sender
-// stands linked to it.
+// its code. The administrator the routes stand in is the owner, whose account is the deployment's own: the move's
+// administrator the database names.
 
 const OWNER_SENDER = 900;
 
 standIn("WEB_SERVER", (call) =>
   call.path === "/senders/users" ? answer({ links: [{ sender: OWNER_SENDER, user: "1", signsIn: true }] }) : answer({ code: "failed", error: "Not served here." }, 500)
 );
+
+// The move's administrator the database names: the owner's account, the deployment's own.
+const database = await scratchWebDatabase();
+const sql = new SQL(connectionOf(database) as SQL.Options);
+
+await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT 1::bigint'`);
+await sql.close();
 
 const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/owner") return answer({ room: -1, senderId: OWNER_SENDER });
