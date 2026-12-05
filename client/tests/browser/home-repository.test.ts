@@ -112,7 +112,7 @@ describe.skipIf(!origin || !touchReady())("a repository's line on the home scree
       try {
         const line = await lineText(context);
 
-        expect(line.text).toContain(totalText(wording, { tokens: 1_500_000, cacheReadTokens: 1_470_000 }));
+        expect(line.text).toContain(totalText(wording, { tokens: 1_500_000, cacheReadTokens: 1_470_000, cacheWriteTokens: 15_000 }));
         expect(line.text).toContain(wording("agents.status.run_worker"));
         expect(line.bars).toBe(1);
         expect(line.column).toBe(true);
@@ -132,7 +132,7 @@ describe.skipIf(!origin || !touchReady())("a repository's line on the home scree
       try {
         const line = await lineText(context);
 
-        expect(line.text).toContain(totalText(wording, { tokens: 2_000_000, cacheReadTokens: null }));
+        expect(line.text).toContain(totalText(wording, { tokens: 2_000_000, cacheReadTokens: null, cacheWriteTokens: null }));
         expect(line.text).toContain(unsplitText(wording, WHOLE));
         expect(line.bars).toBe(0);
         expect(line.text).not.toContain("—");
