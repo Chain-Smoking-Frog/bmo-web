@@ -7,14 +7,15 @@ import { placeOf } from "../support/item-place";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { JobQuestion, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
-// The TODO modal's head row (docs/web.md, the TODO modal): the number and the title, the state chips and the close
-// mark stand on one row, the close mark at the head's top right corner, the create button just before it. Where the
-// title wraps the row grows to its lines and the close mark stays at the top. Nothing stands over another, the close
-// mark is what a press on it reaches, and the press closes the item. The close mark is still what the dialog focuses
-// first, though the running state's chip now stands before it on the row. The row is drawn full: a running item
-// carrying an unfinished note and a question waiting on its answer. Read off the page at 1280 pixels, where the item
-// is a dialog, and at 360 on a touch screen, where it is a drawer, in the title's own language and, at 360, in another
-// one, where the line reading the title stands over it in the same column.
+// The TODO modal's head rows (docs/web.md, the TODO modal): the number and the title on one row with only the buttons
+// at its right end, the close mark at the head's top right corner and the create button just before it; and the state
+// chip with the question badge beside it on a row of its own under the title, left at the head's left edge, the same
+// at every width. Where the title wraps the title row grows to its lines and the close mark stays at the top. Nothing
+// stands over another, the close mark is what a press on it reaches, and the press closes the item. The close mark is
+// still what the dialog focuses first. The rows are drawn full: a running item carrying an unfinished note and a
+// question waiting on its answer. Read off the page at 1280 pixels, where the item is a dialog, and at 360 on a touch
+// screen, where it is a drawer, in the title's own language and, at 360, in another one, where the line reading the
+// title stands over it in the same column.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
 // serves the board through the page's own route.
@@ -163,7 +164,7 @@ async function head(page: Page) {
     const headBox = root.querySelector("[data-item-head]") as HTMLElement;
     const close = rect("[data-item-close]");
     const title = root.querySelector("[data-item-title]") as HTMLElement;
-    const create = root.querySelector("[data-item-top] [data-item-state] ~ *") as HTMLElement;
+    const create = root.querySelector("[data-item-top] > :last-child") as HTMLElement;
     const pressed = document.elementFromPoint((close.left + close.right) / 2, (close.top + close.bottom) / 2);
 
     return {
@@ -174,6 +175,7 @@ async function head(page: Page) {
       reading: root.querySelector("[data-item-heading] [data-reading]") !== null,
       state: rect("[data-item-state]"),
       firstChip: rect("[data-item-state] > :first-child"),
+      badge: rect("[data-item-state] [data-awaiting-question]"),
       create: create.getBoundingClientRect().toJSON() as Box,
       close,
       closeReached: pressed?.closest("[data-item-close]") !== null
@@ -189,7 +191,7 @@ const CASES = [
 
 describe.skipIf(!origin || !touchReady())("the TODO modal's head row", () => {
   for (const one of CASES) {
-    test(`stands the title, the state and the close on one row, the close at the top right, ${one.width}px wide, ${one.locale}`, async () => {
+    test(`stands the title with the buttons on one row and the state on the row under it, the close at the top right, ${one.width}px wide, ${one.locale}`, async () => {
       const context = await open(one.width, one.height, one.title, one.locale);
 
       try {
@@ -199,28 +201,21 @@ describe.skipIf(!origin || !touchReady())("the TODO modal's head row", () => {
 
         const drawn = await head(page);
 
-        // One row: the state, the create button and the close mark each stand within the title's own lines, or the
-        // line reading the title where one stands over it. The create button and the close share one centre line,
-        // and the state's first chip stands within it; where the chips stand on one line, they share it too.
+        // The title row holds the number and the title and only the buttons at its right end: the create button and
+        // the close mark share one centre line, each standing within the title's own lines, or the line reading the
+        // title where one stands over it.
         expect(drawn.reading).toBe(one.reading);
         const lineOne = one.reading ? drawn.heading : drawn.title;
         const centre = (box: Box) => (box.top + box.bottom) / 2;
 
-        for (const part of [drawn.state, drawn.create, drawn.close]) {
+        for (const part of [drawn.create, drawn.close]) {
           expect(part.top).toBeLessThan(lineOne.bottom);
           expect(part.bottom).toBeGreaterThan(lineOne.top);
         }
         expect(Math.abs(centre(drawn.create) - centre(drawn.close))).toBeLessThanOrEqual(1);
-        expect(drawn.firstChip.top).toBeGreaterThanOrEqual(drawn.close.top - 1);
-        expect(drawn.firstChip.bottom).toBeLessThanOrEqual(drawn.close.bottom + 1);
-        if (drawn.state.bottom - drawn.state.top <= drawn.close.bottom - drawn.close.top + 1) {
-          expect(Math.abs(centre(drawn.firstChip) - centre(drawn.close))).toBeLessThanOrEqual(1);
-        }
-        // Left to right with nothing over another: the title, the state, the create button, the close mark. The
-        // chips wrap onto lines of their own before the title is narrowed below a quarter of the head's width.
-        expect(drawn.heading.right).toBeLessThanOrEqual(drawn.state.left);
+        // Left to right with nothing over another: the title, the create button, the close mark.
+        expect(drawn.heading.right).toBeLessThanOrEqual(drawn.create.left);
         expect(drawn.title.right - drawn.title.left).toBeGreaterThanOrEqual((drawn.head.right - drawn.head.left) / 4);
-        expect(drawn.state.right).toBeLessThanOrEqual(drawn.create.left);
         expect(drawn.create.right).toBeLessThanOrEqual(drawn.close.left);
         // The close mark at the head's top right corner, inside its padding.
         expect(Math.abs(drawn.head.right - drawn.head.paddingRight - drawn.close.right)).toBeLessThanOrEqual(1);
@@ -230,6 +225,11 @@ describe.skipIf(!origin || !touchReady())("the TODO modal's head row", () => {
 
         expect(lines > 1).toBe(one.wraps);
         expect(drawn.close.bottom).toBeLessThanOrEqual(drawn.title.top + 2 * drawn.titleLine);
+        // The state stands on a row of its own under the title row, never over another part of it, and the question
+        // badge beside the chip on that row's own line.
+        expect(drawn.state.top).toBeGreaterThanOrEqual(lineOne.bottom - 1);
+        expect(drawn.state.right).toBeLessThanOrEqual(drawn.head.right);
+        expect(drawn.badge.left).toBeGreaterThanOrEqual(drawn.firstChip.right - 1);
         // A press at the close mark reaches it, and closes the item.
         expect(drawn.closeReached).toBe(true);
         await page.locator('[role="dialog"][data-state="open"] [data-item-close]').click();
@@ -240,7 +240,7 @@ describe.skipIf(!origin || !touchReady())("the TODO modal's head row", () => {
     }, 60_000);
   }
 
-  test("still puts the first focus on the close, with the running state's chip before it, at 1280px", async () => {
+  test("still puts the first focus on the close, the running state's chip standing on the row under the title, at 1280px", async () => {
     const context = await open(1280, 900, "item-title");
 
     try {

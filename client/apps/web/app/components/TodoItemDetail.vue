@@ -23,18 +23,18 @@
       <!-- Where the tabs stand as one row, the head, the row and the tab shown are one scroll whose row holds to its top,
            and the scroll is the size container the talk takes its height from (docs/web.md, the TODO modal). -->
       <div class="flex h-full min-h-0 flex-col" :class="twoColumns ? '' : 'overflow-y-auto overscroll-contain [container-type:size]'" data-item-scroll>
-        <!-- The document's head (docs/web.md, the TODO modal), in rows: the number and the title, the state and the close
-             mark on one row at the top, the create button before the close; then what the item waits for; and last the
-             run log at the left and the form block at the right, the approval line's box and the assignment's side by
-             side. Where the dialog is too narrow for the last row's boxes side by side, the run log and the approval box
-             stand one over the other, and the assignment heads the manage tab. -->
+        <!-- The document's head (docs/web.md, the TODO modal), in rows: the number and the title on one row at the top
+             with the create button before the close; then the state chip and the question badge on a row of their own
+             under the title; then what the item waits for; and last the run log at the left and the form block at the
+             right, the approval line's box and the assignment's side by side. Where the dialog is too narrow for the
+             last row's boxes side by side, the run log and the approval box stand one over the other, and the
+             assignment heads the manage tab. -->
         <div class="flex shrink-0 flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
-          <!-- The title takes the row's width and wraps onto as many lines as it needs; the state and the buttons hold to
-               the row's top, so the close mark stays at the head's top right corner however tall the title grows. Where
-               the row is narrow, the chips stand one under another before the title gives up any more of its width. -->
+          <!-- The title takes the row's width and wraps onto as many lines as it needs; the buttons hold to the row's
+               top, so the close mark stays at the head's top right corner however tall the title grows. -->
           <div class="flex min-w-0 items-start gap-2" data-item-top>
-            <!-- The close mark is first in the source, so the dialog opens with the focus on it rather than on the
-                 running state's chip or a field of the box, and the row's last place puts it at the right end. -->
+            <!-- The close mark is first in the source, so the dialog opens with the focus on it rather than on a field
+                 of the box, and the row's last place puts it at the right end. -->
             <UTooltip :text="$t('common.action.close')">
               <UButton
                 size="sm"
@@ -62,28 +62,6 @@
               </TranslatedText>
             </div>
 
-            <div v-if="openedItem !== null" class="flex min-h-7 shrink-[100] flex-wrap items-center justify-end gap-2 text-sm" data-item-state>
-              <!-- Where a job of the item stands to be read, its state is pressed for that job's log, as the line's job log
-                   entry is (docs/web.md, the TODO panel): a chip like the state it stands for, among the chips beside
-                   it. -->
-              <UTooltip v-if="jobLogStands(openedItem.place)" :text="$t('todo.action.job_log')">
-                <ChipButton
-                  :color="stateColour(openedItem)"
-                  :icon="stateIcon(openedItem)"
-                  :ui="{ leadingIcon: stateIconClass(openedItem) }"
-                  :label="stateLabel($t, openedItem)"
-                  data-item-state-log
-                  @click="emit('log', openedItem)"
-                />
-              </UTooltip>
-              <UBadge v-else :color="stateColour(openedItem)" variant="subtle" size="sm" :icon="stateIcon(openedItem)" :ui="{ leadingIcon: stateIconClass(openedItem) }">
-                {{ stateLabel($t, openedItem) }}
-              </UBadge>
-
-              <!-- Its job waits on the owner's answer: pressed, the card it is answered on comes into view. -->
-              <TodoQuestionBadge :questions="waitingQuestions" @press="showQuestion" />
-            </div>
-
             <!-- The dialog's one add, a new item raised out of the unfinished note, belongs to this row and stands just
                  before the close mark at the row's own button size (docs/web.md, the add that belongs to a row). -->
             <UTheme v-if="openedItem !== null && openedItem.unfinished !== null" :props="ROW_BUTTONS">
@@ -91,12 +69,37 @@
             </UTheme>
           </div>
 
-          <!-- What its job under way waits for, on a line of its own under the head's top row, in the same words the row
+          <!-- The item's state on a row of its own under the title, the chip first and the question badge beside it,
+               left at the head's left edge at every width (docs/web.md, the TODO modal): the chip says what the item
+               is now, and the rows under it say what holds it, so it stands above them. -->
+          <div v-if="openedItem !== null" class="flex min-w-0 flex-wrap items-center gap-2 text-sm" data-item-state>
+            <!-- Where a job of the item stands to be read, its state is pressed for that job's log, as the line's job log
+                 entry is (docs/web.md, the TODO panel): a chip like the state it stands for, among the chips beside
+                 it. -->
+            <UTooltip v-if="jobLogStands(openedItem.place)" :text="$t('todo.action.job_log')">
+              <ChipButton
+                :color="stateColour(openedItem)"
+                :icon="stateIcon(openedItem)"
+                :ui="{ leadingIcon: stateIconClass(openedItem) }"
+                :label="stateLabel($t, openedItem)"
+                data-item-state-log
+                @click="emit('log', openedItem)"
+              />
+            </UTooltip>
+            <UBadge v-else :color="stateColour(openedItem)" variant="subtle" size="sm" :icon="stateIcon(openedItem)" :ui="{ leadingIcon: stateIconClass(openedItem) }">
+              {{ stateLabel($t, openedItem) }}
+            </UBadge>
+
+            <!-- Its job waits on the owner's answer: pressed, the card it is answered on comes into view. -->
+            <TodoQuestionBadge :questions="waitingQuestions" @press="showQuestion" />
+          </div>
+
+          <!-- What its job under way waits for, on a line of its own under the head's state row, in the same words the row
                says it, with every thing the wait stands on listed beneath: how far its runner says it has come, when its
                log last grew, and how long it has stood (docs/web.md, the TODO panel's section). -->
           <JobWaitLine v-if="openedItem !== null && jobWaits(openedItem.place.jobWaiting)" :item="openedItem" query="" detail />
 
-          <!-- What this item was set to wait for, on a line of its own under the head's top row (docs/web.md, the TODO
+          <!-- What this item was set to wait for, on a line of its own under the head's state row (docs/web.md, the TODO
                modal): one line per part of the condition, in the order whoever set it waiting wrote them, the item a part
                names pressed opening that item, and the note left beside them as it was written. Its words are the
                console's own, made from the parts the agency read off the labels (`#shared/queue-standing`), so the

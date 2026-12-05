@@ -608,10 +608,10 @@ describe("the result of an item", () => {
 
   // A new item raised out of the note is the dialog's one add, so it stands just before the close mark as the
   // layer's contained create button, which never floats and answers no key, and only where there is a note to raise
-  // from: on the head's top row at every width, once.
+  // from: on the head's title row at every width, once.
   test("raises a new item from the head's contained create button, which brings the result forward with its form", () => {
-    // The head's top row, the title's, the state's and the close mark's, holds it; where it stands on that row is the
-    // browser's to read (tests/browser/todo-head-row.test.ts).
+    // The head's title row, the title's, the create button's and the close mark's, holds it, with the state row under
+    // it; where the create button stands on the title row is the browser's to read (tests/browser/todo-head-row.test.ts).
     const head = detailTemplate.slice(detailTemplate.indexOf("data-item-top"), detailTemplate.indexOf("data-item-wait"));
     const raising = detailSource.slice(detailSource.indexOf("function startRaise("), detailSource.indexOf("// The notes he may name"));
     const button = tagOf("<CreateButton", head);

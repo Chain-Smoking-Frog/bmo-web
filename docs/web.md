@@ -7509,15 +7509,18 @@ Four bounds keep it from growing forever.
   shape fitted to a narrow column only lines up cell by cell in a wide place. The body is the document's content and
   takes the dialog's height; what heads it takes no more than its rows below.
   - **The head is the document's head, in rows:** at its top one row holding the number and the title, uncut, at the
-    title's size, taking the row's width; after them the item's state chips; and at the row's right end the close mark,
-    with an unfinished-item **항목 만들기** just before it on an item carrying one (the dialog's contained create button,
-    「An add that belongs to a row stays in that row at every width」). The state and the buttons stand at the row's top:
-    where the title wraps the row grows to its lines, and the close mark stays at the head's top right corner. Where the
-    row is narrow, the state's chips stand one under another before the title is narrowed further. A title read in
-    another language carries its reading line over it in the title's own column, and the state and the buttons then
-    stand beside that line. The close mark is still the first thing the dialog focuses. Under that row, where the item
-    was set to wait for something, its **기다리는 조건** on a line of its own and the note left under **적어 둔 사정** (below,
-    under that name); and last the row of the **실행 기록** and the form block.
+    title's size, taking the row's width, with only the buttons at its right end: the close mark, and an
+    unfinished-item **항목 만들기** just before it on an item carrying one (the dialog's contained create button,
+    「An add that belongs to a row stays in that row at every width」). The buttons stand at the row's top: where the
+    title wraps the row grows to its lines, and the close mark stays at the head's top right corner. A title read in
+    another language carries its reading line over it in the title's own column. The close mark is still the first
+    thing the dialog focuses. Under the title row stands the item's state on a row of its own, the state chip first
+    and the question badge beside it, left at the head's left edge, the same at every width; where the row is narrow
+    the chips stand one under another. The rows of the head stand in this order: the title row, then the state row,
+    then what the item waits for — the job's waiting line and, where the item was set to wait for something, its
+    **기다리는 조건** on a line of its own and the note left under **적어 둔 사정** (below, under that name) — because
+    the state says what the item is now and the waits say what holds it; and last the row of the **실행 기록** and the
+    form block.
   - **The 실행 기록 stands on the head's last row, at its left** (`data-item-run-log`), in a bordered box, as one
     line: its title and what it states stand side by side, the title as the label and the line as its value, and after
     them the item's last job and its time, as 「실행 기록」 below gives them. That line is made of groups that are
@@ -8248,7 +8251,7 @@ Four bounds keep it from growing forever.
 - **A job standing on a question says so where the owner looks, and is answered there.** An item one of whose
   questions is put to a person and not yet settled, open or stopped, is waiting on his answer, and says so with one
   chip in the warning colour, 답변 대기: on its row in the TODO panel, in the row's chips beside its state and never on
-  the title's line, and in the opened item, in its state line beside its state. So a question is seen without opening
+  the title's line, and in the opened item, on the state row under the title, beside its state. So a question is seen without opening
   anything. The chip is pressed: from the row it opens the item, and from either it stands the item's 진행 tab with
   the question's card scrolled into view, which is where he answers it. The chip reads the console's one reading of
   the questions (「A question the supervisor holds is not his yet」), so it comes the moment the supervisor puts a

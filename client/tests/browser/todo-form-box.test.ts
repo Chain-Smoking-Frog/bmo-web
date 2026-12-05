@@ -10,8 +10,8 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 import type { AgentList, TodoApproval, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
 // The TODO modal as an approval document, as the browser lays it out (docs/web.md, 「The modal is built as an approval
-// document to read one item」): the close mark on a row of its own above the title, and the state on a line of its own
-// under the title, never beside it; on a wide dialog the head's last row carrying the run log at the left in a box as
+// document to read one item」): the title with the close mark at the row's right end, and the state on a row of its own
+// under the title; on a wide dialog the head's last row carrying the run log at the left in a box as
 // wide as its one line, with the form block beside it where the row holds both at the widths each needs and on a row
 // under it where the row cannot, the approval line's box and the assignment's standing inside the block; on a narrow
 // one the run log under the state and the approval box under it alone, the assignment heading the control tab; at both
@@ -24,9 +24,9 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "todo-form-box", password: "fixture-password-3767" };
 const ITEM = 3767;
 const NOW = Math.floor(Date.now() / 1000);
-// The share of the dialog's height the content keeps at least, at each width: the head's rows — the row of the title,
-// the state and the close, and the run log with the form block — leave it near 65% on a wide dialog and 43% on a
-// phone's sheet.
+// The share of the dialog's height the content keeps at least, at each width: the head's rows — the row of the title
+// and the close, the state row under it, and the run log with the form block — leave it near 65% on a wide dialog and
+// 43% on a phone's sheet.
 const WIDTHS = [
   { width: 1280, height: 900, phone: false, content: 0.6 },
   { width: 360, height: 780, phone: true, content: 0.4 }
