@@ -234,8 +234,13 @@ async function panel(page: Page, phone: boolean): Promise<void> {
 
     await opener.waitFor({ timeout: STEP_MS });
 
+    // Something waits on him here, so the drawer opens on the notices and its TODO tab is pressed for the list.
+    const todoTab = page.getByRole("tab", { name: wording("side.label.todo"), exact: true }).filter({ visible: true }).first();
+
     for (let tries = 0; tries < 3 && !(await row.isVisible()); tries += 1) {
-      await opener.click();
+      if (!(await todoTab.isVisible())) await opener.click();
+      await todoTab.waitFor({ timeout: 5_000 }).catch(() => undefined);
+      if (await todoTab.isVisible()) await todoTab.click();
       await row.waitFor({ timeout: 5_000 }).catch(() => undefined);
     }
   }
