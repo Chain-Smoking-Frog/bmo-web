@@ -7347,7 +7347,10 @@ Four bounds keep it from growing forever.
   count stands on the tab and on the title bar's notices button, which opens the panel on its notices; the TODO
   button opens it on TODO.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
-  the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen.
+  the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
+  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does.
+- **The artifacts tab keeps a width of its own:** half the window until it is dragged, then as dragged, kept in the
+  browser apart from the width the notices and TODO share, from 360 pixels to all of the window but 360.
 
 #### TODO 패널
 

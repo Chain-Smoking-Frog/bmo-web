@@ -138,3 +138,67 @@ function readView(): TodoView {
     return DEFAULT_VIEW;
   }
 }
+
+// The artifacts tab's own width, kept apart from the notices' and TODO's: a share page reads at about half the
+// screen, so it opens there and keeps whatever width it was dragged to.
+const ARTIFACT_PANEL_KEY = "bmo-web.artifact-panel";
+/** The narrowest the artifacts tab is dragged to. */
+export const ARTIFACT_PANEL_MIN_WIDTH = 360;
+/** What the artifacts tab leaves the page at the least. */
+const ARTIFACT_PAGE_LEAST = 360;
+
+export interface ArtifactPanelWidth {
+  width: Ref<number>;
+  max: Ref<number>;
+  setWidth: (next: number) => void;
+}
+
+let restoredArtifactWidth = false;
+
+// The widest the artifacts tab may be in this window: all of it but the page's least.
+function artifactMax(): number {
+  return import.meta.client ? Math.max(ARTIFACT_PANEL_MIN_WIDTH, window.innerWidth - ARTIFACT_PAGE_LEAST) : 1_280;
+}
+
+function clampArtifactWidth(next: number): number {
+  return Math.min(artifactMax(), Math.max(ARTIFACT_PANEL_MIN_WIDTH, Math.round(next)));
+}
+
+/** The artifacts tab's width: half the window until it is dragged, then as dragged, kept in this browser. */
+export function useArtifactPanelWidth(): ArtifactPanelWidth {
+  const width = useState<number>("bmo-artifact-panel-width", () => 640);
+  const max = useState<number>("bmo-artifact-panel-max", () => 1_280);
+
+  if (import.meta.client && !restoredArtifactWidth) {
+    restoredArtifactWidth = true;
+    afterMount(() => {
+      max.value = artifactMax();
+
+      let held: number | null = null;
+
+      try {
+        const read = Number(JSON.parse(window.localStorage.getItem(ARTIFACT_PANEL_KEY) ?? "null")?.width);
+
+        held = Number.isFinite(read) && read > 0 ? read : null;
+      } catch {
+        held = null;
+      }
+
+      width.value = clampArtifactWidth(held ?? window.innerWidth / 2);
+    });
+  }
+
+  function setWidth(next: number): void {
+    width.value = clampArtifactWidth(next);
+
+    if (!import.meta.client) return;
+
+    try {
+      window.localStorage.setItem(ARTIFACT_PANEL_KEY, JSON.stringify({ width: width.value }));
+    } catch {
+      // A browser that refuses storage still keeps the width for this visit.
+    }
+  }
+
+  return { width, max, setWidth };
+}

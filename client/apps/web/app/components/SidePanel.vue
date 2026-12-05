@@ -22,13 +22,26 @@
     v-show="!(props.place === 'aside' && collapsed)"
     class="relative flex flex-col bg-default"
     :class="props.place === 'aside' ? 'hidden shrink-0 border-s border-default xl:flex' : 'h-full min-h-0'"
-    :style="props.place === 'aside' ? { width: `${width}px` } : undefined"
+    :style="props.place === 'aside' ? { width: `${shownWidth}px` } : undefined"
   >
     <!-- The edge is the handle: the shared splitter (bmo-ui's `docs/components.md`, "Parting two regions"),
          dragged or stepped by the arrow keys, and the width it settles at is kept. It is laid exactly over
          this panel's own leading border, so its line is that border, lit while it is dragged. -->
     <div v-if="props.place === 'aside'" class="absolute inset-y-0 -start-px z-10 flex">
+      <!-- The artifacts tab keeps a width of its own, about half the screen, apart from the notices' and TODO's. -->
       <SplitHandle
+        v-if="tab === 'artifacts'"
+        :label="$t('todo.aria.panel_width')"
+        :size="artifactWidth"
+        :min="ARTIFACT_PANEL_MIN_WIDTH"
+        :max="artifactMax"
+        sized="after"
+        @update:size="artifactWidth = $event"
+        @dragging="(on) => on || setArtifactWidth(artifactWidth)"
+        @nudge="setArtifactWidth(artifactWidth)"
+      />
+      <SplitHandle
+        v-else
         :label="$t('todo.aria.panel_width')"
         :size="width"
         :min="PANEL_MIN_WIDTH"
@@ -86,7 +99,7 @@
 import { TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { COUNT_BADGE } from "~/domain/numbers";
 import { useOwnerNotices, useSideTab, type SideTab } from "~/domain/side-panel";
-import { useTodoPanelLayout } from "~/domain/todo-settings";
+import { ARTIFACT_PANEL_MIN_WIDTH, useArtifactPanelWidth, useTodoPanelLayout } from "~/domain/todo-settings";
 import { PANEL_MAX_WIDTH, PANEL_MIN_WIDTH } from "~/domain/todos";
 
 const props = defineProps<{
@@ -98,6 +111,10 @@ const { t } = useI18n();
 const tab = useSideTab();
 const notices = useOwnerNotices(t);
 const { width, collapsed, setWidth, setCollapsed } = useTodoPanelLayout();
+const { width: artifactWidth, max: artifactMax, setWidth: setArtifactWidth } = useArtifactPanelWidth();
+
+// The width the panel stands at: the artifacts tab's own, or the one the notices and TODO share.
+const shownWidth = computed(() => (tab.value === "artifacts" ? artifactWidth.value : width.value));
 
 // The three tabs, the notices one carrying how many things wait on him.
 const tabs = computed(() =>
