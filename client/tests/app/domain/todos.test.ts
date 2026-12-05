@@ -384,6 +384,13 @@ describe("the order the open item's tabs stand in", () => {
     expect(orderedItemTabs(tabs.slice(2)).map((tab) => tab.value)).toEqual(["progress", "order"]);
   });
 
+  test("a leading tab stands first even with no moment, the rest by their records behind it", () => {
+    const later = [{ value: "conversation", at: 100 }, { value: "result", at: null }, { value: "progress", at: 500 }, { value: "order", at: null }];
+
+    expect(orderedItemTabs(later, "result").map((tab) => tab.value)).toEqual(["result", "progress", "conversation", "order"]);
+    expect(orderedItemTabs(later, "absent").map((tab) => tab.value)).toEqual(["progress", "conversation", "result", "order"]);
+  });
+
   test("the input list is never reordered in place", () => {
     const stood = [...tabs];
 

@@ -285,6 +285,47 @@ describe.skipIf(!origin || !touchReady())("an item's reports and translations", 
     }, 90_000);
   }
 
+  for (const viewport of WIDTHS) {
+    test(`a finished item whose account is its unfinished note alone opens on its result, ${viewport.width}px wide`, async () => {
+      const context = await open(viewport);
+
+      try {
+        // No report is kept yet, only the note the closing job left; the review holds records newer than any.
+        const noted = (): TodoItem => ({ ...item(), reports: [], unfinished: "The deployment is still waiting." });
+
+        await context.route(/\/api\/todos(\?|$)/, async (route) => {
+          if (route.request().method() !== "GET") return await route.continue();
+
+          const board = (await (await route.fetch()).json()) as TodoBoard;
+
+          await route.fulfill({ json: { ...board, done: [noted()], doneTotal: 1, dropped: [], droppedTotal: 0 } });
+        });
+        await context.route(new RegExp(`/api/todos/${ITEM}$`), (route) => route.fulfill({ json: noted() }));
+        await context.route(new RegExp(`/api/todos/${ITEM}/reports$`), (route) => route.fulfill({ json: [] }));
+        await context.route(new RegExp(`/api/todos/${ITEM}/reviews$`), (route) => route.fulfill({ json: REVIEWS }));
+
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/?todo=${ITEM}`, { waitUntil: "load" });
+
+        const dialog = page.getByRole("dialog").filter({ hasText: "item-title" }).last();
+
+        // The review's records land after the item opens and stand the progress tab behind the result, never before it.
+        await dialog.getByRole("tab", { name: wording("todo.label.progress") }).first().waitFor({ timeout: 20_000 });
+        await page.waitForLoadState("networkidle");
+        expect(await dialog.getByRole("tab").evaluateAll((all) => all.slice(0, 2).map((one) => one.textContent?.trim()))).toEqual([
+          wording("todo.label.result"),
+          wording("todo.label.progress")
+        ]);
+        await dialog.getByRole("tab", { name: wording("todo.label.result"), exact: true, selected: true }).first().waitFor({ timeout: 20_000 });
+        expect(await dialog.getByText("The deployment is still waiting.").isVisible()).toBe(true);
+        expect(await dialog.getByText(wording("todo.status.done_nothing_to_do")).count()).toBe(0);
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+  }
+
   test("a report in another language opens already read where this browser translates on its own, the original a press away", async () => {
     const context = await open(WIDTHS[0], true);
 

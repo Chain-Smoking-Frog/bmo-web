@@ -7567,8 +7567,9 @@ Four bounds keep it from growing forever.
     the tabs are declared in — 요청 원문, then 결과 (only where there is one), 진행 and 지시 on the left, 의논 and
     제어 on the right — behind. Each tab's moment is the newest of the records it holds: the conversation and the
     added words for 요청 원문, the reports for 결과, the reviews and the item's questions for 진행, the talk's turns
-    for 의논. The two columns and the one row of a narrow dialog stand in the same order, each row sorted where it
-    stands, and a record arriving while the item stands open re-sorts the row around it without moving the reader off
+    for 의논. A finished item that carries 결과 stands it first in both rows whatever the others hold newer: it is
+    read for how it ended, and an account kept only as its 미결 holds no report to give the tab a moment. The two
+    columns and the one row of a narrow dialog stand in the same order, each row sorted where it stands, and a record arriving while the item stands open re-sorts the row around it without moving the reader off
     the tab they are on.
   - **Left: 요청 원문, 결과, 상태 and 지시** — what the item says of itself, how it ended and what became of it.
     - **결과** stands only on an item that carries a report or unfinished-items. It holds every report bmo-job keeps of the item (bmo-job's `docs/api.md`, 「Reports」) — the closing

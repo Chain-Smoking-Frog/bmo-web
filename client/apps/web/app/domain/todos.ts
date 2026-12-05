@@ -756,11 +756,14 @@ export interface ItemTabMoment {
   at: number | null;
 }
 
-// The tabs in the order the row stands them: the ones holding a record come first, the newest record first, and the
-// ones with no moment to set them by keep the order they were declared in, behind. The same order serves the two
-// columns of a wide dialog and the one row of a narrow one alike, each row sorted where it stands.
-export function orderedItemTabs<T extends ItemTabMoment>(tabs: readonly T[]): T[] {
+// The tabs in the order the row stands them: the leading tab first where one is named, then the ones holding a record,
+// the newest record first, and the ones with no moment to set them by keep the order they were declared in, behind.
+// The same order serves the two columns of a wide dialog and the one row of a narrow one alike, each row sorted where
+// it stands.
+export function orderedItemTabs<T extends ItemTabMoment>(tabs: readonly T[], leading: string | null = null): T[] {
   return [...tabs].sort((left, right) => {
+    if (left.value === leading) return -1;
+    if (right.value === leading) return 1;
     if (left.at === null && right.at === null) return 0;
     if (left.at === null) return 1;
     if (right.at === null) return -1;

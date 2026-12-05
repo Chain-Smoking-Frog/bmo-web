@@ -1358,13 +1358,17 @@ const resultMoment = computed(() => newestAt(shownReports.value.map((report) => 
 const progressMoment = computed(() => newestAt([...reviews.value.map((review) => toUnixSeconds(review.at)), newestQuestionAt(questions.value, openedItem.value?.id ?? null) ?? 0]));
 const talkMoment = computed(() => newestAt(talk.value.map((turn) => toUnixSeconds(turn.saidAt))));
 
+// A finished item is read for how it ended: its result leads both rows whatever the other tabs hold newer, since its
+// review's acceptance and the talk come after the account, and an account kept as an unfinished note alone carries no
+// moment of a report at all.
+const leadingTab = computed(() => (openedItem.value?.done === true && hasResult.value ? RESULT_TAB.value : null));
 const leftTabs = computed(() =>
   orderedItemTabs([
     { ...REQUEST_TAB, at: requestMoment.value },
     ...(hasResult.value ? [{ ...RESULT_TAB, at: resultMoment.value }] : []),
     { ...progressTab.value, at: progressMoment.value },
     { ...BODY_TABS[0]!, at: null }
-  ])
+  ], leadingTab.value)
 );
 // The one row of a narrow dialog carries the names alone: six tabs with their icons are wider than
 // a phone, and a row that scrolls sideways hides the last of them. It stands in the same order as the two columns':
@@ -1374,7 +1378,7 @@ const detailTabs = computed(() =>
     ...leftTabs.value,
     { ...RIGHT_TABS[0]!, at: talkMoment.value },
     { ...RIGHT_TABS[1]!, at: null }
-  ]).map(({ value, label }) => ({ value, label }))
+  ], leadingTab.value).map(({ value, label }) => ({ value, label }))
 );
 
 const twoColumns = useNarrow("(min-width: 1024px)");
