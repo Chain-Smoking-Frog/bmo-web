@@ -4846,8 +4846,9 @@ Four bounds keep it from growing forever.
     named the agent on its sends that went out in a round, which is the agent's.
   - **Which messages stand on the right.** A message is the signed-in person's, and stands on the right, when
     its sender is any of the senders linked to their account on the account service (`docs/accounts.md`, 「Users
-    and senders」), or the account's own identity on the record road, under which the receiver archives every
-    message it sends from the console; the owner's are found the same way as anyone's. An agent's message
+    and senders」), or the sender the receiver files the account's console words under, which
+    `PUT /accounts/{account}/identity` answers: the owner's own sender for his account and its identity on the
+    record road for every other; the owner's are found the same way as anyone's. An agent's message
     stands on the left even where it went out under one of those senders, as an answer in a person's own account
     does. It holds in every room alike, one a chat service carries and one the console made on the record road.
     Where no sender is known as theirs the room reads down the left.

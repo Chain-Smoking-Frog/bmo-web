@@ -196,7 +196,8 @@ section states what each does.
 - **Every account has an identity on the record road,** the console's own, beside whatever chat services' identities
   it has. The receiver keeps it, one for each account, made the first time it is asked for and the same ever after
   (the receiver's `PUT /accounts/{account}/identity`), since a message the account says in the console is filed
-  under a sender as every message is. It is linked to the account in `user_senders` exactly as any identity is, so
+  under a sender as every message is. For the account linked to the owner's sender the same call answers that
+  sender, under which his console words are filed. It is linked to the account in `user_senders` exactly as any identity is, so
   everything keyed by an account's senders — its own words, what it has read, its acts on a message — reads it as
   one of them. The console names it by the name the account is shown by, the person's name or the login where none
   stands, handed as the identity's `name` as an account is made ready, once each time the console starts and as a
