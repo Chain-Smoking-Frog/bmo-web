@@ -992,7 +992,7 @@ export interface TodoItem {
   ranOn: RanOn | null;
   // Which worker is to do this work, and so which checkout it will be done in. It is an
   // assignment and not a record: the queue reads it to decide whose turn the item is, and the
-  // job is launched on the worker it names. Null is unassigned, which is the built-in worker.
+  // job is launched on the worker it names. Null is unassigned, which is host work in an empty work folder.
   worker: string | null;
   // How many times this item has been run. One run needs no saying; more than one is what makes
   // a row read as an attempt of this item rather than as a thing of its own.

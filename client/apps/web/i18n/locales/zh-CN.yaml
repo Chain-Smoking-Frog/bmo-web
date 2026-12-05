@@ -1519,7 +1519,7 @@ todo:
     item_form: 审批栏
     item_control: 条目控制
     item_view: 查看条目
-    item_worker: 负责此条目的工作器
+    item_worker: 此条目的仓库
     item_agent: 负责此条目的智能体
     more_sources: 除此条目外一并作为来源的待决事项
     new_goal: 新条目目标
@@ -1542,7 +1542,7 @@ todo:
     chosen_order: 提供商顺序
     chosen_pin: 固定模型
     model_chosen_by: "{model} · {by}"
-    base_worker: 默认工作器
+    base_worker: 空的工作文件夹
     conversation: 对话
     deploy_hold_breaks: 架构变更
     deploy_hold_jobs: 等待中的 Job
@@ -1558,17 +1558,16 @@ todo:
     standing_no_seat: 该队列没有可承担的智能体
     standing_paused: 队列已暂停
     standing_unlaunchable: 该仓库不能启动任务
-    standing_no_host: 没有接受主机工作的仓库
     standing_role: 角色不明
     standing_agent_refused: 它指定的智能体拒绝
-    standing_no_checkout: 没有空闲检出
+    standing_no_checkout: 指定的检出都在使用中
     standing_agents_busy: 所有智能体都在工作
     standing_agents_resting: 智能体都在休息
     standing_take_failed: 队列无法处理
     standing_agents_unusable: 智能体现在不能用
     standing_could_start: 现在可以开始
     standing_machine_room: 设备没有空间
-    standing_checkout_wait: 等待空闲检出
+    standing_checkout_wait: 等待指定的检出
     standing_start_kept: 正在执行答复
     standing_since: 自{since}起
     wait_condition: 等待的条件
@@ -1753,7 +1752,7 @@ todo:
     time_attempts: "运行 {n} 次"
     time_rest: "其他 {n} 项"
     time_total: "共 {time}"
-    unassigned_builtin: 未分配（Built-in 工作器）
+    unassigned_builtin: 未分配（空的工作文件夹）
     unfinished_open: 待决事项
     unfinished_remaining: 仍有待决事项
     unfinished_resolved: 待决事项已解决
@@ -1771,9 +1770,9 @@ todo:
     done_all_found: "已加载找到的全部 {n} 个已完成条目。"
     done_all_loaded: "已加载全部 {n} 个已完成条目。"
     note_delivered: 包含此指示的聊天智能体修改已送达正在运行的 Job，因此会保留在该 Job 中。
-    queue_all_busy: 所有等待的工作都排在正在使用的检出副本或不属于智能体的轮次之后。
+    queue_all_busy: 所有等待的工作都排在正在使用的节点检出或不属于智能体的轮次之后。
     queue_machine_short: 机器没有余量再运行一个 Job，有余量时会再次通知。
-    queue_nothing_waiting: 没有任何工作器有等待中的工作。
+    queue_nothing_waiting: 没有等待中的工作。
     queue_paused: 所有者的暂停或部署暂缓仍然有效。
     queue_told: 已将队列状况告知智能体。
     queue_unchanged: 与已告知的队列状况相比没有变化。

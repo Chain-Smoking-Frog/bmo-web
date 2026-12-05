@@ -24,7 +24,6 @@ const CODED: Readonly<Record<string, StandingCode>> = {
   "no-seat-of-place": { key: "todo.label.standing_no_seat", blocks: true },
   paused: { key: "todo.label.standing_paused", blocks: true },
   unlaunchable: { key: "todo.label.standing_unlaunchable", blocks: true },
-  no_host: { key: "todo.label.standing_no_host", blocks: true },
   role_unknown: { key: "todo.label.standing_role", blocks: true },
   agent_refused: { key: "todo.label.standing_agent_refused", blocks: true },
   no_checkout: { key: "todo.label.standing_no_checkout", blocks: true },

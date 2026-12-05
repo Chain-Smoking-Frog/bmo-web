@@ -7403,7 +7403,7 @@ Four bounds keep it from growing forever.
   in the warning colour with how many times, bmo-job's `rejections` of the item (bmo-job's `docs/api.md`,
   「Reviews」), and none while it was never sent back.
 - **An item is given to a repository and an agent, or a model and a role.** Its 저장소 is its assignment, the
-  repository whose worker and checkout the work is done in (unassigned is the built-in worker), chosen in the detail's
+  repository whose checkout the work is done in (unassigned is host work, in an empty work folder), chosen in the detail's
   form block. Its 에이전트 is whom the item names its work for, chosen in the detail's form block where the item is not finished,
   from one list grouped by role: under each role, first every model its agents switched on run, each once, as
   `<role> · <model>` with the agents running it under it, and then every agent of the role switched on, each by its

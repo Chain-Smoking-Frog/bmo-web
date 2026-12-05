@@ -132,8 +132,8 @@
 
     <UBadge v-if="(item.stopped?.failures ?? 0) > 0" color="warning" variant="subtle" size="sm">{{ $t("todo.label.stop_failures", { n: countText(item.stopped!.failures) }) }}</UBadge>
 
-    <!-- Which worker is to do it. Only an assignment of his own stands here: a row that names none goes to the
-         built-in worker, and saying so on every row would be a badge on nearly all of them. -->
+    <!-- Which worker is to do it. Only an assignment of his own stands here: a row that names none is host work in an
+         empty work folder, and saying so on every row would be a badge on nearly all of them. -->
     <UBadge v-if="item.worker !== null" color="info" variant="outline" size="sm">
       <SearchText :text="item.worker" :query="query" />
     </UBadge>

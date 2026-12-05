@@ -286,6 +286,10 @@
 - a repository that is a folder holding other repositories' checkouts, its own tree never written by its jobs → 우산
   저장소: 우산 저장소, 우산 저장소는 노드 체크아웃을 두지 않습니다. Never 엄브렐러, 상위 저장소, 묶음 저장소.
 - the checkouts made beside a repository's base, one for each job at work in it at once → 추가지원 체크아웃.
+- the empty folder an item naming no repository is worked in, host work → 빈 작업 폴더: 배정 없음 (빈 작업 폴더). Never
+  기본 워커 or Built-in 워커, since no worker stands behind it.
+- the one checkout an item's assignee names, on a work node, that a job waits for → 지정된 체크아웃: 지정된 체크아웃
+  대기, 지정된 체크아웃이 모두 사용 중. Never 빈 체크아웃, since every other job is given a checkout of its own.
 - a value the service settles itself rather than one fixed → 자동, `자동 (기본값)` among the choices. Never 오토, 알아서.
 - the road a role's next run goes out on → 지금. What chose a job's road → 항목 지정 (the
   item's own model), 강제 지정, 고정 모델 or 공급자 순서. Never 고정 for a force, which is a repository's pin.
@@ -1039,6 +1043,8 @@
   `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`.
 - 저장소 → repository / リポジトリ / 仓库.
 - 워커 → worker / ワーカー / 工作器.
+- 빈 작업 폴더 → empty work folder / 空の作業フォルダー / 空的工作文件夹.
+- 지정된 체크아웃 → the named checkout / 指定したチェックアウト / 指定的检出.
 - 판정 → verdict / 判定 / 判定.
 - 방 → room / ルーム / 房间.
 - 대화 기록 (the record road) → Room record / 会話記録 / 对话记录.

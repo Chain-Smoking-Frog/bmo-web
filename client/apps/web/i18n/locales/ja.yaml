@@ -1519,7 +1519,7 @@ todo:
     item_form: 承認欄
     item_control: 項目の制御
     item_view: 項目を表示
-    item_worker: この項目を担当するワーカー
+    item_worker: この項目のリポジトリ
     item_agent: この項目を担当するエージェント
     more_sources: この項目のほかに併せて出典にする未決事項
     new_goal: 新しい項目の目標
@@ -1542,7 +1542,7 @@ todo:
     chosen_order: プロバイダー順
     chosen_pin: 固定モデル
     model_chosen_by: "{model} · {by}"
-    base_worker: 既定のワーカー
+    base_worker: 空の作業フォルダー
     conversation: 会話
     deploy_hold_breaks: スキーマ変更
     deploy_hold_jobs: 待っている Job
@@ -1558,17 +1558,16 @@ todo:
     standing_no_seat: このキューのエージェントがいない
     standing_paused: キューが停止中
     standing_unlaunchable: 開始できないリポジトリ
-    standing_no_host: ホスト作業を受けるリポジトリがない
     standing_role: 役割が不明
     standing_agent_refused: 指定したエージェントが拒否
-    standing_no_checkout: 空きチェックアウトがない
+    standing_no_checkout: 指定したチェックアウトがすべて使用中
     standing_agents_busy: すべてのエージェントが作業中
     standing_agents_resting: すべてのエージェントが休止中
     standing_take_failed: キューが処理できない
     standing_agents_unusable: エージェントを使えない
     standing_could_start: 今開始できます
     standing_machine_room: 機器に余裕がありません
-    standing_checkout_wait: 空きチェックアウト待ち
+    standing_checkout_wait: 指定したチェックアウト待ち
     standing_start_kept: 実行を進めています
     standing_since: "{since}から"
     wait_condition: 待っている条件
@@ -1753,7 +1752,7 @@ todo:
     time_attempts: "{n} 回実行"
     time_rest: "その他 {n} 件"
     time_total: "合計 {time}"
-    unassigned_builtin: 割り当てなし (Built-in ワーカー)
+    unassigned_builtin: 割り当てなし (空の作業フォルダー)
     unfinished_open: 未決事項
     unfinished_remaining: 未決事項あり
     unfinished_resolved: 未決事項解消
@@ -1771,9 +1770,9 @@ todo:
     done_all_found: "検索された完了項目 {n} 件をすべて読み込みました。"
     done_all_loaded: "完了項目 {n} 件をすべて読み込みました。"
     note_delivered: この指示を含むチャットエージェントの修正内容は、実行中の Job にすでに届いているため、その Job にはそのまま残ります。
-    queue_all_busy: 待っている作業はすべて、使用中のチェックアウトか、エージェントの順番ではないターンの後ろにあります。
+    queue_all_busy: 待っている作業はすべて、使用中のノードチェックアウトか、エージェントの順番ではないターンの後ろにあります。
     queue_machine_short: マシンに Job をもう1つ実行する余裕がないため、余裕ができたら改めて知らせます。
-    queue_nothing_waiting: どのワーカーにも待っている作業はありません。
+    queue_nothing_waiting: 待っている作業はありません。
     queue_paused: オーナーの一時停止またはデプロイ保留がまだ有効です。
     queue_told: エージェントにキューの状況を知らせました。
     queue_unchanged: すでに知らせたキューの状況から変わったことはありません。

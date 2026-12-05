@@ -18,7 +18,7 @@
     </template>
 
     <!-- Which worker is to do it: an assignment the queue reads to decide whose turn the item is, the job launched on
-         the worker it names, and no assignment the built-in worker. A long name wraps in its cell, as the agent's does,
+         the worker it names, and no assignment host work, in an empty work folder. A long name wraps in its cell, as the agent's does,
          rather than being cut. -->
     <template v-if="!props.item.done" #worker>
       <span class="flex min-w-0 items-center">

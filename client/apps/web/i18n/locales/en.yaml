@@ -1519,7 +1519,7 @@ todo:
     item_form: Approval box
     item_control: Item control
     item_view: Item view
-    item_worker: Worker for this item
+    item_worker: Repository for this item
     item_agent: Agent for this item
     more_sources: Other open issues to use as sources besides this item
     new_goal: New item goal
@@ -1542,7 +1542,7 @@ todo:
     chosen_order: Provider order
     chosen_pin: Pinned model
     model_chosen_by: "{model} · {by}"
-    base_worker: Default worker
+    base_worker: Empty work folder
     conversation: Conversation
     deploy_hold_breaks: Schema change
     deploy_hold_jobs: Jobs waited on
@@ -1558,17 +1558,16 @@ todo:
     standing_no_seat: No agent of this place
     standing_paused: Its queue is paused
     standing_unlaunchable: Its repository starts no job
-    standing_no_host: No repository for host work
     standing_role: Its role is unknown
     standing_agent_refused: The agent it names refuses it
-    standing_no_checkout: No free checkout
+    standing_no_checkout: Every named checkout is in use
     standing_agents_busy: Every agent is at work
     standing_agents_resting: Every agent rests
     standing_take_failed: The queue cannot work it
     standing_agents_unusable: No agent can be used now
     standing_could_start: Could start now
     standing_machine_room: The machine has no room
-    standing_checkout_wait: Waiting for a free checkout
+    standing_checkout_wait: Waiting for the named checkout
     standing_start_kept: Carrying out the answer
     standing_since: Since {since}
     wait_condition: Waiting for
@@ -1753,7 +1752,7 @@ todo:
     time_attempts: "Run {n} times"
     time_rest: "{n} others"
     time_total: "Total {time}"
-    unassigned_builtin: Not assigned (built-in worker)
+    unassigned_builtin: Not assigned (empty work folder)
     unfinished_open: Open issues
     unfinished_remaining: Open issues remain
     unfinished_resolved: Open issues resolved
@@ -1771,9 +1770,9 @@ todo:
     done_all_found: "Loaded all {n} completed items found."
     done_all_loaded: "Loaded all {n} completed items."
     note_delivered: "The chat agent's edit carrying this instruction has already reached the running Job, so it stays in that Job."
-    queue_all_busy: "Everything waiting stands behind a checkout in use or a turn that isn't the agent's."
+    queue_all_busy: "Everything waiting stands behind a node checkout in use or a turn that isn't the agent's."
     queue_machine_short: "The machine has no room for another Job; you'll be told again when there is."
-    queue_nothing_waiting: No worker has anything waiting.
+    queue_nothing_waiting: Nothing is waiting.
     queue_paused: "The owner's pause or deploys on hold are still in place."
     queue_told: Told the agent about the queue.
     queue_unchanged: Nothing has changed since the queue was last reported.

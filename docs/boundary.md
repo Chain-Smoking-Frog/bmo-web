@@ -1197,7 +1197,7 @@ for it, and no file or table of that unit is read meanwhile.
   as the order's steps alone, each named by its place among them and titled by its own step, and no stage of
   the console's order holds them.
   Nor does it name the worker it runs on: the console's order names none, and a task's work view stands on the
-  item's own worker, the built-in worker where the item names none.
+  item's own worker, an empty work folder of host work where the item names none.
 - **A room removal's counts.** The receiver answers a removal's preview and what it took in its own shape; the
   console's rows, settings and artifact copies are no part of that answer, so they stand empty.
 - **The store's kinds, skills and attachments.** The agency's catalogue, personal-apps, personal-skills and attachments
