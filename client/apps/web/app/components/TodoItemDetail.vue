@@ -1000,8 +1000,8 @@ import { useNarrow } from "bmo-ui/app/domain/screen";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { countText } from "~/domain/numbers";
 import { receivedWord } from "~/domain/received-word";
-import { questionsOfTodo } from "~/domain/questions";
-import { formatStamp } from "bmo-ui/app/domain/time";
+import { newestQuestionAt, questionsOfTodo } from "~/domain/questions";
+import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 import {
   approvalCells,
   REPORT_KIND_LABELS,
@@ -1020,6 +1020,7 @@ import {
   noticesOffLine,
   jobRecordLine,
   mergedLine,
+  orderedItemTabs,
   placeWordOf,
   requesterLine,
   setAside,
@@ -1309,14 +1310,14 @@ const shownReports = computed<TodoReport[]>(() => {
 // The detail's tabs, in one order across both columns: what the item says of itself, how it ended, what became of
 // it and what the work is told on the left, the talk about it and what he does to it on the right. Where the dialog
 // is too narrow for two columns they are one row, in the same order.
-// The item's own words — the conversation it was asked in, its background and its goal, with its plan under them —
-// stand at the head of the row, because they are what the item is however it later ended.
+// The row stands by what each tab holds newest (docs/web.md, the TODO modal's section): the tab whose newest record
+// is the most recent comes first, and a tab holding no record, or whose records are not read yet, keeps the order
+// the tabs are declared in, behind. The item's own words — the conversation it was asked in, its background and its
+// goal, with its plan under them — lead that declared order, being what the item is however it later ended.
 const REQUEST_TAB = { value: "conversation", label: t("todo.label.request_text"), icon: "i-material-symbols-forum-outline" };
-// The result tab is there only on an item that carries a report or an outstanding note, and it stands behind the
-// item's own words: how an item ended is read once what it was has been read.
+// The result tab is there only on an item that carries a report or an outstanding note.
 const RESULT_TAB = { value: "result", label: t("todo.label.result"), icon: "i-material-symbols-task-alt" };
-// The progress tab always stands, behind the result where there is one, its label carrying how many times the work
-// was sent back.
+// The progress tab always stands, its label carrying how many times the work was sent back.
 const progressTab = computed(() => {
   const sent = openedItem.value?.rejections ?? 0;
   const label = sent > 0 ? `${t("todo.label.progress")} · ${t("todo.label.rejections", { n: sent })}` : t("todo.label.progress");
@@ -1334,17 +1335,51 @@ const RIGHT_TABS = [
   { value: "control", label: t("todo.label.control"), icon: "i-material-symbols-settings-outline" }
 ];
 const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));
-const leftTabs = computed(() => [REQUEST_TAB, ...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS]);
+
+// The newest moment each tab holds, in unix seconds, or null where it holds no record or none is read yet. The talk
+// and the added words are read when the item opens, the review after it, so a tab's moment arrives with its read and
+// the row stands again around it; the reader is never moved off the tab they are on.
+const newestAt = (moments: readonly number[]): number | null => {
+  const stood = moments.filter((one): one is number => one > 0);
+
+  return stood.length === 0 ? null : Math.max(...stood);
+};
+const requestMoment = computed(() =>
+  newestAt([
+    ...(openedItem.value?.conversation.map((word) => toUnixSeconds(word.at)) ?? []),
+    ...notes.value.map((note) => toUnixSeconds(note.addedAt))
+  ])
+);
+const resultMoment = computed(() => newestAt(shownReports.value.map((report) => toUnixSeconds(report.at))));
+const progressMoment = computed(() => newestAt([...reviews.value.map((review) => toUnixSeconds(review.at)), newestQuestionAt(questions.value, openedItem.value?.id ?? null) ?? 0]));
+const talkMoment = computed(() => newestAt(talk.value.map((turn) => toUnixSeconds(turn.saidAt))));
+
+const leftTabs = computed(() =>
+  orderedItemTabs([
+    { ...REQUEST_TAB, at: requestMoment.value },
+    ...(hasResult.value ? [{ ...RESULT_TAB, at: resultMoment.value }] : []),
+    { ...progressTab.value, at: progressMoment.value },
+    { ...BODY_TABS[0]!, at: null }
+  ])
+);
 // The one row of a narrow dialog carries the names alone: six tabs with their icons are wider than
-// a phone, and a row that scrolls sideways hides the last of them.
-const detailTabs = computed(() => [...leftTabs.value, ...RIGHT_TABS].map(({ value, label }) => ({ value, label })));
+// a phone, and a row that scrolls sideways hides the last of them. It stands in the same order as the two columns':
+// every tab of both, by its own newest moment, the ones without one behind in their declared order.
+const detailTabs = computed(() =>
+  orderedItemTabs([
+    ...leftTabs.value,
+    { ...RIGHT_TABS[0]!, at: talkMoment.value },
+    { ...RIGHT_TABS[1]!, at: null }
+  ]).map(({ value, label }) => ({ value, label }))
+);
 
 const twoColumns = useNarrow("(min-width: 1024px)");
 const leftTab = ref("conversation");
 const rightTab = ref("talk");
 const singleTab = ref("conversation");
-// Every item opens on the row's first tab: its own words, with its plan under them, and the talk on the right. The
-// one way in that asks for another place is the item's question chip, which stands the state tab where its card is.
+// Every item opens on the row's first tab — the one holding the most recent record, or the declared first where none
+// is read yet — and the talk on the right. The one way in that asks for another place is the item's question chip,
+// which stands the state tab where its card is.
 // The place is chosen when an item is opened and not as it changes, so an item that ends while it is being read
 // keeps the tab he is on; one whose result goes away while he stands on it falls back to the row's first place
 // rather than to a tab that is no longer there.
@@ -1355,12 +1390,18 @@ let tabsChosenFor: number | null = null;
 // is drawn, however the item came to be opened.
 let seekingQuestion = false;
 
+// The row's first place as the tabs stand now, which is where an item opens and where a tab that goes away under
+// the reader falls back to.
+function firstLeftTab(): string {
+  return leftTabs.value[0]?.value ?? "conversation";
+}
+
 watch(
   () => props.item?.id ?? null,
   (id) => {
     if (id !== null && id !== tabsChosenFor) {
       tabsChosenFor = id;
-      const first = seekingQuestion ? "progress" : "conversation";
+      const first = seekingQuestion ? "progress" : firstLeftTab();
       leftTab.value = first;
       singleTab.value = first;
       rightTab.value = "talk";
@@ -1372,8 +1413,9 @@ watch(
   () => hasResult.value,
   (has) => {
     if (!has) {
-      leftTab.value = leftTab.value === "result" ? "conversation" : leftTab.value;
-      singleTab.value = singleTab.value === "result" ? "conversation" : singleTab.value;
+      const back = firstLeftTab();
+      leftTab.value = leftTab.value === "result" ? back : leftTab.value;
+      singleTab.value = singleTab.value === "result" ? back : singleTab.value;
     }
   }
 );

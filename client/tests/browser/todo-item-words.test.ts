@@ -17,8 +17,9 @@ import type { TodoBoard, TodoItem, TodoReport } from "../../apps/web/shared/type
 // standing an empty box (docs/web.md, the TODO panel's section). All of it is read at a desktop width and at a
 // phone's, in light and dark.
 //
-// Nothing is pressed to reach them: the item's own words are the row's first tab and every item opens there, an item
-// that has ended among them, with its result and its progress standing a press behind.
+// Nothing is pressed to reach them: the row stands by what each tab holds newest (docs/web.md, the TODO modal's
+// section), and where no tab holds a more recent record than the item's own words they lead the declared order and
+// the item opens there, an item that has ended among them, with its result and its progress standing a press behind.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and
 // serves the board and the items' work orders through the page's own routes.
@@ -130,9 +131,9 @@ async function open(viewport: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[
   return context;
 }
 
-// The dialog, opened on the item's address and on nothing pressed: an item opens on its own words, so its cells are
-// read as they stand with no finger having asked for them. The row's first tab is its own words and it stands chosen
-// before anything moves (docs/web.md, the TODO panel's section).
+// The dialog, opened on the item's address and on nothing pressed. The row stands by what each tab holds newest
+// (docs/web.md, the TODO modal's section): the item's own words lead the declared order, and where no tab holds a
+// more recent record the row opens on them, its cells read as they stand with no finger having asked for them.
 async function visit(page: Page, id: number): Promise<Locator> {
   await page.goto(`${origin}/?todo=${id}`, { waitUntil: "load" });
   await page.getByText(`item-title-${id}`).filter({ visible: true }).first().waitFor({ state: "visible", timeout: 30_000 });
@@ -220,9 +221,9 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
 
   for (const viewport of WIDTHS) {
     for (const scheme of SCHEMES) {
-      // An item that has ended is opened for what it was before it is read for how it ended: its own words stand
-      // first there too, and its result and its progress stand behind them, a press away (docs/web.md, the TODO
-      // panel's section).
+      // An item that has ended is opened for what it was before it is read for how it ended: its own words lead the
+      // declared order and stand first where no tab holds a more recent record, and its result and its progress stand
+      // behind them, a press away (docs/web.md, the TODO panel's section).
       test(`opens an ended item on its own words as well, its result and its progress standing behind, at ${viewport.width}px in ${scheme}`, async () => {
         const context = await open(viewport, scheme);
 
@@ -230,8 +231,9 @@ describe.skipIf(!origin || !touchReady())("an item's three texts, then its plan"
           const page = await context.newPage();
           const sheet = await visit(page, ENDED);
 
-          // The whole row's order: the item's own words, then the result its reports bring in, then its progress and
-          // what the work is told, then the talk and what he does to it.
+          // The whole row's order, the tabs without a more recent record than the item's own words keeping their
+          // declared order: the item's own words, then the result its reports bring in, then its progress and what
+          // the work is told, then the talk and what he does to it.
           expect(await sheet.getByRole("tab").evaluateAll((all) => all.map((one) => one.textContent?.trim()))).toEqual([
             wording("todo.label.request_text"),
             wording("todo.label.result"),

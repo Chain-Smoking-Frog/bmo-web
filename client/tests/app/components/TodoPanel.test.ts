@@ -628,16 +628,17 @@ describe("the result of an item", () => {
     expect(result).toContain('ref="raiseTitleBox"');
   });
 
-  test("the tabs stand in one order across both columns: the item's own words, then its result, its progress and what the work is told, then the talk and control", () => {
-    const left = detailSource.slice(detailSource.indexOf("const REQUEST_TAB ="), detailSource.indexOf("const RIGHT_TABS = ["));
-    const right = detailSource.slice(detailSource.indexOf("const RIGHT_TABS = ["), detailSource.indexOf("const hasResult"));
+  test("the tabs stand newest first across both columns: the tab holding the most recent record leads, the ones without one keep their declared order behind", () => {
+    const declared = detailSource.slice(detailSource.indexOf("const REQUEST_TAB ="), detailSource.indexOf("const leftTabs = computed("));
 
-    // The words the item was asked in, how it ended, what became of it and what the work is told, in that order.
-    expect([...left.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["conversation", "result", "progress", "order"]);
-    expect(left).toContain('t("todo.label.request_text")');
-    expect([...right.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["talk", "control"]);
-    expect(right).toContain('t("todo.label.discussion")');
-    expect(detailSource).toContain("const detailTabs = computed(() => [...leftTabs.value, ...RIGHT_TABS]");
+    // The order the tabs are declared in, which is the order the ones without a moment keep: the words the item was
+    // asked in, how it ended, what became of it and what the work is told, then the talk and control.
+    expect([...declared.matchAll(/value: "([a-z]+)"/g)].map((one) => one[1])).toEqual(["conversation", "result", "progress", "order", "talk", "control"]);
+    expect(declared).toContain('t("todo.label.request_text")');
+    expect(declared).toContain('t("todo.label.discussion")');
+    // Each tab carries the moment of the newest record it holds, and the rows stand them through the one ordering.
+    expect(detailSource).toContain("const leftTabs = computed(() =>\n  orderedItemTabs([");
+    expect(detailSource).toContain("orderedItemTabs([\n    ...leftTabs.value,\n    { ...RIGHT_TABS[0]!, at: talkMoment.value },");
     expect(detailSource).toContain('rightTab.value = "talk";');
   });
 
@@ -646,14 +647,20 @@ describe("the result of an item", () => {
     expect(detailTemplate).toContain('<ItemRunFigures :job="lastJob" :running="jobGoingOn(openedItem.place.state)" />');
   });
 
-  test("is the left row's first tab and the tab every item opens on, whether or not it has ended, its question's chip alone asking for another", () => {
+  test("opens on the row's first tab — the one holding the most recent record — its question's chip alone asking for another", () => {
     expect(detailSource).toContain("const hasResult = computed(() => openedItem.value !== null && (shownReports.value.length > 0 || openedItem.value.unfinished !== null));");
-    // Its own words stand first, the result behind them where the item carries a report or an outstanding note.
-    expect(detailSource).toContain("const leftTabs = computed(() => [REQUEST_TAB, ...(hasResult.value ? [RESULT_TAB] : []), progressTab.value, ...BODY_TABS]);");
-    // Its question's chip asks for the progress tab instead, where the question's card stands.
-    expect(detailSource).toContain('const first = seekingQuestion ? "progress" : "conversation";');
+    // The result tab stands only where the item carries a report or an outstanding note.
+    expect(detailSource).toContain("...(hasResult.value ? [{ ...RESULT_TAB, at: resultMoment.value }] : []),");
+    // Each tab's moment is read off the newest record it holds, in unix seconds.
+    expect(detailSource).toContain("const requestMoment = computed(");
+    expect(detailSource).toContain("const resultMoment = computed(");
+    expect(detailSource).toContain("const progressMoment = computed(");
+    expect(detailSource).toContain("const talkMoment = computed(");
+    // Its question's chip asks for the progress tab instead, where the question's card stands; otherwise the row's
+    // first place, wherever the ordering has it standing.
+    expect(detailSource).toContain('const first = seekingQuestion ? "progress" : firstLeftTab();');
     // A result that goes away under the reader lets the row's first place take it.
-    expect(detailSource).toContain('leftTab.value = leftTab.value === "result" ? "conversation" : leftTab.value;');
+    expect(detailSource).toContain("leftTab.value = leftTab.value === \"result\" ? back : leftTab.value;");
     // A report coming in while the item stands open lands in its tab and moves nobody off the words they read.
     expect(detailSource).toContain("if (latest() && opened.value === id) readReports.value = { id, reports: answer };");
     expect(detailSource).not.toContain('"progress" ? "result"');

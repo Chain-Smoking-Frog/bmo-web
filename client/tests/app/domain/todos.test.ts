@@ -28,6 +28,7 @@ import {
   noticesOffLine,
   mergedLine,
   canTop,
+  orderedItemTabs,
   rowVerbs,
   clampPanelWidth,
   DEFAULT_VIEW,
@@ -358,6 +359,37 @@ describe("moving an item within the queue", () => {
   test("an item that is not in the queue moves neither way", () => {
     expect(canMove(board.queue, 9, "up")).toBe(false);
     expect(canMove(board.queue, 9, "down")).toBe(false);
+  });
+});
+
+// The order the TODO modal's tabs stand in (docs/web.md, the TODO modal's section): the tab holding the most recent
+// record leads, and the ones with no moment to set them by keep the order they were declared in, behind.
+describe("the order the open item's tabs stand in", () => {
+  const tabs = [
+    { value: "conversation", at: 100 },
+    { value: "result", at: 300 },
+    { value: "progress", at: null },
+    { value: "order", at: null }
+  ];
+
+  test("the newest record first, and the ones without one keep their declared order behind", () => {
+    expect(orderedItemTabs(tabs).map((tab) => tab.value)).toEqual(["result", "conversation", "progress", "order"]);
+  });
+
+  test("the ones without a moment stay in their declared order even among themselves", () => {
+    expect(orderedItemTabs([{ value: "a", at: null }, { value: "b", at: null }]).map((tab) => tab.value)).toEqual(["a", "b"]);
+  });
+
+  test("every tab without a moment keeps the declared order whole", () => {
+    expect(orderedItemTabs(tabs.slice(2)).map((tab) => tab.value)).toEqual(["progress", "order"]);
+  });
+
+  test("the input list is never reordered in place", () => {
+    const stood = [...tabs];
+
+    orderedItemTabs(stood);
+
+    expect(stood.map((tab) => tab.value)).toEqual(["conversation", "result", "progress", "order"]);
   });
 });
 

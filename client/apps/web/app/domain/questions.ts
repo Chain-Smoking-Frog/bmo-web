@@ -68,6 +68,17 @@ export function questionState(question: JobQuestion): QuestionState {
   return question.settledBy === "recommendation" ? "recommendation" : "owner";
 }
 
+// The newest moment among an item's questions, in unix seconds, or null where it asked none: the progress tab of the
+// TODO modal reads its order by this, the question's moment being the newest thing that happened on it (docs/web.md,
+// the TODO modal's section).
+export function newestQuestionAt(questions: readonly JobQuestion[], todoId: number | null): number | null {
+  if (todoId === null) return null;
+
+  const asked = questions.filter((question) => question.todoId === todoId).map((question) => toUnixSeconds(question.askedAt));
+
+  return asked.length === 0 ? null : Math.max(...asked);
+}
+
 export function questionCard(t: Translate, question: JobQuestion, now: number = toUnixSeconds(Date.now())): QuestionCard {
   const state = questionState(question);
   const settled = state === "open" ? null : questionAnswerText(question);

@@ -749,6 +749,26 @@ const INSIDE_SHOWN = 5;
 // so the bar goes on being the whole of the item's time.
 const READABLE_SECONDS = 0.5;
 
+// The order the open item's tabs stand in (docs/web.md, the TODO modal's section). Each tab is named by its value and
+// carries the moment of the newest record it holds, in unix seconds, or null where it holds none or none is read yet.
+export interface ItemTabMoment {
+  value: string;
+  at: number | null;
+}
+
+// The tabs in the order the row stands them: the ones holding a record come first, the newest record first, and the
+// ones with no moment to set them by keep the order they were declared in, behind. The same order serves the two
+// columns of a wide dialog and the one row of a narrow one alike, each row sorted where it stands.
+export function orderedItemTabs<T extends ItemTabMoment>(tabs: readonly T[]): T[] {
+  return [...tabs].sort((left, right) => {
+    if (left.at === null && right.at === null) return 0;
+    if (left.at === null) return 1;
+    if (right.at === null) return -1;
+
+    return right.at - left.at;
+  });
+}
+
 // How long the item took and what the time went to, for the block that stands under the
 // account of it. An item no run has finished has none of this — a nought would read as work
 // that took no time — and an item whose runs are older than the keeping of spans has the total

@@ -5,6 +5,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import {
   DUE_READ_DELAY_S,
   dueToRead,
+  newestQuestionAt,
   openQuestions,
   questionCard,
   questionReply,
@@ -165,6 +166,17 @@ describe("which questions the panel puts in front of him", () => {
     expect(questionsOfTodo(wording, asked, 12, askedAt + 60).map((card) => card.id)).toEqual([1, 3]);
     expect(questionsOfTodo(wording, asked, 13, askedAt + 60).map((card) => card.id)).toEqual([2]);
     expect(questionsOfTodo(wording, asked, 99, askedAt + 60)).toEqual([]);
+  });
+
+  test("the newest moment among an item's questions is the one the item's tab stands by", () => {
+    // The first question of the item was asked at `askedAt`; a later one of another item, and none at all where the
+    // item asked nothing, leave the moment where the item's own last question set it.
+    const later = question({ id: 4, todoId: 12, askedAt: askedAt + 900 });
+
+    expect(newestQuestionAt([...asked, later], 12)).toBe(askedAt + 900);
+    expect(newestQuestionAt(asked, 12)).toBe(askedAt);
+    expect(newestQuestionAt(asked, 99)).toBeNull();
+    expect(newestQuestionAt(asked, null)).toBeNull();
   });
 });
 
