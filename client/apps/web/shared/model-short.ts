@@ -105,7 +105,7 @@ function deepseekLetters(rest: string): string {
   return `${initialsOf(words)}${digits === "" ? "" : `v${digits}`}`;
 }
 
-// A Qwen engine's letters: its words' initials, then its version digits — `FNC38` for `qwen3.8-flash-next-coder`.
+// A Qwen engine's letters: its words' initials, then its version digits — `TCC3` for `qwen3-turbo-chat-coder`.
 function qwenLetters(version: string | undefined, rest: string): string {
   const words = rest.split(/[-_]/).filter((word) => word !== "");
   const digits = version === undefined ? "" : versionOf(version);
@@ -143,10 +143,10 @@ function engineOf(model: string): string {
 }
 
 /**
- * A model's short name: `DS/DSF` for `deepseek-flash`, `DS/DSPv4` for `deepseek-v4-pro`, `QFN38` for a registered
- * engine whose registration or own name is `qwen3.8-flash-next`, `CC/CO55` for `claude-code/claude-opus-5-5`,
+ * A model's short name: `DS/DSF` for `deepseek-flash`, `DS/DSPv4` for `deepseek-v4-pro`, `QTC3` for a registered
+ * engine whose registration or own name is `qwen3-turbo-chat`, `CC/CO55` for `claude-code/claude-opus-5-5`,
  * `CX/G56sol` for `gpt-5.6-sol`. A registered engine carries no provider: the name its registration is shown by
- * where the owner gave one (`Q4`), else `QFNC38`, or its alias as it is where no registration names it.
+ * where the owner gave one (`EX`), else `QTCC3`, or its alias as it is where no registration names it.
  */
 export function shortModel(road: string): string {
   const pair = road.includes("::") ? "::" : "/";

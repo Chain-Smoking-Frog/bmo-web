@@ -2252,17 +2252,17 @@ Four groups.
   read in the tooltip that names the model whole — a TODO row's chip names there what chose a running job's road
   (「TODO 패널」).
 - **The short name is one reading for every such place.** A registered engine the owner gave a name to stands as
-  that name (`Q4`). Any other registered engine is its alias resolved through the
-  deployment's registrations to the engine it names, and carries no provider before it: `QFNC38` for a registration
-  whose engine is `qwen3.8-flash-next-coder`, or the alias itself where no registration names it. Every other road
+  that name (`EX`). Any other registered engine is its alias resolved through the
+  deployment's registrations to the engine it names, and carries no provider before it: `QTCC3` for a registration
+  whose engine is `qwen3-turbo-chat-coder`, or the alias itself where no registration names it. Every other road
   is `<provider>/<model>`, a slash and no fillers: the provider's letters are `DS` for DeepSeek, `CC` for Claude Code,
   `CX` for Codex and `OR` for OpenRouter; a road naming no provider takes the letters of the maker its model names,
   and a provider no letter is written for stands whole. After the slash stand the maker's letters, the family words'
   initials and the version digits without the dot:
   - DeepSeek — `DS` and the initials of the words after `deepseek-`, then `v` and the version: `DS/DSF` for
     `deepseek-flash`, `DS/DSPv4` for `deepseek-v4-pro`, `DS/DSFv41` for `deepseek-v4.1-flash`.
-  - Qwen — `Q` and the initials of the words after its version, then its version digits: `QFNC38` for
-    `qwen3.8-flash-next-coder`, `QFN38` for `qwen3.8-flash-next`, with no provider before it on a bare or registered
+  - Qwen — `Q` and the initials of the words after its version, then its version digits: `QTCC3` for
+    `qwen3-turbo-chat-coder`, `QTC3` for `qwen3-turbo-chat`, with no provider before it on a bare or registered
     road.
   - Claude — `C` and its family's initial, then the version digits with no `v`: `CC/CO55` for `claude-opus-5-5`, S,
     H and F for Sonnet, Haiku and Fable — `CC/CS5` for `claude-sonnet-5`.

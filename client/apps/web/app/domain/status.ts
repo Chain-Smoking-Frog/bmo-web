@@ -20,7 +20,7 @@ const MODEL_LABELS: Record<string, string> = {
   "gpt-5.6-terra": "GPT-5.6 Terra",
   "gpt-5.6-luna": "GPT-5.6 Luna",
   "gpt-6-astra": "GPT-6 Astra",
-  "qwen3.8-27b": "Qwen3.8 27B"
+  "qwen3-27b": "Qwen3 27B"
 };
 
 // The labels screens that do not read the bot's provider report show: a product by its own name, and a

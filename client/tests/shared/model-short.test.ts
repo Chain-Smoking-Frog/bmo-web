@@ -16,33 +16,33 @@ test("a DeepSeek model is DS and its words' initials, then v and its version", (
 });
 
 test("a Qwen engine is Q and its words' initials, then its version digits, with no provider of its own", () => {
-  expect(shortModel("qwen3.8-flash-next-coder-iq1_m")).toBe("QFNC38");
-  expect(shortModel("registered/qwen3.8-flash-next-iq3_s")).toBe("QFN38");
-  expect(shortModel("registered::qwen3.8-flash-next-coder-iq1_m")).toBe("QFNC38");
+  expect(shortModel("qwen3-turbo-chat-coder-iq1_m")).toBe("QTCC3");
+  expect(shortModel("registered/qwen3-turbo-chat-iq3_s")).toBe("QTC3");
+  expect(shortModel("registered::qwen3-turbo-chat-coder-iq1_m")).toBe("QTCC3");
 });
 
 test("a registered engine resolves its alias and carries no provider", () => {
-  setModelRegistrations([{ key: "registered::flash-next-coder", provider: "registered", model: "qwen3.8-flash-next-coder" }]);
+  setModelRegistrations([{ key: "registered::chat-coder", provider: "registered", model: "qwen3-turbo-chat-coder" }]);
 
-  expect(shortModel("registered::flash-next-coder")).toBe("QFNC38");
-  expect(shortModel("registered/flash-next-coder")).toBe("QFNC38");
-  expect(shortModel("registered::qwen3.8-flash-next-coder")).toBe("QFNC38");
+  expect(shortModel("registered::chat-coder")).toBe("QTCC3");
+  expect(shortModel("registered/chat-coder")).toBe("QTCC3");
+  expect(shortModel("registered::qwen3-turbo-chat-coder")).toBe("QTCC3");
 });
 
 test("a registered engine the owner named stands as that name, ahead of its engine's letters", () => {
   setModelRegistrations([
-    { key: "registered::bong-q4", provider: "registered", model: "qwen3.8-flash-next", label: "Q4" },
-    { key: "registered::flash-next-coder", provider: "registered", model: "qwen3.8-flash-next-coder", label: " " }
+    { key: "registered::example-local", provider: "registered", model: "qwen3-turbo-chat", label: "EX" },
+    { key: "registered::chat-coder", provider: "registered", model: "qwen3-turbo-chat-coder", label: " " }
   ]);
 
-  expect(shortModel("registered::bong-q4")).toBe("Q4");
-  expect(shortModel("registered/bong-q4")).toBe("Q4");
+  expect(shortModel("registered::example-local")).toBe("EX");
+  expect(shortModel("registered/example-local")).toBe("EX");
   // A blank name is no name: the engine's letters stand.
-  expect(shortModel("registered::flash-next-coder")).toBe("QFNC38");
+  expect(shortModel("registered::chat-coder")).toBe("QTCC3");
 });
 
 test("a registered alias no registration names stands as the alias itself", () => {
-  setModelRegistrations([{ key: "registered::flash-next-coder", provider: "registered", model: "qwen3.8-flash-next-coder" }]);
+  setModelRegistrations([{ key: "registered::chat-coder", provider: "registered", model: "qwen3-turbo-chat-coder" }]);
 
   expect(shortModel("registered::mystery-coder")).toBe("mystery-coder");
   expect(shortModel("registered::mystery-coder-iq1_m")).toBe("mystery-coder-iq1_m");

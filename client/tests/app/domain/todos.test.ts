@@ -293,11 +293,11 @@ describe("what a row shows", () => {
   test("the model is the road of the agent the item names, and a running job's own road over it", () => {
     const plan = todoModelPlan();
 
-    plan.value = { workers: { "bmo-agent": "deepseek/deepseek-flash" }, agents: { "coder-03": "registered/qwen3.8-flash-next" }, running: { 9: "claude-code/claude-opus-5-5" }, chosenBy: {} };
+    plan.value = { workers: { "bmo-agent": "deepseek/deepseek-flash" }, agents: { "coder-03": "registered/qwen3-turbo-chat" }, running: { 9: "claude-code/claude-opus-5-5" }, chosenBy: {} };
 
     // An item that names its agent wears that agent's road, whatever an older model label or its worker would say.
-    expect(itemModel(item(8, { model: null, agent: "coder-03", worker: "bmo-agent" }))).toBe("QFN38");
-    expect(itemModel(item(8, { model: "deepseek/deepseek-flash", agent: "coder-03", worker: "bmo-agent" }), true)).toBe("registered/qwen3.8-flash-next");
+    expect(itemModel(item(8, { model: null, agent: "coder-03", worker: "bmo-agent" }))).toBe("QTC3");
+    expect(itemModel(item(8, { model: "deepseek/deepseek-flash", agent: "coder-03", worker: "bmo-agent" }), true)).toBe("registered/qwen3-turbo-chat");
     // An item that names no agent wears the model its label names, whichever free agent runs it at the launch.
     expect(itemModel(item(8, { model: "claude-code/claude-opus-5-5", worker: "bmo-agent" }))).toBe("CC/CO55");
     // An item naming neither has no road chosen, so it wears no model, its worker notwithstanding.

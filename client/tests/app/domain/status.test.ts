@@ -40,7 +40,7 @@ beforeEach(() =>
 
 test("a registered model's answers have their own provider and model labels", () => {
   expect(modeLabel(wording, "registered")).toBe(wording("agents.title.registry"));
-  expect(modelLabel("qwen3.8-27b")).toBe("Qwen3.8 27B");
+  expect(modelLabel("qwen3-27b")).toBe("Qwen3 27B");
 });
 
 // A Claude model is named by the rule the bot names it by rather than by a list of this screen's
