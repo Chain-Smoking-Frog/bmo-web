@@ -97,6 +97,14 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
 
         await page.goto(`${origin}/`, { waitUntil: "load" });
 
+        // Beside the page, the count stands on the folded panel's strip, not in the title bar: the panel is folded first.
+        if (one.width >= 1280) {
+          const fold = page.getByRole("button", { name: "Close panel" }).first();
+
+          await fold.waitFor({ state: "visible", timeout: 20_000 });
+          await fold.click();
+        }
+
         const bell = page.locator("[data-notice-count]").first();
 
         await bell.waitFor({ state: "visible", timeout: 20_000 });

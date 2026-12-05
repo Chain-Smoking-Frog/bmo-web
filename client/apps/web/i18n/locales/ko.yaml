@@ -5668,10 +5668,8 @@ side:
   title:
     panel: "사이드 패널"
   action:
-    expand: "패널 열기"
     collapse: "패널 닫기"
     close: "패널 닫기"
-    open_notices: "알림"
     open_new: "새 탭에서 열기"
   aria:
     tabs: "사이드 패널"

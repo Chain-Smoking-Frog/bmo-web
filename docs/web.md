@@ -7340,12 +7340,14 @@ Four bounds keep it from growing forever.
 #### The side panel
 
 - **The panel beside the page holds three tabs:** notices, TODO and artifacts, over the same width, folding and drawer the
-  TODO panel had. Beside the page from 1280 pixels; below that it is the drawer the title bar opens.
+  TODO panel had. Beside the page from 1280 pixels; below that it is the drawer the title bar's one panel button opens,
+  on the notices where something waits on him and on TODO otherwise, counting what waits. Folded beside the page, it
+  is a strip of the three tabs as icons, the notices one counting what waits; a press opens the panel on that tab.
+  Nothing of the panel stands in the title bar beside the page.
 - **A tab once opened stays built behind the others, and the folded panel stays built behind its strip,** so a
   switch or an unfolding shows what the tab held at once and its own reads keep it current.
 - **The notices tab lists the questions put to the owner,** each opening his own room where it is answered. Their
-  count stands on the tab and on the title bar's notices button, which opens the panel on its notices; the TODO
-  button opens it on TODO.
+  count stands on the tab, on the folded strip's notices icon and on the narrow screen's panel button.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
   the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
   share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does.

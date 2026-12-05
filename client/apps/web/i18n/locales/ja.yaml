@@ -5672,10 +5672,8 @@ side:
   title:
     panel: "サイドパネル"
   action:
-    expand: "パネルを開く"
     collapse: "パネルを閉じる"
     close: "パネルを閉じる"
-    open_notices: "通知"
     open_new: "新しいタブで開く"
   aria:
     tabs: "サイドパネル"

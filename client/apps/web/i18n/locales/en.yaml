@@ -5646,10 +5646,8 @@ side:
   title:
     panel: "Side panel"
   action:
-    expand: "Open panel"
     collapse: "Close panel"
     close: "Close panel"
-    open_notices: "Notices"
     open_new: "Open in a new tab"
   aria:
     tabs: "Side panel"

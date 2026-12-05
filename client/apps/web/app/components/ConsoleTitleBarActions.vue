@@ -10,7 +10,6 @@
   <span class="flex shrink-0 items-center gap-1" data-title-bar-actions>
     <DeployMark />
     <UsageMeters v-if="administrator" />
-    <NoticeOpenButton />
     <TodoOpenButton />
     <DesktopWindowControls />
   </span>

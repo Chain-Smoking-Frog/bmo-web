@@ -1,20 +1,32 @@
 <template>
-  <!-- Folded away: a strip of its own width and the one button that brings it back, with what waits on him. -->
+  <!-- Folded away: a strip of its own width holding the panel's three tabs as icons, the notices one counting what
+       waits on him; a press opens the panel on that tab. Nothing of the panel stands in the title bar. -->
   <aside
     v-if="props.place === 'aside' && collapsed"
     class="hidden w-10 shrink-0 flex-col items-center gap-2 border-s border-default bg-default py-3 xl:flex"
+    data-side-strip
   >
-    <UTooltip :text="$t('side.action.expand')">
-      <UButton
-        icon="i-material-symbols-right-panel-open-outline"
-        color="neutral"
-        variant="ghost"
-        size="sm"
-        :aria-label="$t('side.action.expand')"
-        @click="setCollapsed(false)"
-      />
+    <UTooltip v-for="one in stripTabs" :key="one.value" :text="one.label">
+      <UChip
+        :text="one.count"
+        :show="one.count > 0"
+        color="warning"
+        size="3xl"
+        inset
+        :ui="{ base: 'select-none tabular-nums' }"
+      >
+        <UButton
+          :icon="one.icon"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          :aria-label="one.count > 0 ? `${one.label} · ${one.count}` : one.label"
+          :data-side-strip-tab="one.value"
+          v-bind="one.value === 'notices' ? { 'data-notice-count': '' } : {}"
+          @click="openOn(one.value)"
+        />
+      </UChip>
     </UTooltip>
-    <UBadge v-if="notices.count.value > 0" color="warning" v-bind="COUNT_BADGE" :label="String(notices.count.value)" />
   </aside>
 
   <!-- Folded, it stays built and only hidden, so unfolding draws what it held instead of reading it all again. -->
@@ -115,6 +127,19 @@ const { width: artifactWidth, max: artifactMax, setWidth: setArtifactWidth } = u
 
 // The width the panel stands at: the artifacts tab's own, or the one the notices and TODO share.
 const shownWidth = computed(() => (tab.value === "artifacts" ? artifactWidth.value : width.value));
+
+// The folded strip's three tabs as icons, the notices one counting what waits on him.
+const stripTabs = computed(() => [
+  { value: "notices" as SideTab, label: t("side.label.notices"), icon: "i-material-symbols-notifications-outline", count: notices.count.value },
+  { value: "todo" as SideTab, label: t("side.label.todo"), icon: "i-material-symbols-checklist-rtl", count: 0 },
+  { value: "artifacts" as SideTab, label: t("side.label.artifacts"), icon: "i-material-symbols-article-outline", count: 0 }
+]);
+
+// A press on the folded strip opens the panel on that tab.
+function openOn(next: SideTab): void {
+  tab.value = next;
+  setCollapsed(false);
+}
 
 // The three tabs, the notices one carrying how many things wait on him.
 const tabs = computed(() =>

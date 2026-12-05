@@ -5672,10 +5672,8 @@ side:
   title:
     panel: "侧边面板"
   action:
-    expand: "打开面板"
     collapse: "关闭面板"
     close: "关闭面板"
-    open_notices: "通知"
     open_new: "在新标签页中打开"
   aria:
     tabs: "侧边面板"
