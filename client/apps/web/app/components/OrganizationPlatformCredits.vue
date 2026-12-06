@@ -106,7 +106,7 @@ async function read(): Promise<void> {
 }
 
 async function writePolicy(policy: PolicyWrite): Promise<void> {
-  await $fetch("/api/supply/platform", { method: "PUT", body: { allowed: policy.allowed, order: policy.order, overridable: policy.overridable, orderOverridable: policy.orderOverridable } });
+  await $fetch("/api/supply/platform", { method: "PUT", body: { allowed: policy.allowed, order: policy.order, bound: policy.bound, overridable: policy.overridable, orderOverridable: policy.orderOverridable } });
 }
 
 // One number field, written when it is done being written: an unchanged or unreadable value is let go in silence,

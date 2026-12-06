@@ -59,14 +59,30 @@
           </UTooltip>
         </template>
 
-        <!-- The keys stand grouped by provider in the layer's sortable list, and a key moves among its own provider's
+        <!-- The reader's Anthropic API keys stand first, each a Claude account of theirs at the agency that holds no
+             login and no place among the keys, so it carries no handle, only the room one takes. The gateway keys
+             follow grouped by provider in the layer's sortable list, and a key moves among its own provider's
              keys alone: carried by its handle, lifted and following the pointer while the others slide to make room,
              or with the handle focused Space or Enter picks it up and sets it down, the arrows move it a place and
              Escape puts it back. Where it lands is written at once. -->
-        <EmptyState v-if="shownKeys.length === 0" :text="$t('supply.label.keys_none')" />
-        <SortableList
-          v-else
-          :items="shownKeys"
+        <EmptyState v-if="shownKeys.length === 0 && claudeKeys.length === 0" :text="$t('supply.label.keys_none')" />
+        <div v-else class="flex flex-col divide-y divide-default">
+          <div v-for="one in claudeKeys" :key="one.id" class="flex min-w-0 items-center gap-x-2">
+            <SortableHandle v-if="shownKeys.length > 0" />
+            <SettingsRow class="min-w-0 flex-1" :label="claudeKeyLabel(one)" :data-supply-key="claudeKeyLabel(one)" data-supply-claude-key>
+              <template #description>
+                <span class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">
+                  <span class="text-muted">{{ roadLabel(t, CLAUDE_KEY_ROAD) }}</span>
+                  <span :class="accountKeyStatus(t, one, now).tone">{{ accountKeyStatus(t, one, now).label }}</span>
+                </span>
+              </template>
+              <IconButton size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy !== ''" @click="removeClaudeKey(one)" />
+              <USwitch :model-value="one.enabled" :loading="busy === `login:${one.id}`" :disabled="busy !== ''" :aria-label="$t('supply.aria.key_switch', { name: claudeKeyLabel(one) })" @update:model-value="(on: boolean) => void setLogin(one, on, 'supply.error.key_failed')" />
+            </SettingsRow>
+          </div>
+          <SortableList
+            v-if="shownKeys.length > 0"
+            :items="shownKeys"
           :item-key="(one: PersonalSupplyKey) => one.id"
           :item-label="(one: PersonalSupplyKey) => one.secret"
           :group-of="(one: PersonalSupplyKey) => one.road"
@@ -91,7 +107,8 @@
               </SettingsRow>
             </div>
           </template>
-        </SortableList>
+          </SortableList>
+        </div>
       </SettingsGroup>
 
       <!-- The reader's own local AIs: servers their own PC reaches, each tried from that PC before it is kept. -->
@@ -152,6 +169,7 @@
                 <SettingsRow class="min-w-0 flex-1" :label="sourceLabel(t, row.source)" :class="row.kind === 'closed' ? 'opacity-60' : ''" :data-supply-source="row.source" :data-supply-locked="row.locked ? '' : undefined">
                   <template #description>
                     <span v-if="row.reason !== null" class="text-sm text-muted">{{ sourceReasonText(t, row.reason) }}</span>
+                    <span v-else-if="row.kind === 'live' && row.kept" class="text-sm text-muted" data-supply-kept>{{ $t("supply.label.kept_open") }}</span>
                     <span v-else-if="row.kind === 'live' && row.locked" class="text-sm text-muted">{{ $t("supply.label.locked") }}</span>
                   </template>
                   <USwitch v-if="row.kind === 'live'" :model-value="row.on" :loading="busy === `source:${row.source}`" :disabled="busy !== '' || row.locked" :aria-label="$t('supply.aria.source_switch', { name: sourceLabel(t, row.source) })" @update:model-value="(on: boolean) => void setSource(row.source, on)" />
@@ -279,7 +297,7 @@ import { useConfirm } from "~/domain/confirm";
 import { startWhenReady } from "~/domain/sign-in-wait";
 import { movedOrder } from "~/domain/agents";
 import { PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
-import { costText, creditsText, keyStatus, loginStatus, meSetting, movedSourceOrder, orderIsOverridable, orderRows, roadLabel, sourceLabel, sourceReasonText, SUPPLY_ROADS } from "~/domain/supply";
+import { accountKeyStatus, costText, creditsText, keyStatus, loginStatus, meSetting, movedSourceOrder, orderIsOverridable, orderRows, roadLabel, sourceLabel, sourceReasonText, SUPPLY_ROADS } from "~/domain/supply";
 
 import { loginNumbers, loginText, nextLoginNumber } from "#shared/claude-logins";
 import { localAiNamed } from "#shared/local-ai";
@@ -316,8 +334,10 @@ const busy = ref("");
 // afresh every time it opens, so it never needs to tick.
 const now = Math.floor(Date.now() / 1000);
 
-// Logins walk in their own order; keys stand grouped by provider, each in its provider's order.
-const shownLogins = computed(() => (logins.value ?? []).slice().sort((one, other) => one.place - other.place));
+// Logins walk in their own order; keys stand grouped by provider, each in its provider's order. An Anthropic API key of
+// the reader's is a Claude account at the agency with no login, so it stands among the keys rather than the logins.
+const shownLogins = computed(() => (logins.value ?? []).filter((one) => one.credentialKind !== "api-key").sort((one, other) => one.place - other.place));
+const claudeKeys = computed(() => (logins.value ?? []).filter((one) => one.credentialKind === "api-key"));
 const shownKeys = computed(() => (keys.value ?? []).slice().sort((one, other) => (one.road === other.road ? one.place - other.place : one.road.localeCompare(other.road))));
 
 // What the screen calls one of the reader's logins: its number counted among their own, never the number the agency
@@ -458,21 +478,35 @@ async function removeLocal(one: LocalAi): Promise<void> {
 
 // The logins are registered and switched here; the account a road goes out on is the road's own (the agency's
 // docs/cache-fallback.md, 「The accounts are registered, never walked」), so they hold no order of their own.
-async function askLogins(body: Record<string, unknown>, mark: string): Promise<void> {
+async function askLogins(body: Record<string, unknown>, mark: string, failed = "supply.error.logins_failed"): Promise<void> {
   busy.value = mark;
 
   try {
     await $fetch("/api/supply/logins", { method: "POST", body });
     logins.value = (await $fetch<FallbackView>("/api/supply/logins")).accounts;
   } catch (error) {
-    failure.value = failureText(error, t("supply.error.logins_failed"));
+    failure.value = failureText(error, t(failed));
   } finally {
     busy.value = "";
   }
 }
 
-async function setLogin(account: ClaudeAccountView, on: boolean): Promise<void> {
-  await askLogins({ action: "set-account-enabled", account: account.id, enabled: on }, `login:${account.id}`);
+async function setLogin(account: ClaudeAccountView, on: boolean, failed?: string): Promise<void> {
+  await askLogins({ action: "set-account-enabled", account: account.id, enabled: on }, `login:${account.id}`, failed);
+}
+
+// An Anthropic API key is named by the secret it sits in, as a gateway key is; by the account's own name where the
+// agency reports none.
+function claudeKeyLabel(account: ClaudeAccountView): string {
+  return account.keyFile ?? account.name;
+}
+
+async function removeClaudeKey(account: ClaudeAccountView): Promise<void> {
+  const name = claudeKeyLabel(account);
+  const taken = await confirm({ title: t("supply.message.key_delete", { name }), effect: t("supply.message.key_delete_effect"), confirm: t("common.action.delete") });
+
+  if (!taken) return;
+  await askLogins({ action: "remove-account", account: account.id }, "key-remove", "supply.error.key_failed");
 }
 
 // The row's more-menu: the sign-in again where its directory can hold one, and the taking away.
@@ -594,7 +628,9 @@ const keyFailed = ref("");
 // The form's opened-with values are its blanks; supply opens only while one differs (docs/web.md, 「Forms」).
 const keyChanges = useOpenedWith(() => ({ road: keyRoad.value, secret: keySecret.value }), { open: addingKey });
 
-const roadItems = computed(() => SUPPLY_ROADS.filter((one) => one.value !== "claude").map((one) => ({ value: one.value, label: t(one.label) })));
+// The provider an Anthropic API key stands under, which the agency keeps as a Claude account of the reader's own.
+const CLAUDE_KEY_ROAD = "claude";
+const roadItems = computed(() => SUPPLY_ROADS.map((one) => ({ value: one.value, label: t(one.value === CLAUDE_KEY_ROAD ? "supply.label.road_claude_key" : one.label) })));
 const secretChoices = computed(() => secrets.value.map((one) => ({ value: one, label: one })));
 
 function openKeyAdd(): void {
@@ -617,6 +653,15 @@ async function addKey(): Promise<void> {
   busy.value = "key-add";
   keyFailed.value = "";
   try {
+    // An Anthropic API key is added as a Claude account of the reader's own, handed the secret's name alone.
+    if (keyRoad.value === CLAUDE_KEY_ROAD) {
+      await $fetch("/api/supply/logins", { method: "POST", body: { action: "add-account", keyFile: keySecret.value } });
+      logins.value = (await $fetch<FallbackView>("/api/supply/logins")).accounts;
+      addingKey.value = false;
+
+      return;
+    }
+
     const kept = await $fetch<PersonalSupplyKey>("/api/supply/personal", { method: "POST", body: { road: keyRoad.value, secret: keySecret.value } });
 
     keys.value = [...(keys.value ?? []), kept];

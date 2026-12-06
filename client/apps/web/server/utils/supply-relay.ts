@@ -42,7 +42,8 @@ import type { H3Event } from "h3";
 //   PUT  local-ai/{name}            a local AI tried from the reader's PC and kept once it answers
 //   PATCH local-ai/{name}           one local AI's switch;  DELETE local-ai/{name} takes it away
 //   GET  logins                     the reader's own Claude logins, in their order
-//   POST logins                     the reader's own change: the order, a switch, a row removed
+//   POST logins                     the reader's own change: a switch, a row removed, or an Anthropic API key
+//                                   added as a Claude account of theirs by the name of one of their own secrets
 //   POST signin                     a sign-in started on the reader's node: a new one, named by the agency where
 //                                   the body names none, or a standing login by its id
 //   POST signin/{login}/code        the code the sign-in page showed, handed back
@@ -291,9 +292,14 @@ async function localAi(event: H3Event, method: string, parts: string[], body: Re
   throw absent();
 }
 
-// The Claude accounts as the signed-in person walks them. Only the person's own actions pass: the order, a switch,
-// and a row taken away; every other action of the fallback's change belongs to the platform's list.
-const PERSON_ACTIONS = ["set-account-enabled", "remove-account"];
+// The Claude accounts as the signed-in person walks them. Only the person's own actions pass: a switch, a row taken
+// away, and an Anthropic API key of theirs added as an `api-key` account; every other action of the fallback's change
+// belongs to the platform's list.
+const PERSON_ACTIONS = ["set-account-enabled", "remove-account", "add-account"];
+
+// A secret of the person's own space, by its plain name alone: the agency reads it in its owner's space, so no
+// address and no path naming another space passes.
+const PLAIN_SECRET = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 async function logins(event: H3Event, method: string, body: Record<string, unknown>): Promise<FallbackView | FallbackChanged> {
   if (method === "GET") {
@@ -316,9 +322,26 @@ async function logins(event: H3Event, method: string, body: Record<string, unkno
     asked.enabled = body.enabled;
   }
 
-  if (action === "remove-account" && account === null) throw fail(400, wording("agents.error.pick_account"));
+  if (action === "remove-account") {
+    if (account === null) throw fail(400, wording("agents.error.pick_account"));
+    asked.account = account;
+  }
+
+  // A person adds no login by a path, a token or an endpoint: their sign-in is the agency's own, and what they add
+  // here is an Anthropic API key, named by the secret it sits in. No name is sent, as a sign-in started here sends
+  // none: account names are one namespace across every owner, and the person sees only their own. The key's value
+  // never passes.
+  if (action === "add-account") {
+    const secret = textValue(body.keyFile);
+
+    if (secret === null || !PLAIN_SECRET.test(secret)) throw fail(400, wording("supply.error.secret_name"));
+    asked.kind = "api-key";
+    asked.keyFile = secret;
+  }
 
   await supplyAgency<void>(event, "PATCH", "/fallback", asked);
+
+  if (action === "add-account") await ownCarriedOnto(event, CLAUDE_ROAD);
 
   return { ok: true };
 }
@@ -474,6 +497,7 @@ function orgView(wire: SupplyOrgWire): SupplyOrgView {
     plan: wire.plan ?? null,
     wallet: wire.wallet ?? null,
     available: wire.available ?? [],
+    required: wire.required ?? [],
     usage: wire.usage ?? []
   };
 }
@@ -481,7 +505,7 @@ function orgView(wire: SupplyOrgWire): SupplyOrgView {
 function policyOf(policy: SupplyOrgWire["policy"]): SupplyPolicy | null {
   if (policy === null || policy === undefined || !Array.isArray(policy.allowed) || !Array.isArray(policy.order)) return null;
 
-  return { allowed: policy.allowed, order: policy.order, memberCreditCredits: policy.memberCreditCredits ?? null, from: policy.from ?? null };
+  return { allowed: policy.allowed, order: policy.order, memberCreditCredits: policy.memberCreditCredits ?? null, bound: policy.bound ?? [], from: policy.from ?? null };
 }
 
 // One person's supply, as the readers who may set it see it: read, written whole or taken away, every one of those
@@ -533,6 +557,13 @@ async function platform(event: H3Event, method: string, body: Record<string, unk
     asked.order = policy.order;
   }
 
+  if (body.bound !== undefined) {
+    const bound = sourceList(body.bound);
+
+    if (bound === null) throw bad();
+    asked.bound = bound;
+  }
+
   if (body.overridable !== undefined) {
     const overridable = sourceList(body.overridable);
 
@@ -570,7 +601,7 @@ function platformView(wire: SupplyPlatformWire): SupplyPlatformView {
   }
 
   return {
-    policy: { allowed: wire.allowed, order: wire.order, memberCreditCredits: null },
+    policy: { allowed: wire.allowed, order: wire.order, memberCreditCredits: null, bound: wire.bound ?? [] },
     overridable: wire.overridable ?? [],
     orderOverridable: wire.orderOverridable === true,
     creditsPerDollar: wire.creditsPerDollar,

@@ -140,8 +140,12 @@ pub struct Standing {
   pub closed_by: Option<Closed>,
   /// Whether the reader has the source switched off, where they may use it.
   pub off: bool,
-  /// Whether the platform holds the source as it says for everyone, out of reach of a person's own setting.
+  /// Whether the source stands as a layer above says for everyone, out of reach of a person's own setting: the
+  /// platform's lock, or a link keeping it open below.
   pub locked: bool,
+  /// The link keeping the source open for every link below it, so no policy below closes it and no person switches
+  /// it off (「How an order is resolved」); none where no link keeps it.
+  pub bound_by: Option<Link>,
 }
 
 /// The platform policy: the sources it turns on, its order, the sources a person's own setting may switch
@@ -151,6 +155,8 @@ pub struct PlatformPolicy {
   pub order: Vec<Source>,
   pub overridable: Vec<Source>,
   pub order_overridable: bool,
+  /// The sources the platform keeps open for every organisation and every person: each one it turns on.
+  pub bound: Vec<Source>,
 }
 
 impl PlatformPolicy {
@@ -196,6 +202,8 @@ impl PlatformSettings {
 pub struct Policy {
   pub allowed: Vec<Source>,
   pub order: Vec<Source>,
+  /// The sources the link keeps open for every link below it, each one it allows.
+  pub bound: Vec<Source>,
   /// The unit whose row stands, where the unit named inherits one from above.
   pub from: Option<i64>,
 }
@@ -270,6 +278,7 @@ const STOP: Standing = Standing {
   closed_by: None,
   off: false,
   locked: true,
+  bound_by: None,
 };
 
 impl Resolution {
@@ -402,6 +411,66 @@ pub fn organisation_kind() -> ChainKind {
 /// The key of the kind organisation supply is opened by.
 pub const ORGANISATION_KIND: &str = "supply.organisation";
 
+/// The key of the personal-account rule (「The personal-account rule」).
+pub const ACCOUNTS_KIND: &str = "supply.accounts";
+
+/// The personal-account rule's choice of the person's own accounts and keys.
+pub const OWN_ACCOUNTS: &str = "personal";
+
+/// The personal-account rule's choice of every account and key supplied to the person: their organisation's and the
+/// platform's.
+pub const SHARED_ACCOUNTS: &str = "shared";
+
+/// The kind the personal-account rule stands as (「The personal-account rule」): the accounts a person's runs may go
+/// out on, their own (`personal`), those supplied to them (`shared`), or both, narrowing down the chain from the
+/// platform through every unit, with rules, and a lock keeping the links below from narrowing it further.
+pub fn accounts_kind() -> ChainKind {
+  ChainKind {
+    key: ACCOUNTS_KIND.to_owned(),
+    declared_by: crate::UNIT.to_owned(),
+    description:
+      "Which accounts a person here may run on: their own, those their organisation and the platform \
+                  supply, or both. Each link narrows what the links above allow."
+        .to_owned(),
+    shape: ChainShape::Keys,
+    choices: vec![OWN_ACCOUNTS.to_owned(), SHARED_ACCOUNTS.to_owned()],
+    mode: ChainMode::Narrowing,
+    default: Some(json!([OWN_ACCOUNTS, SHARED_ACCOUNTS])),
+    rules: true,
+    levels: vec![ChainLevel::Platform, ChainLevel::Unit],
+    unit_permission: CREDIT.to_owned(),
+    person_writer: ChainPersonWriter::Heads,
+    person_raises: false,
+    titles: Default::default(),
+  }
+}
+
+/// What the personal-account rule closes for a person: their own accounts, and every supplied one, each with the
+/// layer that closed it — the platform's link the administrator, a unit's the organisation.
+pub async fn accounts_closed<C: ConnectionTrait>(
+  db: &C,
+  user: i64,
+) -> Result<(Option<Closed>, Option<Closed>), Refusal> {
+  let (_, resolved) = chain::resolve(db, &accounts_kind(), Subject::Person(user as i32)).await?;
+  let closer = |choice: &str| {
+    resolved
+      .layers
+      .iter()
+      .find(|layer| {
+        !layer
+          .value
+          .as_array()
+          .is_some_and(|keys| keys.iter().any(|key| key.as_str() == Some(choice)))
+      })
+      .map(|layer| match layer.link {
+        Link::Platform => Closed::BlockedByAdministrator,
+        _ => Closed::BlockedByOrganisation,
+      })
+  };
+
+  Ok((closer(OWN_ACCOUNTS), closer(SHARED_ACCOUNTS)))
+}
+
 /// The sumida organisation permission a unit's supply is kept under: its credit manager's and its heads'.
 const CREDIT: &str = "manage_credit";
 
@@ -413,6 +482,8 @@ struct StoredPlatform {
   order: Vec<String>,
   overridable: Vec<String>,
   order_overridable: bool,
+  #[serde(default)]
+  bound: Vec<String>,
 }
 
 /// An organisation's or a per-user policy as its link stores it.
@@ -421,6 +492,8 @@ struct StoredPlatform {
 struct StoredPolicy {
   allowed: Vec<String>,
   order: Vec<String>,
+  #[serde(default)]
+  bound: Vec<String>,
 }
 
 /// A person's own setting as their link stores it.
@@ -450,6 +523,7 @@ fn policy_of(value: serde_json::Value, from: Option<i64>) -> Result<Policy, Refu
   Ok(Policy {
     allowed: listed(&stored.allowed)?,
     order: listed(&stored.order)?,
+    bound: listed(&stored.bound)?,
     from,
   })
 }
@@ -463,11 +537,15 @@ pub async fn platform_policy(db: &impl ConnectionTrait) -> Result<PlatformPolicy
     .expect("the policy kind carries a default");
   let stored: StoredPlatform = unstored(value)?;
 
+  let allowed = listed(&stored.allowed)?;
+  let bound = listed(&stored.bound)?.into_iter().filter(|source| allowed.contains(source)).collect();
+
   Ok(PlatformPolicy {
-    allowed: listed(&stored.allowed)?,
     order: listed(&stored.order)?,
     overridable: listed(&stored.overridable)?,
     order_overridable: stored.order_overridable,
+    allowed,
+    bound,
   })
 }
 
@@ -514,6 +592,56 @@ pub async fn org_policy<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Option<
   });
 
   nearest.map(|(from, value)| policy_of(value, Some(i64::from(from)))).transpose()
+}
+
+/// Every organisation policy on a unit's path, top first: each unit's own row, a unit setting none adding nothing,
+/// and none below a unit whose link locks the policy.
+pub async fn org_policies<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Vec<Policy>, Refusal> {
+  let (_, resolved) = chain::resolve(db, &policy_kind(), Subject::Unit(unit as i32)).await?;
+
+  resolved
+    .layers
+    .into_iter()
+    .filter_map(|layer| match layer.link {
+      Link::Unit(from) => Some(policy_of(layer.value, Some(i64::from(from)))),
+      _ => None,
+    })
+    .collect()
+}
+
+/// What the layers above a unit leave its own policy (「How an order is resolved」): the sources it may allow, and
+/// those a link above keeps open, which it must allow, each with the link keeping it.
+pub struct Above {
+  pub available: Vec<Source>,
+  pub required: Vec<(Source, Link)>,
+}
+
+/// What the platform and every unit above `unit` leave the unit's own policy.
+pub async fn above_unit<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Above, Refusal> {
+  let platform = platform_policy(db).await?;
+  let mut available: Vec<Source> =
+    PAYABLE.into_iter().filter(|source| platform.available(*source)).collect();
+  let mut required: Vec<(Source, Link)> =
+    platform.bound.iter().map(|source| (*source, Link::Platform)).collect();
+  let policies = match parent_of(db, unit).await? {
+    Some(parent) => org_policies(db, parent).await?,
+    None => vec![],
+  };
+
+  for policy in policies {
+    available
+      .retain(|source| policy.allowed.contains(source) || required.iter().any(|(kept, _)| kept == source));
+    for source in &policy.bound {
+      if available.contains(source) && !required.iter().any(|(kept, _)| kept == source) {
+        required.push((*source, Link::Unit(policy.from.unwrap_or(unit) as i32)));
+      }
+    }
+  }
+
+  Ok(Above {
+    available,
+    required,
+  })
 }
 
 /// The per-user policy standing for a person, where an administrator set one.
@@ -875,7 +1003,8 @@ pub async fn resolve_to<C: ConnectionTrait>(
     Some(plan) => plan,
     None => PlanUsage::none(),
   };
-  let org = if depth == Depth::Plan { None } else { org_policy(db, unit).await? };
+  let orgs = if depth == Depth::Plan { vec![] } else { org_policies(db, unit).await? };
+  let accounts = if depth == Depth::Plan { (None, None) } else { accounts_closed(db, user).await? };
   let personal = match depth {
     Depth::Plan | Depth::Organisation => None,
     Depth::Administrator | Depth::Own => user_policy(db, user).await?,
@@ -887,13 +1016,16 @@ pub async fn resolve_to<C: ConnectionTrait>(
   // The platform opens to the layers below every source it turns on or leaves overridable; one it neither
   // turns on nor leaves overridable is closed everywhere.
   for source in PAYABLE {
+    let bound = platform.bound.contains(&source);
+
     standing.insert(
       source.key(),
       Standing {
         allowed: platform.available(source),
         closed_by: None,
         off: false,
-        locked: platform.locked(source),
+        locked: platform.locked(source) || bound,
+        bound_by: bound.then_some(Link::Platform),
       },
     );
   }
@@ -926,37 +1058,55 @@ pub async fn resolve_to<C: ConnectionTrait>(
     }
   }
 
-  // The nearest organisation policy, then the administrator's per-user policy: each narrows both lists.
-  for (policy, by) in [
-    (org.clone(), Closed::BlockedByOrganisation),
-    (personal.clone(), Closed::BlockedByAdministrator),
-  ] {
-    let Some(policy) = policy else { continue };
+  // Every organisation policy on the person's path, top first, then the personal-account rule, then the
+  // administrator's per-user policy: each narrows what the layers above leave, and none closes a source a link
+  // above keeps open.
+  for policy in &orgs {
+    let link = Link::Unit(policy.from.unwrap_or(unit) as i32);
 
-    for source in PAYABLE {
-      if !policy.allowed.contains(&source) {
-        close(&mut order, &mut standing, source, by);
-      }
+    narrow_by(&mut order, &mut standing, policy, link, Closed::BlockedByOrganisation);
+  }
+
+  let (own_closed, shared_closed) = accounts;
+
+  if let Some(by) = own_closed {
+    close_unbound(&mut order, &mut standing, Source::Personal, by);
+  }
+  if let Some(by) = shared_closed {
+    for source in [Source::Global, Source::OrgCredits, Source::PersonalCredits] {
+      close_unbound(&mut order, &mut standing, source, by);
     }
-    order = narrowed(&policy.order, &policy.allowed, &order);
+  }
+  if let Some(policy) = &personal {
+    narrow_by(
+      &mut order,
+      &mut standing,
+      policy,
+      Link::Person(user as i32),
+      Closed::BlockedByAdministrator,
+    );
   }
 
   // Organisation supply: open where the platform opens it for the person and no unit below closes it, placed
   // before every platform source — after personal supply wherever the order puts that first. No policy names it
   // and a person's own setting does not switch it.
+  // The personal-account rule closing every supplied account closes it too.
   let (offered, open) = organisation_open(db, user).await?;
+  let open = open && shared_closed.is_none();
 
   standing.insert(
     Source::Organisation.key(),
     Standing {
       allowed: open,
-      closed_by: match (offered, open) {
-        (_, true) => None,
-        (true, false) => Some(Closed::BlockedByOrganisation),
-        (false, _) => Some(Closed::BlockedByAdministrator),
+      closed_by: match (offered, open, shared_closed) {
+        (_, true, _) => None,
+        (true, false, Some(by)) => Some(by),
+        (true, false, None) => Some(Closed::BlockedByOrganisation),
+        (false, _, _) => Some(Closed::BlockedByAdministrator),
       },
       off: false,
       locked: true,
+      bound_by: None,
     },
   );
   if open {
@@ -1052,6 +1202,49 @@ fn close(
   }
 }
 
+// A source closed unless a link above keeps it open.
+fn close_unbound(
+  order: &mut Vec<Source>,
+  standing: &mut BTreeMap<&'static str, Standing>,
+  source: Source,
+  by: Closed,
+) {
+  if standing[source.key()].bound_by.is_none() {
+    close(order, standing, source, by);
+  }
+}
+
+// One policy's layer: every source it does not allow closed, unless a link above keeps it open; the order
+// narrowed to its own; and the sources it keeps open marked so for every layer below, each one still open.
+fn narrow_by(
+  order: &mut Vec<Source>,
+  standing: &mut BTreeMap<&'static str, Standing>,
+  policy: &Policy,
+  link: Link,
+  by: Closed,
+) {
+  for source in PAYABLE {
+    if !policy.allowed.contains(&source) {
+      close_unbound(order, standing, source, by);
+    }
+  }
+
+  let allowed: Vec<Source> = PAYABLE
+    .into_iter()
+    .filter(|source| policy.allowed.contains(source) || standing[source.key()].bound_by.is_some())
+    .collect();
+
+  *order = narrowed(&policy.order, &allowed, order);
+  for source in &policy.bound {
+    let state = standing.get_mut(source.key()).expect("every payable source is read");
+
+    if state.allowed && state.bound_by.is_none() {
+      state.bound_by = Some(link);
+      state.locked = true;
+    }
+  }
+}
+
 // A source the person may use switched off: out of the order, marked off.
 fn switch_off(order: &mut Vec<Source>, standing: &mut BTreeMap<&'static str, Standing>, source: Source) {
   order.retain(|held| *held != source);
@@ -1144,6 +1337,31 @@ pub fn check_order(allowed: &[Source], order: &[Source]) -> Result<(), Refusal> 
   Ok(())
 }
 
+/// A policy write is refused where it leaves out a source a link above keeps open: 403 `kept-open-above`.
+pub fn check_kept(required: &[(Source, Link)], allowed: &[Source]) -> Result<(), Refusal> {
+  match required.iter().find(|(source, _)| !allowed.contains(source)) {
+    Some((source, link)) => Err(
+      Refusal::forbidden(format!(
+        "`{}` is kept open by {link} and cannot be closed by this write",
+        source.key()
+      ))
+      .coded("kept-open-above"),
+    ),
+    None => Ok(()),
+  }
+}
+
+/// A policy keeps open only sources it allows.
+fn check_bound(bound: &[Source], allowed: &[Source]) -> Result<(), Refusal> {
+  match bound.iter().find(|source| !source.payable() || !allowed.contains(source)) {
+    Some(source) => Err(Refusal::bad(format!(
+      "`{}` is not allowed by this policy, which keeps open only what it allows",
+      source.key()
+    ))),
+    None => Ok(()),
+  }
+}
+
 /// The platform policy and money settings changed, whole or in part, by a platform administrator. The order
 /// names every source the platform opens — on or overridable — and nothing else.
 pub async fn set_platform(
@@ -1154,8 +1372,9 @@ pub async fn set_platform(
   let allowed = ask.allowed.as_deref().map(named).transpose()?;
   let order = ask.order.as_deref().map(ordered).transpose()?;
   let overridable = ask.overridable.as_deref().map(named).transpose()?;
+  let bound = ask.bound.as_deref().map(named).transpose()?;
 
-  for list in [&allowed, &overridable].into_iter().flatten() {
+  for list in [&allowed, &overridable, &bound].into_iter().flatten() {
     if list.iter().any(|source| !source.payable()) {
       return Err(Refusal::bad("`stop` is no source the platform turns on or leaves overridable"));
     }
@@ -1167,6 +1386,7 @@ pub async fn set_platform(
       order: order.clone(),
       overridable: overridable.clone().unwrap_or(standing.overridable),
       order_overridable: standing.order_overridable,
+      bound: vec![],
     };
 
     check_order(&PAYABLE.into_iter().filter(|source| next.available(*source)).collect::<Vec<_>>(), order)?;
@@ -1177,19 +1397,45 @@ pub async fn set_platform(
     return Err(Refusal::bad("the conversion rate and the reservation size are numbers of one or more"));
   }
 
-  let policy_changed =
-    allowed.is_some() || order.is_some() || overridable.is_some() || ask.order_overridable.is_some();
+  if let Some(bound) = &bound {
+    let on = match &allowed {
+      Some(allowed) => allowed.clone(),
+      None => platform_policy(db).await?.allowed,
+    };
+
+    if let Some(source) = bound.iter().find(|source| !on.contains(source)) {
+      return Err(Refusal::bad(format!(
+        "`{}` is not turned on, and the platform keeps open only a source it turns on",
+        source.key()
+      )));
+    }
+  }
+
+  let policy_changed = allowed.is_some()
+    || order.is_some()
+    || overridable.is_some()
+    || bound.is_some()
+    || ask.order_overridable.is_some();
   let settings_changed =
     ask.credits_per_dollar.is_some() || ask.reservation_credits.is_some() || ask.enforce.is_some();
   let txn = db.begin().await?;
 
   if policy_changed {
     let standing = platform_policy(&txn).await?;
+    let next_allowed = allowed.clone().unwrap_or(standing.allowed);
+    // A source the platform turns off is no longer kept open.
+    let next_bound: Vec<Source> = bound
+      .clone()
+      .unwrap_or(standing.bound)
+      .into_iter()
+      .filter(|source| next_allowed.contains(source))
+      .collect();
     let stored = StoredPlatform {
-      allowed: keys_of(&allowed.clone().unwrap_or(standing.allowed)),
+      allowed: keys_of(&next_allowed),
       order: keys_of(&order.as_deref().map(order_with_stop).unwrap_or(standing.order)),
       overridable: keys_of(&overridable.clone().unwrap_or(standing.overridable)),
       order_overridable: ask.order_overridable.unwrap_or(standing.order_overridable),
+      bound: keys_of(&next_bound),
     };
 
     chain::put_value(&txn, &policy_kind(), Link::Platform, Some(&json!(stored)), Some(actor as i32))
@@ -1225,10 +1471,11 @@ pub async fn set_platform(
       "policy",
       "platform",
       &format!(
-        "allowed {}, order {}, overridable {}, order overridable {}",
+        "allowed {}, order {}, overridable {}, bound {}, order overridable {}",
         shown(allowed),
         shown(order.as_deref().map(order_with_stop)),
         shown(overridable),
+        shown(bound),
         ask.order_overridable.map_or("kept".to_owned(), |open| open.to_string()),
       ),
     )
@@ -1266,12 +1513,14 @@ async fn put_policy<C: ConnectionTrait>(
   link: Link,
   allowed: &[Source],
   order: &[Source],
+  bound: &[Source],
   cap: Option<i64>,
   actor: i64,
 ) -> Result<(), Refusal> {
   let stored = StoredPolicy {
     allowed: keys_of(allowed),
     order: keys_of(&order_with_stop(order)),
+    bound: keys_of(bound),
   };
 
   chain::put_value(db, &policy_kind(), link, Some(&json!(stored)), Some(actor as i32)).await?;
@@ -1291,9 +1540,12 @@ pub async fn set_org_policy(
 ) -> Result<(), Refusal> {
   let allowed = named(&ask.allowed)?;
   let order = ordered(&ask.order)?;
-  // An organisation policy narrows the platform policy alone: whose plan closes what is a fact of each person
-  // beneath it, and the policy row itself may open nothing the platform closed.
+  let bound = named(&ask.bound)?;
+  // An organisation policy narrows what the platform and every unit above it leave: whose plan closes what is a
+  // fact of each person beneath it, and the policy row itself may open nothing a layer above closed, nor close
+  // what one keeps open.
   let platform = platform_policy(db).await?;
+  let above = above_unit(db, unit).await?;
 
   for source in &allowed {
     if !source.payable() {
@@ -1308,7 +1560,18 @@ pub async fn set_org_policy(
         .coded("source-not-allowed"),
       );
     }
+    if !above.available.contains(source) {
+      return Err(
+        Refusal::forbidden(format!(
+          "`{}` is closed by an organisation above and cannot be opened by this write",
+          source.key()
+        ))
+        .coded(Closed::BlockedByOrganisation.code()),
+      );
+    }
   }
+  check_kept(&above.required, &allowed)?;
+  check_bound(&bound, &allowed)?;
   check_order(&allowed, &order)?;
   if ask.member_credit_credits.is_some_and(|cap| cap < 0) {
     return Err(Refusal::bad("a credit cap is a number of zero or more"));
@@ -1316,16 +1579,26 @@ pub async fn set_org_policy(
 
   let txn = db.begin().await?;
 
-  put_policy(&txn, Link::Unit(unit as i32), &allowed, &order, ask.member_credit_credits, actor).await?;
+  put_policy(
+    &txn,
+    Link::Unit(unit as i32),
+    &allowed,
+    &order,
+    &bound,
+    ask.member_credit_credits,
+    actor,
+  )
+  .await?;
   audit(
     &txn,
     actor,
     "policy",
     &format!("org {unit}"),
     &format!(
-      "allowed {}, order {}, cap {}",
+      "allowed {}, order {}, bound {}, cap {}",
       join(&allowed),
       join(&order),
+      join(&bound),
       ask.member_credit_credits.map_or("none".to_owned(), |cap| cap.to_string())
     ),
   )
@@ -1360,9 +1633,16 @@ pub async fn set_user_policy(
 ) -> Result<(), Refusal> {
   let allowed = named(&ask.allowed)?;
   let order = ordered(&ask.order)?;
+  let bound = named(&ask.bound)?;
   let base = resolve_to(db, user, Depth::Organisation).await?;
+  let required: Vec<(Source, Link)> = PAYABLE
+    .into_iter()
+    .filter_map(|source| base.of(source).bound_by.map(|link| (source, link)))
+    .collect();
 
   check_writable(&base, &allowed, "policy")?;
+  check_kept(&required, &allowed)?;
+  check_bound(&bound, &allowed)?;
   check_order(&allowed, &order)?;
   if ask.member_credit_credits.is_some_and(|cap| cap < 0) {
     return Err(Refusal::bad("a credit cap is a number of zero or more"));
@@ -1370,16 +1650,26 @@ pub async fn set_user_policy(
 
   let txn = db.begin().await?;
 
-  put_policy(&txn, Link::Person(user as i32), &allowed, &order, ask.member_credit_credits, actor).await?;
+  put_policy(
+    &txn,
+    Link::Person(user as i32),
+    &allowed,
+    &order,
+    &bound,
+    ask.member_credit_credits,
+    actor,
+  )
+  .await?;
   audit(
     &txn,
     actor,
     "policy",
     &format!("user {user}"),
     &format!(
-      "allowed {}, order {}, cap {}",
+      "allowed {}, order {}, bound {}, cap {}",
       join(&allowed),
       join(&order),
+      join(&bound),
       ask.member_credit_credits.map_or("none".to_owned(), |cap| cap.to_string())
     ),
   )
@@ -1432,8 +1722,21 @@ pub async fn set_own_setting(
   for (switched, held, to) in [(&on, &stored.on, true), (&off, &stored.off, false)] {
     let changed = || switched.iter().filter(|source| !held.contains(source));
 
-    if let Some(source) = changed().find(|source| platform.locked(**source) && platform.on(**source) != to)
+    if !to
+      && let Some(source) =
+        changed().find(|source| matches!(base.of(**source).bound_by, Some(Link::Unit(_) | Link::Person(_))))
     {
+      return Err(
+        Refusal::forbidden(format!(
+          "`{}` is kept open by the organisation and cannot be switched off",
+          source.key()
+        ))
+        .coded("locked-by-organisation"),
+      );
+    }
+    if let Some(source) = changed().find(|source| {
+      (platform.locked(**source) || platform.bound.contains(source)) && platform.on(**source) != to
+    }) {
       return Err(
         Refusal::forbidden(format!(
           "`{}` is locked by the platform and cannot be switched {}",

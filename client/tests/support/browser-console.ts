@@ -174,6 +174,9 @@ const ACCOUNTS: readonly [string, string][] = [
   // The reader whose own supply screen must open while their secret list cannot be read
   // (tests/browser/supply-secret-list-failing.test.ts).
   ["supply-store", "fixture-password-4496"],
+  // The administrator who adds their own Anthropic API key and gives the platform's Claude accounts to a unit and lends
+  // them (tests/browser/supply-api-keys.test.ts).
+  ["supply-keys", "fixture-password-4414"],
   ["console-load", "fixture-password-3127"],
   ["deploy-truth", "fixture-password-3187"],
   ["room-presence", "fixture-password-3124"],

@@ -7,7 +7,7 @@ import { answer, standIn } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
 
 // A source a member gains in the settings (docs/web.md, 「Settings」, the supply section): a Claude login signed in or a
-// gateway key added carries their own BMO onto its provider where the agency answers that its own road takes no turn
+// gateway key or an Anthropic API key added carries their own BMO onto its provider where the agency answers that its own road takes no turn
 // now, the provider's first model at medium effort with no advisor; a BMO whose road answers, one on that provider
 // already and the administrator's own stay where they stand, and a carry the agency refuses leaves the source added.
 
@@ -28,6 +28,7 @@ let patchRefused = false;
 
 const agency = standIn("AGENCY", (one) => {
   if (one.method === "POST" && one.path === `/claude-logins/${LOGIN}/code`) return answer({ ok: true, accounts: [] });
+  if (one.method === "PATCH" && one.path === "/fallback") return answer({ ok: true });
   if (one.method === "POST" && one.path === "/personal-supply") return answer({ key: "key-a", road: one.body?.road, secret: one.body?.secret, place: 1, enabled: true }, 201);
   if (one.method === "GET" && one.path === "/supervisors") return answer({ items: [{ name: OWN, label: "agent-a", ownerAccount: MEMBER }], more: false });
   if (one.method === "GET" && one.path === `/supervisors/${OWN}`) {
@@ -55,7 +56,7 @@ globals.useRuntimeConfig = () => ({ app: { baseURL: "/" } });
 const post = await routeOf<unknown>("../../apps/web/server/api/supply/[...path].post");
 
 const call = (path: string, body: unknown) => asked(post, { method: "POST", path: `/api/supply/${path}`, body } as RouteEvent);
-const patches = () => agency.asked.filter((one) => one.method === "PATCH").map((one) => [one.path, one.body]);
+const patches = () => agency.asked.filter((one) => one.method === "PATCH" && one.path !== "/fallback").map((one) => [one.path, one.body]);
 
 function standing(provider: string, answering: boolean): void {
   agency.asked.length = 0;
@@ -78,6 +79,13 @@ describe("a source a member gains in the settings", () => {
 
     expect((await call("personal", { road: "deepseek", secret: "secret-a" })).answer).toMatchObject({ key: "key-a", road: "deepseek" });
     expect(patches()).toEqual([[`/supervisors/${OWN}`, { provider: "deepseek", model: "deepseek-flash", advisor: null, effort: "medium" }]]);
+  });
+
+  test("carries their BMO onto Claude Code once an Anthropic API key of theirs is added, where its own road takes no turn now", async () => {
+    standing("deepseek", false);
+
+    expect((await call("logins", { action: "add-account", keyFile: "anthropic-key" })).status).toBe(200);
+    expect(patches()).toEqual([[`/supervisors/${OWN}`, { provider: "claude-code", model: "claude-opus-5-5", advisor: null, effort: "medium" }]]);
   });
 
   test("leaves a BMO whose road answers, one on that provider already and the administrator's own", async () => {

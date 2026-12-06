@@ -5722,6 +5722,14 @@
               }
             ]
           },
+          "required": {
+            "default": [],
+            "description": "For a policy holder, the sources a link above keeps open, which the unit's own policy must allow. Empty for\nanyone else.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "unit": {
             "format": "int64",
             "type": "integer"
@@ -5747,6 +5755,7 @@
           "unit",
           "inherits",
           "available",
+          "required",
           "usage"
         ],
         "type": "object"
@@ -5933,6 +5942,14 @@
             },
             "type": "array"
           },
+          "bound": {
+            "default": [],
+            "description": "The sources the platform keeps open for every organisation and every person, each one it turns on.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "creditsPerDollar": {
             "format": "int64",
             "type": "integer"
@@ -5964,6 +5981,7 @@
           "allowed",
           "order",
           "overridable",
+          "bound",
           "orderOverridable",
           "creditsPerDollar",
           "reservationCredits",
@@ -5975,6 +5993,15 @@
         "description": "Any part of the platform row changed.",
         "properties": {
           "allowed": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "bound": {
             "items": {
               "type": "string"
             },
@@ -6039,6 +6066,14 @@
             },
             "type": "array"
           },
+          "bound": {
+            "default": [],
+            "description": "The sources the policy keeps open for every link below it, each one it allows; none where absent.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "memberCreditCredits": {
             "format": "int64",
             "type": [
@@ -6055,7 +6090,8 @@
         },
         "required": [
           "allowed",
-          "order"
+          "order",
+          "bound"
         ],
         "type": "object"
       },
@@ -6063,6 +6099,14 @@
         "description": "One policy as it stands for a unit or a person: whose row it is where it stands above.",
         "properties": {
           "allowed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bound": {
+            "default": [],
+            "description": "The sources the policy keeps open for every link below it.",
             "items": {
               "type": "string"
             },
@@ -6092,7 +6136,8 @@
         },
         "required": [
           "allowed",
-          "order"
+          "order",
+          "bound"
         ],
         "type": "object"
       },
@@ -6138,8 +6183,15 @@
           "allowed": {
             "type": "boolean"
           },
+          "boundBy": {
+            "description": "The link keeping the source open for everyone below it, `platform`, `unit:<id>` or `person:<id>`; absent where\nnone does.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "locked": {
-            "description": "Whether the platform holds the source as it says for everyone, so the reader's own setting cannot change\nit; `stop` is always locked.",
+            "description": "Whether the source stands as a layer above says for everyone, so the reader's own setting cannot change\nit — the platform's lock, or a link keeping it open; `stop` is always locked.",
             "type": "boolean"
           },
           "off": {

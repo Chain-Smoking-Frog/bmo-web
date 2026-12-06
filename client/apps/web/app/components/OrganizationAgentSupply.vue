@@ -1,7 +1,8 @@
 <template>
   <!-- The supply tab's organisation supply (docs/web.md, 「System and organisation」, the supply tab): the unit chosen in the tree,
        the company where none is — whether the platform offers it to the company, whether it and a person's own local
-       AI stand open under the unit, closed here or following above with what the links below may do, which providers
+       AI stand open under the unit, closed here or following above with what the links below may do, whether its people
+       may run on their own AI accounts beside the shared ones, which providers
        and models its people may use, and the unit's own keys. A key's value
        is typed once into the form and goes to the unit's secret store; a row says of a key its name alone. -->
   <div v-if="!withheld" class="flex flex-col gap-4" data-agent-supply>
@@ -44,6 +45,8 @@
           </div>
         </SettingsRow>
       </SettingsGroup>
+
+      <SupplyAccountsRule :path="`/api/organization/units/${unit}/supply/accounts`" />
 
       <!-- Which providers and which of their models the people under the unit may use: each provider's flag as a source's
            row stands, and under it the unit's own list of its withheld models, a model a link above withholds standing

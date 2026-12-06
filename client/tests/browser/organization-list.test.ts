@@ -15,7 +15,8 @@ import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-c
 // listed the companies where they head a unit or hold a part of the supply, with the units they head under them. Its plans tab applies one of the
 // plans shown and switches which are shown; its supply tab's policy form stands a source the platform has off with its
 // switch disabled and carries an allowed source by its handle, by the mouse or by the keys (Space, an arrow, Space),
-// the order going out with the form's save; the platform's policy form says what a person's own setting may change; the providers tab says
+// the order going out with the form's save, and stands a source kept on above as fixed while sending the sources it
+// keeps on below; the personal-supply rule is chosen and read back; the platform's policy form says what a person's own setting may change; the providers tab says
 // whose a gateway road and a Claude account are; the platform's ledger and audit stand last, one at a time by their
 // switch, and read their next page as its end comes into view, a failed page read again from its retry; and the
 // reader's own supply tab stands what the platform locks, and carries a source the order leaves to the reader, the
@@ -477,9 +478,9 @@ describe.skipIf(!origin || !touchReady())("the plans tab", () => {
 // above, and the platform making the person's own supply and the organisation's credits available, the global supply
 // and the personal credits off and left to no person. A policy write naming a source the platform keeps off is
 // refused as the service refuses it.
-async function supplyStandIn(page: Page, unit: number): Promise<{ writes: unknown[]; refusals: unknown[] }> {
+async function supplyStandIn(page: Page, unit: number, required: string[] = []): Promise<{ writes: unknown[]; refusals: unknown[] }> {
   const available = ["personal", "org_credits"];
-  let view = { inherits: true, policy: { allowed: available, order: [...available, "stop"], memberCreditCredits: null as number | null, from: null }, plan: null, wallet: { balance: 0, reserved: 0, debt: 0 }, available, usage: [] };
+  let view = { inherits: true, policy: { allowed: available, order: [...available, "stop"], memberCreditCredits: null as number | null, from: null }, plan: null, wallet: { balance: 0, reserved: 0, debt: 0 }, available, required, usage: [] };
   const writes: unknown[] = [];
   const refusals: unknown[] = [];
 
@@ -668,6 +669,80 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         await context.close();
       }
     }, 120_000);
+
+    // A source a layer above keeps on stands on and disabled with the words saying so, and a source the policy itself
+    // keeps on for the layers below goes out with the save (docs/web.md, 「System and organisation」, the supply tab).
+    test(`stands a source kept on above as on and fixed, and saves the sources the policy keeps on below, at ${width}px`, async () => {
+      const context = await contextFor(ADMINISTRATOR.name, width, height);
+
+      try {
+        const page = await context.newPage();
+        const { writes, refusals } = await supplyStandIn(page, beta, ["org_credits"]);
+
+        await open(page, `/organization?company=${beta}&tab=supply`);
+        const dialog = await openPolicy(page);
+        const row = (source: string) => dialog.locator(`[data-supply-policy-row="${source}"]`);
+        const toggle = (source: string) => row(source).getByRole("switch", { name: wording("supply.aria.source_switch", { name: wording(`supply.label.source_${source}`) }), exact: true });
+        const keep = (source: string) => row(source).getByRole("switch", { name: wording("supply.aria.source_keep_open", { name: wording(`supply.label.source_${source}`) }), exact: true });
+
+        expect({ checked: await toggle("org_credits").getAttribute("aria-checked"), disabled: await toggle("org_credits").isDisabled() }).toEqual({ checked: "true", disabled: true });
+        expect(await row("org_credits").locator("[data-supply-policy-kept-above]").innerText()).toBe(wording("supply.label.kept_open_above"));
+        expect(await row("personal").locator("[data-supply-policy-kept-above]").count()).toBe(0);
+        // A source the platform keeps off is not the policy's to keep on.
+        expect(await keep("global").isDisabled()).toBe(true);
+
+        await keep("personal").click();
+        expect(await keep("personal").getAttribute("aria-checked")).toBe("true");
+
+        // The row's two switches and its name stand inside the dialog at every width, and nothing scrolls sideways.
+        const box = await dialog.boundingBox();
+        const kept = await keep("personal").boundingBox();
+
+        expect(kept!.x + kept!.width).toBeLessThanOrEqual(box!.x + box!.width);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+        expect({ refusals, writes }).toMatchObject({ refusals: [], writes: [{ allowed: ["personal", "org_credits"], bound: ["personal"] }] });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    // The personal-supply rule is written on the delegation chain as it is chosen, and read back as it stands.
+    test(`chooses whether the company's people may run on their own supply, and reads the choice back, at ${width}px`, async () => {
+      const context = await contextFor(ADMINISTRATOR.name, width, height);
+
+      try {
+        const page = await context.newPage();
+
+        await open(page, `/organization?company=${beta}&tab=supply`);
+        const group = page.locator("[data-supply-accounts-rule]");
+
+        await group.waitFor({ timeout: 20_000 });
+        await group.locator("[data-supply-accounts-choice]").click();
+        await page.getByRole("option", { name: wording("supply.label.accounts_shared"), exact: true }).click();
+        await group.getByText(wording("supply.label.accounts_shared_line"), { exact: true }).waitFor({ timeout: 10_000 });
+        expect(await group.locator("[data-supply-accounts-failure]").count()).toBe(0);
+
+        const rule = await administer<{ stands: string; own: string | null }>(`/api/organization/units/${beta}/supply/accounts`, "GET");
+
+        expect({ stands: rule.stands, own: rule.own }).toEqual({ stands: "shared", own: "shared" });
+
+        const row = await group.locator("[data-supply-accounts-row]").boundingBox();
+        const chosen = await group.locator("[data-supply-accounts-choice]").boundingBox();
+        const delegated = await group.locator("[data-supply-accounts-delegation]").boundingBox();
+
+        expect(chosen!.x + chosen!.width).toBeLessThanOrEqual(row!.x + row!.width + 1);
+        expect(delegated!.x + delegated!.width).toBeLessThanOrEqual(row!.x + row!.width + 1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        // Back to following above, so the next width starts where this one did.
+        await administer(`/api/organization/units/${beta}/supply/accounts`, "PUT", { rule: null });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
   }
 });
 
@@ -701,8 +776,8 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
 
         const account = (id: string) => page.locator(`[data-account="${id}"] [data-account-owner]`);
 
-        await account("acct-b").waitFor({ timeout: 20_000 });
-        expect(await account("acct-b").innerText()).toBe(personal);
+        // The people's names are read beside the accounts, so the line says the person once both are in.
+        await page.waitForFunction((words) => document.querySelector('[data-account="acct-b"] [data-account-owner]')?.textContent?.trim() === words, personal, { timeout: 20_000 });
         expect(await account("acct-a").innerText()).toBe(wording("supply.label.owner_shared"));
         expect(await account("acct-c").innerText()).toBe(wording("supply.label.owner_shared"));
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -778,7 +853,7 @@ describe.skipIf(!origin || !touchReady())("the platform's policy form", () => {
         expect(await save.isDisabled()).toBe(false);
         await save.click();
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect(writes).toEqual([{ allowed: ["personal", "global"], order: ["personal", "global", "org_credits", "stop"], overridable: ["personal", "global", "org_credits"], orderOverridable: false }]);
+        expect(writes).toEqual([{ allowed: ["personal", "global"], order: ["personal", "global", "org_credits", "stop"], bound: [], overridable: ["personal", "global", "org_credits"], orderOverridable: false }]);
         await page.waitForFunction((words) => document.querySelector('[data-platform-source="global"]')?.textContent?.includes(words) === true, wording("supply.label.overridable"), { timeout: 10_000 });
         expect(await row("global").innerText()).toContain(wording("supply.label.overridable"));
         expect(await page.locator("[data-platform-order]").innerText()).toContain(wording("supply.label.fixed"));

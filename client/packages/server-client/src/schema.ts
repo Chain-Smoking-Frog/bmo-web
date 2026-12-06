@@ -4318,6 +4318,12 @@ export interface components {
             inherits: boolean;
             plan?: components["schemas"]["SupplyPlanCard"] | null;
             policy?: components["schemas"]["SupplyPolicyView"] | null;
+            /**
+             * @description For a policy holder, the sources a link above keeps open, which the unit's own policy must allow. Empty for
+             *     anyone else.
+             * @default []
+             */
+            required: string[];
             /** Format: int64 */
             unit: number;
             usage: components["schemas"]["SupplyMemberUsageRow"][];
@@ -4386,6 +4392,11 @@ export interface components {
          */
         SupplyPlatform: {
             allowed: string[];
+            /**
+             * @description The sources the platform keeps open for every organisation and every person, each one it turns on.
+             * @default []
+             */
+            bound: string[];
             /** Format: int64 */
             creditsPerDollar: number;
             enforce: boolean;
@@ -4398,6 +4409,7 @@ export interface components {
         /** @description Any part of the platform row changed. */
         SupplyPlatformAsk: {
             allowed?: string[] | null;
+            bound?: string[] | null;
             /** Format: int64 */
             creditsPerDollar?: number | null;
             enforce?: boolean | null;
@@ -4410,6 +4422,11 @@ export interface components {
         /** @description An organisation's or a person's policy written whole. */
         SupplyPolicyAsk: {
             allowed: string[];
+            /**
+             * @description The sources the policy keeps open for every link below it, each one it allows; none where absent.
+             * @default []
+             */
+            bound: string[];
             /** Format: int64 */
             memberCreditCredits?: number | null;
             order: string[];
@@ -4417,6 +4434,11 @@ export interface components {
         /** @description One policy as it stands for a unit or a person: whose row it is where it stands above. */
         SupplyPolicyView: {
             allowed: string[];
+            /**
+             * @description The sources the policy keeps open for every link below it.
+             * @default []
+             */
+            bound: string[];
             /**
              * Format: int64
              * @description The unit whose row stands, where the unit inherits one from above.
@@ -4444,8 +4466,13 @@ export interface components {
         SupplySourceState: {
             allowed: boolean;
             /**
-             * @description Whether the platform holds the source as it says for everyone, so the reader's own setting cannot change
-             *     it; `stop` is always locked.
+             * @description The link keeping the source open for everyone below it, `platform`, `unit:<id>` or `person:<id>`; absent where
+             *     none does.
+             */
+            boundBy?: string | null;
+            /**
+             * @description Whether the source stands as a layer above says for everyone, so the reader's own setting cannot change
+             *     it — the platform's lock, or a link keeping it open; `stop` is always locked.
              */
             locked: boolean;
             off: boolean;

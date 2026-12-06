@@ -1612,7 +1612,7 @@ Each is declared by the module that uses it, as the service stands, under the un
 - **What each source stands on** (「The tables」): the platform default policy, an organisation's policy and a
   person's administrator-set policy on the delegation chain as the links of `supply.policy` — the platform's link,
   a unit's and the person's —, the monthly limit of organisation credits as the links of `supply.credit-allowance`,
-  whether organisation supply is open as the links of `supply.organisation`, and a person's own setting as their
+  whether organisation supply is open as the links of `supply.organisation`, the personal-account rule as the links of `supply.accounts`, and a person's own setting as their
   link of `supply.own` (「The delegation chain」);
   the platform's money settings in their one row; every platform reservation this service opens in
   `supply_reservations`; and every settled cost in `supply_costs`. The supply routes judge each policy and write it
@@ -1627,8 +1627,7 @@ Each is declared by the module that uses it, as the service stands, under the un
 
 - **The platform policy stands above every other layer, and says for each source whether a person's own
   setting may change it.** Each source carries the platform's value, on or off, and whether it is overridable.
-  That lock binds the person's own setting alone: the organisation's policy and the administrator's per-user
-  policy are not bound by it, and narrow what the platform makes available as they narrow everything.
+  That lock binds the person's own setting alone; what binds the organisations is a source kept open (below).
   - **What the platform makes available** to the layers below is every source it turns on or leaves
     overridable. A source it turns off and locks is closed everywhere: an organisation's or a per-user policy
     naming it is refused 403 `source-not-allowed`, and the console's policy forms show it with its switch
@@ -1646,12 +1645,22 @@ Each is declared by the module that uses it, as the service stands, under the un
      the nearest unit going up from theirs that holds one. A plan includes global supply with an amount quota
      for its period and says whether credits may be used at all: `global` drops out where the plan includes
      none or its quota is spent, and `org_credits` and `personal_credits` where the plan forbids credits;
-  3. the nearest organisation policy going up the unit tree, a unit setting none inheriting its parent's;
+  3. every organisation policy on the person's path, top first, each narrowing what the units above it leave — a
+     unit setting none adds nothing, and a unit's policy never opens what a unit above closed —, then the
+     personal-account rule (「The personal-account rule」);
   4. the administrator's per-user policy, where one stands, and the person's credit allowance;
      then organisation supply, placed where it stands open (「Organisation supply」);
   5. the person's own setting, which reorders where the order is overridable and switches an overridable
      source on or off against the platform's default; a source it names neither way stands as the default
      says, and a locked source stands as the platform says whatever the setting holds.
+- **A link may keep sources open for every link below it** (`bound`): the platform's policy any source it turns on,
+  a unit's or a per-user policy any source it allows. No policy below closes a kept source, the personal-account
+  rule below does not close it, and no person switches it off: it stands locked in their view with `boundBy` naming
+  the link. The plan's inclusion and the credit allowance still close it, since they are money, not policy. A policy
+  write leaving out a source a link above keeps open is refused 403 `kept-open-above`; a person's write switching
+  off one a unit keeps open answers 403 `locked-by-organisation`, one the platform keeps `locked-by-platform`; a
+  policy naming a kept source it does not allow is refused 400. A unit's view names what the links above leave its
+  policy: `available`, and `required`, the sources kept open above it.
 - **`stop` is appended to every stored order last and cannot be removed;** a hook answer leaves it out, since
   the agency says the stop itself when no source is left. A write may name it last, as every order is read, and
   it is dropped; named anywhere else it is refused 400. A person's own cap takes `personal_credits` out of their
@@ -1674,6 +1683,21 @@ Each is declared by the module that uses it, as the service stands, under the un
   each source and of the order whether it is locked, and names the person's own choice of each source, on,
   off or none, so a write sends back what the person chose and leaves the rest to the defaults.
 - **The order is asked afresh for every run;** nothing of one is cached.
+
+### The personal-account rule
+
+- **Whether a person may run on their own accounts, on supplied ones, or both, is the chain's `supply.accounts`**, a
+  `keys` kind this service declares, `narrowing`, with rules, held at the platform's link and a unit's, of the choices
+  `personal` (the person's own accounts and keys) and `shared` (every account and key their organisation or the
+  platform supplies). Both stand by default: allowed. `shared` alone forbids personal accounts; `personal` alone
+  keeps a person to their own.
+- **Each link narrows what the links above allow;** a lock at a link keeps every link below from narrowing it
+  further, and a unit's head writes their unit's link as with every kind (「Who changes a link」).
+- **In the resolution** (「How an order is resolved」, layer 3) a missing `personal` closes `personal`, and a
+  missing `shared` closes `global`, `org_credits`, `personal_credits` and organisation supply, each by
+  `blocked-by-administrator` where the platform's link left it out and `blocked-by-organisation` where a unit's
+  did; a source a link keeps open stays open. A person's local AI is personal supply and goes out only where their
+  order reaches `personal` (the agency's `docs/supply.md`, 「A person's local AI」).
 
 ### The hook
 

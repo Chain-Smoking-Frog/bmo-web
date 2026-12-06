@@ -146,6 +146,7 @@ fn sources(resolved: &Resolution, setting: &OwnSetting) -> Vec<bmo_web_client::S
         allowed: state.allowed,
         off: state.off,
         locked: state.locked,
+        bound_by: state.bound_by.map(|link| link.to_string()),
         own: own.map(str::to_owned),
         reason: state.closed_by.map(|closed| closed.code().to_owned()),
       }
@@ -236,17 +237,15 @@ async fn org_read(
     plan: None,
     wallet: None,
     available: Vec::new(),
+    required: Vec::new(),
     usage: Vec::new(),
   };
 
   if credits {
-    let platform = super::platform_policy(&service.db).await?;
+    let above = super::above_unit(&service.db, unit).await?;
 
-    view.available = super::PAYABLE
-      .iter()
-      .filter(|source| platform.available(**source))
-      .map(|source| source.key().to_owned())
-      .collect();
+    view.available = keys(&above.available);
+    view.required = above.required.iter().map(|(source, _)| source.key().to_owned()).collect();
     let resolved = org_policy(&service.db, unit).await?;
     view.inherits = resolved.as_ref().is_none_or(|policy| policy.from != Some(unit));
     view.policy = org_policy_of(&service.db, unit).await?;
@@ -346,6 +345,7 @@ async fn org_policy_of<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Option<S
     return Ok(Some(SupplyPolicyView {
       allowed: super::PAYABLE.iter().filter(open).map(|source| source.key().to_owned()).collect(),
       order: platform.order.iter().filter(open).map(|source| source.key().to_owned()).collect(),
+      bound: keys(&platform.bound),
       member_credit_credits: super::unit_allowance(db, unit).await?,
       from: None,
     }));
@@ -354,6 +354,7 @@ async fn org_policy_of<C: ConnectionTrait>(db: &C, unit: i64) -> Result<Option<S
   Ok(Some(SupplyPolicyView {
     allowed: standing.allowed.iter().map(|source| source.key().to_owned()).collect(),
     order: standing.order.iter().map(|source| source.key().to_owned()).collect(),
+    bound: keys(&standing.bound),
     // The cap is the credit allowance: the unit's own beside its own policy, the one standing from above beside
     // a policy it follows.
     member_credit_credits: if standing.from == Some(unit) {
@@ -552,6 +553,7 @@ async fn policy_view<C: ConnectionTrait>(db: &C, user: i64) -> Result<Option<Sup
   Ok(Some(SupplyPolicyView {
     allowed: policy.allowed.iter().map(|source| source.key().to_owned()).collect(),
     order: policy.order.iter().map(|source| source.key().to_owned()).collect(),
+    bound: keys(&policy.bound),
     member_credit_credits: super::allowance_at(db, Link::Person(user as i32)).await?,
     from: None,
   }))
@@ -616,6 +618,7 @@ async fn platform_view<C: ConnectionTrait>(db: &C) -> Result<SupplyPlatform, Ref
     allowed: keys(&policy.allowed),
     order: keys(&policy.order),
     overridable: keys(&policy.overridable),
+    bound: keys(&policy.bound),
     order_overridable: policy.order_overridable,
     credits_per_dollar: settings.credits_per_dollar,
     reservation_credits: settings.reservation_credits,

@@ -2455,3 +2455,277 @@ async fn the_agency_s_captured_order_and_reserve_asks_are_answered() {
     "the reservation is kept under the agency's run key"
   );
 }
+
+// ---- the chain of policies (「How an order is resolved」, 「The personal-account rule」) ----
+
+/// A unit's policy written as the administrator.
+async fn unit_policy(app: &Router, boss: i32, unit: i32, policy: Value) -> (StatusCode, Value) {
+  asked(
+    app,
+    Method::PUT,
+    &format!("/supply/org/{unit}"),
+    Some(policy),
+    Some(boss),
+    "administrator",
+  )
+  .await
+}
+
+/// The reader's view of their own supply.
+async fn view_of(app: &Router, user: i32) -> Value {
+  let (status, said) = asked(app, Method::GET, "/supply/me", None, Some(user), "member").await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  said
+}
+
+// "Every organisation policy on the person's path narrows what the units above it leave": a company closing a
+// source closes it for a division whose own row allows it, and the division's write opening it is refused.
+#[tokio::test]
+async fn a_unit_s_policy_binds_every_unit_below_it() {
+  ready();
+  let scratch = fresh().await;
+  let app = app(&scratch).await;
+  let boss = boss(&scratch).await;
+  let company = org(&scratch, "company-a", None).await;
+  let division = org(&scratch, "division-a", Some(company)).await;
+  let tester = person(&scratch, "tester", division).await;
+  subscription(&scratch, "personal", tester, Some(1000), true).await;
+  platform(
+    &scratch,
+    r#"["personal", "global", "org_credits"]"#,
+    r#"["personal", "global", "org_credits"]"#,
+    true,
+  )
+  .await;
+
+  // The division's own row allows every source, written before the company closes one.
+  let all = json!({ "allowed": ["personal", "global", "org_credits"], "order": ["personal", "global", "org_credits"] });
+  let (status, said) = unit_policy(&app, boss, division, all.clone()).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (status, said) = unit_policy(
+    &app,
+    boss,
+    company,
+    json!({ "allowed": ["personal", "global"], "order": ["personal", "global"] }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  let view = view_of(&app, tester).await;
+  assert_eq!(source(&view, "org_credits")["allowed"], false, "{view}");
+  assert_eq!(source(&view, "org_credits")["reason"], "blocked-by-organisation", "{view}");
+
+  // Written again now, the division's row is refused, and its form is offered what the company leaves.
+  let (status, said) = unit_policy(&app, boss, division, all).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(said["code"], "blocked-by-organisation", "{said}");
+  let (_, said) =
+    asked(&app, Method::GET, &format!("/supply/org/{division}"), None, Some(boss), "administrator").await;
+  assert_eq!(said["available"], json!(["personal", "global"]), "{said}");
+}
+
+// "A source a link keeps open stays open for every link below it": the platform keeps `global` open, so a company's
+// policy leaving it out is refused, a row already standing that leaves it out closes nothing, and no person switches
+// it off.
+#[tokio::test]
+async fn a_source_the_platform_keeps_open_binds_every_organisation_and_person() {
+  ready();
+  let scratch = fresh().await;
+  let app = app(&scratch).await;
+  let boss = boss(&scratch).await;
+  let company = org(&scratch, "company-a", None).await;
+  let tester = person(&scratch, "tester", company).await;
+  subscription(&scratch, "personal", tester, Some(1000), false).await;
+  platform(&scratch, r#"["personal", "global"]"#, r#"["personal", "global"]"#, true).await;
+
+  // A company row closing `global`, standing from before the platform kept it open.
+  let (status, said) =
+    unit_policy(&app, boss, company, json!({ "allowed": ["personal"], "order": ["personal"] })).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(source(&view_of(&app, tester).await, "global")["allowed"], false);
+
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    "/supply/platform",
+    Some(json!({ "bound": ["global"] })),
+    Some(boss),
+    "administrator",
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (_, said) = asked(&app, Method::GET, "/supply/platform", None, Some(boss), "administrator").await;
+  assert_eq!(said["bound"], json!(["global"]), "{said}");
+
+  let view = view_of(&app, tester).await;
+  assert_eq!(view["order"], json!(["personal", "global", "stop"]), "{view}");
+  assert_eq!(source(&view, "global")["locked"], true, "{view}");
+  assert_eq!(source(&view, "global")["boundBy"], "platform", "{view}");
+
+  let (status, said) =
+    unit_policy(&app, boss, company, json!({ "allowed": ["personal"], "order": ["personal"] })).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(said["code"], "kept-open-above", "{said}");
+
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    "/supply/me",
+    Some(json!({ "order": ["personal", "global"], "off": ["global"], "on": [] })),
+    Some(tester),
+    "member",
+  )
+  .await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(said["code"], "locked-by-platform", "{said}");
+
+  // The platform keeps open only a source it turns on.
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    "/supply/platform",
+    Some(json!({ "bound": ["org_credits"] })),
+    Some(boss),
+    "administrator",
+  )
+  .await;
+  assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
+}
+
+// A unit keeping a source open binds the units below it and the people under it, the platform's lock aside.
+#[tokio::test]
+async fn a_source_a_unit_keeps_open_binds_the_units_and_people_below_it() {
+  ready();
+  let scratch = fresh().await;
+  let app = app(&scratch).await;
+  let boss = boss(&scratch).await;
+  let company = org(&scratch, "company-a", None).await;
+  let division = org(&scratch, "division-a", Some(company)).await;
+  let tester = person(&scratch, "tester", division).await;
+  subscription(&scratch, "personal", tester, Some(1000), false).await;
+  platform(&scratch, r#"["personal", "global"]"#, r#"["personal", "global"]"#, true).await;
+
+  // A policy keeps open only what it allows.
+  let (status, said) = unit_policy(
+    &app,
+    boss,
+    company,
+    json!({ "allowed": ["personal"], "order": ["personal"], "bound": ["global"] }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::BAD_REQUEST, "{said}");
+
+  let (status, said) = unit_policy(
+    &app,
+    boss,
+    company,
+    json!({ "allowed": ["personal", "global"], "order": ["global", "personal"], "bound": ["global"] }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (_, said) =
+    asked(&app, Method::GET, &format!("/supply/org/{division}"), None, Some(boss), "administrator").await;
+  assert_eq!(said["required"], json!(["global"]), "{said}");
+
+  let (status, said) =
+    unit_policy(&app, boss, division, json!({ "allowed": ["personal"], "order": ["personal"] })).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(said["code"], "kept-open-above", "{said}");
+
+  // The administrator's per-user policy is bound as well.
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    &format!("/supply/user/{tester}"),
+    Some(json!({ "allowed": ["personal"], "order": ["personal"] })),
+    Some(boss),
+    "administrator",
+  )
+  .await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(said["code"], "kept-open-above", "{said}");
+
+  let view = view_of(&app, tester).await;
+  assert_eq!(source(&view, "global")["boundBy"], format!("unit:{company}"), "{view}");
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    "/supply/me",
+    Some(json!({ "order": ["personal", "global"], "off": ["global"], "on": [] })),
+    Some(tester),
+    "member",
+  )
+  .await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert_eq!(said["code"], "locked-by-organisation", "{said}");
+}
+
+/// The personal-account rule's value written at a link.
+async fn accounts_rule(app: &Router, boss: i32, link: &str, value: Value) -> (StatusCode, Value) {
+  asked(
+    app,
+    Method::PUT,
+    &format!("/chain/kinds/supply.accounts/links/{link}/value"),
+    Some(json!({ "value": value })),
+    Some(boss),
+    "administrator",
+  )
+  .await
+}
+
+// 「The personal-account rule」: allowed, forbidden or personal only, narrowing from the platform down every unit,
+// and a lock keeping the links below from narrowing it further.
+#[tokio::test]
+async fn the_personal_account_rule_forbids_personal_accounts_or_keeps_to_them_alone() {
+  ready();
+  let scratch = fresh().await;
+  let app = app(&scratch).await;
+  let boss = boss(&scratch).await;
+  let company = org(&scratch, "company-a", None).await;
+  head(&scratch, company, boss).await;
+  let team = org(&scratch, "team-a", Some(company)).await;
+  let tester = person(&scratch, "tester", team).await;
+  subscription(&scratch, "personal", tester, Some(10_000), true).await;
+  platform(&scratch, r#"["personal", "global"]"#, r#"["personal", "global"]"#, true).await;
+  open_organisation(&app, boss, company).await;
+  let ask = json!({ "op": "order", "run": "job-71-1", "account": tester, "provider": "p", "model": "m", "kind": "job" });
+
+  // Allowed, the default: every source stands.
+  let (_, said) = hook(&app, ask.clone()).await;
+  assert_eq!(order(&said), vec!["personal", "organisation", "global"], "{said}");
+
+  // Forbidden at the platform: the person's own accounts close, by the administrator.
+  let (status, said) = accounts_rule(&app, boss, "platform", json!(["shared"])).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (_, said) = hook(&app, ask.clone()).await;
+  assert_eq!(order(&said), vec!["organisation", "global"], "{said}");
+  assert_eq!(source(&view_of(&app, tester).await, "personal")["reason"], "blocked-by-administrator");
+
+  // Personal only at the company, under a platform allowing both: every supplied account closes.
+  accounts_rule(&app, boss, "platform", json!(["personal", "shared"])).await;
+  let (status, said) = accounts_rule(&app, boss, &format!("unit:{company}"), json!(["personal"])).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (_, said) = hook(&app, ask.clone()).await;
+  assert_eq!(order(&said), vec!["personal"], "{said}");
+  let view = view_of(&app, tester).await;
+  assert_eq!(source(&view, "global")["reason"], "blocked-by-organisation", "{view}");
+  assert_eq!(source(&view, "organisation")["reason"], "blocked-by-organisation", "{view}");
+
+  // The company locks its rule: the team's word below it is not read, and writing one is refused.
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    &format!("/chain/kinds/supply.accounts/links/unit:{company}/delegation"),
+    Some(json!({ "delegation": "lock" })),
+    Some(boss),
+    "administrator",
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (status, said) = accounts_rule(&app, boss, &format!("unit:{team}"), json!([])).await;
+  assert_eq!(status, StatusCode::CONFLICT, "{said}");
+  assert_eq!(said["code"], "locked", "{said}");
+  let (_, said) = hook(&app, ask).await;
+  assert_eq!(order(&said), vec!["personal"], "{said}");
+}

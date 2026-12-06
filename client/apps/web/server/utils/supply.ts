@@ -28,6 +28,8 @@ export const SUPPLY_CALL: UnitCall = {
     "blocked-by-organisation": "supply.error.blocked_by_organisation",
     "blocked-by-administrator": "supply.error.blocked_by_administrator",
     "locked-by-platform": "supply.error.locked_by_platform",
+    "locked-by-organisation": "supply.error.locked_by_organisation",
+    "kept-open-above": "supply.error.kept_open_above",
     "plan-scope": "supply.error.plan_scope",
     "unknown-plan": "supply.error.unknown_plan",
     "plan-applied": "supply.error.plan_applied",
@@ -135,17 +137,18 @@ export function sourceList(value: unknown): string[] | null {
 // The policy a `PUT` of a unit's or a person's policy or the platform's takes: `allowed` and `order`, which must
 // both stand, and the cap — written as a whole number or as nothing at all. Anything else is a bad request that
 // reaches no service; whether a named source is allowed at all is the service's call, not this relay's.
-export function policyBody(body: Record<string, unknown>): { allowed: string[]; order: string[]; memberCreditCredits: number | null } | null {
+export function policyBody(body: Record<string, unknown>): { allowed: string[]; order: string[]; bound: string[]; memberCreditCredits: number | null } | null {
   const allowed = sourceList(body.allowed);
   const order = sourceList(body.order);
+  const bound = body.bound === undefined ? [] : sourceList(body.bound);
 
-  if (allowed === null || order === null) return null;
+  if (allowed === null || order === null || bound === null) return null;
 
-  if (body.memberCreditCredits === undefined || body.memberCreditCredits === null) return { allowed, order, memberCreditCredits: null };
+  if (body.memberCreditCredits === undefined || body.memberCreditCredits === null) return { allowed, order, bound, memberCreditCredits: null };
 
   const cap = wholeValue(body.memberCreditCredits);
 
-  return cap === null ? null : { allowed, order, memberCreditCredits: cap };
+  return cap === null ? null : { allowed, order, bound, memberCreditCredits: cap };
 }
 
 /** The kind a plan is sold to, read from a body; anything else is none. */

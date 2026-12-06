@@ -507,6 +507,10 @@
   told, stands under the name it holds. Never the number the agency put in its name (`claude-03`), which counts other
   accounts' logins among them; the stored name, its id and its credential path stand only where the account itself is
   edited, which the administrator alone reads.
+- a platform Claude account the agency lends to other people's runs → 빌려주기 on the edit box's switch, 빌려줌 as the
+  row's mark; whom a platform account belongs to → 소유, its choices 공용 and a unit's path, a row given to a unit
+  reading 조직 · {name}. A person's Anthropic API key is a 공급 키 under the provider Claude (Anthropic API 키). Never
+  대여, 공유 or 할당 for either.
 - a unit without a policy of its own → 따름: 상위 조직을 따름 on the screen's rows and 조직을 따름 on a person's,
   the policy in force shown as the rows' values under it; the act of ending one policy is 정책 삭제, which puts the
   following back, and the act of writing one is 정책 설정. Never 상속, which is a name nobody here says, and never
@@ -518,6 +522,13 @@
   message's. Where the chain settles the order for a person, their own supply screen names that group 공급원 and
   stands no arrow and no word about a fixed order.
   Never 잠금, 잠김, 강제, 오버라이드.
+- a source a supply policy keeps on for every layer below it, which none below may turn off → 하위에서 유지, the
+  switch beside each allowed source on a policy form; what a lower organisation's form reads beside such a source →
+  상위 조직이 유지; what a person reads beside it on their own supply → 조직이 유지 (the platform's own stays
+  전역 설정으로 고정).
+- whether the people below may run on their own supply beside the shared one → 개인 공급 사용, under the group 개인
+  공급, its choices 허용, 금지 (the shared supply alone) and 개인 공급만, a unit's own choice to follow the links above
+  위를 따름 ({rule}). Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
 - the plans an organisation is offered and the one it runs on → 노출 플랜 and 적용 플랜: a plan offered is 노출, its
   switch 노출; putting one in force is 적용, the act 적용 and its dialog's way through 적용, none standing as 적용 플랜
   없음, none offered 노출 플랜 없음; how long it has run and runs on → 적용 기간. 적용 here is the owner's own word for
@@ -1060,6 +1071,7 @@
 - 공급 → supply / 供給 / 供给; 공급자 → provider / プロバイダー / 提供商.
 - 로그인 (a sign-in of one's own at a provider) → login / ログイン / 登录; one of them numbered within its own account →
   `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`.
+- 빌려주기, 빌려줌 (a platform Claude account) → lend, lent / 貸し出し, 貸出中 / 出借, 已出借.
 - 저장소 → repository / リポジトリ / 仓库.
 - 워커 → worker / ワーカー / 工作器.
 - 빈 작업 폴더 → empty work folder / 空の作業フォルダー / 空的工作文件夹.

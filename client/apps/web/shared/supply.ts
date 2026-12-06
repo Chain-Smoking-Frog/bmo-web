@@ -23,6 +23,9 @@ export interface SupplySourceState {
   // The reader's own choice of it, on or off against the platform's default; absent where they made none.
   own?: "on" | "off";
   reason?: SupplyReason;
+  // The layer that keeps the source open for everyone below it, so neither the reader nor a unit closes it:
+  // `platform`, `unit:{id}` or `user:{id}`; absent where none does.
+  boundBy?: string;
 }
 
 /** A source a run's spend names: the five, and the organisation's own supply, which no policy names. */
@@ -64,6 +67,8 @@ export interface SupplyPolicy {
   allowed: SupplySource[];
   order: SupplySource[];
   memberCreditCredits: number | null;
+  // The allowed sources the policy keeps open for every layer below it, which none below may close.
+  bound?: SupplySource[];
   from?: number | null;
 }
 
@@ -104,6 +109,8 @@ export interface SupplyOrgView {
   // The sources the platform makes available to the unit's policy: those it turns on or leaves to a person's own
   // setting. A source out of it is off for every layer, and a policy naming it is refused.
   available: SupplySource[];
+  // The sources a layer above keeps open for the unit, which its policy must allow.
+  required: SupplySource[];
   usage: SupplyMemberUsage[];
 }
 
@@ -211,6 +218,7 @@ export interface SupplyPolicyWire {
   allowed: SupplySource[];
   order: SupplySource[];
   memberCreditCredits?: number | null;
+  bound?: SupplySource[];
   from?: number | null;
 }
 
@@ -221,6 +229,7 @@ export interface SupplyOrgWire {
   plan?: SupplyPlanInfo | null;
   wallet?: SupplyWallet | null;
   available?: SupplySource[];
+  required?: SupplySource[];
   usage?: SupplyMemberUsage[];
 }
 
@@ -236,6 +245,7 @@ export interface SupplyPlatformWire {
   allowed?: SupplySource[];
   order?: SupplySource[];
   overridable?: SupplySource[];
+  bound?: SupplySource[];
   orderOverridable?: boolean;
   creditsPerDollar?: number;
   reservationCredits?: number;

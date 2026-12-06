@@ -15,6 +15,8 @@ interface FallbackBody {
   enabled?: unknown;
   keyFile?: unknown;
   workspace?: unknown;
+  lendable?: unknown;
+  unitId?: unknown;
 }
 
 // What the agency's fallback change takes: the Claude account list's own actions, and no road and no route action
@@ -52,6 +54,17 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
     throw fail(400, wording("agents.error.bad_credential_kind"));
   }
 
+  // Whether the account goes out for another person's run, and the unit a platform account is given to, null giving it
+  // back: each is an edit's alone and travels only where the edit names it, since an absent one leaves the account as it
+  // stands at the agency and a null unit would take the account back from its unit.
+  if (body.lendable !== undefined && (action !== "update-account" || typeof body.lendable !== "boolean")) {
+    throw fail(400, wording("agents.error.account_lend_bad"));
+  }
+
+  if (body.unitId !== undefined && (action !== "update-account" || (body.unitId !== null && !isUnitId(body.unitId)))) {
+    throw fail(400, wording("agents.error.account_unit_bad"));
+  }
+
   const keyed = body.kind === "api-key";
 
   return await toAgency(event, {
@@ -62,9 +75,13 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
     kind: body.kind,
     path: typeof body.path === "string" ? body.path : undefined,
     keyFile: keyed ? body.keyFile : undefined,
-    workspace: keyed ? body.workspace : undefined
+    workspace: keyed ? body.workspace : undefined,
+    lendable: body.lendable,
+    unitId: body.unitId
   });
 });
+
+const isUnitId = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 const truth = (value: unknown): boolean | null => (typeof value === "boolean" ? value : null);
@@ -90,7 +107,9 @@ async function toAgency(event: H3Event, sent: Record<string, unknown>): Promise<
     key: null,
     mode: null,
     // A key's workspace left empty is let go, its requests spent in the key's default; another kind names none.
-    ...(sent.workspace === undefined ? {} : { workspace: text(sent.workspace) })
+    ...(sent.workspace === undefined ? {} : { workspace: text(sent.workspace) }),
+    ...(typeof sent.lendable === "boolean" ? { lendable: sent.lendable } : {}),
+    ...(sent.unitId === undefined ? {} : { unitId: isUnitId(sent.unitId) ? sent.unitId : null })
   };
 
   await agencyCall(agency(event).PATCH("/fallback", { body: change }));

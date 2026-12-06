@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import {
   NO_PLAN,
+  accountKeyStatus,
+  accountOwnerLine,
   applyChoices,
   draftRows,
   loginStatus,
@@ -62,6 +64,19 @@ describe("the reader's order", () => {
       ["live", "personal", true, false],
       ["live", "global", false, true],
       ["stop", "stop", true, false]
+    ]);
+  });
+
+  test("marks a source an organisation keeps on as kept, and one the platform keeps on as the platform's fixed one", () => {
+    const rows = orderRows({
+      order: ["personal", "global", "stop"],
+      sources: [source("personal", { locked: true, boundBy: "unit:1" }), source("global", { locked: true, boundBy: "platform" })]
+    });
+
+    expect(rows.map((row) => [row.source, row.locked, row.kept])).toEqual([
+      ["personal", true, true],
+      ["global", true, false],
+      ["stop", false, false]
     ]);
   });
 
@@ -138,6 +153,25 @@ describe("whose supply is", () => {
     // The agency writes an account's owner as a number.
     expect(ownerText(t, 7, names)).toBe('supply.label.owner_personal{"name":"Tester"}');
     expect(ownerText(t, "8", names)).toBe('supply.label.owner_personal{"name":"hardware.label.unknown_account{\\"id\\":\\"8\\"}"}');
+  });
+
+  test("says a platform account given to a unit by the unit's name, the bare word where none was read", () => {
+    const names = new Map([["7", "Tester"]]);
+    const unitName = (unit: number) => (unit === 12 ? "Company A › Team B" : null);
+
+    expect(accountOwnerLine(t, { userId: null, unitId: 12 }, names, unitName)).toBe('supply.label.owner_unit_named{"name":"Company A › Team B"}');
+    expect(accountOwnerLine(t, { userId: null, unitId: 13 }, names, unitName)).toBe("supply.label.owner_unit");
+    expect(accountOwnerLine(t, { userId: null, unitId: null }, names, unitName)).toBe("supply.label.owner_shared");
+    expect(accountOwnerLine(t, { userId: 7 }, names, unitName)).toBe('supply.label.owner_personal{"name":"Tester"}');
+  });
+
+  test("says a Claude account's key off, at a full window until it resets, else usable", () => {
+    const key = { enabled: true, restUntil: null } as ClaudeAccountView;
+
+    expect(accountKeyStatus(t, key, 100).label).toBe("supply.label.usable");
+    expect(accountKeyStatus(t, { ...key, restUntil: 200 }, 100).label).toBe("supply.label.window_full");
+    expect(accountKeyStatus(t, { ...key, restUntil: 50 }, 100).label).toBe("supply.label.usable");
+    expect(accountKeyStatus(t, { ...key, enabled: false, restUntil: 200 }, 100).label).toBe("supply.label.login_off");
   });
 });
 

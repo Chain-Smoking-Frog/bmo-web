@@ -10675,8 +10675,11 @@ stands on it.
   person's own setting — stands with its switch off and disabled and 전역 설정으로 꺼짐 under it, as the person's own
   supply stands a source the platform locks; the unit read names what the platform makes available. The platform's
   per-source lock binds a person's own setting alone: a source the platform turns off but leaves to a person, and
-  one it locks on, stand open here, and the unit's policy narrows them as it narrows every source. Any refusal is
-  the service's, its reason said in the dialog.
+  one it locks on, stand open here, and the unit's policy narrows them as it narrows every source. Beside each
+  allowed source a second switch, 하위에서 유지, keeps it on for every unit and person below; a source the platform or a
+  unit above keeps on stands with its switch on and disabled and 상위 조직이 유지 under it, the unit read naming those
+  sources (`docs/accounts.md`, 「How an order is resolved」). Any refusal is the service's, its reason said in the
+  dialog.
 - **월 상한** stands under the policy whatever it follows: the organisation credits one person under the unit may spend
   in a calendar month, the unit's credit allowance (`docs/accounts.md`, 「How an order is resolved」), 상한 없음 where
   none stands, muted 위를 따름 under it where the unit follows the unit above. The policy form writes it with the
@@ -10699,6 +10702,12 @@ stands on it.
   unit, or opening it again to follow above, beside its select of what the units below may do with it, as 조직 공급's
   row stands; under a lock above both stand disabled with 조직이 정함 · and the locking unit's name. It stands on this
   tab alone.
+- **개인 공급** is whether the people under the unit may run on their own supply beside the shared one, the delegation
+  chain's `supply.accounts` (`docs/accounts.md`, 「The personal-account rule」): one row, 개인 공급 사용, its select
+  위를 따름, 허용, 금지 or 개인 공급만, offering only the choices that narrow what the links above leave, beside its
+  select of what the units below may do with it; one muted line says what stands, or under a lock above 조직이 정함
+  and the locking unit's name, both selects disabled. It reads and writes `GET`/`PUT
+  /api/organization/units/{unit}/supply/accounts`; the platform's own stands in its supply (below).
 - **모델 제공** is which providers and which of their models the people under the unit may use (the agency's
   `docs/supply.md`, 「The sources a run walks」), for the unit's heads and the administrator, one group under its own
   heading. Each provider the build carries stands as a row under its label, its switch the delegation chain's
@@ -10765,7 +10774,9 @@ The providers themselves, switched on and off with what they have left, stand on
   rows say each source's value and, under it in one muted line, 개인 설정 허용 or 고정; the order's row says the
   same of the order. The form for the platform carries, beside each source's switch, a second switch, 개인 설정 허용,
   and under the sources one more row of it for 순서; the organisation's form carries neither (`docs/accounts.md`,
-  「How an order is resolved」).
+  「How an order is resolved」). Both forms carry 하위에서 유지 beside each allowed source.
+- **개인 공급** stands under it, the platform's own personal-account rule as a unit's row stands (above), without 위를
+  따름, read and written at `GET`/`PUT /api/organization/platform/accounts`.
 - **전환율 and 예약** stand under it, each a row that takes effect as it is changed: 전환율, the fixed 크레딧 one US
   dollar of cost converts to, and 예약 크레딧, the size every reservation opens at and grows by.
 - **공급 제한 적용** is the enforcement switch, on its own row with one muted line saying what it does: while it is
@@ -10816,7 +10827,9 @@ The providers themselves, switched on and off with what they have left, stand on
   under with its 워크스페이스 under it where it names one; under them, how many roads name it; then the row's more-menu
   and the enable switch. Under the name stands its 소유, 공용 or 개인 with the owning
   person's name after a middle dot, read off the account's `userId` (the agency's `docs/supply.md`, 「Owned
-  supply」) — which is what tells two rows whose own accounts each number from 01 apart. Under the
+  supply」) — which is what tells two rows whose own accounts each number from 01 apart. A platform account given to
+  a unit (its `unitId`) reads 조직 · and the unit's path, and one the agency lends (`lendable`) carries the mark
+  빌려줌. Under the
   row, as wide as the row, stands what that account has left: its own group of the title bar panel,
   its session and weekly windows with how long is left until each resets and its balance where it keeps one, a
   skeleton line while the figures are first read, and 「읽은 사용량 없음」 where the agency states none. An account that is
@@ -10829,7 +10842,9 @@ The providers themselves, switched on and off with what they have left, stand on
   default; a row's more-menu edits the name the login is stored under, the way, the path and a key's secret and
   workspace, or removes the account, which the agency refuses while a road names it. An edit box is titled by its login's numbered
   name and carries under the title the id the account is addressed by; its name field holds the stored name, which is
-  what the agency keeps and what a new name is refused against.
+  what the agency keeps and what a new name is refused against. The edit box also holds 빌려주기, a switch, and for a
+  platform account 소유, a select of 공용 and the units by path; `POST /api/fallback` hands the agency each only where
+  it changed, `lendable` as a boolean and `unitId` as a unit's id or `null` for 공용.
 - **여기서 로그인 signs an account in with no terminal.** The agency runs the Claude CLI's own sign-in for it (the
   agency's `docs/cache-fallback.md`, 「Signing an account in from the console」), and a box titled with the login's
   numbered name says what to do: 로그인 페이지 열기 opens the sign-in's address in the administrator's own browser, where they
@@ -10896,11 +10911,15 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   there, each as what it is. A login that has ended carries its own 로그인 row-action, the same flow on the standing
   account: the agency signs the reader's own login in again in its own directory on their node (its `docs/supply.md`,
   「Signing a person's login in」). 삭제, asked first, takes one away.
-- **공급 키** lists the reader's gateway keys, one row each: the secret's name as the label, the provider's own name
+- **공급 키** lists the reader's Anthropic API keys first, then their gateway keys. An Anthropic API key is a Claude
+  account of the reader's own at the agency, kind `api-key`: its row carries the secret's name, Claude (Anthropic API
+  키) and 사용 가능, 창 가득 참 or 꺼짐, its delete and its switch, each through `POST /api/supply/logins` naming the
+  account; it stands among the keys, never among the logins. A gateway key is one row each: the secret's name as the label, the provider's own name
   and its state under it — 사용 가능, 키 거부됨 — and its switch; its handle moves it within its provider alone
-  (「Changing an order」) and its 삭제 asking first. 키 추가 opens a form of provider (Codex, DeepSeek or OpenRouter) and secret, the secret chosen
+  (「Changing an order」) and its 삭제 asking first. 키 추가 opens a form of provider (Claude (Anthropic API 키), Codex, DeepSeek or OpenRouter) and secret, the secret chosen
   from the names the reader's space holds and the choice standing empty with one line leading to 비밀 보관함 where
-  it holds none; the form hands the name alone, and a provider the reader already carries a key for, or one the
+  it holds none; the form hands the name alone — for Claude an `add-account` of kind `api-key` whose `keyFile` is the
+  plain secret name, a path or another space's address refused by the relay — and a provider the reader already carries a key for, or one the
   gateways serve none of, is refused in the dialog. The names are read apart from the rest of the tab: where that read
   fails its reason stands in the secret's place with 새로고침, and the form offers no name until it answers.
 - **A login signed in or a key added carries the reader's own BMO onto its provider where its road takes no turn
@@ -10938,7 +10957,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   all, its reason in one line — 계획에
   없음, 조직에서 막힘 or 플랫폼 관리자가 막힘 — and it carries no control, a write that opened it back standing refused 403
   with that closer's reason. 중단 stands last in the order and moves as nothing. A source the platform locks stands
-  with its switch disabled and 전역 설정으로 고정 under it, on or off as the platform holds it. Every other
+  with its switch disabled and 전역 설정으로 고정 under it, on or off as the platform holds it; one an organisation's
+  or the reader's own policy keeps on stands on and disabled with 조직이 유지 under it. Every other
   source stands as the platform's default until the reader switches it the other way, 개인 크레딧 among them, whose
   월 상한 row under it takes the credits a month may go out on it, 상한 없음 by default — the cap the person sets,
   never above what the organisation's cap leaves; the source reads closed while the cap is spent as well as while

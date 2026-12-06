@@ -3304,6 +3304,8 @@ agents:
     no_such_job: 找不到 Job。
     notice_switches_read_failed: "无法加载通知设置。"
     pick_account: 请选择账号。
+    account_lend_bad: 出借只能打开或关闭。
+    account_unit_bad: 选作所有者的组织无效。
     provider_off: 此提供商已关闭。请选择自动或已开启的提供商。
     registry_read_failed: 无法加载注册模型。
     registry_value: 请发送注册模型的名称和模型。
@@ -3377,6 +3379,9 @@ agents:
     road_account_none: "交给供给决定"
     road_advisor: "顾问 {advisor}"
     account_kind_api_key: "API 密钥"
+    account_lendable: 出借
+    account_lent: 已出借
+    account_owner: 所有
     account_secret: "已保存的密钥"
     account_workspace: "工作区"
     account_workspace_named: "工作区 {workspace}"
@@ -3695,6 +3700,8 @@ agents:
     roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。Claude Code 路径指定一个订阅或 API 密钥账号。"
     account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
     account_workspace_hint: "留空时，请求记在该密钥的默认工作区。"
+    account_lendable_hint: 打开后，平台供给也会用这个账号运行其他人的任务。
+    account_owner_hint: 账号归所选组织所有。
     roads_none: "没有路径。"
     bot_accounts_none: "没有可设置机器人账号的聊天服务。"
     bot_account_number_help: "房间成员列表中显示的编号"
@@ -5125,6 +5132,7 @@ supply:
     plan_exposed: 可见套餐
     local_ai: "本地 AI"
     local_ai_add: "添加本地 AI"
+    accounts_rule: 个人供给
   label:
     cap_follows: "遵循上级"
     platform_keys_none: "没有从文件读取密钥的供应商"
@@ -5164,6 +5172,7 @@ supply:
     plan_choice_none: 无
     road: 提供商
     road_claude: Claude
+    road_claude_key: Claude（Anthropic API 密钥）
     road_codex: Codex
     road_deepseek: DeepSeek
     road_openrouter: OpenRouter
@@ -5238,6 +5247,19 @@ supply:
     local_ai_withheld: "你的组织不允许添加本地 AI。"
     local_ai_address_note: "你的电脑能访问的地址。localhost 指你的电脑。"
     local_ai_no_key: "无密钥"
+    keep_open: 对下级保持
+    kept_open_above: 由上级组织保持
+    kept_open: 由组织保持
+    accounts_rule: 个人供给的使用
+    accounts_both: 允许
+    accounts_shared: 禁止
+    accounts_personal: 仅个人供给
+    accounts_none: 无可用供给
+    accounts_follow: "跟随上级（{rule}）"
+    accounts_both_line: 个人供给与组织、全局供给一起使用。
+    accounts_shared_line: 不使用个人供给，仅使用组织和全局供给。
+    accounts_personal_line: 仅使用个人供给。
+    accounts_none_line: 上级没有留下可用的供给。
   action:
     login_add: 添加供给登录
     login_again: 登录
@@ -5262,6 +5284,7 @@ supply:
     plan_exposed: "显示 {name}"
     local_ai_switch: "开启 {name}"
     local_ai_remove: "删除 {name}"
+    source_keep_open: "对下级保持 {name}"
   status:
     loading: 正在加载供给信息…
     secrets_loading: 正在加载你的密钥…
@@ -5322,6 +5345,8 @@ supply:
     local_ai_no_port: "没有空位再连接本地 AI。"
     local_ai_gone: "该本地 AI 不存在。"
     local_ai_unchecked: "无法确认组织设置。请稍后重试。"
+    locked_by_organisation: 由组织保持的供给来源无法关闭。
+    kept_open_above: 由上级组织保持的供给来源不能从策略中移除。
 security:
   label:
     forgot: "忘记密码？"

@@ -63,6 +63,44 @@ test("carries the account list's own changes, and a path is all it takes of a cr
   expect(sent).toEqual([]);
 });
 
+// Whether an account is lent and the unit a platform account is given to travel only on an edit that names them: one
+// left out never reaches the agency, since a unit sent as none gives the account back to the platform.
+test("carries the lending and the unit on an edit alone, and only where the edit names them", async () => {
+  sent.length = 0;
+
+  await post({ action: "set-account-enabled", account: ACCOUNT_ID, enabled: true });
+  await post({ action: "update-account", account: ACCOUNT_ID, name: "Main", kind: "directory", path: "/home/user/.claude-sub" });
+
+  for (const change of sent) {
+    expect(change.body).not.toHaveProperty("unitId");
+    expect(change.body).not.toHaveProperty("lendable");
+  }
+
+  sent.length = 0;
+
+  expect((await post({ action: "update-account", account: ACCOUNT_ID, name: "Main", kind: "directory", path: "/home/user/.claude-sub", lendable: true, unitId: 7 })).status).toBe(200);
+  expect(sent.at(-1)?.body).toMatchObject({ action: "update-account", account: ACCOUNT_ID, lendable: true, unitId: 7 });
+
+  expect((await post({ action: "update-account", account: ACCOUNT_ID, name: "Main", kind: "directory", path: "/home/user/.claude-sub", unitId: null })).status).toBe(200);
+  expect(sent.at(-1)?.body).toHaveProperty("unitId", null);
+  expect(sent.at(-1)?.body).not.toHaveProperty("lendable");
+
+  sent.length = 0;
+
+  for (const body of [
+    { action: "update-account", account: ACCOUNT_ID, lendable: "yes" },
+    { action: "add-account", name: "Spare", kind: "directory", path: "/home/user/.claude-sub", lendable: true },
+    { action: "update-account", account: ACCOUNT_ID, unitId: 0 },
+    { action: "update-account", account: ACCOUNT_ID, unitId: 1.5 },
+    { action: "update-account", account: ACCOUNT_ID, unitId: "7" },
+    { action: "set-account-enabled", account: ACCOUNT_ID, enabled: true, unitId: 7 }
+  ]) {
+    expect(`${JSON.stringify(body)}: ${(await post(body)).status}`).toBe(`${JSON.stringify(body)}: 400`);
+  }
+
+  expect(sent).toEqual([]);
+});
+
 // The road and route actions the agency answers as gone or unknown: a work key's mode, its account and its models,
 // the provider order and a provider's switch.
 test("refuses every action that is not the account list's own, asking the agency nothing", async () => {

@@ -9,7 +9,9 @@
        person's own setting may change it, and under the sources one more of it for the order (「System and
        organisation」, the
        credits tab). An organisation's form is handed what the platform makes available, and a source out of it
-       stands with its switch off and disabled and the words saying the platform has it off. One save at the foot
+       stands with its switch off and disabled and the words saying the platform has it off; a source a layer above keeps
+       open stands on and disabled, with the words saying so. Beside each allowed source stands one more switch,
+       whether the policy keeps it open for every layer below it. One save at the foot
        sends the whole form, open only while it differs from what opened; the writer answers every refusal, which
        stands in the dialog. -->
   <SettingsDialog v-model:open="open" :title="props.title" :dirty="changes">
@@ -31,9 +33,20 @@
             <span class="flex min-w-0 grow basis-40 flex-col">
               <span class="text-sm" :class="isAllowed(one.source) ? 'text-highlighted' : 'text-muted'">{{ sourceLabel(t, one.source) }}</span>
               <span v-if="!isAvailable(one.source)" class="text-sm text-muted" data-supply-policy-platform-off>{{ $t("supply.label.platform_off") }}</span>
+              <span v-else-if="isRequired(one.source)" class="text-sm text-muted" data-supply-policy-kept-above>{{ $t("supply.label.kept_open_above") }}</span>
             </span>
+            <USwitch
+              v-if="one.source !== 'stop'"
+              :model-value="bound.includes(one.source)"
+              :disabled="!isAllowed(one.source)"
+              :label="$t('supply.label.keep_open')"
+              :aria-label="$t('supply.aria.source_keep_open', { name: sourceLabel(t, one.source) })"
+              class="shrink-0"
+              data-supply-policy-keep-open
+              @update:model-value="(on: boolean) => setBound(one.source, on)"
+            />
             <span v-if="one.source !== 'stop'" class="flex shrink-0 items-center gap-2">
-              <USwitch :model-value="isAllowed(one.source)" :disabled="!isAvailable(one.source)" :aria-label="$t('supply.aria.source_switch', { name: sourceLabel(t, one.source) })" @update:model-value="(on: boolean) => void toggle(one.source, on)" />
+              <USwitch :model-value="isAllowed(one.source)" :disabled="!isAvailable(one.source) || isRequired(one.source)" :aria-label="$t('supply.aria.source_switch', { name: sourceLabel(t, one.source) })" @update:model-value="(on: boolean) => void toggle(one.source, on)" />
             </span>
             <USwitch
               v-if="props.overrides && one.source !== 'stop'"
@@ -91,9 +104,11 @@ interface Props {
   // The sources the platform makes available to this policy, where the form is handed them: a source out of them is
   // off for every layer, and the form neither opens it nor keeps it. None handed, every source stands open.
   available?: readonly SupplySource[] | null;
+  // The sources a layer above keeps open for this policy: each stands allowed, and its switch cannot close it.
+  required?: readonly SupplySource[];
 }
 
-const props = withDefaults(defineProps<Props>(), { cap: true, overrides: false, available: null });
+const props = withDefaults(defineProps<Props>(), { cap: true, overrides: false, available: null, required: () => [] });
 const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ saved: [] }>();
 
@@ -103,6 +118,7 @@ const allowed = ref<SupplySource[]>([]);
 const order = ref<SupplySource[]>([]);
 const capWords = ref("");
 const overridable = ref<SupplySource[]>([]);
+const bound = ref<SupplySource[]>([]);
 const orderOverridable = ref(false);
 const busy = ref(false);
 const failure = ref("");
@@ -113,6 +129,8 @@ watch(open, (standing) => {
 
   allowed.value = props.draft.allowed.filter(isAvailable);
   order.value = props.draft.order.filter((one) => one === "stop" || isAvailable(one));
+  for (const kept of props.required.filter((one) => isAvailable(one) && !allowed.value.includes(one))) toggle(kept, true);
+  bound.value = props.draft.bound.filter((one) => allowed.value.includes(one));
   capWords.value = props.draft.memberCreditCredits === null ? "" : String(props.draft.memberCreditCredits);
   overridable.value = [...props.draft.overridable];
   orderOverridable.value = props.draft.orderOverridable;
@@ -121,7 +139,7 @@ watch(open, (standing) => {
 
 // Which sources a person may change is a set, compared whatever order its switches were thrown in.
 const changes = useOpenedWith(
-  () => ({ allowed: allowed.value.join(","), order: order.value.join(","), cap: capWords.value.trim(), overridable: [...overridable.value].sort().join(","), orderOverridable: orderOverridable.value }),
+  () => ({ allowed: allowed.value.join(","), order: order.value.join(","), cap: capWords.value.trim(), overridable: [...overridable.value].sort().join(","), bound: [...bound.value].sort().join(","), orderOverridable: orderOverridable.value }),
   { open }
 );
 
@@ -169,6 +187,14 @@ function setOverridable(source: SupplySource, on: boolean): void {
   overridable.value = on ? [...overridable.value.filter((one) => one !== source), source] : overridable.value.filter((one) => one !== source);
 }
 
+function setBound(source: SupplySource, on: boolean): void {
+  bound.value = on ? [...bound.value.filter((one) => one !== source), source] : bound.value.filter((one) => one !== source);
+}
+
+function isRequired(source: SupplySource): boolean {
+  return props.required.includes(source);
+}
+
 function isAvailable(source: SupplySource): boolean {
   return source === "stop" || props.available === null || props.available.includes(source);
 }
@@ -189,6 +215,7 @@ function toggle(source: SupplySource, on: boolean): void {
     order.value = [...openRows().filter((one) => one !== source), source, "stop"];
   } else {
     allowed.value = allowed.value.filter((one) => one !== source);
+    bound.value = bound.value.filter((one) => one !== source);
     order.value = order.value.filter((one) => one !== source && one !== "stop").concat("stop");
   }
 }
@@ -213,6 +240,7 @@ async function save(): Promise<void> {
       allowed: openRows(),
       order: [...writtenOrder(), "stop"],
       memberCreditCredits: capWords.value.trim() === "" ? null : Number(capWords.value.trim()),
+      bound: POLICY_SOURCES.map((one) => one.value).filter((one) => bound.value.includes(one) && isAllowed(one)),
       overridable: POLICY_SOURCES.map((one) => one.value).filter((one) => overridable.value.includes(one)),
       orderOverridable: orderOverridable.value
     });

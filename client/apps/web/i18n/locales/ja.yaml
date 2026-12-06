@@ -3304,6 +3304,8 @@ agents:
     no_such_job: Jobが見つかりません。
     notice_switches_read_failed: "通知設定を読み込めませんでした。"
     pick_account: アカウントを選択してください。
+    account_lend_bad: 貸し出しはオンかオフにしか変えられません。
+    account_unit_bad: 所有に選んだ組織が正しくありません。
     provider_off: オフのプロバイダーです。自動か、オンのプロバイダーを選択してください。
     registry_read_failed: 登録モデルを読み込めませんでした。
     registry_value: 登録モデルの名前とモデルを送ってください。
@@ -3377,6 +3379,9 @@ agents:
     road_account_none: "供給に任せる"
     road_advisor: "アドバイザー {advisor}"
     account_kind_api_key: "API キー"
+    account_lendable: 貸し出し
+    account_lent: 貸出中
+    account_owner: 所有
     account_secret: "保存したシークレット"
     account_workspace: "ワークスペース"
     account_workspace_named: "ワークスペース {workspace}"
@@ -3695,6 +3700,8 @@ agents:
     roads_hint: "実行は上から応答できる最初の経路で出ます。下の経路は上の経路が明らかに使えないときだけ使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限でブロックされたときで、エラーが出ても移りません。Claude Code の経路はサブスクリプションか API キーのアカウントを指定します。"
     account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
     account_workspace_hint: "空のままにすると、キーの既定のワークスペースで使います。"
+    account_lendable_hint: オンにすると、プラットフォームの供給でほかの人の実行にもこのアカウントを使います。
+    account_owner_hint: 選んだ組織のアカウントになります。
     roads_none: "経路がありません。"
     bot_accounts_none: "ボットアカウントを置けるチャットサービスがありません。"
     bot_account_number_help: "ルームのメンバー一覧に表示される番号"
@@ -5125,6 +5132,7 @@ supply:
     plan_exposed: 公開プラン
     local_ai: "ローカルAI"
     local_ai_add: "ローカルAIを追加"
+    accounts_rule: 個人供給
   label:
     cap_follows: "上位に従う"
     platform_keys_none: "ファイルからキーを読む供給元なし"
@@ -5164,6 +5172,7 @@ supply:
     plan_choice_none: なし
     road: プロバイダー
     road_claude: Claude
+    road_claude_key: Claude（Anthropic APIキー）
     road_codex: Codex
     road_deepseek: DeepSeek
     road_openrouter: OpenRouter
@@ -5238,6 +5247,19 @@ supply:
     local_ai_withheld: "組織がローカルAIの追加を許可していません。"
     local_ai_address_note: "自分のPCから届くアドレスです。localhostは自分のPCを指します。"
     local_ai_no_key: "キーなし"
+    keep_open: 下位で維持
+    kept_open_above: 上位組織が維持
+    kept_open: 組織が維持
+    accounts_rule: 個人供給の利用
+    accounts_both: 許可
+    accounts_shared: 禁止
+    accounts_personal: 個人供給のみ
+    accounts_none: 使える供給なし
+    accounts_follow: "上位に従う（{rule}）"
+    accounts_both_line: 個人供給と組織・全体の供給を併用します。
+    accounts_shared_line: 個人供給は使わず、組織・全体の供給のみ使います。
+    accounts_personal_line: 個人供給のみ使います。
+    accounts_none_line: 上位で残された供給がありません。
   action:
     login_add: 供給ログインを追加
     login_again: ログイン
@@ -5262,6 +5284,7 @@ supply:
     plan_exposed: "{name} を公開"
     local_ai_switch: "{name}をオン"
     local_ai_remove: "{name}を削除"
+    source_keep_open: "{name} を下位で維持"
   status:
     loading: 供給情報を読み込み中…
     secrets_loading: あなたのシークレットを読み込み中…
@@ -5322,6 +5345,8 @@ supply:
     local_ai_no_port: "これ以上ローカルAIを接続する空きがありません。"
     local_ai_gone: "そのローカルAIはありません。"
     local_ai_unchecked: "組織の設定を確認できませんでした。しばらくしてから再試行してください。"
+    locked_by_organisation: 組織が維持している供給元はオフにできません。
+    kept_open_above: 上位組織が維持している供給元はポリシーから外せません。
 security:
   label:
     forgot: "パスワードをお忘れですか?"

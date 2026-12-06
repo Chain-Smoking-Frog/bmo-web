@@ -108,3 +108,25 @@ export interface DeclarationsView {
   providers: OwnProvider[];
   writable: boolean;
 }
+
+/** Which AI accounts and keys the people below a link may run on (docs/accounts.md, 「The personal-account rule」):
+ * their own and the shared ones both, the shared ones alone (their own forbidden), their own alone, or none at all
+ * where the links above leave nothing. */
+export type AccountsRule = "both" | "shared" | "personal" | "none";
+
+/** The personal-account rule as it stands at the platform or a unit (`GET /api/organization/platform/accounts`,
+ * `GET /api/organization/units/{unit}/supply/accounts`). */
+export interface AccountsRuleView {
+  // What stands for the link, its own word narrowing what the links above leave.
+  stands: AccountsRule;
+  // What the links above leave; `both` at the platform.
+  above: AccountsRule;
+  // The link's own word, or null where it follows above.
+  own: AccountsRule | null;
+  // What the links below may do with it.
+  delegation: ChainDelegation;
+  // Whether the reader may change the link now, and the link whose lock above holds it, where one does.
+  writable: boolean;
+  lockedBy: string | null;
+  locker: DecidedBy;
+}

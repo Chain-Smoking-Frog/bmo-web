@@ -93,9 +93,13 @@ pub struct SupplySourceState {
   pub source: String,
   pub allowed: bool,
   pub off: bool,
-  /// Whether the platform holds the source as it says for everyone, so the reader's own setting cannot change
-  /// it; `stop` is always locked.
+  /// Whether the source stands as a layer above says for everyone, so the reader's own setting cannot change
+  /// it — the platform's lock, or a link keeping it open; `stop` is always locked.
   pub locked: bool,
+  /// The link keeping the source open for everyone below it, `platform`, `unit:<id>` or `person:<id>`; absent where
+  /// none does.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bound_by: Option<String>,
   /// The reader's own choice of the source, `on` or `off`; absent where they made none and the platform's
   /// default stands.
   #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -149,6 +153,9 @@ pub struct SupplySettingAsk {
 pub struct SupplyPolicyView {
   pub allowed: Vec<String>,
   pub order: Vec<String>,
+  /// The sources the policy keeps open for every link below it.
+  #[serde(default)]
+  pub bound: Vec<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub member_credit_credits: Option<i64>,
   /// The unit whose row stands, where the unit inherits one from above.
@@ -202,6 +209,10 @@ pub struct SupplyOrgView {
   /// on or leaves to a person's own setting. Empty for anyone else.
   #[serde(default)]
   pub available: Vec<String>,
+  /// For a policy holder, the sources a link above keeps open, which the unit's own policy must allow. Empty for
+  /// anyone else.
+  #[serde(default)]
+  pub required: Vec<String>,
   pub usage: Vec<SupplyMemberUsageRow>,
 }
 
@@ -230,6 +241,9 @@ pub struct SupplyUnits {
 pub struct SupplyPolicyAsk {
   pub allowed: Vec<String>,
   pub order: Vec<String>,
+  /// The sources the policy keeps open for every link below it, each one it allows; none where absent.
+  #[serde(default)]
+  pub bound: Vec<String>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub member_credit_credits: Option<i64>,
 }
@@ -255,6 +269,9 @@ pub struct SupplyPlatform {
   pub allowed: Vec<String>,
   pub order: Vec<String>,
   pub overridable: Vec<String>,
+  /// The sources the platform keeps open for every organisation and every person, each one it turns on.
+  #[serde(default)]
+  pub bound: Vec<String>,
   pub order_overridable: bool,
   pub credits_per_dollar: i64,
   pub reservation_credits: i64,
@@ -271,6 +288,8 @@ pub struct SupplyPlatformAsk {
   pub order: Option<Vec<String>>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub overridable: Option<Vec<String>>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bound: Option<Vec<String>>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub order_overridable: Option<bool>,
   #[serde(default, skip_serializing_if = "Option::is_none")]

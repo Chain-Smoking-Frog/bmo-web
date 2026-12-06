@@ -18,7 +18,7 @@
       </SettingsRow>
     </SettingsGroup>
 
-    <AgentsAccounts v-if="fallback.accounts.length > 0 || fallbackStatus === 'success'" :accounts="fallback.accounts" :reread="rereadFallback" :usage="accountsUsage" :names="names" />
+    <AgentsAccounts v-if="fallback.accounts.length > 0 || fallbackStatus === 'success'" :accounts="fallback.accounts" :reread="rereadFallback" :usage="accountsUsage" :names="names" :units="units ?? []" />
     <SettingsGroup v-else :title="$t('agents.title.accounts')">
       <FailedRead v-if="fallbackStatus === 'error'" class="py-3" :message="$t('agents.error.accounts_read_failed')" :reading="false" @retry="void rereadFallback()" />
       <ContentSkeleton v-else :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('agents.status.accounts_loading')">
@@ -33,7 +33,7 @@ import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { emptyFallbackView } from "~/domain/agent-settings";
 import { useProviders } from "~/domain/axes";
-import { PLATFORM_NODE, organizationLinkAddress } from "~/domain/organization";
+import { ORGANIZATION_UNITS_KEY, PLATFORM_NODE, organizationLinkAddress } from "~/domain/organization";
 import { API_KEY_KIND } from "~/domain/secret-form";
 import { useAccountNames } from "~/domain/nodes";
 import { usageGroups } from "~/domain/usage";
@@ -41,9 +41,12 @@ import { useUsageRead } from "~/domain/usage-read";
 
 import type { FallbackView, SecretList } from "#shared/types";
 import type { UsageFiguresRead } from "~/domain/usage";
+import type { UnitRow } from "@web/server-client";
 
 const { data: providers } = useProviders();
 const { names } = useAccountNames();
+// Every unit, as the organisation screen reads them for the administrator: what a platform account is given to.
+const { data: units } = useNuxtData<UnitRow[]>(ORGANIZATION_UNITS_KEY);
 const { data: fallback, refresh: refreshFallback, status: fallbackStatus } = useFetch<FallbackView>("/api/fallback", { key: "fallback", lazy: true, server: false, default: emptyFallbackView });
 
 async function rereadFallback(): Promise<void> {

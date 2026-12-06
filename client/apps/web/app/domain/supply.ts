@@ -93,6 +93,20 @@ export function keyStatus(t: Translate, key: PersonalSupplyKey): { label: string
   return { label: t("supply.label.usable"), tone: "text-success", icon: "i-material-symbols-check-circle-outline" };
 }
 
+// What one's own Anthropic API key, a Claude account of theirs with no login, can do now: it holds no login to need
+// or lose, so it is off, resting under its window's reset, or usable.
+export function accountKeyStatus(t: Translate, account: ClaudeAccountView, nowSeconds: number): { label: string; tone: string; icon: string } {
+  if (!account.enabled) {
+    return { label: t("supply.label.login_off"), tone: "text-muted", icon: "i-material-symbols-block-outline" };
+  }
+
+  if (account.restUntil !== null && account.restUntil > nowSeconds) {
+    return { label: t("supply.label.window_full"), tone: "text-warning", icon: "i-material-symbols-hourglass-top" };
+  }
+
+  return { label: t("supply.label.usable"), tone: "text-success", icon: "i-material-symbols-check-circle-outline" };
+}
+
 /** The provider a key stands under, in its own words; a road the console names none for stands as the agency wrote
  * it — a name of a thing, shown as it is kept, as a role key is. */
 export function roadLabel(t: Translate, road: string): string {
@@ -129,12 +143,15 @@ export interface PolicyDraft {
   allowed: SupplySource[];
   order: SupplySource[];
   memberCreditCredits: number | null;
+  // The allowed sources the policy keeps open for every layer below it.
+  bound: SupplySource[];
   overridable: SupplySource[];
   orderOverridable: boolean;
 }
 
 /** The policy a form writes: the policy, and for the platform's form what a person's own setting may change of it. */
 export interface PolicyWrite extends SupplyPolicy {
+  bound: SupplySource[];
   overridable: SupplySource[];
   orderOverridable: boolean;
 }
@@ -147,6 +164,7 @@ export function policyDraft(policy: SupplyPolicy | null, overrides: { overridabl
     allowed: policy === null ? ["personal", "global", "org_credits", "personal_credits"] : [...policy.allowed],
     order: policy === null ? ["personal", "global", "org_credits", "personal_credits", "stop"] : [...policy.order],
     memberCreditCredits: policy?.memberCreditCredits ?? null,
+    bound: [...(policy?.bound ?? [])],
     overridable: [...overrides.overridable],
     orderOverridable: overrides.orderOverridable
   };
@@ -247,6 +265,9 @@ export interface OrderRow {
   // The reader's own choice of it, where they made one.
   own: "on" | "off" | null;
   reason: SupplyReason | null;
+  // Whether an organisation or the reader's own policy keeps the source open for them, so it stands on and locked; a
+  // source the platform keeps open reads as one the global settings fix.
+  kept: boolean;
 }
 
 /** The reader's order as its rows stand: the resolved order first, then the sources out of it the reader or the
@@ -254,6 +275,10 @@ export interface OrderRow {
  * sources a later layer closed. The organisation's own supply stands only where the platform offers it to the reader's
  * company: in the order while it stands open, locked, and among the closed rows where a unit or the allowance closes
  * it. */
+function keptBelowPlatform(boundBy: string | undefined): boolean {
+  return boundBy !== undefined && boundBy !== "platform";
+}
+
 export function orderRows(me: Pick<SupplyMe, "order" | "sources">): OrderRow[] {
   const states = me.sources.filter((one) => one.source !== "stop" && !(one.source === "organisation" && !one.allowed && one.reason === "blocked-by-administrator"));
   const stateOf = (source: SpentSource) => states.find((one) => one.source === source);
@@ -266,13 +291,13 @@ export function orderRows(me: Pick<SupplyMe, "order" | "sources">): OrderRow[] {
   const open = me.order.filter((one) => one !== "stop" && !closedByLayer(one));
   const off = states.filter((one) => !open.includes(one.source) && !closedByLayer(one.source)).map((one) => one.source);
   const ownOf = (source: SpentSource) => stateOf(source)?.own ?? null;
-  const live = (source: SpentSource, on: boolean): OrderRow => ({ source, kind: "live", on, locked: stateOf(source)?.locked === true, allowed: stateOf(source)?.allowed === true, own: ownOf(source), reason: null });
+  const live = (source: SpentSource, on: boolean): OrderRow => ({ source, kind: "live", on, locked: stateOf(source)?.locked === true, allowed: stateOf(source)?.allowed === true, own: ownOf(source), reason: null, kept: keptBelowPlatform(stateOf(source)?.boundBy) });
 
   return [
     ...open.map((one) => live(one, true)),
     ...off.map((one) => live(one, false)),
-    { source: "stop", kind: "stop", on: true, locked: false, allowed: true, own: null, reason: null },
-    ...states.filter((one) => closedByLayer(one.source)).map((one): OrderRow => ({ source: one.source, kind: "closed", on: false, locked: one.locked, allowed: false, own: one.own ?? null, reason: one.reason ?? null }))
+    { source: "stop", kind: "stop", on: true, locked: false, allowed: true, own: null, reason: null, kept: false },
+    ...states.filter((one) => closedByLayer(one.source)).map((one): OrderRow => ({ source: one.source, kind: "closed", on: false, locked: one.locked, allowed: false, own: one.own ?? null, reason: one.reason ?? null, kept: false }))
   ];
 }
 
@@ -351,6 +376,18 @@ export function ownerText(t: Translate, owner: string | number | null | undefine
   const name = accountName(t, names, owner === null || owner === undefined ? null : String(owner));
 
   return name === null ? t("supply.label.owner_shared") : t("supply.label.owner_personal", { name });
+}
+
+/** A Claude account's owner as its row says it: the unit's name where a platform account is given to one, the bare
+ * word where no read named that unit, and otherwise whose it is by its person. */
+export function accountOwnerLine(t: Translate, account: Pick<ClaudeAccountView, "userId" | "unitId">, names: ReadonlyMap<string, string>, unitName: (unit: number) => string | null): string {
+  if (account.unitId !== null && account.unitId !== undefined) {
+    const name = unitName(account.unitId);
+
+    return name === null ? t("supply.label.owner_unit") : t("supply.label.owner_unit_named", { name });
+  }
+
+  return ownerText(t, account.userId, names);
 }
 
 /** A gateway road's owner as its row says it: the platform's where none owns it whole, one person's, or the unit's
