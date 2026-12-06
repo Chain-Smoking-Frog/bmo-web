@@ -2120,6 +2120,8 @@ permissions:
 organization:
   label:
     node_name: "노드 이름"
+    choose_description: "설정할 회사나 조직을 고르세요"
+    organization: "조직"
     app_code: 앱 연결 코드
     group_organization: 조직
     group_agents: 에이전트
@@ -2193,13 +2195,13 @@ organization:
     page_policies: 정책
     unit_tree: 조직 구성
     unit_detail: 조직 정보
-    page_empty: 없음
     tree_none: 편집할 수 있는 조직 없음
     tree_open_mark: 편집 허용
     tree_edit_open: 하위 조직 편집 허용
     tree_edit_open_of: "{name} 하위 조직 편집 허용"
     unit_actions: "{name} 메뉴"
   title:
+    choose: "조직 선택"
     mark_left: 탈퇴 처리할까요?
     unbind: "{name} 기기 연결을 해제할까요?"
     end_acting: 직무대행을 해제할까요?
@@ -2211,7 +2213,6 @@ organization:
     end_acting: 이 사람은 바로 조직장 권한을 잃습니다.
     remove_post: 이 조직의 직책과 조직장 겸임도 함께 해제됩니다.
     install: "연결할 PC에서 아래 명령 중 하나를 실행해 jake를 설치하세요.\n연결되면 이 사람의 감독관과 에이전트가 이 기기에서 실행됩니다."
-    page_elsewhere: 이 범위에서 설정할 내용 없음
   action:
     app_connect: 연결
     add_company: 회사 추가

@@ -21,11 +21,11 @@ import { SETTINGS_QUERY } from "./settings-dialog";
 
 import { AGENT_SECTIONS, agentSectionsRead } from "#shared/sections";
 
-// The system and organisation screen (docs/web.md, 「System and organisation」): one scope tree at its left, the
-// platform, the companies with their units and the reader's own; beside it the settings menu, the same pages in the
-// same order at every scope; and the page open, its sections the scope holds. Each section is a component of its own;
-// this is only the order they stand in, what each is called and who may open it, the trees, and which scope and page
-// the address chooses.
+// The system and organisation screen (docs/web.md, 「System and organisation」): the scope bar at its head, the reader's
+// own, the platform's and an organisation chosen in its own dialog; under it the settings tree of the pages the scope
+// holds; and the page open, its sections the scope holds. Each section is a component of its own; this is only the
+// order they stand in, what each is called and who may open it, the trees, and which scope and page the address
+// chooses.
 
 export const ORGANIZATION_PATH = "/organization";
 
@@ -401,38 +401,11 @@ export function organizationPageOf(asked: unknown, reader: OrganizationReader, l
   const key = asked === undefined ? arrivalPage(pages, link) : pageKeyOf(asked);
   const named = pages.find((view) => view.page.value === key);
 
-  if (named !== undefined) return named;
+  // A link node's tree stands whatever the reader rights turn out to be, so an address naming a page it does not hold
+  // is answered on the spot rather than waiting for the reads to say who reads.
+  if (named === undefined && link !== null) return pages[0] ?? null;
 
-  // A link node's tree stands whatever the reader rights turn out to be, so it is answered on the spot rather than
-  // waiting for the reads to say who reads.
-  const settled = link !== null || reader.known;
-
-  if (!settled) return null;
-
-  // With no page named, the node arrives on the first it holds. A page the menu offers that holds nothing here stands
-  // as itself, empty, so the menu keeps every page in its place at every node.
-  if (asked === undefined) return pages[0] ?? null;
-
-  const page = ORGANIZATION_PAGES.find((one) => one.value === key);
-
-  return page === undefined ? (pages[0] ?? null) : { page, sections: [] };
-}
-
-/** The menu of the settings tree: every page in its order, the same at every node, whether or not the node holds any
- * of its sections. */
-export function organizationMenu(): readonly OrganizationPage[] {
-  return ORGANIZATION_PAGES;
-}
-
-/** The link nodes, beyond the one chosen, where a page holds sections for the reader: the doors an empty page offers. */
-export function pageHeldAtLinks(page: string, reader: OrganizationReader, reach: LinkReach, link: LinkNode | null): LinkNode[] {
-  return linkNodesFor(reach).filter((node) => node !== link && organizationPagesFor(reader, node).some((view) => view.page.value === page));
-}
-
-/** Whether a page holds a section a company or a unit of one offers some reader, so an empty page at a link node may
- * point to the organisations of the tree. */
-export function pageHeldInOrganizations(page: string): boolean {
-  return ORGANIZATION_TABS.some((tab) => tab.page === page && tab.opens !== platformNodeOnlyOpens);
+  return named ?? (reader.known ? (pages[0] ?? null) : null);
 }
 
 // Every key a tab owns, so whichever tab the address stood on, its keys go as the reader moves to another.

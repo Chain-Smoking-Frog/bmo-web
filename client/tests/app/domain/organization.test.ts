@@ -27,9 +27,6 @@ import {
   organizationRowPages,
   organizationTabNamed,
   pageKeyOf,
-  organizationMenu,
-  pageHeldAtLinks,
-  pageHeldInOrganizations,
   sectionAsked,
   adminLanding,
   agentsLanding,
@@ -273,22 +270,19 @@ describe("the organisation screen", () => {
     ]);
   });
 
-  test("opens the page a key names, holding nothing where the reader sets nothing there, the first page a reader may for no key, and a section's key on its page", () => {
+  test("opens the first page a reader may for a key naming none of theirs, and a section's key on its page", () => {
     expect(organizationPageOf("people", ADMINISTRATOR)?.page.value).toBe("people");
-    // The menu is the same at every node: a page the reader sets nothing on opens empty, never another page.
-    expect(organizationPageOf("people", MEMBER)?.page.value).toBe("people");
-    expect(organizationPageOf("people", MEMBER)?.sections).toEqual([]);
+    expect(organizationPageOf("people", MEMBER)?.page.value).toBe("invites");
     expect(organizationPageOf("stray", MEMBER)?.page.value).toBe("invites");
     expect(organizationPageOf(undefined, ADMINISTRATOR)?.page.value).toBe("organization");
     expect(organizationPageOf(undefined, COMPANY_HEAD)?.page.value).toBe("organization");
     expect(organizationPageOf("supervisors", ADMINISTRATOR)?.page.value).toBe("agents");
     expect(organizationPageOf("permissions", UNIT_HEAD)?.page.value).toBe("people");
-    // A link node with no page named arrives on the first page holding a view of it; a page named that holds none opens empty.
+    // A link node arrives on the first page holding a view of it, never on a page that could only say it has nothing.
     expect(organizationPageOf(undefined, MEMBER, PERSON_NODE)?.page.value).toBe("agents");
-    expect(organizationPageOf("invites", MEMBER, PERSON_NODE)?.page.value).toBe("invites");
-    expect(organizationPageOf("invites", MEMBER, PERSON_NODE)?.sections).toEqual([]);
+    expect(organizationPageOf("invites", MEMBER, PERSON_NODE)?.page.value).toBe("agents");
     expect(organizationPageOf(undefined, ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("people");
-    expect(organizationPageOf("organization", ADMINISTRATOR, PLATFORM_NODE)?.sections).toEqual([]);
+    expect(organizationPageOf("organization", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("people");
     expect(organizationPageOf("policies", ADMINISTRATOR, PLATFORM_NODE)?.sections.map((tab) => tab.value)).toEqual(["policies", "roles"]);
     expect(organizationPageOf("providers", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("supply");
   });
@@ -305,26 +299,10 @@ describe("the organisation screen", () => {
     expect(organizationRowPages(MEMBER, "catalogue").map((view) => view.page.value)).toEqual(["invites", "apps"]);
   });
 
-  test("widens no link node's held pages for a page the address names, and answers such an address on the spot with the page empty", () => {
+  test("widens no link node's tree for a page the address names, and answers such an address on the spot", () => {
     expect(organizationRowPages(UNKNOWN_MEMBER, "invites", PERSON_NODE).map((view) => view.page.value)).toEqual(["agents", "repositories", "supply", "apps", "secrets"]);
-    expect(organizationPageOf("invites", UNKNOWN_MEMBER, PERSON_NODE)?.sections).toEqual([]);
-    expect(organizationPageOf("storage", UNKNOWN_MEMBER, PLATFORM_NODE)?.sections).toEqual([]);
-  });
-
-  test("offers the same menu at every node, each page in its place whether the node holds it or not", () => {
-    expect(organizationMenu().map((page) => page.value)).toEqual(ORGANIZATION_PAGES.map((page) => page.value));
-  });
-
-  test("names the other link nodes where a page holds sections for the reader, and whether the organisations hold it", () => {
-    const ADMIN_REACH = { administrator: true, user: true };
-
-    expect(pageHeldAtLinks("memory", ADMINISTRATOR, ADMIN_REACH, PERSON_NODE)).toEqual([PLATFORM_NODE]);
-    expect(pageHeldAtLinks("supply", ADMINISTRATOR, ADMIN_REACH, PLATFORM_NODE)).toEqual([PERSON_NODE]);
-    expect(pageHeldAtLinks("invites", ADMINISTRATOR, ADMIN_REACH, null)).toEqual([]);
-    expect(pageHeldAtLinks("memory", MEMBER, { administrator: false, user: true }, PERSON_NODE)).toEqual([]);
-    expect(pageHeldInOrganizations("invites")).toBe(true);
-    expect(pageHeldInOrganizations("organization")).toBe(true);
-    expect(pageHeldInOrganizations("stray")).toBe(false);
+    expect(organizationPageOf("invites", UNKNOWN_MEMBER, PERSON_NODE)?.page.value).toBe("agents");
+    expect(organizationPageOf("storage", UNKNOWN_MEMBER, PLATFORM_NODE)?.page.value).toBe("people");
   });
 
   test("keeps a tab in the address, the first being the organisation's own, and lets the keys of the tab left go with it while the node chosen stays", () => {

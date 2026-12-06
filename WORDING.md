@@ -438,15 +438,13 @@
   its columns 사용 and 구성원 수정 허용, its add 에이전트 추가, none declared 정한 에이전트 없음. Never 가입 구성, 선언,
   초기 설정, 온보딩, 템플릿.
 - the platform itself as a node of the organisation tree, above every company → 전체. Never 플랫폼 전체, 전체 플랫폼,
-  시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A node of the tree, 전체, a company, a unit or
-  나, is a 범위 where a sentence names it as such.
+  시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's settings tree holds only
+  the pages that set that link, so no sentence saying a page has nothing to set there stands anywhere on the screen.
 - the organisation screen's second side tree, of the node's pages of settings → 설정 목록, its search finding none →
   찾은 설정 없음; its branches → 조직, 에이전트, 서비스; the page of the agent list → 에이전트, and of what governs the
   agents, a unit's agent settings and the roles → 정책; the page of every supply part, the providers and the registered
   models among them → 모델·공급; the page of the mail servers and the system mail → 메일; the page of the secrets and
-  their kinds → 비밀. Every node's list holds the same pages; a page holding nothing at the node chosen carries 없음
-  beside its name and opens as 이 범위에서 설정할 내용 없음, with a button to each node that holds it. Never 현황, 묶음 or
-  그룹 for a branch, nor 탭 for a page.
+  their kinds → 비밀. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
 - the chart page's sections → 조직 구성, where units are added, renamed, moved and deleted (하위 조직 추가, 이름 변경,
   이동, 영구 삭제), and 조직 정보, the unit chosen with its heads and people; a unit whose own heads may edit the units under
   it → 하위 조직 편집 허용, the switch its parent's head or the administrator holds, marked 편집 허용 where the reader

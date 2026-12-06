@@ -2101,6 +2101,8 @@ permissions:
 organization:
   label:
     node_name: "节点名称"
+    choose_description: "选择要设置的公司或组织"
+    organization: "组织"
     app_code: 应用连接码
     group_organization: 组织
     group_agents: 智能体
@@ -2174,13 +2176,13 @@ organization:
     page_policies: 策略
     unit_tree: 组织结构
     unit_detail: 组织信息
-    page_empty: 无
     tree_none: 没有可编辑的组织
     tree_open_mark: 允许编辑
     tree_edit_open: 允许编辑下级组织
     tree_edit_open_of: "允许编辑 {name} 的下级组织"
     unit_actions: "{name} 菜单"
   title:
+    choose: "选择组织"
     mark_left: 要办理离职吗？
     unbind: "要断开{name}的设备连接吗？"
     end_acting: 要解除代理职务吗？
@@ -2194,7 +2196,6 @@ organization:
     install: '请在要连接的电脑上运行以下任一命令来安装 jake。
 
       连接后，此人的 BMO 和智能体将在这台设备上运行。'
-    page_elsewhere: 此范围内没有可设置的内容
   action:
     app_connect: 连接
     add_company: 添加公司

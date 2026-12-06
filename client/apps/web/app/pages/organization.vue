@@ -1,39 +1,49 @@
 <template>
-  <!-- The organisation screen (docs/web.md, 「System and organisation」): three regions. The scope tree at the left, the
-       platform at its top for the administrator, the companies with their units under them, and the reader's own at its
-       foot; the settings menu of the scope chosen beside it, the same pages in the same places at every scope; and the
-       page open. Each region scrolls on its own and the two trees' widths are kept by this browser. On a narrow screen
-       the page fills the body and each tree rises as a bottom drawer from its button at the start of the head row. A
-       reader with nothing to set is told so, with no tree. -->
+  <!-- The organisation screen (docs/web.md, 「System and organisation」): one tree of the organisations at its left, companies at
+       its top and their units under them, and the node chosen at its right, two regions parted by a splitter whose
+       width this browser keeps, each scrolling on its own. On a narrow screen the node chosen fills the body and the
+       tree rises as a bottom drawer from the button at the start of the tab row, which carries its name. Inside the
+       node chosen the tab row stands at its head, the open tab's own add at its right end where it has one, the row's
+       grey icon at every width, and the open tab scrolled into the row's view. A tab's content stands in a reading column centred in the region, the region's padding outside it, and
+       scrolls; a tab laid across the whole region takes it unpadded and scrolls its own parts. A reader with no
+       organisation to set is told so, with no tab. -->
   <UDashboardPanel id="organization" :ui="{ body: 'p-0 sm:p-0 gap-0 [&>*]:max-w-none' }">
     <template #header>
       <ConsoleTitleBar :title="$t('screens.label.organization')" icon="i-material-symbols-settings" />
     </template>
 
     <template #body>
-      <!-- The scope tree (docs/web.md, 「System and organisation」), the open page taking people carried onto a unit of it
-           where it takes any, and the administrator's add of a company at its head. -->
-      <ChoiceTree
-        :listed="!none"
-        :label="$t('organization.label.list')"
-        :nodes="nodes"
-        :chosen="chosenNode"
-        save-id="bmo-organization-list-splitter"
-        :failure="organizations.failure.value"
-        :reading="organizations.reading.value"
-        :no-match-text="$t('organization.label.list_no_match')"
-        opener-in-body
-        :drop-types="treeDrop?.types ?? []"
-        :drop-takes="(key: string | number) => (typeof key === 'number' && treeDrop?.takes(key)) || false"
-        @choose="choose"
-        @retry="organizations.refresh"
-        @drop="(key: string | number, event: DragEvent) => typeof key === 'number' && treeDrop?.onto(key, event)"
-      >
-        <template v-if="administrator" #actions>
-          <IconButton size="sm" :icon="TAB_ADD_ICON" :label="$t('organization.action.add_company')" data-organization-add @click="openAdd" />
-        </template>
+      <!-- What the screen sets (docs/web.md, 「System and organisation」): the reader's own; the platform's, for the
+           administrator; and an organisation, a company or a unit chosen in its own dialog, the bar naming the one chosen. With
+           none to set, no bar and no tab: the words saying so alone, and the administrator's add of a company beside
+           them, so the first is made there. -->
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div v-if="!none" :class="['flex min-h-12 shrink-0 items-center gap-1 overflow-x-auto px-2 sm:px-4 [scrollbar-width:none]', TAB_ROW_LINE]" role="toolbar" :aria-label="$t('organization.label.list')" data-organization-scope>
+            <UButton
+              v-for="linked in linkNodesFor(reach)"
+              :key="linked"
+              :color="link === linked ? 'primary' : 'neutral'"
+              :variant="link === linked ? 'soft' : 'ghost'"
+              :icon="LINK_NODES[linked].icon"
+              :label="$t(LINK_NODES[linked].label)"
+              :aria-pressed="link === linked"
+              :data-organization-scope-node="linked"
+              @click="choose(linked)"
+            />
+            <UButton
+              :color="link === null && chosen !== null ? 'primary' : 'neutral'"
+              :variant="link === null && chosen !== null ? 'soft' : 'ghost'"
+              :icon="chosenFace === undefined ? COMPANY_ICON : undefined"
+              :avatar="chosenFace"
+              :label="link === null && chosen !== null ? chosenName : $t('organization.label.organization')"
+              trailing-icon="i-material-symbols-unfold-more"
+              :aria-pressed="link === null && chosen !== null"
+              class="min-w-0"
+              data-organization-scope-node="organization"
+              @click="picking = true"
+            />
+          </div>
 
-        <template #default="{ opener }">
           <div v-if="none" class="mx-auto flex w-full max-w-3xl items-center gap-2 p-4" data-organization-none>
             <EmptyState class="min-w-0 flex-1" :text="$t('organization.label.list_none')" />
           </div>
@@ -58,7 +68,6 @@
                   <!-- The head row: on a phone the two trees' buttons, the node's then the page's; the page's name; the
                        agent sections' search where the page holds one; and the add of a page of one section. -->
                   <div :class="['flex min-h-12 shrink-0 items-center gap-x-2 ps-2 pe-4 sm:ps-4', TAB_ROW_LINE, OPENER_GIVES_WAY]" data-organization-head>
-                    <component :is="opener" />
                     <component :is="pageOpener" />
                     <h2 v-if="!narrow" class="min-w-0 flex-1 truncate text-sm font-semibold text-highlighted" data-organization-page-title>{{ pageName }}</h2>
                     <span v-else class="flex-1" />
@@ -130,36 +139,6 @@
                        page over and its reads are asked, as `docs/skeleton-loading.md` holds every screen to. -->
                   <div v-if="page === null || (chosen === null && link === null)" class="flex min-h-0 min-w-0 flex-1 flex-col" :role="waitingReady ? 'status' : undefined" :aria-busy="waitingReady" data-organization-body data-organization-waiting />
 
-                  <!-- A page the menu offers that holds nothing at this scope: said so in one line, with a door to each
-                       scope of the reader's that holds it. -->
-                  <div v-else-if="page.sections.length === 0" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4" data-organization-body data-organization-elsewhere>
-                    <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col items-start gap-4" data-organization-column>
-                      <EmptyState class="w-full" :text="$t('organization.message.page_elsewhere')" />
-                      <div v-if="doors.links.length > 0 || doors.companies.length > 0" class="flex flex-wrap gap-2">
-                        <UButton
-                          v-for="door in doors.links"
-                          :key="door"
-                          color="neutral"
-                          variant="soft"
-                          :icon="LINK_NODES[door].icon"
-                          :label="$t(LINK_NODES[door].label)"
-                          :data-organization-door="door"
-                          @click="router.push(organizationLinkAddress(door, route.query, page.page.value))"
-                        />
-                        <UButton
-                          v-for="company in doors.companies"
-                          :key="company.id"
-                          color="neutral"
-                          variant="soft"
-                          :icon="COMPANY_ICON"
-                          :label="company.name"
-                          :data-organization-door="company.id"
-                          @click="router.push(organizationNodeAddress(company.id, null, { ...route.query, tab: page.page.value }))"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
                   <!-- A page of one section stands as that section always has: a table across the whole region in its
                        own box, the supervisors' table scrolling with the region and holding its head at the top, and
                        every other section in the centred reading column. -->
@@ -215,8 +194,9 @@
               </template>
             </ChoiceTree>
           </section>
-        </template>
-      </ChoiceTree>
+      </div>
+
+      <OrganizationPicker v-model:open="picking" :nodes="pickerNodes" :chosen="link === null ? chosenNode : null" :administrator="administrator" @choose="choose" @add="openAdd" />
 
       <!-- The same search as a modal where the row has no room for the box. -->
       <SettingsDialog v-model:open="searchOpen" :title="$t('agents.placeholder.find_settings')">
@@ -263,23 +243,21 @@ import {
   chosenOrganization,
   companyOfNode,
   linkChosen,
-  linkNode,
   linkNodesFor,
   organizationLinkAddress,
-  organizationMenu,
   organizationAddress,
   organizationMovedAway,
   organizationNodeAddress,
   organizationNodes,
   ORGANIZATION_GROUPS,
+  ORGANIZATION_PAGES,
   organizationPageOf,
   organizationRowPages,
   organizationTabsFor,
-  pageHeldAtLinks,
-  pageHeldInOrganizations,
   pageKeyOf,
   platformOnlyTab,
   sectionAsked,
+  unitPicture,
   useOrganizationReader,
   useOrganizations
 } from "~/domain/organization";
@@ -389,19 +367,22 @@ const link = computed<LinkNode | null>(() => {
   return listed.value !== null && listed.value.length === 0 ? (linkNodesFor(reach.value)[0] ?? null) : null;
 });
 const chosenNode = computed(() => link.value ?? chosenUnit.value?.id ?? chosen.value?.id ?? null);
+// The picture of the organisation or unit chosen, which the scope bar's button leads with in place of its building.
+const chosenFace = computed(() => {
+  if (link.value !== null || chosen.value === null) return undefined;
+
+  const company = chosen.value;
+  const picture = chosenUnit.value?.picture ?? company.picture ?? treeUnits.value?.find((unit) => unit.id === company.id)?.picture;
+
+  return unitPicture({ name: chosenName.value ?? company.name, picture });
+});
 const chosenName = computed(() => (link.value !== null ? t(LINK_NODES[link.value].label) : (chosenUnit.value?.name ?? chosen.value?.name)));
 
-// The scope tree's nodes, widest first: the platform for the administrator, the companies with their units under them,
-// and the reader's own at the foot; none until both reads have answered.
-const nodes = computed(() => {
-  if (listed.value === null || treeUnits.value === null) return null;
-
-  const links = linkNodesFor(reach.value);
-  const platform = links.filter((node) => node === PLATFORM_NODE).map((node) => linkNode(node, t));
-  const own = links.filter((node) => node === PERSON_NODE).map((node) => linkNode(node, t));
-
-  return [...platform, ...organizationNodes(listed.value, treeUnits.value), ...own];
-});
+// The organisations the picker offers, each company's units under it; none until both are read. The reader's own and
+// the platform's stand on the scope bar beside it.
+const pickerNodes = computed(() => (listed.value === null || treeUnits.value === null ? null : organizationNodes(listed.value, treeUnits.value)));
+// Whether the organisation picker stands open.
+const picking = ref(false);
 
 // Each tab says which readers it stands for; who reads is known at once for the administrator, and for a member once
 // the people roster and the supply read have said whether they cover the organisation chosen. Until then the row
@@ -424,20 +405,16 @@ const stackedSections = computed(() => (page.value?.sections ?? []).filter((one)
 // The settings tree: the branches the node holds a page of, each holding its pages, and a page of no branch on its own
 // at the top, in the tree's order. A branch leads with its icon, a page under it stands by its name alone.
 const GROUP_KEY = "group:";
-// Every page stands at every scope in the same place; one holding nothing at the scope chosen is marked so, once who
-// reads is known.
 const pageNodes = computed<SideNode[] | null>(() => {
-  if (rowPages.value.length === 0 && !reader.value.known && link.value === null) return null;
+  if (rowPages.value.length === 0) return null;
 
   const held = new Set(rowPages.value.map((view) => view.page.value));
-  const settled = reader.value.known || link.value !== null;
   const list: SideNode[] = [];
 
-  for (const one of organizationMenu()) {
-    const badge = settled && !held.has(one.value) ? t("organization.label.page_empty") : undefined;
-
+  for (const one of ORGANIZATION_PAGES) {
+    if (!held.has(one.value)) continue;
     if (one.group === null) {
-      list.push({ key: one.value, label: t(one.label), icon: one.icon, ...(badge === undefined ? {} : { badge }) });
+      list.push({ key: one.value, label: t(one.label), icon: one.icon });
       continue;
     }
 
@@ -451,7 +428,7 @@ const pageNodes = computed<SideNode[] | null>(() => {
       list.push(branch);
     }
 
-    (branch.children as SideNode[]).push({ key: one.value, label: t(one.label), ...(badge === undefined ? {} : { badge }) });
+    (branch.children as SideNode[]).push({ key: one.value, label: t(one.label) });
   }
 
   return list;
@@ -462,10 +439,9 @@ function choosePage(key: string | number): void {
   const named = String(key);
 
   if (named.startsWith(GROUP_KEY)) {
-    const group = named.slice(GROUP_KEY.length);
-    const first = rowPages.value.find((view) => view.page.group === group)?.page ?? organizationMenu().find((one) => one.group === group);
+    const first = rowPages.value.find((view) => view.page.group === named.slice(GROUP_KEY.length));
 
-    if (first !== undefined) setTab(first.value);
+    if (first !== undefined) setTab(first.page.value);
 
     return;
   }
@@ -607,10 +583,8 @@ onMounted(() =>
         return;
       }
 
-      // A key naming no page at all opens the first page the reader holds; a page the menu offers stays, whether or
-      // not the scope holds anything on it.
-      if (asked !== undefined && reader.value.known && pageKeyOf(asked) === undefined && list[0] !== undefined) {
-        void router.replace(organizationAddress(list[0].page, route.query));
+      if (asked !== undefined && reader.value.known && !list.some((one) => one.page === pageKeyOf(asked))) {
+        void router.replace(organizationAddress(list[0]!.page, route.query));
 
         return;
       }
@@ -692,22 +666,6 @@ function refFor(key: string): (one: unknown) => void {
 function addOf(key: string): SectionAdd | null {
   return sectionAdd(made.get(key));
 }
-
-// What a section of the page open takes carried onto a unit of the tree, where one takes anything.
-const treeDrop = computed(() => (page.value?.sections ?? []).map((one) => made.get(one.value)?.treeDrop ?? null).find((one) => one !== null) ?? null);
-
-// The scopes of the reader's that hold the page open where the scope chosen holds nothing on it: the link nodes that
-// hold it, and from a link node the companies, where the page holds a section a company offers.
-const doors = computed(() => {
-  const key = page.value?.page.value;
-
-  if (key === undefined || page.value!.sections.length > 0) return { links: [] as LinkNode[], companies: [] as { id: number; name: string }[] };
-
-  return {
-    links: pageHeldAtLinks(key, reader.value, reach.value, link.value),
-    companies: link.value !== null && pageHeldInOrganizations(key) ? (listed.value ?? []).map((one) => ({ id: one.id, name: one.name })) : []
-  };
-});
 
 // On a phone the tree's button shares the tab row with the tabs, the agent tabs' search and the open tab's add, and
 // the button is drawn by the tree, so it is told there: it gives way to its own name, which reads whole in its

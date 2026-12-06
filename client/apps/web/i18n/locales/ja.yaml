@@ -2101,6 +2101,8 @@ permissions:
 organization:
   label:
     node_name: "ノード名"
+    choose_description: "設定する会社または組織を選んでください"
+    organization: "組織"
     app_code: アプリの接続コード
     group_organization: 組織
     group_agents: エージェント
@@ -2174,13 +2176,13 @@ organization:
     page_policies: ポリシー
     unit_tree: 組織構成
     unit_detail: 組織情報
-    page_empty: なし
     tree_none: 編集できる組織なし
     tree_open_mark: 編集を許可
     tree_edit_open: 下位組織の編集を許可
     tree_edit_open_of: "{name} の下位組織の編集を許可"
     unit_actions: "{name} のメニュー"
   title:
+    choose: "組織を選択"
     mark_left: 退会処理しますか？
     unbind: "{name}のデバイス接続を解除しますか？"
     end_acting: 職務代行を解除しますか？
@@ -2194,7 +2196,6 @@ organization:
     install: '接続するPCで以下のコマンドのいずれかを実行して、jakeをインストールしてください。
 
       接続されると、この人のBMOとエージェントがこのデバイスで実行されます。'
-    page_elsewhere: この範囲で設定する内容なし
   action:
     app_connect: 接続
     add_company: 会社を追加

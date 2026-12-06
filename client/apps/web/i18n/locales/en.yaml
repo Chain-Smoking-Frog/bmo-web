@@ -2097,6 +2097,8 @@ permissions:
 organization:
   label:
     node_name: "Node name"
+    choose_description: "Pick the company or unit to set"
+    organization: "Organisation"
     app_code: App connection code
     group_organization: Organization
     group_agents: Agents
@@ -2170,13 +2172,13 @@ organization:
     page_policies: Policies
     unit_tree: Structure
     unit_detail: Unit details
-    page_empty: None
     tree_none: No unit you may edit
     tree_open_mark: Editing allowed
     tree_edit_open: Allow editing below
     tree_edit_open_of: "Allow editing below {name}"
     unit_actions: "{name} menu"
   title:
+    choose: "Choose an organisation"
     mark_left: Mark as left?
     unbind: "Disconnect {name}'s machine?"
     end_acting: End the acting role?
@@ -2188,7 +2190,6 @@ organization:
     end_acting: This person loses head permissions right away.
     remove_post: The position and head role in this organization are removed too.
     install: "Run one of the commands below on the PC to connect to install jake.\nOnce it connects, this person's supervisor and agents run on that machine."
-    page_elsewhere: Nothing to set at this scope
   action:
     app_connect: Connect
     add_company: Add company
