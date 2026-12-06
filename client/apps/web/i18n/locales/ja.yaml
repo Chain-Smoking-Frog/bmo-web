@@ -3831,7 +3831,6 @@ agents:
     sleep: "睡眠"
     sign_in: "{name} にログイン"
     account_add: Claude アカウントを追加
-    providers: プロバイダー
     repository_add: リポジトリを追加
     session_history: セッション履歴
     supervisor_add: スーパーバイザーを追加

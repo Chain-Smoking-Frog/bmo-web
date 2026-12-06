@@ -3831,7 +3831,6 @@ agents:
     sleep: "睡眠"
     sign_in: "登录 {name}"
     account_add: 添加 Claude 账号
-    providers: 提供商
     repository_add: 添加仓库
     session_history: 会话记录
     supervisor_add: 添加主管

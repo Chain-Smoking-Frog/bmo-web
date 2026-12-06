@@ -3826,7 +3826,6 @@ agents:
     sleep: "수면"
     sign_in: "{name} 로그인"
     account_add: Claude 계정 추가
-    providers: 공급자
     repository_add: 저장소 추가
     session_history: 세션 기록
     supervisor_add: 감독관 추가

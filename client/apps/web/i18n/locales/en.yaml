@@ -3811,7 +3811,6 @@ agents:
     sleep: "Sleep"
     sign_in: "Sign in to {name}"
     account_add: Add Claude account
-    providers: Providers
     repository_add: Add repository
     session_history: Session history
     supervisor_add: Add supervisor
