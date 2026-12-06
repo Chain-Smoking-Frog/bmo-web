@@ -669,6 +669,19 @@
   overflow: hidden;
 }
 
+/* A row's own presses stand pinned at the box's trailing edge, on the row's own ground, so they stay in reach while
+   the table scrolls sideways under them; where the table fits its box they stand where the columns put them. */
+[data-settings-layout] > table > * > tr > .settings-row-presses {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background-color: var(--ui-bg);
+}
+
+[data-settings-layout] > table > thead > tr > .settings-row-presses {
+  background-color: var(--ui-bg-elevated);
+}
+
 [data-settings-layout][data-measuring] > table {
   table-layout: auto !important;
   width: max-content !important;

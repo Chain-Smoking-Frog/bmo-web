@@ -3707,19 +3707,16 @@ archive and this week's tokens remain. That is all that can actually be known th
     gives or takes the difference while there is room, the table growing past its box only once the columns alone are
     wider than it. A column is never dragged narrower than the shared table's least column width. The widths stand as
     dragged while the tab stands; a tab opened again lays its columns out afresh.
-- **A cell edits its own value, in place.** Pressing a cell that holds a setting opens a dropdown aligned to that
-  cell, holding that cell's value and nothing else: a list for a choice, a number box for a number, a text box for a
-  text. The dropdown is as wide as what it holds, never narrower than the cell it drops from and never wider than the
-  screen less a gutter each side; a list dropped for a choice is the shared select's, held to 「A dropdown stays
-  inside the screen」. The same cells, and so the same dropdowns, edit every settings table of the console. A choice
-  is saved as it is picked; a number or a text is saved with Enter or the check button beside it, and
-  Escape leaves it as it was. While a value is being saved the cell spins, and a refused one keeps the dropdown open
-  with the pack's sentence for the agency's code under the field, or, for a choice, says it in a notice. A cell
-  showing only what the agency worked out — how many of a role's runs go — is not pressed. A
-  cell holding a group of switches — a supervisor's 캐시 유지 — opens them in its dropdown, each taking effect as it is
-  thrown. Dialogs are left only for what is not one cell: a supervisor's road, a whole role, one agent of a role, a whole
-  repository, a supervisor's own settings, and asking once before a removal; a row's whole settings open from its more-menu or its
-  name, never from a cell.
+- **A cell shows its value; a row's settings open from its settings button.** Every agent, role, repository,
+  registration and provider table shows its values in cells that change nothing when pressed — a working agent's state
+  opens its log, and a row's title its own screen, but no cell sets a value. The settings button at each row's
+  trailing edge, beside its more-menu, opens that row's dialog, where every value of the row is changed and saved
+  at its foot — the owner's words: 「테이블 행 우측마다 설정 버튼을 눌러서 그 버튼을 누르면 설정 가능한 모달이 뜨게 해서 거기서
+  설정하게 해줘. 지금처럼 셀 누르면 그 값 설정하게 하는 방식은 폐기.」 A switch shows as 켬 or 끔 in its cell. The more-menu
+  keeps the row's other acts — its session, a stop, its log, a removal — and never its settings. Dialogs are the
+  row's settings and asking once before a removal. The
+  research settings alone keep cells that edit their own value, in a dropdown aligned to the cell (「the research
+  settings」).
 - **A supervisor's own settings hold its 이름표** (the agency's `docs/supervisors.md`, 「Its name tag」): the words its
   answers carry before them where they go out in its owner's own account, an emoji in it as written, one line of
   at most forty characters. The field stands empty where none is set, its placeholder the default the receiver
@@ -3750,10 +3747,9 @@ archive and this week's tokens remain. That is all that can actually be known th
   that takes one, an advisor: a second model the road's own model consults when it chooses. Every turn of it goes
   out on that road; no other provider stands in for it and nothing is forced over it. What the road is
   is the agency's word, never worked out here.
-- **A road is one field, edited in its own dialog,** a supervisor's alone. Its cell, 공급자 · 모델, is one line:
-  the provider by the pack's word for its code, the model whole and its effort, joined by middle dots; a row
-  whose road names no provider stands as a dash. Pressed, it opens one form (「Forms」) with one 저장, holding
-  the road:
+- **A road is one field, edited in the supervisor's settings dialog,** a supervisor's alone. Its cell, 공급자 ·
+  모델, is one line: the provider by the pack's word for its code, the model whole and its effort, joined by middle
+  dots; a row whose road names no provider stands as a dash. The field holds the road:
   - 공급자, a choice of every provider whose program carries the supervisor's line, a provider that cannot answer
     now standing with the pack's sentence for its reason; a provider picked stands on the first model its
     catalogue serves;
@@ -3824,15 +3820,15 @@ at their own link; agents the node answers none of stand nowhere on it.
   under a ceiling of its own; 캐시 유지, its road's provider by the pack's word where its prefix is kept warm there,
   or 끔 where it is not; 압축 기준, its compaction threshold as a whole percent, the value equal to its road's
   provider's declared threshold reading `85% (기본값)`; and 방, the rooms it answers as the sidebar lists them under it
-  (「Sidebar」), by their names on one line under a ceiling of its own. The row's more-menu stands centred on the row
-  at its trailing edge, as every table's does, holding 설정, which opens its settings dialog here, and 삭제; pressing
-  the row's name opens its own screen.
-- **캐시 유지** opens from its cell a dropdown holding the switch of its road's provider, by the provider's word,
-  switched as it is pressed through `PATCH /supervisors/{name}` with `warming` whole; a provider turned off on
-  this machine stands disabled with its reason. **압축 기준** takes a whole percent from 1 to 100, saved with Enter or
-  the check button.
+  (「Sidebar」), by their names on one line under a ceiling of its own. The row's settings button and its more-menu stand
+  centred on the row at its trailing edge, as every table's do: the button opens its settings dialog here, the menu
+  holds its session's acts and 삭제; pressing the row's name opens its own screen.
+- **캐시 유지** is set in the settings dialog by the switch of its road's provider, by the provider's word, sent with
+  `warming` whole; **압축 기준** takes a whole percent from 1 to 100.
 - **The settings dialog** is one form with one 저장 at its foot: 표시 이름; 공급자, 모델, 강도, 생각, 답변 상한 and 어드바이저, the
-  road's editor in place; 캐시 유지 and 압축 기준 as the cells set them; 작업 저장소, the repository its TODO items go to,
+  road's editor in place; 부르는 이름, the names that call it in a room, each a chip with its own remove and a field
+  adding one, for every supervisor but the reader's own BMO, whose profile above holds them; 캐시 유지 and 압축 기준;
+  작업 저장소, the repository its TODO items go to,
   a list of the repositories; 수면, whether it sleeps each night (매일 밤 수면) and at what hour (수면 시각), each hour of the
   day with the agency's own marked `(기본값)`, and the night it last slept, as the agency holds them (its `docs/sleep.md`,
   「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); and, for a supervisor whose turns its settings'
@@ -3922,15 +3918,15 @@ at their own link; agents the node answers none of stand nowhere on it.
     상태, what it is doing now (「What each agent is doing now」
     below); 역할, its role; 공급자 · 모델, its road — its provider's word, its model and its effort — or 요청한 감독관을 따름
     for an agent that names no road;
-  - **its own settings, each a cell that saves it** through `PATCH /role-agents/{name}`: 세션, 유지 or 새로,
+  - **its own settings, each a cell that shows it**, changed in its own dialog: 세션, 유지 or 새로,
     whether its runs keep their sessions; 압축 기준, a whole percent from 1 to 100, the one its provider declares
     standing marked `(기본값)` where the agent sets none, and a dash for an agent that names no road and sets
-    none; 캐시 유지, a switch, whether its last
-    kept session is pinged before its cache cools; **휴식**, the switch that stops it asking its supervisor for work of
+    none; 캐시 유지, 켬 or 끔, whether its last
+    kept session is pinged before its cache cools; **휴식**, 켬 or 끔, whether it stops asking its supervisor for work of
     its own, a run named for it going out all the same and the seat resting again once that one ends (the agency's
-    `docs/role-agents.md`, 「A seat at rest」); and 사용, the switch that turns it on and off — another thing than
-    휴식, which never says an agent is off.
-  - **Pressing an agent's name, or 설정 in its more-menu, opens that agent's own dialog,** titled with its label, its
+    `docs/role-agents.md`, 「A seat at rest」); and 사용, 켬 or 끔, whether it is on — another thing than 휴식, which
+    never says an agent is off.
+  - **The settings button at its row's trailing edge opens that agent's own dialog,** titled with its label, its
     key where it has none, and with its key beside its role under the title where it has a label, holding that one agent and none of its role's others — the owner's words:
     「그냥 해당 에이전트 설정만 표시해주는게 맞지않을까?」. It is one form (「Forms」) with one 저장 at its foot: every
     change waits for it, the save sends the fields that differ through `PATCH /role-agents/{name}`, and the dialog
@@ -3964,13 +3960,16 @@ at their own link; agents the node answers none of stand nowhere on it.
       run one subscription, one key, another subscription, another key; 경로가 없습니다 stands where it holds none, and
       under the list 새 경로, a road field of its own with its account select on Claude Code and 경로 추가. The order is
       the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
-      lifts and follows the pointer, the others slide to make room, and a drop sends the one move. A road added, one
-      removed, one moved and one's account chosen each go to the agency at once, one at a time, without the dialog's
-      save, and the list stands as the agency answers; a refusal stands under it. A supervisor's dialog holds the same
+      lifts and follows the pointer, the others slide to make room, and a drop sends the one move. Every road below the
+      first carries **지금 사용**, which moves it first at once — the owner's words: 「수동으로 특정 공급사로 즉시 활성화도
+      가능하게」 — so the row's next run goes out on it, the agency handing a supervisor's session over as its first road
+      moves (its `docs/supervisors.md`). A road added, one removed, one moved and one's account chosen each go to the
+      agency at once, one at a time, without the dialog's save, and the list stands as the agency answers; a refusal
+      stands under it. A supervisor's dialog holds the same
       list under its road, the road above standing as the list's first once a change is answered.
     - **세션:** 세션, 유지 or 새로; 압축 기준, a whole percent from 1 to 100, empty for the one its provider declares,
       which its placeholder names with `(기본값)`; and 캐시 유지, the switch with the line saying what it does. They
-      are the settings the table's cells hold.
+      are, with 사용 and 휴식 in the general tab, the settings the table's cells show.
     - **시스템 프롬프트:** a side list of the texts the agent's system prompt is composed of, the chosen one's text
       beside it — the owner's words: 「시스템 프롬프트 서브섹션들은 사이드바로 좀 나누고 모달내에서」: 에이전트 프롬프트,
       the agent's own, a text box as tall as its text, which stands in place of the role's prompt and is empty for
@@ -3995,8 +3994,8 @@ at their own link; agents the node answers none of stand nowhere on it.
     the agent carries a run, its tooltip saying so.
   - **중지** stands first in the more-menu of an agent whose run is tied to an item (「What each agent is doing
     now」 below).
-  - A change the agency refuses says the pack's sentence for its code, or the agency's own, in the cell or
-    under the table, and the table stands as it was.
+  - A change the agency refuses says the pack's sentence for its code, or the agency's own, in the dialog, and the
+    table stands as it was.
 
 - **What each agent is doing now** stands in each table's 상태 column: who works where now, at a glance, with no
   conversation — neither what was asked, nor what was answered, nor what a job was told; the place to read that is
@@ -10051,21 +10050,22 @@ it, are the account service's word.
   value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its
   row (「System and organisation」), and a control the reader may not change stands disabled.
 - **가입 구성 · 감독관** is a settings table of the supervisors a person under the node is given as they sign up, a row
-  a supervisor, every value of it a cell, so no setting of a supervisor stands in a group of its own: 감독관, its picture
+  a supervisor, every value of it a cell that shows it, so no setting of a supervisor stands in a group of its own: 감독관, its picture
   and 이름, the name its people's BMOs stand with, `BMO (기본값)` where none is set; 부르는 이름, the names that call one
   in a room, or —; 페르소나, the persona's choice (`agency.persona`), 위를 따름, 페르소나 사용 or 페르소나 없음, a row
   following above saying under the choice what it comes to, 페르소나 없음 leaving the agents their name and picture
-  alone; 하위 조직, what the units below may do with that choice; and at the row's end 프로필 사진. The name and the call
+  alone; 하위 조직, what the units below may do with that choice; and at the row's end its settings button. The name and the call
   names are the company's default (`docs/accounts.md`, 「A person's BMO profile」), set for the administrator and the
   company's own heads at the company; a unit below shows them as 위 조직 설정을 따름 and sets its persona alone. The
   table may stand empty: the row's 가입 시 감독관 주지 않기 takes it out, the link's `agent-profile.given` written false
   (`docs/accounts.md`, 「A person's BMO profile」), so a person here signs up with no BMO, and the table says 여기
   사람들은 가입할 때 감독관을 받지 않습니다 with 감독관 추가 at its head, which writes it true again; each is open to
-  whoever writes that link, a head of the unit or the administrator. The supervisor's cell pressed opens the form of
-  the name and the call names (「Forms」): each call name a chip with its own remove and a field adding the name typed on Enter, a name
-  refused there said under the field, and 저장 at the form's foot open only while one differs. 프로필 사진 opens a dialog
-  setting the picture in the one shape every picture of the console is set in (「Profile photos」), its way back 사진
-  지우기.
+  whoever writes that link, a head of the unit or the administrator. The row's settings button opens one form
+  (「Forms」) of what the reader may change of it: the name and the call names — each call name a chip with its own
+  remove and a field adding the name typed on Enter, a name refused there said under the field —, the picture, set in
+  place in the one shape every picture of the console is set in (「Profile photos」), its way back 사진 지우기, and the
+  persona's choice with what the units below may do with it; 저장 at the form's foot, open only while one differs,
+  writes the name and the call names first and then the choices.
 - **BMO 설정 권한** is who under the node may personalise their BMO, for a reader who heads the node: the unit's own row
   first, then one row for each person standing in it, every row a choice of 허용, 막음 and 상위 조직 따름 — 전역 설정 따름
   on a company, which follows the platform's word — a row that follows saying under its name what it comes to, 상위
@@ -10083,13 +10083,14 @@ it, are the account service's word.
   agent of each — which their 설정's 내 에이전트 shows as received —, a role the unit declares taking the place of what
   the units above and the platform declare of it, and a role it declares none of left to them. A line says so above a
   settings table in the same columns as 내 에이전트's: 에이전트, the declaration's name; 역할; 공급자 · 모델, 요청한 감독관을
-  따름 where it names none, and its press opening the same road form as 내 에이전트's, its models every model the provider
-  offers, whether a person's supply carries one being each person's own (`GET
-  /api/organization/units/{unit}/declarations/models/{provider}`); 사용, its switch, a role whose every declaration here
-  is off standing off for the unit's people; 구성원 수정 허용, on by default, whose off makes the agents given of it the
-  unit's to change alone, each change of it laid on every one of them; and its delete press, the agents given of it
-  staying their people's. 에이전트 추가 above the table opens a menu of the roles, each press declaring one agent of it.
-  Each change is saved as it is made, through the agency's declarations routes in the reader's name (`GET` and `POST
+  따름 where it names none; 사용, 켬 or 끔, a role whose every declaration here is off standing off for the unit's people;
+  구성원 수정 허용, 켬 or 끔, on by default, whose off makes the agents given of it the unit's to change alone, each change
+  of it laid on every one of them; and at its end its settings button and its delete press, the agents given of it
+  staying their people's. The settings button opens the same form as 내 에이전트's, holding the road — its models every
+  model the provider offers, whether a person's supply carries one being each person's own (`GET
+  /api/organization/units/{unit}/declarations/models/{provider}`) — and the two switches, saved at once by its 저장.
+  에이전트 추가 above the table opens a menu of the roles, each press declaring one agent of it.
+  Each change goes through the agency's declarations routes in the reader's name (`GET` and `POST
   /api/organization/units/{unit}/declarations`, `PATCH` and `DELETE …/declarations/{name}`), and the group read again;
   a refusal is said under the group. A reader the agency answers as not speaking for the unit — its heads, the
   administrator and the platform speak for it — reads the table with every press disabled, or is told 이 조직의
@@ -10203,23 +10204,27 @@ by the agency for them; the console decides none of it.
 - **에이전트** is one settings table of every agent of the reader's, which may stand empty: their own supervisors first,
   then their agents role by role, the seats supplied first. A row's cells are 에이전트 (a supervisor's picture and
   label, an agent's name), 역할 (감독관 for a supervisor, the role's label for an agent), 출처, 공급자 · 모델 — 요청한
-  감독관을 따름 for an agent that names none —, 사용, 내 지침, the reader's own instruction to that agent, its first line
-  or 지침 없음, pressed to open its form (below), and the row's presses at its end. A supervisor's 출처 is its call names,
-  its road changed in its cell as on the agent management screen, and its more-menu holds 설정, which opens its settings
-  dialog (「내 BMO」), 스킬·MCP (below), 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or reset」). An
+  감독관을 따름 for an agent that names none —, 사용, 켬 or 끔, 내 지침, the reader's own instruction to that agent, its first
+  line or 지침 없음, and the row's presses at its end, its settings button first. Every cell shows its value and is not
+  pressed (「Agent management screen」). A supervisor's 출처 is its call names; its settings button opens its settings
+  dialog (「내 BMO」), its road there as on the agent management screen and the reader's own instruction to it under
+  its fields, and its more-menu holds 스킬·MCP (below), 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or
+  reset」). An
   agent's 출처 says where it came from: 받은 에이전트 · and the unit that supplied it, 받은 에이전트 · 기본 for the platform's own rule, 직접 정함 for a
   seat the reader changed (`· 꺼짐` where they switched it off), 받은 에이전트 · 지금 없음 for a seat that no longer stands,
   and 직접 추가 for an agent of their own. Its controls:
   - **되돌리기**, an icon button on a seat the reader changed or that no longer stands, which puts it back as supplied;
-  - **공급자 · 모델**, its cell pressed, which opens the agent's road in a form of its own: 공급자, its first choice 요청한 감독관을 따름
+  - **its settings button**, which opens one form of the agent's road, its switch and the reader's instruction to it,
+    saved by one 저장 that sends what changed, the road whole, a refusal said in the form. The road: 공급자, its first
+    choice 요청한 감독관을 따름
     and then every provider whose program carries the role's line — one the owner switched off or the reader's
     chain closed standing disabled too, with its 쓸 수 없는 공급자 mark naming who closed it, whose words follow
     「A closed provider is read as closed, not as absent」 (the agency's `docs/supply.md`); 모델, the provider's
     models less any another person owns and any filed under a unit the reader does not stand on, a model the
     reader's supply does not carry standing disabled with 공급 없음; and 강도 where the model takes
-    levels, 기본 first. 저장 sends the road whole, a refusal said in the form;
-  - **its switch** in 사용, which turns the agent on and off; a supplied agent switched off is the reader's own change, so its
-    switch stands disabled while on where the organisation withholds 에이전트 추가·끄기;
+    levels, 기본 first. 사용, the switch turning the agent on and off; a supplied agent switched off is the reader's own
+    change, so its switch stands disabled while on where the organisation withholds 에이전트 추가·끄기. 내 지침, its own
+    text (below);
   - **삭제**, on an agent of the reader's own alone, asked first and disabled while the agent carries a run.
   An agent given of a declaration its organisation fixed (the agency's `docs/role-agents.md`, 「The agents an account
   is given」) adds · 조직이 고정함 to where it came from, and its 공급자 · 모델 and its switch stand disabled; the agency
@@ -10238,11 +10243,11 @@ by the agency for them; the console decides none of it.
   one and stands its profile on it. The console's own routes do it (`POST` and `DELETE /api/account/own-bmo`), each
   refused 403 to a reader whose organisation withholds it.
 - **페르소나 사용** is a cell of the table, on the row of the reader's own BMO (`u<user>`) alone: the reader's one word on
-  whether their own BMO keeps its persona, its switch and where its word comes from (「내 BMO」's 페르소나 사용), as it
-  stands in the BMO's settings dialog too; every other row's cell is —.
-- **내 지침** last: 모든 에이전트, the text every agent of the reader's is given, 지침 없음 where none stands; each agent's
-  own text stands in its row's 내 지침 cell. 변경 and a cell pressed open a form of one text of several lines held to the
-  agency's ceiling, its count shown under it. 저장 writes the instructions whole. Withheld, the row and the cells stand
+  whether their own BMO keeps its persona, 켬 or 끔, and where its word comes from (「내 BMO」's 페르소나 사용), changed in
+  the BMO's settings dialog; every other row's cell is —.
+- **내 지침** last: 모든 에이전트, the text every agent of the reader's is given, 지침 없음 where none stands, changed by
+  변경; each agent's own text stands in its row's 내 지침 cell and is changed in that row's settings. Each is one text of
+  several lines held to the agency's ceiling, its count shown under it, and its save writes the instructions whole. Withheld, the row and the cells stand
   disabled and a line saying `내 지침: 조직이 정함 · {unit}`; what the
   reader wrote stays kept and is given to no agent until it is allowed again.
 - **스킬·MCP**, on each of the reader's supervisors and each agent they hold, opens what that agent is given beyond its
@@ -10978,21 +10983,24 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 #### 공급자
 
 - **A provider that takes a workspace** (the agency's `docs/provider-presence.md`, 「A provider's workspace」), the
-  Anthropic API, holds two forms under its row, each saved on its own. API 키, a password field with the line that a
+  Anthropic API, holds two forms in its settings, each saved on its own. API 키, a password field with the line that a
   saved key is never shown again: its save writes the key into the platform's secret store under the file the
   provider reads, `keyFile`, replacing what stood, and says 키를 저장했습니다; nothing is read back. 워크스페이스, with
   the line saying an organisation's key belongs to no one workspace and a key made inside one takes the default:
   기본 워크스페이스 or 워크스페이스 ID, the second with its field, saved through the agency's `PATCH
   /providers/{name}` as `workspace`, the id or null for the default, the row standing as the agency answers.
 - **공급자** — every provider the agency carries in its one form (its `docs/providers.md`, 「Built-in and custom
-  providers」), one row each in the order it lists them, the built-in ones first and the custom ones after them: a
-  built-in provider's pack word for its code, a custom one's label as the agency answers it, with a status mark after
-  it and, on a custom one, the badge 직접 추가, under it a gateway
-  road's 소유 where every member of the road is owned by one account or one unit — 개인 with that person's name, or
+  providers」), one row each of one table in the order it lists them, the built-in ones first and the custom ones
+  after them, every value a cell that shows it (「Agent management screen」): 공급자, a built-in provider's pack word
+  for its code or a custom one's label as the agency answers it, on a custom one the badge 직접 추가 and the line naming
+  the models it lists; 상태, a status mark and the pack's sentence for the reason it cannot answer now where it
+  cannot, with the agency's own English as its tooltip; 사용량, what the provider itself has left; 소유, a gateway
+  road's owner where every member of the road is owned by one account or one unit — 개인 with that person's name, or
   조직 with the unit's name, after a middle dot, read off the agency's `GET /gateway-members` — and nothing where
-  the road is the platform's or its members' owners differ, what the provider
-  itself has left, the pack's sentence for the reason it cannot answer now where it cannot, with the agency's own
-  English as its tooltip, and the owner's switch. What it has left is the title bar panel's own figures, read under
+  the road is the platform's or its members' owners differ; 사용, 켬 or 끔, the owner's switch; and at its end its
+  settings button. The settings button opens the provider's settings: 사용, the owner's switch, taking effect as it is
+  thrown, with the reason it cannot answer now under it; a workspace provider's key and workspace (above); and a
+  custom provider's addresses with 편집, which opens its form. What it has left is the title bar panel's own figures, read under
   the same key so both stand the same numbers (「Usage in the title bar」), drawn as that panel draws a group: the
   slot the chat runs on where that slot is this provider with no login, its own road's balance with its request
   allowance, and each of its accounts the Claude 계정 list on 공급 with 플랫폼 전체 chosen does not carry, under its numbered name
@@ -11003,11 +11011,11 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   order passes it over; its row stands dimmed. Turning off the last one on is refused by the agency, its sentence said
   in a notice. No key the agency holds is read here; a provider's own key file is shown on 공급 with 플랫폼 전체
   chosen, its 키 설정 leading to 비밀 보관함 there (「공급」, 「비밀 보관함」).
-- **A custom provider is the owner's own, and the group holds its form.** Its row carries, under its name, each of its
-  addresses by its node label, its address and 동시 요청 with its most requests at once, or 동시 요청 제한 없음, and a
-  line naming the models it lists by their labels; it stands no figures of its own, since its runs go out on the
-  registry's road and the figures there are that road's. Beside its switch its more-menu holds 편집, which opens its
-  form, and 삭제, asked first naming it; a removal the agency refuses, where a model something names would be left
+- **A custom provider is the owner's own, and the tab holds its form.** Its settings carry each of its addresses by its
+  node label, its address and 동시 요청 with its most requests at once, or 동시 요청 제한 없음, and the line naming the
+  models it lists by their labels, with 편집, which opens its form; it stands no figures of its own, since its runs go
+  out on the registry's road and the figures there are that road's. Beside its settings button its more-menu holds
+  삭제, asked first naming it; a removal the agency refuses, where a model something names would be left
   with no address, is said in a notice. 공급자 추가, the section's add (「The title bar」), opens the same form empty. The form is
   one dialog with one 저장 (「Forms」): 이름, fixed once made; 표시 이름, the name standing for it where it is left
   empty; 프로토콜, OpenAI 호환 or Anthropic; API 키, a choice among the platform's saved secrets by name, the one the

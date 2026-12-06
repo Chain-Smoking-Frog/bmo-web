@@ -3568,7 +3568,7 @@ agents:
     column_repository: 仓库
     column_sessions: 会话
     column_state: 状态
-    column_usage: "用量"
+    column_usage: "剩余用量"
     column_owner: "所有者"
     column_size: 大小
     column_supervisor: 主管

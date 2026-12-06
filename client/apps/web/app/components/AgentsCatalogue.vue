@@ -1,7 +1,8 @@
 <template>
   <!-- The model files the deployment's own engines serve (docs/web.md, 「Agent management screen」, the model files tab;
        the agency's docs/model-catalogue.md): above the table the latest choice of one for each engine, read again every
-       few seconds while one runs; under it one row for each entry. -->
+       few seconds while one runs; under it one row for each entry, its settings button opening its dialog and its menu
+       holding its use and its removal. -->
   <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_model_files')">
     <ul v-if="catalogue !== undefined && catalogue.uses.length > 0" class="flex flex-col gap-2 px-4 py-3" :aria-label="$t('agents.title.catalogue_uses')">
       <li v-for="use in catalogue.uses" :key="use.id" :data-use="use.engine" class="flex flex-col gap-1 text-sm">
@@ -95,7 +96,8 @@
       </template>
 
       <template v-if="!props.readonly" #actions-cell="{ row }">
-        <span class="flex h-full min-h-12 items-center justify-end pe-2">
+        <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" data-row-settings @click="openEdit(row.original)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />
@@ -272,7 +274,6 @@ function refusalOf(error: unknown): { field: string | null; text: string } {
 
 function menuOf(entry: CatalogueEntryView): DropdownMenuItem[] {
   return [
-    { label: t("common.action.edit"), icon: "i-material-symbols-edit-outline", onSelect: () => openEdit(entry) },
     { label: t("agents.action.use_model"), icon: "i-material-symbols-swap-horiz", disabled: entry.serving || entry.engine === null, onSelect: () => void use(entry) },
     { label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error" as const, disabled: entry.serving, onSelect: () => void remove(entry) }
   ];

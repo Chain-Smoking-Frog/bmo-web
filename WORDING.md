@@ -295,6 +295,10 @@
 - a value the service settles itself rather than one fixed → 자동, `자동 (기본값)` among the choices. Never 오토, 알아서.
 - the road a role's next run goes out on → 지금. What chose a job's road → 항목 지정 (the
   item's own model), 강제 지정, 고정 모델 or 공급자 순서. Never 고정 for a force, which is a repository's pin.
+- putting one road of a row's list first at once, so its next run goes out on it → 지금 사용, its button's name
+  `{road} 지금 사용`. Never 즉시 활성화, 우선 사용, 강제 사용.
+- the button at a table row's trailing edge opening that row's settings → `{name} 설정`, a gear with no words; a
+  switch shown in a cell → 켬 or 끔.
 - a value equal to the default a service states → `<value> (기본값)`, after the value and never in its place; a
   setting a service leaves to its own default without naming the value stands empty with `(기본값)` as its
   placeholder; a setting whose default no service states stands empty, with no word.

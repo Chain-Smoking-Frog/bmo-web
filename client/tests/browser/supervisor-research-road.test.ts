@@ -42,11 +42,10 @@ afterAll(async () => {
 async function settingsOpened(page: Page): Promise<Locator> {
   await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
 
-  const menu = page.getByRole("button", { name: wording("common.aria.menu_of", { name: "Agent C" }), exact: true });
+  const settings = page.getByRole("button", { name: wording("agents.aria.settings_of", { name: "Agent C" }), exact: true });
 
-  await menu.waitFor({ timeout: 20_000 });
-  await menu.tap();
-  await page.getByRole("menuitem", { name: wording("agents.action.settings"), exact: true }).tap();
+  await settings.waitFor({ timeout: 20_000 });
+  await settings.tap();
 
   const dialog = page.getByRole("dialog");
 

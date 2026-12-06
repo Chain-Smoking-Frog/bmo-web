@@ -283,10 +283,10 @@ describe("a seat's place and its own rest on agent management", () => {
         expect(headers).toContain(wording("agents.label.column_rest"));
 
         const first = table.locator("tbody tr").first();
-        const name = (await first.innerText()).split("\n")[0]!.trim();
 
+        // Whether it rests stands in its own cell as a word; the row's settings change it.
         expect(await first.locator("[data-agent-place]").first().isVisible()).toBe(true);
-        expect(await first.getByRole("switch", { name: wording("agents.aria.agent_rest_of", { name }) }).count()).toBe(1);
+        expect(await first.locator('[data-agent-switch="rest"]').count()).toBe(1);
 
         // The place line is short by its own words: nothing of it is cut at either width.
         const cut = await clip(first.locator("[data-agent-place]").first());
@@ -297,7 +297,7 @@ describe("a seat's place and its own rest on agent management", () => {
         const across = await sideways(page);
 
         expect(across.scroll).toBeLessThanOrEqual(across.view + SUBPIXEL);
-        expect(name.length).toBeGreaterThan(0);
+        expect((await first.innerText()).trim().length).toBeGreaterThan(0);
       } finally {
         await context.close();
       }

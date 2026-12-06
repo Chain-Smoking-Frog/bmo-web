@@ -3550,7 +3550,7 @@ agents:
     column_repository: Repository
     column_sessions: Sessions
     column_state: Status
-    column_usage: "Usage"
+    column_usage: "Left"
     column_owner: "Owner"
     column_size: Size
     column_supervisor: Supervisor

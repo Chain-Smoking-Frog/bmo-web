@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { wording } from "../../apps/web/shared/wording";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
-import type { Browser, BrowserContext } from "playwright-core";
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 // A supervisor's one road (docs/web.md, 「Agent management screen」 and 「Agent screen」): the supervisors' table stands
 // each supervisor's road on one line, its cell opens the road's form, a road saved there is read back from the agency as
@@ -28,6 +28,22 @@ let cookie = "";
 let ownerCookie = "";
 
 // What `read` answers once it holds, read again until it does or the time is up.
+// A supervisor's road as its row's cell shows it.
+function roadCell(page: Page, label: string): Locator {
+  return page.locator("[data-supervisors-table] tbody tr", { hasText: label }).locator("[data-supervisor-road]");
+}
+
+// A supervisor's settings opened from its row's settings button, and the road field in them.
+async function openRoad(page: Page, label: string): Promise<Locator> {
+  await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: label }), exact: true }).click();
+
+  const field = page.getByRole("dialog").locator("[data-supervisor-road-field]");
+
+  await field.waitFor({ timeout: 15_000 });
+
+  return field;
+}
+
 async function until<T>(read: () => Promise<T>, holds: (value: T) => boolean, ms = 10_000): Promise<T> {
   const end = Date.now() + ms;
   let value = await read();
@@ -97,23 +113,24 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
 
     try {
       const page = await context.newPage();
-      const cellA = page.getByRole("button", { name: wording("agents.aria.road_of", { name: "Agent A" }), exact: true });
-      const cellC = page.getByRole("button", { name: wording("agents.aria.road_of", { name: "Agent C" }), exact: true });
+      const cellA = roadCell(page, "Agent A");
+      const cellC = roadCell(page, "Agent C");
 
       await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
       await cellA.waitFor({ timeout: 15_000 });
       expect((await cellA.innerText()).trim()).toBe(`${CLAUDE} · claude-opus-5-5 · high`);
       expect((await cellC.innerText()).trim()).toBe(`${DEEPSEEK} · deepseek-v4-pro`);
+      // The cell shows the road and is not pressed; the row's settings change it.
+      expect(await cellA.locator("xpath=ancestor-or-self::button").count()).toBe(0);
 
-      // The form holds the road whole; a provider picked stands on the first model its catalogue serves.
-      await cellA.click();
-
+      // The settings hold the road whole; a provider picked stands on the first model its catalogue serves.
+      const field = await openRoad(page, "Agent A");
       const form = page.getByRole("dialog");
 
-      await form.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true }).click();
+      await field.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true }).click();
       await page.getByRole("option", { name: DEEPSEEK }).click();
 
-      const model = form.getByRole("button", { name: wording("common.label.model"), exact: true });
+      const model = field.getByRole("button", { name: wording("common.label.model"), exact: true });
 
       expect(await until(async () => (await model.innerText()).trim(), (text) => text.includes("deepseek-v4-pro"))).toContain("deepseek-v4-pro");
       await form.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
@@ -144,16 +161,16 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
 
     try {
       const page = await context.newPage();
-      const cellA = page.getByRole("button", { name: wording("agents.aria.road_of", { name: "Agent A" }), exact: true });
+      const settingsA = page.getByRole("button", { name: wording("agents.aria.settings_of", { name: "Agent A" }), exact: true });
 
       // Galaxy S25 in portrait.
       await page.setViewportSize({ width: 412, height: 915 });
       await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-      await cellA.waitFor({ timeout: 15_000 });
-      await cellA.click();
+      await settingsA.waitFor({ timeout: 15_000 });
 
+      const field = await openRoad(page, "Agent A");
       const form = page.getByRole("dialog");
-      const advisor = form.getByRole("button", { name: wording("agents.label.advisor"), exact: true });
+      const advisor = field.getByRole("button", { name: wording("agents.label.advisor"), exact: true });
 
       // It stands at none, marked as the default, and its box stays inside the dialog at a phone's width.
       await advisor.waitFor({ timeout: 10_000 });
@@ -176,7 +193,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
       expect(await page.getByRole("button", { name: wording("common.action.discard"), exact: true }).count()).toBe(0);
 
       // A changed advisor asks before it is thrown away, and staying keeps it; saved, it goes with the road whole.
-      await cellA.click();
+      await openRoad(page, "Agent A");
       await advisor.click();
       await page.getByRole("option", { name: "opus", exact: true }).click();
       await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
@@ -191,13 +208,13 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
       // Read back, it stands as saved; on a provider that takes none, the field gives way to the line under the
       // provider naming the one that does.
       await page.reload({ waitUntil: "load" });
-      await cellA.waitFor({ timeout: 15_000 });
-      await cellA.click();
+      await settingsA.waitFor({ timeout: 15_000 });
+      await openRoad(page, "Agent A");
       expect(await until(async () => (await advisor.innerText()).trim(), (text) => text === "opus")).toBe("opus");
-      await form.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true }).click();
+      await field.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true }).click();
       await page.getByRole("option", { name: DEEPSEEK }).click();
       await advisor.waitFor({ state: "detached", timeout: 10_000 });
-      expect(await form.locator("[data-road-provider]").innerText()).toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
+      expect(await field.locator("[data-road-provider]").innerText()).toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
       expect(called(asked, "PATCH", "/api/supervisors/agent-a")).toBe(true);
     } finally {
       await context.close();
@@ -244,10 +261,8 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
       await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
 
       // Agent C runs as the owner's own user and stands on DeepSeek, which declares its engine not the owner's own.
-      const cellC = page.getByRole("button", { name: wording("agents.aria.road_of", { name: "Agent C" }), exact: true });
-
-      await cellC.waitFor({ timeout: 15_000 });
-      await cellC.click();
+      await roadCell(page, "Agent C").waitFor({ timeout: 15_000 });
+      await openRoad(page, "Agent C");
       await warning.waitFor({ timeout: 10_000 });
       expect((await warning.innerText()).trim()).toBe(wording("agents.message.road_outside_owner", { provider: DEEPSEEK }));
       // The accessibility tree names it a note, holding the warning's words.
@@ -259,10 +274,8 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
       await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 10_000 });
 
       // Agent A stands on Claude Code, the owner's own; the warning follows the provider as it is picked.
-      await page.getByRole("button", { name: wording("agents.aria.road_of", { name: "Agent A" }), exact: true }).click();
-
-      const form = page.getByRole("dialog");
-      const provider = form.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true });
+      const field = await openRoad(page, "Agent A");
+      const provider = field.getByRole("button", { name: wording("agents.label.agent_provider"), exact: true });
 
       await provider.waitFor({ timeout: 10_000 });
       expect(await warning.count()).toBe(0);

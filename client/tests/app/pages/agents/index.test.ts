@@ -170,7 +170,7 @@ describe("every table of the screen", () => {
   });
 
   test("shows each value in a cell that is not pressed, and opens a row's settings in its dialog from the settings button at its trailing edge", () => {
-    for (const source of [supervisors, roleAgents, roles, repositories, registry]) {
+    for (const source of [supervisors, roleAgents, roles, repositories, registry, catalogue]) {
       expect(templateOf(source)).toContain('icon="i-material-symbols-settings-outline"');
       expect(templateOf(source)).toContain("data-row-settings");
       for (const cell of ["<SettingsInputCell", "<SettingsChoiceCell", "<SettingsPopoverCell", "<SupervisorRoadCell", "<USwitch", "<ChoiceSelect", "CELL_BUTTON"]) expect(tableOf(source)).not.toContain(cell);

@@ -109,11 +109,11 @@ async function holdsFigures(page: Page): Promise<void> {
 // and allowance stand on its row.
 async function providersHold(page: Page): Promise<void> {
   await page.goto(`${origin}/organization?company=platform&tab=providers`, { waitUntil: "load" });
-  await page.locator('[data-provider="deepseek"] [data-provider-usage="road:deepseek"]').waitFor({ timeout: 30_000 });
+  await page.locator('tr:has([data-provider="deepseek"]) [data-provider-usage="road:deepseek"]').waitFor({ timeout: 30_000 });
 
-  await expect(page.locator('[data-provider="claude-code"] [data-provider-usage]').count()).resolves.toBe(0);
+  await expect(page.locator('tr:has([data-provider="claude-code"]) [data-provider-usage]').count()).resolves.toBe(0);
 
-  const road = page.locator('[data-provider="deepseek"] [data-provider-usage="road:deepseek"]');
+  const road = page.locator('tr:has([data-provider="deepseek"]) [data-provider-usage="road:deepseek"]');
 
   expect(await texts(road.locator("[data-usage-balance] dd > span").first())).toEqual([moneyText({ amount: 12.5, currency: "USD", seenAt: 0, requests: null })]);
   expect(await texts(road.locator("[data-usage-requests] dt"))).toEqual([wording("usage.label.requests_free_models")]);
@@ -237,6 +237,12 @@ describe.skipIf(!origin || !touchReady())("a provider's key and workspace on the
 
       try {
         await page.goto(`${origin}/organization?company=platform&tab=providers`, { waitUntil: "load" });
+
+        // The key and the workspace stand in the provider's settings, opened from its row's settings button.
+        const settings = page.locator('tr:has([data-provider="anthropic"]) [data-row-settings]');
+
+        await settings.waitFor({ timeout: 30_000 });
+        await settings.click();
 
         const form = page.locator('[data-provider-workspace="anthropic"]');
 

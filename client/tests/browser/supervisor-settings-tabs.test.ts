@@ -48,11 +48,11 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
 
         await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
 
-        const menu = page.getByRole("button", { name: wording("common.aria.menu_of", { name: "Agent A" }), exact: true });
+        // The row's settings button opens its settings dialog.
+        const settings = page.getByRole("button", { name: wording("agents.aria.settings_of", { name: "Agent A" }), exact: true });
 
-        await menu.waitFor({ timeout: 20_000 });
-        await menu.click();
-        await page.getByRole("menuitem", { name: wording("agents.action.settings"), exact: true }).click();
+        await settings.waitFor({ timeout: 20_000 });
+        await settings.click();
 
         const dialog = page.getByRole("dialog");
         const tabs = dialog.locator("[data-supervisor-tabs]");

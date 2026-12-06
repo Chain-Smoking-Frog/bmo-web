@@ -71,7 +71,7 @@ async function rowText(page: Page, selector: string): Promise<string> {
 // A row's more-menu, opened.
 async function openMenu(page: Page, row: string, name: string): Promise<void> {
   await rowOf(page, row).getByRole("button", { name: wording("common.aria.menu_of", { name }) }).click();
-  await page.getByRole("menuitem", { name: wording("common.action.edit") }).waitFor();
+  await page.getByRole("menuitem").first().waitFor();
 }
 
 // The open section's add, standing at its section's head at every width.
@@ -130,9 +130,8 @@ describe.skipIf(!origin || !touchReady())("the agents screen's model sections", 
       expect(await standingAfterSave(page)).toEqual([]);
       expect(await rowText(page, '[data-registration="model-c"]')).toContain("model-c-7b");
 
-      // A change, the name fixed once made.
-      await openMenu(page, '[data-registration="model-c"]', "model-c");
-      await page.getByRole("menuitem", { name: wording("common.action.edit") }).click();
+      // A change, the name fixed once made, opened from the row's settings button.
+      await rowOf(page, '[data-registration="model-c"]').locator("[data-row-settings]").click();
 
       const change = page.getByRole("dialog");
 
@@ -182,8 +181,7 @@ describe.skipIf(!origin || !touchReady())("the agents screen's model sections", 
       expect(await standingAfterSave(page)).toEqual([]);
       expect(await rowText(page, '[data-entry="entry-c"]')).toContain("entry-c.gguf");
 
-      await openMenu(page, '[data-entry="entry-c"]', "Entry C");
-      await page.getByRole("menuitem", { name: wording("common.action.edit") }).click();
+      await rowOf(page, '[data-entry="entry-c"]').locator("[data-row-settings]").click();
 
       const change = page.getByRole("dialog");
 

@@ -23,7 +23,7 @@
       <CallNamesField v-model="draft.callNames" />
     </UFormField>
 
-    <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :refusal="refusal" :disabled="busy" :runs-as-owner="props.supervisor.runsAsOwner" />
+    <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :refusal="refusal" :disabled="busy" :runs-as-owner="props.supervisor.runsAsOwner" data-supervisor-road-field />
 
     <!-- Its roads in their order, the road above first, each naming its account; each change is the agency's at once,
          and its first road stands above as the agency answers it. -->

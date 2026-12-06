@@ -74,11 +74,11 @@ describe.skipIf(!origin || !touchReady())("a person's agents at their own node",
         expect(await row.locator("[data-own-instruction]").count()).toBe(1);
         expect(await page.locator("[data-org-person-bmo]").count()).toBe(0);
 
-        const menu = row.getByRole("button", { name: wording("common.aria.menu_of", { name: `agent-room-person Dear` }) });
+        // The row's settings button opens the supervisor's own settings.
+        const settings = row.getByRole("button", { name: wording("agents.aria.settings_of", { name: `agent-room-person Dear` }) });
 
-        expect(await reachable(page, `[data-org-person-agents] tr:has-text("agent-room-person Dear") button[aria-haspopup]`)).toBe(true);
-        await menu.click();
-        await page.getByRole("menuitem", { name: wording("agents.action.settings") }).click();
+        expect(await reachable(page, `[data-org-person-agents] tr:has-text("agent-room-person Dear") [data-row-settings]`)).toBe(true);
+        await settings.click();
 
         const dialog = page.getByRole("dialog");
 

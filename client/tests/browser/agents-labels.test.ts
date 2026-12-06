@@ -145,8 +145,8 @@ describe.skipIf(!origin || !touchReady())("an agent's and a registration's label
       await tab(page, "models", "[data-registration='model-a']");
       expect(await page.locator("[data-registration-key]").count()).toBe(0);
 
-      await page.locator("tr", { has: page.locator("[data-registration='model-a']") }).getByRole("button", { name: wording("common.aria.menu_of", { name: "model-a" }) }).click();
-      await page.getByRole("menuitem", { name: wording("common.action.edit") }).click();
+      // The row's settings button opens the registration's dialog.
+      await page.locator("tr", { has: page.locator("[data-registration='model-a']") }).locator("[data-row-settings]").click();
 
       const dialog = page.getByRole("dialog");
       const field = dialog.locator("[data-registration-label]");

@@ -803,7 +803,7 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
 
         await open(page, "/organization?company=platform&tab=providers");
 
-        const road = (name: string) => page.locator(`[data-provider="${name}"]`);
+        const road = (name: string) => page.locator(`tr:has([data-provider="${name}"])`);
 
         await road("deepseek").locator("[data-provider-owner]").waitFor({ timeout: 20_000 });
         expect(await road("deepseek").locator("[data-provider-owner]").innerText()).toBe(personal);

@@ -3,7 +3,9 @@
        every column at the width its content asks, up to its ceiling, and the table never narrower than its box, the
        room left over standing as one empty column at its right edge that the stylesheet draws in every row. Until a
        drag holds the widths they are laid out again as what the rows say changes; once held, the shared table keeps
-       them as dragged. Every slot the screen gives is handed on as it stands, and so is a row pressed. -->
+       them as dragged. A row's own presses — its settings button and its menu, the column named `actions` — stand pinned
+       at the box's trailing edge, so they stay in reach while the table scrolls sideways under them. Every slot the
+       screen gives is handed on as it stands, and so is a row pressed. -->
   <DataTable
     ref="table"
     data-settings-table
@@ -57,15 +59,23 @@ const widths = ref<Record<string, number> | null>(null);
 const laid = computed(() => widths.value !== null && props.columns.every((column) => widths.value![idOf(column)] !== undefined));
 const total = computed(() => props.columns.reduce((sum, column) => sum + (widths.value?.[idOf(column)] ?? 0), 0));
 
+// The column holding a row's own presses, pinned at the box's trailing edge by the stylesheet.
+const ROW_PRESSES = "actions";
+
+type ColumnMeta = NonNullable<TableColumn<T>["meta"]>;
+
+function pinned(id: string, meta: ColumnMeta): ColumnMeta {
+  return id === ROW_PRESSES ? { ...meta, class: { ...meta.class, th: "settings-row-presses", td: "settings-row-presses" } } : meta;
+}
+
 // Each column's width stands on its name's cell, which a table laid out by its first row goes by.
 const laidColumns = computed<TableColumn<T>[]>(() =>
   props.columns.map((column) => {
     const { ceiling: _ceiling, ...shared } = column as SettingsColumn<T> & Record<string, unknown>;
     const width = laid.value ? widths.value![idOf(column)] : undefined;
+    const meta = pinned(idOf(column), (shared.meta ?? {}) as ColumnMeta);
 
-    if (width === undefined) return shared as TableColumn<T>;
-
-    const meta = shared.meta ?? {};
+    if (width === undefined) return { ...shared, meta } as TableColumn<T>;
 
     return { ...shared, meta: { ...meta, style: { ...meta.style, th: { width: `${width}px` } } } } as TableColumn<T>;
   })

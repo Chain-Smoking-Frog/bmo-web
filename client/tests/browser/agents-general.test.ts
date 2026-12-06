@@ -241,10 +241,9 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       }
     }, 60_000);
 
-    test(`drop a cell's dropdown as wide as what it holds and inside the screen, ${width}px wide`, async () => {
+    test(`show a supervisor's threshold in a cell that takes no press, and change it in the settings its row's button opens, ${width}px wide`, async () => {
       const context = await browser!.newContext({ viewport: { width, height: 800 }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
       const at = cookie.indexOf("=");
-      const name = wording("agents.aria.threshold_of", { name: "" }).trim();
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
 
@@ -253,42 +252,35 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
         await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
 
-        const cell = page.locator(`button[aria-label$="${name}"]`).first();
+        const row = page.locator("[data-supervisors-table] tbody tr", { hasText: "Agent A" });
+        const cell = row.locator("[data-supervisor-threshold]");
 
         await cell.waitFor({ timeout: 15_000 });
-        await cell.click();
+        expect(await cell.evaluate((shown) => shown.closest("button") === null)).toBe(true);
 
-        const drop = page.locator(`[role="group"][aria-label$="${name}"]`);
+        // The settings button stands at the row's trailing edge where a finger reaches it, and opens the supervisor's
+        // settings, its threshold among them, inside the screen.
+        const settings = row.locator("[data-row-settings]");
 
-        await drop.waitFor();
+        if (phone) await settings.tap();
+        else await settings.click();
 
-        const measured = await drop.evaluate((box) => {
-          const shown = box.getBoundingClientRect();
-          // The same box laid out at its content's own width, with no floor and no ceiling.
-          const copy = box.cloneNode(true) as HTMLElement;
+        const dialog = page.getByRole("dialog");
+        const threshold = dialog.getByLabel(wording("agents.label.column_threshold")).first();
 
-          copy.style.cssText = "position: fixed; visibility: hidden; min-width: 0; max-width: none; width: max-content";
-          document.body.append(copy);
+        await threshold.waitFor({ timeout: 15_000 });
 
-          const own = copy.getBoundingClientRect().width;
+        const box = (await dialog.boundingBox())!;
 
-          copy.remove();
-
-          return { width: shown.width, left: shown.left, right: shown.right, own, cut: box.scrollWidth - box.clientWidth, screen: innerWidth };
-        });
-        const floor = (await cell.boundingBox())!.width;
-
-        expect(measured.cut).toBeLessThanOrEqual(0);
-        expect(measured.left).toBeGreaterThanOrEqual(0);
-        expect(measured.right).toBeLessThanOrEqual(measured.screen);
-        expect(Math.abs(measured.width - Math.min(Math.max(measured.own, floor), measured.screen - 16))).toBeLessThanOrEqual(1);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
       } finally {
         await context.close();
       }
     }, 60_000);
   }
 
-  test("stand a role's agents as rows of the agents tab, their own settings saved from their cells", async () => {
+  test("stand a role's agents as rows of the agents tab, their own settings shown in their cells", async () => {
     const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
     const at = cookie.indexOf("=");
     // One role of three agents on one road, the first carrying a run, as the console's own route answers it.
@@ -356,11 +348,12 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       expect(await rows.first().innerText()).toContain("worker-01");
       expect(await rows.first().innerText()).toContain("claude-opus-5-5 · high");
 
-      // Whether its last session is kept warm is its own switch, saved as it is thrown.
-      await rows.nth(1).locator(`[role="switch"][aria-label="${wording("agents.aria.agent_keeps_cache_of", { name: "worker-02" })}"]`).click();
-      expect(await until(async () => sent.length, (count) => count === 1)).toBe(1);
-      expect(sent[0]).toEqual({ method: "PATCH", name: "worker-02", body: { keepsCache: true } });
-      sent.length = 0;
+      // Whether its last session is kept warm stands as a word in its cell, which takes no press; the row's settings
+      // button opens where it is changed.
+      expect((await rows.nth(1).locator('[data-agent-switch="keepsCache"]').innerText()).trim()).toBe(wording("agents.label.switch_off"));
+      expect(await rows.nth(1).getByRole("switch").count()).toBe(0);
+      expect(await rows.nth(1).locator("[data-row-settings]").count()).toBe(1);
+      expect(sent).toEqual([]);
     } finally {
       await context.close();
     }
@@ -425,7 +418,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
         const rows = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: /worker-0\d/ });
         const open = async (name: string): Promise<Locator> => {
-          await rows.locator("button", { hasText: name }).click();
+          await rows.filter({ hasText: name }).locator("[data-row-settings]").click();
           await page.locator("[data-agent-settings]").waitFor({ timeout: 15_000 });
 
           return page.getByRole("dialog");
@@ -579,7 +572,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         const page = await context.newPage();
 
         await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
-        await page.locator("#setting-role-voyager").click({ timeout: 15_000 });
+        await page.locator("tr:has(#setting-role-voyager) [data-row-settings]").click({ timeout: 15_000 });
 
         const dialog = page.getByRole("dialog");
         const boxes = dialog.locator("[data-provider-prompts] textarea");
@@ -668,7 +661,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
         const rows = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: /voice-0\d/ });
         const open = async (name: string): Promise<Locator> => {
-          await rows.locator("button", { hasText: name }).click();
+          await rows.filter({ hasText: name }).locator("[data-row-settings]").click();
           await page.locator("[data-agent-settings]").waitFor({ timeout: 15_000 });
 
           return page.getByRole("dialog");
@@ -725,7 +718,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
         // The role's dialog holds the role's own switch, its change sent alone.
         await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
-        await page.locator("#setting-role-voice").click({ timeout: 15_000 });
+        await page.locator("tr:has(#setting-role-voice) [data-row-settings]").click({ timeout: 15_000 });
 
         const roleDialog = page.getByRole("dialog");
         const follows = roleDialog.getByRole("switch", { name: wording("agents.label.agent_follows"), exact: true });
@@ -872,7 +865,7 @@ async function keptPrefixDocuments(context: BrowserContext, documents: string[])
 // `repo-a`'s dialog opened from its row, and the sortable list its prefix documents stand in.
 async function openPrefixDocuments(page: Page): Promise<Locator> {
   await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
-  await page.locator("#setting-repository-repo-a").click({ timeout: 15_000 });
+  await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 15_000 });
 
   const dialog = page.getByRole("dialog");
 
@@ -1053,7 +1046,7 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         await page.locator("#setting-repository-repo-u").waitFor({ timeout: 15_000 });
         expect(await rowOf("repo-u").innerText()).toContain(wording("agents.label.checkouts_value_umbrella", { held: "0", all: "1" }));
 
-        await page.locator("#setting-repository-repo-a").click();
+        await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click();
 
         const dialog = page.getByRole("dialog");
         const umbrella = dialog.locator("[data-repository-umbrella]");
@@ -1087,7 +1080,7 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
         await page.keyboard.press("Escape");
         await umbrella.waitFor({ state: "detached", timeout: 10_000 });
         expect(await discard.count()).toBe(0);
-        await page.locator("#setting-repository-repo-a").click();
+        await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click();
         await until(async () => await addNode.count(), (value) => value === 1, 15_000);
         await umbrella.getByRole("switch").click();
         await page.keyboard.press("Escape");
@@ -1134,7 +1127,7 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
       await context.route(/\/api\/roles$/, (route) => route.fulfill({ json: view() }));
       await context.route(/\/api\/roles\/worker\/sessions/, (route) => route.fulfill({ json: { items: [], more: false } }));
       await context.route(/\/api\/fallback$/, (route) =>
-        route.fulfill({ json: { active: { provider: "claude-code", account: null, accountName: "", accounts: 2, session: null, week: null }, accounts: [account("acct-a", "Subscription", "directory"), account("acct-b", "Key", "api-key")] } })
+        route.fulfill({ json: { active: { provider: "claude-code", account: null, accountName: "", accounts: 3, session: null, week: null }, accounts: [account("acct-a", "Subscription", "directory"), account("acct-b", "Key", "api-key"), account("acct-c", "Spare", "directory")] } })
       );
       await context.route(/\/api\/role-agents\/worker-01\/roads/, async (route) => {
         const request = route.request();
@@ -1165,7 +1158,7 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
         const listed = async () => (await page.locator("[data-agent-road-words]").allInnerTexts()).map((one) => one.trim());
 
         await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-        await page.locator("[data-role-agents-table] tbody tr").filter({ hasText: "worker-01" }).locator("button", { hasText: "worker-01" }).click();
+        await page.locator("[data-role-agents-table] tbody tr").filter({ hasText: "worker-01" }).locator("[data-row-settings]").click();
         await page.locator("[data-agent-roads]").waitFor({ timeout: 15_000 });
 
         const section = page.locator("[data-agent-roads]");
@@ -1202,16 +1195,24 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
         expect(sent[0]).toEqual({ method: "POST", path: "/1/move", body: { to: 0 } });
         expect(await until(listed, (now) => now[0] === "deepseek · deepseek-flash")).toHaveLength(3);
 
-        // The key's road given the subscription in its place, chosen beside it where a finger reaches it.
-        await section.locator("[data-agent-road='2'] [data-agent-road-account]").click();
-        await page.getByRole("option", { name: "Subscription" }).click();
+        // A road below the first put first at once by its use-now button, which the first carries none of: sent as one
+        // move, the list standing so, and the next run going out on it.
+        expect(await section.locator("[data-agent-road='0'] [data-agent-road-use-now]").count()).toBe(0);
+        await section.locator("[data-agent-road='2'] [data-agent-road-use-now]").click();
         expect(await until(async () => sent.length, (count) => count === 2)).toBe(2);
-        expect(sent[1]).toEqual({ method: "PATCH", path: "/2", body: { account: "acct-a" } });
+        expect(sent[1]).toEqual({ method: "POST", path: "/2/move", body: { to: 0 } });
+        expect(await until(listed, (now) => now[0] === "claude-code · claude-opus-5-5 · Key")).toHaveLength(3);
+
+        // The key's road, now first, given another account in its place, chosen beside it where a finger reaches it.
+        await section.locator("[data-agent-road='0'] [data-agent-road-account]").click();
+        await page.getByRole("option", { name: "Spare" }).click();
+        expect(await until(async () => sent.length, (count) => count === 3)).toBe(3);
+        expect(sent[2]).toEqual({ method: "PATCH", path: "/0", body: { account: "acct-c" } });
 
         // The first taken away by its remove button.
         await section.locator("[data-agent-road-remove]").first().click();
-        expect(await until(async () => sent.length, (count) => count === 3)).toBe(3);
-        expect(sent[2]).toEqual({ method: "DELETE", path: "/0", body: null });
+        expect(await until(async () => sent.length, (count) => count === 4)).toBe(4);
+        expect(sent[3]).toEqual({ method: "DELETE", path: "/0", body: null });
         expect(await until(listed, (now) => now.length === 2)).toHaveLength(2);
 
         // A Claude Code road chosen in the field under the list, on the key, is added at its end.
@@ -1227,10 +1228,10 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
         await page.getByRole("option", { name: "Key" }).click();
         await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
         await section.locator("[data-agent-road-add]").click();
-        expect(await until(async () => sent.length, (count) => count === 4)).toBe(4);
-        expect(sent[3]!.method).toBe("POST");
-        expect(sent[3]!.path).toBe("");
-        expect(sent[3]!.body).toMatchObject({ provider: "claude-code", account: "acct-b" });
+        expect(await until(async () => sent.length, (count) => count === 5)).toBe(5);
+        expect(sent[4]!.method).toBe("POST");
+        expect(sent[4]!.path).toBe("");
+        expect(sent[4]!.body).toMatchObject({ provider: "claude-code", account: "acct-b" });
         expect(await until(listed, (now) => now.length === 3)).toHaveLength(3);
       } finally {
         await context.close();

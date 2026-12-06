@@ -253,10 +253,23 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         await text.waitFor({ state: "hidden", timeout: 10_000 });
         await page.locator("[data-org-instructions-own]").getByText(words, { exact: true }).waitFor({ timeout: 15_000 });
 
-        // The persona left out, and locked for every unit below.
-        await choose(page, page.locator("[data-org-persona-choice]"), wording("org_agents.label.persona_none"));
+        // The persona left out, and locked for every unit below, in the one form the supervisor row's settings button
+        // opens; its cells show both as words.
+        const signup = page.locator("[data-signup-supervisors-table] [data-row-settings]");
+        const signupForm = page.locator("[data-signup-supervisor-settings]").first();
+
+        expect(await reachable(signup)).toBe(true);
+        await signup.click();
+        await choose(page, page.locator("[data-org-persona-field]"), wording("org_agents.label.persona_none"));
+        await choose(page, page.locator("[data-org-delegation-field]"), wording("org_agents.label.delegation_lock"));
+        // A width before may have left both so already, which leaves the form holding no change and closed as it is.
+        const signupSave = page.locator("[data-signup-supervisor-save]");
+
+        if (await signupSave.isEnabled()) await signupSave.click();
+        else await page.keyboard.press("Escape");
+        await signupSave.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await signupForm.count()).toBe(0);
         await page.waitForFunction((none) => document.querySelector("[data-org-persona-choice]")?.textContent?.includes(none) === true, wording("org_agents.label.persona_none"), { timeout: 15_000 });
-        await choose(page, page.locator('[data-org-delegation="persona"]'), wording("org_agents.label.delegation_lock"));
         await page.waitForFunction((lock) => document.querySelector('[data-org-delegation="persona"]')?.textContent?.includes(lock) === true, wording("org_agents.label.delegation_lock"), { timeout: 15_000 });
 
         // The sign-up table of supervisors taken empty and given its row back: a person here signs up with no supervisor

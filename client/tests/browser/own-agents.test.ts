@@ -103,19 +103,24 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(worker.locator("[data-own-agent-back]").count()).resolves.toBe(0);
 
         // A seat of a declaration the organisation fixed says so beside where it came from, and neither its road nor
-        // its switch takes a press.
+        // its switch takes a change in its settings.
         const scout = list.locator("tr:has([data-own-agent^='scout-u'])").first();
+        const dialog = page.locator("[data-road-dialog]");
 
         await scout.scrollIntoViewIfNeeded();
         await expect(scout.locator("[data-own-agent-origin]").textContent()).resolves.toBe(`${wording("own_agents.label.from_unit_unnamed")} · ${wording("own_agents.label.fixed")}`);
-        await expect(scout.locator("[data-own-agent-road-change]").isDisabled()).resolves.toBe(true);
-        await expect(scout.locator("[data-own-agent-switch]").isDisabled()).resolves.toBe(true);
+        // Its cells show its values and take no press.
+        await expect(scout.locator("[data-own-agent-road]").evaluate((cell) => cell.closest("button") === null)).resolves.toBe(true);
+        await press(page, scout.locator("[data-row-settings]"), phone);
+        await dialog.waitFor({ timeout: 10_000 });
+        await expect(dialog.locator("[data-road-dialog-provider] button, button[data-road-dialog-provider]").first().isDisabled()).resolves.toBe(true);
+        await expect(dialog.getByRole("switch").isDisabled()).resolves.toBe(true);
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
 
-        // A road the reader's supply does not carry stands disabled in the road's form; one it carries is saved, and
-        // the seat becomes the reader's own change.
-        await press(page, worker.locator("[data-own-agent-road-change]"), phone);
-
-        const dialog = page.locator("[data-road-dialog]");
+        // A road the reader's supply does not carry stands disabled in the row's settings; one it carries is saved,
+        // and the seat becomes the reader's own change.
+        await press(page, worker.locator("[data-row-settings]"), phone);
 
         await dialog.waitFor({ timeout: 10_000 });
         // A provider stood off for the reader stands in the choice marked off with who closed it, unpickable
@@ -160,11 +165,16 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await page.waitForFunction(() => document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-road]")?.textContent?.includes("claude-opus-5-5") === true, undefined, { timeout: 10_000 });
         await expect(worker.locator("[data-own-agent-back]").count()).resolves.toBe(0);
 
-        // A supplied agent switched off is the reader's own change, and switched on again it stands as supplied.
-        await press(page, worker.locator("[data-own-agent-switch]"), phone);
-        await page.waitForFunction(() => document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") !== null, undefined, { timeout: 10_000 });
-        await press(page, worker.locator("[data-own-agent-switch]"), phone);
-        await page.waitForFunction(() => document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") === null, undefined, { timeout: 10_000 });
+        // A supplied agent switched off in its settings is the reader's own change, and switched on again it stands as
+        // supplied.
+        for (const changed of [true, false]) {
+          await press(page, worker.locator("[data-row-settings]"), phone);
+          await dialog.waitFor({ timeout: 10_000 });
+          await press(page, dialog.getByRole("switch"), phone);
+          await press(page, page.locator("[data-road-dialog-save]"), phone);
+          await dialog.waitFor({ state: "detached", timeout: 10_000 });
+          await page.waitForFunction((held) => (document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") !== null) === held, changed, { timeout: 10_000 });
+        }
 
         // An agent added to a role stands as the reader's own, with its delete.
         const before = await list.locator("[data-own-agent]").count();

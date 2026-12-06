@@ -3565,7 +3565,7 @@ agents:
     column_repository: 저장소
     column_sessions: 세션
     column_state: 상태
-    column_usage: "사용량"
+    column_usage: "남은 사용량"
     column_owner: "소유"
     column_size: 크기
     column_supervisor: 감독관

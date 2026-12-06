@@ -328,8 +328,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
 
       try {
         await visit(page, `/organization?company=platform&tab=supervisors`);
-        await page.getByRole("button", { name: wording("common.aria.menu_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
-        await page.getByRole("menuitem", { name: wording("agents.action.settings") }).click();
+        await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
 
         const section = page.getByRole("dialog").locator("[data-supervisor-accounts]");
         const number = (service: string) => section.getByRole("textbox", { name: wording("agents.aria.bot_account_number", { service }), exact: true });
@@ -392,8 +391,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         // The supervisor starts with no tag of its own, whatever a run before left.
         await page.request.patch(`${origin}/api/supervisors/${SUPERVISOR.name}`, { data: { nameTag: null } });
         await visit(page, `/organization?company=platform&tab=supervisors`);
-        await page.getByRole("button", { name: wording("common.aria.menu_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
-        await page.getByRole("menuitem", { name: wording("agents.action.settings") }).click();
+        await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
         await tag.waitFor({ timeout: 15_000 });
 
         // Empty, its placeholder the default made of the label, and the line under it saying what it is for.
@@ -414,8 +412,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         expect(sent.at(-1)).toMatchObject({ nameTag: "\u{1F916} Agent" });
 
         // Emptied and saved, it goes back to the default, so the next width opens on it again.
-        await page.getByRole("button", { name: wording("common.aria.menu_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
-        await page.getByRole("menuitem", { name: wording("agents.action.settings") }).click();
+        await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
         await tag.waitFor({ timeout: 15_000 });
         expect(await tag.inputValue()).toBe("\u{1F916} Agent");
         await tag.fill("");
@@ -436,8 +433,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const persona = page.getByRole("textbox", { name: wording("agents.label.piece_persona"), exact: true });
       const fileMark = page.getByRole("dialog").getByText(wording("agents.label.persona_file"), { exact: true });
       const open = async (): Promise<void> => {
-        await page.getByRole("button", { name: wording("common.aria.menu_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
-        await page.getByRole("menuitem", { name: wording("agents.action.settings") }).click();
+        await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
         // The persona stands in the dialog's system prompt tab, shown once that tab is pressed.
         await page.locator("[data-supervisor-tabs]").getByRole("tab", { name: wording("agents.label.agent_prompt") }).click();
         await persona.waitFor({ timeout: 15_000 });
@@ -551,7 +547,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const description = page.getByRole("dialog").getByRole("textbox", { name: wording("agents.label.description"), exact: true });
       const name = page.getByRole("dialog").getByRole("textbox", { name: wording("common.label.name"), exact: true });
       const open = async (): Promise<void> => {
-        await page.locator("#setting-role-worker").click({ timeout: 30_000 });
+        await page.locator("tr:has(#setting-role-worker) [data-row-settings]").click({ timeout: 30_000 });
         await description.waitFor({ timeout: 10_000 });
       };
 
@@ -598,7 +594,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const description = page.getByRole("dialog").getByRole("textbox", { name: wording("agents.label.description"), exact: true });
       const late = (held: ReturnType<typeof heldAnswer>) => async (): Promise<void> => {
         held.armed.on = true;
-        await page.locator("#setting-role-worker").click({ timeout: 30_000 });
+        await page.locator("tr:has(#setting-role-worker) [data-row-settings]").click({ timeout: 30_000 });
         await description.waitFor({ timeout: 10_000 });
       };
       const changed = (body: unknown): unknown => {
@@ -667,7 +663,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await page.locator("#setting-role-worker").waitFor({ timeout: 20_000 });
         await addClosedBeforeItsReadLands(page, ROLE_ADD, /\/api\/roles$/, changed, name, skill);
 
-        await page.locator("#setting-role-worker").click({ timeout: 30_000 });
+        await page.locator("tr:has(#setting-role-worker) [data-row-settings]").click({ timeout: 30_000 });
         await description.waitFor({ timeout: 10_000 });
         await saveIs(page, "disabled");
         await closesAtOnce(page, description);
@@ -683,7 +679,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const label = dialog.getByRole("textbox", { name: wording("agents.label.display_name"), exact: true });
       const preamble = dialog.getByRole("textbox", { name: wording("agents.label.preamble"), exact: true });
       const open = async (): Promise<void> => {
-        await page.locator("#setting-repository-repo-a").click({ timeout: 30_000 });
+        await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 30_000 });
         await preamble.waitFor({ timeout: 10_000 });
       };
 
@@ -762,7 +758,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await page.locator("#setting-repository-repo-a").waitFor({ timeout: 20_000 });
         await addClosedBeforeItsReadLands(page, "[data-tab-add]", /\/api\/repositories$/, changed, preamble, LANDED);
 
-        await page.locator("#setting-repository-repo-a").click({ timeout: 30_000 });
+        await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 30_000 });
         await preamble.waitFor({ timeout: 10_000 });
         await saveIs(page, "disabled");
         await closesAtOnce(page, preamble);
@@ -777,7 +773,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       const preamble = page.getByRole("dialog").getByRole("textbox", { name: wording("agents.label.preamble"), exact: true });
       const late = (held: ReturnType<typeof heldAnswer>) => async (): Promise<void> => {
         held.armed.on = true;
-        await page.locator("#setting-repository-repo-a").click({ timeout: 30_000 });
+        await page.locator("tr:has(#setting-repository-repo-a) [data-row-settings]").click({ timeout: 30_000 });
         await preamble.waitFor({ timeout: 10_000 });
       };
       const changed = (body: unknown): unknown => (body as { name: string }[]).map((one) => (one.name === "repo-a" ? { ...one, preamble: LANDED } : one));

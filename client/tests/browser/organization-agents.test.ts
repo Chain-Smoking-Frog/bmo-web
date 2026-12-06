@@ -292,16 +292,22 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await row.waitFor({ timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
 
-      // Switched off, and its people no longer free to change what they are given of it.
-      const on = row.locator("[data-declaration-switch]");
-      const editable = row.locator("[data-declaration-editable]");
+      // Switched off, and its people no longer free to change what they are given of it, in the one form its row's
+      // settings button opens; its cells show both as words.
+      const off = wording("agents.label.switch_off");
+      const settings = row.locator("[data-row-settings]");
+      const dialog = page.locator("[data-road-dialog]");
 
-      expect(await reachable(on)).toBe(true);
-      await on.click();
-      await page.waitForFunction(() => document.querySelector('tr:has([data-declaration^="worker-"]) [data-declaration-switch]')?.getAttribute("aria-checked") === "false", null, { timeout: 15_000 });
-      expect(await reachable(editable)).toBe(true);
-      await editable.click();
-      await page.waitForFunction(() => document.querySelector('tr:has([data-declaration^="worker-"]) [data-declaration-editable]')?.getAttribute("aria-checked") === "false", null, { timeout: 15_000 });
+      expect(await reachable(settings)).toBe(true);
+      await settings.click();
+      await dialog.waitFor({ timeout: 10_000 });
+      await dialog.locator('[data-road-dialog-switch="enabled"] [role="switch"], [role="switch"][data-road-dialog-switch="enabled"]').first().click();
+      await dialog.locator('[data-road-dialog-switch="editable"] [role="switch"], [role="switch"][data-road-dialog-switch="editable"]').first().click();
+      // The save stands at the dialog's foot, under the form.
+      await page.locator("[data-road-dialog-save]").click();
+      await dialog.waitFor({ state: "detached", timeout: 10_000 });
+      await page.waitForFunction((word) => document.querySelector('tr:has([data-declaration^="worker-"]) [data-declaration-enabled]')?.textContent?.trim() === word, off, { timeout: 15_000 });
+      expect((await row.locator("[data-declaration-editable]").innerText()).trim()).toBe(off);
 
       await page.reload({ waitUntil: "load" });
       await standing(page);
@@ -309,8 +315,8 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       const kept = page.locator('tr:has([data-declaration^="worker-"])');
 
       await kept.waitFor({ timeout: 20_000 });
-      await expect(kept.locator("[data-declaration-switch]").getAttribute("aria-checked")).resolves.toBe("false");
-      await expect(kept.locator("[data-declaration-editable]").getAttribute("aria-checked")).resolves.toBe("false");
+      await expect(kept.locator("[data-declaration-enabled]").innerText()).resolves.toBe(off);
+      await expect(kept.locator("[data-declaration-editable]").innerText()).resolves.toBe(off);
 
       // Removed, for the next width.
       expect(await reachable(kept.locator("[data-declaration-remove]"))).toBe(true);
@@ -337,8 +343,8 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
 
       await seat.getByText(wording("agents.label.agent_follows"), { exact: true }).waitFor({ timeout: 15_000 });
 
-      // Its road chosen in the road's own form, read back off the row.
-      const change = seat.locator("[data-declaration-road-change]");
+      // Its road chosen in the row's settings, read back off the row.
+      const change = seat.locator("[data-row-settings]");
 
       expect(await reachable(change)).toBe(true);
       await change.click();

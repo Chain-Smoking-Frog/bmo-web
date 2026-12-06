@@ -78,8 +78,11 @@ describe.skipIf(!origin)("a custom provider", () => {
 
     try {
       await open(page, TAB, '[data-provider="deepseek"]');
-      // A built-in provider is switched alone, with no menu.
-      await expect(page.locator('[data-provider="deepseek"]').getByRole("button", { name: wording("common.aria.menu_of", { name: "DeepSeek" }) }).count()).resolves.toBe(0);
+      // A built-in provider's row holds its settings button and no menu.
+      const builtIn = page.locator('tr:has([data-provider="deepseek"])');
+
+      await expect(builtIn.getByRole("button", { name: wording("common.aria.menu_of", { name: "DeepSeek" }) }).count()).resolves.toBe(0);
+      await expect(builtIn.locator("[data-row-settings]").count()).resolves.toBe(1);
 
       const add = page.locator(PROVIDER_ADD);
 
@@ -105,21 +108,30 @@ describe.skipIf(!origin)("a custom provider", () => {
       await page.keyboard.press("Escape");
       await dialog.getByRole("button", { name: wording("common.action.add"), exact: true }).click();
 
-      const row = page.locator('[data-provider="engine-b"]');
+      const row = page.locator('tr:has([data-provider="engine-b"])');
 
       await row.waitFor({ timeout: 10_000 });
-      expect(text(await row.innerText())).toContain(`Engine B ${wording("agents.status.provider_custom")}`);
-      expect(text(await row.locator("[data-provider-address]").innerText())).toBe(`lab ${ADDRESS} ${wording("agents.status.most_runs", { count: 3 })}`);
+      expect(text(await row.locator('[data-provider="engine-b"]').innerText())).toContain(`Engine B ${wording("agents.status.provider_custom")}`);
       expect(text(await row.locator("[data-provider-models]").innerText())).toBe(wording("agents.status.provider_models", { models: "Model model-a" }));
       // It stands after every built-in provider.
       expect(await page.locator("[data-provider]").evaluateAll((rows) => rows.map((one) => one.getAttribute("data-provider")))).toEqual(["claude-code", "deepseek", "registered", "engine-b"]);
 
+      // Its settings, opened from its row's settings button, hold its addresses and the way to its form.
+      const settings = page.locator('[data-provider-settings="engine-b"]');
+
+      await row.locator("[data-row-settings]").click();
+      await settings.waitFor({ timeout: 10_000 });
+      expect(text(await settings.locator("[data-provider-address]").innerText())).toBe(`lab ${ADDRESS} ${wording("agents.status.most_runs", { count: 3 })}`);
+
       // The most emptied alone is no limit.
-      await row.getByRole("button", { name: wording("common.aria.menu_of", { name: "Engine B" }) }).click();
-      await page.getByRole("menuitem", { name: wording("common.action.edit") }).click();
+      await settings.locator("[data-provider-edit]").click();
       await dialog.getByLabel(wording("agents.label.most_runs_of", { number: 1 })).fill("");
       await dialog.getByRole("button", { name: wording("common.action.save") }).click();
-      await row.getByText(wording("agents.status.most_runs_none")).waitFor({ timeout: 10_000 });
+      await dialog.waitFor({ state: "detached", timeout: 10_000 });
+      await row.locator("[data-row-settings]").click();
+      await settings.getByText(wording("agents.status.most_runs_none")).waitFor({ timeout: 10_000 });
+      await page.keyboard.press("Escape");
+      await settings.waitFor({ state: "detached", timeout: 10_000 });
 
       // An address the agency refuses is said under the addresses, the form kept open.
       await add.click();
@@ -138,7 +150,7 @@ describe.skipIf(!origin)("a custom provider", () => {
 
       // A removal is asked first.
       await open(page, TAB, '[data-provider="engine-b"]');
-      await page.locator('[data-provider="engine-b"]').getByRole("button", { name: wording("common.aria.menu_of", { name: "Engine B" }) }).click();
+      await page.locator('tr:has([data-provider="engine-b"])').getByRole("button", { name: wording("common.aria.menu_of", { name: "Engine B" }) }).click();
       await page.getByRole("menuitem", { name: wording("common.action.delete") }).click();
       await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: wording("common.action.delete") }).click();
       await page.locator('[data-provider="engine-b"]').waitFor({ state: "detached", timeout: 10_000 });

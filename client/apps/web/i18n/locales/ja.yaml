@@ -3568,7 +3568,7 @@ agents:
     column_repository: リポジトリ
     column_sessions: セッション
     column_state: 状態
-    column_usage: "使用量"
+    column_usage: "残り使用量"
     column_owner: "所有"
     column_size: サイズ
     column_supervisor: スーパーバイザー
