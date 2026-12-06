@@ -6,7 +6,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
-// Whether a prompt follows the release (docs/web.md, 「A prompt that follows the release」 and 「기본 프롬프트」): the
+// Whether a prompt follows the release (docs/web.md, 「A prompt that follows the release」 and the base prompts tab): the
 // roles table and a role's dialog mark the role prompt and each provider prompt, the base prompts tab marks each base
 // prompt, and a person's own text that differs from the release's is put back from its mark, asked first, by the
 // route's own body. It drives the console tests/support/browser-console.ts stands up and serves the agency's answers
@@ -55,12 +55,18 @@ async function press(target: Locator, phone: boolean): Promise<void> {
   else await target.click();
 }
 
-// The confirmation the put-back asks, gone through under its own verb.
+// The way through the question a dialog asks before what was written in it is thrown away.
+function discard(page: Page): Locator {
+  return page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+}
+
+// The confirmation the put-back asks, gone through under its own verb and gone before the next key.
 async function confirmPutBack(page: Page, phone: boolean): Promise<void> {
   const question = page.getByRole("dialog").filter({ hasText: wording("agents.message.follow_release_confirm") });
 
   await question.waitFor({ timeout: 10_000 });
   await press(question.getByRole("button", { name: wording("agents.action.follow_release"), exact: true }), phone);
+  await question.waitFor({ state: "detached", timeout: 10_000 });
 }
 
 beforeAll(async () => {
@@ -149,15 +155,31 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
         expect(await until(async () => sent.length, (count) => count === 1)).toBe(1);
         expect(sent[0]).toEqual({ promptFollowsRelease: true });
         expect(await until(async () => await prompt.getAttribute("data-release-standing"), (standing) => standing === "follows")).toBe("follows");
-        expect(await page.getByRole("textbox", { name: wording("agents.label.role_prompt"), exact: true }).inputValue()).toBe("release-text");
+        const promptBox = page.getByRole("textbox", { name: wording("agents.label.role_prompt"), exact: true });
 
-        // One provider prompt put back names that provider alone.
+        expect(await promptBox.inputValue()).toBe("release-text");
+
+        // A form nobody wrote in takes the role as it then stands, so it closes asking nothing.
+        await page.keyboard.press("Escape");
+        await prompt.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await discard(page).count()).toBe(0);
+
+        // One provider prompt put back names that provider alone, and a form being written keeps what was written.
+        await press(page.locator("#setting-role-worker"), phone);
+        await promptBox.fill("release-text written");
         await press(own.locator("[data-release-put-back]"), phone);
         await confirmPutBack(page, phone);
         expect(await until(async () => sent.length, (count) => count === 2)).toBe(2);
         expect(sent[1]).toEqual({ providerPromptsFollowRelease: ["claude-code"] });
         expect(await until(async () => await own.getAttribute("data-release-standing"), (standing) => standing === "follows")).toBe("follows");
         expect(await page.locator('[data-provider-prompt="claude-code"]').inputValue()).toBe("release-provider-text-b");
+        expect(await promptBox.inputValue()).toBe("release-text written");
+
+        // What was written is asked about before it is thrown away.
+        await page.keyboard.press("Escape");
+        await discard(page).waitFor({ timeout: 10_000 });
+        await press(discard(page), phone);
+        await prompt.waitFor({ state: "detached", timeout: 10_000 });
 
         // The page itself never scrolls sideways.
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -209,6 +231,11 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
         expect(sent[0]).toEqual({ name: "dsh", body: { action: "follow" } });
         expect(await until(async () => await page.locator("[data-base-prompt-text]").innerText(), (text) => text === "release text b")).toBe("release text b");
         expect(await page.locator("[data-base-prompt-release]").getAttribute("data-release-standing")).toBe("follows");
+        // The table took the same answer, and the dialog, holding nothing written, closes asking nothing.
+        expect(await first.locator("[data-release-standing]").getAttribute("data-release-standing")).toBe("follows");
+        await page.keyboard.press("Escape");
+        await page.locator("[data-base-prompt-text]").waitFor({ state: "detached", timeout: 10_000 });
+        expect(await discard(page).count()).toBe(0);
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
       } finally {

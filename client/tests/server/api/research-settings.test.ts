@@ -30,6 +30,7 @@ function role(name: string, enabled: boolean): Record<string, unknown> {
   return {
     name, code: name, label: name, prompt: null, description: null, bundles: [], line: "worker",
     maxConcurrent: 2, running: 0, waiting: 0, provider: null, waitingFor: null,
+    providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [],
     // A branch is a run of its role, so a role carries one only through an agent switched on.
     agents: [{
       name: `${name}-01`, role: name, provider: null, model: null, effort: null, thinking: null, answerTokens: null, enabled, position: 1,

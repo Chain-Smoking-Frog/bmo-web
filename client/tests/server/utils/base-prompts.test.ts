@@ -13,6 +13,6 @@ describe("a base prompt", () => {
   });
 
   test("reads a release field the agency leaves out as a person's own text with nothing to put back", () => {
-    expect(basePromptViewOf({ name: "base-a", kind: "base", text: "가나" })).toEqual({ name: "base-a", label: "base-a", text: "가나", characters: 2, followsRelease: false, differsFromRelease: false });
+    expect(basePromptViewOf({ name: "base-a", kind: "base", text: "a\u{1F600}" })).toEqual({ name: "base-a", label: "base-a", text: "a\u{1F600}", characters: 2, followsRelease: false, differsFromRelease: false });
   });
 });
