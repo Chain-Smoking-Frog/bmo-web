@@ -1,22 +1,45 @@
-import { approveMachineShare, machineShares, userNode } from "./account-service";
-import { followRecord, setCoOwned, setRecord } from "./person-node";
+import { approveMachineShare, machineShares } from "./account-service";
+import { listedNodes } from "./hardware";
+import { PERSON_NODE_CODES, allRecords, nodeOfAgent, putRecord } from "./person-node";
 
 import type { ProfileCaller } from "./account-service";
-import type { ShareAnswer, UserNode } from "@web/server-client";
+import type { HeldRecord } from "./person-node";
+import type { ShareAnswer } from "@web/server-client";
 import type { H3Event } from "h3";
+
+// Agency's codes as a share's decider meets them: a holder's machine is set co-owned on its holder's own call alone.
+const SHARE_CODES = { ...PERSON_NODE_CODES, forbidden: "invites.error.share_holder_only" };
+
+/**
+ * The holders' records of the machine a share names, the hub agent `machine`, as agency holds them: each holder's
+ * record of the node the node service lists that agent under. A machine the node service does not list has none.
+ */
+async function holdersRecords(machine: string, holders: readonly string[]): Promise<HeldRecord[]> {
+  const node = nodeOfAgent(await listedNodes(), machine);
+
+  if (node === null) return [];
+
+  return (await allRecords()).filter((one) => one.node === node.name && holders.includes(one.owner));
+}
 
 /**
  * A share bound at once at an invitation's ask, the asking browser's own machine, followed into agency as the
- * deployment's own (docs/accounts.md, 「A machine shared at an invitation's ask」): every account already on the
- * machine has its record set as co-owned, so the asking account's record may name the machine beside theirs as its
- * proof sets it. A refusal is written to the log and the share stands.
+ * deployment's own (docs/accounts.md, 「A machine shared at an invitation's ask」): every holder's record of the
+ * machine is set co-owned, so the asking account's record may name the machine beside theirs as its proof sets it.
+ * A refusal is written to the log and the share stands.
  */
 export async function followShare(answer: ShareAnswer): Promise<void> {
   if (answer.state !== "bound") return;
 
-  for (const holder of answer.holders) {
-    await followRecord(holder, answer.machine).catch((error: unknown) =>
-      console.error(`account ${holder}: its node ${answer.machine} could not be set co-owned: ${String(error)}`)
+  const records = await holdersRecords(answer.machine, answer.holders).catch((error: unknown) => {
+    console.error(`machine ${answer.machine}: its holders' records could not be read: ${String(error)}`);
+
+    return [];
+  });
+
+  for (const record of records.filter((one) => !one.marks.coOwned)) {
+    await putRecord(record.owner, record.node, { coOwned: true, own: false, default: record.marks.default }).catch((error: unknown) =>
+      console.error(`account ${record.owner}: its node ${record.node} could not be set co-owned: ${String(error)}`)
     );
   }
 }
@@ -33,20 +56,19 @@ export async function approveShare(user: string, caller: ProfileCaller, madeFor:
 
   if (ask === undefined) return await approveMachineShare(user, caller);
 
-  const set: { holder: string; before: UserNode }[] = [];
+  const records = await holdersRecords(ask.machine, ask.holders.map((holder) => holder.user));
+  const set: HeldRecord[] = [];
 
   try {
-    for (const holder of ask.holders) {
-      const before = await userNode(holder.user);
-
-      await setCoOwned(holder.user, before, ask.machine, madeFor);
-      set.push({ holder: holder.user, before });
+    for (const record of records.filter((one) => !one.marks.coOwned)) {
+      await putRecord(record.owner, record.node, { coOwned: true, own: false, default: record.marks.default }, madeFor, SHARE_CODES);
+      set.push(record);
     }
 
     return await approveMachineShare(user, caller);
   } catch (refusal) {
-    for (const { holder, before } of set) {
-      await setRecord(holder, before, ask.machine).catch((error: unknown) => console.error(`account ${holder}: its node ${ask.machine} could not be set back: ${String(error)}`));
+    for (const record of set) {
+      await putRecord(record.owner, record.node, record.marks).catch((error: unknown) => console.error(`account ${record.owner}: its node ${record.node} could not be set back: ${String(error)}`));
     }
     throw refusal;
   }

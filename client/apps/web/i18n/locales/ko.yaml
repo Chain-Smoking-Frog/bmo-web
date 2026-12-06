@@ -2119,6 +2119,7 @@ permissions:
     write_of: "{name} 쓰기"
 organization:
   label:
+    node_name: "노드 이름"
     app_code: 앱 연결 코드
     group_organization: 조직
     group_agents: 에이전트
@@ -2252,6 +2253,7 @@ organization:
     move_unit: 이동
     move_unit_of: "{name} 이동"
   status:
+    own_node: "본인 기기"
     app_paired: 코드를 승인했습니다. 앱이 연결되기를 기다리는 중입니다.
     loading: 조직 불러오는 중…
     attached: 연결됨
@@ -2281,14 +2283,15 @@ organization:
     move_left: 탈퇴한 사람은 이동할 수 없습니다.
     moved: "그사이 조직이 바뀐 사람이 있어 이동하지 못했습니다.\n조직도를 다시 불러왔으니 다시 확인해 주세요."
     no_hub: jake 허브가 설정되지 않아 기기를 연결할 수 없습니다.
-    node_taken: "다른 계정이 이미 이 기기에 연결되어 있습니다.\n그 계정의 기기를 공동 소유로 바꾼 뒤 여러 계정이 공동 소유하는 기기로 연결하세요."
     not_a_hub_node: 노드 서비스가 이 기기를 허브 노드로 알지 못해 이 사람의 노드로 설정하지 못했습니다.
     not_found: 그 조직이나 사용자가 없습니다.
     other_company: 조직은 다른 회사로 옮길 수 없습니다.
     co_owned_in_use: "다른 계정이 이 기기를 함께 소유하고 있어 공동 소유를 해제할 수 없습니다."
-    no_machine: 그 이름으로 연결된 기기가 지금 없습니다.
     designation_bound: 이 계정이 이미 연결된 기기입니다.
     designation_taken: "다른 계정이 혼자 소유한 기기라 추가 연결할 수 없습니다."
+    machine_not_settled: "이 기기가 아직 이 사람의 노드로 기록되지 않았습니다. 기기가 연결된 뒤 다시 해 주세요."
+    designation_is_binding: "이 계정이 연결된 기기입니다. 기기 연결 해제로 빼 주세요."
+    node_record_none: "이 사람은 그 기기에 기록되어 있지 않습니다."
     node_forbidden: "이 노드의 소유자나 이 노드를 가진 조직의 조직장만 할 수 있습니다.\n플랫폼 관리자도 소유자가 아니면 할 수 없습니다."
     node_not_in_unit: "이 노드를 가진 조직이나 그 하위 조직의 구성원만 이 노드에 연결할 수 있습니다."
     unit_node_forbidden: "플랫폼 관리자만 조직 노드를 추가하거나 제거할 수 있습니다.\n조직장은 자기가 맡은 조직의 노드를 함께 맡은 하위 조직에만 추가하거나 제거할 수 있습니다."

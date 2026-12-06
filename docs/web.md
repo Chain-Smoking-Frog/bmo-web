@@ -8949,10 +8949,10 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 
 #### 기기
 
-- **It lists the machines connected to the reader's account,** read from the account service each time the section
-  opens through the console's server (`GET /api/me/machine`, the reader's own machine alone; `docs/accounts.md`,
+- **It lists the machines connected to the reader's account,** the account service's binding and agency's records
+  composed by the console's server each time the section opens (`GET /api/me/machine`, the reader's own machine alone; `docs/accounts.md`,
   「Invitations and a person's machine」). An account is connected to one machine at most, so it shows that one or
-  none, with the further machines it is designated onto among the default node's choices.
+  none, with the further nodes agency records for the account among the default node's choices.
 - **The machine stands as a name and value list** (「Name and value lists」): 기기 이름, the machine's name in the
   monospace face, with 공동 소유 기기 muted under it where the administrator declared it co-owned; 상태 as a chip, by whether
   the hub holds it now and whether agency's record names it as the account's node (`docs/accounts.md`, 「Invitations
@@ -8961,12 +8961,13 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   section reads the machine again every few seconds until it says something else; 연결 방식, 데스크탑 앱 or 설치형 프로그램 while the hub holds it and
   `—` while it does not; and 연결한 날짜, the moment the account was connected to it, 기록 없음 where none was
   recorded. While it is read, the names stand and the values wait as bars.
-- **공동 소유** stands under the list while a machine is connected, a switch with the line that other accounts can
+- **공동 소유** stands under the list once agency's record names the bound machine, a switch with the line that other accounts can
   connect to the machine too and that each account has its own workspace, declaring the reader's own machine co-owned
   or no longer at once, spinning while it goes (`PUT /api/me/machine/co-owned`). **기본 노드** stands under it while
-  the reader stands on any machine, a select of the bound machine and the designations by name, 없음 as its placeholder
-  where none is marked, marking the one chosen the default at once (`PUT /api/me/machine/nodes/<name>/default`).
-  Agency judges each in the reader's name, and a machine the hub does not hold yet is the administrator's alone; a
+  the reader stands on any machine, a select of the bound machine and the further nodes, each by the node service's
+  label, else its node name, 없음 as its placeholder
+  where none is marked, marking the one chosen the default at once (`PUT /api/me/machine/nodes/<node>/default`).
+  Each is made in agency alone, in the reader's name; a
   refusal is said under the rows in the error colour, naming who may.
 - **No machine says 연결된 기기 없음,** with one line that opening the desktop app connects one and 데스크탑 앱 leading to
   the download page (「The desktop app's download page」).
@@ -9512,11 +9513,12 @@ settings on the research screen (「Research screen」).
     carries 기본 노드 beside its state, on the bound machine or on a designation; where the account marks none, none
     carries it. Every other machine of the account, the bound one and each designation, carries 기본 노드로 지정, a
     star mark that marks it the default at once, spinning while it goes, the mark moving off the machine that held
-    it. Under it, 추가 연결된 기기 lists the machines the account is designated onto beside its own, each in the
-    monospace face with whether it is connected and 추가 연결 해제, which takes it away at once; a field of its 기기
-    이름 with 추가 연결 designates the account onto the machine named, co-owned, the hub holding it, and a refusal is
-    said in the dialog (`docs/accounts.md`, 「Invitations and a person's machine」). Each change is made in the name
-    of the person signed in, agency judging it before the account service is written, so agency refuses the
+    it. Under it, 추가 연결된 기기 lists the further nodes agency records for the account beside its own, each by the
+    node service's label, else its node name, with 본인 기기 where agency records it as the account's own machine,
+    whether it is connected, and 추가 연결 해제, which takes it away at once; a field of its 노드 이름 with 추가 연결
+    designates the account onto the node the node service names so, co-owned, and a refusal is said in the dialog
+    (`docs/accounts.md`, 「Invitations and a person's machine」). Each change is made in agency alone, in the name
+    of the person signed in, so agency refuses the
     administrator a machine another account owns, and its refusal says who may make it: the machine's owners, or the
     head of the unit holding it. 추가 연결 해제 takes agency's record away first in the reader's name, so a reader agency
     does not let remove it is told so in the dialog and the designation stands. A company's head opens the same dialog from 사용자 (「사용자」), without 앱 연결 코드, 기기 이름, 여러

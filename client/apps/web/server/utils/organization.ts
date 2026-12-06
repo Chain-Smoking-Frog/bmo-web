@@ -28,7 +28,6 @@ const ORGANIZATION_CODES: Record<string, string> = {
 export const MACHINE_CODES: Readonly<Record<string, string>> = {
   "bad-request": "organization.error.machine_name",
   left: "organization.error.left",
-  "node-taken": "organization.error.node_taken",
   "no-hub": "organization.error.no_hub"
 };
 
@@ -36,17 +35,6 @@ export const MACHINE_CODES: Readonly<Record<string, string>> = {
 export const PICTURE_CODES: Readonly<Record<string, string>> = {
   "not-a-picture": "picture.error.not_a_picture",
   "picture-too-large": "picture.error.too_large"
-};
-
-/** The codes of a machine declared co-owned or no longer co-owned, over the machine's own. */
-export const CO_OWNING_CODES: Readonly<Record<string, string>> = { ...MACHINE_CODES, "node-taken": "organization.error.co_owned_in_use" };
-
-/** The codes of a designation onto a further machine, over the machine's own. */
-export const DESIGNATION_CODES: Readonly<Record<string, string>> = {
-  ...MACHINE_CODES,
-  "no-machine": "organization.error.no_machine",
-  bound: "organization.error.designation_bound",
-  "node-taken": "organization.error.designation_taken"
 };
 
 /** The codes of a move of several people (docs/boundary.md, 「Organisation units」), over the section's own. */

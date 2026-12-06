@@ -1,8 +1,9 @@
 <template>
   <!-- The machine section (docs/web.md, 「Settings」, the machine section): the machine the reader's account is
        connected to, as the account service answers it, read each time the section opens, and taken away by the reader,
-       asked first as a step the row grows; the bound machine declared co-owned or no longer, and one of the reader's
-       machines marked the default node, each at once, agency judging both in the reader's name. A person connects their
+       asked first as a step the row grows; once agency's record names the bound machine, it is declared co-owned or no
+       longer, and one of the reader's nodes marked the default, each at once in agency, which judges both in the
+       reader's name. A person connects their
        machine through the desktop app; connecting an account to another machine is the administrator's. -->
   <SettingsGroup data-machines>
     <FailedRead v-if="failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
@@ -20,8 +21,8 @@
       </template>
     </PairRows>
     <template v-if="node !== null && failure === ''">
-      <SettingsRow v-if="typeof node.agent === 'string'" :label="$t('machines.label.co_owned_switch')" :description="$t('organization.label.machine_co_owned_help')" data-machine-co-owned>
-        <USwitch :model-value="node.coOwned" :loading="changing === 'coOwned'" :disabled="changing !== null" :aria-label="$t('machines.label.co_owned_switch')" @update:model-value="(on: boolean) => void coOwn(on)" />
+      <SettingsRow v-if="node.nodeSettled === true" :label="$t('machines.label.co_owned_switch')" :description="$t('organization.label.machine_co_owned_help')" data-machine-co-owned>
+        <USwitch :model-value="node.coOwned === true" :loading="changing === 'coOwned'" :disabled="changing !== null" :aria-label="$t('machines.label.co_owned_switch')" @update:model-value="(on: boolean) => void coOwn(on)" />
       </SettingsRow>
       <SettingsRow v-if="machineItems.length > 0" :label="$t('machines.label.default_node')" data-machine-default>
         <ChoiceSelect
@@ -33,7 +34,7 @@
           :loading="changing === 'default'"
           :disabled="changing !== null"
           :aria-label="$t('machines.label.default_node')"
-          @update:model-value="(agent: string) => void markDefault(agent)"
+          @update:model-value="(name: string) => void markDefault(name)"
         />
       </SettingsRow>
       <p v-if="changeFailure !== ''" role="alert" class="pb-3 text-sm text-error" data-machine-change-failure>{{ changeFailure }}</p>
@@ -69,13 +70,16 @@ import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { leaveEffectKey } from "~/domain/machine-unlink";
 
 import type { PairRow } from "~/domain/pair-rows";
+import type { PersonNodes } from "#shared/person-machine";
 import type { MachineKind, UserNode } from "@web/server-client";
+
+// The machine as the console's server answers it: the binding, with agency's records beside it where they could be
+// read.
+type Machine = UserNode & Partial<PersonNodes>;
 
 const { t } = useI18n();
 
-// The machine as the console's server answers it: whether agency's record names it as the account's node rides beside
-// the binding while the hub holds it.
-const node = ref<(UserNode & { nodeSettled?: boolean }) | null>(null);
+const node = ref<Machine | null>(null);
 // How often the section reads the machine again while its node has not landed in agency.
 const SETTLING_READ_MS = 5_000;
 let settlingTimer: ReturnType<typeof setTimeout> | undefined;
@@ -136,32 +140,32 @@ const rows = computed<PairRow[] | null>(() => {
   ];
 });
 
-// The reader's machines, the bound one first, each by its name, and the one their default node is, none where none is
-// marked.
+// The reader's nodes as agency's records name them, the bound machine's first, each by its label where the node
+// service lists one, and the one their default is, none where none is marked.
 const machineItems = computed(() => {
   const one = node.value;
 
   if (one === null) return [];
 
-  return [...(typeof one.agent === "string" ? [one.agent] : []), ...one.designations.map((designation) => designation.agent)].map((agent) => ({ label: agent, value: agent }));
+  const bound = one.nodeSettled === true && typeof one.node === "string" ? [{ label: one.node, value: one.node }] : [];
+
+  return [...bound, ...(one.designations ?? []).map((designation) => ({ label: designation.label ?? designation.node, value: designation.node }))];
 });
 const defaultMachine = computed(() => {
   const one = node.value;
 
   if (one === null) return undefined;
-  if (typeof one.agent === "string" && one.default) return one.agent;
+  if (one.nodeSettled === true && typeof one.node === "string" && one.default === true) return one.node;
 
-  return one.designations.find((designation) => designation.default)?.agent;
+  return one.designations?.find((designation) => designation.default)?.node;
 });
 
 // One change made at once and the machine read again from what it answers; a refusal said under the rows.
-async function change(what: "coOwned" | "default", work: () => Promise<UserNode>): Promise<void> {
+async function change(what: "coOwned" | "default", work: () => Promise<Machine>): Promise<void> {
   changing.value = what;
   changeFailure.value = "";
   try {
-    const changed = await work();
-
-    node.value = { ...changed, nodeSettled: node.value?.nodeSettled };
+    node.value = await work();
   } catch (error) {
     changeFailure.value = failureText(error, t("machines.error.failed"));
   } finally {
@@ -170,18 +174,18 @@ async function change(what: "coOwned" | "default", work: () => Promise<UserNode>
 }
 
 function coOwn(on: boolean): void {
-  void change("coOwned", () => $fetch<UserNode>("/api/me/machine/co-owned", { method: "PUT", body: { coOwned: on } }));
+  void change("coOwned", () => $fetch<Machine>("/api/me/machine/co-owned", { method: "PUT", body: { coOwned: on } }));
 }
 
-function markDefault(agent: string): void {
-  if (agent === defaultMachine.value) return;
-  void change("default", () => $fetch<UserNode>(`/api/me/machine/nodes/${encodeURIComponent(agent)}/default`, { method: "PUT" }));
+function markDefault(name: string): void {
+  if (name === defaultMachine.value) return;
+  void change("default", () => $fetch<Machine>(`/api/me/machine/nodes/${encodeURIComponent(name)}/default`, { method: "PUT" }));
 }
 
 async function read(): Promise<void> {
   reading.value = true;
   try {
-    node.value = await $fetch<UserNode & { nodeSettled?: boolean }>("/api/me/machine");
+    node.value = await $fetch<Machine>("/api/me/machine");
     failure.value = "";
     clearTimeout(settlingTimer);
     if (state.value.key === "settling") settlingTimer = setTimeout(() => void read(), SETTLING_READ_MS);

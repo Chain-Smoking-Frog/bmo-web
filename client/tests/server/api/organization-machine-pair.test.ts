@@ -6,6 +6,8 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
+import { nodeRetry } from "../../../apps/web/server/utils/person-node";
+
 import type { PairingApproved, UserNode } from "../../../packages/server-client/src/index";
 
 // A person's PC connected by the administrator from the machine dialog (docs/web.md, 「Organisation settings」, the
@@ -42,13 +44,28 @@ const service = standInAccountService({
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
 
+// A machine the node service never lists is looked up again on a clock of the file's own, every interval passing at
+// once, so no round outlives the file to hold off another file's round for the same account.
+const NODE_RETRY = { ...nodeRetry };
+let now = 0;
+
+Object.assign(nodeRetry, { now: () => now, wait: async (ms: number) => void (now += ms) });
+
 afterAll(() => {
+  Object.assign(nodeRetry, NODE_RETRY);
   service.stop();
   delete process.env.WEB_SERVER_ADDRESS;
 });
 
 // The agency's calls as the console makes them, kept: a person's node set and read, and a standing account's first
 // read, its supervisors.
+// The node service lists every machine the hub holds, which agency's records name by the node's name.
+standIn("NODE", (call) => {
+  const items = [...service.hub].map((agent) => ({ name: agent, label: agent, kind: "hub", agentName: agent, state: "connected" }));
+
+  return call.method === "GET" && call.path.startsWith("/nodes") ? answer({ items, more: false }) : answer({ code: "no-route", error: "no route" }, 404);
+});
+
 const agency = standIn("AGENCY", (call) => {
   if (call.path === "/supervisors" || call.path === "/person-nodes") return answer({ items: [], more: false });
   // Agency refuses account 5's node in the name of no one it reads, as a refusal the console says.

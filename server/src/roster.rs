@@ -95,7 +95,7 @@ const FROM: &str = r#"
   LEFT JOIN "user_roles" ur ON ur."user_id" = u."id"
   LEFT JOIN "company_roles" r ON r."id" = ur."role_id"
   LEFT JOIN "user_departures" d ON d."user_id" = u."id"
-  LEFT JOIN "user_nodes" n ON n."user_id" = u."id" AND n."bound"
+  LEFT JOIN "user_nodes" n ON n."user_id" = u."id"
   LEFT JOIN "user_sign_ins" s ON s."user_id" = u."id"
 "#;
 
@@ -456,7 +456,7 @@ async fn detail<C: ConnectionTrait>(db: &C, reader: &Reader, user: i32) -> Resul
     r#"SELECT {columns},
          COALESCE(p."landline", '') AS "landline",
          COALESCE(p."mobile", '') AS "mobile",
-         n."co_owned", n."proven_at", d."left_at", d."left_by",
+         n."proven_at", d."left_at", d."left_by",
          COALESCE(NULLIF(lb."full_name", ''), lb."username", '') AS "left_by_name"
        {FROM}
        LEFT JOIN "users" lb ON lb."id" = d."left_by"
@@ -482,7 +482,6 @@ async fn detail<C: ConnectionTrait>(db: &C, reader: &Reader, user: i32) -> Resul
   let machine_standing = match person.machine.clone() {
     Some(name) => Some(RosterMachine {
       name,
-      co_owned: row.try_get("", "co_owned")?,
       proven_at: row.try_get("", "proven_at")?,
     }),
     None => None,

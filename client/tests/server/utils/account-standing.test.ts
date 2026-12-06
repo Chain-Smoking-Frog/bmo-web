@@ -7,7 +7,7 @@ import { answer, standIn } from "../../support/units";
 import { userOf } from "../../../apps/web/server/utils/account-service";
 import { followPersonName, ownTitles, standAccount as standAccountUnder } from "../../../apps/web/server/utils/account-standing";
 import { standRecordIdentities } from "../../../apps/web/server/utils/console-rooms";
-import { nodeRetry, nodeRetrying, nodeRound, nodeSettled } from "../../../apps/web/server/utils/person-node";
+import { nodeRetry, nodeRetrying, nodeRound } from "../../../apps/web/server/utils/person-node";
 import { wording } from "../../../apps/web/shared/wording";
 
 // An account made ready (docs/web.md, 「The join page」): it is given a supervisor of its own, named after the account
@@ -35,7 +35,18 @@ globals.createError = (options: { statusCode: number; message: string; data?: un
 let supervisors: unknown[] = [ANSWERER];
 // Whether the node service lists u13 yet, and the records agency holds.
 let listed13 = false;
-let records: { ownerAccount: string; node: string; shared: boolean; setAt: number }[] = [];
+let records: { ownerAccount: string; node: string; coOwned: boolean; own: boolean; default: boolean; setAt: number }[] = [];
+
+// The node service lists each hub machine under a node of the same name; u13 only once the test lists it, u14 never.
+const nodes = standIn("NODE", (call) => {
+  if (call.method === "GET" && call.path.startsWith("/nodes")) {
+    const items = ["u9", "u11", ...(listed13 ? ["u13"] : [])].map((name) => ({ name, label: name, kind: "hub", agentName: name, state: "connected" }));
+
+    return answer({ items, more: false });
+  }
+
+  return answer({ code: "no-route", error: "no route" }, 404);
+});
 
 const agency = standIn("AGENCY", (call) => {
   if (call.method === "GET" && call.path === "/supervisors") return answer({ items: supervisors, more: false });
@@ -60,9 +71,6 @@ const agency = standIn("AGENCY", (call) => {
     return answer({ ...ANSWERER, ...held, ...call.body });
   }
   if (call.method === "PUT" && call.path === "/person-nodes/11") return answer({ code: "node-taken", error: "another account holds u11" }, 409);
-  // u13 is listed by the node service only once the test lists it; u14 never is.
-  if (call.method === "PUT" && call.path === "/person-nodes/13" && !listed13) return answer({ code: "not-a-hub-node", error: "no hub node is named u13" }, 422);
-  if (call.method === "PUT" && call.path === "/person-nodes/14") return answer({ code: "not-a-hub-node", error: "no hub node is named u14" }, 422);
   if (call.method === "GET" && call.path === "/person-nodes") return answer({ items: records, more: false });
   if (call.method === "PUT" && call.path.startsWith("/person-nodes/")) {
     return answer({ ownerAccount: call.path.slice("/person-nodes/".length), node: call.body?.node, setAt: 1 });
@@ -236,7 +244,7 @@ describe("an account made ready", () => {
 
     const set = agency.asked.filter((call) => call.method === "PUT");
 
-    expect(set.map((call) => [call.path, call.body])).toEqual([["/person-nodes/9", { node: "u9", own: true }]]);
+    expect(set.map((call) => [call.path, call.body])).toEqual([["/person-nodes/9", { node: "u9", own: true, default: true }]]);
   });
 
   test("a node agency refuses leaves the account ready and says agency's code in the log", async () => {
@@ -257,16 +265,19 @@ describe("an account made ready", () => {
     const clock = steppedClock();
 
     Object.assign(nodeRetry, { everyMs: 5, forMs: 60_000, now: clock.now, wait: clock.wait });
-    const asksOf13 = () => agency.asked.filter((call) => call.method === "PUT" && call.path === "/person-nodes/13").length;
+    // Each ask reads the node list once; only the ask that finds the machine listed reaches agency.
+    const asksOf13 = () => nodes.asked.filter((call) => call.method === "GET").length;
+    const setsOf13 = () => agency.asked.filter((call) => call.method === "PUT" && call.path === "/person-nodes/13").length;
 
     try {
       agency.asked.length = 0;
+      nodes.asked.length = 0;
       listed13 = false;
       await standAccount(13);
       // A second making-ready while the round runs starts none of its own.
       await standAccount(13);
       expect(nodeRetrying(13)).toBe(true);
-      expect(await nodeSettled(13, "u13")).toBe(false);
+      expect(setsOf13()).toBe(0);
 
       const round = nodeRound(13)!;
       // Each interval that passes while the machine is unlisted asks once more.
@@ -285,9 +296,7 @@ describe("an account made ready", () => {
       expect(asksOf13()).toBe(asked + 2);
       expect(clock.waiting()).toBe(false);
       expect(told.mock.calls.filter((call) => String(call[0]).includes("its node was set"))).toHaveLength(1);
-      records = [{ ownerAccount: "13", node: "u13", shared: false, setAt: 1 }];
-      expect(await nodeSettled(13, "u13")).toBe(true);
-      expect(await nodeSettled(13, "u99")).toBe(false);
+      expect(setsOf13()).toBe(1);
     } finally {
       Object.assign(nodeRetry, NODE_RETRY);
       listed13 = false;
@@ -306,10 +315,14 @@ describe("an account made ready", () => {
     Object.assign(nodeRetry, { everyMs: 5, forMs: 60, now: () => now, wait: async (ms: number) => void (now += ms) });
     try {
       agency.asked.length = 0;
+      nodes.asked.length = 0;
       await standAccount(14);
       await nodeRound(14);
 
-      const asks = agency.asked.filter((call) => call.method === "PUT" && call.path === "/person-nodes/14").length;
+      const asks = nodes.asked.filter((call) => call.method === "GET").length;
+
+      // An unlisted machine never reaches agency.
+      expect(agency.asked.filter((call) => call.method === "PUT" && call.path === "/person-nodes/14")).toHaveLength(0);
 
       expect(nodeRetrying(14)).toBe(false);
       expect(asks).toBe(1 + 60 / 5);

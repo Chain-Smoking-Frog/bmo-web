@@ -34,7 +34,15 @@ afterAll(() => {
 });
 
 // Agency's records of the accounts' nodes, as its list answers them.
-let records: { ownerAccount: string; node: string; shared: boolean; setAt: number }[] = [];
+let records: { ownerAccount: string; node: string; coOwned: boolean; own: boolean; default: boolean; setAt: number }[] = [];
+
+// The node service lists every machine the hub holds, and u4, under a node name of its own, which agency's records
+// name it by.
+standIn("NODE", (call) => {
+  const items = [...new Set([...service.hub, "u4"])].map((agent) => ({ name: `node-${agent}`, label: agent, kind: "hub", agentName: agent, state: "connected" }));
+
+  return call.method === "GET" && call.path.startsWith("/nodes") ? answer({ items, more: false }) : answer({ code: "no-route", error: "no route" }, 404);
+});
 
 const agency = standIn("AGENCY", (call) => {
   if (call.method === "GET" && call.path === "/person-nodes") return answer({ items: records, more: false });
@@ -166,13 +174,13 @@ describe("the desktop app's pairing", () => {
     service.hub.add("u2");
 
     expect((await asked(prove, {})).answer).toMatchObject({ agent: "u2", attached: true });
-    expect(agency.asked.map((call) => [call.method, call.path, call.body])).toEqual([["PUT", "/person-nodes/2", { node: "u2", own: true }]]);
+    expect(agency.asked.filter((call) => call.method === "PUT").map((call) => [call.method, call.path, call.body])).toEqual([["PUT", "/person-nodes/2", { node: "node-u2", own: true, default: true }]]);
   });
 
   test("reads the reader's own machine as the service answers it, and records no proof", async () => {
     agency.asked.length = 0;
     reader = 4;
-    records = [{ ownerAccount: "4", node: "u4", shared: false, setAt: 1 }];
+    records = [{ ownerAccount: "4", node: "node-u4", coOwned: false, own: true, default: true, setAt: 1 }];
 
     expect((await asked(ownMachine, {})).answer).toMatchObject({ agent: "u4", attached: true, kind: "desktop", boundAt: 1_700_000_000_000, nodeSettled: true });
     expect(service.users.find((user) => user.id === 4)?.node?.provenAt).toBeUndefined();
@@ -184,7 +192,7 @@ describe("the desktop app's pairing", () => {
     records = [];
     expect((await asked(ownMachine, {})).answer).toMatchObject({ agent: "u4", nodeSettled: false });
     for (let waited = 0; !agency.asked.some((call) => call.method === "PUT") && waited < 1_000; waited += 5) await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(agency.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body])).toEqual([["/person-nodes/4", { node: "u4", own: true }]]);
+    expect(agency.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body])).toEqual([["/person-nodes/4", { node: "node-u4", own: true, default: true }]]);
 
     // A reader connected to no machine reads none.
     reader = 5;

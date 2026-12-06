@@ -2100,6 +2100,7 @@ permissions:
     write_of: "写入{name}"
 organization:
   label:
+    node_name: "节点名称"
     app_code: 应用连接码
     group_organization: 组织
     group_agents: 智能体
@@ -2235,6 +2236,7 @@ organization:
     move_unit: 移动
     move_unit_of: "移动 {name}"
   status:
+    own_node: "本人设备"
     app_paired: 已批准代码，正在等待应用连接。
     loading: 正在加载组织…
     attached: 已连接
@@ -2268,14 +2270,15 @@ organization:
 
       已重新加载组织架构图，请再次确认。'
     no_hub: 未设置 jake 中枢，无法连接设备。
-    node_taken: "已有其他账号连接到这台设备。\n请先将该账号的设备设为共同拥有，再作为多个账号共同拥有的设备连接。"
     not_a_hub_node: 节点服务未将这台设备识别为中枢节点，因此无法设为此人的节点。
     not_found: 该组织或用户不存在。
     other_company: 不能将组织移到其他公司。
     co_owned_in_use: "还有其他账号共同拥有这台设备，无法取消共同拥有。"
-    no_machine: 现在没有以该名称连接的设备。
     designation_bound: 此账号已连接到该设备。
     designation_taken: "该设备由其他账号单独拥有，无法追加连接。"
+    machine_not_settled: "该设备尚未记录为此人的节点。请在设备连接后重试。"
+    designation_is_binding: "这是该账号连接的设备。请通过断开设备连接来移除。"
+    node_record_none: "此人未记录在该设备上。"
     node_forbidden: "只有此节点的所有者或拥有此节点的组织的负责人才能执行此操作。\n平台管理员如果不是所有者也无法执行。"
     node_not_in_unit: "只有拥有此节点的组织或其下级组织的成员才能连接到此节点。"
     unit_node_forbidden: "只有平台管理员才能添加或移除组织节点。\n组织负责人只能将自己负责的组织的节点添加到或移出自己同样负责的下级组织。"

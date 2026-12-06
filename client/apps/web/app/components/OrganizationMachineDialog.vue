@@ -18,17 +18,17 @@
             <code class="text-sm">{{ machine.agent }}</code>
             <UBadge :color="machine.attached ? 'success' : 'warning'" variant="subtle" :label="machine.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
             <UBadge v-if="machine.attached && machine.kind != null" color="neutral" variant="subtle" :label="$t(machine.kind === 'desktop' ? 'machines.label.desktop' : 'machines.label.installed')" data-machine-kind />
-            <UBadge v-if="machine.coOwned" color="neutral" variant="subtle" :label="$t('organization.status.co_owned')" data-machine-co-owned-state />
-            <UBadge v-if="machine.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
+            <UBadge v-if="settled && machine.coOwned" color="neutral" variant="subtle" :label="$t('organization.status.co_owned')" data-machine-co-owned-state />
+            <UBadge v-if="settled && machine.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
             <span class="flex-1" aria-hidden="true" />
             <IconButton
-              v-if="!machine.default"
+              v-if="settled && machine.node !== null && !machine.default"
               icon="i-material-symbols-star-outline"
               :label="$t('organization.action.make_default')"
-              :loading="machineBusy === `default:${machine.agent}`"
+              :loading="machineBusy === `default:${machine.node}`"
               :disabled="machineBusy !== null"
               data-machine-default
-              @click="void markDefault(machine.agent)"
+              @click="void markDefault(machine.node)"
             />
           </template>
           <EmptyState v-else :text="$t('organization.label.machine_none')" />
@@ -80,33 +80,34 @@
         <section v-if="machine !== null" class="flex flex-col gap-2" :aria-label="$t('organization.label.designations')" data-designations>
           <h3 class="text-sm font-medium">{{ $t("organization.label.designations") }}</h3>
           <ul v-if="machine.designations.length > 0" class="flex flex-col gap-1">
-            <li v-for="designation in machine.designations" :key="designation.agent" class="flex items-center gap-2" data-designation>
-              <code class="min-w-0 truncate text-sm">{{ designation.agent }}</code>
+            <li v-for="designation in machine.designations" :key="designation.node" class="flex items-center gap-2" data-designation>
+              <code class="min-w-0 truncate text-sm" :title="designation.node">{{ designation.label ?? designation.node }}</code>
               <UBadge :color="designation.attached ? 'success' : 'warning'" variant="subtle" :label="designation.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
+              <UBadge v-if="designation.own" color="neutral" variant="subtle" :label="$t('organization.status.own_node')" data-own-state />
               <UBadge v-if="designation.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
               <span class="flex-1" aria-hidden="true" />
               <IconButton
                 v-if="!designation.default"
                 icon="i-material-symbols-star-outline"
                 :label="$t('organization.action.make_default')"
-                :loading="machineBusy === `default:${designation.agent}`"
+                :loading="machineBusy === `default:${designation.node}`"
                 :disabled="machineBusy !== null"
                 data-designation-default
-                @click="void markDefault(designation.agent)"
+                @click="void markDefault(designation.node)"
               />
               <IconButton
                 icon="i-material-symbols-link-off"
                 :label="$t('organization.action.undesignate')"
-                :loading="machineBusy === `undesignate:${designation.agent}`"
+                :loading="machineBusy === `undesignate:${designation.node}`"
                 :disabled="machineBusy !== null"
                 data-designation-remove
-                @click="void undesignate(designation.agent)"
+                @click="void undesignate(designation.node)"
               />
             </li>
           </ul>
           <EmptyState v-else :text="$t('organization.label.designation_none')" />
           <div class="flex items-end gap-2">
-            <UFormField :label="$t('organization.label.machine_name')" class="min-w-0 flex-1">
+            <UFormField :label="$t('organization.label.node_name')" class="min-w-0 flex-1">
               <UInput v-model="designationName" class="w-full" data-designation-name @keydown.enter.prevent="void designate()" />
             </UFormField>
             <UButton
@@ -158,7 +159,7 @@
           @click="void ask()"
         />
         <UButton
-          v-if="bound"
+          v-if="bound && settled"
           color="neutral"
           variant="ghost"
           :label="machine?.coOwned ? $t('organization.action.co_own_off') : $t('organization.action.co_own')"
@@ -189,7 +190,11 @@ import { useAdministrator } from "~/domain/access";
 import { copyText } from "~/domain/copy";
 import { leaveEffectKey } from "~/domain/machine-unlink";
 
+import type { PersonNodes } from "#shared/person-machine";
 import type { Rebound, UserNode } from "@web/server-client";
+
+// The machine as the console's server answers it: the binding, with agency's records of the person's nodes beside it.
+type Machine = UserNode & PersonNodes;
 
 interface Props {
   // The person whose machine it is, and the name they are shown by.
@@ -208,7 +213,7 @@ const island = useIsland(t);
 const administrator = useAdministrator();
 
 // What the service says of the machine, and the installs of the machine just bound while it has not attached.
-const machine = ref<UserNode | null>(null);
+const machine = ref<Machine | null>(null);
 const machineName = ref("");
 const machineCoOwned = ref(false);
 const rebound = ref<Rebound | null>(null);
@@ -232,6 +237,8 @@ let machineTimer: ReturnType<typeof setInterval> | undefined;
 const dirty = computed(() => machineName.value.trim() !== "" || machineCoOwned.value || designationName.value.trim() !== "" || appCode.value.trim() !== "");
 const bound = computed(() => typeof machine.value?.agent === "string");
 const waiting = computed(() => bound.value && machine.value?.attached === false);
+// Whether agency's record names the bound machine, so its marks may be changed.
+const settled = computed(() => machine.value?.nodeSettled === true);
 const installs = computed(() =>
   rebound.value === null || !waiting.value || rebound.value.agent !== machine.value?.agent
     ? []
@@ -256,7 +263,7 @@ function stopWatching(): void {
 
 async function readMachine(): Promise<void> {
   try {
-    machine.value = await $fetch<UserNode>(machinePath());
+    machine.value = await $fetch<Machine>(machinePath());
   } catch (error) {
     machineFailure.value = failureText(error, t("organization.error.failed"));
   }
@@ -290,10 +297,12 @@ async function check(): Promise<void> {
   machineBusy.value = "check";
   machineFailure.value = "";
   try {
-    machine.value = await $fetch<UserNode>(`${machinePath()}/proof`, { method: "POST" });
-    if (machine.value.attached) {
+    const proven = await $fetch<UserNode>(`${machinePath()}/proof`, { method: "POST" });
+
+    if (proven.attached) {
       stopWatching();
       appPaired.value = false;
+      await readMachine();
       emit("changed");
     }
   } catch (error) {
@@ -345,13 +354,13 @@ async function bind(): Promise<void> {
   await readMachine();
 }
 
-// The machine already bound declared co-owned where it stands, so other accounts may be bound to it too, or no longer
-// co-owned; agency's record follows where the machine is attached.
+// The machine already bound declared co-owned in agency's record of it, so other accounts may stand on it too, or no
+// longer co-owned.
 async function coOwn(): Promise<void> {
   machineBusy.value = "coOwn";
   machineFailure.value = "";
   try {
-    machine.value = await $fetch<UserNode>(`${machinePath()}/co-owned`, { method: "PUT", body: { coOwned: machine.value?.coOwned !== true } });
+    machine.value = await $fetch<Machine>(`${machinePath()}/co-owned`, { method: "PUT", body: { coOwned: machine.value?.coOwned !== true } });
     emit("changed");
   } catch (error) {
     machineFailure.value = failureText(error, t("organization.error.failed"));
@@ -360,13 +369,13 @@ async function coOwn(): Promise<void> {
   }
 }
 
-// One of the account's machines, the bound one or a designation, marked its default node at once, the mark moving off
-// the one that held it; agency's record follows.
-async function markDefault(agent: string): Promise<void> {
-  machineBusy.value = `default:${agent}`;
+// One of the account's nodes, the bound machine's or a designation, marked its default in agency at once, the mark
+// moving off the one that held it.
+async function markDefault(node: string): Promise<void> {
+  machineBusy.value = `default:${node}`;
   machineFailure.value = "";
   try {
-    machine.value = await $fetch<UserNode>(`${designationsPath()}/${encodeURIComponent(agent)}/default`, { method: "PUT" });
+    machine.value = await $fetch<Machine>(`${designationsPath()}/${encodeURIComponent(node)}/default`, { method: "PUT" });
     emit("changed");
   } catch (error) {
     machineFailure.value = failureText(error, t("organization.error.failed"));
@@ -375,7 +384,7 @@ async function markDefault(agent: string): Promise<void> {
   }
 }
 
-// The account designated onto the machine named, co-owned, beside its own; agency's record follows at once.
+// The account designated onto the node named, co-owned, beside its own, set in agency at once.
 async function designate(): Promise<void> {
   const name = designationName.value.trim();
 
@@ -383,7 +392,7 @@ async function designate(): Promise<void> {
   machineBusy.value = "designate";
   machineFailure.value = "";
   try {
-    machine.value = await $fetch<UserNode>(`${designationsPath()}/${encodeURIComponent(name)}`, { method: "PUT" });
+    machine.value = await $fetch<Machine>(`${designationsPath()}/${encodeURIComponent(name)}`, { method: "PUT" });
     designationName.value = "";
     emit("changed");
   } catch (error) {
@@ -393,12 +402,12 @@ async function designate(): Promise<void> {
   }
 }
 
-// A designation taken away at once, agency's record with it.
-async function undesignate(agent: string): Promise<void> {
-  machineBusy.value = `undesignate:${agent}`;
+// A designation taken away at once, its record in agency.
+async function undesignate(node: string): Promise<void> {
+  machineBusy.value = `undesignate:${node}`;
   machineFailure.value = "";
   try {
-    await $fetch(`${designationsPath()}/${encodeURIComponent(agent)}`, { method: "DELETE" });
+    await $fetch(`${designationsPath()}/${encodeURIComponent(node)}`, { method: "DELETE" });
     emit("changed");
   } catch (error) {
     machineFailure.value = failureText(error, t("organization.error.failed"));

@@ -4,13 +4,13 @@ import { wording } from "../../../apps/web/shared/wording";
 import { standInAccountService } from "../../support/account-service";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { standIn } from "../../support/units";
+import { answer, standIn } from "../../support/units";
 
 // The reader's own machine taken away from the settings (docs/accounts.md, 「Invitations and a person's machine」;
 // docs/web.md, 「Settings」, the machine section): a member who is not the administrator takes their own away, agency's
 // record with it, and a machine nobody shares has its name revoked at the hub through the account service, whether or
-// not the hub holds it at that moment; a refused revoke leaves the machine taken away all the same. The route names no
-// user, so it reaches the reader's own alone.
+// not the hub holds it at that moment, under the hub agent the node service names for its node; a refused revoke
+// leaves the machine taken away all the same. The route names no user, so it reaches the reader's own alone.
 
 const globals: Record<string, unknown> = globalThis;
 
@@ -22,7 +22,7 @@ const service = standInAccountService({
     { id: 1, name: "boss", administrator: true },
     { id: 2, name: "member-a", node: { agent: "Desk_A", attached: true, kind: "desktop", provenAt: 1 } },
     { id: 3, name: "member-b", node: { agent: "u3", attached: false, provenAt: 1 } },
-    { id: 4, name: "member-c", node: { agent: "desk-team", coOwned: true, attached: true, provenAt: 1 } },
+    { id: 4, name: "member-c", node: { agent: "desk-team", attached: true, provenAt: 1 } },
     { id: 5, name: "member-d", node: { agent: "u5", attached: true, kind: "installed", provenAt: 1 } },
     { id: 6, name: "member-e" },
     { id: 7, name: "member-f", node: { agent: "u7", attached: true, kind: "desktop", provenAt: 1 } }
@@ -37,7 +37,17 @@ afterAll(() => {
   delete process.env.WEB_SERVER_ADDRESS;
 });
 
-const agency = standIn("AGENCY", () => new Response(null, { status: 204 }));
+// The node service names member-a's machine by a node name of its own; every other machine stands under its agent's name.
+standIn("NODE", (call) => {
+  const items = ["Desk_A", "u3", "desk-team", "u5", "u7"].map((agent) => ({ name: agent === "Desk_A" ? "desk-a" : agent, label: agent, kind: "hub", agentName: agent, state: "connected" }));
+
+  return call.method === "GET" && call.path.startsWith("/nodes") ? answer({ items, more: false }) : answer({ code: "no-route", error: "no route" }, 404);
+});
+
+// Agency's records: member-c's machine is co-owned with an account outside this test.
+const record = (owner: string, node: string, coOwned = false) => ({ ownerAccount: owner, node, coOwned, own: !coOwned, default: true, setAt: 1 });
+const records = [record("2", "desk-a"), record("3", "u3"), record("4", "desk-team", true), record("8", "desk-team", true), record("5", "u5"), record("7", "u7")];
+const agency = standIn("AGENCY", (call) => (call.method === "GET" ? answer({ items: records, more: false }) : new Response(null, { status: 204 })));
 const unlink = await routeOf<void>("../../apps/web/server/api/me/machine/index.delete");
 
 // The route as the member of `id` asks it, signed in as no administrator.
@@ -53,7 +63,7 @@ describe("the reader's own machine taken away", () => {
   test("goes, agency's record with it, and its name is revoked at the hub", async () => {
     expect(await unlinkedBy(2)).toMatchObject({ status: 200 });
     expect(machineOf(2)).toBeUndefined();
-    expect(agency.asked.filter((call) => call.method === "DELETE").map((call) => call.path)).toContain("/person-nodes/2?node=Desk_A");
+    expect(agency.asked.filter((call) => call.method === "DELETE").map((call) => call.path)).toContain("/person-nodes/2?node=desk-a");
     expect(service.revoked).toEqual(["Desk_A"]);
   });
 

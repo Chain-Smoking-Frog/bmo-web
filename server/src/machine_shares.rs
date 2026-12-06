@@ -57,8 +57,8 @@ async fn bound_to<C: ConnectionTrait>(db: &C, agent: &str) -> Result<Vec<i32>, R
     .collect()
 }
 
-/// The share bound: every account already on the machine declared co-owned, and the asking account bound to it
-/// co-owned, proven at once where the hub holds it. The answer names the accounts already on it.
+/// The share bound: the asking account bound to the machine, proven at once where the hub holds it. The answer names
+/// the accounts already bound to it, whose records in agency the console sets co-owned.
 async fn bind<C: ConnectionTrait + TransactionTrait>(
   db: &C,
   nodes: &Nodes,
@@ -70,19 +70,12 @@ async fn bind<C: ConnectionTrait + TransactionTrait>(
   let holders: Vec<i32> =
     bound_to(&txn, agent).await?.into_iter().filter(|holder| *holder != user).collect();
 
-  run(
-    &txn,
-    r#"UPDATE "user_nodes" SET "co_owned" = true WHERE "agent" = $1 AND "user_id" <> $2::bigint"#,
-    vec![agent.into(), user.into()],
-  )
-  .await?;
   rebind(
     &txn,
     nodes,
     user,
     &NodeBinding {
       agent: Some(agent.to_owned()),
-      co_owned: true,
     },
   )
   .await?;

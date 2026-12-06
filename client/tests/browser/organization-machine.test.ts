@@ -15,7 +15,8 @@ import type { Browser, Locator, Page } from "playwright-core";
 //
 // The further machines the account is designated onto stand under it: one added by its name from a field stretched
 // across its row with its add button at the row's right end, its label on one line, each marked the default node by its
-// own icon button, the mark moving off the bound machine, and each taken off by its own icon button.
+// own icon button, the mark moving off the bound machine, and each taken off by its own icon button. A machine is named
+// by its node's name, which agency's records hold, and shown by the node service's label where it gives one.
 //
 // It drives the console tests/support/browser-console.ts stands up, signed in as its administrator; the machine is
 // answered in the browser, so no machine hub is asked. The suite stands up no console, so there it skips.
@@ -81,13 +82,13 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
 
       try {
-        let machine: Record<string, unknown> = { agent: MACHINE, attached: true, kind: "desktop", left: false, coOwned: false, default: true, designations: [] };
+        let machine: Record<string, unknown> = { agent: MACHINE, attached: true, kind: "desktop", left: false, node: "node-a", coOwned: false, default: true, nodeSettled: true, designations: [] };
         let removals = 0;
 
         await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/node$`), async (route) => {
           if (route.request().method() === "DELETE") {
             removals += 1;
-            machine = { agent: null, attached: false, left: false, coOwned: false, default: true, designations: [] };
+            machine = { agent: null, attached: false, left: false, node: null, coOwned: false, default: false, designations: [] };
 
             return await route.fulfill({ status: 204 });
           }
@@ -163,29 +164,29 @@ describe.skipIf(!origin || !touchReady())("taking a person's machine away in the
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
 
       try {
-        const designations: { agent: string; attached: boolean; default: boolean }[] = [];
-        const machine = () => ({ agent: MACHINE, attached: true, kind: "desktop", left: false, coOwned: false, default: designations.every((one) => !one.default), designations });
+        const designations: { node: string; label: string | null; attached: boolean; own: boolean; coOwned: boolean; default: boolean }[] = [];
+        const machine = () => ({ agent: MACHINE, attached: true, kind: "desktop", left: false, node: "node-a", coOwned: false, default: designations.every((one) => !one.default), nodeSettled: true, designations });
         const asks: string[] = [];
 
         await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/node$`), (route) => route.fulfill({ json: machine() }));
         await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/nodes/[^/]+$`), async (route) => {
-          const agent = decodeURIComponent(new URL(route.request().url()).pathname.split("/").pop()!);
+          const node = decodeURIComponent(new URL(route.request().url()).pathname.split("/").pop()!);
 
-          asks.push(`${route.request().method()} ${agent}`);
+          asks.push(`${route.request().method()} ${node}`);
           if (route.request().method() === "DELETE") {
-            designations.splice(designations.findIndex((one) => one.agent === agent), 1);
+            designations.splice(designations.findIndex((one) => one.node === node), 1);
 
             return await route.fulfill({ status: 204 });
           }
-          designations.push({ agent, attached: true, default: false });
+          designations.push({ node, label: null, attached: true, own: false, coOwned: true, default: false });
 
           return await route.fulfill({ json: machine() });
         });
         await context.route(new RegExp(`/api/organization/users/${encodeURIComponent(user)}/nodes/[^/]+/default$`), async (route) => {
-          const agent = decodeURIComponent(new URL(route.request().url()).pathname.split("/").at(-2)!);
+          const node = decodeURIComponent(new URL(route.request().url()).pathname.split("/").at(-2)!);
 
-          asks.push(`${route.request().method()} default ${agent}`);
-          for (const one of designations) one.default = one.agent === agent;
+          asks.push(`${route.request().method()} default ${node}`);
+          for (const one of designations) one.default = one.node === node;
 
           return await route.fulfill({ json: machine() });
         });

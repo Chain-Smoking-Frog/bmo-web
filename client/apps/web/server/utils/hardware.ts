@@ -111,6 +111,25 @@ export function monitorNodeOf(node: NodeAnswer): MonitorNode {
   };
 }
 
+/** A node of the list as a person's machines are read against it: its name, which agency's records name it by, its
+ * label, the hub agent it stands under, whose name the hub's calls take, and whether it is connected now. */
+export interface ListedNode {
+  name: string;
+  label: string;
+  agentName: string | null;
+  connected: boolean;
+}
+
+/** The node list, in its order, as a person's machines are read against it. */
+export async function listedNodes(): Promise<ListedNode[]> {
+  return (await nodeAnswers()).map((node) => ({
+    name: node.name,
+    label: node.label,
+    agentName: node.agentName ?? null,
+    connected: node.state === "connected"
+  }));
+}
+
 /** The node list, in its order, as far as the monitor reads it. */
 export async function listNodes(): Promise<MonitorNode[]> {
   return (await nodeAnswers()).map(monitorNodeOf);

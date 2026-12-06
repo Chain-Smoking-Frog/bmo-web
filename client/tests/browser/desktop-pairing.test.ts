@@ -216,7 +216,7 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
 
       try {
         const page = await context.newPage();
-        const machine = { agent: "u9", coOwned: true, attached: true, kind: "desktop", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, designations: [] };
+        const machine = { agent: "u9", node: "node-u9", coOwned: true, attached: true, kind: "desktop", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, nodeSettled: true, designations: [] };
 
         await page.route(/\/api\/me\/machine$/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(machine) }));
 
@@ -248,7 +248,7 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
 
       try {
         const page = await context.newPage();
-        const machine = { agent: "u9", coOwned: false, attached: true, kind: "installed", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, designations: [] };
+        const machine = { agent: "u9", node: "node-u9", coOwned: false, attached: true, kind: "installed", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, designations: [] };
         let reads = 0;
 
         // The node service lists the machine late: agency's record names it from the third read on.

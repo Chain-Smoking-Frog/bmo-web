@@ -290,7 +290,7 @@ async fn every_machine_an_account_was_bound_to_before_many_machines_stands_as_it
     )
     .await
     .unwrap();
-  up(&blank.db).await.unwrap();
+  Migrator::up(&blank.db, Some(1)).await.unwrap();
 
   assert_eq!(
     texts(&blank.db, r#"SELECT "agent" || ' ' || "bound"::text FROM "user_nodes""#).await,
@@ -319,7 +319,7 @@ async fn naming_the_co_owned_mark_keeps_every_machine_and_makes_each_binding_its
     )
     .await
     .unwrap();
-  up(&blank.db).await.unwrap();
+  Migrator::up(&blank.db, Some(1)).await.unwrap();
 
   assert_eq!(
     texts(
@@ -329,6 +329,68 @@ async fn naming_the_co_owned_mark_keeps_every_machine_and_makes_each_binding_its
     )
     .await,
     ["7 pc-a false true", "7 pc-team true false", "8 pc-team true true"]
+  );
+}
+
+#[tokio::test]
+async fn keeping_the_binding_alone_moves_every_row_into_the_kept_rows_and_back_on_the_way_down() {
+  let blank = Blank::new().await;
+
+  installed_with(&blank, &[BASELINE]).await;
+  // Every migration before the binding alone runs first, so the rows stand as the one before it left them.
+  let before = LATER
+    .iter()
+    .position(|(name, _)| *name == bmo_web_server::migration::m20261207_000010_user_nodes_binding::NAME)
+    .unwrap();
+  Migrator::up(&blank.db, Some(before as u32)).await.unwrap();
+  blank
+    .db
+    .execute_unprepared(
+      // The rows alone are what the migration reads, so the accounts they name are not made.
+      r#"ALTER TABLE "user_nodes" DROP CONSTRAINT "user_nodes_user_id_fkey";
+         INSERT INTO "user_nodes" ("user_id", "agent", "bound", "co_owned", "is_default", "proven_at", "bound_at")
+         VALUES (7, 'pc-a', true, false, false, 3, 1), (7, 'pc-team', false, true, true, NULL, 2),
+           (8, 'pc-team', true, true, true, 4, 5)"#,
+    )
+    .await
+    .unwrap();
+  up(&blank.db).await.unwrap();
+
+  assert_eq!(
+    texts(
+      &blank.db,
+      r#"SELECT "user_id"::text || ' ' || "agent" || ' ' || "proven_at"::text || ' ' || "bound_at"::text
+         FROM "user_nodes" ORDER BY "user_id""#
+    )
+    .await,
+    ["7 pc-a 3 1", "8 pc-team 4 5"]
+  );
+  assert_eq!(
+    texts(
+      &blank.db,
+      r#"SELECT "user_id"::text || ' ' || "agent" || ' ' || "bound"::text || ' ' || "co_owned"::text || ' '
+           || "is_default"::text || ' ' || ("folded_at" IS NULL)::text
+         FROM "user_nodes_retired" ORDER BY "user_id", "agent""#
+    )
+    .await,
+    [
+      "7 pc-a true false false true",
+      "7 pc-team false true true true",
+      "8 pc-team true true true true"
+    ]
+  );
+
+  Migrator::down(&blank.db, Some(1)).await.unwrap();
+
+  assert_eq!(
+    texts(
+      &blank.db,
+      r#"SELECT "user_id"::text || ' ' || "agent" || ' ' || "bound"::text || ' ' || "co_owned"::text || ' '
+           || "is_default"::text
+         FROM "user_nodes" ORDER BY "user_id", "agent""#
+    )
+    .await,
+    ["7 pc-a true false false", "7 pc-team false true true", "8 pc-team true true true"]
   );
 }
 

@@ -158,7 +158,10 @@ fn account_kinds() -> Vec<Kind> {
       ],
     ),
     kind("departures", vec![Rows::new("user_departures", by_user)]),
-    kind("machines", vec![Rows::new("user_nodes", by_user)]),
+    kind(
+      "machines",
+      vec![Rows::new("user_nodes", by_user), Rows::new("user_nodes_retired", by_user)],
+    ),
     kind("keys", vec![Rows::new("api_keys", by_user)]),
     kind(
       "access-records",

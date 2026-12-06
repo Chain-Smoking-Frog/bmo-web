@@ -25,14 +25,29 @@ const service = standIn("WEB_SERVER", (call) => {
   if (call.method === "GET" && call.path === "/machine-shares") {
     return answer({ asks: [{ user: "8", login: "newcomer", fullName: "", unit: { id: 3, name: "team" }, company: { id: 1, name: "company" }, machine: "pc-a", holders: [{ user: "5", login: "holder-a", fullName: "" }], askedAt: 1 }] });
   }
-  if (call.path === "/users/5/node") return answer({ agent: "pc-a", coOwned: false, default: true, attached: true, left: false, designations: [] });
   if (call.path === "/machine-shares/8/approve") return answer({ machine: "pc-a", state: "bound", holders: ["5"] });
 
   return answer({ code: "not-found", error: "no route" }, 404);
 });
 
-// Agency lets the holder alone make their machine co-owned.
-const agency = standIn("AGENCY", (call) => (call.headers?.["owner-key"] === "5" ? answer({ ownerAccount: "5", node: "pc-a" }) : answer({ code: "forbidden", error: "not the owner" }, 403)), { headers: true });
+// The node service lists the machine under a node name of its own, which agency's records name it by.
+standIn("NODE", (call) =>
+  call.method === "GET" && call.path.startsWith("/nodes")
+    ? answer({ items: [{ name: "node-pc-a", label: "PC A", kind: "hub", agentName: "pc-a", state: "connected" }], more: false })
+    : answer({ code: "no-route", error: "no route" }, 404)
+);
+
+// Agency holds the holder's record of the machine and lets the holder alone make it co-owned.
+const RECORD = { ownerAccount: "5", node: "node-pc-a", coOwned: false, own: true, default: true, setAt: 1 };
+const agency = standIn(
+  "AGENCY",
+  (call) => {
+    if (call.method === "GET") return answer({ items: [RECORD], more: false });
+
+    return call.headers?.["owner-key"] === "5" ? answer({ ownerAccount: "5", node: "node-pc-a" }) : answer({ code: "forbidden", error: "not the owner" }, 403);
+  },
+  { headers: true }
+);
 
 process.env.WEB_SERVER_TOKEN = "the token";
 
@@ -55,7 +70,7 @@ describe("an ask to share a machine approved", () => {
     agency.asked.length = 0;
 
     expect((await asked(approve, { params: { user: "8" } })).answer).toEqual({ machine: "pc-a", state: "bound", holders: ["5"] });
-    expect(agency.asked.map((call) => [call.path, call.body, call.headers?.["owner-key"]])).toEqual([["/person-nodes/5", { node: "pc-a", coOwned: true, default: true }, "5"]]);
+    expect(agency.asked.filter((call) => call.method === "PUT").map((call) => [call.path, call.body, call.headers?.["owner-key"]])).toEqual([["/person-nodes/5", { node: "node-pc-a", coOwned: true, default: true }, "5"]]);
     expect(service.asked.map((call) => call.path).at(-1)).toBe("/machine-shares/8/approve");
   });
 });

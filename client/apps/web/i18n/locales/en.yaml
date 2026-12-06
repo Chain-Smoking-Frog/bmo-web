@@ -2096,6 +2096,7 @@ permissions:
     write_of: "Write {name}"
 organization:
   label:
+    node_name: "Node name"
     app_code: App connection code
     group_organization: Organization
     group_agents: Agents
@@ -2229,6 +2230,7 @@ organization:
     move_unit: Move
     move_unit_of: "Move {name}"
   status:
+    own_node: "Own machine"
     app_paired: Code approved. Waiting for the app to connect.
     loading: Loading organizations…
     attached: Connected
@@ -2258,14 +2260,15 @@ organization:
     move_left: "A person who has left can't be moved."
     moved: "Someone's organization changed in the meantime, so the move didn't go through.\nThe org chart has been reloaded; please check again."
     no_hub: "No jake hub is set up, so machines can't be connected."
-    node_taken: "Another account is already connected to this machine.\nMake that account's machine co-owned first, then connect it as a machine owned by several accounts together."
     not_a_hub_node: "The node service doesn't know this machine as a hub node, so it couldn't be set as this person's node."
     not_found: "That organization or user doesn't exist."
     other_company: "An organization can't be moved to another company."
     co_owned_in_use: "Another account co-owns this machine, so co-owning can't be stopped."
-    no_machine: No machine of that name is connected right now.
     designation_bound: This account is already connected to that machine.
     designation_taken: "Another account owns that machine alone, so it can't be added."
+    machine_not_settled: "This machine isn't recorded as this person's node yet. Try again once it is connected."
+    designation_is_binding: "This is the machine the account is connected to. Disconnect the machine instead."
+    node_record_none: "This person isn't recorded on that machine."
     node_forbidden: "Only this node's owners or the head of an organisation holding it can do this.\nThe platform administrator can't either without owning it."
     node_not_in_unit: "Only members of an organisation holding this node, or of one under it, can be connected to it."
     unit_node_forbidden: "Only the platform administrator can add or remove an organisation's nodes.\nA head can add or remove a node of an organisation they head only for an organisation under it they also head."

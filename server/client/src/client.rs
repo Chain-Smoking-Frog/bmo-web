@@ -635,21 +635,14 @@ impl AccountClient {
     .await
   }
 
-  /// `PUT /users/{user}/node/co-owned`, asked as the login `key` acts for in `role`.
-  pub async fn co_own_node(
-    &self,
-    user: &str,
-    ask: &NodeCoOwning,
-    key: &str,
-    role: &str,
-  ) -> Answer<UserNode> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["users", user, "node", "co-owned"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `GET /node-folds`.
+  pub async fn node_folds(&self) -> Answer<NodeFolds> {
+    Self::answered(self.request(Method::GET, &["node-folds"])).await
+  }
+
+  /// `POST /node-folds/{id}`.
+  pub async fn fold_node(&self, id: i64, folded: &NodeFolded) -> Answer<()> {
+    Self::nothing(self.send(Method::POST, &["node-folds", &id.to_string()], folded)).await
   }
 
   /// `DELETE /users/{user}/node`, asked as the login `key` acts for in `role`.
@@ -657,62 +650,6 @@ impl AccountClient {
     Self::nothing(
       self
         .request(Method::DELETE, &["users", user, "node"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
-  }
-
-  /// `PUT /users/{user}/nodes/{agent}`, asked as the login `key` acts for in `role`.
-  pub async fn designate_node(&self, user: &str, agent: &str, key: &str, role: &str) -> Answer<UserNode> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["users", user, "nodes", agent], &serde_json::json!({}))
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
-  }
-
-  /// `DELETE /users/{user}/nodes/{agent}`, asked as the login `key` acts for in `role`.
-  pub async fn undesignate_node(&self, user: &str, agent: &str, key: &str, role: &str) -> Answer<()> {
-    Self::nothing(
-      self
-        .request(Method::DELETE, &["users", user, "nodes", agent])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
-  }
-
-  /// `PUT /users/{user}/nodes/{agent}/default`, asked as the login `key` acts for in `role`.
-  pub async fn mark_default_node(
-    &self,
-    user: &str,
-    agent: &str,
-    key: &str,
-    role: &str,
-  ) -> Answer<UserNode> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["users", user, "nodes", agent, "default"], &serde_json::json!({}))
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
-  }
-
-  /// `DELETE /users/{user}/nodes/{agent}/default`, asked as the login `key` acts for in `role`.
-  pub async fn unmark_default_node(
-    &self,
-    user: &str,
-    agent: &str,
-    key: &str,
-    role: &str,
-  ) -> Answer<UserNode> {
-    Self::answered(
-      self
-        .request(Method::DELETE, &["users", user, "nodes", agent, "default"])
         .header(OWNER_KEY, key)
         .header(OWNER_ROLE, role),
     )

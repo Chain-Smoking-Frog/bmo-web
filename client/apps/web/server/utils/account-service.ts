@@ -41,6 +41,7 @@ import {
   type PairingMade,
   type PairingView,
   type UserNode,
+  type NodeFold,
   type UnitRow,
   type UnitTreeRow,
   type UserUnit,
@@ -481,7 +482,7 @@ export async function rosterPerson(user: UserId | number, caller: ProfileCaller,
     machineStanding:
       person.machineStanding === undefined || person.machineStanding === null
         ? null
-        : { name: person.machineStanding.name, coOwned: person.machineStanding.coOwned, provenAt: person.machineStanding.provenAt ?? null }
+        : { name: person.machineStanding.name, provenAt: person.machineStanding.provenAt ?? null }
   };
 }
 
@@ -1216,17 +1217,14 @@ export async function userNode(id: UserId | number, options: ServiceOptions = {}
   return answered(reply);
 }
 
-/**
- * An account bound to another machine, the one `agent` names or a fresh name, by the administrator; `coOwned` binds a
- * machine several accounts own together.
- */
-export async function rebindNode(user: UserId, agent: string | null, coOwned: boolean, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Rebound> {
+/** An account bound to another machine, the one `agent` names or a fresh name, by the administrator. */
+export async function rebindNode(user: UserId, agent: string | null, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Rebound> {
   const client = clientOf(options);
   const reply = await sent(
     options,
     client.PUT("/users/{user}/node", {
       params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
-      body: { ...(agent === null ? {} : { agent }), ...(coOwned ? { coOwned } : {}) }
+      body: agent === null ? {} : { agent }
     })
   );
 
@@ -1237,69 +1235,6 @@ export async function rebindNode(user: UserId, agent: string | null, coOwned: bo
 export async function unbindNode(user: UserId, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
   const client = clientOf(options);
   const reply = await sent(options, client.DELETE("/users/{user}/node", { params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } }));
-
-  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
-}
-
-/** The owner headers a call on an account's machines is made with: the login's, or none on the deployment's own call. */
-function ownerHeadersOf(caller: ProfileCaller | null): { "Owner-Key"?: string; "Owner-Role"?: "administrator" | "member" } {
-  return caller === null ? {} : { "Owner-Key": caller.key, "Owner-Role": caller.role };
-}
-
-/** The account's machine declared co-owned with other accounts, or no longer co-owned, by the administrator or, `caller` null, as the deployment's own. */
-export async function coOwnNode(user: UserId, coOwned: boolean, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
-  const client = clientOf(options);
-  const reply = await sent(
-    options,
-    client.PUT("/users/{user}/node/co-owned", {
-      params: { path: { user }, header: ownerHeadersOf(caller) },
-      body: { coOwned }
-    })
-  );
-
-  return answered(reply);
-}
-
-/** One of the account's machines marked its default node, the mark on its others cleared, by the administrator or, `caller` null, as the deployment's own. */
-export async function markDefaultNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
-  const client = clientOf(options);
-  const reply = await sent(
-    options,
-    client.PUT("/users/{user}/nodes/{agent}/default", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
-  );
-
-  return answered(reply);
-}
-
-/** The default mark taken off one of the account's machines, the account marking none, by the administrator or, `caller` null, as the deployment's own. */
-export async function unmarkDefaultNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
-  const client = clientOf(options);
-  const reply = await sent(
-    options,
-    client.DELETE("/users/{user}/nodes/{agent}/default", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
-  );
-
-  return answered(reply);
-}
-
-/** The account designated onto a further machine the hub holds, co-owned, beside its binding, by the administrator or, `caller` null, as the deployment's own. */
-export async function designateNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<UserNode> {
-  const client = clientOf(options);
-  const reply = await sent(
-    options,
-    client.PUT("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
-  );
-
-  return answered(reply);
-}
-
-/** The account's designation onto a machine taken away by the administrator, by the account itself or, `caller` null, as the deployment's own. */
-export async function undesignateNode(user: UserId, agent: string, caller: ProfileCaller | null, options: ServiceOptions = {}): Promise<void> {
-  const client = clientOf(options);
-  const reply = await sent(
-    options,
-    client.DELETE("/users/{user}/nodes/{agent}", { params: { path: { user, agent }, header: ownerHeadersOf(caller) } })
-  );
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
@@ -1321,6 +1256,25 @@ export async function revokeMachine(agent: string, options: ServiceOptions = {})
   const reply = await sent(options, client.POST("/machines/{agent}/revoke", { params: { path: { agent } } }));
 
   return answered(reply);
+}
+
+/**
+ * The rows the binding kept from before agency held a person's nodes alone, not yet folded into agency's records
+ * (docs/accounts.md, 「Invitations and a person's machine」).
+ */
+export async function nodeFolds(options: ServiceOptions = {}): Promise<NodeFold[]> {
+  const client = clientOf(options);
+  const reply = await sent(options, client.GET("/node-folds"));
+
+  return answered(reply).items;
+}
+
+/** One kept row marked folded, with what its fold came to; the row itself stays. */
+export async function foldNode(id: number, outcome: string, options: ServiceOptions = {}): Promise<void> {
+  const client = clientOf(options);
+  const reply = await sent(options, client.POST("/node-folds/{id}", { params: { path: { id: String(id) } }, body: { outcome } }));
+
+  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
 
 /** A desktop pairing asked for the browser at `address`, with no sign-in (docs/accounts.md, 「Desktop pairing」). */

@@ -28,15 +28,23 @@ const service = standIn("WEB_SERVER", (call) => {
     return answer(owner === "5" ? { machine: "pc-a", state: "bound", holders: ["5", "6"] } : { machine: "pc-a", state: "asked", holders: [] });
   }
   if (call.path === "/invites/token-none/share") return answer({ code: "no-machine", error: "no machine" }, 404);
-  // Every account on the machine stands on it co-owned once the share is bound, the first of them its default.
-  if (call.path === "/users/5/node" || call.path === "/users/6/node") {
-    return answer({ agent: "pc-a", coOwned: true, default: call.path === "/users/5/node", attached: true, left: false, designations: [] });
-  }
-
   return answer({ code: "bad-request", error: "bad name" }, 400);
 });
 
-const agency = standIn("AGENCY", () => answer({ ownerAccount: "5", node: "pc-a" }), { headers: true });
+// The node service lists the machine under a node name of its own, which agency's records name it by.
+standIn("NODE", (call) =>
+  call.method === "GET" && call.path.startsWith("/nodes")
+    ? answer({ items: [{ name: "node-pc-a", label: "PC A", kind: "hub", agentName: "pc-a", state: "connected" }], more: false })
+    : answer({ code: "no-route", error: "no route" }, 404)
+);
+
+// Agency holds the first holder's record of the machine, its own and default; the second holder's is co-owned already.
+const records = [
+  { ownerAccount: "5", node: "node-pc-a", coOwned: false, own: true, default: true, setAt: 1 },
+  { ownerAccount: "6", node: "node-pc-a", coOwned: true, own: false, default: false, setAt: 1 },
+  { ownerAccount: "7", node: "node-pc-a", coOwned: false, own: true, default: true, setAt: 1 }
+];
+const agency = standIn("AGENCY", (call) => (call.method === "GET" ? answer({ items: records, more: false }) : answer({ ownerAccount: "5", node: "node-pc-a" })), { headers: true });
 
 process.env.WEB_SERVER_TOKEN = "the token";
 
@@ -68,11 +76,12 @@ describe("the join page's ask to share a machine", () => {
 
     expect(bound.answer?.state).toBe("bound");
     expect(service.asked[0]?.body).toEqual({ machine: "pc-a", owner: "5" });
-    expect(agency.asked.map((call) => [call.method, call.path, call.body])).toEqual([
-      ["PUT", "/person-nodes/5", { node: "pc-a", coOwned: true, default: true }],
-      ["PUT", "/person-nodes/6", { node: "pc-a", coOwned: true }]
-    ]);
-    expect(agency.asked.map((call) => call.headers?.["owner-key"] ?? null)).toEqual([null, null]);
+    const set = agency.asked.filter((call) => call.method === "PUT");
+
+    // Only the holders' records that are not co-owned yet are set, each keeping its default; an account outside the
+    // holders is left alone.
+    expect(set.map((call) => [call.path, call.body])).toEqual([["/person-nodes/5", { node: "node-pc-a", coOwned: true, default: true }]]);
+    expect(set.map((call) => call.headers?.["owner-key"] ?? null)).toEqual([null]);
   });
 
   test("refuses an empty name without asking the service, and says the service's refusals in the pack's words", async () => {

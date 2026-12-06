@@ -1,16 +1,18 @@
 import { AccountServiceDown, userNode } from "../../../utils/account-service";
 import { fail } from "../../../utils/fail";
-import { nodeRetrying, nodeSettled, standPersonNode } from "../../../utils/person-node";
+import { personMachine, standPersonNode } from "../../../utils/person-node";
 
 import { wording } from "#shared/wording";
 
+import type { PersonMachine } from "../../../utils/person-node";
 import type { UserNode } from "@web/server-client";
 
 // The machine the reader's own account is connected to, for the settings' machine section (docs/web.md, 「Settings」,
-// the machine section): read alone, so opening the section records no proof. A login with no user of the account service has none.
-// While the hub holds it, whether agency's record names it as the account's node is read beside it, as `nodeSettled`,
-// and a record that does not is asked for.
-export default defineEventHandler(async (event): Promise<UserNode & { nodeSettled?: boolean }> => {
+// the machine section): read alone, so opening the section records no proof. A login with no user of the account
+// service has none. Agency's records of the reader's nodes are read beside it; while the hub holds the machine,
+// `nodeSettled` says whether a record names it, and a record that does not is asked for. Where agency or the node
+// service cannot be read, the binding is answered alone.
+export default defineEventHandler(async (event): Promise<UserNode | PersonMachine> => {
   const key = ownerKeyOf(await signedInUser(event));
 
   if (key === null) throw fail(404, wording("machines.error.no_account"));
@@ -23,14 +25,18 @@ export default defineEventHandler(async (event): Promise<UserNode & { nodeSettle
     throw fail(error instanceof AccountServiceDown ? 503 : 502, wording(error instanceof AccountServiceDown ? "machines.error.unreachable" : "machines.error.failed"));
   }
 
-  if (typeof machine.agent !== "string" || !machine.attached) return machine;
+  const read = await personMachine(key, machine).catch((error: unknown) => {
+    console.error(`account ${key}: its nodes could not be read: ${String(error)}`);
 
-  const settled = await nodeSettled(key, machine.agent);
+    return null;
+  });
+
+  if (read === null) return machine;
 
   // A record that does not name the machine, with no ask running, is asked for now, as a sign-in would.
-  if (settled === false && !nodeRetrying(key)) {
+  if (read.nodeSettled === false) {
     void standPersonNode(key).catch((error: unknown) => console.error(`account ${key}: its node could not be set: ${String(error)}`));
   }
 
-  return settled === null ? machine : { ...machine, nodeSettled: settled };
+  return read;
 });

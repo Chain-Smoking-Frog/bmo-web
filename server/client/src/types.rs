@@ -273,13 +273,11 @@ pub struct RosterLeft {
   pub by_name: String,
 }
 
-/// The machine a person in the roster is bound to: its name, whether several accounts own it together, when it was
-/// last proven.
+/// The machine a person in the roster is bound to: its name and when it was last proven.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct RosterMachine {
   pub name: String,
-  pub co_owned: bool,
   pub proven_at: Option<i64>,
 }
 
@@ -977,18 +975,13 @@ pub enum MachineKind {
   Installed,
 }
 
-/// The machine an account is bound to and whether it is attached, with the further machines it is designated onto.
+/// The machine an account is bound to, under the name the hub knows it by, and whether it is attached. Which nodes
+/// the account stands on, co-owned or its own, and its default node are agency's records, not this one.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct UserNode {
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub agent: Option<String>,
-  /// Whether the administrator bound it as a machine several accounts own together.
-  #[serde(default)]
-  pub co_owned: bool,
-  /// Whether it is the account's default node.
-  #[serde(default)]
-  pub default: bool,
   pub attached: bool,
   /// How the agent the hub holds is connected, while it holds one.
   #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1004,24 +997,6 @@ pub struct UserNode {
   /// Whether the account is enabled with its machine proven.
   #[serde(default)]
   pub active: bool,
-  /// The further machines the account is designated onto beside its binding, oldest first, each co-owned.
-  #[serde(default)]
-  pub designations: Vec<NodeDesignation>,
-}
-
-/// A further machine an account is designated onto beside the one it is bound to, always as a co-owned machine.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct NodeDesignation {
-  pub agent: String,
-  /// Whether the hub holds an agent of the machine's name now.
-  pub attached: bool,
-  /// Whether it is the account's default node.
-  #[serde(default)]
-  pub default: bool,
-  /// When the account was designated onto the machine.
-  #[serde(default, skip_serializing_if = "Option::is_none")]
-  pub bound_at: Option<i64>,
 }
 
 /// The machine the administrator binds an account to.
@@ -1031,17 +1006,36 @@ pub struct NodeBinding {
   /// A machine of this name; where none is named, a fresh name made for the account.
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub agent: Option<String>,
-  /// Whether the machine is one several accounts own together; a binding that does not say so is the account's
-  /// alone.
-  #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-  pub co_owned: bool,
 }
 
-/// The administrator's declaration that an account's machine is co-owned with other accounts, or no longer.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// One row of an account's machines as `user_nodes` held it before agency's records alone held which nodes an
+/// account stands on, kept to be folded into those records once: the machine under its hub name, whether it was the
+/// binding, its marks, and the outcome of its fold once folded.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct NodeCoOwning {
+pub struct NodeFold {
+  pub id: i64,
+  pub user: String,
+  pub agent: String,
+  pub bound: bool,
   pub co_owned: bool,
+  pub default: bool,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub bound_at: Option<i64>,
+}
+
+/// The kept rows not folded yet, oldest first.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeFolds {
+  pub items: Vec<NodeFold>,
+}
+
+/// A kept row's fold recorded: what came of it, in a word the console chose, and a line saying why.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeFolded {
+  pub outcome: String,
 }
 
 /// A machine name revoked at the hub: the name, and whether the hub sent a leave to a machine attached under it.
@@ -1057,8 +1051,6 @@ pub struct MachineRevoked {
 #[serde(rename_all = "camelCase")]
 pub struct Rebound {
   pub agent: String,
-  /// Whether the binding is to a machine several accounts own together.
-  pub co_owned: bool,
   pub credential: String,
   pub hub_url: String,
   pub install: Installs,

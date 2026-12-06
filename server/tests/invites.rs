@@ -695,6 +695,7 @@ async fn the_administrator_binds_an_account_to_another_machine_and_takes_it_away
   );
   assert_eq!(bind_desk_a.await.0, StatusCode::OK);
 
+  // A second account is bound to the same machine as well: who owns it is agency's to judge.
   let (status, said) = asked(
     &stood.app,
     Method::PUT,
@@ -703,8 +704,7 @@ async fn the_administrator_binds_an_account_to_another_machine_and_takes_it_away
     Some((1, "administrator")),
   )
   .await;
-  assert_eq!(status, StatusCode::CONFLICT, "{said}");
-  assert_eq!(said["code"], "node-taken");
+  assert_eq!(status, StatusCode::OK, "{said}");
   let (status, _) = asked(
     &stood.app,
     Method::PUT,
@@ -774,7 +774,7 @@ async fn a_machine_name_is_revoked_at_the_hub_once_no_account_is_bound_to_it() {
   let stood = stood().await;
   let member_path = format!("/users/{}/node", stood.member);
   let head_path = format!("/users/{}/node", stood.head);
-  let co_owned = json!({ "agent": "desk-b", "coOwned": true });
+  let co_owned = json!({ "agent": "desk-b" });
   let revoke = |agent: &str| {
     let (app, path) = (stood.app.clone(), format!("/machines/{agent}/revoke"));
     async move { asked(&app, Method::POST, &path, None, None).await }
@@ -792,7 +792,7 @@ async fn a_machine_name_is_revoked_at_the_hub_once_no_account_is_bound_to_it() {
     StatusCode::OK
   );
 
-  // While an account is bound to the name, co-owned or not, the hub is not asked.
+  // While an account is bound to the name, the hub is not asked.
   let (status, said) = revoke("desk-b").await;
   assert_eq!((status, said["code"].clone()), (StatusCode::CONFLICT, json!("node-taken")), "{said}");
   assert_eq!(
@@ -823,7 +823,7 @@ async fn a_machine_name_is_revoked_at_the_hub_once_no_account_is_bound_to_it() {
 }
 
 #[tokio::test]
-async fn the_administrator_binds_several_accounts_to_a_machine_declared_co_owned() {
+async fn several_accounts_are_bound_to_one_machine_and_agency_judges_who_owns_it() {
   ready();
   let stood = stood().await;
   let member_path = format!("/users/{}/node", stood.member);
@@ -831,291 +831,101 @@ async fn the_administrator_binds_several_accounts_to_a_machine_declared_co_owned
   let bind = |path: String, binding: Value| asked_as_administrator(&stood.app, Method::PUT, path, binding);
   stood.hub.attach("desk-shared", INSTALLED);
 
-  // A machine bound co-owned reads back as co-owned.
-  let (status, rebound) =
-    bind(member_path.clone(), json!({ "agent": "desk-shared", "coOwned": true })).await;
+  // The binding names the machine alone: whether it is co-owned is agency's record, so a second account is bound to
+  // the same name as the first was, and neither answer carries a mark.
+  let (status, rebound) = bind(member_path.clone(), json!({ "agent": "desk-shared" })).await;
   assert_eq!(status, StatusCode::OK, "{rebound}");
-  assert_eq!(rebound["coOwned"], true);
-  let (_, node) = asked(&stood.app, Method::GET, &member_path, None, None).await;
-  assert_eq!(node["coOwned"], true, "{node}");
-
-  // A second binding that does not declare it co-owned is refused as a taken machine.
-  let (status, said) = bind(head_path.clone(), json!({ "agent": "desk-shared" })).await;
-  assert_eq!(status, StatusCode::CONFLICT, "{said}");
-  assert_eq!(said["code"], "node-taken");
-
-  // Declared co-owned on both sides, the two bindings stand side by side.
-  let (status, rebound) = bind(head_path.clone(), json!({ "agent": "desk-shared", "coOwned": true })).await;
-  assert_eq!(status, StatusCode::OK, "{rebound}");
-  assert_eq!(rebound["attached"], true);
+  assert!(rebound.get("coOwned").is_none(), "{rebound}");
+  let (status, rebound) = bind(head_path.clone(), json!({ "agent": "desk-shared" })).await;
+  assert_eq!((status, rebound["attached"].clone()), (StatusCode::OK, json!(true)), "{rebound}");
   let (_, node) = asked(&stood.app, Method::GET, &head_path, None, None).await;
-  assert_eq!((node["agent"].as_str(), node["coOwned"].as_bool()), (Some("desk-shared"), Some(true)));
+  assert_eq!(node["agent"], "desk-shared", "{node}");
+  assert!(node.get("coOwned").is_none() && node.get("designations").is_none(), "{node}");
 
-  // A machine one account holds alone is not taken by a binding declaring it co-owned.
+  // Bound again to the machine it stands on, the account keeps the moment it was first connected to it; bound to
+  // another, the moment moves.
+  let first = binding_of(&stood, stood.member).await.1;
+  bind(member_path.clone(), json!({ "agent": "desk-shared" })).await;
+  assert_eq!(binding_of(&stood, stood.member).await, ("desk-shared".to_owned(), first));
   stood.hub.attach("desk-own", INSTALLED);
-  let (status, _) = bind(member_path, json!({ "agent": "desk-own" })).await;
-  assert_eq!(status, StatusCode::OK);
-  let (status, said) = bind(head_path, json!({ "agent": "desk-own", "coOwned": true })).await;
-  assert_eq!(status, StatusCode::CONFLICT, "{said}");
-  assert_eq!(said["code"], "node-taken");
-}
+  bind(member_path, json!({ "agent": "desk-own" })).await;
+  assert_eq!(binding_of(&stood, stood.member).await.0, "desk-own");
 
-#[tokio::test]
-async fn the_account_already_on_a_machine_is_declared_co_owned_where_it_stands() {
-  ready();
-  let stood = stood().await;
-  let member_path = format!("/users/{}/node", stood.member);
-  let head_path = format!("/users/{}/node", stood.head);
-  let co_own = |path: &str, co_owned: bool| {
-    asked_as_administrator(
-      &stood.app,
-      Method::PUT,
-      format!("{path}/co-owned"),
-      json!({ "coOwned": co_owned }),
-    )
-  };
-  stood.hub.attach("desk-a", INSTALLED);
-  let (status, _) =
-    asked_as_administrator(&stood.app, Method::PUT, member_path.clone(), json!({ "agent": "desk-a" }))
-      .await;
-  assert_eq!(status, StatusCode::OK);
-  let (_, before) = asked(&stood.app, Method::GET, &member_path, None, None).await;
-
-  // Only the administrator declares it.
-  let (status, _) = asked(
-    &stood.app,
-    Method::PUT,
-    &format!("{member_path}/co-owned"),
-    Some(json!({ "coOwned": true })),
-    Some((stood.head, "member")),
-  )
-  .await;
-  assert_eq!(status, StatusCode::FORBIDDEN);
-
-  // Declared, the machine and its proof stand as they were, and a second account is bound to it co-owned.
-  let (status, node) = co_own(&member_path, true).await;
-  assert_eq!(status, StatusCode::OK, "{node}");
-  assert_eq!(
-    (node["agent"].clone(), node["coOwned"].clone(), node["provenAt"].clone()),
-    (json!("desk-a"), json!(true), before["provenAt"].clone())
-  );
+  // The routes that kept designations, the co-owned mark and the default node beside the binding are gone.
   let (status, _) = asked_as_administrator(
     &stood.app,
     Method::PUT,
-    head_path.clone(),
-    json!({ "agent": "desk-a", "coOwned": true }),
+    format!("{head_path}/co-owned"),
+    json!({ "coOwned": true }),
   )
   .await;
-  assert_eq!(status, StatusCode::OK);
-
-  // Taken back only while no other account is bound there; an account bound to none has nothing to declare.
-  let (status, said) = co_own(&member_path, false).await;
-  assert_eq!((status, said["code"].clone()), (StatusCode::CONFLICT, json!("node-taken")));
-  let (status, _) = asked(&stood.app, Method::DELETE, &head_path, None, Some((1, "administrator"))).await;
-  assert_eq!(status, StatusCode::NO_CONTENT);
-  let (status, node) = co_own(&member_path, false).await;
-  assert_eq!((status, node["coOwned"].clone()), (StatusCode::OK, json!(false)));
-  let (status, _) = co_own(&head_path, true).await;
   assert_eq!(status, StatusCode::NOT_FOUND);
-}
-
-#[tokio::test]
-async fn an_account_is_designated_onto_further_machines_beside_the_one_it_is_bound_to() {
-  ready();
-  let stood = stood().await;
-  let member = stood.member;
-  let node_path = format!("/users/{member}/node");
-  let designation = |agent: &str| format!("/users/{member}/nodes/{agent}");
-  stood.hub.attach("desk-own", INSTALLED);
-  stood.hub.attach("desk-team", INSTALLED);
-  let (status, _) =
-    asked_as_administrator(&stood.app, Method::PUT, node_path.clone(), json!({ "agent": "desk-own" }))
-      .await;
-  assert_eq!(status, StatusCode::OK);
   let (status, _) = asked_as_administrator(
-    &stood.app,
-    Method::PUT,
-    format!("/users/{}/node", stood.head),
-    json!({ "agent": "desk-team", "coOwned": true }),
-  )
-  .await;
-  assert_eq!(status, StatusCode::OK);
-
-  // Only the administrator designates, onto a machine the hub holds that is not the account's own binding.
-  let (status, _) =
-    asked(&stood.app, Method::PUT, &designation("desk-team"), None, Some((stood.head, "member"))).await;
-  assert_eq!(status, StatusCode::FORBIDDEN);
-  let (status, said) =
-    asked_as_administrator(&stood.app, Method::PUT, designation("desk-gone"), json!({})).await;
-  assert_eq!((status, said["code"].clone()), (StatusCode::NOT_FOUND, json!("no-machine")), "{said}");
-  let (status, said) =
-    asked_as_administrator(&stood.app, Method::PUT, designation("desk-own"), json!({})).await;
-  assert_eq!((status, said["code"].clone()), (StatusCode::CONFLICT, json!("bound")), "{said}");
-
-  // Designated onto the head's co-owned machine, the account keeps its binding and reads the designation beside it.
-  let (status, node) =
-    asked_as_administrator(&stood.app, Method::PUT, designation("desk-team"), json!({})).await;
-  assert_eq!(status, StatusCode::OK, "{node}");
-  assert_eq!((node["agent"].clone(), node["coOwned"].clone()), (json!("desk-own"), json!(false)));
-  assert_eq!(
-    (node["designations"][0]["agent"].clone(), node["designations"][0]["attached"].clone()),
-    (json!("desk-team"), json!(true)),
-    "{node}"
-  );
-  assert_eq!(binding_of(&stood, member).await, ("desk-own".to_owned(), false));
-
-  // While it stands, the head's machine stays co-owned and its name is not revoked.
-  let (status, said) = asked_as_administrator(
-    &stood.app,
-    Method::PUT,
-    format!("/users/{}/node/co-owned", stood.head),
-    json!({ "coOwned": false }),
-  )
-  .await;
-  assert_eq!((status, said["code"].clone()), (StatusCode::CONFLICT, json!("node-taken")));
-
-  // A machine another account holds alone takes no designation.
-  let (status, said) = asked_as_administrator(
     &stood.app,
     Method::PUT,
     format!("/users/{}/nodes/desk-own", stood.head),
     json!({}),
   )
   .await;
-  assert_eq!((status, said["code"].clone()), (StatusCode::CONFLICT, json!("node-taken")), "{said}");
-
-  // Taking the binding away leaves the designation; taking the designation away leaves nothing behind.
-  let (status, _) = asked(&stood.app, Method::DELETE, &node_path, None, Some((1, "administrator"))).await;
-  assert_eq!(status, StatusCode::NO_CONTENT);
-  let (_, node) = asked(&stood.app, Method::GET, &node_path, None, None).await;
-  assert_eq!(
-    (node.get("agent"), node["designations"].as_array().map(Vec::len)),
-    (None, Some(1)),
-    "{node}"
-  );
-  // Another member does not take it away; the account itself does.
-  let (status, _) = asked(
-    &stood.app,
-    Method::DELETE,
-    &designation("desk-team"),
-    None,
-    Some((stood.head, "member")),
-  )
-  .await;
-  assert_eq!(status, StatusCode::FORBIDDEN);
-  let (status, _) =
-    asked(&stood.app, Method::DELETE, &designation("desk-team"), None, Some((member, "member"))).await;
-  assert_eq!(status, StatusCode::NO_CONTENT);
-  // The deployment's own call is let through too, and finds nothing left to take.
-  let (status, _) = asked(&stood.app, Method::DELETE, &designation("desk-team"), None, None).await;
   assert_eq!(status, StatusCode::NOT_FOUND);
-  let (_, node) = asked(&stood.app, Method::GET, &node_path, None, None).await;
-  assert_eq!(node["designations"], json!([]), "{node}");
 }
 
 #[tokio::test]
-async fn one_machine_of_an_account_is_its_default_node() {
+async fn the_rows_kept_from_before_are_listed_until_folded_and_stay_once_folded() {
   ready();
   let stood = stood().await;
-  let member = stood.member;
-  let node_path = format!("/users/{member}/node");
-  let default_of = |agent: &str| format!("/users/{member}/nodes/{agent}/default");
-  stood.hub.attach("desk-own", INSTALLED);
-  stood.hub.attach("desk-team", INSTALLED);
-  for (path, binding) in [
-    (node_path.clone(), json!({ "agent": "desk-own" })),
-    (format!("/users/{}/node", stood.head), json!({ "agent": "desk-team", "coOwned": true })),
-  ] {
-    assert_eq!(asked_as_administrator(&stood.app, Method::PUT, path, binding).await.0, StatusCode::OK);
-  }
-  let (status, node) =
-    asked_as_administrator(&stood.app, Method::PUT, format!("/users/{member}/nodes/desk-team"), json!({}))
-      .await;
-  assert_eq!(status, StatusCode::OK, "{node}");
+  stood
+    .scratch
+    .run(
+      r#"INSERT INTO "user_nodes_retired"
+           ("user_id", "agent", "bound", "co_owned", "is_default", "bound_at", "retired_at")
+         VALUES ($1, 'desk-a', true, false, true, 5, 9), ($1, 'desk-b', false, true, false, NULL, 9)"#,
+      vec![stood.member.into()],
+    )
+    .await;
 
-  // The account's first binding is its default, and a designation is not as it is made.
+  let (status, folds) = asked(&stood.app, Method::GET, "/node-folds", None, None).await;
+  assert_eq!(status, StatusCode::OK, "{folds}");
+  let items = folds["items"].as_array().unwrap();
+  assert_eq!(items.len(), 2, "{folds}");
   assert_eq!(
-    (node["default"].clone(), node["designations"][0]["default"].clone()),
-    (json!(true), json!(false))
+    (
+      &items[0]["user"],
+      &items[0]["agent"],
+      &items[0]["bound"],
+      &items[0]["coOwned"],
+      &items[0]["default"]
+    ),
+    (
+      &json!(stood.member.to_string()),
+      &json!("desk-a"),
+      &json!(true),
+      &json!(false),
+      &json!(true)
+    ),
   );
+  assert_eq!((&items[1]["agent"], &items[1]["coOwned"]), (&json!("desk-b"), &json!(true)));
 
-  // The administrator marks it, or the deployment's own call naming no login, on a machine the account stands on;
-  // a member's call is refused.
-  let (status, _) =
-    asked(&stood.app, Method::PUT, &default_of("desk-team"), None, Some((stood.head, "member"))).await;
-  assert_eq!(status, StatusCode::FORBIDDEN);
-  let (status, node) = asked(&stood.app, Method::PUT, &default_of("desk-own"), None, None).await;
-  assert_eq!((status, node["default"].clone()), (StatusCode::OK, json!(true)), "{node}");
-  let (status, _) =
-    asked_as_administrator(&stood.app, Method::PUT, default_of("desk-gone"), json!({})).await;
+  // A fold names what came of it; folded, the row is listed no more and cannot be folded twice, and it stays.
+  let first = items[0]["id"].as_i64().unwrap();
+  let fold = format!("/node-folds/{first}");
+  let (status, _) = asked(&stood.app, Method::POST, &fold, Some(json!({ "outcome": " " })), None).await;
+  assert_eq!(status, StatusCode::BAD_REQUEST);
+  let (status, _) = asked(&stood.app, Method::POST, &fold, Some(json!({ "outcome": "set" })), None).await;
+  assert_eq!(status, StatusCode::NO_CONTENT);
+  let (status, _) = asked(&stood.app, Method::POST, &fold, Some(json!({ "outcome": "set" })), None).await;
   assert_eq!(status, StatusCode::NOT_FOUND);
-
-  // Marking the designation clears the binding's mark; taking it off leaves the account marking none.
-  let (status, node) =
-    asked_as_administrator(&stood.app, Method::PUT, default_of("desk-team"), json!({})).await;
-  assert_eq!(status, StatusCode::OK, "{node}");
-  assert_eq!(
-    (node["default"].clone(), node["designations"][0]["default"].clone()),
-    (json!(false), json!(true))
-  );
-  let (status, node) =
-    asked(&stood.app, Method::DELETE, &default_of("desk-team"), None, Some((1, "administrator"))).await;
-  assert_eq!(status, StatusCode::OK, "{node}");
-  assert_eq!(
-    (node["default"].clone(), node["designations"][0]["default"].clone()),
-    (json!(false), json!(false))
-  );
-
-  // A binding made where the account marks none becomes its default.
-  let (status, _) = asked_as_administrator(
-    &stood.app,
-    Method::PUT,
-    node_path.clone(),
-    json!({ "agent": "desk-team", "coOwned": true }),
+  let (_, folds) = asked(&stood.app, Method::GET, "/node-folds", None, None).await;
+  assert_eq!(folds["items"].as_array().map(Vec::len), Some(1), "{folds}");
+  let kept = one(
+    stood.scratch.db(),
+    r#"SELECT "outcome" FROM "user_nodes_retired" WHERE "id" = $1"#,
+    vec![first.into()],
   )
-  .await;
-  assert_eq!(status, StatusCode::OK);
-  let (_, node) = asked(&stood.app, Method::GET, &node_path, None, None).await;
-  assert_eq!(
-    (node["agent"].clone(), node["default"].clone()),
-    (json!("desk-team"), json!(true)),
-    "{node}"
-  );
-}
-
-#[tokio::test]
-async fn binding_an_account_to_a_machine_it_is_designated_onto_makes_the_designation_its_binding() {
-  ready();
-  let stood = stood().await;
-  let member = stood.member;
-  stood.hub.attach("desk-team", INSTALLED);
-  let (status, _) = asked_as_administrator(
-    &stood.app,
-    Method::PUT,
-    format!("/users/{}/node", stood.head),
-    json!({ "agent": "desk-team", "coOwned": true }),
-  )
-  .await;
-  assert_eq!(status, StatusCode::OK);
-  let (status, _) =
-    asked_as_administrator(&stood.app, Method::PUT, format!("/users/{member}/nodes/desk-team"), json!({}))
-      .await;
-  assert_eq!(status, StatusCode::OK);
-
-  let (status, rebound) = asked_as_administrator(
-    &stood.app,
-    Method::PUT,
-    format!("/users/{member}/node"),
-    json!({ "agent": "desk-team", "coOwned": true }),
-  )
-  .await;
-  assert_eq!((status, rebound["attached"].clone()), (StatusCode::OK, json!(true)), "{rebound}");
-  let (_, node) = asked(&stood.app, Method::GET, &format!("/users/{member}/node"), None, None).await;
-  assert_eq!(
-    (node["agent"].clone(), node["designations"].clone()),
-    (json!("desk-team"), json!([])),
-    "{node}"
-  );
+  .await
+  .unwrap()
+  .unwrap();
+  assert_eq!(kept.try_get::<String>("", "outcome").unwrap(), "set");
 }
 
 /// One request as the platform administrator.
@@ -1145,18 +955,18 @@ async fn waiting_account(stood: &Stood, login: &str) -> (String, i32) {
   (token, user)
 }
 
-/// The machine an account is bound to and whether that binding is co-owned.
-async fn binding_of(stood: &Stood, user: i32) -> (String, bool) {
+/// The machine an account is bound to and when it was first connected to it.
+async fn binding_of(stood: &Stood, user: i32) -> (String, Option<i64>) {
   let row = one(
     stood.scratch.db(),
-    r#"SELECT "agent", "co_owned" FROM "user_nodes" WHERE "user_id" = $1 AND "bound""#,
+    r#"SELECT "agent", "bound_at" FROM "user_nodes" WHERE "user_id" = $1"#,
     vec![user.into()],
   )
   .await
   .unwrap()
   .unwrap();
 
-  (row.try_get("", "agent").unwrap(), row.try_get("", "co_owned").unwrap())
+  (row.try_get("", "agent").unwrap(), row.try_get("", "bound_at").unwrap())
 }
 
 /// The member's PC, attached under its own name and bound to the member.
@@ -1164,7 +974,7 @@ async fn members_pc(stood: &Stood) {
   stood
     .scratch
     .run(
-      r#"INSERT INTO "user_nodes" ("user_id", "agent", "bound") VALUES ($1, 'pc-a', true)"#,
+      r#"INSERT INTO "user_nodes" ("user_id", "agent") VALUES ($1, 'pc-a')"#,
       vec![stood.member.into()],
     )
     .await;
@@ -1217,8 +1027,8 @@ async fn an_invited_account_asks_to_share_a_held_machine_and_a_head_of_everyone_
     bound,
     json!({ "machine": "pc-a", "state": "bound", "holders": [stood.member.to_string()] })
   );
-  assert_eq!(binding_of(&stood, user).await, ("pc-a".to_owned(), true));
-  assert_eq!(binding_of(&stood, stood.member).await, ("pc-a".to_owned(), true));
+  assert_eq!(binding_of(&stood, user).await.0, "pc-a");
+  assert_eq!(binding_of(&stood, stood.member).await.0, "pc-a");
 
   // The account's own proof finds its machine attached, and the ask reads approved and waits no more.
   let (_, proof) = asked(&stood.app, Method::POST, &format!("/invites/{token}/proof"), None, None).await;
@@ -1242,7 +1052,7 @@ async fn the_asking_browsers_own_machine_binds_at_once_and_a_refused_ask_reads_r
     asked(&stood.app, Method::POST, &format!("/invites/{token}/share"), Some(ask), None).await;
   assert_eq!(status, StatusCode::OK, "{answer}");
   assert_eq!(answer["state"], "bound", "{answer}");
-  assert_eq!(binding_of(&stood, user).await, ("pc-a".to_owned(), true));
+  assert_eq!(binding_of(&stood, user).await.0, "pc-a");
 
   // Signed in to someone not on the machine, the ask waits; the administrator refuses it.
   let (token, user) = waiting_account(&stood, "third-account").await;
@@ -1256,7 +1066,7 @@ async fn the_asking_browsers_own_machine_binds_at_once_and_a_refused_ask_reads_r
   assert_eq!(status, StatusCode::NO_CONTENT);
   let (_, read) = asked(&stood.app, Method::GET, &share, None, None).await;
   assert_eq!(read["state"], "refused", "{read}");
-  assert_eq!(binding_of(&stood, user).await, (format!("u{user}"), false));
+  assert_eq!(binding_of(&stood, user).await.0, format!("u{user}"));
 }
 
 // An invitation's acceptance holds the password to the rule every password is, eight characters or more, as a
