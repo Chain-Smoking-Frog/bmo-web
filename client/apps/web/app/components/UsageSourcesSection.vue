@@ -5,7 +5,9 @@
   <div class="flex flex-col gap-2" data-usage-sources>
     <div class="flex items-center justify-between gap-2">
       <p class="text-sm font-medium text-muted">{{ $t("usage.title.sources") }}</p>
-      <UButton size="sm" color="neutral" variant="link" icon="i-material-symbols-add" :label="$t('common.action.add')" data-usage-source-add @click="openDialog(null)" />
+      <UTooltip :text="$t('usage.title.source_add')">
+        <UButton size="sm" color="neutral" variant="ghost" square icon="i-material-symbols-add" :aria-label="$t('usage.title.source_add')" data-usage-source-add @click="openDialog(null)" />
+      </UTooltip>
     </div>
 
     <ContentSkeleton v-if="initial" :rows="1" listClass="flex flex-col gap-3" :label="$t('usage.status.loading')">

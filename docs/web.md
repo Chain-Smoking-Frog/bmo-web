@@ -1433,7 +1433,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   service behind it. Each stands as a group under its name, in the order added: every meter its last reading states
   as what is left with a bar where it states a limit, what was used of the limit, and how long until it resets. A
   failed read keeps the last figures and says `읽지 못함 · {ago} 전` under the name; one switched off says 꺼짐. The
-  heading carries 추가, and each group's menu 편집 and 삭제; the dialog asks the name, the address and, where the
+  heading carries an add icon, 사용량 항목 추가, and each group's menu 편집 and 삭제; the dialog asks the name, the address and, where the
   address wants a key, one of the reader's own secrets by name. A reader sees their own items alone, read through
   `/api/usage-sources` as that reader. A member, who has no accounts' figures, holds an icon alone on the bar, in
   the loudest tone any of their items reads in, opening a panel of their items; the administrator's folded icon
