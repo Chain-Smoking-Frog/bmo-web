@@ -4912,7 +4912,6 @@ app_catalogue:
     targets: 共享对象
     permissions: 所需权限
     review: 审查报告
-    memories: 记忆包
     review_pending: 审查中
     review_failed: 未能写出审查报告。
     source: 源代码
@@ -4943,7 +4942,6 @@ app_catalogue:
     injected_values: "注入的值"
     tab_details: "详情"
     tab_permissions: "权限"
-    categories: "类别"
     requires: 依赖要求
     dependencies: 依赖的扩展
     pinned: 固定的版本
@@ -4951,21 +4949,6 @@ app_catalogue:
     version_now: 使用中
   aria:
     tabs: "扩展标签页"
-  injection:
-    personas_what: "决定智能体性格和语气的文字。"
-    personas_injects: "安装后作为人设的一行进入此账号智能体的大脑，删除后移除。"
-    memory_packs_what: "智能体遇到某种情况时想起的经验合集。"
-    memory_packs_injects: "安装后每条经验作为记忆进入此账号所有智能体的大脑，删除后移除。"
-    system_prompts_what: "智能体接收的一段指令。"
-    system_prompts_injects: "安装后加入此账号的指令层，与其他指令一起交给智能体，删除后移除。"
-    tools_what: "智能体工作时调用的功能。"
-    tools_injects: "开启期间此工具进入此账号智能体的工具列表，关闭或删除后移除。"
-    apps_what: "带有控制台界面和功能的应用。"
-    apps_injects: "应用界面加入控制台。共享的应用由你的电脑取得源码构建并运行，数据只留在那台电脑上。"
-    skills_what: "智能体工作时阅读的指南文档。"
-    skills_injects: "保存在平台上，只有你附加的智能体会读取。不要求任何权限。"
-    mcp_servers_what: "为智能体开放外部工具的 MCP 服务器。"
-    mcp_servers_injects: "安装后此服务器被连接，你附加的智能体会使用此 MCP 服务器的工具。"
   placeholder:
     search: 查找应用
     github_url: "github.com/用户/仓库 或 用户/仓库{'@'}版本"
@@ -4987,6 +4970,7 @@ app_catalogue:
     turn_on: 启用
     turn_off: 禁用
   title:
+    details: "扩展"
     install: 要安装此应用吗？
     update: 要更新此应用吗？
     clone: 要复制为你的个人应用吗？
@@ -5011,6 +4995,20 @@ app_catalogue:
     turn_off: 要禁用此扩展吗？
     turn_on: 要启用此扩展吗？
   message:
+    inject_personas_what: "决定智能体性格和语气的文字。"
+    inject_personas: "作为人设的一行进入此账号智能体的大脑。\n删除或关闭后移除。"
+    inject_memory_packs_what: "智能体遇到某种情况时想起的指令合集。"
+    inject_memory_packs: "每条指令作为记忆进入此账号所有智能体的大脑。\n删除或关闭后移除。"
+    inject_system_prompts_what: "智能体接收的一段指令。"
+    inject_system_prompts: "加入此账号的指令层，与其他指令一起交给智能体。\n删除或关闭后移除。"
+    inject_tools_what: "智能体工作时调用的功能。"
+    inject_tools: "进入此账号智能体的工具列表。\n删除或关闭后移除。"
+    inject_apps_what: "可以带有控制台界面的应用。"
+    inject_apps: "应用加入此账号，带界面的应用会在控制台中加入界面。\n共享的应用由你的电脑取得源码构建并运行，数据只留在那台电脑上。"
+    inject_skills_what: "智能体工作时阅读的指南文档。"
+    inject_skills: "保存在平台上，只有你附加的智能体会读取。\n不要求任何权限。"
+    inject_mcp_servers_what: "为智能体开放外部工具的 MCP 服务器。"
+    inject_mcp_servers: "此服务器被连接，你附加的智能体会使用此 MCP 服务器的工具。"
     install_effect: "你的 PC 会获取源代码并构建。\n数据只保存在你的 PC 上。"
     update_effect: "会获取新版本并构建。"
     update_grown: "新版本需要更多权限。"

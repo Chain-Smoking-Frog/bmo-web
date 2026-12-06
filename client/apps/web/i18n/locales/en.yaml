@@ -4888,7 +4888,6 @@ app_catalogue:
     targets: Shared with
     permissions: Permissions
     review: Review report
-    memories: Memory pack
     review_pending: Being reviewed
     review_failed: The review report could not be written.
     source: Source
@@ -4919,7 +4918,6 @@ app_catalogue:
     injected_values: "Injected values"
     tab_details: "Details"
     tab_permissions: "Permissions"
-    categories: "Categories"
     requires: Requires
     dependencies: Dependent extensions
     pinned: Pinned version
@@ -4927,21 +4925,6 @@ app_catalogue:
     version_now: In use
   aria:
     tabs: "Extension tabs"
-  injection:
-    personas_what: "A text that sets an agent's character and tone."
-    personas_injects: "Once installed, it stands as one line of the persona in your agents' brains, and goes when deleted."
-    memory_packs_what: "Lessons an agent recalls when it meets a situation."
-    memory_packs_injects: "Once installed, each lesson stands as a memory in the brain of every agent this account owns, and goes when deleted."
-    system_prompts_what: "A piece of the instructions an agent is given."
-    system_prompts_injects: "Once installed, it joins this account's instruction layer and is given to your agents with the rest, and goes when deleted."
-    tools_what: "A function an agent calls while it works."
-    tools_injects: "While it is on, the tool stands in your agents' tool list, and goes when turned off or deleted."
-    apps_what: "An app with a console screen and what it does."
-    apps_injects: "Its screen joins the console. A shared app is built and run on your PC from its source, and its data stays on that PC."
-    skills_what: "A guide an agent reads as it works."
-    skills_injects: "Kept on the platform and read only by the agents you attach it to. It asks for no permissions."
-    mcp_servers_what: "An MCP server that opens outside tools to an agent."
-    mcp_servers_injects: "Once installed, the server is connected and the agents you attach it to use this MCP server's tools."
   placeholder:
     search: Find an app
     github_url: "github.com/owner/repo or owner/repo{'@'}ref"
@@ -4963,6 +4946,7 @@ app_catalogue:
     turn_on: Turn on
     turn_off: Turn off
   title:
+    details: "Extension"
     install: Install the app?
     update: Update the app?
     clone: Clone it as your own personal app?
@@ -4987,6 +4971,20 @@ app_catalogue:
     turn_off: Turn this extension off?
     turn_on: Turn this extension on?
   message:
+    inject_personas_what: "A text that sets an agent's character and tone."
+    inject_personas: "It stands as one line of the persona in your agents' brains.\nIt goes when deleted or turned off."
+    inject_memory_packs_what: "Instructions an agent recalls when it meets a situation."
+    inject_memory_packs: "Each one stands as a memory in the brain of every agent this account owns.\nThey go when deleted or turned off."
+    inject_system_prompts_what: "A piece of the instructions an agent is given."
+    inject_system_prompts: "It joins this account's instruction layer and is given to your agents with the rest.\nIt goes when deleted or turned off."
+    inject_tools_what: "A function an agent calls while it works."
+    inject_tools: "It stands in your agents' tool list.\nIt goes when deleted or turned off."
+    inject_apps_what: "An app, which may bring a console screen of its own."
+    inject_apps: "The app joins this account, and an app with a screen adds it to the console.\nA shared app is built and run on your PC from its source, and its data stays on that PC."
+    inject_skills_what: "A guide an agent reads as it works."
+    inject_skills: "Kept on the platform and read only by the agents you attach it to.\nIt asks for no permissions."
+    inject_mcp_servers_what: "An MCP server that opens outside tools to an agent."
+    inject_mcp_servers: "The server is connected, and the agents you attach it to use this MCP server's tools."
     install_effect: "Your PC fetches the source and builds it.\nIts data stays on your PC."
     update_effect: "Your PC fetches the new version and builds it."
     update_grown: "The new version asks for more permissions."

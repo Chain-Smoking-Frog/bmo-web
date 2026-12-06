@@ -4912,7 +4912,6 @@ app_catalogue:
     targets: 共有先
     permissions: 要求する権限
     review: レビュー報告
-    memories: 記憶パック
     review_pending: レビュー中
     review_failed: レビュー報告を作成できませんでした。
     source: ソース
@@ -4943,7 +4942,6 @@ app_catalogue:
     injected_values: "注入される値"
     tab_details: "詳細"
     tab_permissions: "権限"
-    categories: "カテゴリ"
     requires: 必要条件
     dependencies: 依存する拡張機能
     pinned: 固定した版
@@ -4951,21 +4949,6 @@ app_catalogue:
     version_now: 使用中
   aria:
     tabs: "拡張機能のタブ"
-  injection:
-    personas_what: "エージェントの性格と口調を決める文章です。"
-    personas_injects: "インストールすると、このアカウントのエージェントのブレインにペルソナの一行として入り、削除すると外れます。"
-    memory_packs_what: "エージェントがある状況に出会ったときに思い出す教訓の集まりです。"
-    memory_packs_injects: "インストールすると、各教訓がこのアカウントのすべてのエージェントのブレインに記憶として入り、削除すると外れます。"
-    system_prompts_what: "エージェントが受け取る指示の一部です。"
-    system_prompts_injects: "インストールすると、このアカウントの指示層に加わってエージェントへの指示に使われ、削除すると外れます。"
-    tools_what: "エージェントが作業中に呼び出す機能です。"
-    tools_injects: "オンの間、このツールがこのアカウントのエージェントのツール一覧に入り、オフにするか削除すると外れます。"
-    apps_what: "コンソール画面と機能を持つアプリです。"
-    apps_injects: "アプリの画面がコンソールに加わります。共有されたアプリは自分のPCが元を受け取ってビルドして実行し、データはそのPCにだけ残ります。"
-    skills_what: "エージェントが作業時に読む指針の文書です。"
-    skills_injects: "プラットフォームに保管され、自分が付けたエージェントだけが読みます。権限は求めません。"
-    mcp_servers_what: "エージェントに外部のツールを開くMCPサーバーです。"
-    mcp_servers_injects: "インストールするとこのサーバーが接続され、自分が付けたエージェントがこのMCPサーバーのツールを使います。"
   placeholder:
     search: アプリを探す
     github_url: "github.com/ユーザー/リポジトリ または ユーザー/リポジトリ{'@'}タグ"
@@ -4987,6 +4970,7 @@ app_catalogue:
     turn_on: 有効にする
     turn_off: 無効にする
   title:
+    details: "拡張機能"
     install: アプリをインストールしますか?
     update: アプリをアップデートしますか?
     clone: 自分の個人アプリとして複製しますか?
@@ -5011,6 +4995,20 @@ app_catalogue:
     turn_off: この拡張機能を無効にしますか？
     turn_on: この拡張機能を有効にしますか？
   message:
+    inject_personas_what: "エージェントの性格と口調を決める文章です。"
+    inject_personas: "このアカウントのエージェントのブレインにペルソナの一行として入ります。\n削除するかオフにすると外れます。"
+    inject_memory_packs_what: "エージェントがある状況に出会ったときに思い出す指示の集まりです。"
+    inject_memory_packs: "各指示がこのアカウントのすべてのエージェントのブレインに記憶として入ります。\n削除するかオフにすると外れます。"
+    inject_system_prompts_what: "エージェントが受け取る指示の一部です。"
+    inject_system_prompts: "このアカウントの指示層に加わり、エージェントへの指示に使われます。\n削除するかオフにすると外れます。"
+    inject_tools_what: "エージェントが作業中に呼び出す機能です。"
+    inject_tools: "このアカウントのエージェントのツール一覧に入ります。\n削除するかオフにすると外れます。"
+    inject_apps_what: "コンソール画面を持てるアプリです。"
+    inject_apps: "このアカウントにアプリが加わり、画面のあるアプリはコンソールに画面が加わります。\n共有されたアプリは自分のPCが元を受け取ってビルドして実行し、データはそのPCにだけ残ります。"
+    inject_skills_what: "エージェントが作業時に読む指針の文書です。"
+    inject_skills: "プラットフォームに保管され、自分が付けたエージェントだけが読みます。\n権限は求めません。"
+    inject_mcp_servers_what: "エージェントに外部のツールを開くMCPサーバーです。"
+    inject_mcp_servers: "このサーバーが接続され、自分が付けたエージェントがこのMCPサーバーのツールを使います。"
     install_effect: "自分の PC がソースを受け取ってビルドします。\nデータは自分の PC にだけ保存されます。"
     update_effect: "新しいバージョンを受け取ってビルドします。"
     update_grown: "新しいバージョンはより多くの権限を要求します。"

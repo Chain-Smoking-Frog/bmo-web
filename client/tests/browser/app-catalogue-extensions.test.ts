@@ -189,12 +189,12 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         const dialog = page.locator("[data-catalogue-dialog]");
 
         await dialog.waitFor({ timeout: 10_000 });
-        // The head carries its own mark at its large size, who publishes it and its acts.
+        // The head carries its own mark at its large size, its name, who publishes it and its acts.
+        expect(await dialog.locator("[data-catalogue-name]").innerText()).toBe("Weekly summary");
         expect(await dialog.locator("[data-catalogue-head] [data-catalogue-mark-svg]").count()).toBe(1);
         expect(await dialog.locator("[data-catalogue-head-line]").innerText()).toContain(manifest.publisher);
         expect(await dialog.locator("[data-catalogue-head] [data-catalogue-install]").count()).toBe(1);
         expect(await dialog.locator("[data-catalogue-properties]").innerText()).toContain(wording("app_catalogue.label.publisher"));
-        expect(await dialog.locator("[data-catalogue-categories]").innerText()).toContain("tool");
 
         // What it injects: the point its manifest names, what that is, what goes in and its values; nothing under a
         // point naming none.
@@ -203,8 +203,8 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         const tools = dialog.locator("[data-catalogue-injection='tools']");
 
         await tools.waitFor({ timeout: 10_000 });
-        expect(await tools.locator("[data-catalogue-injection-what]").innerText()).toBe(wording("app_catalogue.injection.tools_what"));
-        expect(await tools.locator("[data-catalogue-injection-injects]").innerText()).toBe(wording("app_catalogue.injection.tools_injects"));
+        expect(await tools.locator("[data-catalogue-injection-what]").innerText()).toBe(wording("app_catalogue.message.inject_tools_what"));
+        expect(await tools.locator("[data-catalogue-injection-injects]").innerText()).toBe(wording("app_catalogue.message.inject_tools"));
         expect(await tools.locator("[data-catalogue-injection-values]").innerText()).toContain("tool.toml");
         expect(await dialog.locator("[data-catalogue-injection]").count()).toBe(1);
 
@@ -353,7 +353,7 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
 
         await preview.waitFor({ timeout: 30_000 });
         expect(await preview.locator("[data-catalogue-injection='skills'] [data-catalogue-injection-values]").innerText()).toContain("SKILL.md");
-        expect(await preview.locator("[data-catalogue-injection='skills'] [data-catalogue-injection-what]").innerText()).toBe(wording("app_catalogue.injection.skills_what"));
+        expect(await preview.locator("[data-catalogue-injection='skills'] [data-catalogue-injection-what]").innerText()).toBe(wording("app_catalogue.message.inject_skills_what"));
         expect(await preview.locator("[data-catalogue-injection='memory_packs']").count()).toBe(1);
         expect(await preview.innerText()).toContain("minutes@0123456789ab");
         expect(await preview.innerText()).toContain("Turns a meeting's recording into a note.");

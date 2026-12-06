@@ -50,44 +50,44 @@ export const POINT_TEXTS: Readonly<Record<InjectionPoint, { word: string; icon: 
   personas: {
     word: "app_catalogue.label.kind_persona",
     icon: "i-material-symbols-face-2-outline",
-    what: "app_catalogue.injection.personas_what",
-    injects: "app_catalogue.injection.personas_injects"
+    what: "app_catalogue.message.inject_personas_what",
+    injects: "app_catalogue.message.inject_personas"
   },
   memory_packs: {
     word: "app_catalogue.label.kind_memory_pack",
     icon: "i-material-symbols-psychology-outline",
-    what: "app_catalogue.injection.memory_packs_what",
-    injects: "app_catalogue.injection.memory_packs_injects"
+    what: "app_catalogue.message.inject_memory_packs_what",
+    injects: "app_catalogue.message.inject_memory_packs"
   },
   system_prompts: {
     word: "app_catalogue.label.kind_system_prompt",
     icon: "i-material-symbols-terminal-outline",
-    what: "app_catalogue.injection.system_prompts_what",
-    injects: "app_catalogue.injection.system_prompts_injects"
+    what: "app_catalogue.message.inject_system_prompts_what",
+    injects: "app_catalogue.message.inject_system_prompts"
   },
   tools: {
     word: "app_catalogue.label.kind_tool",
     icon: "i-material-symbols-build-outline",
-    what: "app_catalogue.injection.tools_what",
-    injects: "app_catalogue.injection.tools_injects"
+    what: "app_catalogue.message.inject_tools_what",
+    injects: "app_catalogue.message.inject_tools"
   },
   apps: {
     word: "app_catalogue.label.kind_app",
     icon: "i-material-symbols-widgets-outline",
-    what: "app_catalogue.injection.apps_what",
-    injects: "app_catalogue.injection.apps_injects"
+    what: "app_catalogue.message.inject_apps_what",
+    injects: "app_catalogue.message.inject_apps"
   },
   skills: {
     word: "app_catalogue.label.kind_skill",
     icon: "i-material-symbols-menu-book-outline",
-    what: "app_catalogue.injection.skills_what",
-    injects: "app_catalogue.injection.skills_injects"
+    what: "app_catalogue.message.inject_skills_what",
+    injects: "app_catalogue.message.inject_skills"
   },
   mcp_servers: {
     word: "app_catalogue.label.kind_mcp",
     icon: "i-material-symbols-hub-outline",
-    what: "app_catalogue.injection.mcp_servers_what",
-    injects: "app_catalogue.injection.mcp_servers_injects"
+    what: "app_catalogue.message.inject_mcp_servers_what",
+    injects: "app_catalogue.message.inject_mcp_servers"
   }
 };
 
@@ -109,8 +109,8 @@ export interface Injection {
 
 /** What an item injects into the platform: one entry per point its manifest names, in the order the list reads them,
  * a point naming nothing and one the console does not know left out. An item whose manifest names none injects at its
- * own kind's point under its own name, and one carrying lessons injects them as a memory pack whatever its manifest
- * says. */
+ * own kind's point under its own name; one carrying lessons injects them as a memory pack, and an MCP item its server,
+ * whatever its manifest says. */
 export function injections(item: {
   kind: CatalogueKind;
   name: string;
@@ -120,7 +120,12 @@ export function injections(item: {
   const named = item.extension?.contributes ?? {};
   const listed = POINT_ORDER.filter((point) => (named[point] ?? []).length > 0);
   const points = listed.length > 0 ? listed : [KIND_POINTS[item.kind]];
-  const carried = item.memories.length > 0 && !points.includes("memory_packs") ? [...points, "memory_packs" as const] : points;
+  // Lessons are a memory pack's, and an MCP item's connection an MCP server's, whatever the manifest names.
+  const carried = [
+    ...points,
+    ...(item.memories.length > 0 && !points.includes("memory_packs") ? (["memory_packs"] as const) : []),
+    ...(item.kind === "mcp" && !points.includes("mcp_servers") ? (["mcp_servers"] as const) : [])
+  ];
 
   return POINT_ORDER.filter((point) => carried.includes(point)).map((point) => ({
     point,
@@ -129,9 +134,12 @@ export function injections(item: {
 }
 
 /** The injections as the question before an install says them, one line a point: its word and the values it puts
- * there. */
-export function injectionLines(t: Translate, list: readonly Injection[]): string[] {
-  return list.map((one) => [t(POINT_TEXTS[one.point].word), one.values.join(", ")].filter((part) => part !== "").join(": "));
+ * there, a memory pack's lessons each on a line of its own under it. */
+export function injectionLines(t: Translate, list: readonly Injection[], lessons: readonly CatalogueLesson[] = []): string[] {
+  return list.flatMap((one) => [
+    [t(POINT_TEXTS[one.point].word), one.values.join(", ")].filter((part) => part !== "").join(": "),
+    ...(one.point === "memory_packs" ? lessons.map((lesson) => `- ${lesson.text}`) : [])
+  ]);
 }
 
 /** The icon each kind is marked by, wherever an item of it stands. */

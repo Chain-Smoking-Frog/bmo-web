@@ -11205,19 +11205,20 @@ so a reader sees and does what their own account may alone, and the agency's wor
   reads on opening, and the details carry the line with 원문 보기 and 번역 보기 over the description, the title following
   it. The review report is read the same way. A 빌트인's title is its own name instead (below), never read through the
   translator; its description is read as any other's. Nothing a reader reads is written back into the item.
-- **The details open in a dialog titled with the item's name, laid out as the marketplace's extension page:** a head
-  with the item's mark at its large size, its kind's word and who stands behind it, its install count (none for a
+- **The details open in a dialog titled 확장 기능, laid out as the marketplace's extension page:** a head with the
+  item's mark at its large size, its name, its kind's word and who stands behind it, its install count (none for a
   빌트인), its description, and its acts — 설치, or 업데이트 where the reader's copy has a newer version, a 빌트인's
   끄기/켜기 (below), and a menu of the acts the reader may take besides; then tabs, each shown only where it has
   something to show. What the reader may do is the agency's word alone.
   - **세부 정보:** the properties (종류, 만든 사람, 게시자, 버전, 공유 시각, 공유 대상, 저장소, 고정된 판 for an item
-    installed from a repository) and the 카테고리 its manifest files it under, in a column beside 조직에서 설정 for a
-    head and 검토 보고서 (검토 중 while it is written, none where a written review holds no report).
+    installed from a repository), in a column beside 조직에서 설정 for a head and 검토 보고서 (검토 중 while it is
+    written, none where a written review holds no report).
   - **주입:** what the item puts into the platform, one section per point — 페르소나, 기억 묶음, 시스템 프롬프트, 툴, 앱, 스킬,
     MCP — its manifest names (the tool host's `docs/catalogue.md`, 「The extension manifest」), or its own kind's
-    point under its name where it names none. Each says what such a thing is, what an install puts there and until
-    when, and 주입되는 값: the bundle's paths or a built-in's names, the memory pack's lessons read in the reader's
-    language, and an MCP server's 연결 (below). This is what the reader confirms an install against.
+    point under its name where it names none; lessons always stand under 기억 묶음 and an MCP item's 연결 under MCP.
+    Each says what such a thing is, what an install puts there and until when, and 주입되는 값: the bundle's paths or
+    a built-in's names, the memory pack's lessons read in the reader's language, and an MCP server's 연결 (below).
+    This is what the reader confirms an install against.
   - **권한:** 요구 권한, what the item may reach beyond its own data, line by line (below); for a skill 권한 없음.
   - **요구:** the extensions it names under 의존 확장 기능 and each engine it needs, in the monospace face.
   - **판 이력:** where the shelf holds more than one version, each with the day it was shared and 사용 중 at the reader's.
@@ -11229,8 +11230,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
     with 비밀 보관함에 없음 and the name in the warning colour where the reader's space does not hold it; or 방식 내 PC에서
     실행 and its 명령 in the monospace face. An MCP item the agency answers no server for says it could not be read.
   - **설치** asks first, naming the item and what it asks for in the same lines as plain text, then 주입 and one line per
-    point it puts something into with its values, then, where it carries a
-    memory pack, 기억 묶음 and each lesson's instruction on a line of its own, then what installing it
+    point it puts something into with its values, a memory pack's lessons each on a line under it, then what installing it
     does: for an app, that the reader's PC fetches its source and builds it with its data staying there; for a skill,
     that it is kept by BMO and only the agents the reader attaches it to use it; for an MCP server, that it is installed
     on the reader's PC and only the agents the reader attaches it to use its tools; for a persona, that it is added to

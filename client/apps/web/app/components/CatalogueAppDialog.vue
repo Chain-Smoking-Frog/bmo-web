@@ -1,17 +1,18 @@
 <template>
   <!-- One shared item's details (docs/web.md, 「App catalogue」), laid out as the marketplace's extension page: a head
-       with its mark, who stands behind it, its description and the acts on it — install, update, a built-in's switch,
+       with its mark, its name, who stands behind it, its description and the acts on it — install, update, a built-in's switch,
        and in a menu delete, clone, withdraw, approve, fill its other languages and put it forward as a platform app —
        then tabs: its details and properties, what it injects into the platform and what each injection is, what it
        asks for, what it needs, its versions and its source. Every act that changes what the reader holds is asked
        first. A review with nothing to say, and a tab with nothing to show, as a built-in's source, stand not at all.
        Its text stands in the reader's language where the item carries it, else read through the translator on view,
        its title following its description's line. -->
-  <SettingsDialog v-model:open="open" :title="shownTitle" wide>
+  <SettingsDialog v-model:open="open" :title="$t('app_catalogue.title.details')" wide>
     <div class="flex min-w-0 flex-col gap-4" :data-catalogue-dialog="props.app.kind">
       <div class="flex min-w-0 items-start gap-4" data-catalogue-head>
         <CatalogueItemMark :app="props.app" :label="$t(KIND_WORDS[props.app.kind])" large />
         <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <p class="min-w-0 break-words text-xl font-semibold text-highlighted" data-catalogue-name>{{ shownTitle }}</p>
           <p class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted" data-catalogue-head-line>
             <span class="min-w-0 break-words">{{ appLine(t, props.catalogue, props.app) }}</span>
             <template v-if="!props.app.builtIn">
@@ -87,15 +88,7 @@
           </SettingsGroup>
         </div>
 
-        <div class="flex min-w-0 flex-col gap-4">
-          <PropertyList :rows="properties" class="min-w-0" data-catalogue-properties />
-          <div v-if="categories.length > 0" class="flex min-w-0 flex-col gap-2" data-catalogue-categories>
-            <span class="text-sm text-muted">{{ $t("app_catalogue.label.categories") }}</span>
-            <div class="flex flex-wrap gap-1">
-              <UBadge v-for="one in categories" :key="one" color="neutral" variant="subtle" :label="one" />
-            </div>
-          </div>
-        </div>
+        <PropertyList :rows="properties" class="min-w-0" data-catalogue-properties />
       </div>
 
       <!-- What it injects into the platform, each point with what it is and what an install puts there. -->
@@ -257,9 +250,6 @@ const properties = computed(() => {
 // What the item injects into the platform, one entry per point it reaches.
 const injected = computed(() => injections(props.app));
 
-// The words its manifest files it under.
-const categories = computed(() => props.app.extension?.categories ?? []);
-
 // What the extension needs: other extensions it names and the platform it is written for.
 const requirementRows = computed(() => {
   const one = props.app.extension;
@@ -375,11 +365,10 @@ async function act(kind: string, body: Record<string, unknown> = {}, path = kind
 }
 
 // What an install or an update asks for and what it does, said in the question: an app's and an MCP server's reach,
-// and a skill's none; then what it injects at each point, and the lessons its memory pack leaves, where it carries one.
+// and a skill's none; then what it injects at each point, a memory pack's lessons among them.
 function asksEffect(effect: string): string {
   const permissions = props.app.kind === "skill" ? t("app_catalogue.label.skill_permissions") : permissionText(t, props.app.permissions, props.catalogue.reach);
-  const lessons = props.app.memories.length === 0 ? [] : ["", t("app_catalogue.label.memories"), ...props.app.memories.map((lesson) => lesson.text)];
-  return [t("app_catalogue.label.permissions"), permissions, "", t("app_catalogue.label.injections"), ...injectionLines(t, injected.value), ...lessons, "", effect].join("\n");
+  return [t("app_catalogue.label.permissions"), permissions, "", t("app_catalogue.label.injections"), ...injectionLines(t, injected.value, props.app.memories), "", effect].join("\n");
 }
 
 async function install(): Promise<void> {

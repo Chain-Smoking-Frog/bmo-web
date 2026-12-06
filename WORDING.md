@@ -178,7 +178,7 @@
   이 확장 기능을 설치할까요?, 이 확장 기능을 끌까요?), the platform's own services among them → 빌트인 (서 있는 대로 선 채
   꺼지지 않음을 빌트인, its switch pulled → 빌트인 (꺼짐)), other extensions it needs → 의존 확장 기능; who published it →
   게시자, where its source stands → 저장소, what it puts into the platform → 주입 (never 기여), the values an install
-  puts there → 주입되는 값, its other facts' tab → 세부 정보, the categories its manifest names → 카테고리, what it
+  puts there → 주입되는 값, its other facts' tab → 세부 정보, its details dialog's title → 확장 기능, what it
   needs → 요구, the version an install fixed it at → 고정된 판, the versions the shelf holds → 판 이력, the one the
   reader holds → 사용 중. 확장 기능 is what a shelf item is, and never 플러그인; 확장 and 축소 stay the words of the control that opens and puts
   a thing away, so a store line never says 확장 alone.

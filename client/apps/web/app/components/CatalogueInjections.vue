@@ -10,7 +10,7 @@
         <UBadge v-if="one.values.length > 0" color="neutral" variant="subtle" size="sm" class="tabular-nums" :label="one.values.length.toLocaleString()" />
       </h3>
       <p class="break-keep text-sm text-default" data-catalogue-injection-what>{{ $t(POINT_TEXTS[one.point].what) }}</p>
-      <p class="break-keep text-sm text-muted" data-catalogue-injection-injects>{{ $t(POINT_TEXTS[one.point].injects) }}</p>
+      <p class="whitespace-pre-line break-keep text-sm text-muted" data-catalogue-injection-injects>{{ $t(POINT_TEXTS[one.point].injects) }}</p>
 
       <div v-if="one.values.length > 0" class="flex min-w-0 flex-col gap-1">
         <span class="text-sm text-muted">{{ $t("app_catalogue.label.injected_values") }}</span>
@@ -27,7 +27,7 @@
 
       <!-- How an MCP server connects: an address reached with the secret the reader's own secret space holds by its
            name, or a program run on the reader's PC. -->
-      <div v-if="one.point === 'mcp_servers' && props.kind === 'mcp'" class="flex min-w-0 flex-col gap-1" data-catalogue-connection>
+      <div v-if="one.point === 'mcp_servers' && props.kind === 'mcp' && props.server !== undefined" class="flex min-w-0 flex-col gap-1" data-catalogue-connection>
         <span class="text-sm text-muted">{{ $t("app_catalogue.label.connection") }}</span>
         <p v-if="props.server === null" class="text-sm text-muted" data-catalogue-connection-none>{{ $t("app_catalogue.label.connection_unread") }}</p>
         <PropertyList v-else :rows="connectionRows" />
@@ -50,13 +50,14 @@ interface Props {
   injections: Injection[];
   kind: CatalogueKind;
   memories?: CatalogueLesson[];
-  // How an MCP item connects, as the agency read it off its newest version; null where it could not be read.
+  // How an MCP item connects, as the agency read it off its newest version; null where it could not be read, and left
+  // out where nothing was read for it, as of an item not yet kept.
   server?: CatalogueServer | null;
   // The secret a remote MCP item reads that the reader's own secret space does not hold.
   missingSecret?: string | null;
 }
 
-const props = withDefaults(defineProps<Props>(), { memories: () => [], server: null, missingSecret: null });
+const props = withDefaults(defineProps<Props>(), { memories: () => [], server: undefined, missingSecret: null });
 const { t } = useI18n();
 
 const AUTH_WORDS: Readonly<Record<"none" | "bearer" | "header", string>> = {
@@ -68,7 +69,7 @@ const AUTH_WORDS: Readonly<Record<"none" | "bearer" | "header", string>> = {
 const connectionRows = computed(() => {
   const held = props.server;
 
-  if (held === null) return [];
+  if (held === null || held === undefined) return [];
   if (held.transport === "local") {
     return [
       { label: t("app_catalogue.label.transport"), value: t("app_catalogue.label.transport_local") },

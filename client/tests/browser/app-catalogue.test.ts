@@ -206,8 +206,8 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         const injected = dialog.locator("[data-catalogue-injection='apps']");
 
         await injected.waitFor({ timeout: 10_000 });
-        await expect(injected.locator("[data-catalogue-injection-what]").textContent()).resolves.toBe(wording("app_catalogue.injection.apps_what"));
-        await expect(injected.locator("[data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.injection.apps_injects"));
+        await expect(injected.locator("[data-catalogue-injection-what]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_apps_what"));
+        await expect(injected.locator("[data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_apps"));
         await expect(injected.locator("[data-catalogue-injection-values]").textContent()).resolves.toBe("weekly");
         await expect(dialog.locator("[data-catalogue-memories]").count()).resolves.toBe(0);
         await openTab(page, "app_catalogue.label.tab_permissions", phone);
@@ -306,7 +306,7 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         expect(packText).toContain("Check the rate's date against the day asked.");
         expect(packText.indexOf("before any web search")).toBeLessThan(packText.indexOf("Check the rate's date"));
         await expect(pack.locator("li").count()).resolves.toBe(2);
-        await expect(page.locator("[data-catalogue-injection='memory_packs'] [data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.injection.memory_packs_injects"));
+        await expect(page.locator("[data-catalogue-injection='memory_packs'] [data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_memory_packs"));
         expect(await pack.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
 
         // The install asks first, naming the same, and a cancel installs nothing.
@@ -321,9 +321,9 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         expect(question).toContain(`${wording("app_permissions.label.network")} rates.example.org, *.example.net:8443`);
         expect(question).toContain(`${wording("app_permissions.label.secrets_missing")} rates-key`);
         expect(question).toContain(wording("app_permissions.label.secrets_withheld"));
-        expect(question).toContain(wording("app_catalogue.label.memories"));
+        expect(question).toContain(wording("app_catalogue.label.kind_memory_pack"));
         expect(question).toContain("Read the day's rates with rates before any web search.");
-        expect(question.indexOf(wording("app_catalogue.label.memories"))).toBeLessThan(question.indexOf("Check the rate's date against the day asked."));
+        expect(question.indexOf(wording("app_catalogue.label.kind_memory_pack"))).toBeLessThan(question.indexOf("Check the rate's date against the day asked."));
         await press(page, installing.getByRole("button", { name: wording("common.action.cancel") }), phone);
         await installing.waitFor({ state: "detached", timeout: 10_000 });
         expect(asked).toEqual([]);
