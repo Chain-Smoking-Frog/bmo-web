@@ -2746,9 +2746,6 @@ org_agents:
     withheld_none: None
     own_agents: My agents
   aria:
-    declaration_road: "Change provider · model of {name}"
-    declaration_switch: "Turn on {name}"
-    declaration_editable: "Let people change {name}"
     declaration_remove: "Delete {name}"
     source_switch: "Turn on {name}"
     delegation: "{name} delegation to sub-organizations"
@@ -2807,10 +2804,7 @@ own_agents:
     add: "Add agent"
     back: "Revert"
   aria:
-    road: "Change provider · model of {name}"
-    switch: "Turn on {name}"
     remove: "Delete {name}"
-    instruction: "Change instructions for {name}"
   message:
     remove: "Delete this agent?"
     remove_effect: "Only agents you added are deleted, and agents received from your organisation stay."
@@ -3175,6 +3169,7 @@ agents:
     provider_address_add: "Add address"
     provider_address_remove: "Remove address {number}"
     road_add: "Add road"
+    road_use_now: "Use now"
     rest_end: "End rest"
     sign_in_again: Sign in again
     open_sign_in: Open sign-in page
@@ -3198,30 +3193,22 @@ agents:
     stage_add: Add stage
     stage_to_default: Reset to default text
   aria:
-    call_names_of: "Call names of {name}"
     road_remove: "Remove road {road}"
+    road_use_now: "Use {road} now"
     road_account: "Account of road {road}"
     bot_account_clear: "Clear the {service} bot account"
     bot_account_number: "{service} account number"
     bot_account_secret: "{service} secret name"
-    heal_of: "Restore {name} from demotion"
     node_checkout_node: Node to hold the node checkout
     node_checkout_path: Node checkout path
     node_checkout_remove: "Delete node checkout on {node}"
-    road_of: "{name} provider · model"
-    agent_enabled_of: "Use {name}"
-    agent_rest_of: "{name} rests"
     agent_tabs: Agent settings
     supervisor_tabs: Supervisor settings
-    agent_keeps_cache_of: "Keep {name} cache warm"
     provider_prompt_of: "{provider} prompt"
     room_last_run: "{room}, {n} runs, last run {time}, open log"
-    sessions_of: "{name} sessions"
     settings_of: "{name} settings"
     supervisor_rooms: "Rooms {name} answered"
-    threshold_of: "{name} compaction threshold"
     warming_of: "Keep {name} {provider} cache warm"
-    warming_cell_of: "Keep {name} cache warm"
     choose_model: Choose model
     prefix_document_path: Prefix document path
     prefix_document_remove: "Remove {path}"
@@ -3486,7 +3473,6 @@ agents:
     provider_codex: Codex
     provider_deepseek: DeepSeek
     provider_laya: Laya
-    provider_off: Provider off
     provider_openrouter: OpenRouter
     provider_registered: Registered model
     record_ends: The record ends here
@@ -3564,6 +3550,8 @@ agents:
     column_repository: Repository
     column_sessions: Sessions
     column_state: Status
+    column_usage: "Usage"
+    column_owner: "Owner"
     column_size: Size
     column_supervisor: Supervisor
     column_threshold: Compaction threshold
@@ -3610,6 +3598,7 @@ agents:
     agent_keeps_cache_hint: 'Warms the last session that answered before its cache goes cold.
 
       Works only with providers that publish their cache lifetime.'
+    agent_rest_hint: "While on, it takes no work of its own; a job named for it still comes to it."
     agent_inherits: Leave empty to use role settings
     agent_prompt: System prompt
     agent_bundles: Feature bundles
@@ -4730,7 +4719,6 @@ bmo_profile:
     reset_title: Reset your supervisor?
     reset_description: "Clears the name, call names, photo and persona you set, and follows the company settings."
   aria:
-    signup_supervisor_edit: "Change the supervisor's name and call names"
     call_name_remove: "Remove {name}"
     tree: Supervisor settings permission org chart
   action:

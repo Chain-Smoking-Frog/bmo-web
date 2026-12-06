@@ -1,7 +1,8 @@
 <template>
   <!-- The supervisors (docs/web.md, 「Agent management screen」, the supervisors tab; the agency's docs/supervisors.md): one row each
-       in the agency's order, every value a cell of its own that saves it, the row's own presses at its trailing edge;
-       under the table the agents of the roles. A supervisor's instruction stages stand in its settings dialog. -->
+       in the agency's order, every value a cell that shows it, the row's settings button and its menu at its trailing
+       edge; the settings button opens the supervisor's settings dialog, where every value is changed. Under the table
+       the agents of the roles. -->
   <section class="flex min-w-0 flex-col" :aria-label="$t('agents.label.tab_supervisors')">
     <DataTableSkeleton v-if="supervisors === undefined && !error" :headers="tableHeaders(columns)" :rows="3" :label="$t('agents.status.supervisors_loading')" />
     <ReadFailure
@@ -43,61 +44,30 @@
       </template>
 
       <template #road-cell="{ row }">
-        <SupervisorRoadCell :road="row.original.road" :name="row.original.label" :disabled="props.readonly" :runs-as-owner="row.original.runsAsOwner" :save="(road) => change(row.original.name, { road })" />
+        <span :class="CELL_TEXT" class="w-full" data-supervisor-road>
+          <span class="truncate text-sm" :class="row.original.road === null ? 'text-muted' : 'text-highlighted'">{{ (row.original.road === null ? null : roadText(providers, row.original.road)) ?? "—" }}</span>
+        </span>
       </template>
 
-      <!-- Its road's provider where its prefix is kept warm there; pressed, that provider's switch, taking effect as it
-           is thrown. -->
+      <!-- Its road's provider where its prefix is kept warm there. -->
       <template #warming-cell="{ row }">
-        <SettingsPopoverCell :label="$t('agents.aria.warming_cell_of', { name: row.original.label })" :disabled="props.readonly" :busy="warmingBusy.startsWith(`${row.original.name}:`)">
+        <span :class="CELL_TEXT" class="w-full" data-supervisor-warming>
           <span v-if="warmedOf(row.original).length === 0" class="whitespace-nowrap text-sm text-muted">{{ $t("agents.label.switch_off") }}</span>
           <span v-else class="max-w-full truncate text-sm text-highlighted">{{ warmedOf(row.original).join(" · ") }}</span>
-
-          <template #content>
-            <ul class="flex min-w-0 flex-col" :aria-label="$t('agents.label.column_warming')">
-              <li v-for="entry in roadOf(row.original)" :key="entry.provider" class="flex min-h-10 items-center justify-between gap-4 text-sm">
-                <span class="whitespace-nowrap text-toned">{{ providerWord(providers, entry.provider) }}</span>
-                <HintTip :text="warmingBlock(entry.provider) ?? undefined" :disabled="warmingBlock(entry.provider) === null">
-                  <USwitch
-                    :model-value="row.original.warming[entry.provider] === true"
-                    :loading="warmingBusy === `${row.original.name}:${entry.provider}`"
-                    :disabled="warmingBusy !== '' || warmingBlock(entry.provider) !== null || props.readonly"
-                    :aria-label="$t('agents.aria.warming_of', { name: row.original.label, provider: providerWord(providers, entry.provider) })"
-                    @update:model-value="(on: boolean) => void switchWarming(row.original, entry.provider, on)"
-                  />
-                </HintTip>
-              </li>
-            </ul>
-          </template>
-        </SettingsPopoverCell>
+        </span>
       </template>
 
       <template #threshold-cell="{ row }">
-        <SettingsInputCell
-          :value="percentOf(row.original.foldRatio)"
-          :label="$t('agents.aria.threshold_of', { name: row.original.label })"
-          :disabled="props.readonly"
-          :min="1"
-          :max="100"
-          :step="1"
-          :save="(value: string) => saved(change(row.original.name, { foldRatio: fractionOf(Number(value)) }))"
-        >
+        <span :class="CELL_TEXT" data-supervisor-threshold>
           <span class="text-sm tabular-nums text-highlighted">{{ thresholdText($t, row.original.foldRatio, defaultThreshold(providers, row.original.road?.provider ?? null)) }}</span>
-        </SettingsInputCell>
+        </span>
       </template>
 
-      <!-- Its call names, typed as one line with commas between them, sent whole. -->
       <template #call-names-cell="{ row }">
-        <SettingsInputCell
-          kind="text"
-          :value="callNamesOf(row.original)"
-          :label="$t('agents.aria.call_names_of', { name: row.original.label })"
-          :disabled="props.readonly"
-          :save="(value: string) => saved(change(row.original.name, { aliases: namesIn(value) }))"
-        >
+        <span :class="CELL_TEXT" class="w-full">
           <span v-if="callNamesOf(row.original) === ''" class="text-sm text-muted">—</span>
           <span v-else class="truncate text-sm text-highlighted" data-supervisor-call-names>{{ callNamesOf(row.original) }}</span>
-        </SettingsInputCell>
+        </span>
       </template>
 
       <template #rooms-cell="{ row }">
@@ -107,8 +77,10 @@
         </span>
       </template>
 
+      <!-- The row's settings button opens its settings dialog; its menu holds its session and its removal. -->
       <template v-if="!props.readonly" #actions-cell="{ row }">
-        <span class="flex h-full min-h-12 items-center justify-end pe-2">
+        <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" data-row-settings @click="edit(row.original.name)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :loading="removing === row.original.name" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />
@@ -175,7 +147,7 @@ import { settingsAnchor } from "~/domain/agent-settings";
 import { STATE_CEILING, turnsDoing } from "~/domain/agent-state";
 import { useSectionAccess } from "~/domain/section-access";
 import { mayRead } from "#shared/sections";
-import { defaultThreshold, emptyRoad, fractionOf, percentOf, providerWord, refusalOf, SUPERVISOR_LINE, thresholdText, useProviders } from "~/domain/axes";
+import { defaultThreshold, emptyRoad, providerWord, refusalOf, roadText, SUPERVISOR_LINE, thresholdText, useProviders } from "~/domain/axes";
 import { agentMetaOf, roomTitle } from "~/domain/agents";
 import { useAvatars } from "~/domain/avatars";
 import { agentAvatar } from "~/domain/room";
@@ -282,16 +254,6 @@ function aliasMatch(supervisor: SupervisorView) {
   return matchFields([{ label: t("agents.label.alias"), text: supervisor.aliases ?? "", shown: false }], props.query);
 }
 
-// Why a provider's warming cannot be switched here: it is turned off, or cannot answer on this machine.
-function warmingBlock(provider: string): string | null {
-  const held = providers.value?.find((one) => one.name === provider);
-
-  if (held === undefined) return null;
-  if (!held.enabled) return t("agents.label.provider_off");
-
-  return held.reason;
-}
-
 // Its road as the one provider its warming is switched for, none where it names no road.
 function roadOf(supervisor: SupervisorView): RoadView[] {
   return supervisor.road === null ? [] : [supervisor.road];
@@ -305,46 +267,6 @@ function warmedOf(supervisor: SupervisorView): string[] {
 // The rooms a supervisor answers, as the sidebar lists them under it (docs/web.md, 「Sidebar」), by their names.
 function roomsOf(supervisor: SupervisorView): string[] {
   return agentMetaOf(t, supervisor.name, catalogue.value.agents, rooms.value ?? []).sessions.map((session) => session.label);
-}
-
-/** One change of a supervisor sent; the table stands as the agency answered it, or the refusal with its field. */
-// The names a typed line holds, split at its commas.
-function namesIn(line: string): string[] {
-  return line
-    .split(",")
-    .map((name) => name.trim())
-    .filter((name) => name !== "");
-}
-
-async function change(name: string, body: { road?: RoadView; foldRatio?: number; warming?: Record<string, boolean>; aliases?: string[] }): Promise<{ field: string | null; text: string } | null> {
-  try {
-    const answered = await $fetch<SupervisorView>(`/api/supervisors/${encodeURIComponent(name)}`, { method: "PATCH", body });
-
-    supervisors.value = (supervisors.value ?? []).map((one) => (one.name === name ? answered : one));
-
-    return null;
-  } catch (failure) {
-    return refusalOf(t, failure);
-  }
-}
-
-async function saved(asked: Promise<{ field: string | null; text: string } | null>): Promise<string | null> {
-  return (await asked)?.text ?? null;
-}
-
-const warmingBusy = ref("");
-
-// A provider's warming switched as it is pressed, the supervisor's warming sent whole; a refusal is said in a notice.
-async function switchWarming(supervisor: SupervisorView, provider: string, on: boolean): Promise<void> {
-  warmingBusy.value = `${supervisor.name}:${provider}`;
-
-  try {
-    const refused = await change(supervisor.name, { warming: { ...supervisor.warming, [provider]: on } });
-
-    if (refused !== null) island.say({ key: `warming:${supervisor.name}`, title: t("common.error.not_saved_named", { name: t("agents.label.column_warming") }), description: refused.text, tone: "error" });
-  } finally {
-    warmingBusy.value = "";
-  }
 }
 
 const editing = ref("");
@@ -363,11 +285,10 @@ async function rereadAll(): Promise<void> {
 const sessionAsk = ref<AgentSessionAsk | null>(null);
 const sessionOpen = ref(false);
 
-// Its settings first, then its removal, which stands disabled, saying why, for one the deployment seeds — as the
+// Its session's acts, then its removal, which stands disabled, saying why, for one the deployment seeds — as the
 // agency's `seeded` answers it — and for the default answerer, which the receiver refuses to remove.
 function menuOf(supervisor: SupervisorView): DropdownMenuItem[] {
   return [
-    { label: t("agents.action.settings"), icon: "i-material-symbols-settings-outline", onSelect: () => edit(supervisor.name) },
     // Its session handed over or reset (docs/web.md, 「A supervisor's session handed over or reset」).
     ...agentSessionItems(t, [supervisor.name], null, (ask) => {
       sessionAsk.value = ask;

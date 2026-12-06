@@ -11,6 +11,8 @@ import { ORGANIZATION_TABS } from "../../../../apps/web/app/domain/organization"
 const read = async (name: string) => await Bun.file(new URL(name, new URL("../../../../apps/web/app/pages/agents/", import.meta.url))).text();
 const templateOf = (source: string) => source.slice(0, source.indexOf("<script"));
 const scriptOf = (source: string) => source.slice(source.indexOf("<script"));
+// A section's table alone, without the dialogs the section holds under it.
+const tableOf = (source: string) => source.slice(source.indexOf("<SettingsTable"), source.indexOf("</SettingsTable>"));
 
 const supervisors = await read("../../components/AgentsSupervisors.vue");
 const roles = await read("../../components/AgentsRoles.vue");
@@ -23,7 +25,6 @@ const repositoryDialog = await read("../../components/RepositorySettingsDialog.v
 const registry = await read("../../components/AgentsRegistry.vue");
 const catalogue = await read("../../components/AgentsCatalogue.vue");
 const roadField = await read("../../components/RoadField.vue");
-const roadCell = await read("../../components/SupervisorRoadCell.vue");
 const supervisorFields = await read("../../components/SupervisorFields.vue");
 const providersSection = await read("../../components/OrganizationProviders.vue");
 const platformCredentials = await read("../../components/OrganizationPlatformAccounts.vue");
@@ -128,7 +129,7 @@ describe("every table of the screen", () => {
     expect(cells).toContain("CELL_BUTTON = `${CELL_PRESSED}");
     expect(cells).toContain("CELL_BUTTON_LINE = `${CELL_PRESSED}");
     expect(cells).toContain('CELL_TEXT = "flex h-full min-h-12');
-    for (const source of sections) expect(templateOf(source)).toContain('class="flex h-full min-h-12 items-center justify-end pe-2"');
+    for (const source of sections) expect(templateOf(source)).toMatch(/class="flex h-full min-h-12 items-center justify-end (gap-1 )?pe-2"/);
   });
 
   test("gives a page of one table the page's whole height, its head stuck to the top, and lays it with the page's scroll where it stands among other sections", () => {
@@ -168,7 +169,17 @@ describe("every table of the screen", () => {
     expect(scriptOf(table)).toContain("useColumnWidths(");
   });
 
-  test("edits a cell in a dropdown aligned to the cell, never in a dialog of the row", () => {
+  test("shows each value in a cell that is not pressed, and opens a row's settings in its dialog from the settings button at its trailing edge", () => {
+    for (const source of [supervisors, roleAgents, roles, repositories, registry]) {
+      expect(templateOf(source)).toContain('icon="i-material-symbols-settings-outline"');
+      expect(templateOf(source)).toContain("data-row-settings");
+      for (const cell of ["<SettingsInputCell", "<SettingsChoiceCell", "<SettingsPopoverCell", "<SupervisorRoadCell", "<USwitch", "<ChoiceSelect", "CELL_BUTTON"]) expect(tableOf(source)).not.toContain(cell);
+    }
+    // The settings stand in no row's more-menu, which keeps its other acts.
+    for (const source of [supervisors, roleAgents, roles]) expect(scriptOf(source)).not.toContain('label: t("agents.action.settings")');
+  });
+
+  test("keeps the editing cells for the research settings alone, each dropping a dropdown aligned to it", () => {
     expect(templateOf(choice)).toContain("<ChoiceSelect");
     expect(templateOf(choice)).toContain("align: 'start'");
     expect(templateOf(popover)).toContain("<UPopover");
@@ -198,7 +209,7 @@ describe("a supervisor's road", () => {
   });
 
   test("offers no default entry anywhere", () => {
-    for (const source of [roadField, roadCell, ...sections, roleDialog, repositoryDialog, generation]) {
+    for (const source of [roadField, ...sections, roleDialog, repositoryDialog, generation]) {
       expect(source).not.toContain("default_choice");
       expect(source).not.toContain('value: "default"');
       // A field whose value the service names none of stands empty, with no word in place of a value.
@@ -206,15 +217,11 @@ describe("a supervisor's road", () => {
     }
   });
 
-  test("stands in its cell as one line and opens from it in a form of its own with one save, sent whole", () => {
-    expect(scriptOf(roadCell)).toContain("roadText(providers.value, props.road)");
-    expect(templateOf(roadCell)).toContain('<SettingsDialog v-model:open="open" wide');
-    expect(templateOf(roadCell)).toContain("<RoadField");
-    expect(templateOf(supervisors)).toMatch(/#road-cell[\s\S]*<SupervisorRoadCell/);
-    expect(templateOf(supervisors)).toContain(':save="(road) => change(row.original.name, { road })"');
+  test("stands in its cell as one line and is changed in the supervisor's settings form, sent whole", () => {
+    expect(templateOf(supervisors)).toContain("roadText(providers, row.original.road)");
     expect(templateOf(supervisorFields)).toContain("<RoadField");
     // A role holds no road of its own: its agents stand on theirs.
-    expect(templateOf(roles)).not.toContain("<SupervisorRoadCell");
+    expect(templateOf(roles)).not.toContain("#road-cell");
   });
 
   test("is added on its provider and model alone, the rest left to the row", () => {
@@ -222,26 +229,27 @@ describe("a supervisor's road", () => {
   });
 
   test("names no order, share, force or stand-in on the screen", () => {
-    for (const source of [supervisors, roadField, roadCell, supervisorFields]) {
+    for (const source of [supervisors, roadField, supervisorFields]) {
       for (const word of ["quotaShare", "ProviderOrder", "ActiveProviderCell", "agents.label.order", "waitingFor", "stand-in"]) expect(source).not.toContain(word);
     }
   });
 });
 
 describe("the supervisors tab", () => {
-  test("sets the warming per provider and the compaction threshold in their cells, through the supervisor's own route", () => {
+  test("shows the warming, the threshold and the call names in their cells, and sets them in the supervisor's settings form", () => {
     expect(templateOf(supervisors)).toContain("#warming-cell");
     expect(templateOf(supervisors)).toContain("#threshold-cell");
-    expect(scriptOf(supervisors)).toContain("`/api/supervisors/${encodeURIComponent(name)}`, { method: \"PATCH\", body }");
-    expect(scriptOf(supervisors)).toContain("warming: { ...supervisor.warming, [provider]: on }");
-    // The warming cell is one line of the providers kept warm, its switches in the cell's dropdown.
+    // The warming cell is one line of the providers kept warm.
     expect(templateOf(supervisors)).toContain("warmedOf(row.original).join(\" · \")");
-    expect(templateOf(supervisors)).toMatch(/#warming-cell[\s\S]*<SettingsPopoverCell[\s\S]*<USwitch/);
+    expect(templateOf(supervisorFields)).toContain("draft.warming = { ...draft.warming, [entry.provider]: on }");
+    expect(scriptOf(supervisorFields)).toContain("body.foldRatio = fractionOf(draft.value.threshold)");
+    expect(templateOf(supervisorFields)).toContain('<CallNamesField v-model="draft.callNames" />');
+    expect(scriptOf(supervisorFields)).toContain("body.aliases = draft.value.callNames");
   });
 
-  test("keeps a row's settings and its removal in its more-menu", () => {
-    expect(scriptOf(supervisors)).toContain('{ label: t("agents.action.settings"), icon: "i-material-symbols-settings-outline", onSelect: () => edit(supervisor.name) }');
-    expect(templateOf(supervisors)).not.toContain("data-supervisor-settings");
+  test("opens a row's settings from its settings button and keeps its removal in its more-menu", () => {
+    expect(templateOf(supervisors)).toContain('data-row-settings @click="edit(row.original.name)"');
+    expect(scriptOf(supervisors)).not.toContain('t("agents.action.settings")');
   });
 
   test("removes a supervisor, asked first, and holds a seeded one's removal disabled with why", () => {
@@ -295,13 +303,12 @@ describe("the agents tab", () => {
     expect(templateOf(supervisors)).toMatch(/<SettingsTable[\s\S]*<AgentsRoleAgents/);
   });
 
-  test("stands an agent of a role as a row whose own settings are cells that save them", () => {
+  test("stands an agent of a role as a row whose own settings are cells that show them, changed in its own dialog alone", () => {
     for (const cell of ["#agent-cell", "#role-cell", "#road-cell", "#sessions-cell", "#threshold-cell"]) expect(templateOf(roleAgents)).toContain(cell);
-    // Whether its last session is kept warm, whether it rests, and whether it is switched on are switches.
+    // Whether its last session is kept warm, whether it rests, and whether it is switched on stand as words.
     for (const key of ['key: "keepsCache"', 'key: "rest"', 'key: "enabled"']) expect(scriptOf(roleAgents)).toContain(key);
-    expect(scriptOf(roleAgents)).toContain('$fetch<RoleAgentView>(`/api/role-agents/${encodeURIComponent(agent.name)}`, { method: "PATCH", body })');
-    expect(templateOf(roleAgents)).toContain(":save=\"(value: string | number) => change(row.original, { sessions: String(value) as RoleSessions })\"");
-    expect(templateOf(roleAgents)).toContain(":save=\"(value: string) => change(row.original, { foldRatio: fractionOf(Number(value)) })\"");
+    expect(templateOf(roleAgents)).toContain('$t("agents.label.switch_on") : $t("agents.label.switch_off")');
+    expect(scriptOf(roleAgents)).not.toContain('{ method: "PATCH", body }');
     // An agent that sets no threshold shows the one its provider declares, and one that names no road follows.
     expect(scriptOf(roleAgents)).toContain("return agent.foldRatio ?? declared(agent);");
     expect(templateOf(roleAgents)).toContain("roadText(providers, row.original) ?? $t('agents.label.agent_follows')");
@@ -316,10 +323,10 @@ describe("the agents tab", () => {
 
   test("changes one agent in its own dialog, one form saved once, the role's texts read and changed in the role's", () => {
     expect(templateOf(roleAgents)).toContain('<AgentSettingsDialog v-model:open="editing" :name="editingAgent" />');
-    expect(scriptOf(roleAgents)).toContain("onSelect: () => openAgent(agent.name) }");
+    expect(templateOf(roleAgents)).toContain('data-row-settings @click="openAgent(row.original.name)"');
     expect(templateOf(agentDialog)).toContain(':dirty="changes"');
     expect(scriptOf(agentDialog)).toContain('`/api/role-agents/${encodeURIComponent(props.name)}`, { method: "PATCH", body: body() }');
-    for (const part of ["form.enabled", "form.road", "form.sessions", "form.threshold", "form.keepsCache", "form.prompt", "form.bundles", "form.skills"]) expect(agentDialog).toContain(part);
+    for (const part of ["form.enabled", "form.road", "form.sessions", "form.threshold", "form.keepsCache", "form.rest", "form.prompt", "form.bundles", "form.skills"]) expect(agentDialog).toContain(part);
     expect(templateOf(agentDialog)).toContain('<RoadField v-model="form.road" :line="role.line" follows');
     expect(templateOf(agentDialog)).toContain("<RoleSettingsDialog");
   });

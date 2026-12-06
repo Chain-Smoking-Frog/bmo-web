@@ -1,9 +1,9 @@
 <template>
   <!-- A row's roads, an agent's or a supervisor's (docs/web.md, 「Agent management screen」; the agency's
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
-       roads in the order a run asks them, its own road first, each carried to another place by its drag handle, its
-       account chosen beside it where its provider holds logins, and taken away by its remove button; a road added at
-       the end under them. A Claude Code road names the account it goes out on — a subscription login or an API key —
+       roads in the order a run asks them, its own road first, each carried to another place by its drag handle or put
+       first at once by its use-now button, which the next run then goes out on, its account chosen beside it where its
+       provider holds logins, and taken away by its remove button; a road added at the end under them. A Claude Code road names the account it goes out on — a subscription login or an API key —
        so a list may run one subscription, one key, another subscription, another key. Each change is the agency's at
        once, one road at a time, and the list as it answers stands; the dialog's own save does not wait on it. -->
   <section class="flex min-w-0 flex-col gap-2" data-agent-roads :aria-busy="busy">
@@ -33,6 +33,18 @@
             :aria-label="$t('agents.aria.road_account', { road: wordsOf(item as AgentRoadView) })"
             data-agent-road-account
             @update:model-value="(value: string) => void accountPicked(index, value)"
+          />
+          <UButton
+            v-if="index > 0"
+            size="sm"
+            color="neutral"
+            variant="soft"
+            icon="i-material-symbols-bolt-outline"
+            :label="$t('agents.action.road_use_now')"
+            :aria-label="$t('agents.aria.road_use_now', { road: wordsOf(item as AgentRoadView) })"
+            :disabled="busy"
+            data-agent-road-use-now
+            @click="void moved(index, 0)"
           />
           <IconButton
             size="sm"

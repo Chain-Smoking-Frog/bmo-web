@@ -2763,9 +2763,6 @@ org_agents:
     withheld_none: 없음
     own_agents: 내 에이전트
   aria:
-    declaration_road: "{name} 공급자 · 모델 변경"
-    declaration_switch: "{name} 켜기"
-    declaration_editable: "{name} 구성원 수정 허용"
     declaration_remove: "{name} 삭제"
     source_switch: "{name} 켬"
     delegation: "{name} 하위 조직 위임"
@@ -2824,10 +2821,7 @@ own_agents:
     add: "에이전트 추가"
     back: "되돌리기"
   aria:
-    road: "{name} 공급자 · 모델 변경"
-    switch: "{name} 켬"
     remove: "{name} 삭제"
-    instruction: "{name} 지침 변경"
   message:
     remove: "이 에이전트를 삭제할까요?"
     remove_effect: "직접 추가한 에이전트만 삭제되며, 조직에서 받은 에이전트는 남습니다."
@@ -3190,6 +3184,7 @@ agents:
     provider_address_add: "주소 추가"
     provider_address_remove: "{number}번 주소 삭제"
     road_add: "경로 추가"
+    road_use_now: "지금 사용"
     rest_end: "휴식 끝내기"
     sign_in_again: 다시 로그인
     open_sign_in: 로그인 페이지 열기
@@ -3213,30 +3208,22 @@ agents:
     stage_add: 단계 추가
     stage_to_default: 기본 내용으로 되돌리기
   aria:
-    call_names_of: "{name} 부르는 이름"
     road_remove: "{road} 경로 빼기"
+    road_use_now: "{road} 지금 사용"
     road_account: "{road} 경로의 계정"
     bot_account_clear: "{service} 봇 계정 지우기"
     bot_account_number: "{service} 계정 번호"
     bot_account_secret: "{service} 비밀 이름"
-    heal_of: "{name} 강등 복원"
     node_checkout_node: 노드 체크아웃을 둘 노드
     node_checkout_path: 노드 체크아웃 경로
     node_checkout_remove: "{node} 노드 체크아웃 삭제"
-    road_of: "{name} 공급자 · 모델"
-    agent_enabled_of: "{name} 사용"
-    agent_rest_of: "{name} 휴식"
     agent_tabs: 에이전트 설정
     supervisor_tabs: 감독관 설정
-    agent_keeps_cache_of: "{name} 캐시 유지"
     provider_prompt_of: "{provider} 프롬프트"
     room_last_run: "{room}, 실행 {n}회, 마지막 실행 {time}, 로그 열기"
-    sessions_of: "{name} 세션"
     settings_of: "{name} 설정"
     supervisor_rooms: "{name}이(가) 답한 방"
-    threshold_of: "{name} 압축 기준"
     warming_of: "{name} {provider} 캐시 유지"
-    warming_cell_of: "{name} 캐시 유지"
     choose_model: 모델 선택
     prefix_document_path: 프리픽스 문서 경로
     prefix_document_remove: "{path} 빼기"
@@ -3501,7 +3488,6 @@ agents:
     provider_codex: Codex
     provider_deepseek: DeepSeek
     provider_laya: Laya
-    provider_off: 꺼진 공급자
     provider_openrouter: OpenRouter
     provider_registered: 등록 모델
     record_ends: 기록이 여기서 끊김
@@ -3579,6 +3565,8 @@ agents:
     column_repository: 저장소
     column_sessions: 세션
     column_state: 상태
+    column_usage: "사용량"
+    column_owner: "소유"
     column_size: 크기
     column_supervisor: 감독관
     column_threshold: 압축 기준
@@ -3623,6 +3611,7 @@ agents:
     role_prompt_set: 있음
     role_prompt_none: 없음
     agent_keeps_cache_hint: "마지막으로 답한 세션을 캐시가 식기 전에 데웁니다.\n캐시 수명을 공개하는 공급자에서만 동작합니다."
+    agent_rest_hint: "켜 두면 스스로 일감을 가져가지 않습니다. 이 에이전트를 지정한 작업은 계속 받습니다."
     agent_inherits: 비우면 역할 설정
     agent_prompt: 시스템 프롬프트
     agent_bundles: 기능 묶음
@@ -4745,7 +4734,6 @@ bmo_profile:
     reset_title: 내 감독관을 초기화할까요?
     reset_description: 직접 정한 이름, 부르는 이름, 사진, 페르소나를 지우고 회사 설정을 따릅니다.
   aria:
-    signup_supervisor_edit: "감독관 이름과 부르는 이름 변경"
     call_name_remove: "{name} 지우기"
     tree: 감독관 설정 권한 조직도
   action:

@@ -16,17 +16,11 @@
         :persona-line="props.personaLine"
         :busy="props.personaBusy"
         :given="props.given"
-        @edit="editing = true"
+        :save-profile="saveDefault"
+        :whose="$t('bmo_profile.label.platform_default')"
         @persona="(value: unknown) => emit('persona', value)"
         @persona-below="(value: unknown) => emit('personaBelow', value)"
         @given="(value: boolean) => emit('given', value)"
-      />
-      <BmoProfileForm
-        v-if="companyDefault !== null"
-        v-model:open="editing"
-        :title="$t('bmo_profile.label.platform_default')"
-        :parts="{ name: companyDefault.name, callNames: companyDefault.callNames }"
-        :save="saveDefault"
       />
     </template>
 
@@ -44,7 +38,8 @@
       :persona-line="props.personaLine"
       :busy="props.personaBusy"
       :given="props.given"
-      @edit="editing = true"
+      :save-profile="mayDefault && node === Number(company) ? saveDefault : null"
+      :whose="$t('bmo_profile.label.company_default')"
       @persona="(value: unknown) => emit('persona', value)"
       @persona-below="(value: unknown) => emit('personaBelow', value)"
       @given="(value: boolean) => emit('given', value)"
@@ -100,14 +95,6 @@
           </li>
         </ul>
       </SettingsGroup>
-
-      <BmoProfileForm
-        v-if="companyDefault !== null && !platform"
-        v-model:open="editing"
-        :title="$t('bmo_profile.label.company_default')"
-        :parts="{ name: companyDefault.name, callNames: companyDefault.callNames }"
-        :save="saveDefault"
-      />
     </template>
   </div>
 </template>
@@ -175,7 +162,6 @@ const headsNode = computed(() => administrator.value || (units.value ?? []).some
 
 const companyDefault = ref<CompanyBmoView | null>(null);
 const defaultFailure = ref("");
-const editing = ref(false);
 const pictureAt = ref(Date.now());
 
 const tree = ref<PermissionTree | null>(null);

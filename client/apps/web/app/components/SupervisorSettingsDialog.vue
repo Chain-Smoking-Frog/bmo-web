@@ -33,7 +33,11 @@
         </div>
       </SettingsGroup>
 
-      <SupervisorFields :supervisor="supervisor" @saved="(saved) => (supervisor = saved)" />
+      <SupervisorFields :supervisor="supervisor" :call-names="!profileHoldsNames" @saved="(saved) => (supervisor = saved)" />
+
+      <!-- What the place that opened the dialog adds of its own, a block of the same form: the reader's own
+           instruction to their supervisor, where their own agents' table opens it. -->
+      <slot name="own" />
 
       <SupervisorAccounts :name="props.name" />
 
@@ -104,6 +108,9 @@ const avatars = useAvatars();
 // Whose BMO this is: the reader's own, whose profile they set as their organisation allows, or another's.
 const signedId = useSignedUser();
 const ownBmo = computed(() => supervisor.value !== null && supervisor.value.ownerAccount !== null && signedId.value !== null && String(signedId.value) === String(supervisor.value.ownerAccount));
+// The reader's own BMO, named after their account, holds the names it is called by in its profile above; every other
+// supervisor holds them among its own fields.
+const profileHoldsNames = computed(() => ownBmo.value && supervisor.value?.name === `u${signedId.value}`);
 // The person number its words stand under, whose picture is its face; none until the receiver names one.
 const { data: faces } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
 const facePerson = computed(() => faces.value.find((face) => face.name === props.name)?.personId ?? null);

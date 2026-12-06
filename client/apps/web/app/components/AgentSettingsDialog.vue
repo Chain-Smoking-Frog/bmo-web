@@ -58,6 +58,8 @@
             />
             <p v-if="!placeable" class="mt-1 text-sm text-muted" data-agent-place-note>{{ $t("agents.label.place_of_project") }}</p>
           </UFormField>
+          <!-- Whether it rests: it asks for no work of its own, and a job named for it still comes to it. -->
+          <USwitch v-model="form.rest" :label="$t('agents.label.column_rest')" :description="$t('agents.label.agent_rest_hint')" :disabled="busy" data-agent-rest />
           <!-- Its roads in their order, its own first, each naming its account; each change is the agency's at once. -->
           <AgentRoads v-if="agent.provider !== null" holder="agent" :name="agent.name" :line="role.line" :roads="agent.roads" @changed="() => void refresh()" />
         </template>
@@ -201,6 +203,7 @@ interface AgentForm {
   sessions: RoleSessions;
   // The place it takes work of its own from: "todo", or "" for none, which leaves it the runs that name it.
   place: string;
+  rest: boolean;
   // Its compaction threshold as a whole percent, or null for its provider's.
   threshold: number | null;
   keepsCache: boolean;
@@ -217,6 +220,7 @@ function formOf(held: RoleAgentView | null): AgentForm {
     road: { provider: held?.provider ?? "", model: held?.model ?? "", effort: held?.effort ?? null, thinking: held?.thinking ?? null, answerTokens: held?.answerTokens ?? null, advisor: held?.advisor ?? null },
     sessions: held?.sessions ?? "keep",
     place: held?.place ?? "",
+    rest: held?.rest ?? false,
     threshold: held?.foldRatio == null ? null : percentOf(held.foldRatio),
     keepsCache: held?.keepsCache ?? false,
     prompt: held?.prompt ?? "",
@@ -318,6 +322,7 @@ const FIELD_TABS: Record<string, Tab> = {
   advisor: "general",
   followsAsker: "general",
   place: "general",
+  rest: "general",
   sessions: "sessions",
   foldRatio: "sessions",
   keepsCache: "sessions",
@@ -410,6 +415,7 @@ function body(): Partial<RoleAgentView> {
   // Its place: the supervisors' queue, or none, which leaves it the runs that name it alone. A project's place is
   // the project's own to give and never written from here.
   if (now.place !== before.place) sent.place = now.place === "" ? null : now.place;
+  if (now.rest !== before.rest) sent.rest = now.rest;
   if (now.threshold !== before.threshold) sent.foldRatio = now.threshold === null ? null : fractionOf(now.threshold);
   if (now.keepsCache !== before.keepsCache) sent.keepsCache = now.keepsCache;
   if (!sameValue(now.prompt, before.prompt)) sent.prompt = emptied(now.prompt);

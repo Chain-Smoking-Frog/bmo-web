@@ -12,3 +12,20 @@ export function roadLine(road: OwnRoad | null, providers: readonly OwnProvider[]
 
   return [label, road.model, road.effort].filter((part): part is string => part !== null && part !== "").join(" · ");
 }
+
+// A switch the agent's row holds, by the key its save names it under (the row's settings dialog).
+export interface RowSwitch {
+  key: string;
+  label: string;
+  description?: string;
+  value: boolean;
+  disabled?: boolean;
+}
+
+// What one save changed: the road where it did, null for none; the switches that moved; the instruction's text where
+// it changed, empty for none.
+export interface RowChanges {
+  road?: OwnRoad | null;
+  switches: Record<string, boolean>;
+  instruction?: string;
+}

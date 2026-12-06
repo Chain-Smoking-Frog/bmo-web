@@ -1,7 +1,7 @@
 <template>
   <!-- A supervisor's own settings as a block of its settings form (docs/web.md, 「Agent management screen」, the supervisors tab):
-       its label, its road, its warming on its road's provider, its compaction threshold and the repository its TODO
-       items go to. Every change waits for the form's one save; a refusal stands under the field
+       its label, its name tag, the names it is called by in a room — where its profile does not hold them — its road,
+       its warming on its road's provider, its compaction threshold and the repository its TODO items go to. Every change waits for the form's one save; a refusal stands under the field
        it names, every field kept as written. -->
   <div class="flex min-w-0 flex-col gap-4">
     <UFormField :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
@@ -17,6 +17,10 @@
         :disabled="busy"
         :aria-label="$t('agents.label.name_tag')"
       />
+    </UFormField>
+
+    <UFormField v-if="props.callNames" :label="$t('bmo_profile.label.call_names')" name="aliases" :error="errorAt('aliases')" data-supervisor-call-names-field>
+      <CallNamesField v-model="draft.callNames" />
     </UFormField>
 
     <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :refusal="refusal" :disabled="busy" :runs-as-owner="props.supervisor.runsAsOwner" />
@@ -86,19 +90,22 @@ import { sameValue } from "~/domain/form-values";
 
 import type { AgentRoadView, RepositoryView, ResearchRoadKind, ResearchRoadView, RoadView, SupervisorView } from "#shared/axes";
 
-const props = defineProps<{ supervisor: SupervisorView }>();
+// `callNames` stands the names it is called by among its fields; the reader's own BMO holds them in its profile instead.
+const props = withDefaults(defineProps<{ supervisor: SupervisorView; callNames?: boolean }>(), { callNames: true });
 const emit = defineEmits<{ saved: [supervisor: SupervisorView] }>();
 
 const { t } = useI18n();
 const { data: providers } = useProviders();
 const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", { key: "repositories", lazy: true, server: false });
 
-const FIELDS = new Set(["label", "nameTag", "warming", "foldRatio", "repository", "researchRoad", ...ROAD_FIELDS]);
+const FIELDS = new Set(["label", "nameTag", "aliases", "warming", "foldRatio", "repository", "researchRoad", ...ROAD_FIELDS]);
 
 interface Draft {
   label: string;
   // Its name tag as written, empty for the default.
   nameTag: string;
+  // The names it is called by, in its row's order.
+  callNames: string[];
   // Its road, one whose provider is empty where it names none.
   road: RoadView;
   warming: Record<string, boolean>;
@@ -111,6 +118,7 @@ function draftOf(supervisor: SupervisorView): Draft {
   return {
     label: supervisor.label,
     nameTag: supervisor.nameTag ?? "",
+    callNames: (supervisor.aliases ?? "").split(",").map((name) => name.trim()).filter((name) => name !== ""),
     road: { ...(supervisor.road ?? emptyRoad()) },
     warming: { ...supervisor.warming },
     threshold: percentOf(supervisor.foldRatio),
@@ -160,6 +168,7 @@ function changed(): Record<string, unknown> {
 
   if (draft.value.label.trim() !== saved.value.label) body.label = draft.value.label.trim();
   if (draft.value.nameTag.trim() !== saved.value.nameTag) body.nameTag = draft.value.nameTag.trim() === "" ? null : draft.value.nameTag.trim();
+  if (props.callNames && !sameValue(draft.value.callNames, saved.value.callNames)) body.aliases = draft.value.callNames;
   // A road is sent whole once it names its provider and model.
   if (!sameValue(draft.value.road, saved.value.road) && draft.value.road.model !== "") body.road = draft.value.road;
   if (!sameValue(draft.value.warming, saved.value.warming)) body.warming = draft.value.warming;

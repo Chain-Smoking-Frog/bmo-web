@@ -1,10 +1,11 @@
 <template>
   <!-- The providers tab of the administration screen (docs/web.md, 「System and organisation」, the providers tab): every
-       provider the agency carries in its one form, the built-in ones in its order and the custom ones after them, with
-       whose its gateway road is where one account or one unit owns it all, what it has left, why it cannot answer now
-       and the owner's switch, each taking effect as it is thrown; a custom provider with its addresses, each with the
-       most requests it is sent at once, and the models it lists, changed and removed from its menu, and added by the
-       tab row's add; and under them the secrets the agency's provider tools read. The deploy queue and the notices
+       provider the agency carries in its one form as a row of one table, the built-in ones in its order and the custom
+       ones after them — its name, whether it answers now and why not, what it has left, whose its gateway road is where
+       one account or one unit owns it all, and whether the owner's switch is on. The row's settings button opens its
+       settings: the switch, taking effect as it is thrown, a workspace provider's key and workspace, and a custom
+       provider's addresses and models with the way to its form; a custom provider is removed from its menu and added
+       by the tab row's add. Under the table the secrets the agency's provider tools read. The deploy queue and the notices
        stand on a page of their own. The page names the section, so its first group carries no title of its own.
        The platform's own keys and Claude accounts stand on the organisation screen's supply tab with the platform
        chosen. No key the agency holds is read here. Each stands as a group under its heading, keeping its place with a
@@ -12,71 +13,83 @@
   <div class="flex flex-col gap-4">
     <ReadFailure :failure="usageFailure" :message="usageFailureText" :reading="usageReading" @retry="refreshUsage()" />
 
-    <SettingsGroup>
-      <ContentSkeleton v-if="providers === undefined && status !== 'error' && !providersRetrying" :rows="4" listClass="flex flex-col divide-y divide-default" :label="$t('agents.status.providers_loading')">
-        <div class="flex items-center gap-4 py-3">
-          <div class="flex min-w-0 flex-1 flex-col">
-            <SkeletonLine width="w-1/3" />
-            <SkeletonLine width="w-1/2" />
-          </div>
-          <SkeletonBar class="h-5 w-9 shrink-0 rounded-full" />
-        </div>
-      </ContentSkeleton>
+    <section class="flex min-w-0 flex-col" :aria-label="$t('agents.label.agent_provider')" data-providers>
+      <DataTableSkeleton v-if="providers === undefined && status !== 'error' && !providersRetrying" layout="own" :headers="tableHeaders(columns)" :rows="4" :label="$t('agents.status.providers_loading')" />
 
       <div v-else-if="providers === undefined" class="flex flex-col items-end gap-3 py-3">
         <UAlert class="w-full" color="error" variant="subtle" :description="$t('agents.error.providers_read_failed')" />
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="providersRetrying" @click="retryProviders" />
       </div>
 
-      <template v-else>
-      <div v-for="one in providers" :key="one.name" :data-provider="one.name" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" :class="one.enabled ? '' : 'opacity-60'">
-        <!-- The status mark follows the name on its line, so the row's words start at the group's edge. -->
-        <div class="flex min-w-0 grow basis-40 flex-col">
-          <span class="flex min-w-0 items-center gap-2">
-            <span class="text-sm text-highlighted">{{ one.label }}</span>
-            <UIcon :name="markOf(one).icon" class="size-4 shrink-0" :class="markOf(one).tone" />
-            <UBadge v-if="!one.builtIn" color="neutral" variant="outline" size="sm" :label="$t('agents.status.provider_custom')" />
-          </span>
-          <!-- A custom provider's addresses, each by its node, its address and its most, then the models it lists. -->
-          <template v-if="!one.builtIn">
-            <span v-for="address in one.addresses ?? []" :key="address.node" class="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm text-muted" data-provider-address>
-              <span class="font-mono text-toned">{{ address.node }}</span>
-              <span class="min-w-0 break-all font-mono">{{ address.url }}</span>
-              <span class="whitespace-nowrap">{{ mostRunsText($t, address.mostRuns) }}</span>
+      <SettingsTable v-else layout="own" :data="providers" :columns="columns" :row-key="(row: ProviderFormView) => row.name" data-providers-table>
+        <template #provider-cell="{ row }">
+          <span :class="CELL_TEXT" class="ps-4" :data-provider="row.original.name">
+            <span class="flex min-w-0 items-center gap-2">
+              <span class="truncate text-sm font-medium" :class="row.original.enabled ? 'text-highlighted' : 'text-dimmed'">{{ row.original.label }}</span>
+              <UBadge v-if="!row.original.builtIn" color="neutral" variant="outline" size="sm" :label="$t('agents.status.provider_custom')" />
             </span>
-            <span class="text-sm text-muted" data-provider-models>{{ modelsLine(one) }}</span>
-          </template>
-          <span v-if="owners.has(one.name)" class="text-sm text-muted" data-provider-owner>{{ roadOwnerLine($t, owners.get(one.name), names) }}</span>
-          <!-- What the provider itself has left — the slot the chat runs on where it holds no login, its own road's
-               balance, and each of its accounts the Claude list below does not carry, under that account's name — as
-               the title bar's panel reads it. An account the list carries stands on its own row there. -->
-          <div v-for="group in groupsOf(one)" :key="group.id" class="flex min-w-0 flex-col gap-1 pt-1" :data-provider-usage="group.id">
-            <span v-if="group.name !== null" class="min-w-0 truncate text-sm text-muted">{{ loginText($t, group.name, group.loginNumber) }}</span>
-            <UsageFigures :group="group" :now="now" />
-          </div>
-          <HintTip v-if="one.reason !== null" :text="one.reasonEnglish ?? undefined" :disabled="one.reasonEnglish === null" class="min-w-0">
-            <span class="break-words text-sm text-warning">{{ one.reason }}</span>
-          </HintTip>
-        </div>
-        <span class="ms-auto flex items-center gap-1">
-        <USwitch
-          :model-value="one.enabled"
-          :loading="switching === one.name"
-          :disabled="switching !== ''"
-          :aria-label="$t('agents.aria.switch_on', { name: one.label })"
-          @update:model-value="(on: boolean) => void throwSwitch(one, on)"
-        />
-        <UDropdownMenu v-if="!one.builtIn" :items="menuOf(one)" :content="{ align: 'end' }">
-          <UTooltip :text="$t('common.aria.menu_of', { name: one.label })">
-            <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: one.label })" />
-          </UTooltip>
-        </UDropdownMenu>
-        </span>
-        <!-- A provider that takes a workspace holds its key and its workspace under its row. -->
-        <ProviderWorkspace v-if="one.takesWorkspace" :provider="one" class="basis-full" @changed="(answered: ProviderView) => void replaced(answered)" />
-      </div>
-      </template>
-    </SettingsGroup>
+            <span v-if="!row.original.builtIn" class="truncate text-sm text-muted" data-provider-models>{{ modelsLine(row.original) }}</span>
+          </span>
+        </template>
+
+        <!-- Whether it answers now: a mark, and why not where it cannot. -->
+        <template #state-cell="{ row }">
+          <span :class="CELL_TEXT_LINE" class="w-full">
+            <UIcon :name="markOf(row.original).icon" class="size-4 shrink-0" :class="markOf(row.original).tone" />
+            <HintTip v-if="row.original.reason !== null" :text="row.original.reasonEnglish ?? undefined" :disabled="row.original.reasonEnglish === null" class="min-w-0">
+              <span class="truncate text-sm text-warning" data-provider-reason>{{ row.original.reason }}</span>
+            </HintTip>
+          </span>
+        </template>
+
+        <!-- What it has left — the slot the chat runs on where it holds no login, its own road's balance, and each of its
+             accounts the Claude list does not carry, under that account's name — as the title bar's panel reads it. -->
+        <template #usage-cell="{ row }">
+          <span :class="CELL_TEXT" class="w-full gap-1">
+            <span v-for="group in groupsOf(row.original)" :key="group.id" class="flex min-w-0 flex-col gap-1" :data-provider-usage="group.id">
+              <span v-if="group.name !== null" class="min-w-0 truncate text-sm text-muted">{{ loginText($t, group.name, group.loginNumber) }}</span>
+              <UsageFigures :group="group" :now="now" />
+            </span>
+            <span v-if="groupsOf(row.original).length === 0" class="text-sm text-muted">—</span>
+          </span>
+        </template>
+
+        <template #owner-cell="{ row }">
+          <span :class="CELL_TEXT" class="w-full">
+            <span v-if="owners.has(row.original.name)" class="truncate text-sm text-muted" data-provider-owner>{{ roadOwnerLine($t, owners.get(row.original.name), names) }}</span>
+            <span v-else class="text-sm text-muted">—</span>
+          </span>
+        </template>
+
+        <template #enabled-cell="{ row }">
+          <span :class="CELL_TEXT">
+            <span class="whitespace-nowrap text-sm" :class="row.original.enabled ? 'text-highlighted' : 'text-muted'" data-provider-enabled>{{ row.original.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+          </span>
+        </template>
+
+        <!-- The row's settings button, then a custom provider's menu. -->
+        <template #actions-cell="{ row }">
+          <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
+            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" data-row-settings @click="openSettings(row.original)" />
+            <UDropdownMenu v-if="!row.original.builtIn" :items="menuOf(row.original)" :content="{ align: 'end' }">
+              <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
+                <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />
+              </UTooltip>
+            </UDropdownMenu>
+          </span>
+        </template>
+      </SettingsTable>
+    </section>
+
+    <ProviderSettingsDialog
+      v-model:open="settingsOpen"
+      :provider="settingsFor"
+      :switching="settingsFor !== null && switching === settingsFor.name"
+      :models-line="settingsFor === null ? '' : modelsLine(settingsFor)"
+      @switch="(on: boolean) => settingsFor !== null && void throwSwitch(settingsFor, on)"
+      @changed="(answered: ProviderView) => void replaced(answered)"
+      @edit="editCustom()"
+    />
 
     <ProviderFormDialog ref="dialog" @saved="(saved: ProviderFormView) => void stood(saved)" />
 
@@ -85,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { tableHeaders } from "bmo-ui/app/domain/column-widths";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useIsland } from "bmo-ui/app/domain/island";
 
@@ -92,7 +106,7 @@ import { loginText } from "#shared/claude-logins";
 import { emptyFallbackView } from "~/domain/agent-settings";
 
 import { useConfirm } from "~/domain/confirm";
-import { mostRunsText } from "~/domain/provider-forms";
+import { CELL_TEXT, CELL_TEXT_LINE } from "~/domain/settings-cells";
 import { useReadFailure } from "~/domain/events";
 import { useAccountNames } from "~/domain/nodes";
 import { roadOwner, roadOwnerLine } from "~/domain/supply";
@@ -104,6 +118,7 @@ import type { DropdownMenuItem } from "@nuxt/ui";
 import type { GatewayMember } from "#shared/supply";
 import type { FallbackView } from "#shared/types";
 import type { UsageGroup } from "~/domain/usage";
+import type { SettingsColumn } from "~/domain/settings-columns";
 
 const { t } = useI18n();
 const island = useIsland(t);
@@ -185,10 +200,36 @@ function modelsLine(provider: ProviderFormView): string {
 }
 
 function menuOf(provider: ProviderFormView): DropdownMenuItem[] {
-  return [
-    { label: t("common.action.edit"), icon: "i-material-symbols-edit-outline", onSelect: () => dialog.value?.openEdit(provider) },
-    { label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void remove(provider) }
-  ];
+  return [{ label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void remove(provider) }];
+}
+
+const columns = computed<SettingsColumn<ProviderFormView>[]>(() => [
+  { id: "provider", header: t("agents.label.agent_provider") },
+  { id: "state", header: t("agents.label.column_state"), ceiling: 288 },
+  { id: "usage", header: t("agents.label.column_usage"), ceiling: 320 },
+  { id: "owner", header: t("agents.label.column_owner"), ceiling: 240 },
+  { id: "enabled", header: t("agents.label.column_enabled") },
+  { id: "actions", header: "" }
+]);
+
+// The provider whose settings stand open, read afresh from the list so its switch shows what the agency answered.
+const settingsName = ref<string | null>(null);
+const settingsOpen = ref(false);
+const settingsFor = computed(() => (providers.value ?? []).find((one) => one.name === settingsName.value) ?? null);
+
+function openSettings(provider: ProviderFormView): void {
+  settingsName.value = provider.name;
+  settingsOpen.value = true;
+}
+
+// A custom provider's own form, opened in place of its settings.
+function editCustom(): void {
+  const provider = settingsFor.value;
+
+  if (provider === null) return;
+
+  settingsOpen.value = false;
+  dialog.value?.openEdit(provider);
 }
 
 // A provider the dialog saved stands in place of the one read, or after the others where it is new; the switches

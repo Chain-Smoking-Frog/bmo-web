@@ -3,8 +3,8 @@
        the tree, the company where none is, or the platform's own link, the agents it declares for its people — each person under it given one
        agent of each, carrying its settings — in the same table as a person's own agents: the agent, its role, its
        road, whether it is on, whether its people may change what they are given, and its removal. A unit that
-       declares no agent of a role leaves the role to the units above and the platform. Each change is saved as it is
-       made, a road in its own form. -->
+       declares no agent of a role leaves the role to the units above and the platform. Every value is a cell that shows
+       it; the row's settings button opens one form of its road and its two switches, saved at once. -->
   <SettingsGroup :title="$t('org_agents.title.declarations')" data-declarations>
     <p v-if="view === null && failure !== ''" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
     <ContentSkeleton v-else-if="view === null" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
@@ -32,43 +32,24 @@
           <span :class="CELL_TEXT"><span class="truncate text-sm text-toned">{{ row.original.roleLabel }}</span></span>
         </template>
         <template #road-cell="{ row }">
-          <button
-            type="button"
-            :class="CELL_BUTTON"
-            :disabled="busy !== '' || !view.writable"
-            :aria-label="$t('org_agents.aria.declaration_road', { name: row.original.name })"
-            data-declaration-road-change
-            @click="openRoad(row.original)"
-          >
+          <span :class="CELL_TEXT" class="w-full">
             <span class="truncate text-sm text-default" data-declaration-road>{{ roadLine(row.original.road, view.providers, $t("agents.label.agent_follows")) }}</span>
-          </button>
+          </span>
         </template>
         <template #enabled-cell="{ row }">
           <span :class="CELL_TEXT">
-            <USwitch
-              :model-value="row.original.enabled"
-              :aria-label="$t('org_agents.aria.declaration_switch', { name: row.original.name })"
-              :loading="busy === `${row.original.name}:enabled`"
-              :disabled="busy !== '' || !view.writable"
-              data-declaration-switch
-              @update:model-value="(on: boolean) => void change(row.original, 'enabled', { enabled: on })"
-            />
+            <span class="whitespace-nowrap text-sm" :class="row.original.enabled ? 'text-highlighted' : 'text-muted'" data-declaration-enabled>{{ row.original.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
           </span>
         </template>
         <template #editable-cell="{ row }">
           <span :class="CELL_TEXT">
-            <USwitch
-              :model-value="row.original.editable"
-              :aria-label="$t('org_agents.aria.declaration_editable', { name: row.original.name })"
-              :loading="busy === `${row.original.name}:editable`"
-              :disabled="busy !== '' || !view.writable"
-              data-declaration-editable
-              @update:model-value="(on: boolean) => void change(row.original, 'editable', { editable: on })"
-            />
+            <span class="whitespace-nowrap text-sm" :class="row.original.editable ? 'text-highlighted' : 'text-muted'" data-declaration-editable>{{ row.original.editable ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
           </span>
         </template>
+        <!-- The row's settings button, then its removal. -->
         <template #actions-cell="{ row }">
-          <span :class="CELL_TEXT" class="flex-row items-center justify-end pe-2">
+          <span :class="CELL_TEXT" class="flex-row items-center justify-end gap-1 pe-2">
+            <IconButton v-if="view.writable" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.name })" :disabled="busy !== ''" data-row-settings @click="openRow(row.original)" />
             <UButton
               v-if="view.writable"
               size="sm"
@@ -86,15 +67,19 @@
       </SettingsTable>
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-declarations-failure>{{ failure }}</p>
       <RoadDialog
-        v-if="roadFor !== null"
-        v-model:open="roadOpen"
-        :title="roadFor.name"
+        v-if="rowFor !== null"
+        v-model:open="rowOpen"
+        :title="rowFor.name"
         :providers="view.providers"
-        :line="roadFor.line"
-        :road="roadFor.road"
+        :line="rowFor.line"
+        :road="rowFor.road"
         :none-label="$t('agents.label.agent_follows')"
         :models-url="(provider: string) => `${base}/models/${encodeURIComponent(provider)}`"
-        :save="saveRoad"
+        :switches="[
+          { key: 'enabled', label: $t('org_agents.label.column_enabled'), value: rowFor.enabled },
+          { key: 'editable', label: $t('org_agents.label.column_editable'), value: rowFor.editable }
+        ]"
+        :save="saveRow"
       />
     </template>
   </SettingsGroup>
@@ -105,11 +90,12 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { UNIT_KEY } from "~/domain/organization";
 import { roadLine } from "~/domain/own-agents";
-import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
+import { CELL_TEXT } from "~/domain/settings-cells";
 
 import type { Organization } from "~/domain/organization";
 import type { DeclarationView, DeclarationsView } from "#shared/organisation-supply";
 import type { OwnRoad } from "#shared/own-agents";
+import type { RowChanges } from "~/domain/own-agents";
 import type { SettingsColumn } from "~/domain/settings-columns";
 
 interface Props {
@@ -176,32 +162,36 @@ async function add(role: string): Promise<void> {
   await act("add", () => $fetch(base.value, { method: "POST", body: { role } }));
 }
 
-async function change(row: DeclarationView, what: string, body: Record<string, unknown>): Promise<void> {
-  await act(`${row.name}:${what}`, () => $fetch(`${base.value}/${encodeURIComponent(row.name)}`, { method: "PATCH", body }));
-}
-
 async function remove(row: DeclarationView): Promise<void> {
   await act(`${row.name}:remove`, () => $fetch(`${base.value}/${encodeURIComponent(row.name)}`, { method: "DELETE" }));
 }
 
-// --- One declaration's road ---
+// --- One declaration's settings ---
 
-const roadFor = ref<DeclarationView | null>(null);
-const roadOpen = ref(false);
+const rowFor = ref<DeclarationView | null>(null);
+const rowOpen = ref(false);
 
-function openRoad(row: DeclarationView): void {
-  roadFor.value = row;
-  roadOpen.value = true;
+function openRow(row: DeclarationView): void {
+  rowFor.value = row;
+  rowOpen.value = true;
 }
 
-// The road written; a refusal stays in the form.
-async function saveRoad(road: OwnRoad | null): Promise<void> {
-  const target = roadFor.value;
+// What its form changed, written in one change; a refusal stays in the form.
+async function saveRow(changes: RowChanges): Promise<void> {
+  const target = rowFor.value;
 
   if (target === null) return;
 
-  await $fetch(`${base.value}/${encodeURIComponent(target.name)}`, { method: "PATCH", body: { road } });
-  await read();
+  const body: { road?: OwnRoad | null; enabled?: boolean; editable?: boolean } = { ...changes.switches };
+
+  if (changes.road !== undefined) body.road = changes.road;
+  if (Object.keys(body).length === 0) return;
+
+  try {
+    await $fetch(`${base.value}/${encodeURIComponent(target.name)}`, { method: "PATCH", body });
+  } finally {
+    await read();
+  }
 }
 
 watch(base, () => {

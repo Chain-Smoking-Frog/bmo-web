@@ -2,10 +2,10 @@
   <!-- The agents of the roles (docs/web.md, 「Agent management screen」, the agents tab; the agency's
        docs/role-agents.md): one row an agent, a seat of its role on one road, in its role's order — what it is doing
        now (「What each agent is doing now」), whose run tied to an item its more-menu stops, its road, and
-       the settings that are its own, each a cell that saves it: whether its runs keep their sessions, the share its
-       session is folded at, whether it may be called as a co-worker, whether its last session is kept warm and
-       whether it is switched on. Pressing an agent's name opens that agent's own settings, where its road, its
-       advisor, its sessions and what it lays over its role are changed. -->
+       the settings that are its own, each a cell that shows it: whether its runs keep their sessions, the share its
+       session is folded at, whether its last session is kept warm, whether it rests and whether it is switched on.
+       The row's settings button opens that agent's own settings, where every one of them, its road, its advisor and
+       what it lays over its role are changed. -->
   <section class="flex min-w-0 flex-col" :aria-label="$t('agents.label.role_agents')" data-role-agents-table>
     <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
       <h2 class="text-sm font-medium text-highlighted">{{ $t("agents.label.role_agents") }}</h2>
@@ -24,14 +24,7 @@
 
     <SettingsTable v-if="runsSettled && rows.length > 0" :data="rows" :columns="columns" :row-key="(row: RoleAgentView) => row.name">
       <template #agent-cell="{ row }">
-        <button
-          type="button"
-          :class="CELL_BUTTON"
-          class="ps-4"
-          :disabled="props.readonly"
-          :aria-label="$t('agents.aria.settings_of', { name: shownName(row.original) })"
-          @click="openAgent(row.original.name)"
-        >
+        <span :class="CELL_TEXT" class="ps-4">
           <span class="flex min-w-0 flex-col gap-1">
             <!-- Its label, its key where it keeps none, with the key beside a label in muted type, on one line. -->
             <span class="flex min-w-0 items-baseline gap-2" data-agent-shown>
@@ -45,7 +38,7 @@
                  has words for: its server holding every run its model serves. -->
             <SearchText v-if="seatStandingText(row.original.name) !== null" class="truncate text-sm text-muted" :text="seatStandingText(row.original.name) ?? ''" :query="props.query" data-agent-standing />
           </span>
-        </button>
+        </span>
       </template>
 
       <!-- What the agent is doing now, read from the role slots on their own clock. -->
@@ -73,46 +66,29 @@
       </template>
 
       <template #sessions-cell="{ row }">
-        <SettingsChoiceCell
-          :value="row.original.sessions"
-          :items="sessionItems"
-          :label="$t('agents.aria.sessions_of', { name: shownName(row.original) })"
-          :disabled="props.readonly"
-          :save="(value: string | number) => change(row.original, { sessions: String(value) as RoleSessions })"
-        >
+        <span :class="CELL_TEXT" data-agent-sessions>
           <span class="whitespace-nowrap text-sm text-highlighted">{{ sessionsText($t, row.original.sessions) }}</span>
-        </SettingsChoiceCell>
+        </span>
       </template>
 
       <!-- Its own threshold, or the one its provider declares where it sets none, marked as the default. -->
       <template #threshold-cell="{ row }">
-        <SettingsInputCell
-          :value="thresholdOf(row.original) === null ? '' : percentOf(thresholdOf(row.original)!)"
-          :label="$t('agents.aria.threshold_of', { name: shownName(row.original) })"
-          :disabled="props.readonly"
-          :min="1"
-          :max="100"
-          :step="1"
-          :save="(value: string) => change(row.original, { foldRatio: fractionOf(Number(value)) })"
-        >
+        <span :class="CELL_TEXT" data-agent-threshold>
           <span class="text-sm tabular-nums text-highlighted">{{ thresholdOf(row.original) === null ? "—" : thresholdText($t, thresholdOf(row.original)!, declared(row.original)) }}</span>
-        </SettingsInputCell>
-      </template>
-
-      <template v-for="field in SWITCHES" :key="field.id" #[`${field.id}-cell`]="{ row }">
-        <span :class="CELL_TEXT" class="items-start">
-          <USwitch
-            :model-value="row.original[field.key]"
-            :loading="switching === `${row.original.name}:${field.key}`"
-            :disabled="switching !== '' || props.readonly"
-            :aria-label="$t(field.aria, { name: shownName(row.original) })"
-            @update:model-value="(on: boolean) => void flip(row.original, field.key, on)"
-          />
         </span>
       </template>
 
+      <!-- Whether its last session is kept warm, whether it rests and whether it is on, each as a word. -->
+      <template v-for="field in SWITCHES" :key="field.id" #[`${field.id}-cell`]="{ row }">
+        <span :class="CELL_TEXT" :data-agent-switch="field.key">
+          <span class="whitespace-nowrap text-sm" :class="row.original[field.key] ? 'text-highlighted' : 'text-muted'">{{ row.original[field.key] ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+        </span>
+      </template>
+
+      <!-- The row's settings button opens the agent's own settings; its menu holds the rest of its acts. -->
       <template v-if="!props.readonly" #actions-cell="{ row }">
-        <span class="flex h-full min-h-12 items-center justify-end pe-2">
+        <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: shownName(row.original) })" data-row-settings @click="openAgent(row.original.name)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: shownName(row.original) })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :loading="removing === row.original.name" :aria-label="$t('common.aria.menu_of', { name: shownName(row.original) })" />
@@ -138,24 +114,23 @@ import { useNowSeconds } from "bmo-ui/app/domain/time";
 import { useAgentScope } from "~/domain/agent-scope";
 import { useAgentRuns } from "~/domain/agent-runs";
 import { runDoing, runsOfAgent, STATE_CEILING } from "~/domain/agent-state";
-import { defaultThreshold, fractionOf, keyBeside, percentOf, roadText, sessionsText, shownName, thresholdText, useProviders } from "~/domain/axes";
+import { defaultThreshold, keyBeside, roadText, sessionsText, shownName, thresholdText, useProviders } from "~/domain/axes";
 import { placeWords, standingLine } from "#shared/queue-standing";
 import { useQueueStanding } from "~/domain/queue-standing";
 import { useConfirm } from "~/domain/confirm";
 import { usePolling } from "~/domain/polling";
 import { restMarkOf } from "~/domain/rest";
 import { useRoomList } from "~/domain/room-list";
-import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
+import { CELL_TEXT } from "~/domain/settings-cells";
 import { stopKey, useStops } from "~/domain/stopping";
 
 import type { AgentRun } from "#shared/agent-runs";
-import type { RoleAgentView, RoleSessions, RolesView } from "#shared/axes";
+import type { RoleAgentView, RolesView } from "#shared/axes";
 import type { RestView } from "#shared/rest";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AgentDoing } from "~/domain/agent-state";
 import type { RunIdentity } from "#shared/run-name";
 import type { LogPlace } from "~/domain/log";
-import type { CellChoice } from "~/domain/settings-cells";
 import type { SettingsColumn } from "~/domain/settings-columns";
 
 // `rest` is the deployment's rest as the supervisors' table above reads it, none until it is read.
@@ -246,11 +221,11 @@ function openLog(agent: RoleAgentView, at: number): void {
   logOpen.value = true;
 }
 
-// The switches an agent's row holds, each its own field of the agent.
+// The switches an agent's row shows, each its own field of the agent.
 const SWITCHES = [
-  { id: "warm", key: "keepsCache", aria: "agents.aria.agent_keeps_cache_of" },
-  { id: "rest", key: "rest", aria: "agents.aria.agent_rest_of" },
-  { id: "enabled", key: "enabled", aria: "agents.aria.agent_enabled_of" }
+  { id: "warm", key: "keepsCache" },
+  { id: "rest", key: "rest" },
+  { id: "enabled", key: "enabled" }
 ] as const;
 
 // Why this seat takes nothing of its own, in this console's own words for the agency's reason code, read from the
@@ -280,8 +255,6 @@ const columns = computed<SettingsColumn<RoleAgentView>[]>(() => [
   ...(props.readonly ? [] : [{ id: "actions", header: "" }])
 ]);
 
-const sessionItems = computed<CellChoice[]>(() => (["keep", "fresh"] as const).map((value) => ({ value, label: sessionsText(t, value) })));
-
 // The threshold an agent's provider declares, which stands where the agent sets none; none where it names no road.
 function declared(agent: RoleAgentView): number | null {
   return agent.model === null ? null : defaultThreshold(providers.value, agent.provider);
@@ -292,37 +265,6 @@ function thresholdOf(agent: RoleAgentView): number | null {
 }
 
 const refusal = ref("");
-
-/** One agent's change sent; the table stands as the agency answered it, or the refusal, which a cell shows. */
-async function change(agent: RoleAgentView, body: Partial<RoleAgentView>): Promise<string | null> {
-  refusal.value = "";
-
-  try {
-    const answered = await $fetch<RoleAgentView>(`/api/role-agents/${encodeURIComponent(agent.name)}`, { method: "PATCH", body });
-
-    if (view.value) {
-      view.value = { ...view.value, roles: view.value.roles.map((role) => (role.name === answered.role ? { ...role, agents: role.agents.map((one) => (one.name === answered.name ? answered : one)) } : role)) };
-    }
-
-    return null;
-  } catch (failure) {
-    return failureText(failure, t("agents.error.agent_save_failed"));
-  }
-}
-
-const switching = ref("");
-
-async function flip(agent: RoleAgentView, key: (typeof SWITCHES)[number]["key"], on: boolean): Promise<void> {
-  switching.value = `${agent.name}:${key}`;
-
-  try {
-    refusal.value = (await change(agent, { [key]: on })) ?? "";
-    // How many of a role's runs go at once is the count of its agents switched on, which the roles read anew.
-    if (key === "enabled") await refresh();
-  } finally {
-    switching.value = "";
-  }
-}
 
 const editing = ref(false);
 const editingAgent = ref<string | null>(null);
@@ -387,7 +329,6 @@ function menuOf(agent: RoleAgentView): DropdownMenuItem[] {
 
   return [
     ...stopItems,
-    { label: t("agents.action.settings"), icon: "i-material-symbols-settings-outline", onSelect: () => openAgent(agent.name) },
     {
       label: t("common.action.delete"),
       icon: "i-material-symbols-delete-outline",

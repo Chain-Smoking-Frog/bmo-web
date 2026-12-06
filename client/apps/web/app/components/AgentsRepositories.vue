@@ -1,8 +1,9 @@
 <template>
   <!-- The repositories (docs/web.md, 「Agent management screen」, the repositories tab; the agency's
        docs/repositories.md): one row each in the agency's order, under a repository whose checkout a job holds the
-       job's item and role. Pressing a row's name opens its dialog; its more-menu holds the edit, its log and — to the
-       platform administrator alone — its removal, which the removal dialog reads first and then confirms. -->
+       job's item and role, every value a cell that shows it. The row's settings button opens its dialog, where they are
+       changed; its more-menu holds its log and — to the platform administrator alone — its removal, which the removal
+       dialog reads first and then confirms. -->
   <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_repositories')">
     <DataTableSkeleton v-if="repositories === undefined && !error" layout="fill" :headers="tableHeaders(columns)" :rows="4" :label="$t('agents.status.repositories_loading')" />
     <ReadFailure
@@ -17,22 +18,14 @@
 
     <SettingsTable v-if="repositories !== undefined && repositories.length > 0" layout="fill" :data="repositories" :columns="columns" :row-key="(row: RepositoryView) => row.name">
       <template #repository-cell="{ row }">
-        <button
-          :id="settingsAnchor(`repository-${row.original.name}`)"
-          type="button"
-          :class="CELL_BUTTON"
-          class="flex-row items-start justify-start gap-2 ps-4"
-          :disabled="props.readonly"
-          :aria-label="$t('agents.aria.settings_of', { name: row.original.label })"
-          @click="openEdit(row.original.name)"
-        >
+        <span :id="settingsAnchor(`repository-${row.original.name}`)" :class="CELL_TEXT" class="flex-row items-start justify-start gap-2 ps-4">
           <UIcon :name="row.original.icon ?? (row.original.umbrella ? UMBRELLA_ICON : REPOSITORY_ICON)" class="mt-0.5 size-5 shrink-0 text-muted" />
           <span class="flex min-w-0 flex-col">
             <SearchText class="truncate text-sm font-medium text-highlighted" :text="row.original.label" :query="props.query" />
             <SearchText class="truncate font-mono text-sm text-muted" :text="row.original.name" :query="props.query" />
             <span v-for="job in jobsOf(row.original)" :key="job" class="truncate text-sm text-primary">{{ job }}</span>
           </span>
-        </button>
+        </span>
       </template>
 
       <template #path-cell="{ row }">
@@ -60,19 +53,15 @@
       </template>
 
       <template #heal-cell="{ row }">
-        <span :class="CELL_TEXT" class="items-start">
-          <USwitch
-            :model-value="row.original.downgradeHeal"
-            :loading="switching === row.original.name"
-            :disabled="switching !== '' || props.readonly"
-            :aria-label="$t('agents.aria.heal_of', { name: row.original.label })"
-            @update:model-value="(on: boolean) => void switchHeal(row.original, on)"
-          />
+        <span :class="CELL_TEXT" data-repository-heal>
+          <span class="whitespace-nowrap text-sm" :class="row.original.downgradeHeal ? 'text-highlighted' : 'text-muted'">{{ row.original.downgradeHeal ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
         </span>
       </template>
 
+      <!-- The row's settings button opens its dialog; its more-menu holds its log and its removal. -->
       <template #actions-cell="{ row }">
-        <span class="flex h-full min-h-12 items-center justify-end pe-2">
+        <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
+          <IconButton v-if="!props.readonly" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" data-row-settings @click="openEdit(row.original.name)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />
@@ -91,15 +80,14 @@
 <script setup lang="ts">
 import { tableHeaders } from "bmo-ui/app/domain/column-widths";
 import { failureText } from "bmo-ui/app/domain/errors";
-import { useIsland } from "bmo-ui/app/domain/island";
 
 import { useAdministrator } from "~/domain/access";
 import { settingsAnchor } from "~/domain/agent-settings";
-import { providerWord, refusalOf, shortOnProvider, useProviders } from "~/domain/axes";
+import { providerWord, shortOnProvider, useProviders } from "~/domain/axes";
 import { useAgentScope } from "~/domain/agent-scope";
 import { useReadFailure } from "~/domain/events";
 import { countText } from "~/domain/numbers";
-import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
+import { CELL_TEXT } from "~/domain/settings-cells";
 import { checkoutJobText, jobLink } from "~/domain/status";
 
 import type { RepositoryView } from "#shared/axes";
@@ -111,7 +99,6 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 // decides the scope, so the prop stands only to take it out of the way.
 const props = withDefaults(defineProps<{ query?: string; readonly?: boolean; company?: unknown }>(), { query: "", readonly: false });
 const { t } = useI18n();
-const island = useIsland(t);
 // A repository's removal is the administrator's alone, whatever the section grants (docs/web.md, 「Access」).
 const administrator = useAdministrator();
 
@@ -166,22 +153,6 @@ function jobsOf(repository: RepositoryView): string[] {
   return repository.checkouts.flatMap((one) => (one.job === null ? [] : [checkoutJobText(one.job)]));
 }
 
-const switching = ref("");
-
-async function switchHeal(repository: RepositoryView, on: boolean): Promise<void> {
-  switching.value = repository.name;
-
-  try {
-    const answered = await $fetch<RepositoryView>(`/api/repositories/${encodeURIComponent(repository.name)}`, { method: "PATCH", body: { downgradeHeal: on } });
-
-    repositories.value = (repositories.value ?? []).map((one) => (one.name === repository.name ? answered : one));
-  } catch (failure) {
-    island.say({ key: `heal:${repository.name}`, title: t("common.error.not_saved_named", { name: t("agents.label.column_heal") }), description: refusalOf(t, failure).text, tone: "error" });
-  } finally {
-    switching.value = "";
-  }
-}
-
 const editing = ref(false);
 const editingName = ref<string | null>(null);
 
@@ -225,10 +196,7 @@ function menuOf(repository: RepositoryView): DropdownMenuItem[] {
 
   if (props.readonly) return [log];
 
-  const entries: DropdownMenuItem[] = [
-    { label: t("common.action.edit"), icon: "i-material-symbols-edit-outline", onSelect: () => openEdit(repository.name) },
-    log
-  ];
+  const entries: DropdownMenuItem[] = [log];
 
   if (!administrator.value) return entries;
 

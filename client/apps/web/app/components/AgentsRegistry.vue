@@ -2,8 +2,8 @@
   <!-- The registered models (docs/web.md, 「Agent management screen」, the registered models tab; the agency's
        docs/api.md, 「providers, models and model files」): one row each, its name, the model behind it, its state — a mark
        and a word saying whether its engine answers — the addresses the custom providers listing it lay on it, each with
-       the most requests it is sent at once, what names it and its card service. A row's more-menu changes or removes
-       it. -->
+       the most requests it is sent at once, what names it and its card service. The row's settings button opens its
+       dialog, where it is changed; its more-menu removes it. -->
   <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_models')">
     <DataTableSkeleton v-if="models === undefined && !error" :layout="props.stacked ? 'own' : 'fill'" :headers="tableHeaders(columns)" :rows="3" :label="$t('agents.status.registry_loading')" />
     <ReadFailure
@@ -75,7 +75,8 @@
       </template>
 
       <template v-if="!props.readonly" #actions-cell="{ row }">
-        <span class="flex h-full min-h-12 items-center justify-end pe-2">
+        <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.shown })" data-row-settings @click="openEdit(row.original.model)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.shown })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.shown })" />
@@ -226,7 +227,6 @@ function menuOf(row: RegistryRow): DropdownMenuItem[] {
   const named = row.usedBy.length > 0;
 
   return [
-    { label: t("common.action.edit"), icon: "i-material-symbols-edit-outline", onSelect: () => openEdit(row.model) },
     {
       label: t("common.action.delete"),
       icon: "i-material-symbols-delete-outline",

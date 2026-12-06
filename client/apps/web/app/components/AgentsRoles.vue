@@ -2,7 +2,7 @@
   <!-- The roles the agency holds (docs/web.md, 「Agent management screen」, the roles tab; the agency's
        docs/agent-roles.md): one row each in its order — a role is a preset, its prompt, its tools and its line —
        with how many agents stand on it and how many of its runs go and wait, read again every few seconds.
-       Pressing a role's name opens its dialog; its removal stands in the row's more-menu. -->
+       The row's settings button opens its dialog; its removal stands in the row's more-menu. -->
   <section class="flex min-w-0 flex-col" :class="props.stacked ? '' : 'min-h-0 flex-1'" :aria-label="$t('agents.label.tab_roles')">
     <DataTableSkeleton v-if="!view && !error" :layout="props.stacked ? 'own' : 'fill'" :headers="tableHeaders(columns)" :rows="6" :label="$t('agents.status.roles_loading')" />
     <ReadFailure
@@ -17,18 +17,10 @@
 
     <SettingsTable v-if="view && view.roles.length > 0" :layout="props.stacked ? 'own' : 'fill'" :data="view.roles" :columns="columns" :row-key="(row: RoleView) => row.name">
       <template #role-cell="{ row }">
-        <button
-          :id="settingsAnchor(`role-${row.original.name}`)"
-          type="button"
-          :class="CELL_BUTTON"
-          class="ps-4"
-          :disabled="props.readonly"
-          :aria-label="$t('agents.aria.settings_of', { name: row.original.name })"
-          @click="openEdit(row.original.name)"
-        >
+        <span :id="settingsAnchor(`role-${row.original.name}`)" :class="CELL_TEXT" class="ps-4">
           <SearchText class="truncate font-mono text-sm font-medium text-highlighted" :text="row.original.name" :query="props.query" />
           <SearchHit :match="hiddenMatch(row.original)" :query="props.query" />
-        </button>
+        </span>
       </template>
 
       <template #bundles-cell="{ row }">
@@ -72,7 +64,8 @@
       </template>
 
       <template v-if="!props.readonly" #actions-cell="{ row }">
-        <span class="flex h-full min-h-12 items-center justify-end pe-2">
+        <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.name })" data-row-settings @click="openEdit(row.original.name)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.name })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :loading="removing === row.original.name" :aria-label="$t('common.aria.menu_of', { name: row.original.name })" />
@@ -101,7 +94,7 @@ import { useConfirm } from "~/domain/confirm";
 import { useReadFailure } from "~/domain/events";
 import { countText } from "~/domain/numbers";
 import { usePolling } from "~/domain/polling";
-import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
+import { CELL_TEXT } from "~/domain/settings-cells";
 
 import type { RolesView, RoleView } from "#shared/axes";
 import type { DropdownMenuItem } from "@nuxt/ui";
@@ -185,7 +178,6 @@ function menuOf(role: RoleView): DropdownMenuItem[] {
   const held = role.running > 0 || role.waiting > 0;
 
   return [
-    { label: t("agents.action.settings"), icon: "i-material-symbols-settings-outline", onSelect: () => openEdit(role.name) },
     {
       label: t("common.action.delete"),
       icon: "i-material-symbols-delete-outline",

@@ -2758,9 +2758,6 @@ org_agents:
     withheld_none: なし
     own_agents: 自分のエージェント
   aria:
-    declaration_road: "{name} のプロバイダー · モデルを変更"
-    declaration_switch: "{name} をオン"
-    declaration_editable: "{name} のメンバーの変更を許可"
     declaration_remove: "{name} を削除"
     source_switch: "{name}をオン"
     delegation: "{name}の下位組織への委任"
@@ -2819,10 +2816,7 @@ own_agents:
     add: "エージェントを追加"
     back: "元に戻す"
   aria:
-    road: "{name} のプロバイダー · モデルを変更"
-    switch: "{name} をオン"
     remove: "{name} を削除"
-    instruction: "{name} の指示を変更"
   message:
     remove: "このエージェントを削除しますか?"
     remove_effect: "自分で追加したエージェントだけが削除され、組織から受け取ったエージェントは残ります。"
@@ -3193,6 +3187,7 @@ agents:
     provider_address_add: "アドレスを追加"
     provider_address_remove: "アドレス {number} を削除"
     road_add: "経路を追加"
+    road_use_now: "今すぐ使う"
     rest_end: "休憩を終える"
     sign_in_again: 再ログイン
     open_sign_in: ログインページを開く
@@ -3216,30 +3211,22 @@ agents:
     stage_add: ステージを追加
     stage_to_default: デフォルトの内容に戻す
   aria:
-    call_names_of: "{name}の呼び名"
     road_remove: "{road} の経路を外す"
+    road_use_now: "{road}を今すぐ使う"
     road_account: "{road} の経路のアカウント"
     bot_account_clear: "{service} のボットアカウントを消去"
     bot_account_number: "{service} のアカウント番号"
     bot_account_secret: "{service} のシークレット名"
-    heal_of: "{name} の降格を解除"
     node_checkout_node: ノードチェックアウトを置くノード
     node_checkout_path: ノードチェックアウトのパス
     node_checkout_remove: "{node} のノードチェックアウトを削除"
-    road_of: "{name} のプロバイダー · モデル"
-    agent_enabled_of: "{name} を使用"
-    agent_rest_of: "{name} を休止"
     agent_tabs: エージェント設定
     supervisor_tabs: スーパーバイザー設定
-    agent_keeps_cache_of: "{name} のキャッシュ維持"
     provider_prompt_of: "{provider} プロンプト"
     room_last_run: "{room}、実行 {n} 回、最終実行 {time}、ログを開く"
-    sessions_of: "{name} のセッション"
     settings_of: "{name} の設定"
     supervisor_rooms: "{name} が回答したルーム"
-    threshold_of: "{name} の圧縮しきい値"
     warming_of: "{name} の {provider} キャッシュ維持"
-    warming_cell_of: "{name} のキャッシュ維持"
     choose_model: モデルを選択
     prefix_document_path: プレフィックス文書のパス
     prefix_document_remove: "{path} を外す"
@@ -3504,7 +3491,6 @@ agents:
     provider_codex: Codex
     provider_deepseek: DeepSeek
     provider_laya: Laya
-    provider_off: オフのプロバイダー
     provider_openrouter: OpenRouter
     provider_registered: 登録モデル
     record_ends: 記録はここで途切れています
@@ -3582,6 +3568,8 @@ agents:
     column_repository: リポジトリ
     column_sessions: セッション
     column_state: 状態
+    column_usage: "使用量"
+    column_owner: "所有"
     column_size: サイズ
     column_supervisor: スーパーバイザー
     column_threshold: 圧縮しきい値
@@ -3628,6 +3616,7 @@ agents:
     agent_keeps_cache_hint: '最後に回答したセッションを、キャッシュが冷める前に温めます。
 
       キャッシュの有効期間を公開しているプロバイダーでのみ動作します。'
+    agent_rest_hint: "オンの間は自分から仕事を取りに行きません。このエージェントを指定した作業は引き続き受けます。"
     agent_inherits: 空欄ならロール設定
     agent_prompt: システムプロンプト
     agent_bundles: 機能バンドル
@@ -4752,7 +4741,6 @@ bmo_profile:
     reset_title: あなたのスーパーバイザーをリセットしますか？
     reset_description: 自分で設定した名前、呼び名、写真、ペルソナを消去し、会社の設定に従います。
   aria:
-    signup_supervisor_edit: "監督者の名前と呼び名を変更"
     call_name_remove: "{name}を削除"
     tree: スーパーバイザー設定権限の組織図
   action:

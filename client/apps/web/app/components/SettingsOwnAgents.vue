@@ -2,9 +2,11 @@
   <!-- The own-agents section (docs/web.md, 「Settings」, the own-agents section): the agents the reader's organisation
        supplies, each role's seats first with where they came from, and the reader's own changes over them — an agent
        added, a road chosen, a supplied agent switched off — each put back to what was supplied by its way back; then the
-       organisation's instructions, read only, and the reader's own. A change a unit above withholds stands disabled
-       with who decided it. Each supervisor and each agent opens what it is given of the reader's skills and MCP
-       servers through its skills and MCP button. -->
+       organisation's instructions, read only, and the reader's own. Every value of a row is a cell that shows it; the
+       row's settings button opens its settings — a supervisor's own dialog, an agent's road, switch and instruction in
+       one form — where they are changed. A change a unit above withholds stands disabled with who decided it. Each
+       supervisor and each agent opens what it is given of the reader's skills and MCP servers through its skills and
+       MCP button. -->
   <div class="flex flex-col gap-6" data-own-agents>
     <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('own_agents.status.loading')">
       <div class="flex items-center gap-4 py-3">
@@ -71,61 +73,36 @@
             <span :class="CELL_TEXT"><span class="truncate text-sm text-muted" data-own-agent-origin>{{ row.original.kind === "supervisor" ? callNamesOf(row.original.supervisor) : originLine(row.original.agent) }}</span></span>
           </template>
           <template #road-cell="{ row }">
-            <SupervisorRoadCell
-              v-if="row.original.kind === 'supervisor'"
-              :road="row.original.supervisor.road"
-              :name="row.original.supervisor.label"
-              :runs-as-owner="row.original.supervisor.runsAsOwner"
-              :save="(road) => changeSupervisor(row.original.kind === 'supervisor' ? row.original.supervisor.name : '', { road })"
-            />
-            <button
-              v-else-if="row.original.agent.held"
-              type="button"
-              :class="CELL_BUTTON"
-              :disabled="busy !== '' || !view.road.allowed || fixed(row.original.agent)"
-              :aria-label="$t('own_agents.aria.road', { name: row.original.agent.name })"
-              data-own-agent-road-change
-              @click="openRoad(row.original)"
-            >
-              <span class="truncate text-sm text-default" data-own-agent-road>{{ roadLine(row.original.agent.road, view.providers, $t("agents.label.agent_follows")) }}</span>
-            </button>
-            <span v-else :class="CELL_TEXT"><span class="truncate text-sm text-muted" data-own-agent-road>{{ roadLine(row.original.agent.road, view.providers, $t("agents.label.agent_follows")) }}</span></span>
+            <span v-if="row.original.kind === 'supervisor'" :class="CELL_TEXT" class="w-full">
+              <span class="truncate text-sm" :class="row.original.supervisor.road === null ? 'text-muted' : 'text-default'" data-own-supervisor-road>{{ (row.original.supervisor.road === null ? null : roadText(providers, row.original.supervisor.road)) ?? "—" }}</span>
+            </span>
+            <span v-else :class="CELL_TEXT" class="w-full">
+              <span class="truncate text-sm" :class="row.original.agent.held ? 'text-default' : 'text-muted'" data-own-agent-road>{{ roadLine(row.original.agent.road, view.providers, $t("agents.label.agent_follows")) }}</span>
+            </span>
           </template>
           <template #enabled-cell="{ row }">
             <span :class="CELL_TEXT">
-              <USwitch
-                v-if="row.original.kind === 'agent' && row.original.agent.held"
-                :model-value="row.original.agent.enabled"
-                :aria-label="$t('own_agents.aria.switch', { name: row.original.agent.name })"
-                :loading="busy === row.original.agent.name"
-                :disabled="busy !== '' || fixed(row.original.agent) || (row.original.agent.supplied !== null && row.original.agent.enabled && !view.add.allowed)"
-                data-own-agent-switch
-                @update:model-value="(on: boolean) => row.original.kind === 'agent' && void change(row.original.agent, { enabled: on })"
-              />
+              <span v-if="row.original.kind === 'agent' && row.original.agent.held" class="whitespace-nowrap text-sm" :class="row.original.agent.enabled ? 'text-highlighted' : 'text-muted'" data-own-agent-enabled>{{ row.original.agent.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
             </span>
           </template>
-          <!-- Whether the reader's own BMO keeps its persona, a cell of its own row (docs/web.md, the own agents section). -->
+          <!-- Whether the reader's own BMO keeps its persona, as a word with where it comes from (docs/web.md, the own agents
+               section). -->
           <template #persona-cell="{ row }">
             <span :class="CELL_TEXT">
               <PersonaChoiceRow v-if="row.original.kind === 'supervisor' && row.original.supervisor.name === ownBmoName" cell />
               <span v-else class="text-sm text-muted">—</span>
             </span>
           </template>
-          <!-- The reader's own instruction to this agent, its words shown and changed in its own form. -->
+          <!-- The reader's own instruction to this agent. -->
           <template #instruction-cell="{ row }">
-            <button
-              type="button"
-              :class="CELL_BUTTON"
-              :disabled="instructions === null || !instructions.allowed.allowed || savingInstructions"
-              :aria-label="$t('own_agents.aria.instruction', { name: rowName(row.original) })"
-              :data-own-instruction="rowAgentName(row.original)"
-              @click="openInstruction(rowAgentName(row.original))"
-            >
+            <span :class="CELL_TEXT" class="w-full" :data-own-instruction="rowAgentName(row.original)">
               <span class="truncate text-sm" :class="instructionOf(row.original) === null ? 'text-muted' : 'text-default'">{{ instructionOf(row.original) ?? $t("org_agents.label.instructions_none") }}</span>
-            </button>
+            </span>
           </template>
+          <!-- The row's settings button first, then its own presses. -->
           <template #actions-cell="{ row }">
             <span :class="CELL_TEXT" class="flex-row items-center justify-end gap-1 pe-2">
+              <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: rowName(row.original) })" :disabled="busy !== ''" data-row-settings @click="openSettings(row.original)" />
               <template v-if="row.original.kind === 'supervisor'">
                 <UDropdownMenu :items="supervisorItems(row.original.supervisor)" :content="{ align: 'end' }">
                   <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.supervisor.label })" data-own-supervisor-menu />
@@ -197,7 +174,17 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <SupervisorSettingsDialog v-if="settingsOf !== ''" v-model:open="settingsOpen" :name="settingsOf" :reread="async () => void (await rereadSupervisors())" />
+      <SupervisorSettingsDialog v-if="settingsOf !== ''" v-model:open="settingsOpen" :name="settingsOf" :reread="async () => void (await rereadSupervisors())">
+        <template #own>
+          <OwnInstructionField
+            v-if="instructions !== null"
+            :held="instructions.agents[settingsOf] ?? null"
+            :allowed="instructions.allowed.allowed"
+            :most="instructions.mostCharacters"
+            :save="(words: string) => writeInstruction(settingsOf, words)"
+          />
+        </template>
+      </SupervisorSettingsDialog>
       <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />
 
       <AttachmentsDialog
@@ -210,18 +197,22 @@
       />
 
       <RoadDialog
-        v-if="roadFor !== null"
-        v-model:open="roadOpen"
-        :title="`${roadFor.role.label} · ${roadFor.agent.name}`"
+        v-if="rowFor !== null"
+        v-model:open="rowOpen"
+        :title="`${rowFor.role.label} · ${rowFor.agent.name}`"
         :providers="view.providers"
-        :line="roadFor.role.line"
-        :road="roadFor.agent.road"
+        :line="rowFor.role.line"
+        :road="rowFor.agent.road"
         :none-label="$t('agents.label.agent_follows')"
         :models-url="(provider: string) => `/api/account/own-agents/models/${encodeURIComponent(provider)}`"
-        :save="saveRoad"
+        :road-disabled="!rowFor.agent.held || !view.road.allowed || fixed(rowFor.agent)"
+        :road-note="rowFor.agent.held ? roadLocked : null"
+        :switches="rowSwitches(rowFor.agent)"
+        :instruction="instructions === null ? null : { held: instructions.agents[rowFor.agent.name] ?? null, allowed: instructions.allowed.allowed, most: instructions.mostCharacters }"
+        :save="saveRow"
       />
 
-      <!-- One instruction, typed as one text; an empty text leaves none. -->
+      <!-- Every agent's instruction, typed as one text; an empty text leaves none. -->
       <SettingsDialog v-model:open="editing" :title="editingTitle" :description="$t('own_agents.label.instructions_note')" :dirty="draftChanged">
         <form id="own-instruction-form" class="flex flex-col gap-2" @submit.prevent="void saveInstruction()">
           <UTextarea v-model="draft" class="w-full" :rows="8" autoresize :maxlength="instructions?.mostCharacters || undefined" :aria-label="editingTitle" data-own-instruction-text />
@@ -245,20 +236,21 @@ import { useConfirm } from "~/domain/confirm";
 import { agentSessionItems } from "~/domain/agent-session";
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import { useAvatars } from "~/domain/avatars";
-import { refusalOf } from "~/domain/axes";
+import { roadText, useProviders } from "~/domain/axes";
 import { roadLine } from "~/domain/own-agents";
 import { agentAvatar } from "~/domain/room";
 import { useSectionAccess } from "~/domain/section-access";
-import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
+import { CELL_TEXT } from "~/domain/settings-cells";
 import { mayRead } from "#shared/sections";
 
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AttachmentHolder, Attachments } from "#shared/attachments";
 import type { SettingsColumn } from "~/domain/settings-columns";
 import type { AgentSessionAsk } from "~/domain/agent-session";
-import type { RoadView, SupervisorView } from "#shared/axes";
+import type { SupervisorView } from "#shared/axes";
 import type { OwnBmoView } from "#shared/bmo-profile";
 import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoad, OwnRoleView } from "#shared/own-agents";
+import type { RowChanges, RowSwitch } from "~/domain/own-agents";
 
 const { t } = useI18n();
 const confirm = useConfirm();
@@ -303,6 +295,8 @@ const ownSupervisors = computed(() =>
   (listed.value ?? []).filter((one) => signedId.value !== null && one.ownerAccount !== null && String(one.ownerAccount) === String(signedId.value))
 );
 const avatars = useAvatars();
+// The providers' words a supervisor's road is written in.
+const { data: providers } = useProviders();
 // The reader's own BMO, `u<user>`, whose persona their own word sets.
 const ownBmoName = computed(() => (signedId.value === null ? "" : `u${signedId.value}`));
 const agentRows = computed<AgentRow[]>(() => (view.value?.roles ?? []).flatMap((role) => role.agents.map((agent) => ({ kind: "agent" as const, role, agent }))));
@@ -346,18 +340,6 @@ function callNamesOf(supervisor: SupervisorView): string {
     .join(", ");
 }
 
-// A supervisor's road saved whole; the refusal with the field it names.
-async function changeSupervisor(name: string, body: { road: RoadView }): Promise<{ field: string | null; text: string } | null> {
-  try {
-    await $fetch<SupervisorView>(`/api/supervisors/${encodeURIComponent(name)}`, { method: "PATCH", body });
-    await rereadSupervisors();
-
-    return null;
-  } catch (failure) {
-    return refusalOf(t, failure);
-  }
-}
-
 // A supervisor's row menu: its own screen for a reader who reads the supervisors, its settings, what it is given of the
 // reader's skills and MCP servers, and its session's acts.
 const administrator = useAdministrator();
@@ -371,14 +353,6 @@ const sessionOpen = ref(false);
 function supervisorItems(supervisor: SupervisorView): DropdownMenuItem[] {
   return [
     ...(readsSupervisors.value ? [{ label: t("common.action.open"), icon: "i-material-symbols-open-in-new", to: `/agents/${encodeURIComponent(supervisor.name)}` }] : []),
-    {
-      label: t("agents.action.settings"),
-      icon: "i-material-symbols-settings-outline",
-      onSelect: () => {
-        settingsOf.value = supervisor.name;
-        settingsOpen.value = true;
-      }
-    },
     ...(holderOf("supervisor", supervisor.name) === null
       ? []
       : [{ label: t("attachments.action.open"), icon: "i-material-symbols-extension-outline", onSelect: () => openAttachments("supervisor", supervisor.name, supervisor.label) }]),
@@ -529,22 +503,55 @@ function saveHolder(saved: AttachmentHolder): void {
 
 // --- One agent's road ---
 
-const roadFor = ref<{ role: OwnRoleView; agent: OwnAgentView } | null>(null);
-const roadOpen = ref(false);
+// The row whose settings stand open: a supervisor's in its own dialog, an agent's in the form of its road, its switch
+// and the reader's instruction to it.
+const rowFor = ref<{ role: OwnRoleView; agent: OwnAgentView } | null>(null);
+const rowOpen = ref(false);
 
-function openRoad(row: { role: OwnRoleView; agent: OwnAgentView }): void {
-  roadFor.value = row;
-  roadOpen.value = true;
+function openSettings(row: Row): void {
+  if (row.kind === "supervisor") {
+    settingsOf.value = row.supervisor.name;
+    settingsOpen.value = true;
+
+    return;
+  }
+
+  rowFor.value = { role: row.role, agent: row.agent };
+  rowOpen.value = true;
 }
 
-// The road written; a refusal stays in the form.
-async function saveRoad(road: OwnRoad | null): Promise<void> {
-  const target = roadFor.value;
+// The switch an agent's row holds where the reader holds the agent: whether it is on, which a unit above may hold.
+function rowSwitches(agent: OwnAgentView): RowSwitch[] {
+  if (!agent.held) return [];
+
+  return [
+    {
+      key: "enabled",
+      label: t("agents.label.column_enabled"),
+      value: agent.enabled,
+      disabled: fixed(agent) || (agent.supplied !== null && agent.enabled && view.value?.add.allowed === false)
+    }
+  ];
+}
+
+// What the row's form changed, written: the agent's road and switch in one change, then the reader's instruction to
+// it; a refusal stays in the form.
+async function saveRow(changes: RowChanges): Promise<void> {
+  const target = rowFor.value;
 
   if (target === null) return;
 
-  await $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(target.agent.name)}`, { method: "PATCH", body: { road } });
-  await read();
+  const body: { road?: OwnRoad | null; enabled?: boolean } = {};
+
+  if (changes.road !== undefined) body.road = changes.road;
+  if (changes.switches.enabled !== undefined) body.enabled = changes.switches.enabled;
+
+  try {
+    if (Object.keys(body).length > 0) await $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(target.agent.name)}`, { method: "PATCH", body });
+    if (changes.instruction !== undefined) await writeInstruction(target.agent.name, changes.instruction);
+  } finally {
+    await read();
+  }
 }
 
 // --- The reader's own instructions ---
@@ -571,6 +578,20 @@ function openInstruction(agent: string | null): void {
   draft.value = agent === null ? (instructions.value?.all ?? "") : (instructions.value?.agents[agent] ?? "");
   dialogFailure.value = "";
   editing.value = true;
+}
+
+// One agent's instruction written into the instructions, sent whole; an empty text leaves it none.
+async function writeInstruction(agent: string, words: string): Promise<void> {
+  const held = instructions.value;
+
+  if (held === null) return;
+
+  const agents = { ...held.agents };
+
+  if (words === "") delete agents[agent];
+  else agents[agent] = words;
+
+  instructions.value = await $fetch<OwnInstructionsView>("/api/account/own-instructions", { method: "PUT", body: { all: held.all, agents } });
 }
 
 // The instructions written whole, the one edited replaced.

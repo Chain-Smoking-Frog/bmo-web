@@ -2758,9 +2758,6 @@ org_agents:
     withheld_none: 无
     own_agents: 我的智能体
   aria:
-    declaration_road: "更改 {name} 的提供方 · 模型"
-    declaration_switch: "开启 {name}"
-    declaration_editable: "允许成员修改 {name}"
     declaration_remove: "删除 {name}"
     source_switch: "开启{name}"
     delegation: "{name}下级组织委托"
@@ -2819,10 +2816,7 @@ own_agents:
     add: "添加智能体"
     back: "还原"
   aria:
-    road: "更改 {name} 的提供商 · 模型"
-    switch: "开启 {name}"
     remove: "删除 {name}"
-    instruction: "更改 {name} 的指示"
   message:
     remove: "删除这个智能体?"
     remove_effect: "只删除自己添加的智能体，从组织收到的智能体会保留。"
@@ -3193,6 +3187,7 @@ agents:
     provider_address_add: "添加地址"
     provider_address_remove: "删除地址 {number}"
     road_add: "添加路径"
+    road_use_now: "立即使用"
     rest_end: "结束休息"
     sign_in_again: 重新登录
     open_sign_in: 打开登录页面
@@ -3216,30 +3211,22 @@ agents:
     stage_add: 添加阶段
     stage_to_default: 恢复默认内容
   aria:
-    call_names_of: "{name} 的称呼"
     road_remove: "移除路径 {road}"
+    road_use_now: "立即使用 {road}"
     road_account: "路径 {road} 的账号"
     bot_account_clear: "清除 {service} 机器人账号"
     bot_account_number: "{service} 账号编号"
     bot_account_secret: "{service} 密钥名称"
-    heal_of: "解除 {name} 的降级"
     node_checkout_node: 放置节点检出的节点
     node_checkout_path: 节点检出路径
     node_checkout_remove: "删除 {node} 的节点检出"
-    road_of: "{name} 提供商 · 模型"
-    agent_enabled_of: "使用 {name}"
-    agent_rest_of: "{name} 休息"
     agent_tabs: 智能体设置
     supervisor_tabs: 主管设置
-    agent_keeps_cache_of: "保持 {name} 缓存"
     provider_prompt_of: "{provider} 提示词"
     room_last_run: "{room}，运行 {n} 次，上次运行 {time}，打开日志"
-    sessions_of: "{name} 的会话"
     settings_of: "{name} 的设置"
     supervisor_rooms: "{name} 回复过的房间"
-    threshold_of: "{name} 的压缩阈值"
     warming_of: "保持 {name} 的 {provider} 缓存"
-    warming_cell_of: "保持 {name} 缓存"
     choose_model: 选择模型
     prefix_document_path: 前缀文档路径
     prefix_document_remove: "移除 {path}"
@@ -3504,7 +3491,6 @@ agents:
     provider_codex: Codex
     provider_deepseek: DeepSeek
     provider_laya: Laya
-    provider_off: 已关闭的提供商
     provider_openrouter: OpenRouter
     provider_registered: 注册模型
     record_ends: 记录在此中断
@@ -3582,6 +3568,8 @@ agents:
     column_repository: 仓库
     column_sessions: 会话
     column_state: 状态
+    column_usage: "用量"
+    column_owner: "所有者"
     column_size: 大小
     column_supervisor: 主管
     column_threshold: 压缩阈值
@@ -3628,6 +3616,7 @@ agents:
     agent_keeps_cache_hint: '在缓存失效前预热最后回复的会话。
 
       仅适用于公开缓存有效期的提供商。'
+    agent_rest_hint: "开启后不会主动领取工作；指定给它的作业仍会交给它。"
     agent_inherits: 留空则使用角色设置
     agent_prompt: 系统提示词
     agent_bundles: 功能包
@@ -4752,7 +4741,6 @@ bmo_profile:
     reset_title: 要重置我的主管吗？
     reset_description: 清除自行设定的名称、称呼、照片和人设，改为遵循公司设置。
   aria:
-    signup_supervisor_edit: "更改监督者的名称和称呼"
     call_name_remove: "删除 {name}"
     tree: 主管设置权限组织架构图
   action:

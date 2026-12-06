@@ -1,18 +1,20 @@
 <template>
-  <!-- One agent's road chosen in its own form (docs/web.md, 「Settings」, the own-agents section; 「System and organisation」, the
-       agents tab): the first choice names no road — the one the screen says that stands for — then every provider whose
-       program carries the agent's line, one the owner or the reader's chain has closed standing disabled with who closed
-       it; under a provider its model, a model the reader's supply does not carry standing
-       disabled with why, and its effort where the model takes levels. The save sends the road whole, and a refusal
-       stands under the form. -->
+  <!-- One agent's settings in its own form, opened from its row's settings button (docs/web.md, 「Settings」, the own-agents
+       section; 「System and organisation」, the agents tab): its road — the first choice names no road, the one the screen
+       says that stands for, then every provider whose program carries the agent's line, one the owner or the reader's
+       chain has closed standing disabled with who closed it; under a provider its model, a model the reader's supply
+       does not carry standing disabled with why, and its effort where the model takes levels — then the switches its
+       row holds and, where the row has one, the reader's own instruction to it. One save sends what changed, the road
+       whole, and a refusal stands under the form. -->
   <SettingsDialog v-model:open="open" :title="props.title" :description="props.description" :dirty="changed">
     <form :id="formId" class="flex flex-col gap-4" data-road-dialog @submit.prevent="void save()">
-      <UFormField :label="$t('agents.label.agent_provider')" name="provider">
+      <UFormField :label="$t('agents.label.agent_provider')" name="provider" :description="props.roadNote ?? undefined">
         <ChoiceSelect
           :model-value="draft.provider === '' ? NONE : draft.provider"
           :items="providerItems"
           value-key="value"
           class="w-full"
+          :disabled="props.roadDisabled"
           :aria-label="$t('agents.label.agent_provider')"
           data-road-dialog-provider
           @update:model-value="(value: string) => pickProvider(value)"
@@ -26,6 +28,7 @@
             value-key="value"
             class="w-full min-w-0"
             :loading="reading"
+            :disabled="props.roadDisabled"
             :aria-label="$t('common.label.model')"
             data-road-dialog-model
             @update:model-value="(value: string) => pickModel(value)"
@@ -37,12 +40,36 @@
             :items="effortItems"
             value-key="value"
             class="w-full"
+            :disabled="props.roadDisabled"
             :aria-label="$t('agents.label.effort')"
             data-road-dialog-effort
             @update:model-value="(value: string) => (draft.effort = value === DEFAULT_EFFORT ? null : value)"
           />
         </UFormField>
       </div>
+      <USwitch
+        v-for="one in props.switches"
+        :key="one.key"
+        :model-value="draft.switches[one.key] === true"
+        :label="one.label"
+        :description="one.description"
+        :disabled="one.disabled"
+        :data-road-dialog-switch="one.key"
+        @update:model-value="(on: boolean) => (draft.switches = { ...draft.switches, [one.key]: on })"
+      />
+      <UFormField v-if="props.instruction !== null" :label="$t('own_agents.title.instructions')" name="instruction" :description="$t('own_agents.label.instructions_note')">
+        <UTextarea
+          v-model="draft.text"
+          class="w-full"
+          :rows="6"
+          autoresize
+          :maxlength="props.instruction.most || undefined"
+          :disabled="!props.instruction.allowed"
+          :aria-label="$t('own_agents.title.instructions')"
+          data-own-instruction-text
+        />
+        <p class="mt-1 text-end text-xs text-muted tabular-nums">{{ $t("own_agents.label.characters", { count: draft.text.length, most: props.instruction.most }) }}</p>
+      </UFormField>
       <p v-if="readFailure !== ''" role="alert" class="break-words text-sm text-error">{{ readFailure }}</p>
       <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-road-dialog-failure>{{ failure }}</p>
     </form>
@@ -59,6 +86,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { decidedLine } from "~/domain/chain-decided";
 
 import type { OwnModel, OwnProvider, OwnRoad } from "#shared/own-agents";
+import type { RowChanges, RowSwitch } from "~/domain/own-agents";
 
 interface Props {
   title: string;
@@ -72,11 +100,17 @@ interface Props {
   noneLabel: string;
   // Where the models of a provider are read.
   modelsUrl: (provider: string) => string;
-  // The road written; a refusal it throws is said under the form.
-  save: (road: OwnRoad | null) => Promise<void>;
+  // Whether the road stands read only, and the line saying who decided so.
+  roadDisabled?: boolean;
+  roadNote?: string | null;
+  switches?: RowSwitch[];
+  // The reader's own instruction to the agent, where the row holds one.
+  instruction?: { held: string | null; allowed: boolean; most: number } | null;
+  // What changed, written; a refusal it throws is said under the form.
+  save: (changes: RowChanges) => Promise<void>;
 }
 
-const props = withDefaults(defineProps<Props>(), { description: undefined });
+const props = withDefaults(defineProps<Props>(), { description: undefined, roadDisabled: false, roadNote: null, switches: () => [], instruction: null });
 const open = defineModel<boolean>("open", { default: false });
 
 // The choice that names no road, and the effort the provider's own default stands as: a select takes no empty value,
@@ -87,18 +121,21 @@ const DEFAULT_EFFORT = ":default";
 const { t } = useI18n();
 const formId = useId();
 
-const draft = reactive<{ provider: string; model: string; effort: string | null }>({ provider: "", model: "", effort: null });
+const draft = reactive<{ provider: string; model: string; effort: string | null; switches: Record<string, boolean>; text: string }>({ provider: "", model: "", effort: null, switches: {}, text: "" });
 const models = ref<OwnModel[]>([]);
 const reading = ref(false);
 const readFailure = ref("");
 const failure = ref("");
 const saving = ref(false);
 
-const changed = computed(() => {
+const roadChanged = computed(() => {
   const held = props.road;
 
   return held === null ? draft.provider !== "" : draft.provider !== held.provider || draft.model !== held.model || draft.effort !== held.effort;
 });
+const movedSwitches = computed(() => Object.fromEntries(props.switches.filter((one) => (draft.switches[one.key] === true) !== one.value).map((one) => [one.key, draft.switches[one.key] === true])));
+const textChanged = computed(() => props.instruction !== null && draft.text.trim() !== (props.instruction.held ?? "").trim());
+const changed = computed(() => roadChanged.value || Object.keys(movedSwitches.value).length > 0 || textChanged.value);
 const complete = computed(() => draft.provider === "" || draft.model !== "");
 
 // A provider the owner switched off or the reader's chain closes stands in the choice marked off, saying who
@@ -181,6 +218,8 @@ watch(open, (opened) => {
   draft.provider = props.road?.provider ?? "";
   draft.model = props.road?.model ?? "";
   draft.effort = props.road?.effort ?? null;
+  draft.switches = Object.fromEntries(props.switches.map((one) => [one.key, one.value]));
+  draft.text = props.instruction?.held ?? "";
   failure.value = "";
   void readModels(draft.provider);
 }, { immediate: true });
@@ -189,7 +228,11 @@ async function save(): Promise<void> {
   saving.value = true;
   failure.value = "";
   try {
-    await props.save(draft.provider === "" ? null : { provider: draft.provider, model: draft.model, effort: draft.effort });
+    await props.save({
+      ...(roadChanged.value ? { road: draft.provider === "" ? null : { provider: draft.provider, model: draft.model, effort: draft.effort } } : {}),
+      switches: movedSwitches.value,
+      ...(textChanged.value ? { instruction: draft.text.trim() } : {})
+    });
     open.value = false;
   } catch (error) {
     failure.value = failureText(error, t("own_agents.error.failed"));
