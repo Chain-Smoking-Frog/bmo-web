@@ -198,8 +198,6 @@ const ACCOUNTS: readonly [string, string][] = [
   ["browser-language", "fixture-password-4402"],
   ["shared-info", "fixture-password-4113"],
   ["own-agents", "fixture-password-4114"],
-  // The member who adds a repository of their own (tests/browser/own-repositories.test.ts).
-  ["own-repositories", "fixture-password-4139"],
   // The administrator whose own node holds no agent at all (tests/browser/own-agents-empty.test.ts).
   ["own-agents-none", "fixture-password-4116"],
   ["session-acts", "fixture-password-4115"],
@@ -275,6 +273,16 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: true }
     ]
   })),
+  // The member who adds a repository of their own, for whom no repositories table stands at their own node
+  // (tests/browser/own-repositories.test.ts).
+  {
+    name: "own-repositories",
+    password: "fixture-password-4139",
+    sections: [
+      { section: "rooms", read: true, write: false },
+      { section: "account", read: true, write: true }
+    ]
+  },
   {
     name: "org-member",
     password: "fixture-password-2667",

@@ -9313,30 +9313,30 @@ settings on the research screen (「Research screen」).
   pages, so no branch stands empty and no page could only say it has nothing to set. Choosing a branch opens its first
   page, choosing a page opens it, and its search narrows the pages by name. Each setting has one page at one place: a
   node never shows a setting another page of it holds.
-- **A page is its sections, one under the other.** A page shows every section of it the node holds, in its order,
-  each under its name as a heading with its own add at the heading's right end; a page holding one section shows no
-  heading. The pages and their sections: 조직도; 사용자 — the people, a person's console sections being a tab
-  of the person (「권한」); 보안 — the second factor the people under the node must hold (「보안」); 직책·종류; 초대; 에이전트 — at 나 내 에이전트, then 감독관, the agent list whose row opens the
-  agent's own detail at `/agents/<name>`; 정책 — 에이전트 설정, what a node sets for its people's agents, and 역할; 저장소 —
-  저장소 and, at 나, 내 저장소; 조직 기억; 모델·공급 — 공급,
-  공급자, 등록 모델 and 모델 파일; 앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 비밀 — 비밀 보관함 and 비밀
-  종류. A page of several sections is one region scrolling as a whole: a section of settings stands in the centred
-  reading column, and a table stands across the region's width running with the scroll, its head held at the region's
-  top as it passes. 사용자 alone keeps its people list and the person open as regions of their own, filling the height
-  the sections above them leave. A page of one section stands as that section always has, a table filling the region
-  and scrolling inside itself.
+- **A page is its sections, one under the other.** A page shows every section of it the node holds, in its order, each
+  under its name as a heading with its own add at the heading's right end; a page holding one section shows no
+  heading. The pages and their sections: 조직도; 사용자 — the people, a person's console sections being a tab of the person
+  (「권한」); 보안 — the second factor the people under the node must hold (「보안」); 직책·종류; 초대; 에이전트 — 감독관, the agent list
+  whose row opens the agent's own detail at `/agents/<name>`, and at 나 내 에이전트 in its place, the reader's own agents in
+  one table, whose supervisor's row menu opens that detail for a reader who reads the supervisors; 정책 — 에이전트 설정, what
+  a node sets for its people's agents, and 역할; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
+  the table does not stand for; 조직 기억; 모델·공급 — 공급, 공급자, 등록 모델 and 모델 파일; 앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 비밀 —
+  비밀 보관함 and 비밀 종류. A page of several sections is one region scrolling as a whole: a section of settings stands in the
+  centred reading column, and a table stands across the region's width running with the scroll, its head held at the
+  region's top as it passes. 사용자 alone keeps its people list and the person open as regions of their own, filling the
+  height the sections above them leave. A page of one section stands as that section always has, a table filling the
+  region and scrolling inside itself.
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
-  carrying the page's name, a name cut short reading whole in its tooltip; then the page's name; the agent sections' search where the page holds one of them; and the page's own add where it holds one
-  section with one.
-- **The address carries the page as `?tab=`** with its key — `people`, `security`, `catalogue`, `invites`, `agents`, `policies`,
-  `repositories`, `memory`, `supply`, `apps`, `storage`, `mail` and `secrets`, 조직도 being the node's own address. A
-  shared link opens the same page, moving between pages is a step of the history and keeps the node chosen, and a key
-  naming no page the reader may open there opens the first they may. Where no page is named the node arrives on its
-  own:
-  조직도 at a company or a unit, and at a link of the chain the first page holding a view of it. A key naming a section
-  of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers` and `secret-kinds` —
-  opens that page with the section brought to the region's top, the address replaced by the page's key
-  with no step of the history; `permissions` opens 사용자 with the person its `user=` names at their 권한 tab where the
+  carrying the page's name, a name cut short reading whole in its tooltip; then the page's name; the agent sections'
+  search where the page holds one of them; and the page's own add where it holds one section with one.
+- **The address carries the page as `?tab=`** with its key — `people`, `security`, `catalogue`, `invites`, `agents`,
+  `policies`, `repositories`, `memory`, `supply`, `apps`, `storage`, `mail` and `secrets`, 조직도 being the node's own
+  address. A shared link opens the same page, moving between pages is a step of the history and keeps the node chosen,
+  and a key naming no page the reader may open there opens the first they may. Where no page is named the node arrives
+  on its own: 조직도 at a company or a unit, and at a link of the chain the first page holding a view of it. A key naming
+  a section of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers` and
+  `secret-kinds` — opens that page with the section brought to the region's top, the address replaced by the page's
+  key with no step of the history; `permissions` opens 사용자 with the person its `user=` names at their 권한 tab where the
   reader holds the people list, and the 권한 section of 사용자 otherwise.
   Every section reads and writes the company of the node chosen alone, and a section that stands for one unit —
   조직도, 사용자, 초대, 에이전트 설정, 앱·도구·스킬, 아티팩트 저장, 메일 서버, 비밀 보관함, 조직 기억, 권한 and 공급 — stands for

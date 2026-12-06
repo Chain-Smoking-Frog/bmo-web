@@ -243,12 +243,14 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { decidedLine } from "~/domain/chain-decided";
 import { useConfirm } from "~/domain/confirm";
 import { agentSessionItems } from "~/domain/agent-session";
-import { useSignedUser } from "~/domain/access";
+import { useAdministrator, useSignedUser } from "~/domain/access";
 import { useAvatars } from "~/domain/avatars";
 import { refusalOf } from "~/domain/axes";
 import { roadLine } from "~/domain/own-agents";
 import { agentAvatar } from "~/domain/room";
+import { useSectionAccess } from "~/domain/section-access";
 import { CELL_BUTTON, CELL_TEXT } from "~/domain/settings-cells";
+import { mayRead } from "#shared/sections";
 
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AttachmentHolder, Attachments } from "#shared/attachments";
@@ -356,7 +358,11 @@ async function changeSupervisor(name: string, body: { road: RoadView }): Promise
   }
 }
 
-// A supervisor's row menu: its settings, what it is given of the reader's skills and MCP servers, and its session's acts.
+// A supervisor's row menu: its own screen for a reader who reads the supervisors, its settings, what it is given of the
+// reader's skills and MCP servers, and its session's acts.
+const administrator = useAdministrator();
+const sectionAccess = useSectionAccess();
+const readsSupervisors = computed(() => administrator.value || mayRead(sectionAccess.value, "supervisors"));
 const settingsOf = ref("");
 const settingsOpen = ref(false);
 const sessionAsk = ref<AgentSessionAsk | null>(null);
@@ -364,6 +370,7 @@ const sessionOpen = ref(false);
 
 function supervisorItems(supervisor: SupervisorView): DropdownMenuItem[] {
   return [
+    ...(readsSupervisors.value ? [{ label: t("common.action.open"), icon: "i-material-symbols-open-in-new", to: `/agents/${encodeURIComponent(supervisor.name)}` }] : []),
     {
       label: t("agents.action.settings"),
       icon: "i-material-symbols-settings-outline",

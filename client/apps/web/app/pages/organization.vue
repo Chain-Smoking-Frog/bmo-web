@@ -551,14 +551,20 @@ onMounted(() =>
       }
 
       // A key naming a section of a page opens that page, the section brought into view, with no step; a section
-      // another one of the page shows person by person opens that one at the person's own tab where it stands.
+      // another one of the page shows in its place opens that one, at the person's own tab where it shows them
+      // person by person.
       const section = sectionAsked(asked);
 
       if (section !== null && (reader.value.known || link.value !== null) && !(platformOnlyTab(asked) !== null && route.query[ORGANIZATION_KEY] === undefined)) {
         const covering = section.coveredBy === undefined ? undefined : list.find((one) => one.value === section.coveredBy);
 
         if (covering !== undefined) {
-          void router.replace(organizationAddress(covering.value, route.query, { ...(route.query.user === undefined ? {} : { user: route.query.user }), [PERSON_PANE_KEY]: section.coveredPane! }));
+          void router.replace(
+            organizationAddress(covering.value, route.query, {
+              ...(route.query.user === undefined ? {} : { user: route.query.user }),
+              ...(section.coveredPane === undefined ? {} : { [PERSON_PANE_KEY]: section.coveredPane })
+            })
+          );
         } else {
           if (list.some((one) => one.value === section.value)) pendingSection.value = section.value;
           void router.replace(organizationAddress(section.page, route.query, route.query.user === undefined ? {} : { user: route.query.user }));

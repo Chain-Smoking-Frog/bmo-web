@@ -221,15 +221,16 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
     const page = await opened(PERSON, address({ company: "me" }, "supervisors"));
 
     try {
-      // The person's section opens the supervisors tab at their own link, and their own BMO is the one row it answers.
-      const text = await until(() => supervisorsText(page), (held) => held.includes("reach-bmo"));
+      // At their own link the supervisors list gives way to their own agents table, which lists the same agents: the
+      // address naming the list opens the agents page, and their own BMO stands in the one table there.
+      const text = await until(() => page.locator("[data-own-agents]").innerText().catch(() => ""), (held) => held.includes("reach-bmo"));
 
       expect(text).toContain("reach-bmo");
       expect(text).not.toContain("agent-a");
 
       // The repositories and the models are no sections they read: they stand nowhere for them, the repositories page
       // at their own node holding the repositories filed under their own account alone.
-      expect(await sectionsShown(page)).toContain("supervisors");
+      expect(await sectionsShown(page)).toEqual(["agents"]);
       expect(await sectionsAt(page, { company: "me" }, "repositories")).toEqual(["own-repositories"]);
       expect(await sectionsAt(page, { company: "me" }, "models")).not.toContain("models");
 

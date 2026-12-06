@@ -118,8 +118,8 @@ export interface OrganizationTab {
   // Whether it takes the height its page leaves under the sections above it, a list and the item open beside it
   // scrolling on their own; a page holds one such section at most, drawn last.
   fills?: boolean;
-  // The section of the same page that shows what this one shows, each person's own part of it: where the reader
-  // holds that one, this one stands not, and an address naming it opens that one at `coveredPane` instead.
+  // The section of the same page that shows what this one shows: where the reader holds that one, this one stands
+  // not, and an address naming it opens that one instead, at `coveredPane` where it shows each person's own part.
   coveredBy?: string;
   coveredPane?: string;
   // Its name in the language pack.
@@ -230,8 +230,11 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The agents page is the list of agents and each one's own detail; what a node sets for its people's agents stands on
   // the policies page. The reader's own agents are their list at their own node.
   { value: "agents", label: "org_agents.label.own_agents", page: "agents", icon: "i-material-symbols-smart-toy-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPersonAgents.vue"), links: { me: () => import("~/components/OrganizationPersonAgents.vue") } },
+  // The supervisors and the role agents: at one's own link the reader's own agents table lists the same agents, so the
+  // list gives way to it there.
   {
     value: "supervisors", page: "agents",
+    coveredBy: "agents",
     label: agentWord("supervisors"),
     icon: agentIcon("supervisors"),
     opens: agentRowsOpens("supervisors"),
@@ -255,8 +258,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
     links: { platform: () => import("~/components/AgentsRepositories.vue"), me: () => import("~/components/AgentsRepositories.vue") },
     opensLink: agentRowsLinkOpens("repositories")
   },
-  // The repositories filed under the reader's own account, at their own node alone.
-  { value: "own-repositories", label: "org_agents.title.own_repositories", page: "repositories", icon: "i-material-symbols-folder-shared-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/SettingsOwnRepositories.vue"), links: { me: () => import("~/components/SettingsOwnRepositories.vue") } },
+  // The repositories filed under the reader's own account, at their own node alone, for a reader the repositories
+  // table does not stand for: where it stands it lists the same rows at that node, so this list gives way to it.
+  { value: "own-repositories", label: "org_agents.title.own_repositories", page: "repositories", coveredBy: "repositories", icon: "i-material-symbols-folder-shared-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/SettingsOwnRepositories.vue"), links: { me: () => import("~/components/SettingsOwnRepositories.vue") } },
   { value: "memory", label: "org_memory.label.tab", page: "memory", icon: "i-material-symbols-psychology-outline", opens: memoryReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMemory.vue"), links: { platform: () => import("~/components/OrganizationPlatformMemory.vue") } },
   // The supply tab stands for a reader who holds any part of the organisation's supply — its policy and credits, or
   // its plan alone — the administrator everywhere (docs/web.md, 「System and organisation」, the supply tab).

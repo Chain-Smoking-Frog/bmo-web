@@ -207,9 +207,11 @@ describe("the organisation screen", () => {
     // The node's views are the whole of its row, save the agent tabs, whose view of one's own link stands or falls
     // by the section alone, and the platform's link, which only the administrator's tree holds.
     expect(organizationTabsFor(MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply", "apps", "secrets"]);
-    expect(organizationTabsFor(SECTION_MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "own-repositories", "supply", "apps", "secrets"]);
+    // Where the repositories table stands at one's own link it lists one's own repositories, so the own list gives way.
+    expect(organizationTabsFor(SECTION_MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply", "apps", "secrets"]);
     expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply", "apps", "secrets"]);
-    expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "supervisors", "repositories", "own-repositories", "supply", "models", "apps", "secrets"]);
+    // At one's own link the own agents table lists one's agents, so the supervisors list gives way to it.
+    expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply", "models", "apps", "secrets"]);
     expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["security", "supervisors", "policies", "roles", "repositories", "memory", "supply", "providers", "models", "model-files", "apps", "mail-servers", "mail", "secrets", "secret-kinds"]);
     expect(organizationTabsFor(MEMBER, null).map((tab) => tab.value)).toEqual(["invites", "apps"]);
   });
