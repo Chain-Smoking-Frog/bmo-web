@@ -135,7 +135,7 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
         // The table only marks; the way back stands in the dialog.
         expect(await row.locator("[data-release-put-back]").count()).toBe(0);
 
-        await press(page.locator("#setting-role-worker"), phone);
+        await press(row.locator("[data-row-settings]"), phone);
 
         const prompt = page.locator("[data-role-prompt-release]");
         const own = page.locator('[data-provider-prompt-release="claude-code"]');
@@ -165,7 +165,7 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
         expect(await discard(page).count()).toBe(0);
 
         // One provider prompt put back names that provider alone, and a form being written keeps what was written.
-        await press(page.locator("#setting-role-worker"), phone);
+        await press(row.locator("[data-row-settings]"), phone);
         await promptBox.fill("release-text written");
         await press(own.locator("[data-release-put-back]"), phone);
         await confirmPutBack(page, phone);
