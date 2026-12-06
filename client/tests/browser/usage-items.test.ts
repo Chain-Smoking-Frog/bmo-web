@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
 import { USAGE_ITEMS } from "../support/usage-items";
-import { BROWSER_HOOK_MS, centreOf, fingerOn, touchReady } from "./touch";
+import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, Locator, Page } from "playwright-core";
 
@@ -53,11 +53,22 @@ async function texts(locator: Locator): Promise<string[]> {
   return (await locator.allTextContents()).map((one) => one.replace(/\s+/g, " ").trim());
 }
 
+// A finger's tap, once what it lands on stands still and is the topmost thing at its centre.
 async function tap(page: Page, selector: string): Promise<void> {
-  const finger = await fingerOn(page);
+  const target = page.locator(selector).first();
 
-  await page.locator(selector).first().waitFor({ timeout: 30_000 });
-  await finger.tap(await centreOf(page, selector));
+  await target.waitFor({ timeout: 30_000 });
+  await target.tap();
+}
+
+// A field written once the dialog opening it has set its start, which a fill made earlier would lose.
+async function filled(field: Locator, value: string): Promise<void> {
+  for (let tries = 0; tries < 20 && (await field.inputValue()) !== value; tries++) {
+    await field.fill(value);
+    await field.page().waitForFunction(() => new Promise((done) => requestAnimationFrame(() => done(true))));
+  }
+
+  expect(await field.inputValue()).toBe(value);
 }
 
 // What the popover holds of the seeded items, whoever reads.
@@ -96,6 +107,11 @@ describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
   test("a member's mark opens their items, which they add and delete by finger", async () => {
     const page = await signedIn(MEMBER, "/rooms");
 
+    // An item a run stopped short left behind is taken first, so the console reads as it was seeded.
+    for (const item of (await (await page.request.get(`${origin}/api/usage-sources`)).json()) as { id: number; name: string }[]) {
+      if (item.name === USAGE_ITEMS.added) await page.request.delete(`${origin}/api/usage-sources/${item.id}`);
+    }
+
     await tap(page, "[data-usage-sources-mark]");
     await holdsItems(page);
     // A member reads no accounts' figures.
@@ -103,8 +119,8 @@ describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
 
     // Added through the dialog: it stands at once, not read yet.
     await tap(page, "[data-usage-source-add]");
-    await page.locator("[data-usage-source-name]").fill(USAGE_ITEMS.added);
-    await page.locator("[data-usage-source-url]").fill("https://usage.example.com/c");
+    await filled(page.locator("[data-usage-source-name]"), USAGE_ITEMS.added);
+    await filled(page.locator("[data-usage-source-url]"), "https://usage.example.com/c");
     await tap(page, "[data-usage-source-save]");
 
     const added = page.locator("[data-usage-source]").filter({ hasText: USAGE_ITEMS.added });

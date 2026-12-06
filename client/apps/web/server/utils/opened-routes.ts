@@ -283,6 +283,12 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(ACCOUNT, "DELETE", /^\/api\/account\/agent(?:\/picture)?$/),
   section(ACCOUNT, "GET", /^\/api\/users\/\d+\/profile$/),
   section(ACCOUNT, "PUT", /^\/api\/users\/\d+\/profile$/),
+  // The reader's own usage items, whatever sections they hold: the agency keeps each person's apart and answers a
+  // reader theirs alone (docs/web.md, 「Usage in the title bar」).
+  { method: "GET", path: /^\/api\/usage-sources$/, scope: "user" },
+  { method: "POST", path: /^\/api\/usage-sources$/, scope: "user" },
+  { method: "PATCH", path: /^\/api\/usage-sources\/\d+$/, scope: "user" },
+  { method: "DELETE", path: /^\/api\/usage-sources\/\d+$/, scope: "user" },
   // The reader's own secrets, in their own space, and the kinds every person's form asks in; changing a kind is the
   // administrator's alone.
   section(ACCOUNT, "GET", /^\/api\/secrets$/),

@@ -347,6 +347,18 @@ describe("a console route as another user meets it", () => {
     expect(await answer({ file: "me/machine/index.delete", method: "DELETE", path: "/api/me/machine" })).toBe(200);
   });
 
+  // docs/web.md, 「Usage in the title bar」: every signed-in person keeps their own usage items, whatever they may
+  // read; the agency answers each reader theirs alone.
+  test("a reader with no section still keeps their own usage items", async () => {
+    service.sections.set(4, new Map());
+    session = { user: { name: "no-account", id: 4 }, sid: "bmo.sid=no-account", administrator: false };
+
+    expect(await answer({ file: "usage-sources/index.get", method: "GET", path: "/api/usage-sources" })).toBe(200);
+    expect(await answer({ file: "usage-sources/index.post", method: "POST", path: "/api/usage-sources" })).toBe(200);
+    expect(await answer({ file: "usage-sources/[id].patch", method: "PATCH", path: "/api/usage-sources/7" })).toBe(200);
+    expect(await answer({ file: "usage-sources/[id].delete", method: "DELETE", path: "/api/usage-sources/7" })).toBe(200);
+  });
+
   // docs/accounts.md, 「Desktop pairing」: a pairing's id is the account service's mark and 64 hex, or the bare 64 hex
   // of one issued before the mark, and the app reads it signed in or not.
   test("a member's desktop app reads its pairing by an id with the mark or bare", async () => {

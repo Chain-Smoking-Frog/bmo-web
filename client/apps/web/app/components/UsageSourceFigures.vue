@@ -22,7 +22,7 @@
           <dd class="shrink-0 tabular-nums whitespace-nowrap" :class="figureClass(sourceMeterTone(meter))">{{ headText(meter) }}</dd>
         </div>
         <UProgress v-if="sourceMeterPercent(meter) !== null" :model-value="sourceMeterPercent(meter)" :max="100" size="sm" :color="barColor(sourceMeterTone(meter))" aria-hidden="true" />
-        <dd v-if="meter.limit !== null || meter.resetsAt !== null" class="flex min-w-0 items-baseline justify-between gap-2 text-muted">
+        <dd v-if="meter.limit !== null || meter.resetsAt !== null" class="flex min-w-0 items-baseline justify-between gap-2 text-muted tabular-nums">
           <span class="min-w-0 truncate tabular-nums">{{ meter.limit === null ? "" : $t("usage.label.source_used_of", { used: amountText(meter.used), limit: amountWithUnit(meter.limit, meter.unit) }) }}</span>
           <HintTip v-if="meter.resetsAt !== null" as="span" :text="resetClock($t, meterWindow(meter))" class="shrink-0 tabular-nums whitespace-nowrap">
             {{ resetText($t, meterWindow(meter), props.now) }}<template v-if="resetDay($t, meterWindow(meter), props.now) !== ''"> · {{ resetDay($t, meterWindow(meter), props.now) }}</template>

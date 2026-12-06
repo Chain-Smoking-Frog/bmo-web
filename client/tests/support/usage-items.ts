@@ -36,7 +36,7 @@ function seeded(): Held[] {
     {
       id: next++, name: USAGE_ITEMS.failed, url: "https://usage.example.com/b", secret: null, enabled: true, addedAt: now,
       meters: [{ name: "Weekly", used: 70, limit: null, remaining: null, unit: null, resetsAt: null }], readAt: now - 600_000,
-      failure: "the address answered 500", failedAt: now - 150_000
+      failure: "the address answered 500", failedAt: now
     }
   ];
 }
@@ -56,7 +56,11 @@ export async function usageItemsAnswer(path: string, request: Request): Promise<
 
   const items = itemsOf(request);
 
-  if (path === "/usage-sources" && request.method === "GET") return Response.json({ items });
+  // A failed read stands two and a half minutes back from whenever it is asked, so a console kept for more than one
+  // run reads the same.
+  if (path === "/usage-sources" && request.method === "GET") {
+    return Response.json({ items: items.map((one) => (one.failure === null ? one : { ...one, failedAt: Date.now() - 150_000 })) });
+  }
   if (path === "/usage-sources" && request.method === "POST") {
     const body = (await request.json()) as { name: string; url: string; secret?: string };
     const added: Held = { id: next++, name: body.name, url: body.url, secret: body.secret ?? null, enabled: true, addedAt: Date.now(), meters: [], readAt: null, failure: null, failedAt: null };

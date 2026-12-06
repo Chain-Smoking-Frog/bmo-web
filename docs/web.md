@@ -2619,7 +2619,8 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 
 - **Every screen carries the one title bar, with the same buttons in the same places.** It is one component:
   the sidebar button, the screen's name and mark, and at its right end the one set of buttons — the
-  deployment's mark first, then the usage figures — for a member their own usage items alone (「Usage in the title bar」) — and the TODO button last for every login. The set stands
+  deployment's mark first, then the usage figures (for a member, their own usage items alone), and the TODO button
+  last for every login. The set stands
   at the bar's right end, so words that grow move only what stands before them, and the mark's ticking time moves
   nothing. Nothing but the screen's
   name and mark stands beside the name: no action, no way back and no switch, not even one that concerns that
