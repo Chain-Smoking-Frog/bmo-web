@@ -1,12 +1,14 @@
 import type { Translate } from "./wording";
 
-// What a Claude login is called on a screen (docs/web.md, 「System and organisation」, the supply tab). The agency names every login it
-// is asked to name one number past every login the platform holds, so the number standing in that name counts other
-// accounts' logins among them; a screen numbers the logins of one account against each other instead, from 01.
+// What a Claude login is called on a screen (docs/web.md, 「System and organisation」, the supply tab). The agency names a login
+// it is asked to name in one of two ways: the platform's `claude-NN`, one number past every login the platform holds,
+// and a person's own `u<account>-claude-NN`, their account in front and one past their own. Either is the agency's
+// code, never a word a person reads: a screen numbers the logins of one account against each other instead, from 01,
+// and a name the agency made never stands as it is written. Only a name a person gave stands as they wrote it.
 //
 // This changes nothing of what a login is called inside the agency or how it is addressed: the name, the id and the
 // credential path are read as the agency wrote them and go back as they came. Only the label a person reads is
-// derived here, and where it cannot be derived the stored name stands.
+// derived here.
 
 /** One login as the numbering reads it: what it is addressed by, what it is called, and whose it is. */
 export interface LoginRow {
@@ -17,8 +19,9 @@ export interface LoginRow {
   userId?: number | string | null;
 }
 
-// The name the agency gives a login it names itself: `claude-` and the number it counted to.
-const NUMBERED_NAME = /^claude-0*([1-9][0-9]*)$/;
+// The names the agency gives a login it names itself: `claude-` and the number it counted to, a person's own account
+// in front of theirs.
+const NUMBERED_NAME = /^(?:u([0-9]+)-)?claude-0*([1-9][0-9]*)$/;
 
 /** The owner key of the logins no person owns, which are the platform's own. */
 export const PLATFORM_OWNER = "platform";
@@ -27,13 +30,18 @@ export const PLATFORM_OWNER = "platform";
 export function namedLoginNumber(name: string): number | null {
   const counted = NUMBERED_NAME.exec(name.trim());
 
-  return counted === null ? null : Number(counted[1]);
+  return counted === null ? null : Number(counted[2]);
 }
 
 /** The account a login belongs to, as the screen is told it: a person by their number, the platform where no person
- * owns it, or null where the screen is not told whose it is. */
+ * owns it. Where the screen is not told, a name the agency made for a person's own login says whose it is, and any
+ * other name says nothing, which is null. */
 export function loginOwnerKey(login: LoginRow): string | null {
-  if (login.userId === undefined) return null;
+  if (login.userId === undefined) {
+    const person = NUMBERED_NAME.exec(login.name.trim())?.[1];
+
+    return person === undefined ? null : `user:${person}`;
+  }
 
   return login.userId === null ? PLATFORM_OWNER : `user:${String(login.userId)}`;
 }
@@ -47,7 +55,7 @@ export function loginsOfOwner(logins: readonly LoginRow[], owner: string | null)
 
 /** Each numbered login's own number, by its id: the logins of one account stood in the order the agency's numbers
  * run and counted from one. A login whose name numbers nothing, and one whose owning account is untold, holds no
- * number and keeps the name it is stored under. */
+ * number here. */
 export function loginNumbers(logins: readonly LoginRow[]): Map<string, number> {
   const ofOwner = new Map<string, LoginRow[]>();
 
@@ -65,7 +73,7 @@ export function loginNumbers(logins: readonly LoginRow[]): Map<string, number> {
   const numbers = new Map<string, number>();
 
   for (const own of ofOwner.values()) {
-    own.sort((one, other) => (namedLoginNumber(one.name) ?? 0) - (namedLoginNumber(other.name) ?? 0));
+    own.sort((one, other) => (namedLoginNumber(one.name) ?? 0) - (namedLoginNumber(other.name) ?? 0) || one.name.localeCompare(other.name));
     own.forEach((login, index) => numbers.set(login.id, index + 1));
   }
 
@@ -88,8 +96,10 @@ export function nextLoginNumber(peers: readonly LoginRow[], name: string): numbe
   return below + 1;
 }
 
-/** What a screen calls a login: its number within the account that owns it, in the pack's words, or the name it is
- * stored under where no number was counted for it. */
+/** What a screen calls a login: its number within the account that owns it, in the pack's words. A name the agency
+ * made reads by the number it carries where none was counted for it, and only a name a person gave stands as it is. */
 export function loginText(t: Translate, name: string, number: number | null | undefined): string {
-  return number === null || number === undefined ? name : t("supply.label.login_numbered", { number: String(number).padStart(2, "0") });
+  const shown = number ?? namedLoginNumber(name);
+
+  return shown === null ? name : t("supply.label.login_numbered", { number: String(shown).padStart(2, "0") });
 }

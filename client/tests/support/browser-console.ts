@@ -854,9 +854,16 @@ function personAsking(request: Request): string | null {
   return asker !== null && !adminUsers.has(asker) ? asker : null;
 }
 
-// A person's own Claude logins as the agency answers them: the usage member's one login, and none for anyone else.
+// A person's own Claude logins as the agency answers them, under the names it gives a person's: their account in front
+// and their own number after (the agency's docs/supply.md), one of them addressed by an id its name does not repeat, as
+// a login the agency named before it named a person's so. The usage member holds two, and anyone else none.
 function ownLogins(person: string): { id: string; name: string; session: number; week: number }[] {
-  return person === usageMember ? [{ id: "acct-own", name: "my-claude", session: 0.4, week: 0.7 }] : [];
+  return person === usageMember
+    ? [
+        { id: `u${person}-claude-01`, name: `u${person}-claude-01`, session: 0.4, week: 0.7 },
+        { id: "claude-09", name: `u${person}-claude-02`, session: 0.1, week: 0.2 }
+      ]
+    : [];
 }
 
 function usageAccounts(person: string | null = null): Record<string, unknown> {

@@ -128,6 +128,44 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
       }
     }, 120_000);
 
+    // The agency names a person's own login with their account in front and their own number after; neither is a word
+    // the reader is shown, on its row, its controls or the box of a new sign-in, whatever id the login is addressed by.
+    test(`names each of theirs the agency named with their account in front by its own number, at ${width}px`, async () => {
+      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
+
+      try {
+        const page = await context.newPage();
+        const own = [login("u7-claude-02", "u7-claude-02", 1), login("claude-04", "u7-claude-01", 2)];
+
+        await page.route(/\/api\/supply\/logins$/, (route) => json(route, { active: { provider: "claude-code", account: null, accountName: "", accounts: 2, session: null, week: null }, accounts: own }));
+        await page.route(/\/api\/supply\/signin$/, (route) => json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "u7-claude-03" }, 201));
+        await page.route(new RegExp(`/api/supply/signin/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
+        await open(page, "/organization?company=me&tab=supply");
+
+        for (const [id, number] of [["u7-claude-02", "02"], ["claude-04", "01"]] as const) {
+          const row = page.locator(`[data-supply-login="${id}"]`);
+
+          await row.waitFor({ timeout: 30_000 });
+          expect(await row.innerText()).toContain(numbered(number));
+          expect(await row.innerText()).not.toMatch(/u7-|claude-/);
+          await expect(row.getByRole("button", { name: wording("common.aria.menu_of", { name: numbered(number) }), exact: true }).count()).resolves.toBe(1);
+        }
+
+        const add = page.getByRole("button", { name: wording("supply.action.login_add"), exact: true });
+
+        await press(page, add, phone);
+
+        const dialog = page.getByRole("dialog").filter({ hasText: wording("agents.title.sign_in", { name: numbered("03") }) });
+
+        await dialog.waitFor({ timeout: 10_000 });
+        expect(await dialog.innerText()).not.toMatch(/u7-|claude-/);
+        await press(page, dialog.getByRole("button", { name: wording("common.action.close"), exact: true }).last(), phone);
+        await fitsTheScreen(page);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
     test(`titles a new login's box by the number its name gives it among the reader's own, at ${width}px`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
 

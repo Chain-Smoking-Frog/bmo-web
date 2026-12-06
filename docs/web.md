@@ -10707,13 +10707,15 @@ stands on it.
   below the company sets theirs at their own node. Each group stands for the reader who holds its part — the policy,
   the credits and the spend for one holding the unit's policy and credits, 조직 공급 for its heads, the plans for its
   subscription manager as well — and reads on its own.
-- **A Claude login is numbered within the account that owns it,** wherever the tab, the title bar's panel or the
-  providers list names one. The agency numbers every login it is asked for one past every login the platform holds,
-  so the number in the name it answers with counts other people's logins among them; the screen counts that account's
-  own from 01 instead, in the order those numbers run, and names one 「Claude 01번 계정」. The account a login belongs
-  to is the agency's word for it: the person's own number, or the platform where no person owns it. A login whose
-  name carries no such number, and one whose owning account the screen is not told, stands under the name it holds
-  rather than a number guessed for it. What the login is called inside the agency, how it is addressed, and where its
+- **A Claude login is numbered within the account that owns it,** wherever the tab, the title bar and its panel, the
+  providers list or a road's choices name one. The agency names a login it is asked to name in one of two ways: the
+  platform's `claude-NN`, one past every login the platform holds, so its number counts other people's logins among
+  them, and a person's own `u<account>-claude-NN`, their account in front. Either is the agency's code and never a word
+  a person reads: the screen counts that account's own from 01 instead, in the order those numbers run, and names one
+  「Claude 01번 계정」. The account a login belongs to is the agency's word for it: the person's own number, or the
+  platform where no person owns it; where the screen is not told, a person's login is theirs by the account its name
+  carries. A name the agency made whose account is still untold reads by the number it carries, and only a name a
+  person gave stands as they wrote it. What the login is called inside the agency, how it is addressed, and where its
   credential is reached are untouched: the stored name, its id and its path stand on the row's edit box and under the
   platform's row, which only the administrator reads.
 - **공급 정책** stands under its heading: where the unit sets no policy of its own, the row says it follows the
@@ -10946,9 +10948,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   switch, and every control of the row — its menu, its switch and the question that asks before 삭제 — names it by that
   label. 로그인 추가 at the heading's end starts the sign-in the agency runs on the reader's isolation node on the server,
   whatever PC of theirs is attached, naming no name: account names are one namespace across every owner and the reader
-  sees only their own, so the agency names the new login, one number past every account's `claude-NN`, and the box's
-  title carries the number that name gives it among the reader's own logins, or the name it answered where that name
-  numbers nothing. The box opens the sign-in's address in the reader's browser, the code that page shows is pasted
+  sees only their own, so the agency names the new login `u<account>-claude-NN`, their account in front, and the box's
+  title carries the number that name gives it among the reader's own logins, never the name. The box opens the sign-in's address in the reader's browser, the code that page shows is pasted
   into 인증 코드 and handed back with 로그인 완료, and closing the box gives the sign-in up, each as the platform's Claude 계정
   box does (「공급」). A reader whose server space, their isolation node, is still being prepared — stood up for the
   first time, its Claude Code among it, or its link not up yet — is not sent away: the box opens saying so beside a

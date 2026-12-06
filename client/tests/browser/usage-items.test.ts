@@ -19,6 +19,11 @@ const MEMBER = { name: "usage-items-member", password: "fixture-password-4663" }
 const ADMINISTRATOR = { name: "usage-items", password: "fixture-password-4662" };
 const PHONE = { width: 360, height: 780 };
 const TEST_MS = 120_000;
+// The agency's names for a person's logins and for the platform's, neither of which a reader is ever shown.
+const AGENCY_NAME = /u\d+-|claude-\d/;
+
+// The console's own name for the login an account counts as its own nth.
+const numbered = (n: string) => wording("supply.label.login_numbered", { number: n });
 
 let browser: Browser | null = null;
 
@@ -114,11 +119,16 @@ describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
 
     await tap(page, "[data-usage-mark]");
     await holdsItems(page);
-    // A member reads the figures of their own login alone, as the agency answers a person: no account of the
-    // platform's, and no other person's.
-    await expect(page.locator("[data-usage-figures]").count()).resolves.toBe(1);
-    expect(await page.locator('[role="dialog"]').innerText()).toContain("my-claude");
-    expect(await page.locator('[role="dialog"]').innerText()).not.toContain("claude-02");
+    // A member reads the figures of their own logins alone, as the agency answers a person: no account of the
+    // platform's, and no other person's. Each stands under the console's own name for it, its number among theirs,
+    // and never under the name or the id the agency keeps it by.
+    await expect(page.locator("[data-usage-figures]").count()).resolves.toBe(2);
+
+    const panel = await page.locator('[role="dialog"]').innerText();
+
+    expect(panel).toContain(numbered("01"));
+    expect(panel).toContain(numbered("02"));
+    expect(panel).not.toMatch(AGENCY_NAME);
 
     // Added through the dialog: it stands at once, not read yet.
     await tap(page, "[data-usage-source-add]");
@@ -141,15 +151,25 @@ describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
     await page.context().close();
   }, TEST_MS);
 
-  // Their one login is not named, there being nothing to tell apart; its windows stand as what is left of them.
-  test("a member's title bar stands their own login's windows at a desk's width", async () => {
+  // Their logins being two, the bar names the one its windows are of, by its number among theirs, and so does the hint
+  // of the mark once the bar is too short to name it; neither ever says the name or the id the agency keeps it by.
+  test("a member's title bar names their own login by its number and stands its windows at a desk's width", async () => {
     const page = await signedIn(MEMBER, "/rooms", true);
 
     try {
       const mark = page.locator("[data-usage-mark]").first();
 
       await page.waitForFunction(() => /60%[\s\S]*30%/.test(document.querySelector("[data-usage-mark]")?.textContent ?? ""), null, { timeout: 30_000 });
-      expect(await mark.innerText()).not.toContain("claude-02");
+      expect(await mark.innerText()).toContain(numbered("01"));
+      expect(await mark.innerText()).not.toMatch(AGENCY_NAME);
+
+      await page.setViewportSize({ width: 700, height: 900 });
+      await mark.hover();
+
+      const hint = page.getByText(wording("usage.title.remaining_of", { name: numbered("01") })).first();
+
+      await hint.waitFor({ timeout: 10_000 });
+      expect(await page.locator("body").innerText()).not.toMatch(AGENCY_NAME);
     } finally {
       await page.context().close();
     }
