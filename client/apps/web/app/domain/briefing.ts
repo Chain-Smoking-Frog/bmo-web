@@ -146,8 +146,6 @@ export interface SoundHandlers {
   // A pause that came before the end, the reader's or another player's; the pause a sound makes as it ends is none.
   paused: () => void;
   ended: () => void;
-  // The reader moved the sound to another place.
-  moved: () => void;
   failed: () => void;
 }
 
@@ -286,8 +284,6 @@ interface Current {
   playable: Playable;
   sound: BriefingSound;
   over: boolean;
-  // Whether the reader paused it or moved it along while it played, which keeps it in the player at its end.
-  touched: boolean;
   // Whether it waits for the page's own sound to stop before it starts.
   held: boolean;
 }
@@ -544,19 +540,13 @@ export class BriefingDesk {
 
         if (!current.sound.muted) playAlone(current.sound, this.deps.players());
       },
-      paused: () => {
-        current.touched = true;
-        this.move(current, "paused");
-      },
+      paused: () => this.move(current, "paused"),
       ended: () => void this.settle(current),
-      moved: () => {
-        current.touched = true;
-      },
       failed: () => this.fail(current, null)
     });
 
     sound.muted = silent;
-    current = { playable, sound, over: false, touched: false, held };
+    current = { playable, sound, over: false, held };
     this.current = current;
 
     this.deps.shown.write({
@@ -581,16 +571,14 @@ export class BriefingDesk {
     }
   }
 
-  // Played to its end: gone after a moment unless the reader paused or moved it along, or played it again meanwhile;
-  // one the reader touched stays at its end, waiting for a press or the close mark.
+  // Played to its end: gone after a moment, whatever paused or moved it while it played, unless it was played again in
+  // that moment.
   private async settle(current: Current): Promise<void> {
     this.move(current, "paused");
 
-    if (current.touched) return;
-
     await this.deps.wait(BRIEFING_SETTLE_MS);
 
-    if (current.over || current.touched || !current.sound.paused) return;
+    if (current.over || !current.sound.paused) return;
 
     this.finish(current.playable.key);
   }
@@ -701,7 +689,6 @@ function elementSound(src: string, on: SoundHandlers): BriefingSound {
     if (!element.ended) on.paused();
   }, options);
   element.addEventListener("ended", () => on.ended(), options);
-  element.addEventListener("seeking", () => on.moved(), options);
   element.addEventListener("error", () => on.failed(), options);
   document.body.append(element);
 

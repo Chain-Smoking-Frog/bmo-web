@@ -11402,9 +11402,9 @@ so a reader sees and does what their own account may alone, and the agency's wor
       stays paused.
     - The settings' trial voice is asked for at a press, so it plays aloud while the mute stands; pressing the mute
       while it plays silences it as it silences a briefing.
-  - **Played to its end, it goes.** Once a briefing has played to its end the player stays a moment, then goes,
-    and the next one waiting comes to it; one the reader paused or moved along while it played, or played again in
-    that moment, stays, at its end, until it is closed.
+  - **Played to its end, it goes, every time.** Once a briefing has played to its end the player stays a moment,
+    then goes, and the next one waiting comes to it, whatever paused or moved it while it played; only one played
+    again in that moment stays.
   - **One after another.** A briefing that arrives while another plays waits behind it and plays once it has
     ended, after a short pause. **그만듣기**, the close mark, ends the one playing and every one waiting in this
     tab; a briefing this browser has played or stopped is not played again when the stream hands it back.
@@ -11606,7 +11606,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
   its sidebar, at their own order among themselves; a sheet's shade and the sheet — a dialog, a drawer, a slideover,
   the sidebar's search palette — over them whatever an element of the page is given, a later sheet over an earlier
   one by standing after it; the briefing's player while it plays, over the sheets, so a briefing tried from a
-  settings dialog is seen and pressed over that dialog; what drops from a control — a menu, a select's list, a
+  settings dialog is seen and pressed over that dialog, and a press on it is outside none of them, so its close
+  mark closes it alone and the panel or dialog under it stays; what drops from a control — a menu, a select's list, a
   popover, a tooltip — over those, since it is opened from them; and a notice over everything. With a dialog open
   the sidebar lies under its shade and nothing of it is pressed.
 - **A dialog's close stands in its head's row,** at the row's trailing end and on the head's one centre line with

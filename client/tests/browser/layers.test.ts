@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { BROWSER_HOOK_MS, centreOf, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 
@@ -112,10 +112,12 @@ describe.skipIf(!origin || !touchReady())("the layers", () => {
 
         expect({ top: await topAt(page, x, y) }).toEqual({ top: "player" });
 
-        // A press on its close mark reaches it and takes it down, the dialog still standing.
-        await player.getByRole("button").last().click();
+        // A press on its close mark — on a phone a finger's one tap — reaches it and takes it down, the dialog still
+        // standing open.
+        if (screen.phone) await (await fingerOn(page)).tap(await centreOf(page, "[data-briefing-stop]"));
+        else await player.locator("[data-briefing-stop]").click();
         await player.waitFor({ state: "detached", timeout: 10_000 });
-        expect(await page.locator("[role=dialog]").count()).toBeGreaterThan(0);
+        expect(await page.locator("[role=dialog][data-state=open]").count()).toBeGreaterThan(0);
       } finally {
         await context.close();
       }

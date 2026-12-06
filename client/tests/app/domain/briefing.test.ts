@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 // The briefing's player as it hears the voice engine (docs/web.md, 「Messages」, the briefing's player): only a
 // summary that ended done and is to come to the player comes, and it starts by itself as it comes; a browser that
 // refuses a sound nobody pressed for leaves it waiting for one press. One played to its end goes after a moment
-// unless the reader touched it, a briefing is played once, and stop-listening ends the one playing and all that wait
+// whatever paused it on the way, a briefing is played once, and stop-listening ends the one playing and all that wait
 // behind it. The engine stopping a room's briefings, or every room's, silences that room's.
 
 
@@ -363,7 +363,7 @@ describe("the player", () => {
     expect(held.shown()?.phase).toBe("playing");
   });
 
-  test("goes a moment after it played to its end, and stays where the reader paused or moved it", async () => {
+  test("goes a moment after it played to its end, paused on the way or not, and stays where it was played again", async () => {
     const played = desk();
 
     await played.desk.hear({ id: 7, chatId: 42, messageId: "548", endedAt: NOW - 1_000, title: null });
@@ -373,16 +373,29 @@ describe("the player", () => {
     await Promise.resolve();
     expect(played.shown()).toBeNull();
 
-    const touched = desk();
+    // Paused before its end — by the reader, another player or the system — and played on, it goes all the same.
+    const paused = desk();
 
-    await touched.desk.hear({ id: 8, chatId: 42, messageId: "549", endedAt: NOW - 1_000, title: null });
-    touched.sounds[0]!.on.moved();
-    touched.sounds[0]!.paused = true;
-    touched.sounds[0]!.on.ended();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(touched.shown()?.key).toBe("briefing:8");
-    expect(touched.shown()?.phase).toBe("paused");
+    await paused.desk.hear({ id: 8, chatId: 42, messageId: "549", endedAt: NOW - 1_000, title: null });
+    paused.sounds[0]!.paused = true;
+    paused.sounds[0]!.on.paused();
+    expect(paused.shown()?.phase).toBe("paused");
+    paused.sounds[0]!.paused = false;
+    paused.sounds[0]!.on.playing();
+    paused.sounds[0]!.paused = true;
+    paused.sounds[0]!.on.ended();
+    await settled();
+    expect(paused.shown()).toBeNull();
+
+    // Played again in the moment it stays, it stays.
+    const again = desk();
+
+    await again.desk.hear({ id: 9, chatId: 42, messageId: "550", endedAt: NOW - 1_000, title: null });
+    again.sounds[0]!.paused = true;
+    again.sounds[0]!.on.ended();
+    again.sounds[0]!.paused = false;
+    await settled();
+    expect(again.shown()?.key).toBe("briefing:9");
   });
 
   test("leaves one heard long after it ended to its line", async () => {

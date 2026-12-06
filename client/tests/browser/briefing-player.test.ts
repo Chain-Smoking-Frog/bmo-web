@@ -1,16 +1,18 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { BROWSER_HOOK_MS, centreOf, fingerOn, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
+import KO from "../fixtures/browser/briefing-player.test.ko.json";
 
 import type { Browser, BrowserContext, Page } from "playwright-core";
 
 // The voice briefing's player (docs/web.md, 「Messages」, the briefing's player): it floats over the page area like a
 // picture-in-picture window, first at the bottom right above a room's input bar and never under the title row; it
 // is dragged to a side and kept there across a reload; Back stops it and leaves the page where it was. One the reader
-// paused while it played stays at its end until its close mark takes it down, and the settings' trial voice plays in it
-// at the press of the settings' trial button and goes at the next. A briefing playing by itself and going as it ends is
+// paused while it played goes at its end all the same; on a phone a finger's one tap on its close mark takes it down
+// and leaves the sidebar drawer standing under it; and the settings' trial voice plays in it at the press of the
+// settings' trial button and goes at the next. A briefing playing by itself and going as it ends is
 // briefing-autoplay.test.ts's to measure. The voice engine's stream is stood in for by the page's own event route,
 // carrying one summary that ended a moment ago, and its sound by a short silent WAV. It drives the console
 // tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
@@ -147,7 +149,7 @@ describe.skipIf(!origin || !touchReady())("the voice briefing's player", () => {
     }, 90_000);
   }
 
-  test("stays at its end where the reader paused it, and its close mark stops the listening", async () => {
+  test("goes at its end where the reader paused it on the way", async () => {
     const context = await open(SCREENS[0], 3);
 
     try {
@@ -166,12 +168,37 @@ describe.skipIf(!origin || !touchReady())("the voice briefing's player", () => {
       await press.click();
       await page.waitForFunction(() => document.querySelector<HTMLAudioElement>("audio[data-briefing]")?.ended === true, null, { timeout: 10_000 });
 
-      // Past the moment an untouched one would have gone, it still stands.
-      await page.waitForTimeout(3_000);
-      expect(await player.count()).toBe(1);
-
-      await player.locator("[data-briefing-stop]").click();
+      // A moment after its end it goes.
       await player.waitFor({ state: "detached", timeout: 10_000 });
+    } finally {
+      await context.close();
+    }
+  }, 90_000);
+
+  test("on a phone, one tap on its close mark takes it down and leaves the sidebar drawer open", async () => {
+    const context = await open(SCREENS[1]);
+
+    try {
+      const page = await context.newPage();
+      const finger = await fingerOn(page);
+
+      await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
+
+      const player = page.locator("[data-briefing-popup]");
+
+      await player.waitFor({ timeout: 20_000 });
+
+      const opener = page.getByRole("button", { name: KO.open_sidebar });
+
+      await opener.waitFor({ timeout: 10_000 });
+      await finger.tap(await centreOf(page, `button[aria-label="${KO.open_sidebar}"]`));
+
+      const drawer = page.locator("[role=dialog][data-state=open]");
+
+      await drawer.first().waitFor({ timeout: 10_000 });
+      await finger.tap(await centreOf(page, "[data-briefing-stop]"));
+      await player.waitFor({ state: "detached", timeout: 10_000 });
+      expect(await drawer.count()).toBeGreaterThan(0);
     } finally {
       await context.close();
     }

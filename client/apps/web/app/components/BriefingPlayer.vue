@@ -7,10 +7,13 @@
        surface swells with the sound, and its words, marks and the library's buttons take the dark theme the frame
        stands in, so a ghost button's hover and press read on it. -->
   <Transition name="bmo-briefing" type="animation">
+    <!-- It stands over every sheet, so a press on it is outside none of them (bmo-ui's overlays, what floats over every
+         layer): on a phone its close mark's tap closes it alone, and the panel or dialog under it stays. -->
     <PipFrame
       v-if="shown !== null"
       ref="pip"
       data-briefing-popup
+      data-over-layers
       role="group"
       :aria-label="$t('briefing.label.title')"
       :surface-scale="swell"
