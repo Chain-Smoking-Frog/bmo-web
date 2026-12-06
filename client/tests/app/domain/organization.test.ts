@@ -187,7 +187,7 @@ describe("the organisation screen", () => {
   });
 
   test("opens every section but the platform's six, the reader's own two and the permissions list the people list covers to the administrator at a company, the agent tabs only to a head whose section was granted, and the invitations tab to every member", () => {
-    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 9);
+    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 10);
     expect(organizationTabsFor(ADMINISTRATOR).map((tab) => tab.value)).not.toContain("providers");
     expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE)).toHaveLength(ORGANIZATION_TABS.length - 9);
     // A reader holding the people list reads each person's permissions there, so the permissions list stands not.
@@ -289,7 +289,7 @@ describe("the organisation screen", () => {
     expect(organizationPageOf("invites", MEMBER, PERSON_NODE)?.page.value).toBe("agents");
     expect(organizationPageOf(undefined, ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("security");
     expect(organizationPageOf("organization", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("security");
-    expect(organizationPageOf("policies", ADMINISTRATOR, PLATFORM_NODE)?.sections.map((tab) => tab.value)).toEqual(["policies", "roles"]);
+    expect(organizationPageOf("policies", ADMINISTRATOR, PLATFORM_NODE)?.sections.map((tab) => tab.value)).toEqual(["policies", "roles", "base-prompts"]);
     expect(organizationPageOf("providers", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("supply");
   });
 
@@ -348,7 +348,7 @@ describe("the organisation screen", () => {
     expect(screen.administratorKeeps).toBe(true);
     expect(screen.feature).toBe("organizations");
     // Each section is found by the search on its own, its key opening its page.
-    expect(screen.tabs?.map((tab) => tabAddress(screen, tab))).toEqual(["/organization", "/organization?tab=organization", "/organization?tab=security", "/organization?tab=people", "/organization?tab=permissions", "/organization?tab=catalogue", "/organization?tab=invites", "/organization?tab=agents", "/organization?tab=supervisors", "/organization?tab=policies", "/organization?tab=roles", "/organization?tab=repositories", "/organization?tab=own-repositories", "/organization?tab=memory", "/organization?tab=supply", "/organization?tab=providers", "/organization?tab=models", "/organization?tab=model-files", "/organization?tab=apps", "/organization?tab=storage", "/organization?tab=mail-servers", "/organization?tab=mail", "/organization?tab=secrets", "/organization?tab=secret-kinds", "/organization?tab=operations"]);
+    expect(screen.tabs?.map((tab) => tabAddress(screen, tab))).toEqual(["/organization", "/organization?tab=organization", "/organization?tab=security", "/organization?tab=people", "/organization?tab=permissions", "/organization?tab=catalogue", "/organization?tab=invites", "/organization?tab=agents", "/organization?tab=supervisors", "/organization?tab=policies", "/organization?tab=roles", "/organization?tab=base-prompts", "/organization?tab=repositories", "/organization?tab=own-repositories", "/organization?tab=memory", "/organization?tab=supply", "/organization?tab=providers", "/organization?tab=models", "/organization?tab=model-files", "/organization?tab=apps", "/organization?tab=storage", "/organization?tab=mail-servers", "/organization?tab=mail", "/organization?tab=secrets", "/organization?tab=secret-kinds", "/organization?tab=operations"]);
     expect(screen.section).toBe("administration");
     expect(SCREENS.some((entry) => entry.to === "/admin")).toBe(false);
   });
@@ -590,7 +590,7 @@ describe("the link nodes", () => {
       ["operations", ["platform"]]
     ]);
     // The roles and the model files declare no company view at all: the platform's own tabs stand nowhere else.
-    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 9);
+    expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 10);
   });
 
   test("hold where the old administrator screen's addresses lead, each naming the platform node", () => {
