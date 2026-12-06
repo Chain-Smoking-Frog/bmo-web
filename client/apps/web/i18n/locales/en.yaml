@@ -3604,7 +3604,7 @@ agents:
     release_own_differs: "Edited by hand · differs from the release"
     release_column: "Release"
     characters: "Characters"
-    provider_prompts_own: "{n} provider prompts edited by hand"
+    provider_prompts_own: "Provider prompts edited by hand: {n}"
     role_prompt_none: None
     agent_keeps_cache_hint: 'Warms the last session that answered before its cache goes cold.
 
