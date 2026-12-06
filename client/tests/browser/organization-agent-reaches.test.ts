@@ -223,10 +223,11 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
     try {
       // At their own link the supervisors list gives way to their own agents table, which lists the same agents: the
       // address naming the list opens the agents page, and their own BMO stands in the one table there.
-      const text = await until(() => page.locator("[data-own-agents]").innerText().catch(() => ""), (held) => held.includes("reach-bmo"));
+      // The table names each agent by what it is called: their own BMO by its label, the deployment's never.
+      const text = await until(() => page.locator("[data-own-agents]").innerText().catch(() => ""), (held) => held.includes("Reach BMO"));
 
-      expect(text).toContain("reach-bmo");
-      expect(text).not.toContain("agent-a");
+      expect(text).toContain("Reach BMO");
+      expect(text).not.toContain("Agent A");
 
       // The repositories and the models are no sections they read: they stand nowhere for them, the repositories page
       // at their own node holding the repositories filed under their own account alone.

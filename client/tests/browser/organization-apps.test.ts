@@ -190,30 +190,36 @@ async function applications(page: Page, phone: boolean): Promise<string[]> {
   return (await menu.locator("[data-slot='link'] [data-slot='linkLabel']").allInnerTexts()).map((one) => one.trim());
 }
 
-// The organisation tree where the hand reaches it: beside the node chosen at a desk's width, in its drawer on a phone,
-// opened from the button at the start of the tab row.
+// The organisation tree where the hand reaches it: in the dialog the scope bar's organisation button opens, at every width.
 async function tree(page: Page, phone: boolean): Promise<Locator> {
-  if (!phone) return page.locator("[data-choice-sidebar-list]");
-
-  await press(page, page.locator("[data-choice-sidebar-open]").first(), phone);
+  await press(page, page.locator("[data-organization-scope-node='organization']"), phone);
 
   const drawer = page.getByRole("dialog").last();
 
-  await drawer.locator("[data-choice-sidebar-list]").waitFor({ timeout: 10_000 });
+  await drawer.locator("[data-organization-picker]").waitFor({ timeout: 10_000 });
 
-  return drawer.locator("[data-choice-sidebar-list]");
+  return drawer;
 }
 
 // A node of the tree chosen by the hand, by its key.
 async function chooseNode(page: Page, key: string, phone: boolean): Promise<void> {
+  // The reader's own and the platform stand on the scope bar; an organisation is chosen in its dialog.
+  const link = /^string:(me|platform)$/.exec(key)?.[1];
+
+  if (link !== undefined) {
+    await press(page, page.locator(`[data-organization-scope-node='${link}']`), phone);
+
+    return;
+  }
+
   const list = await tree(page, phone);
   const row = list.locator(`[data-choice-tree-row="${key}"]`);
 
   await row.waitFor({ timeout: 20_000 });
   await press(page, row, phone);
 
-  // Choosing closes the drawer, which stands over nothing once it has gone.
-  if (phone) await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+  // Choosing closes the dialog, which stands over nothing once it has gone.
+  await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 }
 
 // The app's row on the apps tab of the node the address names.
@@ -284,12 +290,11 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's one apps ta
         expect(await relayed()).toEqual({ status: 200, code: null });
         expect(await applications(memberPage, viewport.phone)).toContain(APP);
 
-        // The menu stands every page at the platform too, and the platform holds only those of the sections declaring a
-        // view of it, the rest marked as holding nothing there: the people page holds the platform's security alone,
-        // the policies page its own agent policy, and the apps page the apps view they worked on.
+        // The platform holds only the pages of the sections declaring a view of it, so the people list stands nowhere
+        // there, its security standing on a page of its own, and no line saying a page has nothing to set is drawn.
         const platformRow = await platformTabs(page);
 
-        expect(platformRow).toEqual(["roster.label.tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)));
+        expect(platformRow).toEqual(["security.label.security_tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets", "organization.label.page_operations"].map((key) => wording(key)));
         expect(await sectionsShown(page)).toEqual(["apps"]);
         // The tab drawn is the apps view they worked on, its rows standing rather than a line saying there is nothing.
         expect(await page.locator("[data-app-row]").count()).toBeGreaterThan(0);

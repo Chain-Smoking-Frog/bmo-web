@@ -2137,8 +2137,10 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       // (tests/browser/organization-agent-reaches.test.ts).
       const ownReach = reachPerson !== null && asker === String(reachPerson) ? [supervisor("reach-bmo", "Reach BMO", { ownerAccount: reachPerson })] : [];
 
-      // The account whose own node holds no agent is handed none of the deployment's either, though it administers.
-      const deployment = asker !== null && asker === ownNoneAccount ? [] : [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
+      // The account whose own node holds no agent is handed none of the deployment's either, though it administers, and
+      // the reach file's person, a member, is handed their own row alone, as the agency answers a member.
+      const deployment =
+        asker !== null && (asker === ownNoneAccount || (reachPerson !== null && asker === String(reachPerson))) ? [] : [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
 
       return Response.json({ items: [...deployment, ...owned, ...ownRoom, ...ownReach], more: false });
     }

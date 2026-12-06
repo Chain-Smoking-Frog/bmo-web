@@ -145,30 +145,36 @@ async function overflow(page: Page): Promise<number> {
   return await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-// The organisation tree where the hand reaches it: beside the node chosen at a desk's width, in its drawer on a phone,
-// opened from the first button of the head row.
+// The organisation tree where the hand reaches it: in the dialog the scope bar's organisation button opens, at every width.
 async function tree(page: Page, phone: boolean): Promise<Locator> {
-  if (!phone) return page.locator("[data-choice-sidebar-list]").first();
-
-  await press(page, page.locator("[data-choice-sidebar-open]").first(), phone);
+  await press(page, page.locator("[data-organization-scope-node='organization']"), phone);
 
   const drawer = page.getByRole("dialog").last();
 
-  await drawer.locator("[data-choice-sidebar-list]").waitFor({ timeout: 10_000 });
+  await drawer.locator("[data-organization-picker]").waitFor({ timeout: 10_000 });
 
-  return drawer.locator("[data-choice-sidebar-list]");
+  return drawer;
 }
 
 // A node of the tree chosen by the hand, by its key.
 async function chooseNode(page: Page, key: string, phone: boolean): Promise<void> {
+  // The reader's own and the platform stand on the scope bar; an organisation is chosen in its dialog.
+  const link = /^string:(me|platform)$/.exec(key)?.[1];
+
+  if (link !== undefined) {
+    await press(page, page.locator(`[data-organization-scope-node='${link}']`), phone);
+
+    return;
+  }
+
   const list = await tree(page, phone);
   const row = list.locator(`[data-choice-tree-row="${key}"]`);
 
   await row.waitFor({ timeout: 20_000 });
   await press(page, row, phone);
 
-  // Choosing closes the drawer, which stands over nothing once it has gone.
-  if (phone) await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
+  // Choosing closes the dialog, which stands over nothing once it has gone.
+  await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10_000 });
 }
 
 // The admin's word on a company's organisation supply and a personal app's network, read back as the routes answer them.

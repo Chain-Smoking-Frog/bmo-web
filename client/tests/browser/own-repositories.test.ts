@@ -98,11 +98,12 @@ describe.skipIf(!origin || !touchReady())("the reader's own repositories", () =>
       const page = await signedIn(viewport, administratorCookie);
       const sections = () => page.locator("[data-organization-section]").evaluateAll((all) => all.map((one) => one.getAttribute("data-organization-section")));
 
+      // The address naming the own list opens the table's page in its place once who reads is known.
       await page.goto(`${origin}/organization?company=me&tab=own-repositories`, { waitUntil: "load" });
+      await page.waitForURL((url) => url.searchParams.get("tab") === "repositories", { timeout: 20_000 });
       await page.locator('[data-organization-section="repositories"]').waitFor();
       expect(await sections()).toEqual(["repositories"]);
       expect(await page.locator("[data-own-repositories]").count()).toBe(0);
-      expect(new URL(page.url()).searchParams.get("tab")).toBe("repositories");
 
       await page.goto(`${origin}/organization?company=me&tab=supervisors`, { waitUntil: "load" });
       await page.locator("[data-own-agents]").waitFor();
