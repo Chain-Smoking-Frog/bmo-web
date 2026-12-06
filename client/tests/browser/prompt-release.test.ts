@@ -192,7 +192,9 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
       const context = await signedIn(width, height, phone);
       let prompts = [
         { name: "dsh", label: "dsh harness", text: "own text", characters: 1_234, followsRelease: false, differsFromRelease: true },
-        { name: "base-b", label: "Base B", text: "release text", characters: 12, followsRelease: true, differsFromRelease: false }
+        { name: "base-b", label: "Base B", text: "release text", characters: 12, followsRelease: true, differsFromRelease: false },
+        // One the agency refuses to put back, as it does where its release gives no seed.
+        { name: "base-c", label: "Base C", text: "own text c", characters: 10, followsRelease: false, differsFromRelease: true }
       ];
       const sent: { name: string; body: unknown }[] = [];
 
@@ -201,6 +203,7 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
         const name = decodeURIComponent(new URL(route.request().url()).pathname.split("/").pop()!);
 
         sent.push({ name, body: route.request().postDataJSON() });
+        if (name === "base-c") return await route.fulfill({ status: 400, json: { statusCode: 400, message: "refused-by-agency", data: { field: "action" } } });
         prompts = prompts.map((one) => (one.name === name ? { ...one, text: "release text b", characters: 14, followsRelease: true, differsFromRelease: false } : one));
 
         return await route.fulfill({ json: { prompts } });
@@ -218,7 +221,22 @@ describe.skipIf(!origin || !touchReady())("a prompt that follows the release", (
         expect(await first.innerText()).toContain(`1,234${wording("agents.label.characters_unit")}`);
         expect(await first.locator("[data-release-standing]").getAttribute("data-release-standing")).toBe("own-differs");
         expect(await rowOf("base-b").locator("[data-release-standing]").getAttribute("data-release-standing")).toBe("follows");
-        expect(await rowOf("base-b").locator("[data-release-put-back]").count()).toBe(0);
+        // The marks alone stand in the cells; the way back stands in the row's more-menu, for a person's own text alone.
+        expect(await page.locator('[data-organization-section="base-prompts"] [data-settings-table] [data-release-put-back]').count()).toBe(0);
+        await press(page.locator('[data-base-prompt-menu="base-b"]'), phone);
+        await page.getByRole("menuitem", { name: wording("common.action.open"), exact: true }).waitFor({ timeout: 10_000 });
+        expect(await page.getByRole("menuitem", { name: wording("agents.action.follow_release"), exact: true }).count()).toBe(0);
+        await page.keyboard.press("Escape");
+        await page.getByRole("menuitem").first().waitFor({ state: "detached", timeout: 10_000 });
+
+        // A put-back the agency refuses is told in the message pill and leaves the mark as it stood.
+        await press(page.locator('[data-base-prompt-menu="base-c"]'), phone);
+        await press(page.getByRole("menuitem", { name: wording("agents.action.follow_release"), exact: true }), phone);
+        await confirmPutBack(page, phone);
+        await page.getByText(wording("common.error.not_saved_named", { name: "Base C" })).first().waitFor({ timeout: 10_000 });
+        expect(sent).toEqual([{ name: "base-c", body: { action: "follow" } }]);
+        expect(await rowOf("base-c").locator("[data-release-standing]").getAttribute("data-release-standing")).toBe("own-differs");
+        sent.length = 0;
 
         // Its text opens from its name, with its mark and its way back.
         await press(page.locator('[data-base-prompt="dsh"]'), phone);

@@ -4166,9 +4166,9 @@ at their own link; agents the node answers none of stand nowhere on it.
   alone,** as the agency lets the owner alone change them (the agency's `docs/base-prompts.md`); the console's
   routes for them are the administrator's (「Access」).
 - **One table of the base prompts the agency holds,** read from its `GET /prompt-documents`: 기본 프롬프트, its label
-  with its name under it, the title column; 글자 수; and 배포 버전, where its text stands against the release with the
-  put-back beside a person's own text that differs (「A prompt that follows the release」 above), sent as the agency's
-  `action: follow`.
+  with its name under it, the title column; 글자 수; and 배포 버전, where its text stands against the release
+  (「A prompt that follows the release」 above). The row's more-menu holds 열기 and, for a person's own text that
+  differs, 배포 버전으로 되돌리기, sent as the agency's `action: follow`; a refusal is told in the message pill.
 - **Pressing a prompt opens its whole text** in a dialog, its name and length under the title, with the same mark
   and put-back above the text. The console changes a base prompt in no other way.
 
