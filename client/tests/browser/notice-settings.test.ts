@@ -9,7 +9,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import type { Browser, Locator, Page } from "playwright-core";
 import type { NoticeSettingField, NoticeSettingsView } from "../../apps/web/shared/notice-settings";
 
-// The queue notices' spans and sizes on the administration screen's providers tab (docs/web.md, 「System and
+// The queue notices' spans and sizes on the platform's deploys and notices page (docs/web.md, 「System and
 // organisation」): a row each with its unit, a box showing what the agency holds in force, saved as it is left, emptied
 // to return to its default, the most waiting items standing empty with its no-limit placeholder at its default, and the
 // agency's refusal said in the refused row alone while its box keeps what was written. The console, with the agency's
@@ -66,7 +66,7 @@ async function opened(viewport: { width: number; height: number }): Promise<Page
 
   const page = await context.newPage();
 
-  await page.goto(`${origin}/organization?company=platform&tab=providers`, { waitUntil: "load" });
+  await page.goto(`${origin}/organization?company=platform&tab=operations`, { waitUntil: "load" });
   await boxOf(page, "standingMostItems").waitFor({ timeout: 30_000 });
 
   return page;
@@ -96,7 +96,7 @@ async function shows(box: Locator, words: string): Promise<void> {
   await box.page().waitForFunction(([input, expected]) => (input as HTMLInputElement).value === expected, [handle, words] as const, { timeout: 10_000 });
 }
 
-describe.skipIf(!origin || !touchReady())("the queue notices' settings on the providers tab", () => {
+describe.skipIf(!origin || !touchReady())("the queue notices' settings on the deploys and notices page", () => {
   test("show each row with its unit and figure in force, save one row alone, say its refusal there and return it to its default", async () => {
     const page = await opened({ width: 1280, height: 900 });
 

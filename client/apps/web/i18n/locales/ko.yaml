@@ -2130,6 +2130,7 @@ organization:
     page_supply: 모델·공급
     page_mail: 메일
     page_secrets: 비밀
+    page_operations: 배포·알림
     settings_list: 설정 목록
     settings_no_match: 찾은 설정 없음
     chart: 조직도

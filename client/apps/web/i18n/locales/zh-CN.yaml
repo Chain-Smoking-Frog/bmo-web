@@ -2111,6 +2111,7 @@ organization:
     page_supply: 模型与供给
     page_mail: 邮件
     page_secrets: 密钥
+    page_operations: 部署与通知
     settings_list: 设置列表
     settings_no_match: 未找到设置
     chart: 组织架构图

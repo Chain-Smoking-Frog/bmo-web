@@ -4,15 +4,15 @@
        whose its gateway road is where one account or one unit owns it all, what it has left, why it cannot answer now
        and the owner's switch, each taking effect as it is thrown; a custom provider with its addresses, each with the
        most requests it is sent at once, and the models it lists, changed and removed from its menu, and added by the
-       tab row's add; under them the
-       secrets the agency's provider tools read, and last the minutes between the agency's flushes of the deploy queue.
+       tab row's add; and under them the secrets the agency's provider tools read. The deploy queue and the notices
+       stand on a page of their own. The page names the section, so its first group carries no title of its own.
        The platform's own keys and Claude accounts stand on the organisation screen's supply tab with the platform
        chosen. No key the agency holds is read here. Each stands as a group under its heading, keeping its place with a
        skeleton while it is first read. -->
   <div class="flex flex-col gap-4">
     <ReadFailure :failure="usageFailure" :message="usageFailureText" :reading="usageReading" @retry="refreshUsage()" />
 
-    <SettingsGroup :title="$t('agents.title.providers')">
+    <SettingsGroup>
       <ContentSkeleton v-if="providers === undefined && status !== 'error' && !providersRetrying" :rows="4" listClass="flex flex-col divide-y divide-default" :label="$t('agents.status.providers_loading')">
         <div class="flex items-center gap-4 py-3">
           <div class="flex min-w-0 flex-1 flex-col">
@@ -81,12 +81,6 @@
     <ProviderFormDialog ref="dialog" @saved="(saved: ProviderFormView) => void stood(saved)" />
 
     <ProviderSecretSettings />
-
-    <DeployFlushSetting />
-
-    <NoticeSettingsGroup />
-
-    <NoticeSwitchSetting />
   </div>
 </template>
 

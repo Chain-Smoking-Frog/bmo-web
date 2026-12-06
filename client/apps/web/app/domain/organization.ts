@@ -106,7 +106,8 @@ export const ORGANIZATION_PAGES: readonly OrganizationPage[] = [
   { value: "apps", label: "apps.label.tab", icon: "i-material-symbols-apps", group: "services" },
   { value: "storage", label: "org_storage.label.tab", icon: "i-material-symbols-hard-drive-outline", group: "services" },
   { value: "mail", label: "organization.label.page_mail", icon: "i-material-symbols-mail-outline", group: "services" },
-  { value: "secrets", label: "organization.label.page_secrets", icon: "i-material-symbols-key-outline", group: null }
+  { value: "secrets", label: "organization.label.page_secrets", icon: "i-material-symbols-key-outline", group: null },
+  { value: "operations", label: "organization.label.page_operations", icon: "i-material-symbols-notifications-outline", group: null }
 ];
 
 /** One section of a page: what once stood as a tab of its own, now drawn on the page it names. */
@@ -287,7 +288,10 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   { value: "mail", label: "security.label.mail_tab", page: "mail", icon: "i-material-symbols-outgoing-mail", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSystemMail.vue"), links: { platform: () => import("~/components/OrganizationSystemMail.vue") } },
   { value: "secrets", label: "settings.label.secrets", page: "secrets", icon: "i-material-symbols-key-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecrets.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecrets.vue"), me: () => import("~/components/OrganizationPersonSecrets.vue") } },
   // The secret kinds every person's secret form asks in, beside the secrets themselves.
-  { value: "secret-kinds", label: "secrets.label.kinds", page: "secrets", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } }
+  { value: "secret-kinds", label: "secrets.label.kinds", page: "secrets", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } },
+  // How often the agency puts the waiting commits live and how it tells of the queue: the platform's operations, apart
+  // from its supply, at its own link alone.
+  { value: "operations", label: "organization.label.page_operations", page: "operations", icon: "i-material-symbols-notifications-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPlatformOperations.vue"), links: { platform: () => import("~/components/OrganizationPlatformOperations.vue") } }
 ];
 
 // Where a section that once stood here as a tab stands now, by the key its tab had, so a link made before it moved

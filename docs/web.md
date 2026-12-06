@@ -9307,7 +9307,8 @@ settings on the research screen (「Research screen」).
   as two regions: the settings of the node chosen, and the page open. On a narrow screen the page fills the body and
   the settings tree opens as a bottom drawer from the head row's button. The tree holds the node's pages in this order
   and under these branches: 조직 — 조직도, 사용자, 보안, 직책·종류 and 초대; 에이전트 — 에이전트, 정책, 저장소 and 조직 기억;
-  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; and 비밀, a page on its own. A branch leads
+  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; 비밀, a page on its own; and 배포·알림, a page on its own the
+  platform alone holds. A branch leads
   with its icon and holds its pages, which stand by their names alone; a page standing on its own leads with its icon.
   A page stands where the node holds at least one of its sections and a branch where it holds at least one of its
   pages, so no branch stands empty and no page could only say it has nothing to set. Choosing a branch opens its first
@@ -9321,20 +9322,20 @@ settings on the research screen (「Research screen」).
   one table, whose supervisor's row menu opens that detail for a reader who reads the supervisors; 정책 — 에이전트 설정, what
   a node sets for its people's agents, and 역할; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
   the table does not stand for; 조직 기억; 모델·공급 — 공급, 공급자, 등록 모델 and 모델 파일; 앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 비밀 —
-  비밀 보관함 and 비밀 종류. A page of several sections is one region scrolling as a whole: a section of settings stands in the
-  centred reading column, and a table stands across the region's width running with the scroll, its head held at the
-  region's top as it passes. 사용자 alone keeps its people list and the person open as regions of their own, filling the
-  height the sections above them leave. A page of one section stands as that section always has, a table filling the
-  region and scrolling inside itself.
+  비밀 보관함 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
+  scrolling as a whole: a section of settings stands in the centred reading column, and a table stands across the
+  region's width running with the scroll, its head held at the region's top as it passes. 사용자 alone keeps its people
+  list and the person open as regions of their own, filling the height the sections above them leave. A page of one
+  section stands as that section always has, a table filling the region and scrolling inside itself.
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's name; the agent sections'
   search where the page holds one of them; and the page's own add where it holds one section with one.
 - **The address carries the page as `?tab=`** with its key — `people`, `security`, `catalogue`, `invites`, `agents`,
-  `policies`, `repositories`, `memory`, `supply`, `apps`, `storage`, `mail` and `secrets`, 조직도 being the node's own
-  address. A shared link opens the same page, moving between pages is a step of the history and keeps the node chosen,
-  and a key naming no page the reader may open there opens the first they may. Where no page is named the node arrives
-  on its own: 조직도 at a company or a unit, and at a link of the chain the first page holding a view of it. A key naming
-  a section of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers` and
+  `policies`, `repositories`, `memory`, `supply`, `apps`, `storage`, `mail`, `secrets` and `operations`, 조직도 being the
+  node's own address. A shared link opens the same page, moving between pages is a step of the history and keeps the
+  node chosen, and a key naming no page the reader may open there opens the first they may. Where no page is named the
+  node arrives on its own: 조직도 at a company or a unit, and at a link of the chain the first page holding a view of it.
+  A key naming a section of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers` and
   `secret-kinds` — opens that page with the section brought to the region's top, the address replaced by the page's
   key with no step of the history; `permissions` opens 사용자 with the person its `user=` names at their 권한 tab where the
   reader holds the people list, and the 권한 section of 사용자 otherwise.
@@ -11010,6 +11011,11 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   said by the pack's sentence for a refused value, and the row stays as the agency holds it. The console's
   `GET`/`PUT /api/secret-settings`, the administrator's alone, read every such setting and change one, its field
   and a secret's name or null; another setting of the same shape is one more entry in the console's list of them.
+
+#### 배포·알림
+
+- **A page of its own at 전체, the platform's operations apart from its supply:** how often the agency puts the
+  waiting commits live and how it tells of the queue, each a group under its name. It stands at no other node.
 - **배포** — one row, 일괄 배포 주기: the minutes between two of the agency's flushes of the deploy queue, each of
   which puts every commit waiting for its repository's batch deployment live at once (the agency's
   `docs/agent-control.md`, 「The deploy queue is flushed every hour」). The row holds one number box in minutes, `분`

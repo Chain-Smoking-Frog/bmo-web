@@ -445,7 +445,8 @@
   a page of its own beside 사용자, never a part of it; the page of the agent list → 에이전트, and of what governs the
   agents, a unit's agent settings and the roles → 정책; the page of every supply part, the providers and the registered
   models among them → 모델·공급; the page of the mail servers and the system mail → 메일; the page of the secrets and
-  their kinds → 비밀. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
+  their kinds → 비밀; the platform's page of the deploy queue's pace and the queue's notices → 배포·알림, never a part
+  of 모델·공급. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
 - the chart page's sections → 조직 구성, where units are added, renamed, moved and deleted (하위 조직 추가, 이름 변경,
   이동, 영구 삭제), and 조직 정보, the unit chosen with its heads and people; a unit whose own heads may edit the units under
   it → 하위 조직 편집 허용, the switch its parent's head or the administrator holds, marked 편집 허용 where the reader
