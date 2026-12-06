@@ -85,6 +85,12 @@
   역할, and the agent role keeps the bare word. A function bundle → 기능 묶음; how many of a role's runs go at once → 동시
   실행, with what goes and waits as `2/3 실행 · 1 대기` and no agent switched on as 막힘. The text a role's runs carry
   after its prompt on one provider → 공급자별 프롬프트, each box named `<provider> 프롬프트`.
+- whether a prompt the release gives still follows it → 배포 버전을 따름; a person's own text → 직접 수정함, and
+  `직접 수정함 · 배포 버전과 다름` where it differs from the release's; how many of a role's provider prompts are a
+  person's own → `공급자별 프롬프트 {n}개 직접 수정함`; putting one back → 배포 버전으로 되돌리기, its question 배포 버전으로
+  되돌릴까요?; its column → 배포 버전. Never 릴리스, 기본값으로 되돌리기, 원본, 사용자 지정 for them.
+- the whole text a run's system prompt opens with in place of the platform's opening → 기본 프롬프트, its length →
+  글자 수. Never 베이스 프롬프트, 하네스 프롬프트.
 - the tabs of 플랫폼 where the roles, the agents, the repositories and the models are kept → 역할,
   에이전트, 저장소, 등록 모델, 모델 파일. Never 에이전트 관리 for them.
 - the tab of 플랫폼 where a unit's or a person's own agent settings stand → 에이전트 설정, beside the

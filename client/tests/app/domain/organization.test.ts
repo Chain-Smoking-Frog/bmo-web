@@ -117,7 +117,7 @@ const UNKNOWN_MEMBER: OrganizationReader = { administrator: false, roster: false
 
 describe("the organisation screen", () => {
   test("stands its sections in their pages' order, the platform's three beside their kin", () => {
-    expect(ORGANIZATION_TABS.map((tab) => tab.value)).toEqual(["unit-tree", "organization", "security", "people", "permissions", "catalogue", "invites", "agents", "supervisors", "policies", "roles", "repositories", "own-repositories", "memory", "supply", "providers", "models", "model-files", "apps", "storage", "mail-servers", "mail", "secrets", "secret-kinds", "operations"]);
+    expect(ORGANIZATION_TABS.map((tab) => tab.value)).toEqual(["unit-tree", "organization", "security", "people", "permissions", "catalogue", "invites", "agents", "supervisors", "policies", "roles", "base-prompts", "repositories", "own-repositories", "memory", "supply", "providers", "models", "model-files", "apps", "storage", "mail-servers", "mail", "secrets", "secret-kinds", "operations"]);
   });
 
   test("stands its pages in the settings tree's order, each under its branch or on its own, every section on one of them", () => {
@@ -186,7 +186,7 @@ describe("the organisation screen", () => {
     expect(organizationMovedAway("people", { tab: "people", pane: "permissions", user: "7" })).toBeNull();
   });
 
-  test("opens every section but the platform's five, the reader's own two and the permissions list the people list covers to the administrator at a company, the agent tabs only to a head whose section was granted, and the invitations tab to every member", () => {
+  test("opens every section but the platform's six, the reader's own two and the permissions list the people list covers to the administrator at a company, the agent tabs only to a head whose section was granted, and the invitations tab to every member", () => {
     expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 9);
     expect(organizationTabsFor(ADMINISTRATOR).map((tab) => tab.value)).not.toContain("providers");
     expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE)).toHaveLength(ORGANIZATION_TABS.length - 9);
@@ -213,7 +213,7 @@ describe("the organisation screen", () => {
     expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply", "apps", "secrets"]);
     // At one's own link the own agents table lists one's agents, so the supervisors list gives way to it.
     expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply", "models", "apps", "secrets"]);
-    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["security", "supervisors", "policies", "roles", "repositories", "memory", "supply", "providers", "models", "model-files", "apps", "mail-servers", "mail", "secrets", "secret-kinds", "operations"]);
+    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["security", "supervisors", "policies", "roles", "base-prompts", "repositories", "memory", "supply", "providers", "models", "model-files", "apps", "mail-servers", "mail", "secrets", "secret-kinds", "operations"]);
     expect(organizationTabsFor(MEMBER, null).map((tab) => tab.value)).toEqual(["invites", "apps"]);
   });
 
@@ -249,7 +249,7 @@ describe("the organisation screen", () => {
     expect(pages(organizationPagesFor(ADMINISTRATOR, PLATFORM_NODE))).toEqual([
       ["security", ["security"]],
       ["agents", ["supervisors"]],
-      ["policies", ["policies", "roles"]],
+      ["policies", ["policies", "roles", "base-prompts"]],
       ["repositories", ["repositories"]],
       ["memory", ["memory"]],
       ["supply", ["supply", "providers", "models", "model-files"]],
@@ -574,6 +574,7 @@ describe("the link nodes", () => {
       ["supervisors", ["me", "platform"]],
       ["policies", ["platform"]],
       ["roles", ["platform"]],
+      ["base-prompts", ["platform"]],
       ["repositories", ["me", "platform"]],
       ["own-repositories", ["me"]],
       ["memory", ["platform"]],

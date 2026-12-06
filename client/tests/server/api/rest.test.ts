@@ -37,7 +37,7 @@ const AGENTS = [
   { ...AGENT, name: "worker-03", provider: null, model: null, effort: null, followsSupervisor: true },
   { ...AGENT, name: "worker-04", ownerAccount: "1" }
 ];
-const ROLE = { name: "worker", code: "worker", label: "Worker", prompt: null, description: null, bundles: [], line: "worker", agents: AGENTS, maxConcurrent: 2, followsSupervisor: false, running: 0, waiting: 0, provider: "claude-code", waitingFor: null, providerPrompts: {} };
+const ROLE = { name: "worker", code: "worker", label: "Worker", prompt: null, description: null, bundles: [], line: "worker", agents: AGENTS, maxConcurrent: 2, followsSupervisor: false, running: 0, waiting: 0, provider: "claude-code", waitingFor: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [] };
 
 const rest: { resting: boolean; until: number | null; kind: string | null } = { resting: false, until: null, kind: null };
 // What the agency answers once the rest is ended by hand: by default the rest is gone, else a login read full again.

@@ -4110,7 +4110,8 @@ at their own link; agents the node answers none of stand nowhere on it.
   chips, each by the pack's short name for its code — the pack holds one for every bundle the agency's policy
   declares — and as 기타 기능 묶음 where it holds none, never by the agency's English label, or 기능 묶음 없음; 스킬, the skills it names on one line under a ceiling of its own, `(기본값)` where it names none and
   its runs carry the whole plugin the agency's release places for it, and 스킬 없음 for a list that names none;
-  역할 프롬프트, 있음 or 없음; and 에이전트, how many of its agents are switched on with how many of its
+  역할 프롬프트, 있음 or 없음, with where that prompt stands against the release (「A prompt that follows the release」
+  below) and, where any of its provider prompts holds a person's own text, how many; and 에이전트, how many of its agents are switched on with how many of its
   runs go, are kept by a reservation and wait beside it — `2/3 실행 · 1 예약 · 1 대기`, each part after the first
   standing only where it is not nought, the reservations read from the agency's `GET /slots` — and 막힘 where none
   is. Nothing in the table is pressed but the
@@ -4130,6 +4131,11 @@ at their own link; agents the node answers none of stand nowhere on it.
   carries those in place of the role's (「에이전트」 above). The save sends what changed; an emptied prompt or
   description is cleared, a provider's text is sent only where it changed and an emptied one is taken away, and the
   switch turned off clears the role's list. Under the form a line says the role's agents are added and changed in the 에이전트 tab.
+- **Under 역할 프롬프트 and under each provider text the role holds stands where that text is against the release,**
+  with 배포 버전으로 되돌리기 beside a person's own text that differs from the release's (「A prompt that follows the
+  release」 below). The put-back is sent at once, apart from the save, as `promptFollowsRelease: true` or
+  `providerPromptsFollowRelease` naming the one provider; a form nobody changed then takes the role as it stands, and
+  one being written takes the release's text into that box alone and keeps the rest as written.
 - **세션 기록** stands in the same dialog under the form, read from `GET /roles/{name}/sessions`: the sessions the
   role's runs opened, newest first, one row each — the path, the provider and model with its effort, the account
   where the provider holds logins, when it opened and last answered, how many runs it carried, the context its last
@@ -4141,6 +4147,30 @@ at their own link; agents the node answers none of stand nowhere on it.
   the role goes or waits, its tooltip saying so; a removal the agency refuses all the same — a role the policy names
   as a default — says the pack's sentence under the table.
 - **A read that fails** says so with a reread; while the agency is not answering, the tab offers nothing to change.
+
+#### A prompt that follows the release
+
+- **A prompt the agency's release gives follows it or is a person's own** (the agency's `docs/agent-roles.md` and
+  `docs/base-prompts.md`, 「The text follows the release」): a role's prompt, a role's prompt on one provider and a
+  base prompt each. Every screen showing one marks it the same way: 배포 버전을 따름 for a text the release writes
+  again at every start; 직접 수정함 · 배포 버전과 다름, in the warning colour, for a person's own text that differs from
+  what the release gives now; and 직접 수정함 for a person's own text equal to the release's or one the release gives
+  no text for.
+- **배포 버전으로 되돌리기 stands beside the second alone,** asked first in a dialog saying the release's text takes the
+  edited one's place and every later release brings its new version. The agency writes the release's text at once
+  and the mark turns to 배포 버전을 따름; a refusal says the pack's sentence for the agency's code.
+
+#### 기본 프롬프트
+
+- **The base prompts stand on the policies page beside 역할, at the platform's own link and for the administrator
+  alone,** as the agency lets the owner alone change them (the agency's `docs/base-prompts.md`); the console's
+  routes for them are the administrator's (「Access」).
+- **One table of the base prompts the agency holds,** read from its `GET /prompt-documents`: 기본 프롬프트, its label
+  with its name under it, the title column; 글자 수; and 배포 버전, where its text stands against the release with the
+  put-back beside a person's own text that differs (「A prompt that follows the release」 above), sent as the agency's
+  `action: follow`.
+- **Pressing a prompt opens its whole text** in a dialog, its name and length under the title, with the same mark
+  and put-back above the text. The console changes a base prompt in no other way.
 
 #### 저장소
 

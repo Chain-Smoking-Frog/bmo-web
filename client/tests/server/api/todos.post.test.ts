@@ -62,7 +62,7 @@ let runningJobs: { id: number; itemId: number; state: string; heldFor: string | 
 const seat = (name: string, role: string, provider: string | null, model: string | null, enabled = true) => ({ name, role, provider, model, enabled, keepsCache: false, sessions: "keep" });
 // The roles the agency lists: role-a runs model-a on two agents (one switched off) and model-b on one.
 const ROLES = [{
-  name: "role-a", label: "Role A", description: null, prompt: null, providerPrompts: {}, bundles: [], skills: null, line: "default",
+  name: "role-a", label: "Role A", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "default",
   agents: [seat("agent-a", "role-a", "provider-a", "model-a"), seat("agent-b", "role-a", "provider-b", "model-b"), seat("agent-c", "role-a", "provider-c", "model-c", false)],
   maxConcurrent: 2, running: 0, waiting: 0, provider: null, waitingFor: null
 }];

@@ -447,6 +447,10 @@ export function roleViewOf(role: Role & Following): RoleView {
     description: role.description,
     prompt: role.prompt,
     providerPrompts: { ...role.providerPrompts },
+    promptFollowsRelease: role.promptFollowsRelease,
+    promptDiffersFromRelease: role.promptDiffersFromRelease,
+    providerPromptsFollowing: [...role.providerPromptsFollowing],
+    providerPromptsDiffering: [...role.providerPromptsDiffering],
     bundles: role.bundles.map(bundleOf),
     skills: role.skills ?? null,
     line: role.line,
@@ -547,6 +551,19 @@ export function roleChangeOf(body: unknown, adding: boolean): (Schemas["RoleChan
     change.providerPrompts = Object.fromEntries(
       Object.entries(prompts).map(([provider, one]) => [provider, typeof one === "string" && one.trim() !== "" ? one : null])
     );
+  }
+
+  // Putting a prompt back to the release: the role's own, given true, and each provider's named in the list.
+  if ("promptFollowsRelease" in held) {
+    if (held.promptFollowsRelease !== true) return null;
+
+    change.promptFollowsRelease = true;
+  }
+
+  if ("providerPromptsFollowRelease" in held) {
+    if (!Array.isArray(held.providerPromptsFollowRelease) || held.providerPromptsFollowRelease.length === 0 || !held.providerPromptsFollowRelease.every((one) => text(one) !== null)) return null;
+
+    change.providerPromptsFollowRelease = held.providerPromptsFollowRelease as string[];
   }
 
   if (adding && (change.label === undefined || change.bundles === undefined || change.line === undefined)) return null;

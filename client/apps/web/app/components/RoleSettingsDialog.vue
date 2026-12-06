@@ -72,7 +72,20 @@
 
         <!-- The prompt every run of the role opens with grows with what it holds, and the dialog's body scrolls. -->
         <UFormField :label="$t('agents.label.role_prompt')" name="prompt" :error="errorAt('prompt')">
-          <GrowingTextarea v-model="form.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('agents.label.role_prompt')" />
+          <div class="flex flex-col gap-2">
+            <GrowingTextarea v-model="form.prompt" :rows="6" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('agents.label.role_prompt')" />
+            <!-- Whether the prompt follows the release, and the way back to it for a person's own text. -->
+            <ReleaseStanding
+              v-if="role !== null"
+              :standing="releaseStanding(role.promptFollowsRelease, role.promptDiffersFromRelease)"
+              :name="$t('agents.label.role_prompt')"
+              put-back
+              :busy="puttingBack === PROMPT_SLOT"
+              :disabled="busy || puttingBack !== null"
+              data-role-prompt-release
+              @put-back="void putBack(null)"
+            />
+          </div>
         </UFormField>
 
         <!-- What a run of the role carries after the prompt, by the provider its program stands on: a box for every
@@ -89,6 +102,17 @@
                 :aria-label="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
                 :data-provider-prompt="provider"
                 @update:model-value="(text: string | undefined) => (form.providerPrompts = { ...form.providerPrompts, [provider]: text ?? '' })"
+              />
+              <ReleaseStanding
+                v-if="role !== null && role.providerPrompts[provider] !== undefined"
+                class="mt-2"
+                :standing="providerStanding(role, provider)"
+                :name="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
+                put-back
+                :busy="puttingBack === provider"
+                :disabled="busy || puttingBack !== null"
+                :data-provider-prompt-release="provider"
+                @put-back="void putBack(provider)"
               />
             </UFormField>
           </div>
@@ -115,7 +139,9 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { useAgentScope } from "~/domain/agent-scope";
 import { providerWord, refusalOf, useProviders } from "~/domain/axes";
+import { useConfirm } from "~/domain/confirm";
 import { sameValue } from "~/domain/form-values";
+import { providerStanding, releaseStanding } from "~/domain/prompt-release";
 
 import type { RolesView, RoleView } from "#shared/axes";
 
@@ -130,6 +156,7 @@ const emit = defineEmits<{ saved: [role: RoleView] }>();
 
 const { t } = useI18n();
 const formId = useId();
+const askFirst = useConfirm();
 
 // The roles tab reads the same answer under the same key, of the node the address chooses.
 const roleScope = useAgentScope();
@@ -323,6 +350,51 @@ async function save(): Promise<void> {
     refusal.value = refusalOf(t, failure);
   } finally {
     busy.value = false;
+  }
+}
+
+// The slot a put-back under way names: the role's own prompt, or a provider's by the provider's name.
+const PROMPT_SLOT = "";
+const puttingBack = ref<string | null>(null);
+
+// A prompt put back to the release at once, asked first: the agency writes the release's text into it and every start
+// after writes it again. A form nobody has changed takes the role as it then stands; one being written takes the new
+// text into that box alone and keeps what else was written.
+async function putBack(provider: string | null): Promise<void> {
+  const held = role.value;
+
+  if (held === null) return;
+
+  const item = provider === null ? t("agents.label.role_prompt") : t("agents.aria.provider_prompt_of", { provider: providerWord(providers.value, provider) });
+  const taken = await askFirst({ title: t("agents.message.follow_release_confirm"), item, effect: t("agents.message.follow_release_effect"), confirm: t("agents.action.follow_release") });
+
+  if (!taken) return;
+
+  puttingBack.value = provider ?? PROMPT_SLOT;
+  refusal.value = null;
+
+  try {
+    await $fetch<RoleView>(`/api/roles/${encodeURIComponent(held.name)}`, {
+      method: "PATCH",
+      body: provider === null ? { promptFollowsRelease: true } : { providerPromptsFollowRelease: [provider] }
+    });
+
+    const written = changes.dirty.value;
+
+    await refresh();
+
+    if (!written) {
+      load();
+      await changes.take();
+    } else if (provider === null) {
+      form.value.prompt = role.value?.prompt ?? "";
+    } else {
+      form.value.providerPrompts = { ...form.value.providerPrompts, [provider]: role.value?.providerPrompts[provider] ?? "" };
+    }
+  } catch (failure) {
+    refusal.value = refusalOf(t, failure);
+  } finally {
+    puttingBack.value = null;
   }
 }
 </script>

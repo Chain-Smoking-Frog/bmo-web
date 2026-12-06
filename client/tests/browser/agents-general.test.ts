@@ -292,7 +292,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
     let agents = [seat(1), seat(2), seat(3)];
     const view = () => ({
       roles: [{
-        name: "worker", label: "Worker", description: null, prompt: null, providerPrompts: {}, bundles: [{ name: "web.read", label: "Web reading" }], skills: null, line: "worker", agents,
+        name: "worker", label: "Worker", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [{ name: "web.read", label: "Web reading" }], skills: null, line: "worker", agents,
         roads: [{ provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null }],
         maxConcurrent: agents.filter((one) => one.enabled).length, running: 1, waiting: 0, provider: "claude-code", waitingFor: null
       }],
@@ -377,7 +377,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       ];
       const view = () => ({
         roles: [{
-          name: "worker", label: "Worker", description: null, prompt: ROLE_TEXT, providerPrompts: { "claude-code": "provider-text-a" }, bundles: [], skills: null, line: "worker", agents,
+          name: "worker", label: "Worker", description: null, prompt: ROLE_TEXT, providerPrompts: { "claude-code": "provider-text-a" }, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "worker", agents,
           roads: [], maxConcurrent: agents.length, running: 0, waiting: 0, provider: "claude-code", waitingFor: null
         }],
         bundles: [{ name: "web.read", label: "Web reading" }],
@@ -556,7 +556,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       // A role on the search line holding a text for a provider whose program no longer carries that line.
       const held = {
         name: "voyager", label: "Voyager", description: null, prompt: null, bundles: [], skills: null, line: "search", agents: [], roads: [],
-        maxConcurrent: 0, running: 0, waiting: 0, provider: null, waitingFor: null, providerPrompts: { registered: "text-held" }
+        maxConcurrent: 0, running: 0, waiting: 0, provider: null, waitingFor: null, providerPrompts: { registered: "text-held" }, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: []
       };
       const sent: unknown[] = [];
 
@@ -630,7 +630,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       let agents = [seat(1), seat(2, { provider: null, model: null })];
       let followsAsker = true;
       const role = () => ({
-        name: "voice", label: "Voice", description: null, prompt: null, providerPrompts: {}, bundles: [], skills: null, line: "worker", agents, roads: [],
+        name: "voice", label: "Voice", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "worker", agents, roads: [],
         maxConcurrent: agents.length, followsAsker, running: 0, waiting: 0, provider: null, waitingFor: null
       });
       const sent: { path: string; body: unknown }[] = [];
@@ -1115,7 +1115,7 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
       });
       const view = () => ({
         roles: [{
-          name: "worker", label: "Worker", description: null, prompt: null, providerPrompts: {}, bundles: [], skills: null, line: "worker", agents: [agent()],
+          name: "worker", label: "Worker", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "worker", agents: [agent()],
           roads: [], maxConcurrent: 1, running: 0, waiting: 0, provider: "claude-code", waitingFor: null
         }],
         bundles: [],

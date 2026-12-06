@@ -8,6 +8,7 @@ import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
 
+import type { BasePromptsView } from "../../../apps/web/shared/base-prompts";
 import type { ProviderModelsView, ProviderView, RepositoryRemovalView, RepositoryView, RoleAgentView, RolesView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "../../../apps/web/shared/axes";
 
 // The agency's two axes and its places as the agent management screen asks them (the agency's docs/api.md,
@@ -26,7 +27,8 @@ const SUPERVISOR = {
 const ROLE = {
   name: "worker", code: "worker", label: "Worker", prompt: null, description: null, bundles: [{ name: "web.read", code: "web-read", label: "Web reading" }],
   line: "worker", agents: [] as unknown[], maxConcurrent: 2, followsSupervisor: false, running: 2, waiting: 1,
-  provider: "claude-code", waitingFor: null, providerPrompts: {} as Record<string, string>
+  provider: "claude-code", waitingFor: null, providerPrompts: {} as Record<string, string>,
+  promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [] as string[], providerPromptsDiffering: [] as string[]
 };
 // An agent of the role on a road, one switched off on the same road, and one that names no road.
 const AGENT = {
@@ -106,7 +108,18 @@ const agency = standIn("AGENCY", (call) => {
   if (call.path === "/supervisors/agent-b" && call.method === "PATCH") return answer({ code: "bad-request", error: "The advisor ranks below the model.", field: "advisor" }, 400);
   if (call.path === "/roles/worker" && call.method === "PATCH") return answer({ ...ROLE, ...call.body });
   if (call.path === "/roles" && call.method === "POST") return answer({ ...ROLE, ...call.body }, 201);
-  if (call.path === "/roles") return answer({ roles: [ROLE, SEEKER, { ...OWN_ROLE, skills: ["skill-b"], providerPrompts: { codex: "text-a" } }], bundles: ROLE.bundles, skills: ["skill-a", "skill-b"], lines: ["worker"] });
+  if (call.path === "/roles") return answer({ roles: [ROLE, SEEKER, { ...OWN_ROLE, skills: ["skill-b"], providerPrompts: { codex: "text-a" }, promptFollowsRelease: false, promptDiffersFromRelease: true, providerPromptsDiffering: ["codex"] }], bundles: ROLE.bundles, skills: ["skill-a", "skill-b"], lines: ["worker"] });
+  if (call.path === "/prompt-documents/dsh" && call.method === "PATCH") return answer({ prompts: [], choices: {}, values: [] });
+  if (call.path === "/prompt-documents/base-b" && call.method === "PATCH") return answer({ code: "bad-request", error: "the release gives no prompt named base-b.", field: "action" }, 400);
+  if (call.path.split("?")[0] === "/prompt-documents") {
+    return answer({
+      items: [
+        { name: "dsh", kind: "base", agentName: null, version: "1", text: "text-a", label: "dsh harness", characters: 6, followsRelease: false, differsFromRelease: true },
+        { name: "base-b", kind: "base", agentName: null, version: "1", text: "text-b", label: "Base B", characters: 6, followsRelease: true, differsFromRelease: false }
+      ],
+      more: false
+    });
+  }
   if (call.path === "/role-agents" && call.method === "POST") return answer({ ...AGENT, name: "worker-04", carries: false, roads: [], ...call.body });
   if (call.path === "/role-agents/worker-01" && call.method === "PATCH") return answer({ ...AGENT, ...call.body });
   if (call.path === "/role-agents/worker-02" && call.method === "PATCH") return answer({ code: "unprocessable-entity", error: "advisor: it ranks below the model." }, 422);
@@ -173,6 +186,8 @@ const supervisorChange = await routeOf<SupervisorView>("../../apps/web/server/ap
 const roles = await routeOf<RolesView>("../../apps/web/server/api/roles.get");
 const roleChange = await routeOf<unknown>("../../apps/web/server/api/roles/[name].patch");
 const roleAdd = await routeOf<unknown>("../../apps/web/server/api/roles.post");
+const basePrompts = await routeOf<BasePromptsView>("../../apps/web/server/api/base-prompts.get");
+const basePromptChange = await routeOf<BasePromptsView>("../../apps/web/server/api/base-prompts/[name].patch");
 const roleSessions = await routeOf<unknown>("../../apps/web/server/api/roles/[name]/sessions.get");
 const agentAdd = await routeOf<RoleAgentView>("../../apps/web/server/api/role-agents.post");
 const agentChange = await routeOf<RoleAgentView>("../../apps/web/server/api/role-agents/[name].patch");
@@ -342,6 +357,30 @@ describe("the roles", () => {
     expect(made()).toEqual([]);
   });
 
+  test("carry whether each prompt follows the release, and put the role's own or a provider's back to it", async () => {
+    const got = await asked(roles, {});
+
+    expect(got.answer?.roles.map((role) => [role.promptFollowsRelease, role.promptDiffersFromRelease, role.providerPromptsFollowing, role.providerPromptsDiffering])).toEqual([
+      [true, false, [], []],
+      [true, false, [], []],
+      [false, true, [], ["codex"]]
+    ]);
+
+    calls.length = 0;
+
+    expect(await asked(roleChange, { params: { name: "worker" }, body: { promptFollowsRelease: true } })).toMatchObject({ status: 200 });
+    expect(await asked(roleChange, { params: { name: "worker" }, body: { providerPromptsFollowRelease: ["codex"] } })).toMatchObject({ status: 200 });
+    expect(made().map((call) => call.body)).toEqual([{ promptFollowsRelease: true }, { providerPromptsFollowRelease: ["codex"] }]);
+
+    calls.length = 0;
+
+    // Marking a text the writer's own is done by writing it; a put-back names true and at least one provider.
+    for (const body of [{ promptFollowsRelease: false }, { promptFollowsRelease: "yes" }, { providerPromptsFollowRelease: [] }, { providerPromptsFollowRelease: "codex" }, { providerPromptsFollowRelease: [""] }]) {
+      expect(await asked(roleChange, { params: { name: "worker" }, body })).toMatchObject({ status: 400 });
+    }
+    expect(made()).toEqual([]);
+  });
+
   test("carry whether a role's agents follow their asker, off where the agency names none, and refuse one that is no switch", async () => {
     expect((await asked(roles, {})).answer?.roles.map((role) => role.followsAsker)).toEqual([false, false, false]);
 
@@ -379,6 +418,32 @@ describe("the roles", () => {
     expect(made()[0]?.body).not.toHaveProperty("sessions");
     expect(made()[0]?.body).not.toHaveProperty("order");
     expect(made()[0]?.body).not.toHaveProperty("maxConcurrent");
+  });
+});
+
+describe("the base prompts", () => {
+  test("stand with their labels, their lengths and whether each follows the release", async () => {
+    const got = await asked(basePrompts, {});
+
+    expect(got.answer?.prompts.map((one) => [one.name, one.label, one.characters, one.followsRelease, one.differsFromRelease])).toEqual([
+      ["dsh", "dsh harness", 6, false, true],
+      ["base-b", "Base B", 6, true, false]
+    ]);
+  });
+
+  test("put one back to the release by the agency's follow, and refuse any other change before it goes", async () => {
+    calls.length = 0;
+
+    expect(await asked(basePromptChange, { params: { name: "dsh" }, body: { action: "follow" } })).toMatchObject({ status: 200 });
+    expect(made().filter((call) => call.method === "PATCH")).toEqual([{ method: "PATCH", path: "/prompt-documents/dsh", body: { action: "follow" } }]);
+
+    calls.length = 0;
+
+    for (const body of [{ action: "save", text: "text-c" }, {}, null]) expect(await asked(basePromptChange, { params: { name: "dsh" }, body })).toMatchObject({ status: 400 });
+    expect(made()).toEqual([]);
+
+    // One the release gives no text is refused by the agency, and the refusal reaches the screen.
+    expect(await asked(basePromptChange, { params: { name: "base-b" }, body: { action: "follow" } })).toMatchObject({ status: 400 });
   });
 });
 

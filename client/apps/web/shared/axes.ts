@@ -193,6 +193,14 @@ export interface RoleView {
   // The text a run of the role carries after its prompt, by the provider its program stands on; a provider it names
   // none for is absent.
   providerPrompts: Record<string, string>;
+  // Whether its own prompt follows the release, written again from the release's file at every start, or is a
+  // person's own, left alone; and whether that text differs from what the release gives now, false where the release
+  // gives none (the agency's `docs/agent-roles.md`).
+  promptFollowsRelease: boolean;
+  promptDiffersFromRelease: boolean;
+  // The providers whose prompt of the role follows the release, and those whose text differs from the release's.
+  providerPromptsFollowing: string[];
+  providerPromptsDiffering: string[];
   bundles: RoleBundleView[];
   // The skills its runs carry; null where it names none and its runs carry the whole plugin the agency's release
   // places for it.

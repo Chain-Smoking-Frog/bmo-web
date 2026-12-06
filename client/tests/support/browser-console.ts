@@ -55,6 +55,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["agents-state", "fixture-password-3049"],
   ["agents-rest", "fixture-password-4417"],
   ["agents-labels", "fixture-password-5126"],
+  ["prompt-release", "fixture-password-4592"],
   ["todo-job-wait", "fixture-password-6127"],
   ["todo-seat-standing", "fixture-password-3971"],
   ["todo-standing-tip", "fixture-password-4712"],
@@ -1261,7 +1262,7 @@ function role(name: string, label: string, extra: Record<string, unknown> = {}):
   const agents = (extra.agents as Record<string, unknown>[] | undefined) ?? seats(name, 2, ["claude-code", "claude-sonnet-5", "medium"]);
 
   return {
-    name, code: name, label, prompt: null, description: null, providerPrompts: {}, bundles: [{ name: "web.read", code: "web-read", label: "Web reading" }],
+    name, code: name, label, prompt: null, description: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [{ name: "web.read", code: "web-read", label: "Web reading" }],
     line: "worker", maxConcurrent: agents.filter((one) => one.enabled === true).length, followsSupervisor: agents.length > 0 && agents.every((one) => one.provider === null),
     running: 0, waiting: 0, provider: agents.length === 0 ? null : "claude-code", waitingFor: null, ...extra, agents
   };

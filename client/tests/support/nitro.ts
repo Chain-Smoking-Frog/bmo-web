@@ -112,6 +112,7 @@ for (const module of [
   await import("../../apps/web/server/utils/account-service"),
   await import("../../apps/web/server/utils/profile"),
   await import("../../apps/web/server/utils/axes"),
+  await import("../../apps/web/server/utils/base-prompts"),
   await import("../../apps/web/server/utils/supervisor-settings"),
   await import("../../apps/web/server/utils/agentlog"),
   await import("../../apps/web/server/utils/request"),

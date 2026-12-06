@@ -3182,6 +3182,7 @@ agents:
     prefix_document_add: Add prefix document
     persona_to_file: Revert to file contents
     settings: Settings
+    follow_release: "Revert to the release"
     to_end: Jump to bottom
     to_page: Open as page
     account_add: Add account
@@ -3205,6 +3206,8 @@ agents:
     agent_tabs: Agent settings
     supervisor_tabs: Supervisor settings
     provider_prompt_of: "{provider} prompt"
+    follow_release_of: "Revert {name} to the release"
+    text_of: "View {name}"
     room_last_run: "{room}, {n} runs, last run {time}, open log"
     settings_of: "{name} settings"
     supervisor_rooms: "Rooms {name} answered"
@@ -3300,6 +3303,7 @@ agents:
     registration_label_refused: "This display name is taken by another registered model, or can't be used."
     agent_save_failed: "Couldn't save the agent."
     roles_read_failed: "Couldn't load roles."
+    base_prompts_read_failed: "Couldn't load base prompts."
     accounts_read_failed: "Couldn't load Claude accounts."
     provider_models_read_failed: "Couldn't load the provider's model list."
     providers_read_failed: "Couldn't load providers."
@@ -3530,6 +3534,7 @@ agents:
     weekly: Weekly
     worker_label: Label
     tab_roles: Roles
+    tab_base_prompts: "Base prompts"
     column_bundles: Feature bundles
     find_role: "Role {name}"
     role_prompt: Role prompt
@@ -3594,6 +3599,12 @@ agents:
     column_road: Provider · model
     column_enabled: Use
     role_prompt_set: Set
+    release_follows: "Follows the release"
+    release_own: "Edited by hand"
+    release_own_differs: "Edited by hand · differs from the release"
+    release_column: "Release"
+    characters: "Characters"
+    provider_prompts_own: "{n} provider prompts edited by hand"
     role_prompt_none: None
     agent_keeps_cache_hint: 'Warms the last session that answered before its cache goes cold.
 
@@ -3703,6 +3714,8 @@ agents:
     use_model_confirm: "Load the {model} model on the {engine} engine?"
     use_model_moves: "The {registration} registered model won't respond until the download, check and install finish and the engine restarts."
     role_delete_confirm: Delete this role?
+    follow_release_confirm: "Revert to the release?"
+    follow_release_effect: "The release's text replaces the edited one, and every later release brings its new version."
     agents_in_tab: Agents for this role are added and changed in the Agents tab.
     agent_delete_confirm: Delete this agent?
     document_to_file: Saving reverts it to the file contents.
@@ -3776,9 +3789,11 @@ agents:
     use_starting: Starting
     vitals_loading: Loading agent metrics…
     no_roles: No roles
+    no_base_prompts: "No base prompts"
     agents_none: No agents
     agent_in_use: "Running, so it can't be deleted."
     roles_loading: Loading roles…
+    base_prompts_loading: "Loading base prompts…"
     catalogue_loading: Loading model files…
     no_node_checkouts: No node checkouts
     no_repositories: No repositories

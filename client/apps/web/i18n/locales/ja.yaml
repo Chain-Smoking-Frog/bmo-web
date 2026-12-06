@@ -3200,6 +3200,7 @@ agents:
     prefix_document_add: プレフィックス文書を追加
     persona_to_file: ファイルの内容に戻す
     settings: 設定
+    follow_release: "リリース版に戻す"
     to_end: 一番下へ
     to_page: ページで開く
     account_add: アカウントを追加
@@ -3223,6 +3224,8 @@ agents:
     agent_tabs: エージェント設定
     supervisor_tabs: スーパーバイザー設定
     provider_prompt_of: "{provider} プロンプト"
+    follow_release_of: "{name}をリリース版に戻す"
+    text_of: "{name}の内容を表示"
     room_last_run: "{room}、実行 {n} 回、最終実行 {time}、ログを開く"
     settings_of: "{name} の設定"
     supervisor_rooms: "{name} が回答したルーム"
@@ -3318,6 +3321,7 @@ agents:
     registration_label_refused: 別の登録モデルと重なるか、使えない表示名です。
     agent_save_failed: エージェントを保存できませんでした。
     roles_read_failed: ロールを読み込めませんでした。
+    base_prompts_read_failed: "ベースプロンプトを読み込めませんでした。"
     accounts_read_failed: Claude アカウントを読み込めませんでした。
     provider_models_read_failed: プロバイダーのモデル一覧を読み込めませんでした。
     providers_read_failed: プロバイダーを読み込めませんでした。
@@ -3548,6 +3552,7 @@ agents:
     weekly: 週間
     worker_label: ラベル
     tab_roles: ロール
+    tab_base_prompts: "ベースプロンプト"
     column_bundles: 機能バンドル
     find_role: "ロール {name}"
     role_prompt: ロールプロンプト
@@ -3612,6 +3617,12 @@ agents:
     column_road: プロバイダー · モデル
     column_enabled: 使用
     role_prompt_set: あり
+    release_follows: "リリース版に従う"
+    release_own: "手動で編集"
+    release_own_differs: "手動で編集 · リリース版と異なる"
+    release_column: "リリース版"
+    characters: "文字数"
+    provider_prompts_own: "プロバイダー別プロンプト{n}件を手動で編集"
     role_prompt_none: なし
     agent_keeps_cache_hint: '最後に回答したセッションを、キャッシュが冷める前に温めます。
 
@@ -3723,6 +3734,8 @@ agents:
     use_model_confirm: "{engine} エンジンに {model} モデルを読み込みますか？"
     use_model_moves: "ダウンロード・確認・インストールが終わってエンジンが再起動するまで、{registration} 登録モデルは応答しません。"
     role_delete_confirm: このロールを削除しますか？
+    follow_release_confirm: "リリース版に戻しますか？"
+    follow_release_effect: "編集した内容の代わりにリリース版の内容が入り、以後のリリースごとに新しい版に変わります。"
     agents_in_tab: このロールのエージェントは、エージェントタブで追加・変更します。
     agent_delete_confirm: このエージェントを削除しますか？
     document_to_file: 保存するとファイルの内容に戻ります。
@@ -3796,9 +3809,11 @@ agents:
     use_starting: 開始しています
     vitals_loading: エージェントの数値を読み込み中…
     no_roles: ロールなし
+    no_base_prompts: "ベースプロンプトなし"
     agents_none: エージェントなし
     agent_in_use: 実行中のため削除できません。
     roles_loading: ロールを読み込み中…
+    base_prompts_loading: "ベースプロンプトを読み込み中…"
     catalogue_loading: モデルファイルを読み込み中…
     no_node_checkouts: ノードチェックアウトなし
     no_repositories: リポジトリなし

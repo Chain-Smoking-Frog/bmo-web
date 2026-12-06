@@ -248,6 +248,19 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // What a node sets for the agents of its people and what the links below may change of it.
   { value: "policies", label: "org_agents.label.tab", page: "policies", icon: "i-material-symbols-policy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue") } },
   { value: "roles", page: "policies", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
+  // The base prompts a run's system prompt may open with, at the platform's own link and the administrator's alone, as
+  // the agency lets the owner alone change them (the agency's `docs/base-prompts.md`).
+  {
+    value: "base-prompts", page: "policies",
+    label: "agents.label.tab_base_prompts",
+    icon: "i-material-symbols-article-outline",
+    opens: platformNodeOnlyOpens,
+    keys: [],
+    wide: true,
+    load: () => import("~/components/AgentsBasePrompts.vue"),
+    links: { platform: () => import("~/components/AgentsBasePrompts.vue") },
+    opensLink: administratorOpens
+  },
   {
     value: "repositories", page: "repositories",
     label: agentWord("repositories"),

@@ -48,10 +48,13 @@
         </span>
       </template>
 
-      <!-- Whether it carries a prompt of its own, which every run of it opens with. -->
+      <!-- Whether it carries a prompt of its own, which every run of it opens with, whether that prompt follows the
+           release, and how many of its provider prompts are a person's own. -->
       <template #prompt-cell="{ row }">
-        <span :class="CELL_TEXT">
+        <span :class="CELL_TEXT" class="items-start gap-1">
           <span class="text-sm" :class="row.original.prompt === null ? 'text-muted' : 'text-highlighted'">{{ row.original.prompt === null ? $t("agents.label.role_prompt_none") : $t("agents.label.role_prompt_set") }}</span>
+          <ReleaseStanding v-if="row.original.prompt !== null" :standing="releaseStanding(row.original.promptFollowsRelease, row.original.promptDiffersFromRelease)" :name="row.original.name" />
+          <span v-if="providersOwn(row.original) > 0" class="text-sm text-muted" data-provider-prompts-own>{{ $t("agents.label.provider_prompts_own", { n: countText(providersOwn(row.original)) }) }}</span>
         </span>
       </template>
 
@@ -93,6 +96,7 @@ import { useAgentScope } from "~/domain/agent-scope";
 import { useConfirm } from "~/domain/confirm";
 import { useReadFailure } from "~/domain/events";
 import { countText } from "~/domain/numbers";
+import { releaseStanding } from "~/domain/prompt-release";
 import { usePolling } from "~/domain/polling";
 import { CELL_TEXT } from "~/domain/settings-cells";
 
@@ -138,6 +142,11 @@ const columns = computed<SettingsColumn<RoleView>[]>(() => [
 
 function hiddenMatch(role: RoleView) {
   return matchFields([{ label: t("agents.label.description"), text: role.description ?? "", shown: false }], props.query);
+}
+
+// How many of a role's provider prompts hold a person's own text rather than the release's.
+function providersOwn(role: RoleView): number {
+  return Object.keys(role.providerPrompts).filter((provider) => !role.providerPromptsFollowing.includes(provider)).length;
 }
 
 // The slots each role keeps by a reservation, read from the agency's role slots on their own clock.

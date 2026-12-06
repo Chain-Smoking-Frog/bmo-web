@@ -3200,6 +3200,7 @@ agents:
     prefix_document_add: 添加前缀文档
     persona_to_file: 恢复为文件内容
     settings: 设置
+    follow_release: "恢复为发布版本"
     to_end: 跳到底部
     to_page: 在页面中打开
     account_add: 添加账号
@@ -3223,6 +3224,8 @@ agents:
     agent_tabs: 智能体设置
     supervisor_tabs: 主管设置
     provider_prompt_of: "{provider} 提示词"
+    follow_release_of: "将{name}恢复为发布版本"
+    text_of: "查看{name}"
     room_last_run: "{room}，运行 {n} 次，上次运行 {time}，打开日志"
     settings_of: "{name} 的设置"
     supervisor_rooms: "{name} 回复过的房间"
@@ -3318,6 +3321,7 @@ agents:
     registration_label_refused: 该显示名称与其他已注册模型重复，或无法使用。
     agent_save_failed: 无法保存智能体。
     roles_read_failed: 无法加载角色。
+    base_prompts_read_failed: "无法加载基础提示词。"
     accounts_read_failed: 无法加载 Claude 账号。
     provider_models_read_failed: 无法加载提供商的模型列表。
     providers_read_failed: 无法加载提供商。
@@ -3548,6 +3552,7 @@ agents:
     weekly: 每周
     worker_label: 标签
     tab_roles: 角色
+    tab_base_prompts: "基础提示词"
     column_bundles: 功能包
     find_role: "角色 {name}"
     role_prompt: 角色提示词
@@ -3612,6 +3617,12 @@ agents:
     column_road: 提供商 · 模型
     column_enabled: 使用
     role_prompt_set: 有
+    release_follows: "跟随发布版本"
+    release_own: "手动编辑"
+    release_own_differs: "手动编辑 · 与发布版本不同"
+    release_column: "发布版本"
+    characters: "字数"
+    provider_prompts_own: "{n} 个供应商提示词已手动编辑"
     role_prompt_none: 无
     agent_keeps_cache_hint: '在缓存失效前预热最后回复的会话。
 
@@ -3723,6 +3734,8 @@ agents:
     use_model_confirm: "要在 {engine} 引擎上加载 {model} 模型吗？"
     use_model_moves: "在下载、校验、安装完成并且引擎重启之前，{registration} 注册模型将不会响应。"
     role_delete_confirm: 要删除此角色吗？
+    follow_release_confirm: "要恢复为发布版本吗？"
+    follow_release_effect: "发布版本的内容将替换手动编辑的内容，之后每次发布都会换成新版本。"
     agents_in_tab: 此角色的智能体在智能体标签页中添加和更改。
     agent_delete_confirm: 要删除此智能体吗？
     document_to_file: 保存后将恢复为文件内容。
@@ -3796,9 +3809,11 @@ agents:
     use_starting: 正在启动
     vitals_loading: 正在加载智能体数据…
     no_roles: 没有角色
+    no_base_prompts: "没有基础提示词"
     agents_none: 没有智能体
     agent_in_use: 正在运行，无法删除。
     roles_loading: 正在加载角色…
+    base_prompts_loading: "正在加载基础提示词…"
     catalogue_loading: 正在加载模型文件…
     no_node_checkouts: 没有节点检出
     no_repositories: 没有仓库

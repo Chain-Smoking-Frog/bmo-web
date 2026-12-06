@@ -51,7 +51,7 @@ const EMBEDDED = { name: "foreign-worker", role: "worker", provider: "claude-cod
 const REACHED = { ...EMBEDDED, name: "unit-worker", ownerAccount: null, ownerUnit: 5 };
 const ROLE = {
   name: "worker", code: "worker", label: "Worker", prompt: null, description: null, bundles: [], line: "worker",
-  agents: [EMBEDDED], maxConcurrent: 2, followsSupervisor: false, running: 0, waiting: 0, provider: null, waitingFor: null, providerPrompts: {}
+  agents: [EMBEDDED], maxConcurrent: 2, followsSupervisor: false, running: 0, waiting: 0, provider: null, waitingFor: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: []
 };
 const IDLE_ROLE = { ...ROLE, name: "idle", code: "idle", label: "Idle" };
 
