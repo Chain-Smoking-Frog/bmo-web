@@ -806,14 +806,16 @@ function fillOf(root: Element): {
   const heads = [...table.querySelectorAll<HTMLElement>(":scope > thead > tr > th")];
   const rows = [...table.querySelectorAll<HTMLElement>(":scope > tbody > tr")];
   const edge = table.getBoundingClientRect();
-  const last = heads.at(-1)!.getBoundingClientRect();
+  // The columns' widths added up: the row's presses stand pinned at the box's edge, so where a column is drawn says
+  // nothing of how wide the columns lay out.
+  const columns = heads.reduce((sum, head) => sum + head.getBoundingClientRect().width, 0);
   const filler = (row: Element) => getComputedStyle(row, "::after");
 
   return {
     box: root.clientWidth,
     table: Math.round(edge.width),
-    columns: Math.round(last.right - heads[0]!.getBoundingClientRect().left),
-    filler: Math.round(edge.right - last.right),
+    columns: Math.round(columns),
+    filler: Math.round(edge.width - columns),
     drawn: {
       head: filler(heads[0]!.parentElement!).display === "table-cell",
       rows: rows.length > 0 && rows.every((row) => filler(row).display === "table-cell"),

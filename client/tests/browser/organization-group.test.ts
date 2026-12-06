@@ -266,7 +266,7 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         const signupSave = page.locator("[data-signup-supervisor-save]");
 
         if (await signupSave.isEnabled()) await signupSave.click();
-        else await page.keyboard.press("Escape");
+        else await page.getByRole("dialog").getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();
         await signupSave.waitFor({ state: "detached", timeout: 10_000 });
         expect(await signupForm.count()).toBe(0);
         await page.waitForFunction((none) => document.querySelector("[data-org-persona-choice]")?.textContent?.includes(none) === true, wording("org_agents.label.persona_none"), { timeout: 15_000 });

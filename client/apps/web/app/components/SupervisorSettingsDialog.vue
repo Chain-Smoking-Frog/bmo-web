@@ -33,7 +33,7 @@
         </div>
       </SettingsGroup>
 
-      <SupervisorFields :supervisor="supervisor" :call-names="!profileHoldsNames" @saved="(saved) => (supervisor = saved)" />
+      <SupervisorFields :supervisor="supervisor" :call-names="!ownBmo" @saved="(saved) => (supervisor = saved)" />
 
       <!-- What the place that opened the dialog adds of its own, a block of the same form: the reader's own
            instruction to their supervisor, where their own agents' table opens it. -->
@@ -77,7 +77,7 @@
 import { useFormSave } from "bmo-ui/app/domain/form-save";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
-import { useSignedUser } from "~/domain/access";
+import { useAdministrator, useSignedUser } from "~/domain/access";
 import { useAvatars } from "~/domain/avatars";
 import { agentAvatar } from "~/domain/room";
 
@@ -107,10 +107,17 @@ const stagesFailed = ref(false);
 const avatars = useAvatars();
 // Whose BMO this is: the reader's own, whose profile they set as their organisation allows, or another's.
 const signedId = useSignedUser();
-const ownBmo = computed(() => supervisor.value !== null && supervisor.value.ownerAccount !== null && signedId.value !== null && String(signedId.value) === String(supervisor.value.ownerAccount));
-// The reader's own BMO, named after their account, holds the names it is called by in its profile above; every other
-// supervisor holds them among its own fields.
-const profileHoldsNames = computed(() => ownBmo.value && supervisor.value?.name === `u${signedId.value}`);
+// The reader's own BMO, whose profile above holds its name, its call names and its picture: a supervisor of their own
+// account, and for an administrator, whose account every platform supervisor stands under, the one named after it.
+const administrator = useAdministrator();
+const ownBmo = computed(
+  () =>
+    supervisor.value !== null &&
+    supervisor.value.ownerAccount !== null &&
+    signedId.value !== null &&
+    String(signedId.value) === String(supervisor.value.ownerAccount) &&
+    (!administrator.value || supervisor.value.name === `u${signedId.value}`)
+);
 // The person number its words stand under, whose picture is its face; none until the receiver names one.
 const { data: faces } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
 const facePerson = computed(() => faces.value.find((face) => face.name === props.name)?.personId ?? null);

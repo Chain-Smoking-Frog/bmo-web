@@ -10156,9 +10156,11 @@ it, are the account service's word.
   as 에이전트 관리 stands it but holding their own rows alone, each with its picture, its label and its call names, and
   no 기본 응답 감독관, rest or roles' agents beside it; and their role agents under it (「내 에이전트」). Every row stands
   on the settings their organisation handed down as their account was made, and the organisation's permissions decide
-  whether the reader may change, add or remove one. A supervisor's row opens its settings from its more-menu, the
-  same dialog 에이전트 관리 opens; for the reader's own BMO its first tab begins with the profile below, and for any
-  other supervisor with its picture. No block of the BMO stands apart from the table. The console opens the
+  whether the reader may change, add or remove one. A supervisor's row opens its settings from its settings button,
+  the same dialog 에이전트 관리 opens; for the reader's own BMO its first tab begins with the profile below, and for any
+  other supervisor with its picture, its call names then standing among its own fields. The reader's own BMO is a
+  supervisor of their own account; for an administrator, whose account every platform supervisor stands under, it is
+  the one named after their account, `u<user>`. No block of the BMO stands apart from the table. The console opens the
   supervisors' list and the reads and changes of a supervisor filed under the reader's account to the reader whatever
   sections they hold, the agency judging each change by the account it is filed under.
 - **The profile stands for a person who may personalise their BMO** (`docs/accounts.md`, 「A person's BMO profile」) and
