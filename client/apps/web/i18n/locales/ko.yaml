@@ -4908,7 +4908,6 @@ app_catalogue:
     permissions: 요구 권한
     review: 검토 보고서
     memories: 기억 묶음
-    memories_note: 설치하면 내 에이전트의 브레인에 지침으로 남습니다.
     review_pending: 검토 중
     review_failed: 검토 보고서를 쓰지 못했습니다.
     source: 원본
@@ -4935,12 +4934,33 @@ app_catalogue:
     repository: 저장소
     files: 파일
     git_ref: 참조
-    contributions: 기여
+    injections: "주입"
+    injected_values: "주입되는 값"
+    tab_details: "세부 정보"
+    tab_permissions: "권한"
+    categories: "카테고리"
     requires: 요구
     dependencies: 의존 확장 기능
     pinned: 고정된 판
     versions: 판 이력
     version_now: 사용 중
+  aria:
+    tabs: "확장 기능 탭"
+  injection:
+    personas_what: "에이전트의 성격과 말투를 정하는 글입니다."
+    personas_injects: "설치하면 이 계정 에이전트의 브레인에 페르소나 한 줄로 들어가고, 삭제하면 빠집니다."
+    memory_packs_what: "에이전트가 어떤 상황을 만났을 때 떠올리는 교훈 모음입니다."
+    memory_packs_injects: "설치하면 각 교훈이 이 계정이 가진 모든 에이전트의 브레인에 기억으로 들어가고, 삭제하면 빠집니다."
+    system_prompts_what: "에이전트가 받는 지시문 한 조각입니다."
+    system_prompts_injects: "설치하면 이 계정의 지시 층에 더해져 에이전트가 받는 지시에 함께 쓰이고, 삭제하면 빠집니다."
+    tools_what: "에이전트가 일하는 중에 불러 쓰는 기능입니다."
+    tools_injects: "켜져 있는 동안 이 툴이 이 계정 에이전트의 툴 목록에 들어가고, 끄거나 삭제하면 빠집니다."
+    apps_what: "콘솔 화면과 그 기능을 갖춘 앱입니다."
+    apps_injects: "앱 화면이 콘솔에 더해집니다. 공유받은 앱은 내 PC가 원본을 받아 빌드해 실행하고, 데이터는 그 PC에만 쌓입니다."
+    skills_what: "에이전트가 일할 때 읽는 지침 문서입니다."
+    skills_injects: "플랫폼에 보관되고, 내가 붙인 에이전트만 읽습니다. 권한은 요구하지 않습니다."
+    mcp_servers_what: "에이전트에게 외부 도구를 열어 주는 MCP 서버입니다."
+    mcp_servers_injects: "설치하면 이 서버가 연결되어, 내가 붙인 에이전트가 이 MCP 서버의 도구를 씁니다."
   placeholder:
     search: 앱 찾기
     github_url: "github.com/주인/저장소 또는 주인/저장소{'@'}판"

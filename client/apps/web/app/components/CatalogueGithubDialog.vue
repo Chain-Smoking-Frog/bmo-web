@@ -1,6 +1,6 @@
 <template>
   <!-- An item installed from a GitHub repository (docs/web.md, 「App catalogue」, its repository install): the address
-       is read first and the item shown whole — its mark, its publisher, what it contributes and asks for, the commit
+       is read first and the item shown whole — its mark, its publisher, what it injects and asks for, the commit
        it would be pinned to and its README — and only then installed, in the reader's own name and aimed at them
        alone. -->
   <SettingsDialog v-model:open="open" :title="$t('app_catalogue.title.install_from_github')" :dirty="dirty">
@@ -51,14 +51,14 @@
           </template>
         </dl>
 
-        <!-- What it contributes, shown before anything is kept: the list the reader confirms against. -->
-        <SettingsGroup :title="$t('app_catalogue.label.contributions')">
-          <SettingsRow v-for="one in contributions" :key="one.point" :label="$t(pointWord(one.point))" :data-catalogue-github-contribution="one.point">
-            <span class="min-w-0 break-words text-sm text-muted">{{ one.said }}</span>
-          </SettingsRow>
-          <SettingsRow :label="$t('app_catalogue.label.permissions')">
-            <span class="text-sm text-muted">{{ permissionsLine }}</span>
-          </SettingsRow>
+        <SettingsGroup :title="$t('app_catalogue.label.permissions')">
+          <p class="py-3 text-sm text-muted" data-catalogue-github-permissions>{{ permissionsLine }}</p>
+        </SettingsGroup>
+
+        <!-- What it injects, shown before anything is kept: each point with what it is and what an install puts
+             there, the list the reader confirms against. -->
+        <SettingsGroup :title="$t('app_catalogue.label.injections')">
+          <CatalogueInjections :injections="injected" :kind="preview.kind" :memories="preview.memories" class="py-3" />
         </SettingsGroup>
 
         <MarkdownText v-if="preview.readme !== null" :text="preview.readme" kind="document" data-catalogue-github-readme />
@@ -83,7 +83,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { KIND_WORDS, contributionLines, pointWord } from "~/domain/app-catalogue";
+import { KIND_WORDS, injectionLines, injections } from "~/domain/app-catalogue";
 import { useConfirm } from "~/domain/confirm";
 
 import type { CatalogueApp, CataloguePreview } from "#shared/app-catalogue";
@@ -129,7 +129,7 @@ const previewLine = computed(() => {
   return [t(KIND_WORDS[one.kind]), one.extension?.publisher ?? ""].filter((line) => line !== "").join(" · ");
 });
 
-const contributions = computed(() => contributionLines(preview.value?.extension?.contributes ?? {}));
+const injected = computed(() => (preview.value === null ? [] : injections(preview.value)));
 
 const permissionsLine = computed(() => {
   const asked = preview.value?.permissions;
@@ -169,7 +169,7 @@ async function install(): Promise<void> {
 
   if (one === null) return;
 
-  const lines = contributions.value.map((line) => `${t(pointWord(line.point))}: ${line.said}`).join("\n");
+  const lines = injectionLines(t, injected.value).join("\n");
 
   const agreed = await confirm({
     title: t("app_catalogue.title.install_github"),

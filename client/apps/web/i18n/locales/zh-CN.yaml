@@ -4913,7 +4913,6 @@ app_catalogue:
     permissions: 所需权限
     review: 审查报告
     memories: 记忆包
-    memories_note: 安装后会作为指令留在你的智能体的大脑中。
     review_pending: 审查中
     review_failed: 未能写出审查报告。
     source: 源代码
@@ -4940,12 +4939,33 @@ app_catalogue:
     repository: 仓库
     files: 文件
     git_ref: 引用
-    contributions: 提供内容
+    injections: "注入"
+    injected_values: "注入的值"
+    tab_details: "详情"
+    tab_permissions: "权限"
+    categories: "类别"
     requires: 依赖要求
     dependencies: 依赖的扩展
     pinned: 固定的版本
     versions: 版本历史
     version_now: 使用中
+  aria:
+    tabs: "扩展标签页"
+  injection:
+    personas_what: "决定智能体性格和语气的文字。"
+    personas_injects: "安装后作为人设的一行进入此账号智能体的大脑，删除后移除。"
+    memory_packs_what: "智能体遇到某种情况时想起的经验合集。"
+    memory_packs_injects: "安装后每条经验作为记忆进入此账号所有智能体的大脑，删除后移除。"
+    system_prompts_what: "智能体接收的一段指令。"
+    system_prompts_injects: "安装后加入此账号的指令层，与其他指令一起交给智能体，删除后移除。"
+    tools_what: "智能体工作时调用的功能。"
+    tools_injects: "开启期间此工具进入此账号智能体的工具列表，关闭或删除后移除。"
+    apps_what: "带有控制台界面和功能的应用。"
+    apps_injects: "应用界面加入控制台。共享的应用由你的电脑取得源码构建并运行，数据只留在那台电脑上。"
+    skills_what: "智能体工作时阅读的指南文档。"
+    skills_injects: "保存在平台上，只有你附加的智能体会读取。不要求任何权限。"
+    mcp_servers_what: "为智能体开放外部工具的 MCP 服务器。"
+    mcp_servers_injects: "安装后此服务器被连接，你附加的智能体会使用此 MCP 服务器的工具。"
   placeholder:
     search: 查找应用
     github_url: "github.com/用户/仓库 或 用户/仓库{'@'}版本"

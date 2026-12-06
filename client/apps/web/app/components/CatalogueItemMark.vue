@@ -1,9 +1,12 @@
 <template>
-  <!-- An item's own mark, in a box of its own so a row reads alike whether the item brought an icon or not
-       (docs/web.md, 「App catalogue」). Its SVG is shown as a picture, so nothing of it runs on the page. -->
-  <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-elevated/60" :data-catalogue-mark-box="app.kind">
-    <img v-if="svg !== null" :src="source" alt="" class="size-8 object-contain" :data-catalogue-mark-svg="app.kind" />
-    <UIcon v-else :name="name" class="size-5 text-muted" :aria-label="label" role="img" :data-catalogue-mark-icon="app.kind" />
+  <!-- An item's own mark, in a box of its own so a row and a details head read alike whether the item brought an icon
+       or not (docs/web.md, 「App catalogue」). Its SVG is shown as a picture, so nothing of it runs on the page. -->
+  <span
+    :class="['flex shrink-0 items-center justify-center overflow-hidden bg-elevated/60', props.large ? 'size-16 rounded-lg' : 'size-8 rounded-md']"
+    :data-catalogue-mark-box="app.kind"
+  >
+    <img v-if="svg !== null" :src="source" alt="" :class="['object-contain', props.large ? 'size-16' : 'size-8']" :data-catalogue-mark-svg="app.kind" />
+    <UIcon v-else :name="name" :class="['text-muted', props.large ? 'size-9' : 'size-5']" :aria-label="label" role="img" :data-catalogue-mark-icon="app.kind" />
   </span>
 </template>
 
@@ -12,7 +15,8 @@ import { itemIcon } from "~/domain/app-catalogue";
 
 import type { CatalogueApp } from "#shared/app-catalogue";
 
-const props = defineProps<{ app: Pick<CatalogueApp, "kind" | "extension">; label: string }>();
+// Large, it heads an item's details as the marketplace's page does; small, it marks a row.
+const props = defineProps<{ app: Pick<CatalogueApp, "kind" | "extension">; label: string; large?: boolean }>();
 
 const mark = computed(() => itemIcon(props.app));
 const svg = computed(() => mark.value.svg);

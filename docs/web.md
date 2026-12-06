@@ -11205,33 +11205,31 @@ so a reader sees and does what their own account may alone, and the agency's wor
   reads on opening, and the details carry the line with 원문 보기 and 번역 보기 over the description, the title following
   it. The review report is read the same way. A 빌트인's title is its own name instead (below), never read through the
   translator; its description is read as any other's. Nothing a reader reads is written back into the item.
-- **The details open in a dialog titled with the item's name:** its description; 종류, 만든 사람 and 게시자 (an item whose
-  manifest names a publisher is shown by that word, and its 저장소 under it in the monospace face; a 빌트인 names neither
-  a maker, a 버전, an install count nor targets, its service being who stands behind it), 버전, 공유 시각, 설치 and
-  공유 대상 as a list of names and values, with a menu beside it of the acts the reader may take besides installing, and
-  고정된 판 — the commit the copy was read at — for an item installed from a repository;
-  for an MCP server, 연결 (below); 기여, one row per contribution point its manifest names, the point under its kind's
-  word and what stands under it beside it, which is what the reader confirms an install against (the tool host's
-  `docs/catalogue.md`, 「The extension manifest」); 요구, the extensions it names under 의존 확장 기능 and each engine it
-  needs under its own name, in the monospace face; 요구 권한, what the item may reach beyond its own data, line by line (below), and for a
-  skill 권한 없음 with, muted under it, that it is used as instructions by the agents it is attached to alone; 기억 묶음,
-  where the newest version carries a memory pack (the tool host's `docs/catalogue.md`, 「Kinds」), its lessons as one
-  list, each its instruction with the situation that calls for it in italics under it, read in the reader's language
-  the way the review report is, and, muted under the list, that once installed it stays in the reader's agents' brains
-  as instructions; 조직에서 설정 for a head; 검토 보고서, the review the agency's reviewer wrote, drawn as markdown as every written report in the console
-  is, 검토 중 while it is written, and not shown where a written review holds no report; 판 이력, where the shelf holds more than one version, one row each with its version
-  and the day it was shared and 사용 중 beside the one the reader holds, oldest first, which is what an update is weighed
-  against; and 원본, shown only where the shelf keeps a version, whose 원본 보기 reads the version's source and shows its `README.md` drawn as a document, the rest of
-  the files under their paths in a coloured code block — a skill's `SKILL.md` and every reference file of it. 설치, or
-  업데이트 where the reader's copy has a newer version, stands in the dialog's foot, and beside it for a 빌트인 its
-  꺼기/켜기 (below). What the reader may do is the agency's word alone.
+- **The details open in a dialog titled with the item's name, laid out as the marketplace's extension page:** a head
+  with the item's mark at its large size, its kind's word and who stands behind it, its install count (none for a
+  빌트인), its description, and its acts — 설치, or 업데이트 where the reader's copy has a newer version, a 빌트인's
+  끄기/켜기 (below), and a menu of the acts the reader may take besides; then tabs, each shown only where it has
+  something to show. What the reader may do is the agency's word alone.
+  - **세부 정보:** the properties (종류, 만든 사람, 게시자, 버전, 공유 시각, 공유 대상, 저장소, 고정된 판 for an item
+    installed from a repository) and the 카테고리 its manifest files it under, in a column beside 조직에서 설정 for a
+    head and 검토 보고서 (검토 중 while it is written, none where a written review holds no report).
+  - **주입:** what the item puts into the platform, one section per point — 페르소나, 기억 묶음, 시스템 프롬프트, 툴, 앱, 스킬,
+    MCP — its manifest names (the tool host's `docs/catalogue.md`, 「The extension manifest」), or its own kind's
+    point under its name where it names none. Each says what such a thing is, what an install puts there and until
+    when, and 주입되는 값: the bundle's paths or a built-in's names, the memory pack's lessons read in the reader's
+    language, and an MCP server's 연결 (below). This is what the reader confirms an install against.
+  - **권한:** 요구 권한, what the item may reach beyond its own data, line by line (below); for a skill 권한 없음.
+  - **요구:** the extensions it names under 의존 확장 기능 and each engine it needs, in the monospace face.
+  - **판 이력:** where the shelf holds more than one version, each with the day it was shared and 사용 중 at the reader's.
+  - **원본:** where the shelf keeps a version, 원본 보기 reads its source: `README.md` drawn as a document, the rest of
+    the files in coloured code blocks.
   - **연결**, an MCP server's, as the agency answers it with the item, read off its newest version's `mcp.toml`
     (the agency's `docs/api.md`, 「catalogue」, the item's `server`): 방식 원격, its 주소 in the monospace face, 인증 — 없음,
     Bearer 토큰 or the header's name with 헤더 — and 비밀, the name of the secret it reads in the reader's own 비밀 보관함,
     with 비밀 보관함에 없음 and the name in the warning colour where the reader's space does not hold it; or 방식 내 PC에서
     실행 and its 명령 in the monospace face. An MCP item the agency answers no server for says it could not be read.
-  - **설치** asks first, naming the item and what it asks for in the same lines as plain text, then, where its
-    manifest names contributions, 기여 and one line per point it puts something into, then, where it carries a
+  - **설치** asks first, naming the item and what it asks for in the same lines as plain text, then 주입 and one line per
+    point it puts something into with its values, then, where it carries a
     memory pack, 기억 묶음 and each lesson's instruction on a line of its own, then what installing it
     does: for an app, that the reader's PC fetches its source and builds it with its data staying there; for a skill,
     that it is kept by BMO and only the agents the reader attaches it to use it; for an MCP server, that it is installed
@@ -11283,9 +11281,9 @@ so a reader sees and does what their own account may alone, and the agency's wor
   github.com repository can be installed and that what it puts where is shown first, and one field taking
   `github.com/주인/저장소`, that address with a `/tree/<판>` part, or `주인/저장소@판`. 저장소 읽기 reads it and nothing is kept
   by the read; until a read answers the dialog offers no install. A read shows the item's mark, its name, its kind and
-  who publishes it, the commit it stands on and its 참조 where the address named one, what it contributes and what it
-  asks for, and its README drawn as a document. 설치 then asks again under 이 확장 기능을 설치할까요? with those
-  contributions in its own lines and the sentence that the install is for this account alone and is pinned to this
+  who publishes it, the commit it stands on and its 참조 where the address named one, what it asks for, its 주입 as the
+  details show it, and its README drawn as a document. 설치 then asks again under 이 확장 기능을 설치할까요? with those
+  injections in its own lines and the sentence that the install is for this account alone and is pinned to this
   version (`POST /api/account/app-catalogue/github/preview`, then `POST /api/account/app-catalogue/github/install`,
   each carrying the company the reader is looking at). An address of another host, or one carrying a user, a port or a
   query, is refused before anything is read, and a read that failed says 저장소를 읽지 못했습니다 with its reason. The
@@ -11297,7 +11295,7 @@ so a reader sees and does what their own account may alone, and the agency's wor
   company's shelf (the agency's `docs/person-nodes.md`, 「Built-in extensions」): each with its own mark and kind, its
   게시자 (the platform's own word where its manifest names none), the service behind it in the line under its title, no
   install count, and its state 빌트인 or 빌트인 (꺼짐) as its app stands on the chain for the reader. It carries no
-  버전, 공유 시각, 설치 수, 공유 대상, 판 이력, 검토 보고서 or 원본, holds no menu, and its 기여 name what it contributes
+  버전, 공유 시각, 설치 수, 공유 대상, 판 이력, 검토 보고서 or 원본, holds no menu, and its 주입 name what it puts in
   rather than what travels in a bundle, since a built-in is never shared, copied or placed. Its title in every console
   language is the console's name for its app, the one the sidebar reads: its bundle's words at its manifest's title,
   merged into the console's pack, or for an app whose service brings no bundle the pack's own name for it; the console's

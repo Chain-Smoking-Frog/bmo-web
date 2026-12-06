@@ -38,28 +38,100 @@ export const KIND_WORDS: Readonly<Record<KindFilter, string>> = {
   "built-in": "app_catalogue.label.built_in"
 };
 
-/** The words each contribution point is shown under, which are the kinds an item reaches. */
-export const POINT_WORDS: Readonly<Record<string, string>> = {
-  personas: "app_catalogue.label.kind_persona",
-  memory_packs: "app_catalogue.label.kind_memory_pack",
-  system_prompts: "app_catalogue.label.kind_system_prompt",
-  tools: "app_catalogue.label.kind_tool",
-  apps: "app_catalogue.label.kind_app",
-  skills: "app_catalogue.label.kind_skill",
-  mcp_servers: "app_catalogue.label.kind_mcp"
-};
-
-/** The points in the order a contribution list reads them. */
+/** The points an item injects into the platform at, in the order an injection list reads them: the kinds an item
+ * reaches. */
 export const POINT_ORDER = ["personas", "memory_packs", "system_prompts", "tools", "apps", "skills", "mcp_servers"] as const;
 
-/** What an item contributes: one line per point it names, in the order a contribution list reads them, each naming
- * the things stood under that point. A point naming nothing is no line, and one the console does not know is left
- * out — a bundle names only the points its kind is put through. */
-export function contributionLines(named: Record<string, string[]>): { point: string; said: string }[] {
-  return POINT_ORDER.filter((point) => (named[point] ?? []).length > 0).map((point) => ({
+export type InjectionPoint = (typeof POINT_ORDER)[number];
+
+/** What a reader is told of each point before an install: the word it is shown under, its icon, what such a thing is
+ * and what installing puts into the platform there. */
+export const POINT_TEXTS: Readonly<Record<InjectionPoint, { word: string; icon: string; what: string; injects: string }>> = {
+  personas: {
+    word: "app_catalogue.label.kind_persona",
+    icon: "i-material-symbols-face-2-outline",
+    what: "app_catalogue.injection.personas_what",
+    injects: "app_catalogue.injection.personas_injects"
+  },
+  memory_packs: {
+    word: "app_catalogue.label.kind_memory_pack",
+    icon: "i-material-symbols-psychology-outline",
+    what: "app_catalogue.injection.memory_packs_what",
+    injects: "app_catalogue.injection.memory_packs_injects"
+  },
+  system_prompts: {
+    word: "app_catalogue.label.kind_system_prompt",
+    icon: "i-material-symbols-terminal-outline",
+    what: "app_catalogue.injection.system_prompts_what",
+    injects: "app_catalogue.injection.system_prompts_injects"
+  },
+  tools: {
+    word: "app_catalogue.label.kind_tool",
+    icon: "i-material-symbols-build-outline",
+    what: "app_catalogue.injection.tools_what",
+    injects: "app_catalogue.injection.tools_injects"
+  },
+  apps: {
+    word: "app_catalogue.label.kind_app",
+    icon: "i-material-symbols-widgets-outline",
+    what: "app_catalogue.injection.apps_what",
+    injects: "app_catalogue.injection.apps_injects"
+  },
+  skills: {
+    word: "app_catalogue.label.kind_skill",
+    icon: "i-material-symbols-menu-book-outline",
+    what: "app_catalogue.injection.skills_what",
+    injects: "app_catalogue.injection.skills_injects"
+  },
+  mcp_servers: {
+    word: "app_catalogue.label.kind_mcp",
+    icon: "i-material-symbols-hub-outline",
+    what: "app_catalogue.injection.mcp_servers_what",
+    injects: "app_catalogue.injection.mcp_servers_injects"
+  }
+};
+
+/** The point an item of each kind injects at where its manifest names none. */
+export const KIND_POINTS: Readonly<Record<CatalogueKind, InjectionPoint>> = {
+  app: "apps",
+  skill: "skills",
+  mcp: "mcp_servers",
+  persona: "personas",
+  "system-prompt": "system_prompts",
+  "memory-pack": "memory_packs"
+};
+
+/** One point an item injects at, with the values it puts there: its bundle's paths or a built-in's names. */
+export interface Injection {
+  point: InjectionPoint;
+  values: string[];
+}
+
+/** What an item injects into the platform: one entry per point its manifest names, in the order the list reads them,
+ * a point naming nothing and one the console does not know left out. An item whose manifest names none injects at its
+ * own kind's point under its own name, and one carrying lessons injects them as a memory pack whatever its manifest
+ * says. */
+export function injections(item: {
+  kind: CatalogueKind;
+  name: string;
+  extension: CatalogueExtension | null;
+  memories: CatalogueLesson[];
+}): Injection[] {
+  const named = item.extension?.contributes ?? {};
+  const listed = POINT_ORDER.filter((point) => (named[point] ?? []).length > 0);
+  const points = listed.length > 0 ? listed : [KIND_POINTS[item.kind]];
+  const carried = item.memories.length > 0 && !points.includes("memory_packs") ? [...points, "memory_packs" as const] : points;
+
+  return POINT_ORDER.filter((point) => carried.includes(point)).map((point) => ({
     point,
-    said: (named[point] ?? []).join(", ")
+    values: listed.length > 0 ? (named[point] ?? []) : point === KIND_POINTS[item.kind] ? [item.name] : []
   }));
+}
+
+/** The injections as the question before an install says them, one line a point: its word and the values it puts
+ * there. */
+export function injectionLines(t: Translate, list: readonly Injection[]): string[] {
+  return list.map((one) => [t(POINT_TEXTS[one.point].word), one.values.join(", ")].filter((part) => part !== "").join(": "));
 }
 
 /** The icon each kind is marked by, wherever an item of it stands. */
@@ -139,12 +211,6 @@ export const KIND_ASKS: Readonly<Record<CatalogueKind, { install: string; update
   "system-prompt": { install: "app_catalogue.title.install_prompt", update: "app_catalogue.title.update_prompt", installEffect: "app_catalogue.message.install_prompt_effect" },
   "memory-pack": { install: "app_catalogue.title.install_pack", update: "app_catalogue.title.update_pack", installEffect: "app_catalogue.message.install_pack_effect" }
 };
-
-/** The word a contribution point is shown under, in the kind it reaches; a point the console does not know is named
- * by the requirement's own word rather than left blank. */
-export function pointWord(point: string): string {
-  return POINT_WORDS[point] ?? "app_catalogue.label.requires";
-}
 
 /** The question each asked act on an app puts: its title, what it does, and the word that goes through. */
 export const ASKED_ACTS: Readonly<Record<"clone" | "uninstall" | "withdraw" | "promote", { title: string; effect: string; confirm: string }>> = {

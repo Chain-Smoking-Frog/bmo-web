@@ -1,108 +1,134 @@
 <template>
-  <!-- One shared item's details (docs/web.md, 「App catalogue」): what it is and who made it, what it asks for — an
-       app's and an MCP server's reach, a skill's none — how an MCP server connects, its review report and its source,
-       and what the reader may do with it — install, update, delete and clone their copy, withdraw it, approve it, fill
-       its other languages and put it forward as a platform app, and for a head the way to the unit's apps tab. Every
-       act that changes what the reader holds is asked first. A review with nothing to say and a source with no version
-       to read, as a built-in's, stand not at all. Its text stands in the reader's language where the item
-       carries it, else read through the translator on view, its title following its description's line. -->
+  <!-- One shared item's details (docs/web.md, 「App catalogue」), laid out as the marketplace's extension page: a head
+       with its mark, who stands behind it, its description and the acts on it — install, update, a built-in's switch,
+       and in a menu delete, clone, withdraw, approve, fill its other languages and put it forward as a platform app —
+       then tabs: its details and properties, what it injects into the platform and what each injection is, what it
+       asks for, what it needs, its versions and its source. Every act that changes what the reader holds is asked
+       first. A review with nothing to say, and a tab with nothing to show, as a built-in's source, stand not at all.
+       Its text stands in the reader's language where the item carries it, else read through the translator on view,
+       its title following its description's line. -->
   <SettingsDialog v-model:open="open" :title="shownTitle" wide>
-    <div class="flex flex-col gap-6" :data-catalogue-dialog="props.app.kind">
-      <div v-if="shown.description !== '' || shown.machine" class="flex min-w-0 flex-col gap-1" data-catalogue-description>
-        <TranslatedText v-if="!shown.own && shown.description !== ''" :text="shown.description" text-class="break-keep text-sm text-default" @shown="described = $event" />
-        <p v-else-if="shown.description !== ''" class="break-keep break-words text-sm text-default">{{ shown.description }}</p>
-        <p v-if="shown.machine" class="flex items-center gap-1 text-sm text-muted" data-catalogue-machine>
-          <UIcon name="i-material-symbols-translate" class="size-4 shrink-0" />
-          <span>{{ $t("app_catalogue.label.machine") }}</span>
-        </p>
-      </div>
+    <div class="flex min-w-0 flex-col gap-4" :data-catalogue-dialog="props.app.kind">
+      <div class="flex min-w-0 items-start gap-4" data-catalogue-head>
+        <CatalogueItemMark :app="props.app" :label="$t(KIND_WORDS[props.app.kind])" large />
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <p class="flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted" data-catalogue-head-line>
+            <span class="min-w-0 break-words">{{ appLine(t, props.catalogue, props.app) }}</span>
+            <template v-if="!props.app.builtIn">
+              <span aria-hidden="true">·</span>
+              <span class="tabular-nums" data-catalogue-head-installs>{{ $t("app_catalogue.label.installs_count", { count: props.app.installs.toLocaleString() }) }}</span>
+            </template>
+          </p>
 
-      <div class="flex items-start justify-between gap-4">
-        <PropertyList :rows="properties" class="min-w-0 flex-1" data-catalogue-properties />
-        <UDropdownMenu v-if="menu.length > 0" :items="menu" :content="{ align: 'end' }">
-          <UTooltip :text="$t('common.aria.menu_of', { name: shownTitle })">
+          <div v-if="shown.description !== '' || shown.machine" class="flex min-w-0 flex-col gap-1" data-catalogue-description>
+            <TranslatedText v-if="!shown.own && shown.description !== ''" :text="shown.description" text-class="break-keep text-sm text-default" @shown="described = $event" />
+            <p v-else-if="shown.description !== ''" class="break-keep break-words text-sm text-default">{{ shown.description }}</p>
+            <p v-if="shown.machine" class="flex items-center gap-1 text-sm text-muted" data-catalogue-machine>
+              <UIcon name="i-material-symbols-translate" class="size-4 shrink-0" />
+              <span>{{ $t("app_catalogue.label.machine") }}</span>
+            </p>
+          </div>
+
+          <div v-if="acted" class="flex flex-wrap items-center gap-2" data-catalogue-actions>
+            <UButton v-if="props.app.may.install" :label="$t('app_catalogue.action.install')" :loading="busy === 'install'" :disabled="busy !== null" data-catalogue-install @click="void install()" />
+            <UButton v-else-if="props.app.may.update" :label="$t('app_catalogue.action.update')" :loading="busy === 'update'" :disabled="busy !== null" data-catalogue-update @click="void update()" />
+            <!-- A built-in is never uninstalled: the reader stands it off for themselves, or on again. -->
             <UButton
-              color="neutral"
-              variant="ghost"
-              icon="i-material-symbols-more-vert"
-              :loading="busy !== null && SECONDARY.includes(busy)"
-              :aria-label="$t('common.aria.menu_of', { name: shownTitle })"
-              data-catalogue-menu
+              v-if="props.app.may.turnOnOwn"
+              :color="props.app.on === false ? 'primary' : 'neutral'"
+              :variant="props.app.on === false ? 'solid' : 'outline'"
+              :label="$t(props.app.on === false ? 'app_catalogue.action.turn_on' : 'app_catalogue.action.turn_off')"
+              :loading="busy === 'builtin'"
+              :disabled="busy !== null"
+              data-catalogue-builtin
+              @click="void switchBuiltin()"
             />
-          </UTooltip>
-        </UDropdownMenu>
+            <UDropdownMenu v-if="menu.length > 0" :items="menu" :content="{ align: 'start' }">
+              <UTooltip :text="$t('common.aria.menu_of', { name: shownTitle })">
+                <UButton
+                  color="neutral"
+                  variant="outline"
+                  icon="i-material-symbols-more-vert"
+                  :loading="busy !== null && SECONDARY.includes(busy)"
+                  :aria-label="$t('common.aria.menu_of', { name: shownTitle })"
+                  data-catalogue-menu
+                />
+              </UTooltip>
+            </UDropdownMenu>
+          </div>
+        </div>
       </div>
 
       <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-refusal>{{ refusal }}</p>
 
-      <!-- A head turns the app on, locks it and recalls it for a unit on the organisation screen's apps tab, like every
-           other app: a door to the nearest unit they head on their path. -->
-      <SettingsGroup v-if="nearest !== null" :title="$t('app_catalogue.title.unit')" data-catalogue-units>
-        <SettingsRow :label="nearest.label" :description="$t('app_catalogue.label.unit_door')">
-          <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('common.action.open')" :to="unitAddress" data-catalogue-unit-door @click="open = false" />
-        </SettingsRow>
-      </SettingsGroup>
+      <!-- The tab row stands against the dialog's edges, its line running from side to side, and holds to the top of
+           the dialog's body while a long tab scrolls under it. -->
+      <div :class="['sticky -top-4 z-10 -mx-4 h-10 shrink-0 bg-default px-2', TAB_ROW_LINE]">
+        <UTabs v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" :ui="TAB_ROW_UI" :aria-label="$t('app_catalogue.aria.tabs')" data-catalogue-tabs />
+      </div>
 
-      <!-- How an MCP server connects: an address the reader's agents reach with the secret their own secret space holds
-           by its name, or a program run on the reader's PC. -->
-      <SettingsGroup v-if="props.app.kind === 'mcp'" :title="$t('app_catalogue.label.connection')" data-catalogue-connection>
-        <p v-if="props.app.server === null" class="py-3 text-sm text-muted" data-catalogue-connection-none>{{ $t("app_catalogue.label.connection_unread") }}</p>
-        <PropertyList v-else :rows="connectionRows" class="py-3" />
-        <p v-if="missingSecret !== null" class="pb-3 text-sm text-warning" data-catalogue-connection-missing>
-          {{ $t("app_permissions.label.secrets_missing") }}
-          <span class="ms-1 font-mono">{{ missingSecret }}</span>
-        </p>
-      </SettingsGroup>
+      <!-- Its details: the review and the way to a unit's apps tab beside the properties, as the marketplace keeps its
+           facts in a column beside the guide. -->
+      <div v-if="tab === 'details'" :class="['grid min-w-0 gap-6', detailsMain ? 'sm:grid-cols-[minmax(0,1fr)_16rem]' : '']" data-catalogue-details>
+        <div v-if="detailsMain" class="flex min-w-0 flex-col gap-6">
+          <!-- A head turns the app on, locks it and recalls it for a unit on the organisation screen's apps tab, like
+               every other app: a door to the nearest unit they head on their path. -->
+          <SettingsGroup v-if="nearest !== null" :title="$t('app_catalogue.title.unit')" data-catalogue-units>
+            <SettingsRow :label="nearest.label" :description="$t('app_catalogue.label.unit_door')">
+              <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('common.action.open')" :to="unitAddress" data-catalogue-unit-door @click="open = false" />
+            </SettingsRow>
+          </SettingsGroup>
 
-      <SettingsGroup :title="$t('app_catalogue.label.permissions')" data-catalogue-permissions>
-        <ul v-if="props.app.kind === 'skill'" class="flex min-w-0 flex-col gap-1 py-3 text-sm" data-app-permissions>
+          <SettingsGroup v-if="reviewShown(props.app)" :title="$t('app_catalogue.label.review')" data-catalogue-review>
+            <div class="min-w-0 py-3" data-catalogue-review-text>
+              <TranslatedText v-if="props.app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
+              <p v-else class="whitespace-pre-line break-keep break-words text-sm text-muted">{{ reviewText }}</p>
+            </div>
+          </SettingsGroup>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-4">
+          <PropertyList :rows="properties" class="min-w-0" data-catalogue-properties />
+          <div v-if="categories.length > 0" class="flex min-w-0 flex-col gap-2" data-catalogue-categories>
+            <span class="text-sm text-muted">{{ $t("app_catalogue.label.categories") }}</span>
+            <div class="flex flex-wrap gap-1">
+              <UBadge v-for="one in categories" :key="one" color="neutral" variant="subtle" :label="one" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- What it injects into the platform, each point with what it is and what an install puts there. -->
+      <CatalogueInjections
+        v-else-if="tab === 'injections'"
+        :injections="injected"
+        :kind="props.app.kind"
+        :memories="props.app.memories"
+        :server="props.app.server"
+        :missing-secret="missingSecret"
+      />
+
+      <div v-else-if="tab === 'permissions'" class="min-w-0" data-catalogue-permissions>
+        <ul v-if="props.app.kind === 'skill'" class="flex min-w-0 flex-col gap-1 text-sm" data-app-permissions>
           <li class="text-default" data-app-permission="none">{{ $t("app_catalogue.label.skill_permissions") }}</li>
           <li class="break-keep text-muted" data-app-permission="none-note">{{ $t("app_catalogue.label.skill_permissions_note") }}</li>
         </ul>
-        <AppPermissionList v-else :permissions="props.app.permissions" :reach="props.catalogue.reach" class="py-3" />
-      </SettingsGroup>
-
-      <!-- The newest version's memory pack: the lessons a copy leaves in the brain of every agent its holder owns, read
-           as the maker wrote them, through the translator where they are in another language, as the review is. -->
-      <SettingsGroup v-if="props.app.memories.length > 0" :title="$t('app_catalogue.label.memories')" data-catalogue-memories>
-        <div class="flex min-w-0 flex-col gap-1 py-3">
-          <TranslatedText :text="memoriesText" kind="document" text-class="break-words text-sm" data-catalogue-memories-text />
-          <p class="break-keep text-sm text-muted" data-catalogue-memories-note>{{ $t("app_catalogue.label.memories_note") }}</p>
-        </div>
-      </SettingsGroup>
-
-      <!-- What the item puts into the platform, by the point it reaches: the list a reader confirms an install
-           against, and the way a built-in service says where it reaches. -->
-      <SettingsGroup v-if="contributionRows.length > 0" :title="$t('app_catalogue.label.contributions')" data-catalogue-contributions>
-        <SettingsRow v-for="one in contributionRows" :key="one.point" :label="$t(pointWord(one.point))" :data-catalogue-contribution="one.point">
-          <span class="min-w-0 break-words text-sm text-muted">{{ one.said }}</span>
-        </SettingsRow>
-      </SettingsGroup>
+        <AppPermissionList v-else :permissions="props.app.permissions" :reach="props.catalogue.reach" />
+      </div>
 
       <!-- The other extensions it needs and the platform it needs, kept as its manifest wrote them. -->
-      <SettingsGroup v-if="requirementRows.length > 0" :title="$t('app_catalogue.label.requires')" data-catalogue-requires>
-        <SettingsRow v-for="one in requirementRows" :key="one.label" :label="one.label">
-          <span class="min-w-0 break-words font-mono text-sm text-muted">{{ one.value }}</span>
-        </SettingsRow>
-      </SettingsGroup>
+      <PropertyList v-else-if="tab === 'requires'" :rows="requirementRows" class="min-w-0" data-catalogue-requires />
 
-      <!-- Every version the catalogue holds, newest last, each when it was shared: the history of an item a reader
-           weighs an update against. -->
-      <SettingsGroup v-if="props.app.versions.length > 1" :title="$t('app_catalogue.label.versions')" data-catalogue-versions>
+      <!-- Every version the catalogue holds, oldest first, each when it was shared: the history an update is weighed
+           against. -->
+      <SettingsGroup v-else-if="tab === 'versions'" data-catalogue-versions>
         <SettingsRow v-for="one in versionRows" :key="one.version" :label="one.version" :description="one.at" :data-catalogue-version="one.version">
           <span v-if="one.now" class="text-sm text-primary">{{ $t("app_catalogue.label.version_now") }}</span>
         </SettingsRow>
       </SettingsGroup>
 
-      <SettingsGroup v-if="reviewShown(props.app)" :title="$t('app_catalogue.label.review')" data-catalogue-review>
-        <div class="min-w-0 py-3" data-catalogue-review-text>
-          <TranslatedText v-if="props.app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
-          <p v-else class="whitespace-pre-line break-keep break-words text-sm text-muted">{{ reviewText }}</p>
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup v-if="sourceShown(props.app)" :title="$t('app_catalogue.label.source')" data-catalogue-source>
-        <div v-if="source === null" class="flex items-center justify-start py-3">
+      <div v-else-if="tab === 'source'" class="min-w-0" data-catalogue-source>
+        <div v-if="source === null" class="flex items-center justify-start">
           <UButton
             color="neutral"
             variant="outline"
@@ -114,7 +140,7 @@
             @click="void readSource()"
           />
         </div>
-        <div v-else class="flex min-w-0 flex-col gap-4 py-3">
+        <div v-else class="flex min-w-0 flex-col gap-4">
           <!-- The item's own guide, read as it is written rather than as a file listing. -->
           <div v-if="readme !== null" class="flex min-w-0 flex-col gap-2" data-catalogue-readme>
             <MarkdownText :text="readme" kind="document" class="min-w-0" />
@@ -124,38 +150,24 @@
             <MarkdownText :text="sourceBlock(String(path), text)" class="min-w-0 overflow-x-auto" />
           </div>
         </div>
-      </SettingsGroup>
+      </div>
     </div>
-
-    <template v-if="props.app.may.install || props.app.may.update || props.app.may.turnOnOwn" #footer>
-      <UButton v-if="props.app.may.install" :label="$t('app_catalogue.action.install')" :loading="busy === 'install'" :disabled="busy !== null" data-catalogue-install @click="void install()" />
-      <UButton v-else-if="props.app.may.update" :label="$t('app_catalogue.action.update')" :loading="busy === 'update'" :disabled="busy !== null" data-catalogue-update @click="void update()" />
-      <!-- A built-in is never uninstalled: the reader stands it off for themselves, or on again. -->
-      <UButton
-        v-if="props.app.may.turnOnOwn"
-        :color="props.app.on === false ? 'neutral' : 'error'"
-        :variant="props.app.may.update || props.app.may.install ? 'outline' : 'subtle'"
-        :label="$t(props.app.on === false ? 'app_catalogue.action.turn_on' : 'app_catalogue.action.turn_off')"
-        :loading="busy === 'builtin'"
-        :disabled="busy !== null"
-        data-catalogue-builtin
-        @click="void switchBuiltin()"
-      />
-    </template>
   </SettingsDialog>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
+import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { useConfirm } from "~/domain/confirm";
-import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, contributionLines, lessonsText, personName, pointWord, reviewShown, shownText, sourceBlock, sourceShown } from "~/domain/app-catalogue";
+import { ASKED_ACTS, KIND_ASKS, KIND_WORDS, appLine, injectionLines, injections, personName, reviewShown, shownText, sourceBlock, sourceShown } from "~/domain/app-catalogue";
 import { permissionText } from "~/domain/app-permissions";
 import { useAutoTranslate, useFollowedReading } from "~/domain/text-reading";
 
 import { linkUnit } from "#shared/app-catalogue";
 
+import type { TabsItem } from "@nuxt/ui";
 import type { Catalogue, CatalogueApp, CatalogueSource, CatalogueTarget } from "#shared/app-catalogue";
 
 interface Props {
@@ -187,32 +199,6 @@ const followedTitle = useFollowedReading(
   () => !shown.value.titleOwn && (shown.value.description === "" ? auto.value : described.value)
 );
 const shownTitle = computed(() => (shown.value.titleOwn ? shown.value.title : followedTitle.value));
-
-const AUTH_WORDS: Readonly<Record<"none" | "bearer" | "header", string>> = {
-  none: "app_catalogue.label.auth_none",
-  bearer: "app_catalogue.label.auth_bearer",
-  header: "app_catalogue.label.auth_header"
-};
-
-// How an MCP item connects, as the agency read it off its newest version.
-const connectionRows = computed(() => {
-  const held = props.app.server;
-
-  if (held === null) return [];
-  if (held.transport === "local") {
-    return [
-      { label: t("app_catalogue.label.transport"), value: t("app_catalogue.label.transport_local") },
-      { label: t("app_catalogue.label.command"), value: held.command.join(" "), mono: true }
-    ];
-  }
-
-  return [
-    { label: t("app_catalogue.label.transport"), value: t("app_catalogue.label.transport_remote") },
-    { label: t("app_catalogue.label.address"), value: held.url, mono: true },
-    { label: t("app_catalogue.label.auth"), value: t(AUTH_WORDS[held.auth], { header: held.header ?? "" }) },
-    ...(held.secret === null ? [] : [{ label: t("app_catalogue.label.secret"), value: held.secret, mono: true }])
-  ];
-});
 
 // The secret a remote MCP item reads that the reader's own secret space does not hold.
 const missingSecret = computed(() => {
@@ -262,15 +248,17 @@ const properties = computed(() => {
     ...(one === null || one.publisher === null ? [] : [{ label: t("app_catalogue.label.publisher"), value: one.publisher }]),
     ...(props.app.builtIn ? [] : [{ label: t("app_catalogue.label.version"), value: props.app.version, mono: true }]),
     ...(latest ? [{ label: t("app_catalogue.label.shared"), value: formatStamp(Math.floor(latest.sharedAt / 1000)) }] : []),
-    ...(props.app.builtIn ? [] : [{ label: t("app_catalogue.label.installs"), value: t("app_catalogue.label.installs_count", { count: props.app.installs.toLocaleString() }) }]),
     ...(props.app.targets.length === 0 ? [] : [{ label: t("app_catalogue.label.targets"), value: props.app.targets.map(targetWord).join(", ") }]),
     ...(one?.repository ? [{ label: t("app_catalogue.label.repository"), value: one.repository, mono: true }] : []),
     ...(props.app.origin === null ? [] : [{ label: t("app_catalogue.label.pinned"), value: props.app.origin.commit.slice(0, 12), mono: true }])
   ];
 });
 
-// What the item contributes, one row per point it names.
-const contributionRows = computed(() => contributionLines(props.app.extension?.contributes ?? {}));
+// What the item injects into the platform, one entry per point it reaches.
+const injected = computed(() => injections(props.app));
+
+// The words its manifest files it under.
+const categories = computed(() => props.app.extension?.categories ?? []);
 
 // What the extension needs: other extensions it names and the platform it is written for.
 const requirementRows = computed(() => {
@@ -303,6 +291,36 @@ const otherFiles = computed(() =>
   Object.fromEntries(Object.entries(source.value?.files ?? {}).filter(([path]) => path.toLowerCase() !== "readme.md"))
 );
 
+// Whether the head holds any act for the reader.
+const acted = computed(() => {
+  const may = props.app.may;
+
+  return may.install || may.update || may.turnOnOwn || menu.value.length > 0;
+});
+
+// Whether the details tab has more than the properties to show beside them.
+const detailsMain = computed(() => nearest.value !== null || reviewShown(props.app));
+
+// The tabs the item has something for: its details and its injections always, the rest where they hold anything.
+const tabs = computed<TabsItem[]>(() => [
+  { label: t("app_catalogue.label.tab_details"), value: "details" },
+  { label: t("app_catalogue.label.injections"), value: "injections", badge: injected.value.length },
+  { label: t("app_catalogue.label.tab_permissions"), value: "permissions" },
+  ...(requirementRows.value.length > 0 ? [{ label: t("app_catalogue.label.requires"), value: "requires" }] : []),
+  ...(props.app.versions.length > 1 ? [{ label: t("app_catalogue.label.versions"), value: "versions" }] : []),
+  ...(sourceShown(props.app) ? [{ label: t("app_catalogue.label.source"), value: "source" }] : [])
+]);
+const tab = ref("details");
+
+// Another item opened in the same dialog opens on its details, its source not yet read.
+watch(
+  () => props.app.id,
+  () => {
+    tab.value = "details";
+    source.value = null;
+  }
+);
+
 // The acts beside the install and the update, in a menu of their own: those the agency lets the reader take.
 const menu = computed(() => {
   const may = props.app.may;
@@ -324,9 +342,6 @@ const reviewText = computed(() => {
 
   return t("app_catalogue.label.review_pending");
 });
-
-// The memory pack as one markdown list, each lesson its instruction with the situation that calls for it under it.
-const memoriesText = computed(() => lessonsText(props.app.memories));
 
 // The source of the app's newest version, read once it is asked for.
 async function readSource(): Promise<void> {
@@ -360,14 +375,11 @@ async function act(kind: string, body: Record<string, unknown> = {}, path = kind
 }
 
 // What an install or an update asks for and what it does, said in the question: an app's and an MCP server's reach,
-// and a skill's none; then the lessons its memory pack leaves, where it carries one.
+// and a skill's none; then what it injects at each point, and the lessons its memory pack leaves, where it carries one.
 function asksEffect(effect: string): string {
   const permissions = props.app.kind === "skill" ? t("app_catalogue.label.skill_permissions") : permissionText(t, props.app.permissions, props.catalogue.reach);
   const lessons = props.app.memories.length === 0 ? [] : ["", t("app_catalogue.label.memories"), ...props.app.memories.map((lesson) => lesson.text)];
-  const places = contributionLines(props.app.extension?.contributes ?? {});
-  const contributed = places.length === 0 ? [] : ["", t("app_catalogue.label.contributions"), ...places.map((one) => `${t(pointWord(one.point))}: ${one.said}`)];
-
-  return [t("app_catalogue.label.permissions"), permissions, ...contributed, ...lessons, "", effect].join("\n");
+  return [t("app_catalogue.label.permissions"), permissions, "", t("app_catalogue.label.injections"), ...injectionLines(t, injected.value), ...lessons, "", effect].join("\n");
 }
 
 async function install(): Promise<void> {

@@ -126,6 +126,11 @@ async function press(page: Page, control: Locator, phone: boolean): Promise<void
   else await control.click();
 }
 
+// One tab of an item's details, pressed by its word.
+async function openTab(page: Page, word: string, phone: boolean): Promise<void> {
+  await press(page, page.locator("[data-catalogue-tabs]").getByRole("tab", { name: wording(word) }), phone);
+}
+
 // A Korean reader's browser; the text of an item in another language is read as written unless `translates` says this
 // browser reads it in the reader's own as it opens (docs/web.md, 「The original, and its translation in its place」).
 async function contextAt(width: number, height: number, phone: boolean, translates = false): Promise<BrowserContext> {
@@ -188,15 +193,25 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         await press(page, page.getByRole("option", { name: wording("app_catalogue.label.scope_all"), exact: true }), phone);
         await weeklyRow.waitFor({ timeout: 10_000 });
 
-        // The details: what it asks for and its review.
+        // The details: its review, what it injects and what it asks for, each under its tab.
         await press(page, weeklyRow, phone);
 
         const dialog = page.locator("[data-catalogue-dialog]");
 
         await dialog.waitFor({ timeout: 10_000 });
-        await expect(dialog.locator("[data-catalogue-permissions] [data-app-permission='own']").textContent()).resolves.toBe(wording("app_permissions.label.own_data"));
         await expect(dialog.locator("[data-catalogue-review-text]").textContent()).resolves.toContain("Nothing in it reaches beyond its own data.");
+        // An app whose manifest names nothing injects itself as an app, said with what that is and what goes in.
+        await openTab(page, "app_catalogue.label.injections", phone);
+
+        const injected = dialog.locator("[data-catalogue-injection='apps']");
+
+        await injected.waitFor({ timeout: 10_000 });
+        await expect(injected.locator("[data-catalogue-injection-what]").textContent()).resolves.toBe(wording("app_catalogue.injection.apps_what"));
+        await expect(injected.locator("[data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.injection.apps_injects"));
+        await expect(injected.locator("[data-catalogue-injection-values]").textContent()).resolves.toBe("weekly");
         await expect(dialog.locator("[data-catalogue-memories]").count()).resolves.toBe(0);
+        await openTab(page, "app_catalogue.label.tab_permissions", phone);
+        await expect(dialog.locator("[data-catalogue-permissions] [data-app-permission='own']").textContent()).resolves.toBe(wording("app_permissions.label.own_data"));
 
         // The install is asked first, naming what it asks for, then made.
         await press(page, page.locator("[data-catalogue-install]"), phone);
@@ -210,10 +225,12 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         expect(asked).toEqual(["POST /17-weekly/install {}"]);
 
         // A head is led to the unit's apps tab, where the app is turned on and recalled like every app.
+        await openTab(page, "app_catalogue.label.tab_details", phone);
         await expect(dialog.locator("[data-catalogue-units]").textContent()).resolves.toContain("Unit Forty");
         await expect(dialog.locator("[data-catalogue-unit-door]").getAttribute("href")).resolves.toContain("/organization?company=3&unit=40&tab=apps");
 
         // The source, each file under its path in a code block.
+        await openTab(page, "app_catalogue.label.source", phone);
         await press(page, dialog.locator("[data-catalogue-source-open]"), phone);
         await dialog.locator("[data-catalogue-file='main.py'] pre").waitFor({ timeout: 10_000 });
         await expect(dialog.locator("[data-catalogue-file='main.py']").textContent()).resolves.toContain("print('{}')");
@@ -254,6 +271,7 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
 
         await ratesRow.waitFor({ timeout: 30_000 });
         await press(page, ratesRow, phone);
+        await openTab(page, "app_catalogue.label.tab_permissions", phone);
 
         const listed = page.locator("[data-catalogue-dialog] [data-catalogue-permissions]");
         const line = (key: string) => listed.locator(`[data-app-permission='${key}']`);
@@ -277,7 +295,9 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         expect(widest).toBeLessThanOrEqual(width);
         await expect(line("secrets-missing").getAttribute("class")).resolves.toContain("text-warning");
 
-        // The memory pack beside them: each lesson with its situation, and where it stands once installed.
+        // The memory pack among its injections: each lesson with its situation, and where it stands once installed.
+        await openTab(page, "app_catalogue.label.injections", phone);
+
         const pack = page.locator("[data-catalogue-dialog] [data-catalogue-memories]");
         const packText = (await pack.locator("[data-catalogue-memories-text]").textContent()) ?? "";
 
@@ -286,7 +306,7 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         expect(packText).toContain("Check the rate's date against the day asked.");
         expect(packText.indexOf("before any web search")).toBeLessThan(packText.indexOf("Check the rate's date"));
         await expect(pack.locator("li").count()).resolves.toBe(2);
-        await expect(pack.locator("[data-catalogue-memories-note]").textContent()).resolves.toBe(wording("app_catalogue.label.memories_note"));
+        await expect(page.locator("[data-catalogue-injection='memory_packs'] [data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.injection.memory_packs_injects"));
         expect(await pack.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
 
         // The install asks first, naming the same, and a cancel installs nothing.
@@ -471,6 +491,7 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         const skill = page.locator("[data-catalogue-dialog='skill']");
 
         await skill.waitFor({ timeout: 10_000 });
+        await openTab(page, "app_catalogue.label.tab_permissions", phone);
         await expect(skill.locator("[data-app-permission='none']").textContent()).resolves.toBe(wording("app_catalogue.label.skill_permissions"));
         await expect(skill.locator("[data-app-permission='none-note']").textContent()).resolves.toBe(wording("app_catalogue.label.skill_permissions_note"));
         await expect(skill.locator("[data-catalogue-connection]").count()).resolves.toBe(0);
@@ -488,6 +509,7 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         // A remote MCP server: its address in the monospace face, its auth, and the secret the reader's space lacks in
         // the warning colour; what it asks for, as an app's.
         await press(page, row("17-tickets"), phone);
+        await openTab(page, "app_catalogue.label.injections", phone);
 
         const remote = page.locator("[data-catalogue-dialog='mcp'] [data-catalogue-connection]");
 
@@ -497,16 +519,18 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         await expect(remote.getByText("https://tickets.example.org/mcp").getAttribute("class")).resolves.toContain("font-mono");
         await expect(remote.locator("[data-catalogue-connection-missing]").textContent()).resolves.toContain("tickets-token");
         await expect(remote.locator("[data-catalogue-connection-missing]").getAttribute("class")).resolves.toContain("text-warning");
+        await openTab(page, "app_catalogue.label.tab_permissions", phone);
         await expect(page.locator("[data-catalogue-dialog='mcp'] [data-app-permission='network'] [data-app-permission-value]").allTextContents()).resolves.toEqual(["tickets.example.org"]);
 
         const widest = await page.locator("[data-catalogue-dialog='mcp']").evaluate((element) => element.getBoundingClientRect().right);
 
         expect(widest).toBeLessThanOrEqual(width);
         await page.keyboard.press("Escape");
-        await remote.waitFor({ state: "detached", timeout: 10_000 });
+        await page.locator("[data-catalogue-dialog='mcp']").waitFor({ state: "detached", timeout: 10_000 });
 
         // One run on the reader's PC: its command.
         await press(page, row("21-lint"), phone);
+        await openTab(page, "app_catalogue.label.injections", phone);
 
         const local = page.locator("[data-catalogue-dialog='mcp'] [data-catalogue-connection]");
 

@@ -4913,7 +4913,6 @@ app_catalogue:
     permissions: 要求する権限
     review: レビュー報告
     memories: 記憶パック
-    memories_note: インストールすると、自分のエージェントのブレインに指示として残ります。
     review_pending: レビュー中
     review_failed: レビュー報告を作成できませんでした。
     source: ソース
@@ -4940,12 +4939,33 @@ app_catalogue:
     repository: リポジトリ
     files: ファイル
     git_ref: 参照
-    contributions: 提供内容
+    injections: "注入"
+    injected_values: "注入される値"
+    tab_details: "詳細"
+    tab_permissions: "権限"
+    categories: "カテゴリ"
     requires: 必要条件
     dependencies: 依存する拡張機能
     pinned: 固定した版
     versions: バージョン履歴
     version_now: 使用中
+  aria:
+    tabs: "拡張機能のタブ"
+  injection:
+    personas_what: "エージェントの性格と口調を決める文章です。"
+    personas_injects: "インストールすると、このアカウントのエージェントのブレインにペルソナの一行として入り、削除すると外れます。"
+    memory_packs_what: "エージェントがある状況に出会ったときに思い出す教訓の集まりです。"
+    memory_packs_injects: "インストールすると、各教訓がこのアカウントのすべてのエージェントのブレインに記憶として入り、削除すると外れます。"
+    system_prompts_what: "エージェントが受け取る指示の一部です。"
+    system_prompts_injects: "インストールすると、このアカウントの指示層に加わってエージェントへの指示に使われ、削除すると外れます。"
+    tools_what: "エージェントが作業中に呼び出す機能です。"
+    tools_injects: "オンの間、このツールがこのアカウントのエージェントのツール一覧に入り、オフにするか削除すると外れます。"
+    apps_what: "コンソール画面と機能を持つアプリです。"
+    apps_injects: "アプリの画面がコンソールに加わります。共有されたアプリは自分のPCが元を受け取ってビルドして実行し、データはそのPCにだけ残ります。"
+    skills_what: "エージェントが作業時に読む指針の文書です。"
+    skills_injects: "プラットフォームに保管され、自分が付けたエージェントだけが読みます。権限は求めません。"
+    mcp_servers_what: "エージェントに外部のツールを開くMCPサーバーです。"
+    mcp_servers_injects: "インストールするとこのサーバーが接続され、自分が付けたエージェントがこのMCPサーバーのツールを使います。"
   placeholder:
     search: アプリを探す
     github_url: "github.com/ユーザー/リポジトリ または ユーザー/リポジトリ{'@'}タグ"
