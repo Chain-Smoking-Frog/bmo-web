@@ -95,6 +95,7 @@ export interface OrganizationPage {
 export const ORGANIZATION_PAGES: readonly OrganizationPage[] = [
   { value: "organization", label: "organization.label.chart", icon: "i-material-symbols-account-tree-outline", group: "organization" },
   { value: "people", label: "roster.label.tab", icon: "i-material-symbols-group-outline", group: "organization" },
+  { value: "security", label: "security.label.security_tab", icon: "i-material-symbols-shield-lock-outline", group: "organization" },
   { value: "catalogue", label: "catalogue.label.tab", icon: "i-material-symbols-category-outline", group: "organization" },
   { value: "invites", label: "settings.label.invites", icon: "i-material-symbols-person-add-outline", group: "organization" },
   { value: "agents", label: "organization.label.page_agents", icon: "i-material-symbols-smart-toy-outline", group: "agents" },
@@ -219,7 +220,7 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   { value: "organization", label: "organization.label.unit_detail", page: "organization", icon: "i-material-symbols-groups-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
   // Whether the people under a node must hold a second factor: its heads and the administrator, and the platform's own
   // link for the administrator (docs/web.md, 「System and organisation」, the security tab).
-  { value: "security", label: "security.label.security_tab", page: "people", icon: "i-material-symbols-shield-lock-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecurity.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecurity.vue") } },
+  { value: "security", label: "security.label.security_tab", page: "security", icon: "i-material-symbols-shield-lock-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecurity.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecurity.vue") } },
   { value: PEOPLE_TAB, label: "roster.label.tab", page: "people", fills: true, icon: "i-material-symbols-group-outline", opens: rosterReaderOpens, keys: ["q", "kind", "role", "state", "user", PERSON_PANE_KEY], wide: true, load: () => import("~/components/OrganizationPeople.vue") },
   { value: PERMISSIONS_TAB, label: "settings.label.permissions", page: "people", coveredBy: PEOPLE_TAB, coveredPane: "permissions", icon: "i-material-symbols-admin-panel-settings-outline", opens: headReaderOpens, keys: ["user"], wide: false, load: () => import("~/components/OrganizationPermissions.vue") },
   { value: "catalogue", label: "catalogue.label.tab", page: "catalogue", icon: "i-material-symbols-category-outline", opens: rosterReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationCatalogue.vue") },

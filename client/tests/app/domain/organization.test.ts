@@ -124,6 +124,7 @@ describe("the organisation screen", () => {
     expect(ORGANIZATION_PAGES.map((page) => [page.value, page.group])).toEqual([
       ["organization", "organization"],
       ["people", "organization"],
+      ["security", "organization"],
       ["catalogue", "organization"],
       ["invites", "organization"],
       ["agents", "agents"],
@@ -146,7 +147,7 @@ describe("the organisation screen", () => {
     expect(pageKeyOf("supervisors")).toBe("agents");
     expect(pageKeyOf("providers")).toBe("supply");
     expect(pageKeyOf("secret-kinds")).toBe("secrets");
-    expect(pageKeyOf("security")).toBe("people");
+    expect(pageKeyOf("security")).toBe("security");
     expect(pageKeyOf("mail")).toBe("mail");
     expect(pageKeyOf("stray")).toBeUndefined();
     expect(pageKeyOf(undefined)).toBeUndefined();
@@ -243,7 +244,7 @@ describe("the organisation screen", () => {
     const pages = (list: ReturnType<typeof organizationPagesFor>) => list.map((view) => [view.page.value, view.sections.map((tab) => tab.value)]);
 
     expect(pages(organizationPagesFor(ADMINISTRATOR, PLATFORM_NODE))).toEqual([
-      ["people", ["security"]],
+      ["security", ["security"]],
       ["agents", ["supervisors"]],
       ["policies", ["policies", "roles"]],
       ["repositories", ["repositories"]],
@@ -255,7 +256,8 @@ describe("the organisation screen", () => {
     ]);
     expect(pages(organizationPagesFor(UNIT_HEAD))).toEqual([
       ["organization", ["unit-tree"]],
-      ["people", ["security", "permissions"]],
+      ["people", ["permissions"]],
+      ["security", ["security"]],
       ["invites", ["invites"]],
       ["policies", ["policies"]],
       ["memory", ["memory"]],
@@ -281,8 +283,8 @@ describe("the organisation screen", () => {
     // A link node arrives on the first page holding a view of it, never on a page that could only say it has nothing.
     expect(organizationPageOf(undefined, MEMBER, PERSON_NODE)?.page.value).toBe("agents");
     expect(organizationPageOf("invites", MEMBER, PERSON_NODE)?.page.value).toBe("agents");
-    expect(organizationPageOf(undefined, ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("people");
-    expect(organizationPageOf("organization", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("people");
+    expect(organizationPageOf(undefined, ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("security");
+    expect(organizationPageOf("organization", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("security");
     expect(organizationPageOf("policies", ADMINISTRATOR, PLATFORM_NODE)?.sections.map((tab) => tab.value)).toEqual(["policies", "roles"]);
     expect(organizationPageOf("providers", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("supply");
   });
@@ -302,7 +304,7 @@ describe("the organisation screen", () => {
   test("widens no link node's tree for a page the address names, and answers such an address on the spot", () => {
     expect(organizationRowPages(UNKNOWN_MEMBER, "invites", PERSON_NODE).map((view) => view.page.value)).toEqual(["agents", "repositories", "supply", "apps", "secrets"]);
     expect(organizationPageOf("invites", UNKNOWN_MEMBER, PERSON_NODE)?.page.value).toBe("agents");
-    expect(organizationPageOf("storage", UNKNOWN_MEMBER, PLATFORM_NODE)?.page.value).toBe("people");
+    expect(organizationPageOf("storage", UNKNOWN_MEMBER, PLATFORM_NODE)?.page.value).toBe("security");
   });
 
   test("keeps a tab in the address, the first being the organisation's own, and lets the keys of the tab left go with it while the node chosen stays", () => {

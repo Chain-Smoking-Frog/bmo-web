@@ -440,8 +440,9 @@
 - the platform itself as a node of the organisation tree, above every company → 전체. Never 플랫폼 전체, 전체 플랫폼,
   시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's settings tree holds only
   the pages that set that link, so no sentence saying a page has nothing to set there stands anywhere on the screen.
-- the organisation screen's second side tree, of the node's pages of settings → 설정 목록, its search finding none →
-  찾은 설정 없음; its branches → 조직, 에이전트, 서비스; the page of the agent list → 에이전트, and of what governs the
+- the organisation screen's side tree, of the node's pages of settings → 설정 목록, its search finding none →
+  찾은 설정 없음; its branches → 조직, 에이전트, 서비스; the page of the second factor a node's people must hold → 보안,
+  a page of its own beside 사용자, never a part of it; the page of the agent list → 에이전트, and of what governs the
   agents, a unit's agent settings and the roles → 정책; the page of every supply part, the providers and the registered
   models among them → 모델·공급; the page of the mail servers and the system mail → 메일; the page of the secrets and
   their kinds → 비밀. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
