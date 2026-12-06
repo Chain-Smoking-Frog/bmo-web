@@ -205,40 +205,61 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
     test(`the company's head closes a provider there and withholds a model of another, a model withheld at the platform standing chosen at ${width}px`, async () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
-      const claude = () => page.getByRole("switch", { name: wording("org_agents.aria.source_switch", { name: "Claude Code" }), exact: true });
-      const models = () => page.getByRole("button", { name: wording("org_agents.aria.withheld_models", { name: "DeepSeek" }), exact: true });
-      const written = () => page.waitForResponse((one) => one.url().endsWith("/supply/providers/deepseek") && one.request().method() === "PUT", { timeout: 15_000 });
-      // A model picked or let go in the open list, and the list closed, which writes it.
+      const rowOf = (provider: string) => page.locator(`tr:has([data-agent-provider="${provider}"])`);
+      const enabledOf = (provider: string) => rowOf(provider).locator("[data-agent-provider-enabled]");
+      const dialog = page.getByRole("dialog");
+      const models = () => dialog.getByRole("button", { name: wording("org_agents.aria.withheld_models", { name: "DeepSeek" }), exact: true });
+      const on = wording("agents.label.switch_on");
+      const off = wording("agents.label.switch_off");
+      // A provider's settings opened from its row's settings button.
+      const open = async (provider: string): Promise<void> => {
+        const settings = rowOf(provider).locator("[data-row-settings]");
+
+        expect(await reachable(settings)).toBe(true);
+        await settings.click();
+        await dialog.waitFor({ timeout: 10_000 });
+      };
+      // The form saved, which writes the provider, and closed.
+      const save = async (provider: string): Promise<void> => {
+        const written = page.waitForResponse((one) => one.url().endsWith(`/supply/providers/${provider}`) && one.request().method() === "PUT", { timeout: 15_000 });
+
+        await page.locator("[data-agent-provider-save]").click();
+        expect((await written).ok()).toBe(true);
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+      };
+      // A model picked or let go in the open list, and the list closed.
       const toggle = async (model: string): Promise<void> => {
         await models().click();
         await page.getByRole("listbox").getByRole("option", { name: model }).click();
-
-        const write = written();
-
         await page.keyboard.press("Escape");
-        expect((await write).ok()).toBe(true);
+        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
       };
 
       await tab(page, "supply");
       await page.getByRole("heading", { name: wording("org_agents.title.providers"), exact: true }).waitFor({ timeout: 20_000 });
 
-      // A provider stands offered until a link turns it off; closed at the company, it reads closed once read again.
-      await page.waitForFunction((name) => document.querySelector(`[role="switch"][aria-label="${name}"]`)?.getAttribute("aria-checked") === "true", wording("org_agents.aria.source_switch", { name: "Claude Code" }), { timeout: 15_000 });
-      expect(await models().innerText()).not.toContain("deepseek-v4-pro");
-      expect(await reachable(claude())).toBe(true);
-      await claude().click();
-      await page.waitForFunction((name) => document.querySelector(`[role="switch"][aria-label="${name}"]`)?.getAttribute("aria-checked") === "false", wording("org_agents.aria.source_switch", { name: "Claude Code" }), { timeout: 15_000 });
+      // A provider stands offered until a link turns it off, its cell saying so; closed at the company in its settings,
+      // it reads closed once read again.
+      await page.waitForFunction((word) => document.querySelector('tr:has([data-agent-provider="claude-code"]) [data-agent-provider-enabled]')?.textContent?.trim() === word, on, { timeout: 15_000 });
+      expect(await rowOf("deepseek").locator('[data-agent-withheld="deepseek"]').innerText()).not.toContain("deepseek-v4-pro");
+      await open("claude-code");
+      await dialog.getByRole("switch").click();
+      await save("claude-code");
+      await page.waitForFunction((word) => document.querySelector('tr:has([data-agent-provider="claude-code"]) [data-agent-provider-enabled]')?.textContent?.trim() === word, off, { timeout: 15_000 });
 
       // One DeepSeek model withheld at the company through its list; the one the platform withholds stands chosen and
       // cannot be let go, its line naming who decided it.
-      expect(await reachable(models())).toBe(true);
+      await open("deepseek");
       await toggle("deepseek-v4-pro");
       expect(await overflows(page)).toBe(false);
+      await save("deepseek");
 
       await page.reload({ waitUntil: "load" });
       await standing(page);
       await page.getByRole("heading", { name: wording("org_agents.title.providers"), exact: true }).waitFor({ timeout: 20_000 });
-      await expect(claude().getAttribute("aria-checked")).resolves.toBe("false");
+      await expect(enabledOf("claude-code").innerText()).resolves.toBe(off);
+      expect(await rowOf("deepseek").locator('[data-agent-withheld="deepseek"]').innerText()).toContain("deepseek-v4-pro");
+      await open("deepseek");
       await models().click();
 
       const list = page.getByRole("listbox");
@@ -260,8 +281,11 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
 
       // Put back as it was, for the next width: the model let go and the provider following above again.
       await toggle("deepseek-v4-pro");
-      await claude().click();
-      await page.waitForFunction((name) => document.querySelector(`[role="switch"][aria-label="${name}"]`)?.getAttribute("aria-checked") === "true", wording("org_agents.aria.source_switch", { name: "Claude Code" }), { timeout: 15_000 });
+      await save("deepseek");
+      await open("claude-code");
+      await dialog.getByRole("switch").click();
+      await save("claude-code");
+      await page.waitForFunction((word) => document.querySelector('tr:has([data-agent-provider="claude-code"]) [data-agent-provider-enabled]')?.textContent?.trim() === word, on, { timeout: 15_000 });
 
       await context.close();
     }, 120_000);
