@@ -7,6 +7,7 @@ import { newTokens, tokenText } from "./usage";
 import { shortModel } from "#shared/model-short";
 
 import type { RoundSpend, RunProgress, SpendFigure, TokenSplit, TurnFigures, TurnRoad } from "#shared/types";
+import type { CountedSoFar } from "./events";
 import type { LogRow } from "./log";
 import type { Translate } from "#shared/wording";
 import type { Ref } from "vue";
@@ -151,17 +152,23 @@ export function roundChip(t: Translate, spend: RoundSpend): SpendChip {
 // thinking as the CLI counts it and its words and calls by their length, so it is marked as an
 // estimate until the round's own figure replaces the chip; read, cache read and cache write are
 // what the requests reported, and stand in the spread.
-export function liveChip(t: Translate, progress: RunProgress | null): SpendChip {
-  const written =
+export function liveChip(t: Translate, progress: RunProgress | null, carried: CountedSoFar | null = null): SpendChip {
+  // What the round's earlier pictures counted stands under the picture's own, so the figure never falls back as a
+  // later turn of the round, or a fresh picture of it, counts from nothing again.
+  const own =
     progress === null || (progress.thinkingTokens === null && progress.writtenTokens === null)
       ? null
       : (progress.thinkingTokens ?? 0) + (progress.writtenTokens ?? 0);
+  const before = carried === null ? null : carried.thinkingTokens + carried.writtenTokens;
+  const written = own === null && (before === null || before === 0) ? null : (own ?? 0) + (before ?? 0);
   const spent = progress?.spent ?? null;
+  const spentKind = (now: number | undefined, earlier: number | undefined): number | null =>
+    now === undefined && (earlier === undefined || earlier === 0) ? null : (now ?? 0) + (earlier ?? 0);
   const split: TokenSplit = {
-    inputTokens: spent?.inputTokens ?? null,
+    inputTokens: spentKind(spent?.inputTokens, carried?.inputTokens),
     outputTokens: written,
-    cacheReadTokens: spent?.cacheReadTokens ?? null,
-    cacheWriteTokens: spent?.cacheWriteTokens ?? null
+    cacheReadTokens: spentKind(spent?.cacheReadTokens, carried?.cacheReadTokens),
+    cacheWriteTokens: spentKind(spent?.cacheWriteTokens, carried?.cacheWriteTokens)
   };
 
   const count = written === null ? null : newTokens(split);

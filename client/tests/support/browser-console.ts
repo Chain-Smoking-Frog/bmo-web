@@ -2133,11 +2133,14 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       // A person's own BMO stands in the list asked for them as the agency answers a member their own rows.
       const asker = request.headers.get("owner-key");
       const ownRoom = ownBmoAccount !== null && (asker === null || asker === String(ownBmoAccount)) ? [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })] : [];
+      // The reach file's person is answered their own BMO the same way, which their own agents table lists
+      // (tests/browser/organization-agent-reaches.test.ts).
+      const ownReach = reachPerson !== null && asker === String(reachPerson) ? [supervisor("reach-bmo", "Reach BMO", { ownerAccount: reachPerson })] : [];
 
       // The account whose own node holds no agent is handed none of the deployment's either, though it administers.
       const deployment = asker !== null && asker === ownNoneAccount ? [] : [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
 
-      return Response.json({ items: [...deployment, ...owned, ...ownRoom], more: false });
+      return Response.json({ items: [...deployment, ...owned, ...ownRoom, ...ownReach], more: false });
     }
     // One agent of a role changed as the agency changes it: a label another agent is shown by or keyed as, case
     // aside, refused 409 `label-taken` with no field, every other field laid over the seat (the agency's

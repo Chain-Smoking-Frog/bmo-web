@@ -697,7 +697,9 @@ nothing.
     another number (「A room given another number」); of the bot's
     picture, the turns going in those rooms and how much each was handed, and the message each holds
     queued for a turn; and a turn's progress, its phase and what it has counted alone — its thinking and written
-    tokens, its context and what its requests spent — so its live chip climbs for them, none of its steps. Beside
+    tokens, its context and what its requests spent — so its live chip climbs for them, none of its steps. A later
+    turn of the round, or a fresh picture of it, counts from nothing again, so the chip carries what the round
+    counted before it and never falls back while the round goes on; the round's end lets that go. Beside
     the rooms, it carries the presence of the people of their own company, by account and with no room (「Presence
     and typing」).
   - What a turn is doing step by step — its tool, its actions, its thinking and what it said —, the verdicts, the other work running anywhere, the queue, the

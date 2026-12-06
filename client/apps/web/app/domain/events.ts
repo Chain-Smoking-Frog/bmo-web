@@ -19,6 +19,10 @@ export interface RunState {
   // What the turn last said of itself: which phase it is in and what its stream has counted.
   // Null until the first word of it arrives, which is where every run begins.
   progress: RunProgress | null;
+  // What the round counted before the picture it stands on now began: a later turn of the same round, or a fresh
+  // picture of it, counts from nothing again, and the round's live chip adds this to it so it never falls back while
+  // the round goes on. Absent until a picture started over.
+  carried?: CountedSoFar;
   // Who is answering, as the receiver named the turn; absent where it named nobody. Whether it is the default answerer's
   // or another supervisor's is read off it as the turn is shown (`otherAnswererOf`).
   speaker?: TurnSpeaker;
@@ -237,9 +241,9 @@ function roomTurns(): Ref<ReadonlyMap<number, RunState[]>> {
   return roomTurnsHeld;
 }
 
-// The record's turns with their progress left out: what a screen reading which turns stand compares.
+// The record's turns with their progress and what it carried left out: what a screen reading which turns stand compares.
 function shapeOf(rooms: ReadonlyMap<number, RunState[]>): string {
-  return JSON.stringify([...rooms].map(([chatId, runs]) => [chatId, runs.map(({ progress: _progress, ...standing }) => standing)]));
+  return JSON.stringify([...rooms].map(([chatId, runs]) => [chatId, runs.map(({ progress: _progress, carried: _carried, ...standing }) => standing)]));
 }
 
 function turnShape(): Ref<ReadonlyMap<number, RunState[]>> {
@@ -1012,6 +1016,49 @@ const emptyRunProgress: RunProgress = {
 };
 
 // A room's turns with one speaker's put in where it stood, or after the others where it is new.
+/** What a round's pictures counted: its thinking and written tokens, and what its requests spent. */
+export interface CountedSoFar {
+  thinkingTokens: number;
+  writtenTokens: number;
+  inputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+}
+
+// What one picture counted, nothing where it says nothing.
+function countedOf(progress: RunProgress | null): CountedSoFar {
+  return {
+    thinkingTokens: progress?.thinkingTokens ?? 0,
+    writtenTokens: progress?.writtenTokens ?? 0,
+    inputTokens: progress?.spent?.inputTokens ?? 0,
+    cacheReadTokens: progress?.spent?.cacheReadTokens ?? 0,
+    cacheWriteTokens: progress?.spent?.cacheWriteTokens ?? 0
+  };
+}
+
+function countedTotal(counted: CountedSoFar): number {
+  return counted.thinkingTokens + counted.writtenTokens + counted.inputTokens + counted.cacheReadTokens + counted.cacheWriteTokens;
+}
+
+/** The counts a round's earlier pictures reached together with one more's, each kind added. */
+export function addedCounts(carried: CountedSoFar | undefined, more: CountedSoFar): CountedSoFar {
+  return {
+    thinkingTokens: (carried?.thinkingTokens ?? 0) + more.thinkingTokens,
+    writtenTokens: (carried?.writtenTokens ?? 0) + more.writtenTokens,
+    inputTokens: (carried?.inputTokens ?? 0) + more.inputTokens,
+    cacheReadTokens: (carried?.cacheReadTokens ?? 0) + more.cacheReadTokens,
+    cacheWriteTokens: (carried?.cacheWriteTokens ?? 0) + more.cacheWriteTokens
+  };
+}
+
+// What a round carries as its next picture comes: a picture's counts only ever grow, so one counting less than the
+// last started over, and the last one's counts go to what the round carries.
+function carriedPast(was: RunState, next: RunProgress): CountedSoFar | undefined {
+  const last = countedOf(was.progress);
+
+  return countedTotal(countedOf(next)) < countedTotal(last) ? addedCounts(was.carried, last) : was.carried;
+}
+
 function putTurn(runs: readonly RunState[], state: RunState): RunState[] {
   const key = runKey(state.speaker);
 
@@ -1101,12 +1148,16 @@ export function stepRoomTurns(rooms: ReadonlyMap<number, RunState[]>, event: Bot
 
   if (event.type === "run-started") {
     const speaker = event.speaker ?? undefined;
+    // A start while the speaker's round still stands is a later turn of it: what the round counted so far is carried,
+    // since the new turn's picture counts from nothing.
+    const carried = was === undefined ? undefined : was.progress === null ? was.carried : addedCounts(was.carried, countedOf(was.progress));
 
     return withRoom(rooms, event.chatId, putTurn(held, {
       messageId: event.messageId,
       startedAt: toUnixSeconds(event.at),
       received: event.received ?? was?.received ?? null,
       progress: null,
+      ...(carried === undefined ? {} : { carried }),
       ...(speaker === undefined ? {} : { speaker })
     }));
   }
@@ -1125,7 +1176,9 @@ export function stepRoomTurns(rooms: ReadonlyMap<number, RunState[]>, event: Bot
     // A picture saying again what the last one said moves nothing (docs/web.md, 「What the stream costs a tab」).
     if (was.progress !== null && JSON.stringify(was.progress) === JSON.stringify(progress)) return rooms;
 
-    return withRoom(rooms, event.chatId, putTurn(held, { ...was, progress }));
+    const carried = carriedPast(was, progress);
+
+    return withRoom(rooms, event.chatId, putTurn(held, { ...was, progress, ...(carried === undefined ? {} : { carried }) }));
   }
 
   // A turn of the instruction pipeline starting: the speaker's turn is now on it. The pipeline's end leaves the line as

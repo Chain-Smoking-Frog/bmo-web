@@ -589,7 +589,7 @@ const live = computed<LiveTurn | null>(() => {
     actions: run.progress?.actions ?? [],
     dropped: run.progress?.droppedActions ?? 0,
     droppedContext: run.progress?.droppedContext ?? 0,
-    chip: liveChip(t, run.progress)
+    chip: liveChip(t, run.progress, run.carried ?? null)
   };
 });
 

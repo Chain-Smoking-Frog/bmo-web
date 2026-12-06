@@ -73,10 +73,10 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         await page.goto(`${origin}/organization?company=platform&tab=supply`, { waitUntil: "load" });
         await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 
-        // The pages the platform holds, every branch opened: the agents page its supervisors, the policies page what it
-        // sets for every agent and its roles.
+        // The pages the platform holds, every branch opened: its security on a page of its own, the agents page its
+        // supervisors, the policies page what it sets for every agent and its roles, and last the deploys and notices.
         expect(await platformTabs(page)).toEqual(
-          ["roster.label.tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key))
+          ["security.label.security_tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets", "organization.label.page_operations"].map((key) => wording(key))
         );
 
         // The supply page stands its four sections one under the other, each under its heading, the providers' add on
