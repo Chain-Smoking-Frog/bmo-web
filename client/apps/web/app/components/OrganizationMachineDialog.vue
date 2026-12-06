@@ -15,12 +15,13 @@
       <template v-else>
         <div v-if="machine !== null" class="flex items-center gap-2" data-machine>
           <template v-if="machine.agent !== undefined && machine.agent !== null">
-            <code class="text-sm">{{ machine.agent }}</code>
-            <UBadge :color="machine.attached ? 'success' : 'warning'" variant="subtle" :label="machine.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
-            <UBadge v-if="machine.attached && machine.kind != null" color="neutral" variant="subtle" :label="$t(machine.kind === 'desktop' ? 'machines.label.desktop' : 'machines.label.installed')" data-machine-kind />
-            <UBadge v-if="settled && machine.coOwned" color="neutral" variant="subtle" :label="$t('organization.status.co_owned')" data-machine-co-owned-state />
-            <UBadge v-if="settled && machine.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
-            <span class="flex-1" aria-hidden="true" />
+            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <code class="min-w-0 truncate text-sm">{{ machine.agent }}</code>
+              <UBadge :color="machine.attached ? 'success' : 'warning'" variant="subtle" :label="machine.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
+              <UBadge v-if="machine.attached && machine.kind != null" color="neutral" variant="subtle" :label="$t(machine.kind === 'desktop' ? 'machines.label.desktop' : 'machines.label.installed')" data-machine-kind />
+              <UBadge v-if="settled && machine.coOwned" color="neutral" variant="subtle" :label="$t('organization.status.co_owned')" data-machine-co-owned-state />
+              <UBadge v-if="settled && machine.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
+            </div>
             <IconButton
               v-if="settled && machine.node !== null && !machine.default"
               icon="i-material-symbols-star-outline"
@@ -81,11 +82,15 @@
           <h3 class="text-sm font-medium">{{ $t("organization.label.designations") }}</h3>
           <ul v-if="machine.designations.length > 0" class="flex flex-col gap-1">
             <li v-for="designation in machine.designations" :key="designation.node" class="flex items-center gap-2" data-designation>
-              <code class="min-w-0 truncate text-sm" :title="designation.node">{{ designation.label ?? designation.node }}</code>
-              <UBadge :color="designation.attached ? 'success' : 'warning'" variant="subtle" :label="designation.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
-              <UBadge v-if="designation.own" color="neutral" variant="subtle" :label="$t('organization.status.own_node')" data-own-state />
-              <UBadge v-if="designation.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
-              <span class="flex-1" aria-hidden="true" />
+              <!-- The node by the node service's label, a person's words, else by its name in the code face; its marks
+                   wrap under it on a narrow screen, the buttons kept at the row's end. -->
+              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <span v-if="designation.label !== null" class="min-w-0 truncate text-sm" :title="designation.node">{{ designation.label }}</span>
+                <code v-else class="min-w-0 truncate text-sm">{{ designation.node }}</code>
+                <UBadge :color="designation.attached ? 'success' : 'warning'" variant="subtle" :label="designation.attached ? $t('organization.status.attached') : $t('organization.status.waiting')" />
+                <UBadge v-if="designation.own" color="neutral" variant="subtle" :label="$t('organization.status.own_node')" data-own-state />
+                <UBadge v-if="designation.default" color="primary" variant="subtle" :label="$t('organization.status.default_node')" data-default-state />
+              </div>
               <IconButton
                 v-if="!designation.default"
                 icon="i-material-symbols-star-outline"
