@@ -1426,8 +1426,14 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   where the logins and their switches are — what the figures are read against, and the
   only place any of it is changed. The way is 플랫폼's 공급 with 플랫폼 전체 chosen, at its Claude 계정 group,
   `/organization?company=platform&tab=supply#accounts`, which opens with that group brought to the top of the body
-  (「System and organisation」, 「공급」). The figures stand for the administrator alone (「The title bar」), the one reader that node
-  opens to, so no member meets a way that would take them home.
+  (「System and organisation」, 「공급」), for the administrator; for a member it is their own supply,
+  `/organization?company=me&tab=supply`, where their own logins are, so no member meets a way that would take them
+  home.
+- **A member reads their own logins alone.** The agency answers a person their own Claude logins and nothing of the
+  platform's (its `docs/api.md`, 「accounts」), so a member's bar names the first of their own logins, the one their
+  work goes out on first, with its session and weekly windows, and the panel holds a group for each of their logins;
+  no slot of the platform's, no other account, no road's balance and no worker's spend stand for them. A member who
+  holds no login reads no figure but their own usage items.
 - **A person's own usage items stand under the accounts, for every reader.** A usage item is an address the person
   added that answers usage in the agency's fixed form (the agency's `docs/usage-sources.md`); the platform knows no
   service behind it. Each stands as a group under its name, in the order added: every meter its last reading states
@@ -1435,9 +1441,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   failed read keeps the last figures and says `읽지 못함 · {ago} 전` under the name; one switched off says 꺼짐. The
   heading carries an add icon, 사용량 항목 추가, and each group's menu 편집 and 삭제; the dialog asks the name, the address and, where the
   address wants a key, one of the reader's own secrets by name. A reader sees their own items alone, read through
-  `/api/usage-sources` as that reader. A member, who has no accounts' figures, holds an icon alone on the bar, in
-  the loudest tone any of their items reads in, opening a panel of their items; the administrator's folded icon
-  takes the loudest of the windows and the items.
+  `/api/usage-sources` as that reader. A folded icon takes the loudest of the windows and the items.
 
 - **Tokens stand as four — 「읽기」, 「쓰기」, 「캐시읽기」, 「캐시쓰기」 — with 「총 …」 beside them.** Those
   four are the tokens one run reports: what was sent, what was written, what was read from cache, what was
@@ -7365,13 +7369,14 @@ Four bounds keep it from growing forever.
 #### The side panel
 
 - **The panel beside the page holds three tabs:** notices, TODO and artifacts, over the same width, folding and drawer the
-  TODO panel had. Beside the page from 1280 pixels; below that it is the drawer the title bar's one panel button opens,
+  TODO panel had, in the administrator's shell and a member's alike. Beside the page from 1280 pixels; below that it is the drawer the title bar's one panel button opens,
   on the notices where something waits on him and on TODO otherwise, counting what waits. Folded beside the page, it
   is a strip of the three tabs as icons, the notices one counting what waits; a press opens the panel on that tab.
   Nothing of the panel stands in the title bar beside the page.
 - **A tab once opened stays built behind the others, and the folded panel stays built behind its strip,** so a
   switch or an unfolding shows what the tab held at once and its own reads keep it current.
-- **The notices tab lists the questions put to the owner,** each opening his own room where it is answered. Their
+- **The notices tab lists the questions put to the reader,** the owner's to him and a member's to them, each opening
+  their own room where it is answered. Their
   count stands on the tab, on the folded strip's notices icon and on the narrow screen's panel button.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
   the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A

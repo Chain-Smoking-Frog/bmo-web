@@ -67,27 +67,28 @@
       </template>
     </UDashboardSidebar>
 
-    <!-- The page beside the TODO panel of the reader's own items, as the full console stands it (docs/web.md, the TODO
-         panel's section): the panel's own leading edge is the boundary, and on a narrow screen it is the drawer. -->
+    <!-- The page beside the side panel, as the full console stands it (docs/web.md, 「The side panel」): its notices,
+         the TODO of the reader's own items and its artifacts; the panel's own leading edge is the boundary, and on a
+         narrow screen it is the drawer. -->
     <div class="flex min-h-0 min-w-0 flex-1">
       <BundleScreenFrame>
         <slot />
       </BundleScreenFrame>
-      <TodoPanel place="aside" />
+      <SidePanel place="aside" />
     </div>
 
     <UDrawer
       v-model:open="todoOpen"
       portal="#teleports"
       direction="right"
-      title="TODO"
+      :title="$t('side.title.panel')"
       :description="$t('screens.label.todo_description')"
       :handle="false"
       :handle-only="true"
-      :ui="{ content: 'flex-col w-4/5 max-w-sm xl:hidden' }"
+      :ui="{ content: 'side-drawer flex-col w-4/5 max-w-sm xl:hidden' }"
     >
       <template #content>
-        <TodoPanel place="drawer" @close="todoOpen = false" />
+        <SidePanel place="drawer" @close="todoOpen = false" />
       </template>
     </UDrawer>
 
@@ -105,10 +106,11 @@
 import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 import { useDesktopApp } from "~/domain/desktop-app";
+import { useShareLinksInSide } from "~/domain/side-panel";
 import { MEMBER_HOME, useSignedUser } from "~/domain/access";
 import { consoleName } from "#shared/agent-names";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
-import { SCREEN_FRAME } from "bmo-ui/app/domain/screen";
+import { SCREEN_FRAME, useNarrow } from "bmo-ui/app/domain/screen";
 import { useVisibleShell } from "~/domain/overlay";
 import { useRoomList, useRoomReading } from "~/domain/room-list";
 import { useRoomsPresent } from "~/domain/presence";
@@ -132,8 +134,15 @@ import type { RoomAdded } from "#shared/types";
 // frames the screen as the administrator's shell does, so a member's page stands the same way.
 // Where the title bar's one set of buttons stands: the standing screen's bar.
 const titleBarTarget = useTitleBarTarget();
-// The TODO drawer of the reader's own items on a narrow screen, opened by each page's top-bar button.
+// The side panel's drawer on a narrow screen, opened by each page's top-bar button.
 const todoOpen = useState<boolean>("todo-open", () => false);
+// Whether the side panel stands beside the page; below that width it is the drawer.
+const asideShown = useNarrow("(min-width: 1280px)");
+
+// A link to a share page opens in the side panel's artifacts tab, the drawer opened for it on a narrow screen.
+useShareLinksInSide(() => {
+  if (!asideShown.value) todoOpen.value = true;
+});
 
 const shell = SCREEN_FRAME;
 

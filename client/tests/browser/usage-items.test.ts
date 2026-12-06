@@ -32,13 +32,13 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-async function signedIn(account: { name: string; password: string }, path: string): Promise<Page> {
+async function signedIn(account: { name: string; password: string }, path: string, desk = false): Promise<Page> {
   const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
 
   expect(login.ok).toBe(true);
 
   const [name, value] = login.headers.get("set-cookie")!.split(";")[0]!.split("=") as [string, string];
-  const context = await browser!.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+  const context = await browser!.newContext(desk ? { viewport: { width: 1440, height: 900 } } : { viewport: PHONE, hasTouch: true, isMobile: true });
 
   await context.addCookies([{ name, value, url: origin! }]);
 
@@ -104,7 +104,7 @@ async function holdsItems(page: Page): Promise<void> {
 }
 
 describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
-  test("a member's mark opens their items, which they add and delete by finger", async () => {
+  test("a member's mark opens their own login's figures and their items, which they add and delete by finger", async () => {
     const page = await signedIn(MEMBER, "/rooms");
 
     // An item a run stopped short left behind is taken first, so the console reads as it was seeded.
@@ -112,10 +112,13 @@ describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
       if (item.name === USAGE_ITEMS.added) await page.request.delete(`${origin}/api/usage-sources/${item.id}`);
     }
 
-    await tap(page, "[data-usage-sources-mark]");
+    await tap(page, "[data-usage-mark]");
     await holdsItems(page);
-    // A member reads no accounts' figures.
-    await expect(page.locator("[data-usage-figures]").count()).resolves.toBe(0);
+    // A member reads the figures of their own login alone, as the agency answers a person: no account of the
+    // platform's, and no other person's.
+    await expect(page.locator("[data-usage-figures]").count()).resolves.toBe(1);
+    expect(await page.locator('[role="dialog"]').innerText()).toContain("my-claude");
+    expect(await page.locator('[role="dialog"]').innerText()).not.toContain("claude-02");
 
     // Added through the dialog: it stands at once, not read yet.
     await tap(page, "[data-usage-source-add]");
@@ -136,6 +139,20 @@ describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
     await expect(page.locator("[data-usage-source]").count()).resolves.toBe(2);
 
     await page.context().close();
+  }, TEST_MS);
+
+  // Their one login is not named, there being nothing to tell apart; its windows stand as what is left of them.
+  test("a member's title bar stands their own login's windows at a desk's width", async () => {
+    const page = await signedIn(MEMBER, "/rooms", true);
+
+    try {
+      const mark = page.locator("[data-usage-mark]").first();
+
+      await page.waitForFunction(() => /60%[\s\S]*30%/.test(document.querySelector("[data-usage-mark]")?.textContent ?? ""), null, { timeout: 30_000 });
+      expect(await mark.innerText()).not.toContain("claude-02");
+    } finally {
+      await page.context().close();
+    }
   }, TEST_MS);
 
   test("the administrator reads their own items under the accounts", async () => {

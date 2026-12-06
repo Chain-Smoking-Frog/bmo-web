@@ -668,6 +668,10 @@ let ownNoneAccount: string | null = null;
 // whose own BMO one of the agent lists' scoped reads answers at their node.
 let accountService = "";
 let adminUser: number | null = null;
+// The fixture accounts that administer, by their users, and the member who holds a Claude login of their own: the
+// agency answers a person their own logins alone (its `docs/api.md`, 「accounts」), and an administrator the platform's.
+const adminUsers = new Set<string>();
+let usageMember: string | null = null;
 let reachPerson: number | null = null;
 const PRESENCE_PEOPLE = ["presence-here", "presence-hidden", "presence-other"] as const;
 const presence = { frames: "" };
@@ -842,9 +846,28 @@ function gatewayMembers(): Record<string, unknown> {
   };
 }
 
-function usageAccounts(): Record<string, unknown> {
+// Whether an agency call is a person's who does not administer: their own logins alone answer them.
+function personAsking(request: Request): string | null {
+  const asker = request.headers.get("owner-key");
+
+  return asker !== null && !adminUsers.has(asker) ? asker : null;
+}
+
+// A person's own Claude logins as the agency answers them: the usage member's one login, and none for anyone else.
+function ownLogins(person: string): { id: string; name: string; session: number; week: number }[] {
+  return person === usageMember ? [{ id: "acct-own", name: "my-claude", session: 0.4, week: 0.7 }] : [];
+}
+
+function usageAccounts(person: string | null = null): Record<string, unknown> {
   const now = Math.floor(LINE_AT / 1000);
   const window = (name: string, utilization: number, resetsIn: number) => ({ name, utilization, resetsAt: now + resetsIn, seenAt: now, durationMinutes: null, limitName: null });
+
+  if (person !== null) {
+    return {
+      items: ownLogins(person).map((one) => ({ id: one.id, provider: "claude-code", userId: Number(person), session: window("five_hour", one.session, 3_600), week: window("seven_day", one.week, 3 * 86_400) })),
+      more: false
+    };
+  }
 
   return {
     items: [
@@ -2463,9 +2486,19 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
 
     if (path === "/events") return silentStream();
     if (path === "/fallback" && guideAdministrator !== null && request.headers.get("owner-key") === guideAdministrator) return Response.json({ ...usageFallback(), accounts: [] });
+    if (path === "/fallback" && personAsking(request) !== null) {
+      const person = personAsking(request)!;
+
+      // A person reads no slot of the platform's, and their own logins alone.
+      return Response.json({
+        ...usageFallback(),
+        active: null,
+        accounts: ownLogins(person).map((one, at) => ({ id: one.id, name: one.name, place: at + 1, enabled: true, credentialKind: "directory", credentialPath: `/srv/claude/${one.id}`, login: "standing", loginEndsAt: null, restUntil: null, userId: Number(person) }))
+      });
+    }
     if (path === "/fallback") return Response.json(usageFallback());
     if (path === "/gateway-members") return Response.json(gatewayMembers());
-    if (path === "/accounts") return Response.json(usageAccounts());
+    if (path === "/accounts") return Response.json(usageAccounts(personAsking(request)));
     if (path === "/usage") return Response.json({ groups: [] });
     if (path === "/settings" && request.method === "PATCH") {
       const body = (await request.json()) as Record<string, unknown>;
@@ -3910,6 +3943,14 @@ try {
 
   if (adminRow === undefined) throw new Error("the first fixture account stands in no users list");
   adminUser = Number(adminRow.user);
+
+  for (const [name] of ACCOUNTS) {
+    const row = users.find((user) => user.name === name);
+
+    if (row !== undefined) adminUsers.add(String(row.user));
+  }
+
+  usageMember = users.find((user) => user.name === "usage-items-member")?.user ?? null;
 
   const reach = users.find((user) => user.name === "reach-person");
 

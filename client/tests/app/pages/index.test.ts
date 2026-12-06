@@ -102,6 +102,8 @@ describe("the bar over the home screen", () => {
     expect(template).toContain('<ConsoleTitleBar :ui="{ title: \'hidden\' }" />');
     expect(template).not.toContain("<UsageMeters");
     expect(actions).toContain("<TodoOpenButton />");
-    expect(actions).toContain('<UsageMeters v-if="administrator" />');
+    // Every reader's figures: the administrator's accounts, a member's own logins.
+    expect(actions).toContain("<UsageMeters />");
+    expect(actions).not.toContain("v-if=\"administrator\"");
   });
 });

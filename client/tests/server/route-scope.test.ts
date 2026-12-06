@@ -357,6 +357,8 @@ describe("a console route as another user meets it", () => {
     expect(await answer({ file: "usage-sources/index.post", method: "POST", path: "/api/usage-sources" })).toBe(200);
     expect(await answer({ file: "usage-sources/[id].patch", method: "PATCH", path: "/api/usage-sources/7" })).toBe(200);
     expect(await answer({ file: "usage-sources/[id].delete", method: "DELETE", path: "/api/usage-sources/7" })).toBe(200);
+    // And the title bar's figures, which answer them their own logins alone.
+    expect(await answer({ file: "usage.get", method: "GET", path: "/api/usage" })).toBe(200);
   });
 
   // docs/accounts.md, 「Desktop pairing」: a pairing's id is the account service's mark and 64 hex, or the bare 64 hex

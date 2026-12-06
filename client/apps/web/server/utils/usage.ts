@@ -303,6 +303,25 @@ export function workerContexts(usage: Schemas["Usage"]): AgentContext[] {
   });
 }
 
+/** What a person who does not administer the platform reads in the title bar (docs/web.md, 「Usage in the title bar」): their
+ * own logins alone, as the agency answers a person, the first of them standing as the slot their own work goes out on,
+ * and no other account, no worker's spend and no road of the platform's. */
+export function personUsageView(fallback: unknown, accounts: readonly Schemas["Account"][]): UsageView {
+  const own = accountUsages(fallback, accounts, null);
+  const first = own[0];
+
+  return {
+    active:
+      first === undefined
+        ? null
+        : { provider: first.provider, label: first.label, account: first.id, accountName: first.name, loginNumber: first.loginNumber, logins: own.length, session: first.session, week: first.week, balance: first.balance },
+    roads: [],
+    accounts: own,
+    agents: [],
+    contexts: []
+  };
+}
+
 /** The whole view out of the three answers, the provider the chat agent runs on and the providers switched off. */
 export function usageView(
   fallback: unknown,

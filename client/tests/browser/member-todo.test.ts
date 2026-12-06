@@ -79,7 +79,7 @@ describe.skipIf(!origin || !touchReady())("a member's TODO panel", () => {
   });
 
   for (const [width, height] of [[1280, 900], [360, 780]] as const) {
-    test(`stands their own item at ${width}px`, async () => {
+    test(`stands their own item in the side panel of three tabs at ${width}px`, async () => {
       const context = await contextAt(width, height);
 
       try {
@@ -99,6 +99,11 @@ describe.skipIf(!origin || !touchReady())("a member's TODO panel", () => {
 
         await panel.getByText(`Own item of ${account}`).first().waitFor({ timeout: 30_000 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+        // A member's shell stands the same side panel as the administrator's: notices, TODO and artifacts.
+        const tabs = panel.locator(`[aria-label="${wording("side.aria.tabs")}"]`).first().getByRole("tab");
+
+        expect((await tabs.allInnerTexts()).map((one) => one.trim())).toEqual([wording("side.label.notices"), wording("side.label.todo"), wording("side.label.artifacts")]);
       } finally {
         await context.close();
       }

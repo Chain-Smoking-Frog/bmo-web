@@ -1,5 +1,5 @@
 import { loginNumbers, loginText } from "#shared/claude-logins";
-import { ORGANIZATION_PATH, PLATFORM_NODE } from "./organization";
+import { ORGANIZATION_PATH, PERSON_NODE, PLATFORM_NODE } from "./organization";
 import { AUTO_LABEL } from "./agent-settings";
 import { untilText } from "./usage";
 
@@ -15,6 +15,8 @@ import type { Translate } from "#shared/wording";
 // at that group (docs/web.md, 「System and organisation」, the supply tab).
 export const ACCOUNTS_GROUP = "accounts";
 export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply#${ACCOUNTS_GROUP}`;
+// A member's own logins: the supply tab with their own node chosen (docs/web.md, 「System and organisation」, the supply tab).
+export const OWN_ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PERSON_NODE}&tab=supply`;
 
 // The way a new account's box offers beside the two kinds: its login made here, through the agency's own run of the
 // CLI's sign-in, into a configuration directory the agency makes for it (docs/web.md, 「System and organisation」).

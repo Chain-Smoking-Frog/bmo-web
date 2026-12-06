@@ -286,6 +286,9 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // The reader's own usage items, whatever sections they hold: the agency keeps each person's apart and answers a
   // reader theirs alone (docs/web.md, 「Usage in the title bar」).
   { method: "GET", path: /^\/api\/usage-sources$/, scope: "user" },
+  // The title bar's figures, whatever sections the reader holds: a member reads their own logins alone, as the agency
+  // answers a person (docs/web.md, 「Usage in the title bar」).
+  { method: "GET", path: /^\/api\/usage$/, scope: "user" },
   { method: "POST", path: /^\/api\/usage-sources$/, scope: "user" },
   { method: "PATCH", path: /^\/api\/usage-sources\/\d+$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/usage-sources\/\d+$/, scope: "user" },
@@ -343,7 +346,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
 
   // What is running now, its queue, its deployment and the items it works on.
   // A job's questions are read, answered, talked over and paused under the same section.
-  section(LIVE, "GET", /^\/api\/(status|control|usage|deploy|deploy\/log|queue-pause)$/),
+  section(LIVE, "GET", /^\/api\/(status|control|deploy|deploy\/log|queue-pause)$/),
   section(LIVE, "POST", /^\/api\/(deploy-hold-release|queue-pause)$/),
   section(LIVE, "GET", /^\/api\/todos(?:\/.*)?$/),
   section(LIVE, "POST", /^\/api\/todos(?:\/.*)?$/),

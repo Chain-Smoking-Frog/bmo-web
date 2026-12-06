@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { accountUsages, accountWindows, activeUsage, headlineOf, roadUsages, usageView, workerContexts, workerUsages } from "../../../apps/web/server/utils/usage";
+import { accountUsages, accountWindows, activeUsage, headlineOf, personUsageView, roadUsages, usageView, workerContexts, workerUsages } from "../../../apps/web/server/utils/usage";
 
 // An entry of the agency's account list, as the mapping takes it.
 type Account = Parameters<typeof accountUsages>[1][number];
@@ -90,6 +90,26 @@ describe("the slot the chat runs on", () => {
     expect(headlineOf({ name: "five_hour" })).toBeNull();
     expect(headlineOf({ utilization: 0.2 })).toBeNull();
     expect(headlineOf("five_hour")).toBeNull();
+  });
+});
+
+// A person who does not administer the platform reads their own logins alone (docs/web.md, 「Usage in the title bar」): the
+// agency answers them their own, the first standing as the slot their work goes out on, and nothing of the platform's.
+describe("a person's own usage", () => {
+  test("stands their own logins, the first as their slot with its windows, and no worker, road or other slot", () => {
+    // A person's fallback answer names no slot of the platform's and lists their own logins alone.
+    const answer = { routes: [{ name: "claude-code", enabled: true, label: "Claude Code", reason: null }], active: null, accounts: [{ id: "own-1", name: "My login", place: 1 }] };
+    const view = personUsageView(answer, [{ ...account("own-1", { utilization: 0.42, resetsAt: 1_800_000_000, weeklyUtilization: 0.99, weeklyResetsAt: 1_800_500_000 }) }]);
+
+    expect(view.active).toMatchObject({ provider: "claude-code", label: "Claude Code", account: "own-1", accountName: "My login", logins: 1 });
+    expect(view.active?.session?.utilization).toBe(0.42);
+    expect(view.active?.week?.utilization).toBe(0.99);
+    expect(view.accounts.map((one) => one.id)).toEqual(["own-1"]);
+    expect([view.roads, view.agents, view.contexts]).toEqual([[], [], []]);
+  });
+
+  test("names no slot where the person holds no login", () => {
+    expect(personUsageView({ routes: [], active: null, accounts: [] }, [])).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [] });
   });
 });
 

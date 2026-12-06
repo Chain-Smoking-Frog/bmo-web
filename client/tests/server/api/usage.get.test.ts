@@ -128,23 +128,27 @@ describe("the usage view", () => {
     expect((await asked(handler, {})).answer).toEqual({ active: null, roads: [], accounts: [], agents: [], contexts: [] });
   });
 
-  test("reads the fallback and the accounts as the member signed in, and the rest as the deployment's own", async () => {
+  // A member reads their own logins alone, as the agency answers a person (docs/web.md, 「Usage in the title bar」): the
+  // fallback and the accounts are read as the member, and nothing of the platform's is read for them at all.
+  test("reads the fallback and the accounts as the member signed in, and nothing of the platform's", async () => {
     empty = false;
     globals.requireUserSession = async () => ({ sid: "session-a", user: { id: 12, name: "member-d" }, administrator: false });
     agency.asked.length = 0;
 
-    await asked(handler, {});
+    const view = (await asked(handler, {})).answer;
 
     const owners = (prefix: string) =>
       agency.asked.filter((call) => call.path.startsWith(prefix)).map((call) => ({ key: call.headers?.["owner-key"], role: call.headers?.["owner-role"] }));
     const member = [{ key: "12", role: "member" }];
-    const nobody = [{ key: undefined, role: undefined }];
 
     expect({ fallback: owners("/fallback"), accounts: owners("/accounts"), supervisors: owners("/supervisors"), usage: owners("/usage") }).toEqual({
       fallback: member,
       accounts: member,
-      supervisors: nobody,
-      usage: nobody
+      supervisors: [],
+      usage: []
     });
+    // No worker's spend, no road of the platform's, and the slot is the first of the logins the agency answered them.
+    expect([view?.agents, view?.roads]).toEqual([[], []]);
+    expect(view?.active?.account ?? null).toBe(view?.accounts[0]?.id ?? null);
   });
 });
