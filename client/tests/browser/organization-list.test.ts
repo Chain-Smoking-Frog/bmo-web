@@ -694,6 +694,16 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         await keep("personal").click();
         expect(await keep("personal").getAttribute("aria-checked")).toBe("true");
 
+        // Closed with a source kept on, it asks; Back on the question keeps the form with the switch as it was left.
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+
+        await leaveFocus(page);
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await discard.waitFor({ state: "detached", timeout: 10_000 });
+        expect(await keep("personal").getAttribute("aria-checked")).toBe("true");
+
         // The row's two switches and its name stand inside the dialog at every width, and nothing scrolls sideways.
         const box = await dialog.boundingBox();
         const kept = await keep("personal").boundingBox();
@@ -739,6 +749,37 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
 
         // Back to following above, so the next width starts where this one did.
         await administer(`/api/organization/units/${beta}/supply/accounts`, "PUT", { rule: null });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    // At the platform the rule has nothing above to follow: its choices are the three rules alone.
+    test(`chooses at the platform whether everyone may run on their own supply, at ${width}px`, async () => {
+      const context = await contextFor(ADMINISTRATOR.name, width, height);
+
+      try {
+        const page = await context.newPage();
+
+        await open(page, "/organization?company=platform&tab=supply");
+        const group = page.locator("[data-supply-accounts-rule]");
+
+        await group.locator("[data-supply-accounts-choice]").waitFor({ timeout: 20_000 });
+        await group.locator("[data-supply-accounts-choice]").click();
+        const offered = await page.getByRole("option").allInnerTexts();
+
+        expect(offered.map((one) => one.trim())).toEqual(["supply.label.accounts_both", "supply.label.accounts_shared", "supply.label.accounts_personal"].map((key) => wording(key)));
+        await page.getByRole("option", { name: wording("supply.label.accounts_personal"), exact: true }).click();
+        await group.getByText(wording("supply.label.accounts_personal_line"), { exact: true }).waitFor({ timeout: 10_000 });
+        expect(await group.locator("[data-supply-accounts-failure]").count()).toBe(0);
+
+        const rule = await administer<{ stands: string }>("/api/organization/platform/accounts", "GET");
+
+        expect(rule.stands).toBe("personal");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+        // Back to the default, so the next width and the other tests stand on every source.
+        await administer("/api/organization/platform/accounts", "PUT", { rule: "both" });
       } finally {
         await context.close();
       }
@@ -974,6 +1015,7 @@ interface MeSource {
   locked: boolean;
   own?: "on" | "off";
   reason?: string;
+  boundBy?: string;
 }
 
 // A person's own write judged as the account service judges it (docs/accounts.md, 「How an order is resolved」;
@@ -1216,6 +1258,28 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply order", () =>
         await sourceRow(page, "personal").getByRole("switch").click();
         await written;
         expect({ refusals, writes }).toEqual({ refusals: [], writes: [{ order: ["personal"], off: ["personal"], on: [], personalCreditCredits: null }] });
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    // A source an organisation keeps open says so and stands fixed; one the platform keeps says nothing of a unit.
+    test(`says which source the organisation keeps open, and holds its switch, at ${width}px`, async () => {
+      const context = await contextFor(MEMBER.name, width, height);
+
+      try {
+        const page = await context.newPage();
+        const sources = ME_SOURCES.map((one): MeSource => (one.source === "org_credits" ? { ...one, locked: true, boundBy: "unit:1" } : one.source === "personal" ? { ...one, locked: true, boundBy: "platform" } : one));
+
+        await standIn(page, { view: ownSupply(["personal", "org_credits", "stop"], sources, false) });
+        await open(page, "/organization?company=me&tab=supply");
+        await sourceRow(page, "org_credits").waitFor({ timeout: 20_000 });
+
+        expect(await sourceRow(page, "org_credits").locator("[data-supply-kept]").innerText()).toBe(wording("supply.label.kept_open"));
+        expect(await sourceRow(page, "org_credits").getByRole("switch").isDisabled()).toBe(true);
+        expect(await sourceRow(page, "personal").locator("[data-supply-kept]").count()).toBe(0);
+        expect(await sourceRow(page, "personal").innerText()).toContain(wording("supply.label.locked"));
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       } finally {
         await context.close();
       }

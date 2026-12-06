@@ -3,10 +3,19 @@
        docs/accounts.md, 「The personal-account rule」): whether the people below may run on their own AI accounts and
        keys beside the shared ones, on the shared ones alone, or on their own alone, and what the links below may do
        with it. A unit's choices are only those that narrow what the links above leave, and it may follow them. Each
-       change is written as it is chosen and answered with the rule as it now stands. A reader handed no entry of the
-       link sees nothing here. -->
-  <SettingsGroup v-if="view !== null" :title="$t('supply.title.accounts_rule')" data-supply-accounts-rule>
-    <SettingsRow :label="$t('supply.label.accounts_rule')" :description="line" data-supply-accounts-row>
+       change is written as it is chosen and answered with the rule as it now stands. A reader refused the link sees
+       nothing here; a read that fails says so and is tried again on asking. -->
+  <SettingsGroup v-if="!hidden" :title="$t('supply.title.accounts_rule')" data-supply-accounts-rule>
+    <ContentSkeleton v-if="view === null && readFailure === ''" :rows="1" list-class="flex flex-col" :label="$t('supply.status.loading')">
+      <div class="flex items-center gap-4 py-3">
+        <SkeletonLine width="w-1/3" />
+        <SkeletonBar class="ms-auto h-8 w-44 shrink-0 rounded-md" />
+      </div>
+    </ContentSkeleton>
+
+    <FailedRead v-else-if="view === null" class="py-3" :message="readFailure" :reading="reading" @retry="read" />
+
+    <SettingsRow v-else :label="$t('supply.label.accounts_rule')" :description="line" data-supply-accounts-row>
       <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
       <div class="flex flex-col items-end gap-2">
         <ChoiceSelect
@@ -14,7 +23,7 @@
           :items="delegations"
           value-key="value"
           class="w-40"
-          :disabled="busy || !view.writable"
+          :disabled="busy || !view.writable || view.lockedBy !== null"
           :aria-label="$t('org_agents.aria.delegation', { name: $t('supply.label.accounts_rule') })"
           data-supply-accounts-delegation
           @update:model-value="(value: unknown) => void delegate(value)"
@@ -25,14 +34,14 @@
           value-key="value"
           class="w-44"
           :loading="busy"
-          :disabled="busy || !view.writable"
+          :disabled="busy || !view.writable || view.lockedBy !== null"
           :aria-label="$t('supply.label.accounts_rule')"
           data-supply-accounts-choice
           @update:model-value="(value: unknown) => void choose(value)"
         />
       </div>
     </SettingsRow>
-    <p v-if="failure !== ''" role="alert" class="break-words px-4 pb-3 text-sm text-error" data-supply-accounts-failure>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error" data-supply-accounts-failure>{{ failure }}</p>
   </SettingsGroup>
 </template>
 
@@ -57,6 +66,10 @@ const { t } = useI18n();
 const view = ref<AccountsRuleView | null>(null);
 const busy = ref(false);
 const failure = ref("");
+// A read that failed, said in place of the row; whether one is under way; and whether the reader is refused the link.
+const readFailure = ref("");
+const reading = ref(false);
+const hidden = ref(false);
 
 // The choice standing for following above.
 const FOLLOW = "follow";
@@ -102,10 +115,16 @@ const line = computed(() => {
 });
 
 async function read(): Promise<void> {
+  reading.value = true;
   try {
     view.value = await $fetch<AccountsRuleView>(props.path);
-  } catch {
-    view.value = null;
+    readFailure.value = "";
+    hidden.value = false;
+  } catch (error) {
+    if ((error as { statusCode?: number } | null)?.statusCode === 403) hidden.value = true;
+    else if (view.value === null) readFailure.value = failureText(error, t("supply.error.read_failed"));
+  } finally {
+    reading.value = false;
   }
 }
 
