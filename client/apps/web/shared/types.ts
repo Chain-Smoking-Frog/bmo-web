@@ -2033,6 +2033,31 @@ export interface RoadUsage {
   balance: UsageBalance;
 }
 
+// One meter a person's usage source answered: how much was used, the limit and what is left where the source states
+// them, what the figures count, and when it resets in epoch seconds.
+export interface UsageSourceMeter {
+  name: string;
+  used: number;
+  limit: number | null;
+  remaining: number | null;
+  unit: string | null;
+  resetsAt: number | null;
+}
+
+// A usage source the signed-in person added (the agency's `docs/usage-sources.md`): its last reading, and why the
+// last read failed where it did. The secret is a name, never a value.
+export interface UsageSource {
+  id: number;
+  name: string;
+  url: string;
+  secret: string | null;
+  enabled: boolean;
+  meters: UsageSourceMeter[];
+  readAt: number | null;
+  failure: string | null;
+  failedAt: number | null;
+}
+
 export interface UsageView {
   // Null where the agency names no slot.
   active: ActiveUsage | null;

@@ -36,6 +36,7 @@ import { ASKED_RUN, askedRunLogAnswer } from "./asked-run";
 import { addressOf, BROWSER_CONSOLE_PREFIX, dropScratchDatabase, ScratchDatabase, sweepScratchDatabases } from "./web-database";
 import { LABELS } from "./media-labels";
 import { removalAnswer } from "./removal-units";
+import { usageItemsAnswer } from "./usage-items";
 
 const CLIENT = new URL("../..", import.meta.url).pathname;
 const CONSOLE_DIR = join(CLIENT, "apps/web");
@@ -214,7 +215,9 @@ const ACCOUNTS: readonly [string, string][] = [
   // The administrator who opens an address no page answers (tests/browser/error-page.test.ts).
   ["error-page", "fixture-password-4404"],
   // The administrator who sets a supervisor's research model (tests/browser/supervisor-research-road.test.ts).
-  ["research-road", "fixture-password-4532"]
+  ["research-road", "fixture-password-4532"],
+  // The administrator who reads their own usage items under the accounts (tests/browser/usage-items.test.ts).
+  ["usage-items", "fixture-password-4662"]
 ];
 
 // The account security files' members, by the name and password each signs in with; each keeps the email
@@ -236,6 +239,15 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
   {
     name: "room-writer",
     password: "fixture-password-2401",
+    sections: [
+      { section: "rooms", read: true, write: true },
+      { section: "account", read: true, write: true }
+    ]
+  },
+  // A member who keeps usage items of their own (tests/browser/usage-items.test.ts).
+  {
+    name: "usage-items-member",
+    password: "fixture-password-4663",
     sections: [
       { section: "rooms", read: true, write: true },
       { section: "account", read: true, write: true }
@@ -2013,6 +2025,11 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     const own = await ownAgentsAnswer(path, request);
 
     if (own !== null) return own;
+
+    // A person's own usage items (tests/support/usage-items.ts).
+    const usageItems = await usageItemsAnswer(path, request);
+
+    if (usageItems !== null) return usageItems;
 
     // A person's own keys, added, listed and taken away as the agency keeps them.
     const owner = request.headers.get("owner-key") ?? "";

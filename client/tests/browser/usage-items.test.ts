@@ -1,0 +1,140 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { chromium } from "playwright-core";
+
+import { wording } from "../../apps/web/shared/wording";
+import { USAGE_ITEMS } from "../support/usage-items";
+import { BROWSER_HOOK_MS, centreOf, fingerOn, touchReady } from "./touch";
+
+import type { Browser, Locator, Page } from "playwright-core";
+
+// A person's own usage items in the usage popover (docs/web.md, 「Usage in the title bar」), on a phone, pressed by a
+// finger: a member's title bar holds the usage mark too, opening their items alone; every meter stands as what is
+// left with its bar, what was used of its limit and when it resets; a failed read keeps its figures and says so; an
+// item is added through the dialog and deleted through its menu. The administrator reads their own items under the
+// accounts. The console, with the agency's stand-in keeping each reader's items (tests/support/usage-items.ts), is the
+// one given in BMO_CONSOLE_TEST_URL; the suite stands up no console, so there it skips.
+
+const origin = process.env.BMO_CONSOLE_TEST_URL;
+const MEMBER = { name: "usage-items-member", password: "fixture-password-4663" };
+const ADMINISTRATOR = { name: "usage-items", password: "fixture-password-4662" };
+const PHONE = { width: 360, height: 780 };
+const TEST_MS = 120_000;
+
+let browser: Browser | null = null;
+
+beforeAll(async () => {
+  if (!origin || !touchReady()) return;
+
+  browser = await chromium.launch();
+}, BROWSER_HOOK_MS);
+
+afterAll(async () => {
+  await browser?.close();
+}, BROWSER_HOOK_MS);
+
+async function signedIn(account: { name: string; password: string }, path: string): Promise<Page> {
+  const login = await fetch(`${origin}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(account) });
+
+  expect(login.ok).toBe(true);
+
+  const [name, value] = login.headers.get("set-cookie")!.split(";")[0]!.split("=") as [string, string];
+  const context = await browser!.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+
+  await context.addCookies([{ name, value, url: origin! }]);
+
+  const page = await context.newPage();
+
+  await page.goto(`${origin}${path}`, { waitUntil: "load" });
+
+  return page;
+}
+
+async function texts(locator: Locator): Promise<string[]> {
+  return (await locator.allTextContents()).map((one) => one.replace(/\s+/g, " ").trim());
+}
+
+async function tap(page: Page, selector: string): Promise<void> {
+  const finger = await fingerOn(page);
+
+  await page.locator(selector).first().waitFor({ timeout: 30_000 });
+  await finger.tap(await centreOf(page, selector));
+}
+
+// What the popover holds of the seeded items, whoever reads.
+async function holdsItems(page: Page): Promise<void> {
+  const groups = page.locator("[data-usage-source]");
+
+  await groups.first().waitFor({ timeout: 30_000 });
+  expect(await texts(groups.locator("> div:first-child > p"))).toEqual([USAGE_ITEMS.read, USAGE_ITEMS.failed]);
+
+  const read = groups.nth(0);
+  const meters = read.locator("[data-usage-source-meter]");
+
+  expect(await texts(meters.locator("dt"))).toEqual(["Daily", "Requests"]);
+  expect(await texts(meters.locator("dd").first())).toEqual([wording("usage.label.source_left", { amount: "38.0M tokens" })]);
+  // A bar for each meter that states a limit; the meter at 5% left reads red.
+  await expect(meters.locator('[role="progressbar"], [data-slot="root"]').count()).resolves.toBeGreaterThanOrEqual(2);
+  expect(await meters.nth(1).locator("dd").first().getAttribute("class")).toContain("text-error");
+  expect((await texts(meters.nth(0).locator("dd").nth(1)))[0]).toContain(wording("usage.label.source_used_of", { used: "12.0M", limit: "50.0M tokens" }));
+  // When it resets, as how long is left.
+  expect((await texts(meters.nth(0).locator("dd").nth(1)))[0]).toContain(wording("usage.label.reset_in", { time: "" }).trim());
+  await expect(read.locator("[data-usage-source-status]").count()).resolves.toBe(0);
+
+  // A failed read keeps the last figures and says how long ago it failed.
+  const failed = groups.nth(1);
+
+  expect(await texts(failed.locator("[data-usage-source-status]"))).toEqual([wording("usage.status.source_failed", { ago: wording("common.label.minutes", { m: 2 }) })]);
+  expect(await texts(failed.locator("[data-usage-source-meter] dd").first())).toEqual([wording("usage.label.source_used", { amount: "70" })]);
+
+  // Nothing runs past the screen's edge.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+describe.skipIf(!origin || !touchReady())("a person's own usage items", () => {
+  test("a member's mark opens their items, which they add and delete by finger", async () => {
+    const page = await signedIn(MEMBER, "/rooms");
+
+    await tap(page, "[data-usage-sources-mark]");
+    await holdsItems(page);
+    // A member reads no accounts' figures.
+    await expect(page.locator("[data-usage-figures]").count()).resolves.toBe(0);
+
+    // Added through the dialog: it stands at once, not read yet.
+    await tap(page, "[data-usage-source-add]");
+    await page.locator("[data-usage-source-name]").fill(USAGE_ITEMS.added);
+    await page.locator("[data-usage-source-url]").fill("https://usage.example.com/c");
+    await tap(page, "[data-usage-source-save]");
+
+    const added = page.locator("[data-usage-source]").filter({ hasText: USAGE_ITEMS.added });
+
+    await added.waitFor({ timeout: 30_000 });
+    expect(await texts(added.locator("[data-usage-source-status]"))).toEqual([wording("usage.status.source_unread")]);
+
+    // Deleted through its menu, after the question.
+    await tap(page, `[data-usage-source]:has-text("${USAGE_ITEMS.added}") [data-usage-source-menu]`);
+    await tap(page, `[role="menuitem"]:has-text("${wording("common.action.delete")}")`);
+    await tap(page, `[role="dialog"] button:has-text("${wording("common.action.delete")}")`);
+    await added.waitFor({ state: "detached", timeout: 30_000 });
+    await expect(page.locator("[data-usage-source]").count()).resolves.toBe(2);
+
+    await page.context().close();
+  }, TEST_MS);
+
+  test("the administrator reads their own items under the accounts", async () => {
+    const page = await signedIn(ADMINISTRATOR, "/");
+
+    await tap(page, `[data-title-bar-actions] button[aria-label="${wording("usage.title.remaining")}"]`);
+    await holdsItems(page);
+
+    // The items stand under the accounts' heading, in the same panel.
+    const accounts = await page.getByText(wording("usage.label.claude_accounts")).first().boundingBox();
+    const items = await page.locator("[data-usage-sources]").boundingBox();
+
+    expect(accounts).not.toBeNull();
+    expect(items!.y).toBeGreaterThan(accounts!.y);
+
+    await page.context().close();
+  }, TEST_MS);
+});

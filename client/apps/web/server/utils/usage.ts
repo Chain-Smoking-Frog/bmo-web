@@ -2,7 +2,7 @@ import { loginNumbers } from "#shared/claude-logins";
 
 import type { components } from "@agency/client/schema";
 import type { LoginRow } from "#shared/claude-logins";
-import type { AccountUsage, ActiveUsage, AgentContext, AgentTokenUsage, HeadlineWindow, RoadUsage, UsageBalance, UsageView } from "#shared/types";
+import type { AccountUsage, ActiveUsage, AgentContext, AgentTokenUsage, HeadlineWindow, RoadUsage, UsageBalance, UsageSource, UsageSourceMeter, UsageView } from "#shared/types";
 
 type Schemas = components["schemas"];
 
@@ -321,4 +321,51 @@ export function usageView(
     agents: workerUsages(usage),
     contexts: workerContexts(usage)
   };
+}
+
+// A figure a meter states, which may be absent; a nought stands as a nought.
+function figureOf(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+/** One meter as the agency answers it, or none where it states no name and no figure used. */
+export function sourceMeterOf(value: unknown): UsageSourceMeter | null {
+  const meter = held(value);
+  const name = text(meter?.name);
+  const used = figureOf(meter?.used);
+
+  if (meter === null || name === null || used === null) return null;
+
+  return { name, used, limit: figureOf(meter.limit), remaining: figureOf(meter.remaining), unit: text(meter.unit), resetsAt: count(meter.resetsAt) };
+}
+
+/**
+ * The signed-in person's own usage sources as the agency answers them (its `docs/usage-sources.md`), each with the
+ * meters its last reading stated; a row the answer does not state whole stands nowhere.
+ */
+export function usageSources(items: readonly unknown[]): UsageSource[] {
+  const sources: UsageSource[] = [];
+
+  for (const one of items) {
+    const source = held(one);
+    const id = count(source?.id);
+    const name = text(source?.name);
+    const url = text(source?.url);
+
+    if (source === null || id === null || name === null || url === null) continue;
+
+    sources.push({
+      id,
+      name,
+      url,
+      secret: text(source.secret),
+      enabled: source.enabled !== false,
+      meters: (Array.isArray(source.meters) ? source.meters : []).map(sourceMeterOf).filter((meter): meter is UsageSourceMeter => meter !== null),
+      readAt: count(source.readAt),
+      failure: text(source.failure),
+      failedAt: count(source.failedAt)
+    });
+  }
+
+  return sources;
 }

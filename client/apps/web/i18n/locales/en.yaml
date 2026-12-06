@@ -4190,6 +4190,15 @@ tool:
 usage:
   error:
     read_failed: "Couldn't load usage."
+    sources_read_failed: "Could not load the usage items."
+    source_delete_failed: "Could not delete the usage item."
+    source_private: "An address on this server or a private network cannot be used. Enter an address reachable on the internet."
+    source_too_many: "You can add up to 10 usage items."
+    source_unknown: "The usage item was not found."
+    source_name: "Enter a name of 1 to 80 characters."
+    source_url: "Enter an http or https address."
+    source_secret: "The secret name is not valid."
+    source_incomplete: "Enter a name and an address."
   label:
     claude_accounts: Claude accounts
     figure: "{label} {text}"
@@ -4226,13 +4235,32 @@ usage:
     requests_day: Requests per day
     requests_free_models: Free model requests
     requests_left: "{left} / {limit} left"
+    source_name: "Name"
+    source_url: "Address"
+    source_secret: "Secret"
+    source_enabled: "On"
+    source_left: "{amount} left"
+    source_used: "{amount} used"
+    source_used_of: "{used} / {limit} used"
+  message:
+    source_url_hint: "An address that returns usage in the fixed format. It is read every minute."
+    source_secret_hint: "The chosen secret's key is sent with every read."
+    source_remove_effect: "The last usage read is deleted with it. The chosen secret stays."
   status:
     loading: Loading usage…
     no_accounts: No accounts added
     no_info: No usage read
+    no_sources: "No usage items added"
+    source_off: "Off"
+    source_unread: "Not read yet"
+    source_failed: "Read failed · {ago} ago"
   title:
     remaining: Remaining usage
     remaining_of: "Remaining usage · {name}"
+    sources: "Usage items"
+    source_add: "Add usage item"
+    source_edit: "Edit usage item"
+    source_remove: "Delete this usage item?"
 job:
   error:
     action_wrong: "This route doesn't accept that action."
@@ -5498,6 +5526,7 @@ removal:
       console_settings: Console settings
       sign_ins: Sign-in records
       supply: Supply records
+      usage_sources: "Usage items"
       memberships: Plans and credits
       chain_settings: Delegated settings
       departures: Departure records

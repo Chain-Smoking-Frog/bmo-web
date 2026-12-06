@@ -99,6 +99,10 @@
           <EmptyState v-if="groups.length === 0" :text="$t('usage.status.no_accounts')" />
         </div>
       </div>
+
+      <!-- The administrator's own usage sources under the accounts, as every person reads theirs. -->
+      <USeparator />
+      <UsageSourcesSection />
     </template>
   </UPopover>
 </template>
@@ -111,6 +115,8 @@ import { useTitleBarShort } from "~/domain/title-bar";
 import { modeLabel } from "~/domain/status";
 import { knownMode, limitless, liveWindow, loudestTone, moneyText, shareText, shareTone, slotLoginText, titleWindows, toneClass, usageGroups } from "~/domain/usage";
 import { useUsageRead } from "~/domain/usage-read";
+import { sourcesLoudest } from "~/domain/usage-sources";
+import { useUsageSourcesRead } from "~/domain/usage-sources-read";
 
 import { loginText } from "#shared/claude-logins";
 import type { FallbackView } from "#shared/types";
@@ -155,7 +161,13 @@ const weekly = computed(() => focusedWindows.value[1]);
 
 // What the folded mark reads as: the loudest of the two windows it stands for. Those two are the
 // whole of the bar, so the mark stands for the whole of it.
-const loudest = computed<UsageTone>(() => loudestTone([liveWindow(session.value, now.value), liveWindow(weekly.value, now.value)]));
+// The reader's own usage sources speak in it too, so a source running low is not hidden by the folding.
+const { sources } = useUsageSourcesRead();
+const loudest = computed<UsageTone>(() => {
+  const tones = [loudestTone([liveWindow(session.value, now.value), liveWindow(weekly.value, now.value)]), sourcesLoudest(sources.value)];
+
+  return tones.includes("error") ? "error" : tones.includes("warning") ? "warning" : "muted";
+});
 
 // A provider under this console's own name for it where it has one, and under the agency's label otherwise.
 function slotName(slot: { provider: string; label: string }): string {

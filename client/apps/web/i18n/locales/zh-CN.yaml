@@ -4210,6 +4210,15 @@ tool:
 usage:
   error:
     read_failed: 无法加载用量。
+    sources_read_failed: "无法加载用量条目。"
+    source_delete_failed: "无法删除用量条目。"
+    source_private: "不能使用本服务器或内网的地址。请输入可从互联网访问的地址。"
+    source_too_many: "最多可添加 10 个用量条目。"
+    source_unknown: "找不到该用量条目。"
+    source_name: "请输入 1 到 80 个字符的名称。"
+    source_url: "请输入 http 或 https 地址。"
+    source_secret: "密钥名称无效。"
+    source_incomplete: "请输入名称和地址。"
   label:
     claude_accounts: Claude 账号
     figure: "{label} {text}"
@@ -4246,13 +4255,32 @@ usage:
     requests_day: 每日请求
     requests_free_models: 免费模型请求
     requests_left: "剩余 {left} / {limit}"
+    source_name: "名称"
+    source_url: "地址"
+    source_secret: "密钥"
+    source_enabled: "启用"
+    source_left: "剩余 {amount}"
+    source_used: "已用 {amount}"
+    source_used_of: "已用 {used} / {limit}"
+  message:
+    source_url_hint: "按固定格式返回用量的地址，每分钟读取一次。"
+    source_secret_hint: "每次读取时都会附带所选密钥。"
+    source_remove_effect: "最后读取的用量也会一并删除。所选密钥会保留。"
   status:
     loading: 正在加载用量…
     no_accounts: 暂无已添加的账号
     no_info: 暂无已读取的用量
+    no_sources: "未添加用量条目"
+    source_off: "关闭"
+    source_unread: "尚未读取"
+    source_failed: "读取失败 · {ago}前"
   title:
     remaining: 剩余用量
     remaining_of: "剩余用量 · {name}"
+    sources: "用量条目"
+    source_add: "添加用量条目"
+    source_edit: "编辑用量条目"
+    source_remove: "删除此用量条目？"
 job:
   error:
     action_wrong: 此路由不接受该操作。
@@ -5524,6 +5552,7 @@ removal:
       console_settings: 控制台设置
       sign_ins: 登录记录
       supply: 供给记录
+      usage_sources: "用量条目"
       memberships: 套餐与额度
       chain_settings: 委托设置
       departures: 离职记录

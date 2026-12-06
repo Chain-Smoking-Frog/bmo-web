@@ -486,6 +486,11 @@
   `{share}%` with `{time} 초기화` for how long is left until it resets and 초기화 지남 once past; a balance 잔액 with
   `{wait} 전` for when it was read; a request allowance 하루 요청 or 무료 모델 요청 as `{left} / {limit} 남음`; and
   읽은 사용량 없음 where nothing is read. No account or slot is marked 사용 중. Never 잔여량, 쿼터, 한도 잔량, 리셋.
+- an address a person adds whose usage the agency reads in its fixed form, shown in the usage popover to that person
+  alone → 사용량 항목: 사용량 항목, 사용량 항목 추가, 사용량 항목 편집, 사용량 항목을 삭제할까요, 등록한 사용량 항목 없음; its
+  fields 이름, 주소 and 비밀, and 사용 for its switch; a meter as `{amount} 남음`, or `{amount} 사용` where it states
+  nothing left, with `{used} / {limit} 사용` and `{time} 초기화` under it; its state 꺼짐, 아직 읽지 않음 or `읽지 못함 ·
+  {ago} 전`. Never 소스, 커스텀 사용량, 외부 사용량, API.
 - the isolation node a person's own Claude login runs on → 로그인을 실행할 서버 공간: 서버 공간을 아직 준비하고 있습니다, 서버
   공간에 연결할 수 없습니다; a member's choice of that login → 내 Claude 계정으로 로그인. Never 기기 or 내 PC, which is the
   person's own machine, nor 격리 노드 to its person.
@@ -1084,6 +1089,7 @@
 - 방 → room / ルーム / 房间.
 - 대화 기록 (the record road) → Room record / 会話記録 / 对话记录.
 - 항목 → item / 項目 / 条目.
+- 사용량 항목 → usage item / 使用量項目 / 用量条目.
 - 오간 대화 (an item's own words) → Conversation / やり取りした会話 / 往来对话; 배경 → Background / 背景 / 背景;
   목표 → Goal / ゴール / 目标.
 - 다발 (of an item's plan steps) → bundle / バンドル / 批; 검수 → review / 検収 / 验收, the word the packs already

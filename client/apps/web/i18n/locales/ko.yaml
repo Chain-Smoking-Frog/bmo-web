@@ -4205,6 +4205,15 @@ tool:
 usage:
   error:
     read_failed: 사용량을 불러오지 못했습니다.
+    sources_read_failed: "사용량 항목을 불러오지 못했습니다."
+    source_delete_failed: "사용량 항목을 삭제하지 못했습니다."
+    source_private: "이 서버나 내부망의 주소는 쓸 수 없습니다. 인터넷에서 열리는 주소를 넣어 주세요."
+    source_too_many: "사용량 항목은 10개까지 등록할 수 있습니다."
+    source_unknown: "사용량 항목을 찾을 수 없습니다."
+    source_name: "이름은 1~80자로 넣어 주세요."
+    source_url: "http 또는 https 주소를 넣어 주세요."
+    source_secret: "비밀 이름이 올바르지 않습니다."
+    source_incomplete: "이름과 주소를 넣어 주세요."
   label:
     claude_accounts: Claude 계정
     figure: "{label} {text}"
@@ -4241,13 +4250,32 @@ usage:
     requests_day: 하루 요청
     requests_free_models: 무료 모델 요청
     requests_left: "{left} / {limit} 남음"
+    source_name: "이름"
+    source_url: "주소"
+    source_secret: "비밀"
+    source_enabled: "사용"
+    source_left: "{amount} 남음"
+    source_used: "{amount} 사용"
+    source_used_of: "{used} / {limit} 사용"
+  message:
+    source_url_hint: "정해진 형식으로 사용량을 돌려주는 주소입니다. 1분마다 읽습니다."
+    source_secret_hint: "고른 비밀의 키를 읽을 때마다 함께 보냅니다."
+    source_remove_effect: "마지막으로 읽은 사용량도 함께 삭제됩니다. 고른 비밀은 그대로 남습니다."
   status:
     loading: 사용량 불러오는 중…
     no_accounts: 등록된 계정 없음
     no_info: 읽은 사용량 없음
+    no_sources: "등록한 사용량 항목 없음"
+    source_off: "꺼짐"
+    source_unread: "아직 읽지 않음"
+    source_failed: "읽지 못함 · {ago} 전"
   title:
     remaining: 남은 사용량
     remaining_of: "남은 사용량 · {name}"
+    sources: "사용량 항목"
+    source_add: "사용량 항목 추가"
+    source_edit: "사용량 항목 편집"
+    source_remove: "사용량 항목을 삭제할까요?"
 job:
   error:
     action_wrong: 이 경로가 받지 않는 동작입니다.
@@ -5520,6 +5548,7 @@ removal:
       console_settings: 콘솔 설정
       sign_ins: 로그인 기록
       supply: 공급 기록
+      usage_sources: "사용량 항목"
       memberships: 플랜·크레딧
       chain_settings: 위임 설정
       departures: 탈퇴 기록

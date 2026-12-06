@@ -4210,6 +4210,15 @@ tool:
 usage:
   error:
     read_failed: 使用量を読み込めませんでした。
+    sources_read_failed: "使用量項目を読み込めませんでした。"
+    source_delete_failed: "使用量項目を削除できませんでした。"
+    source_private: "このサーバーや内部ネットワークのアドレスは使えません。インターネットから開けるアドレスを入力してください。"
+    source_too_many: "使用量項目は10個まで登録できます。"
+    source_unknown: "使用量項目が見つかりません。"
+    source_name: "名前は1〜80文字で入力してください。"
+    source_url: "http または https のアドレスを入力してください。"
+    source_secret: "シークレット名が正しくありません。"
+    source_incomplete: "名前とアドレスを入力してください。"
   label:
     claude_accounts: Claude アカウント
     figure: "{label} {text}"
@@ -4246,13 +4255,32 @@ usage:
     requests_day: 1日のリクエスト
     requests_free_models: 無料モデルのリクエスト
     requests_left: "残り {left} / {limit}"
+    source_name: "名前"
+    source_url: "アドレス"
+    source_secret: "シークレット"
+    source_enabled: "使用"
+    source_left: "残り {amount}"
+    source_used: "{amount} 使用"
+    source_used_of: "{used} / {limit} 使用"
+  message:
+    source_url_hint: "決まった形式で使用量を返すアドレスです。1分ごとに読み取ります。"
+    source_secret_hint: "選んだシークレットのキーを読み取りのたびに送ります。"
+    source_remove_effect: "最後に読み取った使用量も削除されます。選んだシークレットはそのまま残ります。"
   status:
     loading: 使用量を読み込み中…
     no_accounts: 登録されたアカウントなし
     no_info: 読み込んだ使用量なし
+    no_sources: "登録した使用量項目なし"
+    source_off: "オフ"
+    source_unread: "まだ読み取っていません"
+    source_failed: "読み取り失敗 · {ago}前"
   title:
     remaining: 残りの使用量
     remaining_of: "残りの使用量 · {name}"
+    sources: "使用量項目"
+    source_add: "使用量項目を追加"
+    source_edit: "使用量項目を編集"
+    source_remove: "この使用量項目を削除しますか？"
 job:
   error:
     action_wrong: このルートでは受け付けない操作です。
@@ -5524,6 +5552,7 @@ removal:
       console_settings: コンソール設定
       sign_ins: ログイン記録
       supply: 供給記録
+      usage_sources: "使用量項目"
       memberships: プラン・クレジット
       chain_settings: 委任設定
       departures: 退職記録

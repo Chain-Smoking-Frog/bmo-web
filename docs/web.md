@@ -1396,7 +1396,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   two windows' colours, so if either is red the icon is red. Pressing that place opens the same panel
   whether folded or not. Folded, the login the figures are of is named in the mark's own tooltip, since
   there is nowhere else on the bar to say it.
-- **The panel is each account's remaining usage, and nothing else.** Every Claude account that is switched
+- **The panel is each account's remaining usage, then the reader's own usage items.** Every Claude account that is switched
   on, on a provider that is switched on, stands as a group of its own, in the order the agency lists them and
   under its numbered name, counted within the account that owns it (「System and organisation」, 「공급」) — a group whose login
   the panel is not told the owner of stands under the name it holds — an account or a provider the owner switched
@@ -1428,6 +1428,16 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   `/organization?company=platform&tab=supply#accounts`, which opens with that group brought to the top of the body
   (「System and organisation」, 「공급」). The figures stand for the administrator alone (「The title bar」), the one reader that node
   opens to, so no member meets a way that would take them home.
+- **A person's own usage items stand under the accounts, for every reader.** A usage item is an address the person
+  added that answers usage in the agency's fixed form (the agency's `docs/usage-sources.md`); the platform knows no
+  service behind it. Each stands as a group under its name, in the order added: every meter its last reading states
+  as what is left with a bar where it states a limit, what was used of the limit, and how long until it resets. A
+  failed read keeps the last figures and says `읽지 못함 · {ago} 전` under the name; one switched off says 꺼짐. The
+  heading carries 추가, and each group's menu 편집 and 삭제; the dialog asks the name, the address and, where the
+  address wants a key, one of the reader's own secrets by name. A reader sees their own items alone, read through
+  `/api/usage-sources` as that reader. A member, who has no accounts' figures, holds an icon alone on the bar, in
+  the loudest tone any of their items reads in, opening a panel of their items; the administrator's folded icon
+  takes the loudest of the windows and the items.
 
 - **Tokens stand as four — 「읽기」, 「쓰기」, 「캐시읽기」, 「캐시쓰기」 — with 「총 …」 beside them.** Those
   four are the tokens one run reports: what was sent, what was written, what was read from cache, what was
@@ -2609,7 +2619,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 
 - **Every screen carries the one title bar, with the same buttons in the same places.** It is one component:
   the sidebar button, the screen's name and mark, and at its right end the one set of buttons — the
-  deployment's mark first, then for the administrator the usage figures, and the TODO button last for every login. The set stands
+  deployment's mark first, then the usage figures — for a member their own usage items alone (「Usage in the title bar」) — and the TODO button last for every login. The set stands
   at the bar's right end, so words that grow move only what stands before them, and the mark's ticking time moves
   nothing. Nothing but the screen's
   name and mark stands beside the name: no action, no way back and no switch, not even one that concerns that
