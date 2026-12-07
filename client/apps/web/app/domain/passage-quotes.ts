@@ -32,8 +32,12 @@ export interface QuotedWords {
   quotes: MessageQuote[];
 }
 
-// The id a source line names: the last `#` and digits it carries.
-const SOURCE_ID = /#(\d+)(?!.*#\d)/u;
+// What reads a line as the source line a send writes, giving the id it names, or null for any other line.
+export type SourceReader = (line: string) => ExactMessageId | null;
+
+// The placeholders a source line is written with to learn its shape; no name or id a message carries holds them.
+const NAME_HOLE = "\u0001";
+const ID_HOLE = "\u0002";
 
 let made = 0;
 
@@ -53,6 +57,18 @@ export function passageQuote(t: Translate, messageId: ExactMessageId, senderName
   };
 }
 
+// The source line exactly as the pack writes it, with any name and the id in their places: a line a person typed that
+// only looks like it, a `#12` over a quote, is not one.
+export function sourceReader(t: Translate): SourceReader {
+  const shape = t("room.quote.source", { name: NAME_HOLE, id: ID_HOLE })
+    .replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")
+    .replace(NAME_HOLE, ".+")
+    .replace(ID_HOLE, "(\\d+)");
+  const pattern = new RegExp(`^${shape}$`, "u");
+
+  return (line) => pattern.exec(line.trim())?.[1] ?? null;
+}
+
 // The one message the words and the passages go out as.
 export function quotedMessage(words: string, quotes: readonly MessageQuote[]): string {
   const parts = words.trim() === "" ? [] : [words.trim()];
@@ -67,10 +83,10 @@ export function quotedMessage(words: string, quotes: readonly MessageQuote[]): s
   return parts.join("\n\n");
 }
 
-// A message's words read back into its passages, through the markdown reader every message is drawn with: a line
-// naming a message by its id with a quoted block straight under it is a passage, what follows it up to the next such
+// A message's words read back into its passages, through the markdown reader every message is drawn with: the source
+// line a send writes with a quoted block straight under it is a passage, what follows it up to the next such
 // line its words, and what stands before the first the words typed beside them. A message holding none reads as null.
-export function messageQuotes(text: string): QuotedWords | null {
+export function messageQuotes(text: string, source: SourceReader): QuotedWords | null {
   if (!text.includes("\n>")) return null;
 
   const tokens = new Lexer({ gfm: true }).lex(text);
@@ -80,7 +96,7 @@ export function messageQuotes(text: string): QuotedWords | null {
   for (let at = 0; at < tokens.length; at += 1) {
     const token = tokens[at]!;
     const next = tokens[at + 1];
-    const id = token.type === "paragraph" && next?.type === "blockquote" ? sourceId(token.raw) : null;
+    const id = token.type === "paragraph" && next?.type === "blockquote" ? sourceId(token.raw, source) : null;
 
     if (id !== null && next?.type === "blockquote") {
       quotes.push({ messageId: id, source: token.raw.trim(), text: (next as { text: string }).text.trim(), note: "" });
@@ -98,12 +114,12 @@ export function messageQuotes(text: string): QuotedWords | null {
 }
 
 // The id a line names where it is one line standing straight over a quoted block.
-function sourceId(raw: string): ExactMessageId | null {
+function sourceId(raw: string, source: SourceReader): ExactMessageId | null {
   const line = raw.replace(/\n$/u, "");
 
   if (line.includes("\n") || !raw.endsWith("\n")) return null;
 
-  return SOURCE_ID.exec(line)?.[1] ?? null;
+  return source(line);
 }
 
 // The message's words with one of its passages given new words, or taken out where `note` is null.

@@ -577,7 +577,7 @@ import {
   without
 } from "~/domain/outbox";
 import { outboxStore } from "~/domain/outbox-store";
-import { messageQuotes, quotedMessage, rewrittenQuote } from "~/domain/passage-quotes";
+import { messageQuotes, quotedMessage, rewrittenQuote, sourceReader } from "~/domain/passage-quotes";
 import {
   archivedRows,
   atFoot,
@@ -1986,7 +1986,7 @@ function sendQuote(quote: PassageQuote): void {
 // edited to the words it would have been sent as, and one left with nothing is deleted as any message is.
 async function rewriteQuote(rowKey: string, at: number, note: string | null): Promise<void> {
   const item = itemOf(rowKey);
-  const quoted = item === undefined ? null : messageQuotes(item.text);
+  const quoted = item === undefined ? null : messageQuotes(item.text, sourceReader(t));
 
   if (item === undefined || quoted === null) return;
 

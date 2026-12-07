@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { messageQuotes, passageQuote, quotedMessage, rewrittenQuote } from "../../../apps/web/app/domain/passage-quotes";
+import { messageQuotes as readQuotes, passageQuote, quotedMessage, rewrittenQuote, sourceReader } from "../../../apps/web/app/domain/passage-quotes";
 import { PASSAGE_QUOTE_LIMIT } from "../../../apps/web/shared/config";
 
 // A pack that names the message the way the real one does: the speaker and the message's id after a `#`.
 const t = (_key: string, named?: Record<string, unknown>) => `from ${String(named?.name)} message #${String(named?.id)}`;
+const messageQuotes = (text: string) => readQuotes(text, sourceReader(t));
 
 describe("passages quoted from a room's messages", () => {
   test("go out as one message naming each passage's own message, and read back as they went", () => {
@@ -48,6 +49,9 @@ describe("passages quoted from a room's messages", () => {
     expect(messageQuotes("plain words")).toBeNull();
     expect(messageQuotes("as said\n\n> a quote\n\nmy answer")).toBeNull();
     expect(messageQuotes("see #12\n\n> a quote")).toBeNull();
+    expect(messageQuotes("see #12\n> a quote")).toBeNull();
+    expect(messageQuotes("as I said, from agent-a message #12\n> a quote")).toBeNull();
+    expect(messageQuotes("from agent-a message #12 and more\n> a quote")).toBeNull();
   });
 
   test("cut a passage past the limit", () => {

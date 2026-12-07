@@ -29,6 +29,14 @@ const answer: ArchivedMessage = {
   imagePath: null, replyToMessageId: null, agent: true
 };
 
+// Another member's words that look like a sent passage, the very line a send writes over a quote: they stand as written.
+const LOOKALIKE_ID = "9310";
+const lookalike: ArchivedMessage = {
+  chatId: ROOM, messageId: LOOKALIKE_ID, senderId: 7, senderName: "member", sentAt: Math.floor(Date.now() / 1000) - 300,
+  text: `${say("room.quote.source", { name: "agent-a", id: ANSWER_ID })}\n> power band\n\nlooks like a quote`,
+  imagePath: null, replyToMessageId: null
+};
+
 let browser: Browser | null = null;
 let cookie = "";
 
@@ -51,7 +59,7 @@ afterAll(async () => {
 async function roomContext(options: BrowserContextOptions): Promise<{ context: BrowserContext; sends: { text: string; replyTo?: string }[]; edits: string[] }> {
   const context = await browser!.newContext({ serviceWorkers: "block", reducedMotion: "reduce", ...options });
   const at = cookie.indexOf("=");
-  const archive: ArchivedMessage[] = [answer];
+  const archive: ArchivedMessage[] = [answer, lookalike];
   const sends: { text: string; replyTo?: string }[] = [];
   const edits: string[] = [];
   let next = 9400;
@@ -89,6 +97,10 @@ async function openRoom(context: BrowserContext): Promise<Page> {
 
   await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
   await page.locator(`[data-message="m${ANSWER_ID}"] div[data-words]`).getByText("becomes very narrow", { exact: false }).waitFor({ timeout: 30_000 });
+  // Words are measured to be dragged across, so they must stand in their own type, not a fallback swapped out later.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
 
   return page;
 }
@@ -266,6 +278,11 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
     try {
       const page = await openRoom(context);
       const finger = await fingerOn(page);
+
+      // Another member's look-alike words draw no quote card and leave no mark.
+      await page.locator(`[data-message="m${LOOKALIKE_ID}"] div[data-words]`).getByText("looks like a quote", { exact: false }).waitFor();
+      expect(await page.locator(`[data-message="m${LOOKALIKE_ID}"] [data-passage-quote]`).count()).toBe(0);
+      expect(await marks(page)).toBe(0);
       const word = await spanOf(page, ANSWER_ID, "engine");
       const on = { x: (word.from.x + word.to.x) / 2, y: word.from.y };
 

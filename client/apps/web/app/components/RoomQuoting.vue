@@ -63,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { messageQuotes, passageQuote } from "~/domain/passage-quotes";
+import { messageQuotes, passageQuote, sourceReader } from "~/domain/passage-quotes";
 import { passageRange } from "~/domain/passage-range";
 import { useCloseGuard } from "bmo-ui/app/domain/form-save";
 import { useBackClose } from "bmo-ui/app/domain/layers";
@@ -142,7 +142,7 @@ useBackClose(computed(() => open.value === null && hovered.value !== null), () =
 const readCache = new Map<string, ReturnType<typeof messageQuotes>>();
 
 function quotesOf(text: string): ReturnType<typeof messageQuotes> {
-  if (!readCache.has(text)) readCache.set(text, messageQuotes(text));
+  if (!readCache.has(text)) readCache.set(text, messageQuotes(text, sourceReader(t)));
 
   return readCache.get(text) ?? null;
 }

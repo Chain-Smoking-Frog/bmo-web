@@ -6007,8 +6007,9 @@ Four bounds keep it from growing forever.
     and the words put on it after. The id in that line is how the chat agent knows which of its messages each passage
     came from. Passages that all come from one message also make the send a reply to it. A passage is cut at
     `PASSAGE_QUOTE_LIMIT`.
-  - **Read back**: a person's message in this shape is read with the markdown lexer, and its bubble stands its words
-    and then each passage as a quote card (the line naming the message, pressed to go there, and the passage), with
+  - **Read back**: only a message of the reader's own is read back, and only under the exact source line the pack
+    writes; anybody else's words stand as written, however they look. Such a message is read with the markdown
+    lexer, and its bubble stands its words and then each passage as a quote card (the line naming the message, pressed to go there, and the passage), with
     the words put on it under the card.
   - **Marks**: every passage waiting in a chip and every passage of the reader's own sent messages is marked on the
     words of its message like a highlighter, through the CSS Custom Highlight API. The passage is found in the
