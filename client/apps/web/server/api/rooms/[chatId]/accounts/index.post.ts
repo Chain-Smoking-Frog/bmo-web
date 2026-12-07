@@ -2,7 +2,7 @@ import { signedInUser } from "../../../../utils/accounts";
 import { letSeveralIntoRoom, letUnitIntoRoom, roomAccounts } from "../../../../utils/console-rooms";
 import { fail } from "../../../../utils/fail";
 import { requireConsoleRoom, requireEntry } from "../../../../utils/room-entry";
-import { requireWritableRoom, roomReachChanged } from "../../../../utils/room-reach";
+import { requireWritableRoom, roomReachSettled } from "../../../../utils/room-reach";
 import { unitsPeople } from "../../../../utils/room-units";
 
 import { wording } from "#shared/wording";
@@ -45,7 +45,7 @@ export default defineEventHandler(async (event): Promise<void> => {
   }
   if (alone.length > 0) letIn.push(...(await letSeveralIntoRoom(room, alone, by)));
 
-  for (const account of letIn) roomReachChanged({ account: Number(account), room, left: false });
+  for (const account of letIn) await roomReachSettled({ account: Number(account), room, left: false });
   setResponseStatus(event, 204);
 });
 

@@ -30,7 +30,7 @@ import { rawNumber } from "./raw-number";
 import { roleLogAnswer } from "./role-log";
 import { HIGH_ALBUM, HIGH_ANSWERED, HIGH_FILE, HIGH_FILE_NAME, HIGH_FILE_WORDS, HIGH_LINE, HIGH_PICTURE, HIGH_ROOM, highSent, highWords } from "./high-room";
 import { UNREAD_LINE, UNREAD_ROOM } from "./unread-room";
-import { INVITE_ACCOUNTS, INVITE_ROOM, inviteRoom, inviteRoomListed, inviteRoomMade, inviteRoomsOf } from "./invite-room";
+import { INVITE_ACCOUNTS, INVITE_ROOM, LEAVER_SENDER, inviteRoom, inviteRoomListed, inviteRoomMade, inviteRoomsOf } from "./invite-room";
 import { SYSTEM_ROOM, systemRoom } from "./system-room";
 import { ASKED_RUN, askedRunLogAnswer } from "./asked-run";
 import { addressOf, BROWSER_CONSOLE_PREFIX, dropScratchDatabase, ScratchDatabase, sweepScratchDatabases } from "./web-database";
@@ -4141,7 +4141,8 @@ try {
 
   // The media room's reader and the sticker room's each have a sender of their own, linked as the administrator links
   // one, naming himself.
-  for (const [name, sender] of [["pictures", PICTURES_SENDER], ["stickers", STICKERS_SENDER]] as const) {
+  // The invite room's leaver at the desk's width has one too, which said something in that room.
+  for (const [name, sender] of [["pictures", PICTURES_SENDER], ["stickers", STICKERS_SENDER], [INVITE_ACCOUNTS.leavers[0].name, LEAVER_SENDER]] as const) {
     const reader = users.find((user) => user.name === name);
 
     if (reader === undefined) throw new Error(`${name} stands in no users list`);

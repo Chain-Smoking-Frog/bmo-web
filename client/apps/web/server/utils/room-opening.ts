@@ -2,7 +2,7 @@ import { wording } from "#shared/wording";
 
 import { letSeveralIntoRoom, letUnitIntoRoom, recordNameOf } from "./console-rooms";
 import { requireEntry } from "./room-entry";
-import { roomReachChanged } from "./room-reach";
+import { roomReachSettled } from "./room-reach";
 
 import type { SignedIn } from "./accounts";
 import type { RoomOpenMiss } from "#shared/types";
@@ -86,7 +86,7 @@ export async function letChosenIn(
     }
   }
 
-  for (const account of letIn) roomReachChanged({ account: Number(account), room, left: false });
+  for (const account of letIn) await roomReachSettled({ account: Number(account), room, left: false });
 
   return await Promise.all(
     [...missed].map(async ([account, reason]) => ({ name: (await recordNameOf(Number(account)).catch(() => null)) ?? account, reason }))

@@ -1,10 +1,18 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
+import { forgetAdministratorsRooms } from "../../../apps/web/server/utils/room-reach";
 
 import type { ListedRoom } from "../../../apps/web/shared/types";
+
+// Room reach reads the rooms an account left from the console's own tables (docs/web.md, 「Access」).
+await scratchWebDatabase();
+
+// The reach this file kept is let go with it, so a later file reads its own.
+afterAll(() => forgetAdministratorsRooms());
 
 // The administrator reads his own rooms and the deployment's and no other (docs/web.md, 「Access」): his room list
 // holds his own rooms and the deployment's — added or allowed by the owner, and led by no account — and never

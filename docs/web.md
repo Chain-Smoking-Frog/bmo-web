@@ -523,6 +523,11 @@ console page. No answer says which framework drew it. Strict transport is the re
      its own sign-in or pairing, so its person already stands in those rooms; the reading is kept for thirty seconds;
   3. **its own BMO's private room:** the room the receiver says is the account's private room (the `privateOf` of the
      room, its `docs/api.md`, 「Rooms」), its BMO's own record room.
+- **A room an account left, or was taken out of, is reached by its membership alone.** The console writes the leave
+  down in its own table, `web_room_leaves` (`docs/accounts.md`, 「The tables」), so the messages its linked identities
+  left there (2.) bring the room back no more, nor does it stand among the administrator's deployment rooms; letting
+  the account in again takes the leave away. A person leaves a room whatever they said in it, and a room they read
+  with no membership to take out, the receiver answering `not-found`, is left all the same.
 - **Whose private room a room is, is the receiver's to say,** by the `privateOf` and `sealed` it keeps for every room
   and answers with the room list and a room's own read: `privateOf`, the account whose private room it is, or none;
   and `sealed`, a private room whose account is not known yet, such as the owner's private chat while his sender is
@@ -7058,8 +7063,9 @@ Four bounds keep it from growing forever.
     the administrator where he governs the room (「방 등록 삭제」).
 - **나가기 asks first,** naming the room and saying it leaves the list until somebody lets the reader in again while
   its record stays. Gone through, it leaves as the members tab's own leave does, says 방에서 나갔습니다 with the room's
-  name, reads the room list again, and a screen standing in that room goes home. A refusal is said in the pack's
-  sentence, or the route's own.
+  name, reads the room list again, and a screen standing in that room goes home. The room leaves the list whatever
+  the reader said in it, the leave written down as 「Access」 has it. A refusal is said in the pack's sentence, or the
+  route's own.
 - **Deleting a room is the administrator's alone,** since the receiver takes a room's removal from no one else; a
   member who opened a room takes it off their list by leaving it.
 

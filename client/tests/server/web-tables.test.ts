@@ -16,7 +16,7 @@ const migrations = readdirSync(new URL("../../../server/src/migration/", import.
 const blocks = fixture.split("\n\n").map((block) => block.trim()).filter((block) => block !== "");
 
 test("every statement the tests run stands in the server's migrations as it is written there", () => {
-  expect(blocks.filter((block) => block.startsWith("CREATE TABLE")).length).toBe(12);
+  expect(blocks.filter((block) => block.startsWith("CREATE TABLE")).length).toBe(13);
 
   for (const block of blocks) {
     expect(migrations.includes(block)).toBe(true);

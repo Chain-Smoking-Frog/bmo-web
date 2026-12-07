@@ -5,13 +5,15 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { standInAccountService } from "../../support/account-service";
 import { ROOM_ID } from "../../support/ids";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 // The rooms a user reads on the console (docs/web.md, 「Access」), by their account: their console memberships and their
 // own BMO's private room, and nothing else, their linked identities reaching no room of their own; the rooms an
 // administrator's identities reach are his own, and an open stream of his reads his own and the deployment's again
 // (which rooms his reads and lists hold is the administrator's lists' own test). The account service answers the user's
 // senders; the receiver answers the rooms with the senders that have stood in each, an account's memberships and a
-// room's accounts; the agency answers whose BMO each supervisor is.
+// room's accounts; the agency answers whose BMO each supervisor is. The rooms an account left stand in a scratch
+// database of the console's tables.
 
 const member = 77;
 // An account made by an invitation, with no chat service's identity at all, and a colleague it lets in.
@@ -103,6 +105,8 @@ const receiver = Bun.serve({
 
 standIn("AGENCY", () => answer({ items: [{ name: `u${invited}`, label: "invited's BMO", ownerAccount: invited }] }));
 
+await scratchWebDatabase();
+
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
 process.env.RECEIVER_ADDRESS = `http://127.0.0.1:${receiver.port}`;
@@ -116,7 +120,7 @@ globals.createError = (error: { statusCode: number; statusMessage?: string; mess
   Object.assign(new Error(error.statusMessage ?? error.message), error);
 globals.fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
 
-const { LiveRooms, administratorsRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
+const { LiveRooms, administratorsRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged, roomReachSettled } = await import("../../../apps/web/server/utils/room-reach");
 
 // The addresses are the whole suite's environment, so they go with the stand-ins that answered them.
 afterAll(async () => {
@@ -192,6 +196,55 @@ describe("the rooms a user reads on the console", () => {
     const boss = { name: "linked-boss", id: linkedBoss, administrator: true };
 
     expect([...(await ownRooms(boss))].sort((a, b) => a - b)).toEqual([ROOM_ID, -300, member].sort((a, b) => a - b));
+  });
+});
+
+describe("a room an account left", () => {
+  test("is read no more through the messages its identity left there, and is read again once it is let in", async () => {
+    signedAs(2, "member");
+
+    await roomReachSettled({ account: 2, room: -300, left: true });
+    expect(await read()).toEqual([ROOM_ID, member].sort((a, b) => a - b));
+    expect(await status(-300)).toBe(404);
+
+    await roomReachSettled({ account: 2, room: -300, left: false });
+    expect(await read()).toEqual([-300, ROOM_ID, member].sort((a, b) => a - b));
+  });
+
+  test("is read through a membership it holds again, whatever its leave says", async () => {
+    signedAs(colleague, "colleague");
+    memberships.set(colleague, [GROUP]);
+    await roomReachSettled({ account: colleague, room: GROUP, left: true });
+
+    expect(await read()).toEqual([GROUP]);
+
+    memberships.set(colleague, []);
+    await roomReachSettled({ account: colleague, room: GROUP, left: false });
+  });
+
+  test("of the deployment's, is the administrator's no more", async () => {
+    const boss = { name: "boss", id: 1, administrator: true };
+
+    await roomReachSettled({ account: 1, room: -200, left: true });
+    expect([...(await administratorsRooms(boss, 5 * 10 ** 13))]).toEqual([]);
+
+    await roomReachSettled({ account: 1, room: -200, left: false });
+    expect([...(await administratorsRooms(boss, 6 * 10 ** 13))]).toEqual([-200]);
+  });
+
+  test("falls silent on an open stream, and stays out as its rooms are read again", async () => {
+    signedAs(2, "member");
+
+    const rooms = new LiveRooms({ name: "member", id: 2, administrator: false }, await readableRooms(event()), async () => ({ name: "member", id: 2, administrator: false }));
+    const stop = rooms.follow(() => undefined, 60_000);
+
+    expect(rooms.has(-300)).toBe(true);
+    await roomReachSettled({ account: 2, room: -300, left: true });
+    expect(rooms.has(-300)).toBe(false);
+    await rooms.settled();
+    expect(rooms.has(-300)).toBe(false);
+    stop();
+    await roomReachSettled({ account: 2, room: -300, left: false });
   });
 });
 

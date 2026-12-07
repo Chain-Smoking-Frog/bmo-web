@@ -1009,7 +1009,7 @@ section states what each does.
   - `invitations`: the invitation the account was made by and sumida's own invitations of the user;
   - `profiles` and `own-agents`: the person's profile and their own BMO profile;
   - `console-settings`: the console's own rows of the account — its guide, language, palette, theme, presence switch,
-    push devices, open tabs and how far it read each room, and the console login standing under its login;
+    push devices, open tabs, how far it read each room and the rooms it left, and the console login standing under its login;
   - `sign-ins`: when it last signed in, every sign-in tried naming it and a lock on its login;
   - `supply`: its supply reservations, its settled costs and the supply audit's entries about it;
   - `memberships`: sumida's wallets, subscriptions, purchases and coupons the person owns, with everything kept under
@@ -2072,6 +2072,7 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   the kept rows.
   `m20261207_000011_node_installs` adds `node_installs` (「A node added by an install code」); its way down drops it.
   `m20261208_000012_desktop_machines` adds `desktop_machines` (「Desktop pairing」); its way down drops it.
+  `m20261208_000013_room_leaves` adds `web_room_leaves`; its way down drops it.
 
 Beside sumida's own, the schema holds:
 
@@ -2116,7 +2117,8 @@ Beside sumida's own, the schema holds:
 | `web_themes` | the theme each user reads the console in |
 | `web_languages` | the language each user reads the console in, where they chose one (`docs/web.md`, 「Wording and the language pack」) |
 | `web_presence_hidden` | each account that turned its presence off, by its user, and when; an account showing its presence has no row (「Showing one's presence」) |
-| `web_room_reads` | how far each user has read each room, the one table here that names a room (`docs/boundary.md`, 「A room given another number」) |
+| `web_room_reads` | how far each user has read each room (`docs/boundary.md`, 「A room given another number」) |
+| `web_room_leaves` | each room an account left or was taken out of on the console, and when; the row goes once the account is let in again (`docs/web.md`, 「Access」). With `web_room_reads` the only tables here that name a room |
 | `web_guides` | each account's progress through the start guide, by its user: the flow, the step reached, the supply's need as read when the flow began, whether that supply was put off, the road chosen, and when it was finished or put aside (`docs/web.md`, 「The start guide」) |
 | `document_talk` | the console's threads about a document: each word said over one, by whom, with the passage, heading and version it was said over (`docs/documents-viewer.md`, 「The record」) |
 | `todo_talk` | the console's threads about an item: each word said about one by the item's number at bmo-job, by whom and when (`docs/web.md`, 「Talking about an item」) |

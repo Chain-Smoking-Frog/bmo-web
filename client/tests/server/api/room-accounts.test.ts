@@ -1,9 +1,10 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 import { wording } from "../../../apps/web/shared/wording";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 import type { RoomAdded, RoomOverlay, SentMessage } from "../../../apps/web/shared/types";
 
@@ -19,6 +20,10 @@ const PRIVATE = -50;
 const GROUP = -51;
 // A room a chat service carries, which the receiver answers on that service's road beside its own record.
 const CHAT = -52;
+// A room the invited account reads only through what it said there, holding no membership of it.
+const SPOKEN = -53;
+// The invited account's identity on the record road, which said something in that room.
+const INVITED_SENDER = 91;
 
 // The receiver's members by account, as the stand-in keeps them.
 const members = new Map<number, Set<string>>([[GROUP, new Set([String(INVITED)])]]);
@@ -42,7 +47,9 @@ const receiver = standIn("RECEIVER", (one) => {
   }
   if (account !== null && one.method === "PUT" && typeof one.body?.by !== "number") return answer({ code: "bad-request", error: "by is a number." }, 400);
   // The room list says whose private room each room is; the invited account's BMO answers both rooms.
-  if (path === "/rooms") return answer({ items: [GROUP, CHAT, PRIVATE].map((id) => ({ id, title: null, privateOf: id === PRIVATE ? INVITED : null })), more: false });
+  if (path === "/rooms") {
+    return answer({ items: [GROUP, CHAT, PRIVATE, SPOKEN].map((id) => ({ id, title: null, privateOf: id === PRIVATE ? INVITED : null, senders: id === SPOKEN ? [INVITED_SENDER] : [] })), more: false });
+  }
   // Which chat roads carry a room: the console's own room stands on the record alone, the other on a messenger's
   // beside it. (The receiver's `docs/api.md`, 「Rooms」.)
   if (/^\/rooms\/(-?\d+)\/providers$/.test(path)) {
@@ -55,6 +62,8 @@ const receiver = standIn("RECEIVER", (one) => {
     members.get(Number(account[1]))?.add(account[2]!);
     return answer({ account: account[2], addedBy: one.body?.by, addedAt: 1 });
   }
+  // A room the account reaches by the messages it left there holds no membership of it to take out.
+  if (account !== null && one.method === "DELETE" && Number(account[1]) === SPOKEN) return answer({ code: "not-found", error: "No such member." }, 404);
   if (account !== null && one.method === "DELETE") {
     members.get(Number(account[1]))?.delete(account[2]!);
     return new Response(null, { status: 204 });
@@ -87,7 +96,7 @@ let administrator: string | null = null;
 const accounts = standIn("WEB_SERVER", (one) => {
   const user = one.path.match(/^\/users\/(\d+)$/)?.[1];
 
-  if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: "", administrator: user === administrator, senders: [] });
+  if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: "", administrator: user === administrator, senders: user === String(INVITED) ? [INVITED_SENDER] : [] });
   if (one.path === "/checks/entry") {
     const allowed = one.body?.actor === String(INVITED) && [String(INVITED), String(COLLEAGUE)].includes(String(one.body?.user));
 
@@ -96,6 +105,8 @@ const accounts = standIn("WEB_SERVER", (one) => {
 
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
+
+await scratchWebDatabase();
 
 const globals: Record<string, unknown> = globalThis;
 let session: Record<string, unknown> = {};
@@ -113,6 +124,12 @@ const say = await routeOf<SentMessage>("../../apps/web/server/api/rooms/[chatId]
 const letIn = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/[user].put");
 const takeOut = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/accounts/[user].delete");
 const overlay = await routeOf<RoomOverlay>("../../apps/web/server/api/rooms/[chatId]/overlay.get");
+
+const { roomsLeft } = await import("../../../apps/web/server/utils/room-leaves");
+const { forgetAdministratorsRooms } = await import("../../../apps/web/server/utils/room-reach");
+
+// The rooms read for these accounts are kept a while; a later file reads its own.
+afterAll(() => forgetAdministratorsRooms());
 
 const writes = () => receiver.asked.filter((one) => one.method !== "GET").map((one) => [one.method, one.path, one.body]);
 
@@ -213,6 +230,21 @@ describe("an account with no chat service's identity", () => {
     expect((await asked(takeOut, { params: { chatId: String(GROUP), user: String(INVITED) } })).status).toBe(200);
     expect(receiver.asked.some((one) => one.path === `/rooms/${GROUP}/accounts/${INVITED}?by=${INVITED}`)).toBe(true);
     expect(accounts.asked.some((one) => one.path === "/checks/entry")).toBe(false);
+  });
+
+  test("leaves a room it holds no membership of, written down as left, and the receiver's not-found refuses another's take-out", async () => {
+    signedAs(INVITED);
+
+    expect((await asked(takeOut, { params: { chatId: String(GROUP), user: String(INVITED) } })).status).toBe(200);
+    expect([...(await roomsLeft(INVITED))]).toContain(GROUP);
+    expect((await asked(takeOut, { params: { chatId: String(SPOKEN), user: String(INVITED) } })).status).toBe(200);
+    expect([...(await roomsLeft(INVITED))]).toContain(SPOKEN);
+
+    // Let in again, the room is its own once more.
+    expect((await asked(letIn, { params: { chatId: String(GROUP), user: String(INVITED) } })).status).toBe(200);
+    expect([...(await roomsLeft(INVITED))]).not.toContain(GROUP);
+
+    expect((await asked(takeOut, { params: { chatId: String(SPOKEN), user: String(COLLEAGUE) } })).status).toBe(404);
   });
 
   // A messenger's room takes its people from the messenger, and a person's own room with an agent is left by nobody.

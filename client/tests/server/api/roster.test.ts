@@ -4,8 +4,12 @@ import { wording } from "../../../apps/web/shared/wording";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 import type { RosterAgent, RosterDetail, RosterPage, RosterRoom, RosterRun, RosterUnit } from "../../../apps/web/shared/roster";
+
+// Room reach reads the rooms an account left from the console's own tables (docs/web.md, 「Access」).
+await scratchWebDatabase();
 
 // The organisation screen's people tab as the console serves it (docs/web.md, 「System and organisation」, the people tab): the
 // account service decides whom a reader looks through, and the console hands the reader on and the ask as the address

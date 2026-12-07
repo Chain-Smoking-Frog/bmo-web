@@ -375,6 +375,8 @@ falls away after two minutes without one.
 - **How far each user has read `fromRoomId` becomes how far they have read `toRoomId`.** `messages` is how the
   room's message numbers changed: a mark on a message it lists is put on that message's new number, a number it does
   not list keeps its value, and a mark on no message stays on none.
+- **An account that left `fromRoomId` has left `toRoomId`,** its leave there standing where it has one (`docs/web.md`,
+  「Access」). `roomReads` counts no leave.
 - **One mark stands for a user.** Where a user has one in both rooms, the one whose message was sent later stands, and
   `toRoomId`'s own where both were sent at once.
 - **It is one transaction,** and called again it changes nothing and answers zero. Where `toRoomId` had no marks of

@@ -625,6 +625,45 @@ async fn of_a_users_marks_in_both_rooms_the_later_one_stands() {
   );
 }
 
+/// Every leave in the two rooms, as `user/room`.
+async fn leaves_in(scratch: &Scratch, rooms: [i64; 2]) -> Vec<String> {
+  bmo_web_server::all(
+    scratch.db(),
+    r#"SELECT concat("user_id", '/', "chat_id") AS "leave" FROM "web_room_leaves"
+       WHERE "chat_id" IN ($1, $2) ORDER BY 1"#,
+    rooms.map(Into::into).to_vec(),
+  )
+  .await
+  .unwrap()
+  .iter()
+  .map(|row| row.try_get("", "leave").unwrap())
+  .collect()
+}
+
+#[tokio::test]
+async fn the_accounts_that_left_a_room_have_left_it_under_its_new_number() {
+  ready();
+  let scratch = moved().await;
+  let app = app(&scratch).await;
+  let (old, new) = (-740, -741);
+
+  for (user, room) in [(1_i64, old), (2, old), (2, new), (3, new), (4, -742)] {
+    scratch
+      .run(
+        r#"INSERT INTO "web_room_leaves" ("user_id", "chat_id", "left_at") VALUES ($1, $2, 1)"#,
+        vec![user.into(), room.into()],
+      )
+      .await;
+  }
+
+  room_moved(&app, old, new, json!([])).await;
+  assert_eq!(leaves_in(&scratch, [old, new]).await, ["1/-741", "2/-741", "3/-741"]);
+
+  room_moved(&app, old, new, json!([])).await;
+  assert_eq!(leaves_in(&scratch, [old, new]).await, ["1/-741", "2/-741", "3/-741"]);
+  assert_eq!(leaves_in(&scratch, [-742, -742]).await, ["4/-742"]);
+}
+
 #[tokio::test]
 async fn a_room_move_naming_one_room_or_one_message_twice_is_refused_and_a_long_one_is_taken() {
   ready();

@@ -1,6 +1,6 @@
 //! A room given another number (docs/boundary.md, 「A room given another number」): how far each user has read the old
-//! room becomes how far they have read the new one, under its messages' new numbers, in one transaction. No other
-//! table of this service names a room.
+//! room becomes how far they have read the new one, under its messages' new numbers, and an account that left the old
+//! room has left the new one, in one transaction. No other table of this service names a room.
 
 use std::collections::HashSet;
 
@@ -31,6 +31,13 @@ const MOVED: &str = r#"UPDATE "web_room_reads" SET "chat_id" = $2, "message_id" 
      WHERE message."from" = "web_room_reads"."message_id"),
     "message_id")
   WHERE "chat_id" = $1"#;
+
+/// The old room's leaves of an account that left the new room too, whose own leave stands.
+const LEAVE_HELD: &str = r#"DELETE FROM "web_room_leaves" old USING "web_room_leaves" new
+  WHERE old."chat_id" = $1 AND new."chat_id" = $2 AND new."user_id" = old."user_id""#;
+
+/// The leaves left in the old room put in the new one.
+const LEAVE_MOVED: &str = r#"UPDATE "web_room_leaves" SET "chat_id" = $2 WHERE "chat_id" = $1"#;
 
 /// The routes of this module.
 pub fn routes() -> Router<Service> {
@@ -65,6 +72,12 @@ async fn move_route(State(service): State<Service>, Body(moving): Body<RoomMove>
   run(&unit, BEHIND, vec![from.into(), to.into()]).await?;
 
   let moved = run(&unit, MOVED, vec![from.into(), to.into(), messages.into()]).await?;
+
+  unit
+    .execute_unprepared(r#"LOCK TABLE "web_room_leaves" IN SHARE ROW EXCLUSIVE MODE"#)
+    .await?;
+  run(&unit, LEAVE_HELD, vec![from.into(), to.into()]).await?;
+  run(&unit, LEAVE_MOVED, vec![from.into(), to.into()]).await?;
 
   unit.commit().await?;
 

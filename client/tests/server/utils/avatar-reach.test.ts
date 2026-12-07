@@ -5,6 +5,10 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { standInAccountService } from "../../support/account-service";
 import { standInHandler } from "../../support/route-handler";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
+
+// Room reach reads the rooms an account left from the console's own tables (docs/web.md, 「Access」).
+await scratchWebDatabase();
 
 // Whose profile pictures a reader sees (docs/web.md, 「Profile photos」): the rooms they read and the people they
 // share one of those rooms with, their own identities and the chat agents they see, and nothing of another company;

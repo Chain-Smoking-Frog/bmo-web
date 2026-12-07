@@ -4,8 +4,12 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { onConsoleEvent } from "../../../apps/web/server/utils/console-events";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 import type { UnitChoice } from "../../../apps/web/shared/people";
+
+// Room reach reads the rooms an account left from the console's own tables (docs/web.md, 「Access」).
+await scratchWebDatabase();
 
 // Several people let into a room at once (docs/web.md, the room screen's section on opening a room and letting people
 // in): the people chosen and the people of each organisation chosen — those whose home unit it is and those holding a

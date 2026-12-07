@@ -10,6 +10,7 @@ import { accountRooms } from "./console-rooms";
 import { SHARED, privacyOf, readableBy, roomPrivacies, writableBy } from "./room-privacy";
 import { fail } from "./fail";
 import { receiver, receiverCall } from "./receiver";
+import { forgetRoomLeft, markRoomLeft, roomsLeft } from "./room-leaves";
 import { ledByNoOne, roomLeadership } from "./room-leadership";
 import { unitAt } from "./units";
 
@@ -19,9 +20,10 @@ import type { H3Event } from "h3";
 
 // The rooms a signed-in user reads on the console (docs/web.md, 「Access」): the rooms they read by their account,
 // their console memberships, their own BMO's private room and the rooms their linked identities reach, all of them
-// their own rooms, and for the administrator the deployment's rooms beside them. Being the administrator reaches
-// no other account's room: a room outside them answers as if it did not stand, to him as to anyone. A deployment's
-// room he reads that is not his own leaves nothing its people can see.
+// their own rooms, and for the administrator the deployment's rooms beside them. A room the account left reaches it
+// through its memberships alone. Being the administrator reaches no other account's room: a room outside them answers
+// as if it did not stand, to him as to anyone. A deployment's room he reads that is not his own leaves nothing its
+// people can see.
 
 /** The rooms a user may read. */
 export type ReadableRooms = ReadonlySet<number>;
@@ -75,11 +77,13 @@ export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
   if (signed.id === null) return new Set();
 
   // The receiver's memberships hold the account's private rooms beside the rooms it was let into or opened; of the
-  // rooms its identities reach, another account's private room and a sealed one are no rooms of its own.
+  // rooms its identities reach, another account's private room and a sealed one are no rooms of its own, and a room it
+  // left is reached by no message its identities left there.
   const account = signed.id;
-  const [memberships, linked, privacies] = await Promise.all([accountRooms(account), linkedRooms(account), roomPrivacies()]);
+  const [memberships, linked, privacies, left] = await Promise.all([accountRooms(account), linkedRooms(account), roomPrivacies(), roomsLeft(account)]);
+  const reached = linked.filter((room) => !left.has(room));
 
-  return new Set([...memberships, ...linked].filter((room) => readableBy(privacies.get(room) ?? SHARED, account)));
+  return new Set([...memberships, ...reached].filter((room) => readableBy(privacies.get(room) ?? SHARED, account)));
 }
 
 /** A change of the rooms an account reads, made through the console: a room it was let into or opened, or one it
@@ -92,6 +96,15 @@ export interface ReachChange {
 }
 
 const reachListeners = new Set<(change: ReachChange) => void>();
+
+/** A change of the rooms an account reads, kept and then said: a room it left is written down as left, so neither
+ * the messages its identities left there nor the deployment's rooms reach it again, and a room it is let into again
+ * is no longer. */
+export async function roomReachSettled(change: ReachChange): Promise<void> {
+  if (change.account !== null) await (change.left ? markRoomLeft : forgetRoomLeft)(change.account, change.room);
+
+  roomReachChanged(change);
+}
 
 /** Hears every change of the rooms an account reads as it is said, until the answer is called. */
 export function onRoomReachChange(listener: (change: ReachChange) => void): () => void {
@@ -277,8 +290,14 @@ export function forgetAdministratorsRooms(): void {
 }
 
 async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<number>> {
-  const [own, every, privacies] = await Promise.all([ownRooms(signed), receiverCall(receiver().GET("/rooms")), roomPrivacies()]);
-  const marked = every.items.filter((room) => bearsDeploymentMarks(room, privacies.get(room.id) ?? SHARED));
+  const [own, every, privacies, left] = await Promise.all([
+    ownRooms(signed),
+    receiverCall(receiver().GET("/rooms")),
+    roomPrivacies(),
+    signed.id === null ? new Set<number>() : roomsLeft(signed.id)
+  ]);
+  // A deployment's room he left is his list's no more.
+  const marked = every.items.filter((room) => bearsDeploymentMarks(room, privacies.get(room.id) ?? SHARED) && !left.has(room.id));
   // A room whose leaders cannot be read is taken as led, so no account's or unit's room is read as the deployment's on
   // a guess.
   const unled = await Promise.all(

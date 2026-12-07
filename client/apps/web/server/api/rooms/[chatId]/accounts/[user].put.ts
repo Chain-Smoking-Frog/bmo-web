@@ -2,7 +2,7 @@ import { signedInUser } from "../../../../utils/accounts";
 import { letIntoRoom } from "../../../../utils/console-rooms";
 import { fail } from "../../../../utils/fail";
 import { requireConsoleRoom, requireEntry } from "../../../../utils/room-entry";
-import { requireWritableRoom, roomReachChanged } from "../../../../utils/room-reach";
+import { requireWritableRoom, roomReachSettled } from "../../../../utils/room-reach";
 
 import { wording } from "#shared/wording";
 
@@ -21,6 +21,6 @@ export default defineEventHandler(async (event): Promise<void> => {
   await requireConsoleRoom(room);
   await requireEntry(signed, room, user, "let-in");
   await letIntoRoom(room, user, String(signed.id));
-  roomReachChanged({ account: Number(user), room, left: false });
+  await roomReachSettled({ account: Number(user), room, left: false });
   setResponseStatus(event, 204);
 });

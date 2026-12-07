@@ -5,9 +5,13 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { rawNumber } from "../../support/raw-number";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 import type { Asked } from "../../support/units";
 import type { RouteEvent } from "../../support/nitro";
+
+// Room reach reads the rooms an account left from the console's own tables (docs/web.md, 「Access」).
+await scratchWebDatabase();
 
 // A private room in the console (docs/web.md, 「Access」): whose private room a room is, is the receiver's to say, its
 // `privateOf` and `sealed` of the room. A sealed private room, whose account is not known yet, is read and changed by

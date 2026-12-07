@@ -2,7 +2,8 @@
 // (docs/web.md, the room screen's section on opening a room and letting people in): a room opened in the console,
 // its opener leading it, a member who writes, a member whose rooms section only reads, and one guest for each width
 // the test drives, none of them a member until a member lets them in; and one member for each width who leaves it from
-// a room list's menu (docs/web.md, 「A room's menu in a room list」). The receiver's part is kept as the receiver
+// a room list's menu (docs/web.md, 「A room's menu in a room list」), the one at the desk's width having said something
+// there first. The receiver's part is kept as the receiver
 // keeps it: the room's members, whom the account service reads to judge who may let a person in, the rooms each
 // account is a member of, and the line the room hears for each person let in. The room is no deployment's room, so
 // no administrator's room list holds it.
@@ -30,6 +31,10 @@ export const INVITE_ACCOUNTS = {
 /** The words the opener said in the room before anyone was let in. */
 export const OPENING_WORDS = "welcome to the room";
 
+/** The sender linked to the leaver at the desk's width, who said something in the room before leaving it, so the room
+ * reaches that leaver through what they said there beside their membership (docs/web.md, 「Access」). */
+export const LEAVER_SENDER = 23;
+
 interface Held {
   // The users each fixture name stands for, once the accounts stand.
   ids: Map<string, number>;
@@ -55,7 +60,10 @@ export function inviteRoomMade(users: readonly { user: string; name: string }[],
   const opener = idOf(INVITE_ACCOUNTS.opener.name);
 
   held.members = new Set([opener, idOf(INVITE_ACCOUNTS.writer.name), idOf(INVITE_ACCOUNTS.reader.name), ...INVITE_ACCOUNTS.leavers.map(({ name }) => idOf(name))]);
-  held.line = [message(1, at - 60_000, { senderId: 21, senderName: INVITE_ACCOUNTS.opener.name, text: OPENING_WORDS })];
+  held.line = [
+    message(1, at - 60_000, { senderId: 21, senderName: INVITE_ACCOUNTS.opener.name, text: OPENING_WORDS }),
+    message(2, at - 30_000, { senderId: LEAVER_SENDER, senderName: INVITE_ACCOUNTS.leavers[0].name, text: "hello all" })
+  ];
 }
 
 /** The room as the room list reads it, from the room the stand-in builds every room from, asked before the accounts
@@ -65,6 +73,9 @@ export function inviteRoomListed<Room extends object>(room: Room) {
 
   return {
     ...room, id: INVITE_ROOM, title: "invite-room", ownerRoom: false, workRoom: INVITE_ROOM, listened: false, added: false,
+    // The leaver's sender stands among the room's senders, as one who said something there; the opener's words stand
+    // under no sender linked to anyone.
+    senders: [LEAVER_SENDER],
     // A room opened in the console names its opener's own BMO as the supervisor that answers it; until the accounts
     // stand the room names none, and no list holds it.
     supervisors: held.ids.has(INVITE_ACCOUNTS.opener.name) ? [`u${idOf(INVITE_ACCOUNTS.opener.name)}`] : [],
