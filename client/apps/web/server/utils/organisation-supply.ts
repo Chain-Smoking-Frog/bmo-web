@@ -4,7 +4,8 @@ import { DECLARATION_GROUPS } from "#shared/organisation-supply";
 
 import { AccountRefusal, chainEntry, keepUnitSecret, resolveChain, setChainDelegation, setChainRules, setChainValue } from "./account-service";
 import { agency, agencyCall, agencyRoute } from "./agency";
-import { readProviderModels } from "./axes";
+import { providerWordOf } from "./agency-words";
+import { providerViewOf, readProviderModels } from "./axes";
 import { fail } from "./fail";
 import { callerOf, organizationFailure } from "./organization";
 import { unitNamed } from "./chain-names";
@@ -265,7 +266,7 @@ async function providersAt(event: H3Event, unit: number, signed: SignedIn): Prom
 
       return {
         provider: one.provider,
-        label: one.label,
+        label: providerWordOf(one.provider, one.label),
         offered,
         models,
         withheld: entry === null ? null : { own: withheldIds(entry.value), writable: entry.writable, lockedBy: entry.lockedBy ?? null, locker: await unitNamed(entry.lockedBy) }
@@ -372,7 +373,7 @@ export async function linkDeclarations(event: H3Event, unit: number | null): Pro
     })),
     // The road chooser offers what the provider list carries; whose own switch or chain closes a provider is each
     // person's standing, which no unit-wide setting names here, so none stands marked off.
-    providers: providers.filter((one) => one.enabled).map((one) => ({ name: one.name, label: one.label, lines: one.lines, off: null, offBy: null })),
+    providers: providers.filter((one) => one.enabled).map((one) => ({ name: one.name, label: providerViewOf(one).label, lines: one.lines, off: null, offBy: null })),
     writable: held.writable
   };
 }

@@ -87,8 +87,10 @@ const busy = ref(false);
 
 const FOLLOW = "follow";
 const choice = computed(() => (view.value?.own === null || view.value === null ? FOLLOW : view.value.own ? "on" : "off"));
+// Every node, the platform's among them, offers following above: a node with no word of its own follows, and the
+// choice it stands on is always one the list names.
 const choices = computed(() => [
-  ...(props.platform ? [] : [{ value: FOLLOW, label: t("org_agents.label.delegation_inherit") }]),
+  { value: FOLLOW, label: t("org_agents.label.delegation_inherit") },
   { value: "on", label: t("security.label.require_on") },
   { value: "off", label: t("security.label.require_off") }
 ]);

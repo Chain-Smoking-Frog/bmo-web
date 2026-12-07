@@ -3652,6 +3652,8 @@ agents:
     tab_models: 登録モデル
     tab_repositories: リポジトリ
     used_by: 使用先
+    used_by_model_file: "モデルファイル {name}"
+    used_by_provider: "プロバイダー {name}"
     used_by_repository: "リポジトリ {name}"
     used_by_role: "ロール {name}"
     used_by_supervisor: "スーパーバイザー {name}"
@@ -3785,6 +3787,7 @@ agents:
     notice_switches_loading: "通知設定を読み込み中…"
     older_loading: 前の行を読み込み中…
     registry_loading: 登録モデルを読み込み中
+    road_codex_key_unusable: Codex のキーを使えないため選択できません。
     road_codex_missing: このデバイスに Codex の実行ファイルがないため選択できません。
     road_deepseek_key_unusable: DeepSeek のキーファイル（deepseek.key）がないか、権限が 0600 でないため選択できません。
     road_gateway_key_unusable: ゲートウェイのキーファイル（llm-gateway.key）がないか、権限が 0600 でないため選択できません。
@@ -3793,7 +3796,6 @@ agents:
     road_no_registration_addressed: アドレスのある登録モデルがないため選択できません。
     road_openrouter_key_unset: BMO_OPENROUTER_KEY が設定されていないため、OpenRouter を選択できません。
     road_unavailable: 今はこの経路を選択できません。
-    road_unknown_code: "不明なコード `{code}` のため選択できません。"
     run_gate: 判定中
     run_runner: 検索中
     run_worker: 作業中
@@ -5392,6 +5394,7 @@ supply:
     node_setting_up: ログインを実行するサーバー上のスペースはまだ準備中です。数分後にもう一度お試しください。
     secret_name: シークレット名が正しくありません。
     local_ai_failed: "ローカルAIを保存できませんでした。"
+    local_ai_read_failed: "ローカル AI の情報を読み込めませんでした。"
     local_ai_url: "アドレスはhttpで始まるOpenAI互換のアドレスである必要があります。"
     local_ai_key: "シークレット名が正しくありません。"
     local_ai_withheld: "組織が個人のローカルAIを許可していません。"

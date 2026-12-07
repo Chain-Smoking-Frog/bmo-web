@@ -107,6 +107,12 @@ async fn heads_unit<C: ConnectionTrait>(db: &C, caller: &Caller, unit: i32) -> R
   }
 }
 
+/// Whether the caller sets who may personalise their BMO on a unit or a person of it: the platform administrator, who
+/// writes every link of the delegation chain, or a head of the unit.
+async fn sets_permission<C: ConnectionTrait>(db: &C, caller: &Caller, unit: i32) -> Result<bool, Refusal> {
+  Ok(administers(db, caller).await? || heads_unit(db, caller, unit).await?)
+}
+
 /// Whether the caller reads what stands on a unit: the deployment's own call, or a head of the unit.
 async fn reads_unit<C: ConnectionTrait>(db: &C, caller: &Caller, unit: i32) -> Result<bool, Refusal> {
   Ok(caller.deployment || heads_unit(db, caller, unit).await?)
@@ -942,8 +948,10 @@ async fn set_unit_permission_route(
   let caller = caller(&headers);
   let unit = unit_in(db, &unit).await?;
 
-  if !heads_unit(db, &caller, unit).await? {
-    return Err(Refusal::forbidden("a unit's permission is set by a head of the unit"));
+  if !sets_permission(db, &caller, unit).await? {
+    return Err(Refusal::forbidden(
+      "a unit's permission is set by the administrator or a head of the unit",
+    ));
   }
 
   set_permission(db, Link::Unit(unit), caller.user, ask.setting).await?;
@@ -961,8 +969,10 @@ async fn set_user_permission_route(
   let caller = caller(&headers);
   let (user, unit) = person_in(db, &user).await?;
 
-  if !heads_unit(db, &caller, unit).await? {
-    return Err(Refusal::forbidden("a person's permission is set by a head of the person's unit"));
+  if !sets_permission(db, &caller, unit).await? {
+    return Err(Refusal::forbidden(
+      "a person's permission is set by the administrator or a head of the person's unit",
+    ));
   }
 
   set_permission(db, Link::Person(user), caller.user, ask.setting).await?;
@@ -1052,8 +1062,12 @@ async fn permissions_route(
   let db = &service.db;
   let unit = unit_in(db, &unit).await?;
 
-  if !reads_unit(db, &caller(&headers), unit).await? {
-    return Err(Refusal::forbidden("a unit's permissions are read by a head of the unit"));
+  let caller = caller(&headers);
+
+  if !(caller.deployment || sets_permission(db, &caller, unit).await?) {
+    return Err(Refusal::forbidden(
+      "a unit's permissions are read by the administrator or a head of the unit",
+    ));
   }
 
   Ok(Json(permissions(db, unit).await?))

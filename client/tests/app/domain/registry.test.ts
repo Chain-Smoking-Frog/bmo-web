@@ -42,7 +42,10 @@ describe("what a row says", () => {
     expect(usedByText(t, "supervisor agent-a")).toBe(wording("agents.label.used_by_supervisor", { name: "agent-a" }));
     expect(usedByText(t, "role builder")).toBe(wording("agents.label.used_by_role", { name: "builder" }));
     expect(usedByText(t, "repository repo-a")).toBe(wording("agents.label.used_by_repository", { name: "repo-a" }));
-    expect(usedByText(t, "model file entry-a")).toBe("model file entry-a");
+    expect(usedByText(t, "model file entry-a")).toBe(wording("agents.label.used_by_model_file", { name: "entry-a" }));
+    expect(usedByText(t, "provider provider-a")).toBe(wording("agents.label.used_by_provider", { name: "provider-a" }));
+    expect(usedByText(t, "engine engine-a")).toBe("engine engine-a");
+    expect(usedByText(t, "provider")).toBe("provider");
   });
 });
 

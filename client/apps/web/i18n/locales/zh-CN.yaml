@@ -3652,6 +3652,8 @@ agents:
     tab_models: 注册模型
     tab_repositories: 仓库
     used_by: 使用方
+    used_by_model_file: "模型文件 {name}"
+    used_by_provider: "提供方 {name}"
     used_by_repository: "仓库 {name}"
     used_by_role: "角色 {name}"
     used_by_supervisor: "主管 {name}"
@@ -3785,6 +3787,7 @@ agents:
     notice_switches_loading: "正在加载通知设置…"
     older_loading: 正在加载之前的行…
     registry_loading: 正在加载注册模型
+    road_codex_key_unusable: Codex 密钥无法使用，无法选择。
     road_codex_missing: 本设备上没有 Codex 可执行文件，无法选择。
     road_deepseek_key_unusable: DeepSeek 密钥文件（deepseek.key）不存在或权限不是 0600，无法选择。
     road_gateway_key_unusable: 网关密钥文件（llm-gateway.key）不存在或权限不是 0600，无法选择。
@@ -3793,7 +3796,6 @@ agents:
     road_no_registration_addressed: 没有带地址的注册模型，无法选择。
     road_openrouter_key_unset: 未设置 BMO_OPENROUTER_KEY，无法选择 OpenRouter。
     road_unavailable: 现在无法选择此路径。
-    road_unknown_code: "因未知代码 `{code}` 无法选择。"
     run_gate: 判定中
     run_runner: 搜索中
     run_worker: 工作中
@@ -5392,6 +5394,7 @@ supply:
     node_setting_up: 服务器上用于运行登录的空间仍在准备中，请几分钟后再试。
     secret_name: 密钥名称无效。
     local_ai_failed: "无法保存本地 AI。"
+    local_ai_read_failed: "无法加载本地 AI 信息。"
     local_ai_url: "地址必须是以 http 开头的 OpenAI 兼容地址。"
     local_ai_key: "机密名称无效。"
     local_ai_withheld: "你的组织不允许个人本地 AI。"

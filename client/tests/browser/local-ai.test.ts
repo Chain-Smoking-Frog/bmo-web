@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { wording } from "../../apps/web/shared/wording";
 
-import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
+import type { Browser, BrowserContext, Locator, Page, Route } from "playwright-core";
 
 // A person's own local AI (docs/web.md, 「The start guide」 and 「System and organisation」, the supply tab's local AIs at
 // the reader's own node), worked as a
@@ -216,6 +216,39 @@ describe.skipIf(!origin || !touchReady())("a person's own local AI", () => {
       await press(page.getByRole("button", { name: wording("common.action.delete"), exact: true }).last());
       await row.waitFor({ state: "detached", timeout: 15_000 });
       expect(await page.locator('[data-supply-local-ai-row="base"]').count()).toBe(1);
+
+      await context.close();
+    }, 180_000);
+
+    test(`a refused read of their local AIs says why under the group and reads again on refresh at ${width}px`, async () => {
+      await reset();
+      expect((await api("PUT", "/api/supply/local-ai/base", { url: ANSWERING, modelName: "qwen3", keyName: null })).ok).toBe(true);
+
+      const context = await contextFor(width);
+      const page = await context.newPage();
+      const refusal = wording("supply.error.forbidden");
+      const refuse = async (route: Route): Promise<void> => {
+        if (route.request().method() !== "GET") return await route.fallback();
+
+        await route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ statusCode: 403, message: refusal }) });
+      };
+
+      await page.route("**/api/supply/local-ai", refuse);
+      await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+      await standing(page);
+
+      const failed = page.locator("[data-supply-local-ai-read-failure]");
+
+      await failed.waitFor({ timeout: 20_000 });
+      expect(await failed.innerText()).toContain(wording("supply.title.local_ai"));
+      expect(await failed.innerText()).toContain(refusal);
+      expect(await overflows(page)).toBe(false);
+
+      // Read again once the refusal is gone, the group stands with the one kept.
+      await page.unroute("**/api/supply/local-ai", refuse);
+      await press(failed.getByRole("button", { name: wording("common.action.refresh") }));
+      await page.locator('[data-supply-local-ai-row="base"]').waitFor({ timeout: 15_000 });
+      expect(await failed.count()).toBe(0);
 
       await context.close();
     }, 180_000);

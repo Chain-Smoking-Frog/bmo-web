@@ -9983,7 +9983,7 @@ it, are the account service's word.
   place in the one shape every picture of the console is set in (「Profile photos」), its way back 사진 지우기, and the
   persona's choice with what the units below may do with it; 저장 at the form's foot, open only while one differs,
   writes the name and the call names first and then the choices.
-- **BMO 설정 권한** is who under the node may personalise their BMO, for a reader who heads the node: the unit's own row
+- **BMO 설정 권한** is who under the node may personalise their BMO, for the administrator and a reader who heads the node: the unit's own row
   first, then one row for each person standing in it, every row a choice of 허용, 막음 and 상위 조직 따름 — 전역 설정 따름
   on a company, which follows the platform's word — a row that follows saying under its name what it comes to, 상위
   조직을 따라 허용 or 상위 조직을 따라 막음, 전역 설정을 따라 허용 or 막음 on a company. A unit below is set at its own node.
@@ -11064,7 +11064,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 
 The section of the 인증 page, its one section.
 
-- **2단계 인증 요구** — one row with its choice, 위를 따름, 요구함 or 요구 안 함 (the platform's own link has no 위를 따름):
+- **2단계 인증 요구** — one row with its choice, 위를 따름, 요구함 or 요구 안 함, at every link (at the platform's own link 위를 따름 is
+  the default the chain resolves with none set):
   whether the people under the node chosen must hold a second factor,
   the chain's kind `account.second-factor-required` (`docs/accounts.md`, 「The second factor」). It stands at a
   company or a unit for the administrator and its heads, and at 플랫폼 전체 for the administrator alone — the tab

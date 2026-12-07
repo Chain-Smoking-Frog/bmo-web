@@ -222,7 +222,9 @@ const ACCOUNTS: readonly [string, string][] = [
   // The administrator who sets a supervisor's research model (tests/browser/supervisor-research-road.test.ts).
   ["research-road", "fixture-password-4532"],
   // The administrator who reads their own usage items under the accounts (tests/browser/usage-items.test.ts).
-  ["usage-items", "fixture-password-4662"]
+  ["usage-items", "fixture-password-4662"],
+  // The administrator who reads the platform's second factor requirement (tests/browser/organization-security.test.ts).
+  ["second-factor-follow", "fixture-password-4711"]
 ];
 
 // The account security files' members, by the name and password each signs in with; each keeps the email

@@ -4,7 +4,7 @@ import english from "../../../apps/web/i18n/locales/en.yaml";
 import japanese from "../../../apps/web/i18n/locales/ja.yaml";
 import korean from "../../../apps/web/i18n/locales/ko.yaml";
 import chinese from "../../../apps/web/i18n/locales/zh-CN.yaml";
-import { BUNDLE_LABELS, bundleWordOf, providerLabelOf, roadReasonOf } from "../../../apps/web/server/utils/agency-words";
+import { BUNDLE_LABELS, bundleWordOf, providerLabelOf, providerWordOf, roadReasonOf } from "../../../apps/web/server/utils/agency-words";
 import { packEntries, wording } from "../../../apps/web/shared/wording";
 
 import AGENCY_BUNDLES from "../../fixtures/server/agency-bundles.json";
@@ -27,7 +27,7 @@ test("a road's reason is said by its code, the agency's sentence kept for the to
   const english = "OpenRouter cannot be chosen: BMO_OPENROUTER_KEY is not set.";
 
   expect(roadReasonOf(english, "openrouter-key-unset")).toEqual({ reason: wording("agents.status.road_openrouter_key_unset"), reasonEnglish: english });
-  expect(roadReasonOf("Something new.", "brand-new")).toEqual({ reason: wording("agents.status.road_unknown_code", { code: "brand-new" }), reasonEnglish: "Something new." });
+  expect(roadReasonOf("Something new.", "brand-new")).toEqual({ reason: wording("agents.status.road_unavailable"), reasonEnglish: "Something new." });
   expect(roadReasonOf("The resolution's own.", null)).toEqual({ reason: wording("agents.status.road_unavailable"), reasonEnglish: "The resolution's own." });
   expect(roadReasonOf(null, null)).toEqual({ reason: null, reasonEnglish: null });
 });
@@ -65,4 +65,13 @@ test("a provider is named by its code, a product by its own name and the registr
   expect(providerLabelOf(undefined, "deepseek")).toBe(wording("agents.label.provider_deepseek"));
   expect(providerLabelOf("anthropic", "anthropic")).toBe(wording("agents.label.provider_anthropic"));
   expect(providerLabelOf("brand-new", "brand-new")).toBe(wording("agents.label.unknown_code", { code: "brand-new" }));
+});
+
+test("a row naming a provider by its name and label alone says a built-in one in the pack's word and keeps a custom one's label", () => {
+  expect(providerWordOf("registered", "Registered models")).toBe(wording("agents.label.provider_registered"));
+  expect(providerWordOf("provider-a", "Provider A")).toBe("Provider A");
+});
+
+test("a road whose Codex key cannot be used says so in the pack's words", () => {
+  expect(roadReasonOf("Codex cannot be chosen.", "codex-key-unusable").reason).toBe(wording("agents.status.road_codex_key_unusable"));
 });

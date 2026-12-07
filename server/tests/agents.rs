@@ -34,6 +34,8 @@ struct Tree {
   centre_head: Login,
   company_head: Login,
   outsider: Login,
+  // A company the administrator does not head, where the outsider stands.
+  other: i64,
   scratch: Scratch,
 }
 
@@ -138,6 +140,7 @@ async fn tree() -> Tree {
     company,
     centre,
     team,
+    other,
     scratch,
   }
 }
@@ -540,44 +543,6 @@ async fn who_may_set_what_and_what_is_refused() {
   );
 }
 
-#[tokio::test]
-async fn a_platform_administrator_sets_a_units_permission_only_where_he_heads_it() {
-  ready();
-  let tree = tree().await;
-  let app = &tree.app;
-  let other = set_sign_in(tree.scratch.db(), "admin-b", "the password", true).await.unwrap().user;
-  let (status, said) = asked(
-    app,
-    Method::PUT,
-    &format!("/users/{other}/unit"),
-    Some(json!({ "unit": tree.company })),
-    tree.admin,
-  )
-  .await;
-
-  assert_eq!(status, StatusCode::OK, "{said}");
-
-  let other = Login(other, "administrator");
-  let permission = format!("/units/{}/agent-permission", tree.team);
-  let allow = || Some(json!({ "setting": "allow" }));
-
-  // Being a platform administrator, whatever role the call names, sets and reads nothing on a unit he does not head.
-  assert_eq!(asked(app, Method::PUT, &permission, allow(), other).await.0, StatusCode::FORBIDDEN);
-  assert_eq!(
-    asked(app, Method::GET, &format!("/units/{}/agent-permissions", tree.team), None, other)
-      .await
-      .0,
-    StatusCode::FORBIDDEN
-  );
-
-  // Named a head of the centre above it, he sets it as any head does.
-  let (status, said) =
-    asked(app, Method::PUT, &format!("/units/{}/heads/{}", tree.centre, other.0), None, tree.admin).await;
-
-  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
-  assert_eq!(asked(app, Method::PUT, &permission, allow(), other).await.0, StatusCode::NO_CONTENT);
-}
-
 /// A call naming no user, an empty `Owner-Key`, in `role`, and the status it is answered with.
 async fn keyless(
   app: &Router,
@@ -599,6 +564,36 @@ async fn keyless(
   };
 
   app.clone().oneshot(request.unwrap()).await.unwrap().status()
+}
+
+#[tokio::test]
+async fn the_administrator_reads_and_sets_the_permission_where_he_heads_no_unit() {
+  ready();
+  let tree = tree().await;
+  let app = &tree.app;
+
+  // He heads company-b nowhere, yet reads its permissions and sets them on it and on a person standing there, since
+  // the administrator writes every link of the delegation chain.
+  let (status, said) =
+    asked(app, Method::GET, &format!("/units/{}/agent-permissions", tree.other), None, tree.admin).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  for path in [
+    format!("/units/{}/agent-permission", tree.other),
+    format!("/users/{}/agent-permission", tree.outsider.0),
+  ] {
+    let (status, said) =
+      asked(app, Method::PUT, &path, Some(json!({ "setting": "allow" })), tree.admin).await;
+
+    assert_eq!(status, StatusCode::NO_CONTENT, "{path}: {said}");
+  }
+
+  let (_, said) =
+    asked(app, Method::GET, &format!("/units/{}/agent-permissions", tree.other), None, tree.admin).await;
+
+  assert_eq!(said["units"][0]["setting"], "allow", "{said}");
+  assert!(tree.personalizes(tree.outsider).await);
 }
 
 #[tokio::test]

@@ -9,6 +9,7 @@ import { wording } from "#shared/wording";
 const ROAD_REASONS: Readonly<Record<string, string>> = {
   "openrouter-key-unset": "agents.status.road_openrouter_key_unset",
   "deepseek-key-unusable": "agents.status.road_deepseek_key_unusable",
+  "codex-key-unusable": "agents.status.road_codex_key_unusable",
   "codex-missing": "agents.status.road_codex_missing",
   "gateway-key-unusable": "agents.status.road_gateway_key_unusable",
   "no-registration-addressed": "agents.status.road_no_registration_addressed",
@@ -50,7 +51,7 @@ export function roadReasonOf(reason: unknown, code: unknown, detail?: unknown): 
   if (english === null && named === null) return { reason: null, reasonEnglish: null };
 
   const key = named === null ? undefined : ROAD_REASONS[named];
-  const said = key !== undefined ? wording(key) : named !== null ? wording("agents.status.road_unknown_code", { code: named }) : wording("agents.status.road_unavailable");
+  const said = wording(key ?? "agents.status.road_unavailable");
 
   return { reason: said, reasonEnglish: english };
 }
@@ -99,4 +100,10 @@ export function bundleWordOf(code: unknown, name: string): string {
 /** A provider's name in the pack's words, by its code. */
 export function providerLabelOf(code: unknown, name: string): string {
   return labelOf(PROVIDER_LABELS, code, name);
+}
+
+/** A provider a row names by its name and the agency's label alone: a built-in one in the pack's words, any other by
+ * the label its owner gave it. */
+export function providerWordOf(name: string, label: string): string {
+  return Object.hasOwn(PROVIDER_LABELS, name) ? wording(PROVIDER_LABELS[name] as string) : label;
 }

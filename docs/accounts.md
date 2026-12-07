@@ -680,9 +680,9 @@ section states what each does.
   is the delegation chain's `agent-profile.personalize` (「The delegation chain」), a flag resolved nearest first: the
   person's own setting, then their unit's, then each unit above it up to the company, then the platform's own. Where
   none of them is set it is withheld: nothing is open until it is granted. A platform administrator may always.
-- **Who sets it:** a platform administrator on the platform's link; a unit's head on that unit and every unit below it,
-  and on every person standing in one of them, by sumida's `manage` on the unit, which being a platform administrator
-  is not: he sets a unit's or a person's only where he heads the unit so. Standing is sumida's word on the user
+- **Who sets it:** a platform administrator on every link, the platform's, every unit's and every person's, as he
+  writes every link of the delegation chain; a unit's head on that unit and every unit below it, and on every person
+  standing in one of them, by sumida's `manage` on the unit. Standing is sumida's word on the user
   `Owner-Key` names, never the role a call claims. A setting is taken away by setting it to follow the unit above,
   which removes it. Where a unit above locks the setting on the chain, a change below the lock is refused 409
   `locked`, whoever makes it, and what was set below it stands unread.
@@ -718,9 +718,9 @@ section states what each does.
     `setting` (`allow`, `deny` or
     `inherit`) and `allowed`, what a person standing in it with no setting of their own resolves to; and `people`,
     every person standing in one of them, each with `user`, `name` (the person's name, the login where none
-    stands), `unit`, the unit they stand in, `setting` and `allowed`. For a head of the unit.
+    stands), `unit`, the unit they stand in, `setting` and `allowed`. For the platform administrator and a head of the unit.
   - **`PUT /units/{unit}/agent-permission`** and **`PUT /users/{user}/agent-permission`** with `setting` set it, `inherit`
-    removing it, and answer 204; for a head of the unit, or of the person's unit.
+    removing it, and answer 204; for the platform administrator and a head of the unit, or of the person's unit.
   - A name is one line of 1 to 40 characters, a call name 1 to 40 with no comma, at most 10 of them and no two the same
     but for case, and a persona at most 100,000 characters, the agency's ceiling for a supervisor's persona; an empty
     name or persona is none. A value out of shape is refused 400 `bad-agent-profile`.

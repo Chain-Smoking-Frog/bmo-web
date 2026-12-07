@@ -3634,6 +3634,8 @@ agents:
     tab_models: Registered models
     tab_repositories: Repositories
     used_by: Used by
+    used_by_model_file: "Model file {name}"
+    used_by_provider: "Provider {name}"
     used_by_repository: "Repository {name}"
     used_by_role: "Role {name}"
     used_by_supervisor: "Supervisor {name}"
@@ -3765,6 +3767,7 @@ agents:
     notice_switches_loading: "Loading notice settings…"
     older_loading: Loading earlier lines…
     registry_loading: Loading registered models
+    road_codex_key_unusable: "Unavailable because the Codex key can't be used."
     road_codex_missing: "Unavailable because the Codex executable isn't on this device."
     road_deepseek_key_unusable: "Unavailable because the DeepSeek key file (deepseek.key) is missing or its permissions aren't 0600."
     road_gateway_key_unusable: "Unavailable because the gateway key file (llm-gateway.key) is missing or its permissions aren't 0600."
@@ -3773,7 +3776,6 @@ agents:
     road_no_registration_addressed: Unavailable because no registered model has an address.
     road_openrouter_key_unset: "OpenRouter is unavailable because BMO_OPENROUTER_KEY isn't set."
     road_unavailable: "This route can't be chosen right now."
-    road_unknown_code: "Unavailable because of the unknown code `{code}`."
     run_gate: Reaching a verdict
     run_runner: Searching
     run_worker: Working
@@ -5366,6 +5368,7 @@ supply:
     node_setting_up: The space on the server where the login runs is still being set up. Try again in a few minutes.
     secret_name: "The secret name isn't valid."
     local_ai_failed: "Could not save the local AI."
+    local_ai_read_failed: "Couldn't load your local AIs."
     local_ai_url: "The address must be an OpenAI-compatible address starting with http."
     local_ai_key: "The secret name is not valid."
     local_ai_withheld: "Your organization does not allow a local AI of your own."

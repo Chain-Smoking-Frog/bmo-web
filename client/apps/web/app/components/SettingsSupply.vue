@@ -51,6 +51,13 @@
         </SettingsGroup>
         <p v-if="!localView.allowed" class="text-sm text-muted" data-supply-local-ai-withheld>{{ $t("supply.label.local_ai_withheld") }}</p>
       </div>
+      <!-- A read the agency refused or could not answer says why under the group's title, with a way to read again. -->
+      <SettingsGroup v-else-if="localReadFailure !== ''" :title="$t('supply.title.local_ai')" data-supply-local-ai-read-failure>
+        <div class="flex flex-col items-end gap-3 py-3">
+          <UAlert class="w-full" color="error" variant="subtle" :description="localReadFailure" />
+          <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="localReading" @click="loadLocal" />
+        </div>
+      </SettingsGroup>
 
       <!-- The order, or the sources where the chain has settled their order: each source the reader may shape stands
            behind the handle that carries it and its switch, one the platform locks with its switch disabled and the
@@ -197,6 +204,7 @@ async function load(): Promise<void> {
 // Read on their own after the section: an agency that keeps none yet leaves the group out rather than the section.
 const localView = ref<LocalAiView | null>(null);
 const localReading = ref(true);
+const localReadFailure = ref("");
 // A choice holds no empty value, so no key stands as a word no secret's name can be: one never begins with a dot.
 const NO_KEY = ".";
 const addingLocal = ref(false);
@@ -209,10 +217,14 @@ const localReady = computed(() => localAiNamed(localForm.name) && localForm.url.
 const localKeyChoices = computed(() => [{ value: NO_KEY, label: t("supply.label.local_ai_no_key") }, ...secrets.value.map((one) => ({ value: one, label: one }))]);
 
 async function loadLocal(): Promise<void> {
+  localReading.value = true;
+  localReadFailure.value = "";
+
   try {
     localView.value = await $fetch<LocalAiView>("/api/supply/local-ai");
-  } catch {
+  } catch (error) {
     localView.value = null;
+    localReadFailure.value = failureText(error, t("supply.error.local_ai_read_failed"));
   } finally {
     localReading.value = false;
   }

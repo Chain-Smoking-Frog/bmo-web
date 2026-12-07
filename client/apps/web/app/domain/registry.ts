@@ -88,19 +88,20 @@ export function modelRefusalPlace(field: string | null | undefined): "name" | "l
   return places.find((one) => one === field) ?? "form";
 }
 
-// The kinds the agency names a registration's users by, each with the pack's word.
+// The kinds the agency names a registration's users by, each with the pack's word; a kind may be more than one word.
 const USER_KINDS: Readonly<Record<string, string>> = {
   supervisor: "agents.label.used_by_supervisor",
   role: "agents.label.used_by_role",
-  repository: "agents.label.used_by_repository"
+  repository: "agents.label.used_by_repository",
+  provider: "agents.label.used_by_provider",
+  "model file": "agents.label.used_by_model_file"
 };
 
 /** One name of what uses a registration, as the agency answers it — `<kind> <name>` — in the pack's words; any other is
  * the agency's own. */
 export function usedByText(t: Translate, used: string): string {
-  const at = used.indexOf(" ");
-  const key = at === -1 ? undefined : USER_KINDS[used.slice(0, at)];
+  const kind = Object.keys(USER_KINDS).find((one) => used.startsWith(`${one} `) && used.length > one.length + 1);
 
-  return key === undefined ? used : t(key, { name: used.slice(at + 1) });
+  return kind === undefined ? used : t(USER_KINDS[kind] as string, { name: used.slice(kind.length + 1) });
 }
 

@@ -32,8 +32,8 @@ const unitLinks: Record<string, ReturnType<typeof entry>> = {
   "supply.personal-local-ai": entry("supply.personal-local-ai", null),
   "provider.alpha.offered": entry("provider.alpha.offered", null),
   "provider.alpha.withheld-models": entry("provider.alpha.withheld-models", { withheld: ["alpha-large", "alpha-small"] }),
-  "provider.beta.offered": entry("provider.beta.offered", false),
-  "provider.beta.withheld-models": entry("provider.beta.withheld-models", null, `unit:${COMPANY}`)
+  "provider.registered.offered": entry("provider.registered.offered", false),
+  "provider.registered.withheld-models": entry("provider.registered.withheld-models", null, `unit:${COMPANY}`)
 };
 const UNIT_NAMES: Record<string, string> = { [String(UNIT)]: "Team", [String(COMPANY)]: "Company" };
 
@@ -90,7 +90,8 @@ const agency = standIn(
               { id: "alpha-tiny", withheld: false, from: null }
             ]
           },
-          { provider: "beta", label: "Beta", models: [{ id: "beta-one", withheld: true, from: "platform" }] },
+          // A built-in provider is said by the pack's word, never by the agency's English label.
+          { provider: "registered", label: "Registered models", models: [{ id: "beta-one", withheld: true, from: "platform" }] },
           // A provider whose kinds the chain does not hold stands on no row.
           { provider: "gamma", label: "Gamma", models: [] }
         ]
@@ -136,8 +137,8 @@ describe("the supply tab's providers and models", () => {
         withheld: { own: ["alpha-large", "alpha-small"], writable: true, lockedBy: null, locker: null }
       },
       {
-        provider: "beta",
-        label: "Beta",
+        provider: "registered",
+        label: wording("agents.label.provider_registered"),
         offered: { stands: false, closedHere: true, delegation: "inherit", writable: true, lockedBy: null, locker: null },
         models: [{ id: "beta-one", above: { by: "platform" } }],
         withheld: { own: [], writable: false, lockedBy: `unit:${COMPANY}`, locker: { by: "unit", name: "Company" } }
