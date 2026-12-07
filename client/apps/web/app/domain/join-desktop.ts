@@ -1,7 +1,7 @@
 import type { DesktopRelease, DesktopReleaseFile } from "#shared/desktop-release";
 
-// The join page's desktop tab (docs/web.md, 「The join page」): which platform the reader's browser runs on, the
-// installers it offers with the reader's own first, and the code the person types from the app's title bar.
+// The join page's desktop tab (docs/web.md, 「The join page」): which platform the reader's browser runs on, and the
+// installers it offers with the reader's own first.
 
 /** The platforms the release names, in the order the page lists them after the reader's own. */
 const PLATFORM_ORDER = ["windows", "linux"];
@@ -33,9 +33,4 @@ export function installersFor(release: DesktopRelease, platform: string | null):
   for (const file of release.files) if (!firsts.has(file.platform)) firsts.set(file.platform, file);
 
   return [...firsts.values()].sort((a, b) => rank(a.platform) - rank(b.platform) || a.platform.localeCompare(b.platform));
-}
-
-/** The code as typed, its spaces dropped and its letters made capital; empty where nothing was typed. */
-export function typedCode(typed: string): string {
-  return typed.replace(/\s+/g, "").toUpperCase();
 }

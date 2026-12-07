@@ -1266,6 +1266,32 @@ pub fn openapi() -> Value {
   );
   add!(
     "POST",
+    "/desktop-machines/proof",
+    "proveDesktopMachines",
+    "Desktop pairing",
+    "Every paired PC whose machine the hub holds marked attached; answered with the paired PCs not yet set as their account's node.",
+    params: vec![],
+    body: None,
+    answers: vec![(200, json_answer::<DesktopMachinesPending>(&mut generator))],
+    codes: vec!["no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
+    "/desktop-machines/{agent}/settled",
+    "settleDesktopMachine",
+    "Desktop pairing",
+    "An attached paired PC marked settled, its machine set as its account's node and shown by its computer name.",
+    params: vec![string_path("agent")],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["not-found", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
     "/node-installs/proof",
     "proveNodeInstalls",
     "Node installs",
@@ -1308,9 +1334,9 @@ pub fn openapi() -> Value {
     "/desktop/pairings",
     "askPairing",
     "Desktop pairing",
-    "A desktop pairing asked with no sign-in: the id the app keeps, the code a person checks, when it closes.",
+    "A desktop pairing asked with no sign-in, the body naming the PC the app runs on where the app names it: the id the app keeps, the code the console approves it by, when it closes.",
     params: vec![real_ip()],
-    body: None,
+    body: Some(json!(generator.subschema_for::<PairingAsk>())),
     answers: vec![(201, json_answer::<PairingMade>(&mut generator))],
     codes: vec!["too-many-pairings", "no-hub", "unauthorized", "not-in-force", "failed"],
     refusal: Refusal::Wire,
@@ -1330,41 +1356,15 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
-    "GET",
-    "/desktop/pairings/code/{code}",
-    "pairingByCode",
-    "Desktop pairing",
-    "A desktop pairing as a signed-in person reads it by its code, with the machine it is for.",
-    params: vec![string_path("code"), owner_key()],
-    body: None,
-    answers: vec![(200, json_answer::<PairingView>(&mut generator))],
-    codes: vec!["forbidden", "not-found", "unauthorized", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
     "POST",
     "/desktop/pairings/code/{code}/approve",
     "approvePairing",
     "Desktop pairing",
-    "A desktop pairing approved by a signed-in person for their own machine, a fresh binding where they have none.",
+    "A desktop pairing approved for the signed-in person's account: the machine name the PC its app named attaches under, or the account's bound machine, bound afresh where it has none.",
     params: vec![string_path("code"), owner_key()],
     body: None,
     answers: vec![(200, json_answer::<PairingApproved>(&mut generator))],
     codes: vec!["forbidden", "not-found", "pairing-closed", "left", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "POST",
-    "/users/{user}/pairings/{code}/approve",
-    "approveUserPairing",
-    "Desktop pairing",
-    "A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the person's own approval binds it.",
-    params: vec![string_path("user"), string_path("code"), owner_key(), owner_role()],
-    body: None,
-    answers: vec![(200, json_answer::<PairingApproved>(&mut generator))],
-    codes: vec!["bad-request", "forbidden", "not-found", "pairing-closed", "left", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );
@@ -1378,19 +1378,6 @@ pub fn openapi() -> Value {
     body: None,
     answers: vec![(200, json_answer::<PairingApproved>(&mut generator))],
     codes: vec!["not-found", "invite-open", "account-active", "pairing-closed", "left", "no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
-    "POST",
-    "/desktop/pairings/code/{code}/refuse",
-    "refusePairing",
-    "Desktop pairing",
-    "A desktop pairing refused by a signed-in person.",
-    params: vec![string_path("code"), owner_key()],
-    body: None,
-    answers: vec![(204, no_answer())],
-    codes: vec!["forbidden", "not-found", "pairing-closed", "unauthorized", "not-in-force", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );
@@ -2557,7 +2544,7 @@ pub fn openapi() -> Value {
     "Signs in with a login and a password: the session cookie in Set-Cookie, or a ticket where the account asks a second factor.",
     params: vec![real_ip(), user_agent()], body: Some(json!(generator.subschema_for::<SignInAsk>())),
     answers: vec![(200, json_answer::<SignedIn>(&mut generator))],
-    codes: vec!["bad-request", "unauthorized", "wrong-credentials", "account-disabled", "throttled", "locked", "not-in-force", "database", "failed"]
+    codes: vec!["bad-request", "unauthorized", "wrong-credentials", "account-disabled", "throttled", "locked", "not-in-force", "database", "upstream-failed", "failed"]
   );
   add!(
     "POST", "/sign-ins/second-factor", "signInSecondFactor", "Account security",

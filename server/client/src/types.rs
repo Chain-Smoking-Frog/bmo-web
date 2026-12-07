@@ -1057,8 +1057,8 @@ pub struct Rebound {
   pub attached: bool,
 }
 
-/// A desktop pairing asked: the id the app keeps, the code a person checks, when it closes, and how long the app
-/// waits between reads.
+/// A desktop pairing asked: the id the app keeps, the code the console approves it by, when it closes, and how long
+/// the app waits between reads.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PairingMade {
@@ -1068,26 +1068,28 @@ pub struct PairingMade {
   pub poll_after_seconds: u32,
 }
 
-/// An approved desktop pairing as the app reads it, once: the machine, its credential and the hub it attaches to.
+/// An approved desktop pairing as the app reads it, once: the account that approved it, by its user id, the machine,
+/// its credential and the hub it attaches to. The app keeps the credential by the account, so the PC attaches as the
+/// node of whichever account is signed in on it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PairingCredential {
+  pub user: String,
   pub node: String,
   pub credential: String,
   pub hub_url: String,
 }
 
-/// A desktop pairing as a signed-in person reads it by its code.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// A desktop pairing asked by an app that names the PC it runs on: the PC's machine fingerprint, which tells the
+/// account's PCs apart, and the PC's computer name, the name its node is shown by. An app that names neither is
+/// paired to the account's bound machine.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct PairingView {
-  pub code: String,
-  pub expires_at: i64,
-  /// `waiting`, `approved`, `refused` or `expired`.
-  pub state: String,
-  /// While it waits, the machine the reader's account is bound to; approved by the reader, the machine approved.
+pub struct PairingAsk {
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub machine: Option<String>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub computer: Option<String>,
 }
 
 /// A desktop pairing approved: the machine it was bound to.
@@ -1548,6 +1550,25 @@ pub struct NodeInstallState {
   pub attached_at: Option<i64>,
   #[serde(default, skip_serializing_if = "Option::is_none")]
   pub settled_at: Option<i64>,
+}
+
+/// A PC an account's desktop app was paired on: the account, the machine name the PC attaches under, the PC's
+/// computer name where the app named one, and when the hub first held it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopMachineState {
+  pub user: String,
+  pub agent: String,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub computer: Option<String>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub attached_at: Option<i64>,
+}
+
+/// The paired PCs not yet set as their account's node and shown by their computer name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct DesktopMachinesPending {
+  pub items: Vec<DesktopMachineState>,
 }
 
 /// The node installs still waiting on something: those whose code is open and whose machine has not attached, and

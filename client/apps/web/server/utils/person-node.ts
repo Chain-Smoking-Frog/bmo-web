@@ -109,6 +109,7 @@ export async function personMachine(user: string, machine?: UserNode): Promise<P
   return {
     ...binding,
     node: bound?.name ?? null,
+    label: bound?.label ?? null,
     coOwned: boundRecord?.marks.coOwned ?? false,
     default: boundRecord?.marks.default ?? false,
     designations,

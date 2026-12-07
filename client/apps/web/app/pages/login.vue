@@ -17,7 +17,6 @@
       <UForm v-if="ticket === null" id="login-form" :state="form" @submit="submit">
         <div class="flex flex-col gap-4">
           <UAlert v-if="ended && !failure" color="warning" variant="subtle" :title="$t('app.message.session_ended')" :description="$t('app.message.login_again')" />
-          <UAlert v-else-if="pairing" data-login-pairing color="neutral" variant="subtle" icon="i-material-symbols-computer-outline" :description="`${$t('pairing.message.sign_in')}\n${$t('pairing.message.sign_in_invited')}`" :ui="{ description: 'whitespace-pre-line break-keep' }" />
 
           <UFormField :label="$t('app.label.user_id')" name="name" required>
             <UInput v-model="form.name" class="w-full" autocomplete="username" />
@@ -82,7 +81,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { consoleName } from "#shared/agent-names";
 import { returnPath } from "~/domain/login-end";
-import { isPairingPath } from "#shared/desktop-pairing";
+import { desktopPairing } from "~/domain/desktop-app";
 import { useVisibleShell } from "~/domain/overlay";
 import { useEnrolAsked } from "~/domain/account-security";
 
@@ -97,8 +96,6 @@ const enrolAsked = useEnrolAsked();
 
 // Sent here by a login that ended, which the screen says until a try of the login says otherwise.
 const ended = computed(() => route.query.ended === "1");
-// Sent here by the desktop pairing page, which the screen names so a person the app sent knows why.
-const pairing = computed(() => isPairingPath(returnPath(route.query.to)));
 
 const failure = ref<string | null>(null);
 const pending = ref(false);
@@ -112,6 +109,9 @@ const form = reactive({ name: typeof route.query.name === "string" ? route.query
 const ticket = ref<string | null>(null);
 const recovering = ref(false);
 const codeForm = reactive({ code: "", rememberDevice: false });
+// In the desktop app, the code of the pairing it holds open for this PC, carried by the sign-in and by its code step,
+// so the PC attaches as the account's node as the person signs in (docs/web.md, 「Access」).
+let pairingCode: string | null = null;
 
 interface LoginAnswer {
   user?: { name: string };
@@ -139,9 +139,11 @@ async function submit(): Promise<void> {
   failure.value = null;
 
   try {
+    pairingCode = await desktopPairing();
+
     const answer = await $fetch<LoginAnswer>("/api/auth/login", {
       method: "POST",
-      body: { name: form.name, password: form.password, remember: form.remember }
+      body: { name: form.name, password: form.password, remember: form.remember, ...(pairingCode === null ? {} : { desktopPairing: pairingCode }) }
     });
 
     if (typeof answer.ticket === "string") {
@@ -166,7 +168,13 @@ async function submitCode(): Promise<void> {
   try {
     const answer = await $fetch<LoginAnswer>("/api/auth/second-factor", {
       method: "POST",
-      body: { ticket: ticket.value, code: codeForm.code, remember: form.remember, rememberDevice: codeForm.rememberDevice }
+      body: {
+        ticket: ticket.value,
+        code: codeForm.code,
+        remember: form.remember,
+        rememberDevice: codeForm.rememberDevice,
+        ...(pairingCode === null ? {} : { desktopPairing: pairingCode })
+      }
     });
 
     await signedIn(answer);

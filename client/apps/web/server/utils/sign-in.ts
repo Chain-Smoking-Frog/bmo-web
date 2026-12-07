@@ -1,10 +1,11 @@
 import { getRequestHeader, getRequestURL } from "h3";
 import { joinURL } from "ufo";
 
-import { AccountRefusal, AccountServiceDown, sessionUser, userNode, userOf } from "./account-service";
+import { AccountRefusal, AccountServiceDown, approvePairing, sessionUser, userNode, userOf } from "./account-service";
 import { HeldRefusal } from "./account-security";
 import { standOwnBmo } from "./bmo-profile";
 import { browserAddress, forgetSession } from "./accounts";
+import { watchDesktopMachines } from "./desktop-machines";
 import { settleMachine, standPersonNode } from "./person-node";
 import { sessionWrite, sessionRemembers } from "./session-life";
 import { wording } from "#shared/wording";
@@ -16,6 +17,35 @@ import type { H3Event } from "h3";
 // to the account service by its address and its user agent, the browser remembered for the second factor kept in a
 // cookie of this app's own, the session the service made taken into this app's seal, and the service's refusals said
 // in the pack's words.
+
+/** How a desktop app's pairing code reads: the account service's letters and digits, a dash between its halves. */
+const PAIRING_CODE = /^[A-Za-z0-9-]{4,20}$/;
+
+/** The pairing code a sign-in on the desktop app carries in its body, or null where it carries none. */
+export function desktopPairingOf(body: { desktopPairing?: unknown } | null | undefined): string | null {
+  const code = typeof body?.desktopPairing === "string" ? body.desktopPairing.trim() : "";
+
+  return PAIRING_CODE.test(code) ? code : null;
+}
+
+/**
+ * The desktop app's pairing approved for the account signed in on it, so the PC the app runs on attaches as that
+ * account's node with no step of the person's (docs/accounts.md, 「Desktop pairing」). Whether it was approved now: a
+ * pairing approved before, by the account service for a waiting account, or one past its time is not, and goes to the
+ * log.
+ */
+async function pairDesktop(user: string, code: string): Promise<boolean> {
+  try {
+    await approvePairing(code, user);
+    watchDesktopMachines();
+
+    return true;
+  } catch (error) {
+    console.info(`account ${user}: the desktop app's pairing was not approved at its sign-in: ${String(error)}`);
+
+    return false;
+  }
+}
 
 /** The cookie a browser remembered for the second factor is kept in. */
 export const DEVICE_COOKIE = "bmo.device";
@@ -104,9 +134,10 @@ export function securityFailure(error: unknown): Error {
 
 /**
  * The session a sign-in made taken into this app's seal, as the console has always held a sumida session: an account
- * bound to a machine is let in only while the hub holds it, and the person's BMO follows their name.
+ * bound to a machine is let in only while the hub holds it, or where the sign-in is made on the desktop app and its
+ * pairing was approved now, since the PC attaches a moment later; and the person's BMO follows their name.
  */
-export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember: boolean): Promise<void> {
+export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember: boolean, desktopPairing: string | null = null): Promise<void> {
   const sid = signed.cookie;
 
   if (sid === null) throw fail(401, wording("app.error.wrong_credentials"));
@@ -117,12 +148,14 @@ export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember:
 
   if (session === null || user === null) throw fail(401, wording("app.error.wrong_credentials"));
 
+  const paired = desktopPairing !== null && (await pairDesktop(String(user.id), desktopPairing));
+
   // An account bound to a machine is used only while the hub holds that machine (docs/accounts.md, 「Invitations and
   // a person's machine」).
   if (!user.administrator) {
     const node = await userNode(user.id);
 
-    if (node.agent !== undefined && !node.attached) {
+    if (node.agent !== undefined && !node.attached && !paired) {
       throw fail(403, wording("app.error.machine_gone"));
     }
 

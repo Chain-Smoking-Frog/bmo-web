@@ -39,7 +39,8 @@ import {
   type ShareAskState,
   type PairingCredential,
   type PairingMade,
-  type PairingView,
+  type PairingAsk,
+  type DesktopMachinesPending,
   type UserNode,
   type NodeInstall,
   type NodeInstallState,
@@ -1127,19 +1128,6 @@ export async function proveInvite(token: string, options: ServiceOptions = {}): 
   return answered(reply);
 }
 
-/** A desktop pairing approved with the invitation that made the account, while that account waits for its machine. */
-/** A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the
- *  person's own approval binds it (docs/accounts.md, 「Desktop pairing」). */
-export async function approveUserPairing(user: string, code: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<PairingApproved> {
-  const client = clientOf(options);
-  const reply = await sent(
-    options,
-    client.POST("/users/{user}/pairings/{code}/approve", { params: { path: { user, code }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
-  );
-
-  return answered(reply);
-}
-
 /** An open invitation, or one whose account waits for its machine, given a fresh link by its maker or the
  *  administrator, the old one opening nothing (docs/accounts.md, 「Invitations and a person's machine」). */
 export async function renewInvite(token: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Invite> {
@@ -1152,6 +1140,7 @@ export async function renewInvite(token: string, caller: ProfileCaller, options:
   return answered(reply);
 }
 
+/** A desktop pairing approved with the invitation that made the account, while that account waits for its machine. */
 export async function approveInvitePairing(token: string, code: string, options: ServiceOptions = {}): Promise<PairingApproved> {
   const client = clientOf(options);
   const reply = await sent(options, client.POST("/invites/{token}/pairings/{code}/approve", { params: { path: { token, code } } }));
@@ -1295,6 +1284,20 @@ export async function settleNodeInstall(agent: string, options: ServiceOptions =
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
 
+/** The paired PCs whose machine the hub holds marked attached; answered with those not yet settled. */
+export async function proveDesktopMachines(options: ServiceOptions = {}): Promise<DesktopMachinesPending> {
+  const reply = await sent(options, clientOf(options).POST("/desktop-machines/proof"));
+
+  return answered(reply);
+}
+
+/** An attached paired PC marked settled, once agency holds it as the account's node and it is shown by its name. */
+export async function settleDesktopMachine(agent: string, options: ServiceOptions = {}): Promise<void> {
+  const reply = await sent(options, clientOf(options).POST("/desktop-machines/{agent}/settled", { params: { path: { agent } } }));
+
+  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
+}
+
 /** The script an install line fetches by its open code, as plain text. */
 export async function nodeInstallScript(code: string, script: string, options: ServiceOptions = {}): Promise<string> {
   const reply = await sent(
@@ -1335,10 +1338,13 @@ export async function foldNode(id: number, outcome: string, options: ServiceOpti
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
 
-/** A desktop pairing asked for the browser at `address`, with no sign-in (docs/accounts.md, 「Desktop pairing」). */
-export async function askPairing(address: string, options: ServiceOptions = {}): Promise<PairingMade> {
+/**
+ * A desktop pairing asked for the app at `address`, with no sign-in, naming the PC the app runs on where it names one
+ * (docs/accounts.md, 「Desktop pairing」).
+ */
+export async function askPairing(address: string, pc: PairingAsk = {}, options: ServiceOptions = {}): Promise<PairingMade> {
   const client = clientOf(options);
-  const reply = await sent(options, client.POST("/desktop/pairings", { params: { header: { "X-Real-IP": address } } }));
+  const reply = await sent(options, client.POST("/desktop/pairings", { params: { header: { "X-Real-IP": address } }, body: pc }));
 
   return answered(reply);
 }
@@ -1353,28 +1359,12 @@ export async function readPairing(pairing: string, options: ServiceOptions = {})
   return answered(reply);
 }
 
-/** A desktop pairing as the signed-in person `key` reads it by its code. */
-export async function pairingByCode(code: string, key: string, options: ServiceOptions = {}): Promise<PairingView> {
-  const client = clientOf(options);
-  const reply = await sent(options, client.GET("/desktop/pairings/code/{code}", { params: { path: { code }, header: { "Owner-Key": key } } }));
-
-  return answered(reply);
-}
-
-/** A desktop pairing approved by the signed-in person `key` for their own machine. */
+/** A desktop pairing approved for the signed-in person `key`: the machine name the app's PC attaches under. */
 export async function approvePairing(code: string, key: string, options: ServiceOptions = {}): Promise<PairingApproved> {
   const client = clientOf(options);
   const reply = await sent(options, client.POST("/desktop/pairings/code/{code}/approve", { params: { path: { code }, header: { "Owner-Key": key } } }));
 
   return answered(reply);
-}
-
-/** A desktop pairing refused by the signed-in person `key`. */
-export async function refusePairing(code: string, key: string, options: ServiceOptions = {}): Promise<void> {
-  const client = clientOf(options);
-  const reply = await sent(options, client.POST("/desktop/pairings/code/{code}/refuse", { params: { path: { code }, header: { "Owner-Key": key } } }));
-
-  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
 
 // A person's BMO profile (docs/accounts.md, 「A person's BMO profile」): a company's default, a person's own, the

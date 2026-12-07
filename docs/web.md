@@ -395,10 +395,9 @@ this rule alone and goes nowhere else.
 
 - **The desktop app's two pairing calls are taken with no sign-in too** (`docs/accounts.md`, 「Desktop pairing」).
   `POST api/desktop/pairings` asks the account service for a pairing for the address the proxy names, as a sign-in
-  hands it on, and answers it with `approveUrl`, the pairing page's address under the console's public address,
-  `NUXT_PUBLIC_CONSOLE_ADDRESS`, or the address the request reached where none is set, carrying the code and the
-  mark `in=app` that tells the page it fills the app's window (「The desktop pairing page」). `GET
-  api/desktop/pairings/<pairing>` hands the service's read on as it answers it, the one answer carrying the
+  hands it on, with the PC the app names, its fingerprint and computer name, and answers the pairing's id, its code
+  and how long the app waits between reads. `GET api/desktop/pairings/<pairing>` hands the service's read on as it
+  answers it, the account that approved it among it, the one answer carrying the
   credential marked `Cache-Control: no-store`. The console's server logs neither call's body or answer, and the
   credential reaches the app alone, never a page.
 - **A node install's script is taken with no sign-in.** `GET api/node-installs/<code>/install.sh` or `install.ps1`
@@ -754,18 +753,17 @@ nothing.
     still reads as the bot not answering and never as a login ended.
 - **The login screen says the login ended** when a tab was sent to it by one, in the warning colour
   above the fields, and says nothing when it was simply opened.
-- **The login screen says the desktop app is being connected** where the address it carries is the desktop pairing
-  page's (「The desktop pairing page」), in one neutral line above the fields, so a person the app sent to sign in
-  knows why, and a second line that a person joining by an invitation types the code in the window's title bar
-  into the join page instead (「The join page」), since their account signs in only once the app has connected.
-- **In the desktop app's window the login screen also connects this PC,** under the fields, so nobody at a PC whose
-  app stands on the sign-in is left without a way on:
-  - this PC's connection code, read off the window's title where the app is pairing (「The desktop app's window」),
-    large in the monospace face under 이 PC의 연결 코드, with the line that a person joining by an invitation enters it
-    where the join page asks for the code; it is read again every few seconds, as the app changes its title;
+- **In the desktop app's window a sign-in connects this PC** (`docs/accounts.md`, 「Desktop pairing」). The screen
+  asks the app for the pairing it holds open and sends its code with the sign-in, `desktopPairing`, and with the second
+  factor's code where one is asked; the console's server hands it to the account service's sign-in and approves the
+  pairing for the account as it makes the session, so the PC attaches as that account's node with nothing shown,
+  typed or approved. An account bound to a machine the hub does not hold is let in where that approval was made now,
+  since the PC attaches a moment later; an app too old to hold a pairing signs in as a browser does.
+- **In the desktop app's window the login screen also offers, under the fields,** so nobody at a PC whose app stands
+  on the sign-in is left without a way on:
   - 이 PC 다시 연결, which asks first and has the app forget this PC's connection to the server and start again on it,
-    showing a new code (jake's `docs/desktop.md`, 「Connecting this PC again」); an app too old to offer it is said
-    so, with the update as the way on;
+    the next sign-in connecting it anew (jake's `docs/desktop.md`, 「Connecting this PC again」); an app too old to
+    offer it is said so, with the update as the way on;
   - 서버 변경, which opens the server's address as the app holds it, changed with 변경 as the settings' 데스크탑 row
     changes it, the app starting again on the new server.
   In a browser none of this stands.
@@ -8714,10 +8712,10 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
   medium effort keeping its own — so the road they chose and connected is the one their BMO answers on from its
   first turn; a local AI, a test that fails and the administrator's own test move no supervisor.
 - **기기** stands where the person's machine is not attached (`GET /api/me/machine`): the desktop app's way of the join
-  page — the download, the console's address for the app, and the code from the app's title bar, approved for the
-  reader as the desktop pairing page approves one (「The desktop pairing page」) — and it asks every few seconds whether
-  the machine has attached (`POST /api/me/machine/proof`), 다음 opening once it has; 나중에 passes it over, and where no
-  release stands to download, its download step says so, the app already installed still paired by its code.
+  page — the download, the console's address for the app, and signing in on the app, which connects the PC
+  (「Access」) — and it asks every few seconds whether the machine has attached (`POST /api/me/machine/proof`), 다음
+  opening once it has; 나중에 passes it over, and where no release stands to download, its download step says so, the
+  app already installed still connected by its sign-in.
 - **기본 모델** is the road of the supervisor that answers rooms naming none (기본 응답 감독관): 공급자, among those switched on that can answer, then 모델, among the models it holds, both
   opening on the road as it stands; 다음 writes it onto that supervisor's road as its row writes a road.
 - **회사 이름** names the company: the first company unit renamed, or one made where none stands (「조직도」). It stands
@@ -8934,8 +8932,9 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   composed by the console's server each time the section opens (`GET /api/me/machine`, the reader's own machine alone; `docs/accounts.md`,
   「Invitations and a person's machine」). An account is connected to one machine at most, so it shows that one or
   none, with the further nodes agency records for the account among the default node's choices.
-- **The machine stands as a name and value list** (「Name and value lists」): 기기 이름, the machine's name in the
-  monospace face, with 공동 소유 기기 muted under it where the administrator declared it co-owned; 상태 as a chip, by whether
+- **The machine stands as a name and value list** (「Name and value lists」): 기기 이름, the node's label where the node
+  service shows it by one other than its machine name, as a PC the desktop app connected is shown by its computer
+  name, else the machine's name in the monospace face, with 공동 소유 기기 muted under it where the administrator declared it co-owned; 상태 as a chip, by whether
   the hub holds it now and whether agency's record names it as the account's node (`docs/accounts.md`, 「Invitations
   and a person's machine」): 연결 대기 중 while the hub holds it not, 연결 확인 중 while the hub holds it and agency's
   record does not name it yet, and 연결됨 once it does or where agency cannot be read; while it says 연결 확인 중 the
@@ -9493,13 +9492,12 @@ settings on the research screen (「Research screen」).
     are read again. A refusal is said in the dialog and nobody is moved; where someone moved a person meanwhile,
     the units are read again and the dialog says to look again.
   - The machine mark opens the person's machine in a dialog: the machine their account is bound to and whether it
-    is connected, and while it is, how — 데스크탑 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. **앱 연결 코드**
-    with **연결** takes the code the person's desktop app shows, while the machine is not connected, and approves its
-    pairing for the machine the account is bound to, or a fresh binding where it is bound to none, as the person's
-    own approval would (`docs/accounts.md`, 「Desktop pairing」), so a person who cannot sign in and holds no
-    invitation link is connected from here; the machine is then asked after as below, and once it connects an
-    account that waited for its machine within its invitation's span is enabled and given its own BMO and its agents,
-    as the join page's proof gives them (「The join page」), even where agency refuses its node, which is said. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
+    is connected, and while it is, how — 데스크탑 앱 or 설치형 프로그램, as the settings' 기기 says it — or none. The
+    machine is named by the node's label where the node service shows it by one other than its machine name, as a PC
+    the desktop app connected is shown by its computer name, its machine name in the tooltip. The machine is asked
+    after as below, and once it connects an account that waited for its machine within its invitation's span is
+    enabled and given its own BMO and its agents, as the join page's proof gives them (「The join page」), even where
+    agency refuses its node, which is said. 기기 연결, or 다른 기기로 연결 where one is bound, binds the account to the machine named in
     기기 이름, or to a fresh name where it is left empty, and as a machine several accounts own together where 여러
     계정이 공동 소유하는 기기 is turned on; a machine not yet connected shows its one-line installs, Linux or WSL and Windows,
     each with its copy mark, which copies and turns to a check as the join page's does (「The join page」), and is
@@ -9864,7 +9862,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 - **The account made, the page connects the person's machine, one of two ways, as two tabs:** 데스크탑 앱으로 시작
   and jake 명령으로 시작 (`docs/accounts.md`, 「Invitations and a person's machine」). The desktop tab stands first and
   is chosen, where the desktop app's release read (「The desktop app's download page」) answers a release; where it
-  answers none, or cannot be read, the jake tab is chosen, and the desktop tab still pairs an app already installed:
+  answers none, or cannot be read, the jake tab is chosen, and the desktop tab still leads an app already installed:
   its download step says the app cannot be downloaded yet and offers nothing to download, and its other two steps
   stand as ever. The tabs stand at the card's full width, a phone's among them, and each holds its steps as a numbered
   list. Both lead to the one wait and the one end: the page asks every few seconds whether the machine has attached,
@@ -9875,18 +9873,15 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
     it as a quieter one, each named by its platform and format, so a person who opened the link on a phone can
     fetch the PC's installer too. Then opening the app: where it asks for 「BMO 서버 주소」, the console's own
     address, its public address or the page's own origin and base where none is set, stands in the monospace face
-    with its copy mark. Last, 연결 코드: the app shows its code in its window's title bar (jake's `docs/desktop.md`,
-    「Pairing」), and the person types it into the field here, read in either case with or without its hyphen, and
-    presses 연결. The page approves that pairing with the invitation (`POST /api/join/<token>/pair`,
-    `docs/accounts.md`, 「Desktop pairing」), says the app is connecting, and from there waits as above. A code
-    refused is said under the field in the pack's words — expired or already used, not found, the account already
-    active — and the field stays for another try.
+    with its copy mark. Last, 앱에서 로그인: signing in on the app's window as the account just made connects the PC
+    (jake's `docs/desktop.md`, 「Signing in on the app」; `docs/accounts.md`, 「Desktop pairing」), with no code to
+    type; the page waits as above.
   - **앱에서 열기** stands above the desktop tab's steps: a link,
     `bmo://connect?server=<the console's address>&invite=<the invitation's token>`, that opens the app already
     installed (jake's `docs/desktop.md`, 「Opening from a link」), which asks once before it connects to a server it
-    does not know, keeps the address, and approves its own pairing with the invitation, so the person neither copies
-    the address nor types a code; the page waits as above. The link carries nothing but the address and the
-    one-time invitation. Where nothing opens it, the page still in view a few seconds later, a line under it says
+    does not know, keeps the address, and approves its own pairing with the invitation
+    (`POST /api/join/<token>/pair`), so the person neither copies the address nor signs in; the page waits as above.
+    The link carries nothing but the address and the one-time invitation. Where nothing opens it, the page still in view a few seconds later, a line under it says
     the app seems not to be installed, and the download step is brought into view.
   - **jake 명령으로 시작** holds the person's machine's one-line installs, Linux or WSL and Windows, each with its
     copy mark. A press of the mark puts the line on the clipboard and turns the mark to a check named 「복사됨」, in its
@@ -9963,7 +9958,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 #### The desktop app's download page
 
 - **`/desktop` is where a signed-in person downloads the desktop app,** reached from 데스크탑 앱 in the user menu
-  (「Sidebar」) and from the pairing page opened with no code. It opens to every signed-in person whatever sections
+  (「Sidebar」). It opens to every signed-in person whatever sections
   they hold, on the shell as a screen with no place of its own in the sidebar, so its own row under the title bar
   holds the way back.
 - **It reads the app's current release through the console's server,** which reads the release read jake publishes
@@ -9982,47 +9977,10 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
 - **The Windows installer says that Windows may warn,** since it carries no Authenticode signature (jake's
   `docs/desktop.md`, 「Distribution and updates」): Windows may warn as it first runs, and the installer goes on
   through 추가 정보 and 실행 on the warning.
-- **사용 방법 closes the page in three steps:** install, open the app, which shows its code and opens the pairing
-  page, and approve there once the code is the app's own (「The desktop pairing page」).
+- **사용 방법 closes the page in three steps:** install, open the app, which opens the sign-in in its window, and sign
+  in there, which connects the PC as the account's machine (「Access」).
 - **No release published, or no address set, leaves 공개된 버전 없음** standing alone in the body, with nothing to
   download. A read that fails says so in the body with 새로고침.
-
-#### The desktop pairing page
-
-- **`/desktop/pair?code=<code>` is where a signed-in person approves the desktop app's pairing**
-  (`docs/accounts.md`, 「Desktop pairing」). It stands on no shell, as the join page does, and opens to every
-  signed-in person whatever sections they hold; a person not signed in is sent to the login, which says the app is
-  being connected (「Access」), and brought back to it with its whole address.
-- **The app opens it in its own window, marked `in=app`.** The address the console answers a pairing with carries
-  `in=app` beside the code, and only the app asks for a pairing, so the page knows it fills the app's window. A link
-  can carry the mark too, so it changes only where the page says the app's code is, never whether the code is
-  compared.
-- **The app shows its code in its window's title bar,** the one place it stays in view while the page fills the
-  window (jake's `docs/desktop.md`, 「Pairing」). The window has no native title bar, so the bar the console draws
-  over a page with no shell holds the window's title as the app sets it (「The desktop app's window」). The page's own title never carries the code, so a browser tab
-  opened from a link never shows a code that would seem to match.
-- **It says what approving does, then the code, then where to compare it.** First one line naming the act: in the
-  app's window, that this PC's desktop app is connected to the reader's account; elsewhere, that the desktop app is.
-  Then the code, large, in the monospace face. Under it, where the same code stands: in the app's window, the title
-  bar at the top of this window, and only matching codes are to be approved; elsewhere, the title bar at the top of
-  the desktop app's window, and a link received from someone else is never to be approved.
-- **It names the machine the app will run as:** 연결할 기기, the name of the machine the reader's account is bound
-  to, or, where it is bound to none, that a new machine is made for them, with one muted line that the account's
-  work may then run on the PC the app is on.
-- **승인 asks first,** in the console's question dialog (「Messages」): whether to connect the app to their account,
-  the code under it, and what going through does, that the app showing this code connects as their machine, so the
-  code must be the one the app's title bar shows. 승인 in the dialog approves. **거부** refuses at once with no
-  question, since it gives nothing.
-- **Approved, the page says the app is connecting,** and asks every few seconds whether the reader's machine has
-  attached, as the organisation screen's check does (`POST /api/me/machine/proof`, the reader's own machine alone),
-  which records it as proven and sets it as their node in agency, the machine standing as 기기 이름 from then on.
-  Attached, it says the app is connected and stops asking. Either way it says where the machines connected to the account are listed, with 설정의 기기 as the link
-  that opens the settings at that section (「Settings」, 「기기」).
-- **Opened with no code,** as a person reaching it from a browser does, it says the app must try again and leads to
-  the download page (「The desktop app's download page」).
-- **A code expired, refused, approved before or unknown says so** and offers nothing to press. A refusal of the
-  approval is said in the card.
-- **The credential is never on the page:** the app's own side reads it from the console's server.
 
 #### 에이전트
 
@@ -11335,8 +11293,17 @@ so a reader sees and does what their own account may alone, and the agency's wor
   `settings`, which reads the app's settings, the server's address among them, and who draws the window's
   controls; `change_setting`, which changes one setting by its key, a switch with `on`, true or false, the update
   channel, `updateChannel`, with `value`, `stable`, `preview` or `nightly`, and the server, `consoleUrl`, with
-  `value`, the address as entered; and the window's own minimise, maximise toggle, close, start dragging, maximised
-  state and title.
+  `value`, the address as entered; `desktop_pairing`, which answers the code of the pairing the app holds open, none
+  where it holds none; `desktop_session`, which tells the app which account is signed in, by its user id, or that
+  nobody is; `reconnect`; and the window's own minimise, maximise toggle, close, start dragging, maximised state and
+  title.
+- **The app connects the account signed in on it** (jake's `docs/desktop.md`, 「Signing in on the app」). On every
+  page and on every change of who is signed in, the console tells the app through `desktop_session`; where the app
+  holds no credential of that account it answers the code of the pairing it opened for it, and the console approves
+  that pairing for the signed-in reader (`POST /api/desktop/pair/<code>/approve`), as the sign-in itself does on the
+  login screen (「Access」). A refusal is passed over: the app's own window says where it stands. Each PC the app was
+  paired on is then watched until the hub holds its machine and it is set in agency as the account's node, shown by
+  its computer name (`docs/accounts.md`, 「Desktop pairing」), and watched again as the console's server starts.
 - **In the app the console is the window's frame.** The window has no native title bar, so the top of the
   console is the window's top edge:
   - **The title bar is the window's drag region,** and the sidebar's head beside it: pressed and dragged where
@@ -11351,9 +11318,9 @@ so a reader sees and does what their own account may alone, and the agency's wor
   - **Where the app says the system's own buttons stand inset at the top left,** the console draws none and
     leaves them their room: the sidebar's head starts after it, a folded sidebar's head under it, and on a
     narrow screen, whose sidebar is a drawer, the title bar starts after it.
-  - **A page with no shell** — the login, the desktop pairing page, the join page — has no title bar, so the
-    console lays a thin bar over the page's top edge: the window's title at its left, read from the window as it
-    changes, which is where the app's pairing code stands, the controls at its right where the console draws them,
+  - **A page with no shell** — the login, the password pages, the join page — has no title bar, so the console lays
+    a thin bar over the page's top edge: the window's title at its left, read from the window as it changes, the
+    controls at its right where the console draws them,
     and the room left at its left where the system's stand, the whole bar the drag region.
 - `client/tests/browser/desktop-window.test.ts` stands the bridge in for the app and holds the 데스크탑 section,
   its switches, its server and its update channel, the user menu's entry, the drag region, the controls and the room kept for

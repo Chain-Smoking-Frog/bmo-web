@@ -9,10 +9,9 @@ import type { Browser, BrowserContext, Page, Route } from "playwright-core";
 // The desktop app's download page (docs/web.md, 「The desktop app's download page」): a member who holds no section
 // but their account opens it from the user menu and reads the current release, Windows's installer first as the one
 // primary download, its colour moving under the pointer and a press, each installer's size and SHA-256 beside it with
-// a copy mark that stays in the window and copies it, Windows's warning and the three steps; no release
-// published leaves the body saying so with nothing to download; a failed read offers to read again; and the pairing
-// page opened with no code leads to it. Each layout is read at a desk's width and a phone's, in light and in dark, with
-// nothing wider than the window. The page's own read is answered here; what the console's server makes of the
+// a copy mark that stays in the window and copies it, Windows's warning and the three steps; no release published
+// leaves the body saying so with nothing to download; and a failed read offers to read again. Each layout is read at a
+// desk's width and a phone's, in light and in dark, with nothing wider than the window. The page's own read is answered here; what the console's server makes of the
 // release read is its own test's.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
@@ -245,22 +244,4 @@ describe.skipIf(!origin || !touchReady())("the desktop app's download page", () 
       await context.close();
     }
   }, 240_000);
-
-  test("the pairing page opened with no code leads to the download page", async () => {
-    const context = await contextFor(360, 780, "light");
-
-    try {
-      const page = await context.newPage();
-
-      await releaseRead(page, json({ release: RELEASE }));
-      await page.goto(`${origin}/desktop/pair`, { waitUntil: "load" });
-      await standing(page);
-      await page.getByText(wording("pairing.message.no_code"), { exact: true }).waitFor({ timeout: 20_000 });
-      await page.locator("[data-pairing-download]").click();
-      await page.waitForURL(/\/desktop$/, { timeout: 20_000 });
-      await page.locator("[data-desktop-version]").waitFor({ timeout: 20_000 });
-    } finally {
-      await context.close();
-    }
-  }, 120_000);
 });

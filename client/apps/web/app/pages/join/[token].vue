@@ -1,10 +1,10 @@
 <template>
   <!-- The join page (docs/web.md, 「The join page」): an invitation's link, opened with no sign-in. It shows the unit
        and its company, takes the person's name, a login and a password, then connects the person's machine one of two
-       ways — the desktop app, approving its pairing with the invitation, or jake's one-line install — and says the
-       account is ready once the machine has attached, its login leading into the start guide, and, where only the
-       person's own supply can carry their runs, that their own login or key comes first. A PC that already has an
-       agent is asked to be shared instead, under the tabs. Like the login, it stands on no shell. -->
+       ways — the desktop app, signed in to with the new account or opened on the invitation, or jake's one-line
+       install — and says the account is ready once the machine has attached, its login leading into the start guide,
+       and, where only the person's own supply can carry their runs, that their own login or key comes first. A PC that
+       already has an agent is asked to be shared instead, under the tabs. Like the login, it stands on no shell. -->
   <div class="relative flex overflow-y-auto bg-default p-4 text-default" :style="{ top: 'var(--bmo-screen-top)', height: 'var(--bmo-screen)' }">
     <UCard class="m-auto w-full max-w-lg">
       <template #header>
@@ -62,7 +62,7 @@
               <p class="break-keep text-sm text-muted">{{ $t("join.message.open_app") }}</p>
               <p v-if="appNotOpened" role="status" class="break-keep text-sm text-toned" data-join-app-not-opened>{{ $t("join.message.app_not_opened") }}</p>
             </div>
-            <DesktopAppSteps form-id="join-pair" :address="serverAddress" :approved="approved !== null" :pairing="pairing" :code-failure="codeFailure" @pair="(code: string) => void pair(code)" @release="chooseWay" />
+            <DesktopAppSteps :address="serverAddress" @release="chooseWay" />
           </div>
 
           <div v-else class="flex flex-col gap-4" data-join-jake>
@@ -119,7 +119,7 @@ import { placeOf } from "~/domain/invites";
 import { useVisibleShell } from "~/domain/overlay";
 
 import type { FormError } from "@nuxt/ui";
-import type { Accepted, InviteView, PairingApproved } from "@web/server-client";
+import type { Accepted, InviteView } from "@web/server-client";
 
 definePageMeta({ layout: false });
 
@@ -187,9 +187,6 @@ const ways = computed(() => [
 // The address the app asks for: the console's public address, else the address the page was reached at.
 const { baseURL } = useRuntimeConfig().app;
 const serverAddress = ref(String(useRuntimeConfig().public.consoleAddress ?? "").trim());
-const pairing = ref(false);
-const codeFailure = ref("");
-const approved = ref<PairingApproved | null>(null);
 
 // The desktop way is chosen until the release is first read; where none stands to download, jake's command is chosen
 // once, and the person may still open the desktop tab to pair an app already installed.
@@ -224,21 +221,6 @@ function watchAppOpening(): void {
     appNotOpened.value = true;
     void nextTick(() => document.querySelector("[data-join-step-download]")?.scrollIntoView({ block: "nearest" }));
   }, 2500);
-}
-
-// The code typed from the app's title bar, approved with the invitation; from there the page waits for the app's agent
-// as for any machine.
-async function pair(code: string): Promise<void> {
-  codeFailure.value = "";
-  pairing.value = true;
-  try {
-    approved.value = await $fetch<PairingApproved>(`/api/join/${token.value}/pair`, { method: "POST", body: { code } });
-    void prove();
-  } catch (error) {
-    codeFailure.value = failureText(error, t("pairing.error.failed"));
-  } finally {
-    pairing.value = false;
-  }
 }
 
 // The account is not taken without the person's name, so everyone made through an invitation has one, nor with a

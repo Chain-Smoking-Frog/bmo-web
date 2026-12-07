@@ -114,7 +114,7 @@
             <ol class="flex list-decimal flex-col gap-2 ps-6 text-base text-toned" data-desktop-steps>
               <li>{{ $t("desktop.message.step_install") }}</li>
               <li>{{ $t("desktop.message.step_open") }}</li>
-              <li>{{ $t("desktop.message.step_approve") }}</li>
+              <li>{{ $t("desktop.message.step_sign_in") }}</li>
             </ol>
           </section>
         </template>

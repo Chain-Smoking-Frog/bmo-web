@@ -38,6 +38,8 @@ export interface StandInSeed {
   folds?: StandInFold[];
   // The node installs the accounts asked for.
   installs?: StandInInstall[];
+  // The PCs the desktop app was paired on.
+  desktopMachines?: StandInDesktopMachine[];
   // The unit each user stands in, by the user's id, its company the unit's own number; a user named in none stands in
   // no unit.
   units?: Record<number, number>;
@@ -148,10 +150,22 @@ export interface StandInSecret {
 /** A desktop pairing as the stand-in keeps it, by its id. */
 export interface StandInPairing {
   code: string;
-  state: "waiting" | "approved" | "refused";
+  state: "waiting" | "approved";
+  // The PC the app named as it asked: its machine fingerprint and computer name.
+  pc: { machine?: string; computer?: string };
   // The approver and the machine approved.
   user?: number;
   machine?: string;
+}
+
+/** A PC the desktop app was paired on: its machine attaches once the hub holds it and a proof is asked. */
+export interface StandInDesktopMachine {
+  user: string;
+  agent: string;
+  fingerprint: string;
+  computer?: string;
+  attachedAt?: number;
+  settledAt?: number;
 }
 
 export interface StandIn {
@@ -160,6 +174,10 @@ export interface StandIn {
   // The desktop pairings, by their id, and the address each ask named.
   pairings: Map<string, StandInPairing>;
   pairingAddresses: string[];
+  // The PCs the desktop app was paired on, in the order they were, made and seeded.
+  desktopMachines: StandInDesktopMachine[];
+  // The pairing code each sign-in carried, in order; null for a sign-in that carried none.
+  signInPairings: (string | null)[];
   users: StandInUser[];
   // Each user's sections, by the user's id and the section's name.
   sections: Map<number, Map<string, { read: boolean; write: boolean }>>;
@@ -242,6 +260,8 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
   const installs = seed.installs ?? [];
   const pairings = new Map<string, StandInPairing>();
   const pairingAddresses: string[] = [];
+  const desktopMachines = seed.desktopMachines ?? [];
+  const signInPairings: (string | null)[] = [];
   const chain = new Map<string, Map<string, unknown>>();
   const json = (body: object, status = 200, headers: Record<string, string> = {}): Response =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
@@ -271,7 +291,9 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       // sumida's own session routes take the session cookie, not the token.
       // The service's own sign-in makes sumida's session, its cookie set on the answer.
       if (path === "/sign-ins" && request.method === "POST") {
-        const asked = body as { login?: unknown; password?: unknown } | null;
+        const asked = body as { login?: unknown; password?: unknown; desktopPairing?: unknown } | null;
+
+        signInPairings.push(typeof asked?.desktopPairing === "string" ? asked.desktopPairing : null);
         const user = users.find((one) => one.name === asked?.login && one.password !== undefined && one.password === asked?.password);
 
         if (user === undefined) return refused(401, "wrong-credentials", "the login or the password does not match");
@@ -355,18 +377,24 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json({ users: users.map((user) => ({ user: String(user.id), name: user.name, fullName: user.fullName ?? "", administrator: user.administrator === true })) });
       }
 
-      // The desktop pairings: asked by an address, past the tenth from one address refused; read once approved; read,
-      // approved and refused by their code for the person `Owner-Key` names.
+      // The desktop pairings: asked by an address for the PC its body names, past the tenth from one address refused;
+      // read once approved; approved by their code for the person `Owner-Key` names. A PC named by its fingerprint
+      // takes the account's bound machine where no other PC took it, else a machine of its own, and keeps it.
       if (path === "/desktop/pairings" && request.method === "POST") {
         const address = request.headers.get("x-real-ip") ?? "";
+        const asked = (body ?? {}) as { machine?: unknown; computer?: unknown };
 
         if (pairingAddresses.filter((one) => one === address).length >= 10) return refused(429, "too-many-pairings", "too many pairings");
         pairingAddresses.push(address);
 
         const pairing = ["sk", "bmo", (pairings.size + 1).toString(16).padStart(64, "0")].join("-");
         const code = `ABCD-${String(pairings.size + 1).padStart(4, "0")}`;
+        const pc = {
+          ...(typeof asked.machine === "string" ? { machine: asked.machine } : {}),
+          ...(typeof asked.computer === "string" ? { computer: asked.computer } : {})
+        };
 
-        pairings.set(pairing, { code, state: "waiting" });
+        pairings.set(pairing, { code, state: "waiting", pc });
 
         return json({ pairing, code, expiresAt: 600_000, pollAfterSeconds: 3 }, 201);
       }
@@ -377,57 +405,58 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         const pending = pairings.get(pairingRead[1]!);
 
         if (pending === undefined) return refused(404, "not-found", "no pairing has this id");
-        if (pending.state === "refused") return refused(410, "pairing-closed", "the pairing is closed");
         if (pending.state === "waiting") return new Response(null, { status: 202 });
 
         pairings.delete(pairingRead[1]!);
 
-        return json({ node: pending.machine, credential: `${pending.machine}.credential`, hubUrl: "wss://hub.invalid" });
+        return json({ user: String(pending.user), node: pending.machine, credential: `${pending.machine}.credential`, hubUrl: "wss://hub.invalid" });
       }
 
-      const byCode = path.match(/^\/desktop\/pairings\/code\/([^/]+?)(\/approve|\/refuse)?$/);
+      const byCode = path.match(/^\/desktop\/pairings\/code\/([^/]+?)\/approve$/);
 
-      if (byCode !== null) {
+      if (byCode !== null && request.method === "POST") {
         const reader = userNamed(request.headers.get("owner-key") ?? "");
         const pending = [...pairings.values()].find((one) => one.code === decodeURIComponent(byCode[1]!));
 
         if (reader === undefined) return refused(403, "forbidden", "the call names no user");
         if (pending === undefined) return refused(404, "not-found", "no pairing has this code");
-        if (byCode[2] === undefined) {
-          const machine = pending.state === "waiting" ? reader.node?.agent : pending.user === reader.id ? pending.machine : undefined;
-
-          return json({ code: pending.code, expiresAt: 600_000, state: pending.state, ...(machine === undefined ? {} : { machine }) });
-        }
         if (pending.state !== "waiting") return refused(410, "pairing-closed", "the pairing is closed");
-        if (byCode[2] === "/refuse") {
-          pending.state = "refused";
 
-          return done();
+        reader.node ??= { agent: `u${reader.id}`, attached: false };
+
+        let machine = reader.node.agent;
+        const fingerprint = pending.pc.machine;
+
+        if (fingerprint !== undefined) {
+          const kept = desktopMachines.find((one) => one.user === String(reader.id) && one.fingerprint === fingerprint);
+
+          if (kept !== undefined) {
+            machine = kept.agent;
+          } else {
+            if (desktopMachines.some((one) => one.agent === machine)) machine = `u${reader.id}-pc${desktopMachines.length + 1}`;
+            desktopMachines.push({ user: String(reader.id), agent: machine, fingerprint, ...(pending.pc.computer === undefined ? {} : { computer: pending.pc.computer }) });
+          }
         }
 
-        reader.node ??= { agent: `u${reader.id}-fresh`, attached: false };
-        Object.assign(pending, { state: "approved", user: reader.id, machine: reader.node.agent });
+        Object.assign(pending, { state: "approved", user: reader.id, machine });
 
-        return json({ machine: reader.node.agent });
+        return json({ machine });
+      }
+      if (path === "/desktop-machines/proof" && request.method === "POST") {
+        for (const one of desktopMachines) if (one.attachedAt === undefined && hub.has(one.agent)) one.attachedAt = Date.now();
+
+        return json({ items: desktopMachines.filter((one) => one.settledAt === undefined).map(({ user, agent, computer, attachedAt }) => ({ user, agent, computer, attachedAt })) });
       }
 
-      // A pairing approved by the administrator for a person's account, bound to that account's machine, a fresh one
-      // where it is bound to none.
-      const forPerson = path.match(/^\/users\/([^/]+)\/pairings\/([^/]+)\/approve$/);
+      const desktopSettled = path.match(/^\/desktop-machines\/([^/]+)\/settled$/);
 
-      if (forPerson !== null && request.method === "POST") {
-        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "the administrator alone approves for a person");
+      if (desktopSettled !== null && request.method === "POST") {
+        const pc = desktopMachines.find((one) => one.agent === decodeURIComponent(desktopSettled[1]!) && one.attachedAt !== undefined);
 
-        const user = userNamed(decodeURIComponent(forPerson[1]!));
-        const pending = [...pairings.values()].find((one) => one.code === decodeURIComponent(forPerson[2]!).toUpperCase());
+        if (pc === undefined) return refused(404, "not-found", "no attached desktop machine");
+        pc.settledAt ??= Date.now();
 
-        if (user === undefined || pending === undefined) return refused(404, "not-found", "no such user or pairing");
-        if (pending.state !== "waiting") return refused(410, "pairing-closed", "the pairing is closed");
-
-        user.node ??= { agent: `u${user.id}-fresh`, attached: false };
-        Object.assign(pending, { state: "approved", user: user.id, machine: user.node.agent });
-
-        return json({ machine: user.node.agent });
+        return done();
       }
 
       // The machine a user is bound to; a user bound to none answers no agent.
@@ -854,6 +883,8 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
     installs,
     pairings,
     pairingAddresses,
+    desktopMachines,
+    signInPairings,
     chain,
     stop() {
       server.stop(true);

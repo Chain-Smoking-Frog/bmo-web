@@ -6,9 +6,9 @@ import { answer, standIn } from "../../support/units";
 
 import type { PairingApproved } from "../../../packages/server-client/src/index";
 
-// The join page's pairing approval (docs/web.md, 「The join page」; docs/accounts.md, 「Desktop pairing」): the code
-// typed from the app's title bar handed on with the invitation and no sign-in, an empty one refused before the service
-// is asked, and the service's refusals said in the pack's words.
+// The pairing approval with an invitation (docs/web.md, 「The join page」; docs/accounts.md, 「Desktop pairing」): the
+// code the app opened on the invitation's link hands over, handed on with the invitation and no sign-in, an empty one
+// refused before the service is asked, and the service's refusals said in the pack's words.
 
 const service = standIn("WEB_SERVER", (call) => {
   if (call.method === "POST" && call.path === "/invites/token-a/pairings/ABCD-EFGH/approve") return answer({ machine: "u5" });
@@ -42,7 +42,7 @@ describe("the join page's pairing approval", () => {
     const refused = await asked(pair, { params: { token: "token-a" }, body: { code: "  " } });
 
     expect(refused.status).toBe(400);
-    expect(refused.message).toBe(wording("join.error.code_empty"));
+    expect(refused.message).toBe(wording("join.error.code_not_found"));
     expect(service.asked).toEqual([]);
   });
 

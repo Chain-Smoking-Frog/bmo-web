@@ -1,23 +1,26 @@
 //! Desktop pairing (docs/accounts.md, 「Desktop pairing」; docs/boundary.md, 「Desktop pairing」): the console's
-//! desktop app asks for a pairing with no sign-in, a signed-in person approves it for their own machine, and the
-//! app reads the machine and its credential once. Pairings are held in memory alone, and a pairing holds the
-//! approving user and their machine's name, never a credential: the credential is made at the one read.
+//! desktop app asks for a pairing with no sign-in, naming the PC it runs on; the person signing in on that app
+//! approves it for their account, which binds it to that PC's own machine name; and the app reads the machine and
+//! its credential once. Pairings are held in memory alone, and a pairing holds the approving user and their
+//! machine's name, never a credential: the credential is made at the one read.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
 use axum::Json;
 use axum::Router;
+use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use bmo_web_client::{
-  NodeBinding, OWNER_KEY, PairingApproved, PairingCredential, PairingMade, PairingView,
+  NodeBinding, OWNER_KEY, PairingApproved, PairingAsk, PairingCredential, PairingMade,
 };
 use rand::{Rng, RngCore};
 use sea_orm::ConnectionTrait;
 
+use crate::desktop_machines::{agent_for, belongs};
 use crate::invites::{node_of, waiting_account};
 use crate::issued::marked;
 use crate::machines::rebind;
@@ -27,7 +30,7 @@ use crate::{Refusal, Service, now_ms};
 
 /// How long a pairing stands open.
 pub const LIFETIME_MS: i64 = 10 * 60_000;
-/// How long a refused or expired pairing goes on answering that it is closed before it is forgotten.
+/// How long an expired pairing goes on answering that it is closed before it is forgotten.
 const KEPT_CLOSED_MS: i64 = 10 * 60_000;
 /// How many pairings one address may ask within one lifetime.
 pub const PER_ADDRESS: usize = 10;
@@ -38,6 +41,10 @@ const POLL_AFTER_SECONDS: u32 = 3;
 /// The letters a code is made of: no 0, 1, I or O, which read as one another.
 const CODE_LETTERS: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH: usize = 8;
+/// The longest machine fingerprint an app names, in hex digits.
+const LONGEST_FINGERPRINT: usize = 64;
+/// The longest computer name kept, the longest label the node service shows a node by.
+const LONGEST_COMPUTER: usize = 48;
 
 /// Where the service reads the time from, in epoch milliseconds.
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
@@ -46,24 +53,18 @@ pub fn routes() -> Router<Service> {
   Router::new()
     .route("/desktop/pairings", post(ask_route))
     .route("/desktop/pairings/{pairing}", get(read_route))
-    .route("/desktop/pairings/code/{code}", get(view_route))
     .route("/desktop/pairings/code/{code}/approve", post(approve_route))
-    .route("/desktop/pairings/code/{code}/refuse", post(refuse_route))
     .route("/invites/{token}/pairings/{code}/approve", post(invite_approve_route))
-    .route("/users/{user}/pairings/{code}/approve", post(user_approve_route))
 }
 
 #[derive(Clone, PartialEq, Eq)]
 enum Stage {
   Waiting,
-  /// A person's approval is being written; nobody else may approve or refuse it meanwhile.
+  /// A person's approval is being written; nobody else may approve it meanwhile.
   Approving,
   Approved {
     user: i32,
     agent: String,
-  },
-  Refused {
-    at: i64,
   },
 }
 
@@ -71,6 +72,8 @@ struct Pending {
   code: String,
   expires_at: i64,
   stage: Stage,
+  /// The PC the app named as it asked.
+  pc: PairingAsk,
 }
 
 /// Where a pairing stands at a moment.
@@ -78,25 +81,12 @@ struct Pending {
 enum Standing {
   Waiting,
   Approved,
-  Refused,
   Expired,
-}
-
-impl Standing {
-  fn word(self) -> &'static str {
-    match self {
-      Standing::Waiting => "waiting",
-      Standing::Approved => "approved",
-      Standing::Refused => "refused",
-      Standing::Expired => "expired",
-    }
-  }
 }
 
 impl Pending {
   fn state(&self, now: i64) -> Standing {
     match &self.stage {
-      Stage::Refused { .. } => Standing::Refused,
       // An approval being written is let finish; it is read as expired once it is done.
       Stage::Approving => Standing::Waiting,
       _ if now >= self.expires_at => Standing::Expired,
@@ -105,16 +95,8 @@ impl Pending {
     }
   }
 
-  /// When it stopped being answerable as more than closed.
-  fn closed_at(&self) -> i64 {
-    match self.stage {
-      Stage::Refused { at } => at.min(self.expires_at),
-      _ => self.expires_at,
-    }
-  }
-
   fn forgotten(&self, now: i64) -> bool {
-    self.stage != Stage::Approving && now >= self.closed_at() + KEPT_CLOSED_MS
+    self.stage != Stage::Approving && now >= self.expires_at + KEPT_CLOSED_MS
   }
 }
 
@@ -180,7 +162,7 @@ impl Default for Pairings {
 }
 
 fn closed() -> Refusal {
-  Refusal::new(StatusCode::GONE, "the pairing is approved, refused or expired").coded("pairing-closed")
+  Refusal::new(StatusCode::GONE, "the pairing is approved or expired").coded("pairing-closed")
 }
 
 fn no_code() -> Refusal {
@@ -196,7 +178,7 @@ fn code_key(code: &str) -> String {
     .to_ascii_uppercase()
 }
 
-/// A code as a person reads it, in two groups of four.
+/// A code as it is shown, in two groups of four.
 fn code_shown(key: &str) -> String {
   let (first, second) = key.split_at(key.len() / 2);
 
@@ -237,8 +219,9 @@ impl Pairings {
     (book, now)
   }
 
-  /// A pairing asked from `address`, refused past the address's share or the pairings waiting in all.
-  pub fn ask(&self, address: &str) -> Result<PairingMade, Refusal> {
+  /// A pairing asked from `address` by an app on the PC `pc` names, refused past the address's share or the pairings
+  /// waiting in all.
+  pub fn ask(&self, address: &str, pc: PairingAsk) -> Result<PairingMade, Refusal> {
     let (mut book, now) = self.book();
     let waiting = book.by_id.values().filter(|pending| pending.state(now) == Standing::Waiting).count();
     let asked = book.asked.get(address).map_or(0, VecDeque::len);
@@ -268,6 +251,7 @@ impl Pairings {
         code: code.clone(),
         expires_at,
         stage: Stage::Waiting,
+        pc,
       },
     );
 
@@ -279,27 +263,9 @@ impl Pairings {
     })
   }
 
-  /// A pairing as `reader` reads it by its code; `bound` is the machine the reader's account is bound to.
-  pub fn view(&self, code: &str, reader: i32, bound: Option<String>) -> Result<PairingView, Refusal> {
-    let (mut book, now) = self.book();
-    let pending = book.by_code(code)?;
-    let state = pending.state(now);
-    let machine = match (&pending.stage, state) {
-      (_, Standing::Waiting) => bound,
-      (Stage::Approved { user, agent }, Standing::Approved) if *user == reader => Some(agent.clone()),
-      _ => None,
-    };
-
-    Ok(PairingView {
-      code: code_shown(&pending.code),
-      expires_at: pending.expires_at,
-      state: state.word().to_owned(),
-      machine,
-    })
-  }
-
-  /// The pairing held for one approver while their binding is written; closed to everyone else meanwhile.
-  fn begin_approval(&self, code: &str) -> Result<(), Refusal> {
+  /// The pairing held for one approver while their binding is written, closed to everyone else meanwhile; answered
+  /// with the PC its app named.
+  fn begin_approval(&self, code: &str) -> Result<PairingAsk, Refusal> {
     let (mut book, now) = self.book();
     let pending = book.by_code(code)?;
 
@@ -308,7 +274,7 @@ impl Pairings {
     }
 
     pending.stage = Stage::Approving;
-    Ok(())
+    Ok(pending.pc.clone())
   }
 
   /// The approval written: the pairing approved for `approved`, or waiting again where it was not written.
@@ -322,19 +288,6 @@ impl Pairings {
     };
 
     if pending.state(now) == Standing::Expired { Err(closed()) } else { Ok(()) }
-  }
-
-  /// A pairing refused by a signed-in person.
-  pub fn refuse(&self, code: &str) -> Result<(), Refusal> {
-    let (mut book, now) = self.book();
-    let pending = book.by_code(code)?;
-
-    if pending.stage != Stage::Waiting || pending.state(now) != Standing::Waiting {
-      return Err(closed());
-    }
-
-    pending.stage = Stage::Refused { at: now };
-    Ok(())
   }
 
   /// The app's read: an approved pairing is taken away as it is read, so it is answered once.
@@ -352,8 +305,9 @@ impl Pairings {
     }
   }
 
-  /// A pairing approved by `user` for their machine: the one their account is bound to, or a fresh binding made as
-  /// the administrator's rebind makes one where it is bound to none.
+  /// A pairing approved by `user` for the PC its app named: the machine name that PC attaches under for the account
+  /// (`desktop_machines`), or, for an app that named no PC, the machine the account is bound to, bound afresh as the
+  /// administrator's rebind binds it where it is bound to none.
   pub async fn approve<C: ConnectionTrait>(
     &self,
     db: &C,
@@ -361,9 +315,12 @@ impl Pairings {
     code: &str,
     user: i32,
   ) -> Result<PairingApproved, Refusal> {
-    self.begin_approval(code)?;
+    let pc = self.begin_approval(code)?;
 
-    let machine = machine_of(db, nodes, user).await;
+    let machine = match pc.machine.as_deref() {
+      Some(fingerprint) => agent_for(db, nodes, user, fingerprint, pc.computer.as_deref()).await,
+      None => machine_of(db, nodes, user).await,
+    };
     let approved = machine.as_ref().ok().map(|agent| (user, agent.clone()));
     let finished = self.finish_approval(code, approved);
     let machine = machine?;
@@ -373,7 +330,7 @@ impl Pairings {
   }
 
   /// The app's read answered: the credential made now for the machine approved, where the approver's account is
-  /// still bound to it.
+  /// still bound to it or the machine is still one of the account's PCs.
   pub async fn read<C: ConnectionTrait>(
     &self,
     db: &C,
@@ -385,11 +342,14 @@ impl Pairings {
     };
     let node = node_of(db, None, user).await?;
 
-    if node.left || node.agent.as_deref() != Some(agent.as_str()) {
+    let own = node.agent.as_deref() == Some(agent.as_str()) || belongs(db, user, &agent).await?;
+
+    if node.left || !own {
       return Err(closed());
     }
 
     Ok(Some(PairingCredential {
+      user: user.to_string(),
       credential: nodes.credential(&agent),
       node: agent,
       hub_url: nodes.hub_url.clone(),
@@ -434,14 +394,45 @@ fn hub(service: &Service) -> Result<&Nodes, Refusal> {
   })
 }
 
+/// The PC an ask names, from a body that may be empty, as an app that names no PC sends it: a fingerprint of hex
+/// digits, and a computer name of one line cut to the longest label.
+fn pc_of(body: &[u8]) -> Result<PairingAsk, Refusal> {
+  if body.iter().all(u8::is_ascii_whitespace) {
+    return Ok(PairingAsk::default());
+  }
+
+  let ask: PairingAsk = serde_json::from_slice(body)
+    .map_err(|why| Refusal::bad(format!("the body does not read: {why}")))?;
+  let machine = ask.machine.map(|machine| machine.trim().to_ascii_lowercase()).filter(|machine| !machine.is_empty());
+
+  if let Some(machine) = &machine
+    && (machine.len() > LONGEST_FINGERPRINT || !machine.bytes().all(|byte| byte.is_ascii_hexdigit()))
+  {
+    return Err(Refusal::bad(format!(
+      "a machine fingerprint is 1 to {LONGEST_FINGERPRINT} hex digits, and `{machine}` is not"
+    )));
+  }
+
+  let computer = ask
+    .computer
+    .map(|computer| {
+      computer.chars().filter(|c| !c.is_control()).take(LONGEST_COMPUTER).collect::<String>().trim().to_owned()
+    })
+    .filter(|computer| !computer.is_empty());
+
+  Ok(PairingAsk { machine, computer })
+}
+
 async fn ask_route(
   State(service): State<Service>,
   headers: HeaderMap,
+  body: Bytes,
 ) -> Result<(StatusCode, Json<PairingMade>), Refusal> {
   hub(&service)?;
   let address = headers.get("x-real-ip").and_then(|value| value.to_str().ok()).unwrap_or("").trim();
+  let pc = pc_of(&body)?;
 
-  Ok((StatusCode::CREATED, Json(service.pairings.ask(address)?)))
+  Ok((StatusCode::CREATED, Json(service.pairings.ask(address, pc)?)))
 }
 
 async fn read_route(
@@ -456,17 +447,6 @@ async fn read_route(
   })
 }
 
-async fn view_route(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(code): Path<String>,
-) -> Answer<PairingView> {
-  let user = reader(&headers)?;
-  let bound = node_of(&service.db, None, user).await?.agent;
-
-  Ok(Json(service.pairings.view(&code, user, bound)?))
-}
-
 async fn approve_route(
   State(service): State<Service>,
   headers: HeaderMap,
@@ -474,34 +454,6 @@ async fn approve_route(
 ) -> Answer<PairingApproved> {
   let user = reader(&headers)?;
   let nodes = hub(&service)?;
-
-  Ok(Json(service.pairings.approve(&service.db, nodes, &code, user).await?))
-}
-
-async fn refuse_route(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path(code): Path<String>,
-) -> Result<StatusCode, Refusal> {
-  reader(&headers)?;
-  service.pairings.refuse(&code)?;
-
-  Ok(StatusCode::NO_CONTENT)
-}
-
-/// A pairing approved by the administrator for a person's account, bound to that account's machine as the person's own
-/// approval binds it, so a person who cannot sign in and holds no invitation link is connected all the same
-/// (docs/accounts.md, 「Desktop pairing」).
-async fn user_approve_route(
-  State(service): State<Service>,
-  headers: HeaderMap,
-  Path((user, code)): Path<(String, String)>,
-) -> Answer<PairingApproved> {
-  crate::units::administrator(&headers).map_err(|_| {
-    Refusal::forbidden("a pairing is approved for another person's account by the administrator alone")
-  })?;
-  let nodes = hub(&service)?;
-  let user = crate::routes::user_in(&user)?;
 
   Ok(Json(service.pairings.approve(&service.db, nodes, &code, user).await?))
 }

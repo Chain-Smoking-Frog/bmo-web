@@ -2143,7 +2143,6 @@ organization:
     node_name: "노드 이름"
     choose_description: "설정할 회사나 조직을 고르세요"
     organization: "조직"
-    app_code: 앱 연결 코드
     group_organization: 조직
     group_agents: 에이전트
     group_services: 서비스
@@ -2230,14 +2229,12 @@ organization:
     end_acting: 직무대행을 해제할까요?
     remove_post: 겸직을 해제할까요?
   message:
-    app_code: 이 사람의 PC에서 BMO 데스크탑 앱 제목줄에 보이는 코드를 넣으면 그 PC가 이 계정에 연결됩니다.
     mark_left: 이 사람은 더 이상 로그인할 수 없고, 이 사람의 감독관도 다시 깨어나지 않습니다. 이 사람이 담당자인 조직의 업무는 그대로 남아 조직장이 계속 읽고 바꿀 수 있습니다. 개인 업무와 개인 대화, 감독관의 기억은 플랫폼 관리자만 읽을 수 있습니다. 되돌릴 수 없습니다.
     unbind: 이 계정은 연결된 기기 없이 로그인할 수 있고, 이 사람의 감독관과 에이전트는 더 이상 이 기기에서 실행되지 않습니다.
     end_acting: 이 사람은 바로 조직장 권한을 잃습니다.
     remove_post: 이 조직의 직책과 조직장 겸임도 함께 해제됩니다.
     install: "연결할 PC에서 아래 명령 중 하나를 실행해 jake를 설치하세요.\n연결되면 이 사람의 감독관과 에이전트가 이 기기에서 실행됩니다."
   action:
-    app_connect: 연결
     add_company: 회사 추가
     mark_left: "{name} 탈퇴 처리"
     mark_left_confirm: 탈퇴 처리
@@ -2278,7 +2275,6 @@ organization:
     move_unit_of: "{name} 이동"
   status:
     own_node: "본인 기기"
-    app_paired: 코드를 승인했습니다. 앱이 연결되기를 기다리는 중입니다.
     loading: 조직 불러오는 중…
     attached: 연결됨
     waiting: 연결 대기 중
@@ -2576,13 +2572,12 @@ join:
     installer: "{platform} {format}"
     step_download: "앱 다운로드"
     step_open: "앱 열기"
-    step_code: "연결 코드 입력"
+    step_sign_in: "앱에서 로그인"
     share_machine: "기기 이름"
   action:
     accept: 계정 만들기
     check: 설치했어요, 확인하기
     copy: 복사
-    connect: "연결"
     share_open: "이 PC를 다른 계정과 공동 소유하기"
     share_send: "공동 소유 요청"
     open_app: "앱에서 열기"
@@ -2598,9 +2593,8 @@ join:
     install: "이 계정을 쓸 PC에서 아래 명령 중 하나를 실행해 jake를 설치합니다."
     desktop_download: "이 계정을 쓸 PC에 BMO 데스크탑 앱을 설치합니다."
     desktop_open: "설치한 앱을 엽니다. 앱이 BMO 서버 주소를 물으면 아래 주소를 입력합니다."
-    desktop_code: "앱 창 맨 위 제목 표시줄에 보이는 연결 코드를 입력하고 연결을 누릅니다."
+    desktop_sign_in: "앱 창에서 이 계정으로 로그인하면 이 PC가 이 계정의 기기로 연결됩니다."
     desktop_unavailable: "데스크탑 앱 설치 파일은 아직 받을 수 없습니다.\n이 PC에 앱이 이미 설치되어 있으면 아래 단계로 연결합니다."
-    desktop_connecting: "앱 연결을 승인했습니다. 앱이 연결하는 중입니다…"
     one_agent: "jake를 설치한 PC에서 데스크탑 앱을 열면 앱은 설치된 jake를 그대로 쓰며, 둘이 함께 켜지지 않습니다."
     signed_in_as: "지금 {name} 계정으로 로그인되어 있습니다.\n새 계정으로 로그인하면 이 계정은 로그아웃됩니다."
     waiting: 기기 연결을 기다리는 중입니다…
@@ -2612,13 +2606,12 @@ join:
     share_asked: "{machine} 공동 소유를 요청했습니다.\n그 PC에 연결된 계정이 승인하면 이 계정도 그 PC의 공동 소유자가 됩니다."
     share_bound: "{machine}에 연결했습니다."
     share_refused: "{machine} 공동 소유 요청이 거절되었습니다.\n다른 이름으로 다시 요청하거나 초대한 사람에게 문의해야 합니다."
-    open_app: "이 PC에 BMO 데스크탑 앱이 설치되어 있으면 앱이 열리고, 서버 주소와 연결 코드는 앱이 알아서 처리합니다."
+    open_app: "이 PC에 BMO 데스크탑 앱이 설치되어 있으면 앱이 열리고 이 PC가 바로 연결됩니다."
     app_not_opened: "앱이 열리지 않았습니다. 아직 설치하지 않았다면 아래에서 내려받아 설치합니다."
   error:
     full_name_empty: 이름을 입력해 주세요.
-    code_empty: "연결 코드를 입력해야 합니다."
-    code_closed: "만료되었거나 이미 쓴 연결 코드입니다. 앱에서 다시 시도해야 합니다."
-    code_not_found: "연결 코드를 찾을 수 없습니다. 앱 창 제목 표시줄의 코드와 같은지 확인해야 합니다."
+    code_closed: "만료되었거나 이미 처리된 연결 요청입니다. 초대 링크로 앱을 다시 열어야 합니다."
+    code_not_found: "앱의 연결 요청을 찾을 수 없습니다. 초대 링크로 앱을 다시 열어야 합니다."
     account_active: "이미 활성화된 계정입니다. 로그인한 뒤 앱을 연결해야 합니다."
     share_empty: "기기 이름을 입력해야 합니다."
     share_no_machine: "그 이름으로 연결된 기기가 없습니다. 설치가 알려 준 이름과 같은지 확인해야 합니다."
@@ -2986,43 +2979,12 @@ org_mail:
     test_failed: 연결을 테스트하지 못했습니다.
     failed: 메일 서버를 설정하지 못했습니다.
 pairing:
-  title:
-    page: 데스크탑 앱 연결
-    confirm: 이 앱을 내 계정에 연결할까요?
-  label:
-    code: 연결 코드
-    machine: 연결할 기기
-    machine_new: 새로 만들어 연결
-    machines_link: 설정의 기기
-  action:
-    approve: 승인
-    download: 데스크탑 앱 다운로드
-    refuse: 거부
-  message:
-    lead_app: 이 PC의 BMO 데스크탑 앱을 내 계정에 연결합니다.
-    lead_link: BMO 데스크탑 앱을 내 계정에 연결합니다.
-    compare_app: "이 창 맨 위 제목 표시줄에도 연결 코드가 표시됩니다.\n두 코드가 같을 때만 승인해야 합니다."
-    compare_link: "데스크탑 앱 창 맨 위 제목 표시줄의 연결 코드와 같을 때만 승인해야 합니다.\n다른 사람에게 받은 링크라면 승인하면 안 됩니다."
-    machine_effect: 승인하면 내 계정의 작업이 앱이 설치된 PC에서 실행될 수 있습니다.
-    effect: "이 연결 코드를 보여 주는 앱이 {machine} 기기로 연결됩니다.\n앱 창 제목 표시줄의 코드와 같을 때만 승인해야 합니다."
-    effect_new: "이 연결 코드를 보여 주는 앱이 새로 만든 내 기기로 연결됩니다.\n앱 창 제목 표시줄의 코드와 같을 때만 승인해야 합니다."
-    machines: "연결된 기기는 {link}에서 볼 수 있습니다."
-    sign_in: 데스크탑 앱을 연결하려면 로그인해야 합니다.
-    sign_in_invited: "초대 링크로 가입하는 중이라면 이 창 제목 표시줄의 연결 코드를 초대 페이지에 입력합니다."
-    connecting: 앱이 연결하는 중입니다…
-    connected: 앱이 연결되었습니다.
-    refused: 거부했습니다.
-    expired: 연결 코드가 만료되어 앱에서 다시 시도해야 합니다.
-    closed: 이미 승인했거나 거부한 연결 코드입니다.
-    no_code: 연결 코드가 없어 앱에서 다시 시도해야 합니다.
-  status:
-    loading: 연결 코드 불러오는 중…
   error:
-    closed: 이미 승인했거나 거부했거나 만료된 연결 코드입니다.
+    closed: "이미 처리되었거나 만료된 연결 요청입니다."
     failed: 앱 연결을 처리하지 못했습니다.
     left: 떠난 계정은 기기에 연결할 수 없습니다.
     no_hub: 기기 연결 허브가 설정되어 있지 않아 앱을 연결할 수 없습니다.
-    not_found: 연결 코드를 찾을 수 없습니다.
+    not_found: "앱의 연결 요청을 찾을 수 없습니다."
     too_many: 연결 요청이 너무 많아 잠시 후 다시 시도해야 합니다.
     unreachable: 계정 서비스에 연결되지 않았습니다.
 machines:
@@ -3106,7 +3068,6 @@ desktop:
     default_value: "{value} (기본값)"
     server: BMO 서버
     server_address: BMO 서버 주소
-    pc_code: 이 PC의 연결 코드
   action:
     change_server: 변경
     reconnect: 이 PC 다시 연결
@@ -3117,14 +3078,13 @@ desktop:
     close_window: 닫기
   message:
     server_address: https 주소를 입력합니다. http는 localhost에서만 쓸 수 있습니다.
-    server_change: 서버를 변경하면 앱을 다시 시작하고 새 서버에서 앱 연결을 다시 합니다.
+    server_change: "서버를 변경하면 앱을 다시 시작하고, 새 서버에서 다시 로그인하면 이 PC가 연결됩니다."
     server_restarting: 앱을 다시 시작합니다.
-    pc_code: 초대 링크로 가입하는 중이라면 이 코드를 초대 페이지의 연결 코드 입력에 넣습니다.
     reconnect_ask: 이 PC의 연결을 끊고 처음부터 다시 연결할까요?
-    reconnect_effect: 앱이 다시 시작되고 새 연결 코드가 표시됩니다.
+    reconnect_effect: "앱이 다시 시작되고, 앱에서 다시 로그인하면 이 PC가 다시 연결됩니다."
     step_install: 설치 파일을 다운로드해 설치합니다.
-    step_open: 데스크탑 앱을 열면 앱 창 제목 표시줄에 연결 코드가 표시되고 앱 연결 페이지가 열립니다.
-    step_approve: 앱 연결 페이지의 연결 코드가 앱 창 제목 표시줄의 코드와 같은지 확인하고 승인합니다.
+    step_open: "데스크탑 앱을 열면 앱 창에 로그인 화면이 열립니다."
+    step_sign_in: "앱 창에서 내 계정으로 로그인하면 이 PC가 내 계정의 기기로 연결됩니다."
     keep_control_while_locked: 끄면 PC가 잠겨 있는 동안 에이전트 연결을 끊습니다.
     close_to_tray: 끄면 창을 닫을 때 앱을 종료합니다.
     start_in_tray: 로그인할 때 시작하면 창을 열지 않습니다.

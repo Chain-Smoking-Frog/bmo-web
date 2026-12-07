@@ -39,6 +39,8 @@ export interface NodeRecordView {
 export interface PersonNodes {
   /** The node the binding is listed as by the node service, or null while it lists none. */
   node: string | null;
+  /** The node service's label of that node, the PC's computer name for a desktop app's PC, or null while it lists none. */
+  label?: string | null;
   /** Whether agency's record of the bound node is co-owned. */
   coOwned: boolean;
   /** Whether agency's record of the bound node is the account's default. */

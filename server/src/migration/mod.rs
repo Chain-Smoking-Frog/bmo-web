@@ -17,6 +17,7 @@ pub mod m20261205_000008_node_services;
 pub mod m20261205_000009_unit_tree_edits;
 pub mod m20261207_000010_user_nodes_binding;
 pub mod m20261207_000011_node_installs;
+pub mod m20261208_000012_desktop_machines;
 mod secret_kind_seeds;
 
 /// The table the migrator keeps its record in, which is no part of the service's shape.
@@ -29,7 +30,7 @@ pub const BASELINE: &str = m20261201_000001_baseline::NAME;
 pub const FOLDED: [&str; 2] = ["m20261201_000002_no_room_grants", "m20261201_000003_no_object_kinds"];
 
 /// The migrations after the baseline, in the order they run, each with its way up as SQL.
-pub const LATER: [(&str, &str); 8] = [
+pub const LATER: [(&str, &str); 9] = [
   (m20261201_000004_user_nodes_many::NAME, m20261201_000004_user_nodes_many::UP),
   (m20261201_000005_user_nodes_co_owned::NAME, m20261201_000005_user_nodes_co_owned::UP),
   (m20261201_000006_item_talk::NAME, m20261201_000006_item_talk::UP),
@@ -38,6 +39,7 @@ pub const LATER: [(&str, &str); 8] = [
   (m20261205_000009_unit_tree_edits::NAME, m20261205_000009_unit_tree_edits::UP),
   (m20261207_000010_user_nodes_binding::NAME, m20261207_000010_user_nodes_binding::UP),
   (m20261207_000011_node_installs::NAME, m20261207_000011_node_installs::UP),
+  (m20261208_000012_desktop_machines::NAME, m20261208_000012_desktop_machines::UP),
 ];
 
 /// What the baseline no longer makes, taken from an install that still holds it.
@@ -95,6 +97,7 @@ impl MigratorTrait for Migrator {
       Box::new(m20261205_000009_unit_tree_edits::Migration),
       Box::new(m20261207_000010_user_nodes_binding::Migration),
       Box::new(m20261207_000011_node_installs::Migration),
+      Box::new(m20261208_000012_desktop_machines::Migration),
     ]
   }
 }

@@ -409,7 +409,7 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
       { section: "account", read: true, write: true }
     ]
   },
-  // The person who approves the desktop app's pairing on its page, which opens whatever sections they hold.
+  // The person whose settings' machine section is read, who holds no section but their account.
   {
     name: "pair-member",
     password: "fixture-password-3080",

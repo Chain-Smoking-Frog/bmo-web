@@ -1090,6 +1090,50 @@
         ],
         "type": "object"
       },
+      "DesktopMachineState": {
+        "description": "A PC an account's desktop app was paired on: the account, the machine name the PC attaches under, the PC's\ncomputer name where the app named one, and when the hub first held it.",
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "attachedAt": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "computer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user",
+          "agent"
+        ],
+        "type": "object"
+      },
+      "DesktopMachinesPending": {
+        "description": "The paired PCs not yet set as their account's node and shown by their computer name.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DesktopMachineState"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "Device": {
         "description": "One session the sign-in made.",
         "properties": {
@@ -3062,8 +3106,26 @@
         ],
         "type": "object"
       },
+      "PairingAsk": {
+        "description": "A desktop pairing asked by an app that names the PC it runs on: the PC's machine fingerprint, which tells the\naccount's PCs apart, and the PC's computer name, the name its node is shown by. An app that names neither is\npaired to the account's bound machine.",
+        "properties": {
+          "computer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "machine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "PairingCredential": {
-        "description": "An approved desktop pairing as the app reads it, once: the machine, its credential and the hub it attaches to.",
+        "description": "An approved desktop pairing as the app reads it, once: the account that approved it, by its user id, the machine,\nits credential and the hub it attaches to. The app keeps the credential by the account, so the PC attaches as the\nnode of whichever account is signed in on it.",
         "properties": {
           "credential": {
             "type": "string"
@@ -3073,9 +3135,13 @@
           },
           "node": {
             "type": "string"
+          },
+          "user": {
+            "type": "string"
           }
         },
         "required": [
+          "user",
           "node",
           "credential",
           "hubUrl"
@@ -3106,35 +3172,6 @@
           "code",
           "expiresAt",
           "pollAfterSeconds"
-        ],
-        "type": "object"
-      },
-      "PairingView": {
-        "description": "A desktop pairing as a signed-in person reads it by its code.",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "machine": {
-            "description": "While it waits, the machine the reader's account is bound to; approved by the reader, the machine approved.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "state": {
-            "description": "`waiting`, `approved`, `refused` or `expired`.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "expiresAt",
-          "state"
         ],
         "type": "object"
       },
@@ -4948,6 +4985,13 @@
       "SignInAsk": {
         "description": "A sign-in tried with a login and a password.",
         "properties": {
+          "desktopPairing": {
+            "description": "The code of a pairing the console's desktop app asked on the PC the sign-in is made on, approved for the account\nwhere the account waits for its machine, so the sign-in that connects the PC is not refused for want of it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "deviceToken": {
             "default": null,
             "description": "The token of a browser remembered for the second factor, where the browser holds one.",
@@ -9428,6 +9472,96 @@
         ]
       }
     },
+    "/desktop-machines/proof": {
+      "post": {
+        "operationId": "proveDesktopMachines",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesktopMachinesPending"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: no-hub, upstream-failed, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Every paired PC whose machine the hub holds marked attached; answered with the paired PCs not yet set as their account's node.",
+        "tags": [
+          "Desktop pairing"
+        ],
+        "x-codes": [
+          "no-hub",
+          "upstream-failed",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/desktop-machines/{agent}/settled": {
+      "post": {
+        "operationId": "settleDesktopMachine",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: not-found, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "An attached paired PC marked settled, its machine set as its account's node and shown by its computer name.",
+        "tags": [
+          "Desktop pairing"
+        ],
+        "x-codes": [
+          "not-found",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
     "/desktop/pairings": {
       "post": {
         "operationId": "askPairing",
@@ -9442,6 +9576,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairingAsk"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
@@ -9469,7 +9613,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A desktop pairing asked with no sign-in: the id the app keeps, the code a person checks, when it closes.",
+        "summary": "A desktop pairing asked with no sign-in, the body naming the PC the app runs on where the app names it: the id the app keeps, the code the console approves it by, when it closes.",
         "tags": [
           "Desktop pairing"
         ],
@@ -9478,69 +9622,6 @@
           "no-hub",
           "unauthorized",
           "not-in-force",
-          "failed"
-        ]
-      }
-    },
-    "/desktop/pairings/code/{code}": {
-      "get": {
-        "operationId": "pairingByCode",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "code",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PairingView"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: forbidden, not-found, unauthorized, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "A desktop pairing as a signed-in person reads it by its code, with the machine it is for.",
-        "tags": [
-          "Desktop pairing"
-        ],
-        "x-codes": [
-          "forbidden",
-          "not-found",
-          "unauthorized",
-          "not-in-force",
-          "database",
           "failed"
         ]
       }
@@ -9594,7 +9675,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A desktop pairing approved by a signed-in person for their own machine, a fresh binding where they have none.",
+        "summary": "A desktop pairing approved for the signed-in person's account: the machine name the PC its app named attaches under, or the account's bound machine, bound afresh where it has none.",
         "tags": [
           "Desktop pairing"
         ],
@@ -9608,62 +9689,6 @@
           "unauthorized",
           "not-in-force",
           "database",
-          "failed"
-        ]
-      }
-    },
-    "/desktop/pairings/code/{code}/refuse": {
-      "post": {
-        "operationId": "refusePairing",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "code",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done; no content."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: forbidden, not-found, pairing-closed, unauthorized, not-in-force, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "A desktop pairing refused by a signed-in person.",
-        "tags": [
-          "Desktop pairing"
-        ],
-        "x-codes": [
-          "forbidden",
-          "not-found",
-          "pairing-closed",
-          "unauthorized",
-          "not-in-force",
           "failed"
         ]
       }
@@ -12716,7 +12741,7 @@
                 }
               }
             },
-            "description": "A refusal or failure: bad-request, unauthorized, wrong-credentials, account-disabled, throttled, locked, not-in-force, database, failed"
+            "description": "A refusal or failure: bad-request, unauthorized, wrong-credentials, account-disabled, throttled, locked, not-in-force, database, upstream-failed, failed"
           }
         },
         "summary": "Signs in with a login and a password: the session cookie in Set-Cookie, or a ticket where the account asks a second factor.",
@@ -12732,6 +12757,7 @@
           "locked",
           "not-in-force",
           "database",
+          "upstream-failed",
           "failed"
         ]
       }
@@ -18841,95 +18867,6 @@
         ],
         "x-codes": [
           "bad-request",
-          "no-hub",
-          "upstream-failed",
-          "unauthorized",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      }
-    },
-    "/users/{user}/pairings/{code}/approve": {
-      "post": {
-        "operationId": "approveUserPairing",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "code",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The user of the login the call is made for, its id written as a decimal number.",
-            "in": "header",
-            "name": "Owner-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
-            "in": "header",
-            "name": "Owner-Role",
-            "required": true,
-            "schema": {
-              "enum": [
-                "administrator",
-                "member"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PairingApproved"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: bad-request, forbidden, not-found, pairing-closed, left, no-hub, upstream-failed, unauthorized, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the person's own approval binds it.",
-        "tags": [
-          "Desktop pairing"
-        ],
-        "x-codes": [
-          "bad-request",
-          "forbidden",
-          "not-found",
-          "pairing-closed",
-          "left",
           "no-hub",
           "upstream-failed",
           "unauthorized",

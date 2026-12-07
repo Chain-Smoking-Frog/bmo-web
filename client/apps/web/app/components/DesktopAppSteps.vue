@@ -1,9 +1,9 @@
 <template>
   <!-- The desktop app's way of connecting a person's machine (docs/web.md, 「The join page」 and 「The start guide」): the
        release's installers, the reader's own platform's first; the console's address the app asks for, with its copy
-       mark; and the code from the app's title bar, which the page that holds these steps approves. Where no release is
-       published, or it cannot be read, the download step says the app cannot be downloaded yet and offers nothing,
-       and the other two steps still pair an app already installed. -->
+       mark; and the sign-in on the app, which connects the PC the app runs on as the account's machine. Where no
+       release is published, or it cannot be read, the download step says the app cannot be downloaded yet and offers
+       nothing, and the other two steps still connect an app already installed. -->
   <ContentSkeleton v-if="releaseState === 'loading'" :rows="1" :label="$t('desktop.status.loading')">
     <SkeletonLine width="w-2/3" />
   </ContentSkeleton>
@@ -43,18 +43,9 @@
         />
       </div>
     </div></li>
-    <li class="ps-1 marker:font-medium marker:text-highlighted"><div class="flex flex-col gap-2">
-      <span class="font-medium text-highlighted">{{ $t("join.label.step_code") }}</span>
-      <template v-if="!approved">
-        <p class="break-keep text-sm text-toned">{{ $t("join.message.desktop_code") }}</p>
-        <UForm :id="formId" :state="pairForm" class="flex items-start gap-2" @submit="submit">
-          <UFormField name="code" :error="codeFailure || emptyFailure || undefined" class="min-w-0 flex-1">
-            <UInput v-model="pairForm.code" class="w-full" :aria-label="$t('pairing.label.code')" autocomplete="off" autocapitalize="characters" spellcheck="false" :ui="{ base: 'font-mono uppercase' }" data-join-code />
-          </UFormField>
-          <UButton type="submit" :label="$t('join.action.connect')" :loading="pairing" data-join-connect />
-        </UForm>
-      </template>
-      <p v-else class="text-sm text-toned" data-join-approved>{{ $t("join.message.desktop_connecting") }}</p>
+    <li class="ps-1 marker:font-medium marker:text-highlighted" data-join-step-sign-in><div class="flex flex-col gap-2">
+      <span class="font-medium text-highlighted">{{ $t("join.label.step_sign_in") }}</span>
+      <p class="break-keep text-sm text-toned">{{ $t("join.message.desktop_sign_in") }}</p>
     </div></li>
   </ol>
 </template>
@@ -63,19 +54,11 @@
 import { useIsland } from "bmo-ui/app/domain/island";
 
 import { copyText } from "~/domain/copy";
-import { installersFor, readerPlatform, typedCode } from "~/domain/join-desktop";
+import { installersFor, readerPlatform } from "~/domain/join-desktop";
 
 import type { DesktopRelease, DesktopReleaseFile, DesktopReleaseRead } from "#shared/desktop-release";
 
 interface Props {
-  // Whether the code was approved, from which the holder waits for the app to attach.
-  approved: boolean;
-  // Whether an approval is under way.
-  pairing: boolean;
-  // A refusal of the code, said under the field.
-  codeFailure: string;
-  // The id of the code's form.
-  formId: string;
   // What the download step says where the app cannot be downloaded yet, the join page's sentence where none is given.
   unavailable?: string;
   // The address the app asks for, where the page holding these steps names it.
@@ -84,8 +67,6 @@ interface Props {
 
 const props = defineProps<Props>();
 const emit = defineEmits<{
-  // A code typed, read in either case with or without its hyphen.
-  pair: [code: string];
   // Whether a release stands to download, once it has been read.
   release: [available: boolean];
 }>();
@@ -103,8 +84,6 @@ const { baseURL } = useRuntimeConfig().app;
 const ownAddress = ref(String(useRuntimeConfig().public.consoleAddress ?? "").trim());
 const serverAddress = computed(() => (props.address !== undefined && props.address !== "" ? props.address : ownAddress.value));
 const copied = ref(false);
-const pairForm = reactive({ code: "" });
-const emptyFailure = ref("");
 
 // The words for the platforms and the formats the release contract names; one the pack has no word for stands by its
 // own name, a platform by its key and an installer by its file name.
@@ -134,25 +113,11 @@ async function readRelease(): Promise<void> {
   emit("release", installers.value.length > 0);
 }
 
-function submit(): void {
-  const code = typedCode(pairForm.code);
-
-  emptyFailure.value = code === "" ? t("join.error.code_empty") : "";
-  if (code !== "") emit("pair", code);
-}
-
 // The address copied carries a check in place of its copy mark; a copy the browser refuses says so on the island.
 async function copy(): Promise<void> {
   copied.value = await copyText(serverAddress.value);
   if (!copied.value) island.say({ title: t("common.error.copy_failed"), tone: "error" });
 }
-
-watch(
-  () => props.approved,
-  (approved) => {
-    if (approved) pairForm.code = "";
-  }
-);
 
 onMounted(() => {
   platform.value = readerPlatform(navigator.userAgent);

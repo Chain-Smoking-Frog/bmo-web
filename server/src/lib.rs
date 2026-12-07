@@ -12,6 +12,7 @@ pub mod attributes;
 pub mod catalogue;
 pub mod chain;
 pub mod data_move;
+pub mod desktop_machines;
 pub mod entry;
 pub mod history;
 pub mod ids;

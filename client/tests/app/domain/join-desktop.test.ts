@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { installersFor, readerPlatform, typedCode } from "../../../apps/web/app/domain/join-desktop";
+import { installersFor, readerPlatform } from "../../../apps/web/app/domain/join-desktop";
 
 import type { DesktopReleaseFile } from "../../../apps/web/shared/desktop-release";
 
@@ -39,13 +39,5 @@ describe("the installers the desktop tab offers", () => {
     expect(installersFor(RELEASE, "linux").map((one) => one.file)).toEqual(["app-linux.appimage", "app-windows.nsis", "app-other.zip"]);
     expect(installersFor(RELEASE, null).map((one) => one.file)).toEqual(["app-windows.nsis", "app-linux.appimage", "app-other.zip"]);
     expect(installersFor({ ...RELEASE, files: [] }, "windows")).toEqual([]);
-  });
-});
-
-describe("the typed code", () => {
-  test("loses its spaces and takes capitals, its hyphen kept", () => {
-    expect(typedCode(" abcd-efgh ")).toBe("ABCD-EFGH");
-    expect(typedCode("ab cd ef gh")).toBe("ABCDEFGH");
-    expect(typedCode("   ")).toBe("");
   });
 });

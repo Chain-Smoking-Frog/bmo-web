@@ -2124,7 +2124,6 @@ organization:
     node_name: "节点名称"
     choose_description: "选择要设置的公司或组织"
     organization: "组织"
-    app_code: 应用连接码
     group_organization: 组织
     group_agents: 智能体
     group_services: 服务
@@ -2211,7 +2210,6 @@ organization:
     end_acting: 要解除代理职务吗？
     remove_post: 要解除兼职吗？
   message:
-    app_code: 输入此人电脑上 BMO 桌面应用标题栏显示的代码，即可将该电脑连接到此账号。
     mark_left: 此人将无法再登录，其主管也不会再被唤醒。此人负责的组织工作会保留，负责人仍可继续查看和修改。个人工作、私聊及主管的记忆仅平台管理员可以查看。此操作无法撤销。
     unbind: 此账号可在未连接设备的情况下登录，此人的主管和智能体将不再在这台设备上运行。
     end_acting: 此人将立即失去负责人权限。
@@ -2220,7 +2218,6 @@ organization:
 
       连接后，此人的 BMO 和智能体将在这台设备上运行。'
   action:
-    app_connect: 连接
     add_company: 添加公司
     mark_left: "为{name}办理离职"
     mark_left_confirm: 办理离职
@@ -2261,7 +2258,6 @@ organization:
     move_unit_of: "移动 {name}"
   status:
     own_node: "本人设备"
-    app_paired: 已批准代码，正在等待应用连接。
     loading: 正在加载组织…
     attached: 已连接
     waiting: 等待连接
@@ -2567,13 +2563,12 @@ join:
     installer: "{platform} {format}"
     step_download: "下载应用"
     step_open: "打开应用"
-    step_code: "输入连接码"
+    step_sign_in: "在应用中登录"
     share_machine: "设备名称"
   action:
     accept: 创建账号
     check: 已安装，检查
     copy: 复制
-    connect: "连接"
     share_open: "与其他账户共同拥有此 PC"
     share_send: "请求共同拥有"
     open_app: "在应用中打开"
@@ -2591,9 +2586,8 @@ join:
     install: "请在将使用此账号的电脑上运行以下任一命令来安装 jake。"
     desktop_download: "在将使用此账号的电脑上安装 BMO 桌面应用。"
     desktop_open: "打开已安装的应用。应用询问 BMO 服务器地址时，输入下面的地址。"
-    desktop_code: "输入应用窗口顶部标题栏中显示的连接码，然后点击连接。"
+    desktop_sign_in: "在应用窗口中用此账号登录后，此 PC 会作为此账号的设备连接。"
     desktop_unavailable: "桌面应用安装包暂时无法下载。\n如果此 PC 上已安装该应用，请按以下步骤连接。"
-    desktop_connecting: "已批准应用连接。应用正在连接…"
     one_agent: "在已安装 jake 的电脑上打开桌面应用时，应用会继续使用已安装的 jake，两者不会同时运行。"
     signed_in_as: "当前已以 {name} 的账号登录。\n登录新账号后，此账号将退出登录。"
     waiting: 正在等待设备连接…
@@ -2607,13 +2601,12 @@ join:
     share_asked: "已请求共同拥有 {machine}。\n连接该 PC 的账号批准后，此账号也将成为该 PC 的共同拥有者。"
     share_bound: "已连接到 {machine}。"
     share_refused: "共享 {machine} 的请求已被拒绝。\n请用其他名称重新请求，或联系邀请你的人。"
-    open_app: "如果此 PC 上已安装 BMO 桌面应用，应用会打开，并自行处理服务器地址和连接码。"
+    open_app: "如果此 PC 上已安装 BMO 桌面应用，应用会打开并立即连接此 PC。"
     app_not_opened: "应用没有打开。如果尚未安装，请在下方下载并安装。"
   error:
     full_name_empty: 请输入姓名。
-    code_empty: "请输入连接码。"
-    code_closed: "此连接码已过期或已被使用。请在应用中重试。"
-    code_not_found: "找不到连接码。请确认与应用窗口标题栏中的代码一致。"
+    code_closed: "此连接请求已过期或已处理。请通过邀请链接重新打开应用。"
+    code_not_found: "找不到应用的连接请求。请通过邀请链接重新打开应用。"
     account_active: "此账号已激活。请登录后再连接应用。"
     share_empty: "请输入设备名称。"
     share_no_machine: "没有以该名称连接的设备。请确认与安装显示的名称一致。"
@@ -2981,49 +2974,12 @@ org_mail:
     test_failed: 无法测试连接。
     failed: 无法设置邮件服务器。
 pairing:
-  title:
-    page: 连接桌面应用
-    confirm: 要将此应用连接到你的账号吗？
-  label:
-    code: 连接码
-    machine: 要连接的设备
-    machine_new: 新建并连接
-    machines_link: 设置中的设备
-  action:
-    approve: 批准
-    download: 下载桌面应用
-    refuse: 拒绝
-  message:
-    lead_app: 将此电脑上的 BMO 桌面应用连接到你的账号。
-    lead_link: 将 BMO 桌面应用连接到你的账号。
-    compare_app: '此窗口顶部的标题栏中也会显示连接码。
-
-      仅在两个连接码一致时批准。'
-    compare_link: '仅在与桌面应用窗口顶部标题栏中的连接码一致时批准。
-
-      如果链接是别人发给你的，请不要批准。'
-    machine_effect: 批准后，你账号的工作可能会在安装了该应用的电脑上运行。
-    effect: "显示此连接码的应用将作为设备 {machine} 连接。\n仅在与应用窗口标题栏中的连接码一致时批准。"
-    effect_new: '显示此连接码的应用将作为你新建的设备连接。
-
-      仅在与应用窗口标题栏中的连接码一致时批准。'
-    machines: "可以在{link}中查看已连接的设备。"
-    sign_in: 需要登录才能连接桌面应用。
-    sign_in_invited: "如果正在通过邀请链接注册，请将此窗口标题栏中的连接码输入到邀请页面。"
-    connecting: 应用正在连接…
-    connected: 应用已连接。
-    refused: 已拒绝。
-    expired: 连接码已过期，请在应用中重试。
-    closed: 此连接码已被批准或拒绝。
-    no_code: 没有连接码，请在应用中重试。
-  status:
-    loading: 正在加载连接码…
   error:
-    closed: 此连接码已被批准、拒绝或已过期。
+    closed: "此连接请求已处理或已过期。"
     failed: 无法处理应用连接。
     left: 已离职的账号无法连接设备。
     no_hub: 未设置设备连接中枢，无法连接应用。
-    not_found: 找不到连接码。
+    not_found: "找不到应用的连接请求。"
     too_many: 连接请求过多，请稍后重试。
     unreachable: 无法连接到账号服务。
 machines:
@@ -3107,7 +3063,6 @@ desktop:
     default_value: "{value}（默认）"
     server: BMO 服务器
     server_address: BMO 服务器地址
-    pc_code: 此电脑的连接码
   action:
     change_server: 更改
     reconnect: 重新连接此电脑
@@ -3118,14 +3073,13 @@ desktop:
     close_window: 关闭
   message:
     server_address: 请输入 https 地址。http 仅可用于 localhost。
-    server_change: 更改服务器后，应用会重新启动，并在新服务器上重新连接应用。
+    server_change: "更改服务器后，应用会重新启动；在新服务器上重新登录后，此 PC 即会连接。"
     server_restarting: 正在重新启动应用。
-    pc_code: 如果你正通过邀请链接注册，请在邀请页面的连接码输入处输入此代码。
     reconnect_ask: 要断开此电脑的连接并从头重新连接吗？
-    reconnect_effect: 应用将重新启动并显示新的连接码。
+    reconnect_effect: "应用将重新启动，在应用中重新登录后此 PC 会再次连接。"
     step_install: 下载并运行安装程序。
-    step_open: 打开桌面应用后，应用窗口的标题栏会显示连接码，并打开应用连接页面。
-    step_approve: 确认应用连接页面上的连接码与应用标题栏中的一致，然后批准。
+    step_open: "打开桌面应用后，应用窗口会打开登录界面。"
+    step_sign_in: "在应用窗口中用自己的账号登录后，此 PC 会作为自己账号的设备连接。"
     keep_control_while_locked: 关闭后，电脑锁定期间会断开智能体连接。
     close_to_tray: 关闭后，关闭窗口时将退出应用。
     start_in_tray: 登录时启动不会打开窗口。

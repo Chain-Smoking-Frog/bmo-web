@@ -746,7 +746,7 @@ section states what each does.
   the invitation was made takes it in just the same. Where the default role does not stand, acceptance is refused 409
   `not-ready`, and the console says the deployment is not ready to make accounts.
 - **An account is enabled only once its machine is proven,** connected one of two ways: the person opens the
-  console's desktop app on their PC and approves its pairing with the invitation (「Desktop pairing」), or installs
+  console's desktop app on their PC and signs in on it as the new account (「Desktop pairing」), or installs
   jake with the command the acceptance answers, which names the machine and carries a credential made for that name
   alone (jake's `docs/architecture.md`). Where the service's settings name the ports the machine's agent lets the hub
   stream to, the command names them too (jake's `--stream-ports`, `-StreamPorts` on Windows), so the agent offers
@@ -759,9 +759,9 @@ section states what each does.
   enabled account past that span is one in use whose machine was taken away, which its old link reaches no more —
   it answers that account's connection — the machine the account is bound to, bound afresh
   where the administrator took it away, that machine's credential, the hub's address and the one-line installs, as
-  the acceptance answered them — and it approves a desktop pairing for the account as before, so a person who left
-  the join page before connecting, or whose app showed no code, carries on where they left off rather than being
-  stranded on an account whose login is taken. Once its machine is proven, the invitation answers no connection
+  the acceptance answered them — and its account is still enabled by a sign-in on the desktop app, so a person who
+  left the join page before connecting carries on where they left off rather than being stranded on an account whose
+  login is taken. Once its machine is proven, the invitation answers no connection
   and its link says the account is ready, with the way to its login.
 - **The invitation of an account that waits for its machine stays listed,** for the administrator and for its
   maker, beside the open ones (`GET /invites`, each with its `state`, `open` or `waiting`), so its link can be
@@ -813,7 +813,7 @@ section states what each does.
   since a co-owned machine stays for the other accounts on it. The console's server asks the service to revoke the hub
   agent the node service names for the node (`POST /machines/{agent}/revoke`), and the service asks the hub through
   its own control (jake's hub control, `POST /revoke`): the hub sends a leave to the machine now or at its next hello,
-  and the desktop app answers it by offering pairing again. The service refuses 409 `node-taken` while any account is
+  and the desktop app answers it by signing the PC out, its window offering the sign-in again. The service refuses 409 `node-taken` while any account is
   still bound to the agent. A refused revoke leaves the machine taken away and is written to the log.
 - **Co-owning, further nodes and the default node are agency's marks, changed in agency alone.** The bound machine is
   declared co-owned or no longer (`PUT /api/organization/users/<user>/node/co-owned`, the settings' `PUT
@@ -885,64 +885,61 @@ section states what each does.
 
 ### Desktop pairing
 
-- **The console's desktop app is given its person's machine credential by pairing,** never by asking for a secret:
-  the app asks for a pairing with no sign-in, the person approves it on the console's page while signed in
-  (`docs/web.md`, 「The desktop pairing page」), or on the join page with the invitation that made their account
-  while that account waits for its machine, and the app then reads the machine and its credential once. It stands
-  beside the invitation's one-line installs, which go on as they are.
-- **A pairing is asked with no sign-in** and answers an unguessable id, which the app alone keeps; a code of eight
-  letters and digits, leaving out 0, 1, I and O and written as two groups of four, which the app and the console's
-  page both show so the person can see they are one; when it closes; and how many seconds the app waits between
-  reads. A pairing stands ten minutes.
+- **The console's desktop app is given a machine credential by pairing,** never by asking for a secret: the app asks
+  for a pairing with no sign-in, naming the PC it runs on; the person signs in on the app's own window, and that
+  sign-in approves the pairing for their account (`docs/web.md`, 「Access」 and 「The desktop app's window」); the app
+  then reads the machine and its credential once. No code is shown to the person or typed by them. It stands beside
+  the invitation's one-line installs, which go on as they are.
+- **A pairing is asked with no sign-in,** its body naming the PC: `machine`, a fingerprint of up to 64 hex digits the
+  app reads off the PC, and `computer`, the PC's computer name, cut to the longest label the node service shows; an
+  app that names neither asks all the same. It answers an unguessable id, which the app alone keeps; a code of eight
+  letters and digits, leaving out 0, 1, I and O, which the app hands the console to approve the pairing by; when it
+  closes; and how many seconds the app waits between reads. A pairing stands ten minutes.
 - **The id is `sk-bmo-` followed by 64 hex characters,** so the platform's secret shapes know it by its start
   alone. It is read whole, so an id made bare before that is read as well, and it lives only as long as its pairing.
 - **Asking is limited by the asker's address.** The console hands on the address its proxy names, as it does for a
   sign-in (「sumida's own routes」). An address that asked ten pairings in the last ten minutes is refused 429
   `too-many-pairings` until the oldest of them is ten minutes old, and at most a thousand pairings wait at once, past
   which every address is refused the same way.
-- **The code is read and answered by a signed-in person,** whom the console names in `Owner-Key`. Read, a pairing
-  answers its code, when it closes, its state (waiting, approved, refused or expired) and the machine it will be for:
-  while it waits, the machine the reader's account is bound to, none where it is bound to none; once approved by
-  the reader, the machine it was approved for.
-- **Approving binds the pairing to the approver's machine:** the machine their account is bound to (「Invitations and
-  a person's machine」), or, for an account bound to none, a fresh binding made as the administrator's rebind makes
-  one where no name is named, `u<user>` and a random tail. From then on the account is bound to that machine as any
-  bound account is, so an account other than the administrator's signs in only while the hub holds it. An account
-  that has left is refused 409 `left`.
-- **An invitation approves a pairing for the account it made, before that account is enabled.** Its link is all
-  the person holds then, since an account bound to a machine signs in only once the machine is attached, so the
-  join page approves with the invitation's token and no sign-in (`POST /invites/{token}/pairings/{code}/approve`):
-  the pairing is bound to the account's machine `u<user>` exactly as the account's own approval binds it, and the
-  app's agent attaching proves the machine as the invitation's proof reads it. An invitation not yet accepted is
-  refused 409 `invite-open`, and one whose account's machine is proven already, or whose account is enabled past the
-  invitation's span, 409 `account-active`, so a link kept past the account's first proof approves nothing; its
-  person signs in and approves on the pairing page instead.
-- **The administrator approves a pairing for a person** from the person's machine dialog
-  (`POST /users/{user}/pairings/{code}/approve`): the code the person's app shows, bound to the machine the account
-  is bound to, or to a fresh binding where it is bound to none, exactly as the person's own approval binds it, so a
-  person who cannot sign in yet and holds no invitation link is connected all the same. Anyone else is refused 403,
-  and an account that has left 409 `left`.
-- **Refusing closes the pairing.** A pairing approved, refused or expired is approved or refused no more, 410
-  `pairing-closed`, and one being approved at that moment is refused to a second approver the same way.
-- **The app reads its pairing by the id:** 202 while it waits; once approved, 200 with the machine's name, its
-  credential and the hub's address, and only once, since the read takes the pairing away and a second read finds
-  nothing, 404. Refused or expired, it answers 410 `pairing-closed` for ten minutes past its close, and nothing after.
-  An approved pairing unread when its ten minutes end is expired like any other.
-- **The credential is made at that read and kept nowhere.** A pairing holds the approving user and their machine's
-  name, never a credential; the read makes it with the hub's agent key, as an invitation's credential is made, for
-  the machine the approver's account is still bound to at that moment. An account bound to another machine since, to
-  none, or marked left closes the pairing at the read instead, 410. So a pairing never answers a credential for any
-  machine but the approving person's, and never the hub's agent key or a control credential. No answer but that one
-  read's carries the credential, and the service logs no request, body or answer.
+- **The pairing is approved for the person signed in on the app,** whom the console names in `Owner-Key`
+  (`POST /desktop/pairings/code/{code}/approve`). A sign-in on the app carries the pairing's code, and the console
+  approves it as the session is made; the app also hands the code to the console once it learns who is signed in and
+  holds no credential of that account. An account that has left is refused 409 `left`.
+- **Each PC of an account attaches under a machine name of its own** (`desktop_machines`), so two PCs of one account
+  are two nodes and never push each other off the hub, which holds one agent of a name. A PC is known by its
+  fingerprint: one paired before keeps the name it was paired under, its computer name updated; the account's first
+  PC takes the machine the account is bound to, bound afresh as the administrator's rebind binds one where it is
+  bound to none, while no other PC of the account took it and no installed agent holds it; every later PC takes a
+  fresh `u<user>-<tail>`, which the node service reads as the account's own node. An app that names no PC is
+  approved for the machine the account is bound to.
+- **An account an invitation made that waits for its machine is enabled by the sign-in on the app.** It cannot be
+  signed in to before its machine is proven, so the service approves the pairing the sign-in carries itself, waits a
+  while for the hub to hold the machine, and proves it, as the invitation's proof does; the sign-in then goes on as
+  for any enabled account. The join page leads the person to that sign-in. The invitation's token still approves a
+  pairing for its waiting account (`POST /invites/{token}/pairings/{code}/approve`), for an app opened by the
+  invitation's link: an invitation not yet accepted is refused 409 `invite-open`, and one whose account's machine is
+  proven already, or whose account is enabled past the invitation's span, 409 `account-active`.
+- **A pairing approved or expired is approved no more,** 410 `pairing-closed`, and one being approved at that moment
+  is refused to a second approver the same way.
+- **The app reads its pairing by the id:** 202 while it waits; once approved, 200 with the approving user, the
+  machine's name, its credential and the hub's address, and only once, since the read takes the pairing away and a
+  second read finds nothing, 404. The user lets the app keep a credential for each account signed in on it. Expired,
+  it answers 410 `pairing-closed` for ten minutes past its close, and nothing after. An approved pairing unread when
+  its ten minutes end is expired like any other.
+- **The credential is made at that read and kept nowhere.** A pairing holds the approving user and the machine's
+  name, never a credential; the read makes it with the hub's agent key, as an invitation's credential is made, for a
+  machine that is still the account's at that moment: the one it is bound to, or one of its PCs. An account marked
+  left, or a machine no longer the account's, closes the pairing at the read instead, 410. So a pairing never answers
+  a credential for any machine but the approving person's, and never the hub's agent key or a control credential. No
+  answer but that one read's carries the credential, and the service logs no request, body or answer.
 - **Pairings are held in the service's memory, never in its database,** so a restart forgets every one and the app
-  asks again.
-- **The machine is proven as any binding is,** once the app's agent attaches: the console's page asks the approver's
-  machine's proof, `POST /users/{user}/node/proof`, and sets agency's record of the account's node, as the
-  organisation screen's check does (「Invitations and a person's machine」). That proof enables an account an
-  invitation made that waits for its first machine within the invitation's span, as the invitation's own proof does,
-  and answers `active`, whether the account is enabled with its machine proven; an account past that span — one in
-  use whose machine was taken away, or one the administrator disabled — stays as it is, and a person who connects
-  past it is enabled by the administrator.
+  asks again. The PCs they named are kept in `desktop_machines`.
+- **The console settles each paired PC** (`POST /desktop-machines/proof`, then `POST /desktop-machines/{agent}/settled`),
+  as it settles a node install: the proof marks every PC whose machine the hub holds now as attached, and lists those
+  not settled yet, each attached one and each the hub has not held within a day of its pairing, oldest first, with its
+  account, machine name and computer name. The console then sets each attached PC in agency as the account's node,
+  the bound one proven as a sign-in proves it, shows the node by the PC's computer name where nobody renamed it, and
+  marks the PC settled. The settle answers 404 where no attached PC has the name.
 - **A service whose settings name no hub makes no pairing,** 503 `no-hub`.
 
 ### A node added by an install code
@@ -2073,6 +2070,7 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   `user_nodes_retired`, the designations and the co-owned and default marks then go. Its way down puts them back from
   the kept rows.
   `m20261207_000011_node_installs` adds `node_installs` (「A node added by an install code」); its way down drops it.
+  `m20261208_000012_desktop_machines` adds `desktop_machines` (「Desktop pairing」); its way down drops it.
 
 Beside sumida's own, the schema holds:
 
@@ -2091,6 +2089,7 @@ Beside sumida's own, the schema holds:
 | `user_nodes` | the machine an account is bound to, one row an account: its hub agent, when the account was bound to it, and when it was last proven |
 | `user_nodes_retired` | every `user_nodes` row as it stood before the binding was left alone, with its designation, co-owned and default marks, and when and with what outcome the console folded it into agency's records |
 | `node_installs` | each node install: its machine's name, its code hashed, the account, when it was made and closes, and when its machine attached and it was settled |
+| `desktop_machines` | each PC the desktop app was paired on: its machine name, the account, the PC's fingerprint and computer name, when it was paired, and when its machine attached and it was settled |
 | `machine_share_asks` | each invited account's ask to share a machine: the machine's name, when it was asked, whether it is asked, approved or refused, and who decided it and when |
 | `user_departures` | each account marked left: when, and by whom |
 | `user_sign_ins` | when each user last signed in (「The people roster」) |
@@ -2165,10 +2164,13 @@ Beside sumida's own, the schema holds:
   who owns it. The rows kept from before are listed until each is folded, and stay once folded. An ask to share a
   machine is listed to the machine's holder as well as to the head who approves it, and never to the asking account.
 - **The pairing tests** stand the same stand-in hub and a clock of their own: a pairing asked, read as waiting,
-  approved by a person bound to a machine and read once with a credential the hub's key verifies for that machine,
-  then gone; a person bound to none given a fresh binding; a refused pairing and an expired one answering 410 and
-  approved no more; a second approver refused; an approver bound elsewhere or marked left before the read answering
-  410 and no credential; and an address refused past its tenth pairing until its window passes.
+  approved by a person bound to a machine and read once, with the approving user and a credential the hub's key
+  verifies for that machine, then gone; a person bound to none given a fresh binding; an expired pairing answering
+  410 and approved no more; a second approver refused; an approver bound elsewhere or marked left before the read
+  answering 410 and no credential; an address refused past its tenth pairing until its window passes; an invitation
+  approving for its waiting account alone; each PC of an account attaching under a name of its own, kept when it is
+  paired again, never a name an installed agent holds, and listed until settled; and a waiting account enabled by the
+  sign-in that carries its app's pairing.
 - **The profile tests** read an account's profile empty where it keeps none, have its holder and an
   administrator write it whole, the person's name among it, see that name answered by the user's own route,
   the users list and the directory, and refuse any other login. A body of the five fields alone leaves the rank

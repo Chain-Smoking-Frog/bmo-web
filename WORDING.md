@@ -372,7 +372,7 @@
   is the platform administrator's word, nor 승인자 or 책임자; and never 소속, which is what a thing belongs to (below).
 - a booking that waits on a resource's 담당자 → 승인 필요 on the resource; a booking's state → 승인 대기 while it waits,
   예약됨 once it holds, 거부됨 once refused; the 담당자's acts → 승인, 거부, 승인되었습니다, 거부되었습니다, 예약을
-  거부할까요, the pair the desktop app's pairing takes (below); why it was refused → 사유 (선택) as the field and
+  거부할까요; why it was refused → 사유 (선택) as the field and
   `거부 사유: {reason}` where it is shown; the 담당자's tab of waiting bookings → 요청: 승인 대기 중인 요청이 없습니다.
   Never 허용, 거절, 반려, which stays a job review's word, nor 신청 for a booking that waits.
 - a project, the space one undertaking is carried on in → 프로젝트: 프로젝트, 새 프로젝트, 내 프로젝트, 참여 중, 조직 프로젝트;
@@ -633,15 +633,16 @@
   새 위치 로그인 확인. Never 계정 열쇠, API 키, 시크릿 키, 인증 번호, nor 봇 토큰, which names the supervisor's own secret.
 - the nodes an organisation unit holds, for its people to be designated onto → 조직 노드: 조직 노드, 조직 노드 없음, 노드
   추가, `{name} 노드 제거`. Never 부서 노드, 팀 노드, 조직 기기.
-- the console's desktop app → 데스크탑 앱; its pairing with an account → 앱 연결: 앱 연결, 연결 코드, 승인, 거부,
-  승인했습니다, 거부했습니다, 연결하는 중, 연결됨. The app's own window → 앱 창, and the line at its top that shows the
-  code → 제목 표시줄, as Windows names it. Never 데스크탑, 페어링, 허용 or 거절, nor 타이틀 바 or 창 제목.
+- the console's desktop app → 데스크탑 앱; a PC joining an account as its node by signing in on the app → 앱에서
+  로그인: 앱에서 로그인, 다시 로그인, 다른 계정으로 로그인, 연결하는 중, 연결됨; what the app asks the console for
+  until somebody signs in → 연결 요청; the name a node of such a PC is shown by → 컴퓨터 이름, the PC's own. The app's
+  own window → 앱 창. Never 데스크탑, 페어링, 연결 코드, nor 승인 or 허용 for a PC joining, nor 타이틀 바 or 창 제목.
 - the app's download page → 데스크탑 앱: a version published → 버전, when it was → 공개일, none yet → 공개된 버전 없음;
   an installer → 설치 파일, or its format's own name, AppImage, deb 패키지; a file's size → 크기, written `{size}
   ({bytes}바이트)`; its digest → SHA-256; the steps of using it → 사용 방법. A warning Windows shows is named by the
   words Windows itself shows: Windows의 PC 보호, 추가 정보, 실행. Never 인스톨러, 셋업 파일, 릴리스, 배포일 or 해시값.
 - the join page's two ways to connect the machine → 데스크탑 앱으로 시작 and jake 명령으로 시작, as tabs; their steps →
-  앱 다운로드, 앱 열기, 연결 코드 입력, with 연결 as the code's button; an installer offered by its platform →
+  앱 다운로드, 앱 열기, 앱에서 로그인; an installer offered by its platform →
   `{platform} {format}`, as `Windows 설치 파일`. The installed program on the desktop app's own page → 설치된 jake, and
   moving to the app's own agent → 내장 에이전트로 전환. Never 설치 프로그램으로 시작, 커맨드, 페어링 or 바꾸기.
 - the app's own settings, in the console's settings → 데스크탑, the section's name, as the owner named it: its switches

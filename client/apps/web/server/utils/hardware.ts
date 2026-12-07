@@ -147,6 +147,15 @@ export async function changeNodeOwnership(name: string, change: NodeOwnershipCha
   return monitorNodeOf(answer);
 }
 
+/** A node shown by another label from now on; refused `label-taken` where another node reads alike with it. */
+export async function labelNode(name: string, label: string): Promise<void> {
+  await unitFetch<NodeAnswer>(UNIT, `/nodes/${encodeURIComponent(name)}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ label })
+  }, { passStatus: [404, 409, 422] });
+}
+
 /** A node taken off the list; with `leave`, a hub node's agent is first sent a leave through its hub, so it uninstalls
  * itself and departs rather than coming back on the next pass (the node service's `docs/nodes.md`). */
 export async function removeNode(name: string, leave: boolean): Promise<void> {

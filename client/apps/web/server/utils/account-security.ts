@@ -84,12 +84,19 @@ function signInRead(reply: { data?: SignedIn; error?: Parameters<typeof refusalO
 }
 
 /** A sign-in with a login and a password, and the token of a browser remembered for the second factor. */
-export async function signInWith(login: string, password: string, deviceToken: string | null, browser: Browser, options: ServiceOptions = {}): Promise<SignInAnswer> {
+export async function signInWith(
+  login: string,
+  password: string,
+  deviceToken: string | null,
+  browser: Browser,
+  desktopPairing: string | null = null,
+  options: ServiceOptions = {}
+): Promise<SignInAnswer> {
   const reply = await sent(
     options,
     clientOf(options).POST("/sign-ins", {
       params: { header: browserHeaders(browser) },
-      body: { login, password, deviceToken }
+      body: { login, password, deviceToken, ...(desktopPairing === null ? {} : { desktopPairing }) }
     })
   );
 

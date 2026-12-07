@@ -3,8 +3,10 @@ import { joinURL } from "ufo";
 import { makeNodeInstall, nodeInstallState, proveNodeInstalls, settleNodeInstall } from "./account-service";
 import { listedNodes } from "./hardware";
 import { allRecords, codeOf, freshMarks, nodeOfAgent, putRecord } from "./person-node";
+import { settleWatch, watchTimes } from "./settle-watch";
 
 import type { ProfileCaller } from "./account-service";
+import type { WatchTimes } from "./settle-watch";
 import type { NodeInstall, NodeInstallState } from "@web/server-client";
 import type { H3Event } from "h3";
 
@@ -86,46 +88,19 @@ export async function settleInstalls(): Promise<SettlePass> {
   return { settled, waiting: pending.length - settled.length };
 }
 
-/**
- * How the passes are repeated once a script is fetched or the server starts: every `everyMs` while installs wait, for
- * at most `forMs` after the last kick, the time read off `now` and each interval waited out by `wait`. A test
- * shortens them.
- */
-export const installWatch = {
-  everyMs: 5_000,
-  forMs: 20 * 60_000,
-  now: (): number => Date.now(),
-  wait: async (ms: number): Promise<void> => await new Promise((resolve) => setTimeout(resolve, ms))
-};
+/** How the passes are repeated once a script is fetched or the server starts; a test shortens them. */
+export const installWatch: WatchTimes = watchTimes();
 
-let watching: Promise<void> | null = null;
-let watchUntil = 0;
+const installs = settleWatch("node installs", installWatch, async () => (await settleInstalls()).waiting);
 
 /** The running watch, settled once it ends; none where none runs. */
 export function installRound(): Promise<void> | null {
-  return watching;
-}
-
-async function watch(): Promise<void> {
-  while (installWatch.now() < watchUntil) {
-    try {
-      if ((await settleInstalls()).waiting === 0) return;
-    } catch (error) {
-      console.warn(`node installs: a pass could not be made: ${String(error)}`);
-    }
-    await installWatch.wait(installWatch.everyMs);
-  }
+  return installs.round();
 }
 
 /** The installs watched from now on for a while, one watch at a time; a kick while one runs lengthens it. */
 export function watchInstalls(): void {
-  watchUntil = installWatch.now() + installWatch.forMs;
-
-  if (watching !== null) return;
-
-  watching = watch().finally(() => {
-    watching = null;
-  });
+  installs.kick();
 }
 
 /** One install of the account as a screen reads it, after a pass that settles what can be settled now. */

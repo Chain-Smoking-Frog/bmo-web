@@ -117,16 +117,52 @@ export function changeDesktopServer(address: string): Promise<DesktopSettings> {
   return call<DesktopSettings>("change_setting", { setting: "consoleUrl", value: address });
 }
 
-/** This PC connected again through the bridge: the app forgets its connection to the server and starts again on it,
- *  showing a new code (jake's docs/desktop.md, 「Connecting this PC again」); an app too old to offer it refuses. */
+/** This PC connected again through the bridge: the app forgets its connections to the server and starts again on it,
+ *  connecting once an account signs in on it (jake's docs/desktop.md, 「Connecting this PC again」); an app too old to
+ *  offer it refuses. */
 export function reconnectDesktop(): Promise<void> {
   return call<void>("reconnect");
 }
 
-/** The pairing code a window's title carries while the app pairs, in the console's own shape of two groups of four of
- *  its code letters; none where the title carries none. */
-export function pairingCodeIn(title: string): string | null {
-  return /(?:^|[^A-Z0-9])([A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})(?![A-Z0-9])/.exec(title)?.[1] ?? null;
+/** What the app answers of a pairing: the code of the one it holds open for this PC, none where it holds none. */
+interface PairingAnswer {
+  pairing?: string | null;
+}
+
+function pairingOf(answer: unknown): string | null {
+  const code = (answer as PairingAnswer | null)?.pairing;
+
+  return typeof code === "string" && code !== "" ? code : null;
+}
+
+/**
+ * The code of the pairing the app holds open for the PC it runs on, opened where it holds none, which a sign-in on the
+ * app carries so the PC attaches as the account's node (jake's docs/desktop.md, 「Signing in on the app」); none in a
+ * browser, and in an app too old to offer it.
+ */
+export async function desktopPairing(): Promise<string | null> {
+  if (bridge() === null) return null;
+
+  try {
+    return pairingOf(await call<unknown>("desktop_pairing"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The account signed in on the console told to the app, by its user id, none once nobody is: the app attaches the PC as
+ * that account's node with the credential it keeps for it, and detaches it once nobody is signed in. Where it keeps no
+ * credential for the account, it answers the code of the pairing it opened for it, which the console approves.
+ */
+export async function tellDesktopSession(account: string | null): Promise<string | null> {
+  if (bridge() === null) return null;
+
+  try {
+    return pairingOf(await call<unknown>("desktop_session", { account }));
+  } catch {
+    return null;
+  }
 }
 
 /** Asks the bridge whether the page stands in the app, and what the app says of its window; nothing where none answers. */

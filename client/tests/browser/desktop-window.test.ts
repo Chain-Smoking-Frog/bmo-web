@@ -440,7 +440,7 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
         const { context, page } = await pageFor(width, height, controls);
 
         try {
-          await page.goto(`${origin}/desktop/pair?code=ABCD-EFGH&in=app`, { waitUntil: "load", timeout: 120_000 });
+          await page.goto(`${origin}/forgot-password`, { waitUntil: "load", timeout: 120_000 });
           await standing(page);
 
           const strip = page.locator("[data-window-strip]");

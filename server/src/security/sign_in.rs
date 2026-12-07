@@ -44,6 +44,10 @@ const TRIES_KEPT_MS: i64 = 90 * 24 * 60 * 60_000;
 /// How often a device's last moment seen is moved at most.
 const SEEN_EVERY_MS: i64 = 60_000;
 
+/// How often, and how many times, a sign-in that connects a waiting account's PC asks the hub for its machine.
+const ATTACH_PAUSE: std::time::Duration = std::time::Duration::from_millis(500);
+const ATTACH_TRIES: u32 = 40;
+
 /// The tickets standing, held in memory alone: a ticket's hash to the account it is for.
 #[derive(Default)]
 pub struct Tickets(Mutex<HashMap<String, Ticket>>);
@@ -381,6 +385,34 @@ async fn remembered<C: ConnectionTrait>(db: &C, user: i32, device: Option<&str>)
   )
 }
 
+/// An account an invitation made that waits for its machine, enabled as the desktop app it signs in on connects
+/// that machine (docs/accounts.md, 「Desktop pairing」): the app's pairing approved for the account, and the machine
+/// proven once the hub holds it, waited for a while. Any other account, a sign-in made with no pairing, a pairing
+/// that cannot be approved, or a machine the hub does not hold in time leaves the account as it is.
+async fn connected_here(service: &Service, user: i32, pairing: Option<&str>) -> Result<bool, Refusal> {
+  let (Some(code), Some(nodes)) = (pairing, service.nodes.as_deref()) else {
+    return Ok(false);
+  };
+
+  if !crate::invites::waits(&service.db, user).await? {
+    return Ok(false);
+  }
+
+  let Ok(approved) = service.pairings.approve(&service.db, nodes, code, user).await else {
+    return Ok(false);
+  };
+
+  for _ in 0..ATTACH_TRIES {
+    if crate::nodes::attached_named(&nodes.hub.attached().await?, &approved.machine).is_some() {
+      return Ok(crate::machines::prove(&service.db, nodes, user).await?.active);
+    }
+
+    tokio::time::sleep(ATTACH_PAUSE).await;
+  }
+
+  Ok(false)
+}
+
 fn trier_of(session: &UserSession, login: &str) -> Trier {
   Trier {
     login: login.trim().to_lowercase(),
@@ -416,7 +448,7 @@ async fn sign_in_route(
     return Err(wrong_credentials());
   }
 
-  if !enabled {
+  if !enabled && !connected_here(&service, user, ask.desktop_pairing.as_deref()).await? {
     keep(&service.db, &trier, Some(user), TryOutcome::Disabled).await?;
 
     return Err(Refusal::new(StatusCode::FORBIDDEN, "the account is disabled").coded("account-disabled"));

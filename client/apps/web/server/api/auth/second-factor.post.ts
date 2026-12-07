@@ -1,5 +1,5 @@
 import { signInWithCode } from "../../utils/account-security";
-import { browserOf, rememberDevice, sealSignIn, securityFailure } from "../../utils/sign-in";
+import { browserOf, desktopPairingOf, rememberDevice, sealSignIn, securityFailure } from "../../utils/sign-in";
 
 import { wording } from "#shared/wording";
 
@@ -10,6 +10,7 @@ interface CodeBody {
   code?: unknown;
   remember?: unknown;
   rememberDevice?: unknown;
+  desktopPairing?: unknown;
 }
 
 // A sign-in finished with a code from the authenticator or a recovery code (docs/web.md, 「Access」): the session the
@@ -29,7 +30,7 @@ export default defineEventHandler(async (event): Promise<LoginAnswer> => {
     throw securityFailure(error);
   }
 
-  await sealSignIn(event, signed, body?.remember === true);
+  await sealSignIn(event, signed, body?.remember === true, desktopPairingOf(body));
 
   if (typeof signed.answer.deviceToken === "string") rememberDevice(event, signed.answer.deviceToken);
 

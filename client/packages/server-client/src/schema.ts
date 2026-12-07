@@ -338,6 +338,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/desktop-machines/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Every paired PC whose machine the hub holds marked attached; answered with the paired PCs not yet set as their account's node. */
+        post: operations["proveDesktopMachines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/desktop-machines/{agent}/settled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** An attached paired PC marked settled, its machine set as its account's node and shown by its computer name. */
+        post: operations["settleDesktopMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/desktop/pairings": {
         parameters: {
             query?: never;
@@ -347,25 +381,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A desktop pairing asked with no sign-in: the id the app keeps, the code a person checks, when it closes. */
+        /** A desktop pairing asked with no sign-in, the body naming the PC the app runs on where the app names it: the id the app keeps, the code the console approves it by, when it closes. */
         post: operations["askPairing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/desktop/pairings/code/{code}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A desktop pairing as a signed-in person reads it by its code, with the machine it is for. */
-        get: operations["pairingByCode"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -381,25 +398,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A desktop pairing approved by a signed-in person for their own machine, a fresh binding where they have none. */
+        /** A desktop pairing approved for the signed-in person's account: the machine name the PC its app named attaches under, or the account's bound machine, bound afresh where it has none. */
         post: operations["approvePairing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/desktop/pairings/code/{code}/refuse": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** A desktop pairing refused by a signed-in person. */
-        post: operations["refusePairing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2156,23 +2156,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/{user}/pairings/{code}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** A desktop pairing approved by the administrator for a person's account, bound to that account's machine as the person's own approval binds it. */
-        post: operations["approveUserPairing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/users/{user}/password": {
         parameters: {
             query?: never;
@@ -2880,6 +2863,21 @@ export interface components {
             role?: components["schemas"]["RoleRef"] | null;
             user: string;
         };
+        /**
+         * @description A PC an account's desktop app was paired on: the account, the machine name the PC attaches under, the PC's
+         *     computer name where the app named one, and when the hub first held it.
+         */
+        DesktopMachineState: {
+            agent: string;
+            /** Format: int64 */
+            attachedAt?: number | null;
+            computer?: string | null;
+            user: string;
+        };
+        /** @description The paired PCs not yet set as their account's node and shown by their computer name. */
+        DesktopMachinesPending: {
+            items: components["schemas"]["DesktopMachineState"][];
+        };
         /** @description One session the sign-in made. */
         Device: {
             address: string;
@@ -3511,11 +3509,25 @@ export interface components {
         PairingApproved: {
             machine: string;
         };
-        /** @description An approved desktop pairing as the app reads it, once: the machine, its credential and the hub it attaches to. */
+        /**
+         * @description A desktop pairing asked by an app that names the PC it runs on: the PC's machine fingerprint, which tells the
+         *     account's PCs apart, and the PC's computer name, the name its node is shown by. An app that names neither is
+         *     paired to the account's bound machine.
+         */
+        PairingAsk: {
+            computer?: string | null;
+            machine?: string | null;
+        };
+        /**
+         * @description An approved desktop pairing as the app reads it, once: the account that approved it, by its user id, the machine,
+         *     its credential and the hub it attaches to. The app keeps the credential by the account, so the PC attaches as the
+         *     node of whichever account is signed in on it.
+         */
         PairingCredential: {
             credential: string;
             hubUrl: string;
             node: string;
+            user: string;
         };
         /**
          * @description A desktop pairing asked: the id the app keeps, the code a person checks, when it closes, and how long the app
@@ -3528,16 +3540,6 @@ export interface components {
             pairing: string;
             /** Format: uint32 */
             pollAfterSeconds: number;
-        };
-        /** @description A desktop pairing as a signed-in person reads it by its code. */
-        PairingView: {
-            code: string;
-            /** Format: int64 */
-            expiresAt: number;
-            /** @description While it waits, the machine the reader's account is bound to; approved by the reader, the machine approved. */
-            machine?: string | null;
-            /** @description `waiting`, `approved`, `refused` or `expired`. */
-            state: string;
         };
         /** @description A password change. */
         PasswordAsk: {
@@ -4165,6 +4167,11 @@ export interface components {
         };
         /** @description A sign-in tried with a login and a password. */
         SignInAsk: {
+            /**
+             * @description The code of a pairing the console's desktop app asked on the PC the sign-in is made on, approved for the account
+             *     where the account waits for its machine, so the sign-in that connects the PC is not refused for want of it.
+             */
+            desktopPairing?: string | null;
             /**
              * @description The token of a browser remembered for the second factor, where the browser holds one.
              * @default null
@@ -6039,6 +6046,64 @@ export interface operations {
             };
         };
     };
+    proveDesktopMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesktopMachinesPending"];
+                };
+            };
+            /** @description A refusal or failure: no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    settleDesktopMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: not-found, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
     askPairing: {
         parameters: {
             query?: never;
@@ -6049,7 +6114,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PairingAsk"];
+            };
+        };
         responses: {
             /** @description Made. */
             201: {
@@ -6061,40 +6130,6 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: too-many-pairings, no-hub, unauthorized, not-in-force, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    pairingByCode: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
-                "Owner-Key": string;
-            };
-            path: {
-                code: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PairingView"];
-                };
-            };
-            /** @description A refusal or failure: forbidden, not-found, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -6129,38 +6164,6 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: forbidden, not-found, pairing-closed, left, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    refusePairing: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
-                "Owner-Key": string;
-            };
-            path: {
-                code: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Done; no content. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description A refusal or failure: forbidden, not-found, pairing-closed, unauthorized, not-in-force, failed */
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -7847,7 +7850,7 @@ export interface operations {
                     "application/json": components["schemas"]["SignedIn"];
                 };
             };
-            /** @description A refusal or failure: bad-request, unauthorized, wrong-credentials, account-disabled, throttled, locked, not-in-force, database, failed */
+            /** @description A refusal or failure: bad-request, unauthorized, wrong-credentials, account-disabled, throttled, locked, not-in-force, database, upstream-failed, failed */
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -10845,43 +10848,6 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
-    approveUserPairing: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
-                "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
-            };
-            path: {
-                user: string;
-                code: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PairingApproved"];
-                };
-            };
-            /** @description A refusal or failure: bad-request, forbidden, not-found, pairing-closed, left, no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

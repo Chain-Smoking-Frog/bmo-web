@@ -148,8 +148,9 @@ const rows = computed<PairRow[] | null>(() => {
   ];
 });
 
-// What the bound machine is called: the reader's PC, whose hub name is the system's code, is My PC.
-const boundName = computed(() => (typeof node.value?.agent === "string" ? machineText(t, node.value.agent, 1) : ""));
+// What the bound machine is called: by the node's label, the PC's own name, where it says more than the hub name, else
+// the reader's PC, whose hub name is the system's code, is My PC.
+const boundName = computed(() => (typeof node.value?.agent === "string" ? machineText(t, node.value.label ?? node.value.agent, 1) : ""));
 
 // The reader's nodes as agency's records name them, the bound machine's first, each by its label where the node
 // service lists one, and the one their default is, none where none is marked. A machine the system named, by its name
@@ -159,7 +160,7 @@ const machineItems = computed(() => {
 
   if (one === null) return [];
 
-  const bound = one.nodeSettled === true && typeof one.node === "string" ? [{ name: one.agent ?? one.node, value: one.node }] : [];
+  const bound = one.nodeSettled === true && typeof one.node === "string" ? [{ name: one.label ?? one.agent ?? one.node, value: one.node }] : [];
   const listed = [...bound, ...(one.designations ?? []).map((designation) => ({ name: designation.label ?? designation.node, value: designation.node }))];
   let counted = 0;
 

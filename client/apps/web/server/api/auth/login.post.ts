@@ -1,5 +1,5 @@
 import { signInWith } from "../../utils/account-security";
-import { browserOf, rememberedDevice, sealSignIn, securityFailure } from "../../utils/sign-in";
+import { browserOf, desktopPairingOf, rememberedDevice, sealSignIn, securityFailure } from "../../utils/sign-in";
 
 import { wording } from "#shared/wording";
 
@@ -9,6 +9,7 @@ interface LoginBody {
   name?: unknown;
   password?: unknown;
   remember?: unknown;
+  desktopPairing?: unknown;
 }
 
 /** What a sign-in answers: the user signed in, or the ticket a code is asked with; and whether to lead to enrolment. */
@@ -39,10 +40,13 @@ export default defineEventHandler(async (event): Promise<LoginAnswer> => {
   }
 
   if (model === "on") {
+    // A sign-in made on the desktop app carries the code of the pairing the app holds open, so the PC attaches as the
+    // account's node as the person signs in (docs/accounts.md, 「Desktop pairing」).
+    const desktopPairing = desktopPairingOf(body);
     let signed;
 
     try {
-      signed = await signInWith(name, password, rememberedDevice(event), browserOf(event));
+      signed = await signInWith(name, password, rememberedDevice(event), browserOf(event), desktopPairing);
     } catch (error) {
       throw securityFailure(error);
     }
@@ -50,7 +54,7 @@ export default defineEventHandler(async (event): Promise<LoginAnswer> => {
     // The password matched and the account asks a code: the ticket goes back for the code to finish with.
     if (signed.answer.outcome === "second-factor") return { ticket: signed.answer.ticket ?? "" };
 
-    await sealSignIn(event, signed, remember);
+    await sealSignIn(event, signed, remember, desktopPairing);
 
     return { user: { name }, enrol: signed.answer.enrol === true };
   }

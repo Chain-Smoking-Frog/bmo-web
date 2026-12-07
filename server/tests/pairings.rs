@@ -1,9 +1,11 @@
 //! Desktop pairing (docs/accounts.md, 「Desktop pairing」): a pairing asked with no sign-in, read as waiting, approved
-//! by a signed-in person for their own machine and read once with that machine's credential; a person bound to none
-//! given a fresh binding; a refused or expired pairing closed; and no pairing answering a credential for any machine
-//! but the approving person's. The pairings read a clock of the test's own, so nothing waits on the real one.
+//! for the signed-in person's account and read once with that machine's credential; a person bound to none given a
+//! fresh binding; each PC of one account given a machine name of its own and settled once the hub holds it; an
+//! expired pairing closed; a waiting account enabled by the sign-in that connects its PC; and no pairing answering a
+//! credential for any machine but the approving person's. The pairings read a clock of the test's own, so nothing
+//! waits on the real one.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use crate::support::{Scratch, console_hash, found_whole_by_the_secret_shape, ready};
@@ -27,12 +29,23 @@ const TOKEN: &str = "the server's token";
 const AGENT_KEY: &str = "agent-key";
 const START: i64 = 1_800_000_000_000;
 
-struct NoAgents;
+/// A stand-in hub: the agents it holds are the ones the test sets.
+#[derive(Clone, Default)]
+struct Hub(Arc<Mutex<Vec<AttachedAgent>>>);
+
+impl Hub {
+  fn hold(&self, name: &str, version: &str) {
+    self.0.lock().unwrap().push(AttachedAgent {
+      name: name.to_owned(),
+      version: version.to_owned(),
+    });
+  }
+}
 
 #[async_trait::async_trait]
-impl NodeHub for NoAgents {
+impl NodeHub for Hub {
   async fn attached(&self) -> Result<Vec<AttachedAgent>, Refusal> {
-    Ok(Vec::new())
+    Ok(self.0.lock().unwrap().clone())
   }
 
   async fn revoke(&self, agent: &str) -> Result<MachineRevoked, Refusal> {
@@ -45,6 +58,7 @@ impl NodeHub for NoAgents {
 
 struct Stood {
   app: Router,
+  hub: Hub,
   clock: Arc<AtomicI64>,
   scratch: Scratch,
   /// A person whose account is bound to the machine `u<bound>`.
@@ -69,8 +83,9 @@ async fn stood() -> Stood {
     .await;
   let clock = Arc::new(AtomicI64::new(START));
   let read = clock.clone();
+  let hub = Hub::default();
   let nodes = Nodes {
-    hub: Arc::new(NoAgents),
+    hub: Arc::new(hub.clone()),
     hub_url: "wss://hub.invalid".into(),
     install_base: "https://install.invalid/jake".into(),
     agent_key: AGENT_KEY.into(),
@@ -85,6 +100,7 @@ async fn stood() -> Stood {
 
   Stood {
     app,
+    hub,
     clock,
     scratch,
     bound,
@@ -104,6 +120,17 @@ impl Stood {
     reader: Option<i32>,
     address: &str,
   ) -> (StatusCode, Value) {
+    self.sent(method, path, reader, address, None).await
+  }
+
+  async fn sent(
+    &self,
+    method: Method,
+    path: &str,
+    reader: Option<i32>,
+    address: &str,
+    body: Option<Value>,
+  ) -> (StatusCode, Value) {
     let mut request = Request::builder()
       .method(method)
       .uri(path)
@@ -114,36 +141,14 @@ impl Stood {
       request = request.header("owner-key", user.to_string());
     }
 
-    let answer = self.app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
-    let status = answer.status();
-    let bytes = answer.into_body().collect().await.unwrap().to_bytes();
-
-    (
-      status,
-      if bytes.is_empty() { Value::Null } else { serde_json::from_slice(&bytes).unwrap() },
-    )
-  }
-
-  /// A call as a login of the role named, where one is.
-  async fn asked_as(
-    &self,
-    method: Method,
-    path: &str,
-    user: i32,
-    role: Option<&str>,
-  ) -> (StatusCode, Value) {
-    let mut request = Request::builder()
-      .method(method)
-      .uri(path)
-      .header("x-real-ip", "192.0.2.9")
-      .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
-      .header("owner-key", user.to_string());
-
-    if let Some(role) = role {
-      request = request.header("owner-role", role);
-    }
-
-    let answer = self.app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+    let body = match body {
+      Some(body) => {
+        request = request.header(header::CONTENT_TYPE, "application/json");
+        Body::from(body.to_string())
+      }
+      None => Body::empty(),
+    };
+    let answer = self.app.clone().oneshot(request.body(body).unwrap()).await.unwrap();
     let status = answer.status();
     let bytes = answer.into_body().collect().await.unwrap().to_bytes();
 
@@ -161,15 +166,25 @@ impl Stood {
     (made["pairing"].as_str().unwrap().to_owned(), made["code"].as_str().unwrap().to_owned())
   }
 
+  /// A pairing asked by an app that names its PC: its id and its code.
+  async fn paired_on(&self, fingerprint: &str, computer: &str) -> (String, String) {
+    let (status, made) = self
+      .sent(
+        Method::POST,
+        "/desktop/pairings",
+        None,
+        "192.0.2.1",
+        Some(json!({ "machine": fingerprint, "computer": computer })),
+      )
+      .await;
+
+    assert_eq!(status, StatusCode::CREATED, "{made}");
+    (made["pairing"].as_str().unwrap().to_owned(), made["code"].as_str().unwrap().to_owned())
+  }
+
   async fn read(&self, pairing: &str) -> (StatusCode, Value) {
     self
       .asked(Method::GET, &format!("/desktop/pairings/{pairing}"), None, "192.0.2.1")
-      .await
-  }
-
-  async fn view(&self, code: &str, reader: i32) -> (StatusCode, Value) {
-    self
-      .asked(Method::GET, &format!("/desktop/pairings/code/{code}"), Some(reader), "192.0.2.9")
       .await
   }
 
@@ -178,17 +193,6 @@ impl Stood {
       .asked(
         Method::POST,
         &format!("/desktop/pairings/code/{code}/approve"),
-        Some(reader),
-        "192.0.2.9",
-      )
-      .await
-  }
-
-  async fn refuse(&self, code: &str, reader: i32) -> (StatusCode, Value) {
-    self
-      .asked(
-        Method::POST,
-        &format!("/desktop/pairings/code/{code}/refuse"),
         Some(reader),
         "192.0.2.9",
       )
@@ -232,26 +236,15 @@ async fn a_pairing_approved_for_the_approvers_machine_is_read_once_with_its_cred
   assert_eq!(code.as_bytes()[4], b'-', "{code}");
   assert!(pairing.len() >= 64, "{pairing}");
 
-  // Waiting: the app reads nothing yet, and the person reads the code with the machine it will be for, in either case
-  // and without its dash.
+  // Waiting, the app reads nothing yet; the code is approved in either case and without its dash.
   assert_eq!(stood.read(&pairing).await, (StatusCode::ACCEPTED, Value::Null));
-  let (status, view) = stood.view(&code.replace('-', "").to_lowercase(), stood.bound).await;
-  assert_eq!(status, StatusCode::OK, "{view}");
-  assert_eq!(view["state"], "waiting");
-  assert_eq!(view["machine"], json!(machine));
-  assert_eq!(view["code"], json!(code));
-
-  let (status, approved) = stood.approve(&code, stood.bound).await;
+  let (status, approved) = stood.approve(&code.replace('-', "").to_lowercase(), stood.bound).await;
   assert_eq!(status, StatusCode::OK, "{approved}");
   assert_eq!(approved["machine"], json!(machine));
-  let (_, view) = stood.view(&code, stood.bound).await;
-  assert_eq!((view["state"].clone(), view["machine"].clone()), (json!("approved"), json!(machine)));
-  // Another person reads it approved, and not whose machine it went to.
-  let (_, view) = stood.view(&code, stood.unbound).await;
-  assert_eq!((view["state"].clone(), view.get("machine").cloned()), (json!("approved"), None));
 
   let (status, read) = stood.read(&pairing).await;
   assert_eq!(status, StatusCode::OK, "{read}");
+  assert_eq!(read["user"], json!(stood.bound.to_string()));
   assert_eq!(read["node"], json!(machine));
   assert_eq!(read["hubUrl"], "wss://hub.invalid");
   assert!(verified(read["credential"].as_str().unwrap(), &machine), "{read}");
@@ -259,7 +252,7 @@ async fn a_pairing_approved_for_the_approvers_machine_is_read_once_with_its_cred
 
   // Answered once: the pairing is gone, and its code with it.
   assert_eq!(stood.read(&pairing).await.0, StatusCode::NOT_FOUND);
-  assert_eq!(stood.view(&code, stood.bound).await.0, StatusCode::NOT_FOUND);
+  assert_eq!(stood.approve(&code, stood.bound).await.0, StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]
@@ -275,10 +268,6 @@ async fn a_person_bound_to_no_machine_is_given_a_fresh_binding() {
   ready();
   let stood = stood().await;
   let (pairing, code) = stood.paired().await;
-
-  let (_, view) = stood.view(&code, stood.unbound).await;
-  assert_eq!((view["state"].clone(), view.get("machine").cloned()), (json!("waiting"), None));
-
   let (status, approved) = stood.approve(&code, stood.unbound).await;
   assert_eq!(status, StatusCode::OK, "{approved}");
   let machine = approved["machine"].as_str().unwrap().to_owned();
@@ -291,36 +280,23 @@ async fn a_person_bound_to_no_machine_is_given_a_fresh_binding() {
 }
 
 #[tokio::test]
-async fn a_refused_or_expired_pairing_is_closed_and_then_forgotten() {
+async fn an_expired_pairing_is_closed_and_then_forgotten() {
   ready();
   let stood = stood().await;
-  let (refused, refused_code) = stood.paired().await;
-
-  assert_eq!(stood.refuse(&refused_code, stood.bound).await.0, StatusCode::NO_CONTENT);
-  let (_, view) = stood.view(&refused_code, stood.bound).await;
-  assert_eq!(view["state"], "refused");
-  for (status, said) in [
-    stood.read(&refused).await,
-    stood.approve(&refused_code, stood.bound).await,
-    stood.refuse(&refused_code, stood.bound).await,
-  ] {
-    assert_eq!((status, said["code"].clone()), (StatusCode::GONE, json!("pairing-closed")));
-  }
 
   // Unanswered for its ten minutes, a pairing expires, approved or not; an approved one unread gives nothing.
   let (expired, expired_code) = stood.paired().await;
   let (approved, approved_code) = stood.paired().await;
   assert_eq!(stood.approve(&approved_code, stood.bound).await.0, StatusCode::OK);
   stood.pass(LIFETIME_MS);
-  let (_, view) = stood.view(&expired_code, stood.bound).await;
-  assert_eq!(view["state"], "expired");
-  assert_eq!(stood.read(&expired).await.0, StatusCode::GONE);
-  assert_eq!(stood.approve(&expired_code, stood.bound).await.0, StatusCode::GONE);
+  for (status, said) in [stood.read(&expired).await, stood.approve(&expired_code, stood.bound).await] {
+    assert_eq!((status, said["code"].clone()), (StatusCode::GONE, json!("pairing-closed")));
+  }
   assert_eq!(stood.read(&approved).await.0, StatusCode::GONE);
 
   // Ten minutes past its close a pairing is forgotten.
   stood.pass(LIFETIME_MS);
-  for pairing in [&refused, &expired, &approved] {
+  for pairing in [&expired, &approved] {
     assert_eq!(stood.read(pairing).await.0, StatusCode::NOT_FOUND);
   }
 }
@@ -366,8 +342,6 @@ async fn a_pairing_gives_no_credential_for_any_machine_but_the_approvers() {
   let (_, code) = stood.paired().await;
   let (status, said) = stood.approve(&code, stood.bound).await;
   assert_eq!((status, said["code"].clone()), (StatusCode::CONFLICT, json!("left")));
-  let (_, view) = stood.view(&code, stood.bound).await;
-  assert_eq!(view["state"], "waiting");
 
   // A call naming nobody approves nothing.
   let (status, _) = stood
@@ -483,30 +457,165 @@ async fn an_invitation_approves_a_pairing_for_its_account_only_while_that_accoun
     (StatusCode::CONFLICT, json!("account-active")),
     "{refused}"
   );
-  assert_eq!(stood.view(&code, stood.bound).await.1["state"], "waiting");
 }
 
-// The administrator approves a pairing for a person's account, bound to that account's machine as the person's own
-// approval binds it, so a person who cannot sign in and holds no invitation link is connected from the machine
-// dialog; anyone else is refused (docs/accounts.md, 「Desktop pairing」).
+const PC_A: &str = "0a1b2c3d4e5f60718293a4b5c6d7e8f9";
+const PC_B: &str = "f9e8d7c6b5a4938271605f4e3d2c1b0a";
+
+/// The paired PCs the console is still to settle, as `(agent, computer, attached)`.
+async fn unsettled(stood: &Stood) -> Vec<(String, Value, bool)> {
+  let (status, pending) = stood.asked(Method::POST, "/desktop-machines/proof", None, "192.0.2.9").await;
+
+  assert_eq!(status, StatusCode::OK, "{pending}");
+  pending["items"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|one| {
+      (
+        one["agent"].as_str().unwrap().to_owned(),
+        one.get("computer").cloned().unwrap_or(Value::Null),
+        one.get("attachedAt").is_some(),
+      )
+    })
+    .collect()
+}
+
+// Each PC an account's app is paired on attaches under a machine name of its own, so two PCs never take one name
+// from each other: the account's first PC its bound machine, a later PC a fresh `u<user>-<tail>`, and a PC paired
+// again the name it had (docs/accounts.md, 「Desktop pairing」).
 #[tokio::test]
-async fn the_administrator_approves_a_pairing_for_a_person_s_account() {
+async fn each_pc_of_an_account_attaches_under_a_machine_name_of_its_own() {
   ready();
   let stood = stood().await;
-  let machine = format!("u{}", stood.bound);
-  let (pairing, code) = stood.paired().await;
-  let path = format!("/users/{}/pairings/{code}/approve", stood.bound);
-  let (status, refused) = stood.asked_as(Method::POST, &path, stood.bound, None).await;
+  let bound = format!("u{}", stood.bound);
 
-  assert_eq!(status, StatusCode::FORBIDDEN, "{refused}");
+  let (pairing_a, code_a) = stood.paired_on(PC_A, "OFFICE-PC").await;
+  let (status, approved) = stood.approve(&code_a, stood.bound).await;
+  assert_eq!((status, approved["machine"].clone()), (StatusCode::OK, json!(bound)), "{approved}");
 
-  let (status, approved) = stood.asked_as(Method::POST, &path, 1, Some("administrator")).await;
-
+  let (pairing_b, code_b) = stood.paired_on(&PC_B.to_uppercase(), "  HOME-PC\n").await;
+  let (status, approved) = stood.approve(&code_b, stood.bound).await;
   assert_eq!(status, StatusCode::OK, "{approved}");
-  assert_eq!(approved["machine"], json!(machine));
+  let second = approved["machine"].as_str().unwrap().to_owned();
+  assert!(second.starts_with(&format!("{bound}-")), "{second}");
 
+  // Each PC reads the credential of its own name, and the account stays bound to its first machine.
+  for (pairing, machine) in [(&pairing_a, &bound), (&pairing_b, &second)] {
+    let (status, read) = stood.read(pairing).await;
+    assert_eq!((status, read["node"].clone()), (StatusCode::OK, json!(machine)), "{read}");
+    assert!(verified(read["credential"].as_str().unwrap(), machine), "{read}");
+  }
+  assert_eq!(stood.machine_of(stood.bound).await, Some(bound.clone()));
+
+  // Paired again, a PC is given the name it had, and the computer name it gives now.
+  let (_, code) = stood.paired_on(PC_B, "HOME-PC-2").await;
+  assert_eq!(stood.approve(&code, stood.bound).await.1["machine"], json!(second));
+
+  // Another account's PC of the same fingerprint is that account's own.
+  let (_, code) = stood.paired_on(PC_A, "OFFICE-PC").await;
+  let other = stood.approve(&code, stood.unbound).await.1["machine"].as_str().unwrap().to_owned();
+  assert!(other.starts_with(&format!("u{}-", stood.unbound)), "{other}");
+  assert_eq!(stood.machine_of(stood.unbound).await, Some(other.clone()));
+
+  // The console settles each PC once the hub holds it, by the computer name its app gave.
+  assert_eq!(
+    unsettled(&stood).await,
+    vec![
+      (bound.clone(), json!("OFFICE-PC"), false),
+      (second.clone(), json!("HOME-PC-2"), false),
+      (other.clone(), json!("OFFICE-PC"), false),
+    ]
+  );
+  stood.hub.hold(&bound, "desktop-1.0.0");
+  stood.hub.hold(&second, "desktop-1.0.0");
+  let pending = unsettled(&stood).await;
+  assert_eq!((pending[0].2, pending[1].2, pending[2].2), (true, true, false));
+  let settled = stood
+    .asked(Method::POST, &format!("/desktop-machines/{second}/settled"), None, "192.0.2.9")
+    .await;
+  assert_eq!(settled.0, StatusCode::NO_CONTENT, "{}", settled.1);
+  let unattached = stood
+    .asked(Method::POST, &format!("/desktop-machines/{other}/settled"), None, "192.0.2.9")
+    .await;
+  assert_eq!(unattached.0, StatusCode::NOT_FOUND, "{}", unattached.1);
+  let left: Vec<String> = unsettled(&stood).await.into_iter().map(|(agent, _, _)| agent).collect();
+  assert_eq!(left, vec![bound, other]);
+}
+
+// A bound machine an installed agent holds is left to it: the account's first PC is given a fresh name instead, and
+// a fingerprint that is no hex is refused.
+#[tokio::test]
+async fn a_pc_never_takes_a_name_an_installed_agent_holds() {
+  ready();
+  let stood = stood().await;
+  let bound = format!("u{}", stood.bound);
+
+  stood.hub.hold(&bound, "1.0.0");
+  let (_, code) = stood.paired_on(PC_A, "OFFICE-PC").await;
+  let machine = stood.approve(&code, stood.bound).await.1["machine"].as_str().unwrap().to_owned();
+  assert!(machine.starts_with(&format!("{bound}-")), "{machine}");
+
+  let (status, said) = stood
+    .sent(Method::POST, "/desktop/pairings", None, "192.0.2.1", Some(json!({ "machine": "not hex" })))
+    .await;
+  assert_eq!((status, said["code"].clone()), (StatusCode::BAD_REQUEST, json!("bad-request")), "{said}");
+}
+
+// An account an invitation made that waits for its machine signs in on the desktop app all the same: the sign-in
+// approves the app's pairing for it, and once the hub holds the machine the account is enabled and signed in. With
+// no pairing it is refused as disabled.
+#[tokio::test]
+async fn a_waiting_account_is_enabled_by_the_sign_in_that_connects_its_pc() {
+  ready();
+  let stood = stood().await;
+  let bound = format!("u{}", stood.bound);
+
+  stood
+    .scratch
+    .run(
+      r#"INSERT INTO "user_invites" ("token", "unit_id", "head", "made_by", "created_at", "expires_at", "used_by", "used_at")
+         VALUES ('accepted', 1, false, 0, 0, 9223372036854775807, $1::bigint, 1)"#,
+      vec![stood.bound.into()],
+    )
+    .await;
+  stood
+    .scratch
+    .run(
+      r#"UPDATE "users" SET "is_enabled" = false WHERE "id" = $1::bigint"#,
+      vec![stood.bound.into()],
+    )
+    .await;
+  let sign_in = |pairing: Option<String>| {
+    let stood = &stood;
+    async move {
+      let mut ask = json!({ "login": "bound-a", "password": "the password" });
+
+      if let Some(code) = pairing {
+        ask["desktopPairing"] = json!(code);
+      }
+      stood.sent(Method::POST, "/sign-ins", None, "192.0.2.5", Some(ask)).await
+    }
+  };
+
+  let (status, said) = sign_in(None).await;
+  assert_eq!((status, said["code"].clone()), (StatusCode::FORBIDDEN, json!("account-disabled")));
+
+  let (pairing, code) = stood.paired_on(PC_A, "OFFICE-PC").await;
+  stood.hub.hold(&bound, "desktop-1.0.0");
+  let (status, signed) = sign_in(Some(code)).await;
+  assert_eq!((status, signed["outcome"].clone()), (StatusCode::OK, json!("signed-in")), "{signed}");
   let (status, read) = stood.read(&pairing).await;
-
-  assert_eq!(status, StatusCode::OK, "{read}");
-  assert!(verified(read["credential"].as_str().unwrap(), &machine), "{read}");
+  assert_eq!((status, read["node"].clone()), (StatusCode::OK, json!(bound)), "{read}");
+  let enabled = one(
+    stood.scratch.db(),
+    r#"SELECT "is_enabled" FROM "users" WHERE "id" = $1::bigint"#,
+    vec![stood.bound.into()],
+  )
+  .await
+  .unwrap()
+  .unwrap()
+  .try_get::<bool>("", "is_enabled")
+  .unwrap();
+  assert!(enabled);
 }

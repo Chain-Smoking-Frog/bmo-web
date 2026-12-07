@@ -71,6 +71,10 @@ pub struct SignInAsk {
   /// The token of a browser remembered for the second factor, where the browser holds one.
   #[serde(default)]
   pub device_token: Option<String>,
+  /// The code of a pairing the console's desktop app asked on the PC the sign-in is made on, approved for the account
+  /// where the account waits for its machine, so the sign-in that connects the PC is not refused for want of it.
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub desktop_pairing: Option<String>,
 }
 
 /// A sign-in finished with a code.

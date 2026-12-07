@@ -2120,7 +2120,6 @@ organization:
     node_name: "Node name"
     choose_description: "Pick the company or unit to set"
     organization: "Organisation"
-    app_code: App connection code
     group_organization: Organization
     group_agents: Agents
     group_services: Services
@@ -2207,14 +2206,12 @@ organization:
     end_acting: End the acting role?
     remove_post: Remove the concurrent post?
   message:
-    app_code: Enter the code the BMO desktop app shows in its title bar on this person's PC to connect that PC to this account.
     mark_left: "This person will no longer be able to sign in, and their supervisor won't wake up again. Work this person owns for an organization stays, and its heads can keep reading and changing it. Their personal work, private chats and supervisor's memories can be read only by platform administrators. This can't be undone."
     unbind: "This account can sign in without a connected machine, and this person's supervisor and agents will no longer run on this machine."
     end_acting: This person loses head permissions right away.
     remove_post: The position and head role in this organization are removed too.
     install: "Run one of the commands below on the PC to connect to install jake.\nOnce it connects, this person's supervisor and agents run on that machine."
   action:
-    app_connect: Connect
     add_company: Add company
     mark_left: "Mark {name} as left"
     mark_left_confirm: Mark as left
@@ -2255,7 +2252,6 @@ organization:
     move_unit_of: "Move {name}"
   status:
     own_node: "Own machine"
-    app_paired: Code approved. Waiting for the app to connect.
     loading: Loading organizations…
     attached: Connected
     waiting: Waiting to connect
@@ -2555,13 +2551,12 @@ join:
     installer: "{platform} {format}"
     step_download: "Download the app"
     step_open: "Open the app"
-    step_code: "Enter the connection code"
+    step_sign_in: "Sign in on the app"
     share_machine: "Machine name"
   action:
     accept: Create account
     check: "I've installed it, check"
     copy: Copy
-    connect: "Connect"
     share_open: "Co-own this PC with another account"
     share_send: "Ask to co-own"
     open_app: "Open in the app"
@@ -2579,9 +2574,8 @@ join:
     install: "Run one of the commands below on the PC you'll use with this account to install jake."
     desktop_download: "Install the BMO desktop app on the PC you'll use with this account."
     desktop_open: "Open the app you installed. When it asks for the BMO server address, enter the address below."
-    desktop_code: "Enter the connection code shown in the title bar at the top of the app window, then press Connect."
+    desktop_sign_in: "Sign in with this account in the app's window, and this PC is connected as this account's machine."
     desktop_unavailable: "The desktop app can't be downloaded yet.\nIf the app is already installed on this PC, connect it with the steps below."
-    desktop_connecting: "You approved the app connection. The app is connecting…"
     one_agent: "If you open the desktop app on a PC where jake is installed, the app keeps using the installed jake, and the two never run together."
     signed_in_as: "You're signed in as {name} right now.\nSigning in to the new account signs this one out."
     waiting: Waiting for the machine to connect…
@@ -2595,13 +2589,12 @@ join:
     share_asked: "Asked to co-own {machine}.\nOnce an account on that PC approves, this account co-owns it too."
     share_bound: "Connected to {machine}."
     share_refused: "The request to share {machine} was refused.\nAsk again with another name, or contact whoever invited you."
-    open_app: "If the BMO desktop app is installed on this PC, it opens and takes care of the server address and the connection code itself."
+    open_app: "If the BMO desktop app is installed on this PC, it opens and connects this PC right away."
     app_not_opened: "The app didn't open. If it isn't installed yet, download and install it below."
   error:
     full_name_empty: Enter your name.
-    code_empty: "Enter the connection code."
-    code_closed: "This connection code has expired or was already used. Try again from the app."
-    code_not_found: "Connection code not found. Check that it matches the code in the app window's title bar."
+    code_closed: "This connection request has expired or was already handled. Open the app again from the invite link."
+    code_not_found: "The app's connection request wasn't found. Open the app again from the invite link."
     account_active: "This account is already active. Sign in, then connect the app."
     share_empty: "Enter the machine name."
     share_no_machine: "No machine is connected under that name. Check that it matches the name the install gave."
@@ -2969,45 +2962,12 @@ org_mail:
     test_failed: "Couldn't test the connection."
     failed: "Couldn't set the mail servers."
 pairing:
-  title:
-    page: Connect desktop app
-    confirm: Connect this app to your account?
-  label:
-    code: Pairing code
-    machine: Machine to connect
-    machine_new: Create a new one and connect
-    machines_link: Machines in settings
-  action:
-    approve: Approve
-    download: Download desktop app
-    refuse: Decline
-  message:
-    lead_app: Connects the BMO desktop app on this PC to your account.
-    lead_link: Connects the BMO desktop app to your account.
-    compare_app: 'The pairing code also appears in the title bar at the top of this window.
-
-      Approve only if the two codes match.'
-    compare_link: "Approve only if it matches the pairing code in the title bar at the top of the desktop app's window.\nIf someone else gave you this link, don't approve it."
-    machine_effect: "If you approve, your account's work can run on the PC where the app is installed."
-    effect: "The app showing this pairing code will be connected as machine {machine}.\nApprove only if it matches the code in the app window's title bar."
-    effect_new: "The app showing this pairing code will be connected as a new machine of yours.\nApprove only if it matches the code in the app window's title bar."
-    machines: "You can see connected machines in {link}."
-    sign_in: Sign in to connect the desktop app.
-    sign_in_invited: "If you're joining by an invite link, enter the connection code from this window's title bar on the invite page."
-    connecting: The app is connecting…
-    connected: The app is connected.
-    refused: Declined.
-    expired: The pairing code has expired. Try again from the app.
-    closed: This pairing code has already been approved or declined.
-    no_code: "There's no pairing code. Try again from the app."
-  status:
-    loading: Loading pairing code…
   error:
-    closed: "This pairing code has already been approved, declined or has expired."
+    closed: "This connection request was already handled or has expired."
     failed: "Couldn't connect the app."
     left: "An account that has left can't be connected to a machine."
     no_hub: "No machine connection hub is set up, so the app can't be connected."
-    not_found: Pairing code not found.
+    not_found: "The app's connection request wasn't found."
     too_many: Too many pairing requests. Try again in a moment.
     unreachable: "Couldn't reach the account service."
 machines:
@@ -3091,7 +3051,6 @@ desktop:
     default_value: "{value} (default)"
     server: BMO server
     server_address: BMO server address
-    pc_code: This PC's connection code
   action:
     change_server: Change
     reconnect: Connect this PC again
@@ -3102,14 +3061,13 @@ desktop:
     close_window: Close
   message:
     server_address: Enter an https address. http works only on localhost.
-    server_change: Changing the server restarts the app and connects it again on the new server.
+    server_change: "Changing the server restarts the app; sign in again on the new server and this PC is connected."
     server_restarting: Restarting the app.
-    pc_code: If you're joining from an invite link, enter this code where the invite page asks for the connection code.
     reconnect_ask: Disconnect this PC and connect it again from the start?
-    reconnect_effect: The app restarts and shows a new connection code.
+    reconnect_effect: "The app restarts, and this PC connects again once you sign in on the app."
     step_install: Download and run the installer.
-    step_open: "When you open the desktop app, a connection code appears in its title bar and the app connection page opens."
-    step_approve: "Check that the code on the app connection page matches the one in the app's title bar, then approve."
+    step_open: "When you open the desktop app, its window opens the sign-in screen."
+    step_sign_in: "Sign in with your account in the app's window, and this PC is connected as your account's machine."
     keep_control_while_locked: "When off, agents are disconnected while the PC is locked."
     close_to_tray: "When off, closing the window quits the app."
     start_in_tray: "When starting at sign-in, the window isn't opened."
