@@ -199,7 +199,7 @@ describe("the organisation screen", () => {
     expect(organizationTabsFor(COMPANY_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "people", "catalogue", "invites", "unit-repositories", "memory", "supply", "apps", "storage", "mail-servers", "security", "secrets", "supply-credentials", "policies", "supply-policy", "personal-apps", "memory-writers"]);
     // Heading and section together stand the agent sections at the node; the roles and the model files do not open there at all.
     expect(organizationTabsFor(COMPANY_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "people", "catalogue", "invites", "repositories", "unit-repositories", "memory", "supply", "models", "apps", "storage", "mail-servers", "security", "secrets", "supply-credentials", "policies", "supply-policy", "personal-apps", "memory-writers"]);
-    expect(organizationTabsFor(UNIT_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "policies", "personal-apps", "memory-writers"]);
+    expect(organizationTabsFor(UNIT_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "repositories", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "policies", "personal-apps", "memory-writers"]);
     expect(organizationTabsFor(UNIT_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "policies", "personal-apps", "memory-writers"]);
     expect(organizationTabsFor(MEMORY_WRITER).map((tab) => tab.value)).toEqual(["invites", "memory", "apps"]);
     expect(organizationTabsFor(MEMBER).map((tab) => tab.value)).toEqual(["invites", "apps"]);
@@ -291,8 +291,8 @@ describe("the organisation screen", () => {
     // A link node arrives on the first page holding a view of it, never on a page that could only say it has nothing.
     expect(organizationPageOf(undefined, MEMBER, PERSON_NODE)?.page.value).toBe("agents");
     expect(organizationPageOf("invites", MEMBER, PERSON_NODE)?.page.value).toBe("agents");
-    expect(organizationPageOf(undefined, ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("agents");
-    expect(organizationPageOf("organization", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("agents");
+    expect(organizationPageOf(undefined, ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("repositories");
+    expect(organizationPageOf("organization", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("repositories");
     expect(organizationPageOf("policies", ADMINISTRATOR, PLATFORM_NODE)?.sections.map((tab) => tab.value)).toEqual(["policies", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds"]);
     expect(organizationPageOf("providers", ADMINISTRATOR, PLATFORM_NODE)?.page.value).toBe("supply");
   });
