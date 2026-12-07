@@ -324,9 +324,11 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
           await candidate.waitFor({ timeout: 10_000 });
 
           const text = await candidate.locator("p").first().innerText();
+          const id = await candidate.getAttribute("data-org-memory-candidate");
+          const raised = review.locator(`[data-org-memory-candidate="${id}"]`);
 
-          await press(page, candidate.locator("[data-decide='raise']"), phone);
-          await review.locator("[data-org-memory-candidate]").first().waitFor({ state: "detached", timeout: 10_000 });
+          await press(page, raised.locator("[data-decide='raise']"), phone);
+          await raised.waitFor({ state: "detached", timeout: 10_000 });
           await page.locator("[data-org-memory-base] [data-org-memory-row]").filter({ hasText: text }).waitFor({ timeout: 10_000 });
         }
 
