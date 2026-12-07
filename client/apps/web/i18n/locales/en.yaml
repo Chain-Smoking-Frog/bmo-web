@@ -5239,7 +5239,7 @@ supply:
     login_off: "Off"
     login_needed: Login required
     login_none: Not signed in
-    window_full: Window full
+    usage_exhausted: All usage exhausted
     refused: Key refused
     personal_credit_cap: Personal credit monthly cap
     cap_none: No cap

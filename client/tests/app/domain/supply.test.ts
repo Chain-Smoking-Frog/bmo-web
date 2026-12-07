@@ -169,7 +169,7 @@ describe("whose supply is", () => {
     const key = { enabled: true, restUntil: null } as ClaudeAccountView;
 
     expect(accountKeyStatus(t, key, 100).label).toBe("supply.label.usable");
-    expect(accountKeyStatus(t, { ...key, restUntil: 200 }, 100).label).toBe("supply.label.window_full");
+    expect(accountKeyStatus(t, { ...key, restUntil: 200 }, 100).label).toBe("supply.label.usage_exhausted");
     expect(accountKeyStatus(t, { ...key, restUntil: 50 }, 100).label).toBe("supply.label.usable");
     expect(accountKeyStatus(t, { ...key, enabled: false, restUntil: 200 }, 100).label).toBe("supply.label.login_off");
   });

@@ -5265,7 +5265,7 @@ supply:
     login_off: 已关闭
     login_needed: 需要登录
     login_none: 未登录
-    window_full: 窗口已满
+    usage_exhausted: 用量已全部用完
     refused: 密钥被拒绝
     personal_credit_cap: 个人积分每月上限
     cap_none: 无上限

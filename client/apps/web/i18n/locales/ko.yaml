@@ -5261,7 +5261,7 @@ supply:
     login_off: 꺼짐
     login_needed: 로그인 필요
     login_none: 로그인 안 됨
-    window_full: 창 가득 참
+    usage_exhausted: 사용량 전부 소진됨
     refused: 키 거부됨
     personal_credit_cap: 개인 크레딧 월 상한
     cap_none: 상한 없음

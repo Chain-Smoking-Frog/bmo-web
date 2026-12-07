@@ -10981,7 +10981,7 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 
 - **공급 로그인** lists the reader's Claude logins, in no order of their own, one row each: the login named by its number
   within the reader's own account (「공급」 above — the first of their own is 「Claude 01번 계정」, and the number the agency
-  put in its name is never what the reader is shown), its state in one word — 사용 가능, 창 가득 참, 로그인 필요, 로그인 안 됨 — and its
+  put in its name is never what the reader is shown), its state in one word — 사용 가능, 사용량 전부 소진됨, 로그인 필요, 로그인 안 됨 — and its
   switch, and every control of the row — its menu, its switch and the question that asks before 삭제 — names it by that
   label. 로그인 추가 at the heading's end starts the sign-in the agency runs on the reader's isolation node on the server,
   whatever PC of theirs is attached, naming no name: account names are one namespace across every owner and the reader
@@ -11003,7 +11003,7 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   「Signing a person's login in」). 삭제, asked first, takes one away.
 - **공급 키** lists the reader's Anthropic API keys first, then their gateway keys. An Anthropic API key is a Claude
   account of the reader's own at the agency, kind `api-key`: its row carries the secret's name, Claude (Anthropic API
-  키) and 사용 가능, 창 가득 참 or 꺼짐, its delete and its switch, each through `POST /api/supply/logins` naming the
+  키) and 사용 가능, 사용량 전부 소진됨 or 꺼짐, its delete and its switch, each through `POST /api/supply/logins` naming the
   account; it stands among the keys, never among the logins. A gateway key is one row each: the secret's name as the label, the provider's own name
   and its state under it — 사용 가능, 키 거부됨 — and its switch; its handle moves it within its provider alone
   (「Changing an order」) and its 삭제 asking first. 키 추가 opens a form of provider (Claude (Anthropic API 키), Codex, DeepSeek or OpenRouter) and secret, the secret chosen

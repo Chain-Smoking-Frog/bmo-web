@@ -5265,7 +5265,7 @@ supply:
     login_off: オフ
     login_needed: ログインが必要
     login_none: 未ログイン
-    window_full: 枠が上限
+    usage_exhausted: 使用量をすべて消費
     refused: キー拒否
     personal_credit_cap: 個人クレジットの月間上限
     cap_none: 上限なし

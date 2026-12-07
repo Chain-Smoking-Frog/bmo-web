@@ -57,7 +57,7 @@ export function sourceReasonText(t: Translate, reason: SupplyReason): string {
 }
 
 // What one's own Claude login can do now, in the pack's word: a login never signed in says so, a login that has
-// ended needs a person, one the windows have filled needs waiting, an off one is only switched back on, and the
+// ended needs a person, one whose usage is all used up needs waiting, an off one is only switched back on, and the
 // rest go out.
 export function loginStatus(t: Translate, account: ClaudeAccountView, nowSeconds: number): { label: string; tone: string; icon: string } {
   if (!account.enabled) {
@@ -73,7 +73,7 @@ export function loginStatus(t: Translate, account: ClaudeAccountView, nowSeconds
   }
 
   if (account.restUntil !== null && account.restUntil > nowSeconds) {
-    return { label: t("supply.label.window_full"), tone: "text-warning", icon: "i-material-symbols-hourglass-top" };
+    return { label: t("supply.label.usage_exhausted"), tone: "text-warning", icon: "i-material-symbols-hourglass-top" };
   }
 
   return { label: t("supply.label.usable"), tone: "text-success", icon: "i-material-symbols-check-circle-outline" };
@@ -101,7 +101,7 @@ export function accountKeyStatus(t: Translate, account: ClaudeAccountView, nowSe
   }
 
   if (account.restUntil !== null && account.restUntil > nowSeconds) {
-    return { label: t("supply.label.window_full"), tone: "text-warning", icon: "i-material-symbols-hourglass-top" };
+    return { label: t("supply.label.usage_exhausted"), tone: "text-warning", icon: "i-material-symbols-hourglass-top" };
   }
 
   return { label: t("supply.label.usable"), tone: "text-success", icon: "i-material-symbols-check-circle-outline" };

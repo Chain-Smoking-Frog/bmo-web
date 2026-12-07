@@ -520,7 +520,7 @@
   records use but stops nothing. Never 강제, 활성화.
 - a person's own road to a provider → 공급자 (its product's own name, `Claude` and the rest, written as the
   provider writes it), one key of it 공급 키, one sign-in of it 공급 로그인; what a row says of their standing is
-  사용 가능, 창 가득 참, 로그인 필요, 키 거부됨 or 꺼짐 alone. The key's secret is chosen as a 이름 and the value
+  사용 가능, 사용량 전부 소진됨, 로그인 필요, 키 거부됨 or 꺼짐 alone. The key's secret is chosen as a 이름 and the value
   never shows, as the secret store words it.
 - one Claude login, numbered within the account that owns it → `Claude {number}번 계정`: the label of its row, the
   name of its controls and its dialogs, and the head of its usage group, all alike, the count running over that
