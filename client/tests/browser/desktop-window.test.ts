@@ -465,6 +465,17 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
         expect(close.x + close.width).toBeLessThanOrEqual(width);
         expect(await bar.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
 
+        // The tooltip says what the press does; folded to its icon on a phone, the button's words come first.
+        const install = wording("desktop.message.update_install", { version: "1.2.0-0.nightly.20261207" });
+
+        await button.hover();
+        const tip = page.locator('[role="tooltip"]').first();
+
+        await tip.waitFor({ timeout: 5_000 });
+        expect(await tip.innerText()).toContain(install);
+        expect(await page.locator("[data-desktop-update-folded]:visible").count()).toBe(phone ? 1 : 0);
+        await page.mouse.move(0, height - 1);
+
         // A refusal, nothing kept after all, gives the offer back as it was.
         await button.click();
         await button.waitFor({ timeout: 2_000 });
