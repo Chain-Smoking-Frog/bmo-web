@@ -114,8 +114,8 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
         await page.locator('[data-own-supervisor="agent-c"]').waitFor({ timeout: 15_000 });
 
-        // The add stands in the table's head inside the screen's width, nothing standing over it.
-        const add = page.locator("[data-own-supervisor-add]");
+        // The add menu stands in the table's head inside the screen's width, nothing standing over it.
+        const add = page.locator("[data-own-agent-add]");
         const box = (await add.boundingBox())!;
 
         expect(box.x).toBeGreaterThanOrEqual(0);
@@ -128,9 +128,15 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         })).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
-        // It opens the add's form; left untouched, the form closes without asking.
+        // Its supervisor entry opens the add's form; left untouched, the form closes without asking.
         if (phone) await add.tap();
         else await add.click();
+
+        const entry = page.getByRole("menuitem", { name: wording("agents.title.supervisor_add") });
+
+        await entry.waitFor({ timeout: 10_000 });
+        if (phone) await entry.tap();
+        else await entry.click();
         await page.locator("[data-supervisor-add-form]").waitFor({ timeout: 10_000 });
         await page.keyboard.press("Escape");
         await page.locator("[data-supervisor-add-form]").waitFor({ state: "detached", timeout: 10_000 });
@@ -184,33 +190,33 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       expect(filled.handles).toBe(filled.heads);
       expect(filled.scrolls).toBe(filled.columns > filled.box);
 
-      // The column of where a row came from, past the name and the role.
-      const DRAGGED = 2;
+      // The role's column, past the name: the last the fitting table leaves out, so it stands at any width.
+      const DRAGGED = 1;
       const edge = heads.nth(DRAGGED).getByRole("separator");
       const box = (await edge.boundingBox())!;
 
-      // A first drag holds every width, then narrows the third column by 40 pixels.
+      // A first drag holds every width, then widens the role's column by 40 pixels.
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();
-      await page.mouse.move(box.x + box.width / 2 - 40, box.y + box.height / 2, { steps: 5 });
+      await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 5 });
       await page.mouse.up();
 
       const after = await widths();
       const moved = (await edge.boundingBox())!;
 
-      // The edge follows the pointer: the column narrows by what the pointer moved, the title and every other column
+      // The edge follows the pointer: the column widens by what the pointer moved, the title and every other column
       // standing as they stood.
-      expect(after[DRAGGED]).toBe(before[DRAGGED]! - 40);
-      expect(Math.round(moved.x - box.x)).toBe(-40);
+      expect(after[DRAGGED]).toBe(before[DRAGGED]! + 40);
+      expect(Math.round(moved.x - box.x)).toBe(40);
       expect(after.filter((_, index) => index !== DRAGGED)).toEqual(before.filter((_, index) => index !== DRAGGED));
 
-      // The table still fills its box: with room the empty column at its right edge took the 40 pixels the column
-      // gave up; sideways in its box it stands, the room was never there to take.
+      // The table still fills its box: the empty column at its right edge gave up what room it held to the 40 pixels the
+      // column took, and past it the table grows.
       const held = await page.locator("[data-own-agents-table]").evaluate(fillOf);
 
       expect(held.table).toBeGreaterThanOrEqual(held.box);
       expect(held.filler).toBe(Math.max(0, held.box - held.columns));
-      expect(held.columns).toBe(filled.columns - 40);
+      expect(held.columns).toBe(filled.columns + 40);
     } finally {
       await context.close();
     }
@@ -425,14 +431,21 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
           root.removeAttribute("data-measuring");
 
-          return { standing, own, measuredFiller, box: root.clientWidth, table: Math.round(root.querySelector("table")!.getBoundingClientRect().width) };
+          const folded = heads.map((head) => head.classList.contains("settings-folded"));
+
+          return { standing, own, folded, measuredFiller, box: root.clientWidth, table: Math.round(root.querySelector("table")!.getBoundingClientRect().width) };
         });
         const sum = widths.standing.reduce((all, one) => all + one, 0);
 
         expect({ table, width: Math.abs(widths.table - Math.max(sum, widths.box)) <= widths.standing.length }).toEqual({ table, width: true });
         expect({ table, measuredFiller: widths.measuredFiller }).toEqual({ table, measuredFiller: "none" });
         expect({ table, title: Math.abs(widths.standing[title]! - widths.own[title]!) <= 1 }).toEqual({ table, title: true });
+        // A column the fitting table leaves out stands at no width.
         for (const [index, width] of widths.standing.entries()) {
+          if (widths.folded[index]) {
+            expect({ table, index, width }).toEqual({ table, index, width: 0 });
+            continue;
+          }
           expect({ table, index, fits: width <= widths.own[index]! + 1 && width >= Math.min(widths.own[index]!, 240) }).toEqual({ table, index, fits: true });
         }
       }

@@ -53,13 +53,22 @@ standIn("AGENCY", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
   if (path === "/supervisors") {
-    return answer({ items: [{ name: `u${PERSON}`, label: "Their BMO", ownerAccount: PERSON, provider: "codex", model: "model-a" }, { name: "agent-a", label: null, ownerAccount: null }], more: false });
+    return answer({
+      items: [
+        { name: `u${PERSON}`, label: "Their BMO", ownerAccount: PERSON, provider: "codex", model: "model-a" },
+        { name: "agent-a", label: null, ownerAccount: null },
+        // Two of the person's the administrator may not remove: one the deployment seeded, and the default answerer.
+        { name: "their-seeded", label: null, ownerAccount: PERSON, seeded: true },
+        { name: "their-answerer", label: null, ownerAccount: PERSON }
+      ],
+      more: false
+    });
   }
   if (path === "/roles") return answer({ roles: [{ name: "worker", agents: [{ name: "worker-07", role: "worker", enabled: false, ownerAccount: String(PERSON), provider: null, model: null }] }], bundles: [], lines: [] });
   if (path === "/runs") {
     const agent = new URL(`http://unit${one.path}`).searchParams.get("agentName");
 
-    return answer({ items: agent === "agent-a" ? [] : [{ id: agent === "worker-07" ? 2 : 1, name: "run", agentName: agent, state: "closed", startedAt: agent === "worker-07" ? 200 : 100, endedAt: 300, outcome: "done", roomId: null }], more: false });
+    return answer({ items: agent === "agent-a" || agent === "their-seeded" || agent === "their-answerer" ? [] : [{ id: agent === "worker-07" ? 2 : 1, name: "run", agentName: agent, state: "closed", startedAt: agent === "worker-07" ? 200 : 100, endedAt: 300, outcome: "done", roomId: null }], more: false });
   }
 
   return answer({ code: "no-route", error: "no route" }, 404);
@@ -69,7 +78,7 @@ standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
   if (path === "/owner") return answer({ room: null, senderId: null });
-  if (path === "/default-answerer") return answer({ supervisor: null });
+  if (path === "/default-answerer") return answer({ supervisor: "their-answerer" });
   if (path === "/rooms") {
     return answer({
       items: [-21, -22].map((id) => ({ id, title: `room ${id}`, mode: id === -21 ? "talk" : null, listened: false, supervisors: [`u${PERSON}`], privateOf: id === -21 ? PERSON : null, sealed: false, ownerRoom: false, pinned: false, senders: [], messageCount: 3, lastMessageAt: id === -21 ? 1_000 : 2_000 })),
@@ -140,7 +149,12 @@ describe("the people tab's routes", () => {
 
     expect((await asked(await route("[user].get"), person)).answer).toMatchObject({ email: "person-a@example.com" });
     expect(((await asked(await route<RosterRoom[]>("[user]/rooms.get"), person)).answer ?? []).map((room) => [room.chatId, room.kind])).toEqual([[-22, "group"], [-21, "private"]]);
-    expect(((await asked(await route<RosterAgent[]>("[user]/agents.get"), person)).answer ?? []).map((agent) => [agent.name, agent.kind, agent.enabled])).toEqual([[`u${PERSON}`, "supervisor", true], ["worker-07", "role", false]]);
+    expect(((await asked(await route<RosterAgent[]>("[user]/agents.get"), person)).answer ?? []).map((agent) => [agent.name, agent.kind, agent.enabled, agent.kept])).toEqual([
+      [`u${PERSON}`, "supervisor", true, null],
+      ["their-seeded", "supervisor", true, "seeded"],
+      ["their-answerer", "supervisor", true, "default-answerer"],
+      ["worker-07", "role", false, null]
+    ]);
     expect(((await asked(await route<RosterRun[]>("[user]/runs.get"), person)).answer ?? []).map((run) => [run.agent, run.startedAt])).toEqual([["worker-07", 200], [`u${PERSON}`, 100]]);
     expect(await asked(await route("[user]/rooms.get"), { params: { user: "99" } })).toMatchObject(NOT_FOUND);
   });

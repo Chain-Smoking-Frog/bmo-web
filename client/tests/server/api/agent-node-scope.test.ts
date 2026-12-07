@@ -71,7 +71,6 @@ const agency = standIn(
     if (call.method === "GET" && call.path === "/supervisors") return answer({ items: [SUPERVISOR, MEMBERS_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
     if (call.method === "GET" && call.path === "/roles") return answer({ roles: [ROLE, IDLE_ROLE], bundles: [], skills: [], lines: ["worker"] });
     if (call.method === "GET" && call.path === "/role-agents?unit=5&unitSubtree=true") return answer({ items: [REACHED], more: false });
-    if (call.method === "POST" && call.path === "/role-agents") return answer({ ...REACHED, ...(call.body ?? {}) }, 201);
     if (call.method === "GET" && call.path === "/repositories?unit=5&unitSubtree=true") return answer({ items: [REPOSITORY], more: false });
     if (call.method === "GET" && call.path === "/repositories") return answer({ items: [REPOSITORY], more: false });
     if (call.method === "GET" && call.path === "/models?unit=3") return answer({ items: [MODEL], more: false });
@@ -90,7 +89,6 @@ const roles = await routeOf<RolesView>(`${api}/roles.get`);
 const repositories = await routeOf<RepositoryView[]>(`${api}/repositories.get`);
 const models = await routeOf<unknown>(`${api}/models.get`);
 const modelAdd = await routeOf<unknown>(`${api}/models.post`);
-const agentAdd = await routeOf<unknown>(`${api}/role-agents.post`);
 
 const UNIT = { unit: "5", unitSubtree: "true" };
 
@@ -152,25 +150,6 @@ describe("a scoped read of the agency's lists", () => {
 });
 
 describe("a row added at a node", () => {
-  test("is filed under its unit and written as the caller, so the agency judges the filing", async () => {
-    calls.length = 0;
-
-    await agentAdd({ body: { role: "worker", ownerUnit: 5 }, context: { agencyOwner: { "owner-key": HEAD, "owner-role": "member" } } });
-
-    const added = calls.find((call) => call.method === "POST")!;
-
-    expect(added.body).toEqual({ role: "worker", ownerUnit: 5 });
-    expect(added.headers?.["owner-key"]).toBe(HEAD);
-  });
-
-  test("keeps no filing at all where the node names no unit", async () => {
-    calls.length = 0;
-
-    await agentAdd({ body: { role: "worker" }, context: {} });
-
-    expect(calls.find((call) => call.method === "POST")?.body).not.toHaveProperty("ownerUnit");
-  });
-
   test("files a registered model under its unit by the field the agency reads", async () => {
     calls.length = 0;
 

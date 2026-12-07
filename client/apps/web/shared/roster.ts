@@ -166,6 +166,9 @@ export interface RosterAgent {
   role: string | null;
   road: RoadView | null;
   enabled: boolean;
+  // Why a supervisor cannot be removed, none where it can and for a role agent: one the deployment seeds, or the one
+  // answering the rooms that name none, both of which the receiver refuses to remove.
+  kept: "seeded" | "default-answerer" | null;
 }
 
 /** One session of a person's agents. */

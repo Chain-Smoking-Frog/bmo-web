@@ -2,13 +2,16 @@ import { jobRunName } from "#shared/run-name";
 
 import { providerLabelOf, slotSourceOf } from "../utils/agency-words";
 import { repositorySummary, runPlace, slotRunsOf } from "../utils/agent-list";
+import { agentOwners, listedRuns } from "../utils/agent-ownership";
 
 import type { H3Event } from "h3";
 
-import type { AgentRun, AgentRunsView, RoleReservation } from "#shared/agent-runs";
-import type { AgentSummary, JobWait, StopTarget } from "#shared/types";
+import type { SignedIn } from "../utils/accounts";
 
-// What the roles' agents are doing now (docs/web.md, 「Agent management screen」, the roles tab): every run the agency's
+import type { AgentRun, AgentRunsView, RoleReservation } from "#shared/agent-runs";
+import type { AgentSummary, JobWait, RoleSlotRun, StopTarget } from "#shared/types";
+
+// What the agents are doing now (docs/web.md, 「What each agent is doing now」): every run the agency's
 // `GET /slots` names as let in, on the agent it names, with the place it works in and the item a stop of it reaches,
 // and every role's slots kept by a reservation. The published client leaves the slot rows untyped, so they are read as
 // the agency's `docs/api.md` states them.
@@ -60,8 +63,22 @@ async function jobsGoing(event: H3Event): Promise<Map<number, JobGoing>> {
   }
 }
 
+// The runs a reader is told of: every one for the administrator, who reads every account's agents; for anyone else
+// those of their own agents and the deployment's, as their agent list holds them (docs/web.md, 「Access」). Whose an
+// agent is reads off the agency's own filing; where that cannot be read, nobody else's run is told.
+async function readersRuns(event: H3Event, reader: SignedIn, runs: RoleSlotRun[]): Promise<RoleSlotRun[]> {
+  if (reader.administrator) return runs;
+
+  const asked = agency(event);
+  const owners = await Promise.all([agencyCall(asked.GET("/supervisors")), agencyCall(asked.GET("/roles"))])
+    .then(([supervisors, roles]) => agentOwners(supervisors.items, roles.roles))
+    .catch(() => new Map());
+
+  return listedRuns(runs, owners, reader.id);
+}
+
 export default defineEventHandler(async (event): Promise<AgentRunsView> => {
-  await requireUserSession(event);
+  const reader = await signedInUser(event);
 
   // The agency is asked as the reader, as every read of agent management's tabs is.
   const asked = agency(event);
@@ -71,7 +88,7 @@ export default defineEventHandler(async (event): Promise<AgentRunsView> => {
     jobsGoing(event)
   ]);
 
-  const runs = slotRunsOf(slots).map((run): AgentRun => {
+  const runs = (await readersRuns(event, reader, slotRunsOf(slots))).map((run): AgentRun => {
     // A run opens its log by its job's run where the slot names the job, else by the run its binding names, else by the
     // role session it is bound to (the agency's `docs/api.md`, 「slots」).
     const job = run.jobId === null ? null : (jobs.get(run.jobId) ?? null);

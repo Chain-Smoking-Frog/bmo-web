@@ -2,7 +2,8 @@
   <!-- The own-agents section (docs/web.md, 「Settings」, the own-agents section): the agents the reader's organisation
        supplies, each role's seats first with where they came from, and the reader's own changes over them — an agent
        added, a road chosen, a supplied agent switched off — each put back to what was supplied by its way back; then the
-       organisation's instructions, read only, and the reader's own. Every value of a row is a cell that shows it; the
+       organisation's instructions, read only, and the reader's own. Every value of a row is a cell that shows it, what
+       the agent is doing now among them, whose press opens its log; the
        row's settings button opens its settings — a supervisor's own dialog, an agent's road, switch and instruction in
        one form — where they are changed. A change a unit above withholds stands disabled with who decided it. Each
        supervisor and each agent opens what it is given of the reader's skills and MCP servers through its skills and
@@ -29,40 +30,18 @@
       <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.agents')" data-own-agents-list>
         <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
           <h2 class="text-sm font-medium text-highlighted">{{ $t("own_agents.title.agents") }}</h2>
-          <!-- The reader's own BMO made again where they hold none and their organisation lets them personalise it. -->
-          <UButton
-            v-if="ownBmoAddable"
-            size="sm"
-            color="neutral"
-            variant="ghost"
-            icon="i-material-symbols-add"
-            :label="$t('bmo_profile.action.own_bmo_add')"
-            :loading="busy === 'own-bmo'"
-            :disabled="busy !== ''"
-            data-own-bmo-add
-            @click="void ownBmo('POST')"
-          />
-          <!-- A supervisor under any name, filed under the administrator's own account: the administrator's act alone. -->
-          <UButton
-            v-if="administrator"
-            size="sm"
-            color="neutral"
-            variant="ghost"
-            icon="i-material-symbols-add"
-            :label="$t('agents.title.supervisor_add')"
-            :disabled="busy !== ''"
-            data-own-supervisor-add
-            @click="supervisorAdding = true"
-          />
-          <UDropdownMenu :items="addItems" :content="{ align: 'end' }" :disabled="!view.add.allowed || addItems.length === 0 || busy !== ''">
+          <!-- One add menu: the reader's own BMO made again where they hold none and their organisation lets them
+               personalise it, a supervisor under any name filed under the administrator's own account (the
+               administrator's act alone), and an agent added to each role with a seat left. -->
+          <UDropdownMenu :items="addItems" :content="{ align: 'end' }" :disabled="addItems.length === 0 || busy !== ''">
             <UButton
               size="sm"
               color="neutral"
               variant="ghost"
               icon="i-material-symbols-add"
               :label="$t('own_agents.action.add')"
-              :loading="busy === 'add'"
-              :disabled="!view.add.allowed || addItems.length === 0 || busy !== ''"
+              :loading="busy === 'add' || busy === 'own-bmo'"
+              :disabled="addItems.length === 0 || busy !== ''"
               data-own-agent-add
             />
           </UDropdownMenu>
@@ -71,7 +50,7 @@
         <p v-if="roadLocked !== null" class="px-4 py-2 text-sm text-muted" data-own-road-decided>{{ roadLocked }}</p>
         <EmptyState v-if="rows.length === 0" class="px-4 py-3" data-own-agents-empty :text="$t('own_agents.label.no_agents')" />
 
-        <SettingsTable v-else :data="rows" :columns="columns" :row-key="rowKey" data-own-agents-table>
+        <SettingsTable v-else :data="rows" :columns="columns" :row-key="rowKey" fit data-own-agents-table>
           <template #agent-cell="{ row }">
             <span :class="CELL_TEXT" class="flex-row items-center justify-start gap-2 ps-4" :data-own-agent="row.original.kind === 'agent' ? row.original.agent.name : undefined" :data-own-supervisor="row.original.kind === 'supervisor' ? row.original.supervisor.name : undefined">
               <ProfilePhoto v-if="row.original.kind === 'supervisor'" :face="agentAvatar(avatars, row.original.supervisor.name, row.original.supervisor.label)" :name="row.original.supervisor.label" size="sm" class="shrink-0" data-supervisor-picture />
@@ -80,6 +59,10 @@
           </template>
           <template #role-cell="{ row }">
             <span :class="CELL_TEXT"><span class="truncate text-sm text-toned">{{ row.original.kind === "supervisor" ? $t("agents.label.column_supervisor") : row.original.role.label }}</span></span>
+          </template>
+          <!-- What the agent is doing now; a press opens its log. -->
+          <template #state-cell="{ row }">
+            <AgentStateCell :doings="doings.doingsOf(rowAgentName(row.original))" :known="doings.known.value" :now="doings.now.value * 1000" :rest="doings.restOf(rowAgentName(row.original))" @open="(at: number) => doings.openLog(rowAgentName(row.original), at)" />
           </template>
           <template #origin-cell="{ row }">
             <span :class="CELL_TEXT"><span class="truncate text-sm text-muted" data-own-agent-origin>{{ row.original.kind === "supervisor" ? callNamesOf(row.original.supervisor) : originLine(row.original.agent) }}</span></span>
@@ -198,6 +181,7 @@
         </template>
       </SupervisorSettingsDialog>
       <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />
+      <AgentLogDialog v-if="doings.log.value !== null" v-model:open="doings.logOpen.value" :name="doings.log.value.name" :place="doings.log.value.place" :run="doings.log.value.run" :rooms="doings.rooms.value ?? []" />
 
       <SupervisorAddDialog v-if="administrator" v-model:open="supervisorAdding" :seed="addSeed" @added="void rereadSupervisors()" />
 
@@ -247,7 +231,9 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { decidedLine } from "~/domain/chain-decided";
 import { useConfirm } from "~/domain/confirm";
+import { useAgentDoings } from "~/domain/agent-doings";
 import { agentSessionItems } from "~/domain/agent-session";
+import { STATE_CEILING } from "~/domain/agent-state";
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import { catalogueLabel } from "~/domain/agents";
 import { useAgentCatalogue } from "~/domain/catalogue";
@@ -316,6 +302,8 @@ const ownSupervisors = computed(() =>
   (listed.value ?? []).filter((one) => signedId.value !== null && one.ownerAccount !== null && String(one.ownerAccount) === String(signedId.value))
 );
 const avatars = useAvatars();
+// What each of the reader's agents is doing now, and the log its state cell opens.
+const doings = useAgentDoings();
 // The providers' words a supervisor's road is written in.
 const { data: providers } = useProviders();
 // The reader's own BMO, `u<user>`, whose persona their own word sets.
@@ -324,12 +312,13 @@ const agentRows = computed<AgentRow[]>(() => (view.value?.roles ?? []).flatMap((
 const rows = computed<Row[]>(() => [...ownSupervisors.value.map((supervisor) => ({ kind: "supervisor" as const, supervisor })), ...agentRows.value]);
 const columns = computed<SettingsColumn<Row>[]>(() => [
   { id: "agent", header: t("agents.label.column_agent") },
-  { id: "role", header: t("agents.label.column_role") },
-  { id: "origin", header: t("own_agents.label.column_origin") },
-  { id: "road", header: t("agents.label.column_road"), ceiling: 320 },
-  { id: "enabled", header: t("agents.label.column_enabled") },
-  { id: "persona", header: t("org_agents.label.persona_use") },
-  { id: "instruction", header: t("own_agents.title.instructions"), ceiling: 320 },
+  { id: "role", header: t("agents.label.column_role"), fold: 6 },
+  { id: "state", header: t("agents.label.column_state"), ceiling: STATE_CEILING },
+  { id: "origin", header: t("own_agents.label.column_origin"), fold: 4 },
+  { id: "road", header: t("agents.label.column_road"), ceiling: 320, fold: 5 },
+  { id: "enabled", header: t("agents.label.column_enabled"), fold: 3 },
+  { id: "persona", header: t("org_agents.label.persona_use"), fold: 2 },
+  { id: "instruction", header: t("own_agents.title.instructions"), ceiling: 320, fold: 1 },
   { id: "actions", header: "" }
 ]);
 
@@ -452,11 +441,26 @@ async function removeOwnBmo(): Promise<void> {
 const offRoles = computed(() => (view.value?.roles ?? []).filter((role) => role.off));
 
 // The roles an agent may be added to: on, and holding fewer than the most of one role.
-const addItems = computed<DropdownMenuItem[]>(() =>
-  (view.value?.roles ?? [])
-    .filter((role) => !role.off && role.agents.filter((agent) => agent.held).length < role.most)
-    .map((role) => ({ label: role.label, onSelect: () => void add(role) }))
-);
+const addItems = computed<DropdownMenuItem[][]>(() => {
+  const supervisors: DropdownMenuItem[] = [
+    ...(ownBmoAddable.value ? [{ label: t("bmo_profile.action.own_bmo_add"), onSelect: () => void ownBmo("POST") }] : []),
+    ...(administrator.value
+      ? [
+          {
+            label: t("agents.title.supervisor_add"),
+            onSelect: () => {
+              supervisorAdding.value = true;
+            }
+          }
+        ]
+      : [])
+  ];
+  const roles: DropdownMenuItem[] = view.value?.add.allowed
+    ? view.value.roles.filter((role) => !role.off && role.agents.filter((agent) => agent.held).length < role.most).map((role) => ({ label: role.label, onSelect: () => void add(role) }))
+    : [];
+
+  return [supervisors, roles].filter((group) => group.length > 0);
+});
 
 const addLine = computed(() => (view.value === null || view.value.add.allowed ? null : t("own_agents.label.add_decided", { decided: decidedLine(t, view.value.add.decided) ?? "" })));
 const roadLocked = computed(() => (view.value === null || view.value.road.allowed ? null : t("own_agents.label.road_decided", { decided: decidedLine(t, view.value.road.decided) ?? "" })));

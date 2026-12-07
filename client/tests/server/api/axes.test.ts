@@ -9,7 +9,7 @@ import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
 
 import type { BasePromptsView } from "../../../apps/web/shared/base-prompts";
-import type { ProviderModelsView, ProviderView, RepositoryRemovalView, RepositoryView, RoleAgentView, RolesView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "../../../apps/web/shared/axes";
+import type { ProviderModelsView, ProviderView, RepositoryRemovalView, RepositoryView, RolesView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "../../../apps/web/shared/axes";
 
 // The agency's two axes and its places as the agent management screen asks them (the agency's docs/api.md,
 // 「supervisors」, 「roles」, 「repositories, prefix-checks and room-holdings」 and 「providers, models and model files」):
@@ -119,13 +119,6 @@ const agency = standIn("AGENCY", (call) => {
       more: false
     });
   }
-  if (call.path === "/role-agents" && call.method === "POST") return answer({ ...AGENT, name: "worker-04", carries: false, roads: [], ...call.body });
-  if (call.path === "/role-agents/worker-01" && call.method === "PATCH") return answer({ ...AGENT, ...call.body });
-  if (call.path === "/role-agents/worker-02" && call.method === "PATCH") return answer({ code: "unprocessable-entity", error: "advisor: it ranks below the model." }, 422);
-  if (call.path === "/role-agents/worker-03" && call.method === "PATCH" && call.body?.label !== undefined) return answer({ code: "label-taken", error: "The agent worker-01 reads alike." }, 409);
-  if (call.path === "/role-agents/worker-03" && call.method === "PATCH") return answer({ code: "unprocessable-entity", error: "model: no such model." }, 422);
-  if (call.path === "/role-agents/worker-01" && call.method === "DELETE") return answer({ code: "conflict", error: "The agent carries a run." }, 409);
-  if (call.path === "/role-agents/worker-02" && call.method === "DELETE") return answer({ name: "worker-02" });
   if (call.path === "/supervisors/agent-a" && call.method === "GET") return answer({ ...SUPERVISOR, provider: "deepseek", model: "deepseek-v4-pro" });
   if (call.path === "/supervisors/agent-a/rooms") return answer({ items: [{ roomId: 5, runs: 3, lastRunId: 41, lastRunUnit: "chat-agent-a-41", lastStartedAt: 1_700_000_000_000, lastFinishedAt: null }], more: false });
   if (call.path === "/supervisors/agent-a/road") return answer({ supervisor: "agent-a", ...ENTRY, answers: false, reason: "The provider's quota is spent." });
@@ -188,9 +181,6 @@ const roleAdd = await routeOf<unknown>("../../apps/web/server/api/roles.post");
 const basePrompts = await routeOf<BasePromptsView>("../../apps/web/server/api/base-prompts.get");
 const basePromptChange = await routeOf<BasePromptsView>("../../apps/web/server/api/base-prompts/[name].patch");
 const roleSessions = await routeOf<unknown>("../../apps/web/server/api/roles/[name]/sessions.get");
-const agentAdd = await routeOf<RoleAgentView>("../../apps/web/server/api/role-agents.post");
-const agentChange = await routeOf<RoleAgentView>("../../apps/web/server/api/role-agents/[name].patch");
-const agentRemove = await routeOf<unknown>("../../apps/web/server/api/role-agents/[name].delete");
 const repositories = await routeOf<RepositoryView[]>("../../apps/web/server/api/repositories.get");
 const providerModels = await routeOf<ProviderModelsView>("../../apps/web/server/api/provider-models/[provider].get");
 const providers = await routeOf<ProviderView[]>("../../apps/web/server/api/providers.get");
@@ -442,98 +432,6 @@ describe("the base prompts", () => {
 
     // One the release gives no text is refused by the agency, and the refusal reaches the screen.
     expect(await asked(basePromptChange, { params: { name: "base-b" }, body: { action: "follow" } })).toMatchObject({ status: 400 });
-  });
-});
-
-describe("a role's agents", () => {
-  test("are added to their role, on a road or on none", async () => {
-    calls.length = 0;
-
-    expect(await asked(agentAdd, { body: { role: "worker", provider: "deepseek", model: "deepseek-v4-pro", effort: null } })).toMatchObject({
-      status: 200,
-      answer: { name: "worker-04", role: "worker", provider: "deepseek", model: "deepseek-v4-pro", effort: null, followsSupervisor: false }
-    });
-    expect(await asked(agentAdd, { body: { role: "worker" } })).toMatchObject({ status: 200, answer: { name: "worker-04" } });
-    expect(made()).toMatchObject([
-      { method: "POST", path: "/role-agents", body: { role: "worker", provider: "deepseek", model: "deepseek-v4-pro", effort: null } },
-      { method: "POST", path: "/role-agents", body: { role: "worker" } }
-    ]);
-  });
-
-  test("are changed a field at a time, a cleared field sent as null", async () => {
-    calls.length = 0;
-
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { enabled: false } })).toMatchObject({ status: 200, answer: { name: "worker-01", enabled: false } });
-    // Its own settings: whether its runs keep their sessions and its threshold.
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { sessions: "fresh", foldRatio: 0.5 } })).toMatchObject({
-      status: 200,
-      answer: { sessions: "fresh", foldRatio: 0.5 }
-    });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { advisor: "word-a" } })).toMatchObject({ status: 200, answer: { advisor: "word-a" } });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { prompt: "  ", bundles: ["web.read"], skills: null, keepsCache: true } })).toMatchObject({
-      status: 200,
-      answer: { prompt: null, bundles: ["web.read"], skills: null, keepsCache: true }
-    });
-    expect(made()).toMatchObject([
-      { method: "PATCH", path: "/role-agents/worker-01", body: { enabled: false } },
-      { method: "PATCH", path: "/role-agents/worker-01", body: { sessions: "fresh", foldRatio: 0.5 } },
-      { method: "PATCH", path: "/role-agents/worker-01", body: { advisor: "word-a" } },
-      { method: "PATCH", path: "/role-agents/worker-01", body: { prompt: null, bundles: ["web.read"], skills: null, keepsCache: true } }
-    ]);
-  });
-
-  test("carry whether an agent follows its asker, null giving it its role's, and refuse one that is no switch", async () => {
-    calls.length = 0;
-
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { followsAsker: false } })).toMatchObject({ status: 200, answer: { followsAsker: false } });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { followsAsker: null } })).toMatchObject({ status: 200, answer: { followsAsker: null } });
-    expect(made().map((call) => call.body)).toEqual([{ followsAsker: false }, { followsAsker: null }]);
-
-    calls.length = 0;
-
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { followsAsker: "off" } })).toMatchObject({ status: 400 });
-    expect(made()).toEqual([]);
-  });
-
-  test("refuse a body of another shape before it goes", async () => {
-    calls.length = 0;
-
-    expect(await asked(agentAdd, { body: { provider: "deepseek" } })).toMatchObject({ status: 400 });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: {} })).toMatchObject({ status: 400 });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { enabled: "yes" } })).toMatchObject({ status: 400 });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { bundles: [3] } })).toMatchObject({ status: 400 });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { sessions: "sometimes" } })).toMatchObject({ status: 400 });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { advisor: 3 } })).toMatchObject({ status: 400 });
-    expect(made()).toEqual([]);
-  });
-
-  test("say a refused advisor in its own words under the advisor, and another refused value in the common words", async () => {
-    expect(await asked(agentChange, { params: { name: "worker-02" }, body: { advisor: "word-b" } })).toMatchObject({
-      message: wording("agents.error.advisor_refused"),
-      data: { field: "advisor" }
-    });
-    expect(await asked(agentChange, { params: { name: "worker-03" }, body: { model: "model-z" } })).toMatchObject({
-      message: wording("agents.error.agency_unprocessable"),
-      data: { field: null }
-    });
-  });
-
-  test("rename an agent by its label, an emptied one sent as none, and say a label taken under the label", async () => {
-    calls.length = 0;
-
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { label: " Agent A " } })).toMatchObject({ status: 200, answer: { name: "worker-01", label: "Agent A" } });
-    expect(await asked(agentChange, { params: { name: "worker-01" }, body: { label: "" } })).toMatchObject({ status: 200, answer: { label: null } });
-    expect(made().map((call) => call.body)).toEqual([{ label: "Agent A" }, { label: null }]);
-    expect(await asked(agentChange, { params: { name: "worker-03" }, body: { label: "Agent A" } })).toMatchObject({
-      status: 409,
-      message: wording("agents.error.agent_label_taken"),
-      data: { field: "label" }
-    });
-  });
-
-  test("are removed, one that carries a run refused in the pack's words", async () => {
-    expect(await asked(agentRemove, { params: { name: "worker-02" } })).toMatchObject({ status: 200 });
-    expect(await asked(agentRemove, { params: { name: "worker-01" } })).toMatchObject({ status: 409, message: wording("agents.error.role_agent_refused") });
   });
 });
 

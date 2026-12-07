@@ -33,10 +33,14 @@ const LINES = [
   lineAt(5, SINCE + 2_000, ASKED_RUN.run, "the plan reads as it should")
 ];
 
+// The role's log, read under the role's name or under one of its seats' names, `seeker-` and the seat's own part, as a
+// table of an account's agents opens the log of the seat a run stands on.
+const LOG_PATH = new RegExp(`^/log/agents/${ASKED_RUN.role}(-[a-z0-9]+)?/lines$`);
+
 /** The agency's answer to a read of the role's log, or null for a path it does not hold: the page a moment stands in,
  * the page before or after a line, or the newest. */
 export function askedRunLogAnswer(url: URL): Response | null {
-  if (url.pathname !== `/log/agents/${ASKED_RUN.role}/lines`) return null;
+  if (!LOG_PATH.test(url.pathname)) return null;
 
   const limit = Math.min(Number(url.searchParams.get("limit") ?? "500"), 500);
   const at = url.searchParams.get("at");

@@ -2054,8 +2054,6 @@ roster:
     active: 有効
     pending: デバイス接続待ち
     left: 退会
-    on: オン
-    off: オフ
     loading: ユーザーを読み込み中…
     more_loading: ユーザーをさらに読み込み中…
     person_loading: ユーザー情報を読み込み中…
@@ -3340,8 +3338,6 @@ agents:
     word_empty: メッセージを入力してください。
     supervisor_own_only: 追加できるのは自分のスーパーバイザーだけです。ほかの人のスーパーバイザーは管理者が追加します。
     role_delete_refused: 実行中または待機中の実行があるか、ポリシーで定められたロールのため削除できませんでした。
-    role_agent_refused: 実行中のエージェントか、すでにある名前です
-    agent_label_taken: この表示名はすでに別のエージェントが使っています。
     registration_label_refused: 別の登録モデルと重なるか、使えない表示名です。
     roles_read_failed: ロールを読み込めませんでした。
     base_prompts_read_failed: "ベースプロンプトを読み込めませんでした。"
@@ -3888,8 +3884,10 @@ live:
     stop_target_needed: 停止する実行を指定してください。
     stop_target_wrong: 停止する対象が正しくありません。
   label:
+    agent_idle: 待機中
     agent_resting: "休憩中"
     agent_resting_until: "休憩中 · {until}まで"
+    answering: "回答中 · {rooms}"
     deadline_passed: 期限切れ
     last_check_met: "最終確認 {ago}前 · 達成"
     last_check_timed_out: "最終確認 {ago}前 · タイムアウト"
@@ -3907,6 +3905,7 @@ live:
     outcome_unclosed: 作業を閉じていないため拒否
     outcome_work_step: ステップ完了
     remaining: "残り{time}"
+    run_item: "#{id}"
     slot_source_ask: 依頼
     slot_source_browse: ブラウジング
     slot_source_cowork: 協業

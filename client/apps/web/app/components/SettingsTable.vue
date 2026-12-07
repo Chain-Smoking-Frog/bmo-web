@@ -4,12 +4,15 @@
        room left over standing as one empty column at its right edge that the stylesheet draws in every row. Until a
        drag holds the widths they are laid out again as what the rows say changes; once held, the shared table keeps
        them as dragged. A row's own presses — its settings button and its menu, the column named `actions` — stand pinned
-       at the box's trailing edge, so they stay in reach while the table scrolls sideways under them. Every slot the
-       screen gives is handed on as it stands, and so is a row pressed. -->
+       at the box's trailing edge, so they stay in reach while the table scrolls sideways under them. A fitting table
+       never scrolls sideways: it leaves out the columns that carry a fold, lowest first, until the rest fit its box, and
+       its box is no scroller of its own, so its head stays stuck at the top of the page's. Every slot the screen gives
+       is handed on as it stands, and so is a row pressed. -->
   <DataTable
     ref="table"
     data-settings-table
     data-settings-layout
+    :data-settings-fit="props.fit ? '' : undefined"
     :data-laid-out="laid ? '' : undefined"
     :style="laid ? { '--settings-table-width': `${total}px` } : undefined"
     :data="props.data"
@@ -27,7 +30,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { columnWidths } from "~/domain/settings-columns";
+import { columnWidths, fittedWidths, foldedColumns } from "~/domain/settings-columns";
 
 import type { TableColumn } from "@nuxt/ui";
 import type { ColumnAsk, SettingsColumn } from "~/domain/settings-columns";
@@ -37,12 +40,14 @@ const props = withDefaults(
     data: T[];
     columns: SettingsColumn<T>[];
     layout?: "fill" | "own";
+    // Whether the table fits its box, leaving out what does not fit rather than scrolling sideways.
+    fit?: boolean;
     rowKey?: (row: T) => string;
     // Whether a row is pressed as a whole, and a row's own classes, as the shared table takes them.
     selectable?: boolean;
     rowClass?: (row: T) => string;
   }>(),
-  { layout: "own", rowKey: undefined, selectable: false, rowClass: undefined }
+  { layout: "own", fit: false, rowKey: undefined, selectable: false, rowClass: undefined }
 );
 const emit = defineEmits<{ select: [row: T, index: number] }>();
 
@@ -56,8 +61,9 @@ function idOf(column: SettingsColumn<T>): string {
 }
 
 const widths = ref<Record<string, number> | null>(null);
+const folded = ref<string[]>([]);
 const laid = computed(() => widths.value !== null && props.columns.every((column) => widths.value![idOf(column)] !== undefined));
-const total = computed(() => props.columns.reduce((sum, column) => sum + (widths.value?.[idOf(column)] ?? 0), 0));
+const total = computed(() => props.columns.reduce((sum, column) => sum + (folded.value.includes(idOf(column)) ? 0 : (widths.value?.[idOf(column)] ?? 0)), 0));
 
 // The column holding a row's own presses, pinned at the box's trailing edge by the stylesheet.
 const ROW_PRESSES = "actions";
@@ -68,16 +74,26 @@ function pinned(id: string, meta: ColumnMeta): ColumnMeta {
   return id === ROW_PRESSES ? { ...meta, class: { ...meta.class, th: "settings-row-presses", td: "settings-row-presses" } } : meta;
 }
 
+// A column a fitting table leaves out stays in the table, hidden by the stylesheet, so it is measured with the rest.
+function foldedAway(id: string, meta: ColumnMeta): ColumnMeta {
+  if (!folded.value.includes(id)) return meta;
+
+  const held = (meta.class ?? {}) as { th?: unknown; td?: unknown };
+  const joined = (one: unknown): string => [typeof one === "string" ? one : "", "settings-folded"].join(" ").trim();
+
+  return { ...meta, class: { ...meta.class, th: joined(held.th), td: joined(held.td) } };
+}
+
 // Each column's width stands on its name's cell, which a table laid out by its first row goes by.
 const laidColumns = computed<TableColumn<T>[]>(() =>
   props.columns.map((column) => {
-    const { ceiling: _ceiling, ...shared } = column as SettingsColumn<T> & Record<string, unknown>;
+    const { ceiling: _ceiling, fold: _fold, ...kept } = column as SettingsColumn<T> & Record<string, unknown>;
     const width = laid.value ? widths.value![idOf(column)] : undefined;
-    const meta = pinned(idOf(column), (shared.meta ?? {}) as ColumnMeta);
+    const meta = foldedAway(idOf(column), pinned(idOf(column), (kept.meta ?? {}) as ColumnMeta));
 
-    if (width === undefined) return { ...shared, meta } as TableColumn<T>;
+    if (width === undefined) return { ...kept, meta } as TableColumn<T>;
 
-    return { ...shared, meta: { ...meta, style: { ...meta.style, th: { width: `${width}px` } } } } as TableColumn<T>;
+    return { ...kept, meta: { ...meta, style: { ...meta.style, th: { width: `${width}px` } } } } as TableColumn<T>;
   })
 );
 
@@ -121,9 +137,13 @@ function lay(): void {
 
   if (asks === null) return;
 
-  const given = columnWidths(asks);
+  const measured = columnWidths(asks);
+  const away = props.fit ? foldedColumns(measured, props.columns.map((column) => ({ id: idOf(column), fold: column.fold })), root.clientWidth) : [];
+  const narrowing = props.columns.filter((column) => column.ceiling !== undefined).map(idOf);
+  const given = props.fit ? fittedWidths(measured, away, narrowing, root.clientWidth) : measured;
 
   if (JSON.stringify(given) !== JSON.stringify(widths.value)) widths.value = given;
+  if (JSON.stringify(away) !== JSON.stringify(folded.value)) folded.value = away;
 }
 
 let frame = 0;
@@ -138,15 +158,20 @@ function layLater(): void {
 // The widths are laid out again as what the table says changes: rows landing, a cell's words read in after its row, a
 // column's name.
 let changed: MutationObserver | null = null;
+// A fitting table is laid out again as its box's width changes.
+let resized: ResizeObserver | null = null;
 
 function watchBox(root: HTMLElement | null): void {
   changed?.disconnect();
+  resized?.disconnect();
 
   if (root !== null) changed?.observe(root, { childList: true, subtree: true, characterData: true });
+  if (root !== null) resized?.observe(root);
 }
 
 onMounted(() => {
   changed = new MutationObserver(layLater);
+  if (props.fit) resized = new ResizeObserver(layLater);
 
   watch(() => (table.value ? boxOf() : null), watchBox, { immediate: true });
   layLater();
@@ -156,5 +181,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame);
   changed?.disconnect();
+  resized?.disconnect();
 });
 </script>

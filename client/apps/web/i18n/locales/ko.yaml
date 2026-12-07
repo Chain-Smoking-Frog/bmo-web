@@ -2073,8 +2073,6 @@ roster:
     active: 활성
     pending: 기기 연결 대기
     left: 탈퇴
-    on: 켜짐
-    off: 꺼짐
     loading: 사용자 불러오는 중…
     more_loading: 사용자 더 불러오는 중…
     person_loading: 사용자 정보 불러오는 중…
@@ -3337,8 +3335,6 @@ agents:
     word_empty: 메시지를 입력해 주세요.
     supervisor_own_only: 내 감독관만 추가할 수 있습니다. 다른 사람의 감독관은 플랫폼 관리자가 추가합니다.
     role_delete_refused: 실행 중이거나 대기 중인 실행이 있거나 정책이 정한 역할이라 삭제하지 못했습니다.
-    role_agent_refused: 실행 중인 에이전트이거나 이미 있는 이름입니다
-    agent_label_taken: 이미 다른 에이전트가 쓰는 표시 이름입니다.
     registration_label_refused: 다른 등록 모델과 겹치거나 쓸 수 없는 표시 이름입니다.
     roles_read_failed: 역할을 불러오지 못했습니다.
     base_prompts_read_failed: "기본 프롬프트를 불러오지 못했습니다."
@@ -3883,8 +3879,10 @@ live:
     stop_target_needed: 중지할 실행을 지정해 주세요.
     stop_target_wrong: 멈출 대상이 올바르지 않습니다.
   label:
+    agent_idle: 유휴
     agent_resting: "휴식 중"
     agent_resting_until: "휴식 중 · {until}까지"
+    answering: "답변 중 · {rooms}"
     deadline_passed: 기한 지남
     last_check_met: "마지막 확인 {ago} 전 · 충족"
     last_check_timed_out: "마지막 확인 {ago} 전 · 시간 초과"
@@ -3902,6 +3900,7 @@ live:
     outcome_unclosed: 작업을 닫지 않아 거부됨
     outcome_work_step: 단계 완료
     remaining: "{time} 남음"
+    run_item: "#{id}"
     slot_source_ask: 요청
     slot_source_browse: 브라우징
     slot_source_cowork: 협업

@@ -2054,8 +2054,6 @@ roster:
     active: 已激活
     pending: 等待连接设备
     left: 已离职
-    on: 开启
-    off: 关闭
     loading: 正在加载用户…
     more_loading: 正在加载更多用户…
     person_loading: 正在加载用户信息…
@@ -3340,8 +3338,6 @@ agents:
     word_empty: 请输入消息。
     supervisor_own_only: 只能添加你自己的主管。其他人的主管由管理员添加。
     role_delete_refused: 该角色有正在运行或等待中的运行，或由策略指定，无法删除。
-    role_agent_refused: 该智能体正在运行，或名称已存在
-    agent_label_taken: 该显示名称已被其他智能体使用。
     registration_label_refused: 该显示名称与其他已注册模型重复，或无法使用。
     roles_read_failed: 无法加载角色。
     base_prompts_read_failed: "无法加载基础提示词。"
@@ -3888,8 +3884,10 @@ live:
     stop_target_needed: 请指定要停止的运行。
     stop_target_wrong: 要停止的对象无效。
   label:
+    agent_idle: 空闲
     agent_resting: "休息中"
     agent_resting_until: "休息中 · 至 {until}"
+    answering: "回复中 · {rooms}"
     deadline_passed: 已过期限
     last_check_met: "上次检查 {ago}前 · 已满足"
     last_check_timed_out: "上次检查 {ago}前 · 超时"
@@ -3907,6 +3905,7 @@ live:
     outcome_unclosed: 未关闭工作，已拒绝
     outcome_work_step: 步骤完成
     remaining: "剩余 {time}"
+    run_item: "#{id}"
     slot_source_ask: 请求
     slot_source_browse: 浏览
     slot_source_cowork: 协作

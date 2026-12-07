@@ -606,175 +606,38 @@ export async function removeRole(name: string, madeFor: H3Event): Promise<void> 
   await agencyCall(agency(madeFor).DELETE("/roles/{roleName}", { params: { path: { roleName: name } } }), { codes: ROLE_REMOVAL_CODES });
 }
 
-// The fields of an agent a screen may send, each with the shape it takes; null clears a field that may be cleared.
-const AGENT_TEXTS = ["label", "provider", "model", "effort", "thinking", "advisor", "prompt", "place"] as const;
-const AGENT_LISTS = ["bundles", "skills"] as const;
-
-/**
- * An agent's change as a screen sent it, every field checked for its shape and nothing else: a new agent needs its
- * role; a change any one field. Null where the body does not read as one; whether the values stand is the agency's to
- * say.
- */
-export function roleAgentChangeOf(body: unknown, adding: boolean): (Schemas["RoleAgentChange"] & Following & Sitting & { role?: string; name?: string; ownerUnit?: number }) | null {
-  const held = record(body);
-  const change: Schemas["RoleAgentChange"] & Following & Sitting & { role?: string; name?: string; ownerUnit?: number } = {};
-
-  if ("followsAsker" in held) {
-    if (held.followsAsker !== null && typeof held.followsAsker !== "boolean") return null;
-
-    change.followsAsker = held.followsAsker;
-  }
-
-  if (adding) {
-    if (text(held.role) === null) return null;
-
-    change.role = (held.role as string).trim();
-
-    if ("name" in held && held.name !== null) {
-      if (text(held.name) === null) return null;
-
-      change.name = (held.name as string).trim();
-    }
-
-    // A row filed under a unit is its head's to file; the agency judges the heading (the agency's `docs/api.md`,
-    // 「Who a caller acts for」), this only lets a whole number through.
-    if ("ownerUnit" in held && held.ownerUnit !== undefined && held.ownerUnit !== null) {
-      if (!wholeFrom(held.ownerUnit, 1)) return null;
-
-      change.ownerUnit = held.ownerUnit as number;
-    }
-  }
-
-  for (const field of AGENT_TEXTS) {
-    if (!(field in held)) continue;
-    if (held[field] !== null && typeof held[field] !== "string") return null;
-
-    const written = typeof held[field] === "string" ? (held[field] as string).trim() : "";
-
-    change[field] = written === "" ? null : written;
-  }
-
-  for (const field of AGENT_LISTS) {
-    if (!(field in held)) continue;
-    if (held[field] !== null && !(Array.isArray(held[field]) && (held[field] as unknown[]).every((one) => text(one) !== null))) return null;
-
-    change[field] = held[field] as string[] | null;
-  }
-
-  if ("sessions" in held) {
-    if (!SESSIONS.includes(held.sessions as (typeof SESSIONS)[number])) return null;
-
-    change.sessions = held.sessions as (typeof SESSIONS)[number];
-  }
-
-  for (const field of ["enabled", "keepsCache", "rest"] as const) {
-    if (!(field in held)) continue;
-    if (typeof held[field] !== "boolean") return null;
-
-    change[field] = held[field] as boolean;
-  }
-
-  if ("answerTokens" in held) {
-    if (held.answerTokens !== null && !wholeFrom(held.answerTokens, 1)) return null;
-
-    change.answerTokens = held.answerTokens as number | null;
-  }
-
-  if ("foldRatio" in held) {
-    if (held.foldRatio !== null && typeof held.foldRatio !== "number") return null;
-
-    change.foldRatio = held.foldRatio as number | null;
-  }
-
-  if (!adding && Object.keys(change).length === 0) return null;
-
-  return change;
-}
-
-// An agent that carries a run is not removed, and a name already taken is not given again. An advisor the agency
-// refuses is said under the agent's advisor: the agency answers it with no field, its sentence beginning `advisor: `
-// (the agency's `docs/api.md`, 「roles」). A label another agent of its owner is shown by or keyed as is said under
-// the agent's label: the agency answers it 409 `label-taken` with no field (its `docs/role-agents.md`, 「Changing the
-// agents」). A seat given of a fixed declaration, and a road choice the person's organisation withholds, are refused
-// in the words a person's own agents are (its `docs/api.md`, the role agents' road routes).
-const AGENT_CODES: Readonly<Record<string, string>> = {
-  conflict: "agents.error.role_agent_refused",
-  "advisor-refused": "agents.error.advisor_refused",
-  "label-taken": "agents.error.agent_label_taken",
-  "declared-fixed": "own_agents.error.fixed",
-  "road-choice-withheld": "own_agents.error.road_withheld"
-};
-const ADVISOR_REFUSED = "advisor: ";
-
-export function agentRefusal(body: RefusalBody): RefusalBody {
-  if (body.code === "label-taken") return { ...body, field: "label" };
-
-  return body.error?.startsWith(ADVISOR_REFUSED) === true ? { ...body, code: "advisor-refused", field: "advisor" } : body;
-}
-
-export async function addRoleAgent(change: Schemas["RoleAgentChange"] & { role?: string; name?: string }, madeFor?: H3Event): Promise<RoleAgentView> {
-  const { role, ...fields } = change;
-
-  if (role === undefined) throw fail(400, wording("common.error.bad_action"));
-
-  // The write goes as the caller, so the agency files the row by whose account or head it is and refuses the
-  // filing it does not reach (the agency's `docs/role-agents.md`).
-  return roleAgentViewOf(await agencyCall(agency(madeFor).POST("/role-agents", { body: { role, ...fields } }), { codes: AGENT_CODES, refusal: agentRefusal }));
-}
-
-export async function changeRoleAgent(name: string, change: Schemas["RoleAgentChange"] & { role?: string; name?: string }, madeFor?: H3Event): Promise<RoleAgentView> {
-  const { role: _role, name: _name, ...body } = change;
-
-  return roleAgentViewOf(await agencyCall(agency(madeFor).PATCH("/role-agents/{agentName}", { params: { path: { agentName: name } }, body }), { codes: AGENT_CODES, refusal: agentRefusal }));
-}
-
-/** Where a change of a row's roads goes: an agent's or a supervisor's list (the agency's `docs/role-agents.md`,
- * 「An agent's roads」, and its `docs/supervisors.md`). */
-export type RoadsHolder = { kind: "agent"; name: string } | { kind: "supervisor"; name: string };
-
-/** The roads a holder holds after the change, as the agency answered it. */
+/** The roads a supervisor holds after the change, as the agency answered it. */
 export interface RoadsChanged {
   roads: AgentRoadView[];
 }
 
-/** One road added to a holder's list at `position`, last where none is named. */
-export async function addRoad(holder: RoadsHolder, road: Schemas["RoadAdd"], madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = holder.kind === "agent"
-    ? await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/roads", { params: { path: { agentName: holder.name } }, body: road }), { codes: AGENT_CODES, refusal: agentRefusal })
-    : await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads", { params: { path: { supervisorName: holder.name } }, body: road }), { fields: ROAD_REFUSALS });
+/** One road added to a supervisor's list at `position`, last where none is named (the agency's
+ * `docs/supervisors.md`). */
+export async function addRoad(name: string, road: Schemas["RoadAdd"], madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads", { params: { path: { supervisorName: name } }, body: road }), { fields: ROAD_REFUSALS });
 
   return { roads: agentRoadsOf(answer.roads) };
 }
 
-/** The road at `position` of a holder's list changed by the fields named. */
-export async function changeRoad(holder: RoadsHolder, position: number, change: Schemas["RoadChange"], madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = holder.kind === "agent"
-    ? await agencyCall(agency(madeFor).PATCH("/role-agents/{agentName}/roads/{position}", { params: { path: { agentName: holder.name, position } }, body: change }), { codes: AGENT_CODES, refusal: agentRefusal })
-    : await agencyCall(agency(madeFor).PATCH("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: holder.name, position } }, body: change }), { fields: ROAD_REFUSALS });
+/** The road at `position` of a supervisor's list changed by the fields named. */
+export async function changeRoad(name: string, position: number, change: Schemas["RoadChange"], madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = await agencyCall(agency(madeFor).PATCH("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: name, position } }, body: change }), { fields: ROAD_REFUSALS });
 
   return { roads: agentRoadsOf(answer.roads) };
 }
 
-/** The road at `position` of a holder's list removed. */
-export async function removeRoad(holder: RoadsHolder, position: number, madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = holder.kind === "agent"
-    ? await agencyCall(agency(madeFor).DELETE("/role-agents/{agentName}/roads/{position}", { params: { path: { agentName: holder.name, position } } }), { codes: AGENT_CODES, refusal: agentRefusal })
-    : await agencyCall(agency(madeFor).DELETE("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: holder.name, position } } }));
+/** The road at `position` of a supervisor's list removed. */
+export async function removeRoad(name: string, position: number, madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = await agencyCall(agency(madeFor).DELETE("/supervisors/{supervisorName}/roads/{position}", { params: { path: { supervisorName: name, position } } }));
 
   return { roads: agentRoadsOf(answer.roads) };
 }
 
-/** The road at `position` of a holder's list moved to `to`. */
-export async function moveRoad(holder: RoadsHolder, position: number, to: number, madeFor?: H3Event): Promise<RoadsChanged> {
-  const answer = holder.kind === "agent"
-    ? await agencyCall(agency(madeFor).POST("/role-agents/{agentName}/roads/{position}/move", { params: { path: { agentName: holder.name, position } }, body: { to } }), { codes: AGENT_CODES, refusal: agentRefusal })
-    : await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads/{position}/move", { params: { path: { supervisorName: holder.name, position } }, body: { to } }));
+/** The road at `position` of a supervisor's list moved to `to`. */
+export async function moveRoad(name: string, position: number, to: number, madeFor?: H3Event): Promise<RoadsChanged> {
+  const answer = await agencyCall(agency(madeFor).POST("/supervisors/{supervisorName}/roads/{position}/move", { params: { path: { supervisorName: name, position } }, body: { to } }));
 
   return { roads: agentRoadsOf(answer.roads) };
-}
-
-export async function removeRoleAgent(name: string, madeFor?: H3Event): Promise<void> {
-  await agencyCall(agency(madeFor).DELETE("/role-agents/{agentName}", { params: { path: { agentName: name } } }), { codes: AGENT_CODES });
 }
 
 function roleSessionOf(session: Schemas["RoleSession"]): RoleSessionView {

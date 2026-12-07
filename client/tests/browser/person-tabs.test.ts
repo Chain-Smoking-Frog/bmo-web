@@ -21,13 +21,14 @@ const HEAD = { name: "person-tabs-head", password: "fixture-password-3364" };
 const SUBJECT = "person-tabs-subject";
 const RUN = Date.now().toString(36);
 
-const ADMINISTRATOR_TABS = ["settings.label.account", "people.label.organization", "settings.label.bmo", "settings.label.permissions", "supply.label.tab", "roster.label.activity"];
+const ADMINISTRATOR_TABS = ["settings.label.account", "people.label.organization", "settings.label.bmo", "agents.label.column_agent", "settings.label.permissions", "supply.label.tab", "roster.label.activity"];
 const HEAD_TABS = ["settings.label.account", "people.label.organization", "settings.label.bmo", "settings.label.permissions"];
 // Each tab's key in the address, the first standing as none, and what it shows once open.
 const PANES: readonly { key: string | null; label: string; shows: string }[] = [
   { key: null, label: "settings.label.account", shows: "[data-person-account]" },
   { key: "organization", label: "people.label.organization", shows: "[data-roster-history]" },
   { key: "bmo", label: "settings.label.bmo", shows: "[data-person-bmo]" },
+  { key: "agents", label: "agents.label.column_agent", shows: "[data-person-agents]" },
   { key: "permissions", label: "settings.label.permissions", shows: "[data-permissions-table]" },
   { key: "activity", label: "roster.label.activity", shows: "[data-roster-runs], [data-person-activity] p" }
 ];
@@ -297,8 +298,9 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
           await page.goto(`${origin}/organization?tab=people&user=${subject}&pane=activity`, { waitUntil: "load" });
           await standing(page);
 
-          // A room, an agent and a run, each a row that opens what it names; the session only reads.
-          const rows = ["[data-roster-rooms] a", "[data-roster-agents] a", "[data-roster-runs] a"];
+          // A room and a run, each a row that opens what it names; the session only reads. The agents stand on their
+          // own tab.
+          const rows = ["[data-roster-rooms] a", "[data-roster-runs] a"];
 
           for (const selector of rows) await page.locator(selector).first().waitFor({ timeout: 20_000 });
           await page.locator("[data-roster-sessions] li").first().waitFor({ timeout: 20_000 });
@@ -316,16 +318,7 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
             expect({ selector, hover: seen.hover !== seen.rest, press: seen.press !== seen.rest, ...laid }).toEqual({ selector, hover: true, press: true, lines: 2, spills: false, inRegion: true });
           }
 
-          // A line cut short reads whole in its tooltip; the session's road gives way before its room, at half the line.
-          const agentLine = page.locator("[data-roster-agent-line]").first();
-          const whole = await agentLine.evaluate((one) => ({ cut: one.scrollWidth > one.clientWidth, text: one.textContent?.trim() ?? "" }));
-
-          if (whole.cut) {
-            await agentLine.hover();
-            expect(await page.locator('[role="tooltip"]').first().innerText({ timeout: 5_000 })).toBe(whole.text);
-            await page.mouse.move(0, 0);
-          }
-
+          // The session's road gives way before its room, at half the line.
           const road = await page.locator("[data-roster-sessions] li").first().evaluate((one) => {
             const line = one.lastElementChild!;
 

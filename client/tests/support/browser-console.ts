@@ -194,6 +194,8 @@ const ACCOUNTS: readonly [string, string][] = [
   ["layers", "fixture-password-3377"],
   // The administrator who reads a supervisor's settings in their tabs (tests/browser/supervisor-settings-tabs.test.ts).
   ["supervisor-tabs", "fixture-password-3378"],
+  // The administrator who reads a person's agents and removes one (tests/browser/person-agents.test.ts).
+  ["person-agents", "fixture-password-3370"],
   ["choice-select", "fixture-password-3413"],
   ["input-menu-name", "fixture-password-3562"],
   ["qa-admin", "fixture-password-3765"],
@@ -418,6 +420,12 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
     sections: [{ section: "account", read: true, write: true }]
   })),
   // The head of a company who reads one of its people's tabs, and that person, who never signs in.
+  // The person whose agents an administrator reads and removes one of, who never signs in.
+  {
+    name: "person-agents-subject",
+    password: "fixture-password-3371",
+    sections: [{ section: "account", read: true, write: true }]
+  },
   ...["person-tabs-head", "person-tabs-subject"].map((name, at) => ({
     name,
     password: `fixture-password-336${at + 4}`,
@@ -676,6 +684,21 @@ let adminUser: number | null = null;
 const adminUsers = new Set<string>();
 let usageMember: string | null = null;
 let reachPerson: number | null = null;
+// The person the person-agents file reads, who never signs in and holds supervisors: one the deployment seeded, and
+// one the administrator removes at each width the file reads (tests/browser/person-agents.test.ts).
+let agentsSubject: number | null = null;
+const AGENTS_SUBJECT_SUPERVISORS = [
+  { name: "subject-seeded", label: "Subject Seeded", seeded: true },
+  { name: "subject-spare-1280", label: "Subject Spare 1280", seeded: false },
+  { name: "subject-spare-360", label: "Subject Spare 360", seeded: false }
+] as const;
+const supervisorsGone = new Set<string>();
+
+function subjectSupervisors(): Record<string, unknown>[] {
+  if (agentsSubject === null) return [];
+
+  return AGENTS_SUBJECT_SUPERVISORS.filter((one) => !supervisorsGone.has(one.name)).map((one) => supervisor(one.name, one.label, { ownerAccount: agentsSubject, seeded: one.seeded }));
+}
 const PRESENCE_PEOPLE = ["presence-here", "presence-hidden", "presence-other"] as const;
 const presence = { frames: "" };
 // Every fixture room stands under a number of its own: the receiver's stand-in answers a room's reads by its number, so
@@ -2245,7 +2268,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
           ...(overlayAccount === null ? [] : [supervisor("overlay-bmo", "Overlay BMO", { ownerAccount: overlayAccount })]),
           supervisor("private-bmo", "Private BMO", { ownerAccount: PRIVATE_ACCOUNT }),
           ...(ownBmoAccount === null ? [] : [supervisor(OWN_BMO, `${OWN_BMO_PERSON} Dear`, { ownerAccount: ownBmoAccount })]),
-          ...(reachPerson === null ? [] : [supervisor("reach-bmo", "Reach BMO", { ownerAccount: reachPerson })])
+          ...(reachPerson === null ? [] : [supervisor("reach-bmo", "Reach BMO", { ownerAccount: reachPerson })]),
+          ...subjectSupervisors()
         ];
 
         if (said.account !== null) return Response.json({ items: rows.filter((one) => one.ownerAccount === said.account), more: false });
@@ -2273,7 +2297,10 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       const deployment =
         asker !== null && (asker === ownNoneAccount || (reachPerson !== null && asker === String(reachPerson))) ? [] : [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
 
-      return Response.json({ items: [...deployment, ...owned, ...ownRoom, ...ownReach], more: false });
+      // The person-agents file's person's supervisors stand for the deployment's own read and an administrator's.
+      const subjects = asker === null || adminUsers.has(asker) ? subjectSupervisors() : [];
+
+      return Response.json({ items: [...deployment, ...owned, ...ownRoom, ...ownReach, ...subjects], more: false });
     }
     // One agent of a role changed as the agency changes it: a label another agent is shown by or keyed as, case
     // aside, refused 409 `label-taken` with no field, every other field laid over the seat (the agency's
@@ -3147,6 +3174,19 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // The default answerer, answering the two rooms that name no supervisor; each other supervisor answers the one
     // private room of its own account, and nothing else.
     if (path === "/default-answerer") return Response.json({ supervisor: "agent-a" });
+    // A supervisor removed as the receiver removes it: the person-agents file's spare one goes, a seeded one is
+    // refused, and any other stands nowhere.
+    if (request.method === "DELETE" && /^\/supervisors\/[^/]+$/.test(path)) {
+      const name = decodeURIComponent(path.slice("/supervisors/".length));
+      const held = AGENTS_SUBJECT_SUPERVISORS.find((one) => one.name === name && !supervisorsGone.has(one.name));
+
+      if (held === undefined) return Response.json({ code: "not-found", error: "No such supervisor" }, { status: 404 });
+      if (held.seeded) return Response.json({ code: "supervisor-seeded", error: "The deployment seeds this supervisor" }, { status: 409 });
+
+      supervisorsGone.add(name);
+
+      return new Response(null, { status: 204 });
+    }
     if (/^\/supervisors\/[^/]+\/rooms$/.test(path)) {
       const answered = ANSWERED_ROOMS[decodeURIComponent(path.slice("/supervisors/".length, -"/rooms".length))] ?? [];
 
@@ -4058,6 +4098,11 @@ try {
 
   if (reach === undefined) throw new Error("reach-person stands in no users list");
   reachPerson = Number(reach.user);
+
+  const subjectRow = users.find((user) => user.name === "person-agents-subject");
+
+  if (subjectRow === undefined) throw new Error("person-agents-subject stands in no users list");
+  agentsSubject = Number(subjectRow.user);
   const ownOnly = users.find((user) => user.name === "agent-login");
 
   if (ownOnly === undefined) throw new Error("agent-login stands in no users list");

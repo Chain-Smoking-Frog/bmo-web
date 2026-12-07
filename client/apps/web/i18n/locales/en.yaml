@@ -2050,8 +2050,6 @@ roster:
     active: Active
     pending: Waiting for a machine
     left: Left
-    on: "On"
-    off: "Off"
     loading: Loading users…
     more_loading: Loading more users…
     person_loading: Loading user details…
@@ -3322,8 +3320,6 @@ agents:
     word_empty: Enter a message.
     supervisor_own_only: "You can only add your own supervisor. An admin adds other people's supervisors."
     role_delete_refused: "Couldn't delete the role because it has running or waiting runs, or a policy defines it."
-    role_agent_refused: "The agent is running, or the name already exists"
-    agent_label_taken: "Another agent already goes by this display name."
     registration_label_refused: "This display name is taken by another registered model, or can't be used."
     roles_read_failed: "Couldn't load roles."
     base_prompts_read_failed: "Couldn't load base prompts."
@@ -3868,8 +3864,10 @@ live:
     stop_target_needed: Choose a run to stop.
     stop_target_wrong: "That isn't a valid run to stop."
   label:
+    agent_idle: Idle
     agent_resting: "Resting"
     agent_resting_until: "Resting · until {until}"
+    answering: "Answering · {rooms}"
     deadline_passed: Past deadline
     last_check_met: "Last checked {ago} ago · met"
     last_check_timed_out: "Last checked {ago} ago · timed out"
@@ -3887,6 +3885,7 @@ live:
     outcome_unclosed: "Refused: work not closed"
     outcome_work_step: Step done
     remaining: "{time} left"
+    run_item: "#{id}"
     slot_source_ask: Request
     slot_source_browse: Browsing
     slot_source_cowork: Cowork

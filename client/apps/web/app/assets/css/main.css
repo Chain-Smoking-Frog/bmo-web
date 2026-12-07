@@ -682,6 +682,21 @@
   background-color: var(--ui-bg-elevated);
 }
 
+/* A fitting table's box is no scroller of its own: what does not fit is left out rather than scrolled to, and the head
+   stays stuck at the top of the page's scroller. A column it leaves out stands hidden, shown only while it is measured. */
+[data-settings-layout][data-settings-fit] {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+[data-settings-layout] > table > * > tr > .settings-folded {
+  display: none;
+}
+
+[data-settings-layout][data-measuring] > table > * > tr > .settings-folded {
+  display: table-cell;
+}
+
 [data-settings-layout][data-measuring] > table {
   table-layout: auto !important;
   width: max-content !important;

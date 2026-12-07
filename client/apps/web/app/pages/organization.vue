@@ -145,8 +145,9 @@
                     <div v-if="single.wide" ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-organization-body :data-organization-section="single.value">
                       <component :is="sectionComponent(single)" :key="`${chosenNode}:${single.value}`" :ref="refFor(single.value)" v-bind="agentPropsOf(single.value)" :company="chosen" />
                     </div>
-                    <div v-else class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-organization-body :data-organization-section="single.value">
-                      <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" data-organization-column>
+                    <!-- The column carries the top padding, so a table head stuck at the scroller's top stands flush with it. -->
+                    <div v-else class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pb-4" data-organization-body :data-organization-section="single.value">
+                      <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col pt-4" data-organization-column>
                         <component :is="sectionComponent(single)" :key="`${chosenNode}:${single.value}`" :ref="refFor(single.value)" v-bind="{ ...agentPropsOf(single.value), ...(link === null ? { company: chosen } : {}) }" />
                       </div>
                     </div>

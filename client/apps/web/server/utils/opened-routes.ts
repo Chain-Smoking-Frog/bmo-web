@@ -360,13 +360,15 @@ export const openedRoutes: readonly OpenedRoute[] = [
 
   // Agent management, a permission to each of its five parts (docs/web.md, 「Access」). An agent's own page and
   // the shared reads a chooser or a mark makes open under any part; what the roles' agents are doing now stands
-  // on the agents' and the roles' tabs, and the provider switches and the fallback are read beside every part and written as a
+  // on the roles' tab and on every agents table, and the provider switches and the fallback are read beside every part and written as a
   // supervisor's.
   section(AGENT_DETAIL, "GET", /^\/api\/agents\/[^/]+(?:\/.*)?$/),
   // The agent list every signed-in login reads, narrowed by the route to their own agents and the deployment's, so
   // every screen names an agent by its label (docs/web.md, 「Access」).
   { method: "GET", path: /^\/api\/agents$/, scope: "user" },
-  { ...section(["supervisors", "roles"], "GET", /^\/api\/agent-runs$/), access: "read" },
+  // What the agents are doing now, read by every signed-in login for the state cells of their own agents, narrowed by
+  // the route to their own agents and the deployment's.
+  { method: "GET", path: /^\/api\/agent-runs$/, scope: "user" },
   section(SUPERVISORS, "GET", /^\/api\/supervisors(?:\/.*)?$/),
   section(SUPERVISORS, "POST", /^\/api\/supervisors(?:\/.*)?$/),
   section(SUPERVISORS, "PATCH", /^\/api\/supervisors(?:\/.*)?$/),

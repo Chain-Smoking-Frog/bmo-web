@@ -61,6 +61,9 @@ export const PERSON_PANES: readonly PersonPane[] = [
   { value: "account", label: "settings.label.account", opens: everyReaderOpens, load: () => import("~/components/PersonAccount.vue") },
   { value: "organization", label: "people.label.organization", opens: everyReaderOpens, load: () => import("~/components/PersonOrganization.vue") },
   { value: "bmo", label: "settings.label.bmo", opens: everyReaderOpens, load: () => import("~/components/PersonBmo.vue") },
+  // Every agent filed under the person's account, with what each is doing now and a supervisor's removal: the
+  // administrator's alone, since a log quotes what was said in the person's rooms.
+  { value: "agents", label: "agents.label.column_agent", opens: administratorOpens, load: () => import("~/components/PersonAgents.vue") },
   { value: "permissions", label: "settings.label.permissions", opens: everyReaderOpens, load: () => import("~/components/PersonPermissionsPane.vue") },
   { value: "supply", label: "supply.label.tab", opens: supplyReaderOpens, load: () => import("~/components/PersonSupply.vue") },
   { value: "activity", label: "roster.label.activity", opens: administratorOpens, load: () => import("~/components/PersonActivity.vue") }
