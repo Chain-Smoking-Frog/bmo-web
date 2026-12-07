@@ -5,7 +5,7 @@
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
-use super::{Ask, CAPABILITY, Refused, Step, Web, act, data_root, noun_named};
+use super::{Ask, CAPABILITY, Refused, Step, VerbsEnv, Web, act, data_root, node_install, noun_named};
 
 /// What the host hands a call, the parts this tool reads.
 #[derive(Debug, Deserialize)]
@@ -24,6 +24,9 @@ pub struct Handed {
 pub struct Record {
   #[serde(default)]
   pub capabilities: Vec<String>,
+  /// The account the session stands for, where it stands for a person's (docs/verbs.md, 「The node install line」).
+  #[serde(default, rename = "ownerAccount")]
+  pub owner_account: Option<String>,
 }
 
 /// One step's arguments, as every entry's input schema holds them.
@@ -43,6 +46,36 @@ struct Arguments {
 
 fn result(text: String, error: bool) -> Value {
   json!({ "content": [{ "type": "text", "text": text }], "isError": error })
+}
+
+/// The entry a call names, its namespace taken off.
+fn entry_name(handed: &Handed) -> &str {
+  let entry = handed.entry.as_deref().unwrap_or_default();
+
+  entry.rsplit('/').next().unwrap_or(entry)
+}
+
+/// The node install line for the account the session stands for; a record without the room's tools is refused.
+async fn install_line(session: &Record) -> Value {
+  if !session.capabilities.iter().any(|held| held == node_install::CAPABILITY) {
+    return result(
+      format!(
+        "A node install line is asked by a supervisor's room tools (it asks {}).",
+        node_install::CAPABILITY
+      ),
+      true,
+    );
+  }
+
+  let made = match VerbsEnv::read(&data_root()) {
+    Ok(env) => node_install::install(&env, session.owner_account.as_deref()).await,
+    Err(refused) => Err(refused),
+  };
+
+  match made {
+    Ok(install) => result(node_install::said(&install), false),
+    Err(Refused(why)) => result(why, true),
+  }
 }
 
 /// The step a call asks, read off its entry and its arguments.
@@ -81,6 +114,10 @@ pub async fn answer(handed: Handed) -> Value {
     "resources_list" => return json!({ "resources": [] }),
     "resources_read" => return json!({ "error": "this tool keeps no resources" }),
     other => return result(format!("this tool answers no {other}"), true),
+  }
+
+  if entry_name(&handed) == node_install::ENTRY {
+    return install_line(&handed.session).await;
   }
 
   if !handed.session.capabilities.iter().any(|held| held == CAPABILITY) {

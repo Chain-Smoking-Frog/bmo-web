@@ -257,6 +257,11 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "GET", path: /^\/api\/me\/machine$/, scope: "user" },
   { method: "DELETE", path: /^\/api\/me\/machine$/, scope: "user" },
   { method: "PUT", path: /^\/api\/me\/machine\/(?:co-owned|nodes\/[^/]+\/default)$/, scope: "user" },
+  // A node added to the reader's own account by an install line, its state polled, and the script the line fetches,
+  // read with or without a session (docs/accounts.md, 「A node added by an install code」).
+  { method: "POST", path: /^\/api\/me\/machine\/installs$/, scope: "user" },
+  { method: "GET", path: /^\/api\/me\/machine\/installs\/[^/]+$/, scope: "user" },
+  { method: "GET", path: /^\/api\/node-installs\/[^/]+\/[^/]+$/, scope: "user" },
   // The reader's own sections, which the navigation and the page guard read.
   { method: "GET", path: /^\/api\/me\/sections$/, scope: "user" },
   // The reader's own supervisors, whose log and turns open to them.

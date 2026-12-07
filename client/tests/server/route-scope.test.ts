@@ -347,6 +347,17 @@ describe("a console route as another user meets it", () => {
     expect(await answer({ file: "me/machine/index.delete", method: "DELETE", path: "/api/me/machine" })).toBe(200);
   });
 
+  // docs/accounts.md, 「A node added by an install code」: every signed-in person adds a node to their own account
+  // and polls it, and the script its line fetches is read signed in or not.
+  test("a reader with no section still adds a node to their own account by an install line", async () => {
+    service.sections.set(4, new Map());
+    session = { user: { name: "no-account", id: 4 }, sid: "bmo.sid=no-account", administrator: false };
+
+    expect(await answer({ file: "me/machine/installs/index.post", method: "POST", path: "/api/me/machine/installs" })).toBe(200);
+    expect(await answer({ file: "me/machine/installs/[agent].get", method: "GET", path: "/api/me/machine/installs/u4-abc" })).toBe(200);
+    expect(await answer({ file: "node-installs/[code]/[script].get", method: "GET", path: `/api/node-installs/${"ab".repeat(24)}/install.sh` })).toBe(200);
+  });
+
   // docs/web.md, 「Usage in the title bar」: every signed-in person keeps their own usage items, whatever they may
   // read; the agency answers each reader theirs alone.
   test("a reader with no section still keeps their own usage items", async () => {

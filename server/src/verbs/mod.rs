@@ -9,6 +9,7 @@ mod chain_link;
 pub mod command;
 mod company;
 mod invite;
+pub mod node_install;
 mod org_unit;
 mod secret_kind;
 mod secret_space;
@@ -26,6 +27,11 @@ pub const ENV_FILE: &str = "web-verbs.env";
 pub const ADDRESS_KEY: &str = "WEB_ADDRESS";
 /// The service's token in that file.
 pub const TOKEN_KEY: &str = "WEB_TOKEN";
+/// The console's public address in that file, which a node's install line fetches its script under; written where
+/// the console's environment names one.
+pub const CONSOLE_KEY: &str = "WEB_CONSOLE_ADDRESS";
+/// The console's own setting of its public address, read from the environment `verbs-env` runs in.
+pub const CONSOLE_SETTING: &str = "NUXT_PUBLIC_CONSOLE_ADDRESS";
 /// The capability a tool record holds to reach the verbs (docs/verbs.md, 「Who may act」).
 pub const CAPABILITY: &str = "accounts.manage";
 
@@ -265,6 +271,43 @@ pub struct Web {
   http: reqwest::Client,
 }
 
+/// What the data root's `env/web-verbs.env` holds (docs/verbs.md, 「The two roads」).
+#[derive(Debug, Clone)]
+pub struct VerbsEnv {
+  pub address: String,
+  pub token: String,
+  /// The console's public address, none where the deployment named none.
+  pub console: Option<String>,
+}
+
+impl VerbsEnv {
+  pub fn read(data_root: &Path) -> Result<Self, Refused> {
+    let path = data_root.join("env").join(ENV_FILE);
+    let text = std::fs::read_to_string(&path).map_err(|why| {
+      Refused(format!(
+        "the account service's address stands in no file this call reads ({}: {why}); the web console's \
+         deployment writes it",
+        path.display()
+      ))
+    })?;
+    let value = |key: &str| {
+      text.lines().find_map(|line| {
+        line
+          .split_once('=')
+          .filter(|(name, _)| name.trim() == key)
+          .map(|(_, v)| v.trim().to_owned())
+      })
+    };
+
+    Ok(VerbsEnv {
+      address: value(ADDRESS_KEY)
+        .ok_or_else(|| Refused(format!("{} names no {ADDRESS_KEY}", path.display())))?,
+      token: value(TOKEN_KEY).ok_or_else(|| Refused(format!("{} names no {TOKEN_KEY}", path.display())))?,
+      console: value(CONSOLE_KEY).filter(|console| !console.is_empty()),
+    })
+  }
+}
+
 impl Web {
   /// The service at `address` under `token`, acting as the move's administrator, asked of it at once.
   pub async fn reach(address: &str, token: &str) -> Result<Self, Refused> {
@@ -299,25 +342,25 @@ impl Web {
 
   /// The service the data root's `env/web-verbs.env` names (docs/verbs.md, 「The two roads」).
   pub async fn from_data_root(data_root: &Path) -> Result<Self, Refused> {
-    let path = data_root.join("env").join(ENV_FILE);
-    let text = std::fs::read_to_string(&path).map_err(|why| {
-      Refused(format!(
-        "the account service's address stands in no file this call reads ({}: {why}); the web console's \
-         deployment writes it",
-        path.display()
-      ))
-    })?;
-    let value = |key: &str| {
-      text
-        .lines()
-        .find_map(|line| line.split_once('=').filter(|(name, _)| name.trim() == key).map(|(_, v)| v))
-    };
-    let address =
-      value(ADDRESS_KEY).ok_or_else(|| Refused(format!("{} names no {ADDRESS_KEY}", path.display())))?;
-    let token =
-      value(TOKEN_KEY).ok_or_else(|| Refused(format!("{} names no {TOKEN_KEY}", path.display())))?;
+    let env = VerbsEnv::read(data_root)?;
 
-    Web::reach(address, token).await
+    Web::reach(&env.address, &env.token).await
+  }
+
+  /// The service at `address` under `token`, acting as the account `owner` names and claiming no role, so each
+  /// route judges the call as that person's own.
+  pub fn as_owner(address: &str, token: &str, owner: &str) -> Self {
+    let address = address.trim_end_matches('/').to_owned();
+
+    Web {
+      http: bmo_app_transport::apply(reqwest::Client::builder(), &address)
+        .build()
+        .expect("a client with no TLS always builds"),
+      address,
+      token: token.to_owned(),
+      key: owner.to_owned(),
+      administrator: false,
+    }
   }
 
   /// The account the verbs act as, the user id `Owner-Key` names.
@@ -458,7 +501,8 @@ pub fn picked(ask: &Ask, fields: &[&str]) -> Map<String, Value> {
     .collect()
 }
 
-/// The lines of `env/web-verbs.env` for the service `settings` stand (docs/verbs.md, 「The two roads」), or why
+/// The lines of `env/web-verbs.env` for the service `settings` stand, with the console's public address where
+/// `NUXT_PUBLIC_CONSOLE_ADDRESS` names one (docs/verbs.md, 「The two roads」), or why
 /// they name none.
 pub fn env_lines(settings: &crate::settings::Settings) -> Result<String, String> {
   let token = settings
@@ -468,7 +512,13 @@ pub fn env_lines(settings: &crate::settings::Settings) -> Result<String, String>
     .filter(|token| !token.trim().is_empty())
     .ok_or("the settings name no `server.token` for the verbs to call the service with")?;
 
-  Ok(format!("{ADDRESS_KEY}={}\n{TOKEN_KEY}={token}\n", settings.server.address()))
+  let console = std::env::var(CONSOLE_SETTING).ok().map(|console| console.trim().to_owned());
+  let console = match console.filter(|console| !console.is_empty()) {
+    Some(console) => format!("{CONSOLE_KEY}={console}\n"),
+    None => String::new(),
+  };
+
+  Ok(format!("{ADDRESS_KEY}={}\n{TOKEN_KEY}={token}\n{console}", settings.server.address()))
 }
 
 /// `env/web-verbs.env` written whole beside the store's other files, mode 600, through a hidden file moved onto

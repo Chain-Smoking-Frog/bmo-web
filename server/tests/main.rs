@@ -12,6 +12,7 @@ mod entry;
 mod import;
 mod invites;
 mod language_pack;
+mod node_installs;
 mod org_memory;
 mod organisation;
 mod pairings;

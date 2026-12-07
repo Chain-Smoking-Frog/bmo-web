@@ -380,7 +380,8 @@ async fn keeping_the_binding_alone_moves_every_row_into_the_kept_rows_and_back_o
     ]
   );
 
-  Migrator::down(&blank.db, Some(1)).await.unwrap();
+  // Down through the binding alone and every migration after it.
+  Migrator::down(&blank.db, Some((LATER.len() - before) as u32)).await.unwrap();
 
   assert_eq!(
     texts(

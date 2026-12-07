@@ -1240,6 +1240,71 @@ pub fn openapi() -> Value {
   );
   add!(
     "POST",
+    "/users/{user}/node-installs",
+    "makeNodeInstall",
+    "Node installs",
+    "A node install asked by the account itself or the administrator: a fresh machine name, an install code open for a day, and the one-line installs that fetch the machine's script from the console by the code.",
+    params: vec![string_path("user"), owner_key(), owner_role()],
+    body: Some(json!(generator.subschema_for::<NodeInstallAsk>())),
+    answers: vec![(201, json_answer::<NodeInstall>(&mut generator))],
+    codes: vec!["bad-request", "forbidden", "not-found", "left", "no-hub", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
+    "/users/{user}/node-installs/{agent}",
+    "nodeInstall",
+    "Node installs",
+    "One node install of the account as it stands, read by the account itself or the administrator.",
+    params: vec![string_path("user"), string_path("agent"), owner_key(), owner_role()],
+    body: None,
+    answers: vec![(200, json_answer::<NodeInstallState>(&mut generator))],
+    codes: vec!["bad-request", "forbidden", "not-found", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
+    "/node-installs/proof",
+    "proveNodeInstalls",
+    "Node installs",
+    "Every open node install whose machine the hub holds marked attached, closing its code; answered with the installs still open or attached and not settled.",
+    params: vec![],
+    body: None,
+    answers: vec![(200, json_answer::<NodeInstallsPending>(&mut generator))],
+    codes: vec!["no-hub", "upstream-failed", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
+    "/node-installs/{agent}/settled",
+    "settleNodeInstall",
+    "Node installs",
+    "An attached node install marked settled, once its machine is set in agency as the account's node.",
+    params: vec![string_path("agent")],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["not-found", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
+    "/node-install-scripts/{code}/{script}",
+    "nodeInstallScript",
+    "Node installs",
+    "The script an install line fetches by its open code, `install.sh` or `install.ps1`, as plain text: the deployment's jake install handed the machine's hub, credential and name.",
+    params: vec![string_path("code"), string_path("script")],
+    body: None,
+    answers: vec![(200, Some(json!({ "text/plain": { "schema": { "type": "string" } } })))],
+    codes: vec!["not-found", "install-closed", "no-hub", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
     "/desktop/pairings",
     "askPairing",
     "Desktop pairing",

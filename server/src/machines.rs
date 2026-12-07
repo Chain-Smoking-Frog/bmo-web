@@ -51,7 +51,7 @@ pub(crate) fn named(agent: &str) -> Result<String, Refusal> {
 
 /// A machine name no earlier binding of the account used: its first name with a random tail, so a credential
 /// handed out for a machine the account was bound to before proves nothing now.
-fn fresh_name(user: i32) -> String {
+pub(crate) fn fresh_name(user: i32) -> String {
   let mut bytes = [0u8; 4];
 
   rand::rng().fill_bytes(&mut bytes);
@@ -60,7 +60,7 @@ fn fresh_name(user: i32) -> String {
   format!("{}-{tail}", agent_of(user))
 }
 
-async fn user_exists<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal> {
+pub(crate) async fn user_exists<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal> {
   one(db, r#"SELECT "id" FROM "users" WHERE "id" = $1::bigint"#, vec![user.into()])
     .await?
     .map(|_| ())
@@ -68,7 +68,7 @@ async fn user_exists<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusa
 }
 
 /// The account marked left, refused `left`: an account that has left stands on no machine again.
-async fn not_left<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal> {
+pub(crate) async fn not_left<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal> {
   if node_of(db, None, user).await?.left {
     return Err(
       Refusal::new(StatusCode::CONFLICT, "the account has left, so it is bound to no machine again")
@@ -203,7 +203,7 @@ pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, user: i32) -> Resu
 
 /// The administrator, or the account itself as the console names it in `Owner-Key`: who may take an account's
 /// machine away.
-fn administrator_or_itself(headers: &HeaderMap, user: i32) -> Result<(), Refusal> {
+pub(crate) fn administrator_or_itself(headers: &HeaderMap, user: i32) -> Result<(), Refusal> {
   let itself = headers
     .get(OWNER_KEY)
     .and_then(|key| key.to_str().ok())

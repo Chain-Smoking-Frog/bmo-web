@@ -1516,3 +1516,43 @@ pub struct MessengerSet {
   pub service: String,
   pub account: MessengerAccount,
 }
+
+/// A node install asked for an account: the console's public address its one-line installs fetch their script
+/// under.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeInstallAsk {
+  pub console: String,
+}
+
+/// A node install made for an account: the code its installs carry, the fresh machine name it attaches under, when
+/// the code closes, and the one-line installs, which fetch the machine's script from the console by the code.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeInstall {
+  pub code: String,
+  pub agent: String,
+  pub closes_at: i64,
+  pub install: Installs,
+}
+
+/// One node install as it stands: whose, its machine name, when its code closes, when the hub first held its
+/// machine and when the console set the machine as the account's node.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeInstallState {
+  pub user: String,
+  pub agent: String,
+  pub closes_at: i64,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub attached_at: Option<i64>,
+  #[serde(default, skip_serializing_if = "Option::is_none")]
+  pub settled_at: Option<i64>,
+}
+
+/// The node installs still waiting on something: those whose code is open and whose machine has not attached, and
+/// those whose machine attached and is not set as the account's node yet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct NodeInstallsPending {
+  pub items: Vec<NodeInstallState>,
+}

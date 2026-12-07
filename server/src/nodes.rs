@@ -196,3 +196,66 @@ impl Nodes {
     )
   }
 }
+
+/// A text written as one single-quoted word of a POSIX shell.
+fn shell_word(text: &str) -> String {
+  format!("'{}'", text.replace('\'', r"'\''"))
+}
+
+/// A text written as one single-quoted string of PowerShell.
+fn powershell_word(text: &str) -> String {
+  format!("'{}'", text.replace('\'', "''"))
+}
+
+impl Nodes {
+  /// The script a node install's Linux or WSL line fetches from the console (docs/accounts.md, 「A node added by an
+  /// install code」): the deployment's own jake install, handed the hub, the machine's credential and its name, and
+  /// the ports the settings name, as the invitation's line hands them.
+  pub fn linux_script(&self, agent: &str) -> String {
+    let ports = self.stream_ports.iter().map(u16::to_string).collect::<Vec<_>>().join(",");
+    let ports = if ports.is_empty() {
+      String::new()
+    } else {
+      format!(" --stream-ports {}", shell_word(&ports))
+    };
+
+    format!(
+      "#!/usr/bin/env bash\n# Installs this machine's jake agent as the node {agent}.\nset -eu\ncurl -fsSL {} | bash -s -- \
+       --hub-url {} --secret {} --agent-name {}{ports}\n",
+      shell_word(&format!("{}/install.sh", self.install_base)),
+      shell_word(&self.hub_url),
+      shell_word(&self.credential(agent)),
+      shell_word(agent),
+    )
+  }
+
+  /// The script a node install's Windows line fetches from the console, the same as `linux_script` for PowerShell.
+  pub fn windows_script(&self, agent: &str) -> String {
+    let ports = self.stream_ports.iter().map(u16::to_string).collect::<Vec<_>>().join(",");
+    let ports = if ports.is_empty() {
+      String::new()
+    } else {
+      format!(" -StreamPorts {}", powershell_word(&ports))
+    };
+
+    format!(
+      "# Installs this machine's jake agent as the node {agent}.\n& ([scriptblock]::Create((irm {}))) -HubUrl {} \
+       -Secret {} -AgentName {}{ports}\n",
+      powershell_word(&format!("{}/install.ps1", self.install_base)),
+      powershell_word(&self.hub_url),
+      powershell_word(&self.credential(agent)),
+      powershell_word(agent),
+    )
+  }
+}
+
+/// The one-line installs of a node install: each fetches its script from the console's public address by the
+/// install's code and runs it, so the line carries the code and no credential.
+pub fn code_installs(console: &str, code: &str) -> (String, String) {
+  let base = format!("{}/api/node-installs/{code}", console.trim_end_matches('/'));
+
+  (
+    format!("curl -fsSL {} | bash", shell_word(&format!("{base}/install.sh"))),
+    format!("powershell -c \"irm {} | iex\"", powershell_word(&format!("{base}/install.ps1"))),
+  )
+}

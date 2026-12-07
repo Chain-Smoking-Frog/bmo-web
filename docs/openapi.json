@@ -2821,6 +2821,93 @@
         ],
         "type": "object"
       },
+      "NodeInstall": {
+        "description": "A node install made for an account: the code its installs carry, the fresh machine name it attaches under, when\nthe code closes, and the one-line installs, which fetch the machine's script from the console by the code.",
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "closesAt": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "install": {
+            "$ref": "#/components/schemas/Installs"
+          }
+        },
+        "required": [
+          "code",
+          "agent",
+          "closesAt",
+          "install"
+        ],
+        "type": "object"
+      },
+      "NodeInstallAsk": {
+        "description": "A node install asked for an account: the console's public address its one-line installs fetch their script\nunder.",
+        "properties": {
+          "console": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "console"
+        ],
+        "type": "object"
+      },
+      "NodeInstallState": {
+        "description": "One node install as it stands: whose, its machine name, when its code closes, when the hub first held its\nmachine and when the console set the machine as the account's node.",
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "attachedAt": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "closesAt": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "settledAt": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "user": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user",
+          "agent",
+          "closesAt"
+        ],
+        "type": "object"
+      },
+      "NodeInstallsPending": {
+        "description": "The node installs still waiting on something: those whose code is open and whose machine has not attached, and\nthose whose machine attached and is not set as the account's node yet.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NodeInstallState"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "NodeService": {
         "description": "A service a unit reads on a person's own node, declared by that unit so a person chooses, among their nodes,\nthe one it reads on (docs/accounts.md, 「Node services」): its key, the name it is shown by, and how a node is\nasked whether it holds what the service reads there.",
         "properties": {
@@ -11025,6 +11112,159 @@
         ]
       }
     },
+    "/node-install-scripts/{code}/{script}": {
+      "get": {
+        "operationId": "nodeInstallScript",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "script",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: not-found, install-closed, no-hub, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The script an install line fetches by its open code, `install.sh` or `install.ps1`, as plain text: the deployment's jake install handed the machine's hub, credential and name.",
+        "tags": [
+          "Node installs"
+        ],
+        "x-codes": [
+          "not-found",
+          "install-closed",
+          "no-hub",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/node-installs/proof": {
+      "post": {
+        "operationId": "proveNodeInstalls",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeInstallsPending"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: no-hub, upstream-failed, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Every open node install whose machine the hub holds marked attached, closing its code; answered with the installs still open or attached and not settled.",
+        "tags": [
+          "Node installs"
+        ],
+        "x-codes": [
+          "no-hub",
+          "upstream-failed",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/node-installs/{agent}/settled": {
+      "post": {
+        "operationId": "settleNodeInstall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: not-found, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "An attached node install marked settled, once its machine is set in agency as the account's node.",
+        "tags": [
+          "Node installs"
+        ],
+        "x-codes": [
+          "not-found",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
     "/node-services": {
       "get": {
         "operationId": "nodeServices",
@@ -18374,6 +18614,180 @@
           "left",
           "no-hub",
           "upstream-failed",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/users/{user}/node-installs": {
+      "post": {
+        "operationId": "makeNodeInstall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeInstallAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeInstall"
+                }
+              }
+            },
+            "description": "Made."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, not-found, left, no-hub, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A node install asked by the account itself or the administrator: a fresh machine name, an install code open for a day, and the one-line installs that fetch the machine's script from the console by the code.",
+        "tags": [
+          "Node installs"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "not-found",
+          "left",
+          "no-hub",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/users/{user}/node-installs/{agent}": {
+      "get": {
+        "operationId": "nodeInstall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "agent",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator.",
+            "in": "header",
+            "name": "Owner-Role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "administrator",
+                "member"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeInstallState"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One node install of the account as it stands, read by the account itself or the administrator.",
+        "tags": [
+          "Node installs"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "not-found",
           "unauthorized",
           "not-in-force",
           "database",

@@ -2991,28 +2991,40 @@ machines:
     default_none: "None"
     bound_at: Connected on
     none: No connected devices
+    install_linux: "Linux · WSL"
+    install_windows: "Windows"
   title:
     unbind: "Disconnect {name}?"
+    add_node: "Add node"
   action:
     desktop: Desktop app
     unbind: Disconnect device
     unbind_confirm: Disconnect
+    add_node: "Add node"
   message:
     none: Open the desktop app to connect a device to this account.
     unbind: "This account's supervisor and agents will no longer run on this device."
     unbind_desktop: "The desktop app will be disconnected too, so you'll need to connect the app again to use it."
     unbind_installed: "The installed program on this device will be removed, so you'll need to install it again to use it."
+    add_node_row: "Add a PC to this account as a node with one install command."
+    add_node: "Run one command on the PC to use as a node.\nOnce it connects, it is added as this account's node. The command works only once."
   status:
     loading: Loading devices…
     attached: Connected
     settling: "Checking connection"
     waiting: Waiting to connect
+    install_making: "Making the install command…"
+    install_settled: "Added as a node"
   error:
     no_account: "Sign-ins that aren't account service users have no connected devices."
     unreachable: "Couldn't reach the account service."
     failed: "Couldn't load devices."
     none_bound: No devices are connected.
     unbind_failed: "Couldn't disconnect the device."
+    install_no_hub: "No Jake hub is set, so no node can be added."
+    install_failed: "The node install command could not be made."
+    install_none: "This install command could not be found."
+    install_closed: "This install command was already used or has expired. Get a new one from Add node."
 desktop:
   title:
     page: Desktop app

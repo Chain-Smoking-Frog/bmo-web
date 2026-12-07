@@ -1,0 +1,26 @@
+# The node install line a supervisor hands its owner (docs/verbs.md, 「The node install line」): one call asks the
+# account service for a node install in the name of the account the session stands for, and answers the Linux and
+# Windows lines that install a Jake node attaching as that account's. The lines carry an install code alone, never a
+# credential, so they may be shown in a room.
+[tool]
+name = "node_install"
+protocol = 1
+language = "rust"
+build = 'cargo build --release -p bmo-web-server --bin bmo-web && cp "$BMO_CARGO_TARGET/release/bmo-web" "$BMO_TOOL_OUT/"'
+check = 'cargo test -p bmo-web-server --test main verbs::'
+run = ["bmo-web", "tool"]
+timeout = 60
+
+[[entry]]
+namespace = "bmo"
+name = "node_install_command"
+title = "Node install line"
+description = "Make the one-line install that adds a PC as a Jake node of the person this session stands for: a Linux or WSL line and a Windows line, open for a day and good for one PC."
+manual = "manual.md"
+input = "input.json"
+hints = { open_world = true }
+capabilities = ["room.tools"]
+
+[entry.listing]
+line = "- node_install_command — the one-line install that adds the person's PC as their own Jake node"
+order = 40

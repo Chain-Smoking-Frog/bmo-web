@@ -3007,28 +3007,40 @@ machines:
     default_none: "无"
     bound_at: 连接日期
     none: 没有已连接的设备
+    install_linux: "Linux · WSL"
+    install_windows: "Windows"
   title:
     unbind: "要断开设备 {name} 的连接吗？"
+    add_node: "添加节点"
   action:
     desktop: 桌面应用
     unbind: 断开设备连接
     unbind_confirm: 断开连接
+    add_node: "添加节点"
   message:
     none: 打开桌面应用即可将设备连接到此账号。
     unbind: 此账号的主管和智能体将不再在这台设备上运行。
     unbind_desktop: 桌面应用的连接也会断开，如需再次使用，需要重新连接应用。
     unbind_installed: 这台设备上的安装版程序将被移除，如需再次使用，需要重新安装。
+    add_node_row: "用一条安装命令将 PC 添加为此账户的节点。"
+    add_node: "在要用作节点的 PC 上运行一条命令。\n连接后即添加为此账户的节点。命令只能使用一次。"
   status:
     loading: 正在加载设备…
     attached: 已连接
     settling: "正在确认连接"
     waiting: 等待连接
+    install_making: "正在生成安装命令…"
+    install_settled: "已添加为节点"
   error:
     no_account: 不是账号服务用户的登录没有已连接的设备。
     unreachable: 无法连接到账号服务。
     failed: 无法加载设备。
     none_bound: 没有已连接的设备。
     unbind_failed: 无法断开设备连接。
+    install_no_hub: "未设置 Jake 中心，无法添加节点。"
+    install_failed: "无法生成节点安装命令。"
+    install_none: "找不到此安装命令。"
+    install_closed: "此安装命令已使用或已过期。请在添加节点中获取新命令。"
 desktop:
   title:
     page: 桌面应用

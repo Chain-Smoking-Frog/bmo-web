@@ -750,6 +750,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/node-install-scripts/{code}/{script}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The script an install line fetches by its open code, `install.sh` or `install.ps1`, as plain text: the deployment's jake install handed the machine's hub, credential and name. */
+        get: operations["nodeInstallScript"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/node-installs/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Every open node install whose machine the hub holds marked attached, closing its code; answered with the installs still open or attached and not settled. */
+        post: operations["proveNodeInstalls"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/node-installs/{agent}/settled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** An attached node install marked settled, once its machine is set in agency as the account's node. */
+        post: operations["settleNodeInstall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/node-services": {
         parameters: {
             query?: never;
@@ -2054,6 +2105,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/{user}/node-installs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A node install asked by the account itself or the administrator: a fresh machine name, an install code open for a day, and the one-line installs that fetch the machine's script from the console by the code. */
+        post: operations["makeNodeInstall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user}/node-installs/{agent}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One node install of the account as it stands, read by the account itself or the administrator. */
+        get: operations["nodeInstall"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{user}/node/proof": {
         parameters: {
             query?: never;
@@ -3334,6 +3419,45 @@ export interface components {
         /** @description The kept rows not folded yet, oldest first. */
         NodeFolds: {
             items: components["schemas"]["NodeFold"][];
+        };
+        /**
+         * @description A node install made for an account: the code its installs carry, the fresh machine name it attaches under, when
+         *     the code closes, and the one-line installs, which fetch the machine's script from the console by the code.
+         */
+        NodeInstall: {
+            agent: string;
+            /** Format: int64 */
+            closesAt: number;
+            code: string;
+            install: components["schemas"]["Installs"];
+        };
+        /**
+         * @description A node install asked for an account: the console's public address its one-line installs fetch their script
+         *     under.
+         */
+        NodeInstallAsk: {
+            console: string;
+        };
+        /**
+         * @description One node install as it stands: whose, its machine name, when its code closes, when the hub first held its
+         *     machine and when the console set the machine as the account's node.
+         */
+        NodeInstallState: {
+            agent: string;
+            /** Format: int64 */
+            attachedAt?: number | null;
+            /** Format: int64 */
+            closesAt: number;
+            /** Format: int64 */
+            settledAt?: number | null;
+            user: string;
+        };
+        /**
+         * @description The node installs still waiting on something: those whose code is open and whose machine has not attached, and
+         *     those whose machine attached and is not set as the account's node yet.
+         */
+        NodeInstallsPending: {
+            items: components["schemas"]["NodeInstallState"][];
         };
         /**
          * @description A service a unit reads on a person's own node, declared by that unit so a person chooses, among their nodes,
@@ -6827,6 +6951,96 @@ export interface operations {
                 content?: never;
             };
             /** @description A refusal or failure: bad-request, not-found, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    nodeInstallScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                script: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description A refusal or failure: not-found, install-closed, no-hub, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    proveNodeInstalls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeInstallsPending"];
+                };
+            };
+            /** @description A refusal or failure: no-hub, upstream-failed, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    settleNodeInstall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: not-found, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -10521,6 +10735,83 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    makeNodeInstall: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeInstallAsk"];
+            };
+        };
+        responses: {
+            /** @description Made. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeInstall"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, forbidden, not-found, left, no-hub, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    nodeInstall: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                "Owner-Key": string;
+                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
+                "Owner-Role": "administrator" | "member";
+            };
+            path: {
+                user: string;
+                agent: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeInstallState"];
+                };
             };
             /** @description A refusal or failure: bad-request, forbidden, not-found, unauthorized, not-in-force, database, failed */
             default: {

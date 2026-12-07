@@ -3006,28 +3006,40 @@ machines:
     default_none: "없음"
     bound_at: 연결한 날짜
     none: 연결된 기기 없음
+    install_linux: "Linux · WSL"
+    install_windows: "Windows"
   title:
     unbind: "{name} 연결을 해제할까요?"
+    add_node: "노드 추가"
   action:
     desktop: 데스크탑 앱
     unbind: 기기 연결 해제
     unbind_confirm: 연결 해제
+    add_node: "노드 추가"
   message:
     none: 데스크탑 앱을 열면 이 계정에 기기를 연결할 수 있습니다.
     unbind: 이 계정의 감독관과 에이전트는 더 이상 이 기기에서 실행되지 않습니다.
     unbind_desktop: 데스크탑 앱의 연결도 끊기므로, 다시 쓰려면 앱을 다시 연결해야 합니다.
     unbind_installed: 이 기기의 설치형 프로그램은 제거되므로, 다시 쓰려면 다시 설치해야 합니다.
+    add_node_row: "설치 명령 하나로 PC를 이 계정의 노드로 추가합니다."
+    add_node: "노드로 쓸 PC에서 명령 하나를 실행합니다.\n연결되면 이 계정의 노드로 추가되고, 명령은 한 번만 쓸 수 있습니다."
   status:
     loading: 기기 불러오는 중…
     attached: 연결됨
     settling: "연결 확인 중"
     waiting: 연결 대기 중
+    install_making: "설치 명령 만드는 중…"
+    install_settled: "노드로 추가됨"
   error:
     no_account: 계정 서비스의 사용자가 아닌 로그인에는 연결된 기기가 없습니다.
     unreachable: 계정 서비스에 연결되지 않았습니다.
     failed: 기기를 불러오지 못했습니다.
     none_bound: 연결된 기기가 없습니다.
     unbind_failed: 기기 연결을 해제하지 못했습니다.
+    install_no_hub: "Jake 허브가 설정되지 않아 노드를 추가할 수 없습니다."
+    install_failed: "노드 설치 명령을 만들지 못했습니다."
+    install_none: "이 설치 명령을 찾을 수 없습니다."
+    install_closed: "이 설치 명령은 이미 쓰였거나 만료되었습니다. 노드 추가에서 새 명령을 받아 주세요."
 desktop:
   title:
     page: 데스크탑 앱

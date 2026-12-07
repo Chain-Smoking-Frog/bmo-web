@@ -138,12 +138,17 @@ id = "wording"
 phase = "before-flip"
 command = "bin/bmo-web-server wording ."
 
-# Where the agent verbs find the server: the data root's env/web-verbs.env, written from the deployed settings
-# (docs/verbs.md, 「The two roads」).
+# Where the agent verbs find the server: the data root's env/web-verbs.env, written from the deployed settings and
+# the console's public address its environment names (docs/verbs.md, 「The two roads」).
 [[deploy.step]]
 id = "verbs-env"
 phase = "before-flip"
-command = "cd server && ../bin/bmo-web-server verbs-env"
+command = '''
+set -eu
+console_env="${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}/env/web-console.env"
+if [ -r "$console_env" ]; then set -a; . "$console_env"; set +a; fi
+cd server && ../bin/bmo-web-server verbs-env
+'''
 
 # The secret store the server reaches: before the flip the data root's `env/web.toml` is held to a `[secrets]`
 # section naming bmo-secret's address and the bearer minted for it at the data root's `env/secret.token`, which is
@@ -259,7 +264,7 @@ bmo_dir="$(dirname "$(command -v bmo)")"
 ln -sfn "$HOME/.local/share/bmo-web/deploy/bin/bmo-web" "$bmo_dir/bmo-web"
 '''
 
-# The tool placed in its folder's .placed/, the folder the tool host reads: the executable the release's bin/
+# Each tool placed in its folder's .placed/, the folder the tool host reads: the executable the release's bin/
 # holds, its manifest, its schema and its manual.
 [[deploy.step]]
 id = "place-tools"
@@ -269,14 +274,21 @@ set -eu
 rm -rf tools/accounts/.placed
 mkdir -p tools/accounts/.placed
 cp bin/bmo-web tools/accounts/tool.toml tools/accounts/verb.json tools/accounts/manual.md tools/accounts/.placed/
+rm -rf tools/node-install/.placed
+mkdir -p tools/node-install/.placed
+cp bin/bmo-web tools/node-install/tool.toml tools/node-install/input.json tools/node-install/manual.md tools/node-install/.placed/
 '''
 
-# The placed tool registered with the tool host under this service's name, once the server answers, so every
-# release carries its tool; the host's command stands in its own deploy tree.
+# The placed tools registered with the tool host under this service's name, once the server answers, so every
+# release carries its tools; the host's command stands in its own deploy tree.
 [[deploy.step]]
 id = "register-tools"
 phase = "after-health"
-command = "$HOME/.local/share/bmo-pocket/deploy/bin/bmo-pocket put --service web --placed --allow accounts.manage tools/accounts/.placed"
+command = '''
+set -eu
+$HOME/.local/share/bmo-pocket/deploy/bin/bmo-pocket put --service web --placed --allow accounts.manage tools/accounts/.placed
+$HOME/.local/share/bmo-pocket/deploy/bin/bmo-pocket put --service web --placed --allow room.tools tools/node-install/.placed
+'''
 
 # The server's database brought up to date before the flip; every migration only adds, or takes away only what no
 # caller of the release still serving asks it for, so that release reads on through it.

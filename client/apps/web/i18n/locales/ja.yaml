@@ -3007,28 +3007,40 @@ machines:
     default_none: "なし"
     bound_at: 接続日
     none: 接続中のデバイスなし
+    install_linux: "Linux · WSL"
+    install_windows: "Windows"
   title:
     unbind: "{name} の接続を解除しますか？"
+    add_node: "ノード追加"
   action:
     desktop: デスクトップアプリ
     unbind: デバイスの接続を解除
     unbind_confirm: 接続解除
+    add_node: "ノード追加"
   message:
     none: デスクトップアプリを開くと、このアカウントにデバイスを接続できます。
     unbind: このアカウントのスーパーバイザーとエージェントは、このデバイスで実行されなくなります。
     unbind_desktop: デスクトップアプリの接続も切れるため、再び使うにはアプリをもう一度接続する必要があります。
     unbind_installed: このデバイスのインストール型プログラムは削除されるため、再び使うにはもう一度インストールする必要があります。
+    add_node_row: "インストールコマンド1つでPCをこのアカウントのノードとして追加します。"
+    add_node: "ノードとして使うPCでコマンドを1つ実行します。\n接続されるとこのアカウントのノードとして追加されます。コマンドは1回だけ使えます。"
   status:
     loading: デバイスを読み込み中…
     attached: 接続済み
     settling: "接続を確認中"
     waiting: 接続待ち
+    install_making: "インストールコマンドを作成中…"
+    install_settled: "ノードとして追加済み"
   error:
     no_account: アカウントサービスのユーザーではないログインには、接続中のデバイスはありません。
     unreachable: アカウントサービスに接続できませんでした。
     failed: デバイスを読み込めませんでした。
     none_bound: 接続中のデバイスはありません。
     unbind_failed: デバイスの接続を解除できませんでした。
+    install_no_hub: "Jake ハブが設定されていないため、ノードを追加できません。"
+    install_failed: "ノードのインストールコマンドを作成できませんでした。"
+    install_none: "このインストールコマンドが見つかりません。"
+    install_closed: "このインストールコマンドは使用済みか期限切れです。ノード追加から新しいコマンドを取得してください。"
 desktop:
   title:
     page: デスクトップアプリ

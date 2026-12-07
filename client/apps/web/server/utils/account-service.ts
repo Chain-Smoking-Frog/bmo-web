@@ -41,6 +41,9 @@ import {
   type PairingMade,
   type PairingView,
   type UserNode,
+  type NodeInstall,
+  type NodeInstallState,
+  type NodeInstallsPending,
   type NodeFold,
   type UnitRow,
   type UnitTreeRow,
@@ -1243,6 +1246,61 @@ export async function unbindNode(user: UserId, caller: ProfileCaller, options: S
 export async function proveNode(id: UserId | number, options: ServiceOptions = {}): Promise<UserNode> {
   const client = clientOf(options);
   const reply = await sent(options, client.POST("/users/{user}/node/proof", { params: { path: { user: userPath(id) } } }));
+
+  return answered(reply);
+}
+
+/**
+ * A node install made for an account, by the account itself or the administrator: a fresh machine name and an install
+ * code, with the one-line installs that fetch its script from the console at `console` (docs/accounts.md, 「A node
+ * added by an install code」).
+ */
+export async function makeNodeInstall(id: UserId | number, console: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<NodeInstall> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.POST("/users/{user}/node-installs", {
+      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
+      body: { console }
+    })
+  );
+
+  return answered(reply);
+}
+
+/** One node install of an account as it stands. */
+export async function nodeInstallState(id: UserId | number, agent: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<NodeInstallState> {
+  const client = clientOf(options);
+  const reply = await sent(
+    options,
+    client.GET("/users/{user}/node-installs/{agent}", {
+      params: { path: { user: userPath(id), agent }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }
+    })
+  );
+
+  return answered(reply);
+}
+
+/** The open installs whose machine the hub holds marked attached; answered with those not yet settled. */
+export async function proveNodeInstalls(options: ServiceOptions = {}): Promise<NodeInstallsPending> {
+  const reply = await sent(options, clientOf(options).POST("/node-installs/proof"));
+
+  return answered(reply);
+}
+
+/** An attached install marked settled, once agency holds its machine as the account's node. */
+export async function settleNodeInstall(agent: string, options: ServiceOptions = {}): Promise<void> {
+  const reply = await sent(options, clientOf(options).POST("/node-installs/{agent}/settled", { params: { path: { agent } } }));
+
+  if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
+}
+
+/** The script an install line fetches by its open code, as plain text. */
+export async function nodeInstallScript(code: string, script: string, options: ServiceOptions = {}): Promise<string> {
+  const reply = await sent(
+    options,
+    clientOf(options).GET("/node-install-scripts/{code}/{script}", { params: { path: { code, script } }, parseAs: "text" })
+  );
 
   return answered(reply);
 }

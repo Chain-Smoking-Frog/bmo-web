@@ -4,7 +4,8 @@
        asked first as a step the row grows; once agency's record names the bound machine, it is declared co-owned or no
        longer, and one of the reader's nodes marked the default, each at once in agency, which judges both in the
        reader's name. A person connects their
-       machine through the desktop app; connecting an account to another machine is the administrator's. -->
+       machine through the desktop app, or adds a node to their account by one install line from Add node;
+       connecting an account to another machine is the administrator's. -->
   <SettingsGroup data-machines>
     <FailedRead v-if="failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
     <SettingsRow v-else-if="node !== null && (node.agent ?? null) === null" data-machines-none :label="$t('machines.label.none')" :description="$t('machines.message.none')">
@@ -39,6 +40,10 @@
       </SettingsRow>
       <p v-if="changeFailure !== ''" role="alert" class="pb-3 text-sm text-error" data-machine-change-failure>{{ changeFailure }}</p>
     </template>
+    <SettingsRow v-if="node !== null && failure === ''" :label="$t('machines.action.add_node')" :description="$t('machines.message.add_node_row')" data-machine-add-node>
+      <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('machines.action.add_node')" @click="adding = true" />
+    </SettingsRow>
+    <NodeInstallDialog v-model:open="adding" @settled="void read()" />
     <div v-if="typeof node?.agent === 'string' && failure === ''" class="flex flex-col" data-machine-unbind>
       <SettingsRow :label="$t('machines.action.unbind')">
         <template v-if="unbindFailure !== ''" #description>
@@ -96,6 +101,8 @@ const state = computed(() => {
 const reading = ref(false);
 const failure = ref("");
 const asking = ref(false);
+// The install dialog of Add node, open or not.
+const adding = ref(false);
 const unbinding = ref(false);
 const unbindFailure = ref("");
 // The change of the co-owned mark or the default node under way, and its refusal.
