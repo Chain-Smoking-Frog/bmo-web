@@ -7,7 +7,8 @@ const LINES = 80;
 export default defineEventHandler(async (event): Promise<DeployLogLine[]> => {
   await requireAdministrator(event);
 
-  const unit = shownReading(readDeployReadings()).record?.unit ?? null;
+  const readings = readDeployReadings();
+  const unit = shownReading(readings, standsAsRead(readings)).record?.unit ?? null;
 
   return unit === null ? [] : deployJournal(unit, LINES);
 });

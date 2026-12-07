@@ -142,11 +142,45 @@ export interface DeployReading {
   record: DeployProgress | null;
   writtenAt: number | null;
   root?: string | null;
+  /** Whether the process of a run under way stood the moment its record was read; none for a record that ended. */
+  stood?: boolean;
 }
 
-/** Every listed root's record, in the order the roots stand. */
-export function readDeployReadings(roots: readonly string[] = deployRoots()): DeployReading[] {
-  return roots.map((root) => ({ ...readDeployReading(join(root, RECORD_FILE)), unitName: basename(root), root }));
+/** Every listed root's record, in the order the roots stand, each with whether its run's process stood as it was read. */
+export function readDeployReadings(roots: readonly string[] = deployRoots(), stands: ProcessStands = processStands): DeployReading[] {
+  return roots.map((root) => ({ ...readStanding(join(root, RECORD_FILE), stands), unitName: basename(root), root }));
+}
+
+// A record read with whether its run's process stands, judged the moment it is read rather than later in the answer: a
+// run that ends writes its ending and then goes, so a record read just before its ending and weighed after its process
+// went would read cut off. A run under way whose process is gone is read once more, and an ending written meanwhile
+// stands for it; only a record still unended with its process gone is a run cut off.
+function readStanding(path: string, stands: ProcessStands): Omit<DeployReading, "unitName"> {
+  const read = readDeployReading(path);
+
+  if (read.record === null || read.record.ending !== null) return read;
+  if (stands(read.record.pid, read.record.processStart)) return { ...read, stood: true };
+
+  const again = readDeployReading(path);
+
+  if (again.record !== null && again.record.ending !== null) return again;
+
+  return { ...read, stood: false };
+}
+
+/**
+ * Each run's process as it stood when its record was read, so one answer weighs every record with the moment it was
+ * read and never one read before its run ended against the process gone by the time the answer is built; a run read
+ * with no judgement is judged now.
+ */
+export function standsAsRead(readings: readonly DeployReading[], now: ProcessStands = processStands): ProcessStands {
+  const stood = new Map<string, boolean>();
+
+  for (const reading of readings) {
+    if (reading.record !== null && reading.stood !== undefined) stood.set(`${reading.record.pid} ${reading.record.processStart}`, reading.stood);
+  }
+
+  return (pid, mark) => stood.get(`${pid} ${mark}`) ?? now(pid, mark);
 }
 
 /**

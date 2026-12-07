@@ -32,7 +32,7 @@ standIn("JOB", (one) => (one.path.startsWith("/queues")
     })
   : answer({ code: "not_found" }, 404)));
 
-const { deployRoots, deployViewFor, processMark, processStands, readDeployCommits, readDeployHoldRow, readDeployReading, readDeployReadings, readWaitingBrings, runningDeployRuns, shownReading } = await import("../../../apps/web/server/utils/deploy");
+const { deployRoots, deployViewFor, processMark, processStands, readDeployCommits, readDeployHoldRow, readDeployReading, readDeployReadings, readWaitingBrings, runningDeployRuns, shownReading, standsAsRead } = await import("../../../apps/web/server/utils/deploy");
 const { deployLineOf, readDeployLine } = await import("../../../apps/web/server/utils/deploy-line");
 
 const record: DeployProgress = {
@@ -319,6 +319,49 @@ describe("whether the run behind a record still stands", () => {
   test("a record an earlier testbed began is read by its number alone, standing or gone", () => {
     expect(runOf({})).toMatchObject({ phase: "running" });
     expect(runOf({ pid: gone })).toMatchObject({ phase: "cut", end: "failed" });
+  });
+
+  // A run ends by writing its ending and then going, and an answer is built some while after its records are read:
+  // each record is weighed with its process as it stood the moment it was read.
+  const rootWith = (name: string, written: DeployProgress): string => {
+    const root = join(scratch, name);
+
+    mkdirSync(root, { recursive: true });
+    writeFileSync(join(root, "deploy-progress.json"), JSON.stringify(written));
+
+    return root;
+  };
+
+  test("a run is answered as it stood when its record was read, though its process goes before the answer is built", () => {
+    const readings = readDeployReadings([rootWith("read-standing", record)], () => true);
+    // The process goes before the answer is built.
+    const stands = standsAsRead(readings, () => false);
+
+    expect(readings[0]!.stood).toBe(true);
+    expect(shownReading(readings, stands).unitName).toBe("read-standing");
+    expect(deployViewFor(readings[0]!, "r1", detail, stands, () => false).run).toMatchObject({ phase: "running", end: null });
+    expect(runningDeployRuns(readings, stands).map((one) => one.unitName)).toEqual(["read-standing"]);
+  });
+
+  test("a run whose process is gone as its record is read is read once more, and the ending it wrote meanwhile stands", () => {
+    const root = rootWith("read-ended", record);
+    const ended: DeployProgress = { ...record, ending: { outcome: "live", at: 4_000, why: null } };
+    // The run writes its ending and goes between the record's read and the look at its process.
+    const readings = readDeployReadings([root], () => {
+      writeFileSync(join(root, "deploy-progress.json"), JSON.stringify(ended));
+
+      return false;
+    });
+
+    expect(readings[0]!.record?.ending).toEqual(ended.ending);
+    expect(deployViewFor(readings[0]!, "r1", detail, standsAsRead(readings, () => false), () => false).run).toMatchObject({ phase: "ended", end: "live" });
+  });
+
+  test("a run read unended with its process gone, and unended still when read again, is cut off", () => {
+    const readings = readDeployReadings([rootWith("read-cut", record)], () => false);
+
+    expect(readings[0]!.stood).toBe(false);
+    expect(deployViewFor(readings[0]!, "r1", detail, standsAsRead(readings, () => true), () => false).run).toMatchObject({ phase: "cut", end: "failed" });
   });
 });
 

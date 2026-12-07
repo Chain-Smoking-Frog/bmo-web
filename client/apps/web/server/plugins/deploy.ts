@@ -1,7 +1,7 @@
 import { deployPhase } from "#shared/deploy-progress";
 
 import { publishConsoleEvent } from "../utils/console-events";
-import { processStands, readDeployReadings } from "../utils/deploy";
+import { readDeployReadings, standsAsRead } from "../utils/deploy";
 import { deployUnitsStanding } from "../utils/deploy-line";
 
 // The console's word that a deployment moved (docs/web.md, 「Deployment in the title bar」). Every listed unit's
@@ -23,8 +23,10 @@ export default defineNitroPlugin((nitro) => {
     looking = true;
 
     try {
-      const records = readDeployReadings()
-        .map(({ unitName, record, writtenAt }) => (record === null ? `${unitName}:none` : `${unitName}:${writtenAt}:${deployPhase(record, processStands)}`))
+      const readings = readDeployReadings();
+      const stands = standsAsRead(readings);
+      const records = readings
+        .map(({ unitName, record, writtenAt }) => (record === null ? `${unitName}:none` : `${unitName}:${writtenAt}:${deployPhase(record, stands)}`))
         .join("|");
       const now = `${records}|${(await deployUnitsStanding()).join(",")}`;
 

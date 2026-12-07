@@ -6,12 +6,14 @@ import type { DeployView } from "#shared/types";
 export default defineEventHandler(async (event): Promise<DeployView> => {
   const signed = await signedInUser(event);
   const readings = readDeployReadings();
-  const reading = shownReading(readings);
+  // Every run is weighed as it stood when its record was read, however long the rest of the answer takes.
+  const stands = standsAsRead(readings);
+  const reading = shownReading(readings, stands);
   const release = useRuntimeConfig().app.buildId;
 
-  if (!signed.administrator) return deployViewFor(reading, release, null);
+  if (!signed.administrator) return deployViewFor(reading, release, null, stands);
 
   const [hold, line] = await Promise.all([readDeployHoldRow(), readDeployLine(readings)]);
 
-  return deployViewFor(reading, release, { hold, brings: readDeployCommits(reading), runs: runningDeployRuns(readings), line });
+  return deployViewFor(reading, release, { hold, brings: readDeployCommits(reading), runs: runningDeployRuns(readings, stands), line }, stands);
 });
