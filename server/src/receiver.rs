@@ -50,11 +50,6 @@ pub trait Receiver: Send + Sync {
     })
   }
 
-  /// The supervisors a room names to answer it, as the receiver answers the room; none where it names none.
-  async fn supervisors_of(&self, _room: i64) -> Result<Vec<String>, Refusal> {
-    Ok(vec![])
-  }
-
   /// The users the receiver holds among a room's console members.
   async fn members_of(&self, room: i64) -> Result<Vec<i32>, Refusal>;
 
@@ -102,12 +97,6 @@ struct Leaders {
   leaders: Vec<i64>,
   #[serde(default)]
   units: Option<Vec<i64>>,
-}
-
-#[derive(Deserialize)]
-struct Room {
-  #[serde(default)]
-  supervisors: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -168,10 +157,6 @@ impl Receiver for ReceiverClient {
       accounts: users(leaders.leaders),
       units: leaders.units.map(users),
     })
-  }
-
-  async fn supervisors_of(&self, room: i64) -> Result<Vec<String>, Refusal> {
-    Ok(self.read::<Room>(&format!("/rooms/{room}"), "a room").await?.supervisors)
   }
 
   async fn members_of(&self, room: i64) -> Result<Vec<i32>, Refusal> {

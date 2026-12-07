@@ -10,8 +10,8 @@ import type { RouteEvent } from "../../support/nitro";
 // quote what was said in its rooms, a person's private room among them, so a reader other than the administrator reads
 // the agents their own account is filed as the owner of alone — their own BMO and a role agent standing as theirs —
 // and every other agent answers them as if it did not stand, nothing of it asked. The administrator reads every agent
-// that has an owner, and a supervisor the agency files under neither an account nor a unit answers even them as
-// absent, since it is nobody's (docs/accounts.md, 「Whose BMO a supervisor is」).
+// that has an owner, and a supervisor the agency files under no account answers even them as absent, since it is
+// nobody's (docs/accounts.md, 「Whose BMO a supervisor is」).
 // Whose agent it is, and what a supervisor's page reads, is asked of the agency as the member signed in
 // (docs/boundary.md, 「Calls the console makes」).
 
@@ -30,14 +30,13 @@ const agency = standIn("AGENCY", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
   if (path === "/supervisors") {
-    // The member's own BMO as the agency files it, another account's, one filed under an organisation unit, and one
-    // the agency files under neither owner — which only looks like a person's BMO by its name.
+    // The member's own BMO as the agency files it, another account's, and one the agency files under no account —
+    // which only looks like a person's BMO by its name.
     return answer({
       items: [
         { name: `u${MEMBER}`, ownerAccount: MEMBER },
         { name: "u5", ownerAccount: 5 },
-        { name: "agent-a", ownerAccount: null, ownerUnit: 3 },
-        { name: `u0${MEMBER}`, ownerAccount: null, ownerUnit: null }
+        { name: `u0${MEMBER}`, ownerAccount: null }
       ],
       more: false
     });
@@ -84,7 +83,7 @@ describe("an agent's reads, for a member", () => {
       asMember();
       agency.asked.length = 0;
 
-      for (const agent of ["u5", "agent-a", "worker-u5", `u0${MEMBER}`]) {
+      for (const agent of ["u5", "worker-u5", `u0${MEMBER}`]) {
         expect((await asked(read.handler, { params: read.params(agent) })).status).toBe(404);
       }
 
@@ -134,18 +133,16 @@ describe("an agent's page, asked of the agency", () => {
 });
 
 describe("an agent's reads, for the administrator", () => {
-  test("open every agent the agency files under an account or a unit, and a run by its name", async () => {
+  test("open every agent the agency files under an account, and a run by its name", async () => {
     session = { user: { name: "boss" } };
     agency.asked.length = 0;
 
-    for (const agent of ["u5", "agent-a"]) {
-      expect((await asked(READS[0]!.handler, { params: { name: agent } })).status).toBe(200);
-    }
+    expect((await asked(READS[0]!.handler, { params: { name: "u5" } })).status).toBe(200);
 
     expect((await asked(READS[0]!.handler, { params: { name: "u5" }, query: { run: "run-of-u5" } })).answer).not.toMatchObject({ unavailable: true });
   });
 
-  test("answer a supervisor filed under neither an account nor a unit as absent, asking nothing of it", async () => {
+  test("answer a supervisor filed under no account as absent, asking nothing of it", async () => {
     session = { user: { name: "boss" } };
     agency.asked.length = 0;
 
@@ -155,14 +152,13 @@ describe("an agent's reads, for the administrator", () => {
 });
 
 describe("whose a supervisor is, read off the agency's filing", () => {
-  test("is its account's, else the unit it is filed under's, else nobody's, its name deciding nothing", async () => {
+  test("is its account's, else nobody's, its name deciding nothing", async () => {
     const { supervisorOwner } = await import("../../../apps/web/server/utils/agent-ownership");
 
     expect(supervisorOwner({ name: "agent-a", ownerAccount: 9 })).toEqual({ of: "account", id: 9 });
     expect(supervisorOwner({ name: "agent-a", ownerAccount: "9" })).toEqual({ of: "account", id: 9 });
-    expect(supervisorOwner({ name: "agent-a", ownerAccount: null, ownerUnit: 3 })).toEqual({ of: "unit", id: 3 });
 
-    for (const row of [{ name: "u7", ownerAccount: null }, { name: "u07" }, { name: "agent-a", ownerUnit: null }]) {
+    for (const row of [{ name: "u7", ownerAccount: null }, { name: "u07" }]) {
       expect(supervisorOwner(row)).toBeNull();
     }
   });

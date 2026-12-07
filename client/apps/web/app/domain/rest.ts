@@ -6,9 +6,9 @@ import type { RestView } from "#shared/rest";
 import type { Translate } from "#shared/wording";
 import type { Ref } from "vue";
 
-// How often the rest is read again while a tab showing an agent's state stands and the browser tab is seen, the
-// cadence the roles' agents' state is read at (docs/web.md, 「What each agent is doing now」). No stream the console
-// holds carries the rest's beginning or its end, so the clock alone moves it.
+// How often the rest is read again while a tab showing it stands and the browser tab is seen, the cadence the roles'
+// agents' state is read at (docs/web.md, 「System and organisation」, the operations page). No stream the console holds
+// carries the rest's beginning or its end, so the clock alone moves it.
 const REST_MS = 3_000;
 
 /** Whether the deployment rests and which agents it closes, read under one key and again on its own clock. `data` is

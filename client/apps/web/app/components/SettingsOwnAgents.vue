@@ -42,6 +42,18 @@
             data-own-bmo-add
             @click="void ownBmo('POST')"
           />
+          <!-- A supervisor under any name, filed under the administrator's own account: the administrator's act alone. -->
+          <UButton
+            v-if="administrator"
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            icon="i-material-symbols-add"
+            :label="$t('agents.title.supervisor_add')"
+            :disabled="busy !== ''"
+            data-own-supervisor-add
+            @click="supervisorAdding = true"
+          />
           <UDropdownMenu :items="addItems" :content="{ align: 'end' }" :disabled="!view.add.allowed || addItems.length === 0 || busy !== ''">
             <UButton
               size="sm"
@@ -186,6 +198,8 @@
         </template>
       </SupervisorSettingsDialog>
       <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />
+
+      <SupervisorAddDialog v-if="administrator" v-model:open="supervisorAdding" :seed="addSeed" @added="void rereadSupervisors()" />
 
       <AttachmentsDialog
         v-if="attachingHolder !== null && attachments !== null"
@@ -384,11 +398,41 @@ function supervisorItems(supervisor: SupervisorView): DropdownMenuItem[] {
       sessionAsk.value = ask;
       sessionOpen.value = true;
     }),
+    // A supervisor taken away by the administrator, disabled, saying why, for one the deployment seeds and for the
+    // default answerer, which the receiver refuses to remove.
+    ...(administrator.value && supervisor.name !== ownBmoName.value
+      ? [
+          {
+            label: t("common.action.delete"),
+            icon: "i-material-symbols-delete-outline",
+            color: "error" as const,
+            disabled: supervisor.seeded || supervisor.defaultAnswerer || busy.value !== "",
+            ...(supervisor.seeded
+              ? { description: t("agents.message.supervisor_seeded") }
+              : supervisor.defaultAnswerer
+                ? { description: t("agents.message.supervisor_is_default_answerer") }
+                : {}),
+            onSelect: () => void removeSupervisor(supervisor)
+          }
+        ]
+      : []),
     // The reader's own BMO taken away, where their organisation lets them personalise it.
     ...(supervisor.name === ownBmoName.value && ownBmoView.value?.personalize === true
       ? [{ label: t("bmo_profile.action.own_bmo_remove"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void removeOwnBmo() }]
       : [])
   ];
+}
+
+// The administrator's supervisor add, its road seeded from the default answerer's.
+const supervisorAdding = ref(false);
+const addSeed = computed(() => (listed.value ?? []).find((one) => one.defaultAnswerer)?.road ?? null);
+
+// A removal is asked first, naming what goes and that the rooms it answered stay with their messages and documents.
+async function removeSupervisor(supervisor: SupervisorView): Promise<void> {
+  if (!(await confirm({ title: t("agents.message.supervisor_delete_confirm", { name: supervisor.label }), effect: t("agents.message.supervisor_delete_takes"), confirm: t("common.action.delete") }))) return;
+
+  await act(supervisor.name, () => $fetch(`/api/supervisors/${encodeURIComponent(supervisor.name)}`, { method: "DELETE" }));
+  await rereadSupervisors();
 }
 
 // The reader's own BMO's standing: whether their organisation lets them personalise it, and whether they hold one.

@@ -6,8 +6,8 @@ import { restMarkOf, restMarkText } from "../../../apps/web/app/domain/rest";
 
 import type { RestView } from "../../../apps/web/shared/rest";
 
-// The rest's mark in an agent's state cell (docs/web.md, 「What each agent is doing now」): until when, the clock alone
-// on the day the rest ends and the date with it on another, in the zone the console shows every time in.
+// The rest's mark (docs/web.md, 「System and organisation」, the operations page): until when, the clock alone on the day
+// the rest ends and the date with it on another, in the zone the console shows every time in.
 
 // The app configuration bmo-ui reads its zone and locales from, as the console sets it.
 Object.assign(globalThis, { useAppConfig: () => ({ bmoUi: { zone: "Asia/Seoul", locale: "ko-KR", dateLocale: "ko" } }) });

@@ -8,8 +8,8 @@ import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
-// The agent management screen's tabs (docs/web.md, 「Agent management screen」): the supervisors, the roles and the
-// repositories each stand as one shared settings table with every row the agency answers, filling its box with the
+// The agent management screen's tabs (docs/web.md, 「Agent management screen」): the reader's own agents, the roles and
+// the repositories each stand as one shared settings table with every row the agency answers, filling its box with the
 // room its columns leave standing as one empty column at the right edge, and a column's width dragged moves that
 // column alone — every other column keeps the width it stood at and the empty column gives or takes the difference.
 // It drives the console tests/support/browser-console.ts stands up; the suite stands up no console, so there it
@@ -17,10 +17,6 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "agents-general", password: "fixture-password-2301" };
-
-// A supervisor's road on a model of a long name, whose cell makes its table wider than a phone and the panel beside the
-// TODO list.
-const LONG_ROAD = { provider: "openrouter", model: "openrouter-model-with-a-long-name-standing-wider-than-its-ceiling", effort: "high", thinking: null, answerTokens: null };
 
 let browser: Browser | null = null;
 let cookie = "";
@@ -67,18 +63,20 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-        await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 15_000 });
-        expect(await page.locator("#setting-supervisor-agent-c").count()).toBe(1);
-        // The five agent sections stand on the organisation screen's pages: the supervisors on the agents page, the roles
-        // on the policies page, the repositories on a page of their own, the models and their files on the supply page.
-        const shown = await platformTabs(page);
+        // The administrator's own supervisors stand in their own agents table at their own node.
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+        await page.locator('[data-own-supervisor="agent-a"]').waitFor({ timeout: 15_000 });
+        expect(await page.locator('[data-own-supervisor="agent-c"]').count()).toBe(1);
+        expect(await sectionsShown(page)).toEqual(["agents"]);
 
-        for (const key of ["organization.label.page_agents", "agents.label.tab_repositories", "organization.label.page_supply"]) expect(shown).toContain(wording(key));
-        expect(await sectionsShown(page)).toEqual(["supervisors"]);
-
+        // The platform's agent sections stand on the organisation screen's pages: the roles on the policies page, the
+        // repositories on a page of their own, the models and their files on the supply page.
         await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
         await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });
+
+        const shown = await platformTabs(page);
+
+        for (const key of ["agents.label.tab_repositories", "organization.label.page_supply"]) expect(shown).toContain(wording(key));
         for (const name of ["seeker", "producer", "builder", "scout", "voyager"]) expect(await page.locator(`#setting-role-${name}`).count()).toBe(1);
 
         await page.goto(`${origin}/organization?company=platform&tab=repositories`, { waitUntil: "load" });
@@ -103,6 +101,52 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
     }, 60_000);
   }
 
+  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
+    test(`offer the administrator a supervisor's add and its delete in their own agents, ${width}px wide`, async () => {
+      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
+      const at = cookie.indexOf("=");
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+        await page.locator('[data-own-supervisor="agent-c"]').waitFor({ timeout: 15_000 });
+
+        // The add stands in the table's head inside the screen's width, nothing standing over it.
+        const add = page.locator("[data-own-supervisor-add]");
+        const box = (await add.boundingBox())!;
+
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(await add.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+          return top !== null && (element === top || element.contains(top));
+        })).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+
+        // It opens the add's form; left untouched, the form closes without asking.
+        if (phone) await add.tap();
+        else await add.click();
+        await page.locator("[data-supervisor-add-form]").waitFor({ timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await page.locator("[data-supervisor-add-form]").waitFor({ state: "detached", timeout: 10_000 });
+
+        // A supervisor's row menu holds its delete.
+        const menu = page.locator('tr:has([data-own-supervisor="agent-c"]) [data-own-supervisor-menu]');
+
+        if (phone) await menu.tap();
+        else await menu.click();
+        await page.getByRole("menuitem", { name: wording("common.action.delete") }).waitFor({ timeout: 10_000 });
+      } finally {
+        await context.close();
+      }
+    }, 60_000);
+  }
+
   test("move only the dragged column, every other one keeping its width", async () => {
     const context = await browser!.newContext({ viewport: { width: 1600, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
     const at = cookie.indexOf("=");
@@ -112,11 +156,10 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
     try {
       const page = await context.newPage();
 
-      await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-      await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 15_000 });
-      // The supervisors' own table, named by its mark: the declarations' table stands above it on the tab.
-      // The supervisors' own table, the first of the tab's; the draft tables under it are tables of their own.
-      const heads = page.locator("[data-supervisors-table]").locator("thead > tr > th");
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+      await page.locator('[data-own-supervisor="agent-a"]').waitFor({ timeout: 15_000 });
+      // The reader's own agents table, named by its mark.
+      const heads = page.locator("[data-own-agents-table]").locator("thead > tr > th");
       const widths = async (): Promise<number[]> =>
         await heads.evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().width)));
       // The widths as they stand once every cell's words have been read in.
@@ -133,7 +176,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       // The table fills its box: columns narrower than the box leave the room to the empty column, last in every
       // row with no name and no edge to drag, and columns wider than it scroll sideways in the box — the region
       // beside the organisation tree is narrower than a screen standing alone.
-      const filled = await page.locator("[data-supervisors-table]").evaluate(fillOf);
+      const filled = await page.locator("[data-own-agents-table]").evaluate(fillOf);
 
       expect(filled.table).toBeGreaterThanOrEqual(filled.box);
       expect(filled.filler).toBe(Math.max(0, filled.box - filled.columns));
@@ -141,8 +184,8 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       expect(filled.handles).toBe(filled.heads);
       expect(filled.scrolls).toBe(filled.columns > filled.box);
 
-      // The supervisors' state column, past the name and its call names.
-      const DRAGGED = 3;
+      // The column of where a row came from, past the name and the role.
+      const DRAGGED = 2;
       const edge = heads.nth(DRAGGED).getByRole("separator");
       const box = (await edge.boundingBox())!;
 
@@ -163,7 +206,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
 
       // The table still fills its box: with room the empty column at its right edge took the 40 pixels the column
       // gave up; sideways in its box it stands, the room was never there to take.
-      const held = await page.locator("[data-supervisors-table]").evaluate(fillOf);
+      const held = await page.locator("[data-own-agents-table]").evaluate(fillOf);
 
       expect(held.table).toBeGreaterThanOrEqual(held.box);
       expect(held.filler).toBe(Math.max(0, held.box - held.columns));
@@ -174,18 +217,11 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
   }, 60_000);
 
   for (const [width, height, phone] of [[1280, 260, false], [360, 400, true]] as const) {
-    test(`scroll each tab up and down in one box, each supervisors' tab table sideways in its own with its head held at the tab's top, ${width}px wide`, async () => {
+    test(`scroll each page up and down in one box, a table of a page of several sideways in its own with its head held at the page's top, ${width}px wide`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
       const at = cookie.indexOf("=");
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      await context.route(/\/api\/supervisors$/, async (route) => {
-        const answer = await (await route.fetch()).json();
-
-        answer[0].road = LONG_ROAD;
-        await route.fulfill({ json: answer });
-      });
-
       // Rows enough to run past the box at every size, so the box the page scrolls in has something to scroll.
       await context.route(/\/api\/repositories$/, async (route) => {
         const answer = await (await route.fetch()).json();
@@ -202,12 +238,12 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await page.locator("#setting-repository-repo-a").waitFor({ timeout: 15_000 });
         expect(await page.locator("[data-settings-table]").first().evaluate(scrollersAbove)).toEqual({ scrollers: 1, body: "hidden" });
 
-        // The supervisors' tab scrolls up and down in its body, each table sideways in its own box, and each table's head
-        // stands at the body's top as its rows pass, inside the panel's edge.
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-        await page.locator("[data-role-agents-table] [data-settings-table] tbody tr").first().waitFor({ timeout: 15_000 });
+        // The policies page, of several sections, scrolls up and down in its body, the roles' table sideways in its own
+        // box, and its head stands at the body's top as its rows pass, inside the panel's edge.
+        await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
+        await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });
 
-        for (const table of ["[data-supervisors-table]", "[data-role-agents-table] [data-settings-table]"]) {
+        for (const table of ["[data-settings-table]:has(#setting-role-worker)"]) {
           const stuck = await page.locator(table).evaluate(async (root) => {
             let body = root.parentElement!;
 
@@ -240,313 +276,6 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await context.close();
       }
     }, 60_000);
-
-    test(`show a supervisor's threshold in a cell that takes no press, and change it in the settings its row's button opens, ${width}px wide`, async () => {
-      const context = await browser!.newContext({ viewport: { width, height: 800 }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
-      const at = cookie.indexOf("=");
-
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-
-        const row = page.locator("[data-supervisors-table] tbody tr", { hasText: "Agent A" });
-        const cell = row.locator("[data-supervisor-threshold]");
-
-        await cell.waitFor({ timeout: 15_000 });
-        expect(await cell.evaluate((shown) => shown.closest("button") === null)).toBe(true);
-
-        // The settings button stands at the row's trailing edge where a finger reaches it, and opens the supervisor's
-        // settings, its threshold among them, inside the screen.
-        const settings = row.locator("[data-row-settings]");
-
-        if (phone) await settings.tap();
-        else await settings.click();
-
-        const dialog = page.getByRole("dialog");
-        const threshold = dialog.getByLabel(wording("agents.label.column_threshold")).first();
-
-        await threshold.waitFor({ timeout: 15_000 });
-
-        const box = (await dialog.boundingBox())!;
-
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(width);
-      } finally {
-        await context.close();
-      }
-    }, 60_000);
-  }
-
-  test("stand a role's agents as rows of the agents tab, their own settings shown in their cells", async () => {
-    const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
-    const at = cookie.indexOf("=");
-    // One role of three agents on one road, the first carrying a run, as the console's own route answers it.
-    const seat = (index: number, extra: Record<string, unknown> = {}) => ({
-      name: `worker-0${index}`, role: "worker", provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null,
-      enabled: true, position: index, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null,
-      followsSupervisor: false, carries: index === 1, ...extra
-    });
-    let agents = [seat(1), seat(2), seat(3)];
-    const view = () => ({
-      roles: [{
-        name: "worker", label: "Worker", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [{ name: "web.read", label: "Web reading" }], skills: null, line: "worker", agents,
-        roads: [{ provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null }],
-        maxConcurrent: agents.filter((one) => one.enabled).length, running: 1, waiting: 0, provider: "claude-code", waitingFor: null
-      }],
-      bundles: [{ name: "web.read", label: "Web reading" }],
-      lines: ["worker"]
-    });
-    const sent: { method: string; name: string | null; body: unknown }[] = [];
-
-    await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-    await context.route(/\/api\/roles$/, (route) => route.fulfill({ json: view() }));
-    await context.route(/\/api\/role-agents(\/[^/]+)?$/, async (route) => {
-      const request = route.request();
-      const name = /\/role-agents\/([^/]+)$/.exec(new URL(request.url()).pathname)?.[1] ?? null;
-      const body = request.method() === "DELETE" ? null : (request.postDataJSON() as Record<string, unknown>);
-
-      sent.push({ method: request.method(), name, body });
-
-      if (request.method() === "POST") {
-        const added = seat(agents.length + 1, { ...body, carries: false, roads: [] });
-
-        agents = [...agents, added];
-
-        return await route.fulfill({ json: added });
-      }
-
-      if (request.method() === "DELETE") {
-        agents = agents.filter((one) => one.name !== name);
-
-        return await route.fulfill({ json: null });
-      }
-
-      agents = agents.map((one) => (one.name === name ? { ...one, ...body } : one)).sort((a, b) => a.position - b.position);
-
-      return await route.fulfill({ json: agents.find((one) => one.name === name) });
-    });
-
-    try {
-      const page = await context.newPage();
-
-      // The roles section stands the role as its preset, with how many of its agents go.
-      await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
-      await page.locator("#setting-role-worker").waitFor({ timeout: 15_000 });
-      expect(await page.locator('[data-organization-section="roles"] [data-settings-table] tbody tr').first().innerText()).toContain(wording("agents.label.role_running", { running: "1", cap: "3" }));
-
-      // The agents tab stands each agent as a row, on its road.
-      await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-
-      // Each agent's row carries its name; the table's own measuring row carries none.
-      const rows = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: /worker-0\d/ });
-
-      await rows.first().waitFor({ timeout: 15_000 });
-      expect(await rows.count()).toBe(3);
-      expect(await rows.first().innerText()).toContain("worker-01");
-      expect(await rows.first().innerText()).toContain("claude-opus-5-5 · high");
-
-      // Whether its last session is kept warm stands as a word in its cell, which takes no press; the row's settings
-      // button opens where it is changed.
-      expect((await rows.nth(1).locator('[data-agent-switch="keepsCache"]').innerText()).trim()).toBe(wording("agents.label.switch_off"));
-      expect(await rows.nth(1).getByRole("switch").count()).toBe(0);
-      expect(await rows.nth(1).locator("[data-row-settings]").count()).toBe(1);
-      expect(sent).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  }, 90_000);
-
-  for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
-    test(`open one agent's own settings in tabs, saved once from the foot, its role's texts read with the way to the role, ${width}px wide`, async () => {
-      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
-      const at = cookie.indexOf("=");
-      // One role of three agents: one on a provider that takes an advisor, one on a provider that takes none and one
-      // that follows the supervisor that asks it.
-      const seat = (index: number, extra: Record<string, unknown> = {}) => ({
-        name: `worker-0${index}`, role: "worker", provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null,
-        enabled: true, position: index, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null,
-        followsSupervisor: false, carries: false, roads: [], ...extra
-      });
-      let agents = [
-        seat(1),
-        seat(2, { provider: "deepseek", model: "deepseek-v4-pro", effort: null }),
-        seat(3, { provider: null, model: null, effort: null, followsSupervisor: true })
-      ];
-      const view = () => ({
-        roles: [{
-          name: "worker", label: "Worker", description: null, prompt: ROLE_TEXT, providerPrompts: { "claude-code": "provider-text-a" }, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "worker", agents,
-          roads: [], maxConcurrent: agents.length, running: 0, waiting: 0, provider: "claude-code", waitingFor: null
-        }],
-        bundles: [{ name: "web.read", label: "Web reading" }],
-        skills: ["skill-a"],
-        lines: ["worker"]
-      });
-      // A role prompt longer than the dialog's body, which scrolls under the tab row and beside the side list.
-      const ROLE_TEXT = ["role-text-a", ...Array.from({ length: 120 }, (_, at) => `line-${at}`)].join("\n");
-      const sent: { method: string; name: string | null; body: unknown }[] = [];
-
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      await context.route(/\/api\/roles$/, (route) => route.fulfill({ json: view() }));
-      await context.route(/\/api\/roles\/worker\/sessions/, (route) => route.fulfill({ json: { items: [], more: false } }));
-      await context.route(/\/api\/role-agents(\/[^/]+)?$/, async (route) => {
-        const request = route.request();
-        const name = /\/role-agents\/([^/]+)$/.exec(new URL(request.url()).pathname)?.[1] ?? null;
-        const body = request.postDataJSON() as Record<string, unknown>;
-
-        sent.push({ method: request.method(), name, body });
-
-        if (request.method() === "POST") {
-          const added = seat(agents.length + 1, body);
-
-          agents = [...agents, added];
-
-          return await route.fulfill({ json: added });
-        }
-
-        agents = agents.map((one) => (one.name === name ? { ...one, ...body } : one));
-
-        return await route.fulfill({ json: agents.find((one) => one.name === name) });
-      });
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-
-        const rows = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: /worker-0\d/ });
-        const open = async (name: string): Promise<Locator> => {
-          await rows.filter({ hasText: name }).locator("[data-row-settings]").click();
-          await page.locator("[data-agent-settings]").waitFor({ timeout: 15_000 });
-
-          return page.getByRole("dialog");
-        };
-        const save = () => page.getByRole("dialog").getByRole("button", { name: wording("common.action.save"), exact: true });
-        const discard = () => page.getByRole("button", { name: wording("common.action.discard"), exact: true });
-
-        await rows.first().waitFor({ timeout: 15_000 });
-
-        // The dialog holds the one agent pressed, none of its role's others, its fields in four tabs.
-        let dialog = await open("worker-01");
-
-        expect(await dialog.getByRole("heading", { name: "worker-01", exact: true }).count()).toBe(1);
-        expect(await dialog.innerText()).not.toContain("worker-02");
-        expect((await dialog.locator("[data-agent-tabs]").getByRole("tab").allInnerTexts()).map((one) => one.trim())).toEqual(
-          ["agents.label.agent_tab_general", "agents.label.column_sessions", "agents.label.agent_prompt", "agents.label.agent_tab_features"].map((key) => wording(key))
-        );
-
-        // On a provider that takes one, the advisor stands plainly beside the provider; picked, it waits for the save.
-        const advisor = dialog.locator("[data-road-advisor]");
-
-        expect(await advisor.isVisible()).toBe(true);
-        expect(await dialog.locator("[data-road-provider]").first().innerText()).not.toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
-        expect(await save().isDisabled()).toBe(true);
-        await advisor.getByRole("button").click();
-        await page.getByRole("option", { name: "opus", exact: true }).click();
-        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
-        expect(sent).toEqual([]);
-        // Closed with the change, it asks; Back on the question keeps the dialog and its change.
-        await page.keyboard.press("Escape");
-        await discard().waitFor({ timeout: 10_000 });
-        await page.goBack();
-        await discard().waitFor({ state: "detached", timeout: 10_000 });
-        expect((await advisor.getByRole("button").innerText()).trim()).toBe("opus");
-
-        // The one save sends the road whole and the dialog closes.
-        await save().click();
-        await page.locator("[data-agent-settings]").waitFor({ state: "detached", timeout: 10_000 });
-        expect(sent).toEqual([{ method: "PATCH", name: "worker-01", body: { provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: "opus" } }]);
-
-        // On a provider that takes none, the line under the provider says why no advisor stands; opened and closed
-        // untouched, the dialog asks nothing, on Back as on Esc.
-        dialog = await open("worker-02");
-        expect(await dialog.locator("[data-road-advisor]").count()).toBe(0);
-        expect(await dialog.locator("[data-road-provider]").first().innerText()).toContain(wording("agents.message.advisor_only_on", { providers: "Claude Code" }));
-        await page.goBack();
-        await page.locator("[data-agent-settings]").waitFor({ state: "detached", timeout: 10_000 });
-        expect(await discard().count()).toBe(0);
-
-        // A value changed and changed back is no change: the save stays off and closing asks nothing.
-        dialog = await open("worker-02");
-        await dialog.locator("[data-agent-enabled]").click();
-        expect(await save().isDisabled()).toBe(false);
-        await dialog.locator("[data-agent-enabled]").click();
-        expect(await save().isDisabled()).toBe(true);
-        await page.keyboard.press("Escape");
-        await page.locator("[data-agent-settings]").waitFor({ state: "detached", timeout: 10_000 });
-        expect(await discard().count()).toBe(0);
-
-        // One that follows its supervisor uses the asking supervisor's advisor, which the line under the provider says.
-        dialog = await open("worker-03");
-        expect(await dialog.locator("[data-road-provider]").first().innerText()).toContain(wording("agents.message.advisor_follows"));
-
-        // The system prompt's texts: a side list beside the text, a select over it on a phone; the role's are read,
-        // said to be the role's, with the way to the role's dialog.
-        await dialog.locator("[data-agent-tabs]").getByRole("tab", { name: wording("agents.label.agent_prompt") }).click();
-        expect(await dialog.locator("[data-agent-prompt-section='own'] textarea").count()).toBe(1);
-
-        const pick = async (label: string): Promise<void> => {
-          if (phone) {
-            await dialog.locator("[data-agent-prompt-select]").click();
-            await page.getByRole("option", { name: label, exact: true }).click();
-            await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
-          } else {
-            await dialog.locator("[data-agent-prompt-list]").getByText(label, { exact: true }).click();
-          }
-        };
-
-        expect(await dialog.locator("[data-agent-prompt-list]").isVisible()).toBe(!phone);
-        expect(await dialog.locator("[data-agent-prompt-select]").isVisible()).toBe(phone);
-        await pick(wording("agents.aria.provider_prompt_of", { provider: "Claude Code" }));
-        expect((await dialog.locator("[data-role-text]").innerText()).trim()).toBe("provider-text-a");
-        await pick(wording("agents.label.role_prompt"));
-        expect((await dialog.locator("[data-role-text]").innerText()).trim()).toBe(ROLE_TEXT);
-
-        // Scrolled to its end, the text leaves the tab row at the body's top and the side list under it.
-        const body = dialog.locator("[data-slot=body]");
-
-        await body.evaluate((box) => box.scrollTo({ top: box.scrollHeight }));
-
-        const shown = (await body.boundingBox())!;
-        const tabRow = (await dialog.locator("[data-agent-tabs]").boundingBox())!;
-
-        expect(await body.evaluate((box) => box.scrollTop)).toBeGreaterThan(0);
-        expect(Math.abs(tabRow.y - shown.y)).toBeLessThanOrEqual(1);
-
-        // The tab row runs from one side of the dialog to the other, its line with it.
-        const row = (await dialog.locator("[data-agent-tabs]").locator("xpath=..").boundingBox())!;
-
-        expect(Math.abs(row.x - shown.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(row.width - (await body.evaluate((box) => box.clientWidth)))).toBeLessThanOrEqual(1);
-        if (!phone) {
-          const list = (await dialog.locator("[data-agent-prompt-list]").boundingBox())!;
-
-          expect(list.y).toBeGreaterThanOrEqual(tabRow.y + tabRow.height);
-          expect(list.y + list.height).toBeLessThanOrEqual(shown.y + shown.height);
-        }
-        expect(await dialog.locator("[data-role-shared]").innerText()).toContain(wording("agents.message.role_shared"));
-
-        // The role's dialog opens over this one, and Back closes it alone.
-        await dialog.locator("[data-role-open]").click();
-        await page.getByRole("dialog", { name: "worker", exact: true }).waitFor({ timeout: 10_000 });
-        await page.goBack();
-        await page.getByRole("dialog", { name: "worker", exact: true }).waitFor({ state: "detached", timeout: 10_000 });
-        expect(await page.locator("[data-agent-settings]").count()).toBe(1);
-        await page.keyboard.press("Escape");
-        await page.locator("[data-agent-settings]").waitFor({ state: "detached", timeout: 10_000 });
-
-        // An agent added from the table's head opens its own settings.
-        sent.length = 0;
-        await page.locator("[data-agent-add]").click();
-        await page.getByRole("menuitem", { name: "worker", exact: true }).click();
-        await page.locator("[data-agent-settings]").waitFor({ timeout: 10_000 });
-        expect(await page.getByRole("dialog").getByRole("heading", { name: "worker-04", exact: true }).count()).toBe(1);
-      } finally {
-        await context.close();
-      }
-    }, 90_000);
   }
 
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
@@ -617,23 +346,15 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       }
     }, 60_000);
 
-    test(`choose under an agent's road whether it follows its asker, its role's setting marked as the default, and switch the role's, ${width}px wide`, async () => {
+    test(`switch in a role's dialog whether its agents follow their asker, its change sent alone, ${width}px wide`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
       const at = cookie.indexOf("=");
-      // A role whose agents follow their asker: one agent on a road of its own going by the role's setting, and one
-      // naming no road, which follows always.
-      const seat = (index: number, extra: Record<string, unknown> = {}) => ({
-        name: `voice-0${index}`, role: "voice", provider: "deepseek", model: "deepseek-v4-pro", effort: null, thinking: null, answerTokens: null, advisor: null,
-        enabled: true, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null,
-        followsAsker: null, followsSupervisor: true, carries: false, roads: [], ...extra
-      });
-      let agents = [seat(1), seat(2, { provider: null, model: null })];
       let followsAsker = true;
       const role = () => ({
-        name: "voice", label: "Voice", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "worker", agents, roads: [],
-        maxConcurrent: agents.length, followsAsker, running: 0, waiting: 0, provider: null, waitingFor: null
+        name: "voice", label: "Voice", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "worker", agents: [], roads: [],
+        maxConcurrent: 0, followsAsker, running: 0, waiting: 0, provider: null, waitingFor: null
       });
-      const sent: { path: string; body: unknown }[] = [];
+      const sent: unknown[] = [];
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
       await context.route(/\/api\/roles$/, (route) => route.fulfill({ json: { roles: [role()], bundles: [], skills: [], lines: ["worker"] } }));
@@ -641,82 +362,15 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
       await context.route(/\/api\/roles\/voice$/, async (route) => {
         const body = route.request().postDataJSON() as { followsAsker?: boolean };
 
-        sent.push({ path: "role", body });
+        sent.push(body);
         followsAsker = body.followsAsker ?? followsAsker;
         await route.fulfill({ json: role() });
-      });
-      await context.route(/\/api\/role-agents\/[^/]+$/, async (route) => {
-        const name = /\/role-agents\/([^/]+)$/.exec(new URL(route.request().url()).pathname)?.[1] ?? "";
-        const body = route.request().postDataJSON() as Record<string, unknown>;
-
-        sent.push({ path: name, body });
-        agents = agents.map((one) => (one.name === name ? { ...one, ...body } : one));
-        await route.fulfill({ json: agents.find((one) => one.name === name) });
       });
 
       try {
         const page = await context.newPage();
-
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-
-        const rows = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: /voice-0\d/ });
-        const open = async (name: string): Promise<Locator> => {
-          await rows.filter({ hasText: name }).locator("[data-row-settings]").click();
-          await page.locator("[data-agent-settings]").waitFor({ timeout: 15_000 });
-
-          return page.getByRole("dialog");
-        };
-        const pick = async (dialog: Locator, label: string) => {
-          await dialog.locator("[data-agent-follows]").click();
-          await page.getByRole("option", { name: label, exact: true }).click();
-          await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
-        };
-        const on = wording("agents.label.default_marked", { value: wording("agents.label.switch_on") });
-        const off = wording("agents.label.switch_off");
         const discard = () => page.getByRole("button", { name: wording("common.action.discard"), exact: true });
 
-        await rows.first().waitFor({ timeout: 15_000 });
-
-        // An agent on a road of its own going by its role stands on the role's choice, marked as the default.
-        let dialog = await open("voice-01");
-        const save = () => dialog.getByRole("button", { name: wording("common.action.save"), exact: true });
-
-        expect((await dialog.locator("[data-agent-follows]").innerText()).trim()).toBe(on);
-        expect(await dialog.locator("[data-agent-follows]").evaluate((one) => one.getBoundingClientRect().right <= one.closest("[role=dialog]")!.getBoundingClientRect().right)).toBe(true);
-
-        // Changed and closed, it asks; Back on the question leaves it open with the change kept.
-        await pick(dialog, off);
-        await page.keyboard.press("Escape");
-        await discard().waitFor({ timeout: 10_000 });
-        await page.keyboard.press("Escape");
-        await discard().waitFor({ state: "detached", timeout: 10_000 });
-        expect((await dialog.locator("[data-agent-follows]").innerText()).trim()).toBe(off);
-
-        // Chosen back on, it is no change.
-        await pick(dialog, on);
-        expect(await save().isDisabled()).toBe(true);
-
-        // Off is its own setting, sent as false.
-        await pick(dialog, off);
-        await save().click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect(sent.at(-1)).toEqual({ path: "voice-01", body: { followsAsker: false } });
-
-        // The role's choice chosen again is the role's own, sent as none.
-        dialog = await open("voice-01");
-        expect((await dialog.locator("[data-agent-follows]").innerText()).trim()).toBe(off);
-        await pick(dialog, on);
-        await save().click();
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect(sent.at(-1)).toEqual({ path: "voice-01", body: { followsAsker: null } });
-
-        // An agent naming no road follows always, and is offered no choice.
-        dialog = await open("voice-02");
-        expect(await dialog.locator("[data-agent-follows]").count()).toBe(0);
-        await page.keyboard.press("Escape");
-        await dialog.waitFor({ state: "detached", timeout: 10_000 });
-
-        // The role's dialog holds the role's own switch, its change sent alone.
         await page.goto(`${origin}/organization?company=platform&tab=roles`, { waitUntil: "load" });
         await page.locator("tr:has(#setting-role-voice) [data-row-settings]").click({ timeout: 15_000 });
 
@@ -733,15 +387,15 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await discard().waitFor({ state: "detached", timeout: 10_000 });
         expect(await follows.getAttribute("aria-checked")).toBe("false");
         await roleDialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
-        expect(await until(async () => sent.at(-1)?.path, (path) => path === "role")).toBe("role");
-        expect(sent.at(-1)).toEqual({ path: "role", body: { followsAsker: false } });
+        expect(await until(async () => sent.length, (count) => count === 1)).toBe(1);
+        expect(sent[0]).toEqual({ followsAsker: false });
       } finally {
         await context.close();
       }
     }, 60_000);
   }
 
-  test("stand every column of the agents tab's tables at its own width, the room left over one empty column at the table's edge", async () => {
+  test("stand every column of the own agents table at its own width, the room left over one empty column at the table's edge", async () => {
     const context = await browser!.newContext({ viewport: { width: 1600, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
     const at = cookie.indexOf("=");
 
@@ -750,11 +404,11 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
     try {
       const page = await context.newPage();
 
-      await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-      await page.locator("[data-role-agents-table] [data-settings-table] tbody tr").first().waitFor({ timeout: 15_000 });
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+      await page.locator("[data-own-agents-table] tbody tr").first().waitFor({ timeout: 15_000 });
       await page.waitForTimeout(500);
 
-      for (const [table, title] of [["[data-supervisors-table]", 0], ["[data-role-agents-table] [data-settings-table]", 0]] as const) {
+      for (const [table, title] of [["[data-own-agents-table]", 0]] as const) {
         // The widths as the table stands, then as it stands while its content is measured, every column at what its
         // name and widest cell take whole: no column stands wider than its content, the title's included, a column
         // under a ceiling stands narrower only where its content passes it, and the table is as wide as its columns or
@@ -1095,12 +749,12 @@ describe.skipIf(!origin || !touchReady())("an umbrella repository", () => {
   }
 });
 
-// An agent's roads in its dialog (docs/web.md, 「Agent management screen」): its own road first, then the rest in the
-// order a run asks them, each Claude Code road naming its account; one carried by its drag handle to another place,
-// one's account chosen beside it, one taken away by its remove button and one added from the road field under them
-// with its account, each change sent to the agency at once and the list standing as it answers; worked with a mouse
-// at a desk's width and with a finger at a phone's.
-describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
+// A supervisor's roads in its settings (docs/web.md, 「Agent management screen」, the supervisors): its own road first,
+// then the rest in the order a run asks them, each Claude Code road naming its account; one carried by its drag handle
+// to another place, one's account chosen beside it, one taken away by its remove button and one added from the road
+// field under them with its account, each change sent to the agency at once and the list standing as it answers; worked
+// with a mouse at a desk's width and with a finger at a phone's.
+describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
   for (const [width, height, phone] of [[1280, 900, false], [360, 780, true]] as const) {
     test(`are added, carried, given an account and removed, each sent at once, ${width}px wide`, async () => {
       const context = phone
@@ -1109,19 +763,6 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
       const at = cookie.indexOf("=");
       const road = (provider: string, model: string, account: string | null = null) => ({ provider, account, model, effort: null, thinking: null, answerTokens: null, advisor: null });
       let roads = [road("claude-code", "claude-opus-5-5", "acct-a"), road("deepseek", "deepseek-flash"), road("claude-code", "claude-opus-5-5", "acct-b")];
-      const agent = () => ({
-        name: "worker-01", role: "worker", ...roads[0]!, enabled: true, position: 1, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null,
-        skills: null, followsAsker: null, followsSupervisor: false, carries: false, roads
-      });
-      const view = () => ({
-        roles: [{
-          name: "worker", label: "Worker", description: null, prompt: null, providerPrompts: {}, promptFollowsRelease: true, promptDiffersFromRelease: false, providerPromptsFollowing: [], providerPromptsDiffering: [], bundles: [], skills: null, line: "worker", agents: [agent()],
-          roads: [], maxConcurrent: 1, running: 0, waiting: 0, provider: "claude-code", waitingFor: null
-        }],
-        bundles: [],
-        skills: [],
-        lines: ["worker"]
-      });
       // The platform's shared logins, kept by their stored names, since a person's read holds no other owner's every login.
       const account = (reference: string, name: string, kind: string) => ({
         reference, provider: "claude-code", kind, name, place: 1, state: "open", owner: "platform", ownerAccount: null, ownerUnit: null, ownerUnitName: null, closed: false
@@ -1129,12 +770,25 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
       const sent: { method: string; path: string; body: unknown }[] = [];
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      await context.route(/\/api\/roles$/, (route) => route.fulfill({ json: view() }));
-      await context.route(/\/api\/roles\/worker\/sessions/, (route) => route.fulfill({ json: { items: [], more: false } }));
+      // The supervisor as the agency answers it, listed and read alone, standing on the roads its changes left.
+      // A read the page drops as the context closes is let go rather than answered.
+      await context.route(/\/api\/supervisors(\/agent-a)?$/, async (route) => {
+        if (route.request().method() !== "GET") return await route.fallback();
+
+        const withRoads = (one: Record<string, unknown>) => (one.name === "agent-a" ? { ...one, roads } : one);
+
+        try {
+          const answer = (await (await route.fetch()).json()) as Record<string, unknown> | Record<string, unknown>[];
+
+          await route.fulfill({ json: Array.isArray(answer) ? answer.map(withRoads) : withRoads(answer) });
+        } catch {
+          await route.abort().catch(() => undefined);
+        }
+      });
       await context.route(/\/api\/credentials(\?.*)?$/, (route) =>
         route.fulfill({ json: { holder: "person", items: [account("acct-a", "Subscription", "directory"), account("acct-b", "Key", "api-key"), account("acct-c", "Spare", "directory")] } })
       );
-      await context.route(/\/api\/role-agents\/worker-01\/roads/, async (route) => {
+      await context.route(/\/api\/supervisors\/agent-a\/roads/, async (route) => {
         const request = route.request();
         const path = new URL(request.url()).pathname.replace(/^.*\/roads/, "");
         const body = request.method() === "DELETE" ? null : (request.postDataJSON() as Record<string, unknown>);
@@ -1162,8 +816,8 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
         const page = await context.newPage();
         const listed = async () => (await page.locator("[data-agent-road-words]").allInnerTexts()).map((one) => one.trim());
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-        await page.locator("[data-role-agents-table] tbody tr").filter({ hasText: "worker-01" }).locator("[data-row-settings]").click();
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+        await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: "Agent A" }), exact: true }).click({ timeout: 20_000 });
         await page.locator("[data-agent-roads]").waitFor({ timeout: 15_000 });
 
         const section = page.locator("[data-agent-roads]");

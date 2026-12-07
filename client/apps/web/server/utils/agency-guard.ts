@@ -37,7 +37,7 @@ interface Part {
 const EVERY: readonly AgentSection[] = ["supervisors", "roles", "repositories", "models", "model-files"];
 
 const PARTS: readonly Part[] = [
-  { root: "/supervisors", section: "supervisors", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit", ownAdd: false },
+  { root: "/supervisors", section: "supervisors", readUnder: EVERY, unitOwned: false, unitField: null, ownAdd: false },
   { root: "/roles", section: "roles", readUnder: EVERY, unitOwned: false, unitField: null, ownAdd: false },
   { root: "/role-agents", section: "roles", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit", ownAdd: false },
   { root: "/repositories", section: "repositories", readUnder: EVERY, unitOwned: true, unitField: "ownerUnit", ownAdd: true },

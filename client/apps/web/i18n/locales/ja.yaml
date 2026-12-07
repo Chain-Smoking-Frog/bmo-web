@@ -3233,7 +3233,6 @@ agents:
     account_add: アカウントを追加
     key_set: キーを設定
     use_model: このモデルに変更
-    agent_add: エージェントを追加
     role_settings: ロール設定
     draft_to_default: デフォルトに戻す
     stage_add: ステージを追加
@@ -3248,7 +3247,6 @@ agents:
     node_checkout_node: ノードチェックアウトを置くノード
     node_checkout_path: ノードチェックアウトのパス
     node_checkout_remove: "{node} のノードチェックアウトを削除"
-    agent_tabs: エージェント設定
     supervisor_tabs: スーパーバイザー設定
     provider_prompt_of: "{provider} プロンプト"
     follow_release_of: "{name}をリリース版に戻す"
@@ -3341,12 +3339,10 @@ agents:
     supervisor_unknown: "スーパーバイザー {supervisor} がありません。"
     word_empty: メッセージを入力してください。
     supervisor_own_only: 追加できるのは自分のスーパーバイザーだけです。ほかの人のスーパーバイザーは管理者が追加します。
-    supervisor_unit_head_only: この組織のスーパーバイザーは、組織長か管理者だけが追加できます。
     role_delete_refused: 実行中または待機中の実行があるか、ポリシーで定められたロールのため削除できませんでした。
     role_agent_refused: 実行中のエージェントか、すでにある名前です
     agent_label_taken: この表示名はすでに別のエージェントが使っています。
     registration_label_refused: 別の登録モデルと重なるか、使えない表示名です。
-    agent_save_failed: エージェントを保存できませんでした。
     roles_read_failed: ロールを読み込めませんでした。
     base_prompts_read_failed: "ベースプロンプトを読み込めませんでした。"
     accounts_read_failed: Claude アカウントを読み込めませんでした。
@@ -3423,7 +3419,6 @@ agents:
     account_kind_directory: 設定ディレクトリ
     account_kind_token: トークンファイル
     account_off: オフ
-    alias: 別名
     bundle_graph_read: グラフ
     bundle_queue_read: TODO の読み取り
     bundle_room_chat: 記憶 · メモ · TODO
@@ -3454,7 +3449,6 @@ agents:
     clock_running: "実行中 {time}"
     clock_turn_ended: ターンとともに終了
     column_role: ロール
-    column_rooms: ルーム
     context_archive: 過去の会話
     context_attached: 今回読んだもの
     context_document: 参照文書
@@ -3608,12 +3602,6 @@ agents:
     column_supervisor: スーパーバイザー
     column_threshold: 圧縮しきい値
     column_warming: キャッシュ維持
-    column_place: 所属キュー
-    column_rest: 休止
-    place_global: 全体キュー
-    place_none: 名前を指定された作業のみ
-    place_project: "プロジェクト · {id}"
-    place_of_project: "所属はプロジェクトで変更します。"
     default_marked: "{value}（デフォルト）"
     description: 説明
     display_name: 表示名
@@ -3640,8 +3628,6 @@ agents:
     role_agents: エージェント
     agent_provider: プロバイダー
     agent_follows: 依頼したスーパーバイザーに従う
-    agent_carries: 実行中
-    agent_keeps_cache: キャッシュ維持
     column_agent: エージェント
     column_road: プロバイダー · モデル
     column_enabled: 使用
@@ -3653,17 +3639,11 @@ agents:
     characters: "文字数"
     provider_prompts_own: "プロバイダー別プロンプト{n}件を手動で編集"
     role_prompt_none: なし
-    agent_keeps_cache_hint: '最後に回答したセッションを、キャッシュが冷める前に温めます。
 
       キャッシュの有効期間を公開しているプロバイダーでのみ動作します。'
-    agent_rest_hint: "オンの間は自分から仕事を取りに行きません。このエージェントを指定した作業は引き続き受けます。"
-    agent_inherits: 空欄ならロール設定
     agent_prompt: システムプロンプト
-    agent_bundles: 機能バンドル
     agent_skills: スキル
-    agent_prompt_own: エージェントプロンプト
     agent_tab_general: 一般
-    agent_tab_features: 機能
     role_waiting: "{n} 待機"
     rules_folder: ルールフォルダー
     run_line: 実行ライン
@@ -3672,8 +3652,6 @@ agents:
     session_context_share: "コンテキスト {tokens} · {share}"
     session_opened: "開始 {time}"
     session_runs: "実行 {n} 回"
-    sessions_fresh: 新規
-    sessions_keep: 維持
     tab_model_files: モデルファイル
     tab_models: 登録モデル
     tab_repositories: リポジトリ
@@ -3766,14 +3744,11 @@ agents:
     role_delete_confirm: このロールを削除しますか？
     follow_release_confirm: "リリース版に戻しますか？"
     follow_release_effect: "編集した内容の代わりにリリース版の内容が入り、以後のリリースごとに新しい版に変わります。"
-    agents_in_tab: このロールのエージェントは、エージェントタブで追加・変更します。
-    agent_delete_confirm: このエージェントを削除しますか？
     document_to_file: 保存するとファイルの内容に戻ります。
     pin_waits: 固定モデルが応答できないと、このリポジトリの作業は待機します。
     advisor_only_on: "アドバイザーは {providers} でのみ使えます。"
     advisor_follows: 依頼したスーパーバイザーのアドバイザーを使います。
     role_shared: このロールのすべてのエージェントが共有するロール設定です。
-    role_features: 空欄にすると、このロールのすべてのエージェントが共有するロール設定に従います。
     road_outside_owner: "このスーパーバイザーは、このデバイスでオーナーのシステムユーザーとして実行されます。\nツール制限がないか、program.files、program.shell、room.tools のいずれかを許可していると、そのユーザーが読めるものはすべて {provider} に渡る可能性があります。\nデータルートと env/ 以下にあるすべてのユニットのトークンや設定ファイルも含まれます。\n登録モデルやオーナーのアカウントの Claude Code 以外のプロバイダーは、オーナーが自分で決めた場合にだけ使うか、ツール制限からこの 3 つを外してください。"
     repository_delete_confirm: このリポジトリを削除しますか？
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"
@@ -3841,14 +3816,12 @@ agents:
     no_roles: ロールなし
     no_base_prompts: "ベースプロンプトなし"
     agents_none: エージェントなし
-    agent_in_use: 実行中のため削除できません。
     roles_loading: ロールを読み込み中…
     base_prompts_loading: "ベースプロンプトを読み込み中…"
     catalogue_loading: モデルファイルを読み込み中…
     no_node_checkouts: ノードチェックアウトなし
     no_repositories: リポジトリなし
     no_role_sessions: セッションなし
-    no_supervisors: スーパーバイザーなし
     providers_loading: プロバイダーを読み込み中…
     accounts_loading: Claude アカウントを読み込み中…
     registration_in_use: "{names} で使用中のため削除できません。"
@@ -3906,21 +3879,17 @@ gates:
 live:
   action:
     stop: 停止
-    stop_run: "{run}を停止"
   aria:
     stop_confirm_named: "{name}の停止を確認"
     stop_named: "{name}を停止"
   error:
-    agent_runs_read_failed: エージェントの状態を読み込めませんでした。
     stop_failed: 実行を停止できませんでした。
     stop_target_absent: 停止する実行が見つかりませんでした。
     stop_target_needed: 停止する実行を指定してください。
     stop_target_wrong: 停止する対象が正しくありません。
   label:
-    agent_idle: 待機中
     agent_resting: "休憩中"
     agent_resting_until: "休憩中 · {until}まで"
-    answering: "回答中 · {rooms}"
     deadline_passed: 期限切れ
     last_check_met: "最終確認 {ago}前 · 達成"
     last_check_timed_out: "最終確認 {ago}前 · タイムアウト"
@@ -3938,7 +3907,6 @@ live:
     outcome_unclosed: 作業を閉じていないため拒否
     outcome_work_step: ステップ完了
     remaining: "残り{time}"
-    run_item: "#{id}"
     slot_source_ask: 依頼
     slot_source_browse: ブラウジング
     slot_source_cowork: 協業
@@ -3962,7 +3930,6 @@ live:
     work_item: "項目 #{id}"
     space_follows: 依頼したスーパーバイザーに従う
   message:
-    stop_confirm: この作業の実行を停止しますか？
     stop_confirm_default: 実行を停止しますか？
   status:
     stopping: 停止中

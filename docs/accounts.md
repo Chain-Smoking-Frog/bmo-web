@@ -129,12 +129,9 @@ section states what each does.
   and no other member. A room opened in the console names its opener's own BMO as its leader, so its opener is its
   leader and the room belongs to the opener's unit; the check reads them through the room's leaders, the users who
   own a supervisor the room names, as the receiver answers them (`docs/boundary.md`, 「Calls the server makes」).
-  **A room naming a supervisor filed under an organisation unit is led by that unit:** the units the receiver's
-  answer of the leaders names, where it names units, and otherwise the units the agency files the supervisors the
-  room names under, a supervisor carrying a unit and no account. A platform administrator acts in such a room only
-  where he heads that unit, as any head does. Where the agency cannot say whom a supervisor the room names is filed
-  under, because the settings name no agency or it does not answer, the room counts as led all the same, never as
-  no one's.
+  **A room is led by the units the receiver's answer of its leaders names.** An organisation holds no supervisor
+  (「Whose BMO a supervisor is」), so no unit is read off the agency's filing. A platform administrator acts in such a
+  room only where he heads that unit, as any head does.
 - **Only within the room's company.** The room stands in its leader's company, or the company of the unit that leads
   it, and a person of another company is never let in, by the administrator neither; a room standing in no company
   is bounded by the company of the one letting in, the administrator's alike. Leaving is every member's own and asks no check.
@@ -277,12 +274,11 @@ section states what each does.
 
 ### Whose BMO a supervisor is
 
-- **A supervisor is the BMO of the account the agency files it under** (its `ownerAccount`). Where it names no account
-  and names a unit instead, the supervisor is that unit's (its `ownerUnit`) and no person's. Nothing else decides
-  whose a supervisor is: its name, a person's BMO's `u<user>` among them, decides nothing, and the agency's settling
-  files every row standing under neither under the administrator's account (its `docs/agent-ownership.md`, 「What the
-  supervisor's row carries」).
-- **A supervisor the agency files under neither account nor unit is nobody's, and no act is taken up for it.** It
+- **A supervisor is the BMO of the account the agency files it under** (its `ownerAccount`). An organisation holds
+  none: it declares agents for its people instead. Nothing else decides whose a supervisor is: its name, a person's
+  BMO's `u<user>` among them, decides nothing, and the agency's settling files every row standing under no account
+  under the administrator's account (its `docs/agent-ownership.md`, 「What the supervisor's row carries」).
+- **A supervisor the agency files under no account is nobody's, and no act is taken up for it.** It
   stands in no list of the console's, and every route naming it answers as if it did not stand — to a platform
   administrator as to anyone else; the agency likewise refuses such a row its turns rather than run it as anyone's.
 - **Everything that asks whose a supervisor is reads it so:** a person's own agents and the log and turns they read,
@@ -648,8 +644,8 @@ section states what each does.
   and its picture; its persona is its supervisor's own, set on the supervisor's pieces on the agency and on no profile
   here. The account's own BMO is the supervisor the account owns (「Whose BMO a supervisor is」) that it was given as
   it was made ready, named `u<user>`, the one a person calls 내 BMO. Any other supervisor the account owns — one added
-  under it by its own name — keeps the name, the call names and the picture it stands with, as the owner's own BMO,
-  the supervisor that answers rooms naming none, and a supervisor filed under an organisation unit do.
+  under it by its own name — keeps the name, the call names and the picture it stands with, as the owner's own BMO and
+  the supervisor that answers rooms naming none do.
 - **The service is where the profile is decided.** It keeps a company's default, each person's own choice and who
   may make one, and answers the profile that stands for a person. The agency keeps the supervisor's label and call
   names, and the receiver its picture, as the console applies them from this answer (`docs/web.md`,
@@ -1298,10 +1294,9 @@ section states what each does.
   - **The platform's own agents** — a supervisor filed under the administrator's account, and the workers and runners
     it orders — are handed a name and read it in `env/`, where the chat agent's request names it (agency's chat
     procedure 「Asking for a secret」).
-  - **An agent filed under an organisation unit** — agency's supervisor or seat row carrying the unit and no
-    account — is handed its names from `units/<unit>/` instead: its run opens on this machine as an
-    administrator's does, but the space resolved for it is the unit's, so it reaches its unit's keys and login
-    and no other space's.
+  - **An agent filed under an organisation unit** — agency's seat row carrying the unit and no account — is handed
+    its names from `units/<unit>/` instead: its run opens on this machine as an administrator's does, but the space
+    resolved for it is the unit's, so it reaches its unit's keys and login and no other space's.
   - **A person's own secret is read on this machine, by a unit acting for that person,** which takes the person from
     the account its caller's credential names, never from an argument, and reads `users/<user>/<name>`. A person's
     agents stand on their own PC (agency's `docs/person-nodes.md`, 「Which node is a person's」), where the data

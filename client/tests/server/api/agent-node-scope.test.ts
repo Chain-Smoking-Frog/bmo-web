@@ -35,11 +35,12 @@ const SUPERVISOR = {
   name: "agent-a", label: null, ownerAccount: Number(HEAD), aliases: null, icon: null, sessionScope: "agent", turnShape: "window",
   brainFolder: null, repository: null, ...ROAD, warming: {}, foldRatio: null, gates: null, voice: null, sampling: null, seeded: false, resetPoint: null
 };
-// A supervisor of unit 5, filed under another account, which the console's own whose-row rule keeps out of an unscoped read.
-const UNIT_SUPERVISOR = { ...SUPERVISOR, name: "unit-agent", ownerAccount: 9, ownerUnit: 5 };
-// A row the agency files under neither an account nor a unit: it is nobody's, so it stands in no read of the
+// The supervisor of a person of unit 5, filed under that person's account, which the console's own whose-row rule keeps
+// out of an unscoped read.
+const MEMBERS_SUPERVISOR = { ...SUPERVISOR, name: "member-agent", ownerAccount: 9 };
+// A row the agency files under no account: it is nobody's, so it stands in no read of the
 // console's, a node's scoped read among them (docs/accounts.md, 「Whose BMO a supervisor is」).
-const ORPHAN_SUPERVISOR = { ...SUPERVISOR, name: "orphan", ownerAccount: null, ownerUnit: null };
+const ORPHAN_SUPERVISOR = { ...SUPERVISOR, name: "orphan", ownerAccount: null };
 
 const globals: Record<string, unknown> = globalThis;
 
@@ -65,9 +66,9 @@ const MODEL = { key: "registered::model-a-0-1", provider: "registered", model: "
 const agency = standIn(
   "AGENCY",
   (call) => {
-    if (call.method === "GET" && call.path === "/supervisors?unit=5&unitSubtree=true") return answer({ items: [SUPERVISOR, UNIT_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
-    if (call.method === "GET" && call.path === "/supervisors?ownerAccount=7") return answer({ items: [UNIT_SUPERVISOR], more: false });
-    if (call.method === "GET" && call.path === "/supervisors") return answer({ items: [SUPERVISOR, UNIT_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
+    if (call.method === "GET" && call.path === "/supervisors?unit=5&unitSubtree=true") return answer({ items: [SUPERVISOR, MEMBERS_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
+    if (call.method === "GET" && call.path === "/supervisors?ownerAccount=7") return answer({ items: [MEMBERS_SUPERVISOR], more: false });
+    if (call.method === "GET" && call.path === "/supervisors") return answer({ items: [SUPERVISOR, MEMBERS_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
     if (call.method === "GET" && call.path === "/roles") return answer({ roles: [ROLE, IDLE_ROLE], bundles: [], skills: [], lines: ["worker"] });
     if (call.method === "GET" && call.path === "/role-agents?unit=5&unitSubtree=true") return answer({ items: [REACHED], more: false });
     if (call.method === "POST" && call.path === "/role-agents") return answer({ ...REACHED, ...(call.body ?? {}) }, 201);
@@ -104,14 +105,14 @@ describe("a scoped read of the agency's lists", () => {
 
     expect(shapes(calls)).toEqual([{ method: "GET", path: "/supervisors?unit=5&unitSubtree=true", body: null }]);
     // The agency already judged the reach: unit 5's own head reads the row of account 9 that an unscoped read keeps
-    // out. The row filed under neither owner is nobody's, and no node's read offers it.
-    expect((got.answer ?? []).map((one) => one.name)).toEqual(["agent-a", "unit-agent"]);
+    // out. The row filed under no account is nobody's, and no node's read offers it.
+    expect((got.answer ?? []).map((one) => one.name)).toEqual(["agent-a", "member-agent"]);
   });
 
   test("carries an account at a person's link to the agency the same way", async () => {
     calls.length = 0;
 
-    expect((await asked(supervisors, { query: { ownerAccount: "7" } })).answer?.[0]?.name).toBe("unit-agent");
+    expect((await asked(supervisors, { query: { ownerAccount: "7" } })).answer?.[0]?.name).toBe("member-agent");
     expect(calls.some((call) => call.path === "/supervisors?ownerAccount=7")).toBe(true);
   });
 

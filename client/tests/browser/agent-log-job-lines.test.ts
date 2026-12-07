@@ -3,16 +3,17 @@ import { chromium } from "playwright-core";
 
 import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import { AGENT_LOG_OPENING_SIZE, AGENT_LOG_PAGE_SIZE } from "../../apps/web/shared/config";
+import { placeOf, withPlace } from "../support/item-place";
 import { ROLE_LOG, RUN_LAST } from "../support/role-log";
 
-import type { Browser, Page } from "playwright-core";
+import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { LiveRun, StatusView, TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
-// A working agent's state cell opens the log of the job its run works, read by the job and standing on that job's
-// newest line (docs/web.md, 「Agent screen」, 「The work view」, 「Where the log comes from」): the seat's log holds the
-// lines of every agent of its role and of the runs it has worked through, so the job's own lines are what the cell
-// reads — none of another agent among them — and the reader lands on the newest of them, the older ones coming a page
-// at a time as they scroll up. The log is the console's own read through the agency's stand-in
-// (tests/support/role-log.ts).
+// A running job's log opened from the TODO panel is read by the job and stands on that job's newest line (docs/web.md,
+// 「The work view」, 「Where the log comes from」): the seat's log holds the lines of every agent of its role and of the
+// runs it has worked through, so the job's own lines are what the panel reads — none of another agent among them — and
+// the reader lands on the newest of them, the older ones coming a page at a time as they scroll up. The log is the
+// console's own read through the agency's stand-in (tests/support/role-log.ts).
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up; the suite
 // stands up no console, so there it skips.
@@ -26,6 +27,56 @@ const WIDTHS = [
 
 let browser: Browser | null = null;
 let cookie = "";
+
+const NOW = Math.floor(Date.now() / 1000);
+
+// The item the seat runs as the job's run, as the TODO panel reads it.
+const RUN: LiveRun = {
+  id: ROLE_LOG.job, kind: "worker", agent: ROLE_LOG.seat, chatId: null, messageId: null, startedAt: NOW - 600, unit: ROLE_LOG.run, capSeconds: null,
+  depth: null, model: null, startedBy: null, todoId: ROLE_LOG.item, progress: null, stop: { kind: "item", id: String(ROLE_LOG.item) }
+};
+
+function item(): TodoItem {
+  return withPlace({ goal: null, background: null, conversation: [], dropReason: null,
+    id: ROLE_LOG.item, title: "Running item", instruction: "item-instruction", requester: "Owner", requesterId: 1, chatId: 1, approved: true, awaitingApproval: false,
+    recommended: false, done: false, place: placeOf(ROLE_LOG.item, "working", { job: ROLE_LOG.job }), worker: null, priority: 1, position: 0, status: "running", model: null, agent: null, ranOn: null,
+    note: null, reports: [], unfinished: null, rejections: 0, unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null,
+    heldKind: null, noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1, stopped: null, holding: null,
+    waiting: null, deployWaits: false, orderActive: false, seconds: null, spans: [], createdAt: NOW - 4_000,
+    doneAt: null
+  });
+}
+
+// A context signed in at the viewport's size, the item running on the seat.
+async function open(viewport: (typeof WIDTHS)[number]): Promise<BrowserContext> {
+  const context = await browser!.newContext({
+    viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.phone, hasTouch: viewport.phone, serviceWorkers: "block", reducedMotion: "reduce"
+  });
+  const at = cookie.indexOf("=");
+
+  await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+  await context.route(/\/api\/status$/, async (route) => {
+    const status = (await (await route.fetch()).json()) as StatusView;
+
+    await route.fulfill({ json: { ...status, live: [RUN] } });
+  });
+  await context.route(/\/api\/todos(\?|$)/, async (route) => {
+    if (route.request().method() !== "GET") return await route.continue();
+
+    const board = (await (await route.fetch()).json()) as TodoBoard;
+
+    await route.fulfill({ json: { ...board, queue: [item()], standing: { ...board.standing, queue: 1, running: 1 } } });
+  });
+  await context.route(new RegExp(`/api/todos/${ROLE_LOG.item}$`), (route) => route.fulfill({ json: item() }));
+
+  return context;
+}
+
+// The running item's log opened from its row of the TODO panel.
+async function openLog(page: Page): Promise<void> {
+  await page.goto(`${origin}/?todo=${ROLE_LOG.item}`, { waitUntil: "load" });
+  await page.locator("[data-item-state-log]").click({ timeout: 20_000 });
+}
 
 beforeAll(async () => {
   if (!origin || !touchReady()) return;
@@ -119,32 +170,10 @@ async function until<T>(read: () => Promise<T>, holds: (value: T) => boolean, ms
   return value;
 }
 
-describe.skipIf(!origin || !touchReady())("a working agent's state cell", () => {
+describe.skipIf(!origin || !touchReady())("a running job's log opened from the TODO panel", () => {
   for (const viewport of WIDTHS) {
     test(`opens the job it works on its newest line, of that job's own lines only, ${viewport.width}px wide`, async () => {
-      const context = await browser!.newContext({
-        viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.phone, hasTouch: viewport.phone, serviceWorkers: "block", reducedMotion: "reduce"
-      });
-      const at = cookie.indexOf("=");
-      const now = Date.now();
-
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      // The seat runs the job, opened by the job's run.
-      await context.route(/\/api\/agent-runs$/, (route) =>
-        route.fulfill({
-          json: {
-            readAt: now,
-            runs: [
-              {
-                role: ROLE_LOG.role, agent: ROLE_LOG.seat, place: ROLE_LOG.checkout, path: `/srv/checkouts/${ROLE_LOG.checkout}`, source: "Job", provider: null,
-                model: null, since: now - 600_000, title: "Running item", itemId: ROLE_LOG.item, job: ROLE_LOG.job, log: ROLE_LOG.run, session: null,
-                stop: { kind: "item", id: String(ROLE_LOG.item) }
-              }
-            ],
-            reservations: []
-          }
-        })
-      );
+      const context = await open(viewport);
 
       try {
         const page = await context.newPage();
@@ -157,12 +186,7 @@ describe.skipIf(!origin || !touchReady())("a working agent's state cell", () => 
           else if (seatLog(path)) reads.push({ log: "seat", query: new URL(request.url()).searchParams });
         });
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-
-        const cell = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: ROLE_LOG.seat }).locator('[data-agent-state="working"]');
-
-        await cell.waitFor({ timeout: 15_000 });
-        await cell.click();
+        await openLog(page);
 
         const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-agent-log]") }).last();
         // The newest line is read in the log itself: the view's head repeats the newest line the session wrote as
@@ -212,38 +236,12 @@ describe.skipIf(!origin || !touchReady())("a working agent's state cell", () => 
     }, 90_000);
 
     test(`keeps the job's first line above the reader who reads back to it, ${viewport.width}px wide`, async () => {
-      const context = await browser!.newContext({
-        viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.phone, hasTouch: viewport.phone, serviceWorkers: "block", reducedMotion: "reduce"
-      });
-      const at = cookie.indexOf("=");
-      const now = Date.now();
-
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      await context.route(/\/api\/agent-runs$/, (route) =>
-        route.fulfill({
-          json: {
-            readAt: now,
-            runs: [
-              {
-                role: ROLE_LOG.role, agent: ROLE_LOG.seat, place: ROLE_LOG.checkout, path: `/srv/checkouts/${ROLE_LOG.checkout}`, source: "Job", provider: null,
-                model: null, since: now - 600_000, title: "Running item", itemId: ROLE_LOG.item, job: ROLE_LOG.job, log: ROLE_LOG.run, session: null,
-                stop: { kind: "item", id: String(ROLE_LOG.item) }
-              }
-            ],
-            reservations: []
-          }
-        })
-      );
+      const context = await open(viewport);
 
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-
-        const cell = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: ROLE_LOG.seat }).locator('[data-agent-state="working"]');
-
-        await cell.waitFor({ timeout: 15_000 });
-        await cell.click();
+        await openLog(page);
 
         const dialog = page.getByRole("dialog").filter({ has: page.locator("[data-agent-log]") }).last();
 

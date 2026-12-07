@@ -1,7 +1,8 @@
 <template>
-  <!-- The deployment's rest (docs/web.md, 「What each agent is doing now」): while it rests, one band at the head of the
-       agents' tables saying until when and of what kind, and, for the platform administrator, the end, asked
-       first, which ends it by hand. An end the agency answers with a rest still standing is said in a notice. -->
+  <!-- The deployment's rest (docs/web.md, 「System and organisation」, the operations page): while it rests, one band
+       at the head of the platform's operations page saying until when and of what kind, and, for the platform
+       administrator, the end, asked first, which ends it by hand. An end the agency answers with a rest still standing
+       is said in a notice. -->
   <div v-if="props.rest !== null && props.rest.resting" class="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2" data-rest-band>
     <span class="flex min-w-0 items-center gap-2">
       <UIcon name="i-material-symbols-battery-charging-20-outline" class="size-5 shrink-0 text-warning" />

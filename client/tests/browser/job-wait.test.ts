@@ -11,12 +11,11 @@ import { placeOf, withPlace } from "../support/item-place";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem, JobWait, JobWaitItem, JobWaitKind } from "../../apps/web/shared/types";
 
-// What a job under way waits for, worked by hand on the two screens that say it: a running row of the TODO panel and
-// an agent's cell on agent management's agents tab (docs/web.md, the TODO panel's section and 「What each agent is
-// doing now」). A wait is told from work going on by its mark: a pending mark that stands still where a run under way
-// turns its own — so the marks are read as drawn, along with the words, how long the wait has stood and that the line
-// never gets in the way of what a finger presses. The board and the run list are served through the page's own routes,
-// the fixture console's runs aside; how the server reads the agency's answer into a row is the server tests'.
+// What a job under way waits for, worked by hand on the screen that says it: a running row of the TODO panel
+// (docs/web.md, the TODO panel's section). A wait is told from work going on by its mark: a pending mark that stands
+// still where a run under way turns its own — so the marks are read as drawn, along with the words, how long the wait
+// has stood and that the line never gets in the way of what a finger presses. The board is served through the page's
+// own routes; how the server reads the agency's answer into a row is the server tests'.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "todo-job-wait", password: "fixture-password-6127" };
@@ -28,9 +27,8 @@ const TITLE = "job-wait-fixture";
 const now = () => Date.now();
 
 // The minutes unit of the language the console is read in, taken off the pack so the test holds no words of its own:
-// one is how a wait's own length is said, the other how a run's elapsed time is.
+// how a wait's own length is said.
 const STOOD_MINUTE = wording("common.label.minutes", { m: 0 }).replace("0", "");
-const ELAPSED_MINUTE = wording("common.label.minutes_seconds", { m: 0, s: 0 }).split(" ")[0]!.replace("0", "");
 
 // A wait the job left running stands on two things, the older one reporting how far it has come.
 const thing = (over: Partial<JobWaitItem> = {}): JobWaitItem => ({
@@ -367,110 +365,6 @@ describe.skipIf(!origin || !touchReady())("what a job under way waits for, on a 
         await context.close();
       }
     }, 90_000);
-  }
-});
-
-describe.skipIf(!origin || !touchReady())("an agent whose job waits on something", () => {
-  const seat = (at: number): JobWait => ({
-    for: "seat",
-    since: at,
-    resting: true,
-    seat: "worker-03",
-    checkout: null,
-    service: null,
-    question: null,
-    parked: null,
-    waits: []
-  });
-
-  for (const size of [[1280, 900], [360, 780]] as const) {
-    test(`stands a still mark, its words and the wait's own length on its cell, ${size[0]}px wide`, async () => {
-      // The waiting mark is told from the working one by its own stillness, so motion is left as the machine has it,
-      // and the run asks for the language the words it is judged in are written in.
-      const context = await browser!.newContext({ viewport: { width: size[0], height: size[1] }, locale: "ko-KR", isMobile: size[0] < 500, hasTouch: size[0] < 500, serviceWorkers: "block", reducedMotion: "no-preference" });
-      const at = cookie.indexOf("=");
-      const began = now();
-      // One agent's job waits for a seat the agency says another agent holds; its run took the seat long before the
-      // wait began. Beside it an agent at work, whose mark turns.
-      const view = {
-        readAt: began,
-        runs: [
-          { role: "worker", agent: "worker-01", place: "repo-a", path: "/srv/checkouts/repo-a", source: "Job", provider: null, model: null, since: began - 600_000, title: "First item", itemId: 12, job: 91, waiting: seat(began - 150_000), log: "job-91", session: null, stop: { kind: "item", id: "12" } },
-          { role: "worker", agent: "worker-02", place: "repo-a", path: "/srv/checkouts/repo-a-w2", source: "Job", provider: null, model: null, since: began - 600_000, title: "Second item", itemId: 13, job: 92, waiting: null, log: "job-92", session: null, stop: { kind: "item", id: "13" } }
-        ],
-        reservations: []
-      };
-
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      await context.route(/\/api\/agent-runs$/, (route) => route.fulfill({ json: view }));
-
-      try {
-        const page = await context.newPage();
-        const row = (name: string) => page.locator("[data-role-agents-table] tbody tr").filter({ hasText: name });
-        const waiting = row("worker-01").locator('[data-agent-state="waiting"]').first();
-
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
-        await waiting.waitFor({ timeout: 15_000 });
-
-        const words = (await waiting.innerText()).replace(/\s+/g, " ");
-
-        // The same words the row of the queue says, the seat it waits for named beside them.
-        expect(words).toContain(wording("todo.label.job_wait_seat"));
-        expect(words).toContain("worker-03");
-        // Never read as an agent with nothing going.
-        expect(await row("worker-01").locator('[data-agent-state="idle"]').count()).toBe(0);
-        expect(words).not.toContain(wording("live.label.agent_idle"));
-
-        // Its mark stands still, and the working agent's beside it turns on a glyph of its own: the two are told apart
-        // by their marks, not by colour alone.
-        const waitingMark = await drawnMark(waiting.locator("[data-agent-wait-mark]").first());
-        const working = row("worker-02").locator('[data-agent-state="working"]').first();
-        const workingMark = await drawnMark(working.locator("[data-agent-run-mark]").first());
-
-        expect(waitingMark.spins).toBe(false);
-        expect(waitingMark.glyph).not.toBe("none");
-        expect(workingMark.spins).toBe(true);
-        expect(waitingMark.glyph).not.toBe(workingMark.glyph);
-        expect(await working.innerText()).not.toContain(wording("todo.label.job_wait_seat"));
-
-        // The wait's words stand under the run's line and stay within the cell, which keeps its width: nothing of the
-        // cell, least of all the time the run has been at it, is pushed past the table's own edge.
-        const cellBox = await waiting.boundingBox();
-        const wordsBox = await waiting.locator("[data-agent-wait]").first().boundingBox();
-
-        // The wait's words stand under the run's line and stay within the cell's own width: nothing is cut off at the
-        // edge of what the cell draws.
-        expect(wordsBox!.y).toBeGreaterThanOrEqual(cellBox!.y + cellBox!.height / 2);
-        expect(wordsBox!.x + wordsBox!.width).toBeLessThanOrEqual(cellBox!.x + cellBox!.width + 1);
-
-        // How long the cell says it has stood is counted from the wait, not from when the seat was taken, and the
-        // figure keeps its place on the run's own line.
-        const elapsedBox = await waiting.locator(".tabular-nums").first().boundingBox();
-
-        expect(elapsedBox!.x + elapsedBox!.width).toBeLessThanOrEqual(cellBox!.x + cellBox!.width + 1);
-        const elapsed = await waiting.locator(".tabular-nums").first().innerText();
-        const minutes = new RegExp(`(\\d+)${ELAPSED_MINUTE}`).exec(elapsed)?.[1];
-
-        expect(minutes).not.toBeUndefined();
-        expect(Number(minutes)).toBeLessThanOrEqual(4);
-
-        // The words are spoken to a screen reader whole, where the drawn line is cut at a phone's width.
-        expect(await waiting.getAttribute("aria-label")).toContain(wording("todo.label.job_wait_seat"));
-
-        if (shots !== "") {
-          await settled(page);
-          await shot(page, join(shots, `agents-${size[0]}.png`), { width: size[0] });
-        }
-
-        // A press of the waiting cell still opens its log.
-        await waiting.click();
-        await page.getByRole("dialog").first().waitFor({ timeout: 15_000 });
-        await page.keyboard.press("Escape");
-        await page.getByRole("dialog").first().waitFor({ state: "detached", timeout: 15_000 });
-      } finally {
-        await context.close();
-      }
-    }, 120_000);
   }
 });
 

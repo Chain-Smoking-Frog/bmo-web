@@ -329,7 +329,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       });
 
       try {
-        await visit(page, `/organization?company=platform&tab=supervisors`);
+        await visit(page, `/organization?company=me&tab=agents`);
         await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
 
         const section = page.getByRole("dialog").locator("[data-supervisor-accounts]");
@@ -399,7 +399,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       try {
         // The supervisor starts with no tag of its own, whatever a run before left.
         await page.request.patch(`${origin}/api/supervisors/${SUPERVISOR.name}`, { data: { nameTag: null } });
-        await visit(page, `/organization?company=platform&tab=supervisors`);
+        await visit(page, `/organization?company=me&tab=agents`);
         await page.getByRole("button", { name: wording("agents.aria.settings_of", { name: SUPERVISOR.label }), exact: true }).click({ timeout: 30_000 });
         await tag.waitFor({ timeout: 15_000 });
 
@@ -459,7 +459,7 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
       );
 
       try {
-        await visit(page, `/organization?company=platform&tab=supervisors`);
+        await visit(page, `/organization?company=me&tab=agents`);
 
         await open();
         await saveIs(page, "disabled");

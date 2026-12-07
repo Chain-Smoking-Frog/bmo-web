@@ -8,10 +8,10 @@ import type { H3Event } from "h3";
 import type { AgentRun, AgentRunsView, RoleReservation } from "#shared/agent-runs";
 import type { AgentSummary, JobWait, StopTarget } from "#shared/types";
 
-// What the roles' agents are doing now (docs/web.md, 「What each agent is doing now」): every run the agency's `GET /slots`
-// names as let in, on the agent it names, with the place it works in and the item a stop of it reaches, and every
-// role's slots kept by a reservation. The published client leaves the slot rows untyped, so they are read as the
-// agency's `docs/api.md` states them.
+// What the roles' agents are doing now (docs/web.md, 「Agent management screen」, the roles tab): every run the agency's
+// `GET /slots` names as let in, on the agent it names, with the place it works in and the item a stop of it reaches,
+// and every role's slots kept by a reservation. The published client leaves the slot rows untyped, so they are read as
+// the agency's `docs/api.md` states them.
 
 type Held = Record<string, unknown>;
 

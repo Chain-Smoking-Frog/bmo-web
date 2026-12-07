@@ -107,11 +107,11 @@ describe("the book the numbers are read from", () => {
 });
 
 // Where a screen names an item by its number alone, it reaches the one component that reads the item and stands the
-// tooltip on it, and writes no standing of its own (docs/web.md, 「An item by its number」): the agent's row, the
-// room's running lines, a question's card, the work order's view and the deployment's popover all say the item's place
-// as its own row on the TODO panel says it.
+// tooltip on it, and writes no standing of its own (docs/web.md, 「An item by its number」): the room's running lines,
+// a question's card, the work order's view and the deployment's popover all say the item's place as its own row on the
+// TODO panel says it.
 describe("who names an item by its number", () => {
-  const SCREENS = ["AgentStateCell.vue", "RunProgress.vue", "QuestionBar.vue", "QuestionAsk.vue", "WorkView.vue", "DeployMark.vue"];
+  const SCREENS = ["RunProgress.vue", "QuestionBar.vue", "QuestionAsk.vue", "WorkView.vue", "DeployMark.vue"];
 
   for (const name of SCREENS) {
     test(`${name} names it through the one component and words no standing of its own`, async () => {

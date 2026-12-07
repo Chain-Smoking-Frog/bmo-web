@@ -2,9 +2,6 @@
 //! opener or a head of the opener's unit takes out, within the room's company, and the administrator only where he is
 //! named so or no account and no unit leads the room; and a sender linked to a user by the administrator alone.
 
-use std::collections::HashMap;
-use std::sync::Arc;
-
 use crate::support::{ROOM, Scratch, console_hash, ready};
 use axum::Router;
 use axum::body::Body;
@@ -171,24 +168,6 @@ async fn a_person_is_let_into_a_room_by_its_opener_or_a_head_of_the_openers_unit
   assert_eq!(missing.0, StatusCode::NOT_FOUND);
 }
 
-/// A stand-in agency filing supervisors under organisation units, by name.
-struct Filed(HashMap<String, i32>);
-
-#[async_trait::async_trait]
-impl bmo_web_server::agency::Agency for Filed {
-  async fn register_supply(&self, _url: &str, _token: &str) -> Result<(), bmo_web_server::Refusal> {
-    Ok(())
-  }
-
-  async fn supply_roads(&self, _user: &str) -> Result<Vec<String>, bmo_web_server::Refusal> {
-    Ok(Vec::new())
-  }
-
-  async fn supervisor_units(&self) -> Option<HashMap<String, i32>> {
-    Some(self.0.clone())
-  }
-}
-
 #[tokio::test]
 async fn a_room_an_organisation_unit_leads_is_its_heads_to_let_people_into_and_never_the_administrators() {
   ready();
@@ -212,78 +191,26 @@ async fn a_room_an_organisation_unit_leads_is_its_heads_to_let_people_into_and_n
     )
     .await;
 
-  // One room the receiver says the team leads; one naming the team's supervisor, which the agency files under the
-  // team while the receiver names no unit; and one naming a supervisor filed under no unit, which no one leads.
+  // One room the receiver says the team leads, and one no account and no unit leads.
   let named = ROOM;
-  let filed = ROOM - 1;
   let unled = ROOM - 2;
 
   scratch.rooms.units.lock().unwrap().insert(named, vec![team]);
-  scratch.rooms.supervisors.lock().unwrap().insert(filed, vec!["agent-team".to_owned()]);
-  scratch.rooms.supervisors.lock().unwrap().insert(unled, vec!["agent-free".to_owned()]);
 
-  let agency = Filed(HashMap::from([("agent-team".to_owned(), team)]));
-  let app = in_force(scratch.service.clone().calling_agency(Arc::new(agency)), TOKEN.into())
-    .await
-    .unwrap();
+  let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
   let asked = |actor: i32, room: i64| json!({ "room": room, "actor": actor.to_string(), "user": colleague.to_string(), "act": "let-in" });
   let allowed = |said: (StatusCode, Value)| {
     assert_eq!(said.0, StatusCode::OK, "{}", said.1);
     said.1["allowed"].as_bool().unwrap()
   };
 
-  for room in [named, filed] {
-    assert!(allowed(sent(&app, Method::POST, "/checks/entry", None, Some(asked(head, room))).await));
-    assert!(!allowed(
-      sent(&app, Method::POST, "/checks/entry", None, Some(asked(admin, room))).await
-    ));
-  }
+  assert!(allowed(sent(&app, Method::POST, "/checks/entry", None, Some(asked(head, named))).await));
+  assert!(!allowed(
+    sent(&app, Method::POST, "/checks/entry", None, Some(asked(admin, named))).await
+  ));
   assert!(allowed(
     sent(&app, Method::POST, "/checks/entry", None, Some(asked(admin, unled))).await
   ));
-}
-
-/// A stand-in agency that refuses every read of its supervisors, answered at the address returned.
-async fn failing_agency() -> String {
-  let app =
-    Router::new().route("/supervisors", axum::routing::get(|| async { StatusCode::INTERNAL_SERVER_ERROR }));
-  let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-  let address = format!("http://{}", listener.local_addr().unwrap());
-
-  tokio::spawn(async move { axum::serve(listener, app).await });
-
-  address
-}
-
-#[tokio::test]
-async fn a_room_naming_a_supervisor_counts_as_led_where_no_agency_can_say_whom_it_is_filed_under() {
-  ready();
-  let scratch = Scratch::new().await;
-
-  scratch.console_account("boss", &console_hash("the password")).await;
-  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
-
-  let company = unit(&scratch, "company-a", None).await;
-  let colleague = placed(&scratch, "colleague-a", company, false).await;
-  let admin = placed(&scratch, "admin-a", company, true).await;
-
-  // The receiver names no unit leading the room and no account owns the supervisor it names.
-  scratch.rooms.supervisors.lock().unwrap().insert(ROOM, vec!["agent-team".to_owned()]);
-
-  let failing =
-    bmo_web_server::agency::AgencyClient::new(&failing_agency().await, "the agency's token").unwrap();
-  let agencies: [Arc<dyn bmo_web_server::agency::Agency>; 2] =
-    [Arc::new(bmo_web_server::agency::NoAgency), Arc::new(failing)];
-  let asked =
-    json!({ "room": ROOM, "actor": admin.to_string(), "user": colleague.to_string(), "act": "let-in" });
-
-  for agency in agencies {
-    let app = in_force(scratch.service.clone().calling_agency(agency), TOKEN.into()).await.unwrap();
-    let said = sent(&app, Method::POST, "/checks/entry", None, Some(asked.clone())).await;
-
-    assert_eq!(said.0, StatusCode::OK, "{}", said.1);
-    assert_eq!(said.1["allowed"], json!(false));
-  }
 }
 
 #[tokio::test]

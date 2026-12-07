@@ -42,11 +42,9 @@ const roomAccounts = new Map<number, number[]>([[PRIVATE, [invited]]]);
 // account's private room (-320), neither of which is theirs to read. The invited account's memberships hold its BMO's private room and the group
 // room it opened.
 // Of them -200 alone is the deployment's, the owner having allowed it and no account leading it; the owner allowed
-// two rooms more that an organisation unit leads, one naming the unit's supervisor as the agency files it, the other
-// led by a unit as the receiver says. `roomListReads` counts the reads of the room list.
+// one room more that an organisation unit leads, as the receiver says. `roomListReads` counts the reads of the room list.
 // A read of an account's memberships may be held after it is answered and before the answer goes, as a slow receiver
 // holds it; `membershipReads` counts the reads.
-const BY_SUPERVISOR = -400;
 const BY_RECEIVER = -401;
 let roomListReads = 0;
 let held: Promise<void> | null = null;
@@ -64,17 +62,17 @@ const receiver = Bun.serve({
       roomListReads += 1;
 
       return Response.json({
-        items: [ROOM_ID, -300, -200, member, -310, -320, BY_SUPERVISOR, BY_RECEIVER].map((id) => ({
+        items: [ROOM_ID, -300, -200, member, -310, -320, BY_RECEIVER].map((id) => ({
           id,
           title: null,
           messageCount: 1,
           lastMessageAt: 1,
           pinned: false,
-          senders: id === -200 || id === BY_SUPERVISOR || id === BY_RECEIVER ? [5] : [member],
-          supervisors: id === BY_SUPERVISOR ? ["agent-unit"] : [],
+          senders: id === -200 || id === BY_RECEIVER ? [5] : [member],
+          supervisors: [],
           ownerRoom: id === member,
           added: false,
-          listened: id === -200 || id === BY_SUPERVISOR || id === BY_RECEIVER,
+          listened: id === -200 || id === BY_RECEIVER,
           registered: true,
           workRoom: 0,
           privateOf: id === -320 ? invited : null,
@@ -103,13 +101,7 @@ const receiver = Bun.serve({
   }
 });
 
-let agencyAnswers = true;
-
-standIn("AGENCY", () =>
-  agencyAnswers
-    ? answer({ items: [{ name: `u${invited}`, label: "invited's BMO", ownerAccount: invited }, { name: "agent-unit", label: "a unit's agent", ownerAccount: null, ownerUnit: 5 }] })
-    : answer({ code: "failed", error: "The agency did not answer." }, 500)
-);
+standIn("AGENCY", () => answer({ items: [{ name: `u${invited}`, label: "invited's BMO", ownerAccount: invited }] }));
 
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
@@ -360,18 +352,8 @@ describe("the rooms the administrator reads", () => {
   const boss = { name: "boss", id: 1, administrator: true };
   // Each test reads on moments of its own, past any read made on the real clock, so it begins with nothing kept.
 
-  test("hold the deployment's rooms and none a unit leads, by the receiver's word or by the supervisor the room names", async () => {
+  test("hold the deployment's rooms and none a unit leads by the receiver's word", async () => {
     expect([...(await administratorsRooms(boss, 10 ** 13))]).toEqual([-200]);
-  });
-
-  test("take a room naming a supervisor as led where the agency cannot say whose it is", async () => {
-    agencyAnswers = false;
-
-    try {
-      expect([...(await administratorsRooms(boss, 2 * 10 ** 13))]).toEqual([-200]);
-    } finally {
-      agencyAnswers = true;
-    }
   });
 
   test("are read once a window for his login, and again once a change of an account's rooms is said", async () => {

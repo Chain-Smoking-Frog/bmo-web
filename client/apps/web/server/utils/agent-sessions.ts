@@ -16,8 +16,8 @@ import type { H3Event } from "h3";
 // reset」). The console's server judges who may before any unit is asked: the administrator on every supervisor that
 // has an owner, a person on the supervisors filed under their account, and a head on those filed under a person
 // standing in a unit they head or below it, as the account service's unit check answers; anyone else is answered as
-// if the agent did not stand, and so is every reader of a supervisor the agency files under neither an account nor a
-// unit, whose session no one is asked to act on (docs/accounts.md, 「Whose BMO a supervisor is」). The units are then
+// if the agent did not stand, and so is every reader of a supervisor the agency files under no account, whose session
+// no one is asked to act on (docs/accounts.md, 「Whose BMO a supervisor is」). The units are then
 // asked as the deployment's own. Both acts touch the session alone, never a room's record.
 
 /** A supervisor as an ask on its session reads it: its name, whom the agency files it under and where it keeps its
@@ -47,7 +47,7 @@ export async function sessionSupervisors(): Promise<SessionSupervisor[]> {
 export async function maySessionAct(signed: SignedIn, owner: SupervisorOwner): Promise<boolean> {
   if (owner === null) return false;
   if (signed.administrator) return true;
-  if (signed.id === null || owner.of !== "account") return false;
+  if (signed.id === null) return false;
   if (owner.id === signed.id) return true;
 
   const person = await rosterPerson(owner.id, callerOf(signed)).catch(() => null);

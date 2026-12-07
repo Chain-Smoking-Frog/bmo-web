@@ -166,16 +166,7 @@ async fn room_company<C: ConnectionTrait>(
   room: i64,
 ) -> Result<Option<i32>, Refusal> {
   Ok(
-    match entry_set(
-      db,
-      service.receiver.as_ref(),
-      service.agency.as_ref(),
-      reader.user,
-      room,
-      EntryAct::LetIn,
-    )
-    .await?
-    {
+    match entry_set(db, service.receiver.as_ref(), reader.user, room, EntryAct::LetIn).await? {
       EntryBound::NoOne => None,
       EntryBound::Company(company) => Some(company),
     },

@@ -111,7 +111,7 @@ const PLAN_KEEPER: OrganizationReader = { administrator: false, roster: false, s
 const MEMORY_WRITER: OrganizationReader = { administrator: false, roster: false, supply: false, plans: false, memory: true, heads: false, known: true , agents: [] };
 // A member who heads a unit below the company, so writes its memory and sets its agents.
 const UNIT_HEAD: OrganizationReader = { administrator: false, roster: false, supply: false, plans: false, memory: true, heads: true, known: true , agents: [] };
-const UNIT_SECTIONS: OrganizationReader = { ...UNIT_HEAD, agents: ["supervisors"] };
+const UNIT_SECTIONS: OrganizationReader = { ...UNIT_HEAD, agents: ["repositories"] };
 const MEMBER: OrganizationReader = { administrator: false, roster: false, supply: false, plans: false, memory: false, heads: false, known: true , agents: [] };
 // A plain member granted one agent section: their own link holds their rows, whatever they head nowhere.
 const SECTION_MEMBER: OrganizationReader = { ...MEMBER, agents: ["repositories"] };
@@ -120,7 +120,7 @@ const UNKNOWN_MEMBER: OrganizationReader = { administrator: false, roster: false
 
 describe("the organisation screen", () => {
   test("stands its sections in their pages' order, the platform's three beside their kin", () => {
-    expect(ORGANIZATION_TABS.map((tab) => tab.value)).toEqual(["unit-tree", "organization", "unit-nodes", "people", "permissions", "catalogue", "invites", "agents", "supervisors", "repositories", "own-repositories", "unit-repositories", "memory", "supply", "providers", "models", "model-files", "apps", "storage", "mail-servers", "mail", "security", "secrets", "supply-credentials", "policies", "roles", "base-prompts", "supply-policy", "personal-apps", "memory-writers", "secret-kinds", "operations"]);
+    expect(ORGANIZATION_TABS.map((tab) => tab.value)).toEqual(["unit-tree", "organization", "unit-nodes", "people", "permissions", "catalogue", "invites", "agents", "repositories", "own-repositories", "unit-repositories", "memory", "supply", "providers", "models", "model-files", "apps", "storage", "mail-servers", "mail", "security", "secrets", "supply-credentials", "policies", "roles", "base-prompts", "supply-policy", "personal-apps", "memory-writers", "secret-kinds", "operations"]);
   });
 
   test("stands its pages in the settings tree's order, each under its branch or on its own, every section on one of them", () => {
@@ -148,7 +148,6 @@ describe("the organisation screen", () => {
   });
 
   test("reads a page's key and a section's key alike as the page they open, and names the section only where it is not a page", () => {
-    expect(pageKeyOf("supervisors")).toBe("agents");
     expect(pageKeyOf("providers")).toBe("supply");
     expect(pageKeyOf("secret-kinds")).toBe("policies");
     expect(pageKeyOf("secrets")).toBe("credentials");
@@ -198,9 +197,9 @@ describe("the organisation screen", () => {
     expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE)).toHaveLength(ORGANIZATION_TABS.length - 13);
     // A reader holding the people list reads each person's permissions there, so the permissions list stands not.
     expect(organizationTabsFor(COMPANY_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "people", "catalogue", "invites", "unit-repositories", "memory", "supply", "apps", "storage", "mail-servers", "security", "secrets", "supply-credentials", "policies", "supply-policy", "personal-apps", "memory-writers"]);
-    // Heading and section together stand the three agent sections at the node; the roles and the model files do not open there at all.
-    expect(organizationTabsFor(COMPANY_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "people", "catalogue", "invites", "supervisors", "repositories", "unit-repositories", "memory", "supply", "models", "apps", "storage", "mail-servers", "security", "secrets", "supply-credentials", "policies", "supply-policy", "personal-apps", "memory-writers"]);
-    expect(organizationTabsFor(UNIT_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "supervisors", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "policies", "personal-apps", "memory-writers"]);
+    // Heading and section together stand the agent sections at the node; the roles and the model files do not open there at all.
+    expect(organizationTabsFor(COMPANY_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "people", "catalogue", "invites", "repositories", "unit-repositories", "memory", "supply", "models", "apps", "storage", "mail-servers", "security", "secrets", "supply-credentials", "policies", "supply-policy", "personal-apps", "memory-writers"]);
+    expect(organizationTabsFor(UNIT_SECTIONS).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "policies", "personal-apps", "memory-writers"]);
     expect(organizationTabsFor(UNIT_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "unit-nodes", "permissions", "invites", "unit-repositories", "memory", "apps", "storage", "mail-servers", "security", "secrets", "policies", "personal-apps", "memory-writers"]);
     expect(organizationTabsFor(MEMORY_WRITER).map((tab) => tab.value)).toEqual(["invites", "memory", "apps"]);
     expect(organizationTabsFor(MEMBER).map((tab) => tab.value)).toEqual(["invites", "apps"]);
@@ -218,9 +217,8 @@ describe("the organisation screen", () => {
     // Where the repositories table stands at one's own link it lists one's own repositories, so the own list gives way.
     expect(organizationTabsFor(SECTION_MEMBER, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply", "apps", "secrets", "supply-credentials"]);
     expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply", "apps", "secrets", "supply-credentials"]);
-    // At one's own link the own agents table lists one's agents, so the supervisors list gives way to it.
     expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply", "models", "apps", "secrets", "supply-credentials"]);
-    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["supervisors", "repositories", "memory", "supply", "providers", "models", "model-files", "apps", "mail-servers", "mail", "security", "supply-credentials", "policies", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds", "operations"]);
+    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["repositories", "memory", "supply", "providers", "models", "model-files", "apps", "mail-servers", "mail", "security", "supply-credentials", "policies", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds", "operations"]);
     expect(organizationTabsFor(MEMBER, null).map((tab) => tab.value)).toEqual(["invites", "apps"]);
   });
 
@@ -254,7 +252,6 @@ describe("the organisation screen", () => {
     const pages = (list: ReturnType<typeof organizationPagesFor>) => list.map((view) => [view.page.value, view.sections.map((tab) => tab.value)]);
 
     expect(pages(organizationPagesFor(ADMINISTRATOR, PLATFORM_NODE))).toEqual([
-      ["agents", ["supervisors"]],
       ["repositories", ["repositories"]],
       ["memory", ["memory"]],
       ["supply", ["supply", "providers", "models", "model-files"]],
@@ -290,7 +287,6 @@ describe("the organisation screen", () => {
     expect(organizationPageOf("stray", MEMBER)?.page.value).toBe("invites");
     expect(organizationPageOf(undefined, ADMINISTRATOR)?.page.value).toBe("organization");
     expect(organizationPageOf(undefined, COMPANY_HEAD)?.page.value).toBe("organization");
-    expect(organizationPageOf("supervisors", ADMINISTRATOR)?.page.value).toBe("agents");
     expect(organizationPageOf("permissions", UNIT_HEAD)?.page.value).toBe("people");
     // A link node arrives on the first page holding a view of it, never on a page that could only say it has nothing.
     expect(organizationPageOf(undefined, MEMBER, PERSON_NODE)?.page.value).toBe("agents");
@@ -356,7 +352,7 @@ describe("the organisation screen", () => {
     expect(screen.administratorKeeps).toBe(true);
     expect(screen.feature).toBe("organizations");
     // Each section is found by the search on its own, its key opening its page.
-    expect(screen.tabs?.map((tab) => tabAddress(screen, tab))).toEqual(["/organization", "/organization?tab=organization", "/organization?tab=unit-nodes", "/organization?tab=people", "/organization?tab=permissions", "/organization?tab=catalogue", "/organization?tab=invites", "/organization?tab=agents", "/organization?tab=supervisors", "/organization?tab=repositories", "/organization?tab=own-repositories", "/organization?tab=unit-repositories", "/organization?tab=memory", "/organization?tab=supply", "/organization?tab=providers", "/organization?tab=models", "/organization?tab=model-files", "/organization?tab=apps", "/organization?tab=storage", "/organization?tab=mail-servers", "/organization?tab=mail", "/organization?tab=security", "/organization?tab=secrets", "/organization?tab=supply-credentials", "/organization?tab=policies", "/organization?tab=roles", "/organization?tab=base-prompts", "/organization?tab=supply-policy", "/organization?tab=personal-apps", "/organization?tab=memory-writers", "/organization?tab=secret-kinds", "/organization?tab=operations"]);
+    expect(screen.tabs?.map((tab) => tabAddress(screen, tab))).toEqual(["/organization", "/organization?tab=organization", "/organization?tab=unit-nodes", "/organization?tab=people", "/organization?tab=permissions", "/organization?tab=catalogue", "/organization?tab=invites", "/organization?tab=agents", "/organization?tab=repositories", "/organization?tab=own-repositories", "/organization?tab=unit-repositories", "/organization?tab=memory", "/organization?tab=supply", "/organization?tab=providers", "/organization?tab=models", "/organization?tab=model-files", "/organization?tab=apps", "/organization?tab=storage", "/organization?tab=mail-servers", "/organization?tab=mail", "/organization?tab=security", "/organization?tab=secrets", "/organization?tab=supply-credentials", "/organization?tab=policies", "/organization?tab=roles", "/organization?tab=base-prompts", "/organization?tab=supply-policy", "/organization?tab=personal-apps", "/organization?tab=memory-writers", "/organization?tab=secret-kinds", "/organization?tab=operations"]);
     expect(screen.section).toBe("administration");
     expect(SCREENS.some((entry) => entry.to === "/admin")).toBe(false);
   });
@@ -578,7 +574,6 @@ describe("the link nodes", () => {
   test("are shown by the tabs that declare a view of them, the apps, supply and repositories tabs declaring both, the reader's own agents, repositories and secrets their own link alone, the mail servers, org memory, security tabs and the platform's own three the platform", () => {
     expect(ORGANIZATION_TABS.filter((tab) => tab.links !== undefined).map((tab) => [tab.value, Object.keys(tab.links!).toSorted()])).toEqual([
       ["agents", ["me"]],
-      ["supervisors", ["me", "platform"]],
       ["repositories", ["me", "platform"]],
       ["own-repositories", ["me"]],
       ["memory", ["platform"]],
@@ -612,6 +607,8 @@ describe("the link nodes", () => {
     expect(agentsLanding({})).toEqual({ path: ORGANIZATION_PATH, query: { company: PLATFORM_NODE } });
     expect(agentsLanding({ tab: "repositories" })).toEqual({ path: ORGANIZATION_PATH, query: { company: PLATFORM_NODE, tab: "repositories" } });
     expect(agentsLanding({ tab: "no-section" })).toEqual({ path: ORGANIZATION_PATH, query: { company: PLATFORM_NODE } });
+    // No node holds the supervisors: their old tab lands on the reader's own agents.
+    expect(agentsLanding({ tab: "supervisors" })).toEqual({ path: ORGANIZATION_PATH, query: { company: PERSON_NODE, tab: "agents" } });
     expect(adminLanding({ tab: "mail" })).toEqual({ path: ORGANIZATION_PATH, query: { company: PLATFORM_NODE, tab: "mail" } });
     expect(adminLanding({ tab: "apps" })).toEqual({ path: ORGANIZATION_PATH, query: { company: PLATFORM_NODE, tab: "apps" } });
     expect(adminLanding({ tab: "plans" })).toEqual({ path: ORGANIZATION_PATH, query: { company: PLATFORM_NODE, tab: "supply" } });

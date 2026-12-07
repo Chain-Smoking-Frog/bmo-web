@@ -19,12 +19,11 @@ import type { H3Event } from "h3";
 // Whose profile pictures a signed-in user sees (docs/web.md, 「Profile photos」): the pictures of what they share and
 // nothing else — the rooms they read (「Access」), the people who share one of those rooms with them, as a sender who
 // has stood in it or an account that is its member, their own identities, and the chat agents they see, their own and
-// those filed under a person of a unit they head; a unit's agent is seen as the unit's people are, through the rooms
-// it speaks in, and another account's agent, the platform's own among them, is seen in the same way, as a sender that
-// has stood in a room the reader reads. An agent the agency files under neither an account nor a unit is seen
-// nowhere: it is nobody's, and its picture is not asked for (docs/accounts.md, 「Whose BMO a supervisor is」). The
-// administrator is judged alike, and sees besides the platform's own people, those linked
-// to no account and speaking for no account's or unit's agent. A picture outside it answers as if it did not stand, so
+// those filed under a person of a unit they head; another account's agent, the platform's own among them, is seen as
+// a sender that has stood in a room the reader reads. An agent the agency files under no account is seen nowhere: it
+// is nobody's, and its picture is not asked for (docs/accounts.md, 「Whose BMO a supervisor is」). The administrator is
+// judged alike, and sees besides the platform's own people, those linked to no account and speaking for no account's
+// agent. A picture outside it answers as if it did not stand, so
 // nobody learns another company's people or rooms from the list of pictures.
 
 /** The pictures a reader sees: the rooms and the people named. */
@@ -38,8 +37,8 @@ export interface AvatarReach {
 const KEPT_MS = 30_000;
 const kept = new Map<number, { at: number; rooms: string; people: Promise<ReadonlySet<number>> }>();
 
-// Whether the agency files a supervisor under someone, an account or an organisation unit. One it files under neither
-// is nobody's: it is the platform's own no more than anyone else's.
+// Whether the agency files a supervisor under an account. One it files under none is nobody's: it is the platform's
+// own no more than anyone else's.
 function filed(supervisor: object): boolean {
   return supervisorOwner(supervisor) !== null;
 }
@@ -93,9 +92,8 @@ export async function peopleSeenBy(account: number, rooms: ReadonlySet<number>):
   for (const supervisor of supervisors) {
     const owner = supervisorOwner(supervisor);
 
-    // An agent filed under nobody is seen nowhere, and a unit's is seen as the unit's people are, through the rooms
-    // it speaks in.
-    if (owner === null || owner.of !== "account") continue;
+    // An agent filed under nobody is seen nowhere.
+    if (owner === null) continue;
     if (owner.id === account) {
       seen.add(supervisor.name);
       continue;
@@ -131,7 +129,7 @@ export async function peopleSeen(signed: SignedIn, rooms: ReadonlySet<number>, n
 }
 
 // Of `asked`, the people that are the platform's own: linked to no account, and the number of no chat agent filed under
-// an account or a unit. Null where the account service or the agency cannot say, so no account's person is shown on a guess.
+// an account. Null where the account service or the agency cannot say, so no account's person is shown on a guess.
 async function platformPeople(asked: readonly number[]): Promise<ReadonlySet<number> | null> {
   if (asked.length === 0) return new Set();
 

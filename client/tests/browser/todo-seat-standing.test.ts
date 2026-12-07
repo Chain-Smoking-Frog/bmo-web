@@ -8,17 +8,15 @@ import { withPlace } from "../support/item-place";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import type { TodoBoard, TodoItem } from "../../apps/web/shared/types";
 
-// Where the queue's order and each seat's standing are read (docs/web.md, the TODO panel's section and
-// 「Agent management screen」, and the agency's `docs/api.md`, 「queue」). The overall tab of the panel stands its
-// sections in their own order, what is set aside under the queue, and every waiting row says for itself why it does
-// not start, in the console's own fixed phrase for the agency's reason code — `standing_server` for a server holding
-// every run its model serves, `standing_machine_room` for the machine having no room for a launch,
-// `standing_agents_resting` for every seat that could take it standing at rest — and never in the agency's own
-// sentence. Agent management stands each seat's place and its own rest switch. Each is
-// read as the browser draws it, on a desktop and on a phone: the words shown whole, nothing cut off, and no page
-// scrolling sideways.
-// It drives the console tests/support/browser-console.ts stands up, serving its board and the queue's standing
-// through the page's own routes; the suite stands up no console, so there it skips.
+// Where the queue's order and each seat's standing are read (docs/web.md, the TODO panel's section, and the agency's
+// `docs/api.md`, 「queue」). The overall tab of the panel stands its sections in their own order, what is set aside
+// under the queue, and every waiting row says for itself why it does not start, in the console's own fixed phrase for
+// the agency's reason code — `standing_server` for a server holding every run its model serves,
+// `standing_machine_room` for the machine having no room for a launch, `standing_agents_resting` for every seat that
+// could take it standing at rest — and never in the agency's own sentence. Each is read as the browser draws it, on a
+// desktop and on a phone: the words shown whole, nothing cut off, and no page scrolling sideways. It drives the console
+// tests/support/browser-console.ts stands up, serving its board and the queue's standing through the page's own routes;
+// the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "todo-seat-standing", password: "fixture-password-3971" };
@@ -248,113 +246,6 @@ describe("the queue's standing on the overall tab", () => {
 
           expect(cut.clip).toBeLessThanOrEqual(SUBPIXEL);
           expect(cut.height).toBeGreaterThan(0);
-        }
-
-        const across = await sideways(page);
-
-        expect(across.scroll).toBeLessThanOrEqual(across.view + SUBPIXEL);
-      } finally {
-        await context.close();
-      }
-    }, 180_000);
-  }
-});
-
-describe("a seat's place and its own rest on agent management", () => {
-  for (const viewport of WIDTHS) {
-    test(`stands each seat's place and a rest switch of its own, at ${viewport.width}px`, async () => {
-      if (!origin || !touchReady()) return;
-
-      const context = await stood(viewport);
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/organization?company=platform&tab=agents`, { waitUntil: "load" });
-
-        const table = page.locator("[data-role-agents-table]");
-
-        // The table's own skeleton stands placeholder rows too, so the wait is on a row the screen drew.
-        await table.locator("[data-agent-shown]:visible").first().waitFor({ timeout: 60_000 });
-
-        // The column of the seat's own rest, named by the owner's word, and the place under its name.
-        const headers = (await table.locator("thead th").allInnerTexts()).map((line) => line.trim());
-
-        expect(headers).toContain(wording("agents.label.column_rest"));
-
-        const first = table.locator("tbody tr").first();
-
-        // Whether it rests stands in its own cell as a word; the row's settings change it.
-        expect(await first.locator("[data-agent-place]").first().isVisible()).toBe(true);
-        expect(await first.locator('[data-agent-switch="rest"]').count()).toBe(1);
-
-        // The place line is short by its own words: nothing of it is cut at either width.
-        const cut = await clip(first.locator("[data-agent-place]").first());
-
-        expect(cut.clip).toBeLessThanOrEqual(SUBPIXEL);
-        expect(cut.height).toBeGreaterThan(0);
-
-        const across = await sideways(page);
-
-        expect(across.scroll).toBeLessThanOrEqual(across.view + SUBPIXEL);
-        expect((await first.innerText()).trim().length).toBeGreaterThan(0);
-      } finally {
-        await context.close();
-      }
-    }, 180_000);
-  }
-
-  // The seat's own reason, read off the standing the screen shares: the console's fixed phrase for the agency's
-  // code, on the row of the seat the standing names and nowhere else, whole at either width.
-  for (const viewport of WIDTHS) {
-    test(`says on the seat why it is not asking, at ${viewport.width}px`, async () => {
-      if (!origin || !touchReady()) return;
-
-      const context = await stood(viewport);
-
-      try {
-        const page = await context.newPage();
-
-        await page.goto(`${origin}/organization?company=platform&tab=agents`, { waitUntil: "load" });
-
-        const table = page.locator("[data-role-agents-table]");
-
-        await table.locator("[data-agent-shown]:visible").first().waitFor({ timeout: 60_000 });
-
-        // The standing names a seat by its key, which the row shows beside its label or in place of one.
-        const first = table.locator("tbody tr").first();
-        const keyed = first.locator("[data-agent-key]");
-        const key =
-          (await keyed.count()) > 0
-            ? (await keyed.first().innerText()).trim()
-            : (await first.locator("[data-agent-shown]").first().innerText()).split("\n")[0]!.trim();
-
-        expect(key.length).toBeGreaterThan(0);
-
-        await context.route(/\/api\/queue-standing(\?|$)/, (route) =>
-          route.fulfill({
-            json: {
-              readAt: NOW * 1_000,
-              items: {},
-              agents: { [key]: { code: "server-concurrency", source: "system", since: NOW - 60 } }
-            }
-          })
-        );
-        await page.reload({ waitUntil: "load" });
-
-        const seat = table.locator("tbody tr", { hasText: key }).first();
-        const line = seat.locator("[data-agent-standing]").first();
-
-        await line.waitFor({ timeout: 30_000 });
-        expect((await line.innerText()).trim()).toBe(wording("todo.label.standing_server"));
-
-        const cut = await clip(line);
-
-        expect(cut.clip).toBeLessThanOrEqual(SUBPIXEL);
-        expect(cut.height).toBeGreaterThan(0);
-
-        if ((await table.locator("tbody tr").count()) > 1) {
-          expect(await table.locator("tbody tr").nth(1).locator("[data-agent-standing]").count()).toBe(0);
         }
 
         const across = await sideways(page);

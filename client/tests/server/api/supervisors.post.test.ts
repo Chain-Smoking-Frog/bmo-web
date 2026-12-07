@@ -30,20 +30,6 @@ const receiver = standIn("RECEIVER", (call) => {
   return answer({ code: "no-route", error: "no route" }, 404);
 }, { headers: true });
 
-// The chain answers unit 5's link of the unit resources kind to its head, account 7, as one who writes it now, unit
-// 6's to account 7 under a lock above, and refuses everyone else.
-standIn("WEB_SERVER", (call) => {
-  const link = /^\/chain\/kinds\/agency\.unit-resources\.manage\/links\/unit:(\d+)$/.exec(decodeURIComponent(call.path))?.[1];
-
-  if (link !== undefined) {
-    return call.headers?.["owner-key"] === "7"
-      ? answer({ key: "agency.unit-resources.manage", link: `unit:${link}`, value: null, writable: link === "5" })
-      : answer({ code: "forbidden", error: "not a writer" }, 403);
-  }
-
-  return answer({ code: "not-found", error: "no route" }, 404);
-}, { headers: true });
-
 const handler = await routeOf<SupervisorAddedView>("../../apps/web/server/api/supervisors.post");
 const globals = globalThis as Record<string, unknown>;
 
@@ -141,44 +127,15 @@ describe("adding a supervisor", () => {
     }
   });
 
-  test("a unit's head adds a supervisor of the unit, filed under the unit and no account; anyone else is refused, nothing asked", async () => {
+  test("an add naming an organisation unit is filed under the person's own account all the same, no unit sent", async () => {
     const held = globals.signedInUser;
+    globals.signedInUser = async () => ({ id: 7, name: "tester", administrator: false });
+    receiver.asked.length = 0;
 
     try {
-      globals.signedInUser = async () => ({ id: 7, name: "tester", administrator: false });
-      receiver.asked.length = 0;
-
-      expect((await asked(handler, { body: { ...ADD, ownerUnit: 5 } })).status).toBe(200);
-      expect(receiver.asked[0]?.body).toMatchObject({ name: "agent-b", ownerAccount: null, ownerUnit: 5 });
-
-      // A person's own name is never a unit's supervisor's.
-      receiver.asked.length = 0;
-      expect((await asked(handler, { body: { ...ADD, name: "u7", ownerUnit: 5 } })).status).toBe(400);
-
-      globals.signedInUser = async () => ({ id: 8, name: "other", administrator: false });
-      expect((await asked(handler, { body: { ...ADD, ownerUnit: 5 } })).status).toBe(403);
-
-      // A lock above the unit's link withholds it from its head.
-      globals.signedInUser = async () => ({ id: 7, name: "tester", administrator: false });
-      expect((await asked(handler, { body: { ...ADD, ownerUnit: 6 } })).status).toBe(403);
-      expect(receiver.asked).toEqual([]);
-    } finally {
-      globals.signedInUser = held;
-    }
-  });
-
-  test("the administrator adds a unit's supervisor only where he heads the unit", async () => {
-    const held = globals.signedInUser;
-
-    try {
-      receiver.asked.length = 0;
-      globals.signedInUser = async () => ({ id: 1, name: "boss", administrator: true });
-      expect((await asked(handler, { body: { ...ADD, ownerUnit: 5 } })).status).toBe(403);
-      expect(receiver.asked).toEqual([]);
-
-      globals.signedInUser = async () => ({ id: 7, name: "boss", administrator: true });
-      expect((await asked(handler, { body: { ...ADD, ownerUnit: 5 } })).status).toBe(200);
-      expect(receiver.asked[0]?.body).toMatchObject({ ownerUnit: 5 });
+      expect((await asked(handler, { body: { ...ADD, name: "u7", ownerUnit: 5 } })).status).toBe(200);
+      expect(receiver.asked[0]?.body).toMatchObject({ name: "u7", ownerAccount: 7 });
+      expect(receiver.asked[0]?.body).not.toHaveProperty("ownerUnit");
     } finally {
       globals.signedInUser = held;
     }

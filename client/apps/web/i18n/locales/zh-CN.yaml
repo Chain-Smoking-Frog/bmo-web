@@ -3233,7 +3233,6 @@ agents:
     account_add: 添加账号
     key_set: 设置密钥
     use_model: 切换到此模型
-    agent_add: 添加智能体
     role_settings: 角色设置
     draft_to_default: 恢复默认
     stage_add: 添加阶段
@@ -3248,7 +3247,6 @@ agents:
     node_checkout_node: 放置节点检出的节点
     node_checkout_path: 节点检出路径
     node_checkout_remove: "删除 {node} 的节点检出"
-    agent_tabs: 智能体设置
     supervisor_tabs: 主管设置
     provider_prompt_of: "{provider} 提示词"
     follow_release_of: "将{name}恢复为发布版本"
@@ -3341,12 +3339,10 @@ agents:
     supervisor_unknown: "没有主管 {supervisor}。"
     word_empty: 请输入消息。
     supervisor_own_only: 只能添加你自己的主管。其他人的主管由管理员添加。
-    supervisor_unit_head_only: 只有该组织的负责人或管理员可以为其添加主管。
     role_delete_refused: 该角色有正在运行或等待中的运行，或由策略指定，无法删除。
     role_agent_refused: 该智能体正在运行，或名称已存在
     agent_label_taken: 该显示名称已被其他智能体使用。
     registration_label_refused: 该显示名称与其他已注册模型重复，或无法使用。
-    agent_save_failed: 无法保存智能体。
     roles_read_failed: 无法加载角色。
     base_prompts_read_failed: "无法加载基础提示词。"
     accounts_read_failed: 无法加载 Claude 账号。
@@ -3423,7 +3419,6 @@ agents:
     account_kind_directory: 配置目录
     account_kind_token: 令牌文件
     account_off: 已关闭
-    alias: 别名
     bundle_graph_read: 图谱
     bundle_queue_read: 读取 TODO
     bundle_room_chat: 记忆 · 备注 · TODO
@@ -3454,7 +3449,6 @@ agents:
     clock_running: "运行中 {time}"
     clock_turn_ended: 随本轮结束
     column_role: 角色
-    column_rooms: 房间
     context_archive: 过往对话
     context_attached: 本次读取
     context_document: 参考文档
@@ -3608,12 +3602,6 @@ agents:
     column_supervisor: 主管
     column_threshold: 压缩阈值
     column_warming: 保持缓存
-    column_place: 所属队列
-    column_rest: 休息
-    place_global: 整体队列
-    place_none: 仅指定给它的任务
-    place_project: "项目 · {id}"
-    place_of_project: "所属在项目中修改。"
     default_marked: "{value}（默认）"
     description: 说明
     display_name: 显示名称
@@ -3640,8 +3628,6 @@ agents:
     role_agents: 智能体
     agent_provider: 提供商
     agent_follows: 跟随发起请求的主管
-    agent_carries: 运行中
-    agent_keeps_cache: 保持缓存
     column_agent: 智能体
     column_road: 提供商 · 模型
     column_enabled: 使用
@@ -3653,17 +3639,11 @@ agents:
     characters: "字数"
     provider_prompts_own: "{n} 个供应商提示词已手动编辑"
     role_prompt_none: 无
-    agent_keeps_cache_hint: '在缓存失效前预热最后回复的会话。
 
       仅适用于公开缓存有效期的提供商。'
-    agent_rest_hint: "开启后不会主动领取工作；指定给它的作业仍会交给它。"
-    agent_inherits: 留空则使用角色设置
     agent_prompt: 系统提示词
-    agent_bundles: 功能包
     agent_skills: 技能
-    agent_prompt_own: 智能体提示词
     agent_tab_general: 常规
-    agent_tab_features: 功能
     role_waiting: "{n} 等待"
     rules_folder: 规则文件夹
     run_line: 运行线路
@@ -3672,8 +3652,6 @@ agents:
     session_context_share: "上下文 {tokens} · {share}"
     session_opened: "开始于 {time}"
     session_runs: "运行 {n} 次"
-    sessions_fresh: 新建
-    sessions_keep: 保持
     tab_model_files: 模型文件
     tab_models: 注册模型
     tab_repositories: 仓库
@@ -3766,14 +3744,11 @@ agents:
     role_delete_confirm: 要删除此角色吗？
     follow_release_confirm: "要恢复为发布版本吗？"
     follow_release_effect: "发布版本的内容将替换手动编辑的内容，之后每次发布都会换成新版本。"
-    agents_in_tab: 此角色的智能体在智能体标签页中添加和更改。
-    agent_delete_confirm: 要删除此智能体吗？
     document_to_file: 保存后将恢复为文件内容。
     pin_waits: 如果固定模型无法响应，此仓库的工作将等待。
     advisor_only_on: "顾问仅可在 {providers} 上使用。"
     advisor_follows: 使用发起请求的主管的顾问。
     role_shared: 这是此角色所有智能体共用的角色设置。
-    role_features: 留空则遵循此角色所有智能体共用的角色设置。
     road_outside_owner: "此主管在本设备上以所有者的系统用户身份运行。\n如果没有工具限制，或允许了 program.files、program.shell、room.tools 中的任意一项，该用户能读取的所有内容都可能被发送给 {provider}。\n其中包括数据根目录和 env/ 下所有单元的令牌和设置文件。\n除注册模型或所有者账号的 Claude Code 之外的提供商，请仅在所有者亲自选择时使用，或从工具限制中去掉这三项。"
     repository_delete_confirm: 要删除此仓库吗？
     workspace_hint: "组织密钥不属于任何工作区，因此每个请求都要指定工作区。在工作区内创建的密钥请选择默认。"
@@ -3841,14 +3816,12 @@ agents:
     no_roles: 没有角色
     no_base_prompts: "没有基础提示词"
     agents_none: 没有智能体
-    agent_in_use: 正在运行，无法删除。
     roles_loading: 正在加载角色…
     base_prompts_loading: "正在加载基础提示词…"
     catalogue_loading: 正在加载模型文件…
     no_node_checkouts: 没有节点检出
     no_repositories: 没有仓库
     no_role_sessions: 没有会话
-    no_supervisors: 没有主管
     providers_loading: 正在加载提供商…
     accounts_loading: 正在加载 Claude 账号…
     registration_in_use: "{names} 正在使用，无法删除。"
@@ -3906,21 +3879,17 @@ gates:
 live:
   action:
     stop: 停止
-    stop_run: "停止{run}"
   aria:
     stop_confirm_named: "确认停止{name}"
     stop_named: "停止{name}"
   error:
-    agent_runs_read_failed: 无法读取智能体状态。
     stop_failed: 无法停止运行。
     stop_target_absent: 找不到要停止的运行。
     stop_target_needed: 请指定要停止的运行。
     stop_target_wrong: 要停止的对象无效。
   label:
-    agent_idle: 空闲
     agent_resting: "休息中"
     agent_resting_until: "休息中 · 至 {until}"
-    answering: "回复中 · {rooms}"
     deadline_passed: 已过期限
     last_check_met: "上次检查 {ago}前 · 已满足"
     last_check_timed_out: "上次检查 {ago}前 · 超时"
@@ -3938,7 +3907,6 @@ live:
     outcome_unclosed: 未关闭工作，已拒绝
     outcome_work_step: 步骤完成
     remaining: "剩余 {time}"
-    run_item: "#{id}"
     slot_source_ask: 请求
     slot_source_browse: 浏览
     slot_source_cowork: 协作
@@ -3962,7 +3930,6 @@ live:
     work_item: "条目 #{id}"
     space_follows: 跟随发起请求的主管
   message:
-    stop_confirm: 要停止此工作的运行吗？
     stop_confirm_default: 要停止运行吗？
   status:
     stopping: 正在停止

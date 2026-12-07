@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { ORGANIZATION_TABS } from "../../../../apps/web/app/domain/organization";
 
 // The agent sections as they ship on the organisation screen's tab row (docs/web.md, 「System and organisation」,
-// the agent tabs): the supervisors, the roles, the repositories, the registered models and the model files, a tab
+// the agent tabs): the roles, the repositories, the registered models and the model files, a tab
 // each at the node it stands under, and every setting as a shared table whose cells edit their own value in place.
 // These source checks hold the browser boundary to what the document promises; the behaviour behind it is the
 // agency's and its tests'.
@@ -14,11 +14,10 @@ const scriptOf = (source: string) => source.slice(source.indexOf("<script"));
 // A section's table alone, without the dialogs the section holds under it.
 const tableOf = (source: string) => source.slice(source.indexOf("<SettingsTable"), source.indexOf("</SettingsTable>"));
 
-const supervisors = await read("../../components/AgentsSupervisors.vue");
+const ownAgents = await read("../../components/SettingsOwnAgents.vue");
+const supervisorAdd = await read("../../components/SupervisorAddDialog.vue");
 const roles = await read("../../components/AgentsRoles.vue");
 const roleDialog = await read("../../components/RoleSettingsDialog.vue");
-const roleAgents = await read("../../components/AgentsRoleAgents.vue");
-const agentDialog = await read("../../components/AgentSettingsDialog.vue");
 const history = await read("../../components/RoleSessionHistory.vue");
 const repositories = await read("../../components/AgentsRepositories.vue");
 const repositoryDialog = await read("../../components/RepositorySettingsDialog.vue");
@@ -44,15 +43,15 @@ const stagesFields = await read("../../components/SupervisorStagesFields.vue");
 const supervisorDialog = await read("../../components/SupervisorSettingsDialog.vue");
 const settingsTable = await read("../../components/SettingsTable.vue");
 
-const sections = [supervisors, roles, repositories, registry, catalogue];
+const sections = [roles, repositories, registry, catalogue];
 
 describe("the screen's sections", () => {
-  test("stand as five tabs of the organisation screen's row, each loading its own section at the nodes it opens at", () => {
-    const rows = ORGANIZATION_TABS.filter((tab) => ["supervisors", "roles", "repositories", "models", "model-files"].includes(tab.value));
+  test("stand as four tabs of the organisation screen's row, each loading its own section at the nodes it opens at", () => {
+    const rows = ORGANIZATION_TABS.filter((tab) => ["roles", "repositories", "models", "model-files"].includes(tab.value));
 
-    expect(rows.map((tab) => tab.value)).toEqual(["supervisors", "repositories", "models", "model-files", "roles"]);
+    expect(rows.map((tab) => tab.value)).toEqual(["repositories", "models", "model-files", "roles"]);
 
-    for (const [value, component] of [["supervisors", "AgentsSupervisors"], ["roles", "AgentsRoles"], ["repositories", "AgentsRepositories"], ["models", "AgentsRegistry"], ["model-files", "AgentsCatalogue"]] as const) {
+    for (const [value, component] of [["roles", "AgentsRoles"], ["repositories", "AgentsRepositories"], ["models", "AgentsRegistry"], ["model-files", "AgentsCatalogue"]] as const) {
       const tab = rows.find((one) => one.value === value)!;
 
       expect(tab.load.toString()).toContain(component);
@@ -66,11 +65,11 @@ describe("the screen's sections", () => {
 
     for (const value of ["roles", "model-files"]) expect(rows.find((one) => one.value === value)!.opens({ ...head, agents: ["roles", "model-files"] })).toBe(false);
 
-    // The three row resources open for a head holding their section and for no one else at a company; the section
-    // alone, without a unit to head, opens none of them there.
-    for (const value of ["supervisors", "repositories", "models"] as const) expect(rows.find((one) => one.value === value)!.opens({ ...head, agents: [value] })).toBe(true);
-    for (const value of ["supervisors", "repositories", "models"] as const) expect(rows.find((one) => one.value === value)!.opens({ ...head, agents: [] })).toBe(false);
-    expect(rows.find((one) => one.value === "supervisors")!.opens({ ...head, agents: ["repositories"] })).toBe(false);
+    // The two row resources open for a head holding their section and for no one else at a company; the section
+    // alone, without a unit to head, opens neither of them there.
+    for (const value of ["repositories", "models"] as const) expect(rows.find((one) => one.value === value)!.opens({ ...head, agents: [value] })).toBe(true);
+    for (const value of ["repositories", "models"] as const) expect(rows.find((one) => one.value === value)!.opens({ ...head, agents: [] })).toBe(false);
+    expect(rows.find((one) => one.value === "repositories")!.opens({ ...head, agents: ["models"] })).toBe(false);
   });
 
   test("name the open section's own add so the row's button can carry it, as the organisation screen's row does", () => {
@@ -83,14 +82,12 @@ describe("the screen's sections", () => {
     expect(scope).toContain("unitSubtree");
     expect(scope).toContain("ownerAccount");
 
-    for (const source of [supervisors, roleAgents, roles, repositories, registry]) expect(scriptOf(source)).toContain("useAgentScope");
-    for (const source of [supervisors, repositories, registry, roleAgents]) expect(scriptOf(source)).toMatch(/key: computed\(\(\) => `[a-z-]+:\$\{scope\.value\?\.key/);
-    expect(scriptOf(roleAgents)).toContain("ownerUnit");
+    for (const source of [roles, repositories, registry]) expect(scriptOf(source)).toContain("useAgentScope");
+    for (const source of [repositories, registry]) expect(scriptOf(source)).toMatch(/key: computed\(\(\) => `[a-z-]+:\$\{scope\.value\?\.key/);
     expect(scriptOf(repositories)).toContain("scope.value?.params");
 
     // The repository dialog files its add under the node's unit, and the registry under its `unit` field, as the
-    // agency reads it; the supervisor's add still goes through the receiver, which files under the account until
-    // that row lands.
+    // agency reads it.
     expect(scriptOf(repositoryDialog)).toContain("sent.ownerUnit");
     expect(scriptOf(registry)).toContain("{ unit: scope.value.ownerUnit }");
   });
@@ -136,24 +133,14 @@ describe("every table of the screen", () => {
     for (const source of [roles, repositories, registry, catalogue]) expect(templateOf(source)).toContain('<SettingsTable v-if');
     expect(templateOf(repositories)).toContain(' layout="fill"');
     for (const source of [roles, registry, catalogue]) expect(templateOf(source)).toContain(`:layout="props.stacked ? 'own' : 'fill'"`);
-    expect(templateOf(supervisors)).not.toContain('layout="fill"');
   });
 
-  test("scrolls each page up and down in one box: a table's own on a page of one table, the region's on the supervisors' and on a page of several", () => {
-    // The organisation screen hands a wide tab the whole region: a tab of one table stands still around its own
-    // scrolling box, and the supervisors' tab, the agents' table under the supervisors', scrolls in the region,
-    // which holds each table's head at its top.
-    expect(organizationPage).toContain("single.value === 'supervisors' ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden'");
-    // A page of several sections scrolls in the region as a whole, its tables running with it.
+  test("scrolls a page of several sections in the region as a whole, its tables running with it", () => {
     expect(organizationPage).toContain('<div v-else ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto" data-organization-body>');
     expect(organizationPage).toContain("useHeldHeads");
-    expect(templateOf(supervisors)).not.toContain("overflow-y-auto");
-    // Each of the supervisors' tab's tables keeps its own sideways box.
-    for (const source of [supervisors, roleAgents]) expect(templateOf(source)).not.toContain("overflow-visible");
   });
 
   test("stands every column at its own width, a column whose cells vary in length under a ceiling of its own", () => {
-    expect(scriptOf(supervisors)).toContain('{ id: "rooms", header: t("agents.label.column_rooms"), ceiling: 288 }');
     expect(scriptOf(repositories)).toContain('{ id: "path", header: t("common.label.path"), ceiling: 320 }');
     // A cell fills its column and cuts what passes it; no cell holds a width of its own.
     for (const source of sections) expect(templateOf(source)).not.toContain("w-max max-w-");
@@ -170,13 +157,13 @@ describe("every table of the screen", () => {
   });
 
   test("shows each value in a cell that is not pressed, and opens a row's settings in its dialog from the settings button at its trailing edge", () => {
-    for (const source of [supervisors, roleAgents, roles, repositories, registry, catalogue]) {
+    for (const source of sections) {
       expect(templateOf(source)).toContain('icon="i-material-symbols-settings-outline"');
       expect(templateOf(source)).toContain("data-row-settings");
       for (const cell of ["<SettingsInputCell", "<SettingsChoiceCell", "<SettingsPopoverCell", "<SupervisorRoadCell", "<USwitch", "<ChoiceSelect", "CELL_BUTTON"]) expect(tableOf(source)).not.toContain(cell);
     }
     // The settings stand in no row's more-menu, which keeps its other acts.
-    for (const source of [supervisors, roleAgents, roles]) expect(scriptOf(source)).not.toContain('label: t("agents.action.settings")');
+    expect(scriptOf(roles)).not.toContain('label: t("agents.action.settings")');
   });
 
   test("keeps the editing cells for the research settings alone, each dropping a dropdown aligned to it", () => {
@@ -218,50 +205,41 @@ describe("a supervisor's road", () => {
   });
 
   test("stands in its cell as one line and is changed in the supervisor's settings form, sent whole", () => {
-    expect(templateOf(supervisors)).toContain("roadText(providers, row.original.road)");
+    expect(templateOf(ownAgents)).toContain("roadText(providers, row.original.supervisor.road)");
     expect(templateOf(supervisorFields)).toContain("<RoadField");
     // A role holds no road of its own: its agents stand on theirs.
     expect(templateOf(roles)).not.toContain("#road-cell");
   });
 
   test("is added on its provider and model alone, the rest left to the row", () => {
-    expect(templateOf(supervisors)).toContain('<RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false"');
+    expect(templateOf(supervisorAdd)).toContain('<RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false"');
   });
 
   test("names no order, share, force or stand-in on the screen", () => {
-    for (const source of [supervisors, roadField, supervisorFields]) {
+    for (const source of [supervisorAdd, roadField, supervisorFields]) {
       for (const word of ["quotaShare", "ProviderOrder", "ActiveProviderCell", "agents.label.order", "waitingFor", "stand-in"]) expect(source).not.toContain(word);
     }
   });
 });
 
-describe("the supervisors tab", () => {
-  test("shows the warming, the threshold and the call names in their cells, and sets them in the supervisor's settings form", () => {
-    expect(templateOf(supervisors)).toContain("#warming-cell");
-    expect(templateOf(supervisors)).toContain("#threshold-cell");
-    // The warming cell is one line of the providers kept warm.
-    expect(templateOf(supervisors)).toContain("warmedOf(row.original).join(\" · \")");
+describe("a supervisor", () => {
+  test("sets the warming, the threshold and the call names in its settings form", () => {
     expect(templateOf(supervisorFields)).toContain("draft.warming = { ...draft.warming, [entry.provider]: on }");
     expect(scriptOf(supervisorFields)).toContain("body.foldRatio = fractionOf(draft.value.threshold)");
     expect(templateOf(supervisorFields)).toContain('<CallNamesField v-model="draft.callNames" />');
     expect(scriptOf(supervisorFields)).toContain("body.aliases = draft.value.callNames");
   });
 
-  test("opens a row's settings from its settings button and keeps its removal in its more-menu", () => {
-    expect(templateOf(supervisors)).toContain('data-row-settings @click="edit(row.original.name)"');
-    expect(scriptOf(supervisors)).not.toContain('t("agents.action.settings")');
-  });
-
-  test("removes a supervisor, asked first, and holds a seeded one's removal disabled with why", () => {
-    expect(scriptOf(supervisors)).toContain("disabled: supervisor.seeded || supervisor.defaultAnswerer || removing.value !== \"\"");
-    expect(scriptOf(supervisors)).toContain("`/api/supervisors/${encodeURIComponent(supervisor.name)}`, { method: \"DELETE\" }");
+  test("is removed by the administrator, asked first, its removal held disabled with why for a seeded one and the default answerer", () => {
+    expect(scriptOf(ownAgents)).toContain("disabled: supervisor.seeded || supervisor.defaultAnswerer || busy.value !== \"\"");
+    expect(scriptOf(ownAgents)).toContain("`/api/supervisors/${encodeURIComponent(supervisor.name)}`, { method: \"DELETE\" }");
+    expect(scriptOf(ownAgents)).toContain("description: t(\"agents.message.supervisor_seeded\")");
     // A supervisor is added through the receiver with the title of the console room it answers alone.
-    expect(templateOf(supervisors)).toContain('v-model="draft.room"');
-    expect(scriptOf(supervisors)).toContain("description: t(\"agents.message.supervisor_seeded\")");
+    expect(templateOf(ownAgents)).toContain('<SupervisorAddDialog v-if="administrator"');
+    expect(templateOf(supervisorAdd)).toContain('v-model="draft.room"');
   });
 
   test("keeps a supervisor's instruction stages in its own settings dialog, a block of the form's one save, and none on the tab", () => {
-    expect(templateOf(supervisors)).not.toContain("Stages");
     expect(templateOf(supervisorDialog)).toContain('<SupervisorStagesFields v-else :name="props.name" :view="stages"');
     expect(scriptOf(supervisorDialog)).toContain("`/api/supervisors/${encodeURIComponent(props.name)}/instruction-stages`");
     expect(scriptOf(stagesFields)).toContain("useFormPart({");
@@ -293,42 +271,6 @@ describe("the roles tab", () => {
     for (const field of ["form.order", "form.maxConcurrent", "form.quotaShare", "form.sessions", "form.threshold"]) {
       expect(roleDialog).not.toContain(field);
     }
-    // Its agents are added and changed in the agents tab, which the dialog says.
-    expect(templateOf(roleDialog)).toContain("agents.message.agents_in_tab");
-  });
-});
-
-describe("the agents tab", () => {
-  test("stands every agent in the one tab: the supervisors, and under them the agents of the roles", () => {
-    expect(templateOf(supervisors)).toMatch(/<SettingsTable[\s\S]*<AgentsRoleAgents/);
-  });
-
-  test("stands an agent of a role as a row whose own settings are cells that show them, changed in its own dialog alone", () => {
-    for (const cell of ["#agent-cell", "#role-cell", "#road-cell", "#sessions-cell", "#threshold-cell"]) expect(templateOf(roleAgents)).toContain(cell);
-    // Whether its last session is kept warm, whether it rests, and whether it is switched on stand as words.
-    for (const key of ['key: "keepsCache"', 'key: "rest"', 'key: "enabled"']) expect(scriptOf(roleAgents)).toContain(key);
-    expect(templateOf(roleAgents)).toContain('$t("agents.label.switch_on") : $t("agents.label.switch_off")');
-    expect(scriptOf(roleAgents)).not.toContain('{ method: "PATCH", body }');
-    // An agent that sets no threshold shows the one its provider declares, and one that names no road follows.
-    expect(scriptOf(roleAgents)).toContain("return agent.foldRatio ?? declared(agent);");
-    expect(templateOf(roleAgents)).toContain("roadText(providers, row.original) ?? $t('agents.label.agent_follows')");
-    expect(scriptOf(roleAgents)).toContain("usePolling(");
-  });
-
-  test("adds an agent to a role it names, and takes one away unless it carries a run", () => {
-    expect(scriptOf(roleAgents)).toContain('$fetch<RoleAgentView>("/api/role-agents", { method: "POST", body })');
-    expect(scriptOf(roleAgents)).toContain("disabled: agent.carries || removing.value !== \"\"");
-    expect(scriptOf(roleAgents)).toContain('{ method: "DELETE" }');
-  });
-
-  test("changes one agent in its own dialog, one form saved once, the role's texts read and changed in the role's", () => {
-    expect(templateOf(roleAgents)).toContain('<AgentSettingsDialog v-model:open="editing" :name="editingAgent" />');
-    expect(templateOf(roleAgents)).toContain('data-row-settings @click="openAgent(row.original.name)"');
-    expect(templateOf(agentDialog)).toContain(':dirty="changes"');
-    expect(scriptOf(agentDialog)).toContain('`/api/role-agents/${encodeURIComponent(props.name)}`, { method: "PATCH", body: body() }');
-    for (const part of ["form.enabled", "form.road", "form.sessions", "form.threshold", "form.keepsCache", "form.rest", "form.prompt", "form.bundles", "form.skills"]) expect(agentDialog).toContain(part);
-    expect(templateOf(agentDialog)).toContain('<RoadField v-model="form.road" :line="role.line" follows');
-    expect(templateOf(agentDialog)).toContain("<RoleSettingsDialog");
   });
 });
 

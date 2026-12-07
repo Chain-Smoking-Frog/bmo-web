@@ -6,12 +6,12 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 
-// A supervisor's one road (docs/web.md, 「Agent management screen」 and 「Agent screen」): the supervisors' table stands
-// each supervisor's road on one line, its cell opens the road's form, a road saved there is read back from the agency as
-// saved, and a supervisor's screen marks a road that cannot take a turn now. A road on an outside engine warns where the
-// supervisor runs as the owner's own user, and nowhere else. No call the screen makes names a route of the console's
-// that reads a stand-in. It drives the console tests/support/browser-console.ts stands up, whose agency
-// holds the road a test saves; the suite stands up no console, so there it skips.
+// A supervisor's one road (docs/web.md, 「Agent management screen」 and 「Agent screen」): the reader's own agents
+// table stands each supervisor's road on one line, its settings open the road's form, a road saved there is read back
+// from the agency as saved, and a supervisor's screen marks a road that cannot take a turn now. A road on an outside
+// engine warns where the supervisor runs as the owner's own user, and nowhere else. No call the screen makes names a
+// route of the console's that reads a stand-in. It drives the console tests/support/browser-console.ts stands up, whose
+// agency holds the road a test saves; the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "supervisor-road", password: "fixture-password-2921" };
@@ -28,9 +28,9 @@ let cookie = "";
 let ownerCookie = "";
 
 // What `read` answers once it holds, read again until it does or the time is up.
-// A supervisor's road as its row's cell shows it.
+// A supervisor's road as its row's cell in the reader's own agents shows it.
 function roadCell(page: Page, label: string): Locator {
-  return page.locator("[data-supervisors-table] tbody tr", { hasText: label }).locator("[data-supervisor-road]");
+  return page.locator("[data-own-agents-table] tbody tr", { hasText: label }).locator("[data-own-supervisor-road]");
 }
 
 // A supervisor's settings opened from its row's settings button, and the road field in them.
@@ -108,7 +108,7 @@ afterAll(async () => {
 }, BROWSER_HOOK_MS);
 
 describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
-  test("stands in the supervisors' table on one line, is changed in its form and read back as changed", async () => {
+  test("stands in the own agents' table on one line, is changed in its form and read back as changed", async () => {
     const { context, asked } = await signedIn();
 
     try {
@@ -116,7 +116,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
       const cellA = roadCell(page, "Agent A");
       const cellC = roadCell(page, "Agent C");
 
-      await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
       await cellA.waitFor({ timeout: 15_000 });
       expect((await cellA.innerText()).trim()).toBe(`${CLAUDE} · claude-opus-5-5 · high`);
       expect((await cellC.innerText()).trim()).toBe(`${DEEPSEEK} · deepseek-v4-pro`);
@@ -165,7 +165,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
 
       // Galaxy S25 in portrait.
       await page.setViewportSize({ width: 412, height: 915 });
-      await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
       await settingsA.waitFor({ timeout: 15_000 });
 
       const field = await openRoad(page, "Agent A");
@@ -258,7 +258,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
         .getByRole("note")
         .filter({ hasText: wording("agents.message.road_outside_owner", { provider: DEEPSEEK }).split("\n")[0]! });
 
-      await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
 
       // Agent C runs as the owner's own user and stands on DeepSeek, which declares its engine not the owner's own.
       await roadCell(page, "Agent C").waitFor({ timeout: 15_000 });
@@ -301,7 +301,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's road", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
         await page.getByRole("button", { name: wording("agents.title.supervisor_add"), exact: true }).click();
 
         const form = page.getByRole("dialog");

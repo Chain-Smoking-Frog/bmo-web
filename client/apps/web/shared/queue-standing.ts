@@ -175,14 +175,3 @@ function line(said: string, form: string, come: string | null, item: number | nu
 
   return { said, form, come, item, text };
 }
-
-/** The place a seat takes work of its own from, in the console's own words (WORDING.md, 「Console text」):
- * the supervisors' queue, one project by its number, or none, which leaves it the runs that name it alone.
- * The seat's row and its settings field say it the same way. */
-export function placeWords(t: Translate, place: string | null): string {
-  if (place === null) return t("agents.label.place_none");
-  if (place === "todo") return t("agents.label.place_global");
-  const id = /^project-(\d+)$/.exec(place)?.[1];
-
-  return id === undefined ? place : t("agents.label.place_project", { id });
-}

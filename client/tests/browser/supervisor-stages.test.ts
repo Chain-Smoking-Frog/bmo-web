@@ -87,9 +87,9 @@ async function keptStages(context: BrowserContext, view: Record<string, unknown>
 
 // The first supervisor's settings dialog opened from its row's settings button at its draft tab, and its draft block.
 async function openBlock(page: Page): Promise<Locator> {
-  await page.goto(`${origin}/agents?tab=supervisors`, { waitUntil: "load" });
-  await page.locator("[data-supervisors-table] tbody tr").first().waitFor({ timeout: 30_000 });
-  await page.locator("[data-supervisors-table] tbody tr").first().locator("[data-row-settings]").click();
+  await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+  await page.locator("[data-own-agents-table] tbody tr:has([data-own-supervisor])").first().waitFor({ timeout: 30_000 });
+  await page.locator("[data-own-agents-table] tbody tr:has([data-own-supervisor])").first().locator("[data-row-settings]").click();
   // The draft block stands in the dialog's own tab, shown once that tab is pressed.
   await page.locator("[data-supervisor-tabs]").getByRole("tab", { name: wording("agents.title.draft") }).click();
 
@@ -121,8 +121,8 @@ describe.skipIf(!origin || !touchReady())("a supervisor's draft block", () => {
     try {
       const page = await context.newPage();
 
-      await page.goto(`${origin}/agents?tab=supervisors`, { waitUntil: "load" });
-      await page.locator("[data-supervisors-table] tbody tr").first().waitFor({ timeout: 30_000 });
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+      await page.locator("[data-own-agents-table] tbody tr:has([data-own-supervisor])").first().waitFor({ timeout: 30_000 });
 
       // The tab holds none of it; the block stands in the supervisor's own dialog.
       expect(await page.locator("[data-supervisor-stages]").count()).toBe(0);

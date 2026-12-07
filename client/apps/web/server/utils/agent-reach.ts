@@ -10,9 +10,8 @@ import type { H3Event } from "h3";
 // settings quote what was said in its rooms, a person's private room with their own BMO among them, so the
 // administrator reads every agent that has an owner, and anyone else the agents their own account is filed as the
 // owner of alone — their own BMO, and an agent of a role standing as theirs. Every other agent answers them as if it
-// did not stand. The agency names the account or the unit each supervisor is filed under, and each role agent its
-// account (its `docs/api.md`, 「Role agents」); a supervisor it files under neither an account nor a unit is
-// nobody's, and no act of it is taken up for anyone, the administrator included (docs/accounts.md, 「Whose BMO a
+// did not stand. The agency names the account each supervisor is filed under, and each role agent its account
+// (its `docs/api.md`, 「Role agents」); a supervisor it files under no account is nobody's, and no act of it is taken up for anyone, the administrator included (docs/accounts.md, 「Whose BMO a
 // supervisor is」). A supervisor is changed and removed by its owner and the administrator alone, by the same judge.
 // A name the agency lists nowhere — a seat's run, an agent retired since — is left to the unit the route asks, which
 // says whether it holds it.
@@ -45,7 +44,7 @@ async function filedUnderAccount(account: number, name: string, row: Schemas["Su
 }
 
 /** A supervisor the signed-in user may change or remove: their own account's, and the administrator's of any
- * supervisor the agency files under an account or a unit; one it files under neither, and one it registers none of,
+ * supervisor the agency files under an account; one it files under none, and one it registers none of,
  * answering as if it did not stand. */
 export async function requireOwnSupervisor(event: H3Event, name: string): Promise<void> {
   const signed = await signedInUser(event);
@@ -54,11 +53,11 @@ export async function requireOwnSupervisor(event: H3Event, name: string): Promis
 
   if (owner === null) absent();
   if (signed.administrator) return;
-  if (owner.of !== "account" || owner.id !== signed.id) absent();
+  if (owner.id !== signed.id) absent();
 }
 
 /** An agent the signed-in user may read: their own account's, and the administrator's of any agent with an owner. A
- * supervisor the agency files under neither owner answers every reader as if it did not stand; a name the agency
+ * supervisor the agency files under no account answers every reader as if it did not stand; a name the agency
  * lists nowhere is the unit the route asks to say whether it stands. */
 export async function requireReadableAgent(event: H3Event, name: string): Promise<void> {
   const signed = await signedInUser(event);

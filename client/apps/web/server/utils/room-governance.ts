@@ -1,6 +1,5 @@
 import { checkUnit, homeUnit } from "./account-service";
-import { receiver, receiverCall } from "./receiver";
-import { ledByNoOne, roomLeadership, supervisorUnits } from "./room-leadership";
+import { ledByNoOne, roomLeadership } from "./room-leadership";
 
 import type { SignedIn } from "./accounts";
 
@@ -9,13 +8,6 @@ import type { SignedIn } from "./accounts";
 // or the administrator in a room no account and no unit leads. The room screen offers what governing grants by it: the
 // delete of any message, the room's picture and, for the administrator, its removal. Every read that cannot be made
 // answers no, so no control stands on a guess; the receiver judges each act again as it is asked.
-
-/** The supervisors the room names, read only where the leaders' answer names no units. */
-async function namedSupervisors(roomId: number): Promise<readonly string[]> {
-  const room = await receiverCall(receiver().GET("/rooms/{roomId}", { params: { path: { roomId } } }));
-
-  return room.supervisors;
-}
 
 /** The unit each leading account stands in, of those the account service places in one. */
 async function leadersUnits(leaders: readonly number[]): Promise<number[]> {
@@ -38,7 +30,7 @@ export async function governsRoom(signed: SignedIn, roomId: number, changes: boo
   if (signed.id === null) return true;
 
   const reader = signed.id;
-  const leadership = await roomLeadership(roomId, async () => await namedSupervisors(roomId), supervisorUnits).catch(() => null);
+  const leadership = await roomLeadership(roomId).catch(() => null);
 
   if (leadership === null) return false;
   if (leadership.accounts.includes(reader)) return true;

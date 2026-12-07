@@ -118,8 +118,7 @@
         <div class="flex w-full flex-col gap-1">
           <!-- Whether the receiver's stream is carrying anything. Nothing is said while it is, or
                before it has first spoken; a break the receiver announced reads as a restart. It leads
-               to the supervisors tab of the system and organisation screen, where what each agent is
-               doing now is read. -->
+               to the reader's own agents. -->
           <UTooltip v-if="streamNotice !== null" :text="streamNotice.label" :disabled="!collapsed" :content="{ side: 'right' }">
             <NuxtLink
               :to="streamNoticeTarget"
@@ -216,7 +215,7 @@ import { useBotEvents, useLiveRefresh, useSupervisorsAnswering } from "~/domain/
 import { COUNT_BADGE, countText } from "~/domain/numbers";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { jumpGroups, screenGroup } from "~/domain/jump";
-import { PLATFORM_NODE, organizationLinkAddress, organizationTabNamed, useOrganizationReader } from "~/domain/organization";
+import { PERSON_NODE, organizationLinkAddress, organizationTabNamed, useOrganizationReader } from "~/domain/organization";
 import { peopleGroup, rosterGroup } from "~/domain/people";
 import { ROSTER_TAB } from "~/domain/roster";
 import { useModelNames } from "~/domain/model-names";
@@ -632,6 +631,6 @@ const streamNotice = computed<StreamNotice | null>(() => {
   return null;
 });
 
-// Where it leads: the supervisors tab of the system and organisation screen, at the platform's own link.
-const streamNoticeTarget = organizationLinkAddress(PLATFORM_NODE, {}, "supervisors");
+// Where it leads: the reader's own agents on the system and organisation screen, as the old live address does.
+const streamNoticeTarget = organizationLinkAddress(PERSON_NODE, {}, "agents");
 </script>

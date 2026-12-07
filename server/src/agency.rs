@@ -29,13 +29,6 @@ pub trait Agency: Send + Sync {
     None
   }
 
-  /// The organisation unit each supervisor filed under a unit and no account is filed under, by the supervisor's
-  /// name, as the agency's supervisors carry it; none where no agency is named or it does not answer, so the
-  /// caller cannot tell whether a unit leads.
-  async fn supervisor_units(&self) -> Option<HashMap<String, i32>> {
-    None
-  }
-
   /// Agency's records of the nodes one account reaches, by the node service's name for each, as agency's
   /// `GET /person-nodes` answers them for the server's own call; refused where they cannot be read whole, never an
   /// empty list in their place.
@@ -109,23 +102,6 @@ struct Person {
 struct Supervisor {
   #[serde(default)]
   label: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct Supervisors {
-  #[serde(default)]
-  items: Vec<Filed>,
-}
-
-/// A supervisor's row as far as whom it is filed under.
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Filed {
-  name: String,
-  #[serde(default)]
-  owner_account: Option<i64>,
-  #[serde(default)]
-  owner_unit: Option<i64>,
 }
 
 /// Agency's records of the nodes accounts reach, every account's in one page where `more` is false.
@@ -243,30 +219,6 @@ impl Agency for AgencyClient {
     let label = label.trim();
 
     (!label.is_empty()).then(|| label.to_owned())
-  }
-
-  async fn supervisor_units(&self) -> Option<HashMap<String, i32>> {
-    let answer = self
-      .http
-      .get(format!("{}/supervisors", self.base))
-      .bearer_auth(&self.token)
-      .send()
-      .await
-      .ok()?;
-
-    if !answer.status().is_success() {
-      return None;
-    }
-
-    let supervisors = answer.json::<Supervisors>().await.ok()?.items;
-
-    Some(
-      supervisors
-        .into_iter()
-        .filter(|one| one.owner_account.is_none())
-        .filter_map(|one| Some((one.name, i32::try_from(one.owner_unit?).ok()?)))
-        .collect(),
-    )
   }
 
   async fn person_nodes(&self, account: &str) -> Result<Vec<PersonNode>, Refusal> {

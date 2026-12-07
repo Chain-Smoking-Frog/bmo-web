@@ -4,8 +4,8 @@ import { answer, standIn } from "../../support/units";
 
 // Whether a reader governs a room (docs/web.md, 「Access」), judged as the receiver judges it: a leader of the room, a
 // head of a leader's unit or of a unit leading it, or the administrator in a room no account and no unit leads. The
-// receiver answers each room's leaders, the agency whom the supervisors are filed under, and the account service each
-// leader's unit and who heads which.
+// receiver answers each room's leaders and the units leading it, and the account service each leader's unit and who
+// heads which.
 
 const LEADER = 11;
 const HEAD = 12;
@@ -14,25 +14,19 @@ const ADMINISTRATOR = 14;
 // A unit the leader stands in, which HEAD heads, and a unit leading a room by the receiver's word, which HEAD heads too.
 const LEADERS_UNIT = 30;
 const LEADING_UNIT = 31;
-const FILED_UNIT = 32;
 
 const LED = -1;
 const UNIT_LED = -2;
 const UNLED = -3;
 const UNREAD = -4;
-const FILED = -5;
 
 standIn("RECEIVER", ({ path }) => {
   if (path === `/rooms/${LED}/leaders`) return answer({ room: LED, leaders: [LEADER], units: [] });
   if (path === `/rooms/${UNIT_LED}/leaders`) return answer({ room: UNIT_LED, leaders: [], units: [LEADING_UNIT] });
   if (path === `/rooms/${UNLED}/leaders`) return answer({ room: UNLED, leaders: [], units: [] });
-  // A receiver that names no units leaves them to the supervisors the room names, as the agency files them.
-  if (path === `/rooms/${FILED}/leaders`) return answer({ room: FILED, leaders: [] });
-  if (path === `/rooms/${FILED}`) return answer({ id: FILED, supervisors: ["agent-unit"] });
 
   return answer({ code: "failed", error: "The receiver did not answer." }, 500);
 });
-standIn("AGENCY", () => answer({ items: [{ name: "agent-unit", label: "agent-unit", ownerAccount: null, ownerUnit: FILED_UNIT }] }));
 standIn("WEB_SERVER", ({ path, body }) => {
   if (path === `/users/${LEADER}/unit`) {
     const unit = { id: LEADERS_UNIT, name: "unit-a" };
@@ -41,7 +35,7 @@ standIn("WEB_SERVER", ({ path, body }) => {
   }
   if (path.startsWith("/users/")) return answer({ code: "not-found", error: "no such user" }, 404);
   if (path === "/checks/unit") {
-    const heads = body?.user === String(HEAD) && [LEADERS_UNIT, LEADING_UNIT, FILED_UNIT].includes(Number(body.unit));
+    const heads = body?.user === String(HEAD) && [LEADERS_UNIT, LEADING_UNIT].includes(Number(body.unit));
 
     return answer({ allowed: heads, grant: `organization:${String(body?.unit)}#manage`, user: body?.user ?? null });
   }
@@ -61,9 +55,8 @@ describe("who governs a room", () => {
     expect(await governsRoom(reader(MEMBER), LED, true)).toBe(false);
   });
 
-  test("a head of a unit leading it, named by the receiver or filed by the agency", async () => {
+  test("a head of a unit leading it, named by the receiver", async () => {
     expect(await governsRoom(reader(HEAD), UNIT_LED, true)).toBe(true);
-    expect(await governsRoom(reader(HEAD), FILED, true)).toBe(true);
     expect(await governsRoom(reader(MEMBER), UNIT_LED, true)).toBe(false);
   });
 

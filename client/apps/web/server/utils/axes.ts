@@ -264,7 +264,7 @@ export async function readSupervisors(madeFor?: H3Event, scope?: OwnerParams): P
     ownersAccount()
   ]);
 
-  // A supervisor the agency files under neither an account nor a unit is nobody's, so no list of the console's
+  // A supervisor the agency files under no account is nobody's, so no list of the console's
   // offers it, and no screen opens it (docs/accounts.md, 「Whose BMO a supervisor is」).
   return page.items.filter((supervisor) => supervisorOwner(supervisor) !== null).map((supervisor) => supervisorViewOf(supervisor, answerer, owner));
 }

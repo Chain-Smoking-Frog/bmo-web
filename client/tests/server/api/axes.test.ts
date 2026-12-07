@@ -86,8 +86,8 @@ standIn("WEB_SERVER", (call) => {
 });
 
 
-// Supervisors filed under the owner's account, under another account, and under an organisation unit and no account,
-// beside one the agency files under neither owner, which stands in no list and opens nowhere.
+// Supervisors filed under the owner's account and under another account, beside one the agency files under no account,
+// which stands in no list and opens nowhere.
 // The move's administrator the database names: the owner's account, the deployment's own.
 const database = await scratchWebDatabase();
 const sql = new SQL(connectionOf(database) as SQL.Options);
@@ -98,8 +98,7 @@ await sql.close();
 const FILED = [
   { ...SUPERVISOR, name: "agent-c", ownerAccount: OWNER_ACCOUNT },
   { ...SUPERVISOR, name: "agent-d", ownerAccount: 7 },
-  { ...SUPERVISOR, name: "unit-a", ownerAccount: null, ownerUnit: 4 },
-  { ...SUPERVISOR, name: "stray", ownerAccount: null, ownerUnit: null }
+  { ...SUPERVISOR, name: "stray", ownerAccount: null }
 ];
 
 const agency = standIn("AGENCY", (call) => {
@@ -217,24 +216,23 @@ describe("the supervisors", () => {
     expect((await asked(supervisors, {})).answer?.[1]).toMatchObject({ name: "agent-b", road: null });
   });
 
-  // Every supervisor but the reader's own account's stays out of the list the route answers, a unit's and one filed
-  // under neither owner among them (docs/web.md, 「Access」); the reader here is account 1, the owner's account another.
+  // Every supervisor but the reader's own account's stays out of the list the route answers, one filed
+  // under no account among them (docs/web.md, 「Access」); the reader here is account 1, the owner's account another.
   test("are listed for the reader as their own account's alone", async () => {
     expect(((await asked(supervisors, {})).answer ?? []).map((one) => one.name)).toEqual(["agent-a", "agent-b"]);
   });
 
   // Read as the agency lists them all, the route's own list being the reader's (above): a supervisor filed under
-  // neither an account nor a unit stands in no read of the console's, and a person's BMO's name says nothing of whose
+  // no account stands in no read of the console's, and a person's BMO's name says nothing of whose
   // the row is.
-  test("run as the owner's own user where the agency files them under no account or the owner's", async () => {
+  test("run as the owner's own user where the agency files them under the owner's account", async () => {
     const { readSupervisors } = await import("../../../apps/web/server/utils/axes");
     const got = await readSupervisors();
 
-    expect(got.map((one) => one.name)).toEqual(["agent-a", "agent-b", "agent-c", "agent-d", "unit-a"]);
+    expect(got.map((one) => one.name)).toEqual(["agent-a", "agent-b", "agent-c", "agent-d"]);
     expect(got.slice(2).map((one) => ({ name: one.name, ownerAccount: one.ownerAccount, runsAsOwner: one.runsAsOwner }))).toEqual([
       { name: "agent-c", ownerAccount: OWNER_ACCOUNT, runsAsOwner: true },
-      { name: "agent-d", ownerAccount: 7, runsAsOwner: false },
-      { name: "unit-a", ownerAccount: null, runsAsOwner: true }
+      { name: "agent-d", ownerAccount: 7, runsAsOwner: false }
     ]);
   });
 

@@ -333,17 +333,14 @@ user in `Owner-Role: administrator` is the deployment's own, the keyless platfor
   the entry check's names the decision alone, since the rules declare no kind for a room.
 - **No check answers for a room's relation or for what an agent may do:** neither is a grant of the server's
   (`docs/accounts.md`, 「What it is」).
-- **An entry check** reads the room's leaders from the receiver, the units leading it — those the receiver's answer
-  names, where it names units, else the units the agency files the supervisors the room names under — its console
-  members for letting in, and the actor's rights over the room's people, a manager's grant stood beside that baseline
+- **An entry check** reads the room's leaders from the receiver, the units leading it as the receiver's answer names
+  them, none where it names none (an organisation holds no supervisor, `docs/accounts.md`, 「Whose BMO a supervisor
+  is」), its console members for letting in, and the actor's rights over the room's people, a manager's grant stood beside that baseline
   and read as silence where the receiver cannot answer them (「Calls the server makes」): the actor may where they are
   a leader of the room, a head of a leader's unit or a head of a unit leading it, the administrator where no account
   and no unit leads the room, or, letting in alone, a member of the room, or hold the right for the act granted to
   them; and the user stands in the room's company, its leaders' or its leading unit's — or, for a room standing in
-  none, the actor's, the administrator's alike. Where the receiver's answer names no units, the room names a
-  supervisor and the agency cannot say whom it is filed under (the settings name no agency, or it does not answer),
-  the room counts as led by a unit no one is known to head: not the administrator's by his role, and in no company
-  but its leading accounts'. A receiver that does not answer the leaders, the room or the members is 502
+  none, the actor's, the administrator's alike. A receiver that does not answer the leaders or the members is 502
   `upstream-failed`; one that cannot answer the rights leaves the baseline standing.
 - **The platform administrator passes the section checks and the org memory check,** and stands in the unit check
   and the entry check as anyone named there does (`docs/accounts.md`, 「The platform administrators」).
@@ -705,12 +702,10 @@ socket of this machine's port contract stands.
 | the node service | ask a person's node whether it holds a chat service's app | `POST /nodes/{nodeName}/runs`, as a caller | a messenger account read through the node (docs/accounts.md, 「A person's messenger accounts」) |
 | the receiver | read the chat services, as the service starts and on each read of messenger accounts | `GET /providers` | the choices of `chat.services` and the accounts a person sets (docs/accounts.md, 「A person's messenger accounts」) |
 | the receiver | read a room's leaders | `GET /rooms/{chat}/leaders`, answered `leaders` and, where the receiver names them, `units` | whether the one acting may let a person into a room (「Checks」, the entry check) |
-| the receiver | read the supervisors a room names | `GET /rooms/{chat}`, answered `supervisors` | the units leading a room whose leaders' answer names none (「Checks」, the entry check) |
 | the receiver | read a room's console members | `GET /rooms/{chat}/accounts`, answered `accounts`, each its `account` | whether the one letting a person in is a member of the room (「Checks」, the entry check) |
 | the receiver | read a member's rights over a room's people | `GET /rooms/{chat}/accounts/{account}/grants`, answered `letIn` and `takeOut` | the grant that stands beside the entry check's baseline for the one acting, read as silence where the receiver answers none (「Checks」, the entry check) |
 | the agency | register the supply hook | `PUT /hooks/supply` (`url`, `token`) | once as the server starts, where the settings name the agency, so the agency asks who pays for a person's run; `DELETE /hooks/supply` takes it away |
 | the agency | read an agent's label | `GET /supervisors/{supervisorName}`, answered its row's `label` | the name an agent a fixed line names stands as (「Fixed lines」); a refusal, no answer within three seconds or no label names it by its key |
-| the agency | read whom the supervisors are filed under | `GET /supervisors`, answered `items`, each its `name`, `ownerAccount` and `ownerUnit` | the units leading a room whose leaders' answer names none: a supervisor carrying a unit and no account (「Checks」, the entry check); not asked where the answer names units, and a refusal or no answer counts the room as led |
 | the agency | read the nodes a person reaches | `GET /person-nodes`, answered `items`, each its `ownerAccount`, `node`, `own`, `coOwned` and `default`, and `more` | the nodes a messenger account read through a node may name, the rows of the person's own account alone (docs/accounts.md, 「A person's messenger accounts」); a refusal, no answer or `more` leaves them unread |
 | the agency | read the nodes' labels | `GET /nodes`, answered `items`, each its `name` and `label` | the label each node a person reaches is shown by (docs/accounts.md, 「A person's messenger accounts」); a refusal or no answer within three seconds shows each by its name |
 | the agency | read a person's personal supply roads | `GET /personal-supply`, answered `people` | whose personal supply an administrator's read of `GET /supply/user/{user}` names, asked as the server's own call naming no person, which the agency answers with every person's roads |
@@ -891,7 +886,7 @@ file gains no pair and every route of the store answers 503 `no-secret-store`.
 | server | `database.url` | the server's PostgreSQL database |
 | server | `sessions.valkey` | the Valkey sumida keeps its sessions in |
 | server | `receiver.base`, `receiver.token` | the receiver, set together or not at all; with neither, a check or a grant on a message is refused 503 |
-| server | `agency.base`, `agency.token` | the agency the supply hook is registered at and the token it is registered with, set together or not at all; with neither, no hook is registered, an administrator's read of a person's personal supply roads is refused 503 `no-agency`, and the entry check, for a room whose receiver answer names no units, counts a room naming any supervisor as led, never as the administrator's by his role (「Checks」) |
+| server | `agency.base`, `agency.token` | the agency the supply hook is registered at and the token it is registered with, set together or not at all; with neither, no hook is registered, and an administrator's read of a person's personal supply roads is refused 503 `no-agency` |
 | server | `node_service.base`, `node_service.token` | the node service asked as a caller of its runs whether a person's node holds a chat service's app, set together or not at all (`docs/accounts.md`, 「A person's messenger accounts」); with neither nothing is probed |
 | server | `names.chat_agent` | the name the chat agent goes by in a room, which a fixed line says it as; the server does not stand without one, and a deployment must set it |
 | server | `time.zone` | the owner's time zone, an IANA name, the zone the console shows every time in, which a fixed line naming a moment tells it in (「Fixed lines」); `settings.toml` names `Asia/Seoul`, UTC stands where none is set, and the server does not stand on a name that reads as no zone |

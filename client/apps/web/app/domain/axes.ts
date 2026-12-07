@@ -2,7 +2,7 @@ import { ref } from "vue";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { shortModel } from "#shared/model-short";
 
-import type { ProviderModelsView, ProviderView, RoadView, RoleSessions } from "#shared/axes";
+import type { ProviderModelsView, ProviderView, RoadView } from "#shared/axes";
 import type { Translate } from "#shared/wording";
 import type { Ref } from "vue";
 
@@ -11,8 +11,6 @@ import type { Ref } from "vue";
 // documents state, and those its providers and models declare, read as its routes answer them (docs/web.md, 「The
 // default among choices」).
 
-// A role's sessions where it names none (the agency's `docs/api.md`, 「roles」).
-export const DEFAULT_ROLE_SESSIONS: RoleSessions = "keep";
 // A repository's downgrade heal unless the owner turns it off (the agency's `docs/repositories.md`).
 export const DEFAULT_DOWNGRADE_HEAL = true;
 
@@ -117,13 +115,6 @@ export function thinkingDefault(models: ProviderModelsView | null, model: string
 /** The answer ceiling the model a road names declares; none where it declares none. */
 export function ceilingDefault(models: ProviderModelsView | null, model: string): number | null {
   return models?.models.find((one) => one.id === model)?.answerTokens ?? null;
-}
-
-/** A role's sessions in the pack's words, keep marked as the default. */
-export function sessionsText(t: Translate, sessions: string): string {
-  const word = sessions === "keep" ? t("agents.label.sessions_keep") : sessions === "fresh" ? t("agents.label.sessions_fresh") : sessions;
-
-  return markedDefault(t, word, sessions === DEFAULT_ROLE_SESSIONS);
 }
 
 /** A model's short name on a provider, without the provider's own letters, which the provider's word says already. */

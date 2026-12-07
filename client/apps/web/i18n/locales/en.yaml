@@ -3215,7 +3215,6 @@ agents:
     account_add: Add account
     key_set: Set key
     use_model: Switch to this model
-    agent_add: Add agent
     role_settings: Role settings
     draft_to_default: Reset to default
     stage_add: Add stage
@@ -3230,7 +3229,6 @@ agents:
     node_checkout_node: Node to hold the node checkout
     node_checkout_path: Node checkout path
     node_checkout_remove: "Delete node checkout on {node}"
-    agent_tabs: Agent settings
     supervisor_tabs: Supervisor settings
     provider_prompt_of: "{provider} prompt"
     follow_release_of: "Revert {name} to the release"
@@ -3323,12 +3321,10 @@ agents:
     supervisor_unknown: "There's no supervisor {supervisor}."
     word_empty: Enter a message.
     supervisor_own_only: "You can only add your own supervisor. An admin adds other people's supervisors."
-    supervisor_unit_head_only: "Only the unit's head or an admin can add a supervisor for this unit."
     role_delete_refused: "Couldn't delete the role because it has running or waiting runs, or a policy defines it."
     role_agent_refused: "The agent is running, or the name already exists"
     agent_label_taken: "Another agent already goes by this display name."
     registration_label_refused: "This display name is taken by another registered model, or can't be used."
-    agent_save_failed: "Couldn't save the agent."
     roles_read_failed: "Couldn't load roles."
     base_prompts_read_failed: "Couldn't load base prompts."
     accounts_read_failed: "Couldn't load Claude accounts."
@@ -3405,7 +3401,6 @@ agents:
     account_kind_directory: Config directory
     account_kind_token: Token file
     account_off: "Off"
-    alias: Alias
     bundle_graph_read: Graph
     bundle_queue_read: Read TODO
     bundle_room_chat: Memories · notes · TODO
@@ -3436,7 +3431,6 @@ agents:
     clock_running: "Running {time}"
     clock_turn_ended: Ended with the turn
     column_role: Role
-    column_rooms: Rooms
     context_archive: Past conversations
     context_attached: Read this time
     context_document: Reference documents
@@ -3590,12 +3584,6 @@ agents:
     column_supervisor: Supervisor
     column_threshold: Compaction threshold
     column_warming: Keep cache warm
-    column_place: Queue
-    column_rest: Rest
-    place_global: Overall queue
-    place_none: Only the jobs that name it
-    place_project: "Project · {id}"
-    place_of_project: "Its place is changed on the project."
     default_marked: "{value} (default)"
     description: Description
     display_name: Display name
@@ -3622,8 +3610,6 @@ agents:
     role_agents: Agents
     agent_provider: Provider
     agent_follows: Follow the requesting supervisor
-    agent_carries: Running
-    agent_keeps_cache: Keep cache warm
     column_agent: Agent
     column_road: Provider · model
     column_enabled: Use
@@ -3635,17 +3621,11 @@ agents:
     characters: "Characters"
     provider_prompts_own: "Provider prompts edited by hand: {n}"
     role_prompt_none: None
-    agent_keeps_cache_hint: 'Warms the last session that answered before its cache goes cold.
 
       Works only with providers that publish their cache lifetime.'
-    agent_rest_hint: "While on, it takes no work of its own; a job named for it still comes to it."
-    agent_inherits: Leave empty to use role settings
     agent_prompt: System prompt
-    agent_bundles: Feature bundles
     agent_skills: Skills
-    agent_prompt_own: Agent prompt
     agent_tab_general: General
-    agent_tab_features: Features
     role_waiting: "{n} waiting"
     rules_folder: Rules folder
     run_line: Run line
@@ -3654,8 +3634,6 @@ agents:
     session_context_share: "Context {tokens} · {share}"
     session_opened: "Started {time}"
     session_runs: "Runs: {n}"
-    sessions_fresh: New
-    sessions_keep: Keep
     tab_model_files: Model files
     tab_models: Registered models
     tab_repositories: Repositories
@@ -3746,14 +3724,11 @@ agents:
     role_delete_confirm: Delete this role?
     follow_release_confirm: "Revert to the release?"
     follow_release_effect: "The release's text replaces the edited one, and every later release brings its new version."
-    agents_in_tab: Agents for this role are added and changed in the Agents tab.
-    agent_delete_confirm: Delete this agent?
     document_to_file: Saving reverts it to the file contents.
     pin_waits: "If the pinned model can't respond, this repository's work waits."
     advisor_only_on: "Advisors are available only on {providers}."
     advisor_follows: "Uses the requesting supervisor's advisor."
     role_shared: These role settings are shared by every agent of this role.
-    role_features: Leave empty to follow the role settings shared by every agent of this role.
     road_outside_owner: "This supervisor runs on this device as the owner's system user.\nIf it has no tool limit, or allows any of program.files, program.shell or room.tools, anything that user can read may be sent to {provider}.\nThat includes every unit's tokens and settings files under the data root and env/.\nUse a provider other than a registered model or Claude Code on the owner's account only when the owner chose it directly, or remove these three from the tool limit."
     repository_delete_confirm: Delete this repository?
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."
@@ -3821,14 +3796,12 @@ agents:
     no_roles: No roles
     no_base_prompts: "No base prompts"
     agents_none: No agents
-    agent_in_use: "Running, so it can't be deleted."
     roles_loading: Loading roles…
     base_prompts_loading: "Loading base prompts…"
     catalogue_loading: Loading model files…
     no_node_checkouts: No node checkouts
     no_repositories: No repositories
     no_role_sessions: No sessions
-    no_supervisors: No supervisors
     providers_loading: Loading providers…
     accounts_loading: Loading Claude accounts…
     registration_in_use: "In use by {names}, so it can't be deleted."
@@ -3886,21 +3859,17 @@ gates:
 live:
   action:
     stop: Stop
-    stop_run: "Stop {run}"
   aria:
     stop_confirm_named: "Confirm stopping {name}"
     stop_named: "Stop {name}"
   error:
-    agent_runs_read_failed: "Couldn't read agent status."
     stop_failed: "Couldn't stop the run."
     stop_target_absent: "Couldn't find the run to stop."
     stop_target_needed: Choose a run to stop.
     stop_target_wrong: "That isn't a valid run to stop."
   label:
-    agent_idle: Idle
     agent_resting: "Resting"
     agent_resting_until: "Resting · until {until}"
-    answering: "Answering · {rooms}"
     deadline_passed: Past deadline
     last_check_met: "Last checked {ago} ago · met"
     last_check_timed_out: "Last checked {ago} ago · timed out"
@@ -3918,7 +3887,6 @@ live:
     outcome_unclosed: "Refused: work not closed"
     outcome_work_step: Step done
     remaining: "{time} left"
-    run_item: "#{id}"
     slot_source_ask: Request
     slot_source_browse: Browsing
     slot_source_cowork: Cowork
@@ -3942,7 +3910,6 @@ live:
     work_item: "Item #{id}"
     space_follows: Follows the requesting supervisor
   message:
-    stop_confirm: "Stop this job's run?"
     stop_confirm_default: Stop the run?
   status:
     stopping: Stopping

@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-// A supervisor's settings (docs/web.md, 「Agent management screen」, the supervisors tab, and 「Agent screen」): one form
-// with one save — its own settings, its provider order among them, then its generation settings, reference, persona and
-// system prompt, or the texts its system prompt is composed of — opened by the supervisors tab and the supervisor's own
-// screen alike.
+// A supervisor's settings (docs/web.md, 「Agent management screen」 and 「Agent screen」): one form with one save — its
+// own settings, its provider order among them, then its generation settings, reference, persona and system prompt, or
+// the texts its system prompt is composed of — opened by the reader's own agents and the supervisor's own screen alike.
 
 const read = async (name: string) => await Bun.file(new URL(`../../../apps/web/app/${name}`, import.meta.url)).text();
 const server = async (name: string) => await Bun.file(new URL(`../../../apps/web/server/${name}`, import.meta.url)).text();
@@ -13,7 +12,7 @@ const dialog = await read("components/SupervisorSettingsDialog.vue");
 const fields = await read("components/SupervisorFields.vue");
 const documents = await read("components/ChatDocumentsFields.vue");
 const pieces = await read("components/SupervisorPiecesFields.vue");
-const tab = await read("components/AgentsSupervisors.vue");
+const ownAgents = await read("components/SettingsOwnAgents.vue");
 const listing = await server("api/chat-documents.get.ts");
 const changing = await server("api/chat-documents/[documentName].patch.ts");
 const patch = await server("api/supervisors/[name].patch.ts");
@@ -23,9 +22,9 @@ const sleepRead = await server("api/supervisors/[name]/sleep.get.ts");
 const sleepSave = await server("api/supervisors/[name]/sleep.put.ts");
 
 describe("a supervisor's settings", () => {
-  test("are one dialog, opened by the tab and the supervisor's own screen", () => {
+  test("are one dialog, opened by the reader's own agents and the supervisor's own screen", () => {
     expect(page).toContain('<SupervisorSettingsDialog v-if="writable && settingsKind === \'supervisor\'" v-model:open="settingsOpen" :name="name"');
-    expect(tab).toContain("<SupervisorSettingsDialog");
+    expect(ownAgents).toContain("<SupervisorSettingsDialog");
   });
 
   test("hold one save at the foot over every block, the supervisor's own change sent first", () => {

@@ -3,9 +3,9 @@ import { filedAccount, listedRole, listedSupervisors } from "./agent-ownership";
 import type { H3Event } from "h3";
 import type { NoticeSwitchesView, RestEndView, RestView } from "#shared/rest";
 
-// The rest (the agency's `docs/api.md`, 「accounts, rest and usage」; docs/web.md, 「What each agent is doing now」).
-// While the deployment rests, a supervisor's road is asked whether it takes a turn now, and a role agent is closed
-// where its own road is on the provider the rest holds, on the platform's supply.
+// The rest (the agency's `docs/api.md`, 「accounts, rest and usage」; docs/web.md, 「System and organisation」, the
+// operations page). While the deployment rests, a supervisor's road is asked whether it takes a turn now, and a role
+// agent is closed where its own road is on the provider the rest holds, on the platform's supply.
 
 // The provider whose platform logins the rest holds.
 const RESTING_PROVIDER = "claude-code";

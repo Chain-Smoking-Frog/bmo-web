@@ -4,7 +4,7 @@ import type { AgentRunsView } from "#shared/agent-runs";
 import type { Ref } from "vue";
 
 // How often what the roles' agents are doing is read again while a tab showing it stands and the browser tab is seen
-// (docs/web.md, 「What each agent is doing now」).
+// (docs/web.md, 「Agent management screen」, the roles tab).
 const RUNS_MS = 3_000;
 
 /** What the roles' agents are doing now, read under one key by every tab that shows it and read again on its own clock.

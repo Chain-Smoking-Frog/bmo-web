@@ -140,10 +140,9 @@
                   <div v-if="page === null || (chosen === null && link === null)" class="flex min-h-0 min-w-0 flex-1 flex-col" :role="waitingReady ? 'status' : undefined" :aria-busy="waitingReady" data-organization-body data-organization-waiting />
 
                   <!-- A page of one section stands as that section always has: a table across the whole region in its
-                       own box, the supervisors' table scrolling with the region and holding its head at the top, and
-                       every other section in the centred reading column. -->
+                       own box, and every other section in the centred reading column. -->
                   <template v-else-if="single !== null">
-                    <div v-if="single.wide" ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col" :class="single.value === 'supervisors' ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden'" data-organization-body :data-organization-section="single.value">
+                    <div v-if="single.wide" ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-organization-body :data-organization-section="single.value">
                       <component :is="sectionComponent(single)" :key="`${chosenNode}:${single.value}`" :ref="refFor(single.value)" v-bind="agentPropsOf(single.value)" :company="chosen" />
                     </div>
                     <div v-else class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-organization-body :data-organization-section="single.value">
@@ -261,7 +260,7 @@ import {
   useOrganizationReader,
   useOrganizations
 } from "~/domain/organization";
-import { useProviders, defaultThreshold, roadText, shownName, thresholdText } from "~/domain/axes";
+import { shownName } from "~/domain/axes";
 import { registrationName, usedByText } from "~/domain/registry";
 import { ensureSectionAccess, useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { PERSON_PANE_KEY } from "~/domain/person-panes";
@@ -274,7 +273,7 @@ import type { SectionAdd, TabCreate } from "~/domain/tab-create";
 import type { SideNode } from "bmo-ui/app/domain/side-parts";
 import type { CatalogueView, ModelPage } from "#shared/agency";
 import type { AgentSection } from "#shared/sections";
-import type { RepositoryView, RolesView, SupervisorView } from "#shared/axes";
+import type { RepositoryView, RolesView } from "#shared/axes";
 import type { RosterDetail } from "#shared/roster";
 import type { Component } from "vue";
 
@@ -642,11 +641,11 @@ function choose(node: string | number): void {
   if (company !== null) void router.push(organizationNodeAddress(company, node === company ? null : node, route.query));
 }
 
-// The agents tab's tables scroll in this region and hold their heads at its top, as the box of a screen that
-// stacks one table under another must (docs/web.md, 「Agent management screen」).
+// A page of several sections scrolls its tables in this region and holds their heads at its top, as the box of a
+// screen that stacks one table under another must (docs/web.md, 「Agent management screen」).
 const bodyRef = useTemplateRef<HTMLElement>("body");
 
-useHeldHeads(() => (single.value?.value === "supervisors" || (single.value === null && filling.value === null) ? bodyRef.value : null));
+useHeldHeads(() => (single.value === null && filling.value === null ? bodyRef.value : null));
 
 // Each section's own create, which it names and opens itself, by its key; a section with none stands no add.
 const made = shallowReactive(new Map<string, TabCreate & { treeDrop?: TreeDrop }>());
@@ -726,17 +725,14 @@ function readable(section: AgentSection): boolean {
 // Every part the reader may read, read once under the plain keys the settings share, so the search looks over all of
 // them at once — asked only where this node's row holds the tab, so an organisation opened for its people sends no
 // read of agents the node could not answer.
-const { data: supervisors, refresh: rereadSupervisors } = useFetch<SupervisorView[]>("/api/supervisors", { key: "supervisors", lazy: true, server: false, immediate: false });
 const { data: roles, refresh: rereadRoles } = useFetch<RolesView>("/api/roles", { key: "roles", lazy: true, server: false, immediate: false });
 const { data: repositories, refresh: rereadRepositories } = useFetch<RepositoryView[]>("/api/repositories", { key: "repositories", lazy: true, server: false, immediate: false });
 const { data: models, refresh: rereadModels } = useFetch<ModelPage>("/api/models", { key: "models", lazy: true, server: false, immediate: false });
 const { data: catalogue, refresh: rereadCatalogue } = useFetch<CatalogueView>("/api/model-catalogue", { key: "model-catalogue", lazy: true, server: false, immediate: false });
-const { data: providers } = useProviders();
 
 watch(
   agentRowSections,
   (sections) => {
-    if (sections.includes("supervisors") && readable("supervisors")) void rereadSupervisors();
     if (sections.includes("roles") && readable("roles")) void rereadRoles();
     if (sections.includes("repositories") && readable("repositories")) void rereadRepositories();
     if (sections.includes("models") && readable("models")) void rereadModels();
@@ -754,22 +750,6 @@ const searchOpen = ref(false);
 const entries = computed<SettingsEntry[]>(() => {
   const inRow = new Set(pageSections.value);
   const list: SettingsEntry[] = [];
-
-  if (inRow.has("supervisors"))
-    for (const one of supervisors.value ?? []) {
-      list.push({
-        id: `supervisor-${one.name}`,
-        tab: "supervisors",
-        label: one.label,
-        fields: [
-          { label: t("common.label.name"), text: one.label, shown: true },
-          { label: t("agents.label.key"), text: one.name, shown: true },
-          { label: t("agents.label.column_road"), text: one.road === null ? "" : (roadText(providers.value, one.road) ?? ""), shown: true },
-          { label: t("agents.label.column_threshold"), text: thresholdText(t, one.foldRatio, defaultThreshold(providers.value, one.road?.provider ?? null)), shown: true },
-          { label: t("agents.label.alias"), text: one.aliases, shown: false }
-        ]
-      });
-    }
 
   if (inRow.has("roles"))
     for (const role of roles.value?.roles ?? []) {

@@ -197,8 +197,6 @@ pub struct Rooms {
   pub chat_services: Arc<Mutex<Vec<bmo_web_server::receiver::ChatService>>>,
   /// The organisation units each room's leaders answer names, for a room whose answer names units.
   pub units: Arc<Mutex<HashMap<i64, Vec<i32>>>>,
-  /// The supervisors each room names.
-  pub supervisors: Arc<Mutex<HashMap<i64, Vec<String>>>>,
 }
 
 #[async_trait::async_trait]
@@ -224,18 +222,6 @@ impl Receiver for Rooms {
       accounts: self.leaders_of(room).await?,
       units: self.units.lock().expect("the units are readable").get(&room).cloned(),
     })
-  }
-
-  async fn supervisors_of(&self, room: i64) -> Result<Vec<String>, Refusal> {
-    Ok(
-      self
-        .supervisors
-        .lock()
-        .expect("the supervisors are readable")
-        .get(&room)
-        .cloned()
-        .unwrap_or_default(),
-    )
   }
 
   async fn members_of(&self, room: i64) -> Result<Vec<i32>, Refusal> {

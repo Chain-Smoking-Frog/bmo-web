@@ -33,7 +33,6 @@ const STRANGERS_SENDER = 610;
 const DEPLOYMENTS_BMO = 900;
 const MEMBERS_BMO = 960;
 const STRANGERS_BMO = 961;
-const STRANGERS_UNITS_AGENT = 962;
 // People linked to no account: one who has stood in the deployment's room, one who stands in no room.
 const NOBODYS_SENDER = 700;
 const NOBODYS_LONE = 701;
@@ -62,7 +61,7 @@ const rooms = [
   { id: MEMBERS_ROOM, senders: [MEMBERS_SENDER, MEMBERS_BMO, DEPLOYMENTS_BMO], privateOf: MEMBER, added: false, leaders: [MEMBER] },
   // The colleague was let in and has said nothing yet. The room was added, and an account leads it.
   { id: GROUP, senders: [MEMBERS_SENDER], privateOf: null, added: true, leaders: [MEMBER] },
-  { id: STRANGERS_ROOM, senders: [STRANGERS_SENDER, STRANGERS_BMO, STRANGERS_UNITS_AGENT, DEPLOYMENTS_BMO], privateOf: STRANGER, added: false, leaders: [STRANGER] },
+  { id: STRANGERS_ROOM, senders: [STRANGERS_SENDER, STRANGERS_BMO, DEPLOYMENTS_BMO], privateOf: STRANGER, added: false, leaders: [STRANGER] },
   { id: DEPLOYMENTS_ROOM, senders: [NOBODYS_SENDER, DEPLOYMENTS_BMO], privateOf: null, added: true, leaders: [] },
   // The widener's number stood in a room the colleague leads, and the colleague was never told of the account.
   { id: WIDENERS_ROOM, senders: [WIDENERS_SENDER, COLLEAGUES_SENDER], privateOf: null, added: true, leaders: [COLLEAGUE] }
@@ -73,10 +72,10 @@ const accounts = new Map<number, number[]>([
   [STRANGERS_ROOM, [STRANGER]],
   [WIDENERS_ROOM, [COLLEAGUE]]
 ]);
-const numbers: Record<string, number> = { bmo: DEPLOYMENTS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO, "team-b": STRANGERS_UNITS_AGENT };
+const numbers: Record<string, number> = { bmo: DEPLOYMENTS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO };
 const pictures = [
   ...rooms.map((room) => ({ kind: "room", id: room.id })),
-  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO, STRANGERS_UNITS_AGENT, NOBODYS_SENDER, NOBODYS_LONE, WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER].map((id) => ({
+  ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, DEPLOYMENTS_BMO, MEMBERS_BMO, STRANGERS_BMO, NOBODYS_SENDER, NOBODYS_LONE, WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER].map((id) => ({
     kind: "person",
     id
   }))
@@ -134,8 +133,7 @@ const agency = standIn("AGENCY", (asked) => {
       // The platform's own supervisor, which the agency files under the administrator's account.
       { name: "bmo", label: "BMO", ownerAccount: 1 },
       { name: "u60", label: "member's BMO", ownerAccount: MEMBER },
-      { name: "u61", label: "stranger's BMO", ownerAccount: STRANGER },
-      { name: "team-b", label: "B's team agent", ownerAccount: null, ownerUnit: 5 }
+      { name: "u61", label: "stranger's BMO", ownerAccount: STRANGER }
     ]
   });
 });
@@ -203,11 +201,10 @@ describe("the profile pictures a member sees", () => {
     );
   });
 
-  test("leave another company's person, room, BMO and unit's agent answering as if they did not stand", async () => {
+  test("leave another company's person, room and BMO answering as if they did not stand", async () => {
     expect(await status("room", STRANGERS_ROOM)).toBe(404);
     expect(await status("person", STRANGERS_SENDER)).toBe(404);
     expect(await status("person", STRANGERS_BMO)).toBe(404);
-    expect(await status("person", STRANGERS_UNITS_AGENT)).toBe(404);
   });
 
 });
@@ -233,16 +230,15 @@ describe("the profile pictures the administrator sees", () => {
     expect(await subjects()).toEqual([`room ${DEPLOYMENTS_ROOM}`, `person ${DEPLOYMENTS_BMO}`, `person ${NOBODYS_SENDER}`, `person ${NOBODYS_LONE}`].sort());
   });
 
-  test("asked one by one, hold a person of no account and no account's room, person or BMO, nor a unit's agent", async () => {
+  test("asked one by one, hold a person of no account and no account's room, person or BMO", async () => {
     const sees = async (kind: "room" | "person", id: number) => await reach.seesAvatar(event() as never, kind, id);
 
     expect([
       await sees("person", NOBODYS_LONE),
       await sees("room", GROUP),
       await sees("person", COLLEAGUES_SENDER),
-      await sees("person", MEMBERS_BMO),
-      await sees("person", STRANGERS_UNITS_AGENT)
-    ]).toEqual([true, false, false, false, false]);
+      await sees("person", MEMBERS_BMO)
+    ]).toEqual([true, false, false, false]);
   });
 
   test("are told of the platform's people once a window for his login, and again once a change of an account's rooms is said", async () => {

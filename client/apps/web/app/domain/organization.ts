@@ -240,21 +240,6 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The agents page is the list of agents and each one's own detail; what a node sets for its people's agents stands on
   // the policies page. The reader's own agents are their list at their own node.
   { value: "agents", label: "org_agents.label.own_agents", page: "agents", icon: "i-material-symbols-smart-toy-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPersonAgents.vue"), links: { me: () => import("~/components/OrganizationPersonAgents.vue") } },
-  // The supervisors and the role agents: at one's own link the reader's own agents table lists the same agents, so the
-  // list gives way to it there.
-  {
-    value: "supervisors", page: "agents",
-    coveredBy: "agents",
-    label: agentWord("supervisors"),
-    icon: agentIcon("supervisors"),
-    opens: agentRowsOpens("supervisors"),
-    keys: [],
-    wide: true,
-    load: () => import("~/components/AgentsSupervisors.vue"),
-    links: { platform: () => import("~/components/AgentsSupervisors.vue"), me: () => import("~/components/AgentsSupervisors.vue") },
-    opensLink: agentRowsLinkOpens("supervisors")
-  },
-
   {
     value: "repositories", page: "repositories",
     label: agentWord("repositories"),
@@ -349,10 +334,13 @@ const MOVED_AWAY: Readonly<Record<string, { path: string; query: LocationQuery; 
 };
 
 /** Where the `/agents` address lands: the platform node's own link, with the agent tab its `tab=` key names
- * where it names one of the five and no tab where it names none (docs/web.md, 「System and organisation」,
- * 「Agent management screen」). */
+ * where it names one of the platform's and no tab where it names none; the supervisors, which no node holds, land
+ * on the reader's own agents (docs/web.md, 「System and organisation」, 「Agent management screen」). */
 export function agentsLanding(query: LocationQuery = {}): { path: string; query: LocationQuery } {
   const asked = Array.isArray(query.tab) ? query.tab[0] : query.tab;
+
+  if (asked === "supervisors") return { path: ORGANIZATION_PATH, query: { [ORGANIZATION_KEY]: PERSON_NODE, tab: "agents" } };
+
   const tab = AGENT_TABS.find((one) => one.value === asked);
 
   return { path: ORGANIZATION_PATH, query: { [ORGANIZATION_KEY]: PLATFORM_NODE, ...(tab === undefined ? {} : { tab: tab.value }) } };

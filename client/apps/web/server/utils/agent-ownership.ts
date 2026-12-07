@@ -2,17 +2,15 @@ import type { Role } from "@agency/client";
 import type { RoleSlotRun } from "#shared/types";
 
 // Whom an agency row is filed under, and which agents a reader's lists hold (docs/web.md, 「Access」). A supervisor is
-// the BMO of the account the agency files it under, and where it names no account the unit it files it under; one
-// filed under neither is nobody's, and the console takes up no act for it: it stands in no list and every route
-// naming it answers as if it did not stand, a platform administrator's among them (docs/accounts.md, 「Whose BMO a
-// supervisor is」). A reader's unscoped lists hold the supervisors filed under their own account; a unit's
-// supervisors stand in the unit-scoped reads, which the agency narrows to the readers who reach that unit. A role
-// agent or a repository filed under no account is the deployment's and stands in every reader's lists beside their
-// own. Another account's agent is reached by its address, and looked up from the organisation screen's people tab.
+// the BMO of the account the agency files it under; an organisation holds none, so one filed under no account is
+// nobody's, and the console takes up no act for it: it stands in no list and every route naming it answers as if it
+// did not stand, a platform administrator's among them (docs/accounts.md, 「Whose BMO a supervisor is」). A reader's
+// unscoped lists hold the supervisors filed under their own account. A role agent or a repository filed under no
+// account is the deployment's and stands in every reader's lists beside their own. Another account's agent is reached
+// by its address, and looked up from the organisation screen's people tab.
 
-/** Whose a supervisor is: an account's BMO, an organisation unit's agent, or nobody's where the agency files it
- * under neither. */
-export type SupervisorOwner = { of: "account"; id: number } | { of: "unit"; id: number } | null;
+/** Whose a supervisor is: an account's BMO, or nobody's where the agency files it under no account. */
+export type SupervisorOwner = { of: "account"; id: number } | null;
 
 /** Whose an agency row is: as a supervisor is, or the deployment's, which is a role agent's or a repository's
  * standing when it names no account. */
@@ -32,20 +30,12 @@ export function filedAccount(row: object): number | null {
   return filedNumber("ownerAccount" in row ? (row as { ownerAccount?: unknown }).ownerAccount : null);
 }
 
-/** The organisation unit an agency row is filed under; none where it names none. */
-export function filedUnit(row: object): number | null {
-  return filedNumber("ownerUnit" in row ? (row as { ownerUnit?: unknown }).ownerUnit : null);
-}
-
-/** Whose a supervisor is, read off the agency's own filing alone: its account's where it names one, else the unit
- * it is filed under's, else nobody's. Its name, a person's BMO's `u<user>` among them, decides nothing. */
+/** Whose a supervisor is, read off the agency's own filing alone: its account's where it names one, else nobody's.
+ * Its name, a person's BMO's `u<user>` among them, decides nothing. */
 export function supervisorOwner(row: object): SupervisorOwner {
   const account = filedAccount(row);
-  if (account !== null) return { of: "account", id: account };
 
-  const unit = filedUnit(row);
-
-  return unit === null ? null : { of: "unit", id: unit };
+  return account === null ? null : { of: "account", id: account };
 }
 
 /** Whose a role agent or a repository is: the account it is filed under's, else the deployment's. */
@@ -56,9 +46,9 @@ export function rowOwner(row: object): Owner {
 }
 
 /** Whether a reader's lists hold an agent filed under `owner`: their own account's, and the deployment's. Nobody's
- * agent stands in no list, and a unit's only in the reads scoped to that unit. */
+ * agent stands in no list. */
 export function listedFor(owner: Owner, reader: number | null): boolean {
-  if (owner === null || owner.of === "unit") return false;
+  if (owner === null) return false;
 
   return owner.of === "deployment" || owner.id === reader;
 }

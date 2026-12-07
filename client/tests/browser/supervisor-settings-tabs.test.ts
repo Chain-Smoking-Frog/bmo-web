@@ -46,7 +46,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's settings", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
 
         // The row's settings button opens its settings dialog.
         const settings = page.getByRole("button", { name: wording("agents.aria.settings_of", { name: "Agent A" }), exact: true });

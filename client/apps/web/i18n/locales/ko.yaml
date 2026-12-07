@@ -3230,7 +3230,6 @@ agents:
     account_add: 계정 추가
     key_set: 키 설정
     use_model: 이 모델로 변경
-    agent_add: 에이전트 추가
     role_settings: 역할 설정
     draft_to_default: 기본값으로
     stage_add: 단계 추가
@@ -3245,7 +3244,6 @@ agents:
     node_checkout_node: 노드 체크아웃을 둘 노드
     node_checkout_path: 노드 체크아웃 경로
     node_checkout_remove: "{node} 노드 체크아웃 삭제"
-    agent_tabs: 에이전트 설정
     supervisor_tabs: 감독관 설정
     provider_prompt_of: "{provider} 프롬프트"
     follow_release_of: "{name} 배포 버전으로 되돌리기"
@@ -3338,12 +3336,10 @@ agents:
     supervisor_unknown: "감독관 {supervisor}이(가) 없습니다."
     word_empty: 메시지를 입력해 주세요.
     supervisor_own_only: 내 감독관만 추가할 수 있습니다. 다른 사람의 감독관은 플랫폼 관리자가 추가합니다.
-    supervisor_unit_head_only: 이 조직의 감독관은 조직장이나 관리자만 추가할 수 있습니다.
     role_delete_refused: 실행 중이거나 대기 중인 실행이 있거나 정책이 정한 역할이라 삭제하지 못했습니다.
     role_agent_refused: 실행 중인 에이전트이거나 이미 있는 이름입니다
     agent_label_taken: 이미 다른 에이전트가 쓰는 표시 이름입니다.
     registration_label_refused: 다른 등록 모델과 겹치거나 쓸 수 없는 표시 이름입니다.
-    agent_save_failed: 에이전트를 저장하지 못했습니다.
     roles_read_failed: 역할을 불러오지 못했습니다.
     base_prompts_read_failed: "기본 프롬프트를 불러오지 못했습니다."
     accounts_read_failed: Claude 계정을 불러오지 못했습니다.
@@ -3420,7 +3416,6 @@ agents:
     account_kind_directory: 설정 디렉터리
     account_kind_token: 토큰 파일
     account_off: 꺼져 있음
-    alias: 별칭
     bundle_graph_read: 그래프
     bundle_queue_read: TODO 읽기
     bundle_room_chat: 기억 · 메모 · TODO
@@ -3451,7 +3446,6 @@ agents:
     clock_running: "실행 중 {time}"
     clock_turn_ended: 턴과 함께 끝
     column_role: 역할
-    column_rooms: 방
     context_archive: 지난 대화
     context_attached: 이번에 읽음
     context_document: 참조 문서
@@ -3605,12 +3599,6 @@ agents:
     column_supervisor: 감독관
     column_threshold: 압축 기준
     column_warming: 캐시 유지
-    column_place: 소속
-    column_rest: 휴식
-    place_global: 전체 대기열
-    place_none: 직접 지정한 일감만
-    place_project: "프로젝트 · {id}"
-    place_of_project: "소속은 그 프로젝트에서 바꿉니다."
     default_marked: "{value} (기본값)"
     description: 설명
     display_name: 표시 이름
@@ -3637,8 +3625,6 @@ agents:
     role_agents: 에이전트
     agent_provider: 공급자
     agent_follows: 요청한 감독관을 따름
-    agent_carries: 실행 중
-    agent_keeps_cache: 캐시 유지
     column_agent: 에이전트
     column_road: 공급자 · 모델
     column_enabled: 사용
@@ -3650,15 +3636,9 @@ agents:
     characters: "글자 수"
     provider_prompts_own: "공급자별 프롬프트 {n}개 직접 수정함"
     role_prompt_none: 없음
-    agent_keeps_cache_hint: "마지막으로 답한 세션을 캐시가 식기 전에 데웁니다.\n캐시 수명을 공개하는 공급자에서만 동작합니다."
-    agent_rest_hint: "켜 두면 스스로 일감을 가져가지 않습니다. 이 에이전트를 지정한 작업은 계속 받습니다."
-    agent_inherits: 비우면 역할 설정
     agent_prompt: 시스템 프롬프트
-    agent_bundles: 기능 묶음
     agent_skills: 스킬
-    agent_prompt_own: 에이전트 프롬프트
     agent_tab_general: 일반
-    agent_tab_features: 기능
     role_waiting: "{n} 대기"
     rules_folder: 규칙 폴더
     run_line: 실행 라인
@@ -3667,8 +3647,6 @@ agents:
     session_context_share: "컨텍스트 {tokens} · {share}"
     session_opened: "시작 {time}"
     session_runs: "실행 {n}회"
-    sessions_fresh: 새로
-    sessions_keep: 유지
     tab_model_files: 모델 파일
     tab_models: 등록 모델
     tab_repositories: 저장소
@@ -3761,14 +3739,11 @@ agents:
     role_delete_confirm: 이 역할을 삭제할까요?
     follow_release_confirm: "배포 버전으로 되돌릴까요?"
     follow_release_effect: "직접 수정한 내용 대신 배포 버전의 내용이 들어가고, 이후 배포마다 새 버전으로 바뀝니다."
-    agents_in_tab: 이 역할의 에이전트는 에이전트 탭에서 추가하고 바꿉니다.
-    agent_delete_confirm: 이 에이전트를 삭제할까요?
     document_to_file: 저장하면 파일 내용으로 돌아갑니다.
     pin_waits: 고정 모델이 응답할 수 없으면 이 저장소의 작업이 기다립니다.
     advisor_only_on: "어드바이저는 {providers}에서만 쓸 수 있습니다."
     advisor_follows: 요청한 감독관의 어드바이저를 씁니다.
     role_shared: 이 역할의 모든 에이전트가 함께 쓰는 역할 설정입니다.
-    role_features: 비워 두면 이 역할의 모든 에이전트가 함께 쓰는 역할 설정을 따릅니다.
     road_outside_owner: "이 감독관은 이 기기에서 소유자의 시스템 사용자로 실행됩니다.\n도구 제한이 없거나 program.files, program.shell, room.tools 중 하나라도 허용하면 그 사용자가 읽을 수 있는 모든 것이 {provider}에 전달될 수 있습니다.\n데이터 루트와 env/ 아래 모든 유닛의 토큰과 설정 파일도 포함됩니다.\n등록 모델이나 소유자 계정의 Claude Code가 아닌 공급자는 소유자가 직접 정한 경우에만 쓰거나, 도구 제한에서 이 세 가지를 빼 주세요."
     repository_delete_confirm: 이 저장소를 삭제할까요?
     workspace_hint: "조직 키는 어느 워크스페이스에도 묶이지 않아서 요청마다 워크스페이스를 정해야 합니다. 워크스페이스 안에서 만든 키라면 기본 워크스페이스를 고르세요."
@@ -3836,14 +3811,12 @@ agents:
     no_roles: 역할 없음
     no_base_prompts: "기본 프롬프트 없음"
     agents_none: 에이전트 없음
-    agent_in_use: 실행 중이라 삭제할 수 없습니다.
     roles_loading: 역할 불러오는 중…
     base_prompts_loading: "기본 프롬프트 불러오는 중…"
     catalogue_loading: 모델 파일 불러오는 중…
     no_node_checkouts: 노드 체크아웃 없음
     no_repositories: 저장소 없음
     no_role_sessions: 세션 없음
-    no_supervisors: 감독관 없음
     providers_loading: 공급자 불러오는 중…
     accounts_loading: Claude 계정 불러오는 중…
     registration_in_use: "{names}에서 쓰는 중이라 삭제할 수 없습니다."
@@ -3901,21 +3874,17 @@ gates:
 live:
   action:
     stop: 중지
-    stop_run: "{run} 중지"
   aria:
     stop_confirm_named: "{name} 중지 확인"
     stop_named: "{name} 중지"
   error:
-    agent_runs_read_failed: 에이전트 상태를 읽지 못했습니다.
     stop_failed: 실행을 중지하지 못했습니다.
     stop_target_absent: 멈출 실행을 찾지 못했습니다.
     stop_target_needed: 중지할 실행을 지정해 주세요.
     stop_target_wrong: 멈출 대상이 올바르지 않습니다.
   label:
-    agent_idle: 유휴
     agent_resting: "휴식 중"
     agent_resting_until: "휴식 중 · {until}까지"
-    answering: "답변 중 · {rooms}"
     deadline_passed: 기한 지남
     last_check_met: "마지막 확인 {ago} 전 · 충족"
     last_check_timed_out: "마지막 확인 {ago} 전 · 시간 초과"
@@ -3933,7 +3902,6 @@ live:
     outcome_unclosed: 작업을 닫지 않아 거부됨
     outcome_work_step: 단계 완료
     remaining: "{time} 남음"
-    run_item: "#{id}"
     slot_source_ask: 요청
     slot_source_browse: 브라우징
     slot_source_cowork: 협업
@@ -3957,7 +3925,6 @@ live:
     work_item: "항목 #{id}"
     space_follows: 요청한 감독관을 따름
   message:
-    stop_confirm: 이 작업의 실행을 중지할까요?
     stop_confirm_default: 실행을 중지할까요?
   status:
     stopping: 중지 중

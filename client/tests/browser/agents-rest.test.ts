@@ -6,12 +6,12 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, Locator } from "playwright-core";
 
-// The deployment's rest on agent management's agents tab (docs/web.md, 「What each agent is doing now」): while it
-// rests, an agent its rest closes reads the rest and until when in place of idle, a supervisor as well as a role's agent;
-// the band at the tab's head says the same, and its end, asked first, ends the rest through the console's route,
-// after which the marks go. Each is read as the browser draws it, on a phone and on a desktop: the words shown, nothing
-// standing over them, and the button reached and pressed. It drives the console tests/support/browser-console.ts stands
-// up, its rest stood in by this file; the suite stands up no console, so there it skips.
+// The deployment's rest on the platform's operations tab (docs/web.md, 「System and organisation」, the operations page):
+// while it rests, the band at the tab's head says so and until when, and its end, asked first, ends the rest through
+// the console's route, after which the band goes. Each is read as the browser draws it, on a phone and on a desktop:
+// the words shown, nothing standing over them, and the button reached and pressed. It drives the console
+// tests/support/browser-console.ts stands up, its rest stood in by this file; the suite stands up no console, so there
+// it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "agents-rest", password: "fixture-password-4417" };
@@ -52,7 +52,7 @@ async function drawnInView(element: Locator): Promise<boolean> {
 
 describe.skipIf(!origin || !touchReady())("the deployment's rest", () => {
   for (const [width, height, phone] of [[360, 780, true], [1280, 900, false]] as const) {
-    test(`marks the agents it closes and is ended from the tab's head, ${width}px wide`, async () => {
+    test(`is said and ended from the tab's head, ${width}px wide`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
       const at = cookie.indexOf("=");
       // Resting for an hour more, closing the supervisor agent-c and the role agent worker-03, which carries no run.
@@ -77,7 +77,7 @@ describe.skipIf(!origin || !touchReady())("the deployment's rest", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=platform&tab=operations`, { waitUntil: "load" });
 
         // The band says until when, the clock alone on the day it ends or with its date on another.
         const band = page.locator("[data-rest-band]");
@@ -87,19 +87,6 @@ describe.skipIf(!origin || !touchReady())("the deployment's rest", () => {
         expect(await mark.innerText()).toMatch(new RegExp(`^${wording("live.label.agent_resting_until", { until: "(\\d{2}-\\d{2} )?\\d{2}:\\d{2}" }).replace(/[·]/g, "\\$&")}$`));
         expect(await band.innerText()).toContain(wording("agents.label.rest_limit"));
         expect(await drawnInView(mark)).toBe(true);
-
-        // The supervisor and the role's agent it closes read the rest in their state cells, apart from idle.
-        const supervisorCell = page.locator("[data-supervisors-table] tbody tr").filter({ hasText: "agent-c" }).locator('[data-agent-state="resting"]');
-        const agentCell = page.locator("[data-role-agents-table] tbody tr").filter({ hasText: "worker-03" }).locator('[data-agent-state="resting"]');
-
-        for (const cell of [supervisorCell, agentCell]) {
-          await cell.waitFor({ timeout: 15_000 });
-          expect(await cell.innerText()).toBe(await mark.innerText());
-          expect(await drawnInView(cell)).toBe(true);
-        }
-
-        // An agent the rest does not close stands as before.
-        expect(await page.locator("[data-role-agents-table] tbody tr").filter({ hasText: "worker-01" }).locator('[data-agent-state="resting"]').count()).toBe(0);
 
         // The end is reached, asked first, and ends the rest through the console's route; the marks then go.
         const button = band.getByRole("button", { name: wording("agents.action.rest_end") });
@@ -113,8 +100,6 @@ describe.skipIf(!origin || !touchReady())("the deployment's rest", () => {
         await question.getByRole("button", { name: wording("agents.action.rest_end") }).click();
         await band.waitFor({ state: "detached", timeout: 15_000 });
         expect(ended).toEqual(["DELETE"]);
-        await agentCell.waitFor({ state: "detached", timeout: 15_000 });
-        expect(await page.locator('[data-agent-state="resting"]').count()).toBe(0);
       } finally {
         await context.close();
       }
@@ -132,7 +117,7 @@ describe.skipIf(!origin || !touchReady())("the deployment's rest", () => {
       const page = await context.newPage();
       const band = page.locator("[data-rest-band]");
 
-      await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=platform&tab=operations`, { waitUntil: "load" });
       await band.locator("[data-rest-mark]").waitFor({ timeout: 15_000 });
 
       // A rest kept to no known moment reads the rest alone.

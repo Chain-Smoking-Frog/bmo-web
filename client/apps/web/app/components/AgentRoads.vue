@@ -1,5 +1,5 @@
 <template>
-  <!-- A row's roads, an agent's or a supervisor's (docs/web.md, 「Agent management screen」; the agency's
+  <!-- A supervisor's roads (docs/web.md, 「Agent management screen」, the supervisors; the agency's
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
        roads in the order a run asks them, its own road first, each carried to another place by its drag handle or put
        first at once by its use-now button, which the next run then goes out on, its credential chosen beside it where the
@@ -84,15 +84,11 @@ import type { AgentRoadView, RoadView } from "#shared/axes";
 import type { CredentialView, CredentialsView } from "#shared/credentials";
 
 interface Props {
-  // Whose roads these are: an agent's or a supervisor's, by its name.
-  holder: "agent" | "supervisor";
+  // The supervisor whose roads these are, by its name.
   name: string;
   // The line the row's runs go out on, which a road must carry.
   line: string;
   roads: AgentRoadView[];
-  // The unit the row is filed under, whose declarations' credentials its roads may name; none for the reader's own
-  // rows.
-  unit?: number | null;
   // The person the row is filed under, whose credentials its roads may name where an administrator reads another
   // person's row; none for the reader's own rows and the platform's.
   account?: number | null;
@@ -110,12 +106,11 @@ const NONE = ":none";
 // The owners a credential's group stands under, in the order the groups stand.
 const OWNER_ORDER: readonly CredentialView["owner"][] = ["person", "unit", "platform"];
 
-const ownerUnit = computed(() => props.unit ?? null);
-const ownerAccount = computed(() => (ownerUnit.value === null ? (props.account ?? null) : null));
+const ownerAccount = computed(() => props.account ?? null);
 const { t } = useI18n();
 const { data: credentials } = useFetch<CredentialsView>("/api/credentials", {
-  key: computed(() => (ownerUnit.value !== null ? `credentials-unit-${ownerUnit.value}` : ownerAccount.value !== null ? `credentials-account-${ownerAccount.value}` : "credentials-own")),
-  query: computed(() => (ownerUnit.value !== null ? { unit: ownerUnit.value } : ownerAccount.value !== null ? { account: ownerAccount.value } : {})),
+  key: computed(() => (ownerAccount.value !== null ? `credentials-account-${ownerAccount.value}` : "credentials-own")),
+  query: computed(() => (ownerAccount.value !== null ? { account: ownerAccount.value } : {})),
   lazy: true,
   server: false,
   default: () => ({ holder: "person" as const, items: [] })
@@ -221,7 +216,7 @@ async function changed(call: () => Promise<{ roads: AgentRoadView[] }>): Promise
   }
 }
 
-const at = (path = ""): string => `/api/${props.holder === "agent" ? "role-agents" : "supervisors"}/${encodeURIComponent(props.name)}/roads${path}`;
+const at = (path = ""): string => `/api/supervisors/${encodeURIComponent(props.name)}/roads${path}`;
 
 const picked = (value: string): string | null => (value === NONE ? null : value);
 

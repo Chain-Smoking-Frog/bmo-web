@@ -121,9 +121,6 @@
         <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>
       </form>
 
-      <!-- A role is a preset: its agents, each a seat of it, are added and changed in the agents tab. -->
-      <p class="text-sm text-muted">{{ $t("agents.message.agents_in_tab") }}</p>
-
       <RoleSessionHistory v-if="!adding && props.name !== null" :role="props.name" />
     </div>
 

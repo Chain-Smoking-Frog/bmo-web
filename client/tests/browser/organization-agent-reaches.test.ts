@@ -146,22 +146,16 @@ async function sectionsAt(page: Page, node: Record<string, string | number>, sec
   return await until(() => sectionsShown(page), (shown) => shown.length > 0 && settled(shown));
 }
 
-async function supervisorsText(page: Page): Promise<string> {
-  return (await page.locator("[data-supervisors-table] tbody tr").allInnerTexts()).join("\n");
-}
-
 describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () => {
   test("the platform's node keeps the whole for the administrator: every tab, every row of every unit", async () => {
-    const page = await opened(ADMINISTRATOR, address({ company: "platform" }, "supervisors"));
+    const page = await opened(ADMINISTRATOR, address({ company: "platform" }, "roles"));
 
     try {
-      await page.locator("#setting-supervisor-agent-a").waitFor({ timeout: 20_000 });
-      // Every agent section stands: the supervisors on the agents page, the platform's agent policy, the roles and the
-      // base prompts on the policies page, the repositories on their own, the models and their files on the supply page.
-      // The reader's own agents list stands at their own node alone.
-      expect(await sectionsShown(page)).toEqual(["supervisors"]);
+      // Every agent section stands: the platform's agent policy, the roles and the base prompts on the policies page,
+      // the repositories on their own, the models and their files on the supply page. The reader's own agents list
+      // stands at their own node alone.
+      expect(await until(() => sectionsShown(page), (shown) => shown.includes("roles"))).toEqual(["policies", "roles", "base-prompts"]);
       expect(await tabRow(page)).toContain(REPOS);
-      expect(await sectionsAt(page, { company: "platform" }, "roles", (shown) => shown.includes("roles"))).toEqual(["policies", "roles", "base-prompts"]);
       expect(await sectionsAt(page, { company: "platform" }, "repositories", (shown) => shown.includes("repositories"))).toEqual(["repositories"]);
       expect(await sectionsAt(page, { company: "platform" }, "models", (shown) => shown.includes("models"))).toEqual(["supply", "providers", "models", "model-files"]);
 
@@ -179,22 +173,18 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
   }, 120_000);
 
   test("a head sees its unit and the units under it, the platform's presets standing at the platform node alone", async () => {
-    const page = await opened(HEAD, address({ company }, "supervisors"));
+    const page = await opened(HEAD, address({ company }, "repositories"));
 
     try {
-      // The page completes once the reads have said the reader heads this company: the supervisors, which stand for
-      // no one who heads nothing, say it has settled; the scoped answers stand in an empty table.
-      expect(await until(() => sectionsShown(page), (shown) => shown.includes("supervisors"))).toEqual(["supervisors"]);
+      // The page completes once the reads have said the reader heads this company: the repositories, which stand for
+      // no one who heads nothing, say it has settled.
+      expect(await until(() => sectionsShown(page), (shown) => shown.includes("repositories"))).toEqual(["repositories"]);
 
       expect(await tabRow(page)).toContain(REPOS);
       // The roles and the model files are the platform's presets and files: no head reads a section of them at a
       // company, where the policies page holds the company's own agent policy alone.
       expect(await sectionsAt(page, { company }, "policies", (shown) => shown.includes("policies"))).toEqual(["policies"]);
       expect(await sectionsAt(page, { company }, "models", (shown) => shown.includes("models"))).not.toContain("model-files");
-      await moved(page, address({ company }, "supervisors"));
-
-      // The deployment's own supervisors stand at the platform's node, not under a company.
-      expect(await until(() => supervisorsText(page), (text) => text === "" || text.length >= 0)).not.toContain("agent-a");
 
       // A section the reader may not open at the node lands on its page as the node holds it, the section absent.
       expect(await sectionsAt(page, { company }, "roles")).toEqual(["policies"]);
@@ -218,12 +208,11 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
   }, 120_000);
 
   test("a person reads their own rows at their own node, and none of the unit's anywhere else", async () => {
-    const page = await opened(PERSON, address({ company: "me" }, "supervisors"));
+    const page = await opened(PERSON, address({ company: "me" }, "agents"));
 
     try {
-      // At their own link the supervisors list gives way to their own agents table, which lists the same agents: the
-      // address naming the list opens the agents page, and their own BMO stands in the one table there.
-      // The table names each agent by what it is called: their own BMO by its label, the deployment's never.
+      // At their own link their own BMO stands in their own agents table, named by what it is called: their own BMO by
+      // its label, the deployment's never.
       const text = await until(() => page.locator("[data-own-agents]").innerText().catch(() => ""), (held) => held.includes("Reach BMO"));
 
       expect(text).toContain("Reach BMO");
@@ -234,22 +223,17 @@ describe.skipIf(!origin || !touchReady())("the agent tabs follow the chain", () 
       expect(await sectionsShown(page)).toEqual(["agents"]);
       expect(await sectionsAt(page, { company: "me" }, "repositories")).toEqual(["own-repositories"]);
       expect(await sectionsAt(page, { company: "me" }, "models")).not.toContain("models");
-
-      // A company they head not hands them none of its rows: wherever the screen lands them, the deployment's
-      // supervisors never show there.
-      await moved(page, address({ company }, "supervisors"));
-      expect(await until(() => page.locator("[data-supervisors-table]").filter({ hasText: "agent-a" }).count(), (count) => count === 0)).toBe(0);
     } finally {
       await page.context().close();
     }
   }, 120_000);
 
   test("a reader who holds no agent section is handed none of the tabs", async () => {
-    const page = await opened(OUTSIDER, address({ company: "me" }, "supervisors"));
+    const page = await opened(OUTSIDER, address({ company: "me" }, "agents"));
 
     try {
-      // The address naming a section they may not open lands on its page as their own node holds it: the agents page
-      // holds their own agents list alone, and the repositories page their own account's repositories alone.
+      // Their own node holds their own agents list alone on the agents page, and the address naming a section they may
+      // not open lands on its page as that node holds it: the repositories page their own account's repositories alone.
       expect(await until(() => sectionsShown(page), (shown) => shown.length > 0)).toEqual(["agents"]);
       expect(await sectionsAt(page, { company: "me" }, "repositories")).toEqual(["own-repositories"]);
       expect(await sectionsAt(page, { company: "me" }, "models")).not.toContain("models");

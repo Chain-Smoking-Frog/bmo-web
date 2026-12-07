@@ -10,12 +10,11 @@ import { accountRooms } from "./console-rooms";
 import { SHARED, privacyOf, readableBy, roomPrivacies, writableBy } from "./room-privacy";
 import { fail } from "./fail";
 import { receiver, receiverCall } from "./receiver";
-import { ledByNoOne, roomLeadership, supervisorUnits } from "./room-leadership";
+import { ledByNoOne, roomLeadership } from "./room-leadership";
 import { unitAt } from "./units";
 
 import type { SignedIn } from "./accounts";
 import type { RoomPrivacy } from "./room-privacy";
-import type { SupervisorUnits } from "./room-leadership";
 import type { H3Event } from "h3";
 
 // The rooms a signed-in user reads on the console (docs/web.md, 「Access」): the rooms they read by their account,
@@ -252,7 +251,7 @@ export function bearsDeploymentMarks(room: DeploymentMarks, privacy: RoomPrivacy
 
 /** The rooms the administrator reads (docs/web.md, 「Access」): his own and the deployment's, and no other. A room is
  * the deployment's where it bears the deployment's marks and no account or unit leads it, so a company's room led by
- * its own account's or unit's supervisor is none of the deployment's however it was added. Kept a short while
+ * one of its accounts' supervisors is none of the deployment's however it was added. Kept a short while
  * for the login and the receiver it was read of, since every request of a screen asks again, and forgotten wherever a
  * change of the rooms an account reads is said. */
 export async function administratorsRooms(signed: SignedIn, now: number = Date.now()): Promise<ReadonlySet<number>> {
@@ -280,13 +279,11 @@ export function forgetAdministratorsRooms(): void {
 async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<number>> {
   const [own, every, privacies] = await Promise.all([ownRooms(signed), receiverCall(receiver().GET("/rooms")), roomPrivacies()]);
   const marked = every.items.filter((room) => bearsDeploymentMarks(room, privacies.get(room.id) ?? SHARED));
-  let units: Promise<SupervisorUnits> | null = null;
-  const unitsOnce = async (): Promise<SupervisorUnits> => await (units ??= supervisorUnits());
   // A room whose leaders cannot be read is taken as led, so no account's or unit's room is read as the deployment's on
   // a guess.
   const unled = await Promise.all(
     marked.map(async (room) => {
-      const leadership = await roomLeadership(room.id, async () => room.supervisors, unitsOnce);
+      const leadership = await roomLeadership(room.id);
 
       return leadership !== null && ledByNoOne(leadership);
     })

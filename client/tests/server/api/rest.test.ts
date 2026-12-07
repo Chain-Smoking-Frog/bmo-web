@@ -6,10 +6,11 @@ import { answer, standIn } from "../../support/units";
 
 import type { NoticeSwitchesView, RestEndView, RestView } from "../../../apps/web/shared/rest";
 
-// The rest as the agents' tables and the providers tab ask it (docs/web.md, 「What each agent is doing now」 and
-// 「System and organisation」; the agency's docs/api.md, 「accounts, rest and usage」; the receiver's docs/api.md, 「Notices」):
-// whether the deployment rests and which agents of the reader's lists it closes, read only while it rests; the rest
-// ended by hand through the agency; and the owner's private chat's notice switches read and set through the receiver.
+// The rest as the operations tab and the providers tab ask it (docs/web.md, 「System and organisation」, the operations
+// page and 「System and organisation」; the agency's docs/api.md, 「accounts, rest and usage」; the receiver's docs/api.md,
+// 「Notices」): whether the deployment rests and which agents of the reader's lists it closes, read only while it rests;
+// the rest ended by hand through the agency; and the owner's private chat's notice switches read and set through the
+// receiver.
 
 Object.assign(globalThis, await import("../../../apps/web/server/utils/rest"));
 
@@ -24,8 +25,8 @@ const SUPERVISOR = {
 // A supervisor on another provider, which answers through the rest, and one filed under another account.
 const OTHER_ROAD = { ...SUPERVISOR, name: "agent-b", provider: "deepseek", model: "deepseek-v4-pro" };
 const ANOTHERS = { ...SUPERVISOR, name: "agent-c", ownerAccount: 7 };
-// A supervisor the agency files under neither an account nor a unit: it stands in no list, so no reader's rest names it.
-const FILED_NOWHERE = { ...SUPERVISOR, name: "agent-d", ownerAccount: null, ownerUnit: null };
+// A supervisor the agency files under no account: it stands in no list, so no reader's rest names it.
+const FILED_NOWHERE = { ...SUPERVISOR, name: "agent-d", ownerAccount: null };
 const AGENT = {
   name: "worker-01", role: "worker", ...ROAD, enabled: true, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null,
   skills: null, followsSupervisor: false, carries: false

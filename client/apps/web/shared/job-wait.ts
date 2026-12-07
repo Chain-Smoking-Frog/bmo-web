@@ -2,7 +2,7 @@ import type { JobWait, JobWaitItem } from "./types";
 import type { Translate } from "./wording";
 
 // What a job under way waits for, in the console's words, read the one way by the row of the queue, the item's own
-// page and an agent's row (docs/web.md, the TODO panel's section and 「What each agent is doing now」). The agency
+// page and a room's running line (docs/web.md, the TODO panel's section). The agency
 // answers a wait as a kind and its facts, never as a sentence to be parsed; this is where those words are made from
 // the kind. How long it has stood is added by the screen, which holds the clock its line moves on.
 

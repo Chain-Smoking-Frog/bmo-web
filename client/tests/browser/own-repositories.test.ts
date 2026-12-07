@@ -8,8 +8,8 @@ import type { Browser, Locator, Page } from "playwright-core";
 // The reader's own repositories (docs/web.md, 「Settings」, the own repositories), worked by hand at a desk's width and a phone's:
 // at a member's own node the repositories page lists the repositories of their account, and its add, open while the
 // chain lets them, adds one in their name, which then stands in the list. Every press lands on the control it says.
-// A reader the repositories table and the supervisors list stand for finds each page holding one list at their own
-// node: the table in place of the own list, and their own agents table in place of the supervisors list.
+// A reader the repositories table stands for finds each page holding one list at their own node: the table in place
+// of the own list, and their own agents table alone on the agents page.
 // It drives the console tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -105,10 +105,9 @@ describe.skipIf(!origin || !touchReady())("the reader's own repositories", () =>
       expect(await sections()).toEqual(["repositories"]);
       expect(await page.locator("[data-own-repositories]").count()).toBe(0);
 
-      await page.goto(`${origin}/organization?company=me&tab=supervisors`, { waitUntil: "load" });
+      await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
       await page.locator("[data-own-agents]").waitFor();
       expect(await sections()).toEqual(["agents"]);
-      expect(await page.locator("[data-supervisors-table]").count()).toBe(0);
       await page.close();
     }, TEST_MS);
   }

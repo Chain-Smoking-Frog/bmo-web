@@ -3,10 +3,9 @@
 //! leads it, the administrator on a room no account and no unit leads, and for letting in every member of the room
 //! besides, never across the room's company. Beside that baseline a manager's grant of the right for the act stands,
 //! read from the receiver's `room_grants` row for the actor and added to it without replacing it, never carried
-//! across the company bound either. The decision is read from the room's leaders and members as the receiver answers
-//! them, and from the units the agency files the room's supervisors under where the receiver names no unit leading
-//! it; a room naming a supervisor whose unit the agency cannot tell counts as led, and a grant the receiver cannot
-//! answer reads as none.
+//! across the company bound either. The decision is read from the room's leaders, the units leading it and its
+//! members as the receiver answers them; an organisation holds no supervisor, so the agency is never asked for a
+//! unit. A grant the receiver cannot answer reads as none.
 
 use axum::Json;
 use axum::Router;
@@ -17,7 +16,6 @@ use bmo_web_client::{CheckAnswer, EntryAct, EntryCheckAsk};
 use sea_orm::ConnectionTrait;
 use sumida::api::authz::Authz;
 
-use crate::agency::Agency;
 use crate::ids::shown;
 use crate::receiver::Receiver;
 use crate::routes::{Answer, Body, user_in};
@@ -56,36 +54,6 @@ async fn company_of_room<C: ConnectionTrait>(
   Ok(None)
 }
 
-/// The organisation units that lead a room: those the receiver names, where its answer names units; otherwise the
-/// units the agency files the supervisors the room names under, a supervisor filed under a unit and no account. None
-/// where the room names a supervisor and the agency cannot say whom it is filed under, so the room counts as led by
-/// units no one is known to head, never as no one's.
-async fn leading_units(
-  receiver: &dyn Receiver,
-  agency: &dyn Agency,
-  room: i64,
-  named: Option<Vec<i32>>,
-) -> Result<Option<Vec<i32>>, Refusal> {
-  if let Some(units) = named {
-    return Ok(Some(units));
-  }
-
-  let supervisors = receiver.supervisors_of(room).await?;
-
-  if supervisors.is_empty() {
-    return Ok(Some(Vec::new()));
-  }
-
-  let Some(filed) = agency.supervisor_units().await else {
-    return Ok(None);
-  };
-  let mut units: Vec<i32> = supervisors.iter().filter_map(|name| filed.get(name).copied()).collect();
-
-  units.dedup();
-
-  Ok(Some(units))
-}
-
 /// The people one reader may act on within a room, as one rule read for both the entry check and the list of
 /// the people a room search named for it answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -105,16 +73,14 @@ pub enum EntryBound {
 pub async fn entry_set<C: ConnectionTrait>(
   db: &C,
   receiver: &dyn Receiver,
-  agency: &dyn Agency,
   actor: i32,
   room: i64,
   act: EntryAct,
 ) -> Result<EntryBound, Refusal> {
   let leadership = receiver.leadership(room).await?;
   let leaders = leadership.accounts;
-  let told = leading_units(receiver, agency, room, leadership.units).await?;
-  let unled = leaders.is_empty() && told.as_ref().is_some_and(Vec::is_empty);
-  let units = told.unwrap_or_default();
+  let units = leadership.units.unwrap_or_default();
+  let unled = leaders.is_empty() && units.is_empty();
   let governs_unled = unled && administrator(db, actor).await?;
   let leads = leads(db, &leaders, actor).await? || heads_any(db, &units, actor).await?;
   let member = receiver.members_of(room).await?.contains(&actor);
@@ -145,7 +111,6 @@ pub async fn entry_set<C: ConnectionTrait>(
 pub async fn may_enter<C: ConnectionTrait>(
   db: &C,
   receiver: &dyn Receiver,
-  agency: &dyn Agency,
   actor: i32,
   room: i64,
   user: i32,
@@ -155,7 +120,7 @@ pub async fn may_enter<C: ConnectionTrait>(
     .await?
     .ok_or_else(|| Refusal::absent(format!("no user {user}")))?;
 
-  Ok(match entry_set(db, receiver, agency, actor, room, act).await? {
+  Ok(match entry_set(db, receiver, actor, room, act).await? {
     EntryBound::NoOne => false,
     EntryBound::Company(company) => company_of_user(db, user).await? == Some(company),
   })
@@ -169,16 +134,7 @@ async fn entry_check(
   let user = user_in(&ask.user)?;
 
   Ok(Json(CheckAnswer {
-    allowed: may_enter(
-      &service.db,
-      service.receiver.as_ref(),
-      service.agency.as_ref(),
-      actor,
-      ask.room,
-      user,
-      ask.act,
-    )
-    .await?,
+    allowed: may_enter(&service.db, service.receiver.as_ref(), actor, ask.room, user, ask.act).await?,
     grant: entry_grant(ask.room),
     user: Some(shown(user)),
   }))

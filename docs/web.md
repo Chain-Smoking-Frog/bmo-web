@@ -487,23 +487,21 @@ console page. No answer says which framework drew it. Strict transport is the re
   - **A room is the reader's own** where they read it by their account, the three below; **a room is the
     deployment's** where it is no account's and no unit's: it was added from 추가 (the receiver reads it `added`) or the owner allowed it with
     his allow command (it is listened), no account and no organisation unit leads it (the receiver names no leader for
-    it, its `GET /rooms/{roomId}/leaders`, and no unit, where its answer names units; otherwise none of the supervisors
-    the room names is filed under a unit, as the agency's supervisors say), and it is neither another account's private
-    room nor sealed. A room whose leaders, or whose supervisors' units, cannot be read is taken as led. A company's room
-    led by its own account's or its unit's supervisor is that account's or that unit's, however it was added,
-    and none of the deployment's. The
+    it, its `GET /rooms/{roomId}/leaders`, and no unit, where its answer names units), and it is neither another
+    account's private room nor sealed. A room whose leaders cannot be read is taken as led. A company's room led by
+    one of its accounts' supervisors is that account's, however it was added, and none of the deployment's. The
     administrator's rooms, read and listed alike, are his own and the deployment's; a member's are their own.
   - **An agent is the reader's own** where the account it is filed under is theirs: a supervisor by
     `docs/accounts.md`, 「Whose BMO a supervisor is」, a role agent and a repository by the `ownerAccount` the
     agency answers for it. **A role agent or a repository is the deployment's** where it is filed under no account.
-    **A supervisor is filed under an account or under an organisation unit,** and never under neither: a reader's
-    lists hold the supervisors filed under their own account, and a unit's supervisors stand only in the unit-scoped
-    reads of the system and organisation screen, which the agency narrows to the readers who reach that unit
-    (「System and organisation」, the agent tabs). A supervisor the agency files under neither is nobody's: it stands
+    **A supervisor is filed under an account,** never under an organisation: an organisation, the platform's whole
+    among them, holds no agent and only declares the agents its people are given (「System and organisation」, the
+    policies page). A reader's lists hold the supervisors filed under their own account. A supervisor the agency files
+    under no account is nobody's: it stands
     in no list, and every route naming it answers as if it did not stand, a platform administrator's among them.
     Every list and every choice of agents the console draws holds the reader's own and, of a role agent and a
     repository, the deployment's alone, for every reader alike: the sidebar's 감독관, 역할 and 저장소 branches and
-    the rooms and runs under them, agent management's 에이전트 and 저장소 tabs and a role's agents, the home screen's
+    the rooms and runs under them, the reader's own agents at 나, agent management's 저장소 tab and a role's agents, the home screen's
     lines, the search palette, the choices of 기본 응답 감독관 and 리서치 감독관, and an item's 에이전트 on the TODO
     panel. A session list follows its agent: a supervisor's room sessions and a role's sessions stand only where the
     agent does.
@@ -546,7 +544,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   governs a room」). The console's server answers the room screen `GET /api/rooms/{chatId}/governance`, `governs`
   true where the reader leads the room (the receiver's `GET /rooms/{roomId}/leaders` names their account), heads a
   leader's unit or a unit leading the room (the account service's unit check, on each leader's own unit and on the
-  units the leaders' answer names, else the units the agency files the room's supervisors under), or is the
+  units the leaders' answer names), or is the
   administrator in a room no account and no unit leads. It is false in another account's private room and in a
   sealed one, which nobody governs from the console, and false wherever any of those reads cannot be made, so no
   control stands on a guess. A console login standing before the account model is the deployment acting as itself
@@ -594,7 +592,7 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **A section's read opens its screen and its reads; its write opens its changes.** The sections and the
   defaults a user is made with stand in `docs/accounts.md`, 「Console sections」; a user's routes are read
   against the permission the account service holds, never the tab's own memory of it.
-- **Agent management's five parts are sections of their own.** A reader sees only the tabs they may read, and
+- **Agent management's parts are sections of their own.** A reader sees only the tabs they may read, and
   every route a tab reads or changes is held to that tab's part; a provider's models and an agent's tool marks open
   on any part read. The agent list and each agent's face are every signed-in login's, narrowed to their own agents
   and, of a role agent and a repository, the deployment's, so every screen names and draws an agent whatever parts
@@ -607,7 +605,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   among them, so a reader other than the administrator reads them of the agents their own account owns alone —
   their own BMO and a role agent standing as theirs, as the agency names each agent's owner account — whatever
   sections they hold, and a run named by its id is read only where it is that agent's. A supervisor the agency files
-  under neither an account nor a unit is read by nobody, the administrator among them: it is no one's to answer for,
+  under no account is read by nobody, the administrator among them: it is no one's to answer for,
   and it answers as if it did not stand (`docs/accounts.md`, 「Whose BMO a supervisor is」).
   - Whatever of a job is read by its number — its log, its line, its work order and its spend — is held to one
     judge: the reader must see the job at all, which the agency answers for the reader alone, and then may read the
@@ -621,17 +619,14 @@ console page. No answer says which framework drew it. Strict transport is the re
 - **A supervisor is changed and removed by its owner and the administrator alone.** A member whose supervisors
   section writes changes the fields, the settings and the draft of their own account's BMO, and removes it, by the
   same judge of whose a supervisor is (`docs/accounts.md`, 「Whose BMO a supervisor is」); every other supervisor
-  answers them as if it did not stand, and one filed under neither account nor unit answers everyone so, the
+  answers them as if it did not stand, and one filed under no account answers everyone so, the
   administrator included.
 - **A member adds their own BMO alone.** A supervisor added by anyone but the administrator stands under the
   adder's own name, `u<user>`, filed under their own account; a supervisor under any other name — another
   account's BMO, a retired one's, whose name is guessable — is the administrator's act, and the add carries the
-  signed-in login's `Owner-Key` and `Owner-Role` so the receiver judges the same.
-- **A unit's head adds a supervisor of the unit.** An add made with a unit chosen in the organisation dialog files the
-  supervisor under that unit, under any name but a person's own `u<user>`, and filed under no account. The console's
-  server takes it only from one who heads the unit — whom the delegation chain answers the unit's link of
-  `agency.unit-resources.manage`, the agency's head check for a unit's resources — or the administrator, and hands
-  the receiver the unit, which it passes on to the agency; anyone else is refused before anything is asked.
+  signed-in login's `Owner-Key` and `Owner-Role` so the receiver judges the same. Every supervisor an add makes is
+  filed under the adder's account; an organisation holds none (the agency refuses `ownerUnit` on a supervisor,
+  `unit-holds-no-seat`).
 - **A person's sections are set on 플랫폼's 권한,** with the person's unit chosen (「권한」): a table of the console's
   sections with a switch for its read and one for its write, by the administrator for anyone and by a head for the
   people under the units they head, within the sections the head holds; a change is saved as it is made, and a write
@@ -1896,7 +1891,7 @@ Four groups.
     stand unless the deployment's features leave one out (「The console's features」), the 플랫폼 entry standing
     in the administrator's shell whatever the features say; the screens units bring stand only while their unit answers its manifest, under the manifest's
     own name and icon (「Screens a unit brings」). The monitor's second tab is the card board, `/cards` leading
-    there; `/live` leads to agent management's 에이전트 tab (「에이전트」).
+    there; `/live` leads to the reader's own agents at 나 (「내 에이전트」).
   - This group does not fold — its sections are flat lists of screens with no branch to fold, and the fold the
     sidebar remembers is only the agent group's below.
   - **A screen a unit brings may carry a count its manifest declares** (bmo-ui's `docs/console-bundles.md`, the
@@ -2055,9 +2050,14 @@ Four groups.
   catalogue it stands in — its own row or a room's session — by the chat agent's own label (비모 where the deployment
   names it so), and every other agent by its own row's label, its own name where that row has none. A room's title
   stands only where a room is what is shown: the session row under an agent, a room's header, a message's room. The
-  rule holds on the sidebar's 감독관 branch, on the sidebar's agent list, on the 에이전트 tab's
-  state cells, on the room's session panel, on the agents an @ offers in a room's box, on an item's job record and on
+  rule holds on the sidebar's 감독관 branch, on the sidebar's agent list, on the room's session panel, on the agents an @ offers in a room's box, on an item's job record and on
   a room's background work.
+  - **A co-work run is read not by its unit name but by the place it stands in the work order.** The name the bot
+    gives such a run is an identifier joining item, task and round, and the log, unit and control API find that run
+    by that name, so the name itself is left as is. On screen it stands as 계획, 단계 몇-몇, 설계 종합, 구현 몇, 최종 검증,
+    with the round attached from the second round on. The name-reading place is shared by every screen, so this rule
+    reaches the room and siren screens alike, and an agent with a label in the catalogue always
+    stands by that label, so the rule reaches only labelless runs.
   - **A registration is the agency's code, never a word a member reads.** The names the agency keys agents by carry a
     person's account (`u<account>`, `<role>-u<account>`), so where a reader other than the platform administrator would
     read only an agent's registration, the agent is not named at all; their own agents stand under their catalogue
@@ -2211,7 +2211,7 @@ Four groups.
   kept in a cookie for a year (「Themes」), so the server paints the first frame in it and knows it for a page it sends (bmo-artifact's `docs/artifact.md`, 「How a
   document is drawn」). The menu opens above its button, aligned to
   the button's left edge and as wide as it. Above the menu, while the bot's stream is not carrying anything, a line
-  says so; it leads to agent management's 에이전트 tab, where what each agent is doing now is read (「에이전트」).
+  says so.
 - A screen with no place of its own in the sidebar puts its way back at the left end of its own row under the
   title bar (「The title bar」). The gate screen returns to that gate's agent screen. On a narrow screen the sidebar is a drawer, so that
   hook is the way out of that screen.
@@ -3040,7 +3040,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   screen at all.
 - **Pressing goes to where that request was.** One request is one call an agent made, and where a call is written a line
   at a time is only that agent's log, so pressing a line opens that log — at the first line of the run that request
-  belonged to. The same rule a working agent's state cell follows (「에이전트」). A request a room's chat agent made goes to that session's
+  belonged to. A request a room's chat agent made goes to that session's
   log, not the room screen — what stands in a room is what was said, and what this screen says is what was burned to say
   it. With no log line around that time, it goes to the end of that agent's log — the screen right, the place merely the
   end.
@@ -3235,13 +3235,11 @@ archive and this week's tokens remain. That is all that can actually be known th
   (「Monitor's logs tab」). The tab stands in the address (`?tab=`), 기기 being the screen's own address, 노드
   `?tab=nodes`, 서비스 `?tab=services` and 로그 `?tab=logs`, so a link opens the same tab and moving between them is a
   step of the history; a member who opens an administrator's tab stands on 기기, and so does a tab the address does
-  not know. What each agent is doing now is read on agent management's 에이전트 tab (「에이전트」), not
-  here. Only the open tab reads anything. The console search finds each tab as it finds a screen. On a phone
+  not know. Only the open tab reads anything. The console search finds each tab as it finds a screen. On a phone
   the tabs stand by their names alone, their marks giving way, so they fit the row.
 - `/cards` sends a reader on to `/monitor?tab=services`, so a link made to that address lands on the master's
-  board, and `/live` sends a reader on to the 에이전트 tab at the platform's own link of the system and organisation
-  screen (`/organization?company=platform&tab=supervisors`), so a link made to that address lands on the agents and
-  what each is doing.
+  board, and `/live` sends a reader on to their own agents at 나 on the system and organisation screen
+  (`/organization?company=me&tab=agents`), so a link made to that address lands there.
 - **기기 shows every machine at a glance** (bmo-node's `docs/hardware.md`, 「Which machines」): this machine first,
   then the monitored nodes in the node list's order, one tile each; a node that is this machine is shown as this
   machine's tile alone. A node is monitored where the node list says so: every shared node, and a personal node of
@@ -3658,39 +3656,39 @@ archive and this week's tokens remain. That is all that can actually be known th
 
 ### Agent management screen
 
-- **Its parts are sections of 「System and organisation」's pages.** The five sections stand at the node the reader
-  chose — 감독관 and 역할 on 에이전트, 저장소 on a page of its own, 등록 모델 and 모델 파일 on 모델·공급 — and their address is
+- **Its parts are sections of 「System and organisation」's pages.** The four sections stand at the node the reader
+  chose — 역할 on 정책, 저장소 on a page of its own, 등록 모델 and 모델 파일 on 모델·공급 — and their address is
   that screen's: `?company=<node>&tab=<section>`, which opens the section's page, a unit named by `&unit=<unit>` beside
   its company. The address `/agents` stands for no page: it lands the reader on the platform's
-  own link with the tab its key names, and a key naming none opens that screen's first tab. The old administrator
-  address `/admin` lands the same way (「System and organisation」).
+  own link with the tab its key names, a key naming none opening that screen's first tab, and `/agents?tab=supervisors`
+  lands on the reader's own agents at 나 (`?company=me&tab=agents`). The old administrator address `/admin` lands the same way
+  (「System and organisation」).
+- **The agents stand at 나 alone and are the reader's own** (「System and organisation」, 「내 에이전트」): an organisation,
+  전체 among them, holds no agent, and what it sets of its people's agents is its declarations and policies on 정책. A
+  supervisor's settings dialog, its add and its removal (「감독관」 below) are opened from that table and from the agent
+  screen.
 - **What it is for.** The two axes the agency runs work on and the places it runs it (the agency's
-  `docs/agents.md`, 「Two axes」): the roles, the agents — the supervisors and the agents of the roles — and the
-  repositories, and the two things a road
+  `docs/agents.md`, 「Two axes」): the roles, the supervisors' settings and the repositories, and the two things a road
   may name of the deployment's own, the registered models and the model files. Everything this screen edits is
   written through the agency's routes; the console keeps none of it.
 - **A node's reach, a section's tabs.** Where the row holds one of these tabs it follows the node chosen (the
   agency's `docs/api.md`, 「Who a caller acts for」): the lists are the rows that node reaches — the whole at the
   platform's own link for the administrator, the reader's own rows at their own link, the unit and the units under it
-  at a company or a unit — and a row added at a node is filed under it: the supervisors and the roles' agents by the
-  unit's `ownerUnit`, the repositories by theirs, a registered model by its `unit`. A supervisor the tab's 감독관 추가
-  makes is filed under the reader's own account whoever the node is, since the receiver files it there; no node files
-  one under a unit yet. A tab stands only where the reader may read its part, and its 추가 and its row
+  at a company or a unit — and a row added at a node is filed under it: the repositories by the unit's `ownerUnit`, a
+  registered model by its `unit`. A tab stands only where the reader may read its part, and its 추가 and its row
   changes stand only where they may write it (「Access」). 역할 and 모델 파일 are the platform's own presets and files:
   they stand at the platform's link alone, for no reader at a company or a unit however their sections read.
-  The tabs are 역할, 에이전트, 저장소, 등록 모델 and 모델 파일, keyed as `tab=roles`, `supervisors`, `repositories`,
-  `models` and `model-files` beside the node's own keys, so a shared link opens the same section of the same node and
+  The tabs are 역할, 저장소, 등록 모델 and 모델 파일, keyed as `tab=roles`, `repositories`, `models` and `model-files`
+  beside the node's own keys, so a shared link opens the same section of the same node and
   moving between tabs is a step of the history; an address naming a tab the reader may not open at the node is taken
-  to the first one they may. The 에이전트 tab keeps the key and
-  the access section it stands under as the supervisors' tab; it holds every agent, the supervisors' table first and
-  the table of the roles' agents under it (「에이전트」 below). Where the row holds a tab of agent management it carries,
+  to the first one they may. The `supervisors` access section stands with no tab and gates reading a supervisor's own
+  screen (「Agent screen」). Where the row holds a tab of agent management it carries,
   at its right end, the settings search and last the open section's 추가, the row's grey icon on a phone too
-  (「The title bar」) named by what the section adds: 역할 추가, 감독관 추가, 저장소 추가, 등록 모델 추가 or 모델 파일 추가. Each part reads again
+  (「The title bar」) named by what the section adds: 역할 추가, 저장소 추가, 등록 모델 추가 or 모델 파일 추가. Each part reads again
   when the node or the tab changes; the screen holds no button that reads every part again, and no
   section repeats its tab's name as a title of its own.
 - **The settings search** stands wherever the row holds a tab of agent management, and looks over every one of
-  those sections at once: section names, supervisors by their names, labels and
-  the names they are called by, roles by their names, labels and bundles, repositories by their names, labels and
+  those sections at once: section names, roles by their names, labels and bundles, repositories by their names, labels and
   paths, registered models by their labels, names and the models behind them, and model files by their labels, names and
   engines. The parts not standing in this node's row say no result; what is listed is the rows the reader reaches,
   read on the plain keys the settings share, and a pressed result lands on its tab and moves its row to the middle of
@@ -3702,16 +3700,10 @@ archive and this week's tokens remain. That is all that can actually be known th
   stands one row to a line, has no pages, and scrolls sideways inside that box once it is wider; the box is never wider
   than the panel, and neither the page nor the tab's body ever scrolls sideways. A tab's body has exactly one box
   that scrolls up and down, never a scrolling box inside another.
-  - **A tab holding one table** — 역할, 저장소, 등록 모델, 모델 파일 — gives it the tab's whole height under whatever
+  - **A tab holds one table** and gives it the tab's whole height under whatever
     stands above it, and the table's own box is the one that scrolls, both ways, with the head of names stuck to its
     top, so its sideways scrollbar sits on the tab's foot however few its rows. The tab's body around it does not
     scroll.
-  - **The 에이전트 tab,** holding the agents' table under the supervisors', gives each table only its own height, and the tab's
-    body is the one box that scrolls up and down, bounded by the panel's width. Each table scrolls sideways in its own
-    box, its sideways scrollbar at its own foot, and its head of names stands at the top of the body while that
-    table's rows pass under it, leaving with the table's last row. A box that scrolls sideways is the one a head's own
-    sticking holds to, so the screen holds each head there as the body scrolls, moving it down its table by whole
-    pixels.
   - **A row is as tall as its content and no taller.** Every cell is one line where its value is one — a row's title
     takes its label over its name — and a row stands at the shared table's one-line height unless a cell says more.
     A value with several parts says them on one line, never one part to a line, and leaves the rest to its dropdown
@@ -3722,7 +3714,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   - **The columns behave as a spreadsheet's do** — the owner's words: 「그냥 엑셀 생각해봐」. Every column, the
     title's among them, stands at its own width, and no column takes the width left over. A column first stands as
     wide as its content asks — its name and its widest cell, measured as the rows land and again as what they say
-    changes. A column whose cells vary in length (a path, a list of rooms, a supervisor's road, a list of
+    changes. A column whose cells vary in length (a path, a supervisor's road, a list of
     questions, a question's text, a model file's defaults or note) stands at most at a ceiling of its own and cuts its
     cells on one line there, the whole text in the tooltip every cut line gets. The room the columns do not use
     stands as one empty column at the right edge, so the table fills its box and every row, the head's among them,
@@ -3736,12 +3728,12 @@ archive and this week's tokens remain. That is all that can actually be known th
     wider than it. A column is never dragged narrower than the shared table's least column width. The widths stand as
     dragged while the tab stands; a tab opened again lays its columns out afresh.
 - **A cell shows its value; a row's settings open from its settings button.** Every agent, role, repository,
-  registration and provider table shows its values in cells that change nothing when pressed — a working agent's state
-  opens its log, and a row's title its own screen, but no cell sets a value. The settings button at each row's
+  registration and provider table shows its values in cells that change nothing when pressed — a row's title opens its own
+  screen, but no cell sets a value. The settings button at each row's
   trailing edge, beside its more-menu, opens that row's dialog, where every value of the row is changed and saved
   at its foot — the owner's words: 「테이블 행 우측마다 설정 버튼을 눌러서 그 버튼을 누르면 설정 가능한 모달이 뜨게 해서 거기서
   설정하게 해줘. 지금처럼 셀 누르면 그 값 설정하게 하는 방식은 폐기.」 A switch shows as 켬 or 끔 in its cell. The more-menu
-  keeps the row's other acts — its session, a stop, its log, a removal — and never its settings. Dialogs are the
+  keeps the row's other acts — its session, a removal — and never its settings. Dialogs are the
   row's settings and asking once before a removal. The
   research settings alone keep cells that edit their own value, in a dropdown aligned to the cell (「the research
   settings」).
@@ -3841,24 +3833,35 @@ archive and this week's tokens remain. That is all that can actually be known th
   apart, and
   groups stand one larger gap apart.
 
-#### 에이전트
+#### 감독관
 
-The tab holds every agent of the screen: the supervisors, which answer rooms, and the agents of the roles, each
-a seat of its role. Both tables, and the agent an agent's dialog opens, hold what the node chosen reaches (above):
-the whole at the platform's own link, the unit and the units under it at a company or a unit, the reader's own rows
-at their own link; agents the node answers none of stand nowhere on it.
+A supervisor answers rooms (the agency's `docs/supervisors.md`). Its row at the reader's own node (「내 에이전트」) and
+its own screen (「Agent screen」) open its settings dialog; the administrator adds and removes supervisors from that
+table.
 
-- **One table of every supervisor** (the agency's `docs/supervisors.md`), one row each in the order the agency lists
-  them: 감독관, its mark, its label and its name, the title column; 상태, what it is doing now (「What each agent is
-  doing now」 below); 공급자 · 모델, its road (above), on one line
-  under a ceiling of its own; 캐시 유지, its road's provider by the pack's word where its prefix is kept warm there,
-  or 끔 where it is not; 압축 기준, its compaction threshold as a whole percent, the value equal to its road's
-  provider's declared threshold reading `85% (기본값)`; and 방, the rooms it answers as the sidebar lists them under it
-  (「Sidebar」), by their names on one line under a ceiling of its own. The row's settings button and its more-menu stand
-  centred on the row at its trailing edge, as every table's do: the button opens its settings dialog here, the menu
-  holds its session's acts and 삭제; pressing the row's name opens its own screen.
 - **캐시 유지** is set in the settings dialog by the switch of its road's provider, by the provider's word, sent with
   `warming` whole; **압축 기준** takes a whole percent from 1 to 100.
+- **경로** stands in the settings dialog under the road: the supervisor's roads in the order a run asks
+  them, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
+  drag handle at the left and its remove button at the right; a road whose provider holds a credential the row's
+  owner may name carries beside it the select of the one it goes out on (`GET /api/credentials`, `?account=` for
+  the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
+  credential」): 공급에 맡김, naming none, first, then
+  that provider's Claude accounts or 공급 키 grouped under 나, the unit and 공용, each by its label, one that is
+  not open or that the reader's supply order keeps them off disabled with its reason in its words. A road names a
+  Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
+  words. The line under
+  the heading says a run takes the first road that can answer and a lower one only where those above clearly
+  cannot, never for an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
+  run one subscription, one key, another subscription, another key; 경로가 없습니다 stands where it holds none, and
+  under the list 새 경로, a road field of its own with its account select on Claude Code and 경로 추가. The order is
+  the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
+  lifts and follows the pointer, the others slide to make room, and a drop sends the one move. Every road below the
+  first carries **지금 사용**, which moves it first at once — the owner's words: 「수동으로 특정 공급사로 즉시 활성화도
+  가능하게」 — so the supervisor's next turn goes out on it, the agency handing a supervisor's session over as its first road
+  moves (its `docs/supervisors.md`). A road added, one removed, one moved and one's account chosen each go to the
+  agency at once, one at a time, without the dialog's save, and the list stands as the agency answers; a refusal
+  stands under it, and the road above stands as the list's first once a change is answered.
 - **The settings dialog** is one form with one 저장 at its foot: 표시 이름; 공급자, 모델, 강도, 생각, 답변 상한 and 어드바이저, the
   road's editor in place; 부르는 이름, the names that call it in a room, each a chip with its own remove and a field
   adding one, for every supervisor but the reader's own BMO, whose profile above holds them; 캐시 유지 and 압축 기준;
@@ -3906,12 +3909,7 @@ at their own link; agents the node answers none of stand nowhere on it.
     typed again, or a chain put back to the policy's and ordered again, is no change. What the receiver refuses is
     said under the block in the pack's sentence for its code, every field kept as written; the block then reads the
     stages again, so what the save wrote before the refusal stands as saved and the next save sends only the rest.
-- **No row stands above the table to choose who answers rooms.** A room is answered by the supervisors it names or
-  whose messenger account carries it, and the rooms no other account carries come in through the receiver's own
-  voice, the platform's own BMO, the agent its configuration names (the receiver's `docs/wake.md`, 「Who reaches the
-  session」), which the console reads (`GET /default-answerer`) to tell that BMO's turns from another's and changes
-  nowhere.
-- **감독관 추가** is the tab's 추가: a dialog of 이름, 표시 이름, 방 이름, 공급자, 모델 and 작업 저장소, with 취소 and
+- **감독관 추가**, at the head of the administrator's own agents table, is a dialog of 이름, 표시 이름, 방 이름, 공급자, 모델 and 작업 저장소, with 취소 and
   추가, sent as the receiver's `POST /supervisors` adds one (its `docs/api.md`, 「Supervisors」): the receiver makes a
   room of the console's own under 방 이름 that names the new supervisor alone, and the agency registers the supervisor
   on a road of that provider and model. 공급자 and 모델 open on the default answerer's road. The receiver's add takes
@@ -3925,208 +3923,20 @@ at their own link; agents the node answers none of stand nowhere on it.
   that account alone the road carries the warning a road on an outside engine carries (「A road whose engine is not the owner's own」 above). A supervisor already standing keeps the
   account its row holds, and no row is written again. It is one action: where any part is refused, nothing
   of it stands and the refusal stands under the field it names, in the pack's sentence for the receiver's code. An
-  added supervisor stands as a row at once, and its room in the sidebar's rooms. Where the receiver took back a
+  added supervisor stands as a row of the table at once, and its room in the sidebar's rooms. Where the receiver took back a
   console room already standing under that title, a notice says so.
-- **삭제** stands in every supervisor's more-menu under 설정, sent as the receiver's `DELETE /supervisors/{name}`. For
+- **삭제** stands, for the administrator, in the more-menu of every supervisor of that table but their own BMO, sent
+  as the receiver's `DELETE /supervisors/{name}`. For
   one the deployment seeds — the agency's `seeded` — and for the default answerer it stands disabled, saying under it
   why. It asks first, naming what goes — its settings, sessions and person records — and saying that the rooms it
   answered stay with their messages and documents, a room left naming no supervisor going to the default answerer; a
   removal the receiver refuses says its reason under the table.
-- **A read that fails** says so with a reread in that table's place, and the other tables stand.
-
-- **Under the supervisors stands one table of the roles' agents** (the agency's `docs/role-agents.md`), headed
-  에이전트, one row an agent — the roles in the agency's order, each role's agents by name, since they stand in no
-  order of priority — read from `GET /roles` and read again every few seconds while the tab stands:
-  - 에이전트, its label, its key where it has none, with the key beside a label in muted type — the agency holds an
-    agent by a key every reference names and shows it by a label unique among its owner's agents (the agency's
-    `docs/role-agents.md`, 「Changing the agents」) — the whole muted while it is switched off, the open tab's search marking either
-    — and under them, in muted type, its **소속**: `전체 대기열`, `프로젝트 · N` or `직접 지정한 일감만` for an agent of no
-    place, which takes only the runs named for it (the agency's `docs/role-agents.md`, 「The place a seat belongs
-    to」), and under that **why it is not asking** where the agency's queue standing gives a reason this pack has
-    words for — `서버 동접 한계 도달` where every run its model's server serves is at work already (the agency's
-    `docs/agent-control.md`, 「A seat whose engine is full asks for nothing」); a seat the standing says nothing of,
-    or says in a code with no words here yet, carries no such line, and the open tab's search marks these lines
-    where it marks the name; a project's place is the project's own to give
-    and is changed there, and the agent's own dialog holds the choice for the two this screen gives, saying the
-    seat's place in these same words — a project's among them, where that field stands closed to this screen;
-    상태, what it is doing now (「What each agent is doing now」
-    below); 역할, its role; 공급자 · 모델, its road — its provider's word, its model and its effort — or 요청한 감독관을 따름
-    for an agent that names no road;
-  - **its own settings, each a cell that shows it**, changed in its own dialog: 세션, 유지 or 새로,
-    whether its runs keep their sessions; 압축 기준, a whole percent from 1 to 100, the one its provider declares
-    standing marked `(기본값)` where the agent sets none, and a dash for an agent that names no road and sets
-    none; 캐시 유지, 켬 or 끔, whether its last
-    kept session is pinged before its cache cools; **휴식**, 켬 or 끔, whether it stops asking its supervisor for work of
-    its own, a run named for it going out all the same and the seat resting again once that one ends (the agency's
-    `docs/role-agents.md`, 「A seat at rest」); and 사용, 켬 or 끔, whether it is on — another thing than 휴식, which
-    never says an agent is off.
-  - **The settings button at its row's trailing edge opens that agent's own dialog,** titled with its label, its
-    key where it has none, and with its key beside its role under the title where it has a label, holding that one agent and none of its role's others — the owner's words:
-    「그냥 해당 에이전트 설정만 표시해주는게 맞지않을까?」. It is one form (「Forms」) with one 저장 at its foot: every
-    change waits for it, the save sends the fields that differ through `PATCH /role-agents/{name}`, and the dialog
-    closes once it went through. Closing asks whether to throw changes away only while a value differs from the one
-    it opened with, and Back closes it as every dialog's does. A refusal keeps every field as written, with the
-    pack's sentence for the agency's code under the field its `field` names, and its tab chosen; an advisor the agency
-    refuses — a refusal whose `error` begins `advisor: ` — is said under 어드바이저 in the pack's sentence for a
-    refused advisor; a label another agent of its owner is shown by or keyed as — the agency's 409 `label-taken` —
-    is said under 표시 이름 in the pack's sentence for a label taken. Its fields stand in four tabs, the shared tabs of Nuxt UI under the title, the first chosen as it
-    opens — the owner's words: 「모달에서 섹션을 탭으로 좀 나눠라」:
-    - **일반:** 표시 이름, its label, the key standing in the empty box as its placeholder; an emptied box sends none,
-      and the agent is shown by its key again. Renaming an agent is changing its label, and its key never changes.
-      Then 사용, the switch that turns it on and off, and 실행 중 as a chip beside it while it carries a run;
-      then its road, the road field a supervisor's road holds (above) with 요청한 감독관을 따름 — no road — first
-      among 공급자's choices, which clears the road whole, and every provider whose program carries the role's line
-      after it. 어드바이저 stands beside 공급자 as a supervisor's road has it: plain on a provider that takes one, and
-      on one that takes none the muted line under 공급자 naming the providers that do. An agent that follows its
-      supervisor names no advisor, and the muted line under 공급자 says that it uses the advisor of the supervisor that
-      asks it. A provider or a model picked sets the advisor back to 끔. Under a road it names stands 요청한 감독관을
-      따름, a choice of 켬 and 끔, the one its role sets marked `(기본값)`: 켬 sends its runs a supervisor asks onto
-      that supervisor's road, the road it names standing where none asks or that road cannot answer (the agency's
-      `docs/role-agents.md`, 「An agent that follows its asker」). The role's setting chosen is sent as none, so the
-      agent goes by its role's from then on. An agent naming no road follows always, and the choice is not shown.
-      Under them, for an agent the agency holds with a road of its own, stands 경로: its roads in the order a run asks
-      them, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
-      drag handle at the left and its remove button at the right; a road whose provider holds a credential the row's
-      owner may name carries beside it the select of the one it goes out on (`GET /api/credentials`, `?unit=` for a
-      unit's row, `?account=` for a person's row or supervisor, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a credential」): 공급에 맡김, naming none, first, then
-      that provider's Claude accounts or 공급 키 grouped under 나, the unit and 공용, each by its label, one that is
-      not open or that the reader's supply order keeps them off disabled with its reason in its words. A road names a
-      Claude account by its id and a key as `key:<id>`; the agency's refusals `declared-fixed` and
-      `road-choice-withheld` stand in the pack's words. The line under
-      the heading says a run takes the first road that can answer and a lower one only where those above clearly
-      cannot, never for an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
-      run one subscription, one key, another subscription, another key; 경로가 없습니다 stands where it holds none, and
-      under the list 새 경로, a road field of its own with its account select on Claude Code and 경로 추가. The order is
-      the shared sortable list's (bmo-ui's `docs/components.md`, 「Sortable lists」): carried by its handle, the road
-      lifts and follows the pointer, the others slide to make room, and a drop sends the one move. Every road below the
-      first carries **지금 사용**, which moves it first at once — the owner's words: 「수동으로 특정 공급사로 즉시 활성화도
-      가능하게」 — so the row's next run goes out on it, the agency handing a supervisor's session over as its first road
-      moves (its `docs/supervisors.md`). A road added, one removed, one moved and one's account chosen each go to the
-      agency at once, one at a time, without the dialog's save, and the list stands as the agency answers; a refusal
-      stands under it. A supervisor's dialog holds the same
-      list under its road, the road above standing as the list's first once a change is answered.
-    - **세션:** 세션, 유지 or 새로; 압축 기준, a whole percent from 1 to 100, empty for the one its provider declares,
-      which its placeholder names with `(기본값)`; and 캐시 유지, the switch with the line saying what it does. They
-      are, with 사용 and 휴식 in the general tab, the settings the table's cells show.
-    - **시스템 프롬프트:** a side list of the texts the agent's system prompt is composed of, the chosen one's text
-      beside it — the owner's words: 「시스템 프롬프트 서브섹션들은 사이드바로 좀 나누고 모달내에서」: 에이전트 프롬프트,
-      the agent's own, a text box as tall as its text, which stands in place of the role's prompt and is empty for
-      the role's; 역할 프롬프트, the role's; and `<provider> 프롬프트` for every provider text the role holds, in the
-      agency's order of providers. The first is chosen as the tab opens. The role's texts are read, not edited, here:
-      under each stands one line saying it is the role's setting, shared by every agent of the role, and 역할 설정,
-      which opens the role's dialog (「역할」 above) over this one; a save there is read again here. A text the role
-      holds none of says 없음. On a phone the side list is a select above the text, naming the text it shows.
-      The tab row, and the side list under it, hold to the top of the dialog's body while a long text scrolls, so
-      another text or tab is one press away wherever the reader stands in it.
-    - **기능:** 기능 묶음, a choice of several among the bundles the agency declares, and 스킬, a choice of several
-      among the skills a plugin of the agency's release carries, each the agent's own and each left empty for the
-      role's, which its placeholder names with `(기본값)` — the role's skills only where it names them, since one
-      naming none leaves its runs the release's whole plugin; one line under them says an empty one follows the role's
-      setting, shared by every agent of the role, with 역할 설정.
-    - Adding and removing agents stays with the table: 에이전트 추가 at its head and 삭제 in each row's more-menu.
-      No agent stands before another: which one does a job is named by the supervisor that orders it.
-  - **에이전트 추가 at the table's head**, the heading's grey icon with its name as its tooltip, offers every role in
-    a menu dropping from it; the one picked is given one more agent in its last
-    place, on the road of its last agent, through `POST /role-agents`, and the new agent's own dialog opens.
-  - **삭제** stands in each row's more-menu, asked first in a dialog naming the agent, and stands disabled while
-    the agent carries a run, its tooltip saying so.
-  - **중지** stands first in the more-menu of an agent whose run is tied to an item (「What each agent is doing
-    now」 below).
-  - A change the agency refuses says the pack's sentence for its code, or the agency's own, in the dialog, and the
-    table stands as it was.
-
-- **What each agent is doing now** stands in each table's 상태 column: who works where now, at a glance, with no
-  conversation — neither what was asked, nor what was answered, nor what a job was told; the place to read that is
-  the agent screen.
-  - **A role's agent** is read from what the agency's role slots say (the agency's `docs/role-slots.md` and its
-    `docs/api.md`, 「slots」): `GET /slots` for the runs let in now, each on the agent it names, with
-    `GET /jobs` for the jobs going now and `GET /repositories` for the place each run works in, all read again every
-    three seconds while the tab stands and the browser tab is seen. The tab carries no refresh of its own for it.
-    The roles' agents' table keeps its skeleton until this read has first answered as well as its own, so no cell
-    stands a skeleton of its own. A read that fails says so under the table: the cells keep what the last read
-    answered, and hold a dash where no read has answered yet.
-  - **A run whose job waits on something reads as waiting, never as working and never as 일 없음.** The same `GET /jobs`
-    read that names a run's run carries what that job waits on, as the agency's kind and its facts (its `docs/api.md`,
-    「assignments and jobs」), and the cell then stands a still pending mark in the warning tone where the working mark
-    would turn, the wait's own words on a line under the run's (the same words the row of the TODO panel says it),
-    wrapped within the cell so the cell keeps its width and the time the run has been at it keeps its place, and
-    how long the wait has stood counted from when the wait began rather than from when the seat was taken.
-    A cell that waits is `data-agent-state="waiting"` and its words carry `data-agent-wait`; a finger resting on the
-    cell, a screen reader, and the menu a cell with several runs opens each say the wait beside the run. Where every run
-    of an agent waits the agent still stands under its state, so an agent holding up a job of its own is never read as
-    having nothing going.
-  - **A supervisor** takes no slot (the agency's `docs/role-slots.md`, 「Who takes a slot」), so what it is doing is
-    read from the receiver's live picture the console's stream already holds: the rooms a turn of it runs in now,
-    a turn naming no speaker being the default answerer's. Until the stream has handed that picture the cell holds a
-    dash, since a record not yet told of any turn says nothing of whether one runs.
-  - **While the deployment rests, an agent its rest closes reads 휴식 중 in place of 유휴 or the dash.** The rest is the whole
-    deployment resting while the platform's own Claude logins are at their usage limit or the service is down (the
-    agency's `docs/api.md`, 「accounts, rest and usage」). The console's `GET /api/rest` reads the agency's `GET
-    /rest` and, only while it rests, which agents of the reader's lists it closes: a supervisor whose
-    `GET /supervisors/{supervisorName}/road` answers that it takes no turn now, and a role's agent whose own road
-    is on Claude Code and filed under no account, the platform's own supply; a role's agent that follows the
-    supervisor asking it names no road of its own and is not marked. The tab reads it every three seconds while it
-    stands and the browser tab is seen, the cadence its role slots are read at, since no stream the console holds
-    carries the rest's beginning or its end; a read that fails keeps what the last one answered. The cell then
-    stands its own mark, a recharging battery in the warning tone, and `휴식 중 · {until}까지`, the moment the rest is
-    kept to as the clock alone on the day it falls and with its date on another, or 휴식 중 alone where the rest
-    names no moment. An agent at work keeps its working line.
-  - **The rest stands once more as a band at the head of the tab,** over the default answerer: the same mark and
-    words with the rest's kind after them, 사용량 한도 or 공급자 장애, standing only while it rests. For the platform
-    administrator it carries **휴식 끝내기**, asked first in the question dialog (「휴식을 끝낼까요?」, saying the
-    platform's logins answer again at once and a login still at its limit rests again at its next usage check); on
-    confirming, the console's `DELETE /api/rest`, the administrator's alone, ends it through the agency's
-    `DELETE /rest`, and the band and the cells stand as the agency then answers. Where the agency still rests after
-    the end, a login read full again, a notice says the rest goes on; a refusal is said in a notice. The receiver
-    notices the end on its own clock and tells the rooms; the console calls the route alone.
-  - **An agent with nothing going reads 유휴**, muted, under a resting mark. An agent at work carries the spinning
-    mark and one line: for a role's agent, the source that asked its run by the pack's word — Job, 협업, 요청,
-    검색 and the rest — then what it works on, the item's number as `#n` for a job of an item, else the line naming
-    the work where its asker named one, else the repository or folder it works in; for a supervisor, 답변 중 and the
-    rooms its turns run in by their names. The line ends with how long it has been at it, in tabular figures, ticking
-    each second. The cell stands at a ceiling of its own and cuts the line there.
-  - **A role's agent may carry more than one run at once:** a job of its waiting in the machine's turn leaves the
-    agent free to take another (the agency's `docs/role-agents.md`, 「When an agent is busy」). Its cell then stands
-    the earliest run's line and, beside it, how many runs it carries as a neutral count badge (「Count badges」); its
-    tooltip lists every run, each by its line and how long, with the line naming its work, the path and the road
-    under it, and a press drops a menu with one entry a run, its line over the line naming its work and how long,
-    which opens that run's log.
-  - **A working role agent's cell has a tooltip** saying what the cell cannot hold, a line each: the cell's whole
-    line, or for a job of an item the item's own tooltip (「An item by its number」), then the path the run works in
-    and the provider and model. A finger reads it by resting on the cell, since a tap opens the log or the menu of
-    runs. A supervisor's
-    cell has nothing more to say than its line, so it carries no tooltip of its own, a cut line taking the shared
-    one (「A line longer than its box」).
-  - **Pressing a working cell opens the live log** as a dialog in the middle of a wide screen and a sheet from the
-    bottom edge of a phone. A role's agent opens the log **under itself**, in the order the agency's `docs/api.md`
-    (「slots」) gives: at the job where the agency names one (`jobId`) — that job's own lines, whoever sat at the seat
-    for each of its turns, opening on its newest with the lines above read as the reader scrolls up, and with no other
-    job's lines above them; else at the run its `runName` names, from that run's first line and on to wherever it has
-    reached; else, for a run bound to a role session between two of its turns (`session`),
-    at the log's newest lines, following them; and, for a run bound to nothing yet, at the moment it took the slot.
-    A supervisor opens its own log at the moment its earliest running turn began, in that turn's room. An idle cell
-    opens nothing. Where the run is a job's, the dialog is headed by that run's name with its item and its agent
-    beside it (「Where the log comes from」).
-  - **A run tied to an item is stopped from its row's more-menu, 중지,** for a reader who may write the tab, one entry
-    a run tied to an item, named `<the run's line> 중지` where the agent carries more than one. It asks
-    「이 작업의 실행을 중지할까요?」 in a dialog naming what the cell says the run works on, and on confirming the item
-    is stopped, which ends every run that item holds (bmo-job's `docs/work-orders.md`, 「the owner stops an item
-    now」). The cell reads 중지 중 until the slots no longer hold the run, and a stop the agency refused stands as an
-    error under the table. A run the console can tie to no item, and a supervisor's turn, carry no 중지.
-  - **A run the agency names no agent for, and a slot kept by a reservation,** belong to their role and to no agent,
-    so they stand on no row; the 역할 tab counts them in the role's 에이전트 cell.
-  - **A co-work run is read not by its unit name but by the place it stands in the work order.** The name the bot
-    gives such a run is an identifier joining item, task and round, and the log, unit and control API find that run
-    by that name, so the name itself is left as is. On screen it stands as 계획, 단계 몇-몇, 설계 종합, 구현 몇, 최종 검증,
-    with the round attached from the second round on. The name-reading place is shared by every screen, so this rule
-    reaches the room and siren screens as it reaches this tab, and an agent with a label in the catalogue always
-    stands by that label, so the rule reaches only labelless runs.
 
 #### 역할
 
 - **A role is a preset** (the agency's `docs/agent-roles.md`): the prompt its runs open with, the tools its runs
   are given, the skills they carry and the line they go out on. What a run goes out on, how many go at once, whether a run keeps its
-  session and the share its session is folded at are each an agent's, and stand in the 에이전트 tab.
+  session and the share its session is folded at are each an agent's.
 - **One table of the roles the agency holds,** one row each in the order the agency lists them, read from its
   `GET /roles`: 역할, its name alone — the kebab-case key the agency holds it under, never a translated word and
   never the row's label — the title column; 실행 라인, the line its runs go out on; 기능 묶음, the bundles it gives as
@@ -4151,9 +3961,9 @@ at their own link; agents the node answers none of stand nowhere on it.
   the text can be emptied. 스킬 is a switch, 스킬 직접 고르기, off while the
   role names none — its runs then carry the whole plugin the release places for it — and, switched on, a checkbox
   for every skill a plugin of the agency's release carries, each by its name; an agent that names skills of its own
-  carries those in place of the role's (「에이전트」 above). The save sends what changed; an emptied prompt or
+  carries those in place of the role's. The save sends what changed; an emptied prompt or
   description is cleared, a provider's text is sent only where it changed and an emptied one is taken away, and the
-  switch turned off clears the role's list. Under the form a line says the role's agents are added and changed in the 에이전트 tab.
+  switch turned off clears the role's list.
 - **Under 역할 프롬프트 and under each provider text the role holds stands where that text is against the release,**
   with 배포 버전으로 되돌리기 beside a person's own text that differs from the release's (「A prompt that follows the
   release」 below). The put-back is sent at once, apart from the save, as `promptFollowsRelease: true` or
@@ -4336,8 +4146,6 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
     where it keeps one in each room.
   - **설정's 내 에이전트** (「Settings」) carries a row for each supervisor filed under the reader's account, their BMO
     first, its more-menu holding both; its session is the one session, or every room session it holds.
-  - **The 에이전트 tab** (「Agent management screen」) carries both in each supervisor row's more-menu, after
-    설정, for the administrator, every supervisor of the deployment.
   - **The dialog is one component** a screen renders from its own rows, so a screen listing a unit's agents for its
     heads offers the same two actions by rendering it.
   - **A role's agent offers neither.** Its runs open a session of their own each, and the agency holds no session of
@@ -4390,7 +4198,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   rewind. While standing at the very bottom it follows new lines down, and while scrolled up to read it
   does not follow. Only the reader takes it off the bottom: the window growing shorter under the input box
   that arrives at the foot of a worker's screen, or the lines reflowing, leaves a reader at the bottom there.
-- Entering by pressing a working agent's state cell opens not at the log's end but where that run started. The run's
+- An address naming a run opens the log not at its end but where that run started. The run's
   first line stands at the top of the log's view, under whatever stays stuck above the log: the page of lines above
   it is read in while the log is laid out unseen, so a role's log that holds several agents' lines shows none of
   another agent's above the run's first line when it is shown. It stays at the top while anything in the box it
@@ -4414,7 +4222,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   under way. No part of the row overlaps another. `client/tests/browser/agent-topbar.test.ts` measures the row of
   a running worker at 360, 390 and 1280 pixels wide against a dev console, as the title bar checks do.
 - **설정** opens, for every agent this screen opens, the dialog of its own kind: a supervisor's opens the
-  supervisor's settings dialog of the agent management screen's 감독관 tab, a role's the role's dialog of its 역할
+  supervisor's settings dialog (「Agent management screen」, 「감독관」), a role's the role's dialog of its 역할
   tab, with its session history, and a repository's the repository's dialog of its 저장소 tab. Saving here is saving
   there: the same route, the same refusals, and the name, marks and model on this screen read again after a save.
 - **A screen for each axis and place.** A supervisor's screen and a role's read the agency's log of that supervisor or
@@ -4431,7 +4239,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   button names the room whose latest run the screen stands at, or 방 at any other run; the menu lists each room, the
   latest first, by its title, with how many of its runs went there and when the latest began, the room the screen
   stands at marked. Choosing one opens this screen's log at that latest run. A room it answers and never spoke in is
-  not among them; which rooms it answers is the 감독관 tab's 방.
+  not among them.
 - **답할 수 없음** stands after that menu, in the same row, while the supervisor's road cannot take a turn now, as
   the agency's `GET /supervisors/{name}/road` answers it (its `docs/api.md`, 「supervisors」), the agency's sentence
   for why in its tooltip; on a narrow row its words are cut. Where the road can take a turn, or the read fails,
@@ -4636,7 +4444,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
     it that is itself JSON among them, and whole as it was stored otherwise (「A value shown as what it is」).
   - **The agent screen keeps the panel's room at its foot** under the last line, as every content screen does
     (bmo-ui's `docs/design.md`, 「Room at the foot」), and gives it up only where the launch box stands there.
-- **The work view.** A worker's screen, the agent log dialog a room, an agent's state cell or the TODO panel opens, and the
+- **The work view.** A worker's screen, the agent log dialog a room or the TODO panel opens, and the
   co-work stage dialog are one view, opened from different places; nothing in it depends on where it was opened.
   It is a fixed head over one scrolling body:
   1. **The head stays in view** however far the log is scrolled, and is compact: one line of the job — its item's
@@ -8819,8 +8627,7 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
   reader as the desktop pairing page approves one (「The desktop pairing page」) — and it asks every few seconds whether
   the machine has attached (`POST /api/me/machine/proof`), 다음 opening once it has; 나중에 passes it over, and where no
   release stands to download, its download step says so, the app already installed still paired by its code.
-- **기본 모델** is the road of the supervisor that answers rooms naming none (기본 응답 감독관, 「에이전트」 under 「Agent
-  management screen」): 공급자, among those switched on that can answer, then 모델, among the models it holds, both
+- **기본 모델** is the road of the supervisor that answers rooms naming none (기본 응답 감독관): 공급자, among those switched on that can answer, then 모델, among the models it holds, both
   opening on the road as it stands; 다음 writes it onto that supervisor's road as its row writes a road.
 - **회사 이름** names the company: the first company unit renamed, or one made where none stands (「조직도」). It stands
   only where the deployment's features hold the organisation (「The console's features」).
@@ -9409,9 +9216,8 @@ settings on the research screen (「Research screen」).
 - **A page is its sections, one under the other.** A page shows every section of it the node holds, in its order, each
   under its name as a heading with its own add at the heading's right end; a page holding one section shows no
   heading. The pages and their sections: 조직도 — the units, and the unit's own machines at a company or a unit; 사용자 — the people, a person's console sections being a tab of the person
-  (「권한」); 직책·종류; 초대; 에이전트 — 감독관, the agent list
-  whose row opens the agent's own detail at `/agents/<name>`, and at 나 내 에이전트 in its place, the reader's own agents in
-  one table, whose supervisor's row menu opens that detail for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
+  (「권한」); 직책·종류; 초대; 에이전트 — 내 에이전트, at 나 alone, the reader's own agents in one table, whose
+  supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
   the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급 (the credits, the usage and the plans), 공급자, 등록 모델 and 모델 파일;
   앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
   (「보안」); 자격 증명 — 비밀 보관함 and 공급 로그인·키, a unit's own supply keys at a company or a unit, the reader's own
@@ -9430,7 +9236,7 @@ settings on the research screen (「Research screen」).
   node's own address. A shared link opens the same page, moving between pages is a step of the history and keeps the
   node chosen, and a key naming no page the reader may open there opens the first they may. Where no page is named the
   node arrives on its own: 조직도 at a company or a unit, and at a link of the chain the first page holding a view of it.
-  A key naming a section of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers`,
+  A key naming a section of a page — `roles`, `providers`, `models`, `model-files`, `mail-servers`,
   `secrets`, `supply-credentials`, `supply-policy`, `secret-kinds`, `unit-nodes`, `unit-repositories`, `personal-apps` and `memory-writers` — opens that page with the section brought to the region's top, the address replaced by the page's
   key with no step of the history; `permissions` opens 사용자 with the person its `user=` names at their 권한 tab where the
   reader holds the people list, and the 권한 section of 사용자 otherwise.
@@ -10254,15 +10060,15 @@ it, are the account service's word.
 
 ##### 내 BMO
 
-- **The reader's agents stand in tables, each of which may stand empty:** their supervisors in the supervisors' table,
-  as 에이전트 관리 stands it but holding their own rows alone, each with its picture, its label and its call names, and
-  no 기본 응답 감독관, rest or roles' agents beside it; and their role agents under it (「내 에이전트」). Every row stands
+- **The reader's agents stand in one table, which may stand empty:** their supervisors, each with its picture, its
+  label and its call names, and their role agents under them (「내 에이전트」). Every row stands
   on the settings their organisation handed down as their account was made, and the organisation's permissions decide
   whether the reader may change, add or remove one. A supervisor's row opens its settings from its settings button,
-  the same dialog 에이전트 관리 opens; for the reader's own BMO its first tab begins with the profile below, and for any
-  other supervisor with its picture, its call names then standing among its own fields. The reader's own BMO is a
-  supervisor of their own account; for an administrator, whose account every platform supervisor stands under, it is
-  the one named after their account, `u<user>`. No block of the BMO stands apart from the table. The console opens the
+  the supervisor's settings dialog (「Agent management screen」, 「감독관」); for the reader's own BMO its first tab begins
+  with the profile below, and for any other supervisor with its picture, its call names then standing among its own
+  fields. The reader's own BMO is a supervisor of their own account; for an administrator, whose account the
+  supervisors they add stand under, it is the one named after their account, `u<user>`. No block of the BMO stands
+  apart from the table. The console opens the
   supervisors' list and the reads and changes of a supervisor filed under the reader's account to the reader whatever
   sections they hold, the agency judging each change by the account it is filed under.
 - **The profile stands for a person who may personalise their BMO** (`docs/accounts.md`, 「A person's BMO profile」) and
@@ -10301,7 +10107,7 @@ by the agency for them; the console decides none of it.
   view of a company or a unit, for the reader who heads it; and the platform's is the view of 플랫폼 전체, the
   administrator's alone.
 - **The model is the organisation's set and the person's layer over it.** What the reader's company and units supply —
-  the agents of each role and their roads, declared on 플랫폼's 에이전트 tab as 구성원에게 주는 에이전트, and their 조직 지침 — stands first,
+  the agents of each role and their roads, declared on 정책 as 구성원에게 주는 에이전트, and their 조직 지침 — stands first,
   each item saying where it came from; what the reader changes stands over it and is taken back with 되돌리기, so the
   supplied value stands again. Each kind of change is allowed or withheld by the organisation, set by its heads on the
   same tab (개인 설정 허용), allowed where nobody set it, so with nothing set a person may make every change.
@@ -10347,6 +10153,10 @@ by the agency for them; the console decides none of it.
   asked first, and with none standing the table's head holds 내 BMO 추가, which makes `u<user>` as their sign-up makes
   one and stands its profile on it. The console's own routes do it (`POST` and `DELETE /api/account/own-bmo`), each
   refused 403 to a reader whose organisation withholds it.
+- **The platform administrator adds and removes supervisors here,** at their own node: the table's head holds 감독관
+  추가 and each supervisor's more-menu but their own BMO's holds 삭제 (「Agent management screen」, 「감독관」). A
+  supervisor stands under an account alone, so one they add is filed under their own; any other reader makes only
+  their own BMO.
 - **페르소나 사용** is a cell of the table, on the row of the reader's own BMO (`u<user>`) alone: the reader's one word on
   whether their own BMO keeps its persona, 켬 or 끔, and where its word comes from (「내 BMO」's 페르소나 사용), changed in
   the BMO's settings dialog; every other row's cell is —.
@@ -11169,6 +10979,19 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 
 - **A page of its own at 전체, the platform's operations apart from its supply:** how often the agency puts the
   waiting commits live and how it tells of the queue, each a group under its name. It stands at no other node.
+- **The deployment's rest stands as a band at the page's head** while it rests: the whole deployment resting while the
+  platform's own Claude logins are at their usage limit or the service is down (the agency's `docs/api.md`,
+  「accounts, rest and usage」). The band holds a recharging battery in the warning tone, `휴식 중 · {until}까지`, the
+  moment the rest is kept to as the clock alone on the day it falls and with its date on another, or 휴식 중 alone where
+  the rest names no moment, and the rest's kind after it, 사용량 한도 or 공급자 장애. The console's `GET /api/rest` reads
+  the agency's `GET /rest` every few seconds while the browser tab is seen, since no stream the console holds carries
+  the rest's beginning or its end; a read that fails keeps what the last one answered. For the platform administrator
+  the band carries **휴식 끝내기**, asked first in the question dialog (「휴식을 끝낼까요?」, saying the platform's logins
+  answer again at once and a login still at its limit rests again at its next usage check); on confirming, the
+  console's `DELETE /api/rest`, the administrator's alone, ends it through the agency's `DELETE /rest`, and the band
+  stands as the agency then answers. Where the agency still rests after the end, a login read full again, a notice
+  says the rest goes on; a refusal is said in a notice. The receiver notices the end on its own clock and tells the
+  rooms; the console calls the route alone.
 - **배포** — one row, 일괄 배포 주기: the minutes between two of the agency's flushes of the deploy queue, each of
   which puts every commit waiting for its repository's batch deployment live at once (the agency's
   `docs/agent-control.md`, 「The deploy queue is flushed every hour」). The row holds one number box in minutes, `분`
@@ -11718,8 +11541,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
   number and title, then the worker it names and where it stands, in the TODO panel's own words for
   that (진행 중, 대기, 보류 and the rest). That covers a run's item in a room's
   running lines and on an agent's job line, the turn waiting on an item's Job for its engine, the machine's memory holders, the
-  item a question belongs to, a memory's item, the items a code review filed, a just-raised item's
-  link in the TODO panel and a job's run in an agent's state cell (「What each agent is doing now」). A place that already shows the whole title beside the number, wrapping it
+  item a question belongs to, a memory's item, the items a code review filed and a just-raised item's
+  link in the TODO panel. A place that already shows the whole title beside the number, wrapping it
   rather than cutting it, carries none.
 - **One component shows the number.** It takes the number, reads the item and puts up the tooltip;
   what it stands on is the number itself unless the screen gives it something else, such as a line
@@ -12952,10 +12775,9 @@ journalctl --user -u <unit> -f
   stood in it and every account that is its member, by the identities linked to it — beside their own identities and
   the person number each chat agent they see speaks under, the ones filed under their own account and those filed
   under a person of a unit they head, or of a unit below one
-  (the account service's unit check), and an agent of an organisation unit seen as the unit's people are, through the
-  rooms it speaks in — never an agent the agency files under neither an account nor a unit, which is nobody's
+  (the account service's unit check) — never an agent the agency files under no account, which is nobody's
   (「Access」); the administrator sees besides the platform's own people, a person linked to no account and speaking
-  for no account's or unit's agent. The list leaves every other picture out, and a picture asked for by
+  for no account's agent. The list leaves every other picture out, and a picture asked for by
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
   the number it is kept under, reaches a member. A face is the account's, not the one number it was set on: whoever
   shares a room with any number of an account is answered that account's face, though its address names a number of

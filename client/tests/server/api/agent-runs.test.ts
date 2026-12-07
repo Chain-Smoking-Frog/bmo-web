@@ -7,10 +7,10 @@ import { answer, standIn } from "../../support/units";
 import type { AgentRun, AgentRunsView } from "../../../apps/web/shared/agent-runs";
 import type { JobWait } from "../../../apps/web/shared/types";
 
-// What agent management's agents tab is told each agent is doing now (docs/web.md, 「What each agent is doing now」):
+// What the roles tab is told the roles' agents are doing now (docs/web.md, 「Agent management screen」, the roles tab):
 // every run the agency's `GET /slots` names as let in, on the agent it names, and beside it what that run's job waits
 // on — the agency's kind and its facts, read of the same `/jobs` answer that names each run's log (the agency's
-// `docs/api.md`, 「assignments and jobs」), so a cell can stand a waiting mark without asking anything again.
+// `docs/api.md`, 「assignments and jobs」), so a reader can tell a waiting run without asking anything again.
 
 const ADMIN = 1;
 

@@ -8,7 +8,7 @@ import type { RoomOpenSupervisor } from "#shared/types";
 // The supervisors a reader may name on a console room as they open it (docs/web.md, the room screen's section on
 // opening a room and letting people in), the choice each may already make on a room: the reader's own BMO, their
 // first supervisor, stands chosen; the administrator, who writes any room's supervisors, may take it away and choose
-// among every supervisor the agency files under someone, and every other reader names their own BMO alone, which
+// among every supervisor the agency files under an account, and every other reader names their own BMO alone, which
 // stands fixed. A reader with no BMO is offered none, and opening is refused them.
 export default defineEventHandler(async (event): Promise<RoomOpenSupervisor[]> => {
   const signed = await signedInUser(event);

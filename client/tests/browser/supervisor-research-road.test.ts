@@ -40,7 +40,7 @@ afterAll(async () => {
 
 // Agent C's settings opened from its row's menu, answering the dialog.
 async function settingsOpened(page: Page): Promise<Locator> {
-  await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+  await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
 
   const settings = page.getByRole("button", { name: wording("agents.aria.settings_of", { name: "Agent C" }), exact: true });
 
