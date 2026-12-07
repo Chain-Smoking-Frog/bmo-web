@@ -77,6 +77,20 @@ describe.skipIf(!origin || !touchReady())("several files sent with one caption",
         json: { sent: ["a.png", "plan.pdf", "b.png"].map((name) => ({ name, messageId: SENT_ID })), failed: [], checking: [] }
       });
     });
+    // The room's pictures as the console's walk answers them: the kept message's two, each by its place.
+    await context.route(new RegExp(`/api/rooms/${ROOM}/pictures(\\?|$)`), (route) => {
+      const one = { messageId: SENT_ID, album: null, senderName: "owner", sentAt: Math.floor(Date.now() / 1000), text: WORDS };
+
+      return route.fulfill({
+        json: {
+          pictures: [
+            { ...one, place: 0, file: { name: "a.png", bytes: PNG.length, type: "image/png" } },
+            { ...one, place: 1, file: null }
+          ],
+          hasMore: false, before: 0, total: 2
+        }
+      });
+    });
     await context.route(new RegExp(`/api/images/${ROOM}/${SENT_ID}`), (route) => {
       asked.push(new URL(route.request().url()).search);
 
@@ -144,6 +158,26 @@ describe.skipIf(!origin || !touchReady())("several files sent with one caption",
       expect(Math.abs(box.width - bubble.width)).toBeLessThan(1);
       expect(file.y).toBeGreaterThanOrEqual(box.y + box.height);
       expect(words.y).toBeGreaterThanOrEqual(box.y + box.height);
+
+      // The second photo opens in the viewer as the second of the message's two, and the walk goes back to the first.
+      await kept.locator("[data-album] img").nth(1).tap();
+
+      const second = page.getByRole("dialog", { name: /2\/2$/ });
+
+      await second.waitFor({ timeout: 30_000 });
+      expect(await second.locator(`img[src*="/api/images/${ROOM}/${SENT_ID}?place=1"]`).count()).toBeGreaterThan(0);
+
+      const shown = (await second.boundingBox())!;
+
+      expect(shown.x).toBeGreaterThanOrEqual(0);
+      expect(shown.x + shown.width).toBeLessThanOrEqual(390);
+
+      await page.keyboard.press("ArrowLeft");
+
+      const first = page.getByRole("dialog", { name: /1\/2$/ });
+
+      await first.waitFor({ timeout: 30_000 });
+      expect(await first.locator(`img[src*="/api/images/${ROOM}/${SENT_ID}"]:not([src*="place="])`).count()).toBeGreaterThan(0);
     } finally {
       await context.close();
     }
