@@ -556,6 +556,7 @@ room:
     step_stage: "{name} 단계 확인 중"
     step_arrived: 도착한 메시지 확인 중
     step_audit: 호칭 확인 중
+    quote_no_note: 덧붙인 말 없음
   error:
     leave_failed: 방에서 나가지 못했습니다.
     supervisor_answering_failed: 감독관을 켜거나 끄지 못했습니다.
@@ -732,6 +733,11 @@ room:
     background_output: "출력 보기"
     background_output_all: "전체 로그"
     background_item: "Job 보기"
+    quote_add: 메시지에 추가
+    quote_send: 답장 보내기
+    quote_remove: 인용 제거
+    quote_edit: 덧붙인 말 수정
+    quote_delete: 인용 삭제
   label:
     answers_by_bot: 봇으로 답함
     answers_by_owner: 내 계정으로 답함
@@ -1008,6 +1014,7 @@ room:
     draft_turn_audit: 호칭 확인
     draft_outcome_no_verdict: 사유 없이 넘김
     draft_slow: 오래 걸린 턴
+    quote_send_hint: Ctrl+Enter
   message:
     leave_ask: 이 방에서 나갈까요?
     leave_note: 방 목록에서 사라지고, 다시 대화상대로 추가되기 전에는 이 방을 볼 수 없습니다. 대화 기록은 그대로 남습니다.
@@ -1052,6 +1059,9 @@ room:
     room_add_person_one_to_one: 이 사람과 일대일 대화를 시작합니다.
     room_add_group: "{n}명과 새 그룹을 만듭니다."
     room_add_supervisor: 내 감독관 가운데에서 고르며, 고르지 않으면 감독관 없이 추가됩니다.
+    quote_source: "{name}의 #{id} 메시지에서 인용"
+    quote_delete_ask: 이 인용을 삭제할까요?
+    quote_delete_note: 보낸 메시지에서 이 인용과 덧붙인 말이 빠지도록 메시지를 수정합니다.
   title:
     background_stop: "진행 중인 작업을 중지할까요?"
     background_release: "감시를 해제할까요?"
@@ -1078,25 +1088,14 @@ room:
     reaction: "{emoji} {n}명"
     remove_named: "{name} 삭제"
     sticker_send: "{emoji} 스티커 보내기"
+    quote_panel: 고른 부분 인용
+    quote_note: 인용에 덧붙일 말
+    quote_chips: 메시지에 추가한 인용
+    quote_go_to_source: "#{id} 메시지로 이동"
   placeholder:
     drop_here: 여기에 놓으면 첨부됩니다
     forward_search: 방 이름으로 찾기
-  quote:
-    source: "{name}의 #{id} 메시지에서 인용"
-    panel: 고른 부분 인용
-    note: 인용에 덧붙일 말
-    note_placeholder: 질문이나 덧붙일 말
-    add: 메시지에 추가
-    send: 답장 보내기
-    send_hint: Ctrl+Enter
-    chips: 메시지에 추가한 인용
-    remove_chip: 인용 제거
-    go_to_source: "#{id} 메시지로 이동"
-    no_note: 덧붙인 말 없음
-    edit: 덧붙인 말 수정
-    delete: 인용 삭제
-    delete_ask: 이 인용을 삭제할까요?
-    delete_note: 보낸 메시지에서 이 인용과 덧붙인 말이 빠지도록 메시지를 수정합니다.
+    quote_note: 질문이나 덧붙일 말
 
 cards:
   label:

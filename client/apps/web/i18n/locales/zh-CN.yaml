@@ -549,6 +549,7 @@ room:
     step_stage: "正在检查{name}阶段"
     step_arrived: 正在检查收到的消息
     step_audit: 正在检查称呼
+    quote_no_note: 未添加评论
   error:
     leave_failed: 无法退出房间。
     supervisor_answering_failed: 无法打开或关闭主管。
@@ -725,6 +726,11 @@ room:
     background_output: "查看输出"
     background_output_all: "完整日志"
     background_item: "查看 Job"
+    quote_add: 添加到消息
+    quote_send: 发送回复
+    quote_remove: 移除引用
+    quote_edit: 编辑评论
+    quote_delete: 删除引用
   label:
     answers_by_bot: 用其机器人回复
     answers_by_owner: 用我的账号回复
@@ -1001,6 +1007,7 @@ room:
     draft_turn_audit: 称呼检查
     draft_outcome_no_verdict: 无理由跳过
     draft_slow: 耗时较长的轮次
+    quote_send_hint: Ctrl+Enter
   message:
     leave_ask: 要退出此房间吗？
     leave_note: 它会从房间列表中消失，在再次被添加为成员之前无法查看此房间。聊天记录会保留。
@@ -1045,6 +1052,9 @@ room:
     room_add_person_one_to_one: 将与此人开始一对一对话。
     room_add_group: "将与{n}人创建新群组。"
     room_add_supervisor: 从你自己的主管中选择；不选择则以无主管状态添加。
+    quote_source: "引用自 {name} 的消息 #{id}"
+    quote_delete_ask: 删除此引用？
+    quote_delete_note: 将编辑已发送的消息，去掉此引用及其评论。
   title:
     background_stop: "要停止此工作吗?"
     background_release: "要解除此监视吗?"
@@ -1071,25 +1081,14 @@ room:
     reaction: "{emoji} {n}人"
     remove_named: "删除{name}"
     sticker_send: "发送{emoji}贴纸"
+    quote_panel: 引用所选内容
+    quote_note: 附在引用上的话
+    quote_chips: 已添加到消息的引用
+    quote_go_to_source: "转到消息 #{id}"
   placeholder:
     drop_here: 拖放到此处即可添加附件
     forward_search: 按房间名称查找
-  quote:
-    source: "引用自 {name} 的消息 #{id}"
-    panel: 引用所选内容
-    note: 附在引用上的话
-    note_placeholder: 问题或评论
-    add: 添加到消息
-    send: 发送回复
-    send_hint: Ctrl+Enter
-    chips: 已添加到消息的引用
-    remove_chip: 移除引用
-    go_to_source: "转到消息 #{id}"
-    no_note: 未添加评论
-    edit: 编辑评论
-    delete: 删除引用
-    delete_ask: 删除此引用？
-    delete_note: 将编辑已发送的消息，去掉此引用及其评论。
+    quote_note: 问题或评论
 cards:
   label:
     block: "块 {n}"

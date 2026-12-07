@@ -549,6 +549,7 @@ room:
     step_stage: "Checking the {name} stage"
     step_arrived: Checking arrived messages
     step_audit: Checking forms of address
+    quote_no_note: No comment added
   error:
     leave_failed: Could not leave the room.
     supervisor_answering_failed: Could not turn the supervisor on or off.
@@ -725,6 +726,11 @@ room:
     background_output: "View output"
     background_output_all: "Full log"
     background_item: "View Job"
+    quote_add: Add to message
+    quote_send: Send reply
+    quote_remove: Remove quote
+    quote_edit: Edit comment
+    quote_delete: Delete quote
   label:
     answers_by_bot: Answers as its bot
     answers_by_owner: Answers as you
@@ -1001,6 +1007,7 @@ room:
     draft_turn_audit: Form of address check
     draft_outcome_no_verdict: Passed without a reason
     draft_slow: Slow turn
+    quote_send_hint: Ctrl+Enter
   message:
     leave_ask: Leave this room?
     leave_note: "It leaves your room list, and you cannot see it again until someone adds you back. The room's record stays."
@@ -1045,6 +1052,9 @@ room:
     room_add_person_one_to_one: Starts a one-to-one conversation with this person.
     room_add_group: "Creates a new group with {n} people."
     room_add_supervisor: "Choose from your own supervisors; if you choose none, the room is added without a supervisor."
+    quote_source: "Quoted from {name}'s message #{id}"
+    quote_delete_ask: Delete this quote?
+    quote_delete_note: The sent message is edited so this quote and its comment are taken out.
   title:
     background_stop: "Stop this work?"
     background_release: "Release this watch?"
@@ -1071,25 +1081,14 @@ room:
     reaction: "{emoji} {n} people"
     remove_named: "Remove {name}"
     sticker_send: "Send {emoji} sticker"
+    quote_panel: Quote the selection
+    quote_note: Words added to the quote
+    quote_chips: Quotes added to the message
+    quote_go_to_source: "Go to message #{id}"
   placeholder:
     drop_here: Drop here to attach
     forward_search: Find by room name
-  quote:
-    source: "Quoted from {name}'s message #{id}"
-    panel: Quote the selection
-    note: Words added to the quote
-    note_placeholder: A question or a comment
-    add: Add to message
-    send: Send reply
-    send_hint: Ctrl+Enter
-    chips: Quotes added to the message
-    remove_chip: Remove quote
-    go_to_source: "Go to message #{id}"
-    no_note: No comment added
-    edit: Edit comment
-    delete: Delete quote
-    delete_ask: Delete this quote?
-    delete_note: The sent message is edited so this quote and its comment are taken out.
+    quote_note: A question or a comment
 cards:
   label:
     block: "Block {n}"

@@ -939,13 +939,18 @@ async function saveEdit(text: string): Promise<string | null> {
   if (item === null) return null;
 
   try {
-    sayNotCarried(await editOwnMessage(chatId, item.messageId, text));
-    await roomFeed.catchUp(item.messageId);
+    await editRow(item, text);
 
     return null;
   } catch (error) {
     return failureText(error, t("room.error.edit_failed"));
   }
+}
+
+// A row's message given new words, the row read again after: the path the record's news takes.
+async function editRow(item: { messageId: ExactMessageId }, text: string): Promise<void> {
+  sayNotCarried(await editOwnMessage(chatId, item.messageId, text));
+  await roomFeed.catchUp(item.messageId);
 }
 
 // A delete is asked for first in a dialog, as every destructive act of the console is, and the record clears
@@ -2002,9 +2007,9 @@ async function rewriteQuote(rowKey: string, at: number, note: string | null): Pr
 
   if (note === null) {
     const taken = await askFirst({
-      title: t("room.quote.delete_ask"),
+      title: t("room.message.quote_delete_ask"),
       item: quoted.quotes[at]?.text ?? "",
-      effect: t("room.quote.delete_note"),
+      effect: t("room.message.quote_delete_note"),
       confirm: t("common.action.delete")
     });
 
@@ -2012,8 +2017,7 @@ async function rewriteQuote(rowKey: string, at: number, note: string | null): Pr
   }
 
   try {
-    sayNotCarried(await editOwnMessage(chatId, item.messageId, text));
-    await roomFeed.catchUp(item.messageId);
+    await editRow(item, text);
   } catch (error) {
     island.fail(error, t("room.error.edit_failed"));
   }

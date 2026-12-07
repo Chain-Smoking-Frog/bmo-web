@@ -33,7 +33,7 @@ const answer: ArchivedMessage = {
 const LOOKALIKE_ID = "9310";
 const lookalike: ArchivedMessage = {
   chatId: ROOM, messageId: LOOKALIKE_ID, senderId: 7, senderName: "member", sentAt: Math.floor(Date.now() / 1000) - 300,
-  text: `${say("room.quote.source", { name: "agent-a", id: ANSWER_ID })}\n> power band\n\nlooks like a quote`,
+  text: `${say("room.message.quote_source", { name: "agent-a", id: ANSWER_ID })}\n> power band\n\nlooks like a quote`,
   imagePath: null, replyToMessageId: null
 };
 
@@ -176,7 +176,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
         expect(panel!.x + panel!.width).toBeLessThanOrEqual(viewport.width);
         expect(panel!.y + panel!.height).toBeLessThanOrEqual(viewport.height);
 
-        const add = page.locator("[data-quote-panel]").getByRole("button", { name: say("room.quote.add") });
+        const add = page.locator("[data-quote-panel]").getByRole("button", { name: say("room.action.quote_add") });
 
         expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(28);
         await page.locator("[data-quote-panel] textarea").fill("How to widen it?");
@@ -189,10 +189,10 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
         await page.locator("[data-quote-panel] textarea").fill("How to make it last?");
         await page.locator("[data-quote-panel] textarea").press("Enter");
         await drag(page, ANSWER_ID, "cooling", "grows heavy");
-        await page.locator("[data-quote-panel]").getByRole("button", { name: say("room.quote.add") }).click();
+        await page.locator("[data-quote-panel]").getByRole("button", { name: say("room.action.quote_add") }).click();
         await waitMarks(page, 3);
         expect(await page.locator("[data-quote-chip]").count()).toBe(3);
-        await page.locator("[data-quote-chip]").nth(2).getByRole("button", { name: say("room.quote.remove_chip") }).click();
+        await page.locator("[data-quote-chip]").nth(2).getByRole("button", { name: say("room.action.quote_remove") }).click();
         await waitMarks(page, 2);
         expect(await page.locator("[data-quote-chip]").allInnerTexts()).toEqual(["How to widen it?", "How to make it last?"]);
 
@@ -201,7 +201,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
 
         await page.mouse.move(mark.from.x + 4, mark.from.y);
         await page.locator("[data-quote-note]").getByText("How to widen it?").waitFor();
-        await page.locator("[data-quote-note]").getByRole("button", { name: say("room.quote.edit") }).click();
+        await page.locator("[data-quote-note]").getByRole("button", { name: say("room.action.quote_edit") }).click();
         await page.locator("[data-quote-panel] textarea").fill("How to widen the band?");
         await page.locator("[data-quote-panel]").getByRole("button", { name: say("common.action.save") }).click();
         expect(await page.locator("[data-quote-chip]").first().innerText()).toBe("How to widen the band?");
@@ -229,7 +229,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
 
         await page.mouse.move(sentMark.from.x + 4, sentMark.from.y);
         await page.locator("[data-quote-note]").getByText("How to make it last?").waitFor();
-        await page.locator("[data-quote-note]").getByRole("button", { name: say("room.quote.edit") }).click();
+        await page.locator("[data-quote-note]").getByRole("button", { name: say("room.action.quote_edit") }).click();
         await page.locator("[data-quote-panel] textarea").fill("Rebuild interval?");
         const edited = page.waitForResponse(/\/messages\/\d+\/edit$/u);
 
@@ -308,7 +308,7 @@ describe.skipIf(!origin || !touchReady())("quoting passages of an agent's answer
       await note.fill("Why");
       await note.press("Enter");
       expect(await note.inputValue()).toBe("Why\n");
-      await finger.tap(await centreOf(page, "[data-quote-panel] button:has-text('" + say("room.quote.add") + "')"));
+      await finger.tap(await centreOf(page, "[data-quote-panel] button:has-text('" + say("room.action.quote_add") + "')"));
       await page.locator("[data-quote-chip]").first().waitFor();
       await waitMarks(page, 1);
     } finally {

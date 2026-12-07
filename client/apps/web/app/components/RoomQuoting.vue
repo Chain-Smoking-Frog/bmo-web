@@ -10,7 +10,7 @@
       ref="panel"
       data-quote-panel
       role="dialog"
-      :aria-label="$t('room.quote.panel')"
+      :aria-label="$t('room.aria.quote_panel')"
       class="fixed z-(--bmo-layer-popper) flex w-[min(22rem,calc(100vw-1rem))] flex-col gap-2 rounded-md border border-default bg-elevated p-2 shadow-md"
       :style="{ top: `${place.top}px`, left: `${place.left}px` }"
       @keydown.esc.stop="guard.leave"
@@ -21,17 +21,17 @@
         :rows="1"
         autoresize
         :maxrows="6"
-        :placeholder="$t('room.quote.note_placeholder')"
-        :aria-label="$t('room.quote.note')"
+        :placeholder="$t('room.placeholder.quote_note')"
+        :aria-label="$t('room.aria.quote_note')"
         class="w-full"
         @keydown.enter="onEnter"
       />
       <div class="flex flex-wrap justify-end gap-2">
         <template v-if="open.mode === 'new'">
-          <UTooltip :text="$t('room.quote.send_hint')">
-            <UButton color="neutral" variant="soft" size="sm" icon="i-material-symbols-reply" :label="$t('room.quote.send')" @click="sendNow" />
+          <UTooltip :text="$t('room.label.quote_send_hint')">
+            <UButton color="neutral" variant="soft" size="sm" icon="i-material-symbols-reply" :label="$t('room.action.quote_send')" @click="sendNow" />
           </UTooltip>
-          <UButton color="primary" size="sm" icon="i-material-symbols-add" :label="$t('room.quote.add')" @click="addToMessage" />
+          <UButton color="primary" size="sm" icon="i-material-symbols-add" :label="$t('room.action.quote_add')" @click="addToMessage" />
         </template>
         <template v-else>
           <UButton color="neutral" variant="ghost" size="sm" :label="$t('common.action.cancel')" @click="guard.leave" />
@@ -50,13 +50,13 @@
       @pointerleave="leavePopover"
     >
       <p class="min-w-0 flex-1 py-1 text-sm whitespace-pre-wrap" :class="hovered.mark.quote.note === '' ? 'text-muted' : 'text-default'">
-        {{ hovered.mark.quote.note === "" ? $t("room.quote.no_note") : hovered.mark.quote.note }}
+        {{ hovered.mark.quote.note === "" ? $t("room.status.quote_no_note") : hovered.mark.quote.note }}
       </p>
-      <UTooltip :text="$t('room.quote.edit')">
-        <UButton icon="i-material-symbols-edit-outline" color="neutral" variant="ghost" size="xs" :aria-label="$t('room.quote.edit')" @click="editMark(hovered)" />
+      <UTooltip :text="$t('room.action.quote_edit')">
+        <UButton icon="i-material-symbols-edit-outline" color="neutral" variant="ghost" size="xs" :aria-label="$t('room.action.quote_edit')" @click="editMark(hovered)" />
       </UTooltip>
-      <UTooltip :text="$t('room.quote.delete')">
-        <UButton icon="i-material-symbols-delete-outline" color="neutral" variant="ghost" size="xs" :aria-label="$t('room.quote.delete')" @click="deleteMark(hovered)" />
+      <UTooltip :text="$t('room.action.quote_delete')">
+        <UButton icon="i-material-symbols-delete-outline" color="neutral" variant="ghost" size="xs" :aria-label="$t('room.action.quote_delete')" @click="deleteMark(hovered)" />
       </UTooltip>
     </div>
   </Teleport>

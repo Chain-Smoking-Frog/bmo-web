@@ -6,7 +6,7 @@
     <button
       type="button"
       class="flex min-w-0 flex-col gap-0.5 rounded-md border-s-2 border-primary bg-default/60 py-1 ps-2 pe-3 text-start text-sm transition-colors hover:bg-default active:bg-accented"
-      :aria-label="$t('room.quote.go_to_source', { id: props.quote.messageId })"
+      :aria-label="$t('room.aria.quote_go_to_source', { id: props.quote.messageId })"
       @click.stop="emit('jump', props.quote.messageId)"
     >
       <span class="truncate text-muted">{{ props.quote.source }}</span>

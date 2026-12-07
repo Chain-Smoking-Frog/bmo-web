@@ -549,6 +549,7 @@ room:
     step_stage: "{name}段階を確認中"
     step_arrived: 届いたメッセージを確認中
     step_audit: 呼び方を確認中
+    quote_no_note: コメントなし
   error:
     leave_failed: ルームから退出できませんでした。
     supervisor_answering_failed: 監督者をオンまたはオフにできませんでした。
@@ -725,6 +726,11 @@ room:
     background_output: "出力を表示"
     background_output_all: "全体ログ"
     background_item: "Job を表示"
+    quote_add: メッセージに追加
+    quote_send: 返信を送信
+    quote_remove: 引用を削除
+    quote_edit: コメントを編集
+    quote_delete: 引用を削除
   label:
     answers_by_bot: ボットで応答
     answers_by_owner: 自分のアカウントで応答
@@ -1001,6 +1007,7 @@ room:
     draft_turn_audit: 呼び方の確認
     draft_outcome_no_verdict: 理由なしで見送り
     draft_slow: 時間のかかったターン
+    quote_send_hint: Ctrl+Enter
   message:
     leave_ask: このルームから退出しますか？
     leave_note: ルーム一覧から消え、再びメンバーに追加されるまでこのルームは見られません。会話の記録はそのまま残ります。
@@ -1045,6 +1052,9 @@ room:
     room_add_person_one_to_one: この人と1対1の会話を始めます。
     room_add_group: "{n}人と新しいグループを作成します。"
     room_add_supervisor: 自分のスーパーバイザーの中から選びます。選ばない場合はスーパーバイザーなしで追加されます。
+    quote_source: "{name}のメッセージ #{id} から引用"
+    quote_delete_ask: この引用を削除しますか?
+    quote_delete_note: 送信したメッセージからこの引用とコメントを外すよう、メッセージを編集します。
   title:
     background_stop: "この作業を停止しますか?"
     background_release: "監視を解除しますか?"
@@ -1071,25 +1081,14 @@ room:
     reaction: "{emoji} {n}人"
     remove_named: "{name}を削除"
     sticker_send: "{emoji}のスタンプを送信"
+    quote_panel: 選択部分を引用
+    quote_note: 引用に添える言葉
+    quote_chips: メッセージに追加した引用
+    quote_go_to_source: "メッセージ #{id} へ移動"
   placeholder:
     drop_here: ここにドロップすると添付されます
     forward_search: ルーム名で検索
-  quote:
-    source: "{name}のメッセージ #{id} から引用"
-    panel: 選択部分を引用
-    note: 引用に添える言葉
-    note_placeholder: 質問やコメント
-    add: メッセージに追加
-    send: 返信を送信
-    send_hint: Ctrl+Enter
-    chips: メッセージに追加した引用
-    remove_chip: 引用を削除
-    go_to_source: "メッセージ #{id} へ移動"
-    no_note: コメントなし
-    edit: コメントを編集
-    delete: 引用を削除
-    delete_ask: この引用を削除しますか?
-    delete_note: 送信したメッセージからこの引用とコメントを外すよう、メッセージを編集します。
+    quote_note: 質問やコメント
 cards:
   label:
     block: "ブロック {n}"

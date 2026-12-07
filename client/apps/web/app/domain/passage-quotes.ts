@@ -48,7 +48,7 @@ export function passageQuote(t: Translate, messageId: ExactMessageId, senderName
   return {
     key: `quote-${made}-${messageId}`,
     messageId,
-    source: t("room.quote.source", { name, id: messageId }),
+    source: t("room.message.quote_source", { name, id: messageId }),
     text: passage.length > PASSAGE_QUOTE_LIMIT ? `${passage.slice(0, PASSAGE_QUOTE_LIMIT - 1)}…` : passage,
     note: note.trim()
   };

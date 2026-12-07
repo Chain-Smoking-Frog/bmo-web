@@ -10,5 +10,5 @@ export const SOURCE_ID_HOLE = "\u0002";
 
 // The source line's shape in the language `t` speaks.
 export function sourceShape(t: Translate): string {
-  return t("room.quote.source", { name: SOURCE_NAME_HOLE, id: SOURCE_ID_HOLE });
+  return t("room.message.quote_source", { name: SOURCE_NAME_HOLE, id: SOURCE_ID_HOLE });
 }
