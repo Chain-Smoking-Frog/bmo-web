@@ -32,7 +32,7 @@ export function basePromptViewOf(row: BasePromptRow): BasePromptView {
 /** Every base prompt the agency holds, the other prompt documents left out. */
 export async function readBasePrompts(madeFor: H3Event): Promise<BasePromptsView> {
   const answer = await agencyCall(agency(madeFor).GET("/prompt-documents", { params: { query: { kind: "base" } } }));
-  const rows = answer.items as unknown as BasePromptRow[];
+  const rows: BasePromptRow[] = answer.items;
 
   return { prompts: rows.filter((row) => row.kind === "base").map(basePromptViewOf) };
 }
