@@ -9,9 +9,9 @@ import type { Browser, Locator } from "playwright-core";
 // A dialog's head (bmo-ui's SettingsDialog over Nuxt UI's modal; docs/web.md, 「Agent management screen」): the title
 // stands the head's padding below the dialog's top edge, and the close stands in the top right corner, as far from
 // the top edge as from the right one, its top on the title's first line rather than centred on a title and a
-// description of two lines. A supervisor's settings, whose title carries a description, at a desktop's width and a
-// phone's. It drives the console tests/support/browser-console.ts stands up; the suite stands up no console, so there
-// it skips.
+// description of two lines. A supervisor's settings on the reader's own agents, whose title carries a description,
+// at a desktop's width and a phone's. It drives the console tests/support/browser-console.ts stands up; the suite
+// stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "supervisor-tabs", password: "fixture-password-3378" };
@@ -56,7 +56,7 @@ describe.skipIf(!origin || !touchReady())("a dialog's head", () => {
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=platform&tab=supervisors`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
 
         const settings = page.getByRole("button", { name: wording("agents.aria.settings_of", { name: "Agent A" }), exact: true });
 
