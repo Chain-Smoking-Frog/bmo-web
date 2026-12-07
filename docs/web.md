@@ -3759,15 +3759,21 @@ archive and this week's tokens remain. That is all that can actually be known th
   services」), laid out as a person's 메신저 계정 are (「Settings」): one supervisor to many accounts, one to a chat
   service. Each chat service the receiver lists (`GET /providers`) stands as a row under its name in the pack, and
   one the supervisor holds an account on that the receiver no longer lists stands after them, so it can still be
-  removed. A row holds the account's 계정 번호, the number a room's 대화상대 show it under, and its 비밀 이름, the
-  name of the saved secret its sign-in is kept in, each saying so in a short line under the field; the value itself
-  is never typed or shown here. A room whose 대화상대 hold one of the accounts is answered through it, and one
+  removed. A row holds the account's 계정 번호, the number a room's 대화상대 show it under, and its 비밀 값, the value
+  it signs in with, typed in place in a masked field. The console keeps the value as a saved secret of the signed-in
+  person's own space (docs/accounts.md, 「The secret store」) under the name `bot.<supervisor>.<service>`, replacing
+  what that name held, and hands the agency where it stands as the account's `secret`: the name alone in the
+  platform's space, an administrator's, and `users/<user>/<name>` in anyone else's. No answer carries the value,
+  and the agency's name is not shown: a held row's value field stands empty under 저장됨 · 바꿀 때만 입력, and a
+  value is typed only to change it. A room whose 대화상대 hold one of the accounts is answered through it, and one
   holding none in the owner's own account behind the 이름표 (「대화상대」).
   - **The rows wait for the dialog's one save,** as its other fields do, so closing it with a row changed asks
-    first. On the save a row that held none and now names both is stood (`PUT`), one whose number or secret
-    changed sends only what changed (`PATCH`), and one emptied or taken away by its 지우기 button is removed
-    (`DELETE`); a row with only one of the two filled is refused under the field left empty before anything is
-    sent. A refusal of the agency naming a field is said under that field of the row, every row kept as written.
+    first. On the save a row that held none and now has both is stood (`PUT`, `number` and `value`), one whose
+    number changed or whose value was typed anew sends only that (`PATCH`), and one emptied or taken away by its
+    지우기 button is removed (`DELETE`); a new row with only one of the two filled, or a held one with a value and
+    no number, is refused under the field left empty before anything is sent. The value is kept before the agency
+    is asked, so a refusal of the agency leaves it kept under the same name for the next save. A refusal naming a
+    field is said under that field of the row, every row kept as written.
   - The agent's own verbs on the same accounts are the agency's (its `docs/api.md`), so the console and an agent
     change one list.
 - **A supervisor stands on one road** (the agency's `docs/supervisors.md` and `docs/provider-order.md`): a

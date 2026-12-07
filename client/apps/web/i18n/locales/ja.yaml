@@ -3239,7 +3239,7 @@ agents:
     road_account: "{road} の経路のアカウント・キー"
     bot_account_clear: "{service} のボットアカウントを消去"
     bot_account_number: "{service} のアカウント番号"
-    bot_account_secret: "{service} のシークレット名"
+    bot_account_value: "{service} のシークレット値"
     node_checkout_node: ノードチェックアウトを置くノード
     node_checkout_path: ノードチェックアウトのパス
     node_checkout_remove: "{node} のノードチェックアウトを削除"
@@ -3359,7 +3359,9 @@ agents:
     session_history_read_failed: セッション履歴を読み込めませんでした。
     supervisors_read_failed: スーパーバイザーを読み込めませんでした。
     bot_accounts_read_failed: "ボットアカウントを読み込めませんでした。"
-    bot_account_incomplete: "アカウント番号とシークレット名を両方入力してください。"
+    bot_account_incomplete: "アカウント番号とシークレット値を両方入力してください。"
+    bot_account_value_needed: "シークレット値を入力してください。"
+    bot_account_value_one_line: "シークレット値は1行で入力してください。"
     secret_settings_read_failed: プロバイダーのシークレットを読み込めませんでした。
     deploy_flush_read_failed: 一括デプロイの間隔を読み込めませんでした。
     deploy_flush_refused: 1 分以上の整数で入力してください。
@@ -3617,7 +3619,7 @@ agents:
     research_road_chosen: "直接指定"
     bot_accounts: "ボットアカウント"
     bot_account_number: "アカウント番号"
-    bot_account_secret: "シークレット名"
+    bot_account_value: "シークレット値"
     name_tag_default: "🤖 {name}"
     model_superseded: 旧世代
     models_stale: "{time} に読み込んだ一覧"
@@ -3727,6 +3729,7 @@ agents:
     roads_none: "経路がありません。"
     bot_accounts_none: "ボットアカウントを置けるチャットサービスがありません。"
     bot_account_number_help: "ルームのメンバー一覧に表示される番号"
+    bot_account_value_kept: "保存済み · 変更するときだけ入力"
     name_tag_hint: "あなたのアカウントで代わりに答えるとき、答えの前に付きます。空にすると既定値を使います。"
     provider_key_hint: "保存したキーは再び表示しません。新しく保存すると置き換わります。"
     provider_key_saved: "キーを保存しました。"

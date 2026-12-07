@@ -3221,7 +3221,7 @@ agents:
     road_account: "Account or key of road {road}"
     bot_account_clear: "Clear the {service} bot account"
     bot_account_number: "{service} account number"
-    bot_account_secret: "{service} secret name"
+    bot_account_value: "{service} secret value"
     node_checkout_node: Node to hold the node checkout
     node_checkout_path: Node checkout path
     node_checkout_remove: "Delete node checkout on {node}"
@@ -3341,7 +3341,9 @@ agents:
     session_history_read_failed: "Couldn't load session history."
     supervisors_read_failed: "Couldn't load supervisors."
     bot_accounts_read_failed: "Couldn't load the bot accounts."
-    bot_account_incomplete: "Fill in both the account number and the secret name."
+    bot_account_incomplete: "Fill in both the account number and the secret value."
+    bot_account_value_needed: "Enter the secret value."
+    bot_account_value_one_line: "Enter the secret value on one line."
     secret_settings_read_failed: "Couldn't load provider secrets."
     deploy_flush_read_failed: "Couldn't load the batch deploy interval."
     deploy_flush_refused: Enter a whole number of 1 minute or more.
@@ -3599,7 +3601,7 @@ agents:
     research_road_chosen: "Choose directly"
     bot_accounts: "Bot accounts"
     bot_account_number: "Account number"
-    bot_account_secret: "Secret name"
+    bot_account_value: "Secret value"
     name_tag_default: "🤖 {name}"
     model_superseded: Previous generation
     models_stale: "List read at {time}"
@@ -3709,6 +3711,7 @@ agents:
     roads_none: "No roads."
     bot_accounts_none: "No chat service to hold a bot account on."
     bot_account_number_help: "The number a room's member list shows"
+    bot_account_value_kept: "Saved · enter only to change"
     name_tag_hint: "Goes before its answers when it replies from your own account. Leave it empty to use the default."
     provider_key_hint: "A saved key is never shown again; saving a new one replaces it."
     provider_key_saved: "The key is saved."

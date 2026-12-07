@@ -153,12 +153,18 @@ export interface ResearchRoadView {
   model: string;
 }
 
-// A supervisor's own account on one chat service (the agency's `docs/supervisors.md`, 「Its accounts on chat
-// services」): the number a room's members show it under and the name of the saved secret its sign-in is kept in,
-// never the secret's value.
+// A supervisor's own account on one chat service as its settings read it (the agency's `docs/supervisors.md`,
+// 「Its accounts on chat services」): the number a room's members show it under. The value it signs in with is kept
+// as a saved secret and never answered back.
 export interface SupervisorAccountView {
   number: string;
-  secret: string;
+}
+
+// What a save of one account sends: its number and the value it signs in with, the value left out where the one
+// kept stays.
+export interface SupervisorAccountWrite {
+  number: string;
+  value: string;
 }
 
 // One chat service's row of a supervisor's bot accounts: the service's key, its name in the pack, and the account the

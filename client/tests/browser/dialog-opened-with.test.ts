@@ -296,17 +296,18 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
     }, 90_000);
 
     // A supervisor's bot accounts wait for the dialog's one save (docs/web.md, the supervisor's bot accounts): one row to each
-    // chat service, a half-written row refused under its empty field before anything is sent, and on the save a new
-    // row stood, a changed one changed by what changed and an emptied one removed.
+    // chat service, a held row's secret value never shown and typed only to change it, a half-written new row refused
+    // under its empty field before anything is sent, and on the save a new row stood, a changed one changed by what
+    // changed and an emptied one removed.
     test(`a supervisor's bot accounts are saved with the dialog, each row as the agency takes it, at ${width}px`, async () => {
       const context = await contextAt(width, height);
       const page = await context.newPage();
       const address = `/api/supervisors/${SUPERVISOR.name}/accounts`;
       const sent: { method: string; path: string; body: unknown }[] = [];
       let rows = [
-        { service: "service-a", label: "Service A", account: null as { number: string; secret: string } | null },
-        { service: "service-b", label: "Service B", account: { number: "200", secret: "secret-b" } as { number: string; secret: string } | null },
-        { service: "service-c", label: "Service C", account: { number: "300", secret: "secret-c" } as { number: string; secret: string } | null }
+        { service: "service-a", label: "Service A", account: null as { number: string } | null },
+        { service: "service-b", label: "Service B", account: { number: "200" } as { number: string } | null },
+        { service: "service-c", label: "Service C", account: { number: "300" } as { number: string } | null }
       ];
 
       await context.route(`**${address}**`, async (route) => {
@@ -316,11 +317,11 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         const path = pathname.slice(pathname.indexOf(address) + address.length);
 
         if (request.method() !== "GET") {
-          const body = request.postDataJSON() as { number?: string; secret?: string } | null;
+          const body = request.postDataJSON() as { number?: string; value?: string } | null;
           const service = decodeURIComponent(path.slice(1));
 
           sent.push({ method: request.method(), path, body });
-          rows = rows.map((row) => (row.service !== service ? row : { ...row, account: request.method() === "DELETE" ? null : { number: "", secret: "", ...row.account, ...body } }));
+          rows = rows.map((row) => (row.service !== service ? row : { ...row, account: request.method() === "DELETE" ? null : { number: body?.number ?? row.account?.number ?? "" } }));
         }
 
         return await route.fulfill({ json: { items: rows } });
@@ -332,11 +333,15 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
 
         const section = page.getByRole("dialog").locator("[data-supervisor-accounts]");
         const number = (service: string) => section.getByRole("textbox", { name: wording("agents.aria.bot_account_number", { service }), exact: true });
-        const secret = (service: string) => section.getByRole("textbox", { name: wording("agents.aria.bot_account_secret", { service }), exact: true });
+        const value = (service: string) => section.getByLabel(wording("agents.aria.bot_account_value", { service }), { exact: true });
 
         await number("Service C").waitFor({ timeout: 15_000 });
         expect(await section.locator("[data-supervisor-account]").count()).toBe(3);
-        expect(await secret("Service B").inputValue()).toBe("secret-b");
+        // A held row's value stands empty and masked, said to be kept; a new row's says nothing of one.
+        expect(await value("Service B").inputValue()).toBe("");
+        expect(await value("Service B").getAttribute("type")).toBe("password");
+        expect(await section.locator("[data-supervisor-account=service-b]").getByText(wording("agents.message.bot_account_value_kept"), { exact: true }).count()).toBe(1);
+        expect(await section.locator("[data-supervisor-account=service-a]").getByText(wording("agents.message.bot_account_value_kept"), { exact: true }).count()).toBe(0);
 
         // A row written makes the dialog ask before it closes, and Back on the question keeps it open as written.
         await number("Service A").fill("100");
@@ -350,24 +355,27 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await question.waitFor({ state: "detached", timeout: 10_000 });
         expect(await number("Service A").inputValue()).toBe("100");
 
-        // A row with its number alone is refused under its secret's name, and nothing is sent.
+        // A new row with its number alone is refused under its secret value, and nothing is sent.
         await saveButton(page).click();
         await section.getByText(wording("agents.error.bot_account_incomplete"), { exact: true }).waitFor({ timeout: 10_000 });
         expect(sent).toEqual([]);
 
         // Filled whole, one changed and one taken away by its clear button, the save sends each row's own call.
-        await secret("Service A").fill("secret-a");
-        await secret("Service B").fill("secret-z");
+        await value("Service A").fill("100:value-a");
+        await value("Service B").fill("200:value-z");
         await section.getByRole("button", { name: wording("agents.aria.bot_account_clear", { service: "Service C" }), exact: true }).click();
         const removed = page.waitForResponse((response) => response.request().method() === "DELETE" && response.url().endsWith(`${address}/service-c`), { timeout: 10_000 });
 
         await saveButton(page).click();
         await removed;
         expect(sent).toEqual([
-          { method: "PUT", path: "/service-a", body: { number: "100", secret: "secret-a" } },
-          { method: "PATCH", path: "/service-b", body: { secret: "secret-z" } },
+          { method: "PUT", path: "/service-a", body: { number: "100", value: "100:value-a" } },
+          { method: "PATCH", path: "/service-b", body: { value: "200:value-z" } },
           { method: "DELETE", path: "/service-c", body: null }
         ]);
+        // Saved, the values typed stand empty again and are said to be kept.
+        await page.waitForFunction((label) => (document.querySelector(`input[aria-label="${label}"]`) as HTMLInputElement | null)?.value === "", wording("agents.aria.bot_account_value", { service: "Service A" }), { timeout: 10_000 });
+        expect(await value("Service B").inputValue()).toBe("");
       } finally {
         await context.close();
       }

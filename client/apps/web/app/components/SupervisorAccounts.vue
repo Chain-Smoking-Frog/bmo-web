@@ -1,8 +1,9 @@
 <template>
   <!-- A supervisor's bot accounts (docs/web.md, 「Agent management screen」, the supervisor's bot accounts; the agency's
        docs/supervisors.md, 「Its accounts on chat services」): one row to each chat service, laid out as a person's
-       messenger accounts are, each holding the account's number and the name of the saved secret it signs in with.
-       The rows wait for the dialog's one save; a refused field is said under that field of its row. -->
+       messenger accounts are, each holding the account's number and the secret value it signs in with, typed in place,
+       kept as a saved secret and never shown again: a held row's value field stands empty and is typed only to change
+       it. The rows wait for the dialog's one save; a refused field is said under that field of its row. -->
   <section class="flex min-w-0 flex-col gap-2" data-supervisor-accounts :aria-busy="busy">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.bot_accounts") }}</h3>
 
@@ -35,13 +36,15 @@
                 data-supervisor-account-number
               />
             </UFormField>
-            <UFormField :label="$t('agents.label.bot_account_secret')" :name="`${row.service}-secret`" :error="errorAt(row.service, 'secret')">
+            <UFormField :label="$t('agents.label.bot_account_value')" :name="`${row.service}-value`" :help="row.account === null ? undefined : $t('agents.message.bot_account_value_kept')" :error="errorAt(row.service, 'value')">
               <UInput
-                v-model="draftOf(row.service).secret"
+                v-model="draftOf(row.service).value"
+                type="password"
+                autocomplete="new-password"
                 class="w-full font-mono"
                 :disabled="busy"
-                :aria-label="$t('agents.aria.bot_account_secret', { service: row.label })"
-                data-supervisor-account-secret
+                :aria-label="$t('agents.aria.bot_account_value', { service: row.label })"
+                data-supervisor-account-value
               />
             </UFormField>
           </div>
@@ -61,17 +64,18 @@ import { useFormPart } from "bmo-ui/app/domain/form-save";
 
 import { refusalOf } from "~/domain/axes";
 
-import type { SupervisorAccountsView, SupervisorAccountView, SupervisorAccountRow } from "#shared/axes";
+import type { SupervisorAccountsView, SupervisorAccountWrite, SupervisorAccountRow } from "#shared/axes";
 
 const props = defineProps<{ name: string }>();
 
 const { t } = useI18n();
 
-type Field = keyof SupervisorAccountView;
+type Field = keyof SupervisorAccountWrite;
 
-// The rows as the agency last answered them, null until read; the drafts as written, one to each row's service.
+// The rows as the agency last answered them, null until read; the drafts as written, one to each row's service, a
+// draft's value empty where the one kept stays.
 const rows = ref<SupervisorAccountRow[] | null>(null);
-const drafts = reactive<Record<string, SupervisorAccountView>>({});
+const drafts = reactive<Record<string, SupervisorAccountWrite>>({});
 const busy = ref(false);
 const failed = ref("");
 // The one refusal standing: the row's service and the field it names, none where it names no field of the row.
@@ -79,26 +83,26 @@ const refusal = ref<{ service: string; field: Field | null; text: string } | nul
 
 const address = computed(() => `/api/supervisors/${encodeURIComponent(props.name)}/accounts`);
 
-function draftOf(service: string): SupervisorAccountView {
-  drafts[service] ??= { number: "", secret: "" };
+function draftOf(service: string): SupervisorAccountWrite {
+  drafts[service] ??= { number: "", value: "" };
 
   return drafts[service];
 }
 
-function written(service: string): SupervisorAccountView {
+function written(service: string): SupervisorAccountWrite {
   const draft = draftOf(service);
 
-  return { number: draft.number.trim(), secret: draft.secret.trim() };
+  return { number: draft.number.trim(), value: draft.value.trim() };
 }
 
 function filled(service: string): boolean {
   const draft = written(service);
 
-  return draft.number !== "" || draft.secret !== "";
+  return draft.number !== "" || draft.value !== "";
 }
 
 function clear(service: string): void {
-  drafts[service] = { number: "", secret: "" };
+  drafts[service] = { number: "", value: "" };
 }
 
 function errorAt(service: string, field: Field | null): string | undefined {
@@ -107,10 +111,10 @@ function errorAt(service: string, field: Field | null): string | undefined {
   return standing !== null && standing.service === service && standing.field === field ? standing.text : undefined;
 }
 
-// The drafts set again from the rows as they are saved.
+// The drafts set again from the rows as they are saved, every value field empty.
 function settle(view: SupervisorAccountsView): void {
   rows.value = view.items;
-  for (const row of view.items) drafts[row.service] = { number: row.account?.number ?? "", secret: row.account?.secret ?? "" };
+  for (const row of view.items) drafts[row.service] = { number: row.account?.number ?? "", value: "" };
 }
 
 async function read(): Promise<void> {
@@ -122,31 +126,33 @@ async function read(): Promise<void> {
   }
 }
 
-// What one row asks of the agency: nothing, its account removed, stood whole or changed by the fields that differ.
-type Ask = { service: string; method: "PUT" | "PATCH" | "DELETE"; body?: Partial<SupervisorAccountView> };
+// What one row asks of the agency: nothing, its account removed, stood whole or changed by the number that differs
+// and the value typed anew.
+type Ask = { service: string; method: "PUT" | "PATCH" | "DELETE"; body?: Partial<SupervisorAccountWrite> };
 
 function askOf(row: SupervisorAccountRow): Ask | null {
   const draft = written(row.service);
   const saved = row.account;
 
-  if (draft.number === "" && draft.secret === "") return saved === null ? null : { service: row.service, method: "DELETE" };
+  if (draft.number === "" && draft.value === "") return saved === null ? null : { service: row.service, method: "DELETE" };
   if (saved === null) return { service: row.service, method: "PUT", body: draft };
 
-  const change: Partial<SupervisorAccountView> = {};
+  const change: Partial<SupervisorAccountWrite> = {};
 
   if (draft.number !== saved.number) change.number = draft.number;
-  if (draft.secret !== saved.secret) change.secret = draft.secret;
+  if (draft.value !== "") change.value = draft.value;
 
   return Object.keys(change).length === 0 ? null : { service: row.service, method: "PATCH", body: change };
 }
 
-// A row with one of its two fields left empty, refused under that field before anything is sent.
+// A row with one of its two fields left empty, refused under that field before anything is sent: a held row's value
+// left empty keeps the one kept.
 function halfWritten(): { service: string; field: Field } | null {
   for (const row of rows.value ?? []) {
     const draft = written(row.service);
 
-    if (draft.number === "" && draft.secret !== "") return { service: row.service, field: "number" };
-    if (draft.secret === "" && draft.number !== "") return { service: row.service, field: "secret" };
+    if (draft.number === "" && draft.value !== "") return { service: row.service, field: "number" };
+    if (row.account === null && draft.value === "" && draft.number !== "") return { service: row.service, field: "value" };
   }
 
   return null;
@@ -184,7 +190,7 @@ async function save(): Promise<boolean> {
       } catch (failure) {
         const said = refusalOf(t, failure);
 
-        refusal.value = { service: ask.service, field: said.field === "number" || said.field === "secret" ? said.field : null, text: said.text };
+        refusal.value = { service: ask.service, field: said.field === "number" || said.field === "value" ? said.field : null, text: said.text };
 
         return false;
       }

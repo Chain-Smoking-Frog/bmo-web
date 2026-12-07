@@ -3239,7 +3239,7 @@ agents:
     road_account: "路径 {road} 的账号或密钥"
     bot_account_clear: "清除 {service} 机器人账号"
     bot_account_number: "{service} 账号编号"
-    bot_account_secret: "{service} 密钥名称"
+    bot_account_value: "{service} 密钥值"
     node_checkout_node: 放置节点检出的节点
     node_checkout_path: 节点检出路径
     node_checkout_remove: "删除 {node} 的节点检出"
@@ -3359,7 +3359,9 @@ agents:
     session_history_read_failed: 无法加载会话记录。
     supervisors_read_failed: 无法加载主管。
     bot_accounts_read_failed: "无法加载机器人账号。"
-    bot_account_incomplete: "请同时填写账号编号和密钥名称。"
+    bot_account_incomplete: "请同时填写账号编号和密钥值。"
+    bot_account_value_needed: "请输入密钥值。"
+    bot_account_value_one_line: "密钥值请输入为一行。"
     secret_settings_read_failed: 无法加载提供商机密。
     deploy_flush_read_failed: 无法加载批量部署间隔。
     deploy_flush_refused: 请输入不少于 1 分钟的整数。
@@ -3617,7 +3619,7 @@ agents:
     research_road_chosen: "直接指定"
     bot_accounts: "机器人账号"
     bot_account_number: "账号编号"
-    bot_account_secret: "密钥名称"
+    bot_account_value: "密钥值"
     name_tag_default: "🤖 {name}"
     model_superseded: 上一代
     models_stale: "{time} 读取的列表"
@@ -3727,6 +3729,7 @@ agents:
     roads_none: "没有路径。"
     bot_accounts_none: "没有可设置机器人账号的聊天服务。"
     bot_account_number_help: "房间成员列表中显示的编号"
+    bot_account_value_kept: "已保存 · 仅在更改时输入"
     name_tag_hint: "用你的账号代为回答时加在回答前面。留空则使用默认值。"
     provider_key_hint: "已保存的密钥不再显示；保存新的会替换它。"
     provider_key_saved: "密钥已保存。"
