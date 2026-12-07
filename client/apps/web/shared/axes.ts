@@ -264,6 +264,8 @@ export interface RoleAgentView {
   // The credential its first road goes out on: a Claude account's id or a gateway key's `key:<id>`, none where its
   // road names none.
   account: string | null;
+  // The person it is filed under, whose credentials its roads may name; none for a unit's or the platform's own.
+  ownerAccount: number | null;
   // The unit it is filed under, whose declarations' credentials its roads may name; none for a person's or the
   // platform's own.
   ownerUnit: number | null;

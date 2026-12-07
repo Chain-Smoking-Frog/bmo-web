@@ -187,4 +187,16 @@ describe.skipIf(!origin || !touchReady())("the credentials a road may name", () 
       }
     }, 120_000);
   }
+
+  test("a read naming a person's account reads that person's credentials, a bad one refused", async () => {
+    const read = (query: string) => fetch(`${origin}/api/credentials${query}`, { headers: { cookie } });
+    const named = await read("?account=4242");
+
+    expect(named.status).toBe(200);
+
+    const held = (await named.json()) as { items: { owner: string; ownerAccount: number | null }[] };
+
+    expect(held.items.filter((one) => one.owner === "person").map((one) => one.ownerAccount)).toEqual([4242, 4242, 4242]);
+    expect((await read("?account=abc")).status).toBe(400);
+  }, 30_000);
 });

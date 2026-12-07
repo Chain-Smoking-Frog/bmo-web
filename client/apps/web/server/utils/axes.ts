@@ -408,6 +408,7 @@ export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following & Sittin
     followsSupervisor: agent.followsSupervisor ?? (agent.provider == null),
     carries: agent.carries ?? false,
     account: agent.account ?? null,
+    ownerAccount: agent.ownerAccount ?? null,
     ownerUnit: agent.ownerUnit ?? null,
     roads: agentRoadsOf(agent.roads)
   };

@@ -24,8 +24,8 @@ interface HeldCredential {
   closed: string | null;
 }
 
-/** The unit a read names: a positive whole number, none where the query names none. */
-export function credentialsUnitOf(value: unknown): number | null {
+/** The unit or the account a read names: a positive whole number, none where the query names none. */
+export function credentialsIdOf(value: unknown): number | null {
   if (value === undefined || value === null || value === "") return null;
 
   const unit = Number(value);
@@ -35,9 +35,10 @@ export function credentialsUnitOf(value: unknown): number | null {
   return unit;
 }
 
-/** Every credential the caller's rows, or the unit's declarations, may name on a road. */
-export async function readCredentials(event: H3Event, unit: number | null): Promise<CredentialsView> {
-  const path = unit === null ? "/credentials" : `/credentials?unit=${unit}`;
+/** Every credential the caller's rows, a person's rows by `account`, or the unit's declarations, may name on a road;
+ * the agency judges who may read which. */
+export async function readCredentials(event: H3Event, unit: number | null, account: number | null = null): Promise<CredentialsView> {
+  const path = unit !== null ? `/credentials?unit=${unit}` : account !== null ? `/credentials?account=${account}` : "/credentials";
   const held = await agencyRoute<{ holder: CredentialHolder; items: HeldCredential[] }>("GET", path, undefined, {}, event);
   const units = [...new Set(held.items.flatMap((one) => (one.ownerUnit === null ? [] : [one.ownerUnit])))];
   const names = new Map(await Promise.all(units.map(async (one) => [one, await unitView(one).then((read) => read.name, () => null)] as const)));

@@ -27,7 +27,7 @@
 
     <!-- Its roads in their order, the road above first, each naming its account; each change is the agency's at once,
          and its first road stands above as the agency answers it. -->
-    <AgentRoads holder="supervisor" :name="props.supervisor.name" :line="SUPERVISOR_LINE" :roads="props.supervisor.roads" @changed="(roads) => void roadsChanged(roads)" />
+    <AgentRoads holder="supervisor" :name="props.supervisor.name" :line="SUPERVISOR_LINE" :roads="props.supervisor.roads" :account="props.supervisor.ownerAccount" @changed="(roads) => void roadsChanged(roads)" />
 
     <!-- The road the researches it asks go out on: the research agents' own, its own roads, or one chosen here, whose
          provider and model open under the choice. -->

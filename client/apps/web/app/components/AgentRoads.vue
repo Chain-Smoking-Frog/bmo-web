@@ -93,6 +93,9 @@ interface Props {
   // The unit the row is filed under, whose declarations' credentials its roads may name; none for the reader's own
   // rows.
   unit?: number | null;
+  // The person the row is filed under, whose credentials its roads may name where an administrator reads another
+  // person's row; none for the reader's own rows and the platform's.
+  account?: number | null;
 }
 
 const props = defineProps<Props>();
@@ -108,10 +111,11 @@ const NONE = ":none";
 const OWNER_ORDER: readonly CredentialView["owner"][] = ["person", "unit", "platform"];
 
 const ownerUnit = computed(() => props.unit ?? null);
+const ownerAccount = computed(() => (ownerUnit.value === null ? (props.account ?? null) : null));
 const { t } = useI18n();
 const { data: credentials } = useFetch<CredentialsView>("/api/credentials", {
-  key: computed(() => `credentials-${ownerUnit.value ?? "own"}`),
-  query: computed(() => (ownerUnit.value === null ? {} : { unit: ownerUnit.value })),
+  key: computed(() => (ownerUnit.value !== null ? `credentials-unit-${ownerUnit.value}` : ownerAccount.value !== null ? `credentials-account-${ownerAccount.value}` : "credentials-own")),
+  query: computed(() => (ownerUnit.value !== null ? { unit: ownerUnit.value } : ownerAccount.value !== null ? { account: ownerAccount.value } : {})),
   lazy: true,
   server: false,
   default: () => ({ holder: "person" as const, items: [] })

@@ -3977,7 +3977,7 @@ at their own link; agents the node answers none of stand nowhere on it.
       them, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
       drag handle at the left and its remove button at the right; a road whose provider holds a credential the row's
       owner may name carries beside it the select of the one it goes out on (`GET /api/credentials`, `?unit=` for a
-      unit's row; the agency's `docs/supply.md`, 「A road naming a credential」): 공급에 맡김, naming none, first, then
+      unit's row, `?account=` for a person's row or supervisor, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a credential」): 공급에 맡김, naming none, first, then
       that provider's Claude accounts or 공급 키 grouped under 나, the unit and 공용, each by its label, one that is
       not open or that the reader's supply order keeps them off disabled with its reason in its words. A road names a
       Claude account by its id and a key as `key:<id>`; the agency's refusals `declared-fixed` and
