@@ -550,6 +550,7 @@ room:
     step_arrived: 正在检查收到的消息
     step_audit: 正在检查称呼
   error:
+    leave_failed: 无法退出房间。
     supervisor_answering_failed: 无法打开或关闭主管。
     bad_typing: 正在输入提示的格式无效。
     actions_read_failed: 无法加载运行记录。
@@ -681,6 +682,7 @@ room:
     room_add_people_failed: 无法在聊天服务中搜索。
     room_add_supervisor: 群组的主管只能从你自己的主管中选择。
   action:
+    info: 房间信息
     supervisor_remove: 移除
     room_open: 创建
     new_chat_add: 添加聊天服务房间
@@ -1000,6 +1002,9 @@ room:
     draft_outcome_no_verdict: 无理由跳过
     draft_slow: 耗时较长的轮次
   message:
+    leave_ask: 要退出此房间吗？
+    leave_note: 它会从房间列表中消失，在再次被添加为成员之前无法查看此房间。聊天记录会保留。
+    left: 已退出房间。
     room_open_missed: "已创建房间，但有 {count} 人未能添加。"
     room_open_missed_one: "{names}：{reason}"
     supervisor_by_account: "邀请其机器人进房间即召唤了它。要让它停止回复，请在聊天软件中将机器人移出房间。"

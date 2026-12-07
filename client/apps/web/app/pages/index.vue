@@ -35,28 +35,31 @@
           </ContentSkeleton>
           <EmptyState v-else-if="rooms.length === 0" :text="$t('common.status.no_rooms')" />
 
-          <MovingList v-if="roomsShown && rooms.length > 0" class="flex flex-col gap-2">
-            <li v-for="room in rooms" :key="room.chatId">
-              <NuxtLink
-                class="flex items-start gap-3 rounded-lg border border-default px-4 py-3 transition-colors hover:bg-elevated active:bg-accented"
-                :to="`/rooms/${room.chatId}`"
-              >
-                <ProfilePhoto :face="roomFace(avatars, room)" :name="room.title" size="sm" />
-                <!-- A room is its name here as everywhere else; its number is in the address
-                     for anyone who needs it. Under the name stand the figures of the session
-                     that serves it. -->
-                <div class="flex min-w-0 grow flex-col gap-1">
-                  <p class="truncate text-sm font-medium">{{ room.title }}</p>
-                  <p v-if="hasSharedBmo" class="text-sm text-muted">{{ turns.has(room.chatId) ? $t("home.status.bmo_answering") : $t("home.label.bmo_link") }}</p>
-                  <AgentVitals :loading="usageInitial" v-else :vitals="vitalsOf(chatAgentName(room.chatId), room.chatId)" :now="now" />
-                </div>
-                <div class="shrink-0 text-right text-sm text-muted">
-                  <RollingSentence tag="p" :keypath="'common.label.count'" :figures="{ n: room.messageCount }" />
-                  <p>{{ room.lastMessageAt === null ? $t("common.label.no_record") : formatStamp(room.lastMessageAt) }}</p>
-                </div>
-              </NuxtLink>
-            </li>
-          </MovingList>
+          <RoomRowMenu v-if="roomsShown && rooms.length > 0">
+            <MovingList class="flex flex-col gap-2">
+              <li v-for="room in rooms" :key="room.chatId">
+                <NuxtLink
+                  class="flex items-start gap-3 rounded-lg border border-default px-4 py-3 transition-colors hover:bg-elevated active:bg-accented"
+                  :to="`/rooms/${room.chatId}`"
+                  :data-room-row="room.chatId"
+                >
+                  <ProfilePhoto :face="roomFace(avatars, room)" :name="room.title" size="sm" />
+                  <!-- A room is its name here as everywhere else; its number is in the address
+                       for anyone who needs it. Under the name stand the figures of the session
+                       that serves it. -->
+                  <div class="flex min-w-0 grow flex-col gap-1">
+                    <p class="truncate text-sm font-medium">{{ room.title }}</p>
+                    <p v-if="hasSharedBmo" class="text-sm text-muted">{{ turns.has(room.chatId) ? $t("home.status.bmo_answering") : $t("home.label.bmo_link") }}</p>
+                    <AgentVitals :loading="usageInitial" v-else :vitals="vitalsOf(chatAgentName(room.chatId), room.chatId)" :now="now" />
+                  </div>
+                  <div class="shrink-0 text-right text-sm text-muted">
+                    <RollingSentence tag="p" :keypath="'common.label.count'" :figures="{ n: room.messageCount }" />
+                    <p>{{ room.lastMessageAt === null ? $t("common.label.no_record") : formatStamp(room.lastMessageAt) }}</p>
+                  </div>
+                </NuxtLink>
+              </li>
+            </MovingList>
+          </RoomRowMenu>
         </section>
 
         <!-- The runners and the job workers, each its own block, read from the agency's lists as they are; a block

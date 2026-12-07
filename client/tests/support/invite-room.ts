@@ -1,7 +1,8 @@
 // The browser harness's invite room, as its stand-in receiver answers it and the test that invites into it names it
 // (docs/web.md, the room screen's section on opening a room and letting people in): a room opened in the console,
 // its opener leading it, a member who writes, a member whose rooms section only reads, and one guest for each width
-// the test drives, none of them a member until a member lets them in. The receiver's part is kept as the receiver
+// the test drives, none of them a member until a member lets them in; and one member for each width who leaves it from
+// a room list's menu (docs/web.md, 「A room's menu in a room list」). The receiver's part is kept as the receiver
 // keeps it: the room's members, whom the account service reads to judge who may let a person in, the rooms each
 // account is a member of, and the line the room hears for each person let in. The room is no deployment's room, so
 // no administrator's room list holds it.
@@ -18,6 +19,11 @@ export const INVITE_ACCOUNTS = {
   guests: [
     { name: "invite-guest-1280", password: "fixture-password-3964" },
     { name: "invite-guest-360", password: "fixture-password-3965" }
+  ],
+  // Members who write there from the start and leave it from a room list's menu, one for each width the test drives.
+  leavers: [
+    { name: "invite-leaver-1280", password: "fixture-password-3966" },
+    { name: "invite-leaver-360", password: "fixture-password-3967" }
   ]
 } as const;
 
@@ -36,7 +42,7 @@ const held: Held = { ids: new Map(), members: new Set(), line: [] };
 /** Takes the users the fixture's accounts stand for and makes the room: its opener, the writer and the reader its
  * members, the opener's words its first line. */
 export function inviteRoomMade(users: readonly { user: string; name: string }[], at: number): void {
-  const named = [INVITE_ACCOUNTS.opener, INVITE_ACCOUNTS.writer, INVITE_ACCOUNTS.reader, ...INVITE_ACCOUNTS.guests];
+  const named = [INVITE_ACCOUNTS.opener, INVITE_ACCOUNTS.writer, INVITE_ACCOUNTS.reader, ...INVITE_ACCOUNTS.guests, ...INVITE_ACCOUNTS.leavers];
 
   for (const { name } of named) {
     const one = users.find((user) => user.name === name);
@@ -48,7 +54,7 @@ export function inviteRoomMade(users: readonly { user: string; name: string }[],
 
   const opener = idOf(INVITE_ACCOUNTS.opener.name);
 
-  held.members = new Set([opener, idOf(INVITE_ACCOUNTS.writer.name), idOf(INVITE_ACCOUNTS.reader.name)]);
+  held.members = new Set([opener, idOf(INVITE_ACCOUNTS.writer.name), idOf(INVITE_ACCOUNTS.reader.name), ...INVITE_ACCOUNTS.leavers.map(({ name }) => idOf(name))]);
   held.line = [message(1, at - 60_000, { senderId: 21, senderName: INVITE_ACCOUNTS.opener.name, text: OPENING_WORDS })];
 }
 
@@ -77,6 +83,15 @@ export async function inviteRoom(path: string, request: Request): Promise<Respon
   const room = new RegExp(`^/rooms/${INVITE_ROOM}(/.*)?$`).exec(path);
 
   if (room === null) return null;
+
+  // A member taken out, or leaving: the receiver answers nothing but that it was done.
+  const out = /^\/accounts\/(\d+)$/.exec(room[1] ?? "");
+
+  if (out !== null && request.method === "DELETE") {
+    held.members.delete(Number(out[1]));
+
+    return new Response(null, { status: 204 });
+  }
 
   switch (`${request.method} ${room[1] ?? ""}`) {
     case "GET /messages":

@@ -557,6 +557,7 @@ room:
     step_arrived: 도착한 메시지 확인 중
     step_audit: 호칭 확인 중
   error:
+    leave_failed: 방에서 나가지 못했습니다.
     supervisor_answering_failed: 감독관을 켜거나 끄지 못했습니다.
     bad_typing: 입력 중 표시의 형식이 올바르지 않습니다.
     actions_read_failed: 실행 기록을 불러오지 못했습니다.
@@ -688,6 +689,7 @@ room:
     room_add_people_failed: 채팅 서비스에서 사람을 검색하지 못했습니다.
     room_add_supervisor: 그룹의 감독관은 내 감독관 가운데에서만 고를 수 있습니다.
   action:
+    info: 방 정보
     supervisor_remove: 빼기
     room_open: 만들기
     new_chat_add: 채팅 서비스 방 추가
@@ -1007,6 +1009,9 @@ room:
     draft_outcome_no_verdict: 사유 없이 넘김
     draft_slow: 오래 걸린 턴
   message:
+    leave_ask: 이 방에서 나갈까요?
+    leave_note: 방 목록에서 사라지고, 다시 대화상대로 추가되기 전에는 이 방을 볼 수 없습니다. 대화 기록은 그대로 남습니다.
+    left: 방에서 나갔습니다.
     room_open_missed: "방을 만들었지만 {count}명을 추가하지 못했습니다."
     room_open_missed_one: "{names}: {reason}"
     supervisor_by_account: "봇을 방에 초대해서 답합니다. 그만 답하게 하려면 메신저에서 봇을 방에서 내보내세요."

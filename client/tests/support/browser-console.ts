@@ -376,8 +376,8 @@ const MEMBERS: readonly { name: string; password: string; sections: readonly { s
     ]
   },
   // The invite room's people (tests/support/invite-room.ts): its opener and a member who write there, a member whose
-  // rooms section only reads, and the guests let in.
-  ...[INVITE_ACCOUNTS.opener, INVITE_ACCOUNTS.writer, ...INVITE_ACCOUNTS.guests].map(({ name, password }) => ({
+  // rooms section only reads, the guests let in and the members who leave it.
+  ...[INVITE_ACCOUNTS.opener, INVITE_ACCOUNTS.writer, ...INVITE_ACCOUNTS.guests, ...INVITE_ACCOUNTS.leavers].map(({ name, password }) => ({
     name,
     password,
     sections: [

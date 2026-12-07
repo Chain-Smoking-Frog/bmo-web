@@ -2001,6 +2001,8 @@ Four groups.
     over as any number the receiver no longer has.
   - **A room given another number stands under that one,** the list read again at the `room-moved` event
     (「A room given another number」).
+  - **A right press or a held finger on a room opens that room's menu** (「A room's menu in a room list」), the same
+    menu the room-list screen and the home screen's rooms open.
   - **Pinned rooms stand above the rest, in the order they were pinned.** Which rooms are pinned and in what
     order is one setting the receiver keeps, a list of room numbers (the receiver's `docs/store.md`,
     `console_pinned_rooms`), so a room renamed keeps its place and a number the receiver no longer has is passed
@@ -6967,7 +6969,7 @@ Four bounds keep it from growing forever.
 #### 방 등록 삭제
 
 - **Every room's menu carries 방 등록 삭제 for the owner alone,** last, in a group of its own, in every room he may
-  change and governs (「Access」). Nobody else signed in sees it, nor he in a room he does not govern, and the
+  change and governs (「Access」), the room's menu in a room list as well (「A room's menu in a room list」). Nobody else signed in sees it, nor he in a room he does not govern, and the
   console's server refuses its two routes for anyone but the administrator (the chat library's `docs/protocol.md`, 「Removing a room's registration」).
 - **The administrator removes a room he governs,** of his own and the deployment's: 방 정보's 영구 삭제 opens the same
   dialog in every one of them (「방 정보」). The routes read the room as he reads it, a room he does not read answering
@@ -6997,6 +6999,31 @@ Four bounds keep it from growing forever.
   - Only a removal made after the tab opened acts: a tab's first stream is handed what the bot's
     ring still holds, a removal from before then is already in what the tab read, and the same room
     registered again since must not be closed by it.
+
+#### A room's menu in a room list
+
+- **Every room list carries one menu per room:** the sidebar's rooms, the room-list screen and the home screen's
+  rooms. A right press on a room or a held finger on it (the console's one long press) opens it at the point
+  pressed, never the browser's own menu; the finger's lift does not also open the room.
+- **It reads what the reader may do in the pressed room alone,** as the menu is asked for: the room's entry, its
+  governance and the supervisors whose session the reader may hand over or reset, the same three reads the room's
+  own screen makes. A read that fails offers nothing of what it would have opened.
+- **Its groups, in order:**
+  - 방 정보, always: the room's screen opens with its room information on the members tab (`?info`, which the
+    screen drops from the address once the sheet stands).
+  - 고정 or 고정 해제 beside it, for the administrator where he may change the room, as on the room's own menu
+    (「고정」).
+  - 세션 넘기기 and 세션 초기화, where a supervisor answering the room offers them, opening the one dialog of
+    「A supervisor's session handed over or reset」.
+  - What takes the room away from the reader, in the error colour: 나가기, where the reader may leave the room
+    (every room but a private room or a sealed one, for a reader whose rooms section writes), and 방 등록 삭제 for
+    the administrator where he governs the room (「방 등록 삭제」).
+- **나가기 asks first,** naming the room and saying it leaves the list until somebody lets the reader in again while
+  its record stays. Gone through, it leaves as the members tab's own leave does, says 방에서 나갔습니다 with the room's
+  name, reads the room list again, and a screen standing in that room goes home. A refusal is said in the pack's
+  sentence, or the route's own.
+- **Deleting a room is the administrator's alone,** since the receiver takes a room's removal from no one else; a
+  member who opened a room takes it off their list by leaving it.
 
 #### A room given another number
 

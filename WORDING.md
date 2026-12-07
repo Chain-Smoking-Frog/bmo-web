@@ -755,7 +755,8 @@
   brought in → `{by}님이 {first}님, {second}님을 대화상대로 추가했습니다`, as letting an account in reads. Never 입장, 참여,
   가입, and never a count of people in place of their names.
 - taking a member out of a room → 내보내기: 내보내기, 내보냈습니다, 내보내지 못했습니다; a member taking themselves
-  out → 나가기: 나가기, 나갔습니다, 나가지 못했습니다. Never 강퇴, 추방, 퇴장.
+  out → 나가기: 나가기, 나갈까요, 나갔습니다, 나가지 못했습니다. Never 강퇴, 추방, 퇴장, and never 삭제 for
+  leaving, which takes nothing of the room away.
 - a member's messages held back from waking a supervisor in the room → 이 사용자의 메시지로는 깨우지 않기: the switch
   wears 이 사용자의 메시지로는 깨우지 않기 and is named for the member `{name}님의 메시지로는 깨우지 않기`; the act is 깨우다 and its
   denial 깨우지 않기, and the setting is 깨우지 않기 설정 (바꾸지 못했습니다 in every inflection). Never 음소거, which

@@ -18,11 +18,14 @@
         <IconButton v-else size="xs" icon="i-material-symbols-add-comment-outline" :label="newChat" data-new-chat @click="ways[0]!.act()" />
       </div>
     </div>
-    <MovingList v-if="rooms.length > 0" tag="div" class="flex flex-col">
-      <div v-for="room in rooms" :key="String(room.to)">
-        <SidebarRoom :room="room" :collapsed="collapsed" />
-      </div>
-    </MovingList>
+    <!-- Each row carries its room's number, which a right press or a held finger on it asks the room's menu for. -->
+    <RoomRowMenu v-if="rooms.length > 0">
+      <MovingList tag="div" class="flex flex-col">
+        <div v-for="room in rooms" :key="String(room.to)">
+          <SidebarRoom :room="room" :collapsed="collapsed" />
+        </div>
+      </MovingList>
+    </RoomRowMenu>
   </nav>
 </template>
 

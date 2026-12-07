@@ -23,30 +23,33 @@
       </ContentSkeleton>
       <EmptyState v-else-if="rooms.length === 0" :text="$t('common.status.no_rooms')" />
 
-      <MovingList v-if="loaded && rooms.length > 0" class="flex flex-col gap-2">
-        <li v-for="room in rooms" :key="room.chatId">
-          <NuxtLink
-            class="flex items-start gap-3 rounded-lg border border-default px-4 py-3 transition-colors hover:bg-elevated active:bg-accented"
-            :to="`/rooms/${room.chatId}`"
-          >
-            <ProfilePhoto :face="{ ...roomFace(pictures, room), chip: presenceChip(roomPresence(present.presence.get(room.chatId), present.me)) }" :name="room.title" size="sm" />
-            <p class="min-w-0 grow truncate text-sm font-medium">{{ room.title }}</p>
-            <!-- While somebody writes in the room, a still mark after its name (docs/web.md, 「Presence and typing」). -->
-            <UIcon
-              v-if="typingPeople(present.typing.get(room.chatId), present.me).length > 0"
-              name="i-material-symbols-more-horiz"
-              class="size-5 shrink-0 text-muted"
-              data-room-typing
-              role="img"
-              :aria-label="$t('screens.aria.room_typing')"
-            />
-            <div class="shrink-0 text-right text-sm text-muted">
-              <RollingSentence tag="p" :keypath="'common.label.count'" :figures="{ n: room.messageCount }" />
-              <p>{{ room.lastMessageAt === null ? $t("common.label.no_record") : formatStamp(room.lastMessageAt) }}</p>
-            </div>
-          </NuxtLink>
-        </li>
-      </MovingList>
+      <RoomRowMenu v-if="loaded && rooms.length > 0">
+        <MovingList class="flex flex-col gap-2">
+          <li v-for="room in rooms" :key="room.chatId">
+            <NuxtLink
+              class="flex items-start gap-3 rounded-lg border border-default px-4 py-3 transition-colors hover:bg-elevated active:bg-accented"
+              :to="`/rooms/${room.chatId}`"
+              :data-room-row="room.chatId"
+            >
+              <ProfilePhoto :face="{ ...roomFace(pictures, room), chip: presenceChip(roomPresence(present.presence.get(room.chatId), present.me)) }" :name="room.title" size="sm" />
+              <p class="min-w-0 grow truncate text-sm font-medium">{{ room.title }}</p>
+              <!-- While somebody writes in the room, a still mark after its name (docs/web.md, 「Presence and typing」). -->
+              <UIcon
+                v-if="typingPeople(present.typing.get(room.chatId), present.me).length > 0"
+                name="i-material-symbols-more-horiz"
+                class="size-5 shrink-0 text-muted"
+                data-room-typing
+                role="img"
+                :aria-label="$t('screens.aria.room_typing')"
+              />
+              <div class="shrink-0 text-right text-sm text-muted">
+                <RollingSentence tag="p" :keypath="'common.label.count'" :figures="{ n: room.messageCount }" />
+                <p>{{ room.lastMessageAt === null ? $t("common.label.no_record") : formatStamp(room.lastMessageAt) }}</p>
+              </div>
+            </NuxtLink>
+          </li>
+        </MovingList>
+      </RoomRowMenu>
     </template>
   </UDashboardPanel>
 </template>

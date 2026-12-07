@@ -550,6 +550,7 @@ room:
     step_arrived: Checking arrived messages
     step_audit: Checking forms of address
   error:
+    leave_failed: Could not leave the room.
     supervisor_answering_failed: Could not turn the supervisor on or off.
     bad_typing: "The typing indicator isn't in a valid format."
     actions_read_failed: "Couldn't load the run records."
@@ -681,6 +682,7 @@ room:
     room_add_people_failed: "Couldn't search the chat service."
     room_add_supervisor: "A group's supervisor can only be chosen from your own supervisors."
   action:
+    info: Room info
     supervisor_remove: Remove
     room_open: Create
     new_chat_add: Add chat service room
@@ -1000,6 +1002,9 @@ room:
     draft_outcome_no_verdict: Passed without a reason
     draft_slow: Slow turn
   message:
+    leave_ask: Leave this room?
+    leave_note: "It leaves your room list, and you cannot see it again until someone adds you back. The room's record stays."
+    left: You left the room.
     room_open_missed: "The room was made, but {count} could not be added."
     room_open_missed_one: "{names}: {reason}"
     supervisor_by_account: "Inviting its bot called it here. To stop it answering, take the bot out of the room in the messenger."

@@ -363,6 +363,9 @@ export function roomItems(
     const entry = {
       label: room.title,
       to: `/rooms/${room.chatId}`,
+      // The room a right press or a held finger on the row asks its menu for (docs/web.md, 「A room's menu in a room
+      // list」).
+      "data-room-row": room.chatId,
       avatar: present === null ? picture : { ...picture, chip: presenceChip(roomPresence(present.presence.get(room.chatId), present.me)) },
       active,
       ...(writing ? { typing: true } : {})

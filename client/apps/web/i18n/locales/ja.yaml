@@ -550,6 +550,7 @@ room:
     step_arrived: 届いたメッセージを確認中
     step_audit: 呼び方を確認中
   error:
+    leave_failed: ルームから退出できませんでした。
     supervisor_answering_failed: 監督者をオンまたはオフにできませんでした。
     bad_typing: 入力中表示の形式が正しくありません。
     actions_read_failed: 実行記録を読み込めませんでした。
@@ -681,6 +682,7 @@ room:
     room_add_people_failed: チャットサービスで検索できませんでした。
     room_add_supervisor: グループのスーパーバイザーは自分のスーパーバイザーの中からのみ選べます。
   action:
+    info: ルーム情報
     supervisor_remove: 外す
     room_open: 作成
     new_chat_add: チャットサービスのルームを追加
@@ -1000,6 +1002,9 @@ room:
     draft_outcome_no_verdict: 理由なしで見送り
     draft_slow: 時間のかかったターン
   message:
+    leave_ask: このルームから退出しますか？
+    leave_note: ルーム一覧から消え、再びメンバーに追加されるまでこのルームは見られません。会話の記録はそのまま残ります。
+    left: ルームから退出しました。
     room_open_missed: "ルームを作成しましたが、{count}人を追加できませんでした。"
     room_open_missed_one: "{names}: {reason}"
     supervisor_by_account: "ボットをルームに招待したため応答します。応答をやめさせるには、メッセンジャーでボットをルームから退出させてください。"
