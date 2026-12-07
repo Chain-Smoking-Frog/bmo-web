@@ -163,6 +163,22 @@ export function agentLabel(t: Translate, name: string, catalogue: readonly Agent
   return name;
 }
 
+/** The label the catalogue gives an agent, or null where it holds none or one that only repeats its registration. */
+export function catalogueLabel(name: string, catalogue: readonly AgentSummary[] = held.value): string | null {
+  const label = catalogue.find((agent) => agent.name === name)?.label ?? null;
+
+  return label === null || label === "" || label === name ? null : label;
+}
+
+/** What an agent is called on a screen whoever may read it (docs/web.md, 「An agent's own name」): its name as
+ * agentNameLabel gives it, and for a reader other than the platform administrator nothing where that is only its
+ * registration, which is the agency's code and never a word a member is shown. */
+export function readerAgentLabel(t: Translate, name: string, administrator: boolean): string | null {
+  const label = agentNameLabel(t, { name });
+
+  return administrator || label !== name ? label : null;
+}
+
 /** What an agent is called wherever a screen names it (docs/web.md, 「An agent's own name」): the chat agent — its own
  * row and every chat session registered for a room, whose own row carries that room's title — by the chat agent's label,
  * and every other agent by its own catalogue row's label, its own name where the row has none. A room's title stands only

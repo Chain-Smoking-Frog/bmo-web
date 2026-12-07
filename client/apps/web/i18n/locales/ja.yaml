@@ -2985,6 +2985,8 @@ pairing:
 machines:
   label:
     name: デバイス名
+    own_pc: 自分のPC
+    own_pc_numbered: "自分のPC {number}"
     state: 状態
     kind: 接続方法
     desktop: デスクトップアプリ

@@ -2051,7 +2051,15 @@ Four groups.
   names it so), and every other agent by its own row's label, its own name where that row has none. A room's title
   stands only where a room is what is shown: the session row under an agent, a room's header, a message's room. The
   rule holds on the sidebar's 감독관 branch, on the sidebar's agent list, on the 에이전트 tab's
-  state cells, on the room's session panel, and on the agents an @ offers in a room's box.
+  state cells, on the room's session panel, on the agents an @ offers in a room's box, on an item's job record and on
+  a room's background work.
+  - **A registration is the agency's code, never a word a member reads.** The names the agency keys agents by carry a
+    person's account (`u<account>`, `<role>-u<account>`), so where a reader other than the platform administrator would
+    read only an agent's registration, the agent is not named at all; their own agents stand under their catalogue
+    label, and one with none under its role's name, numbered from the second of the reader's agents of that role. A
+    person's machine is named the same way: the system names their PC `u<account>`, a later one with a mark of its own
+    after it, and the settings' machine section and its default's choices call such a PC 내 PC, numbered from the
+    second, keeping a name a person or an organisation gave a machine.
   - **The name is the agent's own, the same on every screen, and a room's wording never renames it.** A chat agent
     stands by its own catalogue label — BMO where the deployment calls it so — on the agents screen, the sidebar, the
     state an agent's row reads, a room's session panel and the agents an @ offers alike; a room's own phrasing is not its name.

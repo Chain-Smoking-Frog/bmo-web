@@ -18,7 +18,7 @@
           <UIcon v-else name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin text-muted" aria-hidden="true" />
           <span class="flex min-w-0 flex-1 items-center gap-x-2 text-sm" data-background-head>
             <span class="min-w-0 truncate text-highlighted">{{ kindWord(call, t) }}</span>
-            <span v-if="call.agent !== null" class="min-w-0 truncate text-muted">{{ call.agent }}</span>
+            <span v-if="call.agent !== null && agentWords(call.agent) !== null" class="min-w-0 truncate text-muted">{{ agentWords(call.agent) }}</span>
           </span>
           <span class="shrink-0 text-sm whitespace-nowrap text-muted tabular-nums" data-background-state>
             <RollingSentence :keypath="stateKey(call)" :figures="{ time: { value: elapsed(call), text: elapsedText($t, elapsed(call)) } }" />
@@ -75,6 +75,8 @@
 <script setup lang="ts">
 import { elapsedText, formatClock } from "bmo-ui/app/domain/time";
 
+import { useAdministrator } from "~/domain/access";
+import { readerAgentLabel } from "~/domain/agents";
 import { countText } from "~/domain/numbers";
 import { elapsedSeconds, kindWord, stateKey, stopWords, useBackgroundClock, waitWords } from "~/domain/room-background";
 
@@ -87,6 +89,12 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ stop: [call: BackgroundCall]; output: [call: BackgroundCall]; leave: [] }>();
 const { t } = useI18n();
+const administrator = useAdministrator();
+
+// The agent a call is of by its name on every screen, and for a member none where it has only its registration.
+function agentWords(agent: string): string | null {
+  return readerAgentLabel(t, agent, administrator.value);
+}
 const route = useRoute();
 const now = useBackgroundClock();
 

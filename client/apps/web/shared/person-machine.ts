@@ -1,6 +1,26 @@
+import type { Translate } from "./wording";
+
 // A person's machines as the console's screens read them (docs/accounts.md, 「Invitations and a person's machine」):
 // the account service's binding — the hub name the desktop app installed under, whether the hub holds it, its proof —
 // beside agency's records of the nodes the account stands on, each named by the node service's name.
+
+// The name the system gives a person's machine: their account's mark, `u<account>`, and for a later machine of theirs
+// a mark of its own after it. It is the system's code, never a word its person is shown (docs/web.md, 「Settings」, the
+// machine section).
+const PERSON_MACHINE = /^u[0-9]+(?:-[0-9a-z]+)?$/;
+
+/** What a screen calls one of the reader's machines, the `nth` of those the system named: such a PC is My PC, numbered
+ * from the second, and a machine a person or an organisation named stands under that name. */
+export function machineText(t: Translate, name: string, nth: number): string {
+  if (!PERSON_MACHINE.test(name.trim())) return name;
+
+  return nth <= 1 ? t("machines.label.own_pc") : t("machines.label.own_pc_numbered", { number: String(nth) });
+}
+
+/** Whether a name is one the system gave a person's machine. */
+export function systemMachineName(name: string): boolean {
+  return PERSON_MACHINE.test(name.trim());
+}
 
 /** One of agency's records of an account, a node it stands on, as the screens read it. */
 export interface NodeRecordView {

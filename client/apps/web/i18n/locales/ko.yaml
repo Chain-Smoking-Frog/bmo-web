@@ -2984,6 +2984,8 @@ pairing:
 machines:
   label:
     name: 기기 이름
+    own_pc: 내 PC
+    own_pc_numbered: "내 PC {number}"
     state: 상태
     kind: 연결 방식
     desktop: 데스크탑 앱
@@ -2995,7 +2997,7 @@ machines:
     bound_at: 연결한 날짜
     none: 연결된 기기 없음
   title:
-    unbind: "{name} 기기 연결을 해제할까요?"
+    unbind: "{name} 연결을 해제할까요?"
   action:
     desktop: 데스크탑 앱
     unbind: 기기 연결 해제

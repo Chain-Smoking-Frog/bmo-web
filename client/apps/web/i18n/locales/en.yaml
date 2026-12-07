@@ -2969,6 +2969,8 @@ pairing:
 machines:
   label:
     name: Device name
+    own_pc: My PC
+    own_pc_numbered: "My PC {number}"
     state: Status
     kind: Connection type
     desktop: Desktop app

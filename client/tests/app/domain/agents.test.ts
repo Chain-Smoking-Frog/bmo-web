@@ -11,6 +11,7 @@ import {
   agentKind,
   agentLabel,
   agentMetaOf,
+  catalogueLabel,
   chatAgentMeta,
   chatIdOf,
   groupAgents,
@@ -23,6 +24,7 @@ import {
   metaOf,
   movedOrder,
   readGroupFolds,
+  readerAgentLabel,
   roomTitle,
   runLabel,
   runLink,
@@ -269,6 +271,24 @@ describe("runOfAgent", () => {
 
     expect(isAgentRunning(chat, [live("anything", -1001)])).toBe(true);
     expect(isAgentRunning(chat, [live("anything", -2002)])).toBe(false);
+  });
+});
+
+// docs/web.md, 「An agent's own name」: the registration the agency keys an agent by is its code, so a screen a member reads
+// names an agent by its label alone, and by nothing where it holds none; the administrator reads the registration there.
+describe("an agent's name on a screen a member reads", () => {
+  test("is its catalogue label, and nothing for a member where the catalogue holds none", () => {
+    expect(readerAgentLabel(wording, "agent-b", false)).toBe("Agent B");
+    expect(readerAgentLabel(wording, "coder-u72", false)).toBeNull();
+    expect(readerAgentLabel(wording, "repo-b", false)).toBeNull();
+    expect(readerAgentLabel(wording, "coder-u72", true)).toBe("coder-u72");
+  });
+
+  test("takes no label that only repeats the registration", () => {
+    expect(catalogueLabel("search")).toBe("Search role");
+    expect(catalogueLabel("repo-b")).toBeNull();
+    expect(catalogueLabel("same", [catalogueEntry("same", "role", "same")])).toBeNull();
+    expect(catalogueLabel("absent")).toBeNull();
   });
 });
 

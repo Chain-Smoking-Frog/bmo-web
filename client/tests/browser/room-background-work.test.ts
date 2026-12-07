@@ -178,7 +178,8 @@ describe.skipIf(!origin || !touchReady())("a supervisor's background work in the
               acts: [...entry.querySelectorAll("[data-background-acts] button")].map((button) => button.getAttribute("aria-label"))
             };
           });
-          expect(parts.head.map((part) => part.text)).toEqual([wording("room.label.background_subagent"), "agent-a"]);
+          // The agent by what the catalogue calls it, never by its registration.
+          expect(parts.head.map((part) => part.text)).toEqual([wording("room.label.background_subagent"), "Agent A"]);
           expect(parts.note.text).toBe(DESCRIPTION);
           // How long it has run, counted from its launch.
           expect(parts.foot.text.replace(/\s/g, "")).toBe(wording("room.message.background_running", { time: wording("common.label.days_hours", { d: "2", h: 3 }) }).replace(/\s/g, ""));

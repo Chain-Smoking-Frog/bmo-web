@@ -2985,6 +2985,8 @@ pairing:
 machines:
   label:
     name: 设备名称
+    own_pc: 我的电脑
+    own_pc_numbered: "我的电脑 {number}"
     state: 状态
     kind: 连接方式
     desktop: 桌面应用

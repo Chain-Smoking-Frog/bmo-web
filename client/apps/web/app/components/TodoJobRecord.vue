@@ -38,7 +38,7 @@
             <span class="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-2">
               <span class="min-w-0 truncate sm:flex-1">
                 <span class="text-highlighted tabular-nums">{{ one.run }}</span>
-                <span class="text-muted"> · {{ one.agent }}</span>
+                <span v-if="agentWords(one.agent) !== null" class="text-muted"> · {{ agentWords(one.agent) }}</span>
               </span>
               <span class="shrink-0 text-muted tabular-nums">{{ formatStamp(one.startedAt) }} · {{ tookText(one) }}</span>
             </span>
@@ -51,6 +51,8 @@
 
 <script setup lang="ts">
 import { formatStamp, spanClock } from "bmo-ui/app/domain/time";
+import { useAdministrator } from "~/domain/access";
+import { readerAgentLabel } from "~/domain/agents";
 import { receivedWord } from "~/domain/received-word";
 
 import type { ItemJob } from "#shared/types";
@@ -60,6 +62,12 @@ import type { ItemJob } from "#shared/types";
 const props = defineProps<{ jobs: ItemJob[] | null | undefined; now: number; reading: boolean }>();
 const emit = defineEmits<{ open: [job: ItemJob]; reread: [] }>();
 const { t } = useI18n();
+const administrator = useAdministrator();
+
+// The agent a job ran on by its name on every screen, and for a member none where it has only its registration.
+function agentWords(agent: string): string | null {
+  return readerAgentLabel(t, agent, administrator.value);
+}
 
 // The word each state is read by, and the mark it wears: its icon and the icon's colour and turn. A
 // state the agency answers that the console has no entry for wears a neutral mark and stands under the

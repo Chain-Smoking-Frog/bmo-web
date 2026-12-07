@@ -216,7 +216,13 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
 
       try {
         const page = await context.newPage();
-        const machine = { agent: "u9", node: "node-u9", coOwned: true, attached: true, kind: "desktop", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, nodeSettled: true, designations: [] };
+        // Named as the system names a person's machines: their account's mark, and a later PC's own mark after it. A node
+        // its organisation named stands among them under that name.
+        const designations = [
+          { node: "u9-1a2b3c4d", label: "u9-1a2b3c4d", attached: true, own: true, coOwned: false, default: false },
+          { node: "office-3", label: "meeting-room-pc", attached: false, own: false, coOwned: true, default: false }
+        ];
+        const machine = { agent: "u9", node: "u9", coOwned: true, attached: true, kind: "desktop", boundAt: Date.UTC(2026, 10, 18, 2, 47), left: false, default: true, nodeSettled: true, designations };
 
         await page.route(/\/api\/me\/machine$/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(machine) }));
 
@@ -225,7 +231,15 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
         await standing(page);
         const section = page.locator("[data-machines]");
 
-        await section.locator('[data-pair="name"]').getByText("u9", { exact: true }).waitFor({ timeout: 30_000 });
+        // The reader's PC is My PC, never the code the system named it by, on the row and among the default's choices.
+        await section.locator('[data-pair="name"]').getByText(wording("machines.label.own_pc"), { exact: true }).waitFor({ timeout: 30_000 });
+        expect(await section.innerText()).not.toMatch(/\bu9\b|u9-/);
+        await page.locator("[data-machine-default] button").first().click();
+
+        const choices = await page.getByRole("option").allInnerTexts();
+
+        expect(choices.map((one) => one.trim())).toEqual([wording("machines.label.own_pc"), wording("machines.label.own_pc_numbered", { number: "2" }), "meeting-room-pc"]);
+        await page.keyboard.press("Escape");
         await section.locator('[data-pair="name"]').getByText(wording("machines.label.co_owned"), { exact: true }).waitFor();
         await section.locator('[data-pair="state"]').getByText(wording("machines.status.attached"), { exact: true }).waitFor();
         expect(await section.locator('[data-pair="kind"]').textContent()).toBe(wording("machines.label.desktop"));
@@ -301,7 +315,9 @@ describe.skipIf(!origin || !touchReady())("the desktop pairing page", () => {
         await press.click();
         const question = row.locator("[data-machine-unbind-ask]");
 
-        await question.getByText(wording("machines.title.unbind", { name: "u9" }), { exact: true }).waitFor();
+        await question.getByText(wording("machines.title.unbind", { name: wording("machines.label.own_pc") }), { exact: true }).waitFor();
+        expect(await row.innerText()).not.toMatch(/\bu9\b/);
+        expect(await question.getAttribute("aria-label")).toBe(wording("machines.title.unbind", { name: wording("machines.label.own_pc") }));
         expect(await question.textContent()).toContain(wording("machines.message.unbind_desktop"));
         expect(await overflow(page)).toBeLessThanOrEqual(0);
         await question.getByRole("button", { name: wording("common.action.cancel"), exact: true }).click();

@@ -90,6 +90,11 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
 
         await worker.waitFor({ timeout: 30_000 });
 
+        // Each seat stands under what the reader calls it, never the registration the agency keys it by, which carries
+        // their account: the table, its rows' controls and its menus' names alike.
+        expect(await list.innerText()).not.toMatch(/-u\d+\b/);
+        expect(await list.evaluate((one) => [...one.querySelectorAll("[aria-label],[title]")].map((node) => `${node.getAttribute("aria-label") ?? ""} ${node.getAttribute("title") ?? ""}`).join(" "))).not.toMatch(/-u\d+\b/);
+
         // Nothing runs off the side of the section.
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 

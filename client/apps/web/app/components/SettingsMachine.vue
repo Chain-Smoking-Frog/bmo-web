@@ -12,7 +12,7 @@
     </SettingsRow>
     <PairRows v-else :rows="rows" :skeleton="skeleton" :label="$t('machines.status.loading')">
       <template #name>
-        <span class="font-mono text-highlighted">{{ node?.agent }}</span>
+        <span class="text-highlighted">{{ boundName }}</span>
       </template>
       <template #state>
         <span class="flex">
@@ -47,10 +47,10 @@
         <UButton v-if="!asking" ref="unbindButton" color="error" variant="ghost" :label="$t('machines.action.unbind_confirm')" :loading="unbinding" :disabled="unbinding" @click="ask()" />
       </SettingsRow>
       <!-- The question names the machine and what becomes of it, the way out first and the way through last. -->
-      <div v-if="asking" role="group" :aria-label="$t('machines.title.unbind', { name: node.agent })" class="mb-3 flex flex-col gap-2 border-s-2 border-error ps-3 text-sm" data-machine-unbind-ask>
+      <div v-if="asking" role="group" :aria-label="$t('machines.title.unbind', { name: boundName })" class="mb-3 flex flex-col gap-2 border-s-2 border-error ps-3 text-sm" data-machine-unbind-ask>
         <i18n-t keypath="machines.title.unbind" tag="p" scope="global" class="break-keep break-words text-highlighted">
           <template #name>
-            <span class="font-mono">{{ node.agent }}</span>
+            <span>{{ boundName }}</span>
           </template>
         </i18n-t>
         <p class="whitespace-pre-line break-keep break-words text-toned">{{ effect }}</p>
@@ -68,6 +68,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
 import { leaveEffectKey } from "~/domain/machine-unlink";
+import { machineText, systemMachineName } from "#shared/person-machine";
 
 import type { PairRow } from "~/domain/pair-rows";
 import type { PersonNodes } from "#shared/person-machine";
@@ -140,16 +141,22 @@ const rows = computed<PairRow[] | null>(() => {
   ];
 });
 
+// What the bound machine is called: the reader's PC, whose hub name is the system's code, is My PC.
+const boundName = computed(() => (typeof node.value?.agent === "string" ? machineText(t, node.value.agent, 1) : ""));
+
 // The reader's nodes as agency's records name them, the bound machine's first, each by its label where the node
-// service lists one, and the one their default is, none where none is marked.
+// service lists one, and the one their default is, none where none is marked. A machine the system named, by its name
+// or by a label that only repeats it, is My PC, the bound one first and the rest numbered after it.
 const machineItems = computed(() => {
   const one = node.value;
 
   if (one === null) return [];
 
-  const bound = one.nodeSettled === true && typeof one.node === "string" ? [{ label: one.node, value: one.node }] : [];
+  const bound = one.nodeSettled === true && typeof one.node === "string" ? [{ name: one.agent ?? one.node, value: one.node }] : [];
+  const listed = [...bound, ...(one.designations ?? []).map((designation) => ({ name: designation.label ?? designation.node, value: designation.node }))];
+  let counted = 0;
 
-  return [...bound, ...(one.designations ?? []).map((designation) => ({ label: designation.label ?? designation.node, value: designation.node }))];
+  return listed.map((item) => ({ label: systemMachineName(item.name) ? machineText(t, item.name, ++counted) : item.name, value: item.value }));
 });
 const defaultMachine = computed(() => {
   const one = node.value;

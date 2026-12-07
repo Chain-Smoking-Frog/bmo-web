@@ -115,10 +115,10 @@
                   color="neutral"
                   variant="ghost"
                   :label="$t('attachments.action.open')"
-                  :aria-label="$t('attachments.aria.open', { name: row.original.agent.name })"
+                  :aria-label="$t('attachments.aria.open', { name: ownAgentText(row.original.agent.name) })"
                   :disabled="busy !== ''"
                   data-own-attachments
-                  @click="row.original.kind === 'agent' && openAttachments('agent', row.original.agent.name, `${row.original.role.label} · ${row.original.agent.name}`)"
+                  @click="row.original.kind === 'agent' && openAttachments('agent', row.original.agent.name, ownAgentText(row.original.agent.name))"
                 />
                 <IconButton
                   v-if="row.original.agent.supplied !== null && row.original.agent.changed"
@@ -134,7 +134,7 @@
                   size="sm"
                   color="error"
                   icon="i-material-symbols-delete-outline"
-                  :label="$t('own_agents.aria.remove', { name: row.original.agent.name })"
+                  :label="$t('own_agents.aria.remove', { name: ownAgentText(row.original.agent.name) })"
                   :disabled="busy !== '' || row.original.agent.carries"
                   data-own-agent-remove
                   @click="row.original.kind === 'agent' && void remove(row.original.agent)"
@@ -199,7 +199,7 @@
       <RoadDialog
         v-if="rowFor !== null"
         v-model:open="rowOpen"
-        :title="`${rowFor.role.label} · ${rowFor.agent.name}`"
+        :title="ownAgentText(rowFor.agent.name)"
         :providers="view.providers"
         :line="rowFor.role.line"
         :road="rowFor.agent.road"
@@ -235,6 +235,8 @@ import { decidedLine } from "~/domain/chain-decided";
 import { useConfirm } from "~/domain/confirm";
 import { agentSessionItems } from "~/domain/agent-session";
 import { useAdministrator, useSignedUser } from "~/domain/access";
+import { catalogueLabel } from "~/domain/agents";
+import { useAgentCatalogue } from "~/domain/catalogue";
 import { useAvatars } from "~/domain/avatars";
 import { roadText, useProviders } from "~/domain/axes";
 import { roadLine } from "~/domain/own-agents";
@@ -253,6 +255,9 @@ import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView,
 import type { RowChanges, RowSwitch } from "~/domain/own-agents";
 
 const { t } = useI18n();
+
+// The catalogue the agents' names are read from, read once for every screen.
+useAgentCatalogue();
 const confirm = useConfirm();
 
 const view = ref<OwnAgentsView | null>(null);
@@ -321,7 +326,24 @@ function rowAgentName(row: Row): string {
 }
 
 function rowName(row: Row): string {
-  return row.kind === "supervisor" ? row.supervisor.label : row.agent.name;
+  return row.kind === "supervisor" ? row.supervisor.label : ownAgentText(row.agent.name);
+}
+
+// What one of the reader's agents is called (docs/web.md, 「An agent's own name」): the catalogue's label for it, and where
+// that holds none its role's name, numbered from the second of the reader's agents of the role; never the registration
+// the agency keys it by, which carries the reader's account.
+function ownAgentText(name: string): string {
+  const label = catalogueLabel(name);
+
+  if (label !== null) return label;
+
+  const role = view.value?.roles.find((one) => one.agents.some((agent) => agent.name === name));
+
+  if (role === undefined) return t("agents.label.column_agent");
+
+  const at = role.agents.findIndex((agent) => agent.name === name);
+
+  return at <= 0 ? role.label : `${role.label} ${at + 1}`;
 }
 
 function rowOn(row: Row): boolean {
@@ -424,11 +446,9 @@ function offLine(role: OwnRoleView): string {
 }
 
 function namedLabel(one: InstructedAgent): string {
-  if (one.kind === "supervisor") return one.label ?? one.name;
+  if (one.kind === "supervisor") return one.label ?? t("agents.label.column_supervisor");
 
-  const role = view.value?.roles.find((held) => held.role === one.role);
-
-  return role === undefined ? one.name : `${role.label} · ${one.name}`;
+  return one.label ?? ownAgentText(one.name);
 }
 
 // One act on an agent, the list read again after it; a refusal is said under the list.
@@ -463,7 +483,7 @@ async function back(agent: OwnAgentView): Promise<void> {
 }
 
 async function remove(agent: OwnAgentView): Promise<void> {
-  if (!(await confirm({ title: t("own_agents.message.remove"), item: agent.name, effect: t("own_agents.message.remove_effect"), confirm: t("common.action.delete") }))) return;
+  if (!(await confirm({ title: t("own_agents.message.remove"), item: ownAgentText(agent.name), effect: t("own_agents.message.remove_effect"), confirm: t("common.action.delete") }))) return;
 
   await act(agent.name, () => $fetch<{ ok: true }>(`/api/account/own-agents/${encodeURIComponent(agent.name)}`, { method: "DELETE" }));
 }
@@ -568,7 +588,7 @@ const editingTitle = computed(() => {
 
   const named = instructions.value?.named.find((one) => one.name === editingAgent.value);
 
-  return named === undefined ? editingAgent.value : namedLabel(named);
+  return named === undefined ? ownAgentText(editingAgent.value) : namedLabel(named);
 });
 const heldText = computed(() => (editingAgent.value === null ? (instructions.value?.all ?? "") : (instructions.value?.agents[editingAgent.value] ?? "")));
 const draftChanged = computed(() => draft.value.trim() !== heldText.value.trim());
