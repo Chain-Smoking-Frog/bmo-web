@@ -35,31 +35,34 @@
       </template>
 
       <template #default="{ collapsed }">
-        <!-- The screens' sections they may open, each a menu of its own under its heading (docs/web.md,
-             「Sidebar」). -->
-        <UNavigationMenu
-          v-for="section in screenSections"
-          :key="section.name"
-          :aria-label="section.name"
-          :items="namedWhenFolded(section.items, collapsed)"
-          :collapsed="collapsed"
-          tooltip
-          orientation="vertical"
-        >
-          <!-- A reader's own screen named in a reading keeps the maker's name in its tooltip. -->
-          <template #read-name-label="{ item }">
-            <SidebarReadName :name="String(item.label)" :original="item.original" />
-          </template>
-        </UNavigationMenu>
+        <!-- Built a frame after the drawer starts to slide on a phone (docs/web.md, 「The side panel」). -->
+        <AfterFirstFrame>
+          <!-- The screens' sections they may open, each a menu of its own under its heading (docs/web.md,
+               「Sidebar」). -->
+          <UNavigationMenu
+            v-for="section in screenSections"
+            :key="section.name"
+            :aria-label="section.name"
+            :items="namedWhenFolded(section.items, collapsed)"
+            :collapsed="collapsed"
+            tooltip
+            orientation="vertical"
+          >
+            <!-- A reader's own screen named in a reading keeps the maker's name in its tooltip. -->
+            <template #read-name-label="{ item }">
+              <SidebarReadName :name="String(item.label)" :original="item.original" />
+            </template>
+          </UNavigationMenu>
 
-        <ContentSkeleton v-if="roomsInitial && roomsRead" :rows="3" listClass="flex flex-col" :label="$t('screens.status.rooms_loading')">
-          <div class="flex h-8 items-center gap-1.5 px-2.5">
-            <SkeletonBar class="size-5 shrink-0 rounded-sm" />
-            <SkeletonBar v-if="!collapsed" class="h-4 w-28" />
-          </div>
-        </ContentSkeleton>
-        <p v-if="roomsError && roomsRead" class="text-sm text-error">{{ $t("screens.error.rooms_failed") }}</p>
-        <SidebarRooms v-if="roomsRead" :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" :openable="roomsWritten" @open="roomOpening = true" />
+          <ContentSkeleton v-if="roomsInitial && roomsRead" :rows="3" listClass="flex flex-col" :label="$t('screens.status.rooms_loading')">
+            <div class="flex h-8 items-center gap-1.5 px-2.5">
+              <SkeletonBar class="size-5 shrink-0 rounded-sm" />
+              <SkeletonBar v-if="!collapsed" class="h-4 w-28" />
+            </div>
+          </ContentSkeleton>
+          <p v-if="roomsError && roomsRead" class="text-sm text-error">{{ $t("screens.error.rooms_failed") }}</p>
+          <SidebarRooms v-if="roomsRead" :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" :openable="roomsWritten" @open="roomOpening = true" />
+        </AfterFirstFrame>
       </template>
 
       <template #footer="{ collapsed }">

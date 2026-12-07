@@ -42,76 +42,79 @@
 
       <template #default="{ collapsed }">
         <UContentSearchButton :collapsed="collapsed" :tooltip="collapsed" class="shrink-0" data-console-search />
-        <!-- A folded row is its icon alone, and its mark is drawn over that icon rather than given a
-             cell of its own, so the folded column keeps one centre. The menu is told which rows
-             wear the mark that way, which is why the fold is read out here. Folded, every row names
-             itself in a tooltip; spread, its name stands and no tooltip repeats it. -->
-        <!-- The screens' sections, each a menu of its own under its heading, parted as the sidebar
-             parts its groups (docs/web.md, 「Sidebar」). -->
-        <UNavigationMenu
-          v-for="section in screenSections"
-          :key="section.name"
-          :aria-label="section.name"
-          :items="namedWhenFolded(section.items, collapsed)"
-          :collapsed="collapsed"
-          tooltip
-          orientation="vertical"
-        >
-          <!-- A reader's own screen named in a reading keeps the maker's name in its tooltip. -->
-          <template #read-name-label="{ item }">
-            <SidebarReadName :name="String(item.label)" :original="item.original" />
-          </template>
-        </UNavigationMenu>
-        <ContentSkeleton v-if="roomsInitial" :rows="3" listClass="flex flex-col" :label="$t('screens.status.rooms_loading')">
-          <div class="flex h-8 items-center gap-1.5 px-2.5">
-            <SkeletonBar class="size-5 shrink-0 rounded-sm" />
-            <SkeletonBar v-if="!collapsed" class="h-4 w-28" />
-          </div>
-        </ContentSkeleton>
-        <p v-if="roomsError" class="text-sm text-error">{{ $t("screens.error.rooms_failed") }}</p>
-        <SidebarRooms :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" addable openable @add="addRoom()" @open="openRoom()" />
-        <ContentSkeleton v-if="agentsWaiting" :rows="3" listClass="flex flex-col" :label="$t('screens.status.agents_loading')">
-          <div class="flex h-8 items-center gap-1.5 px-2.5">
-            <SkeletonBar class="size-5 shrink-0 rounded-sm" />
-            <SkeletonBar v-if="!collapsed" class="h-4 w-24" />
-          </div>
-        </ContentSkeleton>
-        <p v-if="agentsFailed" class="text-sm text-error">{{ $t("screens.error.agents_failed") }}</p>
-        <!-- A closed branch keeps its list mounted, so a row folded under it stands in the state it was
-             left when the branch opens again (docs/web.md, 「Sidebar」). -->
-        <UNavigationMenu
-          v-model="openGroups"
-          :items="namedWhenFolded(agentItems, collapsed)"
-          :collapsed="collapsed"
-          tooltip
-          popover
-          orientation="vertical"
-          :unmount-on-hide="false"
-        >
-          <!-- An entry at work turns its mark around its own picture, so the name loses no width to it and a face
-               stays seen inside it; the line's end keeps a role's count of its runs and the chevron alone. -->
-          <template #item-leading="{ item, ui, active }">
-            <SidebarBusyMark v-if="item.avatar || item.icon" :busy="item.busy === true" :folded="collapsed">
-              <!-- An agent's face is drawn by the one profile-photo component, held no press here: the row opens the
-                   agent, and on the agent's own screen its bar already opens the picture; a name stands the busy turn
-                   inside it (docs/web.md, 「Profile photos」). -->
-              <ProfilePhoto
-                v-if="item.avatar"
-                :face="item.avatar"
-                :name="String(item.label)"
-                :enlarge="false"
-                :size="(ui.linkLeadingAvatarSize() as AvatarProps['size'])"
-                data-slot="linkLeadingAvatar"
-                :class="ui.linkLeadingAvatar({ active })"
-              />
-              <UIcon v-else-if="item.icon" :name="item.icon" data-slot="linkLeadingIcon" :class="ui.linkLeadingIcon({ active })" />
-            </SidebarBusyMark>
-          </template>
-          <template #item-trailing="{ item, ui, active }">
-            <UBadge v-if="typeof item.badge === 'object'" v-bind="item.badge" />
-            <UIcon v-if="item.children?.length" :name="appConfig.ui.icons.chevronDown" data-slot="linkTrailingIcon" :class="ui.linkTrailingIcon({ active })" />
-          </template>
-        </UNavigationMenu>
+        <!-- The rest is built a frame after the drawer starts to slide on a phone (「The side panel」). -->
+        <AfterFirstFrame>
+          <!-- A folded row is its icon alone, and its mark is drawn over that icon rather than given a
+               cell of its own, so the folded column keeps one centre. The menu is told which rows
+               wear the mark that way, which is why the fold is read out here. Folded, every row names
+               itself in a tooltip; spread, its name stands and no tooltip repeats it. -->
+          <!-- The screens' sections, each a menu of its own under its heading, parted as the sidebar
+               parts its groups (docs/web.md, 「Sidebar」). -->
+          <UNavigationMenu
+            v-for="section in screenSections"
+            :key="section.name"
+            :aria-label="section.name"
+            :items="namedWhenFolded(section.items, collapsed)"
+            :collapsed="collapsed"
+            tooltip
+            orientation="vertical"
+          >
+            <!-- A reader's own screen named in a reading keeps the maker's name in its tooltip. -->
+            <template #read-name-label="{ item }">
+              <SidebarReadName :name="String(item.label)" :original="item.original" />
+            </template>
+          </UNavigationMenu>
+          <ContentSkeleton v-if="roomsInitial" :rows="3" listClass="flex flex-col" :label="$t('screens.status.rooms_loading')">
+            <div class="flex h-8 items-center gap-1.5 px-2.5">
+              <SkeletonBar class="size-5 shrink-0 rounded-sm" />
+              <SkeletonBar v-if="!collapsed" class="h-4 w-28" />
+            </div>
+          </ContentSkeleton>
+          <p v-if="roomsError" class="text-sm text-error">{{ $t("screens.error.rooms_failed") }}</p>
+          <SidebarRooms :rooms="namedWhenFolded(roomEntries, collapsed)" :collapsed="collapsed" addable openable @add="addRoom()" @open="openRoom()" />
+          <ContentSkeleton v-if="agentsWaiting" :rows="3" listClass="flex flex-col" :label="$t('screens.status.agents_loading')">
+            <div class="flex h-8 items-center gap-1.5 px-2.5">
+              <SkeletonBar class="size-5 shrink-0 rounded-sm" />
+              <SkeletonBar v-if="!collapsed" class="h-4 w-24" />
+            </div>
+          </ContentSkeleton>
+          <p v-if="agentsFailed" class="text-sm text-error">{{ $t("screens.error.agents_failed") }}</p>
+          <!-- A closed branch keeps its list mounted, so a row folded under it stands in the state it was
+               left when the branch opens again (docs/web.md, 「Sidebar」). -->
+          <UNavigationMenu
+            v-model="openGroups"
+            :items="namedWhenFolded(agentItems, collapsed)"
+            :collapsed="collapsed"
+            tooltip
+            popover
+            orientation="vertical"
+            :unmount-on-hide="false"
+          >
+            <!-- An entry at work turns its mark around its own picture, so the name loses no width to it and a face
+                 stays seen inside it; the line's end keeps a role's count of its runs and the chevron alone. -->
+            <template #item-leading="{ item, ui, active }">
+              <SidebarBusyMark v-if="item.avatar || item.icon" :busy="item.busy === true" :folded="collapsed">
+                <!-- An agent's face is drawn by the one profile-photo component, held no press here: the row opens the
+                     agent, and on the agent's own screen its bar already opens the picture; a name stands the busy turn
+                     inside it (docs/web.md, 「Profile photos」). -->
+                <ProfilePhoto
+                  v-if="item.avatar"
+                  :face="item.avatar"
+                  :name="String(item.label)"
+                  :enlarge="false"
+                  :size="(ui.linkLeadingAvatarSize() as AvatarProps['size'])"
+                  data-slot="linkLeadingAvatar"
+                  :class="ui.linkLeadingAvatar({ active })"
+                />
+                <UIcon v-else-if="item.icon" :name="item.icon" data-slot="linkLeadingIcon" :class="ui.linkLeadingIcon({ active })" />
+              </SidebarBusyMark>
+            </template>
+            <template #item-trailing="{ item, ui, active }">
+              <UBadge v-if="typeof item.badge === 'object'" v-bind="item.badge" />
+              <UIcon v-if="item.children?.length" :name="appConfig.ui.icons.chevronDown" data-slot="linkTrailingIcon" :class="ui.linkTrailingIcon({ active })" />
+            </template>
+          </UNavigationMenu>
+        </AfterFirstFrame>
       </template>
 
       <template #footer="{ collapsed }">

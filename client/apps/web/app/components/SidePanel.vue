@@ -102,17 +102,20 @@
          polling keeps it current, instead of reading the whole board again on every switch. -->
     <!-- Lent tabs stand in place of the console's own while the screen that lent them stands; the one that reads
          shares shows a share page a link opened over its own list, with a way back to it. -->
-    <ArtifactPanel v-if="lent !== null && lentShown?.shares && sharing" back @back="sharing = false" />
-    <div v-else-if="lent !== null" class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <KeepAlive>
-        <component :is="lentShown.component" v-if="lentShown" :key="`lent-${lentShown.value}`" v-bind="lentShown.props ?? {}" />
+    <!-- In the drawer the head stands in the first frame and the body a frame later, so the slide starts at the press. -->
+    <AfterFirstFrame>
+      <ArtifactPanel v-if="lent !== null && lentShown?.shares && sharing" back @back="sharing = false" />
+      <div v-else-if="lent !== null" class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <KeepAlive>
+          <component :is="lentShown.component" v-if="lentShown" :key="`lent-${lentShown.value}`" v-bind="lentShown.props ?? {}" />
+        </KeepAlive>
+      </div>
+      <KeepAlive v-else>
+        <NoticePanel v-if="tab === 'notices'" key="notices" :place="props.place" @opened="emit('close')" />
+        <TodoPanel v-else-if="tab === 'todo'" key="todo" :place="props.place" in-tab @close="emit('close')" />
+        <ArtifactPanel v-else key="artifacts" />
       </KeepAlive>
-    </div>
-    <KeepAlive v-else>
-      <NoticePanel v-if="tab === 'notices'" key="notices" :place="props.place" @opened="emit('close')" />
-      <TodoPanel v-else-if="tab === 'todo'" key="todo" :place="props.place" in-tab @close="emit('close')" />
-      <ArtifactPanel v-else key="artifacts" />
-    </KeepAlive>
+    </AfterFirstFrame>
   </aside>
 </template>
 
