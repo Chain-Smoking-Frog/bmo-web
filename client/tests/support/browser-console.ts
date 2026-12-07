@@ -1789,7 +1789,7 @@ const OWN = {
   all: "Answer in short lines." as string | null,
   made: 0
 };
-const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; from: string | null; fixed?: boolean }> = {};
+const OWN_SUPPLIED: Record<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; from: string | null; fixed?: string[] }> = {};
 
 function ownSeat(account: string, role: string): string {
   return `${role}-u${account}`;
@@ -1810,7 +1810,9 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
   if (OWN.agents.size === 0) {
     OWN_SUPPLIED[worker] = { role: "worker", road: { provider: "claude-code", model: "claude-opus-5-5", effort: "high" }, from: company === null ? null : `unit:${company}` };
     OWN_SUPPLIED[seeker] = { role: ASKED_RUN.role, road: null, from: null };
-    OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: true };
+    OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["roads", "switch", "instructions", "settings"] };
+    // A second seat of a declaration that holds only its switch fixed, leaving its road the reader's.
+    OWN_SUPPLIED[`${ownSeat(account!, "scout")}-2`] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["switch"] };
     for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, enabled: true, supplied: true });
   }
 
@@ -1822,7 +1824,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     return {
       name,
       agent: held === undefined ? null : { name, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: [] },
-      supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from, declaration: `${supplied.role}-n${company}`, editable: supplied.fixed !== true },
+      supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from, declaration: `${supplied.role}-n${company}`, editable: (supplied.fixed ?? []).length === 0, fixed: supplied.fixed ?? [] },
       changed
     };
   };
@@ -1881,9 +1883,12 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
     const held = OWN.agents.get(name);
 
     if (held === undefined) return Response.json({ code: "not-found", error: "no agent" }, { status: 404 });
-    if (OWN_SUPPLIED[name]?.fixed === true) return Response.json({ code: "declared-fixed", error: `${name} is given of a fixed declaration` }, { status: 403 });
-
     const body = (await request.json()) as { provider?: string | null; model?: string | null; effort?: string | null; enabled?: boolean };
+    const fixed = OWN_SUPPLIED[name]?.fixed ?? [];
+
+    if ((fixed.includes("roads") && "provider" in body) || (fixed.includes("switch") && "enabled" in body)) {
+      return Response.json({ code: "declared-fixed", error: `${name} is given of a declaration that holds this fixed` }, { status: 403 });
+    }
 
     if (body.model === "deepseek-flash") return Response.json({ code: "road-not-supplied", error: "not carried", field: "model" }, { status: 409 });
     if ("provider" in body) held.road = body.provider === null || body.provider === undefined ? null : { provider: body.provider, model: body.model!, effort: body.effort ?? null };

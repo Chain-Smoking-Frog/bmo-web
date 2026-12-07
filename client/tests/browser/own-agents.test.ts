@@ -125,6 +125,19 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
 
+        // A seat whose declaration holds only its switch fixed says so, and its road takes a change while its switch
+        // does not.
+        const partly = list.locator("tr:has([data-own-agent$='-2'][data-own-agent^='scout-u'])").first();
+
+        await partly.scrollIntoViewIfNeeded();
+        await expect(partly.locator("[data-own-agent-origin]").textContent()).resolves.toBe(`${wording("own_agents.label.from_unit_unnamed")} · ${wording("own_agents.label.fixed_some")}`);
+        await press(page, partly.locator("[data-row-settings]"), phone);
+        await dialog.waitFor({ timeout: 10_000 });
+        await expect(dialog.locator("[data-road-dialog-provider] button, button[data-road-dialog-provider]").first().isDisabled()).resolves.toBe(false);
+        await expect(dialog.getByRole("switch").isDisabled()).resolves.toBe(true);
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "detached", timeout: 10_000 });
+
         // A road the reader's supply does not carry stands disabled in the row's settings; one it carries is saved,
         // and the seat becomes the reader's own change.
         await press(page, worker.locator("[data-row-settings]"), phone);

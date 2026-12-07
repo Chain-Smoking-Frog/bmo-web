@@ -2789,6 +2789,7 @@ own_agents:
     loading: "Loading my agents…"
   label:
     fixed: "Fixed by the organization"
+    fixed_some: "Partly fixed by the organization"
     column_origin: Source
     no_agents: "No agents"
     own: "Added by you"

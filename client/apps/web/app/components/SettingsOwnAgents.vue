@@ -205,7 +205,7 @@
         :road="rowFor.agent.road"
         :none-label="$t('agents.label.agent_follows')"
         :models-url="(provider: string) => `/api/account/own-agents/models/${encodeURIComponent(provider)}`"
-        :road-disabled="!rowFor.agent.held || !view.road.allowed || fixed(rowFor.agent)"
+        :road-disabled="!rowFor.agent.held || !view.road.allowed || holds(rowFor.agent, 'roads')"
         :road-note="rowFor.agent.held ? roadLocked : null"
         :switches="rowSwitches(rowFor.agent)"
         :instruction="instructions === null ? null : { held: instructions.agents[rowFor.agent.name] ?? null, allowed: instructions.allowed.allowed, most: instructions.mostCharacters }"
@@ -244,6 +244,7 @@ import { agentAvatar } from "~/domain/room";
 import { useSectionAccess } from "~/domain/section-access";
 import { CELL_TEXT } from "~/domain/settings-cells";
 import { mayRead } from "#shared/sections";
+import { DECLARATION_GROUPS } from "#shared/organisation-supply";
 
 import type { DropdownMenuItem } from "@nuxt/ui";
 import type { AttachmentHolder, Attachments } from "#shared/attachments";
@@ -253,6 +254,7 @@ import type { SupervisorView } from "#shared/axes";
 import type { OwnBmoView } from "#shared/bmo-profile";
 import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnRoad, OwnRoleView } from "#shared/own-agents";
 import type { RowChanges, RowSwitch } from "~/domain/own-agents";
+import type { DeclarationGroup } from "#shared/organisation-supply";
 
 const { t } = useI18n();
 
@@ -419,13 +421,25 @@ const instructionsDecided = computed(() =>
 );
 
 // Where an agent came from, and whether the reader's own change stands over it.
-// Whether the agent was given of a declaration its organisation fixed, which leaves the reader no change of it.
-function fixed(agent: OwnAgentView): boolean {
-  return agent.supplied?.fixed === true;
+// Whether the agent was given of a declaration that holds `group` of its settings fixed, which leaves the reader no
+// change of it.
+function holds(agent: OwnAgentView, group: DeclarationGroup): boolean {
+  return agent.supplied?.fixed.includes(group) === true;
+}
+
+// What the organisation fixed of the agent, said after where it came from: all of it, some of it, or nothing.
+function fixedLabel(agent: OwnAgentView): string | null {
+  const fixed = agent.supplied?.fixed.length ?? 0;
+
+  if (fixed === 0) return null;
+
+  return fixed < DECLARATION_GROUPS.length ? t("own_agents.label.fixed_some") : t("own_agents.label.fixed");
 }
 
 function originLine(agent: OwnAgentView): string {
-  if (fixed(agent) && agent.held && !agent.changed) return `${suppliedLine(agent)} · ${t("own_agents.label.fixed")}`;
+  const fixed = fixedLabel(agent);
+
+  if (fixed !== null && agent.held && !agent.changed) return `${suppliedLine(agent)} · ${fixed}`;
 
   if (agent.supplied === null) return agent.enabled ? t("own_agents.label.own") : `${t("own_agents.label.own")} · ${t("org_agents.label.state_off")}`;
   if (!agent.held) return t("own_agents.label.gone");
@@ -549,7 +563,7 @@ function rowSwitches(agent: OwnAgentView): RowSwitch[] {
       key: "enabled",
       label: t("agents.label.column_enabled"),
       value: agent.enabled,
-      disabled: fixed(agent) || (agent.supplied !== null && agent.enabled && view.value?.add.allowed === false)
+      disabled: holds(agent, "switch") || (agent.supplied !== null && agent.enabled && view.value?.add.allowed === false)
     }
   ];
 }

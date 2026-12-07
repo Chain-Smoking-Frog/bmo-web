@@ -10294,9 +10294,10 @@ by the agency for them; the console decides none of it.
     change, so its switch stands disabled while on where the organisation withholds 에이전트 추가·끄기. 내 지침, its own
     text (below);
   - **삭제**, on an agent of the reader's own alone, asked first and disabled while the agent carries a run.
-  An agent given of a declaration its organisation fixed (the agency's `docs/role-agents.md`, 「The agents an account
-  is given」) adds · 조직이 고정함 to where it came from, and its 공급자 · 모델 and its switch stand disabled; the agency
-  refuses a change of it 403 `declared-fixed`, said in the pack's sentence.
+  An agent given of a declaration that holds groups of its settings fixed (the agency's `docs/role-agents.md`, 「The
+  agents an account is given」) adds · 조직이 고정함 to where it came from, or · 조직이 일부 고정함 where some groups stay
+  free; its 공급자 · 모델 stands disabled where the roads are fixed and its switch where the switch is; the agency
+  refuses a change of a fixed group 403 `declared-fixed`, said in the pack's sentence.
   **에이전트 추가** at the group's heading drops a menu of every role that does not stand off and holds fewer than the
   most agents of one role; the one picked is given one more agent on the road of the role's own agent, and the list is
   read again. A role the organisation turned off stands as a row of its own, 쓸 수 없는 역할 · and who decided it.

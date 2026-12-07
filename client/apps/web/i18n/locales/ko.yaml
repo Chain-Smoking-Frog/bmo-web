@@ -2806,6 +2806,7 @@ own_agents:
     loading: "내 에이전트 불러오는 중…"
   label:
     fixed: "조직이 고정함"
+    fixed_some: "조직이 일부 고정함"
     column_origin: 출처
     no_agents: "에이전트 없음"
     own: "직접 추가"

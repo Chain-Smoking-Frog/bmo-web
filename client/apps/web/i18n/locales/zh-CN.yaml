@@ -2801,6 +2801,7 @@ own_agents:
     loading: "正在加载我的智能体…"
   label:
     fixed: "由组织固定"
+    fixed_some: "由组织部分固定"
     column_origin: 来源
     no_agents: "没有智能体"
     own: "自己添加"

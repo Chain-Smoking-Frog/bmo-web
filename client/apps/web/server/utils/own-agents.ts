@@ -1,4 +1,5 @@
 import { isOwnRoad } from "#shared/own-agents";
+import { DECLARATION_GROUPS, isDeclarationGroups } from "#shared/organisation-supply";
 import { wording } from "#shared/wording";
 
 import { setChainValue } from "./account-service";
@@ -12,6 +13,7 @@ import type { AgencyCall } from "./agency";
 // The kind a person's own instructions stand on, as the agency lists it (its `GET /setting-kinds`).
 const PERSONAL_TEXT_KIND = "agency.personal-instructions.text";
 import type { DecidedBy } from "#shared/organisation-agents";
+import type { DeclarationGroup } from "#shared/organisation-supply";
 import type { InstructedAgent, OwnAgentView, OwnAgentsView, OwnInstructionsView, OwnModel, OwnPermission, OwnProvider, OwnRoad, OwnRoleView } from "#shared/own-agents";
 
 // The reader's own agents and instructions (docs/web.md, 「System and organisation」, the agents tab at the reader's own node;
@@ -58,7 +60,7 @@ interface AgencyRoad {
 interface AgencyAgent {
   name?: unknown;
   agent?: { provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; carries?: unknown } | null;
-  supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown } | null;
+  supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown; fixed?: unknown } | null;
   changed?: unknown;
 }
 
@@ -126,7 +128,7 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
     enabled: agent === null ? false : agent.enabled !== false,
     carries: agent?.carries === true,
     // A seat no link named is the platform's own rule.
-    supplied: supplied === null ? null : { road: roadOf(supplied.road), by: (await name(supplied.from)) ?? { by: "platform" }, fixed: supplied.editable === false },
+    supplied: supplied === null ? null : { road: roadOf(supplied.road), by: (await name(supplied.from)) ?? { by: "platform" }, fixed: fixedGroups(supplied) },
     changed: value.changed === true || (supplied !== null && agent === null)
   };
 }
@@ -263,4 +265,12 @@ export function roadIn(value: unknown): OwnRoad | null | undefined {
   if (!isOwnRoad(value)) throw fail(400, wording("organization.error.bad_request"));
 
   return { provider: value.provider, model: value.model, effort: value.effort ?? null };
+}
+
+// The groups of a supplied seat's settings its declaration holds fixed: the list the agency names, else every group
+// where it says only that the seat is not editable.
+function fixedGroups(supplied: { editable?: unknown; fixed?: unknown }): DeclarationGroup[] {
+  if (isDeclarationGroups(supplied.fixed)) return supplied.fixed;
+
+  return supplied.editable === false ? [...DECLARATION_GROUPS] : [];
 }

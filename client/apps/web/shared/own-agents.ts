@@ -3,6 +3,7 @@
 // seat with where it came from, and the person's own changes over it, each allowed or decided by a unit above.
 
 import type { DecidedBy } from "./organisation-agents";
+import type { DeclarationGroup } from "./organisation-supply";
 
 /** An agent's road: a provider, a model on it and an effort. */
 export interface OwnRoad {
@@ -28,9 +29,9 @@ export interface OwnAgentView {
   // Whether it carries a run now.
   carries: boolean;
   // The seat supplied: its road, null for one that follows its asker, who supplied it — a unit by its name, or the
-  // platform — and whether its declaration is fixed, which leaves the reader no change of it. Null for an agent of
-  // the reader's own.
-  supplied: { road: OwnRoad | null; by: DecidedBy; fixed: boolean } | null;
+  // platform — and the groups of its settings its declaration holds fixed, which leave the reader no change of them.
+  // Null for an agent of the reader's own.
+  supplied: { road: OwnRoad | null; by: DecidedBy; fixed: DeclarationGroup[] } | null;
   // Whether the reader's own change stands over the seat supplied.
   changed: boolean;
 }
