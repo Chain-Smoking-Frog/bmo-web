@@ -22,7 +22,12 @@ export default defineEventHandler(async (event): Promise<string> => {
     return text;
   } catch (error) {
     const refusal = error instanceof AccountRefusal ? error : null;
-    const key = refusal?.code === "install-closed" ? "machines.error.install_closed" : refusal?.code === "not-found" ? "machines.error.install_none" : "machines.error.install_failed";
+    const keys: Record<string, string> = {
+      "install-closed": "machines.error.install_closed",
+      "not-found": "machines.error.install_none",
+      "no-hub": "machines.error.install_no_hub"
+    };
+    const key = keys[refusal?.code ?? ""] ?? "machines.error.install_failed";
 
     setResponseStatus(event, refusal === null ? 503 : refusal.status);
 

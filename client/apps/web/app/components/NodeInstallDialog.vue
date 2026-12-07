@@ -12,12 +12,18 @@
       <div v-if="failure !== ''" class="flex flex-col gap-3">
         <p role="alert" class="text-sm text-error" data-node-install-failure>{{ failure }}</p>
       </div>
-      <div v-else-if="install === null" class="flex items-center gap-2 text-sm text-muted" data-node-install-loading>
-        <UIcon name="i-material-symbols-progress-activity" class="size-5 animate-spin" />
-        {{ $t("machines.status.install_making") }}
+      <div v-else-if="install === null" class="flex flex-col gap-4" :aria-label="$t('machines.status.install_making')" aria-busy="true" data-node-install-loading>
+        <p class="whitespace-pre-line text-sm text-toned">{{ $t("machines.message.add_node") }}</p>
+        <section v-for="key in ['linux', 'windows']" :key="key" class="flex flex-col gap-2">
+          <div class="flex h-8 items-center justify-between gap-2">
+            <USkeleton class="h-4 w-24" />
+            <USkeleton class="h-6 w-16" />
+          </div>
+          <USkeleton class="h-14 w-full rounded-md" />
+        </section>
       </div>
       <div v-else class="flex flex-col gap-4">
-        <p class="whitespace-pre-line break-keep text-sm text-toned">{{ $t("machines.message.add_node") }}</p>
+        <p class="whitespace-pre-line text-sm text-toned">{{ $t("machines.message.add_node") }}</p>
         <section v-for="line in lines" :key="line.key" class="flex flex-col gap-2" :data-node-install-line="line.key">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-medium text-highlighted">{{ line.label }}</h3>
