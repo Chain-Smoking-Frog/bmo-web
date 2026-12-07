@@ -1648,7 +1648,7 @@ async function organisationSupplyAnswer(path: string, request: Request): Promise
 // for the link, a new one named as the agency names it, each holding the groups its people may not change and whether
 // it locks its role. A unit's declaration or change of a role a platform declaration locks is refused 403
 // `declaration-locked`; the stand-in reads no unit's links above, so the platform's lock is the one it holds to.
-const DECLARATION_GROUPS = ["roads", "switch", "instructions", "settings"] as const;
+const DECLARATION_GROUPS = ["roads", "switch", "instructions", "extensions", "settings"] as const;
 
 interface HeldDeclaration {
   name: string;
@@ -1837,7 +1837,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
   if (OWN.agents.size === 0) {
     OWN_SUPPLIED[worker] = { role: "worker", road: { provider: "claude-code", model: "claude-opus-5-5", effort: "high" }, from: company === null ? null : `unit:${company}` };
     OWN_SUPPLIED[seeker] = { role: ASKED_RUN.role, road: null, from: null };
-    OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["roads", "switch", "instructions", "settings"] };
+    OWN_SUPPLIED[ownSeat(account!, "scout")] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["roads", "switch", "instructions", "extensions", "settings"] };
     // A second seat of a declaration that holds only its switch fixed, leaving its road the reader's.
     OWN_SUPPLIED[`${ownSeat(account!, "scout")}-2`] = { role: "scout", road: { provider: "claude-code", model: "claude-sonnet-5", effort: "medium" }, from: company === null ? null : `unit:${company}`, fixed: ["switch"] };
     for (const [name, seat] of Object.entries(OWN_SUPPLIED)) OWN.agents.set(name, { role: seat.role, road: seat.road, enabled: true, supplied: true });
@@ -3992,6 +3992,7 @@ try {
     { key: "agency.own-agents", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
     { key: "agency.road-choice", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
     { key: "agency.personal-instructions", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
+    { key: "agency.agent-extensions", shape: "flag", mode: "nearest", levels: ["platform", "unit", "person"], fallback: true, rules: true, personWriter: "heads" },
     // Whether each provider may be gone out on under a link, and the models of it withheld there (its `src/chain.rs`).
     ...ARCHIVE_PROVIDERS.flatMap((code) => [
       { key: `provider.${code}.offered`, shape: "flag", mode: "narrowing", levels: ["platform", "unit"], fallback: true, rules: true, personWriter: "heads" },

@@ -2696,7 +2696,8 @@ org_agents:
     column_editable: "People may change"
     group_roads: "Provider · model"
     group_switch: "On · off"
-    group_instructions: "System prompt · features"
+    group_instructions: "System prompt"
+    group_extensions: "Skills · MCP"
     group_settings: "Session"
     free_all: "All"
     free_some: "Some"
@@ -2706,6 +2707,7 @@ org_agents:
     own_repositories_withheld: "Withheld by your organisation"
     personalize: "Own supervisor settings"
     choice_default: "Follow the default"
+    person_change_extensions: "Skills · MCP"
     person_change_instructions: "My instructions"
     person_change_road: "Choose provider · model"
     person_change_agents: "Add and turn off agents"
@@ -5117,6 +5119,9 @@ attachments:
     mcp_none: No MCP servers
     takes_no_skills: Skills cannot be attached to this agent.
     takes_no_mcp: MCP servers cannot be attached to this agent.
+    built_in: Built-in
+    withheld: "Change skills · MCP: {decided}"
+    built_in_fixed: "Built-ins: fixed by the organization"
   error:
     takes_no_skills: Skills cannot be attached to this agent.
     takes_no_mcp: MCP servers cannot be attached to this agent.
@@ -5124,6 +5129,8 @@ attachments:
     forbidden: You may not change this agent.
     no_user: Attaching skills and MCP servers needs a user account.
     save_failed: Could not be saved.
+    withheld: The organization settings do not let you change skills · MCP.
+    declared_fixed: This agent was fixed by the organization and cannot be changed.
 
 # What a personal app may reach beyond its own data (docs/web.md, 「App catalogue」 and 「Settings」, the personal apps
 # section), said line by line in the catalogue and the personal apps section.

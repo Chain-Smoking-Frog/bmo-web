@@ -32,6 +32,7 @@ const KINDS: Readonly<Record<AgentSettingKey, string>> = {
   ownAgents: "agency.own-agents",
   roadChoice: "agency.road-choice",
   personalInstructions: "agency.personal-instructions",
+  agentExtensions: "agency.agent-extensions",
   personalize: "agent-profile.personalize",
   signupSupervisor: "agent-profile.given"
 };
@@ -46,7 +47,7 @@ const REPOSITORY_CODES: Readonly<Record<string, string>> = {
 // The fields of an add the agency may refuse, each with the pack's key for what the form says under it.
 const REPOSITORY_FIELDS: Readonly<Record<string, string>> = { name: "org_agents.error.repository_name", path: "org_agents.error.repository_path" };
 
-const SETTINGS: readonly AgentSettingKey[] = ["instructions", "persona", "repositories", "ownAgents", "roadChoice", "personalInstructions", "personalize", "signupSupervisor"];
+const SETTINGS: readonly AgentSettingKey[] = ["instructions", "persona", "repositories", "ownAgents", "roadChoice", "personalInstructions", "agentExtensions", "personalize", "signupSupervisor"];
 
 /** Whether a word names an agents-tab setting. */
 export function isAgentSetting(value: unknown): value is AgentSettingKey {
@@ -139,20 +140,21 @@ async function flagAt(setting: AgentSettingKey, at: AgentsLink, signed: SignedIn
 /** The agent settings of a link — a unit, or the platform for the administrator — as the reader stands to them; a
  * reader who writes none of them is refused. */
 export async function linkAgentSettings(at: AgentsLink, signed: SignedIn): Promise<UnitAgentSettings> {
-  const [instructions, persona, repositories, ownAgents, roadChoice, personalInstructions, personalize, signupSupervisor] = await Promise.all([
+  const [instructions, persona, repositories, ownAgents, roadChoice, personalInstructions, agentExtensions, personalize, signupSupervisor] = await Promise.all([
     instructionsAt(at, signed),
     personaAt(at, signed),
     flagAt("repositories", at, signed),
     flagAt("ownAgents", at, signed),
     flagAt("roadChoice", at, signed),
     flagAt("personalInstructions", at, signed),
+    flagAt("agentExtensions", at, signed),
     at === "platform" ? flagAt("personalize", at, signed) : Promise.resolve(null),
     flagAt("signupSupervisor", at, signed)
   ]);
 
-  if ([instructions, persona, repositories, ownAgents, roadChoice, personalInstructions].every((one) => one === null)) throw fail(403, wording("org_agents.error.forbidden"));
+  if ([instructions, persona, repositories, ownAgents, roadChoice, personalInstructions, agentExtensions].every((one) => one === null)) throw fail(403, wording("org_agents.error.forbidden"));
 
-  return { unit: at === "platform" ? null : at.unit, instructions, persona, repositories, ownAgents, roadChoice, personalInstructions, personalize, signupSupervisor };
+  return { unit: at === "platform" ? null : at.unit, instructions, persona, repositories, ownAgents, roadChoice, personalInstructions, agentExtensions, personalize, signupSupervisor };
 }
 
 /** The chain's value of a setting as the screen sends it: undefined where it is none of the setting's, null to follow

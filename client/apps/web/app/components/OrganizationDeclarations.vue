@@ -190,6 +190,7 @@ const GROUP_LABELS: Readonly<Record<DeclarationGroup, string>> = {
   roads: "org_agents.label.group_roads",
   switch: "org_agents.label.group_switch",
   instructions: "org_agents.label.group_instructions",
+  extensions: "org_agents.label.group_extensions",
   settings: "org_agents.label.group_settings"
 };
 

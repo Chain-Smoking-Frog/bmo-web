@@ -2708,7 +2708,8 @@ org_agents:
     column_editable: "允许成员修改"
     group_roads: "提供方 · 模型"
     group_switch: "开启 · 关闭"
-    group_instructions: "系统提示词 · 功能"
+    group_instructions: "系统提示词"
+    group_extensions: "技能·MCP"
     group_settings: "会话"
     free_all: "全部"
     free_some: "部分"
@@ -2718,6 +2719,7 @@ org_agents:
     own_repositories_withheld: "组织已禁止"
     personalize: "自己的主管设置"
     choice_default: "遵循默认值"
+    person_change_extensions: "技能·MCP"
     person_change_instructions: "我的指示"
     person_change_road: "选择提供商 · 模型"
     person_change_agents: "添加和关闭智能体"
@@ -5143,6 +5145,9 @@ attachments:
     mcp_none: 没有 MCP 服务器
     takes_no_skills: 无法给此智能体附加技能。
     takes_no_mcp: 无法给此智能体附加 MCP 服务器。
+    built_in: 内置
+    withheld: "更改技能·MCP：{decided}"
+    built_in_fixed: "内置项：由组织固定"
   error:
     takes_no_skills: 无法给此智能体附加技能。
     takes_no_mcp: 无法给此智能体附加 MCP 服务器。
@@ -5150,6 +5155,8 @@ attachments:
     forbidden: 你无权更改此智能体。
     no_user: 没有用户账号,无法附加技能和 MCP。
     save_failed: 未能保存。
+    withheld: 组织设置不允许更改技能·MCP。
+    declared_fixed: 该智能体由组织固定，无法更改。
 
 # What a personal app may reach beyond its own data (docs/web.md, 「App catalogue」 and 「Settings」, the personal apps
 # section), said line by line in the catalogue and the personal apps section.

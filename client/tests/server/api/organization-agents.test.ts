@@ -38,7 +38,8 @@ const unitLinks: Record<string, ReturnType<typeof entry>> = {
   "agency.persona": entry("agency.persona", `unit:${UNIT}`, null, "lock"),
   "repositories.manage": entry("repositories.manage", `unit:${UNIT}`, false),
   "agency.own-agents": entry("agency.own-agents", `unit:${UNIT}`, null),
-  "agency.road-choice": entry("agency.road-choice", `unit:${UNIT}`, false, "lock")
+  "agency.road-choice": entry("agency.road-choice", `unit:${UNIT}`, false, "lock"),
+  "agency.agent-extensions": entry("agency.agent-extensions", `unit:${UNIT}`, false, "lock")
 };
 const resolutions: Record<string, unknown> = {
   "agency.org-instructions": {
@@ -54,7 +55,8 @@ const resolutions: Record<string, unknown> = {
   "agency.persona": { kind: "agency.persona", subject: `unit:${UNIT}`, path: [], layers: [{ link: `unit:${COMPANY}`, value: ["none"] }], value: ["none"], from: `unit:${COMPANY}` },
   "repositories.manage": { kind: "repositories.manage", subject: `unit:${UNIT}`, path: [], layers: [{ link: `unit:${UNIT}`, value: false }], value: false, from: `unit:${UNIT}` },
   "agency.own-agents": { kind: "agency.own-agents", subject: `unit:${UNIT}`, path: [], layers: [], value: true },
-  "agency.road-choice": { kind: "agency.road-choice", subject: `unit:${UNIT}`, path: [], layers: [{ link: `unit:${UNIT}`, value: false }], value: false, from: `unit:${UNIT}` }
+  "agency.road-choice": { kind: "agency.road-choice", subject: `unit:${UNIT}`, path: [], layers: [{ link: `unit:${UNIT}`, value: false }], value: false, from: `unit:${UNIT}` },
+  "agency.agent-extensions": { kind: "agency.agent-extensions", subject: `unit:${UNIT}`, path: [], layers: [{ link: `unit:${UNIT}`, value: false }], value: false, from: `unit:${UNIT}` }
 };
 // What each kind resolves to for the member, as their own settings read it.
 const personal: Record<string, unknown> = {
@@ -153,6 +155,7 @@ describe("the organisation's agent settings", () => {
       ownAgents: { own: null, stands: true, delegation: "inherit", writable: true, lockedBy: null, locker: null },
       roadChoice: { own: false, stands: false, delegation: "lock", writable: true, lockedBy: null, locker: null },
       personalInstructions: null,
+      agentExtensions: { own: false, stands: false, delegation: "lock", writable: true, lockedBy: null, locker: null },
       personalize: null,
       signupSupervisor: null
     });

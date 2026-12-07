@@ -101,9 +101,9 @@ export interface DeclarationView {
 }
 
 /** The groups of a declaration's settings it holds fixed or leaves to its people: the roads (provider, model, effort
- * and the rest of a road, and following the asker), the on-off switch, the instructions (prompt, bundles, skills)
- * and the session settings (cache, sessions, compaction). */
-export const DECLARATION_GROUPS = ["roads", "switch", "instructions", "settings"] as const;
+ * and the rest of a road, and following the asker), the on-off switch, the instructions (the prompt), the extensions
+ * (bundles, the skills and MCP tools used) and the session settings (cache, sessions, compaction). */
+export const DECLARATION_GROUPS = ["roads", "switch", "instructions", "extensions", "settings"] as const;
 
 export type DeclarationGroup = (typeof DECLARATION_GROUPS)[number];
 

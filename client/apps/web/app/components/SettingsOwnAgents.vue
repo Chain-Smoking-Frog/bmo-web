@@ -200,7 +200,9 @@
         :holder="attachingHolder"
         :label="attachingLabel"
         :items="{ skills: attachments.skills, mcp: attachments.mcp }"
+        :may="attachments.may"
         @saved="saveHolder"
+        @installed="void rereadAttachments()"
       />
 
       <RoadDialog
@@ -553,6 +555,11 @@ const attachingLabel = ref("");
 
 async function readAttachments(): Promise<void> {
   attachments.value = await $fetch<Attachments>("/api/account/attachments").catch(() => null);
+}
+
+// Read again once an item was installed from the dialog, which keeps what it held where the read fails.
+async function rereadAttachments(): Promise<void> {
+  attachments.value = await $fetch<Attachments>("/api/account/attachments").catch(() => attachments.value);
 }
 
 function holderOf(kind: AttachmentHolder["kind"], name: string): AttachmentHolder | null {

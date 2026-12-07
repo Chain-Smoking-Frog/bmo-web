@@ -233,7 +233,8 @@ const manageChoices = computed(() => [
 const PERSON_CHANGE_LABELS: Readonly<Record<(typeof PERSON_CHANGES)[number], string>> = {
   ownAgents: "org_agents.label.person_change_agents",
   roadChoice: "org_agents.label.person_change_road",
-  personalInstructions: "org_agents.label.person_change_instructions"
+  personalInstructions: "org_agents.label.person_change_instructions",
+  agentExtensions: "org_agents.label.person_change_extensions"
 };
 
 // The settings of what the people may change that the reader writes, in the tab's order.

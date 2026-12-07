@@ -2708,7 +2708,8 @@ org_agents:
     column_editable: "メンバーの変更を許可"
     group_roads: "プロバイダー · モデル"
     group_switch: "オン・オフ"
-    group_instructions: "システムプロンプト · 機能"
+    group_instructions: "システムプロンプト"
+    group_extensions: "スキル・MCP"
     group_settings: "セッション"
     free_all: "すべて"
     free_some: "一部"
@@ -2718,6 +2719,7 @@ org_agents:
     own_repositories_withheld: "組織が制限しています"
     personalize: "自分のスーパーバイザーの設定"
     choice_default: "既定値に従う"
+    person_change_extensions: "スキル・MCP"
     person_change_instructions: "自分の指示"
     person_change_road: "プロバイダー · モデルの選択"
     person_change_agents: "エージェントの追加・オフ"
@@ -5143,6 +5145,9 @@ attachments:
     mcp_none: MCP サーバーはありません
     takes_no_skills: このエージェントにはスキルを付けられません。
     takes_no_mcp: このエージェントには MCP サーバーを付けられません。
+    built_in: ビルトイン
+    withheld: "スキル・MCP の変更: {decided}"
+    built_in_fixed: "ビルトイン: 組織が固定"
   error:
     takes_no_skills: このエージェントにはスキルを付けられません。
     takes_no_mcp: このエージェントには MCP サーバーを付けられません。
@@ -5150,6 +5155,8 @@ attachments:
     forbidden: このエージェントを変更する権限がありません。
     no_user: ユーザーアカウントがないためスキル・MCP を付けられません。
     save_failed: 保存できませんでした。
+    withheld: 組織の設定によりスキル・MCP を変更できません。
+    declared_fixed: 組織が固定したエージェントのため変更できません。
 
 # What a personal app may reach beyond its own data (docs/web.md, 「App catalogue」 and 「Settings」, the personal apps
 # section), said line by line in the catalogue and the personal apps section.

@@ -193,7 +193,10 @@
   the agent reads to know when to use it), 본문, 참조 파일; where it came from → 직접 만듦 or 스토어에서 설치.
 - giving an agent a skill or an MCP server → 붙이다: 붙인 에이전트, `붙인 에이전트: {agents}`, the agent's control and its
   form → 스킬·MCP; an agent whose line takes none → `이 에이전트에는 스킬을 붙일 수 없습니다.` Never 연결, 장착, 할당 or 활성화
-  for attaching.
+  for attaching. The skills and MCP tools the system hands an agent of its own, listed first in that form → 빌트인, each
+  checked where the agent uses it; the organisation withholding the change → `스킬·MCP 변경: {decided}` with the lock line's
+  words (below), its refusal 조직 설정으로 스킬·MCP를 바꿀 수 없습니다.; a declaration holding them → 빌트인: 조직이 고정함;
+  an item installed there from its address → 저장소에서 설치, as the 스토어 says it.
 - the platform's word on an app at 전체 → 전역 설정, its choices 제공 or 제공 안 함 and 켬 or 끔; the platform's word for
   one company or unit → 회사별 제공; a row's line → 모든 회사에 제공 (`{n}곳 제외` after it), `{n}곳에 제공` or 제공하지
   않음, a company or a unit counted by 곳. Turning an app off everywhere at once → 긴급 회수, its question
@@ -450,7 +453,7 @@
 - the agents a unit or the platform declares for its people, each person given one of each → 구성원에게 주는 에이전트,
   its columns 사용 and 구성원 수정 허용, its add 에이전트 추가, none declared 정한 에이전트 없음. Never 가입 구성, 선언,
   초기 설정, 온보딩, 템플릿. The groups of its settings its people may change, each a switch under 구성원 수정 허용 →
-  공급자 · 모델, 켜기·끄기, 시스템 프롬프트 · 기능 and 세션, the column reading 모두, 일부 or 없음; its lock against the
+  공급자 · 모델, 켜기·끄기, 시스템 프롬프트, 스킬·MCP and 세션, the column reading 모두, 일부 or 없음; its lock against the
   units below → 하위 조직 잠금, its refusal 상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다. Never 권한 위임
   for them.
 - the platform itself as a node of the organisation tree, above every company → 전체. Never 플랫폼 전체, 전체 플랫폼,
@@ -488,8 +491,8 @@
 - a seat given of a declaration its organisation fixed → 조직이 고정함, after where it came from, or 조직이 일부 고정함 where
   only some groups of its settings are fixed; its refusal
   조직이 고정한 에이전트라 바꿀 수 없습니다. Never 잠김, 읽기 전용.
-- what a unit's people may change of the agents it supplies → 개인 설정 허용, its rows 에이전트 추가·끄기, 공급자 · 모델 선택
-  and 내 지침, each 위를 따름, 허용 or 막음. Never 권한 위임, 사용자 설정 허용.
+- what a unit's people may change of the agents it supplies → 개인 설정 허용, its rows 에이전트 추가·끄기, 공급자 · 모델 선택,
+  내 지침 and 스킬·MCP, each 위를 따름, 허용 or 막음. Never 권한 위임, 사용자 설정 허용.
 - whether a unit's people add and change repositories → 저장소 관리, its choices 위를 따름, 허용, 막음; the repositories
   a unit owns → 조직 저장소, 조직 저장소 추가, 조직 저장소 없음. Never 레포 권한.
 - a setting a unit above or the platform decided or locks, wherever a lock or a decision shows — a person's own row, a

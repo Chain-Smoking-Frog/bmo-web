@@ -269,14 +269,19 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
       // The worker seat the agency's stand-in supplies, by its name, as the section reads it.
       const own = (await (await context.request.get(`${origin}/api/account/own-agents`)).json()) as { roles: { agents: { name: string }[] }[] };
       const worker = own.roles.flatMap((role) => role.agents).find((agent) => agent.name.startsWith("worker-u"))!.name;
-      const holder: AttachmentHolder = { kind: "agent", name: worker, label: null, role: "worker", line: "worker", takes: { skills: true, mcp: false }, skills: ["notes"], mcp: [] };
+      const builtIn = {
+        skills: [{ name: "planning", title: null, titles: {}, description: "Plan the work.", on: true }],
+        mcp: [{ name: "mail", title: "Mail", titles: { ko: "Mail ko" }, description: null, on: false }]
+      };
+      const holder: AttachmentHolder = { kind: "agent", name: worker, label: null, role: "worker", line: "worker", takes: { skills: true, mcp: false }, skills: ["notes"], mcp: [], builtIn, builtInFixed: false };
       const listed: Attachments = {
         holders: [holder],
         skills: [
           { name: "notes", title: "Notes", titles: {}, origin: "own" },
           { name: "review-steps", title: null, titles: {}, origin: "installed" }
         ],
-        mcp: [{ name: "tickets", title: "Tickets", titles: {}, origin: "installed" }]
+        mcp: [{ name: "tickets", title: "Tickets", titles: {}, origin: "installed" }],
+        may: { allowed: true, decided: null }
       };
       const written: unknown[] = [];
       let refuse = true;
@@ -295,7 +300,11 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
           return await route.fulfill({ status: 409, json: { statusCode: 409, message: wording("attachments.error.takes_no_mcp") } });
         }
 
-        await route.fulfill({ json: { ...holder, ...(request.postDataJSON() as object) } });
+        // Answered as the console answers a holder: each built-in item whole, used where the save named it.
+        const asked = request.postDataJSON() as { skills: string[]; mcp: string[]; builtIn: { skills: string[]; mcp: string[] } };
+        const used = (kind: "skills" | "mcp") => builtIn[kind].map((item) => ({ ...item, on: asked.builtIn[kind].includes(item.name) }));
+
+        await route.fulfill({ json: { ...holder, skills: asked.skills, mcp: asked.mcp, builtIn: { skills: used("skills"), mcp: used("mcp") } } });
       });
 
       try {
@@ -323,9 +332,20 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(skills.getByRole("checkbox", { name: "review-steps" }).getAttribute("aria-checked")).resolves.toBe("false");
         await expect(form.locator("[data-attachments-takes-none]").count()).resolves.toBe(1);
 
+        // The built-ins stand first in each group, marked as built-ins, used or held off as the agent is; the MCP tools the
+        // system hands stand even where the line takes no attached MCP server.
+        await expect(skills.locator("[data-attachments-built-in='planning'] [data-attachments-built-in-mark]").textContent()).resolves.toBe(wording("attachments.label.built_in"));
+        await expect(skills.getByRole("checkbox", { name: "planning" }).getAttribute("aria-checked")).resolves.toBe("true");
+        await expect(mcp.getByRole("checkbox", { name: "Mail ko" }).getAttribute("aria-checked")).resolves.toBe("false");
+        await expect(mcp.getByRole("checkbox", { name: "Mail ko" }).isDisabled()).resolves.toBe(false);
+        await expect(form.locator("[data-attachments-locked]").count()).resolves.toBe(0);
+        await expect(form.locator("[data-attachments-github]").isDisabled()).resolves.toBe(false);
+
         // Nothing changed, nothing to save; a skill checked opens the save.
         await expect(page.locator("[data-attachments-save]").isDisabled()).resolves.toBe(true);
         await press(page, skills.getByRole("checkbox", { name: "review-steps" }), phone);
+        await press(page, skills.getByRole("checkbox", { name: "planning" }), phone);
+        await press(page, mcp.getByRole("checkbox", { name: "Mail ko" }), phone);
         await press(page, page.locator("[data-attachments-save]"), phone);
 
         // The refusal stands in the form with the choice kept; the save again goes through and closes it.
@@ -334,9 +354,55 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await press(page, page.locator("[data-attachments-save]"), phone);
         await form.waitFor({ state: "detached", timeout: 10_000 });
         expect(written).toEqual([
-          { path: `/agent/${worker}`, body: { skills: ["notes", "review-steps"], mcp: [] } },
-          { path: `/agent/${worker}`, body: { skills: ["notes", "review-steps"], mcp: [] } }
+          { path: `/agent/${worker}`, body: { skills: ["notes", "review-steps"], mcp: [], builtIn: { skills: [], mcp: ["mail"] } } },
+          { path: `/agent/${worker}`, body: { skills: ["notes", "review-steps"], mcp: [], builtIn: { skills: [], mcp: ["mail"] } } }
         ]);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`keeps every item of an agent as it stands where the organisation withholds the change, ${width}px wide`, async () => {
+      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
+      const at = cookie.indexOf("=");
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+      const own = (await (await context.request.get(`${origin}/api/account/own-agents`)).json()) as { roles: { agents: { name: string }[] }[] };
+      const worker = own.roles.flatMap((role) => role.agents).find((agent) => agent.name.startsWith("worker-u"))!.name;
+      const builtIn = { skills: [{ name: "planning", title: null, titles: {}, description: null, on: true }], mcp: [] };
+      const holder: AttachmentHolder = { kind: "agent", name: worker, label: null, role: "worker", line: "worker", takes: { skills: true, mcp: true }, skills: [], mcp: [], builtIn, builtInFixed: true };
+      const listed: Attachments = {
+        holders: [holder],
+        skills: [{ name: "notes", title: "Notes", titles: {}, origin: "own" }],
+        mcp: [],
+        may: { allowed: false, decided: { by: "unit", name: "tester team" } }
+      };
+
+      await context.route(/\/api\/account\/attachments(?:\/|$|\?)/, async (route) => await route.fulfill({ json: listed }));
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+
+        const row = page.locator(`[data-own-agents-list] tr:has([data-own-agent='${worker}'])`);
+
+        await row.locator("[data-own-attachments]").waitFor({ timeout: 30_000 });
+        await press(page, row.locator("[data-own-attachments]"), phone);
+
+        const form = page.locator("[data-attachments-form]");
+
+        await form.waitFor({ timeout: 10_000 });
+
+        // The line names who decided; the built-in, the reader's own item and the repository install stand disabled.
+        const decided = wording("org_agents.label.decided_named", { name: "tester team" });
+
+        await expect(form.locator("[data-attachments-locked]").textContent()).resolves.toBe(wording("attachments.label.withheld", { decided }));
+        await expect(form.getByRole("checkbox", { name: "planning" }).isDisabled()).resolves.toBe(true);
+        await expect(form.getByRole("checkbox", { name: "Notes" }).isDisabled()).resolves.toBe(true);
+        await expect(form.locator("[data-attachments-github]").isDisabled()).resolves.toBe(true);
+        await expect(page.locator("[data-attachments-save]").isDisabled()).resolves.toBe(true);
       } finally {
         await context.close();
       }

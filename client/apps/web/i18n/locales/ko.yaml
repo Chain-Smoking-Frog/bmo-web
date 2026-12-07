@@ -2713,7 +2713,8 @@ org_agents:
     column_editable: "구성원 수정 허용"
     group_roads: "공급자 · 모델"
     group_switch: "켜기·끄기"
-    group_instructions: "시스템 프롬프트 · 기능"
+    group_instructions: "시스템 프롬프트"
+    group_extensions: "스킬·MCP"
     group_settings: "세션"
     free_all: "모두"
     free_some: "일부"
@@ -2723,6 +2724,7 @@ org_agents:
     own_repositories_withheld: "조직이 막음"
     personalize: "자기 감독관 설정"
     choice_default: "기본값을 따름"
+    person_change_extensions: "스킬·MCP"
     person_change_instructions: "내 지침"
     person_change_road: "공급자 · 모델 선택"
     person_change_agents: "에이전트 추가·끄기"
@@ -5136,6 +5138,9 @@ attachments:
     mcp_none: MCP 서버 없음
     takes_no_skills: 이 에이전트에는 스킬을 붙일 수 없습니다.
     takes_no_mcp: 이 에이전트에는 MCP 서버를 붙일 수 없습니다.
+    built_in: 빌트인
+    withheld: "스킬·MCP 변경: {decided}"
+    built_in_fixed: "빌트인: 조직이 고정함"
   error:
     takes_no_skills: 이 에이전트에는 스킬을 붙일 수 없습니다.
     takes_no_mcp: 이 에이전트에는 MCP 서버를 붙일 수 없습니다.
@@ -5143,6 +5148,8 @@ attachments:
     forbidden: 이 에이전트를 바꿀 권한이 없습니다.
     no_user: 사용자 계정이 없어 스킬·MCP를 붙일 수 없습니다.
     save_failed: 저장하지 못했습니다.
+    withheld: 조직 설정으로 스킬·MCP를 바꿀 수 없습니다.
+    declared_fixed: 조직이 고정한 에이전트라 바꿀 수 없습니다.
 
 # What a personal app may reach beyond its own data (docs/web.md, 「App catalogue」 and 「Settings」, the personal apps
 # section), said line by line in the catalogue and the personal apps section.

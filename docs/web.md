@@ -10005,8 +10005,8 @@ it, are the account service's word.
   says so above a
   settings table in the same columns as 내 에이전트's: 에이전트, the declaration's name; 역할; 공급자 · 모델, 요청한 감독관을
   따름 where it names none; 사용, 켬 or 끔, a role whose every declaration here is off standing off for the unit's people;
-  구성원 수정 허용, which of its four groups of settings its people may change — 공급자 · 모델 (`roads`), 켜기·끄기
-  (`switch`), 시스템 프롬프트 · 기능 (`instructions`) and 세션 (`settings`) —, 모두, 일부 or 없음, every group free on a new
+  구성원 수정 허용, which of its five groups of settings its people may change — 공급자 · 모델 (`roads`), 켜기·끄기
+  (`switch`), 시스템 프롬프트 (`instructions`), 스킬·MCP (`extensions`) and 세션 (`settings`) —, 모두, 일부 or 없음, every group free on a new
   one, a group held fixed (`fixed`) being the unit's to change alone, each change of it laid on every agent given of it;
   하위 조직 잠금, 켬 or 끔 (`locked`), off on a new one, whose on refuses the units below a declaration or a change of
   its role with 상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다 (`declaration-locked`); and at its end its settings
@@ -10024,7 +10024,8 @@ it, are the account service's word.
 - **개인 설정 허용** is what the unit's people may change of the agents it supplies, each a flag of the delegation chain
   the agency declares (the agency's `docs/role-agents.md`, 「A person's own agents」, and `docs/prompt-layers.md`, 「The
   person's instructions」), one row each: 에이전트 추가·끄기 (`agency.own-agents`), adding agents of their own and switching a
-  supplied one off; 공급자 · 모델 선택 (`agency.road-choice`); and 내 지침 (`agency.personal-instructions`). Each row holds
+  supplied one off; 공급자 · 모델 선택 (`agency.road-choice`); 내 지침 (`agency.personal-instructions`); and 스킬·MCP
+  (`agency.agent-extensions`), which skills and MCP servers their agents use, built-ins among them. Each row holds
   two choices side by side, its own — 위를 따름, 허용 or 막음, a row following above saying under its name 위를 따라 허용 or
   위를 따라 막음 — and what the units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금, both disabled with
   조직이 정함 · and the locking unit's name under a lock above. Nothing set anywhere allows them all.
@@ -10163,7 +10164,8 @@ by the agency for them; the console decides none of it.
   - **삭제**, on an agent of the reader's own alone, asked first and disabled while the agent carries a run.
   An agent given of a declaration that holds groups of its settings fixed (the agency's `docs/role-agents.md`, 「The
   agents an account is given」) adds · 조직이 고정함 to where it came from, or · 조직이 일부 고정함 where some groups stay
-  free; its 공급자 · 모델 stands disabled where the roads are fixed and its switch where the switch is; the agency
+  free; its 공급자 · 모델 stands disabled where the roads are fixed, its switch where the switch is, and its built-in
+  skills and MCP servers where its 스킬·MCP are; the agency
   refuses a change of a fixed group 403 `declared-fixed`, said in the pack's sentence.
   **에이전트 추가** at the group's heading is the one add, a window where the reader first chooses what the agent stands
   as: 감독관 · 내 BMO and 감독관 where they stand (below), then every role that does not stand off and holds fewer than
@@ -10201,11 +10203,18 @@ by the agency for them; the console decides none of it.
   line, read as the view opens through the console's `GET /api/account/attachments` (the agency's `docs/api.md`,
   「attachments」): a dialog of two groups of boxes, 스킬 and MCP 서버, each the reader's own and installed items by their
   title in the reader's locale, else the maker's, else the name, with 직접 만듦 or 스토어에서 설치 under each, checked where
-  the agent holds it. A group the agent's line takes none of (`takes`) stands disabled with one line saying so, `이
-  에이전트에는 스킬을 붙일 수 없습니다.` or its MCP 서버 sentence. 저장 writes both groups whole through `PUT
-  /api/account/attachments/{kind}/{name}`, `kind` `supervisor` or `agent`, and closes the dialog; the agency's refusal
-  that the line takes none of a kind is said in the form by that kind's sentence, the choice kept. An agent the agency
-  names no holder for carries no 스킬·MCP, and a read that failed leaves every agent without one.
+  the agent holds it. Each group opens on what the system hands the agent itself (`builtIn`), each box marked 빌트인
+  and checked where the agent uses it; these stand even where the line takes no attached item of the kind. A group
+  the agent's line takes none of (`takes`) holds its attachable items disabled with one line saying so, `이
+  에이전트에는 스킬을 붙일 수 없습니다.` or its MCP 서버 sentence. 저장소에서 설치 opens the store's GitHub install
+  dialog, and the item it installs is read back checked in its group. Where the delegation chain's
+  `agency.agent-extensions` withholds the change (`may`), every box and the install stand disabled under the line
+  `스킬·MCP 변경: {decided}`; where the declaration the agent is given of holds its 스킬·MCP group fixed
+  (`builtInFixed`), the built-in boxes alone stand disabled under `빌트인: 조직이 고정함`. 저장 writes both groups and
+  the built-ins whole through `PUT /api/account/attachments/{kind}/{name}`, `kind` `supervisor` or `agent`, and closes
+  the dialog; the agency's refusals — a line taking none of a kind, the chain withholding the change, a fixed
+  declaration — are said in the form by their sentences, the choice kept. An agent the agency names no holder for
+  carries no 스킬·MCP, and a read that failed leaves every agent without one.
 - **내 저장소** is the repositories filed under the reader's own account, whose agents alone work on them (the agency's
   `docs/repositories.md`, 「Who may add and change a repository」): one row each by its 표시 이름, its name where it has
   none, with its path in the monospace face under it, 내 저장소 없음 where there is none, read through `GET

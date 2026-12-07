@@ -11,7 +11,8 @@ import type { PersonalSkills, SkillForm } from "../../../apps/web/shared/persona
 // The console's routes of the store's kinds (docs/web.md, 「App catalogue」, 「Settings」 and the agents tab at the reader's own node;
 // docs/boundary.md): the reader's skills read, written from their form into `SKILL.md` and deleted through the agency's
 // personal-skills routes; what each of the reader's agents is given, read and written through its attachments routes,
-// a line taking none of a kind said by that kind's sentence; a shared item read as its type, an MCP item's server as
+// a line taking none of a kind said by that kind's sentence, the built-ins each agent is handed read and written with
+// them and whether the chain lets the reader change them; a shared item read as its type, an MCP item's server as
 // the agency answers it; a skill shared by its kind and the reader's language; and the fill of an item's other languages.
 
 const SKILL_FILE = ["---", "name: notes", "description: Keep notes of a meeting.", "title:", "  en: Notes", "language: en", "---", "", "Write the notes as a list.", ""].join("\n");
@@ -21,7 +22,11 @@ const skills: Record<string, { origin: string; files: Record<string, string> }> 
   notes: { origin: "own", files: { "SKILL.md": SKILL_FILE, "references/format.md": "One line a point." } },
   "review-steps": { origin: "installed", files: { "SKILL.md": "---\nname: review-steps\ndescription: Steps.\n---\nRead.\n" } }
 };
-const holder = { kind: "agent", name: "agent-a", label: null, role: "worker", line: "worker", takes: { skills: true, mcp: false }, skills: [], mcp: [] };
+const builtIn = {
+  skills: [{ name: "planning", title: null, titles: {}, description: "Plan the work.", on: true }],
+  mcp: [{ name: "mail", title: "Mail", titles: { ko: "Mail ko" }, description: null, on: false }]
+};
+const holder = { kind: "agent", name: "agent-a", label: null, role: "worker", line: "worker", takes: { skills: true, mcp: false }, skills: [], mcp: [], builtIn, builtInFixed: true };
 // How each shared MCP item is reached, as the agency answers it off the item's `mcp.toml`.
 const servers: Record<string, unknown> = {
   "1-tickets": { transport: "remote", url: "https://tickets.example.org/mcp", auth: "header", header: "X-Api-Key", secret: "tickets-key", command: null },
@@ -55,13 +60,14 @@ const agency = standIn("AGENCY", (call) => {
   if (skill !== undefined && call.method === "DELETE") return answer({ ok: true });
 
   if (call.method === "GET" && path === "/attachments/1") {
-    return answer({ holders: [holder, { kind: "supervisor", name: "agent-b", takes: { skills: true, mcp: true }, skills: ["notes"] }], skills: [{ name: "notes", title: "Notes", origin: "own" }], mcp: [] });
+    return answer({ holders: [holder, { kind: "supervisor", name: "agent-b", takes: { skills: true, mcp: true }, skills: ["notes"] }], skills: [{ name: "notes", title: "Notes", origin: "own" }], mcp: [], may: { allowed: false, from: "platform" } });
   }
 
   if (call.method === "PUT" && path.startsWith("/attachments/1/")) {
     const mcp = (call.body?.mcp ?? []) as string[];
 
     if (mcp.length > 0) return answer({ code: "line-takes-none", error: "the line carries no attached mcp", kind: "mcp" }, 409);
+    if (((call.body?.builtIn as { mcp?: string[] } | undefined)?.mcp ?? []).length > 0) return answer({ code: "agent-extensions-withheld", error: "withheld" }, 403);
 
     return answer({ ...holder, skills: call.body?.skills });
   }
@@ -169,19 +175,40 @@ describe("what the reader's agents are given", () => {
     const got = (await asked(readAttachments, {})).answer!;
 
     expect(got.holders[0]).toEqual(holder as AttachmentHolder);
-    expect(got.holders[1]).toEqual({ kind: "supervisor", name: "agent-b", label: null, role: null, line: null, takes: { skills: true, mcp: true }, skills: ["notes"], mcp: [] });
+    expect(got.holders[1]).toEqual({
+      kind: "supervisor",
+      name: "agent-b",
+      label: null,
+      role: null,
+      line: null,
+      takes: { skills: true, mcp: true },
+      skills: ["notes"],
+      mcp: [],
+      builtIn: { skills: [], mcp: [] },
+      builtInFixed: false
+    });
     expect(got.skills).toEqual([{ name: "notes", title: "Notes", titles: {}, origin: "own" }]);
+    // The chain withholding the change is said with who decided it.
+    expect(got.may).toEqual({ allowed: false, decided: { by: "platform" } });
   });
 
   test("is written whole for one agent, answered as it then stands", async () => {
-    const got = await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { skills: ["notes"], mcp: [] } });
+    const body = { skills: ["notes"], mcp: [], builtIn: { skills: ["planning"], mcp: [] } };
+    const got = await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body });
 
     expect(got.answer?.skills).toEqual(["notes"]);
-    expect(agency.asked.at(-1)).toMatchObject({ method: "PUT", path: "/attachments/1/agent/agent-a", body: { skills: ["notes"], mcp: [] } });
+    expect(agency.asked.at(-1)).toMatchObject({ method: "PUT", path: "/attachments/1/agent/agent-a", body });
+  });
+
+  test("a change the chain withholds is said by its own sentence", async () => {
+    const got = await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { skills: [], mcp: [], builtIn: { skills: [], mcp: ["mail"] } } });
+
+    expect(got.status).toBe(403);
+    expect(got.message).toBe(wording("attachments.error.withheld"));
   });
 
   test("a line taking none of a kind is said by that kind's sentence", async () => {
-    const got = await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { skills: [], mcp: ["tickets"] } });
+    const got = await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { skills: [], mcp: ["tickets"], builtIn: { skills: [], mcp: [] } } });
 
     expect(got.status).toBe(409);
     expect(got.message).toBe(wording("attachments.error.takes_no_mcp"));
@@ -190,8 +217,11 @@ describe("what the reader's agents are given", () => {
   test("an unknown kind of holder and a body that is no lists are refused before asking", async () => {
     const before = agency.asked.length;
 
-    expect((await asked(writeAttachments, { params: { kind: "room", name: "agent-a" }, body: { skills: [], mcp: [] } })).status).toBe(404);
-    expect((await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { skills: "notes", mcp: [] } })).status).toBe(400);
+    const none = { skills: [], mcp: [] };
+
+    expect((await asked(writeAttachments, { params: { kind: "room", name: "agent-a" }, body: { ...none, builtIn: none } })).status).toBe(404);
+    expect((await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: { skills: "notes", mcp: [], builtIn: none } })).status).toBe(400);
+    expect((await asked(writeAttachments, { params: { kind: "agent", name: "agent-a" }, body: none })).status).toBe(400);
     expect(agency.asked.length).toBe(before);
   });
 });
