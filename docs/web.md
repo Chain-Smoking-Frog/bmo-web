@@ -3923,8 +3923,8 @@ table.
     typed again, or a chain put back to the policy's and ordered again, is no change. What the receiver refuses is
     said under the block in the pack's sentence for its code, every field kept as written; the block then reads the
     stages again, so what the save wrote before the refusal stands as saved and the next save sends only the rest.
-- **감독관 추가**, in 에이전트 추가 at the head of the administrator's own agents table, is a dialog of 이름, 표시 이름, 방 이름, 공급자, 모델 and 작업 저장소, with 취소 and
-  추가, sent as the receiver's `POST /supervisors` adds one (its `docs/api.md`, 「Supervisors」): the receiver makes a
+- **감독관 추가** is 감독관 chosen in 에이전트 추가's window at the head of the administrator's own agents table: 이름,
+  표시 이름, 방 이름, 공급자, 모델 and 작업 저장소 with the window's skills and MCP servers, sent as the receiver's `POST /supervisors` adds one (its `docs/api.md`, 「Supervisors」): the receiver makes a
   room of the console's own under 방 이름 that names the new supervisor alone, and the agency registers the supervisor
   on a road of that provider and model. 공급자 and 모델 open on the default answerer's road. The receiver's add takes
   no more of a road, so the new supervisor's effort, thinking and answer ceiling stand as its provider's own, and
@@ -10163,22 +10163,28 @@ by the agency for them; the console decides none of it.
   agents an account is given」) adds · 조직이 고정함 to where it came from, or · 조직이 일부 고정함 where some groups stay
   free; its 공급자 · 모델 stands disabled where the roads are fixed and its switch where the switch is; the agency
   refuses a change of a fixed group 403 `declared-fixed`, said in the pack's sentence.
-  **에이전트 추가** at the group's heading drops one menu of every add the reader may make: 내 BMO 추가 and 감독관 추가
-  where they stand (below), then every role that does not stand off and holds fewer than the most agents of one role
-  where the organisation lets the reader add agents; a role picked is given one more agent on the road of the role's
-  own agent, and the list is read again. A role the organisation turned off stands as a row of its own, 쓸 수 없는 역할 · and who decided it.
+  **에이전트 추가** at the group's heading is the one add, a window where the reader first chooses what the agent stands
+  as: 감독관 · 내 BMO and 감독관 where they stand (below), then every role that does not stand off and holds fewer than
+  the most agents of one role where the organisation lets the reader add agents. It stands disabled while none stands. A
+  role's agent takes 이름, the name it is shown by, at most 64 characters and left empty for its role's name, sent with
+  the role to the agency's add, which refuses a name another of the reader's agents is shown by; it stands on the road
+  of the role's own agent. Under the fields stand the reader's skills and MCP servers to give it, a group its line
+  takes none of disabled saying so, written once the agent stands. The add is the agent whole or a refusal under the
+  field it names; once it stands, a notice says it was added, or that it was added and which of its later parts —
+  the own BMO's name, the skills and MCP servers — could not be saved and why, and every list is read again. A role
+  the organisation turned off stands as a row of its own, 쓸 수 없는 역할 · and who decided it.
 - **A change the organisation withholds** stands disabled, and a line at the group's head says which and who decided
   it, as 내 BMO's rows do: `에이전트 추가·끄기: 조직이 정함 · {unit}`, `공급자 · 모델 선택: 조직이 정함 · {unit}`, 조직이 정함
   alone where the unit cannot be named and 전역 설정으로 정함 for the platform.
 - **조직 지침** follows, read only: every text the organisations above the reader hold, outermost first, each under who
   set it, and a line saying they apply before the reader's own; 조직 지침 없음 where none stands.
 - **The reader's own BMO is taken away and made again by the reader** where their organisation lets them personalise
-  it (`agent-profile.personalize`, `docs/accounts.md`, 「A person's BMO profile」): its row's more-menu holds 내 BMO 삭제,
-  asked first, and with none standing 에이전트 추가 holds 내 BMO 추가, which makes `u<user>` as their sign-up makes
-  one and stands its profile on it. The console's own routes do it (`POST` and `DELETE /api/account/own-bmo`), each
+  it (`agent-profile.personalize`, `docs/accounts.md`, 「A person's BMO profile」): its row's more-menu holds 삭제,
+  asked first, and with none standing 에이전트 추가's window offers 감독관 · 내 BMO, which makes `u<user>` as their
+  sign-up makes one and stands its profile on it, then saves the name typed as the BMO's own name. The console's own routes do it (`POST` and `DELETE /api/account/own-bmo`), each
   refused 403 to a reader whose organisation withholds it.
-- **The platform administrator adds and removes supervisors here,** at their own node: 에이전트 추가 holds 감독관
-  추가 and each supervisor's more-menu but their own BMO's holds 삭제 (「Agent management screen」, 「감독관」). A
+- **The platform administrator adds and removes supervisors here,** at their own node: 에이전트 추가's window offers
+  감독관 and each supervisor's more-menu but their own BMO's holds 삭제 (「Agent management screen」, 「감독관」). A
   supervisor stands under an account alone, so one they add is filed under their own; any other reader makes only
   their own BMO.
 - **페르소나 사용** is a cell of the table, on the row of the reader's own BMO (`u<user>`) alone: the reader's one word on

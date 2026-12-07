@@ -114,7 +114,7 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
         await page.locator('[data-own-supervisor="agent-c"]').waitFor({ timeout: 15_000 });
 
-        // The add menu stands in the table's head inside the screen's width, nothing standing over it.
+        // The add stands in the table's head inside the screen's width, nothing standing over it.
         const add = page.locator("[data-own-agent-add]");
         const box = (await add.boundingBox())!;
 
@@ -128,18 +128,33 @@ describe.skipIf(!origin || !touchReady())("the agent management screen's tabs", 
         })).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
-        // Its supervisor entry opens the add's form; left untouched, the form closes without asking.
+        // It opens the add's window, where the supervisor kind chosen asks for a supervisor's own fields; changed only by that
+        // choice the window asks before it closes, and kept open on the question's way out.
         if (phone) await add.tap();
         else await add.click();
+        await page.locator("[data-agent-add-form]").waitFor({ timeout: 10_000 });
 
-        const entry = page.getByRole("menuitem", { name: wording("agents.title.supervisor_add") });
+        const kind = page.locator("[data-agent-add-kind]");
 
-        await entry.waitFor({ timeout: 10_000 });
-        if (phone) await entry.tap();
-        else await entry.click();
-        await page.locator("[data-supervisor-add-form]").waitFor({ timeout: 10_000 });
+        if (phone) await kind.tap();
+        else await kind.click();
+
+        const supervisor = page.getByRole("option", { name: wording("agents.label.column_supervisor"), exact: true });
+
+        await supervisor.waitFor({ timeout: 10_000 });
+        if (phone) await supervisor.tap();
+        else await supervisor.click();
+        await page.locator("[data-agent-add-key]").waitFor({ timeout: 10_000 });
+        // The picker's list stands as the top layer until it has closed, and an Escape before then is its own.
+        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
         await page.keyboard.press("Escape");
-        await page.locator("[data-supervisor-add-form]").waitFor({ state: "detached", timeout: 10_000 });
+
+        const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
+
+        await discard.waitFor({ timeout: 10_000 });
+        if (phone) await discard.tap();
+        else await discard.click();
+        await page.locator("[data-agent-add-form]").waitFor({ state: "detached", timeout: 10_000 });
 
         // A supervisor's row menu holds its delete.
         const menu = page.locator('tr:has([data-own-supervisor="agent-c"]) [data-own-supervisor-menu]');

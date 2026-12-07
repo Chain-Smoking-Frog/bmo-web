@@ -2802,12 +2802,16 @@ org_agents:
     bad_withheld: 제외한 모델을 저장할 수 없습니다.
 own_agents:
   title:
+    add: "에이전트 추가"
     agents: "에이전트"
     organisation_instructions: "조직 지침"
     instructions: "내 지침"
   status:
     loading: "내 에이전트 불러오는 중…"
   label:
+    kind_own_bmo: "감독관 · 내 BMO"
+    name_empty_role: "비워 두면 역할 이름으로 보입니다."
+    name_empty_bmo: "비워 두면 조직에서 정한 이름을 씁니다."
     fixed: "조직이 고정함"
     fixed_some: "조직이 일부 고정함"
     column_origin: 출처
@@ -2836,9 +2840,13 @@ own_agents:
   aria:
     remove: "{name} 삭제"
   message:
+    added: "{name} 에이전트를 추가했습니다."
+    added_part: "{name} 에이전트를 추가했지만 일부 설정을 저장하지 못했습니다."
     remove: "이 에이전트를 삭제할까요?"
     remove_effect: "직접 추가한 에이전트만 삭제되며, 조직에서 받은 에이전트는 남습니다."
   error:
+    label_taken: "같은 이름의 에이전트가 이미 있습니다."
+    bad_label: "이름은 64자 이하로 쓰고 줄바꿈을 넣을 수 없습니다."
     fixed: "조직이 고정한 에이전트라 바꿀 수 없습니다."
     read_failed: "내 에이전트를 불러오지 못했습니다."
     failed: "바꾸지 못했습니다."
@@ -3840,7 +3848,6 @@ agents:
     account_add: Claude 계정 추가
     repository_add: 저장소 추가
     session_history: 세션 기록
-    supervisor_add: 감독관 추가
     accounts: Claude 계정
     catalogue_add: 모델 파일 추가
     catalogue_uses: 모델 변경 기록
@@ -4778,8 +4785,6 @@ bmo_profile:
     call_name_remove: "{name} 지우기"
     tree: 감독관 설정 권한 조직도
   action:
-    own_bmo_remove: "내 BMO 삭제"
-    own_bmo_add: "내 BMO 추가"
     signup_supervisor_remove: "가입 시 감독관 주지 않기"
     signup_supervisor_add: "감독관 추가"
     reset: 초기화

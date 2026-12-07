@@ -30,21 +30,20 @@
       <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.agents')" data-own-agents-list>
         <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
           <h2 class="text-sm font-medium text-highlighted">{{ $t("own_agents.title.agents") }}</h2>
-          <!-- One add menu: the reader's own BMO made again where they hold none and their organisation lets them
+          <!-- One add, opening the window where what the agent stands as is chosen with its name, skills and MCP
+               servers: the reader's own BMO made again where they hold none and their organisation lets them
                personalise it, a supervisor under any name filed under the administrator's own account (the
-               administrator's act alone), and an agent added to each role with a seat left. -->
-          <UDropdownMenu :items="addItems" :content="{ align: 'end' }" :disabled="addItems.length === 0 || busy !== ''">
-            <UButton
-              size="sm"
-              color="neutral"
-              variant="ghost"
-              icon="i-material-symbols-add"
-              :label="$t('own_agents.action.add')"
-              :loading="busy === 'add' || busy === 'own-bmo'"
-              :disabled="addItems.length === 0 || busy !== ''"
-              data-own-agent-add
-            />
-          </UDropdownMenu>
+               administrator's act alone), or an agent of a role with a seat left. -->
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="ghost"
+            icon="i-material-symbols-add"
+            :label="$t('own_agents.action.add')"
+            :disabled="!addable || busy !== ''"
+            data-own-agent-add
+            @click="adding = true"
+          />
         </div>
         <p v-if="addLine !== null" class="px-4 py-2 text-sm text-muted" data-own-add-decided>{{ addLine }}</p>
         <p v-if="roadLocked !== null" class="px-4 py-2 text-sm text-muted" data-own-road-decided>{{ roadLocked }}</p>
@@ -183,7 +182,17 @@
       <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />
       <AgentLogDialog v-if="doings.log.value !== null" v-model:open="doings.logOpen.value" :name="doings.log.value.name" :place="doings.log.value.place" :run="doings.log.value.run" :rooms="doings.rooms.value ?? []" />
 
-      <SupervisorAddDialog v-if="administrator" v-model:open="supervisorAdding" :seed="addSeed" @added="void rereadSupervisors()" />
+      <AgentAddDialog
+        v-model:open="adding"
+        :roles="addRoles"
+        :own-bmo="ownBmoAddable"
+        :own-bmo-name="ownBmoName"
+        :call-names="ownBmoView?.own.callNames ?? []"
+        :supervisor="administrator"
+        :seed="addSeed"
+        :attachments="attachments"
+        @added="void readAdded()"
+      />
 
       <AttachmentsDialog
         v-if="attachingHolder !== null && attachments !== null"
@@ -338,7 +347,8 @@ function rowName(row: Row): string {
 // that holds none its role's name, numbered from the second of the reader's agents of the role; never the registration
 // the agency keys it by, which carries the reader's account.
 function ownAgentText(name: string): string {
-  const label = catalogueLabel(name);
+  const own = view.value?.roles.flatMap((one) => one.agents).find((agent) => agent.name === name)?.label ?? null;
+  const label = own ?? catalogueLabel(name);
 
   if (label !== null) return label;
 
@@ -405,15 +415,15 @@ function supervisorItems(supervisor: SupervisorView): DropdownMenuItem[] {
           }
         ]
       : []),
-    // The reader's own BMO taken away, where their organisation lets them personalise it.
+    // The reader's own BMO taken away by the same delete, where their organisation lets them personalise it.
     ...(supervisor.name === ownBmoName.value && ownBmoView.value?.personalize === true
-      ? [{ label: t("bmo_profile.action.own_bmo_remove"), icon: "i-material-symbols-delete-outline", color: "error" as const, onSelect: () => void removeOwnBmo() }]
+      ? [{ label: t("common.action.delete"), icon: "i-material-symbols-delete-outline", color: "error" as const, disabled: busy.value !== "", onSelect: () => void removeOwnBmo(supervisor) }]
       : [])
   ];
 }
 
-// The administrator's supervisor add, its road seeded from the default answerer's.
-const supervisorAdding = ref(false);
+// The add's window, a supervisor's road seeded from the default answerer's.
+const adding = ref(false);
 const addSeed = computed(() => (listed.value ?? []).find((one) => one.defaultAnswerer)?.road ?? null);
 
 // A removal is asked first, naming what goes and that the rooms it answered stay with their messages and documents.
@@ -428,39 +438,26 @@ async function removeSupervisor(supervisor: SupervisorView): Promise<void> {
 const { data: ownBmoView, refresh: rereadOwnBmo } = useFetch<OwnBmoView>("/api/account/agent", { key: "own-bmo-view", lazy: true, server: false });
 const ownBmoAddable = computed(() => ownBmoView.value?.personalize === true && !ownSupervisors.value.some((one) => one.name === ownBmoName.value));
 
-async function ownBmo(method: "POST" | "DELETE"): Promise<void> {
-  await act("own-bmo", () => $fetch("/api/account/own-bmo", { method }));
+// The reader's own BMO taken away, asked first naming it as its row does.
+async function removeOwnBmo(supervisor: SupervisorView): Promise<void> {
+  if (!(await confirm({ title: t("own_agents.message.remove"), item: supervisor.label, effect: t("own_agents.message.remove_effect"), confirm: t("common.action.delete") }))) return;
+
+  await act("own-bmo", () => $fetch("/api/account/own-bmo", { method: "DELETE" }));
   await Promise.all([rereadSupervisors(), rereadOwnBmo()]);
-}
-
-async function removeOwnBmo(): Promise<void> {
-  if (!(await confirm({ title: t("bmo_profile.action.own_bmo_remove"), item: ownBmoName.value, effect: t("own_agents.message.remove_effect"), confirm: t("common.action.delete") }))) return;
-
-  await ownBmo("DELETE");
 }
 const offRoles = computed(() => (view.value?.roles ?? []).filter((role) => role.off));
 
-// The roles an agent may be added to: on, and holding fewer than the most of one role.
-const addItems = computed<DropdownMenuItem[][]>(() => {
-  const supervisors: DropdownMenuItem[] = [
-    ...(ownBmoAddable.value ? [{ label: t("bmo_profile.action.own_bmo_add"), onSelect: () => void ownBmo("POST") }] : []),
-    ...(administrator.value
-      ? [
-          {
-            label: t("agents.title.supervisor_add"),
-            onSelect: () => {
-              supervisorAdding.value = true;
-            }
-          }
-        ]
-      : [])
-  ];
-  const roles: DropdownMenuItem[] = view.value?.add.allowed
-    ? view.value.roles.filter((role) => !role.off && role.agents.filter((agent) => agent.held).length < role.most).map((role) => ({ label: role.label, onSelect: () => void add(role) }))
-    : [];
+// The roles an agent may be added to: on, and holding fewer than the most of one role, where the reader may add any.
+const addRoles = computed<OwnRoleView[]>(() =>
+  view.value?.add.allowed ? view.value.roles.filter((role) => !role.off && role.agents.filter((agent) => agent.held).length < role.most) : []
+);
+// The add stands open while anything at all may be added.
+const addable = computed(() => ownBmoAddable.value || administrator.value || addRoles.value.length > 0);
 
-  return [supervisors, roles].filter((group) => group.length > 0);
-});
+// Every list an add may change, read again once the agent stands.
+async function readAdded(): Promise<void> {
+  await Promise.all([read(), readInstructions(), rereadSupervisors(), rereadOwnBmo(), readAttachments()]);
+}
 
 const addLine = computed(() => (view.value === null || view.value.add.allowed ? null : t("own_agents.label.add_decided", { decided: decidedLine(t, view.value.add.decided) ?? "" })));
 const roadLocked = computed(() => (view.value === null || view.value.road.allowed ? null : t("own_agents.label.road_decided", { decided: decidedLine(t, view.value.road.decided) ?? "" })));
@@ -530,10 +527,6 @@ async function act(key: string, call: () => Promise<unknown>): Promise<void> {
 
   await Promise.all([read(), readInstructions()]);
   actionFailure.value = refused;
-}
-
-async function add(role: OwnRoleView): Promise<void> {
-  await act("add", () => $fetch<{ ok: true }>("/api/account/own-agents", { method: "POST", body: { role: role.role } }));
 }
 
 async function change(agent: OwnAgentView, body: { enabled?: boolean; road?: OwnRoad | null }): Promise<void> {

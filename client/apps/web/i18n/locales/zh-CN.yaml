@@ -2797,12 +2797,16 @@ org_agents:
     bad_withheld: 无法保存已排除的模型。
 own_agents:
   title:
+    add: "添加智能体"
     agents: "智能体"
     organisation_instructions: "组织指示"
     instructions: "我的指示"
   status:
     loading: "正在加载我的智能体…"
   label:
+    kind_own_bmo: "主管 · 我的 BMO"
+    name_empty_role: "留空时以角色名称显示。"
+    name_empty_bmo: "留空时使用组织设定的名称。"
     fixed: "由组织固定"
     fixed_some: "由组织部分固定"
     column_origin: 来源
@@ -2831,9 +2835,13 @@ own_agents:
   aria:
     remove: "删除 {name}"
   message:
+    added: "已添加智能体 {name}。"
+    added_part: "已添加智能体 {name}，但部分设置未能保存。"
     remove: "删除这个智能体?"
     remove_effect: "只删除自己添加的智能体，从组织收到的智能体会保留。"
   error:
+    label_taken: "已有同名的智能体。"
+    bad_label: "名称最多 64 个字符，且不能换行。"
     fixed: "该智能体由组织固定,无法更改。"
     read_failed: "无法加载我的智能体。"
     failed: "无法更改。"
@@ -3845,7 +3853,6 @@ agents:
     account_add: 添加 Claude 账号
     repository_add: 添加仓库
     session_history: 会话记录
-    supervisor_add: 添加主管
     accounts: Claude 账号
     catalogue_add: 添加模型文件
     catalogue_uses: 模型更改记录
@@ -4785,8 +4792,6 @@ bmo_profile:
     call_name_remove: "删除 {name}"
     tree: 主管设置权限组织架构图
   action:
-    own_bmo_remove: "删除我的 BMO"
-    own_bmo_add: "添加我的 BMO"
     signup_supervisor_remove: "注册时不分配监督者"
     signup_supervisor_add: "添加监督者"
     reset: 重置

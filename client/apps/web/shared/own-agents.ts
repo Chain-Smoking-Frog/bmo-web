@@ -21,6 +21,8 @@ export interface OwnPermission {
 /** One agent of the reader's: a seat supplied to them or one of their own. */
 export interface OwnAgentView {
   name: string;
+  // The name the reader gave it, null where it is shown by its role.
+  label: string | null;
   // Whether the agent stands now; a seat supplied that no longer stands is false.
   held: boolean;
   // Its road now, null where it follows the supervisor that asks it.
@@ -35,6 +37,9 @@ export interface OwnAgentView {
   // Whether the reader's own change stands over the seat supplied.
   changed: boolean;
 }
+
+/** The most characters an agent's name holds, as the agency judges it. */
+export const AGENT_LABEL_MOST = 64;
 
 /** One role as it stands for the reader, with their agents of it. */
 export interface OwnRoleView {

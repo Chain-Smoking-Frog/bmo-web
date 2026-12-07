@@ -1812,7 +1812,7 @@ async function withheldModelsAnswer(path: string, request: Request): Promise<Res
 // producer role turned off by the company; adding agents and choosing roads allowed, their own instructions withheld
 // by the company, a unit the account service does not hold. Every change is kept in the stand-in for the next read.
 const OWN = {
-  agents: new Map<string, { role: string; road: { provider: string; model: string; effort: string | null } | null; enabled: boolean; supplied: boolean }>(),
+  agents: new Map<string, { role: string; label?: string; road: { provider: string; model: string; effort: string | null } | null; enabled: boolean; supplied: boolean }>(),
   all: "Answer in short lines." as string | null,
   made: 0
 };
@@ -1850,7 +1850,7 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
 
     return {
       name,
-      agent: held === undefined ? null : { name, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: [] },
+      agent: held === undefined ? null : { name, label: held.label ?? null, role: held.role, ...(held.road ?? { provider: null, model: null, effort: null }), enabled: held.enabled, carries: false, roads: [] },
       supplied: supplied === undefined ? null : { road: supplied.road, from: supplied.from, declaration: `${supplied.role}-n${company}`, editable: (supplied.fixed ?? []).length === 0, fixed: supplied.fixed ?? [] },
       changed
     };
@@ -1886,12 +1886,20 @@ async function ownAgentsAnswer(path: string, request: Request): Promise<Response
   }
 
   if (kind === "agents" && request.method === "POST" && rest === "") {
-    const body = (await request.json()) as { role: string };
+    const body = (await request.json()) as { role: string; label?: string };
+
+    // A name another of the person's agents is shown by is refused, as the agency refuses it.
+    if (body.label !== undefined && [...OWN.agents.values()].some((held) => held.label === body.label)) {
+      return Response.json({ code: "label-taken", field: "label", error: `an agent is shown as ${body.label} already` }, { status: 409 });
+    }
 
     OWN.made += 1;
-    OWN.agents.set(`${body.role}-u${account}-${OWN.made + 1}`, { role: body.role, road: null, enabled: true, supplied: false });
 
-    return Response.json({}, { status: 201 });
+    const made = `${body.role}-u${account}-${OWN.made + 1}`;
+
+    OWN.agents.set(made, { role: body.role, ...(body.label === undefined ? {} : { label: body.label }), road: null, enabled: true, supplied: false });
+
+    return Response.json(view(made), { status: 201 });
   }
 
   const one = /^([^/]+)(\/back)?$/.exec(rest);

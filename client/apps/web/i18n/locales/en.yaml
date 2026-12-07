@@ -2785,12 +2785,16 @@ org_agents:
     bad_withheld: "Couldn't save the excluded models."
 own_agents:
   title:
+    add: "Add agent"
     agents: "Agents"
     organisation_instructions: "Organisation instructions"
     instructions: "My instructions"
   status:
     loading: "Loading my agents…"
   label:
+    kind_own_bmo: "Supervisor · My BMO"
+    name_empty_role: "Left empty, it is shown by its role's name."
+    name_empty_bmo: "Left empty, it takes the name your organization set."
     fixed: "Fixed by the organization"
     fixed_some: "Partly fixed by the organization"
     column_origin: Source
@@ -2819,9 +2823,13 @@ own_agents:
   aria:
     remove: "Delete {name}"
   message:
+    added: "Added the agent {name}."
+    added_part: "Added the agent {name}, but some of its settings could not be saved."
     remove: "Delete this agent?"
     remove_effect: "Only agents you added are deleted, and agents received from your organisation stay."
   error:
+    label_taken: "An agent with this name already exists."
+    bad_label: "A name holds at most 64 characters and no line breaks."
     fixed: "This agent is fixed by your organization and can't be changed."
     read_failed: "Couldn't load my agents."
     failed: "Couldn't make the change."
@@ -3825,7 +3833,6 @@ agents:
     account_add: Add Claude account
     repository_add: Add repository
     session_history: Session history
-    supervisor_add: Add supervisor
     accounts: Claude accounts
     catalogue_add: Add model file
     catalogue_uses: Model change history
@@ -4763,8 +4770,6 @@ bmo_profile:
     call_name_remove: "Remove {name}"
     tree: Supervisor settings permission org chart
   action:
-    own_bmo_remove: "Remove my BMO"
-    own_bmo_add: "Add my BMO"
     signup_supervisor_remove: "Give no supervisor at sign-up"
     signup_supervisor_add: "Add supervisor"
     reset: Reset

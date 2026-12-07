@@ -2797,12 +2797,16 @@ org_agents:
     bad_withheld: 除外したモデルを保存できません。
 own_agents:
   title:
+    add: "エージェントを追加"
     agents: "エージェント"
     organisation_instructions: "組織の指示"
     instructions: "自分の指示"
   status:
     loading: "マイエージェントを読み込み中…"
   label:
+    kind_own_bmo: "スーパーバイザー · 自分のBMO"
+    name_empty_role: "空欄のままならロール名で表示されます。"
+    name_empty_bmo: "空欄のままなら組織で決めた名前を使います。"
     fixed: "組織が固定"
     fixed_some: "組織が一部固定"
     column_origin: 出所
@@ -2831,9 +2835,13 @@ own_agents:
   aria:
     remove: "{name} を削除"
   message:
+    added: "エージェント {name} を追加しました。"
+    added_part: "エージェント {name} を追加しましたが、一部の設定を保存できませんでした。"
     remove: "このエージェントを削除しますか?"
     remove_effect: "自分で追加したエージェントだけが削除され、組織から受け取ったエージェントは残ります。"
   error:
+    label_taken: "同じ名前のエージェントがすでにあります。"
+    bad_label: "名前は64文字以内で、改行は使えません。"
     fixed: "組織が固定したエージェントのため変更できません。"
     read_failed: "マイエージェントを読み込めませんでした。"
     failed: "変更できませんでした。"
@@ -3845,7 +3853,6 @@ agents:
     account_add: Claude アカウントを追加
     repository_add: リポジトリを追加
     session_history: セッション履歴
-    supervisor_add: スーパーバイザーを追加
     accounts: Claude アカウント
     catalogue_add: モデルファイルを追加
     catalogue_uses: モデル変更履歴
@@ -4785,8 +4792,6 @@ bmo_profile:
     call_name_remove: "{name}を削除"
     tree: スーパーバイザー設定権限の組織図
   action:
-    own_bmo_remove: "自分のBMOを削除"
-    own_bmo_add: "自分のBMOを追加"
     signup_supervisor_remove: "登録時に監督者を付けない"
     signup_supervisor_add: "監督者を追加"
     reset: リセット

@@ -196,21 +196,42 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
           await page.waitForFunction((held) => (document.querySelector("tr:has([data-own-agent^='worker-u']) [data-own-agent-back]") !== null) === held, changed, { timeout: 10_000 });
         }
 
-        // An agent added to a role stands as the reader's own, with its delete.
+        // An agent added to a role in the add's window under a name of the reader's stands as the reader's own, shown by
+        // that name, with its delete, and the window says in a notice that it was added; the same name again is
+        // refused under the name, the window staying open.
         const before = await list.locator("[data-own-agent]").count();
+        // A name of this run alone, so a console that served an earlier run still takes it.
+        const name = `helper-${width}-${process.pid}`;
 
         await press(page, list.locator("[data-own-agent-add]"), phone);
 
-        const builder = page.getByRole("menuitem", { name: "Builder" });
+        const form = page.locator("[data-agent-add-form]");
 
-        await builder.waitFor({ timeout: 10_000 });
-        if (phone) await builder.tap();
-        else await builder.click();
+        await form.waitFor({ timeout: 10_000 });
+        await pick(page, form.locator("[data-agent-add-kind]"), "Builder", phone);
+        await form.locator("[data-agent-add-name]").fill(name);
+        await press(page, page.locator("[data-agent-add-save]"), phone);
+        await form.waitFor({ state: "detached", timeout: 10_000 });
         await page.waitForFunction((count) => document.querySelectorAll("[data-own-agents-list] [data-own-agent]").length === count + 1, before, { timeout: 10_000 });
+        await page.getByText(wording("own_agents.message.added", { name })).first().waitFor({ timeout: 10_000 });
 
         const added = list.locator("tr:has([data-own-agent^='builder-u'])").last();
 
+        await expect(added.locator("[data-own-agent]").textContent()).resolves.toContain(name);
         await expect(added.locator("[data-own-agent-origin]").textContent()).resolves.toBe(wording("own_agents.label.own"));
+
+        await page.waitForFunction(() => getComputedStyle(document.body).pointerEvents !== "none", undefined, { timeout: 10_000 });
+        await press(page, list.locator("[data-own-agent-add]"), phone);
+        await form.waitFor({ timeout: 10_000 });
+        await pick(page, form.locator("[data-agent-add-kind]"), "Builder", phone);
+        await form.locator("[data-agent-add-name]").fill(name);
+        await press(page, page.locator("[data-agent-add-save]"), phone);
+        await form.getByText(wording("own_agents.error.label_taken")).waitFor({ timeout: 10_000 });
+        // The picker's list stands as the top layer until it has closed, and an Escape before then is its own.
+        await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
+        await page.keyboard.press("Escape");
+        await press(page, page.getByRole("button", { name: wording("common.action.discard"), exact: true }), phone);
+        await form.waitFor({ state: "detached", timeout: 10_000 });
         await expect(added.locator("[data-own-agent-remove]").count()).resolves.toBe(1);
 
         // The question asked before it is taken away names it as its row does, never by its registration; the way out

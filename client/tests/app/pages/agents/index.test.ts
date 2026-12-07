@@ -15,7 +15,7 @@ const scriptOf = (source: string) => source.slice(source.indexOf("<script"));
 const tableOf = (source: string) => source.slice(source.indexOf("<SettingsTable"), source.indexOf("</SettingsTable>"));
 
 const ownAgents = await read("../../components/SettingsOwnAgents.vue");
-const supervisorAdd = await read("../../components/SupervisorAddDialog.vue");
+const agentAdd = await read("../../components/AgentAddDialog.vue");
 const roles = await read("../../components/AgentsRoles.vue");
 const roleDialog = await read("../../components/RoleSettingsDialog.vue");
 const history = await read("../../components/RoleSessionHistory.vue");
@@ -212,11 +212,11 @@ describe("a supervisor's road", () => {
   });
 
   test("is added on its provider and model alone, the rest left to the row", () => {
-    expect(templateOf(supervisorAdd)).toContain('<RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false"');
+    expect(templateOf(agentAdd)).toContain('<RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false"');
   });
 
   test("names no order, share, force or stand-in on the screen", () => {
-    for (const source of [supervisorAdd, roadField, supervisorFields]) {
+    for (const source of [agentAdd, roadField, supervisorFields]) {
       for (const word of ["quotaShare", "ProviderOrder", "ActiveProviderCell", "agents.label.order", "waitingFor", "stand-in"]) expect(source).not.toContain(word);
     }
   });
@@ -234,9 +234,11 @@ describe("a supervisor", () => {
     expect(scriptOf(ownAgents)).toContain("disabled: supervisor.seeded || supervisor.defaultAnswerer || busy.value !== \"\"");
     expect(scriptOf(ownAgents)).toContain("`/api/supervisors/${encodeURIComponent(supervisor.name)}`, { method: \"DELETE\" }");
     expect(scriptOf(ownAgents)).toContain("description: t(\"agents.message.supervisor_seeded\")");
-    // A supervisor is added through the receiver with the title of the console room it answers alone.
-    expect(templateOf(ownAgents)).toContain('<SupervisorAddDialog v-if="administrator"');
-    expect(templateOf(supervisorAdd)).toContain('v-model="draft.room"');
+    // A supervisor is added through the receiver with the title of the console room it answers alone, in the one
+    // add's window, offered to the administrator alone.
+    expect(templateOf(ownAgents)).toContain('<AgentAddDialog');
+    expect(templateOf(ownAgents)).toContain(':supervisor="administrator"');
+    expect(templateOf(agentAdd)).toContain('v-model="draft.room"');
   });
 
   test("keeps a supervisor's instruction stages in its own settings dialog, a block of the form's one save, and none on the tab", () => {

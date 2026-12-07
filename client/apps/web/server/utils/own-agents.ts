@@ -38,6 +38,8 @@ const CALL: AgencyCall = {
     "not-supplied": "own_agents.error.not_found",
     "declared-fixed": "own_agents.error.fixed",
     "not-found": "own_agents.error.not_found",
+    "label-taken": "own_agents.error.label_taken",
+    "bad-label": "own_agents.error.bad_label",
     locked: "org_agents.error.locked",
     "access-unchecked": "org_agents.error.unchecked"
   },
@@ -59,7 +61,7 @@ interface AgencyRoad {
 
 interface AgencyAgent {
   name?: unknown;
-  agent?: { provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; carries?: unknown } | null;
+  agent?: { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; carries?: unknown } | null;
   supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown; fixed?: unknown } | null;
   changed?: unknown;
 }
@@ -123,6 +125,7 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
 
   return {
     name: String(value.name ?? ""),
+    label: textOf(agent?.label),
     held: agent !== null,
     road: agent === null ? roadOf(supplied?.road) : roadOf(agent),
     enabled: agent === null ? false : agent.enabled !== false,
@@ -190,9 +193,17 @@ function roadBody(road: OwnRoad | null): Record<string, string | null> {
   return road === null ? { provider: null, model: null, effort: null } : { provider: road.provider, model: road.model, effort: road.effort };
 }
 
-/** An agent of the reader's own added to a role, on the road named or on the role's own agent's. */
-export async function addOwnAgent(signed: SignedIn, role: string, road: OwnRoad | undefined): Promise<void> {
-  await agencyRoute("POST", `/own-agents/${accountOf(signed)}`, { role, ...(road === undefined ? {} : roadBody(road)) }, CALL);
+/** An agent of the reader's own added to a role under the name they gave it, none to show it by its role, on the
+ * road named or on the role's own agent's; answered with the name the agency keys it by. */
+export async function addOwnAgent(signed: SignedIn, role: string, label: string | null, road: OwnRoad | undefined): Promise<string> {
+  const added = await agencyRoute<AgencyAgent>(
+    "POST",
+    `/own-agents/${accountOf(signed)}`,
+    { role, ...(label === null ? {} : { label }), ...(road === undefined ? {} : roadBody(road)) },
+    CALL
+  );
+
+  return String(added.name ?? "");
 }
 
 /** One of the reader's agents laid on another road, or switched on or off. */
