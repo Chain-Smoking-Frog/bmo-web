@@ -5813,6 +5813,7 @@ side:
     collapse: "패널 닫기"
     close: "패널 닫기"
     open_new: "새 탭에서 열기"
+    back: "뒤로"
     check_done: "확인 완료"
     reply: "답하기"
   aria:

@@ -5817,6 +5817,7 @@ side:
     collapse: "关闭面板"
     close: "关闭面板"
     open_new: "在新标签页中打开"
+    back: "返回"
     check_done: "已确认"
     reply: "回复"
   aria:

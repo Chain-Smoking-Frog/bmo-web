@@ -433,7 +433,8 @@ console page. No answer says which framework drew it. Strict transport is the re
   conversation, its bars and its input as the room's page draws them, with no sidebar, no TODO panel, no question
   bar and no title bar actions of the shell. Who may read the room is judged as for the page asked plainly.
 - **What it leads elsewhere opens in the console's own window.** A press on a link to another console page inside
-  the embedded room opens that page in the window the bundle's screen stands in, never inside the frame.
+  the embedded room opens that page in the window the bundle's screen stands in, never inside the frame; a link to
+  a share page is handed to that window, which opens it in its side panel (「The side panel」).
 
 **Once the multi-user model is in force, the sign-in is the account service's**
 (`docs/accounts.md`).
@@ -7331,6 +7332,12 @@ Four bounds keep it from growing forever.
   share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does.
 - **The artifacts tab keeps a width of its own:** half the window until it is dragged, then as dragged, kept in the
   browser apart from the width the notices and TODO share, from 360 pixels to all of the window but 360.
+- **A screen a unit brings may lend the panel tabs of its own** under the key `bmo-console-side-panel` (bmo-ui's
+  `docs/console-bundles.md`): while it stands, its tabs take the place of the three, on the head, the folded strip
+  and in the drawer alike, each with its label, icon and count, and go when it does. A lent tab marked wide stands
+  at the artifacts tab's width; the one marked as reading shares shows a share page a link opened over its own list,
+  with a way back to it, in place of the artifacts tab. The screen may choose a tab, which unfolds the panel or
+  opens the drawer, and in the administrator's shell open the place the questions are answered in.
 
 #### TODO 패널
 

@@ -107,6 +107,8 @@ import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useShareLinksInSide } from "~/domain/side-panel";
+import { provideConsoleSidePanel } from "~/domain/side-lend";
+import { useTodoPanelLayout } from "~/domain/todo-settings";
 import { MEMBER_HOME, useSignedUser } from "~/domain/access";
 import { consoleName } from "#shared/agent-names";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
@@ -141,6 +143,15 @@ const asideShown = useNarrow("(min-width: 1280px)");
 
 // A link to a share page opens in the side panel's artifacts tab, the drawer opened for it on a narrow screen.
 useShareLinksInSide(() => {
+  if (!asideShown.value) todoOpen.value = true;
+});
+
+// The side panel lent to a screen a unit brings: a tab it chooses is shown unfolded beside the page or in the drawer.
+// A member answers no questions here, so the offer carries no way to them.
+const sideLayout = useTodoPanelLayout();
+
+provideConsoleSidePanel(() => {
+  sideLayout.setCollapsed(false);
   if (!asideShown.value) todoOpen.value = true;
 });
 

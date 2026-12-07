@@ -5791,6 +5791,7 @@ side:
     collapse: "Close panel"
     close: "Close panel"
     open_new: "Open in a new tab"
+    back: "Back"
     check_done: "Checked"
     reply: "Reply"
   aria:

@@ -1,6 +1,7 @@
 import { getCurrentInstance } from "vue";
 
 import { useOwnerChecks } from "~/domain/owner-checks";
+import { shareInLent } from "~/domain/side-lend";
 import { useOpenQuestions, type QuestionCard } from "~/domain/questions";
 import type { OwnerCheck } from "#shared/types";
 import type { Translate } from "#shared/wording";
@@ -112,12 +113,31 @@ export function sharePage(href: string, origin: string, base: string): boolean {
   return url.origin === origin && url.pathname.startsWith(root) && /^[^/]+\/share\/[^/]+\/?$/.test(url.pathname.slice(root.length));
 }
 
+/** The message a room embedded in a screen hands a share page a link in it opened to the console framing it, `href`
+ * and `title` beside it (docs/web.md, 「A room embedded」). */
+export const SHARE_MESSAGE = "bmo-share-page";
+
 /** A press on a link to a share page anywhere in the console opens it in the artifacts tab, the drawer opened for it
- * where the side panel is not beside the page. */
+ * where the side panel is not beside the page; so does one an embedded room hands up. */
 export function useShareLinksInSide(openDrawer: () => void): void {
   const share = useSideShare();
   const tab = useSideTab();
   const base = useRuntimeConfig().app.baseURL;
+
+  function open(href: string, title: string): void {
+    share.value = { href, title };
+    if (!shareInLent()) tab.value = "artifacts";
+    openDrawer();
+  }
+
+  function handed(event: MessageEvent): void {
+    const data = event.data as { kind?: unknown; href?: unknown; title?: unknown } | null;
+
+    if (event.origin !== window.location.origin || data === null || typeof data !== "object" || data.kind !== SHARE_MESSAGE) return;
+    if (typeof data.href !== "string" || !sharePage(data.href, window.location.origin, base)) return;
+
+    open(data.href, typeof data.title === "string" && data.title !== "" ? data.title : data.href);
+  }
 
   function pressed(event: MouseEvent): void {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -127,11 +147,15 @@ export function useShareLinksInSide(openDrawer: () => void): void {
     if (link === null || !sharePage(link.href, window.location.origin, base)) return;
 
     event.preventDefault();
-    share.value = { href: link.href, title: link.textContent?.trim() || link.href };
-    tab.value = "artifacts";
-    openDrawer();
+    open(link.href, link.textContent?.trim() || link.href);
   }
 
-  onMounted(() => document.addEventListener("click", pressed, true));
-  onBeforeUnmount(() => document.removeEventListener("click", pressed, true));
+  onMounted(() => {
+    document.addEventListener("click", pressed, true);
+    window.addEventListener("message", handed);
+  });
+  onBeforeUnmount(() => {
+    document.removeEventListener("click", pressed, true);
+    window.removeEventListener("message", handed);
+  });
 }

@@ -220,6 +220,9 @@ import { peopleGroup, rosterGroup } from "~/domain/people";
 import { ROSTER_TAB } from "~/domain/roster";
 import { useModelNames } from "~/domain/model-names";
 import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
+import { provideConsoleSidePanel } from "~/domain/side-lend";
+import { useTodoPanelLayout } from "~/domain/todo-settings";
+import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
 import { SCREEN_FRAME, useNarrow } from "bmo-ui/app/domain/screen";
 import { useVisibleShell } from "~/domain/overlay";
 import { useRoomList, useRoomReading } from "~/domain/room-list";
@@ -286,6 +289,28 @@ function openAskedTodo(): void {
 useShareLinksInSide(() => {
   if (!asideShown.value) todoOpen.value = true;
 });
+
+// The side panel lent to a screen a unit brings: a tab it chooses is shown unfolded beside the page or in the drawer,
+// and the questions it lists are answered where the panel's own are, in the owner's room.
+const sideLayout = useTodoPanelLayout();
+const { where: questionsWhere } = useOpenQuestions(t);
+const questionsUnfolded = useQuestionsUnfolded();
+
+provideConsoleSidePanel(
+  () => {
+    sideLayout.setCollapsed(false);
+    if (!asideShown.value) todoOpen.value = true;
+  },
+  () => {
+    const room = questionsWhere.value;
+
+    if (room === null) return;
+
+    questionsUnfolded.value = true;
+    todoOpen.value = false;
+    if (route.path !== room) void navigateTo(room);
+  }
+);
 
 watch(() => route.query.todo, openAskedTodo);
 onMounted(() => nextTick(openAskedTodo));

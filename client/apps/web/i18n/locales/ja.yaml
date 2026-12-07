@@ -5817,6 +5817,7 @@ side:
     collapse: "パネルを閉じる"
     close: "パネルを閉じる"
     open_new: "新しいタブで開く"
+    back: "戻る"
     check_done: "確認済み"
     reply: "返信"
   aria:

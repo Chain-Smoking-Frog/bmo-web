@@ -11,11 +11,13 @@ import { useRoute } from "vue-router";
 
 import { SCREEN_FRAME } from "bmo-ui/app/domain/screen";
 import { SIDEBAR_GROUP } from "../domain/sidebar-width";
+import { SHARE_MESSAGE, sharePage } from "../domain/side-panel";
 
 const route = useRoute();
+const base = useRuntimeConfig().app.baseURL;
 
-// A press on a link to another console page opens it in the window the frame stands in; one within this room, or
-// to another site, goes as the link says.
+// A press on a link to another console page opens it in the window the frame stands in, a share page in the side
+// panel of the console framing the room; one within this room, or to another site, goes as the link says.
 function leave(event: MouseEvent): void {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
 
@@ -29,6 +31,13 @@ function leave(event: MouseEvent): void {
 
   event.preventDefault();
   event.stopPropagation();
+
+  // A share page is handed to the console framing the room, which opens it in its side panel.
+  if (sharePage(url.href, window.location.origin, base)) {
+    window.parent.postMessage({ kind: SHARE_MESSAGE, href: url.href, title: link.textContent?.trim() || url.href }, window.location.origin);
+    return;
+  }
+
   window.top?.location.assign(url.href);
 }
 </script>

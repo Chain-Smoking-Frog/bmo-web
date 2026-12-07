@@ -1,6 +1,6 @@
 <template>
-  <!-- Folded away: a strip of its own width holding the panel's three tabs as icons, the notices one counting what
-       waits on him; a press opens the panel on that tab. Nothing of the panel stands in the title bar. -->
+  <!-- Folded away: a strip of its own width holding the panel's tabs as icons, a tab with a count carrying it; a press
+       opens the panel on that tab. Nothing of the panel stands in the title bar. -->
   <aside
     v-if="props.place === 'aside' && collapsed"
     class="hidden w-10 shrink-0 flex-col items-center gap-2 border-s border-default bg-default py-3 xl:flex"
@@ -22,7 +22,7 @@
           size="sm"
           :aria-label="one.count > 0 ? `${one.label} · ${one.count}` : one.label"
           :data-side-strip-tab="one.value"
-          v-bind="one.value === 'notices' ? { 'data-notice-count': '' } : {}"
+          v-bind="one.value === 'notices' && lent === null ? { 'data-notice-count': '' } : {}"
           @click="openOn(one.value)"
         />
       </UChip>
@@ -40,9 +40,10 @@
          dragged or stepped by the arrow keys, and the width it settles at is kept. It is laid exactly over
          this panel's own leading border, so its line is that border, lit while it is dragged. -->
     <div v-if="props.place === 'aside'" class="absolute inset-y-0 -start-px z-10 flex">
-      <!-- The artifacts tab keeps a width of its own, about half the screen, apart from the notices' and TODO's. -->
+      <!-- The artifacts tab keeps a width of its own, about half the screen, apart from the notices' and TODO's; a
+           lent tab marked wide stands at it too. -->
       <SplitHandle
-        v-if="tab === 'artifacts'"
+        v-if="wide"
         :label="$t('todo.aria.panel_width')"
         :size="artifactWidth"
         :min="ARTIFACT_PANEL_MIN_WIDTH"
@@ -68,7 +69,7 @@
     <!-- The head stands at the height of the page's own top bar: the panel's tabs, then its one closing button. -->
     <div class="flex h-(--ui-header-height) shrink-0 items-center gap-1 border-b border-default px-3">
       <UTabs
-        v-model="tab"
+        v-model="shownTab"
         :items="tabs"
         :content="false"
         color="neutral"
@@ -99,7 +100,15 @@
 
     <!-- A tab once opened stays built behind the others, so going back to it draws what it held at once and its own
          polling keeps it current, instead of reading the whole board again on every switch. -->
-    <KeepAlive>
+    <!-- Lent tabs stand in place of the console's own while the screen that lent them stands; the one that reads
+         shares shows a share page a link opened over its own list, with a way back to it. -->
+    <ArtifactPanel v-if="lent !== null && lentShown?.shares && sharing" back @back="sharing = false" />
+    <div v-else-if="lent !== null" class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <KeepAlive>
+        <component :is="lentShown.component" v-if="lentShown" :key="`lent-${lentShown.value}`" v-bind="lentShown.props ?? {}" />
+      </KeepAlive>
+    </div>
+    <KeepAlive v-else>
       <NoticePanel v-if="tab === 'notices'" key="notices" :place="props.place" @opened="emit('close')" />
       <TodoPanel v-else-if="tab === 'todo'" key="todo" :place="props.place" in-tab @close="emit('close')" />
       <ArtifactPanel v-else key="artifacts" />
@@ -110,6 +119,7 @@
 <script setup lang="ts">
 import { TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 import { COUNT_BADGE } from "~/domain/numbers";
+import { useLentSharing, useLentTab, useLentTabs } from "~/domain/side-lend";
 import { useOwnerNotices, useSideTab, type SideTab } from "~/domain/side-panel";
 import { ARTIFACT_PANEL_MIN_WIDTH, useArtifactPanelWidth, useTodoPanelLayout } from "~/domain/todo-settings";
 import { PANEL_MAX_WIDTH, PANEL_MIN_WIDTH } from "~/domain/todos";
@@ -125,25 +135,66 @@ const notices = useOwnerNotices(t);
 const { width, collapsed, setWidth, setCollapsed } = useTodoPanelLayout();
 const { width: artifactWidth, max: artifactMax, setWidth: setArtifactWidth } = useArtifactPanelWidth();
 
-// The width the panel stands at: the artifacts tab's own, or the one the notices and TODO share.
-const shownWidth = computed(() => (tab.value === "artifacts" ? artifactWidth.value : width.value));
+// The tabs a standing screen lent, which stand in place of the console's own three while it does.
+const lent = useLentTabs();
+const lentTab = useLentTab();
+const sharing = useLentSharing();
+const lentShown = computed(() => lent.value?.find((one) => one.value === lentTab.value) ?? null);
 
-// The folded strip's three tabs as icons, the notices one counting what waits on him.
-const stripTabs = computed(() => [
+// The tab shown, a lent one while tabs are lent.
+const shownTab = computed<string>({
+  get: () => (lent.value === null ? tab.value : (lentTab.value ?? "")),
+  set: (next) => {
+    if (lent.value === null) tab.value = next as SideTab;
+    else lentTab.value = next;
+  }
+});
+
+// Whether the panel stands at the artifacts tab's wide width: on that tab, or on a lent tab marked wide or showing a share.
+const wide = computed(() =>
+  lent.value === null ? tab.value === "artifacts" : lentShown.value?.wide === true || (lentShown.value?.shares === true && sharing.value)
+);
+
+// The width the panel stands at: the artifacts tab's own, or the one the notices and TODO share.
+const shownWidth = computed(() => (wide.value ? artifactWidth.value : width.value));
+
+// The folded strip's tabs as icons, a tab with a count carrying it.
+const stripTabs = computed(() =>
+  lent.value !== null
+    ? lent.value.map((one) => ({ value: one.value, label: one.label, icon: one.icon, count: one.count ?? 0 }))
+    : ownStripTabs.value
+);
+
+// The console's own three, the notices one counting what waits on him.
+const ownStripTabs = computed(() => [
   { value: "notices" as SideTab, label: t("side.label.notices"), icon: "i-material-symbols-notifications-outline", count: notices.count.value },
   { value: "todo" as SideTab, label: t("side.label.todo"), icon: "i-material-symbols-checklist-rtl", count: 0 },
   { value: "artifacts" as SideTab, label: t("side.label.artifacts"), icon: "i-material-symbols-article-outline", count: 0 }
 ]);
 
 // A press on the folded strip opens the panel on that tab.
-function openOn(next: SideTab): void {
-  tab.value = next;
+function openOn(next: string): void {
+  shownTab.value = next;
   setCollapsed(false);
 }
 
-// The three tabs, the notices one carrying how many things wait on him.
-const tabs = computed(() =>
-  [
+// The tabs in the head: the lent ones each with its count, or the console's three, the notices one carrying how many
+// things wait on him.
+// One tab of the head, a count drawn as its badge where it has one.
+interface HeadTab {
+  label: string;
+  value: string;
+  badge?: typeof COUNT_BADGE & { color: "warning"; label: string };
+}
+
+const tabs = computed((): HeadTab[] =>
+  lent.value !== null
+    ? lent.value.map((one) => ({
+        label: one.label,
+        value: one.value,
+        badge: (one.count ?? 0) > 0 ? { ...COUNT_BADGE, color: "warning" as const, label: String(one.count) } : undefined
+      }))
+    : [
     {
       label: t("side.label.notices"),
       value: "notices" as SideTab,
