@@ -577,7 +577,8 @@ import {
   without
 } from "~/domain/outbox";
 import { outboxStore } from "~/domain/outbox-store";
-import { messageQuotes, quotedMessage, rewrittenQuote, sourceReader } from "~/domain/passage-quotes";
+import { messageQuotes, quotedMessage, rewrittenQuote } from "~/domain/passage-quotes";
+import { useQuoteSources } from "~/domain/quote-sources";
 import {
   archivedRows,
   atFoot,
@@ -732,6 +733,7 @@ const replyLine = computed(() => (replyTarget.value === null ? { name: "", words
 // The passages quoted to go with the next message, kept for the room while the console stands (docs/web.md, the room
 // screen's section on quoting passages).
 const passageQuotes = useState<PassageQuote[]>(`room-quotes:${chatId}`, () => []);
+const quoteSource = useQuoteSources();
 const flashKey = ref<string | null>(null);
 const composer = useTemplateRef<{ focus: () => void; attach: (files: File[]) => void; clear: (options?: { keepPreviews?: boolean }) => void; handOver: () => ComposerTray; takeOver: (tray: ComposerTray) => void }>("composer");
 const composerFoot = useTemplateRef<HTMLElement>("composerFoot");
@@ -1986,7 +1988,7 @@ function sendQuote(quote: PassageQuote): void {
 // edited to the words it would have been sent as, and one left with nothing is deleted as any message is.
 async function rewriteQuote(rowKey: string, at: number, note: string | null): Promise<void> {
   const item = itemOf(rowKey);
-  const quoted = item === undefined ? null : messageQuotes(item.text, sourceReader(t));
+  const quoted = item === undefined ? null : messageQuotes(item.text, quoteSource.value);
 
   if (item === undefined || quoted === null) return;
 

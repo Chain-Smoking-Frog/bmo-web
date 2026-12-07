@@ -514,7 +514,8 @@
 </template>
 
 <script setup lang="ts">
-import { messageQuotes, sourceReader } from "~/domain/passage-quotes";
+import { messageQuotes } from "~/domain/passage-quotes";
+import { useQuoteSources } from "~/domain/quote-sources";
 import { previewLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
 
@@ -938,7 +939,7 @@ const menuContent = {
 const mine = computed<boolean>(() => props.item.look.side === "right");
 // The passages a message of the reader's own quoted from the room, read out of its words under the exact line a send
 // writes; anybody else's words, and an agent's, stand as they were written however they look.
-const quoteSource = computed(() => sourceReader(t));
+const quoteSource = useQuoteSources();
 const quoted = computed(() => (!mine.value || props.item.look.markdown || props.item.notice ? null : messageQuotes(props.item.shownText, quoteSource.value)));
 
 const menuItems = computed<ContextMenuItem[][]>(() =>

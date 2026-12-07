@@ -2,10 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import { messageQuotes as readQuotes, passageQuote, quotedMessage, rewrittenQuote, sourceReader } from "../../../apps/web/app/domain/passage-quotes";
 import { PASSAGE_QUOTE_LIMIT } from "../../../apps/web/shared/config";
+import { CONSOLE_LANGUAGES } from "../../../apps/web/shared/languages";
+import { sourceShape } from "../../../apps/web/shared/quote-source";
+import { wordingIn } from "../../../apps/web/shared/wording";
 
 // A pack that names the message the way the real one does: the speaker and the message's id after a `#`.
 const t = (_key: string, named?: Record<string, unknown>) => `from ${String(named?.name)} message #${String(named?.id)}`;
-const messageQuotes = (text: string) => readQuotes(text, sourceReader(t));
+const messageQuotes = (text: string) => readQuotes(text, sourceReader([sourceShape(t)]));
 
 describe("passages quoted from a room's messages", () => {
   test("go out as one message naming each passage's own message, and read back as they went", () => {
@@ -72,5 +75,20 @@ describe("passages quoted from a room's messages", () => {
     expect(without?.words).toBe("words");
     expect(without?.quotes.map((one) => one.text)).toEqual(["beta"]);
     expect(rewrittenQuote(messageQuotes(quotedMessage("", [passageQuote(t, "3", "agent-a", "gamma", "")]))!, 0, null)).toBe("");
+  });
+
+  test("read back a passage whose source line another language's pack wrote, by the shapes of every pack", () => {
+    const every = sourceReader(CONSOLE_LANGUAGES.map((language) => sourceShape(wordingIn(language))));
+    const own = sourceReader([sourceShape(wordingIn("ko"))]);
+
+    for (const language of CONSOLE_LANGUAGES) {
+      const text = quotedMessage("words", [passageQuote(wordingIn(language), "77", "agent-a", "a passage", "a note")]);
+      const read = readQuotes(text, every);
+
+      expect(read?.quotes.map((one) => [one.messageId, one.text, one.note])).toEqual([["77", "a passage", "a note"]]);
+      expect(readQuotes(text, own) === null).toBe(language !== "ko");
+    }
+
+    expect(readQuotes("as said, see #77\n> a passage", every)).toBeNull();
   });
 });

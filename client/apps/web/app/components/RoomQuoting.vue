@@ -63,7 +63,8 @@
 </template>
 
 <script setup lang="ts">
-import { messageQuotes, passageQuote, sourceReader } from "~/domain/passage-quotes";
+import { messageQuotes, passageQuote } from "~/domain/passage-quotes";
+import { useQuoteSources } from "~/domain/quote-sources";
 import { passageRange } from "~/domain/passage-range";
 import { useCloseGuard } from "bmo-ui/app/domain/form-save";
 import { useBackClose } from "bmo-ui/app/domain/layers";
@@ -138,11 +139,19 @@ useBackClose(computed(() => open.value === null && hovered.value !== null), () =
   hovered.value = null;
 });
 
-// The passages of the reader's own messages, read once for each words.
+// The passages of the reader's own messages, read once for each words and read again once the source lines of every
+// language are known.
+const quoteSource = useQuoteSources();
 const readCache = new Map<string, ReturnType<typeof messageQuotes>>();
+let readBy: unknown = null;
 
 function quotesOf(text: string): ReturnType<typeof messageQuotes> {
-  if (!readCache.has(text)) readCache.set(text, messageQuotes(text, sourceReader(t)));
+  if (readBy !== quoteSource.value) {
+    readCache.clear();
+    readBy = quoteSource.value;
+  }
+
+  if (!readCache.has(text)) readCache.set(text, messageQuotes(text, quoteSource.value));
 
   return readCache.get(text) ?? null;
 }

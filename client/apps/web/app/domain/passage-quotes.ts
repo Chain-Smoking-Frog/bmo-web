@@ -1,6 +1,7 @@
 import { Lexer } from "marked";
 
 import { PASSAGE_QUOTE_LIMIT } from "#shared/config";
+import { SOURCE_ID_HOLE, SOURCE_NAME_HOLE } from "#shared/quote-source";
 
 import type { ExactMessageId } from "#shared/types";
 import type { Translate } from "#shared/wording";
@@ -35,10 +36,6 @@ export interface QuotedWords {
 // What reads a line as the source line a send writes, giving the id it names, or null for any other line.
 export type SourceReader = (line: string) => ExactMessageId | null;
 
-// The placeholders a source line is written with to learn its shape; no name or id a message carries holds them.
-const NAME_HOLE = "\u0001";
-const ID_HOLE = "\u0002";
-
 let made = 0;
 
 // A passage chosen from a message, its words kept to the limit and its source line written by the pack.
@@ -57,16 +54,28 @@ export function passageQuote(t: Translate, messageId: ExactMessageId, senderName
   };
 }
 
-// The source line exactly as the pack writes it, with any name and the id in their places: a line a person typed that
-// only looks like it, a `#12` over a quote, is not one.
-export function sourceReader(t: Translate): SourceReader {
-  const shape = t("room.quote.source", { name: NAME_HOLE, id: ID_HOLE })
-    .replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")
-    .replace(NAME_HOLE, ".+")
-    .replace(ID_HOLE, "(\\d+)");
-  const pattern = new RegExp(`^${shape}$`, "u");
+// The source line exactly as one of the packs writes it, read off their shapes (`#shared/quote-source`), with any name
+// and the id in their places: a line a person typed that only looks like it, a `#12` over a quote, is not one.
+export function sourceReader(shapes: readonly string[]): SourceReader {
+  const patterns = [...new Set(shapes)]
+    .filter((shape) => shape.includes(SOURCE_ID_HOLE))
+    .map((shape) => {
+      const escaped = shape.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&").replace(SOURCE_NAME_HOLE, ".+").replace(SOURCE_ID_HOLE, "(\\d+)");
 
-  return (line) => pattern.exec(line.trim())?.[1] ?? null;
+      return new RegExp(`^${escaped}$`, "u");
+    });
+
+  return (line) => {
+    const trimmed = line.trim();
+
+    for (const pattern of patterns) {
+      const id = pattern.exec(trimmed)?.[1];
+
+      if (id !== undefined) return id;
+    }
+
+    return null;
+  };
 }
 
 // The one message the words and the passages go out as.
