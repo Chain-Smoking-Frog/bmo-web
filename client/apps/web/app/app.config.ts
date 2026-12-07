@@ -243,8 +243,20 @@ export default defineAppConfig({
     // It comes and goes by the console's own movement rather than the library's, which grows every
     // dialog out of its own middle: here it grows out of the control pressed to open it, and only
     // fades where nothing was (`~/domain/dialog-origin`).
+    //
+    // Its head and foot keep their own height: the dialog is a column held to the screen, and a long
+    // body otherwise squeezes the head until its title and description spill over its top padding.
+    // The head's parts stand from its top rather than its middle, so the close keeps to the corner,
+    // as far from the top edge as from the right one and centred on the title's first line, however
+    // many lines the title and its description take. The layer's own head, close and foot classes
+    // are said again here, since the console's replace them whole.
     modal: {
-      slots: SHEET,
+      slots: {
+        ...SHEET,
+        header: "sm:p-4 gap-2 shrink-0 items-start",
+        close: "static ms-auto shrink-0 -mt-1 -me-1",
+        footer: "sm:p-4 shrink-0"
+      },
       variants: {
         transition: {
           true: {

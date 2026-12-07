@@ -11717,11 +11717,12 @@ so a reader sees and does what their own account may alone, and the agency's wor
   mark closes it alone and the panel or dialog under it stays; what drops from a control — a menu, a select's list, a
   popover, a tooltip — over those, since it is opened from them; and a notice over everything. With a dialog open
   the sidebar lies under its shade and nothing of it is pressed.
-- **A dialog's close stands in its head's row,** at the row's trailing end and on the head's one centre line with
-  the title, or with the title and its description taken as one block, never held at a fixed distance from the
-  dialog's top; the title takes the rest of the row, so a long one stops short of the close, 8px clear of it.
-  The bmo-ui layer stands every dialog's close so, through its own theme (its `docs/components.md`, 「Floating
-  things」); the console's own theme sets nothing of the dialog head.
+- **A dialog's close stands in its top right corner,** as far from the dialog's top edge as from its right one and
+  centred on the title's first line, however many lines the title and its description take; it is never centred on
+  the whole head. The title stands the head's padding below the top edge, and takes the rest of the row, so a long
+  one stops short of the close, 8px clear of it. The head and the foot keep their own height, so a long body
+  scrolls inside the dialog rather than squeezing the head. The bmo-ui layer gives the close its row; the console's
+  theme stands the head's parts from its top and holds the close in the corner.
 - With something floating over the screen, back clears that first. On a phone, back is a gesture to close what is
   being looked at, not to leave the page, and if the page changes leaving something floating, the reading place is
   lost. Only with nothing to clear does the page move. With several stacked, one at a time from the top.

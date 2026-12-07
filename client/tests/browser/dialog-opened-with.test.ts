@@ -134,13 +134,14 @@ async function asksThenDiscards(page: Page, field: Locator): Promise<void> {
 
 // How far the open dialog's close stands from its head's centre line, where the title, or the title and its
 // description, stand as one block (docs/web.md, 「Floating things」), and whether it ends the head's row.
-async function closeOffCentre(page: Page): Promise<{ off: number; trailing: boolean }> {
-  return await page.getByRole("dialog").locator("[data-slot=header]").evaluate((head) => {
-    const block = head.querySelector("[data-slot=wrapper]")!.getBoundingClientRect();
-    const close = head.querySelector("[data-slot=close], button[aria-label]")!.getBoundingClientRect();
-    const padding = parseFloat(getComputedStyle(head).paddingRight);
+async function closeOffCentre(page: Page): Promise<{ off: number; corner: boolean }> {
+  return await page.getByRole("dialog").evaluate((dialog) => {
+    const edge = dialog.getBoundingClientRect();
+    const title = dialog.querySelector("[data-slot=header] [data-slot=title]")!;
+    const line = title.getBoundingClientRect().top + parseFloat(getComputedStyle(title).lineHeight) / 2;
+    const close = dialog.querySelector("[data-slot=header] [data-slot=close], [data-slot=header] button[aria-label]")!.getBoundingClientRect();
 
-    return { off: Math.abs((close.top + close.bottom) / 2 - (block.top + block.bottom) / 2), trailing: Math.abs(head.getBoundingClientRect().right - padding - close.right) <= 1 };
+    return { off: Math.abs((close.top + close.bottom) / 2 - line), corner: Math.abs(close.top - edge.top - (edge.right - close.right)) <= 1 };
   });
 }
 
@@ -234,8 +235,8 @@ describe.skipIf(!origin || !touchReady())("a console dialog holds a change only 
         await visit(page, `/organization?unit=${subunit.id}`);
 
         await open();
-        // The close stands on the head's centre line at the head's trailing end.
-        expect(await closeOffCentre(page)).toEqual({ off: expect.any(Number), trailing: true });
+        // The close stands in the dialog's top right corner, as far from the top as from the right, on the title's line.
+        expect(await closeOffCentre(page)).toEqual({ off: expect.any(Number), corner: true });
         expect((await closeOffCentre(page)).off).toBeLessThanOrEqual(1);
         await closesAtOnce(page, role);
         await open();
