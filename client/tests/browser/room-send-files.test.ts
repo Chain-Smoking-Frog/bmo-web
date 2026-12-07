@@ -132,12 +132,18 @@ describe.skipIf(!origin || !touchReady())("several files sent with one caption",
       await page.waitForFunction(() => document.querySelectorAll("[data-album] img").length === 2);
       expect(asked.some((query) => query.includes("place=1"))).toBe(true);
 
-      // The album fits the phone's width.
-      const box = await kept.locator("[data-album]").boundingBox();
+      // The album runs to its bubble's edges inside the phone's width, the document's line and the words under it.
+      const box = (await kept.locator("[data-album]").boundingBox())!;
+      const bubble = (await kept.locator("[data-bubble]").first().boundingBox())!;
+      const words = (await kept.getByText(WORDS).boundingBox())!;
+      const file = (await kept.getByText("plan.pdf").first().boundingBox())!;
 
-      expect(box).not.toBeNull();
-      expect(box!.x).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+      expect(bubble.x).toBeGreaterThanOrEqual(0);
+      expect(bubble.x + bubble.width).toBeLessThanOrEqual(390);
+      expect(Math.abs(box.x - bubble.x)).toBeLessThan(1);
+      expect(Math.abs(box.width - bubble.width)).toBeLessThan(1);
+      expect(file.y).toBeGreaterThanOrEqual(box.y + box.height);
+      expect(words.y).toBeGreaterThanOrEqual(box.y + box.height);
     } finally {
       await context.close();
     }
