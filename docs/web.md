@@ -1728,8 +1728,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   of it, and the screen that set it at once.
 - **A place with no message yet carries the same photo as a message.** The line standing while the chat agent thinks
   carries the same photo on the same side as the chat agent's answer that will stand there, and a line being sent
-  carries the sender's photo. So even when an answer or message actually arrives, the photo does not change
-  and the line does not shift. If the chat agent has never spoken in that room and there is no photo to choose, it
+  carries the sender's photo, name and colour as their own last line in the room is drawn, never an agent's line
+  under the same number (「Whose a line is」). So even when an answer or message actually arrives, the photo does
+  not change and the line does not shift. If the chat agent has never spoken in that room and there is no photo to choose, it
   stands as its letter, as every chat agent does.
 - **A photo opens whole when pressed, and one component stands it.** One component draws every profile photo the
   console stands itself — a room's, a person's or a chat agent's face, wherever it stands — and carries the press that
@@ -4724,11 +4725,14 @@ Four bounds keep it from growing forever.
   the left, the same rule in their own chat as in a group. The side says whose message it is and nothing
   about how it reads: an agent's answer, whichever supervisor gave it, is markdown, and what
   a person wrote is still the characters it is. Which messages an agent sent is the
-  server's answer, carried on each message and judged for each message, never for a sender and never a name the
-  screen compares: a message is an agent's where the receiver names the agent on it (its `agentName`), and one
-  that names none is an agent's where it stands under one of the room's answerers' own numbers that is no
-  person's own account. So a row standing for a turn and the answer that takes its place wear one look, whichever
-  agent answers, and a person's words and an agent's under one and the same number stay apart.
+  server's answer, carried on each message, never for a sender and never a name the screen compares.
+  - **Whose a line is.** Who wrote a line is known when it is written, and the receiver keeps it on the line as it
+    files it: a line is an agent's exactly where the receiver names the agent on it (its `agentName`), and a
+    person's everywhere else, whatever number it stands under and whatever account the messenger sent it from. The
+    console reads that mark and nothing else: it never asks the room's answerers, their numbers or whether a number is
+    the owner's, so a line reads the same alone, on a page past what the screen holds and on a whole page. So a row
+    standing for a turn and the answer that takes its place wear one look, whichever agent answers, and a person's
+    words and an agent's under one and the same number stay apart.
   - **An answer sent in a person's own account wears the agent's face.** An agent whose own bot account is
     not in a room answers it in the chat service's `human-avatar` voice, its words going out under a person's
     account, the owner's among them, so the archive files them under that person's number. A send the receiver
@@ -4737,11 +4741,7 @@ Four bounds keep it from growing forever.
     through a person's account the receiver names the agent on every line that is the agent's and on no line of the
     person's. The row of a send in a person's account wears that agent's name — its label in the `agents` table —
     and its picture and stands on the left, and the person's own lines under the same number keep the person's own
-    name and picture; a send in the agent's own bot account is the agent's alone. An answerer's number is a
-    person's own account where the page holds a line under it read through a person's account that names no
-    agent, or where the receiver says the number is the owner's, asked once for each answerer's number on a page.
-    Under such a number a message that names no agent is the person's, except one written before the receiver
-    named the agent on its sends that went out in a round, which is the agent's.
+    name and picture; a send in the agent's own bot account is the agent's alone.
   - **Which messages stand on the right.** A message is the signed-in person's, and stands on the right, when
     its sender is any of the senders linked to their account on the account service (`docs/accounts.md`, 「Users
     and senders」), or the sender the receiver files the account's console words under, which

@@ -1288,7 +1288,7 @@ export function messageSenderName(message: Pick<ArchivedMessage, "senderName" | 
 // The picture a message's row wears: an agent's words its own face in every room, an answer that went out in the
 // owner's account among them, and a person's words their own picture (docs/web.md, 「An agent's words wear the agent's
 // face in every room」).
-function faceOf(message: Pick<ArchivedMessage, "senderId" | "senderName" | "voicedBy" | "speaker" | "speakerLabel">, avatars: AvatarIndex): AvatarProps {
+function faceOf(message: Pick<ArchivedMessage, "senderId" | "senderName" | "voicedBy" | "speaker" | "speakerLabel" | "personKey">, avatars: AvatarIndex): AvatarProps {
   const agent = message.voicedBy ?? message.speaker;
 
   if (agent !== undefined) return agentAvatar(avatars, agent, message.speakerLabel);
@@ -1420,6 +1420,7 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     messageId: null,
     senderId: speaker.id,
     senderName: speaker.name,
+    ...(speaker.personKey === undefined ? {} : { personKey: speaker.personKey }),
     sentAt: held.startedAt,
     text: held.text,
     shownText: held.text,
@@ -1432,7 +1433,8 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
       role: "user",
       side: "right",
       variant: bare ? "naked" : "soft",
-      avatar: avatarFor(avatars, "person", speaker.id, speaker.name),
+      // Drawn as the person's own kept row will be, so nothing about the line changes as it lands.
+      avatar: faceOf({ senderId: speaker.id, senderName: speaker.name, ...(speaker.personKey === undefined ? {} : { personKey: speaker.personKey }) }, avatars),
       markdown: false
     },
     parts: [{ type: "text", text: held.text }],
@@ -1450,10 +1452,22 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
   };
 }
 
-// Who the console speaks as: the owner, under the name the record spells their messages with.
+// Who the console speaks as: the owner, under the name the record spells their messages with, and the account their
+// rows are drawn by where the console knows one.
 export interface Speaker {
   id: number | null;
   name: string;
+  personKey?: string;
+}
+
+// Whom the console speaks as in a room: the signed-in person under the number their console words stand under, named
+// and drawn as their own last line there is (docs/web.md, the room screen's section on a message being sent). Only a
+// person's line counts: in a room read through their own messenger account the agent speaks under the same number,
+// and its answers are no witness of how the person's own line stands.
+export function ownSpeaker(messages: readonly ArchivedMessage[], senderId: number | null, name: string): Speaker {
+  const said = senderId === null ? undefined : [...messages].reverse().find((message) => message.senderId === senderId && message.agent !== true);
+
+  return { id: senderId, name: said?.senderName ?? name, ...(said?.personKey === undefined ? {} : { personKey: said.personKey }) };
 }
 
 // Who the answering agent is in this room. Its number is not written anywhere the console can ask for it, so it

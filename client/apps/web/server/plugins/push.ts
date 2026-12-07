@@ -1,6 +1,7 @@
 import { createParser } from "eventsource-parser";
 
 import { exactJson } from "../utils/exact-json";
+import { agentOf } from "../utils/archive";
 import { EVENT_IDS, exactMessage } from "../utils/receiver";
 import { roomHearers } from "../utils/room-hearers";
 
@@ -23,16 +24,13 @@ const RETRY_CAP_MS = 30_000;
 // first open waits a moment rather than counting as a failure.
 const FIRST_OPEN_DELAY_MS = 2_000;
 
-// One message of a room where an agent filed it, and null for a person's or one the receiver does not
-// hold: the sender's number is one of the room's answerers' own numbers.
+// One message of a room where it is an agent's, and null for a person's or one the receiver does not hold: the agent
+// the receiver named on the line when it kept it (docs/web.md, 「Whose a line is」), never the number it stands under.
 async function agentMessage(chatId: number, messageId: ExactMessageId): Promise<{ senderName: string; text: string } | null> {
   try {
-    const [message, numbers] = await Promise.all([
-      exactMessage(chatId, messageId),
-      agentNumbers(chatId)
-    ]);
+    const message = await exactMessage(chatId, messageId);
 
-    return message.senderId === null || !numbers.has(message.senderId) ? null : { senderName: message.senderName, text: message.text };
+    return agentOf({ agentName: message.agentName ?? null }) === undefined ? null : { senderName: message.senderName, text: message.text };
   } catch (error) {
     if ((error as { statusCode?: unknown }).statusCode === 404) return null;
 

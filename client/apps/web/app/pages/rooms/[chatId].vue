@@ -582,6 +582,7 @@ import {
   copyItemOf,
   groupDays,
   keptRows,
+  ownSpeaker,
   pendingItems,
   quoteText,
   runFeedKey,
@@ -1403,15 +1404,9 @@ const mentionAgents = computed<MentionAgent[]>(() => {
 });
 const mentionSources = computed(() => ({ people: mentionPeople.value, agents: mentionAgents.value }));
 
-// Whom the console speaks as here: the signed-in person, under the sender their console words stand under and the name
-// their own messages there are archived with, so a message on its way reads as the one that replaces it — their last message here, else the name
-// their account is shown by.
-const speaker = computed<Speaker>(() => {
-  const own = owner.value.senderId;
-  const said = own === null ? undefined : [...roomFeed.messages.value].reverse().find((message) => message.senderId === own);
-
-  return { id: own, name: said?.senderName ?? owner.value.name ?? t("room.label.me") };
-});
+// Whom the console speaks as here: the signed-in person, so a message on its way reads as the one that replaces it —
+// named and drawn as their own last line here, else by the name their account is shown by.
+const speaker = computed<Speaker>(() => ownSpeaker(roomFeed.messages.value, owner.value.senderId, owner.value.name ?? t("room.label.me")));
 
 // The mode the screen goes into to pick messages is a layer of the back gesture like anything
 // floating over the room, which registers on its own: one press apiece, and only when none of

@@ -423,15 +423,14 @@ export interface ArchivedMessage {
   // The formatting entities its words were sent with, on the same base as the expressions; absent where none
   // were read, which draws the words as they were before formatting was read.
   formats?: TelegramFormat[];
-  // Whether an agent sent this message, whichever supervisor it is, as the server reads it off the archive;
-  // a screen draws an agent's answer by it rather than by any name. Absent where the server did not
-  // say, which a screen reads as a person's words.
+  // Whether an agent wrote this message, whichever supervisor it is: the mark the receiver kept on the line when it
+  // filed it, never a reading of its number; a screen draws an agent's answer by it rather than by any name. Absent
+  // where the server did not say, which a screen reads as a person's words.
   agent?: boolean;
-  // The registration name of the agent whose answer this is, where it went out in the owner's own account and so
-  // stands in the archive under the owner's number and name; absent on every other message.
+  // The registration name of the agent whose words these are, as the receiver kept it on the line, whichever account
+  // it went out in, the owner's own among them; absent on a person's words.
   voicedBy?: string;
-  // The registration name of the agent whose words an agent's message is, wherever it went out — a notice said in
-  // the room's voice the room's answering agent's — so its row wears that agent's face; absent on a person's words.
+  // The same agent, so its row wears that agent's face; absent on a person's words.
   speaker?: string;
   // What the agent whose words these are (`voicedBy`, else `speaker`) is called, as the agency holds its label: the
   // name its row stands under for every reader, whatever sections they hold. Absent where the agency gives no label.

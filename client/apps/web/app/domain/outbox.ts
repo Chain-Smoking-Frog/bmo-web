@@ -191,7 +191,9 @@ const MATCH_SLACK_SECONDS = 10;
 // before it keeps the picture, so a photo is also known by a message with its caption that carries
 // nothing yet: that message is the row's, and waits for its picture before it takes the row's place.
 function matches(held: OutboxItem, message: ArchivedMessage, speakerId: number | null, sendCaption: string = held.text): boolean {
-  if (speakerId !== null && message.senderId !== speakerId) {
+  // An agent's line is never the owner's, though in a room read through their own account it stands under their
+  // number.
+  if (message.agent === true || (speakerId !== null && message.senderId !== speakerId)) {
     return false;
   }
 

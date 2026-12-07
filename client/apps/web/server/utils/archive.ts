@@ -270,134 +270,12 @@ async function mediaOf(chatId: number, message: ReceivedMessage, wordsFromMetada
   }
 }
 
-// The numbers an agent's own words stand under in a room, as the receiver gives each of the room's answerers
-// its own number: a message whose sender is one of them is an agent's.
-export async function agentNumbers(chatId: number): Promise<Set<number>> {
-  return new Set((await answererNumbers(chatId)).numbers.keys());
-}
-
-// Each of a room's answerers' own numbers with the agent whose words stand under it, and the room's voice: the agent the
-// receiver speaks for the room as. Where two agents stand under one number, it is the voice's.
-async function answererNumbers(chatId: number): Promise<{ numbers: Map<number, string>; voice: string | null }> {
-  const answerers = await receiverCall(
-    receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId: chatId } } })
-  );
-  const names = [...new Set([answerers.default, ...answerers.items.map((answerer) => answerer.agentName), answerers.voice])].filter((name) => name !== "");
-  const numbers = await Promise.all(
-    names.map(async (agentName) => {
-      try {
-        const answer = await receiverCall(
-          receiver().GET("/rooms/{roomId}/own-number", {
-            params: { path: { roomId: chatId }, query: { agentName } }
-          })
-        );
-
-        return answer.number;
-      } catch {
-        return null;
-      }
-    })
-  );
-  const owned = new Map<number, string>();
-
-  // The voice is named last, so a number it shares is its own.
-  names.forEach((name, at) => {
-    const number = numbers[at];
-
-    if (number !== null && number !== undefined) owned.set(number, name);
-  });
-
-  return { numbers: owned, voice: answerers.voice || answerers.default || null };
-}
-
-// How long the receiver's word that a number is the owner's account stands before it is asked again.
-const OWNER_NUMBER_TTL_MS = 10 * 60_000;
-const ownerNumbers = new Map<string, { owner: boolean; until: number }>();
-
-// The answerers' own numbers a page holds that are a person's own account (docs/web.md, 「An answer sent in a person's own
-// account wears the agent's face」): a room read through a person's account files that person's words and the agent's
-// under one and the same number, so the number tells nothing there. A number is a person's where the page holds a line
-// under it read through a person's account that the receiver names no agent on, or where the receiver says it is the
-// owner's, asked once for each such number through one message of the page under it that names no agent. Only a
-// message naming no agent turns on it, so a number whose every message on the page names one is asked nothing.
-async function personNumbers(chatId: number, messages: readonly ReceivedMessage[], answerers: ReadonlyMap<number, string>): Promise<Set<number>> {
-  const asked = new Map<number, ExactMessageId>();
-  const persons = new Set<number>();
-
-  for (const message of messages) {
-    if (message.agentName !== null || message.senderId === null || !answerers.has(message.senderId)) continue;
-    if (message.readerAccount !== null) persons.add(message.senderId);
-    if (!asked.has(message.senderId)) asked.set(message.senderId, message.messageId);
-  }
-
-  await Promise.all(
-    [...asked]
-      .filter(([number]) => !persons.has(number))
-      .map(async ([number, messageId]) => {
-        if (await isOwnerNumber(chatId, number, messageId)) persons.add(number);
-      })
-  );
-
-  return persons;
-}
-
-async function isOwnerNumber(chatId: number, number: number, messageId: ExactMessageId): Promise<boolean> {
-  const key = `${chatId}:${number}`;
-  const held = ownerNumbers.get(key);
-
-  if (held !== undefined && held.until > Date.now()) return held.owner;
-
-  try {
-    const answer = await receiverCall(
-      receiver().GET("/rooms/{roomId}/messages/{messageId}/sender-is-owner", {
-        params: { path: { roomId: chatId, messageId } }
-      })
-    );
-
-    // The route answers `owner` (the receiver's `docs/api.md`), where the published client's types name its field
-    // otherwise, so the answer is read by the document's name.
-    const owner = (answer as { owner?: unknown }).owner === true;
-
-    ownerNumbers.set(key, { owner, until: Date.now() + OWNER_NUMBER_TTL_MS });
-
-    return owner;
-  } catch {
-    // A question the receiver did not answer leaves the message under the name it was filed with.
-    return false;
-  }
-}
-
-// The agent whose words a message is, where its answer went out in a person's own account: the receiver names the agent
-// on every send it archived itself, and a message under a person's own number written before it did is the agent's
-// where it went out in a round. A send in the agent's own bot account is no such answer.
-function accountAgent(message: ReceivedMessage, answerers: ReadonlyMap<number, string>, persons: ReadonlySet<number>): string | undefined {
-  // The agent the receiver names on its send is the agent whose words the message is, whichever voice it went out in —
-  // its own bot account or a person's — so a supervisor speaking in a room that names it stands under its own name
-  // (docs/web.md, the naming rule).
-  if (message.agentName !== null) return message.agentName;
-
-  return message.round !== null && message.senderId !== null && persons.has(message.senderId) ? answerers.get(message.senderId) : undefined;
-}
-
-// Whether a message is an agent's, judged for the message and never for its sender (docs/web.md, the room screen's
-// conversation): the one the receiver names an agent on, one a person's own number carried in a round before it named
-// any, and one under an answerer's own number that is no person's.
-function isAgents(message: ReceivedMessage, answerers: ReadonlyMap<number, string>, persons: ReadonlySet<number>): boolean {
-  if (accountAgent(message, answerers, persons) !== undefined) return true;
-
-  return message.senderId !== null && answerers.has(message.senderId) && !persons.has(message.senderId);
-}
-
-// The agent whose words an agent's message is, so its row wears that agent's face in every room (docs/web.md, 「An
-// agent's words wear the agent's face in every room」): the one the receiver names on its send, else the agent whose
-// own number it went out under, else — a notice said in the room's voice — the agent the room answers as.
-function speakerOf(message: ReceivedMessage, agent: boolean, answerers: ReadonlyMap<number, string>, voice: string | null): string | undefined {
-  if (!agent) return undefined;
-  if (message.agentName !== null) return message.agentName;
-
-  const owned = message.senderId === null ? undefined : answerers.get(message.senderId);
-
-  return owned ?? voice ?? undefined;
+// Whose a message is, as the receiver decided it once, when the line was kept (its `docs/messages.md`, 「The
+// archive」): the agent the record names on the line, and none on a person's. The console reads that mark and nothing
+// else (docs/web.md, 「Whose a line is」), never the number it stands under, which a room read through a person's own
+// account shares between that person and the agent speaking for them.
+export function agentOf(message: Pick<ReceivedMessage, "agentName">): string | undefined {
+  return message.agentName ?? undefined;
 }
 
 /** One page's senders as people rather than as numbers: the console account behind each numbered sender, and the name
@@ -461,10 +339,7 @@ async function replyQuoteOf(
 
 // A page of the receiver's read into the messages the screen draws.
 async function messagesOf(chatId: number, received: readonly ReceivedMessage[]): Promise<ArchivedMessage[]> {
-  const room = await answererNumbers(chatId).catch(() => ({ numbers: new Map<number, string>(), voice: null }));
-  const answerers = room.numbers;
-  const persons = await personNumbers(chatId, received, answerers);
-  const agents = new Map(received.map((message) => [message.messageId, isAgents(message, answerers, persons)]));
+  const agents = new Map(received.map((message) => [message.messageId, agentOf(message) !== undefined]));
   // What each agent is called, as the agency holds it, so an agent's row stands under its label for every reader; in a
   // person's own BMO's private room that agent's rows stand under the name the room stands under (docs/web.md, 「An
   // agent's private room stands as its agent」). Who each reactor is, named by the receiver, so a reactor with no words
@@ -522,9 +397,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
   const built: ArchivedMessage[] = await Promise.all(
     received.map(async (message) => {
       const agent = agents.get(message.messageId) === true;
-      const voicedBy = accountAgent(message, answerers, persons);
-      const speaker = speakerOf(message, agent, answerers, room.voice);
-      const named = voicedBy ?? speaker;
+      const named = agentOf(message);
       const speakerLabel = named === undefined ? undefined : named === standing?.name ? standing.title : labels.get(named);
       const files = await media.get(message.messageId)!;
       const imageShape = await shapes.get(message.messageId)!;
@@ -546,8 +419,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         round: message.round,
         album: message.album,
         agent,
-        ...(voicedBy === undefined ? {} : { voicedBy }),
-        ...(speaker === undefined ? {} : { speaker }),
+        ...(named === undefined ? {} : { voicedBy: named, speaker: named }),
         ...(speakerLabel === undefined ? {} : { speakerLabel }),
         notice: message.kind === FIXED_LINE || noticeWords(message.text) !== null,
         ...(agent && message.kind === THINKING ? { thinking: true } : {}),
