@@ -2576,6 +2576,8 @@ export type TodoAction =
   // Its job notices switched off, with the reason required, and switched back on.
   | "notices_off"
   | "notices_on"
+  // The check its supervisor left to the reader on it marked done: it leaves the notices tab.
+  | "checked"
   // Set aside as the owner's stop: whatever of the item is running is ended now, and what it finished is
   // kept to resume from once the hold is taken back. A reason is required.
   | "stop"
@@ -2585,6 +2587,14 @@ export type TodoAction =
   // The provider and model its jobs go out on, its `model` label: `<provider>/<model>`, or `auto` for the agency's choice.
   | "model"
   | "agent";
+
+// A check left to the reader on an item whose work is done (docs/web.md, 「The side panel」): what only the reader can
+// look at, decide or do, in the reader's language as the supervisor that took the item's report wrote it.
+export interface OwnerCheck {
+  id: number;
+  title: string;
+  check: string;
+}
 
 export interface TodoActionResult {
   ok: true;

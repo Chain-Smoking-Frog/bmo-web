@@ -5810,13 +5810,18 @@ side:
     collapse: "关闭面板"
     close: "关闭面板"
     open_new: "在新标签页中打开"
+    check_done: "已确认"
   aria:
     tabs: "侧边面板"
+    check_done: "将 #{id} 标记为已确认"
   label:
     notices: "通知"
     todo: "TODO"
     artifacts: "工件"
     decide: "待决定"
+    check: "待确认"
   status:
     no_notices: "没有通知。"
     no_artifact: "点击对话中的工件链接即可在此打开。"
+  error:
+    check_failed: "未能标记为已确认。"

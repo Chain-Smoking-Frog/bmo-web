@@ -54,7 +54,7 @@ function item(id: number, over: Partial<Item> = {}): Item {
   };
 }
 
-// A line raised from notes, as the console and `todo --add --from-todo` write it.
+// A line raised from notes, as the console and `job add --from-item` write it.
 const line = (id: number, from: string, over: Partial<Item> = {}) => item(id, { ...over, labels: { "from-todo": from, ...over.labels } });
 
 // The note an item's closing left, labelled as bmo-job labels it.

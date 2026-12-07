@@ -7429,8 +7429,13 @@ Four bounds keep it from growing forever.
 - **A tab once opened stays built behind the others, and the folded panel stays built behind its strip,** so a
   switch or an unfolding shows what the tab held at once and its own reads keep it current.
 - **The notices tab lists the questions put to the reader,** the owner's to him and a member's to them, each opening
-  their own room where it is answered. Their
-  count stands on the tab, on the folded strip's notices icon and on the narrow screen's panel button.
+  their own room where it is answered, **and the checks left to the reader:** an item whose work is done and whose
+  rest only its reader can look at, decide or do is closed, not held, and the supervisor that took its report leaves
+  that check on it, one line in the reader's language under its `owner-check` label. Each stands under its own
+  heading with its item's number and title, and leaves once the reader marks it done, which takes that label alone
+  off the item. A member reads the checks of their own items alone. Their
+  count, the questions' and the checks' together, stands on the tab, on the folded strip's notices icon and on the
+  narrow screen's panel button.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
   the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
   share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does.
@@ -8006,8 +8011,8 @@ Four bounds keep it from growing forever.
     one is left, however many of its other repositories' commits have gone live. The row says each commit it waits
     on in a chip of its own, in name order of the repository, the repository and the commit's first twelve letters,
     as the deployment's popover names a commit, after the chip's words, 「배포 대기 · bmo-job · 46da4c906ce5」, and each chip says where its own commit stands on its
-    way live, as the rest of this paragraph says of one. An item its job held until that
-    commit goes live, its last check needing the commit live (bmo-job's `docs/cli.md`, 「`bmo-job todo`」), is not set
+    way live, as the rest of this paragraph says of one. An item held until that
+    commit goes live, its last check needing the commit live, is not set
     aside: the agency answers where its change stands rather than the hold, so the row stands in the queue as
     waiting, never as held, and carries the same words, until its hold is let go once the commit is live and a job of
     it runs again. While any deployment under way carries a commit the item waits on — several
@@ -8160,8 +8165,8 @@ Four bounds keep it from growing forever.
   and a job and a co-work stage already running run to the end. Pressing goes to bmo-job like this screen's other
   writes, and the value the screen reads rides in the board the panel asks for anyway, read from bmo-job's holds; a press
   from another screen follows when the panel next reads.
-  The state is bmo-job's so it stays when the service restarts, and bmo-job's command line, `bmo todo --pause` and
-  `--resume`, holds the same switch. The switch is their pause alone: resuming never lets a deployment's hold go, and where one
+  The state is bmo-job's so it stays when the service restarts, and bmo-job's command line, `queue set <queue> --state paused` and
+  `--state open`, holds the same switch. The switch is their pause alone: resuming never lets a deployment's hold go, and where one
   still stands the panel says so with what it waits for.
 - **A deployment's hold stands in a band of its own.** While a backlog deployment holds the queue for a schema move older
   runners cannot survive (the testbed's `docs/deploy.md`), a band under the header reads what the title bar's mark reads — 「배포 대기 ·
@@ -8486,7 +8491,7 @@ Four bounds keep it from growing forever.
   line takes up; picking none takes the note up whole, as does a note with no numbered strands. A strand's first
   words are its first line, which can run to a paragraph, so a line longer than sixty characters is cut at the end of
   a word within them and ends in an ellipsis. The new line names
-  where it came from as bmo-job's `todo --add --from-todo` does: the note's item as its `raisedBy`, and its label
+  where it came from as bmo-job's `job add --from-item` does: the note's item as its `raisedBy`, and its label
   `from-todo` holding `<item>:<strand>` for each strand picked, or the item alone for a note taken whole, every source
   joined with commas. While the form holds anything typed or picked, every way out of the dialog asks before it is
   thrown away (「Forms」), and closing the dialog lets the form go. The form writes the new row's own words: its
@@ -8641,12 +8646,12 @@ Four bounds keep it from growing forever.
   the room, stored whole uncut. Opening a line that carries either stands the **결과** tab first and selected, with each report and the **미결** each in its own cell. So long after the report
   flowed by, opening one item reads how it ended and what remained. An item with no such record is an old item closed before jobs were asked to report,
   and it is not backfilled.
-- **Where a 미결 is read from.** Only a finished item has a 미결. bmo-job's `bmo todo --done` keeps the note as a
-  `held` report labelled `account` at `unfinished`, and a hold and `--stop-here` write a `held` report with no label
+- **Where a 미결 is read from.** Only a finished item has a 미결. bmo-job's `job account` keeps the note as a
+  `held` report labelled `account` at `unfinished`, and a hold and `job stop-here` write a `held` report with no label
   (bmo-job's `docs/api.md`, 「Reports」). So the 미결 is the latest `held` report that either carries that label or,
   for a note written before bmo-job labelled it, carries none and is followed at once by a `final` report of the
-  same writer within ten seconds: `--done` writes the note first and its account right after it in one call, where a
-  hold and `--stop-here` write no `final` beside theirs.
+  same writer within ten seconds: `job account` writes the note first and its account right after it in one call,
+  where a hold and `job stop-here` write no `final` beside theirs.
   An item carried over from the old board, which has no such report, keeps its 미결 in its label `unfinished`. Its
   resolution stands in the item's labels `unfinished_resolved_at` (epoch seconds) and `unfinished_resolution`; a
   note written after that moment is a new 미결 and stands unresolved. A line raised from the note after that moment
@@ -8677,11 +8682,6 @@ Four bounds keep it from growing forever.
 - Names stand as human-readable words, not the CLI's calling name. A tool by its Korean name, an MCP tool by which server's what tool, a Claude workflow's
   branch by what it was doing and on which model. The time waiting on branches does not stand when those branches stand together — it would count the same
   time once more under a name saying nothing. In an item with no branch to wait on in the list, that time stands with its own name.
-- The place to spread every attempt and what a job spent on what is not the screen but `bmo todo --show <id>`. There too names read as the same
-  words and the rule dropping branch-wait time from the list is the same. But above that list stand three lines not on screen — the Claude run split into
-  branch-wait time, own-tool-call time and model time. The third being the remainder of the first two, the three summed make that span, and that is all it
-  promises — side-by-side calls each count their own seconds, so the overlap drops not from the two but from the model's share. In an unsplittable job — one
-  run before spans were recorded, or one where side-by-side calls sum longer than the span they sat in — nothing, not 0, stands.
 - **미결 해소.** The unfinished-item cell has a place to resolve it too. Writing one line why it is no longer remaining work and pressing **미결 해소** stands,
   below, when it was resolved and that one line, with not a character of what the job wrote erased. A resolved line reads **미결 해소** even standing in the list.
   The console writes the moment and the line into the item's two resolution labels in one change of bmo-job's,

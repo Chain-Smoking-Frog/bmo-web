@@ -133,12 +133,12 @@ const UNFINISHED_LABEL = "unfinished";
 const RESOLVED_AT_LABEL = "unfinished_resolved_at";
 const RESOLUTION_LABEL = "unfinished_resolution";
 
-// The label bmo-job's `todo --done` gives the held report it keeps an unfinished note in (its docs/api.md, 「Reports」);
+// The label bmo-job's `job account` gives the held report it keeps an unfinished note in (its docs/api.md, 「Reports」);
 // a hold's reason and a run's stop-here account are held reports with no label.
 const NOTE_LABEL = { key: "account", value: "unfinished" } as const;
 
 // Whether an unlabelled held report is a note written before bmo-job labelled it: the very next report is a final one
-// by the same writer, written close enough behind it to be the account `todo --done` wrote with the note, where a
+// by the same writer, written close enough behind it to be the account `job account` wrote with the note, where a
 // hold's reason and a run's stop-here account stand with no final report written with them.
 function pairedNote(report: Report, next: Report | undefined): boolean {
   return next?.kind === "final" && next.actorName === report.actorName && next.createdAt - report.createdAt <= UNFINISHED_PAIR_MS;

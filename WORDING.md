@@ -571,6 +571,9 @@
 - a TODO item whose job waits on a question put to the owner → 답변 대기: the chip on its row and in the opened item,
   and the choice of the TODO filter's 질문 condition; the head's count pressed → 답변 대기 항목만 보기. Never 질문에
   답을 기다리는 중, 결정 대기, which reads as 결재 대기 at a glance, nor 응답 대기.
+- a check left to the reader on an item whose work is done, in the side panel's notices tab → 확인: the heading 확인,
+  marking it done → 확인 완료 (#{number} 확인 완료 read aloud), 확인 완료로 바꾸지 못했습니다. Never 검수, which is a job
+  review's, nor 체크.
 - the answer a job would take by itself → 추천: (추천) before the choice it names, 추천 {number}번, and 추천 답 for words
   the choices do not hold; a question its recommendation settled when its time ran out → 시간 초과 · 추천 답으로 결정,
   and one about to be → 시간 초과 · 추천 {number}번으로 결정; one only a person settles, with no recommendation or no due
@@ -1091,6 +1094,7 @@
 - 브레인 → Brain / ブレイン / Brain.
 - 미결 → open issues / 未決事項 / 待决事项.
 - 보류 → on hold / 保留 / 暂缓.
+- 확인 (a check left to the reader) → To check / 確認 / 待确认; 확인 완료 → Checked / 確認済み / 已确认.
 - 드래프트 → draft / 下書き / 草稿.
 - 그림, 음성, 웹 검색, 일정 관리 (platform apps) → Paint, Voice, Web search, Scheduling / ペイント, 音声, ウェブ検索,
   スケジュール管理 / 画图, 语音, 网页搜索, 日程管理.

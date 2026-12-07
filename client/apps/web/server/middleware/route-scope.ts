@@ -126,15 +126,15 @@ const QUESTION_ROUTES = /^\/api\/(questions|question-talk|question-pause)$/;
 // Whether a member's TODO read stands on their own items: the board and its lines, narrowed by their routes, and an item
 // whose `account` label names the reader, with what it holds.
 async function ownTodoRead(path: string, reader: number): Promise<boolean> {
-  if (/^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes))?$/.test(path)) return true;
+  if (/^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes|checks))?$/.test(path)) return true;
 
   return await itemOfReader(Number(/^\/api\/todos\/(\d+)(?:\/.*)?$/.exec(path)?.[1]), reader);
 }
 
 // The acts a member takes on an item of their own: its approval, its drop, the answer to its question, words added
-// to it and taken back, its hold, its release and its stop. The queue's order, its worker and its model stay the
-// readers' of the live section.
-const MEMBER_TODO_ACTIONS = new Set(["approve", "drop", "resolve", "append", "unappend", "hold", "release", "stop"]);
+// to it and taken back, its hold, its release, its stop and the check left to them marked done. The queue's order,
+// its worker and its model stay the readers' of the live section.
+const MEMBER_TODO_ACTIONS = new Set(["approve", "drop", "resolve", "append", "unappend", "hold", "release", "stop", "checked"]);
 
 // Whether a member's TODO write stands on an item of their own: an act of those on it, or its talk.
 async function ownTodoWrite(event: H3Event, path: string, reader: number): Promise<boolean> {

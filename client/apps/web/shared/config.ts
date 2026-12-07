@@ -193,7 +193,7 @@ export const DONE_MAX = 500;
 // minute bounds how late a new report reaches a row's mark (docs/boundary.md, 「Gaps the console meets」).
 export const TODO_REPORTS_FRESH_MS = 60_000;
 
-// How close behind its unfinished note a closing job's account is written. bmo-job's `todo --done` writes both in
+// How close behind its unfinished note a closing job's account is written. bmo-job's `job account` writes both in
 // one call, the note first, so an unlabelled held report, one written before bmo-job labelled the note, followed this
 // soon by its writer's final one is that note; a hold's reason has no final report written with it (docs/web.md, the
 // TODO panel's section).

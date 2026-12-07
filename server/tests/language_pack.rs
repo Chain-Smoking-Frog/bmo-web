@@ -72,7 +72,6 @@ fn every_part_reads_as_its_type() {
   assert!(!span_words::SPAN_WORDS.tools.is_empty());
   assert!(!todo_blocks::TODO_BLOCKS.note.is_empty());
   assert!(!todo_reading::TODO_READING.time.no_tokens.is_empty());
-  assert!(!todo_verbs::TODO_VERBS.settings.no_verb.is_empty());
   assert!(!usage_report::USAGE_REPORT.refresh.weekdays[0].is_empty());
   assert!(!word_chain::WORD_CHAIN_WORDS.lines.call.is_empty());
 }

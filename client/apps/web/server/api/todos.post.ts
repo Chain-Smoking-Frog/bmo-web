@@ -67,6 +67,7 @@ const ACTIONS: readonly TodoAction[] = [
   "release",
   "notices_off",
   "notices_on",
+  "checked",
   "worker",
   "model",
   "agent"
@@ -239,6 +240,9 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
       break;
     case "notices_on":
       await patchItem(id, { noticesOff: null });
+      break;
+    case "checked":
+      await clearOwnerCheck(id);
       break;
     case "resolve":
       await resolveUnfinished(id, (why as string).trim());

@@ -206,6 +206,18 @@ describe("switching an item's job notices off and on", () => {
   });
 });
 
+// Marking done the check a supervisor left to the reader on an item whose work is done (docs/web.md, 「The side
+// panel」): its label alone is taken off, through the change that merges labels, so every other label stands.
+describe("marking a check left to the reader done", () => {
+  test("takes the check's label off the item and nothing else", async () => {
+    fresh();
+
+    expect(await post({ action: "checked", id: 7 })).toEqual({ status: 200, message: "" });
+    expect(job.asked.map((one) => `${one.method} ${one.path}`)).toEqual(["PATCH /items"]);
+    expect(job.asked[0]?.body).toEqual({ ids: [7], labels: { "owner-check": null } });
+  });
+});
+
 // Giving an approval. Who gives it is the caller the console's token names, never a field of the
 // change, so the approval goes over with no name of its own.
 describe("approving from the console", () => {

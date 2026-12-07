@@ -62,7 +62,6 @@ pub mod talk;
 pub mod test_count;
 pub mod todo_blocks;
 pub mod todo_reading;
-pub mod todo_verbs;
 pub mod tool_calls;
 pub mod tool_probe;
 pub mod usage_report;

@@ -5806,13 +5806,18 @@ side:
     collapse: "패널 닫기"
     close: "패널 닫기"
     open_new: "새 탭에서 열기"
+    check_done: "확인 완료"
   aria:
     tabs: "사이드 패널"
+    check_done: "#{id} 확인 완료"
   label:
     notices: "알림"
     todo: "TODO"
     artifacts: "아티팩트"
     decide: "결정"
+    check: "확인"
   status:
     no_notices: "알림이 없어요."
     no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."
+  error:
+    check_failed: "확인 완료로 바꾸지 못했습니다."

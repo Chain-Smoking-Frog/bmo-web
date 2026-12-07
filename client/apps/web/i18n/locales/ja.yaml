@@ -5810,13 +5810,18 @@ side:
     collapse: "パネルを閉じる"
     close: "パネルを閉じる"
     open_new: "新しいタブで開く"
+    check_done: "確認済み"
   aria:
     tabs: "サイドパネル"
+    check_done: "#{id} を確認済みにする"
   label:
     notices: "通知"
     todo: "TODO"
     artifacts: "アーティファクト"
     decide: "決定"
+    check: "確認"
   status:
     no_notices: "通知はありません。"
     no_artifact: "会話のアーティファクトのリンクを押すとここに開きます。"
+  error:
+    check_failed: "確認済みにできませんでした。"

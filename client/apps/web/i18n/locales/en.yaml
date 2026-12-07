@@ -5784,13 +5784,18 @@ side:
     collapse: "Close panel"
     close: "Close panel"
     open_new: "Open in a new tab"
+    check_done: "Checked"
   aria:
     tabs: "Side panel"
+    check_done: "Mark #{id} checked"
   label:
     notices: "Notices"
     todo: "TODO"
     artifacts: "Artifacts"
     decide: "To decide"
+    check: "To check"
   status:
     no_notices: "No notices."
     no_artifact: "Press an artifact link in a conversation to open it here."
+  error:
+    check_failed: "Couldn't mark it checked."

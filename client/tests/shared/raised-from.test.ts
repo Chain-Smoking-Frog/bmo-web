@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { fromTodoLabel, noteStrands, sourcesOf, STRAND_WORDS_LIMIT, takesUpWhole } from "../../apps/web/shared/raised-from";
 
-// The label a line raised from notes names them in, as bmo-job's `todo --add --from-todo` writes it, and the strands a
+// The label a line raised from notes names them in, as bmo-job's `job add --from-item` writes it, and the strands a
 // note is read as (docs/web.md, the TODO panel's section, on a note resolving on its own).
 
 describe("a note's strands", () => {

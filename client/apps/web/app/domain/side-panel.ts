@@ -1,4 +1,6 @@
+import { useOwnerChecks } from "~/domain/owner-checks";
 import { useOpenQuestions, type QuestionCard } from "~/domain/questions";
+import type { OwnerCheck } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 /** The side panel's tabs (docs/web.md, 「The side panel」). */
@@ -9,19 +11,22 @@ export function useSideTab() {
   return useState<SideTab>("side-tab", () => "todo");
 }
 
-/** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him, read once for every place
- * that shows them. */
+/** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him and the checks left to him on
+ * items whose work is done, read once for every place that shows them. */
 export interface OwnerNotices {
   questions: ComputedRef<QuestionCard[]>;
+  checks: ComputedRef<OwnerCheck[]>;
   count: ComputedRef<number>;
 }
 
 export function useOwnerNotices(t: Translate): OwnerNotices {
   const { open } = useOpenQuestions(t);
+  const { checks } = useOwnerChecks();
 
   return {
     questions: open,
-    count: computed(() => open.value.length)
+    checks,
+    count: computed(() => open.value.length + checks.value.length)
   };
 }
 
