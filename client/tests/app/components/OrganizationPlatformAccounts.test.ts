@@ -11,12 +11,12 @@ const providers = await Bun.file(new URL("../../../apps/web/app/components/Organ
 const accounts = await Bun.file(new URL("../../../apps/web/app/components/AgentsAccounts.vue", import.meta.url)).text();
 
 describe("a provider that reads its own key from a file", () => {
-  test("says whether the file stands and leads its key to the platform's secrets tab, on the platform's supply alone", () => {
+  test("says whether the file stands and leads its key to the reader's own secrets tab, on the platform's supply alone", () => {
     expect(credentials).toContain("one.keyFile !== null");
     expect(credentials).toContain('$t("agents.label.key_held"');
     expect(credentials).toContain('$t("agents.label.key_missing")');
     expect(credentials).toContain(':to="keyAddress(one.keyFile!)"');
-    expect(credentials).toContain('organizationLinkAddress(PLATFORM_NODE, {}, "secrets")');
+    expect(credentials).toContain('organizationLinkAddress(PERSON_NODE, {}, "secrets")');
     expect(credentials).toContain("secret: file, kind: API_KEY_KIND");
     expect(providers).not.toContain("keyFile");
   });

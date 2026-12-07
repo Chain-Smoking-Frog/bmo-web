@@ -164,15 +164,15 @@ async function confirmDelete(page: Page, phone: boolean): Promise<void> {
 
 describe.skipIf(!origin || !touchReady())("the organisation screen's tree settings", () => {
   for (const { width, height, phone } of WIDTHS) {
-    test(`keeps the platform's secrets at the platform node and leads the administrator there from their own, at ${width}px`, async () => {
+    test(`keeps the administrator's secrets at their own node like anyone's, and none at the platform node, at ${width}px`, async () => {
       const context = await contextFor(ADMINISTRATOR.name, width, height, phone);
       const name = `TREE_KEY_${RUN}_${width}`;
 
       try {
         const page = await context.newPage();
 
-        // The secret form opened at the platform's node from an address, as the platform settings' key setting opens it.
-        await visit(page, `/organization?company=platform&tab=secrets&secret=${name}&kind=api-key`);
+        // The secret form opened at their own node from an address, as the platform settings' key setting opens it.
+        await visit(page, `/organization?company=me&tab=secrets&secret=${name}&kind=api-key`);
         await page.locator("[data-secret-form]").waitFor({ timeout: 20_000 });
         await page.locator('[data-secret-field="API_KEY"] input').fill(`value-${RUN}`);
         await press(page, page.locator("[data-secret-save]"), phone);
@@ -181,7 +181,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         const row = page.locator(`[data-secret-space="own"] [data-secret="${name}"]`);
 
         await row.waitFor({ timeout: 10_000 });
-        expect(await page.locator("[data-secret-space-note]").innerText()).toBe(wording("secrets.label.platform_note"));
+        expect(await page.locator("[data-secret-space-note]").innerText()).toBe(wording("secrets.label.note"));
         expect(await page.content()).not.toContain(`value-${RUN}`);
         expect(await overflow(page)).toBeLessThanOrEqual(0);
 
@@ -190,15 +190,10 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await confirmDelete(page, phone);
         await row.waitFor({ state: "detached", timeout: 10_000 });
 
-        // At their own node the administrator is led to the platform's space.
-        await visit(page, "/organization?company=me&tab=secrets");
-
-        const door = page.locator("[data-secrets-platform-door] a");
-
-        await door.waitFor({ timeout: 20_000 });
-        await press(page, door, phone);
-        await page.waitForURL((url) => url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === "secrets", { timeout: 10_000 });
-        await page.locator('[data-secret-space="own"]').waitFor({ timeout: 10_000 });
+        // The platform node keeps the secret kinds and no space of secrets.
+        await visit(page, "/organization?company=platform&tab=secret-kinds");
+        await page.locator("[data-secret-kind-row]").first().waitFor({ timeout: 20_000 });
+        expect(await page.locator("[data-secret-space]").count()).toBe(0);
       } finally {
         await context.close();
       }

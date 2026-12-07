@@ -9106,7 +9106,7 @@ and `env/users/<user>/` for anyone else. From then on an agent or a unit's setti
 person sees their own space and nobody else's, the administrator included.
 
 - **The list of a space, with its add, its replace and its delete, stands on 플랫폼's 비밀 보관함** at 나, the
-  administrator's own space standing at 플랫폼 전체 (「System and organisation」, 「비밀 보관함」); the settings dialog holds no section
+  administrator's own as anyone's (「System and organisation」, 「비밀 보관함」); the settings dialog holds no section
   for it, and the sidebar's 플랫폼 entry leads there. The secret form (below) is the one that list, the composer's
   clip and an agent's request open.
 - The kinds the form asks in are the deployment's, kept on the 플랫폼 비밀 종류 tab with 플랫폼 전체 chosen
@@ -9425,7 +9425,7 @@ settings on the research screen (「Research screen」).
   holding that reader's own settings. The page open stays as a link node is chosen and as a company or a unit is
   chosen from it where both hold that page, so one page is read node by node down the tree, and an address naming a
   page the node does not hold opens the node's arrival page, the first holding a view of it. Each view reads and writes that link of the kinds the section sets, in the centred reading column. 에이전트 (「에이전트」), 앱·도구·스킬 (「앱·도구·스킬」),
-  비밀 보관함 (「비밀 보관함」) and 공급 (「공급」) declare both, and 조직 기억 (「조직 기억」), 메일 서버 (「메일 서버」) and 보안
+  and 공급 (「공급」) declare both, 비밀 보관함 (「비밀 보관함」) 나 alone, and 조직 기억 (「조직 기억」), 메일 서버 (「메일 서버」) and 보안
   (「보안」) declare 전체 alone; 조직도, 사용자, 직책·종류, 초대, 아티팩트 저장 and 권한 declare neither and so stand at a
   company or a unit alone — 초대 among them setting a link made into a unit of the organisation chosen and the asks to
   share a machine into that company, which has nothing to say at a link of the chain (「초대」). An address naming a link
@@ -10554,14 +10554,14 @@ written through `GET`/`PUT /api/admin/mail`.
 
 #### 비밀 보관함
 
-The secret store's spaces, one at each node of the tree (`docs/accounts.md`, 「The secret store」): the platform's,
-the data root's `env/`, at 플랫폼 전체; a company's or a unit's own, `units/<unit>/`, at that node; and the reader's own at
-나. It is the one place a space is listed, a secret replaced or deleted and a new one added. Every view lists names
+The secret store's spaces (`docs/accounts.md`, 「The secret store」): a company's or a unit's own, `units/<unit>/`, at
+that node, and the reader's own at 나, the administrator's as anyone's; 플랫폼 전체 holds no space of its own.
+It is the one place a space is listed, a secret replaced or deleted and a new one added. Every view lists names
 alone: no route of the console or of the account service answers a value.
 
-- **Who opens it:** the administrator at 플랫폼 전체, at a unit whoever may change the unit's link of `secret.kinds`
-  now — a head of the unit under no lock above it, the administrator only as such a head — and every reader with a
-  user at 나; a reader who heads nothing finds the tab at 나 alone, and the administrator's at 플랫폼 전체 besides.
+- **Who opens it:** at a unit whoever may change the unit's link of `secret.kinds` now — a head of the unit under no
+  lock above it, the administrator only as such a head — and every reader with a user at 나; a reader who heads
+  nothing finds the tab at 나 alone.
 - **Every space is drawn the same:** one muted line saying whose space it is and that agents and units are given a
   secret's name, never its value; then 보관된 비밀, one row each, the name as the row's label and under it its size in
   bytes and when it last changed, with 교체 and 삭제 at its end, and 보관된 비밀 없음 where it holds none. 비밀 추가 stands at
@@ -10569,9 +10569,10 @@ alone: no route of the console or of the account service answers a value.
   the secret and that its value is kept as `<name>.previous`; a delete that goes through takes the row away. The form
   is the settings' secret form (「Settings」, 비밀 보관함), and saves into the space of the node chosen. The list keeps
   its place with a skeleton while it is first read, and a read that failed says its reason with 새로고침.
-- **At 플랫폼 전체** the space is `env/`, every platform administrator's, where every unit reads the deployment's
-  secrets by file name. 공급's 플랫폼 공급 키 leads its 키 설정 here (「공급」). It is read and written through the
-  console's `/api/secrets` routes, which act on the signed-in login's own space, the platform's for an administrator.
+- **At 나** the space is the signed-in login's own, read and written through the console's `/api/secrets` routes and
+  drawn the same for every reader. The administrator's stands there like anyone's, though the store keeps it in
+  `env/`, where every unit reads the deployment's secrets by file name; 공급's 플랫폼 공급 키 leads its 키 설정 here
+  (「공급」).
 - **At a company or a unit** the space is the unit's own, held by its heads and the administrator: the keys it
   registers as its own supply among them (「에이전트」, 조직 공급 키), each read by its name. It is read and written through
   `GET` and `POST /api/organization/units/{unit}/secrets`, the name travelling in the body with the value, and `DELETE
@@ -10897,9 +10898,9 @@ The providers themselves, switched on and off with what they have left, stand on
   person's falls through — and nothing here re-reads anyone's standing.
 - **플랫폼 공급 키**: each provider that reads its own key from a file of the platform administrator's secret space —
   the agency's `keyFile`, OpenRouter's and DeepSeek's — one row, its name, under it whether that file stands, 키 있음
-  with when it last changed or 키 없음, and 키 설정, a link to 비밀 보관함 at 플랫폼 전체 with the secret form open on the
+  with when it last changed or 키 없음, and 키 설정, a link to 비밀 보관함 at 나 with the secret form open on the
   file's name and the kind API 키 chosen (「비밀 보관함」, and 「Settings」, 비밀 보관함, for a request in the address), so the
-  key is written in the one place the platform's secrets are kept and the provider reads it at its next look. The key
+  key is written in the administrator's own space and the provider reads it at its next look. The key
   is never read back or shown here, and the row is read again as the tab is next opened; 파일에서 키를 읽는 공급자 없음 where
   none does.
 - **Claude 계정** — the Claude accounts the agency holds, its subscription logins and its API keys, a group under its heading
@@ -11099,7 +11100,7 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   band above the groups and keeps what was read last. Lowering a switch turns that provider off at once and every
   order passes it over; its row stands dimmed. Turning off the last one on is refused by the agency, its sentence said
   in a notice. No key the agency holds is read here; a provider's own key file is shown on 공급 with 플랫폼 전체
-  chosen, its 키 설정 leading to 비밀 보관함 there (「공급」, 「비밀 보관함」).
+  chosen, its 키 설정 leading to 비밀 보관함 at 나 (「공급」, 「비밀 보관함」).
 - **A custom provider is the owner's own, and the tab holds its form.** Its settings carry each of its addresses by its
   node label, its address and 동시 요청 with its most requests at once, or 동시 요청 제한 없음, and the line naming the
   models it lists by their labels, with 편집, which opens its form; it stands no figures of its own, since its runs go

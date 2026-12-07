@@ -251,8 +251,8 @@ describe("a list searches once it holds more than seven choices, and only then",
     try {
       const page = await context.newPage();
 
-      await page.goto(`${origin}/organization?company=platform&tab=secrets`, { waitUntil: "load" });
-      await page.locator('[data-organization-section="secrets"] [data-section-add]:enabled').click({ timeout: 30_000 });
+      await page.goto(`${origin}/organization?company=me&tab=secrets`, { waitUntil: "load" });
+      await page.locator("[data-tab-add]:enabled").click({ timeout: 30_000 });
 
       const chooser = page.locator("[data-secret-kind]");
 
@@ -284,8 +284,8 @@ describe("a list searches once it holds more than seven choices, and only then",
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/organization?company=platform&tab=secrets`, { waitUntil: "load" });
-        await page.locator('[data-organization-section="secrets"] [data-section-add]:enabled').click({ timeout: 30_000 });
+        await page.goto(`${origin}/organization?company=me&tab=secrets`, { waitUntil: "load" });
+        await page.locator("[data-tab-add]:enabled").click({ timeout: 30_000 });
         await page.locator("[data-secret-kind]").click({ timeout: 10_000 });
         await page.getByRole("option", { name: wording("secrets.label.compose"), exact: true }).click();
         await page.locator("[data-secret-field-add]").click({ timeout: 10_000 });

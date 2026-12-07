@@ -26,10 +26,10 @@ const sectionRow = (section: string) => ({ add: `[data-organization-section="${s
 // Each screen with a row that adds, and what its add is named; the platform's providers section adds a custom provider.
 const SCREENS = [
   { path: "/organization?company=platform&tab=roles", label: "agents.title.role_add", ...sectionRow("roles") },
-  { path: "/organization?company=platform&tab=providers", label: "agents.title.provider_add", ...sectionRow("providers") },
   { path: "/research", label: "research.title.ask", ...TAB_ROW },
   { path: "/organization?tab=invites", label: "invites.label.make", ...HEAD_ROW },
-  { path: "/organization?company=platform&tab=secret-kinds", label: "secrets.action.kind_add", ...sectionRow("secret-kinds") }
+  { path: "/organization?company=platform&tab=secret-kinds", label: "secrets.action.kind_add", ...HEAD_ROW },
+  { path: "/organization?company=platform&tab=providers", label: "agents.title.provider_add", ...sectionRow("providers") }
 ];
 
 const WIDE = { width: 1280, height: 800 };
@@ -153,15 +153,15 @@ describe.skipIf(!origin)("the row adds", () => {
         // The shared tooltip, the library's floating content, names what the add makes, once the page has settled at the
         // section its address named (docs/web.md, 「System and organisation」).
         await page.waitForTimeout(3_500);
-        await page.locator(sectionRow("secret-kinds").add).hover();
-        await page.locator("[data-reka-popper-content-wrapper]").filter({ hasText: wording("secrets.action.kind_add") }).first().waitFor({ timeout: 5_000 });
+        await page.locator(sectionRow("providers").add).hover();
+        await page.locator("[data-reka-popper-content-wrapper]").filter({ hasText: wording("agents.title.provider_add") }).first().waitFor({ timeout: 5_000 });
         await page.mouse.move(0, 0);
 
-        // A secret, made in the platform's space on the organisation screen's secrets page, is its section's add, named
-        // by what it makes.
-        await open(page, "/organization?company=platform&tab=secrets", sectionRow("secrets").add);
+        // A secret, made in the reader's own space on the organisation screen's secrets page, is the page's add, named by
+        // what it makes.
+        await open(page, "/organization?company=me&tab=secrets");
         await page.locator('[data-secret-space="own"] [data-secret], [data-secret-space="own"] [data-secrets-none]').first().waitFor({ timeout: 20_000 });
-        expect(await page.locator(`${sectionRow("secrets").add}:enabled`).getAttribute("aria-label")).toBe(wording("secrets.action.add"));
+        expect(await page.locator(`${HEAD_ROW.add}:enabled`).getAttribute("aria-label")).toBe(wording("secrets.action.add"));
 
         await roomAddBesideHeading(page);
 

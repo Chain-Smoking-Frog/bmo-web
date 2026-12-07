@@ -1,7 +1,7 @@
 <template>
   <!-- The platform's own credentials on the supply tab with the platform chosen (docs/web.md, 「System and organisation」, the
        supply tab): the keys the providers read from a file of the platform administrator's secret space, each held or
-       not with the way to set it on the secrets tab at the platform, the one place the platform's secrets are kept, then the Claude accounts in the order the Claude Code provider walks them, each
+       not with the way to set it on the secrets tab at the administrator's own node, then the Claude accounts in the order the Claude Code provider walks them, each
        saying whose it is, a new one added from the group's heading. No key, token or credential is read here. -->
   <div class="flex flex-col gap-4" data-platform-credentials>
     <SettingsGroup :title="$t('supply.title.platform_keys')" data-platform-keys>
@@ -33,7 +33,7 @@ import { formatStamp } from "bmo-ui/app/domain/time";
 
 import { emptyFallbackView } from "~/domain/agent-settings";
 import { useProviders } from "~/domain/axes";
-import { ORGANIZATION_UNITS_KEY, PLATFORM_NODE, organizationLinkAddress } from "~/domain/organization";
+import { ORGANIZATION_UNITS_KEY, PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
 import { API_KEY_KIND } from "~/domain/secret-form";
 import { useAccountNames } from "~/domain/nodes";
 import { usageGroups } from "~/domain/usage";
@@ -67,11 +67,11 @@ function keyOf(file: string): { changedAt: number } | null {
   return secrets.value?.secrets.find((one) => one.name === file) ?? null;
 }
 
-// Where a provider's key is set: the organisation screen's secrets tab at the platform, the one place the platform's
-// secrets are kept, with the secret form open on the file's name in the kind of an API key (docs/web.md,
+// Where a provider's key is set: the organisation screen's secrets tab at the reader's own node, the administrator's
+// own space, with the secret form open on the file's name in the kind of an API key (docs/web.md,
 // 「System and organisation」, the supply tab and the secrets tab).
 function keyAddress(file: string): { path: string; query: Record<string, string> } {
-  const tab = organizationLinkAddress(PLATFORM_NODE, {}, "secrets");
+  const tab = organizationLinkAddress(PERSON_NODE, {}, "secrets");
 
   return { path: tab.path, query: { ...(tab.query as Record<string, string>), secret: file, kind: API_KEY_KIND } };
 }

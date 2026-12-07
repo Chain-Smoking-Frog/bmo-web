@@ -3131,8 +3131,6 @@ secrets:
     none: No stored secrets
     note: "Only you can see your secrets. Agents and services are given only their names in their settings. Values stay only in files in the secret store, never in chats or logs."
     unit_note: "These are this unit's secrets, seen by its heads and the platform administrator alone.\nAgents and services are given the name; the value stays in the store's file."
-    platform_note: "These are the platform's secrets, shared by every platform administrator; each service reads its value by the file name its settings name.\nAgents are given the name alone."
-    administrator_own: "An administrator's secrets are the platform's, kept under All."
     unit_forbidden: "You may not manage this unit's secrets."
     replace: Replace existing value
     replace_note: "The previous value is kept in the file {name}.previous."

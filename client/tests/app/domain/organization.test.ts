@@ -189,7 +189,7 @@ describe("the organisation screen", () => {
   test("opens every section but the platform's six, the reader's own two and the permissions list the people list covers to the administrator at a company, the agent tabs only to a head whose section was granted, and the invitations tab to every member", () => {
     expect(organizationTabsFor(ADMINISTRATOR)).toHaveLength(ORGANIZATION_TABS.length - 10);
     expect(organizationTabsFor(ADMINISTRATOR).map((tab) => tab.value)).not.toContain("providers");
-    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE)).toHaveLength(ORGANIZATION_TABS.length - 9);
+    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE)).toHaveLength(ORGANIZATION_TABS.length - 10);
     // A reader holding the people list reads each person's permissions there, so the permissions list stands not.
     expect(organizationTabsFor(COMPANY_HEAD).map((tab) => tab.value)).toEqual(["unit-tree", "security", "people", "catalogue", "invites", "policies", "memory", "supply", "apps", "storage", "mail-servers", "secrets"]);
     // Heading and section together stand the three agent sections at the node; the roles and the model files do not open there at all.
@@ -213,7 +213,7 @@ describe("the organisation screen", () => {
     expect(organizationTabsFor(UNIT_HEAD, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "own-repositories", "supply", "apps", "secrets"]);
     // At one's own link the own agents table lists one's agents, so the supervisors list gives way to it.
     expect(organizationTabsFor(ADMINISTRATOR, PERSON_NODE).map((tab) => tab.value)).toEqual(["agents", "repositories", "supply", "models", "apps", "secrets"]);
-    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["security", "supervisors", "policies", "roles", "base-prompts", "repositories", "memory", "supply", "providers", "models", "model-files", "apps", "mail-servers", "mail", "secrets", "secret-kinds", "operations"]);
+    expect(organizationTabsFor(ADMINISTRATOR, PLATFORM_NODE).map((tab) => tab.value)).toEqual(["security", "supervisors", "policies", "roles", "base-prompts", "repositories", "memory", "supply", "providers", "models", "model-files", "apps", "mail-servers", "mail", "secret-kinds", "operations"]);
     expect(organizationTabsFor(MEMBER, null).map((tab) => tab.value)).toEqual(["invites", "apps"]);
   });
 
@@ -255,7 +255,7 @@ describe("the organisation screen", () => {
       ["supply", ["supply", "providers", "models", "model-files"]],
       ["apps", ["apps"]],
       ["mail", ["mail-servers", "mail"]],
-      ["secrets", ["secrets", "secret-kinds"]],
+      ["secrets", ["secret-kinds"]],
       ["operations", ["operations"]]
     ]);
     expect(pages(organizationPagesFor(UNIT_HEAD))).toEqual([
@@ -567,7 +567,7 @@ describe("the link nodes", () => {
     expect(organizationLinkAddress(PERSON_NODE, { company: "1", tab: "people" }, "apps")).toEqual({ path: ORGANIZATION_PATH, query: { company: PERSON_NODE, tab: "apps" } });
   });
 
-  test("are shown by the tabs that declare a view of them, the apps, secrets, supply and repositories tabs declaring both, the reader's own agents and repositories their own link alone, the mail servers, org memory, security tabs and the platform's own three the platform", () => {
+  test("are shown by the tabs that declare a view of them, the apps, supply and repositories tabs declaring both, the reader's own agents, repositories and secrets their own link alone, the mail servers, org memory, security tabs and the platform's own three the platform", () => {
     expect(ORGANIZATION_TABS.filter((tab) => tab.links !== undefined).map((tab) => [tab.value, Object.keys(tab.links!).toSorted()])).toEqual([
       ["security", ["platform"]],
       ["agents", ["me"]],
@@ -585,7 +585,7 @@ describe("the link nodes", () => {
       ["apps", ["me", "platform"]],
       ["mail-servers", ["platform"]],
       ["mail", ["platform"]],
-      ["secrets", ["me", "platform"]],
+      ["secrets", ["me"]],
       ["secret-kinds", ["platform"]],
       ["operations", ["platform"]]
     ]);
