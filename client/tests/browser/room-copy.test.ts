@@ -144,104 +144,125 @@ describe.skipIf(!origin || !touchReady())("copying a message", () => {
   }, 90_000);
 
   // Words chosen by dragging the mouse across a bubble (docs/web.md, 「What a copy holds」): both of the
-  // clipboard's forms keep the lines, the list and the code as the bubble drew them, and neither carries the code
-  // box's language name; the HTML keeps its lines once every style is dropped, as a rich paste drops them.
-  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
-    test(`a mouse selection across a bubble keeps its formatting, ${viewport.width} wide`, async () => {
-      const context = await browser!.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
-      const at = cookie.indexOf("=");
-      const formatted: ArchivedMessage = {
-        ...answer,
-        messageId: "14322",
-        text: "first line\nsecond **bold** line\n\n- item one\n- item two\n\n1. numbered\n\n```shell\nls -la\n  echo hi\n```\nafter code"
-      };
+  // clipboard's forms hold the lines, the list and the code as the bubble draws them, a blank line where it draws
+  // one and none where it draws none, and neither carries the code box's language name; the HTML keeps its lines
+  // once every style is dropped, as a rich paste drops them. A bubble drawn from markdown and one drawn from its
+  // formatting entities are copied alike.
+  const markdownText = "first line\nsecond **bold** line\n\n- item one\n- item two\n\n1. numbered\n\n```shell\nls -la\n  echo hi\n```\nafter code";
+  const entityText = "line one\nsay bold\n• a\n• b\nls -la\n  echo hi\nend";
+  const bubbles = [
+    {
+      kind: "markdown",
+      message: { ...answer, messageId: "14322", text: markdownText },
+      words: ".markdown--message",
+      // The code box ends its own line and the bubble draws one blank line under it.
+      copied: "first line\nsecond bold line\n\n• item one\n• item two\n\n1. numbered\nls -la\n  echo hi\n\nafter code",
+      bold: "<b>bold</b>"
+    },
+    {
+      kind: "formatting entities",
+      message: {
+        ...asked,
+        messageId: "14323",
+        text: entityText,
+        formats: [
+          { offset: entityText.indexOf("bold"), length: 4, kind: "bold" as const },
+          { offset: entityText.indexOf("ls -la"), length: "ls -la\n  echo hi".length, kind: "pre" as const, language: "shell" }
+        ]
+      },
+      words: ".tg-message",
+      copied: entityText,
+      bold: "<b>bold</b>"
+    }
+  ];
 
-      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
-      await context.route(new RegExp(`/api/rooms/${ROOM}/messages`), (route) => route.fulfill({ json: { messages: [asked, formatted], judgements: [], hasMore: false } }));
+  for (const bubble of bubbles) {
+    for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+      test(`a mouse selection across a bubble of ${bubble.kind} keeps its formatting, ${viewport.width} wide`, async () => {
+        const context = await browser!.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
+        const at = cookie.indexOf("=");
 
-      try {
-        const page = await context.newPage();
+        await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+        await context.route(new RegExp(`/api/rooms/${ROOM}/messages`), (route) =>
+          route.fulfill({ json: { messages: [bubble.message.messageId === asked.messageId ? answer : asked, bubble.message], judgements: [], hasMore: false } })
+        );
 
-        await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
+        try {
+          const page = await context.newPage();
 
-        const shown = page.locator(`[data-message="m${formatted.messageId}"] [data-words] .markdown--message`);
+          await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
 
-        await shown.waitFor({ timeout: 20_000 });
-        await shown.locator(".markdown-code").waitFor({ timeout: 20_000 });
+          const shown = page.locator(`[data-message="m${bubble.message.messageId}"] [data-words] ${bubble.words}`);
 
-        // The drag from the first letter's left edge to the last letter's right edge, as a hand makes it.
-        const drag = async (from: string, to: string): Promise<{ text: string; html: string; bareLines: string }> => {
-          const ends = await shown.evaluate((element, [first, last]) => {
-            const texts: Text[] = [];
-            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          await shown.locator("pre").first().waitFor({ timeout: 20_000 });
 
-            for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) texts.push(node as Text);
+          // The drag from the first letter's left edge to the last letter's right edge, as a hand makes it.
+          const drag = async (from: string, to: string): Promise<{ text: string; html: string; bareLines: string }> => {
+            const ends = await shown.evaluate((element, [first, last]) => {
+              const texts: Text[] = [];
+              const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
 
-            const place = (word: string, end: boolean) => {
-              const text = texts.find((each) => each.nodeValue!.includes(word))!;
-              const offset = text.nodeValue!.indexOf(word) + (end ? word.length - 1 : 0);
-              const range = document.createRange();
+              for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) texts.push(node as Text);
 
-              range.setStart(text, offset);
-              range.setEnd(text, offset + 1);
+              const place = (word: string, end: boolean) => {
+                const text = texts.find((each) => each.nodeValue!.includes(word))!;
+                const offset = text.nodeValue!.indexOf(word) + (end ? word.length - 1 : 0);
+                const range = document.createRange();
 
-              const box = range.getBoundingClientRect();
+                range.setStart(text, offset);
+                range.setEnd(text, offset + 1);
 
-              return { x: end ? box.right - 1 : box.left + 1, y: box.top + box.height / 2 };
-            };
+                const box = range.getBoundingClientRect();
 
-            return [place(first!, false), place(last!, true)];
-          }, [from, to]);
+                return { x: end ? box.right - 1 : box.left + 1, y: box.top + box.height / 2 };
+              };
 
-          await page.mouse.move(ends[0]!.x, ends[0]!.y);
-          await page.mouse.down();
-          await page.mouse.move(ends[1]!.x, ends[1]!.y, { steps: 8 });
-          await page.mouse.up();
-          await page.keyboard.press("ControlOrMeta+c");
+              return [place(first!, false), place(last!, true)];
+            }, [from, to]);
 
-          return await page.evaluate(async () => {
-            const [item] = await navigator.clipboard.read();
-            const text = await (await item!.getType("text/plain")).text();
-            const html = await (await item!.getType("text/html")).text();
-            const pasted = document.createElement("div");
+            // A press inside a standing selection drags it, so every drag starts from no selection.
+            await page.evaluate(() => document.getSelection()?.removeAllRanges());
+            await page.mouse.move(ends[0]!.x, ends[0]!.y);
+            await page.mouse.down();
+            await page.mouse.move(ends[1]!.x, ends[1]!.y, { steps: 8 });
+            await page.mouse.up();
+            await page.keyboard.press("ControlOrMeta+c");
 
-            pasted.innerHTML = html;
-            pasted.querySelectorAll("*").forEach((each) => each.removeAttribute("style"));
-            pasted.style.cssText = "position: fixed; left: -100000px; white-space: normal;";
-            document.body.appendChild(pasted);
+            return await page.evaluate(async () => {
+              const [item] = await navigator.clipboard.read();
+              const text = await (await item!.getType("text/plain")).text();
+              const html = await (await item!.getType("text/html")).text();
+              const pasted = document.createElement("div");
 
-            const bareLines = pasted.innerText;
+              pasted.innerHTML = html;
+              pasted.querySelectorAll("*").forEach((each) => each.removeAttribute("style"));
+              pasted.style.cssText = "position: fixed; left: -100000px; white-space: normal;";
+              document.body.appendChild(pasted);
 
-            pasted.remove();
+              const bareLines = pasted.innerText;
 
-            return { text, html, bareLines };
-          });
-        };
+              pasted.remove();
 
-        const whole = await drag("first", "after code");
+              return { text, html, bareLines };
+            });
+          };
 
-        for (const copied of [whole.bareLines, whole.text]) {
-          expect(copied).toContain("first line\nsecond bold line");
-          expect(copied).toMatch(/• item one\n+• item two/);
-          expect(copied).toContain("1. numbered");
-          expect(copied).toContain("ls -la\n  echo hi");
-          expect(copied).toContain("after code");
-          expect(copied).not.toContain("shell");
+          const whole = await drag(bubble.copied.split("\n")[0]!, bubble.copied.split("\n").at(-1)!);
+
+          expect(whole.text).toBe(bubble.copied);
+          expect(whole.bareLines).toBe(bubble.copied);
+          expect(whole.html).toContain(bubble.bold);
+          expect(whole.html).not.toContain("class=");
+          expect(whole.html).not.toContain("<!--");
+
+          const code = await drag("ls -la", "echo hi");
+
+          expect(code.text).toBe("ls -la\n  echo hi");
+          expect(code.html).toContain("<pre");
+        } finally {
+          await context.close();
         }
-
-        expect(whole.html).toContain("<b>bold</b>");
-        expect(whole.html).not.toContain("class=");
-
-        // A press inside a standing selection drags it, so the second drag starts from no selection.
-        await page.evaluate(() => document.getSelection()?.removeAllRanges());
-
-        const code = await drag("ls -la", "echo hi");
-
-        expect(code.text).toBe("ls -la\n  echo hi");
-        expect(code.html).toContain("<pre");
-      } finally {
-        await context.close();
-      }
-    }, 90_000);
+      }, 90_000);
+    }
   }
 });

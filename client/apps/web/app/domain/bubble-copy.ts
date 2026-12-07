@@ -9,13 +9,78 @@
 // spoiler, a mark hidden from a screen reader.
 const NOT_WORDS = ".markdown-code-head, .markdown-copy, .markdown-spoiler:not([data-shown]), .tg-spoiler-closed, [aria-hidden='true']";
 
-// The attributes that carry the console's look or its own state, none of which is the words' formatting.
+// A run of words a bubble draws bold, italic, underlined, struck or as code by its look alone, as the words of a
+// message's formatting entities stand, carries that formatting as its tag, so it outlives the look a paste drops.
+function formattingTags(root: HTMLElement): void {
+  const mono = getComputedStyle(root).getPropertyValue("--font-mono").replace(/\s/g, "");
+
+  for (const span of root.querySelectorAll("span")) {
+    const own = getComputedStyle(span);
+    const around = getComputedStyle(span.parentElement ?? root);
+    const lines = own.textDecorationLine;
+    const tags = [
+      Number(own.fontWeight) >= 600 && Number(around.fontWeight) < 600 ? "b" : "",
+      own.fontStyle === "italic" && around.fontStyle !== "italic" ? "i" : "",
+      lines.includes("underline") ? "u" : "",
+      lines.includes("line-through") ? "s" : "",
+      mono !== "" && own.fontFamily.replace(/\s/g, "") === mono && around.fontFamily.replace(/\s/g, "") !== mono ? "code" : ""
+    ].filter((tag) => tag !== "");
+
+    for (const tag of tags) {
+      const wrap = document.createElement(tag);
+
+      wrap.append(...span.childNodes);
+      span.appendChild(wrap);
+    }
+  }
+}
+
+// The attributes that carry the console's look or its own state, none of which is the words' formatting, and
+// the notes a page's markup carries for its makers.
 function bare(root: HTMLElement): void {
+  const notes = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
+  const found: Node[] = [];
+
+  for (let node = notes.nextNode(); node !== null; node = notes.nextNode()) found.push(node);
+  found.forEach((node) => node.parentNode?.removeChild(node));
+
   for (const element of root.querySelectorAll("*")) {
     for (const name of element.getAttributeNames()) {
       if (name === "class" || name === "style" || name.startsWith("data-") || name.startsWith("aria-") || name === "role" || name === "tabindex") {
         element.removeAttribute(name);
       }
+    }
+  }
+}
+
+// Whether an element stands inside a line rather than as a block of its own, as drawn.
+function inline(element: Element): boolean {
+  return getComputedStyle(element).display.startsWith("inline");
+}
+
+// A line break that ends the words before a block, or the last words of a block, draws no line: the code's own
+// last line break, the one a run of words carries into a code box or a quote. The browser's reading of the words
+// counts it all the same, so it is taken out before the words are read, and a copy holds the lines the bubble
+// draws and no more.
+function undrawnBreaks(root: HTMLElement): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (node.nodeValue?.endsWith("\n")) texts.push(node as Text);
+  }
+
+  for (const text of texts) {
+    let at: Node = text;
+
+    while (at.nextSibling === null && at.parentElement !== null && at.parentElement !== root && inline(at.parentElement)) {
+      at = at.parentElement;
+    }
+
+    const next = at.nextSibling;
+
+    if (next === null || (next instanceof Element && !inline(next))) {
+      text.nodeValue = text.nodeValue!.slice(0, -1);
     }
   }
 }
@@ -100,8 +165,11 @@ export function copyBubbleSelection(event: ClipboardEvent, words: HTMLElement): 
   document.body.appendChild(holder);
 
   try {
+    undrawnBreaks(holder);
+
     const plain = holder.innerText;
 
+    formattingTags(holder);
     bare(holder);
     brokenLines(holder);
     event.clipboardData.setData("text/plain", plain);
