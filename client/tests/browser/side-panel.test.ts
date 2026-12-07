@@ -140,7 +140,7 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
         const row = page.getByText("question-words", { exact: true }).last();
 
         await row.waitFor({ state: "visible", timeout: 20_000 });
-        await row.evaluate((node) => node.closest("button")?.setAttribute("data-notice-row", ""));
+        await row.evaluate((node) => node.closest("[data-owner-question]")?.setAttribute("data-notice-row", ""));
         // The drawer slides in on a phone; the row is pressed once it stands still.
         await page.waitForFunction(() => {
           const row = document.querySelector("[data-notice-row]")!;

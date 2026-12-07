@@ -535,7 +535,7 @@ import { useFootInView, useOverlaid } from "~/domain/overlay";
 import { keepPlace } from "bmo-ui/app/domain/fullscreen";
 import { useReadMarks } from "~/domain/read-marks";
 import { useHeldRoomList, useNewestReads } from "~/domain/room-list";
-import { moveRoomDraft } from "~/domain/drafts";
+import { moveRoomDraft, useComposerCall } from "~/domain/drafts";
 import { carriedBox, carryBox, movedRoom, roomMissing, roomMovedTo } from "~/domain/room-move";
 import { removedRoom } from "~/domain/room-removal";
 import { copyText } from "~/domain/copy";
@@ -736,6 +736,21 @@ const passageQuotes = useState<PassageQuote[]>(`room-quotes:${chatId}`, () => []
 const quoteSource = useQuoteSources();
 const flashKey = ref<string | null>(null);
 const composer = useTemplateRef<{ focus: () => void; attach: (files: File[]) => void; clear: (options?: { keepPreviews?: boolean }) => void; handOver: () => ComposerTray; takeOver: (tray: ComposerTray) => void }>("composer");
+
+// A reply to a notice seeded this room's draft and asks for its box: the keyboard goes there once the box stands, the
+// caret after the line the press put in, and the ask is let go (docs/web.md, 「The side panel」).
+const composerCall = useComposerCall();
+
+watch(
+  [composerCall, () => composer.value],
+  ([called, box]) => {
+    if (called !== chatId || box === null) return;
+
+    composerCall.value = null;
+    box.focus();
+  },
+  { immediate: true, flush: "post" }
+);
 const composerFoot = useTemplateRef<HTMLElement>("composerFoot");
 
 // What the box says while it holds nothing: the drop hint under a drag; for the administrator, the bot's

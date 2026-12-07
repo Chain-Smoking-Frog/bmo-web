@@ -5817,15 +5817,24 @@ side:
     close: "关闭面板"
     open_new: "在新标签页中打开"
     check_done: "已确认"
+    reply: "回复"
   aria:
     tabs: "侧边面板"
     check_done: "将 #{id} 标记为已确认"
+    reply_question: "回复问题 #{id}"
+    reply_check: "回复确认 #{id}"
   label:
     notices: "通知"
     todo: "TODO"
     artifacts: "工件"
     decide: "待决定"
     check: "待确认"
+    question_number: "问题 #{id}"
+    check_number: "确认 #{id}"
+  # The line a reply puts at the head of the box, naming the notice the words after it answer.
+  reply:
+    question: "[通知 问题 #{id}] "
+    check: "[通知 确认 #{id}] "
   status:
     no_notices: "没有通知。"
     no_artifact: "点击对话中的工件链接即可在此打开。"

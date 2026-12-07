@@ -5817,15 +5817,24 @@ side:
     close: "パネルを閉じる"
     open_new: "新しいタブで開く"
     check_done: "確認済み"
+    reply: "返信"
   aria:
     tabs: "サイドパネル"
     check_done: "#{id} を確認済みにする"
+    reply_question: "質問 #{id} に返信"
+    reply_check: "確認 #{id} に返信"
   label:
     notices: "通知"
     todo: "TODO"
     artifacts: "アーティファクト"
     decide: "決定"
     check: "確認"
+    question_number: "質問 #{id}"
+    check_number: "確認 #{id}"
+  # The line a reply puts at the head of the box, naming the notice the words after it answer.
+  reply:
+    question: "[通知 質問 #{id}] "
+    check: "[通知 確認 #{id}] "
   status:
     no_notices: "通知はありません。"
     no_artifact: "会話のアーティファクトのリンクを押すとここに開きます。"

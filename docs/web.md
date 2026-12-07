@@ -7311,12 +7311,16 @@ Four bounds keep it from growing forever.
   Nothing of the panel stands in the title bar beside the page.
 - **A tab once opened stays built behind the others, and the folded panel stays built behind its strip,** so a
   switch or an unfolding shows what the tab held at once and its own reads keep it current.
-- **The notices tab lists the questions put to the reader,** the owner's to him and a member's to them, each opening
-  their own room where it is answered, **and the checks left to the reader:** an item whose work is done and whose
+- **The notices tab lists the questions put to the reader,** the owner's to him and a member's to them, each
+  answered in their own room, **and the checks left to the reader:** an item whose work is done and whose
   rest only its reader can look at, decide or do is closed, not held, and the supervisor that took its report leaves
   that check on it, one line in the reader's language under its `owner-check` label. Each stands under its own
   heading with its item's number and title, and leaves once the reader marks it done, which takes that label alone
-  off the item. A member reads the checks of their own items alone. Their
+  off the item. A member reads the checks of their own items alone. **Every notice shows its own number** (a
+  question's, or the check's item's), **its item as a link** that turns the panel to TODO and opens the item's job
+  window through `?todo=`, **and a reply button:** it opens the reader's own room with a line naming the notice at
+  the head of the box (a pack sentence, `side.reply.*`), the keyboard after it, so the words the reader adds go out
+  under the notice they answer. Their
   count, the questions' and the checks' together, stands on the tab, on the folded strip's notices icon and on the
   narrow screen's panel button.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in

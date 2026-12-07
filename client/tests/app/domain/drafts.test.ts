@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { draftKey, draftText, joinedDrafts, moveRoomDraft } from "../../../apps/web/app/domain/drafts";
+import { draftKey, draftText, joinedDrafts, moveRoomDraft, seededText } from "../../../apps/web/app/domain/drafts";
 import { composedText, pastedOf } from "../../../apps/web/app/domain/pasted";
 import { wording } from "../../../apps/web/shared/wording";
 import KO from "../../fixtures/app/domain/drafts.test.ko.json";
@@ -86,5 +86,15 @@ describe("a draft whose room was given another number", () => {
 
     moveRoomDraft(wording, -1, -2, storage);
     expect(Object.fromEntries(storage.kept)).toEqual(held);
+  });
+});
+
+describe("a line a reply puts at the head of a draft", () => {
+  test("stands ahead of the words already typed, once however often it is put", () => {
+    const line = wording("side.reply.check", { id: 4711 });
+
+    expect(seededText("", line)).toBe(line);
+    expect(seededText("half a thought", line)).toBe(`${line}half a thought`);
+    expect(seededText(seededText("half a thought", line), line)).toBe(`${line}half a thought`);
   });
 });

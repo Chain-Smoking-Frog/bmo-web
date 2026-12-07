@@ -49,6 +49,37 @@ export function useDraft(kind: DraftKind, id: string | number): Ref<string> {
   return draft;
 }
 
+/** A draft with a line put at its head: the line once, ahead of the words already typed, so pressing the same reply
+ * twice leaves one. */
+export function seededText(held: string, line: string): string {
+  return held.startsWith(line) ? held : `${line}${held}`;
+}
+
+/** Puts a line at the head of one prompt's draft from outside the prompt (docs/web.md, 「The side panel」): into the
+ * draft the box holds where it stands, and into the browser's copy it reads back when it is drawn, so a box drawn
+ * after the press still opens on the line. Asked for while a component is set up; the seeding is done later, on a
+ * press. */
+export function useDraftSeed(kind: DraftKind): (id: string | number, line: string) => void {
+  const nuxt = useNuxtApp();
+
+  return (id, line) =>
+    nuxt.runWithContext(() => {
+      const key = draftKey(kind, id);
+      const draft = useState<string>(key, () => "");
+      const held = draft.value === "" ? draftText(import.meta.client ? readDraft(key) : null) : draft.value;
+      const next = seededText(held, line);
+
+      draft.value = next;
+      if (import.meta.client) writeDraft(key, next);
+    });
+}
+
+/** The room whose box is asked to take the keyboard once it stands, the press that seeded its draft having asked;
+ * null where none is. The room screen takes the ask and lets it go. */
+export function useComposerCall(): Ref<number | null> {
+  return useState<number | null>("room-composer-call", () => null);
+}
+
 function readDraft(key: string): string | null {
   try {
     return window.localStorage.getItem(key);

@@ -5813,15 +5813,24 @@ side:
     close: "패널 닫기"
     open_new: "새 탭에서 열기"
     check_done: "확인 완료"
+    reply: "답하기"
   aria:
     tabs: "사이드 패널"
     check_done: "#{id} 확인 완료"
+    reply_question: "질문 #{id}에 답하기"
+    reply_check: "확인 #{id}에 답하기"
   label:
     notices: "알림"
     todo: "TODO"
     artifacts: "아티팩트"
     decide: "결정"
     check: "확인"
+    question_number: "질문 #{id}"
+    check_number: "확인 #{id}"
+  # The line a reply puts at the head of the box, naming the notice the words after it answer.
+  reply:
+    question: "[알림 질문 #{id}] "
+    check: "[알림 확인 #{id}] "
   status:
     no_notices: "알림이 없어요."
     no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."

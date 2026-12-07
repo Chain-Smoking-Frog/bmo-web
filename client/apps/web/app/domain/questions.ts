@@ -217,6 +217,9 @@ export interface OpenQuestions {
   open: ComputedRef<QuestionCard[]>;
   // Where the answering is done, for the row that is waiting longest, or nothing where none is.
   where: ComputedRef<string | null>;
+  // The owner's own room, where a question is answered and a notice replied to, whether or not a question is open;
+  // null until it is read.
+  ownerRoom: ComputedRef<number | null>;
   reload: () => Promise<void>;
   // Takes a question this tab has just answered off every screen at once, whatever a read still on its way says.
   answered: (id: number) => void;
@@ -259,6 +262,7 @@ export function useOpenQuestions(t: Translate): OpenQuestions {
 
       return open.value.length === 0 || chatId === null ? null : roomRoute(chatId);
     }),
+    ownerRoom: computed(() => held.ownerChatId.value),
     reload,
     answered: (id) => {
       if (!held.answered.value.includes(id)) held.answered.value = [...held.answered.value, id];
