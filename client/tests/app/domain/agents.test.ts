@@ -279,9 +279,9 @@ describe("runOfAgent", () => {
 describe("an agent's name on a screen a member reads", () => {
   test("is its catalogue label, and nothing for a member where the catalogue holds none", () => {
     expect(readerAgentLabel(wording, "agent-b", false)).toBe("Agent B");
-    expect(readerAgentLabel(wording, "coder-u72", false)).toBeNull();
+    expect(readerAgentLabel(wording, "coder-u5", false)).toBeNull();
     expect(readerAgentLabel(wording, "repo-b", false)).toBeNull();
-    expect(readerAgentLabel(wording, "coder-u72", true)).toBe("coder-u72");
+    expect(readerAgentLabel(wording, "coder-u5", true)).toBe("coder-u5");
   });
 
   test("takes no label that only repeats the registration", () => {

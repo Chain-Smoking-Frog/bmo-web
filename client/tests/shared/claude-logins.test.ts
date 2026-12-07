@@ -66,30 +66,30 @@ describe("a login's number within its own account", () => {
 
 describe("a person's own login, which the agency names with their account in front", () => {
   test("reads by its number among that person's own, whatever id it is addressed by", () => {
-    const rows = [login("u72-claude-02", "u72-claude-02", 72), login("claude-04", "u72-claude-01", 72), login("p1", "claude-01"), login("u9-claude-01", "u9-claude-01", 9)];
+    const rows = [login("u5-claude-02", "u5-claude-02", 5), login("claude-04", "u5-claude-01", 5), login("p1", "claude-01"), login("u9-claude-01", "u9-claude-01", 9)];
     const numbers = loginNumbers(rows);
 
-    expect([numbers.get("claude-04"), numbers.get("u72-claude-02"), numbers.get("p1"), numbers.get("u9-claude-01")]).toEqual([1, 2, 1, 1]);
+    expect([numbers.get("claude-04"), numbers.get("u5-claude-02"), numbers.get("p1"), numbers.get("u9-claude-01")]).toEqual([1, 2, 1, 1]);
     expect(rows.map((one) => loginText(wording, one.name, numbers.get(one.id)))).toEqual(["02", "01", "01", "01"].map((number) => wording("supply.label.login_numbered", { number })));
   });
 
   test("is counted among its person's own by the account its name carries where the screen is not told whose it is", () => {
-    const rows: LoginRow[] = [{ id: "later", name: "u72-claude-03" }, { id: "first", name: "u72-claude-01" }, { id: "other", name: "u9-claude-02" }];
+    const rows: LoginRow[] = [{ id: "later", name: "u5-claude-03" }, { id: "first", name: "u5-claude-01" }, { id: "other", name: "u9-claude-02" }];
 
-    expect(loginOwnerKey(rows[0]!)).toBe("user:72");
+    expect(loginOwnerKey(rows[0]!)).toBe("user:5");
     expect([...loginNumbers(rows).entries()]).toEqual([["first", 1], ["later", 2], ["other", 1]]);
-    expect(loginsOfOwner(rows, "user:72").map((one) => one.id)).toEqual(["later", "first"]);
+    expect(loginsOfOwner(rows, "user:5").map((one) => one.id)).toEqual(["later", "first"]);
   });
 
   test("gives a new sign-in's name its number among the person's own", () => {
-    const own = [login("a", "u72-claude-01", 72), login("b", "u72-claude-02", 72)];
+    const own = [login("a", "u5-claude-01", 5), login("b", "u5-claude-02", 5)];
 
-    expect(nextLoginNumber(own, "u72-claude-03")).toBe(3);
-    expect(namedLoginNumber("u72-claude-01")).toBe(1);
-    expect(namedLoginNumber("u72-claude-3")).toBe(3);
+    expect(nextLoginNumber(own, "u5-claude-03")).toBe(3);
+    expect(namedLoginNumber("u5-claude-01")).toBe(1);
+    expect(namedLoginNumber("u5-claude-3")).toBe(3);
     expect(namedLoginNumber("u-claude-01")).toBeNull();
     expect(namedLoginNumber("x72-claude-01")).toBeNull();
-    expect(namedLoginNumber("u72-claude-01-old")).toBeNull();
+    expect(namedLoginNumber("u5-claude-01-old")).toBeNull();
   });
 });
 
@@ -125,7 +125,7 @@ describe("what a screen calls a login", () => {
   // it carries stands instead. A name a person gave is theirs, and stands as they wrote it.
   test("is the number a name the agency made carries where none was counted, and a name a person gave as it is", () => {
     expect(loginText(wording, "claude-04", null)).toBe(wording("supply.label.login_numbered", { number: "04" }));
-    expect(loginText(wording, "u72-claude-01", undefined)).toBe(wording("supply.label.login_numbered", { number: "01" }));
+    expect(loginText(wording, "u5-claude-01", undefined)).toBe(wording("supply.label.login_numbered", { number: "01" }));
     expect(loginText(wording, "work-machine", null)).toBe("work-machine");
   });
 });

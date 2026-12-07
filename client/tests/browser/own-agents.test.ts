@@ -118,6 +118,8 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(scout.locator("[data-own-agent-road]").evaluate((cell) => cell.closest("button") === null)).resolves.toBe(true);
         await press(page, scout.locator("[data-row-settings]"), phone);
         await dialog.waitFor({ timeout: 10_000 });
+        // The box is titled by what the reader calls the seat, never by its registration.
+        expect(await page.getByRole("dialog").filter({ has: dialog }).innerText()).not.toMatch(/-u\d+\b/);
         await expect(dialog.locator("[data-road-dialog-provider] button, button[data-road-dialog-provider]").first().isDisabled()).resolves.toBe(true);
         await expect(dialog.getByRole("switch").isDisabled()).resolves.toBe(true);
         await page.keyboard.press("Escape");
@@ -198,6 +200,18 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         await expect(added.locator("[data-own-agent-origin]").textContent()).resolves.toBe(wording("own_agents.label.own"));
         await expect(added.locator("[data-own-agent-remove]").count()).resolves.toBe(1);
 
+        // The question asked before it is taken away names it as its row does, never by its registration; the way out
+        // takes nothing. Pressed once the add's menu has let the page go.
+        await page.waitForFunction(() => getComputedStyle(document.body).pointerEvents !== "none", undefined, { timeout: 10_000 });
+        await press(page, added.locator("[data-own-agent-remove]"), phone);
+
+        const asked = page.getByRole("dialog").filter({ hasText: wording("own_agents.message.remove") });
+
+        await asked.waitFor({ timeout: 10_000 });
+        expect(await asked.innerText()).not.toMatch(/-u\d+\b/);
+        await press(page, asked.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
+        await asked.waitFor({ state: "detached", timeout: 10_000 });
+
         // The organisation's instructions read only, and the reader's own withheld with who decided it.
         const organisation = page.locator("[data-own-org-instructions]");
 
@@ -265,6 +279,8 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
         const mcp = form.locator("[data-attachments-group='mcp']");
 
         await form.waitFor({ timeout: 10_000 });
+        // The box names the agent as its row does, never by its registration.
+        expect(await page.getByRole("dialog").filter({ has: form }).innerText()).not.toMatch(/-u\d+\b/);
 
         // The MCP group stands disabled, saying the agent's line takes none; the skills group holds what is given.
         await expect(mcp.locator("[data-attachments-takes-none]").textContent()).resolves.toBe(wording("attachments.label.takes_no_mcp"));

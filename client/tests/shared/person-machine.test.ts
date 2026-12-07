@@ -9,16 +9,16 @@ import { wording } from "../../apps/web/shared/wording";
 
 describe("a reader's machine on a screen", () => {
   test("is My PC where the system named it, numbered from the second", () => {
-    expect(machineText(wording, "u72", 1)).toBe(wording("machines.label.own_pc"));
-    expect(machineText(wording, "u71-bcaa56eb", 2)).toBe(wording("machines.label.own_pc_numbered", { number: "2" }));
+    expect(machineText(wording, "u5", 1)).toBe(wording("machines.label.own_pc"));
+    expect(machineText(wording, "u6-0f1e2d3c", 2)).toBe(wording("machines.label.own_pc_numbered", { number: "2" }));
     expect(machineText(wording, " u9 ", 1)).toBe(wording("machines.label.own_pc"));
   });
 
   test("keeps a name a person or an organisation gave it", () => {
     expect(machineText(wording, "meeting-room-pc", 1)).toBe("meeting-room-pc");
-    expect(machineText(wording, "office-u72", 1)).toBe("office-u72");
+    expect(machineText(wording, "office-u5", 1)).toBe("office-u5");
     expect(systemMachineName("u-72")).toBe(false);
     expect(systemMachineName("U72")).toBe(false);
-    expect(systemMachineName("u72-bcaa56eb")).toBe(true);
+    expect(systemMachineName("u5-0f1e2d3c")).toBe(true);
   });
 });
