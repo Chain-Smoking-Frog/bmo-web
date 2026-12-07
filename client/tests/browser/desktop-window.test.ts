@@ -12,7 +12,8 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 // the settings gain the desktop section, whose switches, server and update channel are the app's and change through it, the user menu drops the download page,
 // the title bar is the window's drag region, the window's controls stand at its right end where the app says the
 // console draws them and call the window's commands, the room for the system's own is kept where they stand inset,
-// and a page with no shell carries the window's bar. Each is read at a desk's width and a phone's, from what is drawn.
+// a page with no shell carries the window's bar, and the update the app keeps is offered in either bar and installed
+// when pressed. Each is read at a desk's width and a phone's, from what is drawn.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
@@ -65,7 +66,10 @@ async function pageFor(width: number, height: number, controls: Controls | null)
         let consoleUrl = "https://bmo.example/console/";
         const view = () => ({ switches: switches.map((one) => ({ ...one })), updateChannel, consoleUrl, unreadable: null, windowControls });
 
-        Object.assign(window, { bridgeCalls: calls });
+        // The update the app keeps, none until a test keeps one, and whether the app refuses to install it.
+        const desktopUpdate: { version: string | null; refuse: boolean } = { version: null, refuse: false };
+
+        Object.assign(window, { bridgeCalls: calls, desktopUpdate });
         Object.assign(window, { __TAURI_INTERNALS__: {
           invoke: async (command: string, args?: { setting?: string; on?: boolean; value?: string }) => {
             calls.push([command, args ?? null]);
@@ -100,6 +104,12 @@ async function pageFor(width: number, height: number, controls: Controls | null)
                 maximized = !maximized;
 
                 return null;
+              case "update":
+                return { version: desktopUpdate.version };
+              case "install_update":
+                if (desktopUpdate.refuse || desktopUpdate.version === null) throw "nothing kept";
+
+                return null;
               default:
                 return null;
             }
@@ -111,6 +121,13 @@ async function pageFor(width: number, height: number, controls: Controls | null)
   }
 
   return { context, page: await context.newPage() };
+}
+
+// The app keeps an update, or refuses to install the one it keeps.
+async function keepUpdate(page: Page, version: string, refuse = false): Promise<void> {
+  await page.evaluate(([kept, refusing]) => {
+    Object.assign((window as Window & { desktopUpdate?: { version: string | null; refuse: boolean } }).desktopUpdate!, { version: kept, refuse: refusing });
+  }, [version, refuse] as const);
 }
 
 async function standing(page: Page): Promise<void> {
@@ -411,6 +428,54 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
       }
     }, 180_000);
 
+    test(`in the app the update it keeps stands in the title bar and is installed when pressed, at ${width}px`, async () => {
+      const { context, page } = await pageFor(width, height, "console");
+
+      try {
+        await page.goto(`${origin}/`, { waitUntil: "load", timeout: 120_000 });
+        await standing(page);
+
+        const bar = page.locator("[data-title-bar]").first();
+        const controls = bar.locator("[data-window-control-set]");
+        const offer = bar.locator("[data-desktop-update]");
+
+        await controls.waitFor({ timeout: 20_000 });
+        expect(await offer.count()).toBe(0);
+
+        // Kept by the app, it shows within the console's next read, before the window's controls, inside the window.
+        await keepUpdate(page, "1.2.0-0.nightly.20261207", true);
+        await offer.waitFor({ timeout: 10_000 });
+
+        const button = bar.getByRole("button", { name: wording("desktop.action.update_available"), exact: true });
+        const box = (await button.boundingBox())!;
+        const first = (await controls.getByRole("button").first().boundingBox())!;
+        const strip = (await bar.boundingBox())!;
+
+        expect(box.x + box.width).toBeLessThanOrEqual(first.x);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.y).toBeGreaterThanOrEqual(strip.y);
+        expect(box.y + box.height).toBeLessThanOrEqual(strip.y + strip.height);
+        // A phone's width shows the icon alone; a desk's, the words beside it.
+        expect(box.width > box.height * 2).toBe(!phone);
+
+        // A refusal, nothing kept after all, gives the offer back as it was.
+        await button.click();
+        await button.waitFor({ timeout: 10_000 });
+        expect(await button.isEnabled()).toBe(true);
+
+        // Pressed, the app is asked to install it now, and the offer says it is updating until the app ends.
+        await keepUpdate(page, "1.2.0-0.nightly.20261207");
+        await button.click();
+        const updating = bar.getByRole("button", { name: wording("desktop.action.updating"), exact: true });
+
+        await updating.waitFor({ timeout: 10_000 });
+        expect(await updating.isDisabled()).toBe(true);
+        expect((await bridgeCalls(page)).filter(([command]) => command === "install_update").length).toBe(2);
+      } finally {
+        await context.close();
+      }
+    }, 180_000);
+
     test(`where the system's own buttons stand inset, their room is kept and none are drawn, at ${width}px`, async () => {
       const { context, page } = await pageFor(width, height, "inset");
 
@@ -455,6 +520,15 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
           expect((await named.textContent())?.trim()).toBe(await page.title());
           expect((await bridgeCalls(page)).map(([command]) => command)).not.toContain("plugin:window|title");
           expect(await strip.getAttribute("data-tauri-drag-region")).toBe("deep");
+
+          // The update the app keeps stands before the controls here too.
+          await keepUpdate(page, "1.2.0");
+          await strip.getByRole("button", { name: wording("desktop.action.update_available"), exact: true }).waitFor({ timeout: 10_000 });
+
+          const offer = (await strip.getByRole("button", { name: wording("desktop.action.update_available"), exact: true }).boundingBox())!;
+          const minimize = (await strip.getByRole("button", { name: wording("desktop.action.minimize"), exact: true }).boundingBox())!;
+
+          expect(offer.x + offer.width).toBeLessThanOrEqual(minimize.x);
 
           const bar = (await strip.boundingBox())!;
           const close = (await strip.getByRole("button", { name: wording("desktop.action.close_window"), exact: true }).boundingBox())!;

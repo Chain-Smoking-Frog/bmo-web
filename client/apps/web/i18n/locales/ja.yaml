@@ -3071,10 +3071,13 @@ desktop:
     maximize: 最大化
     restore: 元のサイズに戻す
     close_window: 閉じる
+    update_available: "アップデートあり"
+    updating: "アップデート中"
   message:
     server_address: https のアドレスを入力します。http は localhost でのみ使えます。
     server_change: "サーバーを変更するとアプリが再起動し、新しいサーバーでもう一度ログインするとこのPCが接続されます。"
     server_restarting: アプリを再起動します。
+    update_install: "バージョン {version} をインストールしてアプリを再起動します。"
     reconnect_ask: このPCの接続を切って最初から接続し直しますか？
     reconnect_effect: "アプリが再起動し、アプリでもう一度ログインするとこのPCが再び接続されます。"
     step_install: インストーラーをダウンロードしてインストールします。

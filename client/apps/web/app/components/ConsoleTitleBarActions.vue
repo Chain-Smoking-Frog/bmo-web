@@ -6,12 +6,13 @@
        end, so words that grow move only what stands before them: the mark's ticking time moves nothing (docs/web.md,
        「The title bar」). The layout
        holds this one instance, so a page change neither stands it up again nor reads its figures again. In the
-       desktop app's window the window's controls close the set, where the app says the console draws them
+       desktop app's window the update the app keeps stands before the window's controls, which close the set, where the app says the console draws them
        (「The desktop app's window」). -->
   <span class="flex shrink-0 items-center gap-1" data-title-bar-actions>
     <DeployMark />
     <UsageMeters />
     <TodoOpenButton />
+    <DesktopUpdateButton />
     <DesktopWindowControls />
   </span>
 </template>

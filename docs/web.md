@@ -11300,8 +11300,9 @@ so a reader sees and does what their own account may alone, and the agency's wor
   channel, `updateChannel`, with `value`, `stable`, `preview` or `nightly`, and the server, `consoleUrl`, with
   `value`, the address as entered; `desktop_pairing`, which answers the code of the pairing the app holds open, none
   where it holds none; `desktop_session`, which tells the app which account is signed in, by its user id, or that
-  nobody is; `reconnect`; and the window's own minimise, maximise toggle, close, start dragging and maximised
-  state.
+  nobody is; `reconnect`; `update`, which reads the version of the update the app keeps, null while it keeps none;
+  `install_update`, which has the app install it now; and the window's own minimise, maximise toggle, close, start
+  dragging and maximised state.
 - **The app connects the account signed in on it** (jake's `docs/desktop.md`, 「Signing in on the app」). On every
   page and on every change of who is signed in, the console tells the app through `desktop_session`; where the app
   holds no credential of that account it answers the code of the pairing it opened for it, and the console approves
@@ -11320,16 +11321,25 @@ so a reader sees and does what their own account may alone, and the agency's wor
     dark mode, named in its tooltip, 닫기 filling in the error colour under the pointer and a press. 닫기 is the
     window's close, which the app answers as its settings say. The set's one instance holds them, so they move
     with it from screen to screen.
+  - **The update the app keeps is offered in the title bar** (jake's `docs/desktop.md`, 「Updating quietly」): as
+    soon as the app has downloaded and checked a new version, 업데이트 있음 stands before the window's controls, the
+    console reading `update` every few seconds while it stands in the app. It is a soft button in the primary
+    colour with the update icon, whose tooltip says `{version} 버전을 설치하고 앱을 다시 시작합니다.`; on a phone's
+    width the icon stands alone, its words kept for the screen reader. Pressed, it turns to 업데이트하는 중 and calls
+    `install_update`: the app stops what it runs, installs the update and starts again on it with its window shown.
+    Left unpressed, the app installs it at its own quiet moment as before. An app that keeps none, or is too old to
+    answer `update`, shows nothing.
   - **Where the app says the system's own buttons stand inset at the top left,** the console draws none and
     leaves them their room: the sidebar's head starts after it, a folded sidebar's head under it, and on a
     narrow screen, whose sidebar is a drawer, the title bar starts after it.
   - **A page with no shell** — the login, the password pages, the join page — has no title bar, so the console lays
-    a thin bar over the page's top edge: the console's name at its left, the controls at its right where the
-    console draws them,
+    a thin bar over the page's top edge: the console's name at its left, the update the app keeps and the controls at
+    its right, the controls where the console draws them,
     and the room left at its left where the system's stand, the whole bar the drag region.
 - `client/tests/browser/desktop-window.test.ts` stands the bridge in for the app and holds the 데스크탑 section,
   its switches, its server and its update channel, the user menu's entry, the drag region, the controls and the room kept for
-  them to whether it answers, at a desk's width and a phone's.
+  them to whether it answers, and the update offered in the title bar and installed when pressed, at a desk's width
+  and a phone's.
 
 ### Messages
 

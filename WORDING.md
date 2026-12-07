@@ -648,6 +648,9 @@
 - the app's own settings, in the console's settings → 데스크탑, the section's name, as the owner named it: its switches
   are 잠금 중 원격 제어 유지, 창을 닫으면 트레이로 이동, 로그인할 때 시작, 트레이에서 시작 and 절전 모드 방지, the app's
   tray → 트레이 and its file → 설정 파일. Never 데탑, 시스템 트레이, 알림 영역 or 슬립.
+- the update the desktop app has downloaded and keeps, offered in its 제목 표시줄 → 업데이트 있음, its tooltip
+  `{version} 버전을 설치하고 앱을 다시 시작합니다.`, and while it installs → 업데이트하는 중. Never 업데이트 가능, 새 버전
+  있음 or 재시작.
 - the deployment the desktop app connects to → BMO 서버, its console's address → BMO 서버 주소; changing it →
   서버 변경, in the tray and as the form's title, 변경 on the settings row; the app starting again on the new one →
   앱을 다시 시작합니다. Never 콘솔 주소, 호스트, 서버 바꾸기 or 재시작.

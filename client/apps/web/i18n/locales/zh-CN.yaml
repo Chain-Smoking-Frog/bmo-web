@@ -3071,10 +3071,13 @@ desktop:
     maximize: 最大化
     restore: 还原
     close_window: 关闭
+    update_available: "有可用更新"
+    updating: "正在更新"
   message:
     server_address: 请输入 https 地址。http 仅可用于 localhost。
     server_change: "更改服务器后，应用会重新启动；在新服务器上重新登录后，此 PC 即会连接。"
     server_restarting: 正在重新启动应用。
+    update_install: "安装 {version} 版本并重新启动应用。"
     reconnect_ask: 要断开此电脑的连接并从头重新连接吗？
     reconnect_effect: "应用将重新启动，在应用中重新登录后此 PC 会再次连接。"
     step_install: 下载并运行安装程序。

@@ -165,6 +165,23 @@ export async function tellDesktopSession(account: string | null): Promise<string
   }
 }
 
+/** The update the app keeps, downloaded and checked, waiting to be installed (jake's docs/desktop.md, 「Updating
+ *  quietly」); none while it keeps none. */
+export interface DesktopUpdate {
+  version: string | null;
+}
+
+/** The update the app keeps, read through the bridge; an app too old to offer it refuses. */
+export function readDesktopUpdate(): Promise<DesktopUpdate> {
+  return call<DesktopUpdate>("update");
+}
+
+/** The kept update installed now through the bridge: the app answers, then stops what it runs, installs it and starts
+ *  again on it with its window shown; it refuses where it keeps none. */
+export function installDesktopUpdate(): Promise<void> {
+  return call<void>("install_update");
+}
+
 /** Asks the bridge whether the page stands in the app, and what the app says of its window; nothing where none answers. */
 export async function probeDesktopApp(): Promise<DesktopApp | null> {
   if (bridge() === null) return null;

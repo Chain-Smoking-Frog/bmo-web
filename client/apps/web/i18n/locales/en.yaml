@@ -3059,10 +3059,13 @@ desktop:
     maximize: Maximize
     restore: Restore
     close_window: Close
+    update_available: "Update available"
+    updating: "Updating"
   message:
     server_address: Enter an https address. http works only on localhost.
     server_change: "Changing the server restarts the app; sign in again on the new server and this PC is connected."
     server_restarting: Restarting the app.
+    update_install: "Install version {version} and restart the app."
     reconnect_ask: Disconnect this PC and connect it again from the start?
     reconnect_effect: "The app restarts, and this PC connects again once you sign in on the app."
     step_install: Download and run the installer.
