@@ -308,6 +308,19 @@ user in `Owner-Role: administrator` is the deployment's own, the keyless platfor
 - **A code is read with or without its dash and in either case.** `Owner-Key` naming no user is refused 403
   (`docs/accounts.md`, 「Desktop pairing」).
 
+### Node installs
+
+| Route | Request | Answer |
+|---|---|---|
+| `POST /users/{user}/node-installs` | `Owner-Key`, `Owner-Role`; `console`, the console's public address, http or https | the account itself or the administrator, 403 for anyone else: 201, `code`, `agent` (`u<user>-<tail>`), `closesAt`, `install` (`linux`, `windows`), the lines carrying the code alone; 400 for a console address a line cannot carry, 404 for no such user, 409 `left`, 503 `no-hub` |
+| `GET /users/{user}/node-installs/{agent}` | `Owner-Key`, `Owner-Role` | the account itself or the administrator: `user`, `agent`, `closesAt`, `attachedAt?`, `settledAt?`; 404 where the account made no such install |
+| `POST /node-installs/proof` | | `items`: each install not settled whose code is open or whose machine attached, oldest first, those the hub holds now marked attached first; 503 `no-hub` |
+| `POST /node-installs/{agent}/settled` | | 204: the install marked settled, its machine set as the account's node; 404 where no attached install has the name |
+| `GET /node-install-scripts/{code}/{script}` | `script` `install.sh` or `install.ps1` | the machine's jake install, plain text under `Cache-Control: no-store`, carrying its hub, credential and name; 410 `install-closed` once its machine attached or its day passed, 404 for an unknown code or script, 503 `no-hub` |
+
+- **The script route and the proof carry no owner key:** a code is the reader's whole claim (`docs/accounts.md`,
+  「A node added by an install code」).
+
 ### Checks
 
 | Route | Request | Answer |
@@ -832,6 +845,9 @@ The account service's nouns reach an agent on two roads, both calling the server
   each asking `accounts.manage` and taking the one input `verb.json` states. It answers the tool host's call protocol,
   version 1, as `bmo-web tool` (the tool host's `docs/api.md`, 「The call protocol」): a `call` answered as an MCP tool
   result, a `claim` with no arguments, and no resources.
+- **The node install tool** is registered under the same service name from `tools/node-install/.placed/`, allowed
+  the capability `room.tools`: one entry, `bmo/node_install_command`, answered by the same executable, which acts as
+  the session record's owner account rather than the administrator (`docs/verbs.md`, 「The node install line」).
 - **The command** is `bmo-web`, linked into the folder holding `bmo`. Asked `nouns`, it answers `account`,
   `org-unit`, `company`, `invite`, `secret-space`, `secret-kind`, `chain-link` and `chain-group`, each marked `home`
   (bmo-cli's `docs/api.md`, 「The nouns a unit declares」), and takes the `--via` `bmo` hands on.
@@ -1261,6 +1277,7 @@ on and the public name stand in the console's settings (「Settings」), the pub
 | `/api/rooms/<chatId>/let-in` | the console: the people the signed-in reader may let into that room, as the server's room-named search and members list answer them with the reader's owner key and role (`docs/web.md`, 「방 만들기와 대화상대 추가」); no words answer the set whole, words search it |
 | `/api/desktop/pairings` | the console, with no sign-in, for `POST` alone: a pairing asked of the server for the address the proxy names, answered as `pairing`, `code`, `approveUrl` (the console's `/desktop/pair?code=<code>&in=app` under its public address) and `pollAfterSeconds`; the server's 429 handed on (`docs/web.md`, 「Access」) |
 | `/api/desktop/pairings/<pairing>` | the console, with no sign-in, for `GET` alone: the server's read of the pairing handed on, its status as it stands, the 200 answering `node`, `credential` and `hubUrl` under `Cache-Control: no-store` |
+| `/api/node-installs/<code>/<script>` | the console, with no sign-in, for `GET` alone: the server's install script for the code handed on as plain text under `Cache-Control: no-store`, a refusal answered with its status and one sentence (`docs/web.md`, 「Access」) |
 | `/api/desktop/release` | the console, with no sign-in, for `GET` alone: the desktop app's release read, `release`, the public release or null, with its `channel`, `stable` or `preview`, which the download page reads and the desktop app checks a server by (`docs/web.md`, 「Access」) |
 | `/api/github/deliveries` | the console, with no sign-in, for `POST` alone and a body of at most 1 MB: handed on unchanged to the agency's `POST /github/deliveries` with GitHub's headers and the agency's token (`docs/web.md`, 「Access」) |
 

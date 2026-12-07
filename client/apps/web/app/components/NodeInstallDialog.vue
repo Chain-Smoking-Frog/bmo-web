@@ -3,7 +3,7 @@
        docs/accounts.md, 「A node added by an install code」): opened, it asks the console for a fresh install, shows
        its Linux and Windows lines, each with its copy, and reads the install every few seconds until its machine is
        set as the reader's node. The lines carry the install's code alone; the credential stays on the server. -->
-  <UModal v-model:open="open" :title="$t('machines.title.add_node')" :ui="{ content: 'sm:max-w-2xl' }" data-node-install>
+  <UModal v-model:open="open" :title="$t('machines.title.add_node')" :ui="{ content: 'sm:max-w-2xl' }">
     <template #close="{ ui }">
       <ShellClose :class="ui.close()" @close="open = false" />
     </template>
@@ -21,17 +21,15 @@
         <section v-for="line in lines" :key="line.key" class="flex flex-col gap-2" :data-node-install-line="line.key">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-medium text-highlighted">{{ line.label }}</h3>
-            <UTooltip :text="copied === line.key ? $t('common.status.copied') : $t('common.action.copy')">
-              <UButton
-                size="sm"
-                color="neutral"
-                variant="ghost"
-                :icon="copied === line.key ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
-                :label="$t('common.action.copy')"
-                :data-node-install-copy="line.key"
-                @click="void copy(line.key, line.text)"
-              />
-            </UTooltip>
+            <UButton
+              size="sm"
+              color="neutral"
+              variant="ghost"
+              :icon="copied === line.key ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
+              :label="copied === line.key ? $t('common.status.copied') : $t('common.action.copy')"
+              :data-node-install-copy="line.key"
+              @click="void copy(line.key, line.text)"
+            />
           </div>
           <p class="rounded-md bg-elevated p-2 font-mono text-sm [overflow-wrap:anywhere]" :data-node-install-text="line.key">{{ line.text }}</p>
         </section>

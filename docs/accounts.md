@@ -949,6 +949,25 @@ section states what each does.
   past it is enabled by the administrator.
 - **A service whose settings name no hub makes no pairing,** 503 `no-hub`.
 
+### A node added by an install code
+
+- **A person adds a node to their own account by one line run on the PC,** never by a secret typed or a link
+  made: the account asks for a node install (`POST /users/{user}/node-installs`, the account itself or the
+  administrator, with the console's public address), which names a fresh machine `u<user>-<tail>` and an open
+  code, and answers the Linux and Windows lines. The node service reads that name as the account's own node.
+- **The lines carry the code alone.** Each fetches the machine's jake install script through the console by the code
+  (`GET /node-install-scripts/{code}/install.sh` or `install.ps1`, no sign-in), so the credential reaches the PC
+  and nowhere else; the code is 24 random bytes in hex, kept as its hash, and no answer is cached or logged.
+- **A code stays open a day, until its machine attaches.** A fetch by a closed code is refused 410
+  `install-closed`, an unknown one 404, and a service whose settings name no hub makes no install, 503 `no-hub`.
+- **The console settles an install** (`POST /node-installs/proof`, then `POST /node-installs/{agent}/settled`): the
+  proof marks every open install whose machine the hub holds as attached and lists those not yet settled; the
+  console sets each attached one the node service lists in agency as the account's node, with the marks a fresh
+  record takes, and marks it settled. An account reads one of its installs by
+  `GET /users/{user}/node-installs/{agent}`.
+- **The agent tool `node_install_command`** makes the same install for the session's owner account and hands the
+  two lines to relay (docs/verbs.md, 「The node install line」).
+
 ### A person who leaves
 
 - **Leaving seals an account; it removes nothing.** The administrator, or a head of the unit the person stands
@@ -2058,6 +2077,7 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   records hold which nodes an account stands on and with which marks: every row is first kept as it stood in
   `user_nodes_retired`, the designations and the co-owned and default marks then go. Its way down puts them back from
   the kept rows.
+  `m20261207_000011_node_installs` adds `node_installs` (「A node added by an install code」); its way down drops it.
 
 Beside sumida's own, the schema holds:
 
@@ -2075,6 +2095,7 @@ Beside sumida's own, the schema holds:
 | `user_invites` | each invitation: its token, its unit, whether it makes a head, the person's name it was made for (empty where none was given), who made it, when it closes, and who used it and when |
 | `user_nodes` | the machine an account is bound to, one row an account: its hub agent, when the account was bound to it, and when it was last proven |
 | `user_nodes_retired` | every `user_nodes` row as it stood before the binding was left alone, with its designation, co-owned and default marks, and when and with what outcome the console folded it into agency's records |
+| `node_installs` | each node install: its machine's name, its code hashed, the account, when it was made and closes, and when its machine attached and it was settled |
 | `machine_share_asks` | each invited account's ask to share a machine: the machine's name, when it was asked, whether it is asked, approved or refused, and who decided it and when |
 | `user_departures` | each account marked left: when, and by whom |
 | `user_sign_ins` | when each user last signed in (「The people roster」) |

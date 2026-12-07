@@ -401,6 +401,11 @@ this rule alone and goes nowhere else.
   api/desktop/pairings/<pairing>` hands the service's read on as it answers it, the one answer carrying the
   credential marked `Cache-Control: no-store`. The console's server logs neither call's body or answer, and the
   credential reaches the app alone, never a page.
+- **A node install's script is taken with no sign-in.** `GET api/node-installs/<code>/install.sh` or `install.ps1`
+  hands on the account service's script for the code as plain text under `Cache-Control: no-store`, written to no
+  log; a refusal answers its status and one sentence from the pack, which the install line prints. A fetch starts
+  the console's watch of the installs for twenty minutes, which sets each machine the hub holds and the node service
+  lists in agency as its account's node; the console's start and every read of an install make the same pass.
 - **The desktop app's release read is taken with no sign-in as well.** `GET api/desktop/release` answers what the
   download page reads (「The desktop app's download page」), a JSON object holding `release`, the public release or
   null, and nothing a public release does not show. The desktop app reads it before it keeps a server's address, and
@@ -9030,6 +9035,13 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   refusal is said under the rows in the error colour, naming who may.
 - **No machine says 연결된 기기 없음,** with one line that opening the desktop app connects one and 데스크탑 앱 leading to
   the download page (「The desktop app's download page」).
+- **노드 추가 adds a PC to the reader's own account by one command,** a settings row whose outline button opens a
+  dialog of that title (`docs/accounts.md`, 「A node added by an install code」). Opened, it asks for a fresh install
+  (`POST /api/me/machine/installs`) and shows its two lines, Linux · WSL and Windows, each in the monospace face
+  breaking inside its box, with 복사 beside it; then the install's stage as a badge, 연결 대기 중 with the time left,
+  노드로 추가됨 once its machine is set as the reader's node, or 만료됨, read every five seconds
+  (`GET /api/me/machine/installs/<agent>`) while it stays open. Each opening makes a new install, and the section is
+  read again once the node is added. The lines carry the install's code alone, never a credential.
 - **기기 연결 해제 takes the reader's own machine away:** a settings row under the list while a machine is connected,
   its 연결 해제 a ghost button in the error colour (`DELETE /api/me/machine`, the reader's own machine alone;
   `docs/accounts.md`, 「Invitations and a person's machine」). It is asked first as a step the row grows (「Messages」,

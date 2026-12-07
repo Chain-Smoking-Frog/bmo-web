@@ -85,7 +85,18 @@ delete of an account or a unit.
   It prints the answer as JSON and a refusal on its error stream, ending 1.
 - **Where both find the service:** the data root's `env/web-verbs.env`, written at each deployment from the
   server's settings by `bmo-web-server verbs-env` into the same data root, holding `WEB_ADDRESS`, the address the service answers on, and
-  `WEB_TOKEN`, its token, mode 600. Each line's key is read before its first `=` and its value verbatim after it.
+  `WEB_TOKEN`, its token, mode 600, and `WEB_CONSOLE_ADDRESS`, the console's public address, where the deployment's
+  console environment names one as `NUXT_PUBLIC_CONSOLE_ADDRESS`. Each line's key is read before its first `=` and its value verbatim after it.
   The data root is `BMO_DATA_DIR`, else `~/.local/share/bmo/data`.
 - **Whom they act as** is asked of the service at each call, `GET /accounts/administrator`
   (`docs/boundary.md`, 「The account model」).
+
+## The node install line
+
+- **Any session that holds `room.tools` gives its owner the line that adds a Jake node to their account:** the
+  entry `bmo/node_install_command` of `tools/node-install`, its input an empty object, answered by the same
+  `bmo-web tool`. It asks for a node install as the session record's owner account itself (`Owner-Key` that
+  account, no administrator role), so the node attaches as that account's (`docs/accounts.md`, 「A node added by an
+  install code」), and answers the Linux and Windows lines with the words to relay them as they stand.
+- **It refuses a session whose record names no account,** and a deployment whose `env/web-verbs.env` holds no
+  `WEB_CONSOLE_ADDRESS`, since the lines fetch their script through the console.

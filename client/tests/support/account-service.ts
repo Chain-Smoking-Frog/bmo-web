@@ -36,6 +36,8 @@ export interface StandInSeed {
   refusedRevokes?: string[];
   // The rows the binding kept from before agency held a person's nodes alone.
   folds?: StandInFold[];
+  // The node installs the accounts asked for.
+  installs?: StandInInstall[];
   // The unit each user stands in, by the user's id, its company the unit's own number; a user named in none stands in
   // no unit.
   units?: Record<number, number>;
@@ -52,6 +54,16 @@ export interface StandInFold {
   coOwned: boolean;
   default: boolean;
   outcome?: string;
+}
+
+/** One node install as the stand-in keeps it: its machine attaches once the hub holds it and a proof is asked. */
+export interface StandInInstall {
+  user: string;
+  agent: string;
+  code: string;
+  closesAt: number;
+  attachedAt?: number;
+  settledAt?: number;
 }
 
 /** One section's permission as the stand-in keeps it, by the user's id. */
@@ -71,6 +83,8 @@ interface StandInBody {
   agent?: string;
   // What a kept row's fold came to.
   outcome?: string;
+  // The console address a node install's lines fetch their script under.
+  console?: string;
   username?: string;
   password?: string;
   current?: string;
@@ -166,6 +180,8 @@ export interface StandIn {
   revoked: string[];
   // The rows kept from before, each with its outcome once folded.
   folds: StandInFold[];
+  // The node installs, made and seeded, in the order they were.
+  installs: StandInInstall[];
   // The delegation chain's kinds a test declares, each with the value it resolves to for a person, by the person's
   // id; a kind it does not hold is refused as no such kind.
   chain: Map<string, Map<string, unknown>>;
@@ -223,6 +239,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
   const hub = new Set(seed.hub ?? []);
   const revoked: string[] = [];
   const folds = seed.folds ?? [];
+  const installs = seed.installs ?? [];
   const pairings = new Map<string, StandInPairing>();
   const pairingAddresses: string[] = [];
   const chain = new Map<string, Map<string, unknown>>();
@@ -435,6 +452,44 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         if (row === undefined) return refused(404, "not-found", "no such row");
         if (typeof body?.outcome !== "string" || body.outcome.trim() === "") return refused(400, "bad-request", "an outcome is required");
         row.outcome = body.outcome;
+
+        return done();
+      }
+
+      // A node install made for an account by itself or the administrator, read by them, proven once the hub holds its
+      // machine, marked settled, and its script fetched by its open code.
+      const installRoute = path.match(/^\/users\/([^/]+)\/node-installs(?:\/([^/]+))?$/);
+
+      if (installRoute !== null) {
+        const owner = decodeURIComponent(installRoute[1]!);
+
+        if (request.headers.get("owner-key") !== owner && request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "an install is the account's own");
+        if (installRoute[2] === undefined && request.method === "POST") {
+          const code = `${installs.length + 1}`.padStart(48, "c");
+          const made = { user: owner, agent: `u${owner}-install${installs.length + 1}`, code, closesAt: Date.now() + 86_400_000 };
+
+          installs.push(made);
+
+          return json({ code, agent: made.agent, closesAt: made.closesAt, install: { linux: `${body?.console}/api/node-installs/${code}/install.sh`, windows: `${body?.console}/api/node-installs/${code}/install.ps1` } }, 201);
+        }
+
+        const install = installs.find((one) => one.user === owner && one.agent === decodeURIComponent(installRoute[2] ?? ""));
+
+        return install === undefined ? refused(404, "not-found", "no such install") : json(install);
+      }
+      if (path === "/node-installs/proof" && request.method === "POST") {
+        for (const one of installs) if (one.attachedAt === undefined && one.closesAt > Date.now() && hub.has(one.agent)) one.attachedAt = Date.now();
+
+        return json({ items: installs.filter((one) => one.settledAt === undefined && (one.attachedAt !== undefined || one.closesAt > Date.now())) });
+      }
+
+      const settledRoute = path.match(/^\/node-installs\/([^/]+)\/settled$/);
+
+      if (settledRoute !== null && request.method === "POST") {
+        const install = installs.find((one) => one.agent === decodeURIComponent(settledRoute[1]!) && one.attachedAt !== undefined);
+
+        if (install === undefined) return refused(404, "not-found", "no attached install");
+        install.settledAt ??= Date.now();
 
         return done();
       }
@@ -796,6 +851,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
     hub,
     revoked,
     folds,
+    installs,
     pairings,
     pairingAddresses,
     chain,
