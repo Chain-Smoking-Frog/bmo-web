@@ -3,12 +3,14 @@
        metadata carried formatting: an expression and every format are placed by their offset into the text as
        written, and formatting taken out of the text would move every offset after it, so such a bubble reads
        its formatting off the entities instead (docs/web.md, 「Telegram formatting」). A web address in the
-       words opens in a new tab, as it does in the markdown. -->
-  <MarkdownText v-if="asMarkdown" :text="text" kind="message" />
-  <p v-else-if="!blocked" class="whitespace-pre-wrap"><TelegramFragment v-for="(fragment, at) in fragments" :key="at" :fragment="fragment" :chat-id="chatId" :message-id="messageId" :state="open" /></p>
-  <div v-else class="tg-message whitespace-pre-wrap"><TelegramFragment v-for="(fragment, at) in fragments" :key="at" :fragment="fragment" :chat-id="chatId" :message-id="messageId" :state="open" /></div>
+       words opens in a new tab, as it does in the markdown. Words chosen with the mouse are copied as the bubble
+       shows them (domain/bubble-copy). -->
+  <MarkdownText v-if="asMarkdown" :text="text" kind="message" @copy="copied" />
+  <p v-else-if="!blocked" class="whitespace-pre-wrap" @copy="copied"><TelegramFragment v-for="(fragment, at) in fragments" :key="at" :fragment="fragment" :chat-id="chatId" :message-id="messageId" :state="open" /></p>
+  <div v-else class="tg-message whitespace-pre-wrap" @copy="copied"><TelegramFragment v-for="(fragment, at) in fragments" :key="at" :fragment="fragment" :chat-id="chatId" :message-id="messageId" :state="open" /></div>
 </template>
 <script setup lang="ts">
+import { copyBubbleSelection } from "../domain/bubble-copy";
 import { telegramFragments } from "../domain/telegram-fragments";
 
 import type { ExactMessageId, TelegramExpression, TelegramFormat } from "#shared/types";
@@ -24,6 +26,12 @@ const asMarkdown = computed(() => props.markdown === true && (props.formats?.len
 const blocked = computed(() => fragments.value.some((one) => one.kind === "pre" || one.kind === "quote"));
 // The slots the reader has opened: spoilers uncovered and expandable quotes unfolded, by their slot in this message.
 const open = reactive(new Set<number>());
+
+function copied(event: ClipboardEvent): void {
+  if (event.currentTarget instanceof HTMLElement) {
+    copyBubbleSelection(event, event.currentTarget);
+  }
+}
 </script>
 
 <style>

@@ -142,4 +142,103 @@ describe.skipIf(!origin || !touchReady())("copying a message", () => {
       await context.close();
     }
   }, 90_000);
+
+  // Words chosen by dragging the mouse across a bubble (docs/web.md, 「What a copy holds」): both of the
+  // clipboard's forms keep the lines, the list and the code as the bubble drew them, and neither carries the code
+  // box's language name; the HTML keeps its lines once every style is dropped, as a rich paste drops them.
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    test(`a mouse selection across a bubble keeps its formatting, ${viewport.width} wide`, async () => {
+      const context = await browser!.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
+      const at = cookie.indexOf("=");
+      const formatted: ArchivedMessage = {
+        ...answer,
+        messageId: "14322",
+        text: "first line\nsecond **bold** line\n\n- item one\n- item two\n\n1. numbered\n\n```shell\nls -la\n  echo hi\n```\nafter code"
+      };
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+      await context.route(new RegExp(`/api/rooms/${ROOM}/messages`), (route) => route.fulfill({ json: { messages: [asked, formatted], judgements: [], hasMore: false } }));
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/rooms/${ROOM}`, { waitUntil: "load" });
+
+        const shown = page.locator(`[data-message="m${formatted.messageId}"] [data-words] .markdown--message`);
+
+        await shown.waitFor({ timeout: 20_000 });
+        await shown.locator(".markdown-code").waitFor({ timeout: 20_000 });
+
+        // The drag from the first letter's left edge to the last letter's right edge, as a hand makes it.
+        const drag = async (from: string, to: string): Promise<{ text: string; html: string; bareLines: string }> => {
+          const ends = await shown.evaluate((element, [first, last]) => {
+            const texts: Text[] = [];
+            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+
+            for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) texts.push(node as Text);
+
+            const place = (word: string, end: boolean) => {
+              const text = texts.find((each) => each.nodeValue!.includes(word))!;
+              const offset = text.nodeValue!.indexOf(word) + (end ? word.length - 1 : 0);
+              const range = document.createRange();
+
+              range.setStart(text, offset);
+              range.setEnd(text, offset + 1);
+
+              const box = range.getBoundingClientRect();
+
+              return { x: end ? box.right - 1 : box.left + 1, y: box.top + box.height / 2 };
+            };
+
+            return [place(first!, false), place(last!, true)];
+          }, [from, to]);
+
+          await page.mouse.move(ends[0]!.x, ends[0]!.y);
+          await page.mouse.down();
+          await page.mouse.move(ends[1]!.x, ends[1]!.y, { steps: 8 });
+          await page.mouse.up();
+          await page.keyboard.press("ControlOrMeta+c");
+
+          return await page.evaluate(async () => {
+            const [item] = await navigator.clipboard.read();
+            const text = await (await item!.getType("text/plain")).text();
+            const html = await (await item!.getType("text/html")).text();
+            const pasted = document.createElement("div");
+
+            pasted.innerHTML = html;
+            pasted.querySelectorAll("*").forEach((each) => each.removeAttribute("style"));
+            pasted.style.cssText = "position: fixed; left: -100000px; white-space: normal;";
+            document.body.appendChild(pasted);
+
+            const bareLines = pasted.innerText;
+
+            pasted.remove();
+
+            return { text, html, bareLines };
+          });
+        };
+
+        const whole = await drag("first", "after code");
+
+        for (const copied of [whole.text, whole.bareLines]) {
+          expect(copied).toContain("first line\nsecond bold line");
+          expect(copied).toMatch(/• item one\n+• item two/);
+          expect(copied).toContain("1. numbered");
+          expect(copied).toContain("ls -la\n  echo hi");
+          expect(copied).toContain("after code");
+          expect(copied).not.toContain("shell");
+        }
+
+        expect(whole.html).toContain("<b>bold</b>");
+        expect(whole.html).not.toContain("class=");
+
+        const code = await drag("ls -la", "echo hi");
+
+        expect(code.text).toBe("ls -la\n  echo hi");
+        expect(code.html).toContain("<pre");
+      } finally {
+        await context.close();
+      }
+    }, 90_000);
+  }
 });

@@ -5911,6 +5911,11 @@ Four bounds keep it from growing forever.
     is the answer the message drew — any supervisor's `REPLY`, a send's `SENT` — stands as that
     word alone: what the answer says is the answering message's own, which a copy takes only where that message
     is chosen too.
+  - **Words dragged across within one bubble copy as the bubble shows them.** The plain text is the browser's
+    reading of the chosen words as drawn, so line breaks, a list's `•` or number and a code block's indentation
+    stand; the HTML is the same words in bare tags, every line break outside a code block a `<br>` and no style
+    of the console's, so a rich paste keeps the lines. Neither holds a code box's language name or copy button,
+    or a covered spoiler. A selection reaching past the bubble is the browser's own copy.
 - **입력창** — words written here go up to that room as is, as the words of the account that wrote them. The console
   hands the receiver the words with the signed-in account and the name it is shown by (`POST /rooms/{roomId}/words`, and
   `word-files` for files and a voice note): the person's name, the login where none stands, read from the account
