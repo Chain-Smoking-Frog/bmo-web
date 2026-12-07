@@ -211,6 +211,17 @@ describe("a room an account left", () => {
     expect(await read()).toEqual([-300, ROOM_ID, member].sort((a, b) => a - b));
   });
 
+  test("is read no more where it is its identity's one-to-one", async () => {
+    signedAs(2, "member");
+
+    await roomReachSettled({ account: 2, room: member, left: true });
+    expect(await read()).toEqual([-300, ROOM_ID].sort((a, b) => a - b));
+    expect(await status(member)).toBe(404);
+
+    await roomReachSettled({ account: 2, room: member, left: false });
+    expect(await read()).toEqual([-300, ROOM_ID, member].sort((a, b) => a - b));
+  });
+
   test("is read through a membership it holds again, whatever its leave says", async () => {
     signedAs(colleague, "colleague");
     memberships.set(colleague, [GROUP]);
