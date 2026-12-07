@@ -161,7 +161,7 @@ describe.skipIf(!origin || !touchReady())("the credentials a road may name", () 
         expect(await section.locator("[data-agent-road-failed]").count()).toBe(0);
 
         // Every credential read whole on the reader's own supply, each with its state and the closed one's reason.
-        await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=supply-credentials`, { waitUntil: "load" });
 
         const list = page.locator("[data-supply-credentials]");
 

@@ -11,12 +11,12 @@ import type { Translate } from "#shared/wording";
 // reached and how its login stands; nothing here has a credential to show, because nothing the bot
 // answers with carries one.
 
-// The name the accounts group answers to in an address: the organisation screen's supply tab with the platform chosen,
-// at that group (docs/web.md, 「System and organisation」, the supply tab).
+// The name the accounts group answers to in an address: the organisation screen's credentials page with the platform chosen,
+// at that group (docs/web.md, 「System and organisation」, the credentials page).
 export const ACCOUNTS_GROUP = "accounts";
-export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply#${ACCOUNTS_GROUP}`;
-// A member's own logins: the supply tab with their own node chosen (docs/web.md, 「System and organisation」, the supply tab).
-export const OWN_ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PERSON_NODE}&tab=supply`;
+export const ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PLATFORM_NODE}&tab=supply-credentials#${ACCOUNTS_GROUP}`;
+// A member's own logins: the credentials page with their own node chosen (docs/web.md, 「System and organisation」).
+export const OWN_ACCOUNTS_ADDRESS = `${ORGANIZATION_PATH}?company=${PERSON_NODE}&tab=supply-credentials`;
 
 // The way a new account's box offers beside the two kinds: its login made here, through the agency's own run of the
 // CLI's sign-in, into a configuration directory the agency makes for it (docs/web.md, 「System and organisation」).

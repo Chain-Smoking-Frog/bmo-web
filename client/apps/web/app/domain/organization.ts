@@ -95,18 +95,21 @@ export interface OrganizationPage {
 export const ORGANIZATION_PAGES: readonly OrganizationPage[] = [
   { value: "organization", label: "organization.label.chart", icon: "i-material-symbols-account-tree-outline", group: "organization" },
   { value: "people", label: "roster.label.tab", icon: "i-material-symbols-group-outline", group: "organization" },
-  { value: "security", label: "security.label.security_tab", icon: "i-material-symbols-shield-lock-outline", group: "organization" },
   { value: "catalogue", label: "catalogue.label.tab", icon: "i-material-symbols-category-outline", group: "organization" },
   { value: "invites", label: "settings.label.invites", icon: "i-material-symbols-person-add-outline", group: "organization" },
   { value: "agents", label: "organization.label.page_agents", icon: "i-material-symbols-smart-toy-outline", group: "agents" },
-  { value: "policies", label: "organization.label.page_policies", icon: "i-material-symbols-policy-outline", group: "agents" },
   { value: "repositories", label: "agents.label.tab_repositories", icon: "i-material-symbols-folder-outline", group: "agents" },
   { value: "memory", label: "org_memory.label.tab", icon: "i-material-symbols-psychology-outline", group: "agents" },
   { value: "supply", label: "organization.label.page_supply", icon: "i-material-symbols-bolt-outline", group: null },
   { value: "apps", label: "apps.label.tab", icon: "i-material-symbols-apps", group: "services" },
   { value: "storage", label: "org_storage.label.tab", icon: "i-material-symbols-hard-drive-outline", group: "services" },
   { value: "mail", label: "organization.label.page_mail", icon: "i-material-symbols-mail-outline", group: "services" },
-  { value: "secrets", label: "organization.label.page_secrets", icon: "i-material-symbols-key-outline", group: null },
+  // Three pages side by side, each of one nature: how a person proves who they are, the logins, keys and secrets that
+  // prove it for a run, and the rules of who may use what, every unit's rules on agents, supply, apps and memory and
+  // the kinds every secret is asked in among them.
+  { value: "security", label: "security.label.security_tab", icon: "i-material-symbols-shield-lock-outline", group: null },
+  { value: "credentials", label: "organization.label.page_credentials", icon: "i-material-symbols-key-outline", group: null },
+  { value: "policies", label: "organization.label.page_policies", icon: "i-material-symbols-policy-outline", group: null },
   { value: "operations", label: "organization.label.page_operations", icon: "i-material-symbols-notifications-outline", group: null }
 ];
 
@@ -166,6 +169,12 @@ function supplyReaderOpens(reader: OrganizationReader): boolean {
   return reader.administrator || reader.supply || reader.plans;
 }
 
+// The supply's policy and credentials, apart from its plans: the administrator, and a member who holds the policy and
+// credits of the organisation chosen (「System and organisation」, the supply tab).
+function supplyPolicyOpens(reader: OrganizationReader): boolean {
+  return reader.administrator || reader.supply;
+}
+
 // The org memory tab's readers: the administrator, and a member the account service says writes the org memory of a
 // unit of the organisation chosen (「System and organisation」, the org memory tab).
 function memoryReaderOpens(reader: OrganizationReader): boolean {
@@ -219,9 +228,6 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // head's under a unit the head above opened to them, which the account service judges row by row.
   { value: "unit-tree", label: "organization.label.unit_tree", page: "organization", icon: "i-material-symbols-account-tree-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitEditor.vue") },
   { value: "organization", label: "organization.label.unit_detail", page: "organization", icon: "i-material-symbols-groups-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
-  // Whether the people under a node must hold a second factor: its heads and the administrator, and the platform's own
-  // link for the administrator (docs/web.md, 「System and organisation」, the security tab).
-  { value: "security", label: "security.label.security_tab", page: "security", icon: "i-material-symbols-shield-lock-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecurity.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecurity.vue") } },
   { value: PEOPLE_TAB, label: "roster.label.tab", page: "people", fills: true, icon: "i-material-symbols-group-outline", opens: rosterReaderOpens, keys: ["q", "kind", "role", "state", "user", PERSON_PANE_KEY], wide: true, load: () => import("~/components/OrganizationPeople.vue") },
   { value: PERMISSIONS_TAB, label: "settings.label.permissions", page: "people", coveredBy: PEOPLE_TAB, coveredPane: "permissions", icon: "i-material-symbols-admin-panel-settings-outline", opens: headReaderOpens, keys: ["user"], wide: false, load: () => import("~/components/OrganizationPermissions.vue") },
   { value: "catalogue", label: "catalogue.label.tab", page: "catalogue", icon: "i-material-symbols-category-outline", opens: rosterReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationCatalogue.vue") },
@@ -245,22 +251,7 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
     links: { platform: () => import("~/components/AgentsSupervisors.vue"), me: () => import("~/components/AgentsSupervisors.vue") },
     opensLink: agentRowsLinkOpens("supervisors")
   },
-  // What a node sets for the agents of its people and what the links below may change of it.
-  { value: "policies", label: "org_agents.label.tab", page: "policies", icon: "i-material-symbols-policy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue") } },
-  { value: "roles", page: "policies", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
-  // The base prompts a run's system prompt may open with, at the platform's own link and the administrator's alone, as
-  // the agency lets the owner alone change them (the agency's `docs/base-prompts.md`).
-  {
-    value: "base-prompts", page: "policies",
-    label: "agents.label.tab_base_prompts",
-    icon: "i-material-symbols-article-outline",
-    opens: platformNodeOnlyOpens,
-    keys: [],
-    wide: true,
-    load: () => import("~/components/AgentsBasePrompts.vue"),
-    links: { platform: () => import("~/components/AgentsBasePrompts.vue") },
-    opensLink: administratorOpens
-  },
+
   {
     value: "repositories", page: "repositories",
     label: agentWord("repositories"),
@@ -299,9 +290,35 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The platform's system mail, beside the servers it sends through. Its own content and its platform view are the
   // one component, since the tab stands nowhere else.
   { value: "mail", label: "security.label.mail_tab", page: "mail", icon: "i-material-symbols-outgoing-mail", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSystemMail.vue"), links: { platform: () => import("~/components/OrganizationSystemMail.vue") } },
-  { value: "secrets", label: "settings.label.secrets", page: "secrets", icon: "i-material-symbols-key-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecrets.vue"), links: { me: () => import("~/components/OrganizationPersonSecrets.vue") } },
-  // The secret kinds every person's secret form asks in, beside the secrets themselves.
-  { value: "secret-kinds", label: "secrets.label.kinds", page: "secrets", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } },
+  // Whether the people under a node must hold a second factor: its heads and the administrator, and the platform's own
+  // link for the administrator (docs/web.md, 「System and organisation」, the security tab).
+  { value: "security", label: "security.label.security_tab", page: "security", icon: "i-material-symbols-shield-lock-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecurity.vue"), links: { platform: () => import("~/components/OrganizationPlatformSecurity.vue") } },
+  { value: "secrets", label: "settings.label.secrets", page: "credentials", icon: "i-material-symbols-key-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecrets.vue"), links: { me: () => import("~/components/OrganizationPersonSecrets.vue") } },
+  // The logins and keys runs go out on, with every credential the roads may name: the reader's own at their link, a
+  // unit's own keys at a company or a unit, the platform's keys, accounts and provider secrets at the platform's link.
+  // They stand for whoever holds the supply's policy, as the supply page's own parts do.
+  { value: "supply-credentials", label: "organization.label.supply_credentials", page: "credentials", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSupplyCredentials.vue"), links: { platform: () => import("~/components/OrganizationPlatformSupplyCredentials.vue"), me: () => import("~/components/OrganizationPersonSupplyCredentials.vue") } },
+  // What a node sets for the agents of its people and what the links below may change of it.
+  { value: "policies", label: "org_agents.label.tab", page: "policies", icon: "i-material-symbols-policy-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAgents.vue"), links: { platform: () => import("~/components/OrganizationPlatformAgents.vue") } },
+  { value: "roles", page: "policies", label: agentWord("roles"), icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/AgentsRoles.vue"), links: { platform: () => import("~/components/AgentsRoles.vue") } },
+  // The base prompts a run's system prompt may open with, at the platform's own link and the administrator's alone, as
+  // the agency lets the owner alone change them (the agency's `docs/base-prompts.md`).
+  {
+    value: "base-prompts", page: "policies",
+    label: "agents.label.tab_base_prompts",
+    icon: "i-material-symbols-article-outline",
+    opens: platformNodeOnlyOpens,
+    keys: [],
+    wide: true,
+    load: () => import("~/components/AgentsBasePrompts.vue"),
+    links: { platform: () => import("~/components/AgentsBasePrompts.vue") },
+    opensLink: administratorOpens
+  },
+  // Who may use which supply: a unit's supply policy, its organisation supply, its people's own accounts and the
+  // providers and models open to them; the platform's default policy at its own link.
+  { value: "supply-policy", label: "supply.title.policy", page: "policies", icon: "i-material-symbols-rule", opens: supplyPolicyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSupplyPolicy.vue"), links: { platform: () => import("~/components/OrganizationPlatformSupplyPolicy.vue") } },
+  // The secret kinds every person's secret form asks in; the secrets themselves stand on the credentials page.
+  { value: "secret-kinds", label: "secrets.label.kinds", page: "policies", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } },
   // How often the agency puts the waiting commits live and how it tells of the queue: the platform's operations, apart
   // from its supply, at its own link alone.
   { value: "operations", label: "organization.label.page_operations", page: "operations", icon: "i-material-symbols-notifications-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPlatformOperations.vue"), links: { platform: () => import("~/components/OrganizationPlatformOperations.vue") } }

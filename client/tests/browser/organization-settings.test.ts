@@ -53,9 +53,9 @@ const SECTION_POOL = [
 ];
 const PERSONAL = ["settings.label.account", "settings.label.machine", "settings.label.personal_apps", "settings.label.skills", "settings.label.theme", "settings.label.palette"];
 const ADMINISTRATOR_PERSONAL = [...PERSONAL, "settings.label.notifications", "settings.label.briefing"];
-const TABS = ["organization.label.chart", "roster.label.tab", "security.label.security_tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"];
+const TABS = ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies"];
 // The pages the platform node holds: exactly those of the sections declaring a view of it.
-const PLATFORM_TABS = ["security.label.security_tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets", "organization.label.page_operations"];
+const PLATFORM_TABS = ["organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies", "organization.label.page_operations"];
 
 let browser: Browser | null = null;
 const cookies = new Map<string, string>();
@@ -431,7 +431,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           // A head of a company edits the units under it, writes the org memory of the units they head, sets the policies
           // of their people's agents and manages that company's supply, so the chart, policies, org memory and supply
           // pages stand for them too (docs/web.md, 「System and organisation」).
-          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["organization.label.chart", "roster.label.tab", "security.label.security_tab", "catalogue.label.tab", "settings.label.invites", "organization.label.page_policies", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "organization.label.page_secrets"].map((key) => wording(key)) });
+          expect({ pass, tabs: await tabNames(page) }).toEqual({ pass, tabs: ["organization.label.chart", "roster.label.tab", "catalogue.label.tab", "settings.label.invites", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "org_storage.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies"].map((key) => wording(key)) });
           expect(await pageOpen(page)).toBe(wording("catalogue.label.tab"));
           expect({ pass, invites: await column(page).getByText(wording("invites.label.open"), { exact: true }).count() }).toEqual({ pass, invites: 0 });
         }
@@ -484,12 +484,12 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           const onPlatform = (tab: string) => (url: URL) => url.pathname.endsWith("/organization") && url.searchParams.get("company") === "platform" && url.searchParams.get("tab") === tab && !url.searchParams.has("settings");
           const landsOnPlatform = [
             { old: "/organization?tab=providers", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/organization?tab=secret-kinds", tab: "secrets", label: "organization.label.page_secrets" },
+            { old: "/organization?tab=secret-kinds", tab: "policies", label: "organization.label.page_policies" },
             { old: "/?settings=providers", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/?settings=secret-kinds", tab: "secrets", label: "organization.label.page_secrets" },
+            { old: "/?settings=secret-kinds", tab: "policies", label: "organization.label.page_policies" },
             { old: "/admin", tab: "supply", label: "organization.label.page_supply" },
             { old: "/admin?tab=providers", tab: "supply", label: "organization.label.page_supply" },
-            { old: "/admin?tab=secret-kinds", tab: "secrets", label: "organization.label.page_secrets" },
+            { old: "/admin?tab=secret-kinds", tab: "policies", label: "organization.label.page_policies" },
             { old: "/admin?tab=mail", tab: "mail", label: "organization.label.page_mail" },
             { old: "/admin?tab=apps", tab: "apps", label: "apps.label.tab" },
             { old: "/admin?tab=plans", tab: "supply", label: "organization.label.page_supply" },
@@ -506,7 +506,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
 
           // At a company the administrator holds every page of the menu: the chart, the people, the roles and kinds, the
           // invitations, the agents, the policies, the repositories, the org memory, the supply, the apps, the storage,
-          // the mail and the secrets.
+          // the mail, the authentication, the credentials and the policies.
           await page.goto(`${origin}/organization`, { waitUntil: "load" });
           await standing(page);
           expect(await tabNames(page)).toEqual(TABS.map((key) => wording(key)));
@@ -523,7 +523,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           await page.waitForURL((url) => url.pathname.endsWith("/organization") && !url.searchParams.has("tab") && !url.searchParams.has("settings"), { timeout: 20_000 });
           await page.getByRole("dialog").first().locator("[data-briefing-trial]").waitFor({ timeout: 20_000 });
 
-          // The secrets stand on a tab of their own, at the organisation chosen its own space.
+          // The secrets stand on the credentials page, at the organisation chosen its own space.
           await page.goto(`${origin}/organization?tab=secrets`, { waitUntil: "load" });
           await page.locator("[data-secret-space]").waitFor({ timeout: 20_000 });
 
@@ -650,7 +650,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
             await standing(page);
             const row = await tabNames(page);
 
-            expect(row).toEqual([wording("organization.label.page_agents"), wording("agents.label.tab_repositories"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_secrets")]);
+            expect(row).toEqual([wording("organization.label.page_agents"), wording("agents.label.tab_repositories"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("organization.label.page_credentials")]);
             expect(await pageOpen(page)).toBe(wording("organization.label.page_agents"));
             expect(await page.locator("[data-org-person-agents]").count()).toBe(1);
             expect(await page.locator("[data-organization-body]").count()).toBe(1);
@@ -668,7 +668,7 @@ describe.skipIf(!origin || !touchReady())("the settings dialog and the organisat
           const deadline = Date.now() + 20_000;
 
           while (!(await tabNames(page)).includes(wording("organization.label.page_supply")) && Date.now() < deadline) await page.waitForTimeout(500);
-          expect(await tabNames(page)).toEqual([wording("organization.label.chart"), wording("roster.label.tab"), wording("security.label.security_tab"), wording("settings.label.invites"), wording("organization.label.page_policies"), wording("org_memory.label.tab"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("organization.label.page_mail"), wording("organization.label.page_secrets")]);
+          expect(await tabNames(page)).toEqual([wording("organization.label.chart"), wording("roster.label.tab"), wording("settings.label.invites"), wording("org_memory.label.tab"), wording("organization.label.page_supply"), wording("apps.label.tab"), wording("org_storage.label.tab"), wording("organization.label.page_mail"), wording("security.label.security_tab"), wording("organization.label.page_credentials"), wording("organization.label.page_policies")]);
 
           // A head asks for a link into their unit from the invitations page's add and its dialog, and the service
           // takes the ask as theirs: a link stands among the open ones, or, where the deployment names no machine hub

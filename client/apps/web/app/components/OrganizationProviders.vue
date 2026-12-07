@@ -5,7 +5,7 @@
        one account or one unit owns it all, and whether the owner's switch is on. The row's settings button opens its
        settings: the switch, taking effect as it is thrown, a workspace provider's key and workspace, and a custom
        provider's addresses and models with the way to its form; a custom provider is removed from its menu and added
-       by the tab row's add. Under the table the secrets the agency's provider tools read. The deploy queue and the notices
+       by the tab row's add. The deploy queue and the notices
        stand on a page of their own. The page names the section, so its first group carries no title of its own.
        The platform's own keys and Claude accounts stand on the organisation screen's supply tab with the platform
        chosen. No key the agency holds is read here. Each stands as a group under its heading, keeping its place with a
@@ -94,7 +94,6 @@
 
     <ProviderFormDialog ref="dialog" @saved="(saved: ProviderFormView) => void stood(saved)" />
 
-    <ProviderSecretSettings />
   </div>
 </template>
 

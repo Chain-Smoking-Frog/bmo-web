@@ -2110,7 +2110,8 @@ organization:
     page_agents: エージェント
     page_supply: モデル・供給
     page_mail: メール
-    page_secrets: シークレット
+    page_credentials: 認証情報
+    supply_credentials: 供給ログイン・キー
     page_operations: デプロイ・通知
     settings_list: 設定一覧
     settings_no_match: 該当する設定なし
@@ -5471,7 +5472,7 @@ security:
     test_mail: "テストメールを送る"
     test_to: "宛先アドレス"
     mail_tab: システムメール
-    security_tab: "セキュリティ"
+    security_tab: "認証"
     require_factor: "2段階認証を必須にする"
     below: "下位組織"
     follows_on: "上位に従う · 必須"

@@ -49,7 +49,7 @@ async function opened(viewport: { width: number; height: number }, colorScheme: 
 
   const page = await context.newPage();
 
-  await page.goto(`${origin}/organization?company=platform&tab=supply`, { waitUntil: "load" });
+  await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
   await page.locator('[data-account-usage="acct-b"] [data-usage-window]').first().waitFor({ timeout: 30_000 });
 
   return page;

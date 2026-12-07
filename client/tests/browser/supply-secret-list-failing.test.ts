@@ -119,7 +119,22 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply screen while 
         await standIn(page, store);
         await open(page, "/organization?company=me&tab=supply");
 
-        // The tab opened: the logins' group stands with its add, and the key the agency lists stands on its row,
+        // The local AI form's optional key stands with the store's reason and its own refresh in the names' place.
+        await press(page, page.locator("[data-supply-local-ai-add]"), phone);
+
+        const localForm = page.getByRole("dialog").filter({ hasText: wording("supply.title.local_ai_add") });
+
+        await localForm.waitFor({ timeout: 10_000 });
+        const localFailure = localForm.locator("[data-secret-list-failure]");
+
+        await localFailure.waitFor({ timeout: 10_000 });
+        expect((await localFailure.innerText()).includes(wording("secrets.error.no_store"))).toBe(true);
+
+        await press(page, localForm.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
+
+        await open(page, "/organization?company=me&tab=supply-credentials");
+
+        // The credentials page: the logins' group stands with its add, and the key the agency lists stands on its row,
         // whatever the store can say. The section wears no failure of its own.
         const loginAdd = page.getByRole("button", { name: wording("supply.action.login_add"), exact: true });
 
@@ -135,19 +150,6 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply screen while 
         await signIn.waitFor({ timeout: 10_000 });
         await press(page, signIn.getByRole("button", { name: wording("common.action.close"), exact: true }).last(), phone);
         await page.waitForFunction(() => document.querySelectorAll("[role='dialog']").length === 0, undefined, { timeout: 10_000 });
-
-        // The local AI form's optional key stands with the store's reason and its own refresh in the names' place.
-        await press(page, page.locator("[data-supply-local-ai-add]"), phone);
-
-        const localForm = page.getByRole("dialog").filter({ hasText: wording("supply.title.local_ai_add") });
-
-        await localForm.waitFor({ timeout: 10_000 });
-        const localFailure = localForm.locator("[data-secret-list-failure]");
-
-        await localFailure.waitFor({ timeout: 10_000 });
-        expect((await localFailure.innerText()).includes(wording("secrets.error.no_store"))).toBe(true);
-
-        await press(page, localForm.getByRole("button", { name: wording("common.action.cancel"), exact: true }), phone);
 
         // The key form: no picker and no empty-store line, only the store's reason and its own refresh.
         await press(page, page.getByRole("button", { name: wording("supply.action.key_add"), exact: true }), phone);
@@ -189,7 +191,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply screen while 
         const store = { failing: false };
 
         await standIn(page, store);
-        await open(page, "/organization?company=me&tab=supply");
+        await open(page, "/organization?company=me&tab=supply-credentials");
 
         await page.getByRole("button", { name: wording("supply.action.login_add"), exact: true }).waitFor({ timeout: 30_000 });
 

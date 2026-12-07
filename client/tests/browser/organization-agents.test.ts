@@ -117,7 +117,8 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
-      await tab(page, "supply");
+      // The sources stand on the policies page; the company's own keys on the credentials page.
+      await tab(page, "supply-policy");
 
       const sources = page.locator("[data-agent-supply]");
 
@@ -148,7 +149,12 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       try {
         const platform = await administration.newPage();
 
-        await tab(platform, "supply");
+        await tab(platform, "supply-credentials");
+        await platform.locator("[data-unit-supply-keys]").waitFor({ timeout: 20_000 });
+
+        const closedAdd = await platform.locator("[data-agent-key-add]").isDisabled();
+
+        await tab(platform, "supply-policy");
 
         const given = platform.locator("[data-agent-supply]");
         const organisation = given.locator('[data-agent-source="organisation"]');
@@ -157,7 +163,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
         await given.locator("[data-agent-supply-organisation]").waitFor({ timeout: 20_000 });
         if ((await opened.getAttribute("aria-checked")) !== "true") {
           await expect(organisation.getByText(wording("org_agents.label.not_provided"), { exact: true }).count()).resolves.toBe(1);
-          expect(await given.locator("[data-agent-key-add]").isDisabled()).toBe(true);
+          expect(closedAdd).toBe(true);
           expect(await reachable(opened)).toBe(true);
           await opened.click();
           await platform.waitForFunction(() => document.querySelector('[data-agent-supply-company] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 15_000 });
@@ -166,12 +172,17 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
         await administration.close();
       }
 
-      // The head reads it open once the page is read again.
-      const add = sources.locator("[data-agent-key-add]");
-
+      // The head reads it open once the page is read again, and the key's add open on the credentials page.
       await page.reload({ waitUntil: "load" });
       await standing(page);
       await page.waitForFunction(() => document.querySelector('[data-agent-source="organisation"] [role="switch"]')?.getAttribute("aria-checked") === "true", null, { timeout: 20_000 });
+      await tab(page, "supply-credentials");
+
+      const keys = page.locator("[data-unit-supply-keys]");
+      const add = keys.locator("[data-agent-key-add]");
+
+      await add.waitFor({ timeout: 20_000 });
+      await page.waitForFunction(() => document.querySelector("[data-agent-key-add]")?.hasAttribute("disabled") === false, null, { timeout: 20_000 });
 
       // A key added through the dialog stands as a row by its name alone; its value shows nowhere.
       const secret = `team-${width}-${RUN}`;
@@ -185,10 +196,10 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await dialog.locator("[data-agent-key-name]").fill(secret);
       await dialog.locator("[data-agent-key-value]").fill(value);
       await dialog.getByRole("button", { name: wording("common.action.add"), exact: true }).click();
-      await sources.locator(`[data-agent-key="${secret}"]`).waitFor({ timeout: 15_000 });
+      await keys.locator(`[data-agent-key="${secret}"]`).waitFor({ timeout: 15_000 });
       expect(await page.content()).not.toContain(value);
 
-      const row = sources.locator(`[data-agent-key="${secret}"]`);
+      const row = keys.locator(`[data-agent-key="${secret}"]`);
 
       expect(await reachable(row.getByRole("switch"))).toBe(true);
       expect(await reachable(row.getByRole("button", { name: wording("org_agents.aria.key_remove", { name: secret }), exact: true }))).toBe(true);
@@ -235,7 +246,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
         await page.getByRole("listbox").waitFor({ state: "detached", timeout: 10_000 });
       };
 
-      await tab(page, "supply");
+      await tab(page, "supply-policy");
       await page.getByRole("heading", { name: wording("org_agents.title.providers"), exact: true }).waitFor({ timeout: 20_000 });
 
       // A provider stands offered until a link turns it off, its cell saying so; closed at the company in its settings,

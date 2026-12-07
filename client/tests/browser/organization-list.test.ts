@@ -541,7 +541,7 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         const page = await context.newPage();
         const { writes, refusals } = await supplyStandIn(page, beta);
 
-        await open(page, `/organization?company=${beta}&tab=supply`);
+        await open(page, `/organization?company=${beta}&tab=supply-policy`);
 
         const dialog = await openPolicy(page);
         const row = (source: string) => dialog.locator(`[data-supply-policy-row="${source}"]`);
@@ -582,7 +582,7 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         const page = await context.newPage();
         const { writes, refusals } = await supplyStandIn(page, beta);
 
-        await open(page, `/organization?company=${beta}&tab=supply`);
+        await open(page, `/organization?company=${beta}&tab=supply-policy`);
         const dialog = await openPolicy(page);
 
         expect(await allowedOrder(dialog)).toEqual(["personal", "org_credits"]);
@@ -618,7 +618,7 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         const page = await context.newPage();
         const { writes, refusals } = await supplyStandIn(page, beta);
 
-        await open(page, `/organization?company=${beta}&tab=supply`);
+        await open(page, `/organization?company=${beta}&tab=supply-policy`);
         const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
         let dialog = await openPolicy(page);
 
@@ -679,7 +679,7 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         const page = await context.newPage();
         const { writes, refusals } = await supplyStandIn(page, beta, ["org_credits"]);
 
-        await open(page, `/organization?company=${beta}&tab=supply`);
+        await open(page, `/organization?company=${beta}&tab=supply-policy`);
         const dialog = await openPolicy(page);
         const row = (source: string) => dialog.locator(`[data-supply-policy-row="${source}"]`);
         const toggle = (source: string) => row(source).getByRole("switch", { name: wording("supply.aria.source_switch", { name: wording(`supply.label.source_${source}`) }), exact: true });
@@ -726,7 +726,7 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
       try {
         const page = await context.newPage();
 
-        await open(page, `/organization?company=${beta}&tab=supply`);
+        await open(page, `/organization?company=${beta}&tab=supply-policy`);
         const group = page.locator("[data-supply-accounts-rule]");
 
         await group.waitFor({ timeout: 20_000 });
@@ -761,7 +761,7 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
       try {
         const page = await context.newPage();
 
-        await open(page, "/organization?company=platform&tab=supply");
+        await open(page, "/organization?company=platform&tab=supply-policy");
         const group = page.locator("[data-supply-accounts-rule]");
 
         await group.locator("[data-supply-accounts-choice]").waitFor({ timeout: 20_000 });
@@ -813,7 +813,7 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
         expect(await road("claude-code").locator("[data-provider-owner]").count()).toBe(0);
 
         // The Claude accounts stand on the platform's supply: the person's says so by their name, the platform's as shared.
-        await open(page, "/organization?company=platform&tab=supply");
+        await open(page, "/organization?company=platform&tab=supply-credentials");
 
         const account = (id: string) => page.locator(`[data-account="${id}"] [data-account-owner]`);
 
@@ -863,7 +863,7 @@ describe.skipIf(!origin || !touchReady())("the platform's policy form", () => {
           await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ policy: { allowed: platform.allowed, order: platform.order, memberCreditCredits: null }, overridable: platform.overridable, orderOverridable: platform.orderOverridable, creditsPerDollar: platform.creditsPerDollar, reservationCredits: platform.reservationCredits, enforce: platform.enforce }) });
         });
 
-        await open(page, "/organization?company=platform&tab=supply");
+        await open(page, "/organization?company=platform&tab=supply-policy");
 
         const row = (source: string) => page.locator(`[data-platform-source="${source}"]`);
 

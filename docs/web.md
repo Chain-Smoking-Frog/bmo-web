@@ -9383,9 +9383,11 @@ settings on the research screen (「Research screen」).
   tree, bmo-ui's side tree (`ChoiceTree`) with a splitter and its own width kept in this browser, so the screen stands
   as two regions: the settings of the node chosen, and the page open. On a narrow screen the page fills the body and
   the settings tree opens as a bottom drawer from the head row's button. The tree holds the node's pages in this order
-  and under these branches: 조직 — 조직도, 사용자, 보안, 직책·종류 and 초대; 에이전트 — 에이전트, 정책, 저장소 and 조직 기억;
-  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; 비밀, a page on its own; and 배포·알림, a page on its own the
-  platform alone holds. A branch leads
+  and under these branches: 조직 — 조직도, 사용자, 직책·종류 and 초대; 에이전트 — 에이전트, 저장소 and 조직 기억;
+  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; 인증, 자격 증명 and 정책, three pages on their own side
+  by side; and 배포·알림, a page on its own the platform alone holds. A page never holds two lists of different kinds: how a
+  person proves who they are stands on 인증, every secret and sign-in a run may use on 자격 증명, every rule of who may use
+  what on 정책, and 모델·공급 keeps what runs go out on alone. A branch leads
   with its icon and holds its pages, which stand by their names alone; a page standing on its own leads with its icon.
   A page stands where the node holds at least one of its sections and a branch where it holds at least one of its
   pages, so no branch stands empty and no page could only say it has nothing to set. Choosing a branch opens its first
@@ -9394,12 +9396,15 @@ settings on the research screen (「Research screen」).
 - **A page is its sections, one under the other.** A page shows every section of it the node holds, in its order, each
   under its name as a heading with its own add at the heading's right end; a page holding one section shows no
   heading. The pages and their sections: 조직도; 사용자 — the people, a person's console sections being a tab of the person
-  (「권한」); 보안 — the second factor the people under the node must hold (「보안」); 직책·종류; 초대; 에이전트 — 감독관, the agent list
+  (「권한」); 직책·종류; 초대; 에이전트 — 감독관, the agent list
   whose row opens the agent's own detail at `/agents/<name>`, and at 나 내 에이전트 in its place, the reader's own agents in
-  one table, whose supervisor's row menu opens that detail for a reader who reads the supervisors; 정책 — 에이전트 설정, what
-  a node sets for its people's agents, and 역할; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
-  the table does not stand for; 조직 기억; 모델·공급 — 공급, 공급자, 등록 모델 and 모델 파일; 앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 비밀 —
-  비밀 보관함 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
+  one table, whose supervisor's row menu opens that detail for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
+  the table does not stand for; 조직 기억; 모델·공급 — 공급 (the credits, the usage and the plans), 공급자, 등록 모델 and 모델 파일;
+  앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
+  (「보안」); 자격 증명 — 비밀 보관함 and 공급 로그인·키, a unit's own supply keys at a company or a unit, the reader's own
+  logins and keys at 나, and the platform's Claude accounts and provider secrets at 전체; 정책 — 에이전트 설정, what a node
+  sets for its people's agents, 역할, 기본 프롬프트, 공급 정책 (who may use which supply, the accounts' rule and the
+  platform's credits grant at 전체) and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
   scrolling as a whole: a section of settings stands in the centred reading column, and a table stands across the
   region's width running with the scroll, its head held at the region's top as it passes. 사용자 alone keeps its people
   list and the person open as regions of their own, filling the height the sections above them leave. A page of one
@@ -9407,13 +9412,13 @@ settings on the research screen (「Research screen」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's name; the agent sections'
   search where the page holds one of them; and the page's own add where it holds one section with one.
-- **The address carries the page as `?tab=`** with its key — `people`, `security`, `catalogue`, `invites`, `agents`,
-  `policies`, `repositories`, `memory`, `supply`, `apps`, `storage`, `mail`, `secrets` and `operations`, 조직도 being the
+- **The address carries the page as `?tab=`** with its key — `people`, `catalogue`, `invites`, `agents`,
+  `repositories`, `memory`, `supply`, `apps`, `storage`, `mail`, `security`, `credentials`, `policies` and `operations`, 조직도 being the
   node's own address. A shared link opens the same page, moving between pages is a step of the history and keeps the
   node chosen, and a key naming no page the reader may open there opens the first they may. Where no page is named the
   node arrives on its own: 조직도 at a company or a unit, and at a link of the chain the first page holding a view of it.
-  A key naming a section of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers` and
-  `secret-kinds` — opens that page with the section brought to the region's top, the address replaced by the page's
+  A key naming a section of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers`,
+  `secrets`, `supply-credentials`, `supply-policy` and `secret-kinds` — opens that page with the section brought to the region's top, the address replaced by the page's
   key with no step of the history; `permissions` opens 사용자 with the person its `user=` names at their 권한 tab where the
   reader holds the people list, and the 권한 section of 사용자 otherwise.
   Every section reads and writes the company of the node chosen alone, and a section that stands for one unit —
@@ -10560,7 +10565,7 @@ written through `GET`/`PUT /api/admin/mail`.
 
 #### 비밀 보관함
 
-The secret store's spaces (`docs/accounts.md`, 「The secret store」): a company's or a unit's own, `units/<unit>/`, at
+A section of the 자격 증명 page, above 공급 로그인·키. The secret store's spaces (`docs/accounts.md`, 「The secret store」): a company's or a unit's own, `units/<unit>/`, at
 that node, and the reader's own at 나, the administrator's as anyone's; 플랫폼 전체 holds no space of its own.
 It is the one place a space is listed, a secret replaced or deleted and a new one added. Every view lists names
 alone: no route of the console or of the account service answers a value.
@@ -10595,7 +10600,7 @@ alone: no route of the console or of the account service answers a value.
 
 #### 비밀 종류
 
-The kinds every person's secret form asks a value in (`docs/accounts.md`, 「Secret kinds」), the deployment's, kept
+A section of the 정책 page at 플랫폼 전체. The kinds every person's secret form asks a value in (`docs/accounts.md`, 「Secret kinds」), the deployment's, kept
 by the administrator. Every login reads them, since every person's form asks in them; no secret is listed here.
 
 - **The kinds stand one row each,** under no heading of their own, in the order they were added: the kind's name as the row's label, its
@@ -10730,6 +10735,12 @@ does not hold the people list, the head of a unit below its company.
 #### 공급
 
 The supply of the node chosen: what runs there go out on, the plan it stands on, and the credits that pay for them.
+Its parts stand on three pages by their kind, each reading the same routes below: the credits, the members' spend and
+the plans on 모델·공급 as 공급; the policy, 조직 공급 and the accounts' rule on 정책 as 공급 정책, the platform's credit
+grant among them at 플랫폼 전체; and every login and key a road may name on 자격 증명 as 공급 로그인·키 — a unit's own
+supply keys, the reader's own logins and keys at 나, and the platform's Claude accounts and provider secrets at
+플랫폼 전체. The policy sections and the credentials section stand for a reader holding the unit's policy and credits,
+and the administrator; a reader holding the plan alone reads 공급 alone.
 The same settings stand at every link: a company's or a unit's view here, the platform's at 플랫폼 전체 and the reader's
 own at 나 (both below), the sidebar's 조직 entry being how a reader reaches their own (「Sidebar」). The account service holds every one of these and owns every refusal (`docs/accounts.md`); the tab
 is read and written on its routes through the console's relay (`/api/supply/org/{unit}` and its `credits`, and
@@ -11187,6 +11198,8 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 - Every change here takes effect as it is made, as everything on this screen does.
 
 #### 보안
+
+The section of the 인증 page, its one section.
 
 - **2단계 인증 요구** — one row with its choice, 위를 따름, 요구함 or 요구 안 함 (the platform's own link has no 위를 따름):
   whether the people under the node chosen must hold a second factor,

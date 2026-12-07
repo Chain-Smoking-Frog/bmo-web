@@ -2106,7 +2106,8 @@ organization:
     page_agents: Agents
     page_supply: Models & supply
     page_mail: Mail
-    page_secrets: Secrets
+    page_credentials: Credentials
+    supply_credentials: Supply logins and keys
     page_operations: "Deploys and notices"
     settings_list: Settings list
     settings_no_match: No settings found
@@ -5445,7 +5446,7 @@ security:
     test_mail: "Send a test mail"
     test_to: "To address"
     mail_tab: System mail
-    security_tab: "Security"
+    security_tab: "Authentication"
     require_factor: "Require two-step verification"
     below: "Units below"
     follows_on: "Follows above · required"

@@ -457,12 +457,14 @@
   시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's settings tree holds only
   the pages that set that link, so no sentence saying a page has nothing to set there stands anywhere on the screen.
 - the organisation screen's side tree, of the node's pages of settings → 설정 목록, its search finding none →
-  찾은 설정 없음; its branches → 조직, 에이전트, 서비스; the page of the second factor a node's people must hold → 보안,
-  a page of its own beside 사용자, never a part of it; the page of the agent list → 에이전트, and of what governs the
-  agents, a unit's agent settings and the roles → 정책; the page of every supply part, the providers and the registered
-  models among them → 모델·공급; the page of the mail servers and the system mail → 메일; the page of the secrets and
-  their kinds → 비밀; the platform's page of the deploy queue's pace and the queue's notices → 배포·알림, never a part
-  of 모델·공급. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
+  찾은 설정 없음; its branches → 조직, 에이전트, 서비스; the page of the agent list → 에이전트; the page of what runs go
+  out on, the credits, the plans, the providers and the registered models among them → 모델·공급; the page of the mail
+  servers and the system mail → 메일. Three pages stand side by side, each of one kind of list: how a person proves who
+  they are, the second factor a node's people must hold → 인증, never 보안; every secret and sign-in a run may use, the
+  secret store and the supply logins and keys (공급 로그인·키) → 자격 증명; every rule of who may use what, a unit's
+  agent settings, the roles, the supply policy and the secret kinds among them → 정책. The platform's page of the deploy
+  queue's pace and the queue's notices → 배포·알림, never a part of 모델·공급. A page never holds two lists of
+  different kinds. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
 - the chart page's sections → 조직 구성, where units are added, renamed, moved and deleted (하위 조직 추가, 이름 변경,
   이동, 영구 삭제), and 조직 정보, the unit chosen with its heads and people; a unit whose own heads may edit the units under
   it → 하위 조직 편집 허용, the switch its parent's head or the administrator holds, marked 편집 허용 where the reader
@@ -1102,6 +1104,8 @@
 - 로그인 (a sign-in of one's own at a provider) → login / ログイン / 登录; one of them numbered within its own account →
   `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`.
 - AI 계정·키 → AI accounts and keys / AI アカウント・キー / AI 账号与密钥; 공급 키 → supply key / 供給キー / 供给密钥.
+- 인증 → Authentication / 認証 / 身份验证; 자격 증명 → Credentials / 認証情報 / 凭据; 공급 로그인·키 → Supply logins and
+  keys / 供給ログイン・キー / 供给登录与密钥.
 - 빌려주기, 빌려줌 (a platform Claude account) → lend, lent / 貸し出し, 貸出中 / 出借, 已出借.
 - 저장소 → repository / リポジトリ / 仓库.
 - 워커 → worker / ワーカー / 工作器.

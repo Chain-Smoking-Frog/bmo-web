@@ -294,7 +294,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's one apps ta
         // there, its security standing on a page of its own, and no line saying a page has nothing to set is drawn.
         const platformRow = await platformTabs(page);
 
-        expect(platformRow).toEqual(["security.label.security_tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets", "organization.label.page_operations"].map((key) => wording(key)));
+        expect(platformRow).toEqual(["organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies", "organization.label.page_operations"].map((key) => wording(key)));
         expect(await sectionsShown(page)).toEqual(["apps"]);
         // The tab drawn is the apps view they worked on, its rows standing rather than a line saying there is nothing.
         expect(await page.locator("[data-app-row]").count()).toBeGreaterThan(0);

@@ -122,7 +122,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Anthropic API key", ()
 
           return json(route, { ok: true });
         });
-        await open(page, "/organization?company=me&tab=supply");
+        await open(page, "/organization?company=me&tab=supply-credentials");
 
         const add = page.getByRole("button", { name: wording("supply.action.key_add"), exact: true });
 
@@ -186,7 +186,7 @@ describe.skipIf(!origin || !touchReady())("the platform's Claude accounts given 
 
           return json(route, { ok: true });
         });
-        await open(page, "/organization?company=platform&tab=supply");
+        await open(page, "/organization?company=platform&tab=supply-credentials");
 
         const lent = page.locator("[data-account='acct-a']");
         const shared = page.locator("[data-account='acct-b']");

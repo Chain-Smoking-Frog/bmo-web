@@ -2110,7 +2110,8 @@ organization:
     page_agents: 智能体
     page_supply: 模型与供给
     page_mail: 邮件
-    page_secrets: 密钥
+    page_credentials: 凭据
+    supply_credentials: 供给登录与密钥
     page_operations: 部署与通知
     settings_list: 设置列表
     settings_no_match: 未找到设置
@@ -5471,7 +5472,7 @@ security:
     test_mail: "发送测试邮件"
     test_to: "收件地址"
     mail_tab: 系统邮件
-    security_tab: "安全"
+    security_tab: "身份验证"
     require_factor: "要求两步验证"
     below: "下级组织"
     follows_on: "沿用上级 · 要求"

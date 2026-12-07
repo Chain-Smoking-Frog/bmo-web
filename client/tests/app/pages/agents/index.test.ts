@@ -50,7 +50,7 @@ describe("the screen's sections", () => {
   test("stand as five tabs of the organisation screen's row, each loading its own section at the nodes it opens at", () => {
     const rows = ORGANIZATION_TABS.filter((tab) => ["supervisors", "roles", "repositories", "models", "model-files"].includes(tab.value));
 
-    expect(rows.map((tab) => tab.value)).toEqual(["supervisors", "roles", "repositories", "models", "model-files"]);
+    expect(rows.map((tab) => tab.value)).toEqual(["supervisors", "repositories", "models", "model-files", "roles"]);
 
     for (const [value, component] of [["supervisors", "AgentsSupervisors"], ["roles", "AgentsRoles"], ["repositories", "AgentsRepositories"], ["models", "AgentsRegistry"], ["model-files", "AgentsCatalogue"]] as const) {
       const tab = rows.find((one) => one.value === value)!;

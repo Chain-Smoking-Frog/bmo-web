@@ -32,12 +32,12 @@ describe("a new Claude login", () => {
 // The title bar's usage panel leads here (docs/web.md, 「Usage in the title bar」), so the group answers to an address of
 // its own on the tab it stands on.
 describe("the Claude accounts group", () => {
-  test("is named by an address on the supply tab with the platform chosen, the tab the accounts stand on", () => {
+  test("is named by an address on the supply credentials section with the platform chosen, the section the accounts stand on", () => {
     const [path, group] = ACCOUNTS_ADDRESS.split("#");
-    const supply = ORGANIZATION_TABS.find((tab) => tab.value === "supply")!;
-    const address = organizationLinkAddress(PLATFORM_NODE, {}, "supply");
+    const section = ORGANIZATION_TABS.find((tab) => tab.value === "supply-credentials")!;
+    const address = organizationLinkAddress(PLATFORM_NODE, {}, "supply-credentials");
 
-    expect(supply.links?.platform?.toString()).toContain("OrganizationPlatformSupply.vue");
+    expect(section.links?.platform?.toString()).toContain("OrganizationPlatformSupplyCredentials.vue");
     expect({ path, group }).toEqual({ path: `${address.path}?company=${address.query.company}&tab=${address.query.tab}`, group: "accounts" });
   });
 

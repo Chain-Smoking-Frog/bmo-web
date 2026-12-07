@@ -2129,7 +2129,8 @@ organization:
     page_agents: 에이전트
     page_supply: 모델·공급
     page_mail: 메일
-    page_secrets: 비밀
+    page_credentials: 자격 증명
+    supply_credentials: 공급 로그인·키
     page_operations: 배포·알림
     settings_list: 설정 목록
     settings_no_match: 찾은 설정 없음
@@ -5467,7 +5468,7 @@ security:
     test_mail: "테스트 메일 보내기"
     test_to: "받는 주소"
     mail_tab: 시스템 메일
-    security_tab: "보안"
+    security_tab: "인증"
     require_factor: "2단계 인증 요구"
     below: "아래 조직"
     follows_on: "위를 따름 · 요구함"

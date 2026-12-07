@@ -100,7 +100,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
         const page = await context.newPage();
 
         await page.route(/\/api\/supply\/logins$/, (route) => json(route, { active: { provider: "claude-code", account: null, accountName: "", accounts: 3, session: null, week: null }, accounts: OWN_LOGINS }));
-        await open(page, "/organization?company=me&tab=supply");
+        await open(page, "/organization?company=me&tab=supply-credentials");
 
         // The row carries the identifier it is addressed by, and the words it is read by are the console's own.
         for (const [id, number] of [["acct-3", "01"], ["acct-7", "03"], ["acct-5", "02"]] as const) {
@@ -140,7 +140,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
         await page.route(/\/api\/supply\/logins$/, (route) => json(route, { active: { provider: "claude-code", account: null, accountName: "", accounts: 2, session: null, week: null }, accounts: own }));
         await page.route(/\/api\/supply\/signin$/, (route) => json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "u7-claude-03" }, 201));
         await page.route(new RegExp(`/api/supply/signin/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
-        await open(page, "/organization?company=me&tab=supply");
+        await open(page, "/organization?company=me&tab=supply-credentials");
 
         for (const [id, number] of [["u7-claude-02", "02"], ["claude-04", "01"]] as const) {
           const row = page.locator(`[data-supply-login="${id}"]`);
@@ -180,7 +180,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
           return json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "claude-09" }, 201);
         });
         await page.route(new RegExp(`/api/supply/signin/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
-        await open(page, "/organization?company=me&tab=supply");
+        await open(page, "/organization?company=me&tab=supply-credentials");
 
         const add = page.getByRole("button", { name: wording("supply.action.login_add"), exact: true });
 
@@ -221,7 +221,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude logins, numbere
             ]
           })
         );
-        await open(page, "/organization?company=platform&tab=supply#accounts");
+        await open(page, "/organization?company=platform&tab=supply-credentials#accounts");
 
         for (const [id, number] of [["acct-a", "01"], ["acct-c", "02"], ["acct-d", "03"], ["acct-b", "01"]] as const) {
           const row = page.locator(`[data-account="${id}"]`);
@@ -279,7 +279,7 @@ describe.skipIf(!origin || !touchReady())("the reader's own supply rows carried 
         await json(route, keys);
       });
 
-      await open(page, "/organization?company=me&tab=supply");
+      await open(page, "/organization?company=me&tab=supply-credentials");
       await page.locator("[data-supply-login]").first().waitFor({ timeout: 30_000 });
       await page.locator("[data-supply-key]").first().waitFor({ timeout: 30_000 });
 

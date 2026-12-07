@@ -88,7 +88,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in", () =>
           return json(route, { statusCode: 404, statusMessage: "Not Found", message: wording("agents.error.login_gone") }, 404);
         });
         await page.route(new RegExp(`/api/supply/signin/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
-        await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=supply-credentials`, { waitUntil: "load" });
 
         const add = page.getByRole("button", { name: wording("supply.action.login_add"), exact: true });
 
@@ -135,7 +135,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in", () =>
 
           return json(route, { statusCode: 409, statusMessage: "Conflict", message: wording("agents.error.login_elsewhere") }, 409);
         });
-        await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=me&tab=supply-credentials`, { waitUntil: "load" });
 
         const menu = page.getByRole("button", { name: wording("common.aria.menu_of", { name: numbered("01") }), exact: true });
 
@@ -183,7 +183,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Claude sign-in", () =>
           return json(route, { login: LOGIN, url: "https://example.invalid/authorize", name: "claude-09" }, 201);
         });
         await page.route(new RegExp(`/api/claude-logins/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
-        await page.goto(`${origin}/organization?company=platform&tab=supply`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
 
         const add = page.locator("[data-account-add]");
 

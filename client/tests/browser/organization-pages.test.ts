@@ -73,10 +73,10 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         await page.goto(`${origin}/organization?company=platform&tab=supply`, { waitUntil: "load" });
         await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
 
-        // The pages the platform holds, every branch opened: its security on a page of its own, the agents page its
-        // supervisors, the policies page what it sets for every agent and its roles, and last the deploys and notices.
+        // The pages the platform holds, every branch opened: the agents page its supervisors, then its authentication,
+        // credentials and policies on three pages side by side, and last the deploys and notices.
         expect(await platformTabs(page)).toEqual(
-          ["security.label.security_tab", "organization.label.page_agents", "organization.label.page_policies", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "organization.label.page_secrets", "organization.label.page_operations"].map((key) => wording(key))
+          ["organization.label.page_agents", "agents.label.tab_repositories", "org_memory.label.tab", "organization.label.page_supply", "apps.label.tab", "organization.label.page_mail", "security.label.security_tab", "organization.label.page_credentials", "organization.label.page_policies", "organization.label.page_operations"].map((key) => wording(key))
         );
 
         // The supply page stands its four sections one under the other, each under its heading, the providers' add on
@@ -107,6 +107,25 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         await page.waitForURL((url) => url.searchParams.get("tab") === "mail", { timeout: 15_000 });
         await page.locator('[data-organization-section="mail"]').waitFor({ timeout: 20_000 });
         expect(await sectionsShown(page)).toEqual(["mail-servers", "mail"]);
+
+        // Each page holds one kind of list: the credentials page the platform's accounts and provider secrets, the
+        // policies page every rule, the supply policy and the secret kinds among them, and the supply page neither.
+        for (const { label, tab, sections } of [
+          { label: "organization.label.page_credentials", tab: "credentials", sections: ["supply-credentials"] },
+          { label: "organization.label.page_policies", tab: "policies", sections: ["policies", "roles", "base-prompts", "supply-policy", "secret-kinds"] }
+        ]) {
+          const tree = await settingsTree(page, phone);
+
+          await press(page, tree.locator("[data-choice-tree-row]").filter({ hasText: new RegExp(`^${wording(label)}$`) }), phone);
+          await page.waitForURL((url) => url.searchParams.get("tab") === tab, { timeout: 15_000 });
+          await page.locator(`[data-organization-section="${sections.at(-1)}"]`).waitFor({ timeout: 20_000 });
+          expect({ tab, shown: await sectionsShown(page) }).toEqual({ tab, shown: sections });
+        }
+
+        await page.locator("#accounts").waitFor({ state: "detached", timeout: 20_000 });
+        await page.goto(`${origin}/organization?company=platform&tab=supply-credentials`, { waitUntil: "load" });
+        await page.waitForURL((url) => url.searchParams.get("tab") === "credentials", { timeout: 15_000 });
+        await page.locator("#accounts").waitFor({ timeout: 20_000 });
 
         // A section's key opens its page with that section brought to the region's top.
         await page.goto(`${origin}/organization?company=platform&tab=model-files`, { waitUntil: "load" });

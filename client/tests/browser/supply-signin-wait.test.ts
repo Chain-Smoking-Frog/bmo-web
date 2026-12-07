@@ -64,7 +64,7 @@ async function supplyPage(width: number, height: number, phone: boolean, start: 
   await page.route(/\/api\/supply\/logins$/, (route) => json(route, { active: { provider: "claude-code", account: null, accountName: "", accounts: 0, session: null, week: null }, accounts: [] }));
   await page.route(/\/api\/supply\/signin$/, start);
   await page.route(new RegExp(`/api/supply/signin/${LOGIN}$`), (route) => route.fulfill({ status: 204 }));
-  await page.goto(`${origin}/organization?company=me&tab=supply`, { waitUntil: "load" });
+  await page.goto(`${origin}/organization?company=me&tab=supply-credentials`, { waitUntil: "load" });
 
   return { page, close: () => context.close() };
 }
