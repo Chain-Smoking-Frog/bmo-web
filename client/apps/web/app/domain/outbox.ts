@@ -338,17 +338,31 @@ const ECHO_SLACK_SECONDS = 3;
 
 // The archived message each row the archive has caught up with landed as, by its key: the rows the send numbered
 // first, then the rows found by what the archive carried, then — where echoes are asked for — the words of a send
-// still out, each taking only a message no row before it took.
+// still out, each taking a message no row took, or else one a row of its own send took: the files of one send are
+// kept as one message, so the rows of a send share it.
 function landings(items: readonly OutboxItem[], messages: readonly ArchivedMessage[], speakerId: number | null, echoes = false): Map<string, ExactMessageId> {
   const numbered = new Set(messages.map((message) => message.messageId));
-  const taken = new Set<ExactMessageId>();
+  const taken = new Map<ExactMessageId, string>();
   const landed = new Map<string, ExactMessageId>();
   const answered = items.filter((held) => held.state !== "failed" && !unanswered(held));
+  // How many picture rows each message has taken, which is never more than the pictures it carries.
+  const pictured = new Map<ExactMessageId, number>();
+  const room = (held: OutboxItem, message: ArchivedMessage): boolean =>
+    !isPicture(held) || (pictured.get(message.messageId) ?? 0) < (message.pictureCount ?? 1);
+  // A message no row took first, then one a row of the same send took with room left for this row.
+  const found = (held: OutboxItem, fits: (message: ArchivedMessage) => boolean): ArchivedMessage | undefined =>
+    messages.find((message) => !taken.has(message.messageId) && fits(message)) ??
+    messages.find((message) => taken.get(message.messageId) === held.sendKey && room(held, message) && fits(message));
+  const land = (held: OutboxItem, messageId: ExactMessageId): void => {
+    taken.set(messageId, held.sendKey);
+    landed.set(held.key, messageId);
+
+    if (isPicture(held)) pictured.set(messageId, (pictured.get(messageId) ?? 0) + 1);
+  };
 
   for (const held of answered) {
     if (held.messageId !== null && numbered.has(held.messageId)) {
-      taken.add(held.messageId);
-      landed.set(held.key, held.messageId);
+      land(held, held.messageId);
     }
   }
 
@@ -357,11 +371,10 @@ function landings(items: readonly OutboxItem[], messages: readonly ArchivedMessa
       continue;
     }
 
-    const said = messages.find((message) => !taken.has(message.messageId) && matches(held, message, speakerId, captionOf(items, held)));
+    const said = found(held, (message) => matches(held, message, speakerId, captionOf(items, held)));
 
     if (said !== undefined) {
-      taken.add(said.messageId);
-      landed.set(held.key, said.messageId);
+      land(held, said.messageId);
     }
   }
 
@@ -374,13 +387,10 @@ function landings(items: readonly OutboxItem[], messages: readonly ArchivedMessa
       continue;
     }
 
-    const said = messages.find(
-      (message) => !taken.has(message.messageId) && message.sentAt >= held.startedAt - ECHO_SLACK_SECONDS && matches(held, message, speakerId, captionOf(items, held))
-    );
+    const said = found(held, (message) => message.sentAt >= held.startedAt - ECHO_SLACK_SECONDS && matches(held, message, speakerId, captionOf(items, held)));
 
     if (said !== undefined) {
-      taken.add(said.messageId);
-      landed.set(held.key, said.messageId);
+      land(held, said.messageId);
     }
   }
 

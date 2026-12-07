@@ -60,6 +60,11 @@ const receiver = Bun.serve({
 
       return Response.json({ items: [item], more: false, before: 0, total: 1 });
     }
+    if (url.pathname === "/rooms/-7/pictures" && url.searchParams.get("after") === "9") {
+      const item = { id: 10, album: null, senderName: "person-a", sentAt: 11_000, text: "two pictures", pictures: 2, file: { name: "a.jpg", bytes: 5, type: "image/jpeg" } };
+
+      return Response.json({ items: [item], more: false, before: 3, total: 5 });
+    }
     if (url.pathname === "/rooms/-7/pictures") {
       return Response.json({ items: [{ id: 9, album: null, senderName: "person-a", sentAt: 10_000, text: "a picture", file: { name: "p.jpg", bytes: 5, type: "image/jpeg" } }], more: false, before: 2, total: 3 });
     }
@@ -164,6 +169,18 @@ describe("a message's photo", () => {
     expect(new Uint8Array(await answer.arrayBuffer())).toEqual(PHOTO);
   });
 
+  test("of a message of several pictures is asked of the receiver by its place, a place that is no number asking for the first", async () => {
+    const answer = await photo({ params: { chatId: "-7", messageId: "9" }, query: { place: "1" } });
+
+    expect(last().path).toBe("/rooms/-7/messages/9/picture?place=1");
+    expect(new Uint8Array(await answer.arrayBuffer())).toEqual(PHOTO);
+
+    for (const place of ["0", "x", "-1"]) {
+      await photo({ params: { chatId: "-7", messageId: "9" }, query: { place } });
+      expect(last().path).toBe("/rooms/-7/messages/9/picture");
+    }
+  });
+
   test("not kept is refused in the pack's words", async () => {
     expect(await asked(photo, { params: { chatId: "-7", messageId: "404" } })).toMatchObject({ status: 404, message: wording("room.error.photo_not_found") });
   });
@@ -175,6 +192,13 @@ describe("a room's pictures, figures and window", () => {
 
     expect(last().path).toBe("/rooms/-7/pictures?before=9&limit=30");
     expect(page).toMatchObject({ hasMore: false, before: 2, total: 3, pictures: [{ messageId: "9", file: { name: "p.jpg", bytes: 5, type: "image/jpeg" } }] });
+  });
+
+  test("a message of several pictures stands in the walk as each of them by its place, its file row on the first alone", async () => {
+    const page = await pictures({ params: { chatId: "-7" }, query: { after: "9" } });
+
+    expect(page.pictures.map((one) => [one.messageId, one.place, one.file?.name ?? null])).toEqual([["10", 0, "a.jpg"], ["10", 1, null]]);
+    expect(page.pictures.every((one) => one.text === "two pictures" && one.sentAt === 11)).toBe(true);
   });
 
   test("the figures are counted in the console's zone, an agent's runs and tokens left as none where no unit counts them", async () => {

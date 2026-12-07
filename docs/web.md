@@ -6161,11 +6161,12 @@ Four bounds keep it from growing forever.
     pack's line naming each secret and its kind in the room, or in the word to the worker, after the words written
     with it, the way words go, so a chip alone sends with the box empty. The chip is the box's alone: no draft,
     outbox or address holds it, and a reload drops it while the secret stays stored.
-  - **Several files are one send.** They go up together in one request, and the bot puts them into the room as
-    Telegram albums, the way a phone sends several at once (the receiver's `docs/boundary-api.md`, `POST /say-file`): photos and
-    videos as one album, documents as one, sounds as one, and a GIF alone, since Telegram puts none in an album.
-    The words written with them go once, as the caption of the first album. A road other than Telegram has no
-    album for them, so there each file is a message of its own and the words go ahead of them.
+  - **Several files are one send.** They go up together in one request, and the receiver keeps them in the room as
+    one message carrying every file and the words once, which the agent reads as one message (the receiver's
+    `docs/api.md`, 「Sends」). Where the room is carried to Telegram, the bot puts them there as albums, the way a
+    phone sends several at once: photos and videos as one album, documents as one, sounds as one, and a GIF alone,
+    the words as the caption of the first album. A road other than Telegram has no album for them, so there each
+    file is a message of its own and the words go ahead of them.
   - **In the owner's private chat they never reach Telegram.** The files stand as one console message of the owner's,
     its photos as one album and anything else as a file with its download, the words on it once however long, and the chat agent's
     answer stays on the console (the receiver's `docs/unified-bmo.md`, 「Console conversation in the private chat」).

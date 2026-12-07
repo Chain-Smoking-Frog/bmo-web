@@ -159,6 +159,11 @@ const reacted = [
     ]
   })
 ];
+// Files put in together and kept as one message carrying two pictures, beside a message of one picture.
+const severalPictures = [
+  message(40, { room: -29, text: "", imagePath: "/kept/40.jpg", pictures: ["/kept/40.jpg", "/kept/40-1.jpg"] }),
+  message(41, { room: -29, text: "", imagePath: "/kept/41.jpg", pictures: ["/kept/41.jpg"] })
+];
 // The names the receiver says people last went by, by their numbers.
 const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "56": "person-c" };
 const keptFile = (place: number, kind: string, name: string, type: string | null, size: number | null, kept = true) => ({ place, kind, name, type, size, kept });
@@ -228,6 +233,7 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === "/rooms/-27/own-number" || path === "/rooms/-28/own-number") return answer({ number: OWN_NUMBER });
   if (path === "/rooms/-27/messages") return answer({ items: throughOwn, more: false });
   if (path === "/rooms/-28/messages") return answer({ items: consoleOnly, more: false });
+  if (path === "/rooms/-29/messages") return answer({ items: severalPictures, more: false });
   if (path === "/rooms/-28/messages/90/sender-is-owner") return answer({ owner: true });
 
   if (path === "/rooms") return answer({ items: rooms, more: false });
@@ -523,6 +529,14 @@ describe("a page of a room", () => {
       "/rooms/-7/messages/4/files",
       "/rooms/-7/messages/4/metadata"
     ]);
+  });
+
+  test("counts the pictures of a message that carries more than one, and none on a message of one", async () => {
+    const [two, one] = (await readMessagePage(-29, null, 100)).messages;
+
+    expect(two!.pictureCount).toBe(2);
+    expect(one!.imagePath).not.toBeNull();
+    expect(one!.pictureCount).toBeUndefined();
   });
 
   test("draws a custom emoji over the words it stands for, the latest sticker alone, and a video in the shape it arrived in", async () => {

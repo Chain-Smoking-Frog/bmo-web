@@ -257,6 +257,13 @@ describe("which rows the feed stands no longer for the archive carrying their me
     expect([...echoedKeys(files, [first, { ...second, imagePath: "data/images/-100/8.jpg" }], owner)]).toEqual(files.map((held) => held.key));
   });
 
+  test("the pictures of one send still out give way together to the one message carrying them all", () => {
+    const files = outboxOf("hello", [picked("a.jpg"), picked("b.jpg")], 100);
+    const kept = { ...archived(-7, "hello", 101), imagePath: "data/images/-100/7.jpg", pictureCount: 2 };
+
+    expect([...echoedKeys(files, [kept], owner)]).toEqual(files.map((held) => held.key));
+  });
+
   test("a picture with no caption is not taken for the words of a send ahead of it", () => {
     const picture = outboxOf("", [picked("a.jpg")], 100);
     const words = archived(-7, "first of three", 101);
@@ -398,6 +405,16 @@ describe("a send another try of its key is still carrying", () => {
   test("stays checking with nothing in the archive, however long that is", () => {
     expect(settledKeys(checking, [], owner, 100 + OUTBOX_GRACE_SECONDS * 1000)).toEqual([]);
     expect(nextSend(checking)).toEqual([]);
+  });
+
+  test("the files of a send being checked all become the one message the send was kept as", () => {
+    const pdf = { key: "pdf", file: new File(["x"], "plan.pdf", { type: "application/pdf" }), previewUrl: null };
+    const files = outboxOf("Both trips.", [picked("a.jpg", "blob:a"), pdf, picked("b.jpg", "blob:b")], 100);
+    const checked = files.reduce((held, one) => withChecking(held, one.key), files);
+    const kept = { ...archived(42, "Both trips.", 101), imagePath: "data/images/-100/42.jpg", pictureCount: 2 };
+
+    expect(settledKeys(checked, [kept], owner, 200).sort()).toEqual(files.map((one) => one.key).sort());
+    expect(standingKeys(checked, [kept], owner).get("42")).toBe(files[0]?.key);
   });
 
   test("sent again, it starts over as a message on its way", () => {
