@@ -272,6 +272,13 @@ describe.skipIf(!origin || !mailbox || !touchReady())("account security", () => 
 
         expect(session?.user?.name).toBe(name);
 
+        // The sign-in history section of its own lists the tries, the wrong code just given among them.
+        await at.page.goto(`${origin}/rooms?settings=sign-ins`, { waitUntil: "load" });
+        await hydrated(at.page);
+        await at.page.locator("[data-sign-ins] [data-tries]").waitFor({ timeout: 30_000 });
+        await at.page.locator("[data-sign-ins] [data-tries]").getByText(say("security.label.outcome_wrong_code"), { exact: true }).first().waitFor({ timeout: 30_000 });
+        await noSideScroll(at.page);
+
         // The second factor is turned off again, so the file runs again on the same console.
         const off = await at.page.evaluate(
           async ({ base, password }) => (await fetch(`${base}/api/account/second-factor/off`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) })).status,

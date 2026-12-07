@@ -331,8 +331,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
 
           await press(page, raised.locator("[data-decide='raise']"), phone);
           await raised.waitFor({ state: "detached", timeout: 10_000 });
-          // A console run again already holds the same memory raised by the run before, so the first row is enough.
-          await page.locator("[data-org-memory-base] [data-org-memory-row]").filter({ hasText: text }).first().waitFor({ timeout: 10_000 });
+          await page.locator("[data-org-memory-base] [data-org-memory-row]").filter({ hasText: text }).waitFor({ timeout: 10_000 });
         }
 
         // The platform's read layers, the base's read turned off and on again.
