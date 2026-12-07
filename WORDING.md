@@ -462,9 +462,11 @@
   servers and the system mail → 메일. Three pages stand side by side, each of one kind of list: how a person proves who
   they are, the second factor a node's people must hold → 인증, never 보안; every secret and sign-in a run may use, the
   secret store and the supply logins and keys (공급 로그인·키) → 자격 증명; every rule of who may use what, a unit's
-  agent settings, the roles, the supply policy and the secret kinds among them → 정책. The platform's page of the deploy
+  agent settings, the roles, the supply policy, 개인 앱 and 조직 기억 쓰기 권한 among them → 정책. The platform's page of the deploy
   queue's pace and the queue's notices → 배포·알림, never a part of 모델·공급. A page never holds two lists of
-  different kinds. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
+  different kinds. The settings dialog keeps the same rule: the account's own settings → 계정; the email's
+  verification, the second factor and the devices signed in → 인증; the sign-ins tried → 로그인 기록; the shared
+  memories about the reader → 조직에 공유한 내 정보. Never 현황, 묶음 or 그룹 for a branch, nor 탭 for a page.
 - the chart page's sections → 조직 구성, where units are added, renamed, moved and deleted (하위 조직 추가, 이름 변경,
   이동, 영구 삭제), and 조직 정보, the unit chosen with its heads and people; a unit whose own heads may edit the units under
   it → 하위 조직 편집 허용, the switch its parent's head or the administrator holds, marked 편집 허용 where the reader
@@ -1104,6 +1106,7 @@
 - 로그인 (a sign-in of one's own at a provider) → login / ログイン / 登录; one of them numbered within its own account →
   `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`.
 - AI 계정·키 → AI accounts and keys / AI アカウント・キー / AI 账号与密钥; 공급 키 → supply key / 供給キー / 供给密钥.
+- 로그인 기록 → Sign-in history / ログイン履歴 / 登录记录.
 - 인증 → Authentication / 認証 / 身份验证; 자격 증명 → Credentials / 認証情報 / 凭据; 공급 로그인·키 → Supply logins and
   keys / 供給ログイン・キー / 供给登录与密钥.
 - 빌려주기, 빌려줌 (a platform Claude account) → lend, lent / 貸し出し, 貸出中 / 出借, 已出借.

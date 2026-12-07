@@ -112,7 +112,7 @@ describe.skipIf(!origin || !touchReady())("the platform screen's settings tree",
         // policies page every rule, the supply policy and the secret kinds among them, and the supply page neither.
         for (const { label, tab, sections } of [
           { label: "organization.label.page_credentials", tab: "credentials", sections: ["supply-credentials"] },
-          { label: "organization.label.page_policies", tab: "policies", sections: ["policies", "roles", "base-prompts", "supply-policy", "secret-kinds"] }
+          { label: "organization.label.page_policies", tab: "policies", sections: ["policies", "roles", "base-prompts", "supply-policy", "personal-apps", "secret-kinds"] }
         ]) {
           const tree = await settingsTree(page, phone);
 

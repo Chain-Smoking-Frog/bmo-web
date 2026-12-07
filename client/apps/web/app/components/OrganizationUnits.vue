@@ -191,10 +191,6 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <!-- The nodes the unit holds, for its people to be designated onto (agency's docs/person-nodes.md, 「An
-           organisation's nodes」). -->
-      <OrganizationUnitNodes :unit="chosen.id" />
-
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </section>
 

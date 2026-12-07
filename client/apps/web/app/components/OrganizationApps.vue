@@ -2,7 +2,7 @@
   <!-- The organisation screen's apps tab (docs/web.md, 「System and organisation」, the apps tab): every app the delegation chain
        holds as it stands for the node chosen, each a row of its icon, its name and how it stands there, with the node's
        own word on it, its lock for everything under it and, for the administrator, the platform's offer to it, each
-       saved as it is made; under them what its people may do with personal apps. A company's own shared app is turned on
+       saved as it is made; what its people may do with personal apps is a rule and stands on the policies page. A company's own shared app is turned on
        through the agency, so its people's PCs install it, and recalled there, asked first as a step the row grows; its
        kind, an app, a skill or an MCP server, stands before its state. -->
   <div class="flex flex-col gap-4">
@@ -94,7 +94,6 @@
         </div>
       </template>
     </SettingsGroup>
-    <OrganizationPersonalApps :company="$props.company" />
   </div>
 </template>
 

@@ -28,6 +28,9 @@ export interface SettingsSection {
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { key: "account", label: "settings.label.account", icon: "i-material-symbols-person-outline", administrator: false, user: false, load: () => import("~/components/SettingsAccount.vue") },
+  { key: "authentication", label: "settings.label.authentication", icon: "i-material-symbols-shield-lock-outline", administrator: false, user: true, load: () => import("~/components/SettingsSecurity.vue") },
+  { key: "sign-ins", label: "settings.label.sign_ins", icon: "i-material-symbols-history", administrator: false, user: true, load: () => import("~/components/SettingsSignIns.vue") },
+  { key: "shared-info", label: "org_memory.label.shared_mine", icon: "i-material-symbols-share-outline", administrator: false, user: true, load: () => import("~/components/SettingsSharedInfo.vue") },
   { key: "machine", label: "settings.label.machine", icon: "i-material-symbols-computer-outline", administrator: false, user: true, load: () => import("~/components/SettingsMachine.vue") },
   { key: "desktop", label: "settings.label.desktop", icon: "i-material-symbols-desktop-windows-outline", administrator: false, user: false, app: true, load: () => import("~/components/SettingsDesktop.vue") },
   { key: "personal-apps", label: "settings.label.personal_apps", icon: "i-material-symbols-widgets-outline", administrator: false, user: true, load: () => import("~/components/SettingsPersonalApps.vue") },

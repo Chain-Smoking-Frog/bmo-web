@@ -3,8 +3,8 @@
        account, set in the console (「Profile photos」); one group of the account's login and the way to its form, a
        dialog of its own with its own save, the profile, the person's name, job title and contact details in a dialog of
        their own, the account's language and the switch to show one's presence (「Presence and typing」); the start guide
-       opened again; the account's security; and what one's organisation may know of one, as shared memories of one's
-       home unit. -->
+       opened again. The account's authentication, its sign-in record and what one's organisation may know of one stand in
+       sections of their own. -->
   <div class="flex flex-col gap-6">
     <SettingsGroup v-if="ownSender !== null" :title="$t('picture.label.own')" data-own-picture>
       <PictureSetting class="py-3" kind="person" :subject="ownSender" :avatar="ownPicture" />
@@ -54,9 +54,6 @@
 
     <SettingsGuideRow v-if="account !== undefined" />
 
-    <SettingsSecurity v-if="account !== undefined" />
-
-    <SettingsSharedInfo v-if="account !== undefined" />
 
     <SettingsDialog v-model:open="editing" :title="$t('account.title.login')" :dirty="changes">
       <UForm id="account-form" :state="form" class="flex flex-col gap-4" @submit="submit">

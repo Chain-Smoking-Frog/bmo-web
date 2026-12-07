@@ -1954,6 +1954,8 @@ settings:
   label:
     messengers: "通讯账号"
     account: 账号
+    authentication: 身份验证
+    sign_ins: 登录记录
     agent: 我的主管
     briefing: 语音简报
     notifications: 通知
@@ -2305,6 +2307,7 @@ org_memory:
     inherited: 上级组织的记忆
     no_inherited: 无上级组织的记忆
     writers: 组织记忆写入权限
+    writers_not_head: 此组织记忆的写入权限由组织负责人决定。
     no_writers: 无人获得权限
     text: 内容
     text_help: 请勿包含对特定人员的评价、个人情况或私聊内容。
@@ -2315,6 +2318,7 @@ org_memory:
     person_none: "无"
     person_line: "人员 {name}"
     shared_mine: "我向组织共享的信息"
+    shared_mine_no_unit: 你不属于任何组织。
     no_shared_mine: "没有共享的信息"
     shared_mine_help: "只填写可以在组织内公开的内容，如职位、负责的工作、联系偏好。不要填写健康或个人情况。"
     locked: 固定
@@ -4846,6 +4850,7 @@ apps:
     name_work: 日程管理
     offered_only: "仅向{units}提供"
     withheld_from: "不向{units}提供"
+    personal_forbidden: 你无权设置此组织的个人应用。
     personal_make: "制作个人应用"
     personal_network: "请求使用网络"
     personal_secrets: "请求使用密钥"
@@ -5452,7 +5457,6 @@ security:
     devices: "已登录设备"
     this_device: "此设备"
     last_active: "最后活动 {time}"
-    tries: "登录记录"
     no_tries: "无记录"
     sign_in_state: "登录"
     enabled: "可用"

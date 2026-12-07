@@ -91,14 +91,14 @@ async function reachable(control: Locator): Promise<true | string> {
 
 describe.skipIf(!origin || !touchReady())("what the organisation may know of a person", () => {
   for (const [width, height] of [[1280, 900], [360, 780]] as const) {
-    test(`the account section adds and deletes the reader's own shared information, at ${width}px`, async () => {
+    test(`the shared information section adds and deletes the reader's own shared information, at ${width}px`, async () => {
       const context = await contextFor(width, height);
       const text = `Reached by chat first ${width}`;
 
       try {
         const page = await context.newPage();
 
-        await page.goto(`${origin}/rooms?settings=account`, { waitUntil: "load" });
+        await page.goto(`${origin}/rooms?settings=shared-info`, { waitUntil: "load" });
         await standing(page);
 
         const group = page.locator("[data-shared-info]");

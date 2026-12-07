@@ -1,10 +1,18 @@
 <template>
-  <!-- What the people under the node chosen may do with personal apps (docs/web.md, 「System and organisation」, the apps tab): make
+  <!-- What the people under the node chosen may do with personal apps, a section of the policies page (docs/web.md,
+       「System and organisation」, the apps tab): make
        them, let them reach the network or be handed secrets, share them and with whom, have a head approve a shared
        version, and install a shared one — each the node's own word or following above, with what the links below may
        do with it. Network and secrets are opened by the platform one company at a time, the administrator's switch on
        the company's row. Each choice is saved as it is made. -->
-  <SettingsGroup v-if="view !== null || failure !== ''" :title="$t('apps.title.personal_apps')" data-org-personal-apps>
+  <ContentSkeleton v-if="!answered" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('apps.status.loading')">
+    <div class="flex items-center gap-4 py-3">
+      <SkeletonLine width="w-1/3" />
+      <SkeletonBar class="h-8 w-36 shrink-0 rounded-md" />
+    </div>
+  </ContentSkeleton>
+  <p v-else-if="view === null && failure === ''" class="text-sm text-muted" data-org-personal-apps-none>{{ $t("apps.label.personal_forbidden") }}</p>
+  <SettingsGroup v-else data-org-personal-apps>
     <p v-if="view === null" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
     <template v-else>
       <SettingsRow v-for="one in view.settings" :key="one.setting" :label="$t(LABELS[one.setting])" :description="lineOf(one)" :data-personal-app-setting="one.setting">
@@ -85,6 +93,8 @@ const base = computed(() => (props.platform ? "/api/organization/platform/person
 const view = ref<PersonalAppSettings | null>(null);
 const failure = ref("");
 const busy = ref("");
+// Whether the first read has come back, so a reader it refused is told so rather than shown a skeleton.
+const answered = ref(false);
 
 // Each setting by the pack's name for it.
 const LABELS: Readonly<Record<PersonalAppSetting, string>> = {
@@ -139,8 +149,10 @@ async function read(): Promise<void> {
     failure.value = "";
   } catch (error) {
     view.value = null;
-    // A reader who writes none of them is shown no group at all.
+    // A reader who writes none of them is told so in place of the group.
     failure.value = (error as { statusCode?: number }).statusCode === 403 ? "" : failureText(error, t("org_agents.error.forbidden"));
+  } finally {
+    answered.value = true;
   }
 }
 

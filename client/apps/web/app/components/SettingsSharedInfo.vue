@@ -1,8 +1,9 @@
 <template>
-  <!-- The shared information group of the account section (docs/web.md, 「Settings」): what the reader's organisation may know of them,
-       the shared memories about them in their home unit's org memory, one row each with its delete, and the form one
-       add opens. A reader who stands in no unit is shown nothing. -->
-  <SettingsGroup v-if="view === null || view.unit !== null" :title="$t('org_memory.label.shared_mine')" data-shared-info>
+  <!-- The shared information section (docs/web.md, 「Settings」): what the reader's organisation may know of them, the
+       shared memories about them in their home unit's org memory, one row each with its delete, and the form one add
+       opens. A reader who stands in no unit is told so. -->
+  <p v-if="view !== null && view.unit === null" class="text-sm text-muted" data-shared-info-none>{{ $t("org_memory.label.shared_mine_no_unit") }}</p>
+  <SettingsGroup v-else data-shared-info>
     <template #aside>
       <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('org_memory.action.add_info')" :disabled="view === null || working !== ''" data-shared-info-add @click="adding = true" />
     </template>

@@ -267,7 +267,7 @@ describe.skipIf(!origin || !touchReady())("one setting on one tab, drawn by the 
         await press(page, offer, viewport.phone);
         await until(companyOpened, false);
 
-        await page.goto(`${origin}/organization?company=${company}&tab=apps`, { waitUntil: "load" });
+        await page.goto(`${origin}/organization?company=${company}&tab=personal-apps`, { waitUntil: "load" });
         await standing(page);
 
         const network = page.locator('[data-personal-app-setting="network"] [data-personal-app-offered]');

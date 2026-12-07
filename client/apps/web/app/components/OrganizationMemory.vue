@@ -70,42 +70,6 @@
           </template>
         </SettingsGroup>
 
-        <SettingsGroup v-if="chosen?.head === true" :title="$t('org_memory.label.writers')" data-org-memory-writers>
-          <template #aside>
-            <ChoiceSelect
-              :model-value="undefined"
-              :items="grantable"
-              value-key="value"
-              icon="i-material-symbols-person-add-outline"
-              size="sm"
-              :placeholder="$t('org_memory.action.grant')"
-              :disabled="busy || writers === null"
-              class="w-40 min-w-0 shrink sm:w-56"
-              :ui="PICKER_UI"
-              :loading="working === 'grant'"
-              data-org-memory-grant
-              @update:model-value="(user: unknown) => user && grant(String(user))"
-            />
-          </template>
-          <ContentSkeleton v-if="writers === null && writersFailure === ''" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
-            <div class="flex items-center gap-4 py-3">
-              <SkeletonLine width="w-1/4" />
-              <SkeletonBar class="h-8 w-8 shrink-0 rounded-md" />
-            </div>
-          </ContentSkeleton>
-          <div v-else-if="writers === null" class="flex flex-col items-end gap-3 py-3">
-            <UAlert class="w-full" color="error" variant="subtle" :description="writersFailure" />
-            <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="readingWriters" @click="readWriters" />
-          </div>
-          <template v-else>
-            <EmptyState v-if="writers.writers.length === 0" :text="$t('org_memory.label.no_writers')" />
-            <SettingsRow v-for="writer in writers.writers" :key="writer.user" :label="writer.name" data-org-memory-writer>
-              <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('org_memory.action.revoke', { name: writer.name })" :loading="working === `revoke:${writer.user}`" :disabled="busy" data-org-memory-revoke @click="revoke(writer.user)" />
-            </SettingsRow>
-            <p v-if="writersFailure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ writersFailure }}</p>
-          </template>
-        </SettingsGroup>
-
         <BrainLayersGroup :unit="unit" />
 
         <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
@@ -123,13 +87,11 @@ import { formatDateClock } from "bmo-ui/app/domain/time";
 import { useConfirm } from "~/domain/confirm";
 import { UNIT_KEY, useOrgMemoryUnits } from "~/domain/organization";
 import { countText } from "~/domain/numbers";
-import { useChoiceLooks } from "~/domain/room-choices";
 
 import type { Organization } from "~/domain/organization";
-import type { OrgMemory, OrgMemoryDraft, OrgMemoryUnitView, OrgMemoryView, OrgMemoryWritersView } from "#shared/org-memory";
+import type { OrgMemory, OrgMemoryDraft, OrgMemoryUnitView, OrgMemoryView } from "#shared/org-memory";
 
 const { t } = useI18n();
-const { personLook } = useChoiceLooks();
 const route = useRoute();
 const confirm = useConfirm();
 const props = defineProps<{
@@ -142,17 +104,12 @@ const answered = computed(() => memory.status.value === "success" || memory.stat
 const unitsFailed = memory.failed;
 const refreshUnits = memory.refresh;
 
-const PICKER_UI = { placeholder: "text-default" };
-
 const unit = ref(0);
 const view = ref<OrgMemoryView | null>(null);
 const failure = ref("");
 const reading = ref(false);
 const refreshingUnits = ref(false);
-const writers = ref<OrgMemoryWritersView | null>(null);
-const writersFailure = ref("");
-const readingWriters = ref(false);
-// The act under way, by its mark: `grant`, `drop:<memory>`, `accept:<memory>`, `revoke:<user>`.
+// The act under way, by its mark: `drop:<memory>` or `accept:<memory>`.
 const working = ref("");
 const editing = ref(false);
 const edited = ref<OrgMemory | null>(null);
@@ -160,11 +117,6 @@ const busy = computed(() => reading.value || working.value !== "");
 
 const chosen = computed<OrgMemoryUnitView | null>(() => units.value.find((one) => one.id === unit.value) ?? null);
 const inheritedCount = computed(() => (view.value?.inherited ?? []).reduce((sum, group) => sum + group.memories.length, 0));
-const grantable = computed(() => {
-  const granted = new Set((writers.value?.writers ?? []).map((one) => one.user));
-
-  return (writers.value?.people ?? []).filter((one) => !granted.has(one.user)).map((one) => ({ label: one.name, value: one.user, ...personLook(one.user, one.name) }));
-});
 const editTitle = computed(() => t(edited.value === null ? "org_memory.action.add" : "org_memory.action.edit"));
 
 function proposedLine(memory: OrgMemory): string {
@@ -201,27 +153,6 @@ async function read(): Promise<void> {
   }
 }
 
-async function readWriters(): Promise<void> {
-  if (chosen.value?.head !== true) return;
-
-  const asked = unit.value;
-
-  readingWriters.value = true;
-  writersFailure.value = "";
-  try {
-    const answer = await $fetch<OrgMemoryWritersView>(`/api/organization/memory/${asked}/writers`);
-
-    if (asked === unit.value) writers.value = answer;
-  } catch (error) {
-    if (asked === unit.value) {
-      writers.value = null;
-      writersFailure.value = failureText(error, t("org_memory.error.read_failed"));
-    }
-  } finally {
-    readingWriters.value = false;
-  }
-}
-
 // The node chosen in the organisation tree where the reader writes its memory, none otherwise.
 watch(
   [units, () => route.query[UNIT_KEY]],
@@ -239,9 +170,7 @@ watch(
     if (next === before || next === 0) return;
 
     view.value = null;
-    writers.value = null;
     void read();
-    void readWriters();
   },
   { immediate: true }
 );
@@ -291,14 +220,6 @@ async function decline(memory: OrgMemory): Promise<void> {
   const taken = await confirm({ title: t("org_memory.message.decline"), item: memory.text, confirm: t("org_memory.action.decline") });
 
   if (taken) await acting(`drop:${memory.id}`, () => $fetch(`/api/organization/memory/${unit.value}/${memory.id}`, { method: "DELETE" }), read, failure);
-}
-
-async function grant(user: string): Promise<void> {
-  await acting("grant", () => $fetch(`/api/organization/memory/${unit.value}/writers/${encodeURIComponent(user)}`, { method: "PUT" }), readWriters, writersFailure);
-}
-
-async function revoke(user: string): Promise<void> {
-  await acting(`revoke:${user}`, () => $fetch(`/api/organization/memory/${unit.value}/writers/${encodeURIComponent(user)}`, { method: "DELETE" }), readWriters, writersFailure);
 }
 
 defineExpose({ addLabel: computed(() => t("org_memory.action.add")), addDisabled: computed(() => chosen.value === null || view.value === null), openAdd });

@@ -1954,6 +1954,8 @@ settings:
   label:
     messengers: "メッセンジャーアカウント"
     account: アカウント
+    authentication: 認証
+    sign_ins: ログイン履歴
     agent: マイスーパーバイザー
     briefing: ボイスブリーフィング
     notifications: 通知
@@ -2305,6 +2307,7 @@ org_memory:
     inherited: 上位組織の記憶
     no_inherited: 上位組織の記憶なし
     writers: 組織の記憶の書き込み権限
+    writers_not_head: この組織の記憶の書き込み権限は組織の長が決めます。
     no_writers: 権限を持つ人なし
     text: 内容
     text_help: 特定の人の評価や事情、個人トークの内容は含めないでください。
@@ -2315,6 +2318,7 @@ org_memory:
     person_none: "なし"
     person_line: "人物 {name}"
     shared_mine: "組織に共有した自分の情報"
+    shared_mine_no_unit: 所属する組織がありません。
     no_shared_mine: "共有した情報はありません"
     shared_mine_help: "役職・担当業務・連絡方法の希望など、組織内で知られてよいことだけを入れます。健康や個人的な事情は入れません。"
     locked: 固定
@@ -4846,6 +4850,7 @@ apps:
     name_work: スケジュール管理
     offered_only: "{units}のみに提供"
     withheld_from: "{units}を除外"
+    personal_forbidden: この組織の個人アプリを設定する権限がありません。
     personal_make: "個人アプリの作成"
     personal_network: "ネットワーク使用の要求"
     personal_secrets: "シークレット使用の要求"
@@ -5452,7 +5457,6 @@ security:
     devices: "ログイン中の端末"
     this_device: "この端末"
     last_active: "最終利用 {time}"
-    tries: "ログイン履歴"
     no_tries: "履歴なし"
     sign_in_state: "ログイン"
     enabled: "利用可能"

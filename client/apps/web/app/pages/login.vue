@@ -126,7 +126,7 @@ async function signedIn(answer: LoginAnswer): Promise<void> {
 
   if (answer.enrol === true) {
     enrolAsked.value = true;
-    await navigateTo({ path: "/", query: { settings: "account" } });
+    await navigateTo({ path: "/", query: { settings: "authentication" } });
 
     return;
   }

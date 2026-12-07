@@ -1950,6 +1950,8 @@ settings:
   label:
     messengers: "Messenger accounts"
     account: Account
+    authentication: Authentication
+    sign_ins: Sign-in history
     agent: My supervisor
     briefing: Voice briefing
     notifications: Notifications
@@ -2295,6 +2297,7 @@ org_memory:
     inherited: "Parent organizations' memories"
     no_inherited: No memories from parent organizations
     writers: Organization memory write access
+    writers_not_head: The unit's heads decide who writes its memory.
     no_writers: No one has been granted access
     text: Content
     text_help: "Don't include assessments of particular people, personal circumstances or private chats."
@@ -2305,6 +2308,7 @@ org_memory:
     person_none: "None"
     person_line: "Person {name}"
     shared_mine: "My information shared with the organization"
+    shared_mine_no_unit: You belong to no unit.
     no_shared_mine: "Nothing shared"
     shared_mine_help: "Only what may be known inside the organization, such as your position, duties or how you prefer to be reached. Don't include health or personal circumstances."
     locked: Fixed
@@ -4824,6 +4828,7 @@ apps:
     name_work: Scheduling
     offered_only: "Offered only to {units}"
     withheld_from: "Not offered to {units}"
+    personal_forbidden: You may not set personal apps for this unit.
     personal_make: "Make personal apps"
     personal_network: "Ask to use the network"
     personal_secrets: "Ask to use secrets"
@@ -5426,7 +5431,6 @@ security:
     devices: "Signed-in devices"
     this_device: "This device"
     last_active: "Last active {time}"
-    tries: "Sign-in history"
     no_tries: "No history"
     sign_in_state: "Sign-in"
     enabled: "Allowed"

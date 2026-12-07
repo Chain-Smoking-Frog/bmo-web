@@ -1973,6 +1973,8 @@ settings:
   label:
     messengers: "메신저 계정"
     account: 계정
+    authentication: 인증
+    sign_ins: 로그인 기록
     agent: 내 감독관
     briefing: 보이스브리핑
     notifications: 알림
@@ -2318,6 +2320,7 @@ org_memory:
     inherited: 상위 조직의 기억
     no_inherited: 상위 조직의 기억 없음
     writers: 조직 기억 쓰기 권한
+    writers_not_head: 이 조직의 기억 쓰기 권한은 조직장이 정합니다.
     no_writers: 권한을 받은 사람 없음
     text: 내용
     text_help: 특정인의 평가, 사정, 개인 대화 내용은 넣지 않습니다.
@@ -2328,6 +2331,7 @@ org_memory:
     person_none: 없음
     person_line: "인물 {name}"
     shared_mine: 조직에 공유한 내 정보
+    shared_mine_no_unit: 속한 조직이 없습니다.
     no_shared_mine: 공유한 정보 없음
     shared_mine_help: 직책, 담당 업무, 연락 선호처럼 조직 안에서 알려져도 되는 것만 넣습니다. 건강이나 개인 사정은 넣지 않습니다.
     locked: 고정
@@ -4842,6 +4846,7 @@ apps:
     name_work: 일정 관리
     offered_only: "{units}에만 제공"
     withheld_from: "{units} 제외"
+    personal_forbidden: 이 조직의 개인 앱 설정 권한이 없습니다.
     personal_make: "개인 앱 만들기"
     personal_network: "네트워크 사용 요청"
     personal_secrets: "비밀 사용 요청"
@@ -5448,7 +5453,6 @@ security:
     devices: "로그인한 기기"
     this_device: "이 기기"
     last_active: "마지막 활동 {time}"
-    tries: "로그인 기록"
     no_tries: "기록 없음"
     sign_in_state: "로그인"
     enabled: "사용 가능"

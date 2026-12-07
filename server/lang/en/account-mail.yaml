@@ -22,7 +22,7 @@ locked:
 
 new_device:
   subject: "BMO sign-in from a new browser"
-  body: "The account {login} signed in from a browser it has not used before.\n\nTime: {time}\nAddress: {address}\nBrowser: {agent}\n\nIf it was not you, change your password and sign that device out under Settings > Account, Signed-in devices."
+  body: "The account {login} signed in from a browser it has not used before.\n\nTime: {time}\nAddress: {address}\nBrowser: {agent}\n\nIf it was not you, change your password and sign that device out under Settings > Authentication, Signed-in devices."
 
 spans:
   minutes: "{count} minutes"

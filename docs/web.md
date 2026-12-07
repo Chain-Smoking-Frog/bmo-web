@@ -8858,11 +8858,15 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   the dialog's left under the title 설정, each section one line of an icon and its name; the open one
   is marked. The section's own name heads the right, with the dialog's close mark at its right end,
   and its content scrolls under it.
-  - The sections are 계정, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 내 스킬, 테마, 대화방, 알림 and 보이스브리핑. A member is shown 계정,
+  - The sections are 계정, 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 데스크탑, 내 개인 앱, 메신저 계정, 내 스킬, 테마,
+    대화방, 알림 and 보이스브리핑, keyed `account`, `authentication`, `sign-ins`, `shared-info` and so on. A section holds
+    one kind of list: the devices signed in, the record of sign-ins tried and the shared memories each stand apart from
+    the account's own settings. A member is shown 계정, 인증, 로그인 기록, 조직에 공유한 내 정보,
     기기, 내 개인 앱, 메신저 계정, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
     app's window (「데스크탑」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
     briefings for the administrator alone. A login with no user of the account service, which holds no machine and made
-    nothing of its own, is not shown 기기, 내 개인 앱 or 내 스킬, what they set standing against that user.
+    nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱 or 내 스킬, what they set
+    standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
     messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」), and after them each node service a unit declared (docs/accounts.md, 「Node services」) under the name it declares, read through a node alone and saying 내 PC에 이 프로그램이 설치돼 있고 로그인돼 있어야 해요. for what must stand there, each row saying the account set there, 정하지
     않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`, the node by its label, and
@@ -8954,7 +8958,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 #### 계정
 
 - **The section stands in this order:** 프로필 사진; then one group of 로그인 정보, 프로필, 언어 and 접속 상태 공개,
-  its rows parted by hairlines; then 시작 안내 다시 보기; then 보안 with its groups; then 조직에 공유한 내 정보. A
+  its rows parted by hairlines; then 시작 안내 다시 보기. A
   row or a group the reader is not shown leaves the rest in that order. A save of the login form or the profile form
   says 계정 정보를 변경했습니다 directly under that group, until either form is opened again.
 - **프로필 사진** heads the section, a group under that name holding the reader's own picture in the shape every
@@ -8989,8 +8993,10 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   guide (「The start guide」): it opens the guide at the step kept, or from its start where it was finished, the dialog
   left behind as the address moves.
 
-- **보안** stands for a login with a user of the account service, its rows read through `GET /api/account/security`
-  (`docs/accounts.md`, 「Account security」):
+#### 인증
+
+- **The section** stands for a login with a user of the account service, its rows read through `GET
+  /api/account/security` (`docs/accounts.md`, 「Account security」):
   - **이메일 인증** — the profile's email with 인증됨 or 인증 안 됨 as a chip, and 인증 메일 보내기 while it is not
     verified, which mails the link and says so under the row; 이메일 없음 where the profile keeps none, and where mail
     is not set up a muted line saying so instead of the button. A changed email is sent its link as the profile is
@@ -9005,17 +9011,24 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     agent by the console, the address coarsened to its first half (`203.0.*` or `2001:db8:*`), and 마지막 활동 with the
     moment; 이 기기 as a chip on the current one, 로그아웃 on every other, and 다른 기기 모두 로그아웃 under them while
     another stands. Both take effect at once; the seal takes the fresh session the service answers for this device.
-  - **로그인 기록** — the newest 20 tries, each the moment, how it ended in the pack's words, the browser and the
-    address coarsened, a failure in the error colour; 기록 없음 where none stands.
 - **A changed password ends every other session.** The password form's 저장 says so in its muted line, and the seal
   takes the fresh session the service answers.
-- **조직에 공유한 내 정보** stands for a person who stands in a unit: what their organisation may know of them, the shared
+
+#### 로그인 기록
+
+- **The section** is the newest 20 tries, read through the same `GET /api/account/security`, each the moment, how it
+  ended in the pack's words, the browser and the address coarsened, a failure in the error colour; 기록 없음 where
+  none stands.
+
+#### 조직에 공유한 내 정보
+
+- **The section** stands for a person with a user of the account service: what their organisation may know of them, the shared
   memories about them in their home unit's org memory (`docs/accounts.md`, 「A unit's org memory」), read and written
   through the console's own routes (`/api/organization/memory/own`). One row each, the text whole and, muted, the
-  day it was written; 정보 삭제 at the row's end, asked first, moves it to `invalidated`. 정보 추가 at the group's
-  heading opens a form of one 내용, several lines, its line saying that it holds only what the organisation may know,
+  day it was written; 정보 삭제 at the row's end, asked first, moves it to `invalidated`. 정보 추가 at the list's
+  top opens a form of one 내용, several lines, its line saying that it holds only what the organisation may know,
   such as the reader's role, duties or how they prefer to be reached, and never their circumstances or health; 저장 is
-  open once it holds words. With none it says 공유한 정보 없음. A person in no unit is shown no such group.
+  open once it holds words. With none it says 공유한 정보 없음. A person in no unit is told 속한 조직이 없습니다.
 
 #### 기기
 
@@ -9395,16 +9408,16 @@ settings on the research screen (「Research screen」).
   node never shows a setting another page of it holds.
 - **A page is its sections, one under the other.** A page shows every section of it the node holds, in its order, each
   under its name as a heading with its own add at the heading's right end; a page holding one section shows no
-  heading. The pages and their sections: 조직도; 사용자 — the people, a person's console sections being a tab of the person
+  heading. The pages and their sections: 조직도 — the units, and the unit's own machines at a company or a unit; 사용자 — the people, a person's console sections being a tab of the person
   (「권한」); 직책·종류; 초대; 에이전트 — 감독관, the agent list
   whose row opens the agent's own detail at `/agents/<name>`, and at 나 내 에이전트 in its place, the reader's own agents in
   one table, whose supervisor's row menu opens that detail for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
-  the table does not stand for; 조직 기억; 모델·공급 — 공급 (the credits, the usage and the plans), 공급자, 등록 모델 and 모델 파일;
+  the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억; 모델·공급 — 공급 (the credits, the usage and the plans), 공급자, 등록 모델 and 모델 파일;
   앱·도구·스킬; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
   (「보안」); 자격 증명 — 비밀 보관함 and 공급 로그인·키, a unit's own supply keys at a company or a unit, the reader's own
   logins and keys at 나, and the platform's Claude accounts and provider secrets at 전체; 정책 — 에이전트 설정, what a node
   sets for its people's agents, 역할, 기본 프롬프트, 공급 정책 (who may use which supply, the accounts' rule and the
-  platform's credits grant at 전체) and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
+  platform's credits grant at 전체), 개인 앱, 조직 기억 쓰기 권한 at a company or a unit, and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」). A page of several sections is one region
   scrolling as a whole: a section of settings stands in the centred reading column, and a table stands across the
   region's width running with the scroll, its head held at the region's top as it passes. 사용자 alone keeps its people
   list and the person open as regions of their own, filling the height the sections above them leave. A page of one
@@ -9418,7 +9431,7 @@ settings on the research screen (「Research screen」).
   node chosen, and a key naming no page the reader may open there opens the first they may. Where no page is named the
   node arrives on its own: 조직도 at a company or a unit, and at a link of the chain the first page holding a view of it.
   A key naming a section of a page — `supervisors`, `roles`, `providers`, `models`, `model-files`, `mail-servers`,
-  `secrets`, `supply-credentials`, `supply-policy` and `secret-kinds` — opens that page with the section brought to the region's top, the address replaced by the page's
+  `secrets`, `supply-credentials`, `supply-policy`, `secret-kinds`, `unit-nodes`, `unit-repositories`, `personal-apps` and `memory-writers` — opens that page with the section brought to the region's top, the address replaced by the page's
   key with no step of the history; `permissions` opens 사용자 with the person its `user=` names at their 권한 tab where the
   reader holds the people list, and the 권한 section of 사용자 otherwise.
   Every section reads and writes the company of the node chosen alone, and a section that stands for one unit —
@@ -9630,7 +9643,7 @@ settings on the research screen (「Research screen」).
   form: 대상자, the company's people but those whose home unit it is, searched by name; 직책, 직책 없음 or a role of the
   company; and 조직장 겸임, a switch; with one 저장. 겸직 편집 opens the same form on the post, its person fixed. With
   nobody holding a post the list says 겸직 없음 (`docs/accounts.md`, 「Concurrent posts」).
-- **조직 노드** lists the nodes the unit holds, read from agency's records of an organisation's nodes through the
+- **조직 노드**, a section of the page's own after the tree's (`unit-nodes`), lists the nodes the unit chosen holds, read from agency's records of an organisation's nodes through the
   console's server (`GET /api/organization/units/<unit>/nodes`; agency's `docs/person-nodes.md`, 「An organisation's
   nodes」), one row each: the node's label from the node list where it stands there, its name in the monospace face
   under it where the two differ, and a mark at the row's end, `{name} 노드 제거`, which takes it from the unit at once (`DELETE
@@ -10124,8 +10137,6 @@ routes, the account service's or the agency's, so who may change the node's link
 it, are the account service's word.
 
 - **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own.
-- **조직 노드** stands at a company or a unit, the same section 조직도 holds (「조직도」), so a head who heads the unit
-  sees the nodes it holds and delegates one down; agency judges each change in the reader's name.
 - **Every setting offers what the units below may do with it:** the choice of 위를 따름, 하위 조직 허용 and 하위 조직
   잠금, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
   value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its
@@ -10190,8 +10201,10 @@ it, are the account service's word.
   two choices side by side, its own — 위를 따름, 허용 or 막음, a row following above saying under its name 위를 따라 허용 or
   위를 따라 막음 — and what the units below may do with it, 위를 따름, 하위 조직 허용 or 하위 조직 잠금, both disabled with
   조직이 정함 · and the locking unit's name under a lock above. Nothing set anywhere allows them all.
-- **조직 저장소** is the repositories the unit owns, whose people's agents alone work on them (the agency's
-  `docs/repositories.md`, 「An organisation's repository」), and whether its people add and change repositories:
+- **조직 저장소** is whether the unit's people add and change the repositories it owns, whose people's agents alone
+  work on them (the agency's `docs/repositories.md`, 「An organisation's repository」). The rows themselves are a list
+  and stand apart from this rule, as their own section of the 저장소 page, keyed `unit-repositories`, its add on its
+  heading:
   - **저장소 관리** (`repositories.manage`) is the unit's choice of 위를 따름, 허용 and 막음, a row following above saying
     under its name 위를 따라 허용 or 위를 따라 막음, and its 하위 조직 row under it.
   - **One row per repository the unit owns,** by its 표시 이름, its name where it has none, with its path in the
@@ -10208,7 +10221,7 @@ it, are the account service's word.
     pinned model's models, so a head needs no part of agent management; the agency judges the change in the reader's
     name, by whether they head the unit (its `docs/repositories.md`, 「An organisation's repository」). The console reads the agency's list as the deployment's own and shows the
     unit's rows to a reader the chain answers the unit's link of 저장소 관리 to, its heads and the administrator.
-  - **조직 저장소 추가** at the heading's end, open while 저장소 관리 stands allowed for the unit, opens a form of 이름 —
+  - **조직 저장소 추가** at the section's heading, open while 저장소 관리 stands allowed for the unit, opens a form of 이름 —
     lowercase letters, digits and hyphens —, 표시 이름 and 경로, the base checkout's directory, whose 추가 asks the
     agency in the reader's name to add it under the unit; the agency judges whether they head it and may, its
     refusal said in the form. A repository's other fields are set by its row's 설정, as on the 저장소 tab (「Agent management
@@ -10469,7 +10482,8 @@ through routes of the same set naming the platform in the unit's place, the admi
   word, `offered` and `on` each true, false or null and `locks`, each where the body names it; `POST` and `DELETE
   /api/organization/platform/apps/{app}/recall` recall the app and lift it; and `GET
   /api/organization/platform/app-requests` reads the requests from the agency.
-- **개인 앱** stands under the apps at a company, a unit and 플랫폼 전체: what the people under the node may do with
+- **개인 앱** is a rule, not an app, so it stands apart from the apps as its own section of the 정책 page, keyed
+  `personal-apps`, at a company, a unit and 플랫폼 전체: what the people under the node may do with
   personal apps (the agency's `docs/person-nodes.md`, 「Personal apps」 and 「Shared apps」), six settings the agency
   declares on the delegation chain, one row each, read and written through the console's own routes (`GET` and `PUT
   /api/organization/units/{unit}/personal-apps`, and `/api/organization/platform/personal-apps` for the platform's
@@ -10486,7 +10500,7 @@ through routes of the same set naming the platform in the unit's place, the admi
     On a company that has not made him a head, these two rows stand for him all the same, each with that switch and
     what stands for the company read up its chain, its choice disabled and no select of what the links below may
     do; the company's other settings are its heads' and are not shown him.
-  A reader who writes none of them is shown no group, and a refusal is said under the group, which is read again.
+  A reader who writes none of them is told `이 조직의 개인 앱 설정 권한이 없습니다.`, and a refusal is said under the group, which is read again.
 - **A change is saved as it is made,** the rows read again, and a refusal said under its row, which goes back to what
   stood. It reaches the people under the node at their next relayed call and their next read of the screens.
 - **None held says 앱 없음.** The rows keep their place with a skeleton while they are first read, and a read that
@@ -10663,7 +10677,9 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   Which unit's memory stands for a topic is the brain's answer for the path (`GET /org-topics`), so the tab says what
   an agent of the unit is given. The group stands only under a unit below a company, and says 상위 조직의 기억 없음 where
   none of them holds one.
-- **조직 기억 쓰기 권한** stands for a reader who heads the unit: the people granted the unit's org memory write, one row
+- **조직 기억 쓰기 권한** is a rule, not a memory, so it stands apart from the memories as its own section of the 정책
+  page, keyed `memory-writers`, opening for the heads; under a unit the reader does not head it says
+  `이 조직의 기억 쓰기 권한은 조직장이 정합니다.` For a reader who heads the unit it is the people granted the unit's org memory write, one row
   each with its name and 권한 해제 at its end, and 권한 부여 at the right end of its heading, a list of the people standing
   in the unit or under it, searched by name, a person chosen granted as they are chosen; a head writes without it.
   With nobody granted it says 권한을 받은 사람 없음. A refusal is said under the list.

@@ -219,7 +219,7 @@ describe.skipIf(!origin || !mailbox || !touchReady())("account security", () => 
       }
     }, 180_000);
 
-    test(`a second factor set up in the account section is asked at the next sign-in, ${size.width}px wide`, async () => {
+    test(`a second factor set up in the authentication section is asked at the next sign-in, ${size.width}px wide`, async () => {
       const name = `security-factor-${size.width}`;
       const password = PASSWORDS[name]!;
       const at = await hand(size);
@@ -227,8 +227,8 @@ describe.skipIf(!origin || !mailbox || !touchReady())("account security", () => 
       try {
         await signIn(at, name, password);
         await at.page.waitForURL((url) => !url.pathname.endsWith("/login"), { timeout: 30_000 });
-        // A member's home is their rooms, where the settings dialog opens at the account section.
-        await at.page.goto(`${origin}/rooms?settings=account`, { waitUntil: "load" });
+        // A member's home is their rooms, where the settings dialog opens at the authentication section.
+        await at.page.goto(`${origin}/rooms?settings=authentication`, { waitUntil: "load" });
         await hydrated(at.page);
 
         const setUp = at.page.locator("[data-factor-set-up]");

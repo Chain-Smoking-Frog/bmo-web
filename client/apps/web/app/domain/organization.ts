@@ -228,6 +228,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // head's under a unit the head above opened to them, which the account service judges row by row.
   { value: "unit-tree", label: "organization.label.unit_tree", page: "organization", icon: "i-material-symbols-account-tree-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitEditor.vue") },
   { value: "organization", label: "organization.label.unit_detail", page: "organization", icon: "i-material-symbols-groups-outline", opens: administratorOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnits.vue") },
+  // The nodes the unit chosen holds, which a head delegates down to a unit they head as well (the agency's
+  // docs/person-nodes.md, 「An organisation's nodes」): a list of what the unit has, beside its tree and its people.
+  { value: "unit-nodes", label: "organization.label.unit_nodes", page: "organization", icon: "i-material-symbols-computer-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitNodesSection.vue") },
   { value: PEOPLE_TAB, label: "roster.label.tab", page: "people", fills: true, icon: "i-material-symbols-group-outline", opens: rosterReaderOpens, keys: ["q", "kind", "role", "state", "user", PERSON_PANE_KEY], wide: true, load: () => import("~/components/OrganizationPeople.vue") },
   { value: PERMISSIONS_TAB, label: "settings.label.permissions", page: "people", coveredBy: PEOPLE_TAB, coveredPane: "permissions", icon: "i-material-symbols-admin-panel-settings-outline", opens: headReaderOpens, keys: ["user"], wide: false, load: () => import("~/components/OrganizationPermissions.vue") },
   { value: "catalogue", label: "catalogue.label.tab", page: "catalogue", icon: "i-material-symbols-category-outline", opens: rosterReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationCatalogue.vue") },
@@ -266,6 +269,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The repositories filed under the reader's own account, at their own node alone, for a reader the repositories
   // table does not stand for: where it stands it lists the same rows at that node, so this list gives way to it.
   { value: "own-repositories", label: "org_agents.title.own_repositories", page: "repositories", coveredBy: "repositories", icon: "i-material-symbols-folder-shared-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/SettingsOwnRepositories.vue"), links: { me: () => import("~/components/SettingsOwnRepositories.vue") } },
+  // The repositories the unit chosen owns, whose people's agents alone work on them; whether its people add them is a
+  // rule on the policies page.
+  { value: "unit-repositories", label: "org_agents.title.repositories", page: "repositories", icon: "i-material-symbols-folder-managed-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationUnitRepositories.vue") },
   { value: "memory", label: "org_memory.label.tab", page: "memory", icon: "i-material-symbols-psychology-outline", opens: memoryReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMemory.vue"), links: { platform: () => import("~/components/OrganizationPlatformMemory.vue") } },
   // The supply tab stands for a reader who holds any part of the organisation's supply — its policy and credits, or
   // its plan alone — the administrator everywhere (docs/web.md, 「System and organisation」, the supply tab).
@@ -317,6 +323,10 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // Who may use which supply: a unit's supply policy, its organisation supply, its people's own accounts and the
   // providers and models open to them; the platform's default policy at its own link.
   { value: "supply-policy", label: "supply.title.policy", page: "policies", icon: "i-material-symbols-rule", opens: supplyPolicyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSupplyPolicy.vue"), links: { platform: () => import("~/components/OrganizationPlatformSupplyPolicy.vue") } },
+  // What the people under the node may do with personal apps, a rule apart from the apps list (docs/web.md, the apps page).
+  { value: "personal-apps", label: "apps.title.personal_apps", page: "policies", icon: "i-material-symbols-widgets-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationPersonalApps.vue"), links: { platform: () => import("~/components/OrganizationPlatformPersonalApps.vue") } },
+  // Who may write the unit's org memory, a rule apart from the memories themselves: the unit's heads' (docs/web.md, the org memory page).
+  { value: "memory-writers", label: "org_memory.label.writers", page: "policies", icon: "i-material-symbols-edit-note-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMemoryWriters.vue") },
   // The secret kinds every person's secret form asks in; the secrets themselves stand on the credentials page.
   { value: "secret-kinds", label: "secrets.label.kinds", page: "policies", icon: "i-material-symbols-key-vertical-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSecretKinds.vue"), links: { platform: () => import("~/components/OrganizationSecretKinds.vue") } },
   // How often the agency puts the waiting commits live and how it tells of the queue: the platform's operations, apart

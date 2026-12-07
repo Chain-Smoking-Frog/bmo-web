@@ -280,9 +280,24 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         await page.locator("[data-signup-supervisor-add]").click();
         await page.locator("[data-signup-supervisors-table]").waitFor({ timeout: 15_000 });
 
-        // A repository added under the company stands as a row by its name and path.
+        // Read again, everything stands as it was left.
+        await page.reload({ waitUntil: "load" });
+        await standing(page);
+        await page.locator("[data-org-instructions-own]").getByText(words, { exact: true }).waitFor({ timeout: 20_000 });
+        expect(await page.locator("[data-org-persona-choice]").textContent()).toContain(wording("org_agents.label.persona_none"));
+        expect(await page.locator('[data-org-delegation="persona"]').textContent()).toContain(wording("org_agents.label.delegation_lock"));
+
+        // The company's repositories stand on a page of their own, apart from the rules: one added there stands as a row
+        // by its name and path.
+        await page.goto(`${origin}/organization?company=${company}&tab=unit-repositories`, { waitUntil: "load" });
+        await page.waitForURL((url) => url.searchParams.get("tab") === "repositories", { timeout: 15_000 });
+        expect(await page.locator("[data-org-instructions-own]").count()).toBe(0);
+
         const name = `team-tools-${width}-${RUN}`;
-        const add = page.locator("[data-org-repository-add]");
+        const add = page.locator('[data-organization-section="unit-repositories"] [data-section-add]');
+
+        await add.waitFor({ timeout: 20_000 });
+        await page.waitForFunction(() => document.querySelector('[data-organization-section="unit-repositories"] [data-section-add]')?.hasAttribute("disabled") === false, null, { timeout: 20_000 });
 
         expect(await reachable(add)).toBe(true);
         await add.click();
@@ -296,12 +311,8 @@ describe.skipIf(!origin || !touchReady())("the organisation entry and the polici
         expect(await row.innerText()).toContain(`/srv/checkouts/${name}`);
         expect(await overflows(page)).toBe(false);
 
-        // Read again, everything stands as it was left.
+        // Read again, the row stands.
         await page.reload({ waitUntil: "load" });
-        await standing(page);
-        await page.locator("[data-org-instructions-own]").getByText(words, { exact: true }).waitFor({ timeout: 20_000 });
-        expect(await page.locator("[data-org-persona-choice]").textContent()).toContain(wording("org_agents.label.persona_none"));
-        expect(await page.locator('[data-org-delegation="persona"]').textContent()).toContain(wording("org_agents.label.delegation_lock"));
         await row.waitFor({ timeout: 20_000 });
 
         // A removal is no head's, whatever the unit's link allows: the row offers its settings and nothing to take the

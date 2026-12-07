@@ -2,8 +2,9 @@
   <!-- The organisation screen's agents tab (docs/web.md, 「System and organisation」, the agents tab): every setting of the
        delegation chain about the agents of the people under the node chosen in the tree — a unit, the company where none
        is, or the platform's own link — its people's BMOs, its instructions, its persona's choice, the agents it
-       declares for its people, what its people may change of the agents it supplies, the nodes it holds and its own repositories,
-       each with what the links below may do with it. Each group reads on its own, and each choice is saved as it is made. -->
+       declares for its people, what its people may change of the agents it supplies and whether they add repositories,
+       each with what the links below may do with it. The nodes the unit holds stand on the chart page, and its own
+       repositories on the repositories page. Each group reads on its own, and each choice is saved as it is made. -->
   <div class="flex flex-col gap-4" data-org-agents>
     <!-- The supervisors a person here is given, their persona a cell of the table rather than a section of its own. -->
     <OrganizationBmo
@@ -21,10 +22,6 @@
       @persona="(value: unknown) => void choose('persona', value)"
       @persona-below="(value: unknown) => void delegate('persona', value)"
     />
-    <!-- The nodes the unit holds, which a head delegates down to a unit they head as well (agency's docs/person-nodes.md,
-         「An organisation's nodes」). -->
-    <OrganizationUnitNodes v-if="company !== undefined && unit > 0" :unit="unit" />
-
     <ContentSkeleton v-if="view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_agents.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <SkeletonLine width="w-1/3" />
@@ -128,23 +125,8 @@
       </SettingsRow>
     </SettingsGroup>
 
-    <!-- The unit's own repositories: whether its people add and change repositories, and the repositories it owns,
-         whose people's agents alone work on them. -->
-    <SettingsGroup v-if="view !== null && view.repositories !== null" :title="$t('org_agents.title.repositories')" data-org-repositories>
-      <template v-if="platform === false" #aside>
-        <UTooltip :text="$t('org_agents.title.repository_add')">
-          <UButton
-            size="sm"
-            color="neutral"
-            variant="ghost"
-            icon="i-material-symbols-add"
-            :aria-label="$t('org_agents.title.repository_add')"
-            :disabled="busy !== '' || !view.repositories.stands"
-            data-org-repository-add
-            @click="openRepository"
-          />
-        </UTooltip>
-      </template>
+    <!-- Whether the unit's people add and change repositories; the repositories it owns stand on the repositories page. -->
+    <SettingsGroup v-if="view !== null && view.repositories !== null" :title="$t('org_agents.title.repositories')" data-org-repositories-rule>
       <SettingsRow :label="$t('org_agents.label.repositories_manage')" :description="manageLine(view.repositories)">
         <ChoiceSelect
           :model-value="view.repositories.own === null ? 'inherit' : view.repositories.own ? 'allow' : 'deny'"
@@ -170,23 +152,6 @@
           @update:model-value="(value: unknown) => void delegate('repositories', value)"
         />
       </SettingsRow>
-      <template v-if="platform === false">
-        <p v-if="repositories === null && repositoriesFailure !== ''" role="alert" class="py-3 text-sm text-error">{{ repositoriesFailure }}</p>
-        <ContentSkeleton v-else-if="repositories === null" :rows="1" list-class="flex flex-col" :label="$t('org_agents.status.loading')">
-          <div class="flex items-center py-3"><SkeletonLine width="w-1/3" /></div>
-        </ContentSkeleton>
-        <EmptyState v-else-if="repositories.length === 0" :text="$t('org_agents.label.repositories_none')" />
-        <template v-else>
-          <SettingsRow v-for="one in repositories" :key="one.name" :label="one.label ?? one.name" :data-org-repository="one.name">
-            <template #description>
-              <span class="font-mono text-sm text-muted wrap-anywhere">{{ one.path }}</span>
-            </template>
-            <IconButton size="xs" icon="i-material-symbols-settings-outline" :label="$t('org_agents.aria.repository_settings', { name: one.label ?? one.name })" :disabled="busy !== ''" data-org-repository-settings @click="openRepositorySettings(one.name)" />
-            <IconButton v-if="administrator" size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('org_agents.aria.repository_remove', { name: one.label ?? one.name })" :disabled="busy !== ''" @click="openRemoval(one)" />
-          </SettingsRow>
-        </template>
-        <p v-if="repositories !== null && repositoriesFailure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ repositoriesFailure }}</p>
-      </template>
     </SettingsGroup>
 
     <!-- The unit's own instructions, typed as one text; an empty text leaves the unit saying none. -->
@@ -202,45 +167,19 @@
         <UButton type="submit" form="org-instructions-form" :label="$t('common.action.save')" :loading="busy === 'instructions-text'" :disabled="busy !== '' || !instructionsChanged" />
       </template>
     </SettingsDialog>
-
-    <RepositorySettingsDialog v-if="repositoryName !== null" :key="`${unit}:${repositoryName}`" v-model:open="repositoryOpen" :name="repositoryName" :unit="unit" @saved="void readRepositories()" />
-
-    <RepositoryRemovalDialog v-if="removingOne !== null" :key="`${unit}:${removingOne.name}`" v-model:open="removing" :name="removingOne.name" :label="removingOne.label ?? removingOne.name" :unit="unit" @removed="void readRepositories()" />
-
-    <!-- A repository added under the unit: its name, the name it is shown by, and its base checkout's directory. -->
-    <SettingsDialog v-model:open="addingRepository" :title="$t('org_agents.title.repository_add')" :dirty="repositoryChanges">
-      <form id="org-repository-form" class="flex flex-col gap-4" @submit.prevent="void addRepository()">
-        <UFormField :label="$t('org_agents.label.repository_name')" name="name" :help="$t('org_agents.label.repository_name_note')">
-          <UInput v-model="repositoryDraft.name" class="w-full font-mono" autocomplete="off" spellcheck="false" data-org-repository-name />
-        </UFormField>
-        <UFormField :label="$t('org_agents.label.repository_label')" name="label">
-          <UInput v-model="repositoryDraft.label" class="w-full" autocomplete="off" />
-        </UFormField>
-        <UFormField :label="$t('org_agents.label.repository_path')" name="path" :help="$t('org_agents.label.repository_path_note')">
-          <UInput v-model="repositoryDraft.path" class="w-full font-mono" autocomplete="off" spellcheck="false" data-org-repository-path />
-        </UFormField>
-        <p v-if="dialogFailure !== ''" role="alert" class="break-words text-sm text-error">{{ dialogFailure }}</p>
-      </form>
-      <template #footer="{ close: shut }">
-        <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy !== ''" @click="shut()" />
-        <UButton type="submit" form="org-repository-form" :label="$t('common.action.add')" :loading="busy === 'repository-add'" :disabled="busy !== '' || repositoryDraft.name.trim() === '' || repositoryDraft.path.trim() === ''" />
-      </template>
-    </SettingsDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { useAdministrator } from "~/domain/access";
 import { decidedLine } from "~/domain/chain-decided";
 import { UNIT_KEY } from "~/domain/organization";
 
 import type { Organization } from "~/domain/organization";
 import { PERSON_CHANGES } from "#shared/organisation-agents";
 
-import type { AgentSettingKey, PersonaChoice, UnitAgentSettings, UnitChainSetting, UnitRepository } from "#shared/organisation-agents";
+import type { AgentSettingKey, PersonaChoice, UnitAgentSettings, UnitChainSetting } from "#shared/organisation-agents";
 
 interface Props {
   // The organisation chosen; the unit read is the one the tree chooses under it, the company itself where none is.
@@ -255,10 +194,6 @@ const props = withDefaults(defineProps<Props>(), { company: undefined, platform:
 
 const { t } = useI18n();
 const route = useRoute();
-// A repository's removal is the administrator's alone; a head of the unit adds and changes its own, and asks the
-// administrator to take one away (docs/web.md, 「Access」).
-const administrator = useAdministrator();
-
 const unit = computed(() => {
   const chosen = Number(route.query[UNIT_KEY]);
 
@@ -270,8 +205,6 @@ const view = ref<UnitAgentSettings | null>(null);
 const failure = ref("");
 const reading = ref(false);
 const busy = ref("");
-const repositories = ref<UnitRepository[] | null>(null);
-const repositoriesFailure = ref("");
 
 const delegations = computed(() => [
   { value: "inherit", label: t("org_agents.label.delegation_inherit") },
@@ -334,16 +267,6 @@ function manageLine(setting: UnitChainSetting<boolean>): string {
   return setting.stands ? t("org_agents.label.manage_stands_allow") : t("org_agents.label.manage_stands_deny");
 }
 
-async function readRepositories(): Promise<void> {
-  repositoriesFailure.value = "";
-  try {
-    repositories.value = await $fetch<UnitRepository[]>(`/api/organization/units/${unit.value}/repositories`);
-  } catch (error) {
-    repositories.value = null;
-    repositoriesFailure.value = failureText(error, t("org_agents.error.forbidden"));
-  }
-}
-
 async function read(): Promise<void> {
   reading.value = true;
   failure.value = "";
@@ -355,8 +278,6 @@ async function read(): Promise<void> {
   } finally {
     reading.value = false;
   }
-
-  if (!props.platform && view.value?.repositories !== null && view.value?.repositories !== undefined) await readRepositories();
 }
 
 // One write of a setting, the view read again after it; a refusal is said under the groups, kept across the read, so
@@ -413,53 +334,6 @@ async function saveInstructions(): Promise<void> {
     dialogFailure.value = failure.value;
     failure.value = "";
   }
-}
-
-// --- The unit's own repositories ---
-
-// A repository of the unit opened in agent management's repository dialog, through the unit's own routes.
-const repositoryOpen = ref(false);
-const repositoryName = ref<string | null>(null);
-
-function openRepositorySettings(name: string): void {
-  repositoryName.value = name;
-  repositoryOpen.value = true;
-}
-
-const addingRepository = ref(false);
-const repositoryDraft = reactive({ name: "", label: "", path: "" });
-const repositoryChanges = useOpenedWith(() => repositoryDraft, { open: addingRepository });
-
-function openRepository(): void {
-  repositoryDraft.name = "";
-  repositoryDraft.label = "";
-  repositoryDraft.path = "";
-  dialogFailure.value = "";
-  addingRepository.value = true;
-}
-
-async function addRepository(): Promise<void> {
-  busy.value = "repository-add";
-  dialogFailure.value = "";
-  try {
-    await $fetch(`/api/organization/units/${unit.value}/repositories`, { method: "POST", body: { ...repositoryDraft } });
-    addingRepository.value = false;
-  } catch (error) {
-    dialogFailure.value = failureText(error, t("org_agents.error.forbidden"));
-  } finally {
-    busy.value = "";
-  }
-  await readRepositories();
-}
-
-// The repository the removal dialog stands on. It reads what the removal would take before anything is taken away,
-// says its own refusal, and reads the unit's rows again once the removal has gone through.
-const removing = ref(false);
-const removingOne = ref<UnitRepository | null>(null);
-
-function openRemoval(one: UnitRepository): void {
-  removingOne.value = one;
-  removing.value = true;
 }
 
 watch(unit, () => void read());

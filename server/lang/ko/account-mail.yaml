@@ -31,7 +31,7 @@ locked:
 # The account {login} signed in from a browser it never used, at {time} from {address} with {agent}.
 new_device:
   subject: "BMO 새 브라우저에서 로그인"
-  body: "{login} 계정에 처음 보는 브라우저로 로그인했습니다.\n\n시각: {time}\n주소: {address}\n브라우저: {agent}\n\n본인이 아니라면 비밀번호를 바꾸고, 설정 > 계정의 로그인한 기기에서 그 기기를 로그아웃하세요."
+  body: "{login} 계정에 처음 보는 브라우저로 로그인했습니다.\n\n시각: {time}\n주소: {address}\n브라우저: {agent}\n\n본인이 아니라면 비밀번호를 바꾸고, 설정 > 인증의 로그인한 기기에서 그 기기를 로그아웃하세요."
 
 # How long a link stands, as `{span}` reads: {count} minutes or {count} hours.
 spans:

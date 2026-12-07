@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chromium } from "playwright-core";
 
 import { wording } from "../../apps/web/shared/wording";
+import { sectionsShown } from "./platform-tabs";
 import { BROWSER_HOOK_MS, fingerOn, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
@@ -11,7 +12,7 @@ import type { SecretKind } from "../../apps/web/shared/secret-kinds";
 // 「System and organisation」): the secrets tab at each node — the platform's space at the platform node, a unit's own at a unit, the
 // reader's own at their own node and the administrator's door from there to the platform's, the settings dialog's section a door
 // to it — the org memory tab's base with its review and its read layers, the permissions tab where a head gives a
-// person of their unit only a section they hold, and a unit's repository opened from the policies page in agent management's dialog. Every
+// person of their unit only a section they hold, a unit's rules standing on the policies page apart from its lists, and a unit's repository opened from the repositories page in agent management's dialog. Every
 // press lands on what the browser draws at that point, a finger's tap at a phone's width and a mouse's click at a
 // desk's, and nothing runs past the screen sideways.
 //
@@ -199,7 +200,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       }
     }, 120_000);
 
-    test(`keeps a unit's own secrets at its node, added from the tab row, at ${width}px`, async () => {
+    test(`keeps a unit's own secrets at its node, added from the section's heading, at ${width}px`, async () => {
       // The team's head keeps them: a unit's secret space is its heads', and the administrator heads no unit of another
       // company.
       const context = await contextFor(HEAD.name, width, height, phone);
@@ -211,7 +212,8 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
         await visit(page, `/organization?company=${company}&unit=${team}&tab=secrets`);
         await page.locator(`[data-secret-space="${team}"] [data-secrets-none], [data-secret-space="${team}"] [data-secret]`).first().waitFor({ timeout: 20_000 });
 
-        await press(page, page.locator("[data-tab-add]"), phone);
+        // The credentials page stands the secrets beside the unit's supply keys, so the add is on the secrets' heading.
+        await press(page, page.locator('[data-organization-section="secrets"] [data-section-add]'), phone);
         await page.locator("[data-secret-form]").waitFor({ timeout: 10_000 });
         await page.locator("[data-secret-kind]").click();
         await page.getByRole("option", { name: apiKey!.name, exact: true }).click();
@@ -329,7 +331,8 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
 
           await press(page, raised.locator("[data-decide='raise']"), phone);
           await raised.waitFor({ state: "detached", timeout: 10_000 });
-          await page.locator("[data-org-memory-base] [data-org-memory-row]").filter({ hasText: text }).waitFor({ timeout: 10_000 });
+          // A console run again already holds the same memory raised by the run before, so the first row is enough.
+          await page.locator("[data-org-memory-base] [data-org-memory-row]").filter({ hasText: text }).first().waitFor({ timeout: 10_000 });
         }
 
         // The platform's read layers, the base's read turned off and on again.
@@ -354,7 +357,43 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       }
     }, 120_000);
 
-    test(`opens a unit's repository in agent management's dialog from the policies page, at ${width}px`, async () => {
+    test(`stands a unit's rules apart from its lists, each on the page of its kind, at ${width}px`, async () => {
+      // The team's head reads its pages: the rules of who may write its memory and make personal apps on the policies
+      // page, the memory page holding the memories alone, and the unit's machines and repositories as sections of
+      // their own pages.
+      const context = await contextFor(HEAD.name, width, height, phone);
+
+      try {
+        const page = await context.newPage();
+
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=memory-writers`);
+        await page.waitForURL((url) => url.searchParams.get("tab") === "policies", { timeout: 15_000 });
+        await page.locator('[data-organization-section="memory-writers"] [data-org-memory-grant]').waitFor({ timeout: 20_000 });
+        await page.locator('[data-organization-section="personal-apps"]').locator("[data-org-personal-apps], [data-org-personal-apps-none]").first().waitFor({ timeout: 20_000 });
+        expect((await sectionsShown(page)).slice(-2)).toEqual(["personal-apps", "memory-writers"]);
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=memory`);
+        await page.locator("[data-brain-layers]").waitFor({ timeout: 20_000 });
+        expect(await page.locator("[data-org-memory-grant]").count()).toBe(0);
+        expect(await page.locator("[data-org-personal-apps]").count()).toBe(0);
+
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=repositories`);
+        await page.locator('[data-organization-section="unit-repositories"]').waitFor({ timeout: 20_000 });
+        expect(await sectionsShown(page)).toContain("unit-repositories");
+        expect(await page.locator("[data-org-repositories-rule]").count()).toBe(0);
+
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=unit-nodes`);
+        // The chart is the screen's first page, so the address that opens it carries no tab at all.
+        await page.waitForURL((url) => !url.searchParams.has("tab"), { timeout: 15_000 });
+        await page.locator('[data-organization-section="unit-nodes"] [data-unit-nodes]').waitFor({ timeout: 20_000 });
+        expect(await sectionsShown(page)).toEqual(["unit-tree", "unit-nodes"]);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`opens a unit's repository in agent management's dialog from the repositories page, at ${width}px`, async () => {
       // The team's head adds it and opens it: a unit's repositories are read at its link, which is its heads'.
       const context = await contextFor(HEAD.name, width, height, phone);
       const name = `tree-repo-${RUN}-${width}`;
@@ -364,7 +403,7 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       try {
         const page = await context.newPage();
 
-        await visit(page, `/organization?company=${company}&unit=${team}&tab=policies`);
+        await visit(page, `/organization?company=${company}&unit=${team}&tab=unit-repositories`);
 
         const settings = page.locator(`[data-org-repository="${name}"] [data-org-repository-settings]`);
 

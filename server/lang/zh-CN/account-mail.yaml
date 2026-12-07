@@ -22,7 +22,7 @@ locked:
 
 new_device:
   subject: "BMO 新浏览器登录"
-  body: "{login} 账户在一个从未用过的浏览器上登录了。\n\n时间: {time}\n地址: {address}\n浏览器: {agent}\n\n如果不是您本人，请更改密码，并在 设置 > 账户 的已登录设备中将该设备退出登录。"
+  body: "{login} 账户在一个从未用过的浏览器上登录了。\n\n时间: {time}\n地址: {address}\n浏览器: {agent}\n\n如果不是您本人，请更改密码，并在 设置 > 身份验证 的已登录设备中将该设备退出登录。"
 
 spans:
   minutes: "{count} 分钟"

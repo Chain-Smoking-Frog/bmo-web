@@ -1,8 +1,9 @@
 <template>
-  <!-- The account section's security (docs/web.md, 「Settings」, the account section's security): the email's verification and the second
-       factor, the devices signed in with this one marked, and the newest sign-ins tried. -->
+  <!-- The authentication section (docs/web.md, 「Settings」, the authentication section): the email's verification and
+       the second factor, and the devices signed in with this one marked. The sign-ins tried are a record and stand in
+       a section of their own. -->
   <div class="flex flex-col gap-6" data-security>
-    <SettingsGroup :title="$t('security.label.security')">
+    <SettingsGroup>
       <SkeletonStatus v-if="view === null && failure === ''" class="py-3" :label="$t('security.message.loading')">
         <div class="flex flex-col gap-4">
           <SkeletonBar class="block h-4 w-40" />
@@ -62,15 +63,6 @@
       <EmptyState v-if="view.devices.length === 0" class="py-3" :text="$t('security.message.no_devices')" />
     </SettingsGroup>
 
-    <SettingsGroup v-if="view !== null" :title="$t('security.label.tries')" data-tries>
-      <SettingsRow v-for="(one, index) in view.tries" :key="index" :label="$t(outcomeKey(one.outcome))">
-        <template #description>
-          <span class="text-sm tabular-nums" :class="failedTry(one.outcome) ? 'text-error' : 'text-muted'">{{ stamp(one.at) }} · {{ browserLine(one.userAgent) }} · {{ coarseAddress(one.address) }}</span>
-        </template>
-      </SettingsRow>
-      <EmptyState v-if="view.tries.length === 0" class="py-3" :text="$t('security.label.no_tries')" />
-    </SettingsGroup>
-
     <SecondFactorDialog v-model:open="enrolling" :required="enrolAsked" @done="void read()" />
 
     <SettingsDialog v-model:open="turningOff" :title="$t('security.action.turn_off')" :dirty="offPassword !== ''">
@@ -99,8 +91,8 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp, toUnixSeconds } from "bmo-ui/app/domain/time";
 
-import { browserOfAgent, coarseAddress, failedTry, outcomeKey } from "#shared/account-security";
-import { useEnrolAsked } from "~/domain/account-security";
+import { coarseAddress } from "#shared/account-security";
+import { browserLine as browserLineOf, useEnrolAsked } from "~/domain/account-security";
 
 import type { OwnSecurity } from "#shared/account-security";
 import type { DropdownMenuItem } from "@nuxt/ui";
@@ -129,14 +121,8 @@ function stamp(at: number): string {
   return formatStamp(toUnixSeconds(at));
 }
 
-// A row's browser and system as the console reads them off the user agent.
 function browserLine(agent: string): string {
-  const { browser, system } = browserOfAgent(agent);
-
-  if (browser === "" && system === "") return t("security.label.unknown_browser");
-  if (browser === "" || system === "") return browser || system;
-
-  return t("security.label.browser_system", { browser, system });
+  return browserLineOf(t, agent);
 }
 
 const factorLine = computed(() => {

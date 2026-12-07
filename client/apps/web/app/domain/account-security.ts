@@ -4,6 +4,8 @@
 
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import { browserOfAgent } from "#shared/account-security";
+
 import type { AccountSecurityView } from "#shared/account-security";
 
 /**
@@ -11,6 +13,16 @@ import type { AccountSecurityView } from "#shared/account-security";
  * page that takes a new password says before it sends one the service would refuse.
  */
 export const PASSWORD_LEAST = 8;
+
+/** A sign-in's browser and system as the console reads them off the user agent, for a device row and a try's row. */
+export function browserLine(t: (key: string, values?: Record<string, unknown>) => string, agent: string): string {
+  const { browser, system } = browserOfAgent(agent);
+
+  if (browser === "" && system === "") return t("security.label.unknown_browser");
+  if (browser === "" || system === "") return browser || system;
+
+  return t("security.label.browser_system", { browser, system });
+}
 
 /** Whether the sign-in just made asks the reader to set up a second factor, which the account section answers once. */
 export function useEnrolAsked(): Ref<boolean> {

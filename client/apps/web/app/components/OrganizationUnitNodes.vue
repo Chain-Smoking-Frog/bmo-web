@@ -2,7 +2,7 @@
   <!-- The nodes the unit chosen holds (docs/web.md, 「System and organisation」, its chart's organisation nodes): read from agency
        through the console's server, one row a node with its label and its name and a mark that takes it from the
        unit, and a searched list of the node list's hub nodes that gives the one chosen; agency judges who may. -->
-  <SettingsGroup :title="$t('organization.label.unit_nodes')" data-unit-nodes>
+  <SettingsGroup data-unit-nodes>
     <template #aside>
       <ChoiceSelect
         :model-value="undefined"
