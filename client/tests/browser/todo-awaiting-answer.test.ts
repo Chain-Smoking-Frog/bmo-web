@@ -233,7 +233,8 @@ async function panel(page: Page, phone: boolean): Promise<void> {
 
     await opener.waitFor({ timeout: STEP_MS });
 
-    // Something waits on him here, so the drawer opens on the notices and its TODO tab is pressed for the list.
+    // Something waits on him here, and the drawer opens on the tab as it was left, so its TODO tab is pressed to be
+    // sure of the list.
     const todoTab = page.getByRole("tab", { name: wording("side.label.todo"), exact: true }).filter({ visible: true }).first();
 
     for (let tries = 0; tries < 3 && !(await row.isVisible()); tries += 1) {

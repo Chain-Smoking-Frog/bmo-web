@@ -1,3 +1,5 @@
+import { getCurrentInstance } from "vue";
+
 import { useOwnerChecks } from "~/domain/owner-checks";
 import { useOpenQuestions, type QuestionCard } from "~/domain/questions";
 import type { OwnerCheck } from "#shared/types";
@@ -6,9 +8,68 @@ import type { Translate } from "#shared/wording";
 /** The side panel's tabs (docs/web.md, 「The side panel」). */
 export type SideTab = "notices" | "todo" | "artifacts";
 
-/** The tab the side panel shows, one for the aside and the drawer alike, kept for the browser's session. */
+// The tab the reader chose, kept in the browser they chose it in, as the panel's width and folding are, so the panel
+// stands on the tab they left it.
+const SIDE_TAB_KEY = "bmo-web.side-tab";
+
+let restoredTab = false;
+
+/** The tab the side panel shows, one for the aside and the drawer alike: the choice is kept in the browser it was
+ * made in, so the panel opens on the tab the reader last left it — folded and opened again, the browser reloaded —
+ * and it is TODO until another is chosen. */
 export function useSideTab() {
-  return useState<SideTab>("side-tab", () => "todo");
+  const kept = useState<SideTab>("side-tab", () => "todo");
+
+  // The choice kept in this browser is put back once the component asking for it has mounted: the server drew the
+  // default, and a value put back before hydration leaves the attributes the server drew standing on the elements.
+  if (import.meta.client && !restoredTab) {
+    restoredTab = true;
+
+    const restore = (): void => {
+      const held = readSideTab();
+
+      if (held !== null) kept.value = held;
+    };
+
+    if (getCurrentInstance() === null) restore();
+    else onMounted(restore);
+  }
+
+  return computed<SideTab>({
+    get: () => kept.value,
+    set: (next) => {
+      kept.value = next;
+      storeSideTab(next);
+    }
+  });
+}
+
+function isSideTab(value: unknown): value is SideTab {
+  return value === "notices" || value === "todo" || value === "artifacts";
+}
+
+function readSideTab(): SideTab | null {
+  try {
+    const raw = window.localStorage.getItem(SIDE_TAB_KEY);
+
+    if (raw === null) return null;
+
+    const held: unknown = JSON.parse(raw);
+
+    return isSideTab(held) ? held : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeSideTab(tab: SideTab): void {
+  if (!import.meta.client) return;
+
+  try {
+    window.localStorage.setItem(SIDE_TAB_KEY, JSON.stringify(tab));
+  } catch {
+    // A browser that refuses storage still keeps the choice for this visit.
+  }
 }
 
 /** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him and the checks left to him on

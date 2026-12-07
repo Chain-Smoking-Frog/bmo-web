@@ -9,24 +9,18 @@
         variant="ghost"
         :aria-label="notices.count.value > 0 ? `${$t('todo.action.open_todo')} · ${notices.count.value}` : $t('todo.action.open_todo')"
         data-notice-count
-        @click="open"
+        @click="todoOpen = true"
       />
     </UChip>
   </UTooltip>
 </template>
 
 <script setup lang="ts">
-import { useOwnerNotices, useSideTab } from "~/domain/side-panel";
+import { useOwnerNotices } from "~/domain/side-panel";
 
-// The layout keeps the drawer alive; each page only provides its entrance, which opens it on the TODO tab.
+// The layout keeps the drawer alive; each page only provides its entrance, which opens it on the tab as the reader
+// left it — the count of what waits stands on the button alone, never choosing the tab for him.
 const todoOpen = useState<boolean>("todo-open", () => false);
-const tab = useSideTab();
 const { t } = useI18n();
 const notices = useOwnerNotices(t);
-
-// It opens on the notices where something waits on him, else on TODO.
-function open(): void {
-  tab.value = notices.count.value > 0 ? "notices" : "todo";
-  todoOpen.value = true;
-}
 </script>

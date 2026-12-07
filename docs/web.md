@@ -7247,7 +7247,8 @@ Four bounds keep it from growing forever.
 
 - **The panel beside the page holds three tabs:** notices, TODO and artifacts, over the same width, folding and drawer the
   TODO panel had, in the administrator's shell and a member's alike. Beside the page from 1280 pixels; below that it is the drawer the title bar's one panel button opens,
-  on the notices where something waits on him and on TODO otherwise, counting what waits. Folded beside the page, it
+  counting what waits. **The chosen tab is kept:** the panel opens on the tab as the reader last left it, the drawer's
+  button and a reloaded browser alike, and it is TODO until another is chosen. Folded beside the page, it
   is a strip of the three tabs as icons, the notices one counting what waits; a press opens the panel on that tab.
   Nothing of the panel stands in the title bar beside the page.
 - **A tab once opened stays built behind the others, and the folded panel stays built behind its strip,** so a

@@ -10,8 +10,8 @@ import type { OwnerCheck } from "../../apps/web/shared/types";
 // The checks a supervisor left to the owner on items whose work is done, in the side panel's notices tab (docs/web.md,
 // 「The side panel」): they stand under their own heading, each its words and its item's number and title, count on
 // the tab, and one he marks done leaves at once, the console asking for that item's check alone to be taken off. At a
-// desk's width, the panel beside the page, and a phone's, the drawer its top bar opens on the notices since something
-// waits on him; the phone's width holds every row and its button with nothing reaching past the screen.
+// desk's width, the panel beside the page, and a phone's, the drawer its top bar opens with its notices tab pressed;
+// the phone's width holds every row and its button with nothing reaching past the screen.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up, and serves
 // the questions and the checks through the page's own routes.
@@ -50,8 +50,9 @@ afterAll(async () => {
   await browser?.close();
 }, BROWSER_HOOK_MS);
 
-// The notices tab as the width draws it: beside the page, its tab pressed, or the drawer the top bar opens on it. A
-// press made before the page's handlers land is lost, so each is asked for again a bounded number of times.
+// The notices tab as the width draws it: beside the page, its tab pressed, or the drawer the top bar opens — standing
+// on the tab as it was left — with its notices tab pressed for the checks. A press made before the page's handlers
+// land is lost, so each is asked for again a bounded number of times.
 async function noticesTab(page: Page, phone: boolean): Promise<Locator> {
   const checks = page.locator("[data-owner-checks]:visible");
 
@@ -61,12 +62,12 @@ async function noticesTab(page: Page, phone: boolean): Promise<Locator> {
 
       await opener.waitFor({ timeout: STEP_MS });
       if (!(await page.getByRole("dialog").isVisible())) await opener.click();
-    } else {
-      const tab = page.getByRole("tab", { name: wording("side.label.notices") }).filter({ visible: true }).first();
-
-      await tab.waitFor({ timeout: STEP_MS });
-      await tab.click();
     }
+
+    const tab = page.getByRole("tab", { name: wording("side.label.notices") }).filter({ visible: true }).first();
+
+    await tab.waitFor({ timeout: STEP_MS });
+    await tab.click();
 
     await checks.waitFor({ timeout: 5_000 }).catch(() => undefined);
   }
