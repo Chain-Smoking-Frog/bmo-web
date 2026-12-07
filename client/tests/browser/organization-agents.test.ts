@@ -341,12 +341,14 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await settings.click();
       await dialog.waitFor({ timeout: 10_000 });
 
-      // The four groups stand under one title, each its own switch, on while its people may change it.
+      // The five groups stand under one title, each its own switch, on while its people may change it; the skills and
+      // MCP servers a group apart from the prompt.
       const groups = dialog.getByRole("group", { name: wording("org_agents.label.column_editable"), exact: true });
 
-      expect(await groups.getByRole("switch").count()).toBe(4);
-      expect(await groups.getByRole("switch", { checked: true }).count()).toBe(4);
+      expect(await groups.getByRole("switch").count()).toBe(5);
+      expect(await groups.getByRole("switch", { checked: true }).count()).toBe(5);
       expect(await groups.getByRole("switch", { name: wording("org_agents.label.group_roads"), exact: true }).count()).toBe(1);
+      expect(await groups.getByRole("switch", { name: wording("org_agents.label.group_extensions"), exact: true }).count()).toBe(1);
       for (const key of ["enabled", "free:roads", "locked"]) {
         expect(await reachable(toggle(key))).toBe(true);
         await toggle(key).click();
@@ -458,6 +460,8 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
 
       await road.waitFor({ timeout: 15_000 });
       expect(await reachable(road.locator("[data-org-person-change-choice]"))).toBe(true);
+      // The skills and MCP servers their agents use stand as a row of their own.
+      expect(await page.locator('[data-org-person-change="agentExtensions"]').innerText()).toContain(wording("org_agents.label.person_change_extensions"));
       await choose(page, road.locator("[data-org-person-change-choice]"), wording("org_agents.label.choice_off"));
       await page.waitForFunction((off) => document.querySelector('[data-org-person-change="roadChoice"] [data-org-person-change-choice]')?.textContent?.includes(off) === true, wording("org_agents.label.choice_off"), { timeout: 15_000 });
 

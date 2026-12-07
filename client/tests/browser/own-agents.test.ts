@@ -13,7 +13,9 @@ import type { Attachments, AttachmentHolder } from "../../apps/web/shared/attach
 // one it carries is saved and makes the seat the reader's own change, which its way back puts back; a supplied agent is
 // switched off and on; a role the organisation turned off and the instructions it withholds say so, the organisation's
 // instructions read only; an agent's skills and MCP button opens the skills and MCP servers it is given, the group its line takes
-// none of disabled and saying so, and saves what is checked, the agency's refusal said in the form. Every press lands on the control it says, nothing standing over it and nothing running off
+// none of disabled and saying so, the built-ins the system hands it first and marked, a skill installed from its
+// repository in the box checked for it, the boxes held where the organisation withholds the change, and saves what is
+// checked, the agency's refusal said in the form. Every press lands on the control it says, nothing standing over it and nothing running off
 // the side. It drives the console tests/support/browser-console.ts stands up, whose agency stand-in keeps the
 // reader's agents; the suite stands up no console, so there it skips.
 
@@ -357,6 +359,99 @@ describe.skipIf(!origin || !touchReady())("the reader's own agents tab", () => {
           { path: `/agent/${worker}`, body: { skills: ["notes", "review-steps"], mcp: [], builtIn: { skills: [], mcp: ["mail"] } } },
           { path: `/agent/${worker}`, body: { skills: ["notes", "review-steps"], mcp: [], builtIn: { skills: [], mcp: ["mail"] } } }
         ]);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+
+    test(`installs a skill from its repository in the box and checks it for the agent, ${width}px wide`, async () => {
+      const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
+      const at = cookie.indexOf("=");
+
+      await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
+
+      const own = (await (await context.request.get(`${origin}/api/account/own-agents`)).json()) as { roles: { agents: { name: string }[] }[] };
+      const worker = own.roles.flatMap((role) => role.agents).find((agent) => agent.name.startsWith("worker-u"))!.name;
+      const builtIn = { skills: [{ name: "planning", title: null, titles: {}, description: null, on: true }], mcp: [] };
+      const holder: AttachmentHolder = { kind: "agent", name: worker, label: null, role: "worker", line: "worker", takes: { skills: true, mcp: true }, skills: [], mcp: [], builtIn, builtInFixed: false };
+      const notes = { name: "notes", title: "Notes", titles: {}, origin: "own" as const };
+      const minutes = { name: "minutes", title: "Minutes", titles: {}, origin: "installed" as const };
+      let installed = false;
+      const written: unknown[] = [];
+      const extension = { publisher: "team", version: "1.2.0", iconSvg: null, iconName: null, categories: ["skill"], repository: "https://github.com/team/minutes", engines: {}, dependencies: [], contributes: { skills: ["SKILL.md"] }, about: {} };
+      const preview = {
+        repository: "https://github.com/team/minutes",
+        gitRef: "v1.2.0",
+        commit: "0123456789abcdef0123456789abcdef01234567",
+        fileCount: 2,
+        readme: null,
+        kind: "skill",
+        name: "minutes",
+        title: { en: "Minutes" },
+        description: { en: "Turns a recording into a note." },
+        language: "en",
+        permissions: { network: [], secrets: [] },
+        memories: [],
+        extension
+      };
+
+      // The reader's items are read again once the install is done, the installed skill among them.
+      await context.route(/\/api\/account\/attachments(?:\/|$|\?)/, async (route) => {
+        const request = route.request();
+
+        if (request.method() === "GET") {
+          const listed: Attachments = { holders: [holder], skills: installed ? [notes, minutes] : [notes], mcp: [], may: { allowed: true, decided: null } };
+
+          return await route.fulfill({ json: listed });
+        }
+
+        written.push(request.postDataJSON());
+        await route.fulfill({ json: { ...holder, ...(request.postDataJSON() as { skills: string[]; mcp: string[] }), builtIn } });
+      });
+      await context.route(/\/api\/account\/app-catalogue\/github\/(preview|install)/, async (route) => {
+        if (route.request().url().includes("/github/preview")) return await route.fulfill({ json: preview });
+
+        installed = true;
+        await route.fulfill({ json: { id: "17-minutes", key: "shared-3-17-minutes", kind: "skill", name: "minutes", title: "Minutes", extension } });
+      });
+
+      try {
+        const page = await context.newPage();
+
+        await page.goto(`${origin}/organization?company=me&tab=agents`, { waitUntil: "load" });
+
+        const row = page.locator(`[data-own-agents-list] tr:has([data-own-agent='${worker}'])`);
+
+        await row.locator("[data-own-attachments]").waitFor({ timeout: 30_000 });
+        await press(page, row.locator("[data-own-attachments]"), phone);
+
+        const form = page.locator("[data-attachments-form]");
+
+        await form.waitFor({ timeout: 10_000 });
+        // A choice made before the install stands after it.
+        await press(page, form.getByRole("checkbox", { name: "Notes" }), phone);
+        await press(page, form.locator("[data-attachments-github]"), phone);
+        await page.locator("[data-catalogue-github-form]").waitFor({ timeout: 10_000 });
+        await page.locator("[data-catalogue-github-url]").fill("github.com/team/minutes@v1.2.0");
+        await page.locator("[data-catalogue-github-read]").click();
+        await page.locator("[data-catalogue-github-preview]").waitFor({ timeout: 30_000 });
+        await press(page, page.locator("[data-catalogue-github-install]"), phone);
+
+        const ask = page.getByRole("dialog").filter({ hasText: wording("app_catalogue.message.install_github_effect") });
+
+        await ask.waitFor({ timeout: 10_000 });
+        await press(page, ask.getByRole("button", { name: wording("app_catalogue.action.install_github") }), phone);
+        await page.waitForFunction(() => document.querySelector("[data-catalogue-github-form]") === null, undefined, { timeout: 10_000 });
+
+        // The box stays open, the installed skill listed and checked beside the reader's own choice.
+        const minutesBox = form.getByRole("checkbox", { name: "Minutes" });
+
+        await minutesBox.waitFor({ timeout: 10_000 });
+        await expect(minutesBox.getAttribute("aria-checked")).resolves.toBe("true");
+        await expect(form.getByRole("checkbox", { name: "Notes" }).getAttribute("aria-checked")).resolves.toBe("true");
+        await press(page, page.locator("[data-attachments-save]"), phone);
+        await form.waitFor({ state: "detached", timeout: 10_000 });
+        expect(written).toEqual([{ skills: ["notes", "minutes"], mcp: [], builtIn: { skills: ["planning"], mcp: [] } }]);
       } finally {
         await context.close();
       }
