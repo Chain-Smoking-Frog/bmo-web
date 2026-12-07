@@ -220,7 +220,7 @@ describe.skipIf(!origin || !touchReady())("copying a message", () => {
 
         const whole = await drag("first", "after code");
 
-        for (const copied of [whole.text, whole.bareLines]) {
+        for (const copied of [whole.bareLines, whole.text]) {
           expect(copied).toContain("first line\nsecond bold line");
           expect(copied).toMatch(/• item one\n+• item two/);
           expect(copied).toContain("1. numbered");
@@ -231,6 +231,9 @@ describe.skipIf(!origin || !touchReady())("copying a message", () => {
 
         expect(whole.html).toContain("<b>bold</b>");
         expect(whole.html).not.toContain("class=");
+
+        // A press inside a standing selection drags it, so the second drag starts from no selection.
+        await page.evaluate(() => document.getSelection()?.removeAllRanges());
 
         const code = await drag("ls -la", "echo hi");
 
