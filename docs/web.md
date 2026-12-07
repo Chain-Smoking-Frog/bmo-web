@@ -8784,12 +8784,12 @@ the screen, the screen's whole width on a phone, opened to every signed-in perso
     standing there replaced, then added as their 공급 키 for the road under that name (`POST /api/supply/personal`); the
     value goes to the secret store alone;
   - the administrator's Claude: the platform's own 여기서 로그인, naming no name (「플랫폼 전체」, Claude 계정);
-  - the administrator's key: written into the platform's space under the file name the provider reads, as 플랫폼 공급
+  - the administrator's key: written into their own space under the file name the provider reads, as 플랫폼 공급
     키's 키 설정 leads to;
   - 로컬 AI: 이름, the registration's name by the registry's rule; 주소, the OpenAI-compatible base address, to which
     the chat completions path is added where it does not end in it; 모델; and 키 (선택), all through
     `POST /api/me/guide/local-ai`, a refusal said under the field it names:
-    - the administrator's: the key written into the platform's space under `local-ai-{name}`; the console's server
+    - the administrator's: the key written into their own space under `local-ai-{name}`; the console's server
       registers the model with the agency (`POST /models`) and sets its one address, node `local`, naming that file
       (`PUT /models/{modelKey}/addresses/{node}`);
     - a member's: the key written into their own space under `local-ai-{name}`, the address as their own PC reaches
