@@ -123,10 +123,12 @@ async function pageFor(width: number, height: number, controls: Controls | null)
   return { context, page: await context.newPage() };
 }
 
-// The app keeps an update, or refuses to install the one it keeps.
-async function keepUpdate(page: Page, version: string, refuse = false): Promise<void> {
+// The app keeps an update, none, or refuses to install the one it keeps; the window brought to the front has the
+// console read it at once rather than at its next interval.
+async function keepUpdate(page: Page, version: string | null, refuse = false): Promise<void> {
   await page.evaluate(([kept, refusing]) => {
     Object.assign((window as Window & { desktopUpdate?: { version: string | null; refuse: boolean } }).desktopUpdate!, { version: kept, refuse: refusing });
+    window.dispatchEvent(new Event("focus"));
   }, [version, refuse] as const);
 }
 
@@ -444,7 +446,7 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
 
         // Kept by the app, it shows within the console's next read, before the window's controls, inside the window.
         await keepUpdate(page, "1.2.0-0.nightly.20261207", true);
-        await offer.waitFor({ timeout: 10_000 });
+        await offer.waitFor({ timeout: 2_000 });
 
         const button = bar.getByRole("button", { name: wording("desktop.action.update_available"), exact: true });
         const box = (await button.boundingBox())!;
@@ -457,10 +459,15 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
         expect(box.y + box.height).toBeLessThanOrEqual(strip.y + strip.height);
         // A phone's width shows the icon alone; a desk's, the words beside it.
         expect(box.width > box.height * 2).toBe(!phone);
+        // Nothing in the bar is pushed past the window's edge by it.
+        const close = (await controls.getByRole("button").last().boundingBox())!;
+
+        expect(close.x + close.width).toBeLessThanOrEqual(width);
+        expect(await bar.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
 
         // A refusal, nothing kept after all, gives the offer back as it was.
         await button.click();
-        await button.waitFor({ timeout: 10_000 });
+        await button.waitFor({ timeout: 2_000 });
         expect(await button.isEnabled()).toBe(true);
 
         // Pressed, the app is asked to install it now, and the offer says it is updating until the app ends.
@@ -468,9 +475,17 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
         await button.click();
         const updating = bar.getByRole("button", { name: wording("desktop.action.updating"), exact: true });
 
-        await updating.waitFor({ timeout: 10_000 });
+        await updating.waitFor({ timeout: 2_000 });
         expect(await updating.isDisabled()).toBe(true);
         expect((await bridgeCalls(page)).filter(([command]) => command === "install_update").length).toBe(2);
+
+        // An install the app dropped, its file no longer verifying, leaves nothing kept: the offer goes, and a later
+        // update is offered afresh rather than left updating.
+        await keepUpdate(page, null);
+        await offer.waitFor({ state: "detached", timeout: 2_000 });
+        await keepUpdate(page, "1.2.1");
+        await button.waitFor({ timeout: 2_000 });
+        expect(await button.isEnabled()).toBe(true);
       } finally {
         await context.close();
       }
@@ -523,7 +538,7 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
 
           // The update the app keeps stands before the controls here too.
           await keepUpdate(page, "1.2.0");
-          await strip.getByRole("button", { name: wording("desktop.action.update_available"), exact: true }).waitFor({ timeout: 10_000 });
+          await strip.getByRole("button", { name: wording("desktop.action.update_available"), exact: true }).waitFor({ timeout: 2_000 });
 
           const offer = (await strip.getByRole("button", { name: wording("desktop.action.update_available"), exact: true }).boundingBox())!;
           const minimize = (await strip.getByRole("button", { name: wording("desktop.action.minimize"), exact: true }).boundingBox())!;

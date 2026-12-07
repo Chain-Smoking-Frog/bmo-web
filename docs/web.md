@@ -11323,12 +11323,14 @@ so a reader sees and does what their own account may alone, and the agency's wor
     with it from screen to screen.
   - **The update the app keeps is offered in the title bar** (jake's `docs/desktop.md`, 「Updating quietly」): as
     soon as the app has downloaded and checked a new version, 업데이트 있음 stands before the window's controls, the
-    console reading `update` every few seconds while it stands in the app. It is a soft button in the primary
+    console reading `update` every few seconds while it stands in the app, and at once whenever the window is
+    brought to the front. It is a soft button in the primary
     colour with the update icon, whose tooltip says `{version} 버전을 설치하고 앱을 다시 시작합니다.`; on a phone's
     width the icon stands alone, its words kept for the screen reader. Pressed, it turns to 업데이트하는 중 and calls
     `install_update`: the app stops what it runs, installs the update and starts again on it with its window shown.
-    Left unpressed, the app installs it at its own quiet moment as before. An app that keeps none, or is too old to
-    answer `update`, shows nothing.
+    Left unpressed, the app installs it at its own quiet moment. An app that keeps none, or is too old to answer
+    `update`, shows nothing; an install the app drops, its file no longer verifying, leaves nothing kept, and the
+    button goes rather than stay on 업데이트하는 중.
   - **Where the app says the system's own buttons stand inset at the top left,** the console draws none and
     leaves them their room: the sidebar's head starts after it, a folded sidebar's head under it, and on a
     narrow screen, whose sidebar is a drawer, the title bar starts after it.

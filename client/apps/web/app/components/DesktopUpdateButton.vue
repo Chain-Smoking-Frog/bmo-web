@@ -32,7 +32,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { size: undefined });
 
 // How often the app is asked again while the console stands in it: an update shows within this long of the app
-// keeping it.
+// keeping it, and at once when the window is brought to the front.
 const READ_EVERY_MS = 5000;
 
 const app = useDesktopApp();
@@ -40,18 +40,20 @@ const version = ref<string | null>(null);
 const installing = ref(false);
 let reading: ReturnType<typeof setInterval> | null = null;
 
+// Read on while an install is under way: an install the app dropped, its file no longer verifying, leaves nothing kept,
+// and the offer is given back rather than left updating.
 async function read(): Promise<void> {
-  if (installing.value) return;
   try {
     version.value = (await readDesktopUpdate()).version ?? null;
   } catch {
     // An app too old to offer its update, or one that does not answer, offers none.
     version.value = null;
   }
+  if (version.value === null) installing.value = false;
 }
 
 // The app answers before it stops what it runs, installs and starts again, and the page ends with it; a refusal means
-// nothing is kept after all, so the bar shows what the app keeps now.
+// nothing is kept after all or the app is busy, so the bar shows what the app keeps now.
 async function install(): Promise<void> {
   installing.value = true;
   try {
@@ -62,16 +64,23 @@ async function install(): Promise<void> {
   }
 }
 
+function readNow(): void {
+  void read();
+}
+
 function stopReading(): void {
   if (reading !== null) clearInterval(reading);
   reading = null;
+  window.removeEventListener("focus", readNow);
 }
 
 watch(() => app.value !== null, (inApp) => {
+  if (import.meta.server) return;
   stopReading();
   if (!inApp) return;
-  void read();
-  reading = setInterval(() => void read(), READ_EVERY_MS);
+  readNow();
+  reading = setInterval(readNow, READ_EVERY_MS);
+  window.addEventListener("focus", readNow);
 }, { immediate: true });
 
 onBeforeUnmount(stopReading);
