@@ -5832,9 +5832,9 @@ side:
     question_number: "質問 #{id}"
     check_number: "確認 #{id}"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
-  reply:
-    question: "[通知 質問 #{id}] "
-    check: "[通知 確認 #{id}] "
+  message:
+    reply_question: "[通知 質問 #{id}]"
+    reply_check: "[通知 確認 #{id}]"
   status:
     no_notices: "通知はありません。"
     no_artifact: "会話のアーティファクトのリンクを押すとここに開きます。"

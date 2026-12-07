@@ -5832,9 +5832,9 @@ side:
     question_number: "问题 #{id}"
     check_number: "确认 #{id}"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
-  reply:
-    question: "[通知 问题 #{id}] "
-    check: "[通知 确认 #{id}] "
+  message:
+    reply_question: "[通知 问题 #{id}]"
+    reply_check: "[通知 确认 #{id}]"
   status:
     no_notices: "没有通知。"
     no_artifact: "点击对话中的工件链接即可在此打开。"

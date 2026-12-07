@@ -6,7 +6,7 @@ import { wording } from "../../apps/web/shared/wording";
 import { withPlace } from "../support/item-place";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
-import type { OwnerChat, OwnerCheck, TodoItem } from "../../apps/web/shared/types";
+import type { JobQuestion, OwnerChat, OwnerCheck, TodoItem } from "../../apps/web/shared/types";
 
 // The checks a supervisor left to the owner on items whose work is done, in the side panel's notices tab (docs/web.md,
 // 「The side panel」): they stand under their own heading, each its words and its item's number and title, count on
@@ -60,14 +60,15 @@ async function noticesTab(page: Page, phone: boolean): Promise<Locator> {
   const checks = page.locator("[data-owner-checks]:visible");
 
   for (let tries = 0; tries < 3 && !(await checks.isVisible()); tries += 1) {
-    if (phone) {
+    const tab = page.getByRole("tab", { name: wording("side.label.notices") }).filter({ visible: true }).first();
+
+    // The drawer is opened where its tabs do not stand; another dialog, a question's card in the room, is no drawer.
+    if (phone && !(await tab.isVisible())) {
       const opener = page.getByRole("button", { name: wording("todo.action.open_todo") }).first();
 
       await opener.waitFor({ timeout: STEP_MS });
-      if (!(await page.getByRole("dialog").isVisible())) await opener.click();
+      await opener.click();
     }
-
-    const tab = page.getByRole("tab", { name: wording("side.label.notices") }).filter({ visible: true }).first();
 
     await tab.waitFor({ timeout: STEP_MS });
     await tab.click();
@@ -169,6 +170,25 @@ describe("the checks left to the owner in the notices tab", () => {
 });
 
 const NOW = Math.floor(Date.now() / 1000);
+// A question put to the reader by a job on the second check's item.
+const QUESTION: JobQuestion = {
+  id: 81,
+  todoId: 4693,
+  asker: "job-1",
+  answerer: null,
+  question: "question-words",
+  options: ["way-a", "way-b"],
+  recommended: 0,
+  recommendation: null,
+  why: "Both work.",
+  askedAt: NOW - 60,
+  dueAt: NOW + 3_600,
+  chosen: null,
+  answer: null,
+  pausedLeft: null,
+  settledAt: null,
+  settledBy: null
+};
 
 // The item a check stands on, as the job window reads it.
 function itemOf(check: OwnerCheck): TodoItem {
@@ -239,7 +259,7 @@ async function replyContext(viewport: (typeof WIDTHS)[number], room: { id: numbe
   ]);
   await context.route(/\/api\/questions(\?|$)/, async (route) => {
     if (route.request().method() !== "GET") return await route.continue();
-    await route.fulfill({ json: [] });
+    await route.fulfill({ json: [QUESTION] });
   });
   await context.route(/\/api\/todos\/checks(\?|$)/, (route) => route.fulfill({ json: CHECKS }));
   await context.route(/\/api\/todos\/\d+$/, (route) => {
@@ -273,7 +293,8 @@ describe("a notice's number, item link and reply", () => {
       const room: { id: number | null } = { id: null };
       const context = await replyContext(viewport, room);
       const check = CHECKS[0]!;
-      const line = wording("side.reply.check", { id: check.id });
+      const line = `${wording("side.message.reply_check", { id: check.id })} `;
+      const asked = `${wording("side.message.reply_question", { id: QUESTION.id })} `;
 
       try {
         const page = await context.newPage();
@@ -284,6 +305,15 @@ describe("a notice's number, item link and reply", () => {
 
         expect((await row.locator("[data-notice-number]").innerText()).trim()).toBe(wording("side.label.check_number", { id: check.id }));
         expect((await row.locator("[data-notice-item]").innerText()).trim()).toBe(`#${check.id} ${check.title}`);
+
+        // A question names itself by its own number and links the item that asked it.
+        const question = page.locator(`[data-owner-question="${QUESTION.id}"]:visible`);
+
+        expect((await question.locator("[data-notice-number]").innerText()).trim()).toBe(wording("side.label.question_number", { id: QUESTION.id }));
+        expect((await question.locator("[data-notice-item]").innerText()).trim()).toBe(`#${QUESTION.todoId}`);
+        expect(await question.locator("[data-notice-reply]").getAttribute("aria-label")).toBe(
+          wording("side.aria.reply_question", { id: QUESTION.id })
+        );
 
         const reply = row.locator("[data-notice-reply]");
 
@@ -323,7 +353,26 @@ describe("a notice's number, item link and reply", () => {
         expect(await box.inputValue()).toBe(line);
 
         // The drawer a phone's reply was made in closes for the room, and is opened again once it has gone.
-        if (viewport.phone) await page.locator("[data-owner-checks]:visible").waitFor({ state: "detached", timeout: STEP_MS });
+        const settled = async (): Promise<void> => {
+          if (viewport.phone) await page.locator("[data-owner-checks]:visible").waitFor({ state: "detached", timeout: STEP_MS });
+        };
+
+        await settled();
+
+        // A reply pressed in the room, its box standing, puts the question's line ahead of what the box holds.
+        const again = (await noticesTab(page, viewport.phone)).page().locator(`[data-owner-question="${QUESTION.id}"]:visible [data-notice-reply]`);
+
+        await press(again, viewport.phone);
+        await page.waitForFunction(
+          (seeded) => {
+            const area = document.querySelector<HTMLTextAreaElement>("[data-screen-foot] textarea");
+
+            return area !== null && area.value === seeded && document.activeElement === area;
+          },
+          `${asked}${line}`,
+          { timeout: STEP_MS }
+        );
+        await settled();
 
         // The item line opens the item's job window, the panel turned to TODO for it.
         const item = (await noticesTab(page, viewport.phone)).locator(`[data-owner-check="${check.id}"] [data-notice-item]`);

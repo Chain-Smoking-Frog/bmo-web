@@ -5828,9 +5828,9 @@ side:
     question_number: "질문 #{id}"
     check_number: "확인 #{id}"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
-  reply:
-    question: "[알림 질문 #{id}] "
-    check: "[알림 확인 #{id}] "
+  message:
+    reply_question: "[알림 질문 #{id}]"
+    reply_check: "[알림 확인 #{id}]"
   status:
     no_notices: "알림이 없어요."
     no_artifact: "대화의 아티팩트 링크를 누르면 여기에 열려요."

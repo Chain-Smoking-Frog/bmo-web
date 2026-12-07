@@ -5806,9 +5806,9 @@ side:
     question_number: "Question #{id}"
     check_number: "Check #{id}"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
-  reply:
-    question: "[Notice: question #{id}] "
-    check: "[Notice: check #{id}] "
+  message:
+    reply_question: "[Notice: question #{id}]"
+    reply_check: "[Notice: check #{id}]"
   status:
     no_notices: "No notices."
     no_artifact: "Press an artifact link in a conversation to open it here."

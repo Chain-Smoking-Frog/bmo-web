@@ -91,7 +91,7 @@ describe("a draft whose room was given another number", () => {
 
 describe("a line a reply puts at the head of a draft", () => {
   test("stands ahead of the words already typed, once however often it is put", () => {
-    const line = wording("side.reply.check", { id: 4711 });
+    const line = `${wording("side.message.reply_check", { id: 4711 })} `;
 
     expect(seededText("", line)).toBe(line);
     expect(seededText("half a thought", line)).toBe(`${line}half a thought`);

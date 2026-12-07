@@ -585,8 +585,7 @@
   marking it done → 확인 완료 (#{number} 확인 완료 read aloud), 확인 완료로 바꾸지 못했습니다; its number → 확인 #{number},
   the item's own. Never 검수, which is a job review's, nor 체크.
 - replying to a notice in the side panel's notices tab → 답하기 (질문 #{number}에 답하기, 확인 #{number}에 답하기 read
-  aloud); the line it puts at the head of the box → [알림 질문 #{number}], [알림 확인 #{number}]. Never 답변 for the
-  button, nor 회신 or 응답.
+  aloud); the line it puts at the head of the box → [알림 질문 #{number}], [알림 확인 #{number}]. Never 회신 or 응답.
 - the answer a job would take by itself → 추천: (추천) before the choice it names, 추천 {number}번, and 추천 답 for words
   the choices do not hold; a question its recommendation settled when its time ran out → 시간 초과 · 추천 답으로 결정,
   and one about to be → 시간 초과 · 추천 {number}번으로 결정; one only a person settles, with no recommendation or no due

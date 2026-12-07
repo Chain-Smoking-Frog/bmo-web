@@ -10,11 +10,18 @@
       <div v-for="card in notices.questions.value" :key="`q-${card.id}`" class="flex w-full items-start gap-2 px-4 py-2" :data-owner-question="card.id">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="text-sm text-muted tabular-nums" data-notice-number>{{ $t("side.label.question_number", { id: card.id }) }}</span>
-          <span class="text-sm text-highlighted"><MarkdownText :text="card.question" kind="line" /></span>
+          <button
+            type="button"
+            class="-mx-2 rounded-md px-2 py-1 text-start text-sm text-highlighted hover:bg-elevated/50 active:bg-elevated"
+            data-notice-question
+            @click="openQuestion"
+          >
+            <MarkdownText :text="card.question" kind="line" />
+          </button>
           <ULink
             v-if="card.hasItem"
             :to="itemLink(card.todoId)"
-            class="self-start text-sm text-primary tabular-nums"
+            class="self-start text-sm text-primary tabular-nums hover:text-primary/75 active:text-primary/60"
             data-notice-item
             @click="openItem"
           >#{{ card.todoId }}</ULink>
@@ -29,7 +36,7 @@
           :aria-label="$t('side.aria.reply_question', { id: card.id })"
           :disabled="ownerRoom === null"
           data-notice-reply
-          @click="reply($t('side.reply.question', { id: card.id }), true)"
+          @click="reply('question', card.id)"
         />
       </div>
     </section>
@@ -40,7 +47,7 @@
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="text-sm text-muted tabular-nums" data-notice-number>{{ $t("side.label.check_number", { id: check.id }) }}</span>
           <span class="text-sm text-highlighted"><MarkdownText :text="check.check" kind="line" /></span>
-          <ULink :to="itemLink(check.id)" class="self-start text-sm text-primary" data-notice-item @click="openItem">
+          <ULink :to="itemLink(check.id)" class="self-start text-sm text-primary hover:text-primary/75 active:text-primary/60" data-notice-item @click="openItem">
             <span class="tabular-nums">#{{ check.id }}</span> {{ check.title }}
           </ULink>
         </div>
@@ -53,7 +60,7 @@
             :aria-label="$t('side.aria.reply_check', { id: check.id })"
             :disabled="ownerRoom === null"
             data-notice-reply
-            @click="reply($t('side.reply.check', { id: check.id }), false)"
+            @click="reply('check', check.id)"
           />
           <UButton
             size="sm"
@@ -88,7 +95,7 @@ const props = defineProps<{
 const emit = defineEmits<{ opened: [] }>();
 const { t } = useI18n();
 const notices = useOwnerNotices(t);
-const { ownerRoom } = useOpenQuestions(t);
+const { where, ownerRoom } = useOpenQuestions(t);
 const unfolded = useQuestionsUnfolded();
 const route = useRoute();
 const island = useIsland(t);
@@ -109,14 +116,28 @@ function openItem(): void {
   tab.value = "todo";
 }
 
+// A question's words open the owner's own room, where its card stands over the box he types in, the box left as it is.
+async function openQuestion(): Promise<void> {
+  const room = where.value;
+
+  if (room === null) return;
+
+  unfolded.value = true;
+  if (props.place === "drawer") emit("opened");
+  if (route.path !== room) await navigateTo(room);
+}
+
 // A reply is written in the owner's own room: the notice's number goes at the head of its box and the keyboard
 // follows, so the words he adds name the notice they answer. A question's card stands unfolded over that box too.
-async function reply(line: string, question: boolean): Promise<void> {
+async function reply(kind: "question" | "check", id: number): Promise<void> {
   const chatId = ownerRoom.value;
 
   if (chatId === null) return;
 
-  seed(chatId, line);
+  const question = kind === "question";
+  const line = question ? t("side.message.reply_question", { id }) : t("side.message.reply_check", { id });
+
+  seed(chatId, `${line} `);
   composerCall.value = chatId;
   if (question) unfolded.value = true;
   if (props.place === "drawer") emit("opened");
