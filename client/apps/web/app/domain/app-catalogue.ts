@@ -101,21 +101,32 @@ export const KIND_POINTS: Readonly<Record<CatalogueKind, InjectionPoint>> = {
   "memory-pack": "memory_packs"
 };
 
+/** One value an item puts at a point: the name it stands under, what it is where that is told — the tool host's
+ * reading of the item's own files, a lesson's text, or the item's own description for the one thing a shared bundle
+ * carries — and, of a lesson, the situation that calls for it. */
+export interface InjectedValue {
+  name: string;
+  about: string | null;
+  when: string | null;
+}
+
 /** One point an item injects at, with the values it puts there: its bundle's paths or a built-in's names. */
 export interface Injection {
   point: InjectionPoint;
-  values: string[];
+  values: InjectedValue[];
 }
 
 /** What an item injects into the platform: one entry per point its manifest names, in the order the list reads them,
  * a point naming nothing and one the console does not know left out. An item whose manifest names none injects at its
  * own kind's point under its own name; one carrying lessons injects them as a memory pack, and an MCP item its server,
- * whatever its manifest says. */
+ * whatever its manifest says. Each value is told by what the extension says of it, else by the lesson of its key,
+ * else, at the item's own kind's point, by the item's own description, since a shared bundle carries one item. */
 export function injections(item: {
   kind: CatalogueKind;
   name: string;
   extension: CatalogueExtension | null;
   memories: CatalogueLesson[];
+  description?: string;
 }): Injection[] {
   const named = item.extension?.contributes ?? {};
   const listed = POINT_ORDER.filter((point) => (named[point] ?? []).length > 0);
@@ -126,19 +137,67 @@ export function injections(item: {
     ...(item.memories.length > 0 && !points.includes("memory_packs") ? (["memory_packs"] as const) : []),
     ...(item.kind === "mcp" && !points.includes("mcp_servers") ? (["mcp_servers"] as const) : [])
   ];
+  const own = (item.description ?? "").trim();
+  const told = (point: InjectionPoint, name: string): InjectedValue => {
+    const lesson = point === "memory_packs" ? item.memories.find((one) => one.key === name) : undefined;
+    const about = item.extension?.about?.[point]?.[name]?.trim() || lesson?.text.trim() || (point === KIND_POINTS[item.kind] && own !== "" ? own : "");
+
+    return { name, about: about === "" ? null : about, when: lesson?.recallCondition.trim() || null };
+  };
 
   return POINT_ORDER.filter((point) => carried.includes(point)).map((point) => ({
     point,
-    values: listed.length > 0 ? (named[point] ?? []) : point === KIND_POINTS[item.kind] ? [item.name] : []
+    values: (listed.length > 0 ? (named[point] ?? []) : point === KIND_POINTS[item.kind] ? [item.name] : []).map((name) => told(point, name))
   }));
 }
 
-/** The injections as the question before an install says them, one line a point: its word and the values it puts
- * there, a memory pack's lessons each on a line of its own under it. */
+/** The lessons no value of the memory pack point is told by: a shared pack's, whose value is its file, read whole
+ * under the values. */
+export function untoldLessons(list: readonly Injection[], lessons: readonly CatalogueLesson[]): CatalogueLesson[] {
+  const keys = new Set(list.filter((one) => one.point === "memory_packs").flatMap((one) => one.values.map((value) => value.name)));
+
+  return lessons.filter((lesson) => !keys.has(lesson.key));
+}
+
+/** Whether any value of a point is told: then the values read as a list of what each is, else as their names. */
+export function valuesTold(values: readonly InjectedValue[]): boolean {
+  return values.some((value) => value.about !== null);
+}
+
+/** A point's values as one markdown list, each name with what it is and, of a lesson, the situation that calls for
+ * it: read as one text through the translator, as the lessons are. */
+export function valuesText(values: readonly InjectedValue[]): string {
+  const line = (text: string) => text.replace(/[ \t]+/g, " ").trim();
+  const indented = (text: string) =>
+    text
+      .split("\n")
+      .map(line)
+      .filter((one) => one !== "")
+      .join("  \n  ");
+
+  return values
+    .map((value) => {
+      const head = `- \`${value.name}\``;
+      const about = value.about === null ? "" : ` — ${indented(value.about)}`;
+      const when = value.when === null ? "" : `  \n  _${line(value.when)}_`;
+
+      return `${head}${about}${when}`;
+    })
+    .join("\n");
+}
+
+/** The injections as the question before an install says them: a point's word and its values on one line, or, where
+ * its values are told, the word and then each value with what it is on a line of its own; a memory pack's lessons no
+ * value tells each on a line of its own under it. */
 export function injectionLines(t: Translate, list: readonly Injection[], lessons: readonly CatalogueLesson[] = []): string[] {
+  const flat = (text: string) => text.replace(/\s+/g, " ").trim();
+  const untold = untoldLessons(list, lessons);
+
   return list.flatMap((one) => [
-    [t(POINT_TEXTS[one.point].word), one.values.join(", ")].filter((part) => part !== "").join(": "),
-    ...(one.point === "memory_packs" ? lessons.map((lesson) => `- ${lesson.text}`) : [])
+    ...(valuesTold(one.values)
+      ? [t(POINT_TEXTS[one.point].word), ...one.values.map((value) => `- ${[value.name, value.about === null ? "" : flat(value.about)].filter((part) => part !== "").join(": ")}`)]
+      : [[t(POINT_TEXTS[one.point].word), one.values.map((value) => value.name).join(", ")].filter((part) => part !== "").join(": ")]),
+    ...(one.point === "memory_packs" ? untold.map((lesson) => `- ${lesson.text}`) : [])
   ]);
 }
 

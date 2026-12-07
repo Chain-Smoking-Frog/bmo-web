@@ -248,7 +248,7 @@ const properties = computed(() => {
 });
 
 // What the item injects into the platform, one entry per point it reaches.
-const injected = computed(() => injections(props.app));
+const injected = computed(() => injections({ ...props.app, description: shown.value.description }));
 
 // What the extension needs: other extensions it names and the platform it is written for.
 const requirementRows = computed(() => {

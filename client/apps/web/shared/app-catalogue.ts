@@ -45,6 +45,9 @@ export interface CatalogueExtension {
   dependencies: string[];
   // What it contributes, by contribution point: each a list of its bundle's paths or, of a built-in, its names.
   contributes: Record<string, string[]>;
+  // What each contributed thing is, by contribution point and then by the name it stands under in `contributes`, as
+  // the tool host read it off the item's own files; a thing it could not tell is left out.
+  about: Record<string, Record<string, string>>;
 }
 
 /** Where the store installed an item from a GitHub repository: the address, the ref it followed, the commit its

@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 
-import { reviewShown, shownText, sourceShown } from "../../../apps/web/app/domain/app-catalogue";
+import { injectionLines, injections, reviewShown, shownText, sourceShown, untoldLessons, valuesText } from "../../../apps/web/app/domain/app-catalogue";
 
-import type { CatalogueApp, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
+import type { CatalogueApp, CatalogueExtension, CatalogueLesson, CatalogueVersion } from "../../../apps/web/shared/app-catalogue";
 
 // An item's text and its details as a reader meets them (docs/web.md, 「App catalogue」): a platform app's own name
 // stands as its title as it is while its description is read as any other's, and a review or a source with nothing to
@@ -47,4 +47,53 @@ test("a review shows where it waits, failed or has a report, never written with 
 test("a source shows only where the catalogue keeps a version", () => {
   expect(sourceShown(item({}))).toBe(false);
   expect(sourceShown(item({ versions: [VERSION] }))).toBe(true);
+});
+
+// What each injected value is: a built-in's values told by what its service's files say of them, a lesson by its text
+// and situation, and a shared bundle's one thing by the item's own description.
+const BUILT: CatalogueExtension = {
+  publisher: "bmo",
+  version: null,
+  iconSvg: null,
+  iconName: null,
+  categories: [],
+  repository: null,
+  engines: {},
+  dependencies: [],
+  contributes: { apps: ["note"], tools: ["note", "other"], memory_packs: ["note.when"] },
+  about: { apps: { note: "Keeping one's notes." }, tools: { note: "Find notes: The notes that match.\nKeep a note: One note written." } }
+};
+const LESSON: CatalogueLesson = { key: "note.when", type: "tip", text: "Keep notes with the note tool.", recallCondition: "a note to keep", importance: null };
+
+test("each injected value is told by the extension, a lesson by its text, the rest by name alone", () => {
+  const list = injections({ kind: "app", name: "note", extension: BUILT, memories: [LESSON], description: "Notes." });
+  const value = (point: string, name: string) => list.find((one) => one.point === point)?.values.find((one) => one.name === name);
+
+  expect(value("apps", "note")).toEqual({ name: "note", about: "Keeping one's notes.", when: null });
+  expect(value("tools", "other")).toEqual({ name: "other", about: null, when: null });
+  expect(value("memory_packs", "note.when")).toEqual({ name: "note.when", about: "Keep notes with the note tool.", when: "a note to keep" });
+  expect(untoldLessons(list, [LESSON])).toEqual([]);
+
+  const tools = list.find((one) => one.point === "tools")?.values ?? [];
+
+  expect(valuesText(tools)).toBe("- `note` — Find notes: The notes that match.  \n  Keep a note: One note written.\n- `other`");
+  expect(injectionLines((key) => key, list, [LESSON])).toEqual([
+    "app_catalogue.label.kind_memory_pack",
+    "- note.when: Keep notes with the note tool.",
+    "app_catalogue.label.kind_tool",
+    "- note: Find notes: The notes that match. Keep a note: One note written.",
+    "- other",
+    "app_catalogue.label.kind_app",
+    "- note: Keeping one's notes."
+  ]);
+});
+
+test("a shared bundle's one thing is told by the item's own description, its lessons read under it", () => {
+  const list = injections({ kind: "skill", name: "minutes", extension: { ...BUILT, contributes: { skills: ["SKILL.md"] }, about: {} }, memories: [LESSON], description: "Turns a recording into a note." });
+
+  expect(list.map((one) => [one.point, one.values])).toEqual([
+    ["memory_packs", []],
+    ["skills", [{ name: "SKILL.md", about: "Turns a recording into a note.", when: null }]]
+  ]);
+  expect(untoldLessons(list, [LESSON])).toEqual([LESSON]);
 });

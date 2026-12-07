@@ -137,6 +137,11 @@ function lessonsOf(value: unknown): CatalogueLesson[] {
   });
 }
 
+// A JSON object's own entries, none for anything else.
+function plain(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
 // An extension manifest as the agency answers it: what a screen shows the item by and what it says it contributes.
 // None where the item carries no manifest, as every item shared before the store opened did.
 function extensionOf(value: unknown): CatalogueExtension | null {
@@ -149,6 +154,14 @@ function extensionOf(value: unknown): CatalogueExtension | null {
     if (Array.isArray(named)) lists[point] = named.filter((one): one is string => typeof one === "string");
   }
 
+  const about: Record<string, Record<string, string>> = {};
+
+  for (const [point, told] of Object.entries(plain(raw.about))) {
+    const said = Object.entries(plain(told)).filter((one): one is [string, string] => typeof one[1] === "string" && one[1].trim() !== "");
+
+    if (said.length > 0) about[point] = Object.fromEntries(said);
+  }
+
   return {
     publisher: word(raw.publisher),
     version: word(raw.version),
@@ -158,7 +171,8 @@ function extensionOf(value: unknown): CatalogueExtension | null {
     repository: word(raw.repository),
     engines: Object.fromEntries(Object.entries((raw.engines ?? {}) as Record<string, unknown>).filter(([, one]) => typeof one === "string")) as Record<string, string>,
     dependencies: Array.isArray(raw.dependencies) ? raw.dependencies.filter((one): one is string => typeof one === "string") : [],
-    contributes: lists
+    contributes: lists,
+    about
   };
 }
 

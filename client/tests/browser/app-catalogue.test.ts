@@ -208,7 +208,11 @@ describe.skipIf(!origin || !touchReady())("the app catalogue", () => {
         await injected.waitFor({ timeout: 10_000 });
         await expect(injected.locator("[data-catalogue-injection-what]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_apps_what"));
         await expect(injected.locator("[data-catalogue-injection-injects]").textContent()).resolves.toBe(wording("app_catalogue.message.inject_apps"));
-        await expect(injected.locator("[data-catalogue-injection-values]").textContent()).resolves.toBe("weekly");
+        // The one thing a shared bundle carries is told by the item's own description beside its name.
+        const value = (await injected.locator("[data-catalogue-injection-told]").textContent()) ?? "";
+
+        expect(value).toContain("weekly");
+        expect(value).toContain("Weekly summary does its one thing.");
         await expect(dialog.locator("[data-catalogue-memories]").count()).resolves.toBe(0);
         await openTab(page, "app_catalogue.label.tab_permissions", phone);
         await expect(dialog.locator("[data-catalogue-permissions] [data-app-permission='own']").textContent()).resolves.toBe(wording("app_permissions.label.own_data"));

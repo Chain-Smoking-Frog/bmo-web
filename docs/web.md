@@ -11258,8 +11258,12 @@ so a reader sees and does what their own account may alone, and the agency's wor
     MCP — its manifest names (the tool host's `docs/catalogue.md`, 「The extension manifest」), or its own kind's
     point under its name where it names none; lessons always stand under 기억 묶음 and an MCP item's 연결 under MCP.
     Each says what such a thing is, what an install puts there and until when, and 주입되는 값: the bundle's paths or
-    a built-in's names, the memory pack's lessons read in the reader's language, and an MCP server's 연결 (below).
-    This is what the reader confirms an install against.
+    a built-in's names, each with what it is where anything tells it — what the tool host read off the item's own
+    files (the agency's `extension.about`: a tool by its entries, an app and a skill by their descriptions, a lesson
+    by its text), else a lesson of the same key with its situation, else, at the item's own kind's point, the item's
+    own description, since a shared bundle carries one item — read as one list in the reader's language; the memory
+    pack's lessons no value tells, read in the reader's language; and an MCP server's 연결 (below). This is what the
+    reader confirms an install against.
   - **권한:** 요구 권한, what the item may reach beyond its own data, line by line (below); for a skill 권한 없음.
   - **요구:** the extensions it names under 의존 확장 기능 and each engine it needs, in the monospace face.
   - **판 이력:** where the shelf holds more than one version, each with the day it was shared and 사용 중 at the reader's.
@@ -11271,7 +11275,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
     with 비밀 보관함에 없음 and the name in the warning colour where the reader's space does not hold it; or 방식 내 PC에서
     실행 and its 명령 in the monospace face. An MCP item the agency answers no server for says it could not be read.
   - **설치** asks first, naming the item and what it asks for in the same lines as plain text, then 주입 and one line per
-    point it puts something into with its values, a memory pack's lessons each on a line under it, then what installing it
+    point it puts something into with its values, each told value on a line of its own with what it is, a memory pack's
+    lessons no value tells each on a line under it, then what installing it
     does: for an app, that the reader's PC fetches its source and builds it with its data staying there; for a skill,
     that it is kept by BMO and only the agents the reader attaches it to use it; for an MCP server, that it is installed
     on the reader's PC and only the agents the reader attaches it to use its tools; for a persona, that it is added to

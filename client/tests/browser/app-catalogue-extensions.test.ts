@@ -150,7 +150,8 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
       repository: "https://github.com/team-tools/weekly",
       engines: { bmo: ">=1.0" },
       dependencies: ["ahas.calendar"],
-      contributes: { tools: ["tool.toml"], skills: [] as string[] }
+      contributes: { tools: ["tool.toml"], skills: [] as string[] },
+      about: {} as Record<string, Record<string, string>>
     };
 
     test(`shows an extension's own mark, publisher, injections and guide, ${width}px wide`, async () => {
@@ -237,7 +238,14 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         owner: "note",
         targets: [],
         installs: 0,
-        extension: { ...manifest, publisher: "bmo", repository: "https://github.com/ahas/bmo-note", contributes: { apps: ["note"], memory_packs: ["note.when"] } },
+        extension: {
+          ...manifest,
+          publisher: "bmo",
+          repository: "https://github.com/ahas/bmo-note",
+          contributes: { apps: ["note"], memory_packs: ["note.when"] },
+          about: { apps: { note: "Keeping and finding one's notes." } }
+        },
+        memories: [{ key: "note.when", type: "tip", text: "Keep and find notes with the note tool.", recallCondition: "a note to keep or find", importance: null }],
         may: { install: false, update: false, uninstall: false, clone: false, withdraw: false, approve: false, promote: false, recall: [], turnOn: [], turnOnOwn: true, translate: false, text: false }
       });
 
@@ -279,8 +287,21 @@ describe.skipIf(!origin || !touchReady())("the store's extensions", () => {
         expect(await page.locator("[data-catalogue-install]").count()).toBe(0);
         expect(await dialog.locator("[data-catalogue-head] [data-catalogue-builtin]").count()).toBe(1);
         await openTab(page, "app_catalogue.label.injections", phone);
-        expect(await dialog.locator("[data-catalogue-injection='apps'] [data-catalogue-injection-values]").innerText()).toBe("note");
-        expect(await dialog.locator("[data-catalogue-injection='memory_packs'] [data-catalogue-injection-values]").innerText()).toBe("note.when");
+        // Each value stands with what it is: the app by what the service says of it, the lesson by its text and the
+        // situation that calls for it, which then stands nowhere else.
+        const apps = await dialog.locator("[data-catalogue-injection='apps'] [data-catalogue-injection-told]").innerText();
+        const lessons = await dialog.locator("[data-catalogue-injection='memory_packs'] [data-catalogue-injection-told]").innerText();
+
+        expect(apps).toContain("note");
+        expect(apps).toContain("Keeping and finding one's notes.");
+        expect(lessons).toContain("note.when");
+        expect(lessons).toContain("Keep and find notes with the note tool.");
+        expect(lessons).toContain("a note to keep or find");
+        expect(await dialog.locator("[data-catalogue-memories]").count()).toBe(0);
+        // The told list wraps inside its section at every width, a phone's among them.
+        for (const told of await dialog.locator("[data-catalogue-injection-told]").all()) {
+          expect(await told.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+        }
         expect(await page.locator("[data-catalogue-menu]").count()).toBe(0);
 
         await press(page, page.locator("[data-catalogue-builtin]"), phone);

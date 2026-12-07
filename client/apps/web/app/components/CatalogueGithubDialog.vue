@@ -129,7 +129,7 @@ const previewLine = computed(() => {
   return [t(KIND_WORDS[one.kind]), one.extension?.publisher ?? ""].filter((line) => line !== "").join(" · ");
 });
 
-const injected = computed(() => (preview.value === null ? [] : injections(preview.value)));
+const injected = computed(() => (preview.value === null ? [] : injections({ ...preview.value, description: oneText(preview.value.description) })));
 
 const permissionsLine = computed(() => {
   const asked = preview.value?.permissions;
