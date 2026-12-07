@@ -1064,7 +1064,7 @@
 - an item's job branches with their checkouts and dev servers → 작업 공간; landing a branch on main from it → 병합,
   landed → 병합됨; taking its checkouts and dev servers down → 정리; the diff → 변경 내용, shown by 변경 내용 보기; a
   change not yet committed → 커밋 전; a checkout's development server → 개발 서버, stopped → 꺼짐; another item at work
-  changing the same files → 파일 겹침. Never 워크스페이스, 머지, 클린업.
+  changing the same files → 파일 충돌. Never 워크스페이스, 머지, 클린업, 파일 겹침.
 - a meeting's record → 회의록, the action items it lists → 임무. A template a new work opens on → 템플릿, each standing
   by its own name in the pack (단기 업무, 단계·게이트 …).
 - what a record belongs to, a unit, and the company a person belongs to → 소속: 소속, 소속 조직 구성원, 소속 회사가
@@ -1111,6 +1111,7 @@
   keys / 供給ログイン・キー / 供给登录与密钥.
 - 빌려주기, 빌려줌 (a platform Claude account) → lend, lent / 貸し出し, 貸出中 / 出借, 已出借.
 - 저장소 → repository / リポジトリ / 仓库.
+- 파일 충돌 → File conflict / ファイル競合 / 文件冲突.
 - 워커 → worker / ワーカー / 工作器.
 - 빈 작업 폴더 → empty work folder / 空の作業フォルダー / 空的工作文件夹.
 - 지정된 체크아웃 → the named checkout / 指定したチェックアウト / 指定的检出.

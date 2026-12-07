@@ -1538,7 +1538,7 @@ todo:
   label:
     workspace_counts: "{ahead} commits ahead · {behind} behind {main}"
     workspace_dev_server: "Dev server"
-    workspace_overlap_badge: "Same files"
+    workspace_overlap_badge: "File conflict"
     workspace_overlap_tip: "Changes the same files as {items}"
     approval_given: Approval
     approval_no_caller: Caller unknown

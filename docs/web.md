@@ -8536,7 +8536,7 @@ Four bounds keep it from growing forever.
   as the owner, so the job's close lands the branch on main; its 정리 button takes the item's checkouts and dev
   servers down and deletes a branch already on main, refused while a job of the item is at work. Each asks first.
   The board reads `GET /workspace-overlaps` on a slow clock of its own, and a row whose files another item at work
-  changes too wears a 파일 겹침 badge, in error where git could not merge the two branches, the other items named on
+  changes too wears a 파일 충돌 badge, in error where git could not merge the two branches, the other items named on
   hover.
 - **A new item is not made here.** An item's worth is in the instruction original, and that original comes only from the conversation the owner had with the chat agent in their private chat. Putting an input box in the panel would make a line with no such conversation. New work is spoken in the owner's private chat's input box, and the chat agent files it as the
   original.

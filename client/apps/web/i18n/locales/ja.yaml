@@ -1538,7 +1538,7 @@ todo:
   label:
     workspace_counts: "{main} より {ahead} コミット先 · {behind} 後"
     workspace_dev_server: "開発サーバー"
-    workspace_overlap_badge: "ファイル重複"
+    workspace_overlap_badge: "ファイル競合"
     workspace_overlap_tip: "{items} と同じファイルを変更"
     approval_given: 承認
     approval_no_caller: 呼び出し元不明

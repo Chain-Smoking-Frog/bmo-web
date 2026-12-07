@@ -1538,7 +1538,7 @@ todo:
   label:
     workspace_counts: "比 {main} 领先 {ahead} 个提交 · 落后 {behind} 个"
     workspace_dev_server: "开发服务器"
-    workspace_overlap_badge: "文件重叠"
+    workspace_overlap_badge: "文件冲突"
     workspace_overlap_tip: "与 {items} 修改相同的文件"
     approval_given: 审批
     approval_no_caller: 调用者不明
