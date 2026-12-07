@@ -722,6 +722,9 @@
   메시지는 보냈지만 일부 파일은 함께 보내지 못했습니다. under it, and which files did not go named beneath that:
   보내지 못한 파일: {names}, each file by its own name with its size beside it, and the rest of a long set counted as
   외 {n}개. Never 일부 전송 실패, and never a list of paths or of the service's own sentences.
+- the mark beside a sent message of one's own → 보냄; once its chat services tell that someone other than its sender
+  read it, the check turns green and says how many → `{n}명 읽음`. A messenger that tells no reads leaves it 보냄.
+  Never 읽혀짐, 열람, 확인함, 수신 확인.
 - a chat road a room is on, as 채팅 서비스 and the console name it → the receiver's own record 대화 기록, each chat
   service by its exact official name in that language (Telegram, 카카오톡, Microsoft Teams, Discord), never a nickname
   such as 팀즈, and one the pack has no name for →
@@ -1143,3 +1146,4 @@
 - 고객의 소리 → Customer voice / お客様の声 / 客户之声; 문의 → Contact / お問い合わせ / 联系我们; 출처 → Source / 提供元 / 来源.
 - 스토어 → Store / ストア / 应用商店; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
 - 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
+- `{n}명 읽음` (a sent message's mark) → Read by {n} / {n}人が既読 / {n} 人已读.

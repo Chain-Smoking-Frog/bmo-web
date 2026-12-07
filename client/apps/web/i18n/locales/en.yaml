@@ -520,6 +520,7 @@ room:
     outcome_waited: "{subject} waited, expecting more messages to follow."
     received_both: "Received {messages} messages · {instructions} quiet instructions"
     received_instructions: "Received {instructions} quiet instructions"
+    read: "Read by {n}"
     received_messages: "Received {messages} messages"
     records_loading: Loading records…
     supervisors_loading: Loading supervisors…

@@ -520,6 +520,7 @@ room:
     outcome_waited: "{subject}预计还有后续消息，因此等待了。"
     received_both: "收到{messages}条消息 · {instructions}条静默指令"
     received_instructions: "收到{instructions}条静默指令"
+    read: "{n} 人已读"
     received_messages: "收到{messages}条消息"
     records_loading: 正在加载记录…
     supervisors_loading: 正在加载主管…

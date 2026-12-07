@@ -566,6 +566,18 @@ describe("a message that is still on its way", () => {
 
     expect(buildDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
   });
+
+  test("turns a sent message read once anyone but its sender read it, and keeps it sent where nobody did or none told", () => {
+    const told = [{ ...archived(1, KO.line_387), readCount: 1 }, { ...archived(2, KO.line_387), readCount: 0 }, archived(3, KO.line_387)];
+    const items = buildDays(wording, told, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+
+    expect(items.map(sendMark)).toEqual(["read", "sent", "sent"]);
+    expect(items[0]?.readCount).toBe(1);
+
+    const refused = { ...archived(4, KO.line_387), readCount: 3, undelivered: [{ provider: "telegram", reason: "refused", code: "read-only" }] };
+
+    expect(buildDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
+  });
 });
 
 describe("the feed the room walks", () => {

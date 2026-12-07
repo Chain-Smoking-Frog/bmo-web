@@ -520,6 +520,7 @@ room:
     outcome_waited: "{subject}はメッセージがまだ続きそうなので待ちました。"
     received_both: "メッセージ{messages}件 · サイレント指示{instructions}件を受信"
     received_instructions: "サイレント指示{instructions}件を受信"
+    read: "{n}人が既読"
     received_messages: "メッセージ{messages}件を受信"
     records_loading: 記録を読み込み中…
     supervisors_loading: スーパーバイザーを読み込み中…

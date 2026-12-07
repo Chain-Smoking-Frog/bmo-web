@@ -260,16 +260,21 @@ export interface PendingMark {
 // Where a message of the reader's own stands on its way, told by one mark beside its time. Every
 // such message carries one — an archived one is sent — so a change of state changes the mark alone
 // and never what stands around it.
-// One the record holds that a chat service of the room did not take is undelivered.
-export type SendMark = OutboxState | "sent" | "undelivered";
+// One the record holds that a chat service of the room did not take is undelivered, and a sent one at least one
+// person read, as its chat services told, is read.
+export type SendMark = OutboxState | "sent" | "read" | "undelivered";
 
-export function sendMark(item: Pick<FeedItem, "look" | "pending" | "run" | "undelivered">): SendMark | null {
+export function sendMark(item: Pick<FeedItem, "look" | "pending" | "run" | "undelivered" | "readCount">): SendMark | null {
   if (item.look.side !== "right" || item.run !== null) {
     return null;
   }
 
   if (item.pending === null && (item.undelivered ?? []).length > 0) {
     return "undelivered";
+  }
+
+  if (item.pending === null && (item.readCount ?? 0) > 0) {
+    return "read";
   }
 
   if (item.pending === null || (item.pending.state === "sending" && item.pending.sent)) {
@@ -382,6 +387,8 @@ export interface FeedItem {
   pinnedAt?: number | null;
   // The chat services a message said on this side did not go to, each with why.
   undelivered?: NotCarried[];
+  // How many people other than its sender read it, as its chat services told.
+  readCount?: number;
   reactions?: ReactionView[];
   // Where the message was forwarded from, on one the record kept as a forward (docs/web.md, 「What was done to a
   // message」): the room, the message and who said it there.
@@ -1914,6 +1921,7 @@ function feedItemOf(
     editedAt: message.editedAt ?? null,
     pinnedAt: deleted ? null : (message.pinnedAt ?? null),
     ...(deleted || message.undelivered === undefined ? {} : { undelivered: message.undelivered }),
+    ...(deleted || message.readCount === undefined ? {} : { readCount: message.readCount }),
     pending: null,
     run: null,
     skipped: skippedTurns(judgements.get(message.messageId) ?? []),

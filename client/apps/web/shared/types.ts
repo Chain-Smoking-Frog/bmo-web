@@ -482,6 +482,8 @@ export interface ArchivedMessage {
   reactions?: MessageReaction[];
   // The chat services a message said on this side did not go to, each with why; none on any other message.
   undelivered?: NotCarried[];
+  // How many people other than its sender read it, as its chat services told; absent where none told.
+  readCount?: number;
 }
 
 // One chat service that did not take a message or an act on one (the receiver's `docs/api.md`, 「Messages」): its key,

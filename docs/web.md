@@ -5390,7 +5390,8 @@ Four bounds keep it from growing forever.
   - Every message carries its own time, whatever place it holds in its run and whoever sent it — a notice the chat agent
     voices, a job's report and the owner's own words alike — so a line that lands minutes after another of the
     same sender still says when it came. Only a running turn's row, which is no message yet, has none.
-  - Everything on it is one size, one line height and one colour, on one middle line, and every figure on it
+  - Everything on it is one size, one line height and one colour but a read message's green check, on one middle
+    line, and every figure on it
     is tabular (「The conversation's measures」).
   - The line breaks between its two ends before it breaks among the chips: where the chips and the trailing end do
     not fit on one line, the chips keep one line of their own and the trailing end takes the line under them,
@@ -6078,8 +6079,10 @@ Four bounds keep it from growing forever.
   read.
 - **보내는 중** — a word pressed to send stands at the conversation's end on the spot without waiting, and the input
   box is emptied at once. Where it stands is told by one small mark in the line its name and time already stand
-  in, beside the time: a clock while it goes, waits and is checked, a check once the bot has numbered it, and a
-  red exclamation mark when it failed. Every message of the owner's own carries that mark, the check once it
+  in, beside the time: a clock while it goes, waits and is checked, a check once the bot has numbered it, the
+  same check in the success colour once the record's `readCount` says anyone but its sender read it (its tooltip
+  counting them, `{n}명 읽음`), and a red exclamation mark when it failed. A messenger that tells no reads leaves
+  the check as it is. Every message of the owner's own carries that mark, the check once it
   stands in the archive, so the mark's column is always there and a change of state changes only the mark and
   its tooltip — never a line under the bubble, the bubble's height or width, or where the time stands. When it
   actually goes up and that message is re-read from the archive, that line becomes an ordinary message, and it is the

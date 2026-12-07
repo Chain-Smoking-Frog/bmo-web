@@ -492,7 +492,7 @@
                               </UTooltip>
                             </UDropdownMenu>
                             <UTooltip v-else :text="markWord">
-                              <UIcon :name="markIcon" class="size-4" :aria-label="markWord" role="img" />
+                              <UIcon :name="markIcon" class="size-4" :class="{ 'text-success': mark === 'read' }" :data-send-read="mark === 'read' || undefined" :aria-label="markWord" role="img" />
                             </UTooltip>
                           </span>
                         </template>
@@ -825,14 +825,20 @@ const mark = computed<SendMark | null>(() => sendMark(props.item));
 // Every message carries its own time and sent mark, wherever it stands in its run (docs/web.md, the room screen's meta line section):
 // a line that lands right after another of the same sender is still read for when it came.
 const markShown = computed<boolean>(() => mark.value !== null);
-const markIcon = computed<string>(() => (mark.value === "sent" ? "i-material-symbols-check" : "i-material-symbols-schedule-outline"));
+// A sent message's check turns green once anybody read it, its words counting who did.
+const markIcon = computed<string>(() => (mark.value === "sent" || mark.value === "read" ? "i-material-symbols-check" : "i-material-symbols-schedule-outline"));
 const MARK_WORDS: Record<Exclude<SendMark, "failed" | "undelivered">, string> = {
   sending: "room.status.sending",
   waiting: "room.status.waiting",
   checking: "room.status.checking",
-  sent: "room.status.sent"
+  sent: "room.status.sent",
+  read: "room.status.read"
 };
-const markWord = computed<string>(() => t(mark.value === null || mark.value === "failed" || mark.value === "undelivered" ? "room.status.sending" : MARK_WORDS[mark.value]));
+const markWord = computed<string>(() =>
+  t(mark.value === null || mark.value === "failed" || mark.value === "undelivered" ? "room.status.sending" : MARK_WORDS[mark.value], {
+    n: props.item.readCount ?? 0
+  })
+);
 
 // Why a failed message did not go, as its send answered for it: a file's own reason where it was one of several.
 const failedReason = computed<string>(() => props.item.pending?.reason ?? t("common.error.not_sent"));

@@ -83,8 +83,8 @@ const drawn = [
 // Words said on this side that a chat service did not take, as the receiver answers them, its own sentence beside the code,
 // and words it took.
 const held = [
-  message(70, { room: -17, undelivered: [{ provider: "telegram", reason: "refused", code: "read-only", detail: "The bot is not in this room." }] }),
-  message(71, { room: -17, undelivered: [{ provider: "", reason: "no-road", code: null, detail: null }] }),
+  message(70, { room: -17, undelivered: [{ provider: "telegram", reason: "refused", code: "read-only", detail: "The bot is not in this room." }], readCount: 2 }),
+  message(71, { room: -17, undelivered: [{ provider: "", reason: "no-road", code: null, detail: null }], readCount: null }),
   // One that took the words and left two files out: what did not go stands as data of its own.
   message(73, {
     room: -17,
@@ -98,7 +98,7 @@ const held = [
       }
     ]
   }),
-  message(72, { room: -17, undelivered: [] })
+  message(72, { room: -17, undelivered: [], readCount: 0 })
 ];
 // In the owner's own account: an answer the receiver named the agent and the voice on, one it named in the agent's own
 // bot account, and the owner's own line under the same number, which it names no agent on.
@@ -650,6 +650,10 @@ describe("a page of a room", () => {
       ],
       undefined
     ]);
+  });
+
+  test("carries how many read a message as its chat services told, a told none among them, and nothing where none told", async () => {
+    expect((await readMessagePage(-17, null, 50)).messages.map((one) => one.readCount)).toEqual([2, undefined, undefined, 0]);
   });
 
   test("a message numbered past 2^53 carries its exact id", async () => {

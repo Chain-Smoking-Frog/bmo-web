@@ -527,6 +527,7 @@ room:
     outcome_waited: "{subject} 메시지가 더 이어질 것 같아 기다렸습니다."
     received_both: "메시지 {messages}개 · 조용한 지시 {instructions}개 받음"
     received_instructions: "조용한 지시 {instructions}개 받음"
+    read: "{n}명 읽음"
     received_messages: "메시지 {messages}개 받음"
     records_loading: 기록 불러오는 중…
     supervisors_loading: 감독관 목록을 불러오는 중…

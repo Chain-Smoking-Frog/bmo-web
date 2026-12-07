@@ -96,6 +96,8 @@ interface ReceivedMessage {
   reactions: Omit<MessageReaction, "name">[];
   // The chat services a message said on this side did not go to, each with why.
   undelivered: NotCarried[];
+  // How many people other than its sender read it, as its chat services told; null where none told.
+  readCount: number | null;
 }
 
 /** What one page's numbered senders are as people. */
@@ -109,7 +111,7 @@ export interface PagePeople {
 // A message as the receiver's own document answers it, read into the names the room screen stands on: its
 // every message id in it is exact, and the room it stands in is its own.
 function receivedOf(message: ExactMessage): ReceivedMessage {
-  const sent = message as ExactMessage & { voice?: SentVoice | null; readerAccount?: number | null; undelivered?: NotCarried[] };
+  const sent = message as ExactMessage & { voice?: SentVoice | null; readerAccount?: number | null; undelivered?: NotCarried[]; readCount?: number | null };
   const moment = (ms: number | null | undefined): number | null => (ms == null ? null : seconds(ms));
 
   return {
@@ -141,7 +143,8 @@ function receivedOf(message: ExactMessage): ReceivedMessage {
     deletedAt: moment(message.deletedAt),
     pinnedAt: moment(message.pinnedAt),
     reactions: (message.reactions ?? []).map((one) => ({ emoji: one.emoji, by: one.by })),
-    undelivered: notCarriedOf(sent.undelivered)
+    undelivered: notCarriedOf(sent.undelivered),
+    readCount: sent.readCount ?? null
   };
 }
 
@@ -441,7 +444,8 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         deletedAt: message.deletedAt,
         pinnedAt: message.pinnedAt,
         reactions: message.reactions.map((one) => ({ ...one, name: reactors.get(one.by) ?? null })),
-        ...(message.undelivered.length === 0 ? {} : { undelivered: message.undelivered })
+        ...(message.undelivered.length === 0 ? {} : { undelivered: message.undelivered }),
+        ...(message.readCount === null ? {} : { readCount: message.readCount })
       };
     })
   );
