@@ -137,10 +137,12 @@ describe.skipIf(!origin || !touchReady())("the side panel", () => {
           await page.locator('[role="tab"]:visible', { hasText: "Notices" }).last().click();
         }
 
-        const row = page.getByText("question-words", { exact: true }).last();
+        // The question's words stand in the bar over the page as well, so the row is the panel's question carrying
+        // them, waited for as such: taken before the panel draws its list, the words alone are the bar's.
+        const row = page.locator("[data-owner-question]", { has: page.getByText("question-words", { exact: true }) }).last();
 
         await row.waitFor({ state: "visible", timeout: 20_000 });
-        await row.evaluate((node) => node.closest("[data-owner-question]")?.setAttribute("data-notice-row", ""));
+        await row.evaluate((node) => node.setAttribute("data-notice-row", ""));
         // The drawer slides in on a phone; the row is pressed once it stands still.
         await page.waitForFunction(() => {
           const row = document.querySelector("[data-notice-row]")!;
