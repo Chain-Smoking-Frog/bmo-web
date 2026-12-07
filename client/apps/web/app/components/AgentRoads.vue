@@ -2,9 +2,11 @@
   <!-- A row's roads, an agent's or a supervisor's (docs/web.md, 「Agent management screen」; the agency's
        docs/role-agents.md, 「An agent's roads」, and its docs/provider-order.md, 「A row's roads, in their order」): the
        roads in the order a run asks them, its own road first, each carried to another place by its drag handle or put
-       first at once by its use-now button, which the next run then goes out on, its account chosen beside it where its
-       provider holds logins, and taken away by its remove button; a road added at the end under them. A Claude Code road names the account it goes out on — a subscription login or an API key —
-       so a list may run one subscription, one key, another subscription, another key. Each change is the agency's at
+       first at once by its use-now button, which the next run then goes out on, its credential chosen beside it where the
+       owner may name one of its provider, and taken away by its remove button; a road added at the end under them. A
+       road names the credential it goes out on — a Claude account, a subscription login or an API key, on Claude Code,
+       or a gateway road's key — from those the agency answers the row's owner may name (the agency's docs/supply.md,
+       「A road naming a credential」), so a list may run one subscription, one key, another subscription, another key. Each change is the agency's at
        once, one road at a time, and the list as it answers stands; the dialog's own save does not wait on it. -->
   <section class="flex min-w-0 flex-col gap-2" data-agent-roads :aria-busy="busy">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.roads") }}</h3>
@@ -24,9 +26,9 @@
           <span class="text-sm tabular-nums text-muted">{{ index + 1 }}</span>
           <span class="min-w-0 flex-1 truncate text-sm text-highlighted" data-agent-road-words>{{ wordsOf(item as AgentRoadView) }}</span>
           <ChoiceSelect
-            v-if="holdsAccounts((item as AgentRoadView).provider)"
+            v-if="namesCredential(item as AgentRoadView)"
             :model-value="(item as AgentRoadView).account ?? NONE"
-            :items="accountItems"
+            :items="credentialItems((item as AgentRoadView).provider, (item as AgentRoadView).account)"
             value-key="value"
             class="w-full min-w-0 sm:w-56"
             :disabled="busy"
@@ -62,8 +64,8 @@
     <div class="flex min-w-0 flex-col gap-2 rounded-md border border-dashed border-default p-2" data-agent-road-new>
       <span class="text-sm text-muted">{{ $t("agents.label.road_new") }}</span>
       <RoadField v-model="draft" :line="props.line" :disabled="busy" />
-      <UFormField v-if="holdsAccounts(draft.provider)" :label="$t('agents.label.road_account')" name="account">
-        <ChoiceSelect v-model="draftAccount" :items="accountItems" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-new-account />
+      <UFormField v-if="credentialsOf(draft.provider).length > 0" :label="$t('agents.label.road_account')" name="account">
+        <ChoiceSelect v-model="draftAccount" :items="credentialItems(draft.provider, null)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-new-account />
       </UFormField>
       <div class="flex justify-end">
         <UButton size="sm" color="neutral" variant="soft" icon="i-material-symbols-add" :label="$t('agents.action.road_add')" :disabled="busy || draft.provider === '' || draft.model === ''" data-agent-road-add @click="void added()" />
@@ -76,11 +78,10 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { emptyFallbackView } from "~/domain/agent-settings";
-import { loginNumbers, loginText } from "#shared/claude-logins";
+import { credentialLabel, credentialNumbers, credentialOwner, credentialReason } from "~/domain/credentials";
 
 import type { AgentRoadView, RoadView } from "#shared/axes";
-import type { FallbackView } from "#shared/types";
+import type { CredentialView, CredentialsView } from "#shared/credentials";
 
 interface Props {
   // Whose roads these are: an agent's or a supervisor's, by its name.
@@ -89,6 +90,9 @@ interface Props {
   // The line the row's runs go out on, which a road must carry.
   line: string;
   roads: AgentRoadView[];
+  // The unit the row is filed under, whose declarations' credentials its roads may name; none for the reader's own
+  // rows.
+  unit?: number | null;
 }
 
 const props = defineProps<Props>();
@@ -96,15 +100,22 @@ const props = defineProps<Props>();
 // The roads as the agency answers them after each change.
 const emit = defineEmits<{ changed: [roads: AgentRoadView[]] }>();
 
-// The provider whose roads each name an account; every other provider names none.
-const ACCOUNTS_PROVIDER = "claude-code";
-
-// The choice that names no account and leaves it to a person's supply. A select takes no empty value, and no
-// account's id holds a colon.
+// The choice that names no credential and leaves it to the supply. No credential's reference starts with a colon: an
+// account's id holds none, and a key's starts with `key:`.
 const NONE = ":none";
 
+// The owners a credential's group stands under, in the order the groups stand.
+const OWNER_ORDER: readonly CredentialView["owner"][] = ["person", "unit", "platform"];
+
+const ownerUnit = computed(() => props.unit ?? null);
 const { t } = useI18n();
-const { data: fallback } = useFetch<FallbackView>("/api/fallback", { key: "fallback", lazy: true, server: false, default: emptyFallbackView });
+const { data: credentials } = useFetch<CredentialsView>("/api/credentials", {
+  key: computed(() => `credentials-${ownerUnit.value ?? "own"}`),
+  query: computed(() => (ownerUnit.value === null ? {} : { unit: ownerUnit.value })),
+  lazy: true,
+  server: false,
+  default: () => ({ holder: "person" as const, items: [] })
+});
 
 const busy = ref(false);
 const failed = ref("");
@@ -117,30 +128,64 @@ watch(
   (next) => (roads.value = [...next])
 );
 
-// Every account the caller may name, each by the name the accounts list gives it; one that is off stands disabled.
-const accountItems = computed(() => {
-  const accounts = fallback.value?.accounts ?? [];
-  const numbers = loginNumbers(accounts);
+// A credential chosen for the new road is its provider's alone, so another provider chosen lets it go.
+watch(
+  () => draft.value.provider,
+  () => (draftAccount.value = NONE)
+);
+
+const numbers = computed(() => credentialNumbers(credentials.value.items, credentials.value.holder));
+
+// The credentials of one provider the row's owner may name.
+function credentialsOf(provider: string): CredentialView[] {
+  return credentials.value.items.filter((one) => one.provider === provider);
+}
+
+// Whether a road carries the select of its credential: its provider has one the owner may name, or it names one the
+// read no longer holds.
+function namesCredential(road: AgentRoadView): boolean {
+  return credentialsOf(road.provider).length > 0 || road.account !== null;
+}
+
+// The choices of a road's credential: the leave-it-to-supply choice first, then those of its provider under their
+// owner's group, each by its label; one a road may not go out on now stands disabled with its reason in its label,
+// which a phone reads as well as a desk, at full strength so the reason reads. One the road names that the read no
+// longer holds stands by its reference.
+function credentialItems(provider: string, named: string | null) {
+  const own = credentialsOf(provider);
+  const groups = OWNER_ORDER.flatMap((owner) => {
+    const ofOwner = own.filter((one) => one.owner === owner);
+    const units = [...new Set(ofOwner.map((one) => one.ownerUnit))];
+
+    return units.map((unit) => ofOwner.filter((one) => one.ownerUnit === unit));
+  }).filter((group) => group.length > 0);
+  const missing = named !== null && !own.some((one) => one.reference === named);
 
   return [
-    { value: NONE, label: t("agents.label.road_account_none") },
-    ...accounts.map((one) => ({ value: one.id, label: loginText(t, one.name, numbers.get(one.id)), disabled: !one.enabled }))
-  ];
-});
+    [{ value: NONE, label: t("agents.label.road_account_none") }, ...(missing ? [{ value: named, label: named }] : [])],
+    ...groups.map((group) => [
+      { type: "label" as const, label: credentialOwner(t, group[0]!) },
+      ...group.map((one) => {
+        const label = credentialLabel(t, one, numbers.value, false);
+        const reason = credentialReason(t, one);
 
-function holdsAccounts(provider: string): boolean {
-  return provider === ACCOUNTS_PROVIDER;
+        return reason === null ? { value: one.reference, label } : { value: one.reference, label: `${label} · ${reason}`, disabled: true, class: "data-disabled:opacity-100 text-muted" };
+      })
+    ])
+  ];
 }
 
 function emptyRoad(): RoadView {
   return { provider: "", model: "", effort: null, thinking: null, answerTokens: null, advisor: null };
 }
 
-// A road's account by the name the accounts list gives it, its id where the list does not hold it.
+// A road's credential by its label, its reference where the read does not hold it.
 function accountWords(account: string | null): string | null {
   if (account === null) return null;
 
-  return accountItems.value.find((one) => one.value === account)?.label ?? account;
+  const held = credentials.value.items.find((one) => one.reference === account);
+
+  return held === undefined ? account : credentialLabel(t, held, numbers.value, false);
 }
 
 // A road by its provider, model, effort and account, which tell it from every other the row holds.
@@ -178,7 +223,7 @@ const picked = (value: string): string | null => (value === NONE ? null : value)
 
 async function added(): Promise<void> {
   const road = draft.value;
-  const account = holdsAccounts(road.provider) ? picked(draftAccount.value) : null;
+  const account = credentialsOf(road.provider).length > 0 ? picked(draftAccount.value) : null;
 
   await changed(() =>
     $fetch<{ roads: AgentRoadView[] }>(at(), {

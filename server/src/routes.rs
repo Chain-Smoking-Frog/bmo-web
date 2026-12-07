@@ -75,6 +75,9 @@ pub async fn stand(
   // system mail moves once off the settings row it stood in before the chain.
   crate::secret_kinds::sync_chain(&db).await?;
   crate::security::mail::seed_once(&db).await?;
+  // A supply policy stored from before the personal-account rule governed personal supply alone moves its word on
+  // it onto the rule.
+  crate::supply::fold::fold_personal(&db).await?;
   // The chat services' kinds stand once the receiver answers, without holding the service's start on it.
   {
     let (db, receiver) = (db.clone(), receiver.clone());

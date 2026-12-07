@@ -408,6 +408,7 @@ export function roleAgentViewOf(agent: Schemas["RoleAgent"] & Following & Sittin
     followsSupervisor: agent.followsSupervisor ?? (agent.provider == null),
     carries: agent.carries ?? false,
     account: agent.account ?? null,
+    ownerUnit: agent.ownerUnit ?? null,
     roads: agentRoadsOf(agent.roads)
   };
 }
@@ -693,11 +694,14 @@ export function roleAgentChangeOf(body: unknown, adding: boolean): (Schemas["Rol
 // refuses is said under the agent's advisor: the agency answers it with no field, its sentence beginning `advisor: `
 // (the agency's `docs/api.md`, 「roles」). A label another agent of its owner is shown by or keyed as is said under
 // the agent's label: the agency answers it 409 `label-taken` with no field (its `docs/role-agents.md`, 「Changing the
-// agents」).
+// agents」). A seat given of a fixed declaration, and a road choice the person's organisation withholds, are refused
+// in the words a person's own agents are (its `docs/api.md`, the role agents' road routes).
 const AGENT_CODES: Readonly<Record<string, string>> = {
   conflict: "agents.error.role_agent_refused",
   "advisor-refused": "agents.error.advisor_refused",
-  "label-taken": "agents.error.agent_label_taken"
+  "label-taken": "agents.error.agent_label_taken",
+  "declared-fixed": "own_agents.error.fixed",
+  "road-choice-withheld": "own_agents.error.road_withheld"
 };
 const ADVISOR_REFUSED = "advisor: ";
 

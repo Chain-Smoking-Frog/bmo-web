@@ -9,6 +9,7 @@
 //! take: the agency walks the order the hook answers and shapes it no further. The keys are this service's own data: nothing here names a unit, an
 //! agent or a person.
 
+pub mod fold;
 pub mod hook;
 pub mod plans;
 pub mod routes;
@@ -521,11 +522,35 @@ fn policy_of(value: serde_json::Value, from: Option<i64>) -> Result<Policy, Refu
   let stored: StoredPolicy = unstored(value)?;
 
   Ok(Policy {
-    allowed: listed(&stored.allowed)?,
+    allowed: with_personal(listed(&stored.allowed)?),
     order: listed(&stored.order)?,
-    bound: listed(&stored.bound)?,
+    bound: without_personal(listed(&stored.bound)?),
     from,
   })
+}
+
+/// A policy's allow list in its one form: `personal` always in it, since whether personal supply stands is the
+/// personal-account rule's alone (「The personal-account rule」) and a policy only places it in the order.
+pub fn with_personal(mut allowed: Vec<Source>) -> Vec<Source> {
+  if !allowed.contains(&Source::Personal) {
+    allowed.push(Source::Personal);
+  }
+
+  allowed
+}
+
+/// A list a policy governs, `personal` taken out: a policy neither opens, closes nor keeps open personal supply.
+pub fn without_personal(sources: Vec<Source>) -> Vec<Source> {
+  sources.into_iter().filter(|source| *source != Source::Personal).collect()
+}
+
+/// A written order with `personal` in it: where the write names it nowhere it stands last.
+fn placing_personal(mut order: Vec<Source>) -> Vec<Source> {
+  if !order.contains(&Source::Personal) {
+    order.push(Source::Personal);
+  }
+
+  order
 }
 
 /// The platform policy, as it stands: the platform's link, the kind's default where it holds none.
@@ -537,8 +562,11 @@ pub async fn platform_policy(db: &impl ConnectionTrait) -> Result<PlatformPolicy
     .expect("the policy kind carries a default");
   let stored: StoredPlatform = unstored(value)?;
 
-  let allowed = listed(&stored.allowed)?;
-  let bound = listed(&stored.bound)?.into_iter().filter(|source| allowed.contains(source)).collect();
+  let allowed = with_personal(listed(&stored.allowed)?);
+  let bound = without_personal(listed(&stored.bound)?)
+    .into_iter()
+    .filter(|source| allowed.contains(source))
+    .collect();
 
   Ok(PlatformPolicy {
     order: listed(&stored.order)?,
@@ -1369,10 +1397,12 @@ pub async fn set_platform(
   actor: i64,
   ask: &bmo_web_client::SupplyPlatformAsk,
 ) -> Result<(), Refusal> {
-  let allowed = ask.allowed.as_deref().map(named).transpose()?;
-  let order = ask.order.as_deref().map(ordered).transpose()?;
+  // `personal` named in the allow list or among the sources kept open is passed over: the personal-account rule
+  // alone opens or closes it (「The personal-account rule」).
+  let allowed = ask.allowed.as_deref().map(named).transpose()?.map(without_personal).map(with_personal);
+  let order = ask.order.as_deref().map(ordered).transpose()?.map(placing_personal);
   let overridable = ask.overridable.as_deref().map(named).transpose()?;
-  let bound = ask.bound.as_deref().map(named).transpose()?;
+  let bound = ask.bound.as_deref().map(named).transpose()?.map(without_personal);
 
   for list in [&allowed, &overridable, &bound].into_iter().flatten() {
     if list.iter().any(|source| !source.payable()) {
@@ -1538,9 +1568,10 @@ pub async fn set_org_policy(
   unit: i64,
   ask: &bmo_web_client::SupplyPolicyAsk,
 ) -> Result<(), Refusal> {
-  let allowed = named(&ask.allowed)?;
-  let order = ordered(&ask.order)?;
-  let bound = named(&ask.bound)?;
+  // `personal` named in the allow list or among the sources kept open is passed over, as at the platform.
+  let allowed = without_personal(named(&ask.allowed)?);
+  let order = placing_personal(ordered(&ask.order)?);
+  let bound = without_personal(named(&ask.bound)?);
   // An organisation policy narrows what the platform and every unit above it leave: whose plan closes what is a
   // fact of each person beneath it, and the policy row itself may open nothing a layer above closed, nor close
   // what one keeps open.
@@ -1572,6 +1603,7 @@ pub async fn set_org_policy(
   }
   check_kept(&above.required, &allowed)?;
   check_bound(&bound, &allowed)?;
+  let allowed = with_personal(allowed);
   check_order(&allowed, &order)?;
   if ask.member_credit_credits.is_some_and(|cap| cap < 0) {
     return Err(Refusal::bad("a credit cap is a number of zero or more"));
@@ -1631,9 +1663,10 @@ pub async fn set_user_policy(
   user: i64,
   ask: &bmo_web_client::SupplyPolicyAsk,
 ) -> Result<(), Refusal> {
-  let allowed = named(&ask.allowed)?;
-  let order = ordered(&ask.order)?;
-  let bound = named(&ask.bound)?;
+  // `personal` is passed over as in every policy: the personal-account rule closes it, not this write.
+  let allowed = without_personal(named(&ask.allowed)?);
+  let order = placing_personal(ordered(&ask.order)?);
+  let bound = without_personal(named(&ask.bound)?);
   let base = resolve_to(db, user, Depth::Organisation).await?;
   let required: Vec<(Source, Link)> = PAYABLE
     .into_iter()
@@ -1643,6 +1676,7 @@ pub async fn set_user_policy(
   check_writable(&base, &allowed, "policy")?;
   check_kept(&required, &allowed)?;
   check_bound(&bound, &allowed)?;
+  let allowed = with_personal(allowed);
   check_order(&allowed, &order)?;
   if ask.member_credit_credits.is_some_and(|cap| cap < 0) {
     return Err(Refusal::bad("a credit cap is a number of zero or more"));

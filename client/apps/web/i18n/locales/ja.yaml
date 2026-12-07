@@ -2699,10 +2699,18 @@ org_agents:
   status:
     loading: エージェント設定を読み込み中…
   label:
-    declarations_note: "この組織の下の各メンバーは、ここで決めたエージェントを1つずつ受け取ります。ここで決めた役割は、上位の組織とプラットフォームの設定の代わりに使われます。"
+    declarations_note: "この組織の下の各メンバーは、ここで決めたエージェントを1つずつ受け取ります。上位の組織がロックした役割でなければ、ここで決めた役割は、上位の組織とプラットフォームの設定の代わりに使われます。"
     declarations_none: "決めたエージェントはありません"
     column_enabled: "使用"
     column_editable: "メンバーの変更を許可"
+    group_roads: "プロバイダー · モデル"
+    group_switch: "オン・オフ"
+    group_instructions: "システムプロンプト · 機能"
+    group_settings: "セッション"
+    free_all: "すべて"
+    free_some: "一部"
+    free_none: "なし"
+    declaration_lock_note: "下位組織はこの役割のエージェントを個別に決めたり変更したりできません。"
     own_repositories_none: "自分のリポジトリはありません"
     own_repositories_withheld: "組織が制限しています"
     personalize: "自分のスーパーバイザーの設定"
@@ -2771,6 +2779,7 @@ org_agents:
     key_remove_effect: このキーで動作していたエージェントは、次回の実行から別の供給元を使います。キーの値は組織のシークレット保管庫に残ります。
   error:
     bad_declaration: "エージェントを保存できませんでした。"
+    declaration_locked: "上位組織がこの役割をロックしているため、決めたり変更したりできません。"
     locked: 上位組織でロックされているため変更できません。
     forbidden: この組織のエージェントを設定する権限がありません。
     closed: 組織供給が提供されていないため、キーを追加できません。
@@ -3216,7 +3225,7 @@ agents:
   aria:
     road_remove: "{road} の経路を外す"
     road_use_now: "{road}を今すぐ使う"
-    road_account: "{road} の経路のアカウント"
+    road_account: "{road} の経路のアカウント・キー"
     bot_account_clear: "{service} のボットアカウントを消去"
     bot_account_number: "{service} のアカウント番号"
     bot_account_secret: "{service} のシークレット名"
@@ -3368,7 +3377,7 @@ agents:
     most_runs_of: "アドレス {number} の同時リクエスト"
     provider_models: "モデル"
     road_new: "新しい経路"
-    road_account: "アカウント"
+    road_account: "アカウント・キー"
     road_account_none: "供給に任せる"
     road_advisor: "アドバイザー {advisor}"
     account_kind_api_key: "API キー"
@@ -3699,7 +3708,7 @@ agents:
     provider_key_line: "シークレット保管庫に保存したキーを名前で選びます。"
     provider_addresses_line: "同時リクエストを空にすると制限はありません。"
     provider_delete_confirm: "このプロバイダーを削除しますか?"
-    roads_hint: "実行は上から応答できる最初の経路で出ます。下の経路は上の経路が明らかに使えないときだけ使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限でブロックされたときで、エラーが出ても移りません。Claude Code の経路はサブスクリプションか API キーのアカウントを指定します。"
+    roads_hint: "実行は上から応答できる最初の経路で出ます。下の経路は上の経路が明らかに使えないときだけ使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限でブロックされたときで、エラーが出ても移りません。経路ごとに Claude アカウントか供給キーを一つ指定できます。"
     account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
     account_workspace_hint: "空のままにすると、キーの既定のワークスペースで使います。"
     account_lendable_hint: オンにすると、プラットフォームの供給でほかの人の実行にもこのアカウントを使います。
@@ -5184,6 +5193,7 @@ supply:
     local_ai: "ローカルAI"
     local_ai_add: "ローカルAIを追加"
     accounts_rule: 個人供給
+    credentials: "AI アカウント・キー"
   label:
     cap_follows: "上位に従う"
     platform_keys_none: "ファイルからキーを読む供給元なし"
@@ -5232,6 +5242,13 @@ supply:
     secrets_none: あなたのシークレット保管庫にはまだシークレットがありません。
     logins_none: 供給ログインなし
     login_numbered: "Claude アカウント {number}"
+    credentials_none: "AI アカウント・キーなし"
+    credential_key: "{provider} 供給キー {place}"
+    credential_key_short: "供給キー {place}"
+    credential_login: "供給ログイン"
+    credential_api_key: "供給キー"
+    owner_own: "自分"
+    credential_closed: "{source} オフ"
     keys_none: 供給キーなし
     usable: 利用可能
     login_off: オフ

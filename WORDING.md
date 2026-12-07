@@ -447,7 +447,10 @@
   안 됨; the accounts standing on a server 계정 `{n}`개. Never 수신 서버, 발신 서버, 메일 호스트, 접속 테스트.
 - the agents a unit or the platform declares for its people, each person given one of each → 구성원에게 주는 에이전트,
   its columns 사용 and 구성원 수정 허용, its add 에이전트 추가, none declared 정한 에이전트 없음. Never 가입 구성, 선언,
-  초기 설정, 온보딩, 템플릿.
+  초기 설정, 온보딩, 템플릿. The groups of its settings its people may change, each a switch under 구성원 수정 허용 →
+  공급자 · 모델, 켜기·끄기, 시스템 프롬프트 · 기능 and 세션, the column reading 모두, 일부 or 없음; its lock against the
+  units below → 하위 조직 잠금, its refusal 상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다. Never 권한 위임
+  for them.
 - the platform itself as a node of the organisation tree, above every company → 전체. Never 플랫폼 전체, 전체 플랫폼,
   시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's settings tree holds only
   the pages that set that link, so no sentence saying a page has nothing to set there stands anywhere on the screen.
@@ -523,6 +526,10 @@
   told, stands under the name it holds. Never the number the agency put in its name (`claude-03`), which counts other
   accounts' logins among them; the stored name, its id and its credential path stand only where the account itself is
   edited, which the administrator alone reads.
+- every credential a road may name, read whole: the Claude logins and the 공급 키 → AI 계정·키, the list's title and
+  its empty state AI 계정·키 없음; a road's choice of one → 계정·키, its choices grouped under their owner 나, 조직 or
+  `조직 · {name}` and 공용, a key reading `{provider} 공급 키 {place}`, or `공급 키 {place}` beside a road that names
+  its provider; one the person's supply order keeps them off → `{source} 꺼짐` (조직 공급 꺼짐).
 - a platform Claude account the agency lends to other people's runs → 빌려주기 on the edit box's switch, 빌려줌 as the
   row's mark; whom a platform account belongs to → 소유, its choices 공용 and a unit's path, a row given to a unit
   reading 조직 · {name}. A person's Anthropic API key is a 공급 키 under the provider Claude (Anthropic API 키). Never
@@ -1087,6 +1094,7 @@
 - 공급 → supply / 供給 / 供给; 공급자 → provider / プロバイダー / 提供商.
 - 로그인 (a sign-in of one's own at a provider) → login / ログイン / 登录; one of them numbered within its own account →
   `Claude account {number}` / `Claude アカウント {number}` / `Claude 账号 {number}`.
+- AI 계정·키 → AI accounts and keys / AI アカウント・キー / AI 账号与密钥; 공급 키 → supply key / 供給キー / 供给密钥.
 - 빌려주기, 빌려줌 (a platform Claude account) → lend, lent / 貸し出し, 貸出中 / 出借, 已出借.
 - 저장소 → repository / リポジトリ / 仓库.
 - 워커 → worker / ワーカー / 工作器.

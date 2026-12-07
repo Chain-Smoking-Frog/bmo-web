@@ -2687,10 +2687,18 @@ org_agents:
   status:
     loading: Loading agent settings…
   label:
-    declarations_note: "Each person under this organization is given one of each agent declared here. A role declared here takes the place of what the organizations above and the platform declare."
+    declarations_note: "Each person under this organization is given one of each agent declared here. Unless an organization above locks it, a role declared here takes the place of what the organizations above and the platform declare."
     declarations_none: "No agents declared"
     column_enabled: "On"
     column_editable: "People may change"
+    group_roads: "Provider · model"
+    group_switch: "On · off"
+    group_instructions: "System prompt · features"
+    group_settings: "Session"
+    free_all: "All"
+    free_some: "Some"
+    free_none: "None"
+    declaration_lock_note: "Organizations below can't set or change agents of this role."
     own_repositories_none: "No repositories of your own"
     own_repositories_withheld: "Withheld by your organisation"
     personalize: "Own supervisor settings"
@@ -2759,6 +2767,7 @@ org_agents:
     key_remove_effect: "Agents working with this key will use another supply source from their next run. The key value stays in the organization's secrets."
   error:
     bad_declaration: "Couldn't save the agent."
+    declaration_locked: "An organization above has locked this role, so it can't be set or changed."
     locked: "Locked by a parent organization and can't be changed."
     forbidden: "You don't have permission to set up this organization's agents."
     closed: "Organization supply isn't provided, so keys can't be added."
@@ -3198,7 +3207,7 @@ agents:
   aria:
     road_remove: "Remove road {road}"
     road_use_now: "Use {road} now"
-    road_account: "Account of road {road}"
+    road_account: "Account or key of road {road}"
     bot_account_clear: "Clear the {service} bot account"
     bot_account_number: "{service} account number"
     bot_account_secret: "{service} secret name"
@@ -3350,7 +3359,7 @@ agents:
     most_runs_of: "Most requests at once at address {number}"
     provider_models: "Models"
     road_new: "New road"
-    road_account: "Account"
+    road_account: "Account or key"
     road_account_none: "Left to supply"
     road_advisor: "advisor {advisor}"
     account_kind_api_key: "API key"
@@ -3681,7 +3690,7 @@ agents:
     provider_key_line: "Choose a key saved in the secret store by its name."
     provider_addresses_line: "Leave the most requests at once empty for no limit."
     provider_delete_confirm: "Remove this provider?"
-    roads_hint: "A run takes the first road from the top that can answer. A road below is used only where those above clearly cannot: the provider off, no key, balance or login, or blocked for access or a limit; an error a run met never moves it. A Claude Code road names its account, a subscription or an API key."
+    roads_hint: "A run takes the first road from the top that can answer. A road below is used only where those above clearly cannot: the provider off, no key, balance or login, or blocked for access or a limit; an error a run met never moves it. A road may name one Claude account or supply key."
     account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
     account_workspace_hint: "Left empty, its requests are spent in the key's default workspace."
     account_lendable_hint: When on, this account also serves other people's runs on the platform's supply.
@@ -5158,6 +5167,7 @@ supply:
     local_ai: "Local AI"
     local_ai_add: "Add local AI"
     accounts_rule: Personal supply
+    credentials: "AI accounts and keys"
   label:
     cap_follows: "Follows above"
     platform_keys_none: "No provider reads its key from a file"
@@ -5206,6 +5216,13 @@ supply:
     secrets_none: Your secret store has no secrets yet.
     logins_none: No supply logins
     login_numbered: "Claude account {number}"
+    credentials_none: "No AI accounts or keys"
+    credential_key: "{provider} supply key {place}"
+    credential_key_short: "Supply key {place}"
+    credential_login: "Supply login"
+    credential_api_key: "Supply key"
+    owner_own: "Me"
+    credential_closed: "{source} off"
     keys_none: No supply keys
     usable: Available
     login_off: "Off"

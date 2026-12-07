@@ -56,6 +56,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["agents-rest", "fixture-password-4417"],
   ["agents-labels", "fixture-password-5126"],
   ["prompt-release", "fixture-password-4592"],
+  ["agent-credentials", "fixture-password-4731"],
   ["todo-job-wait", "fixture-password-6127"],
   ["todo-seat-standing", "fixture-password-3971"],
   ["todo-standing-tip", "fixture-password-4712"],
@@ -1356,6 +1357,44 @@ function customRefusal(body: Record<string, unknown>): Response | null {
   return at === -1 ? null : Response.json({ code: "bad-request", error: "an address ends with its protocol's path", field: `addresses[${at}].url` }, { status: 400 });
 }
 
+// The credentials a road may name, as the agency answers them (its `docs/api.md`, 「The credentials a road may name」):
+// for a person, a Claude login and two DeepSeek keys of their own, the second switched off, and a unit's DeepSeek key
+// their supply order keeps them off; with `unit`, that unit's one key, open.
+const CREDENTIAL_UNIT = 4_101;
+
+function credentialsAnswer(request: Request): Record<string, unknown> {
+  const unit = Number(new URL(request.url).searchParams.get("unit") ?? "");
+  const person = Number(request.headers.get("owner-key") ?? "") || null;
+  const item = (reference: string, provider: string, kind: string, name: string | null, place: number, state: string, owner: Record<string, unknown>, closed: string | null = null) => ({
+    reference, provider, kind, name, place, lendable: false, state, ownerAccount: null, ownerUnit: null, ...owner, closed
+  });
+  const ofUnit = { owner: "unit", ownerUnit: CREDENTIAL_UNIT };
+
+  if (Number.isInteger(unit) && unit > 0) {
+    return { holder: "unit", account: null, unit, units: [unit], order: null, items: [item("key:44", "deepseek", "key", null, 1, "open", { owner: "unit", ownerUnit: unit })] };
+  }
+
+  const own = { owner: "person", ownerAccount: person };
+
+  return {
+    holder: "person", account: person, unit: null, units: [CREDENTIAL_UNIT], order: ["personal"],
+    items: [
+      item("acct-cred-a", "claude-code", "directory", "claude-01", 1, "open", own),
+      item("key:41", "deepseek", "key", null, 1, "open", own),
+      item("key:42", "deepseek", "key", null, 2, "off", own),
+      item("key:43", "deepseek", "key", null, 1, "open", ofUnit, "the road names key:43, whose source organisation the person's supply order does not hold")
+    ]
+  };
+}
+
+// The roads of the agent whose roads name credentials, kept as the agency keeps them: a road's credential changed one
+// at a time, a reference the caller may not name on that road's provider refused as the agency refuses it.
+const CREDENTIAL_AGENT = "keyed-01";
+const credentialRoads = [
+  { provider: "claude-code", account: null as string | null, model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, advisor: null },
+  { provider: "deepseek", account: null as string | null, model: "deepseek-flash", effort: null, thinking: null, answerTokens: null, advisor: null }
+];
+
 const ROLES = [
   role("worker", "Worker", { running: 2, waiting: 1, agents: seats("worker", 3, ["claude-code", "claude-opus-5-5", "high"], 2) }),
   role(ASKED_RUN.role, "Seeker", { running: 1, agents: seats(ASKED_RUN.role, 2, null, 1) }),
@@ -1579,7 +1618,11 @@ async function organisationSupplyAnswer(path: string, request: Request): Promise
 
 // The declarations as the agency's stand-in keeps them (the agency's `docs/api.md`, 「declarations」): each link's —
 // a unit's, or the platform's where none is named — added, changed and removed, every caller answered as speaking
-// for the link, a new one named as the agency names it and its people free to change what they are given.
+// for the link, a new one named as the agency names it, each holding the groups its people may not change and whether
+// it locks its role. A unit's declaration or change of a role a platform declaration locks is refused 403
+// `declaration-locked`; the stand-in reads no unit's links above, so the platform's lock is the one it holds to.
+const DECLARATION_GROUPS = ["roads", "switch", "instructions", "settings"] as const;
+
 interface HeldDeclaration {
   name: string;
   role: string;
@@ -1588,7 +1631,28 @@ interface HeldDeclaration {
   model: string | null;
   effort: string | null;
   enabled: boolean;
-  editable: boolean;
+  fixed: string[];
+  locked: boolean;
+}
+
+// A declaration as the agency answers it, `editable` true where it holds no group fixed.
+function declarationRow(held: HeldDeclaration): HeldDeclaration & { editable: boolean } {
+  return { ...held, editable: held.fixed.length === 0 };
+}
+
+// The groups a body holds fixed: its `fixed`, or every group where it says `editable` false.
+function fixedOf(body: { fixed?: unknown; editable?: unknown }, held: string[]): string[] {
+  if (Array.isArray(body.fixed)) return DECLARATION_GROUPS.filter((group) => (body.fixed as unknown[]).includes(group));
+  if (typeof body.editable === "boolean") return body.editable ? [] : [...DECLARATION_GROUPS];
+
+  return held;
+}
+
+// The refusal of a unit's declaration of a role a platform declaration locks.
+function lockedAbove(unit: number | null, role: string): Response | null {
+  if (unit === null || !DECLARATIONS.some((one) => one.ownerUnit === null && one.role === role && one.locked)) return null;
+
+  return Response.json({ code: "declaration-locked", error: `A link above locks the role ${role}` }, { status: 403 });
 }
 
 const DECLARATIONS: HeldDeclaration[] = [];
@@ -1599,26 +1663,30 @@ async function declarationsAnswer(path: string, request: Request): Promise<Respo
       const named = new URL(request.url).searchParams.get("unit");
       const unit = named === null ? null : Number(named);
 
-      return Response.json({ link: unit === null ? "platform" : `unit:${unit}`, writable: true, items: DECLARATIONS.filter((one) => one.ownerUnit === unit) });
+      return Response.json({ link: unit === null ? "platform" : `unit:${unit}`, writable: true, items: DECLARATIONS.filter((one) => one.ownerUnit === unit).map(declarationRow) });
     }
     if (request.method !== "POST") return null;
 
-    const body = (await request.json()) as { unit?: number | null; role?: string; editable?: boolean };
+    const body = (await request.json()) as { unit?: number | null; role?: string; editable?: boolean; fixed?: unknown; locked?: boolean };
     const role = ROLES.find((one) => one.name === body.role);
 
     if (role === undefined) return Response.json({ code: "unknown-role", error: `No role is named ${body.role}` }, { status: 422 });
 
     const unit = body.unit ?? null;
+    const refused = lockedAbove(unit, role.name as string);
+
+    if (refused !== null) return refused;
+
     const base = unit === null ? `${role.name}-p` : `${role.name}-n${unit}`;
     let name = base;
 
     for (let index = 2; DECLARATIONS.some((one) => one.name === name); index += 1) name = `${base}-${index}`;
 
-    const made: HeldDeclaration = { name, role: role.name as string, ownerUnit: unit, provider: null, model: null, effort: null, enabled: true, editable: body.editable ?? true };
+    const made: HeldDeclaration = { name, role: role.name as string, ownerUnit: unit, provider: null, model: null, effort: null, enabled: true, fixed: fixedOf(body, []), locked: body.locked === true };
 
     DECLARATIONS.push(made);
 
-    return Response.json(made, { status: 201 });
+    return Response.json(declarationRow(made), { status: 201 });
   }
 
   const named = path.match(/^\/declarations\/([^/]+)$/);
@@ -1635,20 +1703,25 @@ async function declarationsAnswer(path: string, request: Request): Promise<Respo
   }
   if (request.method !== "PATCH") return null;
 
-  const body = (await request.json()) as Partial<HeldDeclaration>;
+  const body = (await request.json()) as Partial<HeldDeclaration> & { editable?: boolean };
   const held = DECLARATIONS[at]!;
+  const refused = lockedAbove(held.ownerUnit, held.role);
+
+  if (refused !== null) return refused;
+
   const changed: HeldDeclaration = {
     ...held,
     provider: body.provider === undefined ? held.provider : body.provider,
     model: body.model === undefined ? held.model : body.model,
     effort: body.effort === undefined ? held.effort : body.effort,
     enabled: body.enabled ?? held.enabled,
-    editable: body.editable ?? held.editable
+    fixed: fixedOf(body, held.fixed),
+    locked: body.locked ?? held.locked
   };
 
   DECLARATIONS[at] = changed;
 
-  return Response.json(changed);
+  return Response.json(declarationRow(changed));
 }
 
 // The providers the agency's build carries, each declaring its two kinds on the chain as the agency does, and the few
@@ -2493,6 +2566,20 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     if (path === "/prompt-documents") return Response.json({ items: [], more: false });
 
     if (path === "/events") return silentStream();
+    if (path === "/credentials" && request.method === "GET") return Response.json(credentialsAnswer(request));
+    const credentialRoad = /^\/role-agents\/([^/]+)\/roads\/(\d+)$/.exec(path);
+
+    if (credentialRoad !== null && request.method === "PATCH" && decodeURIComponent(credentialRoad[1]!) === CREDENTIAL_AGENT) {
+      const road = credentialRoads[Number(credentialRoad[2])];
+      const { account } = (await request.json()) as { account?: string | null };
+      const named = (credentialsAnswer(request).items as { reference: string; provider: string }[]).some((one) => one.reference === account && one.provider === road?.provider);
+
+      if (road === undefined) return notFound();
+      if (account !== undefined && account !== null && !named) return Response.json({ code: "unprocessable-entity", error: "account: a credential the row's owner may name", field: "account" }, { status: 422 });
+      if (account !== undefined) road.account = account;
+
+      return Response.json({ name: CREDENTIAL_AGENT, roads: credentialRoads });
+    }
     if (path === "/fallback" && guideAdministrator !== null && request.headers.get("owner-key") === guideAdministrator) return Response.json({ ...usageFallback(), accounts: [] });
     if (path === "/fallback" && personAsking(request) !== null) {
       const person = personAsking(request)!;

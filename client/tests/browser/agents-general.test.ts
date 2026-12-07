@@ -1122,14 +1122,17 @@ describe.skipIf(!origin || !touchReady())("an agent's roads", () => {
         skills: [],
         lines: ["worker"]
       });
-      const account = (id: string, name: string, kind: string) => ({ id, name, place: 1, enabled: true, credentialKind: kind, credentialPath: `/srv/${id}`, login: "standing", loginEndsAt: null, restUntil: null, userId: null, roads: 1 });
+      // The platform's shared logins, kept by their stored names, since a person's read holds no other owner's every login.
+      const account = (reference: string, name: string, kind: string) => ({
+        reference, provider: "claude-code", kind, name, place: 1, state: "open", owner: "platform", ownerAccount: null, ownerUnit: null, ownerUnitName: null, closed: false
+      });
       const sent: { method: string; path: string; body: unknown }[] = [];
 
       await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
       await context.route(/\/api\/roles$/, (route) => route.fulfill({ json: view() }));
       await context.route(/\/api\/roles\/worker\/sessions/, (route) => route.fulfill({ json: { items: [], more: false } }));
-      await context.route(/\/api\/fallback$/, (route) =>
-        route.fulfill({ json: { active: { provider: "claude-code", account: null, accountName: "", accounts: 3, session: null, week: null }, accounts: [account("acct-a", "Subscription", "directory"), account("acct-b", "Key", "api-key"), account("acct-c", "Spare", "directory")] } })
+      await context.route(/\/api\/credentials(\?.*)?$/, (route) =>
+        route.fulfill({ json: { holder: "person", items: [account("acct-a", "Subscription", "directory"), account("acct-b", "Key", "api-key"), account("acct-c", "Spare", "directory")] } })
       );
       await context.route(/\/api\/role-agents\/worker-01\/roads/, async (route) => {
         const request = route.request();

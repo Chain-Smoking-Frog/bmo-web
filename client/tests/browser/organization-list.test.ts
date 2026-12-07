@@ -552,11 +552,11 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
           expect({ source, checked: await toggle(source).getAttribute("aria-checked"), disabled: await toggle(source).isDisabled() }).toEqual({ source, checked: "false", disabled: true });
           expect(await row(source).locator("[data-supply-policy-platform-off]").innerText()).toBe(wording("supply.label.platform_off"));
         }
-        // The sources it makes available stand as the policy in force has them, switched as the reader likes.
-        for (const source of ["personal", "org_credits"]) {
-          expect({ source, checked: await toggle(source).getAttribute("aria-checked"), disabled: await toggle(source).isDisabled() }).toEqual({ source, checked: "true", disabled: false });
-          expect(await row(source).locator("[data-supply-policy-platform-off]").count()).toBe(0);
-        }
+        // The source it makes available stands as the policy in force has it, switched as the reader likes.
+        expect({ checked: await toggle("org_credits").getAttribute("aria-checked"), disabled: await toggle("org_credits").isDisabled() }).toEqual({ checked: "true", disabled: false });
+        expect(await row("org_credits").locator("[data-supply-policy-platform-off]").count()).toBe(0);
+        // The person's own supply is the personal-account rule's to open or close: its row holds no switch.
+        expect(await row("personal").getByRole("switch").count()).toBe(0);
 
         // A source switched off is saved, and the save is not refused for anything the platform keeps off.
         const save = dialog.getByRole("button", { name: wording("common.action.save"), exact: true });
@@ -687,12 +687,12 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
 
         expect({ checked: await toggle("org_credits").getAttribute("aria-checked"), disabled: await toggle("org_credits").isDisabled() }).toEqual({ checked: "true", disabled: true });
         expect(await row("org_credits").locator("[data-supply-policy-kept-above]").innerText()).toBe(wording("supply.label.kept_open_above"));
-        expect(await row("personal").locator("[data-supply-policy-kept-above]").count()).toBe(0);
-        // A source the platform keeps off is not the policy's to keep on.
+        // A source the platform keeps off is not the policy's to keep on, and the person's own supply no policy's.
         expect(await keep("global").isDisabled()).toBe(true);
+        expect(await keep("personal").count()).toBe(0);
 
-        await keep("personal").click();
-        expect(await keep("personal").getAttribute("aria-checked")).toBe("true");
+        await keep("org_credits").click();
+        expect(await keep("org_credits").getAttribute("aria-checked")).toBe("true");
 
         // Closed with a source kept on, it asks; Back on the question keeps the form with the switch as it was left.
         const discard = page.getByRole("button", { name: wording("common.action.discard"), exact: true });
@@ -702,18 +702,18 @@ describe.skipIf(!origin || !touchReady())("the supply tab", () => {
         await discard.waitFor({ timeout: 10_000 });
         await page.keyboard.press("Escape");
         await discard.waitFor({ state: "detached", timeout: 10_000 });
-        expect(await keep("personal").getAttribute("aria-checked")).toBe("true");
+        expect(await keep("org_credits").getAttribute("aria-checked")).toBe("true");
 
         // The row's two switches and its name stand inside the dialog at every width, and nothing scrolls sideways.
         const box = await dialog.boundingBox();
-        const kept = await keep("personal").boundingBox();
+        const kept = await keep("org_credits").boundingBox();
 
         expect(kept!.x + kept!.width).toBeLessThanOrEqual(box!.x + box!.width);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
         await dialog.getByRole("button", { name: wording("common.action.save"), exact: true }).click();
         await dialog.waitFor({ state: "detached", timeout: 10_000 });
-        expect({ refusals, writes }).toMatchObject({ refusals: [], writes: [{ allowed: ["personal", "org_credits"], bound: ["personal"] }] });
+        expect({ refusals, writes }).toMatchObject({ refusals: [], writes: [{ allowed: ["personal", "org_credits"], bound: ["org_credits"] }] });
       } finally {
         await context.close();
       }

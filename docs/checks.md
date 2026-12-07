@@ -90,7 +90,9 @@ its interrupt, which alone takes its own folder and scratch database away, leave
     added and removed as the agency keeps them, a unit's declarations kept as the agency keeps them, the models two providers list, each with whether a unit's chain withholds it and the
     outermost link naming it, read off that chain as the agency reads it, and a list of them judged as the agency
     judges it, one fixture member whose runs only their
-    own supply can carry, each person's own gateway keys added, listed and taken away as the agency keeps them, a
+    own supply can carry, the credentials a road may name — a person's Claude login and two DeepSeek keys, one off,
+    and a unit's key their supply order closes, or a unit's one key —, the roads of one agent whose key is changed as
+    the agency changes it, each person's own gateway keys added, listed and taken away as the agency keeps them, a
     person holding one holding supply of their own, every supply source tried answering, another fixture member of
     that kind who may add a local AI of their own, whose local AIs are kept, switched and taken away as the agency
     keeps them and tried answering at `localhost:11434` alone, every other address unreached from their PC, one fixture administrator

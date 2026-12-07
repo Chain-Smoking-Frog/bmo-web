@@ -261,15 +261,19 @@ export interface RoleAgentView {
   followsSupervisor: boolean;
   // Whether a run stands let in on it now.
   carries: boolean;
-  // The account its first road goes out on, where its provider holds logins.
+  // The credential its first road goes out on: a Claude account's id or a gateway key's `key:<id>`, none where its
+  // road names none.
   account: string | null;
+  // The unit it is filed under, whose declarations' credentials its roads may name; none for a person's or the
+  // platform's own.
+  ownerUnit: number | null;
   // Its roads in their order, its own road first, each asked only where those above it cannot answer for a clear
   // reason (the agency's `docs/role-agents.md`, 「An agent's roads」); empty where it names no road.
   roads: AgentRoadView[];
 }
 
-// One road of an agent's or a supervisor's list: a road, with the account it goes out on where its provider holds
-// logins — a Claude Code subscription login or API key — and none on a provider that holds none, or where a person's
+// One road of an agent's or a supervisor's list: a road, with the credential it goes out on — a Claude account's id
+// on Claude Code, a subscription login or an API key, or a gateway road's key as `key:<id>` — and none where the
 // supply chooses it.
 export interface AgentRoadView extends RoadView {
   account: string | null;

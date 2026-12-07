@@ -3975,9 +3975,13 @@ at their own link; agents the node answers none of stand nowhere on it.
       agent goes by its role's from then on. An agent naming no road follows always, and the choice is not shown.
       Under them, for an agent the agency holds with a road of its own, stands 경로: its roads in the order a run asks
       them, its own road first, each numbered and shown as its provider, model, effort, advisor and account with its
-      drag handle at the left and its remove button at the right; a Claude Code road carries beside it the select of
-      the account it goes out on — every Claude account the reader may name, a subscription login or an API key, by
-      the name the accounts list gives it, one that is off disabled, and 공급에 맡김, naming none, first. The line under
+      drag handle at the left and its remove button at the right; a road whose provider holds a credential the row's
+      owner may name carries beside it the select of the one it goes out on (`GET /api/credentials`, `?unit=` for a
+      unit's row; the agency's `docs/supply.md`, 「A road naming a credential」): 공급에 맡김, naming none, first, then
+      that provider's Claude accounts or 공급 키 grouped under 나, the unit and 공용, each by its label, one that is
+      not open or that the reader's supply order keeps them off disabled with its reason in its words. A road names a
+      Claude account by its id and a key as `key:<id>`; the agency's refusals `declared-fixed` and
+      `road-choice-withheld` stand in the pack's words. The line under
       the heading says a run takes the first road that can answer and a lower one only where those above clearly
       cannot, never for an error a run met (the agency's `docs/role-agents.md`, 「An agent's roads」), so a list may
       run one subscription, one key, another subscription, another key; 경로가 없습니다 stands where it holds none, and
@@ -10135,14 +10139,21 @@ it, are the account service's word.
 - **구성원에게 주는 에이전트** is the unit's declarations (the agency's `docs/role-agents.md`, 「The agents an account
   is given」 and 「A person's own agents」): the agents the unit declares for its people, each person under it given one
   agent of each — which their 설정's 내 에이전트 shows as received —, a role the unit declares taking the place of what
-  the units above and the platform declare of it, and a role it declares none of left to them. A line says so above a
+  the units above and the platform declare of it unless a link above locks it, the topmost lock standing, and a role it
+  declares none of left to them. A declaration made or changed reaches every person under the unit at once. A line
+  says so above a
   settings table in the same columns as 내 에이전트's: 에이전트, the declaration's name; 역할; 공급자 · 모델, 요청한 감독관을
   따름 where it names none; 사용, 켬 or 끔, a role whose every declaration here is off standing off for the unit's people;
-  구성원 수정 허용, 켬 or 끔, on by default, whose off makes the agents given of it the unit's to change alone, each change
-  of it laid on every one of them; and at its end its settings button and its delete press, the agents given of it
-  staying their people's. The settings button opens the same form as 내 에이전트's, holding the road — its models every
-  model the provider offers, whether a person's supply carries one being each person's own (`GET
-  /api/organization/units/{unit}/declarations/models/{provider}`) — and the two switches, saved at once by its 저장.
+  구성원 수정 허용, which of its four groups of settings its people may change — 공급자 · 모델 (`roads`), 켜기·끄기
+  (`switch`), 시스템 프롬프트 · 기능 (`instructions`) and 세션 (`settings`) —, 모두, 일부 or 없음, every group free on a new
+  one, a group held fixed (`fixed`) being the unit's to change alone, each change of it laid on every agent given of it;
+  하위 조직 잠금, 켬 or 끔 (`locked`), off on a new one, whose on refuses the units below a declaration or a change of
+  its role with 상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다 (`declaration-locked`); and at its end its settings
+  button and its delete press, the agents given of it staying their people's. The settings button opens the same form
+  as 내 에이전트's, holding the road — its models every model the provider offers, whether a person's supply carries one
+  being each person's own (`GET /api/organization/units/{unit}/declarations/models/{provider}`) — then 사용, one switch
+  for each group under the title 구성원 수정 허용, on where its people may change it, and 하위 조직 잠금, saved at once by
+  its 저장, the groups held fixed sent whole.
   에이전트 추가 above the table opens a menu of the roles, each press declaring one agent of it.
   Each change goes through the agency's declarations routes in the reader's name (`GET` and `POST
   /api/organization/units/{unit}/declarations`, `PATCH` and `DELETE …/declarations/{name}`), and the group read again;
@@ -10199,7 +10210,8 @@ it, are the account service's word.
   - **조직 지침, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값을 따름 in
     place of 위를 따름, and no row saying what following comes to; the platform holds no repositories of its own.
   - **구성원에게 주는 에이전트** as a unit's group stands, its declarations the platform's own: what a person is given of a
-    role no unit of their path declares, read and changed on `/api/organization/platform/declarations`.
+    role no unit of their path declares, or of every role it locks, read and changed on
+    `/api/organization/platform/declarations`.
 - **With 나 chosen, the groups are the reader's own link** (the agency's `docs/role-agents.md`, 「A person's own
   agents」, and `docs/prompt-layers.md`, 「The person's instructions」): their BMO, where they may personalise it and own
   one, then their own agents and instructions, below.
@@ -10800,6 +10812,9 @@ stands on it.
 - **이번 달 사용량** lists the unit's people's runs this month by source, one row each: the member as the service
   names them, by their user id, the source's word under it, the credits spent at its end in tabular figures;
   사용량 없음 where none went. A member spending on two sources stands on two rows.
+- **AI 계정·키** reads, for a head of the unit, every credential its declarations' roads may name (`GET
+  /api/credentials?unit=`; the agency's `docs/api.md`, 「The credentials a road may name」), one row each as on 나's
+  supply (「Settings」, AI 계정·키); it changes nothing and stands for nobody the read refuses.
 - The tab's groups read on their own, each keeping its place with a skeleton while it is first read and saying its
   reason with 새로고침 where its read failed, as every tab of this screen does (「System and organisation」).
 - **The plans** the unit chosen is shown and the one it runs on follow (`docs/accounts.md`, 「An organisation's plans」).
@@ -11031,6 +11046,11 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   them 계획 남은 공급, the plan's included usage still left, and 개인 크레딧 잔액, the reader's own credit balance,
   each `—` where it holds none. No top-up control stands anywhere: payments are off, and a balance low reads as a
   figure, never as a way to fill it.
+- **AI 계정·키** stands last: every credential the reader's own rows' roads may name (`GET /api/credentials`), their
+  own, their units' and the platform's shared ones, one row each by its label — a key's naming its kind, a Claude
+  account's kind beside it — with its owner and its state, and `{source} 꺼짐` after it for an open one the reader's
+  supply order keeps them off. It changes nothing; a road names one in the agent's settings (「Agent management
+  screen」).
 - A read that failed says its reason in the section with 새로고침; the groups read on their own, and one that came
   stands while another waits. The names of the reader's own secrets are read on their own too, and a failed read of
   them is said only where the names would stand — in 키 추가's and 로컬 AI 추가's forms, each with 새로고침 — never over the

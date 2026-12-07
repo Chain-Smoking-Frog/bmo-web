@@ -93,8 +93,23 @@ export interface DeclarationView {
   // Its road, none where the agents given of it follow the supervisor that asks them.
   road: OwnRoad | null;
   enabled: boolean;
-  // Whether the people given an agent of it may change that agent; a fixed one's changes reach every agent given of it.
-  editable: boolean;
+  // The groups of settings the people given an agent of it may not change; a change of a fixed group reaches every
+  // agent given of it.
+  fixed: DeclarationGroup[];
+  // Whether it locks its role against the links below: a unit below declares and changes none of the role.
+  locked: boolean;
+}
+
+/** The groups of a declaration's settings it holds fixed or leaves to its people: the roads (provider, model, effort
+ * and the rest of a road, and following the asker), the on-off switch, the instructions (prompt, bundles, skills)
+ * and the session settings (cache, sessions, compaction). */
+export const DECLARATION_GROUPS = ["roads", "switch", "instructions", "settings"] as const;
+
+export type DeclarationGroup = (typeof DECLARATION_GROUPS)[number];
+
+/** Whether a value is a list of declaration groups. */
+export function isDeclarationGroups(value: unknown): value is DeclarationGroup[] {
+  return Array.isArray(value) && value.every((one) => typeof one === "string" && (DECLARATION_GROUPS as readonly string[]).includes(one));
 }
 
 /** A link's declarations (`GET /api/organization/units/{unit}/declarations`, and the platform's under

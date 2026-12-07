@@ -60,8 +60,9 @@
           </UFormField>
           <!-- Whether it rests: it asks for no work of its own, and a job named for it still comes to it. -->
           <USwitch v-model="form.rest" :label="$t('agents.label.column_rest')" :description="$t('agents.label.agent_rest_hint')" :disabled="busy" data-agent-rest />
-          <!-- Its roads in their order, its own first, each naming its account; each change is the agency's at once. -->
-          <AgentRoads v-if="agent.provider !== null" holder="agent" :name="agent.name" :line="role.line" :roads="agent.roads" @changed="() => void refresh()" />
+          <!-- Its roads in their order, its own first, each naming its credential from those its owner may name; each
+               change is the agency's at once. -->
+          <AgentRoads v-if="agent.provider !== null" holder="agent" :name="agent.name" :line="role.line" :roads="agent.roads" :unit="agent.ownerUnit" @changed="() => void refresh()" />
         </template>
 
         <template v-else-if="tab === 'sessions'">

@@ -2674,10 +2674,24 @@ async fn accounts_rule(app: &Router, boss: i32, link: &str, value: Value) -> (St
   .await
 }
 
-// 「The personal-account rule」: allowed, forbidden or personal only, narrowing from the platform down every unit,
-// and a lock keeping the links below from narrowing it further.
+/// The personal-account rule's delegation written at a link.
+async fn accounts_delegation(app: &Router, boss: i32, link: &str, delegation: &str) -> (StatusCode, Value) {
+  asked(
+    app,
+    Method::PUT,
+    &format!("/chain/kinds/supply.accounts/links/{link}/delegation"),
+    Some(json!({ "delegation": delegation })),
+    Some(boss),
+    "administrator",
+  )
+  .await
+}
+
+// 「The personal-account rule」: it alone opens or closes personal supply. Allowed, forbidden or personal only, said
+// at a link that locks the rule, stands for a person below whatever a unit's or a per-user policy or a link under the
+// lock says, and each closed source names the link that closed it.
 #[tokio::test]
-async fn the_personal_account_rule_forbids_personal_accounts_or_keeps_to_them_alone() {
+async fn the_personal_account_rule_alone_opens_or_closes_personal_supply_under_a_lock() {
   ready();
   let scratch = fresh().await;
   let app = app(&scratch).await;
@@ -2691,41 +2705,314 @@ async fn the_personal_account_rule_forbids_personal_accounts_or_keeps_to_them_al
   open_organisation(&app, boss, company).await;
   let ask = json!({ "op": "order", "run": "job-71-1", "account": tester, "provider": "p", "model": "m", "kind": "job" });
 
-  // Allowed, the default: every source stands.
-  let (_, said) = hook(&app, ask.clone()).await;
-  assert_eq!(order(&said), vec!["personal", "organisation", "global"], "{said}");
-
-  // Forbidden at the platform: the person's own accounts close, by the administrator.
-  let (status, said) = accounts_rule(&app, boss, "platform", json!(["shared"])).await;
+  // A company policy and a per-user policy leaving `personal` out close nothing of it: it keeps its place last.
+  let (status, said) =
+    unit_policy(&app, boss, company, json!({ "allowed": ["global"], "order": ["global"] })).await;
   assert_eq!(status, StatusCode::OK, "{said}");
-  let (_, said) = hook(&app, ask.clone()).await;
-  assert_eq!(order(&said), vec!["organisation", "global"], "{said}");
-  assert_eq!(source(&view_of(&app, tester).await, "personal")["reason"], "blocked-by-administrator");
-
-  // Personal only at the company, under a platform allowing both: every supplied account closes.
-  accounts_rule(&app, boss, "platform", json!(["personal", "shared"])).await;
-  let (status, said) = accounts_rule(&app, boss, &format!("unit:{company}"), json!(["personal"])).await;
-  assert_eq!(status, StatusCode::OK, "{said}");
-  let (_, said) = hook(&app, ask.clone()).await;
-  assert_eq!(order(&said), vec!["personal"], "{said}");
-  let view = view_of(&app, tester).await;
-  assert_eq!(source(&view, "global")["reason"], "blocked-by-organisation", "{view}");
-  assert_eq!(source(&view, "organisation")["reason"], "blocked-by-organisation", "{view}");
-
-  // The company locks its rule: the team's word below it is not read, and writing one is refused.
   let (status, said) = asked(
     &app,
     Method::PUT,
-    &format!("/chain/kinds/supply.accounts/links/unit:{company}/delegation"),
-    Some(json!({ "delegation": "lock" })),
+    &format!("/supply/user/{tester}"),
+    Some(json!({ "allowed": ["global"], "order": ["global"] })),
     Some(boss),
     "administrator",
   )
   .await;
   assert_eq!(status, StatusCode::OK, "{said}");
+  let (_, said) = hook(&app, ask.clone()).await;
+  assert_eq!(order(&said), vec!["organisation", "global", "personal"], "{said}");
+
+  // The team, under every lock below, forbids both; the lock leaves its word unread.
   let (status, said) = accounts_rule(&app, boss, &format!("unit:{team}"), json!([])).await;
-  assert_eq!(status, StatusCode::CONFLICT, "{said}");
-  assert_eq!(said["code"], "locked", "{said}");
-  let (_, said) = hook(&app, ask).await;
-  assert_eq!(order(&said), vec!["personal"], "{said}");
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  for (lock, by) in [
+    ("platform".to_owned(), "blocked-by-administrator"),
+    (format!("unit:{company}"), "blocked-by-organisation"),
+  ] {
+    let (status, said) = accounts_delegation(&app, boss, &lock, "lock").await;
+    assert_eq!(status, StatusCode::OK, "{said}");
+
+    for (value, sources, closed) in [
+      (json!(["personal", "shared"]), vec!["organisation", "global", "personal"], vec![]),
+      (json!(["shared"]), vec!["organisation", "global"], vec!["personal"]),
+      (json!(["personal"]), vec!["personal"], vec!["global", "organisation"]),
+    ] {
+      let (status, said) = accounts_rule(&app, boss, &lock, value.clone()).await;
+      assert_eq!(status, StatusCode::OK, "{said}");
+      let (_, said) = hook(&app, ask.clone()).await;
+      assert_eq!(order(&said), sources, "{lock} {value}: {said}");
+      let view = view_of(&app, tester).await;
+      for key in closed {
+        assert_eq!(source(&view, key)["reason"], by, "{lock} {value} {key}: {view}");
+      }
+    }
+
+    let (status, said) = accounts_delegation(&app, boss, &lock, "inherit").await;
+    assert_eq!(status, StatusCode::OK, "{said}");
+    accounts_rule(&app, boss, &lock, json!(["personal", "shared"])).await;
+  }
+
+  // Under the company's lock the team's write is refused.
+  let (status, said) = accounts_delegation(&app, boss, &format!("unit:{company}"), "lock").await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let (status, said) = accounts_rule(&app, boss, &format!("unit:{team}"), json!(["shared"])).await;
+  assert_eq!((status, said["code"].as_str()), (StatusCode::CONFLICT, Some("locked")), "{said}");
+}
+
+/// A supply policy laid at a link as a release before the personal-account rule governed personal supply stored it.
+async fn stored_policy(scratch: &Scratch, link: &str, unit: Option<i32>, user: Option<i32>, value: &str) {
+  scratch
+    .run(
+      r#"INSERT INTO "chain_links" ("kind", "link", "unit_id", "user_id", "value", "set_at")
+         VALUES ('supply.policy', $1, $2, $3, $4::text::jsonb, 0)
+         ON CONFLICT ("kind", "link") DO UPDATE SET "value" = EXCLUDED."value""#,
+      vec![link.into(), unit.map(i64::from).into(), user.map(i64::from).into(), value.into()],
+    )
+    .await;
+}
+
+/// A rule of the personal-account rule laid at a link, naming a unit, a group or a person.
+async fn stored_accounts_rule(scratch: &Scratch, link: &str, unit: Option<i32>, who: &str, value: &str) {
+  let (level, id) = who.split_once(':').unwrap();
+  let id: i64 = id.parse().unwrap();
+
+  scratch
+    .run(
+      r#"INSERT INTO "chain_links" ("kind", "link", "unit_id", "set_at") VALUES ('supply.accounts', $1, $2, 0)
+         ON CONFLICT DO NOTHING"#,
+      vec![link.into(), unit.map(i64::from).into()],
+    )
+    .await;
+  scratch
+    .run(
+      r#"INSERT INTO "chain_rules"
+           ("kind", "link", "unit_id", "who", "who_user", "who_group", "who_unit", "value", "set_at")
+         VALUES ('supply.accounts', $1, $2, $3, $4, $5, $6, $7::text::jsonb, 0)
+         ON CONFLICT ("kind", "link", "who") DO UPDATE SET "value" = EXCLUDED."value""#,
+      vec![
+        link.into(),
+        unit.map(i64::from).into(),
+        who.into(),
+        (level == "person").then_some(id).into(),
+        (level == "group").then_some(id).into(),
+        (level == "unit").then_some(id).into(),
+        value.into(),
+      ],
+    )
+    .await;
+}
+
+/// Every link and rule of the personal-account rule, as text and sorted, to tell a run that wrote nothing.
+async fn accounts_rows(scratch: &Scratch) -> Vec<String> {
+  let mut rows: Vec<String> = bmo_web_server::all(
+    scratch.db(),
+    r#"SELECT "link" || ' ' || COALESCE("value"::text, '-') || ' ' || "delegation" AS "row" FROM "chain_links"
+        WHERE "kind" = 'supply.accounts'
+       UNION ALL
+       SELECT "link" || ' ' || "who" || ' ' || "value"::text FROM "chain_rules" WHERE "kind" = 'supply.accounts'"#,
+    vec![],
+  )
+  .await
+  .unwrap()
+  .iter()
+  .map(|row| row.try_get("", "row").unwrap())
+  .collect();
+
+  rows.sort();
+  rows
+}
+
+async fn fold(scratch: &Scratch) {
+  bmo_web_server::supply::fold::fold_personal(scratch.db()).await.unwrap();
+}
+
+// 「The personal-account rule」: a platform policy stored with `personal` off moves onto the rule. Left to each person,
+// everyone's own setting switches it off but where they had switched it on; locked off, the platform's link of the
+// rule and every rule it holds lose `personal`. The policy then stands with `personal` allowed, so a second run
+// writes nothing, and a rule opened again afterwards stays open.
+#[tokio::test]
+async fn a_platform_policy_that_left_personal_out_moves_onto_the_personal_account_rule() {
+  ready();
+  let scratch = fresh().await;
+  let app = app(&scratch).await;
+  let company = org(&scratch, "company-a", None).await;
+  let tester = person(&scratch, "tester", company).await;
+  let switcher = person(&scratch, "switcher", company).await;
+  scratch
+    .run(
+      r#"INSERT INTO "chain_links" ("kind", "link", "user_id", "value", "set_at")
+         VALUES ('supply.own', 'person:' || $1::bigint, $1::bigint, '{"order": [], "off": [], "on": ["personal"]}', 0)"#,
+      vec![switcher.into()],
+    )
+    .await;
+  let policy = |overridable: &'static str| {
+    format!(
+      r#"{{"allowed": ["global"], "order": ["global", "stop"], "overridable": {overridable}, "orderOverridable": true}}"#
+    )
+  };
+
+  stored_policy(&scratch, "platform", None, None, &policy(r#"["personal"]"#)).await;
+  fold(&scratch).await;
+  assert_eq!(source(&view_of(&app, tester).await, "personal")["own"], "off");
+  assert_eq!(view_of(&app, switcher).await["order"], json!(["personal", "stop"]));
+  assert_eq!(accounts_rows(&scratch).await, Vec::<String>::new());
+  assert_eq!(
+    scratch
+      .count(
+        r#"SELECT COUNT(*) FROM "chain_links" WHERE "kind" = 'supply.policy' AND "link" = 'platform'
+            AND "value" -> 'allowed' = '["global", "personal"]' AND "value" -> 'order' = '["global", "personal", "stop"]'"#,
+        vec![],
+      )
+      .await,
+    1
+  );
+
+  stored_policy(&scratch, "platform", None, None, &policy("[]")).await;
+  stored_accounts_rule(&scratch, "platform", None, &format!("unit:{company}"), r#"["personal", "shared"]"#)
+    .await;
+  fold(&scratch).await;
+  let rows = accounts_rows(&scratch).await;
+  assert_eq!(
+    rows,
+    vec![
+      r#"platform ["shared"] inherit"#.to_owned(),
+      format!(r#"platform unit:{company} ["shared"]"#)
+    ]
+  );
+  let view = view_of(&app, switcher).await;
+  assert_eq!(source(&view, "personal")["reason"], "blocked-by-administrator", "{view}");
+
+  fold(&scratch).await;
+  assert_eq!(accounts_rows(&scratch).await, rows);
+  scratch
+    .run(
+      r#"UPDATE "chain_links" SET "value" = '["personal", "shared"]' WHERE "kind" = 'supply.accounts' AND "link" = 'platform'"#,
+      vec![],
+    )
+    .await;
+  stored_accounts_rule(&scratch, "platform", None, &format!("unit:{company}"), r#"["personal", "shared"]"#)
+    .await;
+  fold(&scratch).await;
+  assert_eq!(view_of(&app, switcher).await["order"], json!(["personal", "stop"]));
+}
+
+// A unit's and a per-user policy stored with `personal` left out move onto the rule at the equivalent link: the
+// unit's own, or, where a lock of the rule above leaves the unit's unread, a rule naming the unit at the locking link;
+// the person's as a rule naming them at the platform's. A rule at the unit's link loses `personal` too, and so, at a
+// locking link, does a rule naming a unit or a person under the unit, while a group's member under it takes a rule of
+// their own and one outside it keeps what the group says. A policy
+// whose word was never read — kept open above — moves nothing, and every policy then stands with `personal` allowed
+// and kept open by none.
+#[tokio::test]
+async fn a_unit_s_and_a_per_user_policy_that_left_personal_out_move_onto_the_personal_account_rule() {
+  ready();
+  let scratch = fresh().await;
+  let app = app(&scratch).await;
+  let open = r#"{"allowed": ["global"], "order": ["global", "stop"]}"#;
+  let first = org(&scratch, "company-a", None).await;
+  let division = org(&scratch, "division-a", Some(first)).await;
+  let ruled = person(&scratch, "ruled", division).await;
+  let administered = person(&scratch, "administered", first).await;
+  let untouched = person(&scratch, "untouched", first).await;
+  let second = org(&scratch, "company-b", None).await;
+  let locked_division = org(&scratch, "division-b", Some(second)).await;
+  let locked = person(&scratch, "locked", locked_division).await;
+  let deeper = org(&scratch, "team-b", Some(locked_division)).await;
+  let deep = person(&scratch, "deep", deeper).await;
+  let grouped = person(&scratch, "grouped", locked_division).await;
+  let outside = person(&scratch, "outside", second).await;
+  let group = 900;
+  let third = org(&scratch, "company-c", None).await;
+  let kept_division = org(&scratch, "division-c", Some(third)).await;
+  let kept = person(&scratch, "kept", kept_division).await;
+
+  stored_policy(&scratch, &format!("unit:{division}"), Some(division), None, open).await;
+  stored_accounts_rule(
+    &scratch,
+    &format!("unit:{division}"),
+    Some(division),
+    &format!("person:{ruled}"),
+    r#"["personal", "shared"]"#,
+  )
+  .await;
+  stored_policy(&scratch, &format!("person:{administered}"), None, Some(administered), open).await;
+  stored_policy(&scratch, &format!("unit:{locked_division}"), Some(locked_division), None, open).await;
+  scratch
+    .run(
+      r#"INSERT INTO "chain_links" ("kind", "link", "unit_id", "value", "delegation", "set_at")
+         VALUES ('supply.accounts', 'unit:' || $1::bigint, $1::bigint, '["personal", "shared"]', 'lock', 0)"#,
+      vec![second.into()],
+    )
+    .await;
+  scratch
+    .run(
+      r#"INSERT INTO "chain_groups" ("id", "unit_id", "name", "set_at") VALUES ($1, $2::bigint, 'reviewers', 0)"#,
+      vec![i64::from(group).into(), second.into()],
+    )
+    .await;
+  for member in [grouped, outside] {
+    scratch
+      .run(
+        r#"INSERT INTO "chain_group_members" ("group_id", "user_id") VALUES ($1, $2::bigint)"#,
+        vec![i64::from(group).into(), member.into()],
+      )
+      .await;
+  }
+  let both = r#"["personal", "shared"]"#;
+  let at_second = format!("unit:{second}");
+  stored_accounts_rule(&scratch, &at_second, Some(second), &format!("unit:{deeper}"), both).await;
+  stored_accounts_rule(&scratch, &at_second, Some(second), &format!("group:{group}"), both).await;
+  stored_policy(
+    &scratch,
+    &format!("unit:{third}"),
+    Some(third),
+    None,
+    r#"{"allowed": ["personal"], "order": ["personal", "stop"], "bound": ["personal"]}"#,
+  )
+  .await;
+  stored_policy(&scratch, &format!("unit:{kept_division}"), Some(kept_division), None, open).await;
+
+  fold(&scratch).await;
+
+  for (user, reason) in [
+    (ruled, "blocked-by-organisation"),
+    (administered, "blocked-by-administrator"),
+    (locked, "blocked-by-organisation"),
+    (deep, "blocked-by-organisation"),
+    (grouped, "blocked-by-organisation"),
+  ] {
+    let view = view_of(&app, user).await;
+    assert_eq!(source(&view, "personal")["reason"], reason, "{view}");
+  }
+  for user in [untouched, kept, outside] {
+    assert_eq!(view_of(&app, user).await["order"], json!(["personal", "stop"]));
+  }
+  let rows = accounts_rows(&scratch).await;
+  let mut want = vec![
+    "platform - inherit".to_owned(),
+    format!(r#"platform person:{administered} ["shared"]"#),
+    format!(r#"unit:{division} ["shared"] inherit"#),
+    format!(r#"unit:{division} person:{ruled} ["shared"]"#),
+    format!(r#"unit:{second} ["personal", "shared"] lock"#),
+    format!(r#"unit:{second} unit:{locked_division} ["shared"]"#),
+    format!(r#"unit:{second} unit:{deeper} ["shared"]"#),
+    format!(r#"unit:{second} group:{group} ["personal", "shared"]"#),
+    format!(r#"unit:{second} person:{grouped} ["shared"]"#),
+  ];
+  want.sort();
+  assert_eq!(rows, want);
+  assert_eq!(
+    scratch
+      .count(
+        r#"SELECT COUNT(*) FROM "chain_links" WHERE "kind" = 'supply.policy'
+            AND (NOT "value" -> 'allowed' ? 'personal' OR COALESCE("value" -> 'bound' ? 'personal', false))"#,
+        vec![],
+      )
+      .await,
+    0
+  );
+
+  fold(&scratch).await;
+  assert_eq!(accounts_rows(&scratch).await, rows);
 }

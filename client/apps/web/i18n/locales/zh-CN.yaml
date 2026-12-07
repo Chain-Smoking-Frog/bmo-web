@@ -2699,10 +2699,18 @@ org_agents:
   status:
     loading: 正在加载智能体设置…
   label:
-    declarations_note: "该组织下的每个成员都会获得这里设定的每个智能体各一个。这里设定的角色会取代上级组织和平台的设定。"
+    declarations_note: "该组织下的每个成员都会获得这里设定的每个智能体各一个。除非上级组织锁定了该角色，这里设定的角色会取代上级组织和平台的设定。"
     declarations_none: "未设定智能体"
     column_enabled: "启用"
     column_editable: "允许成员修改"
+    group_roads: "提供方 · 模型"
+    group_switch: "开启 · 关闭"
+    group_instructions: "系统提示词 · 功能"
+    group_settings: "会话"
+    free_all: "全部"
+    free_some: "部分"
+    free_none: "无"
+    declaration_lock_note: "下级组织不能单独设定或更改该角色的智能体。"
     own_repositories_none: "没有自己的仓库"
     own_repositories_withheld: "组织已禁止"
     personalize: "自己的主管设置"
@@ -2771,6 +2779,7 @@ org_agents:
     key_remove_effect: 使用此密钥工作的智能体将从下次运行起改用其他供给来源。密钥值会保留在组织密钥保管库中。
   error:
     bad_declaration: "无法保存智能体。"
+    declaration_locked: "上级组织已锁定该角色，无法设定或更改。"
     locked: 已被上级组织锁定，无法更改。
     forbidden: 你没有设置此组织智能体的权限。
     closed: 未提供组织供给，无法添加密钥。
@@ -3216,7 +3225,7 @@ agents:
   aria:
     road_remove: "移除路径 {road}"
     road_use_now: "立即使用 {road}"
-    road_account: "路径 {road} 的账号"
+    road_account: "路径 {road} 的账号或密钥"
     bot_account_clear: "清除 {service} 机器人账号"
     bot_account_number: "{service} 账号编号"
     bot_account_secret: "{service} 密钥名称"
@@ -3368,7 +3377,7 @@ agents:
     most_runs_of: "地址 {number} 的并发请求"
     provider_models: "模型"
     road_new: "新路径"
-    road_account: "账号"
+    road_account: "账号或密钥"
     road_account_none: "交给供给决定"
     road_advisor: "顾问 {advisor}"
     account_kind_api_key: "API 密钥"
@@ -3699,7 +3708,7 @@ agents:
     provider_key_line: "按名称选择保存在密钥库中的密钥。"
     provider_addresses_line: "并发请求留空表示不限制。"
     provider_delete_confirm: "要删除此提供方吗？"
-    roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。Claude Code 路径指定一个订阅或 API 密钥账号。"
+    roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。每条路径可以指定一个 Claude 账号或供给密钥。"
     account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
     account_workspace_hint: "留空时，请求记在该密钥的默认工作区。"
     account_lendable_hint: 打开后，平台供给也会用这个账号运行其他人的任务。
@@ -5184,6 +5193,7 @@ supply:
     local_ai: "本地 AI"
     local_ai_add: "添加本地 AI"
     accounts_rule: 个人供给
+    credentials: "AI 账号与密钥"
   label:
     cap_follows: "遵循上级"
     platform_keys_none: "没有从文件读取密钥的供应商"
@@ -5232,6 +5242,13 @@ supply:
     secrets_none: 你的密钥库中还没有密钥。
     logins_none: 无供给登录
     login_numbered: "Claude 账号 {number}"
+    credentials_none: "无 AI 账号与密钥"
+    credential_key: "{provider} 供给密钥 {place}"
+    credential_key_short: "供给密钥 {place}"
+    credential_login: "供给登录"
+    credential_api_key: "供给密钥"
+    owner_own: "我"
+    credential_closed: "{source} 已关闭"
     keys_none: 无供给密钥
     usable: 可用
     login_off: 已关闭

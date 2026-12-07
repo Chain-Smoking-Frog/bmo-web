@@ -290,7 +290,7 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await context.close();
     }, 120_000);
 
-    test(`a declared agent switched off and fixed stays so when the tab is read again, and goes when removed at ${width}px`, async () => {
+    test(`a declared agent switched off, its road held fixed and its role locked stays so when the tab is read again, and goes when removed at ${width}px`, async () => {
       const context = await contextFor(HEAD.name, width);
       const page = await context.newPage();
 
@@ -315,23 +315,38 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
 
       await row.waitFor({ timeout: 15_000 });
       expect(await overflows(page)).toBe(false);
+      // A new one leaves every group to its people and locks nothing.
+      expect((await row.locator("[data-declaration-editable]").innerText()).trim()).toBe(wording("org_agents.label.free_all"));
+      expect((await row.locator("[data-declaration-locked]").innerText()).trim()).toBe(wording("agents.label.switch_off"));
 
-      // Switched off, and its people no longer free to change what they are given of it, in the one form its row's
-      // settings button opens; its cells show both as words.
+      // Switched off, its road no longer its people's to change, and its role locked against the units below, in the
+      // one form its row's settings button opens; its cells show each as words.
       const off = wording("agents.label.switch_off");
       const settings = row.locator("[data-row-settings]");
       const dialog = page.locator("[data-road-dialog]");
+      const toggle = (key: string) => dialog.locator(`[data-road-dialog-switch="${key}"] [role="switch"], [role="switch"][data-road-dialog-switch="${key}"]`).first();
 
       expect(await reachable(settings)).toBe(true);
       await settings.click();
       await dialog.waitFor({ timeout: 10_000 });
-      await dialog.locator('[data-road-dialog-switch="enabled"] [role="switch"], [role="switch"][data-road-dialog-switch="enabled"]').first().click();
-      await dialog.locator('[data-road-dialog-switch="editable"] [role="switch"], [role="switch"][data-road-dialog-switch="editable"]').first().click();
+
+      // The four groups stand under one title, each its own switch, on while its people may change it.
+      const groups = dialog.getByRole("group", { name: wording("org_agents.label.column_editable"), exact: true });
+
+      expect(await groups.getByRole("switch").count()).toBe(4);
+      expect(await groups.getByRole("switch", { checked: true }).count()).toBe(4);
+      expect(await groups.getByRole("switch", { name: wording("org_agents.label.group_roads"), exact: true }).count()).toBe(1);
+      for (const key of ["enabled", "free:roads", "locked"]) {
+        expect(await reachable(toggle(key))).toBe(true);
+        await toggle(key).click();
+      }
+      expect(await overflows(page)).toBe(false);
       // The save stands at the dialog's foot, under the form.
       await page.locator("[data-road-dialog-save]").click();
       await dialog.waitFor({ state: "detached", timeout: 10_000 });
       await page.waitForFunction((word) => document.querySelector('tr:has([data-declaration^="worker-"]) [data-declaration-enabled]')?.textContent?.trim() === word, off, { timeout: 15_000 });
-      expect((await row.locator("[data-declaration-editable]").innerText()).trim()).toBe(off);
+      expect((await row.locator("[data-declaration-editable]").innerText()).trim()).toBe(wording("org_agents.label.free_some"));
+      expect((await row.locator("[data-declaration-locked]").innerText()).trim()).toBe(wording("agents.label.switch_on"));
 
       await page.reload({ waitUntil: "load" });
       await standing(page);
@@ -340,7 +355,17 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
 
       await kept.waitFor({ timeout: 20_000 });
       await expect(kept.locator("[data-declaration-enabled]").innerText()).resolves.toBe(off);
-      await expect(kept.locator("[data-declaration-editable]").innerText()).resolves.toBe(off);
+      await expect(kept.locator("[data-declaration-editable]").innerText()).resolves.toBe(wording("org_agents.label.free_some"));
+      await expect(kept.locator("[data-declaration-locked]").innerText()).resolves.toBe(wording("agents.label.switch_on"));
+
+      // Its form opens again on what was saved: the road's switch alone off among the groups.
+      await kept.locator("[data-row-settings]").click();
+      await dialog.waitFor({ timeout: 10_000 });
+      expect(await groups.getByRole("switch", { checked: false }).count()).toBe(1);
+      expect(await toggle("free:roads").getAttribute("aria-checked")).toBe("false");
+      expect(await toggle("locked").getAttribute("aria-checked")).toBe("true");
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached", timeout: 10_000 });
 
       // Removed, for the next width.
       expect(await reachable(kept.locator("[data-declaration-remove]"))).toBe(true);
@@ -348,6 +373,39 @@ describe.skipIf(!origin || !touchReady())("an organisation's agents", () => {
       await kept.waitFor({ state: "detached", timeout: 15_000 });
 
       await context.close();
+    }, 120_000);
+
+    test(`a unit's declaration of a role the platform locks is refused, and the refusal said under the table at ${width}px`, async () => {
+      // The platform declares the producer role and locks it against every unit below.
+      await administer("/api/organization/platform/declarations", "POST", { role: "producer" });
+
+      const held = (await (await administer("/api/organization/platform/declarations", "GET")).json()) as { items: { name: string; role: string }[] };
+      const locking = held.items.find((one) => one.role === "producer")!.name;
+      const context = await contextFor(HEAD.name, width);
+
+      try {
+        await administer(`/api/organization/platform/declarations/${encodeURIComponent(locking)}`, "PATCH", { locked: true });
+
+        const page = await context.newPage();
+
+        await tab(page, "policies");
+
+        const add = page.locator("[data-declaration-add]");
+
+        await add.waitFor({ timeout: 20_000 });
+        await add.click();
+        await page.getByRole("menuitem", { name: "Producer", exact: true }).click();
+
+        const failure = page.locator("[data-declarations-failure]");
+
+        await failure.waitFor({ timeout: 15_000 });
+        expect((await failure.innerText()).trim()).toBe(wording("org_agents.error.declaration_locked"));
+        expect(await page.locator('tr:has([data-declaration^="producer-"])').count()).toBe(0);
+        expect(await overflows(page)).toBe(false);
+      } finally {
+        await context.close();
+        await administer(`/api/organization/platform/declarations/${encodeURIComponent(locking)}`, "DELETE");
+      }
     }, 120_000);
 
     test(`the unit declares a role's agent on a road of its own and withholds a change its people may make at ${width}px`, async () => {

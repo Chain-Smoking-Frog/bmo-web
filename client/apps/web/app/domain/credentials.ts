@@ -1,0 +1,82 @@
+import { loginNumbers, loginText } from "#shared/claude-logins";
+
+import { roadLabel } from "./supply";
+
+import type { CredentialHolder, CredentialOwner, CredentialView } from "#shared/credentials";
+import type { Translate } from "#shared/wording";
+
+// The credentials a road may name as a person reads them (docs/web.md, 「Agent management screen」, an agent's roads,
+// and 「System and organisation」, the supply tab): each by its label, its kind, its owner and its state, in the pack's
+// words.
+
+/** The provider a Claude account goes out on, the one road whose credentials are accounts rather than keys. */
+export const CLAUDE_CODE = "claude-code";
+
+// The provider's word: Claude for Claude Code, the supply's own word for a gateway road.
+function providerWord(t: Translate, provider: string): string {
+  return roadLabel(t, provider === CLAUDE_CODE ? "claude" : provider);
+}
+
+/** Each Claude login's number within the account that owns it, counted only where the read holds that owner's
+ * every login: a person's own, and the platform's in the platform's own read. Every other keeps its stored name. */
+export function credentialNumbers(items: readonly CredentialView[], holder: CredentialHolder): Map<string, number> {
+  const logins = items.flatMap((one) => {
+    if (one.provider !== CLAUDE_CODE || one.kind === "api-key" || one.name === null) return [];
+    if (one.owner === "person") return [{ id: one.reference, name: one.name, userId: one.ownerAccount }];
+    if (one.owner === "platform" && holder === "platform") return [{ id: one.reference, name: one.name, userId: null }];
+
+    return [];
+  });
+
+  return loginNumbers(logins);
+}
+
+/** A credential's label: a Claude login by its number within its owner's, an API key account by its name, a gateway
+ * key as its provider's key at its place — the provider left out where the screen already names it. */
+export function credentialLabel(t: Translate, one: CredentialView, numbers: ReadonlyMap<string, number>, withProvider = true): string {
+  if (one.provider === CLAUDE_CODE) return loginText(t, one.name ?? one.reference, numbers.get(one.reference));
+
+  const place = one.place === null ? "" : String(one.place);
+
+  return withProvider ? t("supply.label.credential_key", { provider: providerWord(t, one.provider), place }).trim() : t("supply.label.credential_key_short", { place }).trim();
+}
+
+/** What kind of credential it is: a sign-in, or a key, an Anthropic API key among them. */
+export function credentialKind(t: Translate, one: CredentialView): string {
+  const word = one.provider === CLAUDE_CODE && one.kind !== "api-key" ? t("supply.label.credential_login") : t("supply.label.credential_api_key");
+
+  return `${providerWord(t, one.provider)} ${word}`;
+}
+
+/** Whose it is: the reader's own, a unit's by its name, or the platform's shared one. */
+export function credentialOwner(t: Translate, one: Pick<CredentialView, "owner" | "ownerUnitName">): string {
+  if (one.owner === "person") return t("supply.label.owner_own");
+  if (one.owner === "unit") return one.ownerUnitName === null ? t("supply.label.owner_unit") : t("supply.label.owner_unit_named", { name: one.ownerUnitName });
+
+  return t("supply.label.owner_shared");
+}
+
+// The source a run on a credential of each owner takes, which the reader's supply order may close.
+const OWNER_SOURCES: Readonly<Record<CredentialOwner, string>> = {
+  person: "supply.label.source_personal",
+  unit: "supply.label.source_organisation",
+  platform: "supply.label.source_global"
+};
+
+/** What it can do now, with the tone its words stand in. */
+export function credentialState(t: Translate, one: CredentialView): { label: string; tone: string } {
+  if (one.state === "off") return { label: t("supply.label.login_off"), tone: "text-muted" };
+  if (one.state === "refused") return { label: t("supply.label.refused"), tone: "text-error" };
+  if (one.state === "needs-login") return { label: t("supply.label.login_needed"), tone: "text-error" };
+
+  return { label: t("supply.label.usable"), tone: "text-success" };
+}
+
+/** Why a road may not go out on it, none where it may: its state, else the source the reader's supply order keeps
+ * them off. */
+export function credentialReason(t: Translate, one: CredentialView): string | null {
+  if (one.state !== "open") return credentialState(t, one).label;
+  if (one.closed) return t("supply.label.credential_closed", { source: t(OWNER_SOURCES[one.owner]) });
+
+  return null;
+}

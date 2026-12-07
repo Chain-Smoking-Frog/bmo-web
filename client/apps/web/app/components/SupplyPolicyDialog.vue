@@ -13,7 +13,9 @@
        open stands on and disabled, with the words saying so. Beside each allowed source stands one more switch,
        whether the policy keeps it open for every layer below it. One save at the foot
        sends the whole form, open only while it differs from what opened; the writer answers every refusal, which
-       stands in the dialog. -->
+       stands in the dialog. The person's own supply carries neither its own switch nor the one keeping it open, since
+       the personal-account rule alone opens or closes it (docs/accounts.md, 「The personal-account rule」): it stands
+       allowed in every policy, and the form only places it in the order. -->
   <SettingsDialog v-model:open="open" :title="props.title" :dirty="changes">
     <div class="flex flex-col divide-y divide-default">
       <SortableList
@@ -36,7 +38,7 @@
               <span v-else-if="isRequired(one.source)" class="text-sm text-muted" data-supply-policy-kept-above>{{ $t("supply.label.kept_open_above") }}</span>
             </span>
             <USwitch
-              v-if="one.source !== 'stop'"
+              v-if="governed(one.source)"
               :model-value="bound.includes(one.source)"
               :disabled="!isAllowed(one.source)"
               :label="$t('supply.label.keep_open')"
@@ -45,7 +47,7 @@
               data-supply-policy-keep-open
               @update:model-value="(on: boolean) => setBound(one.source, on)"
             />
-            <span v-if="one.source !== 'stop'" class="flex shrink-0 items-center gap-2">
+            <span v-if="governed(one.source)" class="flex shrink-0 items-center gap-2">
               <USwitch :model-value="isAllowed(one.source)" :disabled="!isAvailable(one.source) || isRequired(one.source)" :aria-label="$t('supply.aria.source_switch', { name: sourceLabel(t, one.source) })" @update:model-value="(on: boolean) => void toggle(one.source, on)" />
             </span>
             <USwitch
@@ -130,7 +132,7 @@ watch(open, (standing) => {
   allowed.value = props.draft.allowed.filter(isAvailable);
   order.value = props.draft.order.filter((one) => one === "stop" || isAvailable(one));
   for (const kept of props.required.filter((one) => isAvailable(one) && !allowed.value.includes(one))) toggle(kept, true);
-  bound.value = props.draft.bound.filter((one) => allowed.value.includes(one));
+  bound.value = props.draft.bound.filter((one) => governed(one) && allowed.value.includes(one));
   capWords.value = props.draft.memberCreditCredits === null ? "" : String(props.draft.memberCreditCredits);
   overridable.value = [...props.draft.overridable];
   orderOverridable.value = props.draft.orderOverridable;
@@ -188,6 +190,8 @@ function setOverridable(source: SupplySource, on: boolean): void {
 }
 
 function setBound(source: SupplySource, on: boolean): void {
+  if (!governed(source)) return;
+
   bound.value = on ? [...bound.value.filter((one) => one !== source), source] : bound.value.filter((one) => one !== source);
 }
 
@@ -196,11 +200,17 @@ function isRequired(source: SupplySource): boolean {
 }
 
 function isAvailable(source: SupplySource): boolean {
-  return source === "stop" || props.available === null || props.available.includes(source);
+  return !governed(source) || props.available === null || props.available.includes(source);
+}
+
+// Whether the policy opens and closes the source and keeps it open: every source but the end of the fall and the
+// person's own supply, which every policy allows.
+function governed(source: SupplySource): boolean {
+  return source !== "stop" && source !== "personal";
 }
 
 function isAllowed(source: SupplySource): boolean {
-  return source === "stop" || allowed.value.includes(source);
+  return !governed(source) || allowed.value.includes(source);
 }
 
 function openRows(): SupplySource[] {
@@ -210,6 +220,8 @@ function openRows(): SupplySource[] {
 // A source switched on takes the last place among the allowed ones; switched off, it drops out of the order and
 // its place is kept where it was for the time it comes back.
 function toggle(source: SupplySource, on: boolean): void {
+  if (!governed(source)) return;
+
   if (on) {
     allowed.value = [...allowed.value, source];
     order.value = [...openRows().filter((one) => one !== source), source, "stop"];
@@ -240,7 +252,7 @@ async function save(): Promise<void> {
       allowed: openRows(),
       order: [...writtenOrder(), "stop"],
       memberCreditCredits: capWords.value.trim() === "" ? null : Number(capWords.value.trim()),
-      bound: POLICY_SOURCES.map((one) => one.value).filter((one) => bound.value.includes(one) && isAllowed(one)),
+      bound: POLICY_SOURCES.map((one) => one.value).filter((one) => governed(one) && bound.value.includes(one) && isAllowed(one)),
       overridable: POLICY_SOURCES.map((one) => one.value).filter((one) => overridable.value.includes(one)),
       orderOverridable: orderOverridable.value
     });

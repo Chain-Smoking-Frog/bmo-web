@@ -1,5 +1,6 @@
 import { wording } from "#shared/wording";
 import { standsOnItsOwnRoad } from "#shared/axes";
+import { DECLARATION_GROUPS } from "#shared/organisation-supply";
 
 import { AccountRefusal, chainEntry, keepUnitSecret, resolveChain, setChainDelegation, setChainRules, setChainValue } from "./account-service";
 import { agency, agencyCall, agencyRoute } from "./agency";
@@ -12,7 +13,7 @@ import type { ChainEntryView, ChainResolutionView } from "./account-service";
 import type { SignedIn } from "./accounts";
 import type { OwnModel, OwnRoad } from "#shared/own-agents";
 import type { DecidedBy } from "#shared/organisation-agents";
-import type { ChainDelegation, DeclarationsView, SourceKind, UnitFlagView, UnitProviderView, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
+import type { ChainDelegation, DeclarationGroup, DeclarationsView, SourceKind, UnitFlagView, UnitProviderView, UnitSourceView, UnitSupplyItem, UnitSupplyView } from "#shared/organisation-supply";
 import type { H3Event } from "h3";
 
 // An organisation's supply and agents (docs/web.md, 「System and organisation」, the supply and agents tabs; docs/accounts.md,
@@ -62,7 +63,9 @@ const CODES: Readonly<Record<string, string>> = {
   "unknown-road": "org_agents.error.unknown_road",
   "unprocessable-entity": "org_agents.error.bad_declaration",
   "unknown-role": "org_agents.error.bad_declaration",
-  "access-unchecked": "org_agents.error.unchecked"
+  "access-unchecked": "org_agents.error.unchecked",
+  "declaration-locked": "org_agents.error.declaration_locked",
+  "declared-fixed": "own_agents.error.fixed"
 };
 
 // The codes the agency's judge of a list of withheld models answers with besides.
@@ -299,15 +302,18 @@ interface HeldDeclaration {
   model?: string | null;
   effort?: string | null;
   enabled: boolean;
-  editable: boolean;
+  editable?: boolean;
+  fixed?: string[];
+  locked?: boolean;
 }
 
-/** What one declaration's change names: its road, none to follow the asker, whether it is on, and whether its people
- * may change the agents given of it. */
+/** What one declaration's change names: its road, none to follow the asker, whether it is on, the groups its people
+ * may not change on the agents given of it, and whether it locks its role against the links below. */
 export interface DeclarationChange {
   road?: OwnRoad | null;
   enabled?: boolean;
-  editable?: boolean;
+  fixed?: DeclarationGroup[];
+  locked?: boolean;
 }
 
 // A change as the agency's agent fields take it.
@@ -321,9 +327,18 @@ function declarationBody(change: DeclarationChange): Record<string, unknown> {
     if (change.road !== null) Object.assign(body, { thinking: null, answerTokens: null, advisor: null });
   }
   if (change.enabled !== undefined) body.enabled = change.enabled;
-  if (change.editable !== undefined) body.editable = change.editable;
+  if (change.fixed !== undefined) body.fixed = change.fixed;
+  if (change.locked !== undefined) body.locked = change.locked;
 
   return body;
+}
+
+// The groups a declaration holds fixed, as the agency answers them: its `fixed`, or every group where it answers only
+// `editable` false.
+function heldFixed(row: HeldDeclaration): DeclarationGroup[] {
+  if (row.fixed === undefined) return row.editable === false ? [...DECLARATION_GROUPS] : [];
+
+  return DECLARATION_GROUPS.filter((group) => row.fixed!.includes(group));
 }
 
 // The agency's read of a link's declarations: a unit's, or the platform's where none is named.
@@ -352,7 +367,8 @@ export async function linkDeclarations(event: H3Event, unit: number | null): Pro
       line: byName.get(row.role)?.line ?? "",
       road: typeof row.provider === "string" && typeof row.model === "string" ? { provider: row.provider, model: row.model, effort: row.effort ?? null } : null,
       enabled: row.enabled,
-      editable: row.editable
+      fixed: heldFixed(row),
+      locked: row.locked === true
     })),
     // The road chooser offers what the provider list carries; whose own switch or chain closes a provider is each
     // person's standing, which no unit-wide setting names here, so none stands marked off.
@@ -361,12 +377,14 @@ export async function linkDeclarations(event: H3Event, unit: number | null): Pro
   };
 }
 
-/** An agent of `role` declared for a link's people, its people free to change what they are given of it. */
+/** An agent of `role` declared for a link's people, its people free to change what they are given of it and the links
+ * below free to declare its role; a role a link above locks is refused. */
 export async function declare(event: H3Event, unit: number | null, role: string): Promise<void> {
-  await agencyRoute("POST", "/declarations", { unit, role, editable: true }, { codes: CODES, passStatus: [422] }, event);
+  await agencyRoute("POST", "/declarations", { unit, role, fixed: [], locked: false }, { codes: CODES, passStatus: [422] }, event);
 }
 
-/** A link's declaration changed; the agency lays a fixed one's change on every agent given of it. */
+/** A link's declaration changed; the agency lays it on every agent given of it in the groups it holds fixed, and refuses
+ * it where a link above locks its role. */
 export async function changeDeclaration(event: H3Event, unit: number | null, name: string, change: DeclarationChange): Promise<void> {
   await unitHolds(event, unit, name);
   await agencyRoute("PATCH", `/declarations/${encodeURIComponent(name)}`, declarationBody(change), { codes: CODES, passStatus: [422] }, event);

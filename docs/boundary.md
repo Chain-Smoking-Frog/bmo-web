@@ -543,7 +543,9 @@ resolution answer any caller.
 The service answers who pays for a run (docs/accounts.md, 「Supply」). The hook route is the agency's ask; the
 rest are the console's, every one under the server's token with the signed-in login in `Owner-Key` and role in
 `Owner-Role`, and refused 403 by the permission docs/accounts.md names. A source key is one of `personal`,
-`global`, `org_credits`, `personal_credits` and `stop`; a policy's `order` holds `stop` last. The hook's money asks
+`global`, `org_credits`, `personal_credits` and `stop`; a policy's `order` holds `stop` last. A policy answers
+`personal` allowed and kept open by none, and a write naming it in `allowed` or `bound` passes over it, since the
+personal-account rule alone governs it (docs/accounts.md, 「The personal-account rule」). The hook's money asks
 take `organisation` as well, the organisation's own supply the agency takes on its own reading of the chain, which no
 policy or order names (docs/accounts.md, 「Supply」). A write naming a
 source an earlier layer closed is refused 403 `source-not-allowed`, or — for a person's own write naming a

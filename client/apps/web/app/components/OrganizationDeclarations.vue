@@ -2,9 +2,11 @@
   <!-- The agents tab's declarations (docs/web.md, 「System and organisation」, the agents tab): for the unit chosen in
        the tree, the company where none is, or the platform's own link, the agents it declares for its people — each person under it given one
        agent of each, carrying its settings — in the same table as a person's own agents: the agent, its role, its
-       road, whether it is on, whether its people may change what they are given, and its removal. A unit that
-       declares no agent of a role leaves the role to the units above and the platform. Every value is a cell that shows
-       it; the row's settings button opens one form of its road and its two switches, saved at once. -->
+       road, whether it is on, which groups of its settings its people may change of what they are given, whether it
+       locks its role against the units below, and its removal. A unit that declares no agent of a role leaves the role
+       to the units above and the platform, and a role a unit above locks stands as that unit declares it. Every value is
+       a cell that shows it; the row's settings button opens one form of its road, its on switch, one switch for each
+       group its people may change and its lock, saved at once. -->
   <SettingsGroup :title="$t('org_agents.title.declarations')" data-declarations>
     <p v-if="view === null && failure !== ''" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
     <ContentSkeleton v-else-if="view === null" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
@@ -43,7 +45,12 @@
         </template>
         <template #editable-cell="{ row }">
           <span :class="CELL_TEXT">
-            <span class="whitespace-nowrap text-sm" :class="row.original.editable ? 'text-highlighted' : 'text-muted'" data-declaration-editable>{{ row.original.editable ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+            <span class="whitespace-nowrap text-sm" :class="row.original.fixed.length < DECLARATION_GROUPS.length ? 'text-highlighted' : 'text-muted'" data-declaration-editable>{{ freeLine(row.original) }}</span>
+          </span>
+        </template>
+        <template #locked-cell="{ row }">
+          <span :class="CELL_TEXT">
+            <span class="whitespace-nowrap text-sm" :class="row.original.locked ? 'text-highlighted' : 'text-muted'" data-declaration-locked>{{ row.original.locked ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
           </span>
         </template>
         <!-- The row's settings button, then its removal. -->
@@ -75,10 +82,7 @@
         :road="rowFor.road"
         :none-label="$t('agents.label.agent_follows')"
         :models-url="(provider: string) => `${base}/models/${encodeURIComponent(provider)}`"
-        :switches="[
-          { key: 'enabled', label: $t('org_agents.label.column_enabled'), value: rowFor.enabled },
-          { key: 'editable', label: $t('org_agents.label.column_editable'), value: rowFor.editable }
-        ]"
+        :switches="rowSwitches(rowFor)"
         :save="saveRow"
       />
     </template>
@@ -88,14 +92,15 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import { DECLARATION_GROUPS } from "#shared/organisation-supply";
 import { UNIT_KEY } from "~/domain/organization";
 import { roadLine } from "~/domain/own-agents";
 import { CELL_TEXT } from "~/domain/settings-cells";
 
 import type { Organization } from "~/domain/organization";
-import type { DeclarationView, DeclarationsView } from "#shared/organisation-supply";
+import type { DeclarationGroup, DeclarationView, DeclarationsView } from "#shared/organisation-supply";
 import type { OwnRoad } from "#shared/own-agents";
-import type { RowChanges } from "~/domain/own-agents";
+import type { RowChanges, RowSwitch } from "~/domain/own-agents";
 import type { SettingsColumn } from "~/domain/settings-columns";
 
 interface Props {
@@ -128,6 +133,7 @@ const columns = computed<SettingsColumn<DeclarationView>[]>(() => [
   { id: "road", header: t("agents.label.column_road"), ceiling: 360 },
   { id: "enabled", header: t("org_agents.label.column_enabled") },
   { id: "editable", header: t("org_agents.label.column_editable") },
+  { id: "locked", header: t("org_agents.label.delegation_lock") },
   { id: "actions", header: "" }
 ]);
 
@@ -176,14 +182,50 @@ function openRow(row: DeclarationView): void {
   rowOpen.value = true;
 }
 
-// What its form changed, written in one change; a refusal stays in the form.
+// Each group's switch is keyed so, on where its people may change the group.
+const FREE = "free:";
+
+// The words each group of settings is named by.
+const GROUP_LABELS: Readonly<Record<DeclarationGroup, string>> = {
+  roads: "org_agents.label.group_roads",
+  switch: "org_agents.label.group_switch",
+  instructions: "org_agents.label.group_instructions",
+  settings: "org_agents.label.group_settings"
+};
+
+// Which groups its people may change, in one word: every one, some, or none.
+function freeLine(row: DeclarationView): string {
+  if (row.fixed.length === 0) return t("org_agents.label.free_all");
+
+  return row.fixed.length < DECLARATION_GROUPS.length ? t("org_agents.label.free_some") : t("org_agents.label.free_none");
+}
+
+// Its form's switches: on, one for each group under the title of the editable column, and its lock.
+function rowSwitches(row: DeclarationView): RowSwitch[] {
+  const group = t("org_agents.label.column_editable");
+
+  return [
+    { key: "enabled", label: t("org_agents.label.column_enabled"), value: row.enabled },
+    ...DECLARATION_GROUPS.map((one) => ({ key: `${FREE}${one}`, label: t(GROUP_LABELS[one]), value: !row.fixed.includes(one), group })),
+    { key: "locked", label: t("org_agents.label.delegation_lock"), description: t("org_agents.label.declaration_lock_note"), value: row.locked }
+  ];
+}
+
+// What its form changed, written in one change; a refusal stays in the form. The groups held fixed go whole, read off
+// what it held and the group switches that moved.
 async function saveRow(changes: RowChanges): Promise<void> {
   const target = rowFor.value;
 
   if (target === null) return;
 
-  const body: { road?: OwnRoad | null; enabled?: boolean; editable?: boolean } = { ...changes.switches };
+  const body: { road?: OwnRoad | null; enabled?: boolean; fixed?: DeclarationGroup[]; locked?: boolean } = {};
+  const moved = changes.switches;
 
+  if (moved.enabled !== undefined) body.enabled = moved.enabled;
+  if (moved.locked !== undefined) body.locked = moved.locked;
+  if (DECLARATION_GROUPS.some((one) => moved[`${FREE}${one}`] !== undefined)) {
+    body.fixed = DECLARATION_GROUPS.filter((one) => !(moved[`${FREE}${one}`] ?? !target.fixed.includes(one)));
+  }
   if (changes.road !== undefined) body.road = changes.road;
   if (Object.keys(body).length === 0) return;
 

@@ -2704,10 +2704,18 @@ org_agents:
   status:
     loading: 에이전트 설정 불러오는 중…
   label:
-    declarations_note: "이 조직 아래 사람마다 여기서 정한 에이전트를 하나씩 받습니다. 여기서 정한 역할은 상위 조직과 플랫폼 설정 대신 쓰입니다."
+    declarations_note: "이 조직 아래 사람마다 여기서 정한 에이전트를 하나씩 받습니다. 상위 조직이 잠근 역할이 아니면 여기서 정한 역할이 상위 조직과 플랫폼 설정 대신 쓰입니다."
     declarations_none: "정한 에이전트 없음"
     column_enabled: "사용"
     column_editable: "구성원 수정 허용"
+    group_roads: "공급자 · 모델"
+    group_switch: "켜기·끄기"
+    group_instructions: "시스템 프롬프트 · 기능"
+    group_settings: "세션"
+    free_all: "모두"
+    free_some: "일부"
+    free_none: "없음"
+    declaration_lock_note: "하위 조직은 이 역할의 에이전트를 따로 정하거나 바꿀 수 없습니다."
     own_repositories_none: "내 저장소 없음"
     own_repositories_withheld: "조직이 막음"
     personalize: "자기 감독관 설정"
@@ -2776,6 +2784,7 @@ org_agents:
     key_remove_effect: 이 키로 일하던 에이전트는 다음 실행부터 다른 공급원을 씁니다. 키 값은 조직 비밀 저장소에 남습니다.
   error:
     bad_declaration: "에이전트를 저장할 수 없습니다."
+    declaration_locked: "상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다."
     locked: 상위 조직에서 잠가 바꿀 수 없습니다.
     forbidden: 이 조직의 에이전트를 설정할 권한이 없습니다.
     closed: 조직 공급이 제공되지 않아 키를 추가할 수 없습니다.
@@ -3213,7 +3222,7 @@ agents:
   aria:
     road_remove: "{road} 경로 빼기"
     road_use_now: "{road} 지금 사용"
-    road_account: "{road} 경로의 계정"
+    road_account: "{road} 경로의 계정·키"
     bot_account_clear: "{service} 봇 계정 지우기"
     bot_account_number: "{service} 계정 번호"
     bot_account_secret: "{service} 비밀 이름"
@@ -3365,7 +3374,7 @@ agents:
     most_runs_of: "{number}번 주소의 동시 요청"
     provider_models: "모델"
     road_new: "새 경로"
-    road_account: "계정"
+    road_account: "계정·키"
     road_account_none: "공급에 맡김"
     road_advisor: "어드바이저 {advisor}"
     account_kind_api_key: "API 키"
@@ -3694,7 +3703,7 @@ agents:
     provider_key_line: "비밀 보관함에 저장한 키를 이름으로 고릅니다."
     provider_addresses_line: "동시 요청을 비워 두면 제한이 없습니다."
     provider_delete_confirm: "이 공급자를 삭제할까요?"
-    roads_hint: "실행은 위에서부터 응답할 수 있는 첫 경로로 나갑니다. 아래 경로는 위 경로를 명확히 쓸 수 없을 때만 씁니다. 공급자가 꺼졌거나 키·잔액·로그인이 없거나 접근·한도로 막힌 때이고, 에러가 났다고 넘어가지 않습니다. Claude Code 경로는 구독이나 API 키 계정 하나를 지정합니다."
+    roads_hint: "실행은 위에서부터 응답할 수 있는 첫 경로로 나갑니다. 아래 경로는 위 경로를 명확히 쓸 수 없을 때만 씁니다. 공급자가 꺼졌거나 키·잔액·로그인이 없거나 접근·한도로 막힌 때이고, 에러가 났다고 넘어가지 않습니다. 경로마다 Claude 계정이나 공급 키 하나를 지정할 수 있습니다."
     account_secret_hint: "비밀 저장소에 키를 저장한 이름입니다. 키 자체는 여기에 입력하지 않습니다."
     account_workspace_hint: "비워 두면 키의 기본 워크스페이스에서 씁니다."
     account_lendable_hint: 켜면 플랫폼 공급으로 다른 사람의 실행에도 이 계정을 씁니다.
@@ -5180,6 +5189,7 @@ supply:
     local_ai: "로컬 AI"
     local_ai_add: "로컬 AI 추가"
     accounts_rule: 개인 공급
+    credentials: "AI 계정·키"
   label:
     cap_follows: "위를 따름"
     platform_keys_none: "파일에서 키를 읽는 공급자 없음"
@@ -5228,6 +5238,13 @@ supply:
     secrets_none: 내 비밀 보관함에 아직 비밀이 없습니다.
     logins_none: 공급 로그인 없음
     login_numbered: "Claude {number}번 계정"
+    credentials_none: "AI 계정·키 없음"
+    credential_key: "{provider} 공급 키 {place}"
+    credential_key_short: "공급 키 {place}"
+    credential_login: "공급 로그인"
+    credential_api_key: "공급 키"
+    owner_own: "나"
+    credential_closed: "{source} 꺼짐"
     keys_none: 공급 키 없음
     usable: 사용 가능
     login_off: 꺼짐

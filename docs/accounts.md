@@ -1653,14 +1653,18 @@ Each is declared by the module that uses it, as the service stands, under the un
   5. the person's own setting, which reorders where the order is overridable and switches an overridable
      source on or off against the platform's default; a source it names neither way stands as the default
      says, and a locked source stands as the platform says whatever the setting holds.
+- **A policy opens, closes and keeps open every source but `personal`,** which the personal-account rule alone
+  governs (「The personal-account rule」): every policy allows it, a policy write naming it in `allowed` or
+  `bound` passes over it, and an order leaving it out has it placed last. A policy places it in the order and
+  nothing more.
 - **A link may keep sources open for every link below it** (`bound`): the platform's policy any source it turns on,
-  a unit's or a per-user policy any source it allows. No policy below closes a kept source, the personal-account
-  rule below does not close it, and no person switches it off: it stands locked in their view with `boundBy` naming
-  the link. The plan's inclusion and the credit allowance still close it, since they are money, not policy. A policy
-  write leaving out a source a link above keeps open is refused 403 `kept-open-above`; a person's write switching
-  off one a unit keeps open answers 403 `locked-by-organisation`, one the platform keeps `locked-by-platform`; a
-  policy naming a kept source it does not allow is refused 400. A unit's view names what the links above leave its
-  policy: `available`, and `required`, the sources kept open above it.
+  a unit's or a per-user policy any source it allows, `personal` never. No policy below closes a kept source, the
+  personal-account rule below does not close it, and no person switches it off: it stands locked in their view
+  with `boundBy` naming the link. The plan's inclusion and the credit allowance still close it, since they are
+  money, not policy. A policy write leaving out a source a link above keeps open is refused 403 `kept-open-above`;
+  a person's write switching off one a unit keeps open answers 403 `locked-by-organisation`, one the platform keeps
+  `locked-by-platform`; a policy naming a kept source it does not allow is refused 400. A unit's view names what
+  the links above leave its policy: `available`, and `required`, the sources kept open above it.
 - **`stop` is appended to every stored order last and cannot be removed;** a hook answer leaves it out, since
   the agency says the stop itself when no source is left. A write may name it last, as every order is read, and
   it is dropped; named anywhere else it is refused 400. A person's own cap takes `personal_credits` out of their
@@ -1686,18 +1690,24 @@ Each is declared by the module that uses it, as the service stands, under the un
 
 ### The personal-account rule
 
-- **Whether a person may run on their own accounts, on supplied ones, or both, is the chain's `supply.accounts`**, a
-  `keys` kind this service declares, `narrowing`, with rules, held at the platform's link and a unit's, of the choices
-  `personal` (the person's own accounts and keys) and `shared` (every account and key their organisation or the
-  platform supplies). Both stand by default: allowed. `shared` alone forbids personal accounts; `personal` alone
-  keeps a person to their own.
+- **Whether a person may run on their own accounts, on supplied ones, or both, is the chain's `supply.accounts`
+  alone**, a `keys` kind this service declares, `narrowing`, with rules, held at the platform's link and a unit's,
+  of the choices `personal` (the person's own accounts and keys) and `shared` (every account and key their
+  organisation or the platform supplies). Both stand by default: allowed. `shared` alone forbids personal accounts;
+  `personal` alone keeps a person to their own.
 - **Each link narrows what the links above allow;** a lock at a link keeps every link below from narrowing it
   further, and a unit's head writes their unit's link as with every kind (「Who changes a link」).
 - **In the resolution** (「How an order is resolved」, layer 3) a missing `personal` closes `personal`, and a
   missing `shared` closes `global`, `org_credits`, `personal_credits` and organisation supply, each by
   `blocked-by-administrator` where the platform's link left it out and `blocked-by-organisation` where a unit's
-  did; a source a link keeps open stays open. A person's local AI is personal supply and goes out only where their
-  order reaches `personal` (the agency's `docs/supply.md`, 「A person's local AI」).
+  did; a source a link keeps open stays open, and no link keeps `personal` open. A person's local AI is personal
+  supply and goes out only where their order reaches `personal` (the agency's `docs/supply.md`, 「A person's local
+  AI」). The platform policy's `overridable` says whether a person may switch their own accounts off.
+- **A policy stored leaving `personal` out is moved onto the rule as the service stands** (`supply::fold`): the
+  platform's narrows the platform's link, or, where it left `personal` to each person, switches it off in each
+  person's own setting that names it neither way; a unit's narrows the unit's link, or the locking link by a rule
+  naming the unit; a per-user policy becomes a rule at the platform's link naming the person. Each policy is then
+  stored allowing `personal`, keeping it open nowhere, so a second start moves nothing.
 
 ### The hook
 

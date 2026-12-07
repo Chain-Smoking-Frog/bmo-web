@@ -10,7 +10,7 @@ import type { RoleAgentView, RoleView } from "../../../apps/web/shared/axes";
 
 const seat = (name: string, model: string | null, enabled = true, label: string | null = null): RoleAgentView => ({
   name, label, role: "role-a", provider: model === null ? null : "provider-a", model, effort: null, thinking: null, answerTokens: null, advisor: null, enabled,
-  keepsCache: false, place: null, rest: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null, followsAsker: null, followsSupervisor: model === null, carries: false, account: null, roads: []
+  keepsCache: false, place: null, rest: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null, followsAsker: null, followsSupervisor: model === null, carries: false, account: null, ownerUnit: null, roads: []
 });
 
 const role = (name: string, agents: RoleAgentView[]): RoleView => ({

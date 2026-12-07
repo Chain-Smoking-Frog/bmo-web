@@ -136,7 +136,8 @@ export function sourceList(value: unknown): string[] | null {
 
 // The policy a `PUT` of a unit's or a person's policy or the platform's takes: `allowed` and `order`, which must
 // both stand, and the cap — written as a whole number or as nothing at all. Anything else is a bad request that
-// reaches no service; whether a named source is allowed at all is the service's call, not this relay's.
+// reaches no service; whether a named source is allowed at all is the service's call, not this relay's, and the
+// service passes over `personal` in `allowed` and `bound`, which the personal-account rule alone governs.
 export function policyBody(body: Record<string, unknown>): { allowed: string[]; order: string[]; bound: string[]; memberCreditCredits: number | null } | null {
   const allowed = sourceList(body.allowed);
   const order = sourceList(body.order);

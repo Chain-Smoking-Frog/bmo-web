@@ -4,7 +4,7 @@
        says that stands for, then every provider whose program carries the agent's line, one the owner or the reader's
        chain has closed standing disabled with who closed it; under a provider its model, a model the reader's supply
        does not carry standing disabled with why, and its effort where the model takes levels — then the switches its
-       row holds and, where the row has one, the reader's own instruction to it. One save sends what changed, the road
+       row holds, a group of them under its title, and, where the row has one, the reader's own instruction to it. One save sends what changed, the road
        whole, and a refusal stands under the form. -->
   <SettingsDialog v-model:open="open" :title="props.title" :description="props.description" :dirty="changed">
     <form :id="formId" class="flex flex-col gap-4" data-road-dialog @submit.prevent="void save()">
@@ -47,16 +47,27 @@
           />
         </UFormField>
       </div>
-      <USwitch
-        v-for="one in props.switches"
-        :key="one.key"
-        :model-value="draft.switches[one.key] === true"
-        :label="one.label"
-        :description="one.description"
-        :disabled="one.disabled"
-        :data-road-dialog-switch="one.key"
-        @update:model-value="(on: boolean) => (draft.switches = { ...draft.switches, [one.key]: on })"
-      />
+      <!-- A switch naming a group stands with the others of its group under the group's title. -->
+      <div
+        v-for="(section, at) in sections"
+        :key="section.switches[0]!.key"
+        class="flex flex-col gap-3"
+        :role="section.title === null ? undefined : 'group'"
+        :aria-labelledby="section.title === null ? undefined : `${formId}-group-${at}`"
+        :data-road-dialog-group="section.title === null ? undefined : ''"
+      >
+        <p v-if="section.title !== null" :id="`${formId}-group-${at}`" class="text-sm font-medium text-default">{{ section.title }}</p>
+        <USwitch
+          v-for="one in section.switches"
+          :key="one.key"
+          :model-value="draft.switches[one.key] === true"
+          :label="one.label"
+          :description="one.description"
+          :disabled="one.disabled"
+          :data-road-dialog-switch="one.key"
+          @update:model-value="(on: boolean) => (draft.switches = { ...draft.switches, [one.key]: on })"
+        />
+      </div>
       <UFormField v-if="props.instruction !== null" :label="$t('own_agents.title.instructions')" name="instruction" :description="$t('own_agents.label.instructions_note')">
         <UTextarea
           v-model="draft.text"
@@ -84,6 +95,7 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 
 import { decidedLine } from "~/domain/chain-decided";
+import { switchSections } from "~/domain/own-agents";
 
 import type { OwnModel, OwnProvider, OwnRoad } from "#shared/own-agents";
 import type { RowChanges, RowSwitch } from "~/domain/own-agents";
@@ -136,6 +148,7 @@ const roadChanged = computed(() => {
 const movedSwitches = computed(() => Object.fromEntries(props.switches.filter((one) => (draft.switches[one.key] === true) !== one.value).map((one) => [one.key, draft.switches[one.key] === true])));
 const textChanged = computed(() => props.instruction !== null && draft.text.trim() !== (props.instruction.held ?? "").trim());
 const changed = computed(() => roadChanged.value || Object.keys(movedSwitches.value).length > 0 || textChanged.value);
+const sections = computed(() => switchSections(props.switches));
 const complete = computed(() => draft.provider === "" || draft.model !== "");
 
 // A provider the owner switched off or the reader's chain closes stands in the choice marked off, saying who
