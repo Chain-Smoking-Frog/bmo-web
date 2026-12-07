@@ -802,7 +802,9 @@ html[data-window-controls="inset"] .bmo-window-inset-folded {
 }
 
 /* A sheet opened from the side drawer leaves the drawer unpressable while it closes, and a tap in that moment would
-   fall through to the drawer's shade and close the drawer: while any sheet is closing, the drawer takes presses. */
-body:has([role="dialog"][data-state="closed"]) .side-drawer {
+   fall through to the drawer's shade and close the drawer: while any sheet is closing, the drawer takes presses.
+   Which sheet is closing is marked on the root by the `sheet-closing` plugin rather than searched for here: a `:has()`
+   over the page made every `data-state` change a search of the whole page, and a drawer opening makes many. */
+html[data-sheet-closing] .side-drawer {
   pointer-events: auto !important;
 }

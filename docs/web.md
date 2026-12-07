@@ -7357,7 +7357,9 @@ Four bounds keep it from growing forever.
   the open item, search and scroll state. On a narrow screen it becomes a drawer opened by each page's top-bar
   「TODO 열기」 button. The drawer stands right after the app rather than at the page's end, so a menu or a dialog
   opened over it, which is added at the page's end, leaves the drawer's last edge and every row in it as they were
-  drawn (「Floating things」).
+  drawn (「Floating things」). While a sheet opened from it is closing, the drawer takes presses, so a tap in that
+  moment does not fall through to its shade; a client plugin marks the page's root while a closing sheet stands among
+  the body's children, and the stylesheet reads that mark rather than searching the page itself.
 - **The panel's head stands at the page top bar's height**, taken from the same header-height token, so the two
   bottom borders are one straight line across the window. The token is 48px, for the top bar, the sidebar's head
   and this head alike.
