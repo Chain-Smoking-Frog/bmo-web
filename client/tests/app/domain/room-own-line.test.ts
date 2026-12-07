@@ -3,10 +3,10 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 import { buildDays, ownSpeaker, pendingItems } from "../../../apps/web/app/domain/room";
 import { echoedKeys, outboxOf } from "../../../apps/web/app/domain/outbox";
+import { agentKey, avatarKey } from "../../../apps/web/app/domain/avatars";
 import { registerChatAgent } from "../../../apps/web/shared/agent-names";
 import { globalsRestoredAfter } from "../../support/globals";
 
-import type { AvatarIndex } from "../../../apps/web/app/domain/avatars";
 import type { FeedItem } from "../../../apps/web/app/domain/room";
 import type { ArchivedMessage } from "../../../apps/web/shared/types";
 
@@ -20,7 +20,11 @@ afterAll(() => registerChatAgent({ name: "", label: "" }));
 globalsRestoredAfter(["useAppConfig"]);
 Object.assign(globalThis, { useAppConfig: () => ({ bmoUi: { zone: "Asia/Seoul", locale: "ko-KR", dateLocale: "ko" } }) });
 
-const avatars: AvatarIndex = new Map();
+// Every face set: the owner's own picture under each number the owner speaks under, and the agent's under its name.
+// Where the room is read through the owner's account the two share a number, so a row that took the agent's face
+// for the number would show here.
+const OWNER_PICTURE = "/pictures/owner.png";
+const AGENT_PICTURE = "/pictures/agent.png";
 const imageUrl = (chatId: number, messageId: string): string => `/api/images/${chatId}/${messageId}`;
 const SENT_AT = 1_790_000_000;
 
@@ -84,8 +88,15 @@ function seen(row: FeedItem): unknown {
   return { name: row.senderName, side: row.look.side, role: row.look.role, markdown: row.look.markdown, avatar: row.look.avatar };
 }
 
-function rowsOf(messages: ArchivedMessage[], pending: FeedItem[], own: number): FeedItem[] {
-  return buildDays(wording, messages, new Map(), imageUrl, avatars, pending, [own]).flatMap((day) => day.items);
+function avatarsOf(kind: RoomKind): Map<string, string> {
+  return new Map([
+    [avatarKey("person", kind.own), OWNER_PICTURE],
+    [agentKey("agent-a"), AGENT_PICTURE]
+  ]);
+}
+
+function rowsOf(kind: RoomKind, messages: ArchivedMessage[], pending: FeedItem[]): FeedItem[] {
+  return buildDays(wording, messages, new Map(), imageUrl, avatarsOf(kind), pending, [kind.own]).flatMap((day) => day.items);
 }
 
 describe("a line the owner sends from the console", () => {
@@ -96,16 +107,17 @@ describe("a line the owner sends from the console", () => {
       const before = [ownLine(kind, 1, "an earlier line"), agentLine(kind, 2, "an answer")];
       const speaker = ownSpeaker(before, kind.own, "account-name");
       const outbox = outboxOf("a new line", [], SENT_AT + 3);
-      const going = pendingItems(outbox, speaker, avatars);
+      const going = pendingItems(outbox, speaker, avatarsOf(kind));
       const kept = [...before, ownLine(kind, 3, "a new line")];
 
-      const goingRow = rowsOf(before, going, kind.own).at(-1)!;
-      const keptRow = rowsOf(kept, [], kind.own).at(-1)!;
+      const goingRow = rowsOf(kind, before, going).at(-1)!;
+      const keptRow = rowsOf(kind, kept, []).at(-1)!;
 
       expect(goingRow.pending).not.toBeNull();
       expect(keptRow.pending).toBeNull();
       expect(seen(goingRow)).toEqual(seen(keptRow));
       expect(seen(keptRow)).toMatchObject({ name: "person-owner", side: "right", role: "user", markdown: false });
+      expect(keptRow.look.avatar).toMatchObject({ src: OWNER_PICTURE });
       // The kept line takes the place of the one going, and nothing else does.
       expect(echoedKeys(outbox, kept, speaker.id)).toEqual(new Set([outbox[0]!.key]));
     });
@@ -118,11 +130,12 @@ describe("a line the owner sends from the console", () => {
 
     test(`leaves the agent's answer the agent's from its first read, in ${kind.name}`, () => {
       const answer = agentLine(kind, 5, "an answer");
-      const alone = rowsOf([answer], [], kind.own).at(-1)!;
-      const withRoom = rowsOf([ownLine(kind, 1, "an earlier line"), answer], [], kind.own).at(-1)!;
+      const alone = rowsOf(kind, [answer], []).at(-1)!;
+      const withRoom = rowsOf(kind, [ownLine(kind, 1, "an earlier line"), answer], []).at(-1)!;
 
       expect(seen(alone)).toEqual(seen(withRoom));
       expect(seen(alone)).toMatchObject({ name: "Agent A", side: "left", role: "assistant", markdown: true });
+      expect(alone.look.avatar).toMatchObject({ src: AGENT_PICTURE });
     });
   }
 });
