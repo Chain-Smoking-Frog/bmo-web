@@ -327,7 +327,7 @@ async function resolveUnfinished(id: number, why: string): Promise<void> {
   await patchItem(id, { labels: labelsResolving((await readItem(id)).labels, why, Date.now()) });
 }
 
-// The notes a raised row takes up, as bmo-job's `todo --add --from-todo` names them: the strands picked of the note he
+// The notes a raised row takes up, as bmo-job's `job add --from-item` names them: the strands picked of the note he
 // stands on, or that note whole where none is picked, then every other note he named, by its strand or whole
 // (docs/web.md, the TODO panel's section).
 function raisedFrom(id: number, strands: readonly number[], sources: readonly RaisedSource[]): RaisedSource[] {

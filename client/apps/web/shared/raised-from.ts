@@ -2,7 +2,7 @@ import { Lexer } from "marked";
 
 import type { Token, Tokens } from "marked";
 
-// Where a line was raised from: the unfinished notes it takes up, as bmo-job's `todo --add --from-todo` names them in
+// Where a line was raised from: the unfinished notes it takes up, as bmo-job's `job add --from-item` names them in
 // the item's label `from-todo` (bmo-job's `docs/cli.md`), and the strands a note is read as (docs/web.md, the TODO
 // panel's section, on a note resolving on its own). The label's grammar is bmo-job's own: entries joined with commas,
 // each a note's item, alone for the note whole or followed by a colon and the number of the one strand it takes up.

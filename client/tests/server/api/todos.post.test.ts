@@ -294,7 +294,7 @@ describe("what a verb answers", () => {
   });
 });
 
-// A row raised out of a note names the note's strands it takes up as bmo-job's `todo --add --from-todo` does, so the
+// A row raised out of a note names the note's strands it takes up as bmo-job's `job add --from-item` does, so the
 // note resolves once its rows are done, and it carries each note's words as one line of the conversation it was
 // asked in — the row reads on its own however long after, and no brief is written for it (docs/web.md, the TODO
 // panel's section).

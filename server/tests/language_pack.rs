@@ -44,12 +44,10 @@ fn every_part_reads_as_its_type() {
   assert!(!secret_kinds::SECRET_KINDS.kinds.is_empty());
   assert!(!full_suite::FULL_SUITE.account.is_empty());
   assert!(!generation::GENERATION_WORDS.refusals.number.is_empty());
-  assert!(!job_ask::JOB_ASK.refusals.say.is_empty());
   assert!(!borrow::BORROW.parked.is_empty());
   assert!(!worker_fold::WORKER_FOLD.tally.words.failed.is_empty());
   assert!(!outside_hosting::OUTSIDE_HOSTING.refusal.is_empty());
   assert!(!job_questions::JOB_QUESTIONS.asked.lead.is_empty());
-  assert!(!job_wait::JOB_WAIT.usage.is_empty());
   assert!(!laya_agreement::LAYA_AGREEMENT.gate.is_empty());
   assert!(!gate_eval::GATE_EVAL.status.head.is_empty());
   assert!(!memory_verbs::MEMORY_VERBS.usage.is_empty());
