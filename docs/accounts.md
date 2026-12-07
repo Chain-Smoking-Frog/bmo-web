@@ -910,8 +910,9 @@ section states what each does.
   fingerprint: one paired before keeps the name it was paired under, its computer name updated; the account's first
   PC takes the machine the account is bound to, bound afresh as the administrator's rebind binds one where it is
   bound to none, while no other PC of the account took it and no installed agent holds it; every later PC takes a
-  fresh `u<user>-<tail>`, which the node service reads as the account's own node. An app that names no PC is
-  approved for the machine the account is bound to.
+  fresh `u<user>-<tail>`, which the node service reads as the account's own node. A PC whose name was revoked
+  (`POST /machines/{agent}/revoke`) is forgotten with it, so its next pairing gives it a fresh name rather than one the
+  hub would turn away. An app that names no PC is approved for the machine the account is bound to.
 - **An account an invitation made that waits for its machine is enabled by the sign-in on the app.** It cannot be
   signed in to before its machine is proven, so the service approves the pairing the sign-in carries itself, waits a
   while for the hub to hold the machine, and proves it, as the invitation's proof does; the sign-in then goes on as
@@ -923,7 +924,7 @@ section states what each does.
   is refused to a second approver the same way.
 - **The app reads its pairing by the id:** 202 while it waits; once approved, 200 with the approving user, the
   machine's name, its credential and the hub's address, and only once, since the read takes the pairing away and a
-  second read finds nothing, 404. The user lets the app keep a credential for each account signed in on it. Expired,
+  second read finds nothing, 404. The user tells the app whose credential it holds, so it serves the account signed in on it alone. Expired,
   it answers 410 `pairing-closed` for ten minutes past its close, and nothing after. An approved pairing unread when
   its ten minutes end is expired like any other.
 - **The credential is made at that read and kept nowhere.** A pairing holds the approving user and the machine's

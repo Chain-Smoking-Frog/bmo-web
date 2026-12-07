@@ -95,9 +95,13 @@ pub(crate) async fn agent_for<C: ConnectionTrait>(
 /// Whether a PC took the machine name already.
 async fn taken<C: ConnectionTrait>(db: &C, agent: &str) -> Result<bool, Refusal> {
   Ok(
-    one(db, r#"SELECT 1 AS "one" FROM "desktop_machines" WHERE "agent" = $1"#, vec![agent.into()])
-      .await?
-      .is_some(),
+    one(
+      db,
+      r#"SELECT 1 AS "one" FROM "desktop_machines" WHERE "agent" = $1"#,
+      vec![agent.into()],
+    )
+    .await?
+    .is_some(),
   )
 }
 

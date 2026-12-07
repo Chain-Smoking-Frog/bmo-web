@@ -5,8 +5,8 @@
 //! credential for any machine but the approving person's. The pairings read a clock of the test's own, so nothing
 //! waits on the real one.
 
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex};
 
 use crate::support::{Scratch, console_hash, found_whole_by_the_secret_shape, ready};
 use axum::Router;
@@ -543,6 +543,28 @@ async fn each_pc_of_an_account_attaches_under_a_machine_name_of_its_own() {
   assert_eq!(left, vec![bound, other]);
 }
 
+// A PC whose machine name was revoked is given a fresh name at its next pairing, since the hub never lets a revoked
+// name back.
+#[tokio::test]
+async fn a_pc_whose_name_was_revoked_pairs_under_a_fresh_name() {
+  ready();
+  let stood = stood().await;
+
+  let (_, code) = stood.paired_on(PC_A, "OFFICE-PC").await;
+  stood.approve(&code, stood.bound).await;
+  let (_, code) = stood.paired_on(PC_B, "HOME-PC").await;
+  let second = stood.approve(&code, stood.bound).await.1["machine"].as_str().unwrap().to_owned();
+
+  let revoked = stood
+    .asked(Method::POST, &format!("/machines/{second}/revoke"), None, "192.0.2.9")
+    .await;
+  assert_eq!(revoked.0, StatusCode::OK, "{}", revoked.1);
+
+  let (_, code) = stood.paired_on(PC_B, "HOME-PC").await;
+  let fresh = stood.approve(&code, stood.bound).await.1["machine"].as_str().unwrap().to_owned();
+  assert!(fresh.starts_with(&format!("u{}-", stood.bound)) && fresh != second, "{fresh}");
+}
+
 // A bound machine an installed agent holds is left to it: the account's first PC is given a fresh name instead, and
 // a fingerprint that is no hex is refused.
 #[tokio::test]
@@ -557,9 +579,19 @@ async fn a_pc_never_takes_a_name_an_installed_agent_holds() {
   assert!(machine.starts_with(&format!("{bound}-")), "{machine}");
 
   let (status, said) = stood
-    .sent(Method::POST, "/desktop/pairings", None, "192.0.2.1", Some(json!({ "machine": "not hex" })))
+    .sent(
+      Method::POST,
+      "/desktop/pairings",
+      None,
+      "192.0.2.1",
+      Some(json!({ "machine": "not hex" })),
+    )
     .await;
-  assert_eq!((status, said["code"].clone()), (StatusCode::BAD_REQUEST, json!("bad-request")), "{said}");
+  assert_eq!(
+    (status, said["code"].clone()),
+    (StatusCode::BAD_REQUEST, json!("bad-request")),
+    "{said}"
+  );
 }
 
 // An account an invitation made that waits for its machine signs in on the desktop app all the same: the sign-in

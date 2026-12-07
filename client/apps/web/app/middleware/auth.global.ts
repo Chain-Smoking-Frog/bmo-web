@@ -4,7 +4,7 @@ import { SCREENS } from "~/domain/screens";
 import { GUIDE_PATH, guideOpens, guideOpensState } from "~/domain/guide";
 import { openScreen, screenAt, screenOpened, sharePath, useConsoleScreens, useScreensReader } from "~/domain/console-screens";
 import { standUnavailable, unavailableRoute } from "~/domain/screen-unavailable";
-import { NO_SIGN_IN_PAGES, loginRoute, returnPath } from "~/domain/login-end";
+import { NO_SIGN_IN_PAGES, asksOtherAccount, loginRoute, returnPath } from "~/domain/login-end";
 import { settingsKept } from "~/domain/settings-dialog";
 import { ensureSectionAccess } from "~/domain/section-access";
 import { featureLeftOut, featuredScreens, screensWithBundles } from "~/domain/screens";
@@ -59,14 +59,15 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   const { loggedIn, session } = useUserSession();
 
+  // A login page asked for another account stands for a reader signed in, which it signs out itself.
   if (to.path === "/login") {
-    return loggedIn.value ? navigateTo(returnPath(to.query.to)) : undefined;
+    return loggedIn.value && !asksOtherAccount(to.query) ? navigateTo(returnPath(to.query.to)) : undefined;
   }
 
   if (!loggedIn.value) return navigateTo(loginRoute(to.fullPath, import.meta.server && useRequestEvent()?.context.sessionEnded === true));
 
-  // A page every signed-in login opens as it stands, the desktop pairing page among them (docs/web.md, 「The desktop
-  // pairing page」): no section is asked and no shell is put around it.
+  // A page every signed-in login opens as it stands, the start page among them: no section is asked and no shell is
+  // put around it.
   if (to.meta.everyLogin === true) return;
 
   // A screen the deployment's features leave out opens to nobody; its address goes to the console's front door

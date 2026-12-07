@@ -183,6 +183,5 @@ export const windowFrame = {
   minimize: (): Promise<void> => call("plugin:window|minimize"),
   toggleMaximize: (): Promise<void> => call("plugin:window|toggle_maximize"),
   close: (): Promise<void> => call("plugin:window|close"),
-  isMaximized: (): Promise<boolean> => call("plugin:window|is_maximized"),
-  title: (): Promise<string> => call("plugin:window|title")
+  isMaximized: (): Promise<boolean> => call("plugin:window|is_maximized")
 };

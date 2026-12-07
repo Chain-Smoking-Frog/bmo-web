@@ -138,7 +138,8 @@ pub async fn unbind<C: ConnectionTrait>(db: &C, user: i32) -> Result<(), Refusal
 }
 
 /// A machine name revoked at the hub once no account is bound to it, so the machine under it is told to leave now or
-/// at its next hello; refused `node-taken` while any account is still bound to the name.
+/// at its next hello, and a desktop app's PC paired under it is given a fresh name at its next pairing, since a revoked
+/// name never comes back; refused `node-taken` while any account is still bound to the name.
 pub async fn revoke<C: ConnectionTrait>(
   db: &C,
   nodes: &Nodes,
@@ -160,7 +161,11 @@ pub async fn revoke<C: ConnectionTrait>(
     );
   }
 
-  nodes.hub.revoke(&agent).await
+  let revoked = nodes.hub.revoke(&agent).await?;
+
+  run(db, r#"DELETE FROM "desktop_machines" WHERE "agent" = $1"#, vec![agent.into()]).await?;
+
+  Ok(revoked)
 }
 
 /// The account's machine as the hub holds it now, the moment recorded as its proof where the hub holds it.

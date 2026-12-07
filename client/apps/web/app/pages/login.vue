@@ -80,8 +80,8 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 import { consoleName } from "#shared/agent-names";
-import { returnPath } from "~/domain/login-end";
-import { desktopPairing } from "~/domain/desktop-app";
+import { asksOtherAccount, returnPath } from "~/domain/login-end";
+import { desktopPairing, useDesktopApp } from "~/domain/desktop-app";
 import { useVisibleShell } from "~/domain/overlay";
 import { useEnrolAsked } from "~/domain/account-security";
 
@@ -90,7 +90,7 @@ definePageMeta({ layout: false });
 
 useVisibleShell();
 
-const { fetch: refreshSession } = useUserSession();
+const { fetch: refreshSession, loggedIn, clear } = useUserSession();
 const route = useRoute();
 const enrolAsked = useEnrolAsked();
 
@@ -104,6 +104,34 @@ const pending = ref(false);
 // from outside, so a browser left on a machine is not logged in again by itself unless it was said.
 // A login named in the address, as the join page hands over the one it just made, stands filled in.
 const form = reactive({ name: typeof route.query.name === "string" ? route.query.name : "", password: "", remember: false });
+
+// In the desktop app the login is kept: the PC is the person's own, and the app attaches it as their node only while
+// they stay signed in, which an app started again by its update would otherwise end (docs/web.md, 「The desktop app's
+// window」). The bridge answers after the page is drawn, so the box is ticked as it does, before anything is typed.
+const desktopApp = useDesktopApp();
+
+watch(
+  desktopApp,
+  (inApp, before) => {
+    if (inApp !== null && (before ?? null) === null) form.remember = true;
+  },
+  { immediate: true }
+);
+
+// Asked for another account, the account signed in is signed out first, through the console's own sign-out, and the
+// ask dropped from the address, so the login stands for the next account.
+onMounted(async () => {
+  if (!asksOtherAccount(route.query)) return;
+
+  if (loggedIn.value) {
+    await $fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    await clear();
+  }
+
+  const { account: _asked, ...query } = route.query;
+
+  await navigateTo({ path: "/login", query }, { replace: true });
+});
 
 // The second factor's step: the ticket the password earned, and the code that finishes it.
 const ticket = ref<string | null>(null);

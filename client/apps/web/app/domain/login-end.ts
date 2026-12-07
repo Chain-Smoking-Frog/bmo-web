@@ -7,6 +7,14 @@ import type { RouteLocationRaw } from "vue-router";
  * (docs/web.md, 「Pages with no sign-in」). */
 export const NO_SIGN_IN_PAGES: readonly string[] = ["/forgot-password", "/reset-password", "/verify-email"];
 
+/**
+ * Whether the login page is asked for another account than the one signed in, as the desktop app opens it
+ * (`/login?account=other`, docs/web.md, 「The desktop app's window」): the account signed in is signed out first.
+ */
+export function asksOtherAccount(query: Record<string, unknown>): boolean {
+  return query.account === "other";
+}
+
 /** The login screen, carrying the address to return to and whether a login ended on the way. */
 export function loginRoute(from: string, ended: boolean): RouteLocationRaw {
   const query: Record<string, string> = {};

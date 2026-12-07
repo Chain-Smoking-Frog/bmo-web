@@ -3149,7 +3149,7 @@
         "type": "object"
       },
       "PairingMade": {
-        "description": "A desktop pairing asked: the id the app keeps, the code a person checks, when it closes, and how long the app\nwaits between reads.",
+        "description": "A desktop pairing asked: the id the app keeps, the code the console approves it by, when it closes, and how long\nthe app waits between reads.",
         "properties": {
           "code": {
             "type": "string"

@@ -19,7 +19,6 @@ import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ADMINISTRATOR = { name: "desktop-window", password: "fixture-password-3811" };
 const SIZES = [[1280, 900], [360, 780]] as const;
-const WINDOW_TITLE = "window-title-3811";
 // The room the system's own window buttons are left, 5rem.
 const INSET_PX = 80;
 
@@ -51,7 +50,7 @@ async function pageFor(width: number, height: number, controls: Controls | null)
   await context.addCookies([{ name: cookie.slice(0, at), value: cookie.slice(at + 1), url: origin! }]);
   if (controls !== null) {
     await context.addInitScript(
-      ([windowControls, title]) => {
+      (windowControls) => {
         const calls: [string, unknown][] = [];
         const switches = [
           { switch: "keepControlWhileLocked", on: true },
@@ -101,15 +100,13 @@ async function pageFor(width: number, height: number, controls: Controls | null)
                 maximized = !maximized;
 
                 return null;
-              case "plugin:window|title":
-                return title;
               default:
                 return null;
             }
           }
         } });
       },
-      [controls, WINDOW_TITLE] as const
+      controls
     );
   }
 
@@ -451,7 +448,12 @@ describe.skipIf(!origin || !touchReady())("the desktop app's window", () => {
             continue;
           }
 
-          await strip.locator("[data-window-title]").getByText(WINDOW_TITLE, { exact: true }).waitFor({ timeout: 20_000 });
+          // The bar names the console as the page's own title does, and never reads the window's title.
+          const named = strip.locator("[data-window-title]");
+
+          await named.waitFor({ timeout: 20_000 });
+          expect((await named.textContent())?.trim()).toBe(await page.title());
+          expect((await bridgeCalls(page)).map(([command]) => command)).not.toContain("plugin:window|title");
           expect(await strip.getAttribute("data-tauri-drag-region")).toBe("deep");
 
           const bar = (await strip.boundingBox())!;

@@ -103,6 +103,8 @@ const ACCOUNTS: readonly [string, string][] = [
   ["todo-order-handle", "fixture-password-3961"],
   ["topbar-square", "fixture-password-1444"],
   ["desktop-window", "fixture-password-3811"],
+  // One signed in on the desktop app's window who asks the login for another account (tests/browser/login-desktop.test.ts).
+  ["login-other", "fixture-password-4712"],
   ["briefing-autoplay", "fixture-password-2331"],
   ["mention-agents", "fixture-password-2346"],
   ["brain-translation", "fixture-password-2355"],

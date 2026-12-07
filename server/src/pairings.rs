@@ -14,9 +14,7 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use bmo_web_client::{
-  NodeBinding, OWNER_KEY, PairingApproved, PairingAsk, PairingCredential, PairingMade,
-};
+use bmo_web_client::{NodeBinding, OWNER_KEY, PairingApproved, PairingAsk, PairingCredential, PairingMade};
 use rand::{Rng, RngCore};
 use sea_orm::ConnectionTrait;
 
@@ -401,9 +399,12 @@ fn pc_of(body: &[u8]) -> Result<PairingAsk, Refusal> {
     return Ok(PairingAsk::default());
   }
 
-  let ask: PairingAsk = serde_json::from_slice(body)
-    .map_err(|why| Refusal::bad(format!("the body does not read: {why}")))?;
-  let machine = ask.machine.map(|machine| machine.trim().to_ascii_lowercase()).filter(|machine| !machine.is_empty());
+  let ask: PairingAsk =
+    serde_json::from_slice(body).map_err(|why| Refusal::bad(format!("the body does not read: {why}")))?;
+  let machine = ask
+    .machine
+    .map(|machine| machine.trim().to_ascii_lowercase())
+    .filter(|machine| !machine.is_empty());
 
   if let Some(machine) = &machine
     && (machine.len() > LONGEST_FINGERPRINT || !machine.bytes().all(|byte| byte.is_ascii_hexdigit()))
@@ -416,7 +417,13 @@ fn pc_of(body: &[u8]) -> Result<PairingAsk, Refusal> {
   let computer = ask
     .computer
     .map(|computer| {
-      computer.chars().filter(|c| !c.is_control()).take(LONGEST_COMPUTER).collect::<String>().trim().to_owned()
+      computer
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(LONGEST_COMPUTER)
+        .collect::<String>()
+        .trim()
+        .to_owned()
     })
     .filter(|computer| !computer.is_empty());
 
