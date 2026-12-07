@@ -48,7 +48,7 @@
       :placeholder="dragging ? $t('room.placeholder.drop_here') : props.placeholder"
       :disabled="props.disabled"
       :busy="props.busy"
-      :holds="attached.length > 0 || handed.length > 0"
+      :holds="attached.length > 0 || handed.length > 0 || props.adds"
       @keydown.esc="emit('escape', $event)"
       @paste="onPaste"
       @submit="submit"
@@ -228,6 +228,9 @@ interface Props {
   // Whether the clip offers a secret, which the place grants the administrator alone wherever it offers a clip
   // (docs/web.md, the secret store section).
   secrets?: boolean;
+  // Whether the place adds something of its own to the next send, such as passages quoted over the box, so the box
+  // sends even with no words or file in it.
+  adds?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -239,7 +242,8 @@ const props = withDefaults(defineProps<Props>(), {
   attachLimits: () => ({ largest: null, most: null }),
   inline: false,
   mention: undefined,
-  secrets: false
+  secrets: false,
+  adds: false
 });
 
 // `typing` says, as the reader types, whether the box holds words, for a place that tells others its reader is writing.
@@ -370,7 +374,7 @@ function submit(): void {
   const handedText = handedLines(t, handed.value, false);
   const text = handedText === "" ? typedText : typedText.trim() === "" ? handedText : `${typedText}\n\n${handedText}`;
 
-  if (text.trim() === "" && attached.value.length === 0) {
+  if (text.trim() === "" && attached.value.length === 0 && !props.adds) {
     return;
   }
 

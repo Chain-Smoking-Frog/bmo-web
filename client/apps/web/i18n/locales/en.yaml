@@ -1074,6 +1074,22 @@ room:
   placeholder:
     drop_here: Drop here to attach
     forward_search: Find by room name
+  quote:
+    source: "Quoted from {name}'s message #{id}"
+    panel: Quote the selection
+    note: Words added to the quote
+    note_placeholder: A question or a comment
+    add: Add to message
+    send: Send reply
+    send_hint: Ctrl+Enter
+    chips: Quotes added to the message
+    remove_chip: Remove quote
+    go_to_source: "Go to message #{id}"
+    no_note: No comment added
+    edit: Edit comment
+    delete: Delete quote
+    delete_ask: Delete this quote?
+    delete_note: The sent message is edited so this quote and its comment are taken out.
 cards:
   label:
     block: "Block {n}"

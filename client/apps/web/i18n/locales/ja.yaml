@@ -1074,6 +1074,22 @@ room:
   placeholder:
     drop_here: ここにドロップすると添付されます
     forward_search: ルーム名で検索
+  quote:
+    source: "{name}のメッセージ #{id} から引用"
+    panel: 選択部分を引用
+    note: 引用に添える言葉
+    note_placeholder: 質問やコメント
+    add: メッセージに追加
+    send: 返信を送信
+    send_hint: Ctrl+Enter
+    chips: メッセージに追加した引用
+    remove_chip: 引用を削除
+    go_to_source: "メッセージ #{id} へ移動"
+    no_note: コメントなし
+    edit: コメントを編集
+    delete: 引用を削除
+    delete_ask: この引用を削除しますか?
+    delete_note: 送信したメッセージからこの引用とコメントを外すよう、メッセージを編集します。
 cards:
   label:
     block: "ブロック {n}"

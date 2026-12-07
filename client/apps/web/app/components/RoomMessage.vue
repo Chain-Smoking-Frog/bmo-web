@@ -249,7 +249,14 @@
                         data-words
                         @click.capture="pressLink"
                       >
-                        <TelegramText v-if="props.item.shownText" :text="props.item.shownText" :expressions="props.item.expressions" :formats="props.item.formats" :markdown="props.item.look.markdown" :chat-id="props.chatId" :message-id="archivedId" />
+                        <!-- A message of passages quoted from the room stands its typed words first and each passage
+                             as a quote with the words put on it (docs/web.md, the room screen's section on quoting
+                             passages). -->
+                        <template v-if="quoted !== null">
+                          <TelegramText v-if="quoted.words !== ''" :text="quoted.words" :chat-id="props.chatId" :message-id="archivedId" class="mb-2" />
+                          <RoomPassageQuote v-for="(quote, at) in quoted.quotes" :key="at" :quote="quote" @jump="emit('jump', $event)" />
+                        </template>
+                        <TelegramText v-else-if="props.item.shownText" :text="props.item.shownText" :expressions="props.item.expressions" :formats="props.item.formats" :markdown="props.item.look.markdown" :chat-id="props.chatId" :message-id="archivedId" />
 
                         <!-- A file the browser cannot draw stands as its name while it goes. -->
                         <template v-if="props.item.fileNames.length > 0">
@@ -507,6 +514,7 @@
 </template>
 
 <script setup lang="ts">
+import { messageQuotes } from "~/domain/passage-quotes";
 import { previewLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
 
@@ -928,6 +936,9 @@ const menuContent = {
 // Whether the message is one of the reader's own: the side the room stands it on, which is the senders the signed-in
 // person acts under (docs/web.md, 「Which messages stand on the right」).
 const mine = computed<boolean>(() => props.item.look.side === "right");
+// The passages a person's message quoted from the room, read out of its words; an agent's words are its own markdown
+// and are never read so.
+const quoted = computed(() => (props.item.look.markdown || props.item.notice ? null : messageQuotes(props.item.shownText)));
 
 const menuItems = computed<ContextMenuItem[][]>(() =>
   messageMenu(

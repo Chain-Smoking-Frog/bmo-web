@@ -759,6 +759,17 @@ body {
   color: var(--ui-text-highlighted);
 }
 
+/* The passages quoted from a room's messages, marked as with a highlighter where they stand (docs/web.md, the room
+   screen's section on quoting passages): on the theme colour's wash, apart from a find's hits, and the words chosen
+   while the box beside them is open on a stronger one. */
+::highlight(bmo-quote) {
+  background-color: color-mix(in oklab, var(--ui-primary) 22%, transparent);
+}
+
+::highlight(bmo-quote-chosen) {
+  background-color: color-mix(in oklab, var(--ui-primary) 40%, transparent);
+}
+
 /* A file input the console hides stays hidden (docs/web.md, 「Screens a unit brings」). A unit's bundle lays
    rules of its own on the page unlayered as its module runs, and an unlayered rule beats every rule of every
    layer, so a utility class alone hands a hidden input back to the page — the browser's own file-picker text

@@ -1074,6 +1074,22 @@ room:
   placeholder:
     drop_here: 拖放到此处即可添加附件
     forward_search: 按房间名称查找
+  quote:
+    source: "引用自 {name} 的消息 #{id}"
+    panel: 引用所选内容
+    note: 附在引用上的话
+    note_placeholder: 问题或评论
+    add: 添加到消息
+    send: 发送回复
+    send_hint: Ctrl+Enter
+    chips: 已添加到消息的引用
+    remove_chip: 移除引用
+    go_to_source: "转到消息 #{id}"
+    no_note: 未添加评论
+    edit: 编辑评论
+    delete: 删除引用
+    delete_ask: 删除此引用？
+    delete_note: 将编辑已发送的消息，去掉此引用及其评论。
 cards:
   label:
     block: "块 {n}"

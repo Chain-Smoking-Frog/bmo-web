@@ -1081,6 +1081,22 @@ room:
   placeholder:
     drop_here: 여기에 놓으면 첨부됩니다
     forward_search: 방 이름으로 찾기
+  quote:
+    source: "{name}의 #{id} 메시지에서 인용"
+    panel: 고른 부분 인용
+    note: 인용에 덧붙일 말
+    note_placeholder: 질문이나 덧붙일 말
+    add: 메시지에 추가
+    send: 답장 보내기
+    send_hint: Ctrl+Enter
+    chips: 메시지에 추가한 인용
+    remove_chip: 인용 제거
+    go_to_source: "#{id} 메시지로 이동"
+    no_note: 덧붙인 말 없음
+    edit: 덧붙인 말 수정
+    delete: 인용 삭제
+    delete_ask: 이 인용을 삭제할까요?
+    delete_note: 보낸 메시지에서 이 인용과 덧붙인 말이 빠지도록 메시지를 수정합니다.
 
 cards:
   label:

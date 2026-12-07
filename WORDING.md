@@ -74,6 +74,9 @@
 - forward a message → 전달: 전달, 전달됨, 전달했습니다, 전달하지 못했습니다, 전달할 방. Never 포워딩, 넘기기,
   옮기기 — 옮기기 is moving a message's place, which this console does not do.
 - mention → 멘션: 멘션, 멘션 후보, 멘션할 이름. Never 호출, 부르기, 지칭.
+- a passage of a room's message quoted in the next message → 인용: adding it → 메시지에 추가, sending it alone at once →
+  답장 보내기, the words a person puts on it → 덧붙인 말 (none → 덧붙인 말 없음), taking a chip out → 인용 제거, deleting it
+  from a sent message → 인용 삭제. Never 발췌, 코멘트, 메모.
 - a person who leaves the organisation, their account marked so → 탈퇴: 탈퇴, 탈퇴 처리, 탈퇴 처리할까요, (탈퇴) beside
   a name. Never 떠남, 퇴사, 삭제 — the account is kept, only its sign-in ends.
 - the platform administrator's removal of an account, a unit or a room with everything kept of it in every unit → 영구

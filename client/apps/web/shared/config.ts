@@ -360,6 +360,10 @@ export const DOCUMENT_SEARCH_LIMIT = 100;
 export const DOCUMENT_QUESTION_LIMIT = 500;
 export const DOCUMENT_PASSAGE_LIMIT = 4_000;
 
+// How much of a passage quoted from a room's message goes out with it (docs/web.md, the room screen's section on
+// quoting passages).
+export const PASSAGE_QUOTE_LIMIT = 2_000;
+
 // The width at and below which the document viewer's list, document and table of contents stand one
 // at a time behind tabs, and the split view is not offered: two panes of text on a phone are two
 // panes nobody can read.

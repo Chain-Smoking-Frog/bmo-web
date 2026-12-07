@@ -450,6 +450,7 @@
             :placeholder="composerPlaceholder"
             :mention="mentionSources"
             :secrets="signedUser !== null"
+            :adds="passageQuotes.length > 0"
             @escape="onEscape"
             @submit="send"
             @typing="typingTeller.typed"
@@ -457,8 +458,9 @@
 
             <!-- What the next message answers: who said it and how it began, until it is sent or
                  dropped. -->
-            <template v-if="replyTarget !== null" #lead>
-              <div data-reply-bar class="flex min-w-0 items-center gap-2 rounded-sm border-s-2 border-primary bg-elevated/60 py-1 ps-2 pe-1">
+            <template v-if="replyTarget !== null || passageQuotes.length > 0" #lead>
+              <RoomQuoteChips v-if="passageQuotes.length > 0" v-model:quotes="passageQuotes" @jump="jumpTo" />
+              <div v-if="replyTarget !== null" data-reply-bar class="flex min-w-0 items-center gap-2 rounded-sm border-s-2 border-primary bg-elevated/60 py-1 ps-2 pe-1">
                 <UIcon name="i-material-symbols-reply" class="size-5 shrink-0 text-primary" />
                 <span class="shrink-0 text-sm font-medium text-highlighted">{{ replyLine.name }}</span>
                 <span class="min-w-0 flex-1 truncate text-sm text-muted">{{ replyLine.words }}</span>
@@ -492,6 +494,10 @@
 
   <!-- A message the reader's own edited: its words in a box, saved to the record (docs/web.md, the room screen's
        message menu). -->
+  <!-- Words chosen in a bubble quoted with words of the reader's own, and the marks every quoted passage leaves
+       (docs/web.md, the room screen's section on quoting passages). -->
+  <RoomQuoting v-if="writable" v-model:quotes="passageQuotes" :root="feedRef?.$el" :items="items" @send="sendQuote" @rewrite="rewriteQuote" />
+
   <RoomMessageEditDialog v-model:open="editingOpen" :text="editing?.text ?? ''" :description="editing?.senderName ?? ''" :save="saveEdit" />
 
   <!-- A message the owner forwards into another room: the rooms it can go into, a search over their names, and the
@@ -571,6 +577,7 @@ import {
   without
 } from "~/domain/outbox";
 import { outboxStore } from "~/domain/outbox-store";
+import { messageQuotes, quotedMessage, rewrittenQuote } from "~/domain/passage-quotes";
 import {
   archivedRows,
   atFoot,
@@ -631,6 +638,7 @@ import type { ComposedMessage, PickedFile } from "~/domain/attachments";
 import type { RoomInfoTab } from "~/domain/room-info";
 import type { RunState } from "~/domain/events";
 import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
+import type { PassageQuote } from "~/domain/passage-quotes";
 import type { ArchivedItem, DayGroup, FeedItem, SenderRun, Speaker, StoodTurn } from "~/domain/room";
 import type { MentionAgent } from "~/domain/mentions";
 import type { ComposerTray } from "~/domain/room-move";
@@ -721,6 +729,9 @@ const anchor = ref<string | null>(null);
 // The message the next send answers, and the row a pressed quote has just brought into view.
 const replyTarget = ref<ReplyQuote | null>(null);
 const replyLine = computed(() => (replyTarget.value === null ? { name: "", words: "" } : quoteText(t, replyTarget.value)));
+// The passages quoted to go with the next message, kept for the room while the console stands (docs/web.md, the room
+// screen's section on quoting passages).
+const passageQuotes = useState<PassageQuote[]>(`room-quotes:${chatId}`, () => []);
 const flashKey = ref<string | null>(null);
 const composer = useTemplateRef<{ focus: () => void; attach: (files: File[]) => void; clear: (options?: { keepPreviews?: boolean }) => void; handOver: () => ComposerTray; takeOver: (tray: ComposerTray) => void }>("composer");
 const composerFoot = useTemplateRef<HTMLElement>("composerFoot");
@@ -1935,7 +1946,13 @@ function startReply(key: string): void {
     return;
   }
 
-  replyTarget.value = {
+  replyTarget.value = replyOf(item);
+  void nextTick(() => composer.value?.focus());
+}
+
+// The quote a send answering this message carries.
+function replyOf(item: ArchivedItem): ReplyQuote {
+  return {
     messageId: item.messageId,
     senderName: item.senderName,
     text: item.text,
@@ -1943,7 +1960,61 @@ function startReply(key: string): void {
     ...(item.stickerPicture === true ? { sticker: true } : {}),
     attachment: item.attachments?.[0] ?? null
   };
-  void nextTick(() => composer.value?.focus());
+}
+
+// The message a send of passages answers: the reply the box holds, else the one message every passage came from where
+// they all came from one.
+function quotesReply(quotes: readonly PassageQuote[]): ReplyQuote | null {
+  if (replyTarget.value !== null) return replyTarget.value;
+
+  const sources = new Set(quotes.map((quote) => quote.messageId));
+  const [only] = sources;
+  const item = sources.size === 1 ? items.value.find((held): held is ArchivedItem => held.messageId === only) : undefined;
+
+  return item === undefined ? null : replyOf(item);
+}
+
+// Sending words just chosen as a reply: the one passage goes at once as a reply to its message, leaving the box and
+// what it holds as they stand.
+function sendQuote(quote: PassageQuote): void {
+  const item = items.value.find((held): held is ArchivedItem => held.messageId === quote.messageId);
+
+  void send({ text: quotedMessage("", [quote]), files: [] }, false, item === undefined ? null : replyOf(item));
+}
+
+// A passage of the reader's own sent message given new words, or taken out where they are null: the message is
+// edited to the words it would have been sent as, and one left with nothing is deleted as any message is.
+async function rewriteQuote(rowKey: string, at: number, note: string | null): Promise<void> {
+  const item = itemOf(rowKey);
+  const quoted = item === undefined ? null : messageQuotes(item.text);
+
+  if (item === undefined || quoted === null) return;
+
+  const text = rewrittenQuote(quoted, at, note);
+
+  if (text.trim() === "") {
+    await removeMessage(rowKey);
+
+    return;
+  }
+
+  if (note === null) {
+    const taken = await askFirst({
+      title: t("room.quote.delete_ask"),
+      item: quoted.quotes[at]?.text ?? "",
+      effect: t("room.quote.delete_note"),
+      confirm: t("common.action.delete")
+    });
+
+    if (!taken) return;
+  }
+
+  try {
+    sayNotCarried(await editOwnMessage(chatId, item.messageId, text));
+    await roomFeed.catchUp(item.messageId);
+  } catch (error) {
+    island.fail(error, t("room.error.edit_failed"));
+  }
 }
 
 function cancelReply(): void {
@@ -2445,7 +2516,7 @@ onScopeDispose(release);
 // afterwards, so nothing waits on the round trip. The box and the tray are emptied here
 // because what was in them is standing in the conversation now. Words the console puts in the room
 // itself go the same road and leave the box, and the reply it holds, as they stand.
-async function send(message: ComposedMessage, fromBox = true): Promise<void> {
+async function send(message: ComposedMessage, fromBox = true, answering: ReplyQuote | null = null): Promise<void> {
   typingTeller.stopped();
 
   if (message.files.some((file) => file.voice !== undefined) && message.files.length > 1) {
@@ -2454,7 +2525,11 @@ async function send(message: ComposedMessage, fromBox = true): Promise<void> {
     return;
   }
 
-  const fresh = outboxOf(message.text, message.files, toUnixSeconds(Date.now()), fromBox ? replyTarget.value : null);
+  // Passages quoted over the box go in the same message as the words, their reply the one message they came from.
+  const quotes = fromBox ? passageQuotes.value : [];
+  const text = quotes.length > 0 ? quotedMessage(message.text, quotes) : message.text;
+  const reply = !fromBox ? answering : quotes.length > 0 ? quotesReply(quotes) : replyTarget.value;
+  const fresh = outboxOf(text, message.files, toUnixSeconds(Date.now()), reply);
 
   if (fresh.length === 0) {
     return;
@@ -2489,6 +2564,7 @@ async function send(message: ComposedMessage, fromBox = true): Promise<void> {
   if (fromBox) {
     composer.value?.clear({ keepPreviews: true });
     replyTarget.value = null;
+    passageQuotes.value = [];
   }
 
   if (back) {
