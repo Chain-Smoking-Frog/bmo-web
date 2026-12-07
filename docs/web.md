@@ -7321,7 +7321,8 @@ Four bounds keep it from growing forever.
 - **The phone's two side drawers slide at the press:** the press builds the drawer's frame and head, and the body —
   the panel's tab, the sidebar's menus and rooms — is built in the task after the first frame (`AfterFirstFrame`), so
   the slide, which the compositor runs alone, is not held back by it. What the server draws or the page hydrates
-  stands at once.
+  stands at once. The sidebar's drawer, a lazy component of the library's, is resolved once the page stands, so the
+  first press mounts it at once like every later one.
 - **The notices tab lists the questions put to the reader,** the owner's to him and a member's to them, each opening
   their own room where it is answered, **and the checks left to the reader:** an item whose work is done and whose
   rest only its reader can look at, decide or do is closed, not held, and the supervisor that took its report leaves
