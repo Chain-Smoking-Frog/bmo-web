@@ -13,7 +13,7 @@
       :aria-label="$t('room.quote.panel')"
       class="fixed z-(--bmo-layer-popper) flex w-[min(22rem,calc(100vw-1rem))] flex-col gap-2 rounded-md border border-default bg-elevated p-2 shadow-md"
       :style="{ top: `${place.top}px`, left: `${place.left}px` }"
-      @keydown.esc.stop="close"
+      @keydown.esc.stop="guard.leave"
     >
       <UTextarea
         ref="noteBox"
@@ -34,7 +34,7 @@
           <UButton color="primary" size="sm" icon="i-material-symbols-add" :label="$t('room.quote.add')" @click="addToMessage" />
         </template>
         <template v-else>
-          <UButton color="neutral" variant="ghost" size="sm" :label="$t('common.action.cancel')" @click="close" />
+          <UButton color="neutral" variant="ghost" size="sm" :label="$t('common.action.cancel')" @click="guard.leave" />
           <UButton color="primary" size="sm" :label="$t('common.action.save')" @click="saveNote" />
         </template>
       </div>
@@ -65,6 +65,7 @@
 <script setup lang="ts">
 import { messageQuotes, passageQuote } from "~/domain/passage-quotes";
 import { passageRange } from "~/domain/passage-range";
+import { useCloseGuard } from "bmo-ui/app/domain/form-save";
 import { useBackClose } from "bmo-ui/app/domain/layers";
 import { TOUCH_QUERY } from "bmo-ui/app/domain/prompt";
 import { useNarrow } from "bmo-ui/app/domain/screen";
@@ -104,6 +105,8 @@ const GAP = 8;
 
 const open = shallowRef<Open | null>(null);
 const note = ref("");
+// The words the box opened with, so a box whose words were changed asks before they are thrown away.
+const opened = ref("");
 const place = ref<Place | null>(null);
 const hovered = shallowRef<Drawn | null>(null);
 const hoverPlace = ref<Place | null>(null);
@@ -115,8 +118,22 @@ let drawn: Drawn[] = [];
 // On a touch screen Enter breaks the line and the buttons act.
 const touch = useNarrow(TOUCH_QUERY);
 
+// Esc, Back and the cancel close the box, asking first where its words were changed; a press elsewhere, or other
+// words chosen, leave a changed box standing rather than throw its words away.
+const typed = computed(() => note.value.trim() !== opened.value.trim());
+const guard = useCloseGuard(
+  computed({
+    get: () => open.value !== null,
+    set: (value) => {
+      if (!value) close();
+    }
+  }),
+  () => typed.value,
+  t
+);
+
 // Back closes the box, or the words shown over a mark, before anything under them.
-useBackClose(computed(() => open.value !== null), close);
+useBackClose(computed(() => open.value !== null), () => void guard.leave());
 useBackClose(computed(() => open.value === null && hovered.value !== null), () => {
   hovered.value = null;
 });
@@ -248,6 +265,7 @@ function close(): void {
   open.value = null;
   place.value = null;
   note.value = "";
+  opened.value = "";
 }
 
 function inside(element: HTMLElement | null, node: Node | null): boolean {
@@ -257,7 +275,7 @@ function inside(element: HTMLElement | null, node: Node | null): boolean {
 // The reader's selection, read where it has settled: words chosen inside the words of one message open the box on
 // them; a selection let go closes a box still waiting on its first words.
 function readSelection(): void {
-  if (inside(panel.value, document.activeElement)) return;
+  if (inside(panel.value, document.activeElement) || (open.value !== null && typed.value)) return;
 
   const selection = getSelection();
   const range = selection === null || selection.rangeCount === 0 || selection.isCollapsed ? null : selection.getRangeAt(0);
@@ -274,6 +292,7 @@ function readSelection(): void {
 
   hovered.value = null;
   note.value = "";
+  opened.value = "";
   open.value = { mode: "new", item, range: range.cloneRange(), text };
   void placePanel();
 }
@@ -291,7 +310,7 @@ function onPointerDown(event: PointerEvent): void {
 
   const target = event.target as Node | null;
 
-  if (open.value?.mode === "edit" && !inside(panel.value, target)) close();
+  if (open.value?.mode === "edit" && !typed.value && !inside(panel.value, target)) close();
   if (hovered.value !== null && !inside(popover.value, target) && event.pointerType !== "mouse") hovered.value = null;
 }
 
@@ -415,6 +434,7 @@ function editMark(target: Drawn): void {
   hovered.value = null;
   overPopover.value = false;
   note.value = target.mark.quote.note;
+  opened.value = target.mark.quote.note;
   open.value = { mode: "edit", drawn: target };
   void placePanel().then(() => noteBox.value?.textareaRef?.focus());
 }
