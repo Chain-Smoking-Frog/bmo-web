@@ -60,6 +60,8 @@ interface ReceivedMessage {
   sentAt: number;
   text: string;
   imagePath: string | null;
+  // How many pictures the record keeps of the message.
+  pictures: number;
   replyToMessageId: ExactMessageId | null;
   answerSeconds: number | null;
   round: string | null;
@@ -118,6 +120,7 @@ function receivedOf(message: ExactMessage): ReceivedMessage {
     sentAt: seconds(message.sentAt),
     text: message.text,
     imagePath: message.imagePath,
+    pictures: (message.pictures ?? []).length,
     replyToMessageId: message.replyToMessageId,
     answerSeconds: message.answerSeconds,
     round: message.round,
@@ -536,6 +539,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         sentAt: message.sentAt,
         text,
         imagePath: message.imagePath,
+        ...(message.pictures > 1 ? { pictureCount: message.pictures } : {}),
         ...(imageShape === null ? {} : { imageShape }),
         replyToMessageId: message.replyToMessageId,
         answerSeconds: message.answerSeconds,

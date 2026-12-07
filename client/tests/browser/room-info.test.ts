@@ -101,7 +101,7 @@ const WITH_VIDEO: RoomHoldingPage[] = [
 
 // The room's pictures as its viewer walks them: the one picture the media tab holds.
 const PICTURES: RoomPicturePage = {
-  pictures: [{ messageId: "901", album: null, senderName: "person-a", sentAt: 1_790_000_100, text: "", file: { name: "901.png", bytes: 68, type: "image/png" } }],
+  pictures: [{ messageId: "901", place: 0, album: null, senderName: "person-a", sentAt: 1_790_000_100, text: "", file: { name: "901.png", bytes: 68, type: "image/png" } }],
   hasMore: false,
   before: 0,
   total: 1

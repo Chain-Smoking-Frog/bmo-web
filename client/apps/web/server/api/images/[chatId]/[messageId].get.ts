@@ -17,18 +17,21 @@ export default defineEventHandler(async (event) => {
   const messageId = requireMessageId(event);
 
   const query = getQuery(event);
+  // A message of several pictures is asked for each by its place in the message; the first stands at 0.
+  const place = picturePlace(query.place);
+  const asked = place > 0 ? `?place=${place}` : "";
   const frames = framesAsked(query[FRAMES_FIELD]);
   // A width asked for is answered with the copy at that step (docs/web.md, 「A picture drawn small」); a sticker asked
   // to play one way goes out as that asks instead.
   const step = frames === null ? drawnStep(query[WIDTH_FIELD]) : null;
   // A picture written to play as asked is read whole.
   const range = frames === null && step === null ? getRequestHeader(event, "range") : undefined;
-  const answer = await unitBytes("RECEIVER", `/rooms/${chatId}/messages/${messageId}/picture`, {
+  const answer = await unitBytes("RECEIVER", `/rooms/${chatId}/messages/${messageId}/picture${asked}`, {
     headers: range === undefined ? {} : { range },
     codes: { "not-found": "room.error.photo_not_found" }
   });
 
-  if (step !== null) return sendWebResponse(event, await drawnAnswer(servedFile(answer), `picture/${chatId}/${messageId}`, step));
+  if (step !== null) return sendWebResponse(event, await drawnAnswer(servedFile(answer), place > 0 ? `picture/${chatId}/${messageId}-${place}` : `picture/${chatId}/${messageId}`, step));
 
   return sendWebResponse(event, frames === null ? servedFile(answer) : await framedPicture(servedFile(answer), frames));
 });
@@ -47,4 +50,9 @@ async function drawnAnswer(answer: Response, key: string, step: number): Promise
   headers.set("content-length", String(copy.bytes.byteLength));
 
   return new Response(copy.bytes.slice(), { status: 200, headers });
+}
+
+// The place a picture is asked for at, a whole number from 0; anything else asks for the first.
+function picturePlace(value: unknown): number {
+  return typeof value === "string" && /^\d{1,3}$/.test(value) ? Number(value) : 0;
 }

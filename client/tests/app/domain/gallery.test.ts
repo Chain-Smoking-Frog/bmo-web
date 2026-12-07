@@ -8,7 +8,7 @@ import type { RoomPicture, RoomPicturePage } from "../../../apps/web/shared/type
 import KO from "../../fixtures/app/domain/gallery.test.ko.json";
 
 function picture(messageId: number, text = KO.line_9): RoomPicture {
-  return { messageId: String(messageId), album: null, senderName: "agent-a", sentAt: 1_790_000_000, text, file: { name: `${messageId}.jpg`, bytes: 2048, type: "image/jpeg" } };
+  return { messageId: String(messageId), place: 0, album: null, senderName: "agent-a", sentAt: 1_790_000_000, text, file: { name: `${messageId}.jpg`, bytes: 2048, type: "image/jpeg" } };
 }
 
 function page(ids: number[], before: number, hasMore: boolean, total = 20): RoomPicturePage {
@@ -32,6 +32,13 @@ describe("the stretch of a room's pictures the viewer walks", () => {
     expect(wider).toMatchObject({ before: 1, older: false });
   });
 
+  test("the pictures of one message are each a picture of their own, told apart by their place", () => {
+    const held = { pictures: [picture(5), { ...picture(5), place: 1 }], before: 0, total: 3, older: false, newer: true };
+    const wider = widened(held, { pictures: [{ ...picture(5), place: 1 }, { ...picture(5), place: 2 }], hasMore: false, before: 1, total: 3 }, "newer");
+
+    expect(wider.pictures.map((one) => [one.messageId, one.place])).toEqual([["5", 0], ["5", 1], ["5", 2]]);
+  });
+
   test("reads on only once the viewer comes near an end the room goes on past", () => {
     expect(sideToRead(around, PICTURE_LEAD - 1)).toBe("older");
     expect(sideToRead({ ...around, older: false }, 0)).toBeNull();
@@ -49,6 +56,12 @@ describe("a picture's properties", () => {
     expect(rows.find((row) => row.label === wording("room.label.picture_format"))?.value).toBe("JPEG");
     expect(rows.find((row) => row.label === wording("common.label.picture_resolution"))?.value).toBe(wording("common.label.picture_resolution_value", { width: "1,280", height: "720" }));
     expect(rows.at(-1)).toEqual({ label: wording("common.label.picture_caption"), value: KO.line_50 });
+  });
+
+  test("a later picture of a message names no file of its own", () => {
+    const rows = pictureProperties(wording, { ...picture(4), place: 1, file: null }, null);
+
+    expect(labels(rows)).not.toContain(wording("room.label.picture_file"));
   });
 
   test("a picture whose file is gone says so, and one not drawn yet or without words leaves those rows out", () => {

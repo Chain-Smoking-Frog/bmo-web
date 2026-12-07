@@ -13,7 +13,17 @@ import type { BarProperty } from "bmo-ui/app/domain/tabs";
 // What a room screen hands every picture in its feed: the way to open the picture viewer that walks
 // the whole room. A picture shown outside a room screen finds none and opens alone.
 export interface RoomPictures {
-  open: (messageId: ExactMessageId, title: string) => void;
+  open: (messageId: ExactMessageId, title: string, place?: number) => void;
+}
+
+// One picture of the room: the message it stands in and its place among that message's pictures.
+export interface PictureAt {
+  messageId: ExactMessageId;
+  place: number;
+}
+
+function samePicture(one: PictureAt, other: PictureAt): boolean {
+  return one.messageId === other.messageId && one.place === other.place;
 }
 
 export const ROOM_PICTURES: InjectionKey<RoomPictures> = Symbol("room-pictures");
@@ -50,8 +60,7 @@ export function stretchAround(at: RoomPicturePage, before: RoomPicturePage, afte
 
 // The stretch with a page read past one of its ends. A picture already held is not taken twice.
 export function widened(stretch: PictureStretch, page: RoomPicturePage, side: "older" | "newer"): PictureStretch {
-  const held = new Set(stretch.pictures.map((picture) => picture.messageId));
-  const fresh = page.pictures.filter((picture) => !held.has(picture.messageId));
+  const fresh = page.pictures.filter((picture) => !stretch.pictures.some((one) => samePicture(one, picture)));
 
   return side === "older"
     ? { ...stretch, pictures: [...fresh, ...stretch.pictures], before: fresh.length > 0 ? page.before : stretch.before, total: page.total, older: page.hasMore }
@@ -96,8 +105,11 @@ export function pictureProperties(t: Translate, picture: RoomPicture, drawn: Siz
     { label: t("room.label.picture_sender"), value: picture.senderName },
     { label: t("room.label.picture_sent_at"), value: formatStamp(picture.sentAt) },
     { label: t("room.label.picture_message"), value: String(picture.messageId), mono: true },
+    // A message's later pictures carry no file reading of their own, so they name none.
     ...(file === null
-      ? [{ label: t("room.label.picture_file"), value: t("room.label.picture_not_kept") }]
+      ? picture.place > 0
+        ? []
+        : [{ label: t("room.label.picture_file"), value: t("room.label.picture_not_kept") }]
       : [
           { label: t("room.label.picture_file"), value: file.name, mono: true },
           { label: t("room.label.picture_size"), value: fileSizeText(file.bytes) },
@@ -120,16 +132,16 @@ function formatOf(type: string): string {
 export function useRoomPictures(t: Translate, chatId: number, onFailure: (error: unknown) => void) {
   const open = ref(false);
   const stretch = ref<PictureStretch>(EMPTY_STRETCH);
-  const current = ref<ExactMessageId | null>(null);
+  const current = ref<PictureAt | null>(null);
   // The name the picture was opened under, which stands until the room's reading of it arrives.
   const openedTitle = ref("");
   const reading = { older: false, newer: false };
   // A read answering a viewer since opened on another picture changes nothing.
   let generation = 0;
 
-  const index = computed(() => stretch.value.pictures.findIndex((picture) => picture.messageId === current.value));
+  const index = computed(() => stretch.value.pictures.findIndex((picture) => current.value !== null && samePicture(picture, current.value)));
   const picture = computed<RoomPicture | null>(() => stretch.value.pictures[index.value] ?? null);
-  const src = computed(() => (current.value === null ? "" : imageUrl(chatId, current.value)));
+  const src = computed(() => (current.value === null ? "" : imageUrl(chatId, current.value.messageId, current.value.place)));
   const title = computed(() =>
     picture.value === null ? openedTitle.value : pictureTitle(picture.value, stretch.value.before + index.value + 1, stretch.value.total)
   );
@@ -140,16 +152,16 @@ export function useRoomPictures(t: Translate, chatId: number, onFailure: (error:
     index.value < 0
       ? []
       : [stretch.value.pictures[index.value - 1], stretch.value.pictures[index.value + 1]].flatMap((near) =>
-          near === undefined || near.file === null ? [] : [imageUrl(chatId, near.messageId)]
+          near === undefined || (near.file === null && near.place === 0) ? [] : [imageUrl(chatId, near.messageId, near.place)]
         )
   );
 
   const page = (query: Record<string, ExactMessageId | number>) => $fetch<RoomPicturePage>(`/api/rooms/${chatId}/pictures`, { query });
 
-  async function show(messageId: ExactMessageId, named: string): Promise<void> {
+  async function show(messageId: ExactMessageId, named: string, place = 0): Promise<void> {
     const mine = ++generation;
 
-    current.value = messageId;
+    current.value = { messageId, place };
     openedTitle.value = named;
     stretch.value = EMPTY_STRETCH;
     reading.older = reading.newer = false;
@@ -204,7 +216,7 @@ export function useRoomPictures(t: Translate, chatId: number, onFailure: (error:
     const next = stretch.value.pictures[index.value + delta];
 
     if (next !== undefined) {
-      current.value = next.messageId;
+      current.value = { messageId: next.messageId, place: next.place };
     }
   }
 

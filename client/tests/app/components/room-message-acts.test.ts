@@ -86,7 +86,7 @@ describe("the room screen's acts", () => {
   test("asks before a delete, in a dialog showing the message's words", () => {
     expect(screen).toContain("const taken = await askFirst({");
     expect(screen).toContain('title: t("room.message.delete_ask")');
-    expect(screen).toContain('item: item.shownText.trim() === "" ? item.fileName : item.shownText,');
+    expect(screen).toContain('item: item.shownText.trim() === "" ? item.fileNames.join(", ") : item.shownText,');
     expect(screen).toContain('effect: t("room.message.delete_note")');
     expect(screen).toContain('confirm: t("common.action.delete")');
   });

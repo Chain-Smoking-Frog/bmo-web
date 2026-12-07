@@ -280,11 +280,15 @@ export function sendMark(item: Pick<FeedItem, "look" | "pending" | "run" | "unde
 }
 
 // One picture of an album row: the message it went out as — none yet for a picture still on its
-// way — and where it is fetched from.
+// way — its place among that message's pictures, and where it is fetched from.
 export interface AlbumPicture {
   messageId: ExactMessageId | null;
+  place: number;
   src: string;
 }
+
+// Where a message's picture at a place is fetched from; the first stands at 0.
+export type ImageUrlFor = (chatId: number, messageId: ExactMessageId, place?: number) => string;
 
 // One line of the conversation.
 export interface FeedItem {
@@ -320,15 +324,16 @@ export interface FeedItem {
   // was read.
   imageShape?: MediaShape;
   // Every picture of the album this row stands for, its own first, where it stands for a send of
-  // several pictures; the other pictures of that send are not rows of their own. Absent otherwise.
+  // several pictures: the pictures of one message, or of the messages a chat service sent as one album, which are
+  // not rows of their own. Absent otherwise.
   album?: AlbumPicture[];
   attachments?: ArchivedMessage["attachments"];
   expressions?: ArchivedMessage["expressions"];
   // The formatting the message's words were sent with, on the same base as the expressions, moved as the
   // bubble's words are.
   formats?: ArchivedMessage["formats"];
-  // The name of a file on its way that the browser cannot draw, so the row says what is going.
-  fileName: string | null;
+  // The names of the files on their way that the browser cannot draw, so the row says what is going.
+  fileNames: string[];
   // How long the room waited for this answer, in whole seconds. Null for everything the room
   // itself said, and for an answer of the chat agent's the archive holds no measurement of.
   answerSeconds: number | null;
@@ -1347,39 +1352,61 @@ export function sideOf(senderId: number | null, mine: readonly number[]): Messag
 
 // The messages the owner has just sent, as the feed shows them while they go: their own name, their own
 // side, the words they typed and the pictures they attached, and the mark that says they are on their
-// way. The pictures of one press go as one album, so they stand as one row — the album's mosaic with
-// the words under it — exactly as the archived album that takes the row's place will; a picture whose
-// send failed stands alone, since resend sends it on its own.
+// way. The files of one press go as one message, so they stand as one row — its pictures as one album,
+// the names of its other files and the words under them — exactly as the archived message that takes the
+// row's place will; a file whose send failed stands alone, since resend sends it on its own.
 export function pendingItems(outbox: readonly OutboxItem[], speaker: Speaker, avatars: AvatarIndex): FeedItem[] {
   const rows: FeedItem[] = [];
-  const albums = new Map<string, FeedItem>();
+  const sends = new Map<string, FeedItem>();
 
   for (const held of outbox) {
-    const preview = held.state === "failed" || held.file?.voice !== undefined ? null : (held.file?.previewUrl ?? null);
-    const gathered = preview === null ? undefined : albums.get(held.sendKey);
+    const gathered = gathers(held) ? sends.get(held.sendKey) : undefined;
 
-    if (preview !== null && gathered?.pending != null) {
-      gathered.album = [...(gathered.album ?? []), { messageId: null, src: preview }];
-      gathered.look = { ...gathered.look, variant: "soft" };
-      gathered.pending = {
-        state: gathered.pending.state === "sending" ? held.state : gathered.pending.state,
-        reason: null,
-        sent: gathered.pending.sent && held.messageId !== null
-      };
+    if (gathered?.pending != null) {
+      joinSend(gathered, held);
       continue;
     }
 
     const item = pendingItem(held, speaker, avatars);
 
-    if (preview !== null) {
-      item.album = [{ messageId: null, src: preview }];
-      albums.set(held.sendKey, item);
+    if (gathers(held)) {
+      if (item.imageUrl !== null) {
+        item.album = [{ messageId: null, place: 0, src: item.imageUrl }];
+      }
+
+      sends.set(held.sendKey, item);
     }
 
     rows.push(item);
   }
 
   return rows;
+}
+
+// Whether a line on its way stands in its send's one row: a file going, never a voice, which goes on its own, nor one
+// that failed.
+function gathers(held: OutboxItem): boolean {
+  return held.state !== "failed" && held.file !== null && held.file.voice === undefined;
+}
+
+// A send's row with one more of its files: a picture joins its album, any other file its names. The row stands in a
+// bubble, and says it is still going until every file of it has been answered.
+function joinSend(row: FeedItem, held: OutboxItem): void {
+  const preview = held.file?.previewUrl ?? null;
+
+  if (preview === null) {
+    row.fileNames = [...row.fileNames, held.file?.file.name ?? ""];
+  } else {
+    row.album = [...(row.album ?? []), { messageId: null, place: (row.album ?? []).length, src: preview }];
+    row.imageUrl ??= preview;
+  }
+
+  row.look = { ...row.look, variant: "soft" };
+  row.pending = {
+    state: row.pending!.state === "sending" ? held.state : row.pending!.state,
+    reason: null,
+    sent: row.pending!.sent && held.messageId !== null
+  };
 }
 
 function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): FeedItem {
@@ -1398,7 +1425,7 @@ function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): 
     shownText: held.text,
     quote: held.reply,
     imageUrl,
-    fileName: held.file !== null && (voice || held.file.previewUrl === null) ? held.file.file.name : null,
+    fileNames: held.file !== null && (voice || held.file.previewUrl === null) ? [held.file.file.name] : [],
     // Nothing the owner says is an answer, so no row of theirs is measured.
     answerSeconds: null,
     look: {
@@ -1476,7 +1503,7 @@ export function runItem(run: RunState, speaker: Speaker, avatar: AvatarProps): F
     shownText: "",
     quote: null,
     imageUrl: null,
-    fileName: null,
+    fileNames: [],
     answerSeconds: null,
     look: { role: "assistant", side: "left", variant: "soft", avatar, markdown: true },
     parts: [],
@@ -1615,7 +1642,7 @@ export function buildDays(
   t: Translate,
   messages: ArchivedMessage[],
   judgements: Map<ExactMessageId, JudgementMark[]>,
-  imageUrlFor: (chatId: number, messageId: ExactMessageId) => string,
+  imageUrlFor: ImageUrlFor,
   avatars: AvatarIndex,
   pending: readonly FeedItem[] = [],
   mine: readonly number[] = []
@@ -1631,7 +1658,7 @@ export function buildDays(
 export function archivedRows(
   messages: ArchivedMessage[],
   judgements: Map<ExactMessageId, JudgementMark[]>,
-  imageUrlFor: (chatId: number, messageId: ExactMessageId) => string,
+  imageUrlFor: ImageUrlFor,
   avatars: AvatarIndex,
   mine: readonly number[] = [],
   skipLines = true
@@ -1654,7 +1681,7 @@ export function archivedRows(
     const gathered = album === null ? undefined : albums.get(album);
 
     if (gathered !== undefined && message.imagePath !== null) {
-      gathered.album = [...(gathered.album ?? []), { messageId: message.messageId, src: imageUrlFor(message.chatId, message.messageId) }];
+      gathered.album = [...(gathered.album ?? []), ...picturesOf(message, imageUrlFor)];
       // Several pictures stand as one album in a bubble, even where the first of them would stand alone.
       gathered.look = { ...gathered.look, variant: "soft" };
       // A turn reads the whole send and is pinned to its last picture, which stands in this row.
@@ -1670,7 +1697,7 @@ export function archivedRows(
     }
 
     if (album !== null && item.imageUrl !== null) {
-      item.album = [{ messageId: item.messageId, src: item.imageUrl }];
+      item.album = picturesOf(message, imageUrlFor);
       albums.set(album, item);
     }
 
@@ -1789,11 +1816,20 @@ export function atFoot(t: Translate, days: readonly DayGroup[], footed: readonly
   return joined;
 }
 
+// Every picture one message carries, each by its place in it.
+function picturesOf(message: ArchivedMessage, imageUrlFor: ImageUrlFor): AlbumPicture[] {
+  return Array.from({ length: Math.max(1, message.pictureCount ?? 1) }, (_, place) => ({
+    messageId: message.messageId,
+    place,
+    src: imageUrlFor(message.chatId, message.messageId, place)
+  }));
+}
+
 // One archived message as the row the feed draws.
 function feedItemOf(
   message: ArchivedMessage,
   judgements: Map<ExactMessageId, JudgementMark[]>,
-  imageUrlFor: (chatId: number, messageId: ExactMessageId) => string,
+  imageUrlFor: ImageUrlFor,
   avatars: AvatarIndex,
   mine: readonly number[]
 ): FeedItem {
@@ -1819,7 +1855,9 @@ function feedItemOf(
   const heldSticker = deleted ? (message.attachments ?? []).find((attachment) => attachment.kind === "sticker" && attachment.available) : undefined;
   const heldEmoji = deleted && heldSticker === undefined && !heldPicture ? stickerEmojiOf(message.stickerEmoji, false, []) : null;
   const headed = message.replyQuote != null || message.forwardedFrom != null;
-  const bare = !deleted && bareMedia(shown.text, carriedKinds(sticker || emoji !== null ? "sticker" : pictured ? "picture" : null, attachments), headed);
+  // A message of several pictures stands them as one album in a bubble.
+  const several = pictured && !sticker && (message.pictureCount ?? 1) > 1;
+  const bare = !deleted && !several && bareMedia(shown.text, carriedKinds(sticker || emoji !== null ? "sticker" : pictured ? "picture" : null, attachments), headed);
 
   return {
     key: `m${message.messageId}`,
@@ -1839,10 +1877,11 @@ function feedItemOf(
     ...(sticker ? { stickerPicture: true } : {}),
     ...(emoji === null ? {} : { stickerEmoji: emoji }),
     ...(!pictured || message.imageShape === undefined ? {} : { imageShape: message.imageShape }),
+    ...(several ? { album: picturesOf(message, imageUrlFor) } : {}),
     attachments: deleted ? [] : message.attachments,
     expressions: shown.expressions,
     ...(shown.formats.length === 0 ? {} : { formats: shown.formats }),
-    fileName: null,
+    fileNames: [],
     answerSeconds: message.answerSeconds ?? null,
     look: lookOf(message, avatars, mine, bare),
     parts: [{ type: "text", text: message.text }],

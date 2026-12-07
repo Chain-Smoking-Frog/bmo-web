@@ -36,14 +36,21 @@ export default defineEventHandler(async (event): Promise<RoomPicturePage> => {
   );
 
   return {
-    pictures: page.items.map((picture) => ({
-      messageId: picture.id,
-      album: picture.album,
-      senderName: picture.senderName,
-      sentAt: Math.floor(picture.sentAt / 1000),
-      text: picture.text,
-      file: picture.file === null ? null : { name: picture.file.name ?? "", bytes: picture.file.bytes, type: picture.file.type ?? "" }
-    })),
+    // A message of several pictures stands as each of them, by its place in the message.
+    pictures: page.items.flatMap((picture) =>
+      Array.from({ length: Math.max(1, (picture as { pictures?: number }).pictures ?? 1) }, (_, place) => ({
+        messageId: picture.id,
+        place,
+        album: picture.album,
+        senderName: picture.senderName,
+        sentAt: Math.floor(picture.sentAt / 1000),
+        text: picture.text,
+        file:
+          picture.file === null || place > 0
+            ? null
+            : { name: picture.file.name ?? "", bytes: picture.file.bytes, type: picture.file.type ?? "" }
+      }))
+    ),
     hasMore: page.more,
     before: page.before,
     total: page.total

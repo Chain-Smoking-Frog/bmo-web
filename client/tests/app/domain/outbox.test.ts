@@ -296,8 +296,8 @@ describe("which pictures the archived messages taking their rows' place are hand
     const bare = { ...archived(43, "", 101), imagePath: "data/images/-100/43.jpg", album: "42" };
 
     expect(landedPictures(items, [caption, bare], owner)).toEqual([
-      { messageId: "42", previewUrl: "blob:a" },
-      { messageId: "43", previewUrl: "blob:b" }
+      { messageId: "42", place: 0, previewUrl: "blob:a" },
+      { messageId: "43", place: 0, previewUrl: "blob:b" }
     ]);
   });
 
@@ -306,7 +306,19 @@ describe("which pictures the archived messages taking their rows' place are hand
     const sent = withSent(items, items[0]?.key ?? "", "42");
 
     expect(landedPictures(sent, [{ ...archived(42, "", 101), imagePath: "data/images/-100/42.jpg" }], owner)).toEqual([
-      { messageId: "42", previewUrl: "blob:a" }
+      { messageId: "42", place: 0, previewUrl: "blob:a" }
+    ]);
+  });
+
+  test("the pictures of a send kept as one message each by its place in it, the file between them taking none", () => {
+    const pdf = { key: "pdf", file: new File(["x"], "plan.pdf", { type: "application/pdf" }), previewUrl: null };
+    const items = outboxOf("Both trips.", [picked("a.jpg", "blob:a"), pdf, picked("b.jpg", "blob:b")], 100);
+    const sent = items.reduce((held, one) => withSent(held, one.key, "42"), items);
+    const message = { ...archived(42, "Both trips.", 101), imagePath: "data/images/-100/42.jpg", pictureCount: 2 };
+
+    expect(landedPictures(sent, [message], owner)).toEqual([
+      { messageId: "42", place: 0, previewUrl: "blob:a" },
+      { messageId: "42", place: 1, previewUrl: "blob:b" }
     ]);
   });
 

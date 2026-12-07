@@ -943,7 +943,7 @@ async function removeMessage(key: string): Promise<void> {
 
   const taken = await askFirst({
     title: t("room.message.delete_ask"),
-    item: item.shownText.trim() === "" ? item.fileName : item.shownText,
+    item: item.shownText.trim() === "" ? item.fileNames.join(", ") : item.shownText,
     effect: t("room.message.delete_note"),
     confirm: t("common.action.delete")
   });
@@ -1090,10 +1090,10 @@ const presenceDot = computed<string>(() =>
 const presenceLine = computed<string | null>(() => presenceWords(t, presenceHere.value, presenceNow.value * 1000));
 
 // Every picture of the feed opens in the room's own viewer, which walks the whole room's pictures.
-const pictureViewer = useTemplateRef<{ show: (messageId: ExactMessageId, title: string) => Promise<void> }>("pictureViewer");
+const pictureViewer = useTemplateRef<{ show: (messageId: ExactMessageId, title: string, place?: number) => Promise<void> }>("pictureViewer");
 
 provide(ROOM_PICTURES, {
-  open: (messageId: ExactMessageId, named: string) => void pictureViewer.value?.show(messageId, named)
+  open: (messageId: ExactMessageId, named: string, place?: number) => void pictureViewer.value?.show(messageId, named, place)
 });
 
 // The viewer's and the room information's show-in-message: the message the picture or the file went out in, once
@@ -1763,8 +1763,8 @@ function settleOutbox(): void {
 const handedPictures = new Set<string>();
 
 function handOverPictures(landed: readonly LandedPicture[]): Set<string> {
-  for (const { messageId, previewUrl } of landed) {
-    const key = messagePicture(messageId);
+  for (const { messageId, place, previewUrl } of landed) {
+    const key = messagePicture(messageId, place);
     const shape = shapeOf(previewUrl);
 
     if (shape !== null) {
@@ -2784,6 +2784,9 @@ function markFiles(batch: readonly OutboxItem[], answer: SentAttachments): void 
     return at === -1 ? undefined : left.splice(at, 1)[0];
   };
 
+  // The pictures of one message stand by their place in it, in the order they went.
+  const placed = new Map<ExactMessageId, number>();
+
   for (const one of answer.sent) {
     const held = take(one.name);
 
@@ -2792,7 +2795,10 @@ function markFiles(batch: readonly OutboxItem[], answer: SentAttachments): void 
       const shape = shapeOf(held.file?.previewUrl);
 
       if (shape !== null && one.messageId !== null) {
-        rememberShape(messagePicture(one.messageId), shape);
+        const place = placed.get(one.messageId) ?? 0;
+
+        placed.set(one.messageId, place + 1);
+        rememberShape(messagePicture(one.messageId, place), shape);
       }
 
       outbox.value = withSent(outbox.value, held.key, one.messageId);

@@ -252,10 +252,12 @@
                         <TelegramText v-if="props.item.shownText" :text="props.item.shownText" :expressions="props.item.expressions" :formats="props.item.formats" :markdown="props.item.look.markdown" :chat-id="props.chatId" :message-id="archivedId" />
 
                         <!-- A file the browser cannot draw stands as its name while it goes. -->
-                        <p v-if="props.item.fileName !== null" class="flex items-center gap-1 text-sm break-all">
-                          <UIcon name="i-material-symbols-draft-outline" class="size-4 shrink-0 text-dimmed" />
-                          {{ props.item.fileName }}
-                        </p>
+                        <template v-if="props.item.fileNames.length > 0">
+                          <p v-for="(name, at) in props.item.fileNames" :key="at" class="flex items-center gap-1 text-sm break-all">
+                            <UIcon name="i-material-symbols-draft-outline" class="size-4 shrink-0 text-dimmed" />
+                            {{ name }}
+                          </p>
+                        </template>
 
                         <!-- A deleted message keeps its place as one quiet line (docs/web.md, 「What was done to a message」);
                              one deleted on its messenger still holds its words, its picture or its sticker, which a press
@@ -626,7 +628,7 @@ const showingDeleted = ref(false);
 const empty = computed<boolean>(
   () => !props.item.shownText && props.item.imageUrl === null && (props.item.attachments ?? []).length === 0 && stickerEmoji.value === null
 );
-const worded = computed<boolean>(() => props.item.shownText !== "" || props.item.fileName !== null || empty.value);
+const worded = computed<boolean>(() => props.item.shownText !== "" || props.item.fileNames.length > 0 || empty.value);
 
 // Whether the words are the last thing before the meta line, with no card or file between them, so
 // the line may stand at the end of their last line; and how wide it stands there, which the words

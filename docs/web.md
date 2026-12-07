@@ -5287,9 +5287,10 @@ Four bounds keep it from growing forever.
     by their own shapes, a picture whose shape is not known yet counted as a square.
   - The time stands at the end of the caption's line, or over the last picture's foot where there is no caption.
   - A label a picture carries is drawn into the picture itself; the archive keeps no label of its own per picture.
-  - They are gathered by the album the sender named them into — the archive keeps, on each picture of a send of
-    several, the number of its first picture — never by how close together they arrived, so two pictures sent one
-    at a time stay two rows.
+  - The pictures of one message stand as its album, each served by its place in the message. A chat service's
+    album, kept as several messages, is gathered by the album the sender named them into — the archive keeps, on
+    each picture of a send of several, the number of its first picture — never by how close together they arrived,
+    so two pictures sent one at a time stay two rows.
 - **사진 보기** — the viewer covers the screen with the picture centred at the size that fits, never larger than the
   picture itself. The wheel zooms in and out around the pointer, a drag moves a zoomed picture, two fingers pinch to
   zoom and move it, and a double click or double tap zooms in at that point or back out to fitting; `+`, `-` and `0`
@@ -6074,9 +6075,9 @@ Four bounds keep it from growing forever.
   own day where that is later, as the running row does, so a line put up on an earlier day never opens a date mark
   under the later days. Its time then reads with its date (`10-12 11:01`), since the date mark over it is not its
   own.
-- **사진 여러 장** — the photos of one press go as one album, so while they go they stand as one line: the album's
-  mosaic of their previews with the words once under it, the very shape of the archived album that takes its
-  place. The album lands as a whole: once the archive carries any one of its messages, the whole line becomes
+- **사진 여러 장** — the files of one press go as one message, so while they go they stand as one line: the album's
+  mosaic of their photos' previews, the names of the other files and the words once under them, the very shape of
+  the archived message that takes its place. The album lands as a whole: once the archive carries any one of its messages, the whole line becomes
   that album, so a caption that comes back changed or a picture matched to another of the album's messages
   never leaves a second bubble standing. A photo of the press that failed stands on a line of its own, since
   다시 보내기 sends it alone. A line that went and whose message the archive never carries leaves after half a
@@ -6165,8 +6166,8 @@ Four bounds keep it from growing forever.
     videos as one album, documents as one, sounds as one, and a GIF alone, since Telegram puts none in an album.
     The words written with them go once, as the caption of the first album. A road other than Telegram has no
     album for them, so there each file is a message of its own and the words go ahead of them.
-  - **In the owner's private chat they never reach Telegram.** Each file stands as their own console message, a photo as
-    a picture and anything else as a file with its download, the words on the first however long, and the chat agent's
+  - **In the owner's private chat they never reach Telegram.** The files stand as one console message of the owner's,
+    its photos as one album and anything else as a file with its download, the words on it once however long, and the chat agent's
     answer stays on the console (the receiver's `docs/unified-bmo.md`, 「Console conversation in the private chat」).
   - **The caption.** A caption is up to 1,024 in Telegram, so words longer than that are not put in the caption
     but go the same road as the input box's words — split if needed — before the files, and the files follow
@@ -6198,9 +6199,9 @@ Four bounds keep it from growing forever.
     hand the receiver its form as a stream read back from those files; the scratch files are removed once the
     receiver answers or the send fails.
   - **Pressing send** moves the attached from the list above the input box to the conversation's end, standing one
-    line per file to show what is going up. A photo stands a preview there, and other files stand a name. Each
+    line for the send to show what is going up. A photo stands a preview there, and other files stand a name. Each
     file's outcome returns on its own, an album that did not go answering for every file in it, so an uploaded
-    line becomes an ordinary message, the pictures of one album gathering into one 앨범 row, and only an un-uploaded
+    line becomes an ordinary message, the files of one send gathering into the one row of the message they went as, and only an un-uploaded
     line stays with its reason and 다시 보내기. So if one of several sticks, only that one goes again, and a file
     already in the room never goes up twice. The line's failed mark names its own file's reason on hover and on
     press. A send the receiver refuses as a whole hands every file in it the refusal's sentence, naming the file

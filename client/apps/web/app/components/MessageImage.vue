@@ -35,6 +35,8 @@ interface Props {
   title: string;
   // The archived message the picture went out as.
   messageId?: ExactMessageId;
+  // The picture's place among its message's pictures, the first at 0.
+  place?: number;
   tile?: boolean;
   // Whether the picture runs to the edges of the bubble it stands in.
   flush?: boolean;
@@ -42,22 +44,22 @@ interface Props {
   known?: PictureShape | null;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { place: 0 });
 
 // The picture keeps the room its shape asks for before it has loaded, where the console has seen it — the owner's own
 // preview of it, or the picture itself on an earlier drawing — or where the server read its shape with the page.
-const shape = computed<PictureShape | null>(() => shapeOf(props.src, props.messageId === undefined ? null : messagePicture(props.messageId)) ?? props.known ?? null);
+const shape = computed<PictureShape | null>(() => shapeOf(props.src, props.messageId === undefined ? null : messagePicture(props.messageId, props.place)) ?? props.known ?? null);
 
 // A picture just sent stands as the preview it was sent from until its archived copy has loaded,
 // which then lets the preview go.
-const standing = computed<string | null>(() => (props.messageId === undefined ? null : standInOf(messagePicture(props.messageId))));
+const standing = computed<string | null>(() => (props.messageId === undefined ? null : standInOf(messagePicture(props.messageId, props.place))));
 
 function remember(seen: PictureShape): void {
   rememberShape(props.src, seen);
 
   if (props.messageId !== undefined) {
-    rememberShape(messagePicture(props.messageId), seen);
-    releaseStandIn(messagePicture(props.messageId));
+    rememberShape(messagePicture(props.messageId, props.place), seen);
+    releaseStandIn(messagePicture(props.messageId, props.place));
   }
 }
 
@@ -96,7 +98,7 @@ const open = ref(false);
 
 function enlarge(): void {
   if (pictures !== null && props.messageId !== undefined) {
-    pictures.open(props.messageId, props.title);
+    pictures.open(props.messageId, props.title, props.place);
   } else {
     open.value = true;
   }

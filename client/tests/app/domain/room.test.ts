@@ -69,7 +69,7 @@ Object.assign(globalThis, { useAppConfig: () => ({ bmoUi: { zone: "Asia/Seoul", 
 
 const avatars: AvatarIndex = new Map();
 const speaker = { id: owner, name: "owner" };
-const imageUrl = (chatId: number, messageId: string): string => `/api/images/${chatId}/${messageId}`;
+const imageUrl = (chatId: number, messageId: string, place = 0): string => `/api/images/${chatId}/${messageId}${place > 0 ? `?place=${place}` : ""}`;
 
 function archived(messageId: number, text: string, senderName = "owner"): ArchivedMessage {
   return {
@@ -107,7 +107,7 @@ describe("an album of pictures", () => {
 
     expect(rows.map((row) => row.messageId)).toEqual(["1", "-2", "5"]);
     expect(rows[1]!.shownText).toBe(KO.line_86);
-    expect(rows[1]!.album).toEqual(["-2", "-3", "-4"].map((messageId) => ({ messageId, src: imageUrl(ROOM_ID, messageId) })));
+    expect(rows[1]!.album).toEqual(["-2", "-3", "-4"].map((messageId) => ({ messageId, place: 0, src: imageUrl(ROOM_ID, messageId) })));
   });
 
   test("pictures sent one at a time stay rows of their own, however close together", () => {
@@ -115,6 +115,14 @@ describe("an album of pictures", () => {
 
     expect(rows.map((row) => row.messageId)).toEqual(["7", "8"]);
     expect(rows.every((row) => row.album === undefined)).toBe(true);
+  });
+
+  test("one message of several pictures stands as an album of each by its place, in a bubble", () => {
+    const rows = buildDays(wording, [{ ...picture(20, null, "Both trips."), pictureCount: 3 }], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.album).toEqual([0, 1, 2].map((place) => ({ messageId: "20", place, src: imageUrl(ROOM_ID, "20", place) })));
+    expect(rows[0]!.look.variant).toBe("soft");
   });
 
   test("two albums side by side are two rows", () => {
@@ -506,7 +514,7 @@ describe("a message that is still on its way", () => {
 
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ key: items[0]?.key, text: KO.line_355, pending: { state: "sending", sent: false } });
-    expect(rows[0]?.album).toEqual([{ messageId: null, src: "blob:a" }, { messageId: null, src: "blob:b" }]);
+    expect(rows[0]?.album).toEqual([{ messageId: null, place: 0, src: "blob:a" }, { messageId: null, place: 1, src: "blob:b" }]);
   });
 
   test("a picture of the press that failed stands on its own, to be sent again alone", () => {
@@ -520,8 +528,20 @@ describe("a message that is still on its way", () => {
     const file = { key: "k", file: new File(["x"], KO.line_367, { type: "application/pdf" }), previewUrl: null };
     const [row] = pendingItems(outboxOf("", [file], 1), speaker, avatars);
 
-    expect(row?.fileName).toBe(KO.line_370);
+    expect(row?.fileNames).toEqual([KO.line_370]);
     expect(row?.imageUrl).toBeNull();
+  });
+
+  test("the pictures and the other files of one press stand as one row, the words once on it", () => {
+    const pdf = { key: "pdf", file: new File(["x"], "plan.pdf", { type: "application/pdf" }), previewUrl: null };
+    const notes = { key: "txt", file: new File(["x"], "notes.txt", { type: "text/plain" }), previewUrl: null };
+    const items = outboxOf("Both trips.", [pdf, picked("a.jpg", "blob:a"), notes, picked("b.jpg", "blob:b")], 1);
+    const rows = pendingItems(items, speaker, avatars);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ key: items[0]?.key, text: "Both trips.", imageUrl: "blob:a", fileNames: ["plan.pdf", "notes.txt"] });
+    expect(rows[0]?.album).toEqual([{ messageId: null, place: 0, src: "blob:a" }, { messageId: null, place: 1, src: "blob:b" }]);
+    expect(rows[0]?.look.variant).toBe("soft");
   });
 
   test("carries the reason when it failed", () => {

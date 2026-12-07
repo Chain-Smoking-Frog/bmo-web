@@ -8,6 +8,7 @@ export function appUrl(path: string): string {
   return `${base.replace(/\/$/, "")}${path}`;
 }
 
-export function imageUrl(chatId: number, messageId: ExactMessageId): string {
-  return appUrl(`/api/images/${chatId}/${messageId}`);
+// A message of several pictures serves each by its place in the message; the first stands at the bare address.
+export function imageUrl(chatId: number, messageId: ExactMessageId, place = 0): string {
+  return appUrl(`/api/images/${chatId}/${messageId}${place > 0 ? `?place=${place}` : ""}`);
 }

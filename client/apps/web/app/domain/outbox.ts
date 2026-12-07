@@ -392,19 +392,43 @@ function landings(items: readonly OutboxItem[], messages: readonly ArchivedMessa
 // (docs/web.md, 「What arrives comes in at the end」).
 export interface LandedPicture {
   messageId: ExactMessageId;
+  // The picture's place among the pictures of its message: a send of several pictures is one message, which keeps
+  // them in the order they were sent.
+  place: number;
   previewUrl: string;
 }
 
 export function landedPictures(items: readonly OutboxItem[], messages: readonly ArchivedMessage[], speakerId: number | null): LandedPicture[] {
   const landed = completeLandings(items, messages, speakerId, true);
   const down = caughtUp(items, messages, speakerId, true);
+  const places = picturePlaces(items, (held) => landed.get(held.key));
 
   return items.flatMap((held) => {
     const messageId = down.has(held.key) ? landed.get(held.key) : undefined;
     const previewUrl = held.file?.previewUrl ?? null;
 
-    return messageId === undefined || previewUrl === null ? [] : [{ messageId, previewUrl }];
+    return messageId === undefined || previewUrl === null ? [] : [{ messageId, place: places.get(held.key) ?? 0, previewUrl }];
   });
+}
+
+// Each picture's place among the pictures that went out in the same message, by the row's key, in the order the
+// rows were sent.
+export function picturePlaces(items: readonly OutboxItem[], messageOf: (held: OutboxItem) => ExactMessageId | null | undefined): Map<string, number> {
+  const counted = new Map<ExactMessageId, number>();
+  const places = new Map<string, number>();
+
+  for (const held of items.filter(isPicture)) {
+    const messageId = messageOf(held);
+
+    if (messageId !== null && messageId !== undefined) {
+      const place = counted.get(messageId) ?? 0;
+
+      places.set(held.key, place);
+      counted.set(messageId, place + 1);
+    }
+  }
+
+  return places;
 }
 
 // How long a message that went may stand as still going, in seconds. Nothing hangs on this in

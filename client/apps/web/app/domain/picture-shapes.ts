@@ -16,9 +16,9 @@ export interface PictureShape {
 const shapes = reactive(new Map<string, PictureShape>());
 const standIns = reactive(new Map<string, string>());
 
-// A picture's place in the record: the address it loads from, or the message it belongs to.
-export function messagePicture(messageId: ExactMessageId): string {
-  return `m${messageId}`;
+// A picture's place in the record: the address it loads from, or the message it belongs to and its place there.
+export function messagePicture(messageId: ExactMessageId, place = 0): string {
+  return place > 0 ? `m${messageId}-${place}` : `m${messageId}`;
 }
 
 export function rememberShape(key: string, shape: PictureShape): void {

@@ -18,8 +18,8 @@ function captionOf(field: string | undefined): string {
 }
 
 // Files go into a room the same way a typed word does: through the receiver, as the signed-in account's own. They go as
-// one send, which the receiver puts into the room as the albums a phone would send, with the words typed beside them
-// as the caption (the receiver's `docs/api.md`, 「Sends」). The console sets no limit of its own on a file or on how
+// one send, which the receiver keeps in the room as one message carrying every file, with the words typed beside them
+// once (the receiver's `docs/api.md`, 「Sends」). The console sets no limit of its own on a file or on how
 // many go: the form is read as it arrives, each file written to a scratch file, and sent on as a stream read back from
 // those, so no file is ever held whole here (docs/web.md, the room screen's input box). Every file gets its own answer
 // — the ones that landed, the ones that may have, and the ones that did not — because a send that stopped halfway must
@@ -54,7 +54,7 @@ async function sendFiles(chatId: number, speaker: Speaker, form: SpooledForm): P
     throw fail(400, wording("common.error.too_long", { n: MAX_SAY_TEXT_LENGTH.toLocaleString("ko-KR") }));
   }
 
-  // In the order they were attached, so the receiver gathers the albums in that order and the words land on the first.
+  // In the order they were attached, so the receiver keeps the message's files in that order.
   const fields: [string, string][] = [["text", caption], ...(replyTo === null ? [] : [["replyTo", String(replyTo)] as [string, string]])];
 
   // A try of a send still going under its key may well have gone; its files are watched for rather than

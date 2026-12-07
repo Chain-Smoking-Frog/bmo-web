@@ -401,6 +401,9 @@ export interface ArchivedMessage {
   sentAt: number;
   text: string;
   imagePath: string | null;
+  // How many pictures the message carries, where it carries more than one: a send of several files is one
+  // message, its pictures served by their place in it.
+  pictureCount?: number;
   // The kept picture's shape, as the console's server read it from the head of its file; absent where none was read.
   imageShape?: MediaShape;
   replyToMessageId: ExactMessageId | null;
@@ -3155,6 +3158,8 @@ export interface RoomRoundFigures {
 // One picture a room holds, as the picture viewer walks the room's pictures.
 export interface RoomPicture {
   messageId: ExactMessageId;
+  // The picture's place among the pictures of its message, the first at 0.
+  place: number;
   // The album it went out in, by the number of the album's first picture; null for a picture sent alone.
   album: ExactMessageId | null;
   senderName: string;

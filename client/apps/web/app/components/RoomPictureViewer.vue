@@ -74,13 +74,13 @@ function showInMessage(): void {
 
   leaving.value = true;
   open.value = false;
-  emit("show", current.value);
+  emit("show", current.value.messageId);
 }
 
-function openOn(messageId: ExactMessageId, named: string): Promise<void> {
+function openOn(messageId: ExactMessageId, named: string, place = 0): Promise<void> {
   leaving.value = false;
 
-  return show(messageId, named);
+  return show(messageId, named, place);
 }
 
 defineExpose({ show: openOn });

@@ -37,7 +37,7 @@ import type { AlbumLayout } from "~/domain/album";
 
 interface Props {
   // A picture still on its way has no message yet: it opens alone rather than in the room's viewer.
-  pictures: { messageId: ExactMessageId | null; src: string }[];
+  pictures: { messageId: ExactMessageId | null; place?: number; src: string }[];
   senderName: string;
   // When the send went, as the viewer's title says it.
   stamp: string;
@@ -48,7 +48,7 @@ const props = defineProps<Props>();
 // Each picture's width over its height, where the console has seen it.
 const aspects = computed<(number | null)[]>(() =>
   props.pictures.map((picture) => {
-    const shape = shapeOf(picture.src, picture.messageId === null ? null : messagePicture(picture.messageId));
+    const shape = shapeOf(picture.src, picture.messageId === null ? null : messagePicture(picture.messageId, picture.place ?? 0));
 
     return shape === null ? null : shape.width / shape.height;
   })
@@ -68,10 +68,10 @@ function rowSum(pictures: readonly number[]): number {
   return pictures.reduce((total, at) => total + (aspects.value[at] ?? 1), 0);
 }
 
-// What one cell's picture is handed: where it loads from, its message and its title.
-function cell(at: number): { src: string; messageId: ExactMessageId | undefined; title: string } {
+// What one cell's picture is handed: where it loads from, its message, its place there and its title.
+function cell(at: number): { src: string; messageId: ExactMessageId | undefined; place: number; title: string } {
   const picture = props.pictures[at]!;
 
-  return { src: picture.src, messageId: picture.messageId ?? undefined, title: `${props.senderName} · ${props.stamp} · ${at + 1}/${props.pictures.length}` };
+  return { src: picture.src, messageId: picture.messageId ?? undefined, place: picture.place ?? 0, title: `${props.senderName} · ${props.stamp} · ${at + 1}/${props.pictures.length}` };
 }
 </script>
