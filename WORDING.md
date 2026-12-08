@@ -349,6 +349,9 @@
 - a room's situation note → 상황: 상황, 방의 상황, 방의 상황 보기, 이 방의 지금 상황, 갱신, 상황 노트 없음. Never 현황,
   상태 노트, 컨텍스트 노트.
 - the calendar → 캘린더 (the screen, and one calendar in it); an event → 일정, as in 내 일정, 조직 일정; a reminder → 알림; a recurrence → 반복.
+- who writes an organization calendar's events → its choices 소유자만 (the calendar's owner and those the relations let
+  govern it), 소유자와 작성자 (an event's creator besides) and 모두. Never 관리자만 or 관리자와 작성자: 관리자 alone is
+  never a reader's word, as 플랫폼 관리자 says below.
 - a received schedule's detail on the calendar → its rows 제목, 일시, 담당자 (the person it is assigned to) and 출처 (the
   source it came from, by its name), with 종일 after ` · ` for an all-day one; the way to the item it stands for, offered
   on the reader's own schedule alone → 열기. Never 날짜와 시간 or 일정 시간 for 일시, and never 소스, 원본 or 보낸 곳 for 출처.
