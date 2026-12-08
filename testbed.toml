@@ -122,6 +122,23 @@ units = ["deploy/*.service"]
 # answers」).
 health = "cd ~/.local/share/bmo-web/deploy/server && ../bin/bmo-web-server health"
 
+# The platform mode every unit reads once as it starts (bmo-web's docs/accounts.md, 「The platform mode」), written
+# before the flip as the value the install input `platform.mode` declares by default, `console`, where the data root
+# holds no word for it, so no unit starts on a value nobody wrote. A word standing there, kept by the install's
+# `--set` or by hand, is left as it stands.
+[[deploy.step]]
+id = "platform-mode"
+phase = "before-flip"
+command = '''
+set -eu
+mode="${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}/env/platform-mode"
+if ! grep -q '[^[:space:]]' "$mode" 2>/dev/null; then
+  mkdir -p "${mode%/*}"
+  printf 'console\n' > "$mode.writing"
+  mv "$mode.writing" "$mode"
+fi
+'''
+
 # The server's settings held to what it stands on before the flip: a release is never put live on settings that
 # name no token or no chat agent (docs/boundary.md, 「Settings」), since `serve` refuses to stand without either.
 [[deploy.step]]

@@ -70,6 +70,10 @@ flowchart TD
   kept as a bare word in the data root's `env/platform-mode`. `console` is BMO used with this console, where every
   unit allows only what an explicit relation in this service says; `standalone` is the units run without the
   console, in a harness on personal settings, where nothing is judged.
+- **Every deployment of a unit that reads it writes the value before the flip** where the file holds no word: the
+  input's declared default, `console`, by the `platform-mode` step each of those repositories declares. A word
+  standing there, kept by the install's `--set` or by hand, is left as it stands, so a deployed machine holds an
+  explicit value before any unit starts.
 - **The console and this service stand in console mode alone.** Each reads the file once as it starts: `standalone`
   refuses the start, saying the console does not run in standalone mode; a missing, unreadable or empty file, or any
   other word, is console mode, and the start says so in one line naming the file.
