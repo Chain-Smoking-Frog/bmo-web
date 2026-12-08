@@ -1,6 +1,6 @@
 import { sectionsOf } from "../../utils/account-service";
 import { signedInUser } from "../../utils/accounts";
-import { ownerKeyOf, ownerRoleOf } from "../../utils/owner-key";
+import { ownerKeyOf } from "../../utils/owner-key";
 import { CONSOLE_SECTIONS } from "#shared/sections";
 
 import type { SectionRow } from "#shared/sections";
@@ -15,5 +15,5 @@ export default defineEventHandler(async (event): Promise<SectionRow[]> => {
     return CONSOLE_SECTIONS.map((section) => ({ section, read: true, write: true }));
   }
 
-  return await sectionsOf(key, { key, role: ownerRoleOf(signed) });
+  return await sectionsOf(key, { key });
 });

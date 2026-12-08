@@ -224,7 +224,7 @@ async fn make_route(
 ) -> Result<(StatusCode, Json<NodeInstall>), Refusal> {
   let user = user_in(&user)?;
 
-  administrator_or_itself(&headers, user).map_err(|_| {
+  administrator_or_itself(&service.db, &headers, user).await.map_err(|_| {
     Refusal::forbidden("a node install is asked by the account itself or the administrator")
   })?;
   hub(&service)?;
@@ -239,7 +239,8 @@ async fn state_route(
 ) -> Answer<NodeInstallState> {
   let user = user_in(&user)?;
 
-  administrator_or_itself(&headers, user)
+  administrator_or_itself(&service.db, &headers, user)
+    .await
     .map_err(|_| Refusal::forbidden("a node install is read by the account itself or the administrator"))?;
 
   Ok(Json(state(&service.db, user, &agent).await?))

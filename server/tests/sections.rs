@@ -48,14 +48,13 @@ async fn fresh() -> Scratch {
   scratch
 }
 
-/// A request as the login named by `key` and `role` asks it, with the token; the status and body it answers.
+/// A request as the login named by `key` asks it, with the token; the status and body it answers.
 async fn asked(
   app: &Router,
   method: Method,
   path: &str,
   body: Option<Value>,
   key: Option<&str>,
-  role: Option<&str>,
 ) -> (StatusCode, Value) {
   let mut request = Request::builder()
     .method(method)
@@ -65,9 +64,6 @@ async fn asked(
 
   if let Some(key) = key {
     request = request.header("owner-key", key);
-  }
-  if let Some(role) = role {
-    request = request.header("owner-role", role);
   }
 
   let request = match body {
@@ -86,7 +82,7 @@ async fn asked(
 }
 
 async fn owner(app: &Router) -> String {
-  let (status, said) = asked(app, Method::GET, &format!("/senders/{OWNER}/user"), None, None, None).await;
+  let (status, said) = asked(app, Method::GET, &format!("/senders/{OWNER}/user"), None, None).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
 
@@ -121,7 +117,7 @@ async fn a_user_made_is_given_the_defaults_in_force() {
   let user = made.user.to_string();
 
   let (status, said) =
-    asked(&app, Method::GET, &format!("/users/{user}/sections"), None, Some(&user), Some("member")).await;
+    asked(&app, Method::GET, &format!("/users/{user}/sections"), None, Some(&user)).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
 
@@ -166,7 +162,6 @@ async fn an_administrator_sets_one_person_s_read_and_write_and_the_checks_follow
       { "section": "rooms", "read": true, "write": false }
     ] })),
     Some(&boss),
-    Some("administrator"),
   )
   .await;
 
@@ -189,7 +184,6 @@ async fn an_administrator_sets_one_person_s_read_and_write_and_the_checks_follow
     &path,
     Some(json!({ "sections": [{ "section": "rooms", "read": true, "write": false }] })),
     Some(&boss),
-    Some("administrator"),
   )
   .await;
 
@@ -204,7 +198,6 @@ async fn an_administrator_sets_one_person_s_read_and_write_and_the_checks_follow
     &path,
     Some(json!({ "sections": [{ "section": "live", "read": false, "write": true }] })),
     Some(&boss),
-    Some("administrator"),
   )
   .await;
 
@@ -231,7 +224,6 @@ async fn agent_management_s_five_parts_are_set_and_checked_apart() {
       { "section": "roles", "read": false, "write": true }
     ] })),
     Some(&boss),
-    Some("administrator"),
   )
   .await;
 
@@ -266,7 +258,6 @@ async fn an_old_agent_management_grant_is_moved_to_the_five_parts() {
     &format!("/users/{user}/sections"),
     Some(json!({ "sections": [{ "section": "agents", "read": true, "write": false }] })),
     Some(&boss),
-    Some("administrator"),
   )
   .await;
 
@@ -322,7 +313,6 @@ async fn a_user_given_the_earlier_defaults_is_given_the_rooms_write_once() {
     &format!("/users/{set}/sections"),
     Some(json!({ "sections": [{ "section": "rooms", "read": true, "write": false }] })),
     Some(&boss),
-    Some("administrator"),
   )
   .await;
 
@@ -370,20 +360,13 @@ async fn a_user_other_than_the_administrator_may_not_set_sections() {
 
   // Their own sections are theirs to read.
   let (status, said) =
-    asked(&app, Method::GET, &format!("/users/{user}/sections"), None, Some(&user), Some("member")).await;
+    asked(&app, Method::GET, &format!("/users/{user}/sections"), None, Some(&user)).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
 
   // Another person's are not.
-  let (status, said) = asked(
-    &app,
-    Method::GET,
-    &format!("/users/{other}/sections"),
-    None,
-    Some(&user),
-    Some("member"),
-  )
-  .await;
+  let (status, said) =
+    asked(&app, Method::GET, &format!("/users/{other}/sections"), None, Some(&user)).await;
 
   assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
   assert_eq!(said["code"], "forbidden", "{said}");
@@ -393,7 +376,7 @@ async fn a_user_other_than_the_administrator_may_not_set_sections() {
     (Method::PUT, format!("/users/{user}/sections"), Some(json!({ "sections": [] }))),
     (Method::GET, "/users".to_owned(), None),
   ] {
-    let (status, said) = asked(&app, method, &path, body, Some(&user), Some("member")).await;
+    let (status, said) = asked(&app, method, &path, body, Some(&user)).await;
 
     assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
     assert_eq!(said["code"], "forbidden", "{said}");
@@ -420,7 +403,7 @@ async fn the_users_list_answers_the_administrator_alone() {
   let app = app(&scratch).await;
   let boss = owner(&app).await;
 
-  let (status, said) = asked(&app, Method::GET, "/users", None, Some(&boss), Some("administrator")).await;
+  let (status, said) = asked(&app, Method::GET, "/users", None, Some(&boss)).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
   assert!(said["users"].as_array().is_some_and(|users| !users.is_empty()), "{said}");
@@ -477,6 +460,7 @@ async fn a_head_gives_their_people_only_the_sections_they_hold() {
   ready();
   let scratch = fresh().await;
   let app = app(&scratch).await;
+  let boss = owner(&app).await;
   let company = unit_made(&scratch, "company-sections", None).await;
   let team = unit_made(&scratch, "team-sections", Some(company)).await;
   let head = standing_in(&scratch, "head-sections", company, true).await;
@@ -504,41 +488,20 @@ async fn a_head_gives_their_people_only_the_sections_they_hold() {
     } else {
       json!({ "sections": body["sections"].as_array().unwrap()[..3] })
     };
-    let (status, said) = asked(
-      &app,
-      Method::PUT,
-      &format!("/users/{user}/sections"),
-      Some(body),
-      Some(&head),
-      Some("administrator"),
-    )
-    .await;
+    let (status, said) =
+      asked(&app, Method::PUT, &format!("/users/{user}/sections"), Some(body), Some(&boss)).await;
 
     assert_eq!(status, StatusCode::OK, "{said}");
   }
 
   // The head reads the sections of a person under the unit they head, and not of one outside it.
-  let (status, said) = asked(
-    &app,
-    Method::GET,
-    &format!("/users/{member}/sections"),
-    None,
-    Some(&head),
-    Some("member"),
-  )
-  .await;
+  let (status, said) =
+    asked(&app, Method::GET, &format!("/users/{member}/sections"), None, Some(&head)).await;
 
   assert_eq!(status, StatusCode::OK, "{said}");
 
-  let (status, said) = asked(
-    &app,
-    Method::GET,
-    &format!("/users/{outsider}/sections"),
-    None,
-    Some(&head),
-    Some("member"),
-  )
-  .await;
+  let (status, said) =
+    asked(&app, Method::GET, &format!("/users/{outsider}/sections"), None, Some(&head)).await;
 
   assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
 
@@ -549,7 +512,6 @@ async fn a_head_gives_their_people_only_the_sections_they_hold() {
     &format!("/users/{member}/sections"),
     Some(defaults(vec![])),
     Some(&head),
-    Some("member"),
   )
   .await;
 
@@ -567,15 +529,8 @@ async fn a_head_gives_their_people_only_the_sections_they_hold() {
     rows.push(asked_for.clone());
 
     let body = json!({ "sections": rows });
-    let (status, said) = asked(
-      &app,
-      Method::PUT,
-      &format!("/users/{member}/sections"),
-      Some(body),
-      Some(&head),
-      Some("member"),
-    )
-    .await;
+    let (status, said) =
+      asked(&app, Method::PUT, &format!("/users/{member}/sections"), Some(body), Some(&head)).await;
 
     assert_eq!(status, StatusCode::FORBIDDEN, "{asked_for} {said}");
     assert!(!check(scratch.db(), &member, "read", "monitor").await);
@@ -589,7 +544,6 @@ async fn a_head_gives_their_people_only_the_sections_they_hold() {
       &format!("/users/{user}/sections"),
       Some(defaults(vec![])),
       Some(&head),
-      Some("member"),
     )
     .await;
 

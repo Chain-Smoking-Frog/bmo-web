@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
   const ownWord = ownConsoleWord(signed);
   // A talk's words are heard by whoever reads the section the talk stands in, the administrator passing every one.
   const key = signed.id === null ? null : String(signed.id);
-  const talks = signed.administrator || key === null ? talkWordsOf("every") : talkWordsOf(await sectionAccessOf(key, { key, role: "member" }).catch(() => ({})));
+  const talks = signed.administrator || key === null ? talkWordsOf("every") : talkWordsOf(await sectionAccessOf(key, { key }).catch(() => ({})));
   const filter = signed.administrator ? administratorStreamFilter(rooms, { id: signed.id, name: signed.name, talks }) : roomStreamFilter(rooms, talks);
   // Read before the stream opens, so the present handed after the replay already finds them.
   const company = companyPeopleOf(signed);

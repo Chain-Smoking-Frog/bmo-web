@@ -54,7 +54,7 @@ describe("the members of the reader's company", () => {
     expect(said).toEqual({ members: [{ user: "7", name: "member-a" }, { user: "8", name: "member-b" }] });
     expect(server.asked.at(-1)?.path).toBe("/users/members");
     expect(server.asked.at(-1)?.headers?.["owner-key"]).toBe("7");
-    expect(server.asked.at(-1)?.headers?.["owner-role"]).toBe("member");
+    expect(server.asked.at(-1)?.headers?.["owner-role"]).toBeUndefined();
   });
 
   test("are refused to a request with no session, and the account service is not asked", async () => {

@@ -1,6 +1,6 @@
 import { signedInUser } from "../../utils/accounts";
 import { companyMembers, searchPeople } from "../../utils/account-service";
-import { ownerKeyOf, ownerRoleOf } from "../../utils/owner-key";
+import { ownerKeyOf } from "../../utils/owner-key";
 import { withFaces } from "../../utils/people-faces";
 
 import type { PersonView } from "#shared/people";
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event): Promise<PersonView[]> => {
 
   if (key === null) return [];
 
-  const caller = { key, role: ownerRoleOf(signed) };
+  const caller = { key };
   const asked = getQuery(event).q;
   const words = typeof asked === "string" ? asked.trim() : "";
   const people =

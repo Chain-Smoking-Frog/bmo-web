@@ -1,7 +1,7 @@
 import { personOf } from "../../utils/account-service";
 import { signedInUser } from "../../utils/accounts";
 import { fail } from "../../utils/fail";
-import { ownerKeyOf, ownerRoleOf } from "../../utils/owner-key";
+import { ownerKeyOf } from "../../utils/owner-key";
 import { wording } from "#shared/wording";
 
 import type { PersonView } from "#shared/people";
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event): Promise<PersonView> => {
 
   if (key === null) throw fail(404, wording("people.error.not_found"));
 
-  const person = await personOf(user, { key, role: ownerRoleOf(signed) });
+  const person = await personOf(user, { key });
 
   if (person === null) throw fail(404, wording("people.error.not_found"));
 

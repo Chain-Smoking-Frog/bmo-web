@@ -3875,7 +3875,6 @@ try {
       headers: {
         authorization: `Bearer ${TOKEN}`,
         "owner-key": users.find((user) => user.name === ACCOUNTS[0]![0])!.user,
-        "owner-role": "administrator",
         "content-type": "application/json"
       }
     });
@@ -3923,7 +3922,7 @@ try {
 
   const named = await fetch(`http://127.0.0.1:${serverPort}/users/${ownBmoPerson.user}/agent`, {
     method: "PUT",
-    headers: { authorization: `Bearer ${TOKEN}`, "owner-key": ownBmoPerson.user, "owner-role": "member", "content-type": "application/json" },
+    headers: { authorization: `Bearer ${TOKEN}`, "owner-key": ownBmoPerson.user, "content-type": "application/json" },
     body: JSON.stringify({ name: "Dear", callNames: [], persona: null })
   });
 
@@ -4041,7 +4040,6 @@ try {
     headers: {
       authorization: `Bearer ${TOKEN}`,
       "owner-key": users.find((user) => user.name === ACCOUNTS[0]![0])!.user,
-      "owner-role": "administrator",
       "declared-by": "agency",
       "content-type": "application/json"
     },
@@ -4220,7 +4218,7 @@ try {
 
     if (one === undefined) throw new Error(`${name} stands in no users list`);
 
-    const own = { authorization: `Bearer ${TOKEN}`, "owner-key": one.user, "owner-role": "member", "content-type": "application/json" };
+    const own = { authorization: `Bearer ${TOKEN}`, "owner-key": one.user, "content-type": "application/json" };
     const at = `http://127.0.0.1:${serverPort}/users/${one.user}`;
     const profiled = await fetch(`${at}/profile`, { method: "POST", headers: own, body: JSON.stringify({ fullName: name, jobTitle: "", landline: "", mobile: "", email: `${name}@example.test` }) });
     const asked = await fetch(`${at}/email/verification`, { method: "POST", headers: own, body: JSON.stringify({ linkBase: origin }) });

@@ -33,7 +33,9 @@ definition bmo_org_memory {
 // owns, edits, views, belongs to or administers it, as the unit that keeps it writes. A unit's people hold a
 // relation given to the unit as `organization#member`; the account service widens a person's subject to every unit
 // above their own, so a grant to a unit reaches the units below it. Owning is also editing and viewing, and
-// editing is also viewing. The platform administrator passes no check here by standing alone.
+// editing is also viewing. Administering is also editing and viewing: the platform administrator administers every
+// object, and the account service also counts a head of the unit an owner stands in, or of any unit above it, an
+// administrator of it, since the owner's unit is not on the object for a rule to walk.
 definition bmo_object {
   relation owner:  user | organization#member
   relation editor: user | organization#member
@@ -42,9 +44,9 @@ definition bmo_object {
   relation admin:  user | organization#member
 
   permission has_owner  = owner
-  permission has_editor = editor | owner
-  permission has_viewer = viewer | editor | owner
+  permission has_editor = editor | owner | admin | platform:root->superuser
+  permission has_viewer = viewer | editor | owner | admin | platform:root->superuser
   permission has_member = member
-  permission has_admin  = admin
+  permission has_admin  = admin | platform:root->superuser
   permission grant      = platform:root->superuser
 }

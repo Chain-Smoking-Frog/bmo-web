@@ -11,7 +11,7 @@
 import { AccountRefusal, accountRemoval, markLeft, removeAccount, removeUnit, unitRemoval } from "./account-service";
 import { unitAt, unitHeaders } from "./units";
 
-import type { OwnerRole, ProfileCaller, RemovalUnits, ServiceOptions } from "./account-service";
+import type { ProfileCaller, RemovalUnits, ServiceOptions } from "./account-service";
 import type { AccountRemoval, UnitRemoval } from "@web/server-client";
 import type { RemovalCounts, RemovalFailure, RemovalOutcome, RemovalStep, RemovalUnitCount } from "#shared/removal";
 import { roadFetch } from "./road";
@@ -41,13 +41,11 @@ export const REMOVAL_UNITS: readonly ContentUnit[] = [
 /** The name the account service's own step is kept under. */
 export const SERVICE_UNIT = "web";
 
-/** What a removal runs with: the user it acts as, whom the content units are told as the administrator; the role the
- * account service is asked in, the administrator's where none is named and a member's where a head removes a unit
- * under the service's tree editing rule; the environment the units' settings stand in, the account service's address,
- * the content units it asks, and a hook told each step as it ends. */
+/** What a removal runs with: the user it acts as, whom the content units are told as the administrator and whom the
+ * account service judges an administrator or a head under its tree editing rule; the environment the units' settings
+ * stand in, the account service's address, the content units it asks, and a hook told each step as it ends. */
 export interface RemovalContext {
   administrator: string;
-  role?: OwnerRole;
   environment?: Record<string, string | undefined>;
   service?: ServiceOptions;
   units?: readonly ContentUnit[];
@@ -72,7 +70,7 @@ export const failureWords = new WeakMap<RemovalStep, string>();
 
 // The caller the account service is asked a unit's removal as.
 function serviceCaller(context: RemovalContext): ProfileCaller {
-  return { key: context.administrator, role: context.role ?? "administrator" };
+  return { key: context.administrator };
 }
 
 function unitsOf(context: RemovalContext): readonly ContentUnit[] {
@@ -263,7 +261,7 @@ export async function runAccountRemoval(user: string, ask: { leave: boolean }, c
 
   if (plan.refusal === "not-left" && ask.leave) {
     try {
-      await markLeft(user, { key: context.administrator, role: "administrator" }, context.service);
+      await markLeft(user, { key: context.administrator }, context.service);
     } catch (error) {
       const { failure, said } = serviceFailure(error);
       const steps: RemovalStep[] = [];

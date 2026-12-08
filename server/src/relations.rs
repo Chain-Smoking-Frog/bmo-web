@@ -20,6 +20,7 @@ use sumida::api::authz::subject::SubjectSet;
 use sumida::api::authz::write::{SubjectKey, TupleFilter, TupleWrite};
 
 use crate::routes::{Answer, Body};
+use crate::units::{HEAD_GRANT, UNIT};
 use crate::{Refusal, Service, all, one};
 
 /// The kind another unit's object is in the deployment's rules.
@@ -27,6 +28,16 @@ pub const OBJECT: &str = "bmo_object";
 /// The object the platform administrator's standing is held on, and its relation.
 const PLATFORM: &str = "platform:root";
 const ADMIN: &str = "admin";
+/// Every platform administrator, as `"kind"` and `"id"`: a user holding sumida's `admin` on the root, or one its
+/// rules flag one by `users.is_admin`.
+const PLATFORM_ADMINISTRATORS: &str = r#"SELECT 'user' AS "kind", u."id" FROM "users" u
+   WHERE u."is_admin"
+      OR EXISTS (SELECT 1 FROM "relation_tuples" t
+                 WHERE t."resource_type" = 'platform' AND t."resource_id" = 'root' AND t."relation" = 'admin'
+                   AND t."subject_type" = 'user' AND t."subject_relation" = ''
+                   AND t."subject_id" = u."id"::text
+                   AND (t."expires_at" IS NULL OR t."expires_at" > now()))
+   ORDER BY u."id""#;
 /// The relations an object takes.
 const RELATIONS: &[&str] = &["owner", "editor", "viewer", "member", ADMIN];
 /// The longest object name taken.
@@ -131,20 +142,21 @@ fn asked(relation: &Relation) -> Result<Asked, Refusal> {
   })
 }
 
-/// The relations whose holder holds `relation` on another unit's object: itself, and owning for editing and
-/// viewing, editing for viewing, as the rules' permissions read.
+/// The relations whose holder holds `relation` on another unit's object: itself, and owning and administering for
+/// editing and viewing, editing for viewing, as the rules' permissions read.
 fn implying(relation: &'static str) -> &'static [&'static str] {
   match relation {
-    "viewer" => &["viewer", "editor", "owner"],
-    "editor" => &["editor", "owner"],
+    "viewer" => &["viewer", "editor", "owner", ADMIN],
+    "editor" => &["editor", "owner", ADMIN],
     "owner" => &["owner"],
     "member" => &["member"],
     _ => &[ADMIN],
   }
 }
 
-/// The subjects holding a relation on an object, as they were written: `user:<id>` and `unit:<id>`, by kind then
-/// number. A unit's people are not spelled out. On `platform:root` it is every platform administrator: a user
+/// The subjects holding a relation on an object: `user:<id>` and `unit:<id>`, people first, each by number, as the
+/// tuples hold them, and for `admin` also every person administering it by standing, as `holds` counts them. A
+/// unit's people are not spelled out. On `platform:root` it is every platform administrator: a user
 /// holding sumida's `admin` on the root, or one its rules flag one by `users.is_admin`.
 async fn holders<C: ConnectionTrait>(
   db: &C,
@@ -152,21 +164,7 @@ async fn holders<C: ConnectionTrait>(
   object: &Object,
 ) -> Result<Vec<String>, Refusal> {
   let rows = match object {
-    Object::Platform => {
-      all(
-        db,
-        r#"SELECT 'user' AS "kind", u."id" FROM "users" u
-           WHERE u."is_admin"
-              OR EXISTS (SELECT 1 FROM "relation_tuples" t
-                         WHERE t."resource_type" = 'platform' AND t."resource_id" = 'root' AND t."relation" = 'admin'
-                           AND t."subject_type" = 'user' AND t."subject_relation" = ''
-                           AND t."subject_id" = u."id"::text
-                           AND (t."expires_at" IS NULL OR t."expires_at" > now()))
-           ORDER BY u."id""#,
-        vec![],
-      )
-      .await?
-    }
+    Object::Platform => all(db, PLATFORM_ADMINISTRATORS, vec![]).await?,
     Object::Kept(name) => {
       let relations: Vec<sea_orm::Value> = implying(relation).iter().map(|one| (*one).into()).collect();
       let places = (2..relations.len() + 2).map(|at| format!("${at}")).collect::<Vec<_>>().join(", ");
@@ -193,10 +191,65 @@ async fn holders<C: ConnectionTrait>(
     }
   };
 
-  rows
-    .iter()
-    .map(|row| Ok(format!("{}:{}", row.try_get::<String>("", "kind")?, row.try_get::<i32>("", "id")?)))
-    .collect()
+  let mut users = std::collections::BTreeSet::new();
+  let mut units = std::collections::BTreeSet::new();
+
+  for row in &rows {
+    let id: i32 = row.try_get("", "id")?;
+
+    match row.try_get::<String>("", "kind")?.as_str() {
+      "user" => users.insert(id),
+      _ => units.insert(id),
+    };
+  }
+
+  if let (ADMIN, Object::Kept(name)) = (relation, object) {
+    users.extend(administrators_of(db, name).await?);
+  }
+
+  Ok(
+    users
+      .into_iter()
+      .map(|id| format!("user:{id}"))
+      .chain(units.into_iter().map(|id| format!("unit:{id}")))
+      .collect(),
+  )
+}
+
+/// The people administering an object beyond its own `admin` tuples: every platform administrator, and every head
+/// of a unit one of its owners stands in or of a unit above it.
+async fn administrators_of<C: ConnectionTrait>(db: &C, object: &str) -> Result<Vec<i32>, Refusal> {
+  let units: Vec<sea_orm::Value> = owner_units(db, object).await?.into_iter().map(Into::into).collect();
+  let mut found = Vec::new();
+
+  for row in all(db, PLATFORM_ADMINISTRATORS, vec![]).await? {
+    found.push(row.try_get::<i32>("", "id")?);
+  }
+
+  if units.is_empty() {
+    return Ok(found);
+  }
+
+  let places = (1..=units.len()).map(|at| format!("${at}")).collect::<Vec<_>>().join(", ");
+  let rows = all(
+    db,
+    &format!(
+      r#"SELECT DISTINCT t."subject_id"::int AS "id" FROM "relation_tuples" t
+           JOIN "org_closure" c ON t."resource_id" = c."ancestor_id"::text
+         WHERE t."resource_type" = '{UNIT}' AND t."relation" = '{HEAD_GRANT}'
+           AND t."subject_type" = 'user' AND t."subject_relation" = '' AND t."subject_id" ~ '^[0-9]+$'
+           AND (t."expires_at" IS NULL OR t."expires_at" > now())
+           AND c."descendant_id" IN ({places})"#
+    ),
+    units,
+  )
+  .await?;
+
+  for row in rows {
+    found.push(row.try_get::<i32>("", "id")?);
+  }
+
+  Ok(found)
 }
 
 /// The units from one up to its company, the unit itself among them; empty where there is no such unit.
@@ -255,9 +308,52 @@ async fn holds<C: ConnectionTrait>(db: &C, asked: &Asked) -> Result<bool, Refusa
     Object::Kept(object) => {
       let permission = format!("has_{}", asked.relation);
 
-      Ok(Authz::check_object(OBJECT, object, &permission, &subject, db).await?)
+      if Authz::check_object(OBJECT, object, &permission, &subject, db).await? {
+        return Ok(true);
+      }
+
+      match (asked.subject, asked.relation) {
+        (Subject::User(user), "admin" | "editor" | "viewer") => heads_an_owner(db, user, object).await,
+        _ => Ok(false),
+      }
     }
   }
+}
+
+/// The units an object's owners stand in: a person owner's own unit, and a unit owner itself.
+async fn owner_units<C: ConnectionTrait>(db: &C, object: &str) -> Result<Vec<i32>, Refusal> {
+  let rows = all(
+    db,
+    &format!(
+      r#"SELECT DISTINCT u."organization_id" AS "unit" FROM "relation_tuples" t
+           JOIN "users" u ON t."subject_type" = 'user' AND t."subject_relation" = ''
+             AND t."subject_id" ~ '^[0-9]+$' AND u."id" = t."subject_id"::int
+         WHERE t."resource_type" = '{OBJECT}' AND t."resource_id" = $1 AND t."relation" = 'owner'
+           AND (t."expires_at" IS NULL OR t."expires_at" > now())
+         UNION
+         SELECT DISTINCT o."id" AS "unit" FROM "relation_tuples" t
+           JOIN "organizations" o ON t."subject_type" = 'organization' AND t."subject_relation" = 'member'
+             AND t."subject_id" ~ '^[0-9]+$' AND o."id" = t."subject_id"::int
+         WHERE t."resource_type" = '{OBJECT}' AND t."resource_id" = $1 AND t."relation" = 'owner'
+           AND (t."expires_at" IS NULL OR t."expires_at" > now())"#
+    ),
+    vec![object.into()],
+  )
+  .await?;
+
+  rows.iter().map(|row| Ok(row.try_get::<i32>("", "unit")?)).collect()
+}
+
+/// Whether the person heads the unit one of the object's owners stands in, or a unit above it, by sumida's `manage`,
+/// which reaches every unit below a headed one: such a head administers the object.
+async fn heads_an_owner<C: ConnectionTrait>(db: &C, user: i32, object: &str) -> Result<bool, Refusal> {
+  for unit in owner_units(db, object).await? {
+    if crate::units::heads(db, user, unit).await? {
+      return Ok(true);
+    }
+  }
+
+  Ok(false)
 }
 
 /// The tuple subject a write names, where it stands.

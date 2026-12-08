@@ -7,10 +7,10 @@ import { asked, routeOf } from "../../support/nitro";
 import type { SecretKind, SecretKindList } from "../../../apps/web/shared/secret-kinds";
 
 // The secret kinds' routes (docs/web.md, 「Settings」, the secret store section): a kind read out of the body in its
-// own shape and handed to the server in the login's role, the path's key standing for a change, and the server's
-// refusals said in the pack's words.
+// own shape and handed to the server as the login's user, whom the server judges an administrator, the path's key
+// standing for a change, and the server's refusals said in the pack's words.
 
-const service = standInAccountService();
+const service = standInAccountService({ users: [{ id: 1, name: "tester", administrator: true }] });
 
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;

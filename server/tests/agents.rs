@@ -543,21 +543,16 @@ async fn who_may_set_what_and_what_is_refused() {
   );
 }
 
-/// A call naming no user, an empty `Owner-Key`, in `role`, and the status it is answered with.
-async fn keyless(
-  app: &Router,
-  method: Method,
-  path: &str,
-  body: Option<(&str, Vec<u8>)>,
-  role: &str,
-) -> StatusCode {
+/// A unit's own call, naming no user in an empty `Owner-Key`, and the status it is answered with; `Owner-Role:
+/// administrator` rides along to show that no route reads it.
+async fn keyless(app: &Router, method: Method, path: &str, body: Option<(&str, Vec<u8>)>) -> StatusCode {
   let request = Request::builder()
     .method(method)
     .uri(path)
     .header("x-real-ip", "127.0.0.1")
     .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
     .header("owner-key", "")
-    .header("owner-role", role);
+    .header("owner-role", "administrator");
   let request = match body {
     Some((kind, bytes)) => request.header(header::CONTENT_TYPE, kind).body(Body::from(bytes)),
     None => request.body(Body::empty()),
@@ -597,7 +592,7 @@ async fn the_administrator_reads_and_sets_the_permission_where_he_heads_no_unit(
 }
 
 #[tokio::test]
-async fn a_keyless_call_reads_as_the_deployment_writes_nothing_and_as_a_member_reads_nothing() {
+async fn a_keyless_call_reads_as_the_deployment_and_writes_nothing() {
   ready();
   let tree = tree().await;
   let app = &tree.app;
@@ -611,10 +606,9 @@ async fn a_keyless_call_reads_as_the_deployment_writes_nothing_and_as_a_member_r
   let before = tree.profile(tree.person).await;
   let json = |body: Value| Some(("application/json", body.to_string().into_bytes()));
 
-  // The deployment's own call, naming no user in the administrator's role, reads a person's profile, a unit's
-  // permissions and a company's default.
+  // A unit's own call, naming no user, reads a person's profile, a unit's permissions and a company's default.
   for path in &reads {
-    assert_eq!(keyless(app, Method::GET, path, None, "administrator").await, StatusCode::OK, "{path}");
+    assert_eq!(keyless(app, Method::GET, path, None).await, StatusCode::OK, "{path}");
   }
 
   // It changes nothing: no profile, picture, default or permission.
@@ -642,18 +636,13 @@ async fn a_keyless_call_reads_as_the_deployment_writes_nothing_and_as_a_member_r
     ),
   ] {
     assert_eq!(
-      keyless(app, method.clone(), &path, body, "administrator").await,
+      keyless(app, method.clone(), &path, body).await,
       StatusCode::FORBIDDEN,
       "{method} {path}"
     );
   }
 
   assert_eq!(tree.profile(tree.person).await, before);
-
-  // Naming no user in a member's role reads nothing.
-  for path in &reads {
-    assert_eq!(keyless(app, Method::GET, path, None, "member").await, StatusCode::FORBIDDEN, "{path}");
-  }
 }
 
 #[tokio::test]

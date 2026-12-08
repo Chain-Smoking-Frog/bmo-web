@@ -122,3 +122,44 @@ pub async fn reader<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<R
 
   Reader::of(db, user).await
 }
+
+/// Whether the user `Owner-Key` names is a platform administrator, as sumida holds it (docs/accounts.md, 「The
+/// platform administrators」); a call naming no user, or a user who does not stand, is none. No header the caller sets
+/// grants the standing: `Owner-Role` is read by no route.
+pub async fn administers<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<bool, Refusal> {
+  let Some(user) = actor(headers) else {
+    return Ok(false);
+  };
+
+  match user_subject(db, user).await {
+    Ok(subject) => Ok(Authz::is_superuser(&subject, db).await?),
+    Err(refusal) if refusal.status == axum::http::StatusCode::NOT_FOUND => Ok(false),
+    Err(refusal) => Err(refusal),
+  }
+}
+
+/// The platform administrator a call is made for, by `administers`; anyone else is refused, saying `what` is the
+/// administrator's.
+pub async fn administrator<C: ConnectionTrait>(
+  db: &C,
+  headers: &HeaderMap,
+  what: &str,
+) -> Result<i32, Refusal> {
+  match actor(headers) {
+    Some(user) if administers(db, headers).await? => Ok(user),
+    _ => Err(Refusal::forbidden(format!(
+      "{what} is a platform administrator's: the call names no user sumida holds one"
+    ))),
+  }
+}
+
+/// Whether the call is a unit's own, naming no user in `Owner-Key` (none, or an empty one): the server's bearer token alone stands for it,
+/// and the routes that take one answer it the account model's reads and never an administrator's write.
+pub fn unit_call(headers: &HeaderMap) -> bool {
+  headers.get(OWNER_KEY).is_none_or(|key| key.as_bytes().trim_ascii().is_empty())
+}
+
+/// Whether the call reads the whole account model: a unit's own call, or a platform administrator's.
+pub async fn reads_model<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<bool, Refusal> {
+  Ok(unit_call(headers) || administers(db, headers).await?)
+}

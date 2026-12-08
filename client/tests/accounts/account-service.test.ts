@@ -178,15 +178,15 @@ describe("the secret store", () => {
     expect(service.secrets.get("unit-d.bin")?.bytes).toEqual(bytes);
   });
 
-  test("a kind is added, changed whole and removed in the login's role, and read by any login", async () => {
+  test("a kind is added, changed whole and removed as an administrator's user, and read by any login", async () => {
     const kind = { key: "unit-login", name: "unit login", description: "", fields: [{ key: "USER", label: "user", masked: false, input: "line" as const, required: true }] };
 
-    expect(await addSecretKind(kind, "administrator", options)).toEqual(kind);
-    expect(await putSecretKind({ ...kind, name: "renamed" }, "administrator", options)).toMatchObject({ name: "renamed" });
+    expect(await addSecretKind(kind, { key: "1" }, options)).toEqual(kind);
+    expect(await putSecretKind({ ...kind, name: "renamed" }, { key: "1" }, options)).toMatchObject({ name: "renamed" });
     expect((await listSecretKinds(options)).map((one) => one.name)).toContain("renamed");
 
-    await expect(addSecretKind({ ...kind, key: "another" }, "member", options)).rejects.toMatchObject({ status: 403, code: "forbidden" });
-    await dropSecretKind(kind.key, "administrator", options);
+    await expect(addSecretKind({ ...kind, key: "another" }, { key: "2" }, options)).rejects.toMatchObject({ status: 403, code: "forbidden" });
+    await dropSecretKind(kind.key, { key: "1" }, options);
 
     expect((await listSecretKinds(options)).map((one) => one.key)).not.toContain(kind.key);
   });

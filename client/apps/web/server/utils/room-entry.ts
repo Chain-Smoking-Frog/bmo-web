@@ -86,7 +86,7 @@ async function writesRooms(id: number): Promise<boolean> {
   const key = String(id);
 
   try {
-    return mayWrite(await sectionAccessOf(key, { key, role: "member" }), "rooms");
+    return mayWrite(await sectionAccessOf(key, { key }), "rooms");
   } catch {
     return false;
   }

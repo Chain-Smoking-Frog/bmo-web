@@ -199,11 +199,11 @@ export function untitled(title: string | null): boolean {
   return title === null || title.trim() === "";
 }
 
-/** Whether a room has been added, as the receiver's record of it says and never by the chat service it is on: his
- * private chat, a room added from a chat service, one naming supervisors, one pinned, or one on the listen list. Words of his
- * in a room add nothing (docs/web.md, 「Sidebar」). */
+/** Whether a room has been added, as the receiver's record of it says and never by the chat service it is on: a room
+ * added from a chat service, one naming supervisors, one pinned, or one on the listen list, which a private room
+ * always is. Words of his in a room add nothing (docs/web.md, 「Sidebar」). */
 export function isAdded(room: ReceiverRoom): boolean {
-  return room.ownerRoom || room.added || room.supervisors.length > 0 || room.pinned || room.listened;
+  return room.added || room.supervisors.length > 0 || room.pinned || room.listened;
 }
 
 /** Every room that has been added, the pinned ones first in the owner's order, each under the name it is called by

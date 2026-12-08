@@ -1,4 +1,4 @@
-import { ownerKeyOf, ownerRoleOf } from "./owner-key";
+import { ownerKeyOf } from "./owner-key";
 
 import type { SignedIn } from "./accounts";
 import type { ProfileCaller } from "./account-service";
@@ -18,11 +18,11 @@ export function mayKeepProfile(signed: SignedIn, user: number): boolean {
 }
 
 /**
- * The login a profile call is made as, as the service reads it: its user id and role. A console login before the
- * model carries no user, and its administrator's role alone carries the call.
+ * The login a profile call is made as, as the service reads it: its user id, whom the service judges by. A console
+ * login before the model carries no user, and its call is the console's own, naming none.
  */
 export function profileCaller(signed: SignedIn): ProfileCaller {
-  return { key: ownerKeyOf(signed) ?? "", role: ownerRoleOf(signed) };
+  return { key: ownerKeyOf(signed) ?? "" };
 }
 
 /**

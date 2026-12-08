@@ -370,10 +370,11 @@ export async function renameUser(
   throw refusalOf(reply.response, reply.error);
 }
 
-/** The login a profile is kept for, as the console hands it on: its user id written as a decimal and its role. */
+/** The login a call is made for, as the console hands it on: its user id written as a decimal, or empty for the
+ * console's own call, which the server's token alone stands for and which reads the account model and writes none.
+ * Whether the login is a platform administrator is the account service's word on that user, never the console's. */
 export interface ProfileCaller {
   key: string;
-  role: "administrator" | "member";
 }
 
 // A person as the console reads them: a contact detail the account service left out is no value rather than a
@@ -401,7 +402,7 @@ export async function searchPeople(
     client.GET("/users/search", {
       params: {
         query: room === null ? { q } : { q, room },
-        header: { "Owner-Key": caller.key, "Owner-Role": caller.role }
+        header: { "Owner-Key": caller.key }
       }
     })
   );
@@ -422,7 +423,7 @@ export async function companyMembers(
     client.GET("/users/members", {
       params: {
         query: room === null ? {} : { room },
-        header: { "Owner-Key": caller.key, "Owner-Role": caller.role }
+        header: { "Owner-Key": caller.key }
       }
     })
   );
@@ -440,7 +441,7 @@ export async function personOf(
   const reply = await sent(
     options,
     client.GET("/users/{user}/person", {
-      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }
+      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key } }
     })
   );
 
@@ -539,7 +540,7 @@ export async function listUsers(caller: ProfileCaller, options: ServiceOptions =
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.GET("/users", { params: { header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+    client.GET("/users", { params: { header: { "Owner-Key": caller.key } } })
   );
 
   return answered<UserList>(reply).users;
@@ -555,7 +556,7 @@ export async function sectionsOf(
   const reply = await sent(
     options,
     client.GET("/users/{user}/sections", {
-      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }
+      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key } }
     })
   );
 
@@ -573,7 +574,7 @@ export async function setSections(
   const reply = await sent(
     options,
     client.PUT("/users/{user}/sections", {
-      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
+      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key } },
       body: { sections }
     })
   );
@@ -591,7 +592,7 @@ export async function profileOf(
   const reply = await sent(
     options,
     client.GET("/users/{user}/profile", {
-      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }
+      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key } }
     })
   );
 
@@ -609,7 +610,7 @@ export async function setProfile(
   const reply = await sent(
     options,
     client.POST("/users/{user}/profile", {
-      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
+      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key } },
       body: profile
     })
   );
@@ -700,8 +701,6 @@ export async function runMove(
   return { done: said.done, written: said.written, administrator: said.administrator ?? null };
 }
 
-/** The role a login acts in, as the console hands it on in `Owner-Role` (docs/boundary.md, 「Calls the console makes」). */
-export type OwnerRole = "administrator" | "member";
 
 /**
  * Every secret a person's own space holds, in the order of their names, asked by that person: `user` is the login's
@@ -830,30 +829,30 @@ export async function listSecretKinds(options: ServiceOptions = {}): Promise<Sec
 }
 
 /** A kind added, as the server keeps it. */
-export async function addSecretKind(kind: SecretKind, role: OwnerRole, options: ServiceOptions = {}): Promise<SecretKind> {
+export async function addSecretKind(kind: SecretKind, caller: ProfileCaller, options: ServiceOptions = {}): Promise<SecretKind> {
   const client = clientOf(options);
-  const reply = await sent(options, client.POST("/secret-kinds", { params: { header: { "Owner-Role": role } }, body: kind }));
+  const reply = await sent(options, client.POST("/secret-kinds", { params: { header: { "Owner-Key": caller.key } }, body: kind }));
 
   return kindOf(answered(reply));
 }
 
 /** A kind changed whole under its key, as the server keeps it. */
-export async function putSecretKind(kind: SecretKind, role: OwnerRole, options: ServiceOptions = {}): Promise<SecretKind> {
+export async function putSecretKind(kind: SecretKind, caller: ProfileCaller, options: ServiceOptions = {}): Promise<SecretKind> {
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.PUT("/secret-kinds/{key}", { params: { path: { key: kind.key }, header: { "Owner-Role": role } }, body: kind })
+    client.PUT("/secret-kinds/{key}", { params: { path: { key: kind.key }, header: { "Owner-Key": caller.key } }, body: kind })
   );
 
   return kindOf(answered(reply));
 }
 
 /** A kind removed; no secret stored is touched. */
-export async function dropSecretKind(key: string, role: OwnerRole, options: ServiceOptions = {}): Promise<void> {
+export async function dropSecretKind(key: string, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.DELETE("/secret-kinds/{key}", { params: { path: { key }, header: { "Owner-Role": role } } })
+    client.DELETE("/secret-kinds/{key}", { params: { path: { key }, header: { "Owner-Key": caller.key } } })
   );
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
@@ -862,7 +861,7 @@ export async function dropSecretKind(key: string, role: OwnerRole, options: Serv
 /** Every unit, companies first and each unit after its parent, for the administrator's organisation section. */
 export async function listUnits(caller: ProfileCaller, options: ServiceOptions = {}): Promise<UnitRow[]> {
   const client = clientOf(options);
-  const reply = await sent(options, client.GET("/units", { params: { header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } }));
+  const reply = await sent(options, client.GET("/units", { params: { header: { "Owner-Key": caller.key } } }));
 
   return answered(reply).units;
 }
@@ -873,7 +872,7 @@ export async function makeUnit(name: string, parent: number | null, caller: Prof
   const reply = await sent(
     options,
     client.POST("/units", {
-      params: { header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
+      params: { header: { "Owner-Key": caller.key } },
       body: parent === null ? { name } : { name, parent }
     })
   );
@@ -891,7 +890,7 @@ export async function changeUnit(
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.PATCH("/units/{unit}", { params: { path: { unit }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }, body: change })
+    client.PATCH("/units/{unit}", { params: { path: { unit }, header: { "Owner-Key": caller.key } }, body: change })
   );
 
   return answered(reply);
@@ -900,7 +899,7 @@ export async function changeUnit(
 /** A user granted head of a unit, or the grant taken away. */
 export async function setHead(unit: number, user: UserId, head: boolean, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
   const client = clientOf(options);
-  const params = { path: { unit, user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } };
+  const params = { path: { unit, user }, header: { "Owner-Key": caller.key } };
   const reply = await sent(options, head ? client.PUT("/units/{unit}/heads/{user}", { params }) : client.DELETE("/units/{unit}/heads/{user}", { params }));
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
@@ -1010,7 +1009,7 @@ export async function linkSender(user: UserId | number, sender: number, by: stri
 /** An account marked left, its sign-in disabled. */
 export async function markLeft(user: UserId, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
   const client = clientOf(options);
-  const params = { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } };
+  const params = { path: { user }, header: { "Owner-Key": caller.key } };
   const reply = await sent(options, client.POST("/users/{user}/leave", { params }));
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
@@ -1021,7 +1020,7 @@ export async function placeUser(user: UserId, unit: number, caller: ProfileCalle
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.PUT("/users/{user}/unit", { params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }, body: { unit } })
+    client.PUT("/users/{user}/unit", { params: { path: { user }, header: { "Owner-Key": caller.key } }, body: { unit } })
   );
 
   return answered(reply);
@@ -1032,7 +1031,7 @@ export async function movePeople(unit: number, people: PersonMove[], caller: Pro
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.POST("/units/{unit}/members", { params: { path: { unit }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }, body: { people } })
+    client.POST("/units/{unit}/members", { params: { path: { unit }, header: { "Owner-Key": caller.key } }, body: { people } })
   );
 
   return answered(reply);
@@ -1054,7 +1053,7 @@ export async function makeInvite(making: InviteMaking, caller: ProfileCaller, op
   const body = fullName === "" ? { unit, head, hours } : { unit, head, hours, fullName };
   const reply = await sent(
     options,
-    client.POST("/invites", { params: { header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }, body })
+    client.POST("/invites", { params: { header: { "Owner-Key": caller.key } }, body })
   );
 
   return answered(reply);
@@ -1063,7 +1062,7 @@ export async function makeInvite(making: InviteMaking, caller: ProfileCaller, op
 /** The open invitations the login made, every open one for the administrator. */
 export async function listInvites(caller: ProfileCaller, options: ServiceOptions = {}): Promise<Invite[]> {
   const client = clientOf(options);
-  const reply = await sent(options, client.GET("/invites", { params: { header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } }));
+  const reply = await sent(options, client.GET("/invites", { params: { header: { "Owner-Key": caller.key } } }));
 
   return answered(reply).invites;
 }
@@ -1071,7 +1070,7 @@ export async function listInvites(caller: ProfileCaller, options: ServiceOptions
 /** The units the login may invite into. */
 export async function inviteUnits(caller: ProfileCaller, options: ServiceOptions = {}): Promise<InviteUnit[]> {
   const client = clientOf(options);
-  const reply = await sent(options, client.GET("/invites/units", { params: { header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } }));
+  const reply = await sent(options, client.GET("/invites/units", { params: { header: { "Owner-Key": caller.key } } }));
 
   return answered(reply).units;
 }
@@ -1081,7 +1080,7 @@ export async function dropInvite(token: string, caller: ProfileCaller, options: 
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.DELETE("/invites/{token}", { params: { path: { token }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+    client.DELETE("/invites/{token}", { params: { path: { token }, header: { "Owner-Key": caller.key } } })
   );
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
@@ -1134,7 +1133,7 @@ export async function renewInvite(token: string, caller: ProfileCaller, options:
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.POST("/invites/{token}/renewal", { params: { path: { token }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+    client.POST("/invites/{token}/renewal", { params: { path: { token }, header: { "Owner-Key": caller.key } } })
   );
 
   return answered(reply);
@@ -1174,7 +1173,7 @@ export async function inviteShare(token: string, options: ServiceOptions = {}): 
 /** The asks to share a machine the reader may decide, oldest first. */
 export async function machineShares(caller: ProfileCaller, options: ServiceOptions = {}): Promise<ShareAskRow[]> {
   const client = clientOf(options);
-  const reply = await sent(options, client.GET("/machine-shares", { params: { header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } }));
+  const reply = await sent(options, client.GET("/machine-shares", { params: { header: { "Owner-Key": caller.key } } }));
 
   return answered(reply).asks;
 }
@@ -1184,7 +1183,7 @@ export async function approveMachineShare(user: UserId, caller: ProfileCaller, o
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.POST("/machine-shares/{user}/approve", { params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+    client.POST("/machine-shares/{user}/approve", { params: { path: { user }, header: { "Owner-Key": caller.key } } })
   );
 
   return answered(reply);
@@ -1195,7 +1194,7 @@ export async function refuseMachineShare(user: UserId, caller: ProfileCaller, op
   const client = clientOf(options);
   const reply = await sent(
     options,
-    client.POST("/machine-shares/{user}/refuse", { params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } })
+    client.POST("/machine-shares/{user}/refuse", { params: { path: { user }, header: { "Owner-Key": caller.key } } })
   );
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
@@ -1215,7 +1214,7 @@ export async function rebindNode(user: UserId, agent: string | null, caller: Pro
   const reply = await sent(
     options,
     client.PUT("/users/{user}/node", {
-      params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
+      params: { path: { user }, header: { "Owner-Key": caller.key } },
       body: agent === null ? {} : { agent }
     })
   );
@@ -1226,7 +1225,7 @@ export async function rebindNode(user: UserId, agent: string | null, caller: Pro
 /** An account bound to no machine any more, by the administrator. */
 export async function unbindNode(user: UserId, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
   const client = clientOf(options);
-  const reply = await sent(options, client.DELETE("/users/{user}/node", { params: { path: { user }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } } }));
+  const reply = await sent(options, client.DELETE("/users/{user}/node", { params: { path: { user }, header: { "Owner-Key": caller.key } } }));
 
   if (!reply.response.ok) throw refusalOf(reply.response, reply.error);
 }
@@ -1249,7 +1248,7 @@ export async function makeNodeInstall(id: UserId | number, console: string, call
   const reply = await sent(
     options,
     client.POST("/users/{user}/node-installs", {
-      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } },
+      params: { path: { user: userPath(id) }, header: { "Owner-Key": caller.key } },
       body: { console }
     })
   );
@@ -1263,7 +1262,7 @@ export async function nodeInstallState(id: UserId | number, agent: string, calle
   const reply = await sent(
     options,
     client.GET("/users/{user}/node-installs/{agent}", {
-      params: { path: { user: userPath(id), agent }, header: { "Owner-Key": caller.key, "Owner-Role": caller.role } }
+      params: { path: { user: userPath(id), agent }, header: { "Owner-Key": caller.key } }
     })
   );
 
@@ -1373,12 +1372,12 @@ export async function approvePairing(code: string, key: string, options: Service
 
 type Wire = import("@web/server-client").components["schemas"];
 
-/** The caller a profile is read as where the console applies it to a BMO: the administrator's role, which every
- * profile route answers. */
-const APPLYING: ProfileCaller = { key: "", role: "administrator" };
+/** The caller a profile is read as where the console applies it to a BMO: the console's own call, naming no user,
+ * which every profile read answers. */
+const APPLYING: ProfileCaller = { key: "" };
 
-function profileHeaders(caller: ProfileCaller): { "Owner-Key": string; "Owner-Role": ProfileCaller["role"] } {
-  return { "Owner-Key": caller.key, "Owner-Role": caller.role };
+function profileHeaders(caller: ProfileCaller): { "Owner-Key": string } {
+  return { "Owner-Key": caller.key };
 }
 
 // The profile as the console's screens and its apply read it, with the deployment's own name left null for the pack.
@@ -1610,8 +1609,8 @@ export async function unitSubtree(unit: number, caller: ProfileCaller, options: 
 export type RemovalUnits = Record<string, Record<string, number>>;
 
 // The administrator's headers a removal is asked under.
-function removerHeaders(administrator: string, role: OwnerRole = "administrator"): { "Owner-Key": string; "Owner-Role": OwnerRole } {
-  return { "Owner-Key": administrator, "Owner-Role": role };
+function removerHeaders(administrator: string): { "Owner-Key": string } {
+  return { "Owner-Key": administrator };
 }
 
 // A removal's answer, or null where what it names does not stand, which a resumed removal takes as done.
@@ -1643,14 +1642,14 @@ export async function removeAccount(user: UserId, units: RemovalUnits, administr
 /** What removing a unit and every unit under it would take now, or null where it does not stand: asked as the platform
  * administrator, or as a member the account service judges as a head by its tree editing rule. */
 export async function unitRemoval(unit: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<UnitRemoval | null> {
-  const params = { path: { unit }, header: removerHeaders(caller.key, caller.role) };
+  const params = { path: { unit }, header: removerHeaders(caller.key) };
 
   return standingOrGone(await sent(options, clientOf(options).GET("/units/{unit}/removal", { params })));
 }
 
 /** A unit and every unit under it removed for good; null where it no longer stands. */
 export async function removeUnit(unit: number, units: RemovalUnits, caller: ProfileCaller, options: ServiceOptions = {}): Promise<Removed | null> {
-  const params = { path: { unit }, header: removerHeaders(caller.key, caller.role) };
+  const params = { path: { unit }, header: removerHeaders(caller.key) };
 
   return standingOrGone(await sent(options, clientOf(options).DELETE("/units/{unit}", { params, body: { units } })));
 }

@@ -70,7 +70,7 @@ describe("a person who may not personalise their BMO", () => {
     expect(saved.status).toBe(403);
     expect(saved.message).toBe(wording("bmo_profile.error.withheld"));
     expect(call?.headers?.["owner-key"]).toBe("12");
-    expect(call?.headers?.["owner-role"]).toBe("member");
+    expect(call?.headers?.["owner-role"]).toBeUndefined();
   });
 });
 

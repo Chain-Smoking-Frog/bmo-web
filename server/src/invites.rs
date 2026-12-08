@@ -11,7 +11,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
 use bmo_web_client::{
   AcceptAsk, Accepted, HistoryChange, Installs, Invite, InviteAsk, InviteState, InviteUnit, InviteUnits,
-  InviteView, Invites, OWNER_KEY, OWNER_ROLE, Proof, UnitRef, UserNode,
+  InviteView, Invites, OWNER_KEY, Proof, UnitRef, UserNode,
 };
 use rand::RngCore;
 use sea_orm::{ConnectionTrait, TransactionTrait};
@@ -44,8 +44,8 @@ pub fn routes() -> Router<Service> {
     .route("/users/{user}/node", get(node_route))
 }
 
-/// The login the console names: its user and whether it is the administrator.
-pub(crate) fn login(headers: &HeaderMap) -> Result<(i32, bool), Refusal> {
+/// The login the console names: its user and whether sumida holds it a platform administrator.
+pub(crate) async fn login<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<(i32, bool), Refusal> {
   let user = headers
     .get(OWNER_KEY)
     .and_then(|value| value.to_str().ok())
@@ -53,8 +53,7 @@ pub(crate) fn login(headers: &HeaderMap) -> Result<(i32, bool), Refusal> {
     .ok_or_else(|| {
       Refusal::forbidden("an invitation is made by a signed-in user, and the call names none")
     })?;
-  let administrator =
-    headers.get(OWNER_ROLE).and_then(|value| value.to_str().ok()) == Some("administrator");
+  let administrator = crate::readers::administers(db, headers).await?;
 
   Ok((user, administrator))
 }
@@ -477,14 +476,14 @@ async fn make_route(
   headers: HeaderMap,
   Body(ask): Body<InviteAsk>,
 ) -> Result<(StatusCode, Json<Invite>), Refusal> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
   hub(&service)?;
 
   Ok((StatusCode::CREATED, Json(make(&service.db, by, administrator, &ask).await?)))
 }
 
 async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answer<Invites> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
   let rows = all(
     &service.db,
     r#"SELECT i."token" FROM "user_invites" i
@@ -512,7 +511,7 @@ async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answe
 /// The units a login may invite into, each with its parent and its company, in the tree's order: every unit comes
 /// after its parent, so its company is known by the time it is read.
 async fn units_route(State(service): State<Service>, headers: HeaderMap) -> Answer<InviteUnits> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
   let mut companies: HashMap<i64, UnitRef> = HashMap::new();
   let mut units = Vec::new();
 
@@ -548,7 +547,7 @@ async fn renewal_route(
   headers: HeaderMap,
   Path(token): Path<String>,
 ) -> Answer<Invite> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
   let invite = stored(&service.db, &token).await?;
 
   if !administrator && invite.made_by != by {
@@ -608,7 +607,7 @@ async fn drop_route(
   headers: HeaderMap,
   Path(token): Path<String>,
 ) -> Result<StatusCode, Refusal> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
   let invite = stored(&service.db, &token).await?;
 
   if !administrator && invite.made_by != by {

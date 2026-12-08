@@ -10,7 +10,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post, put};
 use bmo_web_client::{
-  CheckAnswer, HistoryChange, MemberRole, NewUnit, OWNER_ROLE, PeopleMove, Unit, UnitChange, UnitCheckAsk,
+  CheckAnswer, HistoryChange, MemberRole, NewUnit, PeopleMove, Unit, UnitChange, UnitCheckAsk,
   UnitPlacement, UnitRef, UnitRow, UnitView, Units, UserUnit,
 };
 use sea_orm::{ConnectionTrait, TransactionTrait};
@@ -370,13 +370,9 @@ async fn unit_check(State(service): State<Service>, Body(ask): Body<UnitCheckAsk
 /// Who grants a head: the console's organisation screen.
 const GRANTER: &str = "organisation";
 
-pub(crate) fn administrator(headers: &HeaderMap) -> Result<(), Refusal> {
-  match headers.get(OWNER_ROLE).and_then(|role| role.to_str().ok()) {
-    Some("administrator") => Ok(()),
-    _ => Err(Refusal::forbidden(
-      "the organisation is the administrator's: the call names no `Owner-Role: administrator`",
-    )),
-  }
+/// The call is made for a platform administrator, as sumida holds the user it names.
+pub(crate) async fn administrator<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<(), Refusal> {
+  crate::readers::administrator(db, headers, "the organisation").await.map(|_| ())
 }
 
 fn name_of(name: &str) -> Result<String, Refusal> {
@@ -838,7 +834,10 @@ async fn units_route(
   headers: HeaderMap,
   Query(ask): Query<UnitsAsk>,
 ) -> Answer<Units> {
-  administrator(&headers)?;
+  if !crate::readers::reads_model(&service.db, &headers).await? {
+    return Err(Refusal::forbidden("the units are a platform administrator's to list"));
+  }
+
   let kind = ask.kind.as_deref().map(str::trim).filter(|kind| !kind.is_empty());
 
   Ok(Json(Units {
@@ -952,7 +951,7 @@ async fn place_route(
   Path(user): Path<String>,
   Body(ask): Body<UnitPlacement>,
 ) -> Answer<UserUnit> {
-  administrator(&headers)?;
+  administrator(&service.db, &headers).await?;
   let user = user_in(&user)?;
   let asked =
     i32::try_from(ask.unit).map_err(|_| Refusal::bad(format!("{} is no unit's number", ask.unit)))?;
@@ -975,7 +974,7 @@ async fn move_route(
   Path(asked): Path<String>,
   Body(ask): Body<PeopleMove>,
 ) -> Answer<UnitView> {
-  administrator(&headers)?;
+  administrator(&service.db, &headers).await?;
   let asked = unit_in(&asked)?;
   move_people(&service.db, asked, &ask, actor(&headers)).await?;
 
@@ -998,7 +997,7 @@ async fn leave_route(
     .await?
     .ok_or_else(|| Refusal::absent(format!("no user {user}")))?;
 
-  if administrator(&headers).is_err() && !heads(&service.db, marker, unit).await? {
+  if administrator(&service.db, &headers).await.is_err() && !heads(&service.db, marker, unit).await? {
     return Err(Refusal::forbidden(
       "a departure is marked by the administrator or by a head of the unit the user stands in",
     ));

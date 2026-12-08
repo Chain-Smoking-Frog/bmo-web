@@ -44,7 +44,7 @@ describe("a person marked left from the console", () => {
     service.asked.length = 0;
 
     expect((await asked(markLeft, { params: { user: PERSON } })).status).toBe(200);
-    expect(service.asked.map((call) => [call.path, call.headers?.["owner-key"], call.headers?.["owner-role"]])).toEqual([[`/users/${PERSON}/leave`, HEAD_OF_UNIT, "member"]]);
+    expect(service.asked.map((call) => [call.path, call.headers?.["owner-key"], call.headers?.["owner-role"]])).toEqual([[`/users/${PERSON}/leave`, HEAD_OF_UNIT, undefined]]);
   });
 
   test("by a head of another unit or a plain member is refused in the pack's words", async () => {

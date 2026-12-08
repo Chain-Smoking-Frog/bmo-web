@@ -15,6 +15,15 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 const TOKEN: &str = "the server's token";
+/// The key of the console's account the data move makes the first user, whom sumida holds a platform administrator.
+const ADMINISTRATOR_KEY: &str = "1";
+/// The key of the first person the tree places, `member-team`, who administers nothing.
+const MEMBER_KEY: &str = "2";
+
+/// The key a test's `as` names: the administrator's for `administrator`, the member's for anything else.
+fn key_of(who: &str) -> &'static str {
+  if who == "administrator" { ADMINISTRATOR_KEY } else { MEMBER_KEY }
+}
 
 /// A company with a centre under it and a team under the centre, and a user standing in each of the team and
 /// the centre.
@@ -98,7 +107,7 @@ async fn asked_as(
   method: Method,
   path: &str,
   body: Option<Value>,
-  role: Option<&str>,
+  who: Option<&str>,
 ) -> (StatusCode, Value) {
   let mut request = Request::builder()
     .method(method)
@@ -106,8 +115,8 @@ async fn asked_as(
     .header("x-real-ip", "127.0.0.1")
     .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
     .header(header::CONTENT_TYPE, "application/json");
-  if let Some(role) = role {
-    request = request.header("owner-key", "1").header("owner-role", role);
+  if let Some(who) = who {
+    request = request.header("owner-key", key_of(who));
   }
   let body = body.map(|body| Body::from(body.to_string())).unwrap_or_else(Body::empty);
   let answer = app.clone().oneshot(request.body(body).unwrap()).await.unwrap();
@@ -228,7 +237,6 @@ async fn the_people_of_a_company_are_found_across_its_units() {
       .header("x-real-ip", "127.0.0.1")
       .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
       .header("owner-key", key.clone())
-      .header("owner-role", "member")
       .body(Body::empty())
       .unwrap()
   };
@@ -370,26 +378,14 @@ async fn the_administrator_builds_the_organisation_and_a_member_builds_nothing()
   assert_eq!(part_row["members"], json!([tree.in_team.to_string()]));
 }
 
-/// A request made as one user, by their key, in the member role.
+/// A request made as one user, by their key.
 async fn asked_by(app: &Router, method: Method, path: &str, user: i32) -> (StatusCode, Value) {
-  asked_in_role(app, method, path, user, "member").await
-}
-
-/// A request made as one user, by their key, in the role named.
-async fn asked_in_role(
-  app: &Router,
-  method: Method,
-  path: &str,
-  user: i32,
-  role: &str,
-) -> (StatusCode, Value) {
   let request = Request::builder()
     .method(method)
     .uri(path)
     .header("x-real-ip", "127.0.0.1")
     .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
     .header("owner-key", user.to_string())
-    .header("owner-role", role)
     .body(Body::empty())
     .unwrap();
   let answer = app.clone().oneshot(request).await.unwrap();
@@ -579,15 +575,14 @@ async fn a_company_names_its_heads_from_above_and_the_administrator_names_anyone
   let in_beside = placed(&tree.scratch, "member-beside", beside).await;
   let team_head = |user: i32| format!("/units/{}/heads/{user}", tree.team);
 
-  // The role a call claims opens nothing: a member saying `administrator` is judged by their key.
-  let (status, said) =
-    asked_in_role(&app, Method::PUT, &team_head(in_beside), tree.in_centre, "administrator").await;
+  // A member is judged by their key.
+  let (status, said) = asked_by(&app, Method::PUT, &team_head(in_beside), tree.in_centre).await;
   assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
   assert_eq!(said["code"], "forbidden");
 
   // He names anyone else, so the company gets its first head.
   let company_head = format!("/units/{}/heads/{}", tree.company, tree.in_centre);
-  let (status, said) = asked_in_role(&app, Method::PUT, &company_head, admin, "administrator").await;
+  let (status, said) = asked_by(&app, Method::PUT, &company_head, admin).await;
   assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
 
   // That head names the heads of the units below their own, and the grant reads in the unit check.
@@ -606,7 +601,7 @@ async fn a_company_names_its_heads_from_above_and_the_administrator_names_anyone
   let (status, said) = asked_by(&app, Method::PUT, &team_head(admin), tree.in_centre).await;
   assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
   assert!(heads_unit(&app, tree.team, admin).await);
-  let (status, said) = asked_in_role(&app, Method::DELETE, &team_head(admin), admin, "administrator").await;
+  let (status, said) = asked_by(&app, Method::DELETE, &team_head(admin), admin).await;
   assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
   assert!(!heads_unit(&app, tree.team, admin).await);
 
@@ -620,9 +615,7 @@ async fn a_company_names_its_heads_from_above_and_the_administrator_names_anyone
   // He names himself head anywhere: of another company's own unit, and of a unit of his own company.
   let own_team = unit(&tree.scratch, "own-team", Some(own_unit)).await;
   for unit in [tree.company, own_unit, own_team] {
-    let (status, said) =
-      asked_in_role(&app, Method::PUT, &format!("/units/{unit}/heads/{admin}"), admin, "administrator")
-        .await;
+    let (status, said) = asked_by(&app, Method::PUT, &format!("/units/{unit}/heads/{admin}"), admin).await;
     assert_eq!(status, StatusCode::NO_CONTENT, "{unit}: {said}");
     assert!(heads_unit(&app, unit, admin).await);
   }
@@ -638,15 +631,14 @@ async fn pictured(
   method: Method,
   path: &str,
   sent: Option<&[u8]>,
-  role: &str,
+  who: &str,
 ) -> (StatusCode, String, Vec<u8>) {
   let request = Request::builder()
     .method(method)
     .uri(path)
     .header("x-real-ip", "127.0.0.1")
     .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
-    .header("owner-key", "1")
-    .header("owner-role", role)
+    .header("owner-key", key_of(who))
     .body(sent.map(|bytes| Body::from(bytes.to_vec())).unwrap_or_else(Body::empty))
     .unwrap();
   let answer = app.clone().oneshot(request).await.unwrap();

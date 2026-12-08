@@ -269,6 +269,14 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
   const done = (): Response => new Response(null, { status: 204 });
   const cookieOf = (request: Request): string | undefined => request.headers.get("cookie")?.split(";")[0]?.trim();
   const userNamed = (id: string | number): StandInUser | undefined => users.find((one) => String(one.id) === String(id));
+  // Whether the user `Owner-Key` names is a platform administrator, as the service judges it from the user alone; a
+  // call naming no user is the console's own, which reads the account model and writes nothing.
+  const administers = (request: Request): boolean => {
+    const key = request.headers.get("owner-key")?.trim() ?? "";
+
+    return key !== "" && userNamed(key)?.administrator === true;
+  };
+  const unitCall = (request: Request): boolean => (request.headers.get("owner-key")?.trim() ?? "") === "";
   // A user's machine as the service's machine read answers it: the binding alone.
   const nodeOf = (user: StandInUser) => ({
     agent: user.node?.agent ?? null,
@@ -372,7 +380,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       }
       if (!state.inForce) return refused(503, "not-in-force", "the account model is not in force");
       if (path === "/users" && request.method === "GET") {
-        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "the users are the administrator's");
+        if (!unitCall(request) && !administers(request)) return refused(403, "forbidden", "the users are the administrator's");
 
         return json({ users: users.map((user) => ({ user: String(user.id), name: user.name, fullName: user.fullName ?? "", administrator: user.administrator === true })) });
       }
@@ -492,7 +500,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       if (installRoute !== null) {
         const owner = decodeURIComponent(installRoute[1]!);
 
-        if (request.headers.get("owner-key") !== owner && request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "an install is the account's own");
+        if (request.headers.get("owner-key") !== owner && !administers(request)) return refused(403, "forbidden", "an install is the account's own");
         if (installRoute[2] === undefined && request.method === "POST") {
           const code = `${installs.length + 1}`.padStart(48, "c");
           const made = { user: owner, agent: `u${owner}-install${installs.length + 1}`, code, closesAt: Date.now() + 86_400_000 };
@@ -532,7 +540,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
 
         const itself = request.method === "DELETE" && bindRoute[2] === undefined && request.headers.get("owner-key") === decodeURIComponent(bindRoute[1]!);
 
-        if (bindRoute[2] !== "/proof" && !itself && request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "a machine is bound by the administrator");
+        if (bindRoute[2] !== "/proof" && !itself && !administers(request)) return refused(403, "forbidden", "a machine is bound by the administrator");
         if (user === undefined) return refused(404, "not-found", "no such user");
 
         if (bindRoute[2] === "/proof" && request.method === "POST") {
@@ -580,11 +588,11 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
 
         if (user === undefined) return refused(404, "not-found", "no such user");
 
-        const role = request.headers.get("owner-role");
+        const administrator = administers(request);
         const key = request.headers.get("owner-key");
 
         if (request.method === "GET") {
-          if (role !== "administrator" && key !== String(user.id)) return refused(403, "forbidden", "a user's sections are their own or an administrator's");
+          if (!administrator && key !== String(user.id)) return refused(403, "forbidden", "a user's sections are their own or an administrator's");
 
           const held = sectionsOf(user);
           const names = [...new Set([...SECTIONS, ...held.keys()])];
@@ -592,7 +600,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
           return json({ sections: names.map((section) => ({ section, ...(held.get(section) ?? { read: false, write: false }) })) });
         }
 
-        if (role !== "administrator") return refused(403, "forbidden", "the sections are an administrator's to set");
+        if (!administrator) return refused(403, "forbidden", "the sections are an administrator's to set");
 
         const held = new Map<string, { read: boolean; write: boolean }>();
 
@@ -659,7 +667,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
       const removal = path.match(/^\/users\/([^/]+)$/);
 
       if (removal !== null && request.method === "DELETE") {
-        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "the administrator's alone");
+        if (!administers(request)) return refused(403, "forbidden", "the administrator's alone");
 
         const user = userNamed(decodeURIComponent(removal[1]!));
 
@@ -705,7 +713,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return done();
       }
 
-      // A profile answers its account's holder or an administrator, as the login's user and role are handed on.
+      // A profile answers its account's holder or an administrator, as the login's user is handed on.
       const profileRoute = path.match(/^\/users\/([^/]+)\/profile$/);
 
       if (profileRoute !== null) {
@@ -713,10 +721,10 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
 
         if (user === undefined) return refused(404, "not-found", "no such user");
 
-        const role = request.headers.get("owner-role");
+        const administrator = administers(request);
         const key = request.headers.get("owner-key");
 
-        if (role !== "administrator" && key !== String(user.id)) {
+        if (!administrator && key !== String(user.id)) {
           return refused(403, "forbidden", "a profile is its account's holder's or an administrator's");
         }
 
@@ -822,7 +830,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         const key = kind[1] === undefined ? null : decodeURIComponent(kind[1]);
 
         if (key === null && request.method === "GET") return json({ kinds: [...kinds.values()] });
-        if (request.headers.get("owner-role") !== "administrator") return refused(403, "forbidden", "the secret kinds are the administrator's");
+        if (!administers(request)) return refused(403, "forbidden", "the secret kinds are the administrator's");
 
         if (key === null) {
           const asked = kindOf(body);

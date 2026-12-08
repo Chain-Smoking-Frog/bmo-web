@@ -100,12 +100,6 @@ default = "127.0.0.1"
 name = "web.address"
 value = "http://127.0.0.1:{{port.web.server}}"
 
-# The owner's user on the account service: the data move makes the console's one account the first user of a fresh
-# database (docs/accounts.md, 「The data move」), and user ids count from 1.
-[[value]]
-name = "web.owner-account"
-value = "1"
-
 [[database]]
 name = "bmo_web"
 

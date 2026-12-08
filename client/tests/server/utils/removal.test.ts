@@ -186,14 +186,14 @@ describe("a unit's removal", () => {
     expect(await runUnitRemoval(UNIT, { withPeople: false }, context())).toMatchObject({ finished: true, already: true });
   });
 
-  test("for a head asks the account service in the head's role, and the content units as the administrator with the head's key", async () => {
+  test("for a head asks the account service with the head's key alone, and the content units as the administrator with it", async () => {
     service.removed = true;
-    const run = await runUnitRemoval(UNIT, { withPeople: false }, { ...context(), administrator: "11", role: "member" });
+    const run = await runUnitRemoval(UNIT, { withPeople: false }, { ...context(), administrator: "11" });
 
     expect(run.finished).toBe(true);
     expect(accounts.asked.map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([
-      ["GET", "11", "member"],
-      ["DELETE", "11", "member"]
+      ["GET", "11", undefined],
+      ["DELETE", "11", undefined]
     ]);
     expect(first.asked.map((one) => [one.headers?.["owner-key"], one.headers?.["owner-role"]])).toContainEqual(["11", "administrator"]);
   });

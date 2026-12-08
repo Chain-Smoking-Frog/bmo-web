@@ -1,5 +1,5 @@
 import { listUsers } from "../../utils/account-service";
-import { ownerKeyOf, ownerRoleOf } from "../../utils/owner-key";
+import { ownerKeyOf } from "../../utils/owner-key";
 
 import type { UserSummary } from "@web/server-client";
 
@@ -8,5 +8,5 @@ import type { UserSummary } from "@web/server-client";
 export default defineEventHandler(async (event): Promise<UserSummary[]> => {
   const signed = await requireAdministrator(event);
 
-  return await listUsers({ key: ownerKeyOf(signed) ?? "", role: ownerRoleOf(signed) });
+  return await listUsers({ key: ownerKeyOf(signed) ?? "" });
 });

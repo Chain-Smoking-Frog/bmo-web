@@ -1,7 +1,7 @@
 import { ROOM_REACH_REFRESH_MS } from "#shared/config";
 
 import { companyMembers } from "./account-service";
-import { ownerKeyOf, ownerRoleOf } from "./owner-key";
+import { ownerKeyOf } from "./owner-key";
 
 import type { SignedIn } from "./accounts";
 
@@ -68,7 +68,7 @@ export function companyPeopleOf(signed: SignedIn): CompanyPeople {
 
     if (key === null) return null;
 
-    const members = await companyMembers(null, { key, role: ownerRoleOf(signed) });
+    const members = await companyMembers(null, { key });
 
     return members.map((member) => Number(member.user)).filter((account) => Number.isSafeInteger(account));
   });

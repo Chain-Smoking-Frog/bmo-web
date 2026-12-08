@@ -100,7 +100,7 @@ function carryingOwnerOf(event: H3Event): AgencyFetch {
     const role = owner[OWNER_ROLE_HEADER] ?? null;
     // Who may reach which part of agent management is the console's to judge, before the call goes out.
     const refused = await guardAgencyCall(await guardedOf(request), { key, role }, {
-      sections: async () => await sectionsOf(key ?? "", { key: key ?? "", role: "member" }),
+      sections: async () => await sectionsOf(key ?? "", { key: key ?? "" }),
       rowIsUnits,
       rowIsOwn: async (root, name) => key !== null && (await rowIsOwn(root, name, key))
     });

@@ -120,8 +120,12 @@ section states what each does.
   `agency/model:<name>`, `agency/repository:<name>`, `agency/node:<name>`), or `platform:root`. The relation is
   `owner`, `editor`, `viewer`, `member` or `admin`.
 - **Each is a sumida tuple on the rules' `bmo_object` kind,** the object's full name its id, the unit subject
-  written as `organization:<unit>#member`. Owning is also editing and viewing, and editing is also viewing;
-  `member` and `admin` stand alone. A platform administrator passes none of these checks by standing alone.
+  written as `organization:<unit>#member`. Owning and administering are also editing and viewing, and editing is
+  also viewing; `member` stands alone.
+- **`admin` on an object is also held by whoever governs its owner:** every platform administrator, and a head of
+  the unit an owning user stands in, or of the owning unit, or of any unit above either. So one `admin` check
+  answers who may govern a room or an agent. Nobody but a written owner holds `owner`, a platform administrator
+  neither.
 - **A unit's relation reaches the people of the units below it.** A person is checked as themselves, their role
   and every unit from their own up to their company, a unit as itself and every unit above it.
 - **The platform administrator's standing is `admin` on `platform:root`,** asked here as sumida's `superuser` on the
@@ -131,7 +135,9 @@ section states what each does.
   nothing, and **`DELETE /relations`** removes one, a relation that does not stand changing nothing. A write names
   a user or unit that stands.
 - **`POST /relations/subjects`** lists who holds a relation on an object, as written: users, then units, a unit's
-  people not spelled out, owning counted as editing and viewing and editing as viewing. On `platform:root` it lists
+  people not spelled out, owning and administering counted as editing and viewing and editing as viewing. For
+  `admin` it also lists the platform administrators and the heads above the owner; for `editor` and `viewer` it
+  lists only what is written, so a unit telling an object's viewers does not tell every administrator. On `platform:root` it lists
   every platform administrator, so a unit finds whom to tell of something the whole deployment must hear.
 
 ### A room's callers
@@ -203,14 +209,17 @@ section states what each does.
   they reach it for anyone of another company; elsewhere they answer him as if nothing stood there. So it is of the
   reads whose reach is a whole company — the people directory's search and person read, the people roster and a
   person's messenger accounts — where the unit that must have made him a head is the company's own. The
-  organisation's own routes, which `Owner-Role: administrator` opens (「Companies and organisation units」), stay
-  his in every company, its head grants judged by his standing in `Owner-Key` rather than by the role a call
-  claims (「Who names a unit's heads」). Naming himself head of a unit of another company is open to him as naming
-  anyone is, and from then on he reaches that unit as its head.
+  organisation's own routes, which his standing in `Owner-Key` opens (「Companies and organisation units」), stay
+  his in every company, its head grants judged by that standing too (「Who names a unit's heads」). Naming himself
+  head of a unit of another company is open to him as naming anyone is, and from then on he reaches that unit as
+  its head.
 - **No account is the deployment's own.** The user the data move made holds the platform administrator's
   relation as any other administrator does, and nothing else: no data without an owner falls to him, and no
   background work runs as him. Work the console does for nobody signed in is the console's own call, naming no
   account.
+- **Only the user `Owner-Key` names is an administrator.** No header the caller sets, a role among them, grants
+  the standing. A call naming no user is a unit's own, which the bearer token alone stands for: it reads the account
+  model — the users, the units and a BMO profile to apply — and writes nothing.
 
 ### Users and senders
 
@@ -262,7 +271,7 @@ section states what each does.
   title and the three contact details whole, an empty value clearing it, the name trimmed, writes the rank and
   the duty where the body names them and leaves them as they stand where it does not, and answers the profile as
   it now stands. Both are the account's holder's or an administrator's: the console hands on the login it acts
-  for in `Owner-Key` and `Owner-Role`, and any other login is refused 403 before a row is read or written. The
+  for in `Owner-Key`, and any other login is refused 403 before a row is read or written. The
   person's name is sumida's own full name on `users`, so the directory and every answer above read the same one;
   the rest is kept in the service's own table, so sumida's `users` keeps the columns sumida made, and an account
   that keeps no profile has no row there and reads empty values.
@@ -424,7 +433,7 @@ section states what each does.
   head of a unit above it is a head of it too, and so is a person whose acting appointment runs (「Acting」).
 - **Making, naming and moving units, setting their kind, short name and the unit they report to, and placing
   users in them** are the platform administrator's, on the routes `docs/boundary.md` lists under 「Organisation
-  units」, opened by `Owner-Role: administrator`; making, naming, moving and deleting units are also a head's where
+  units」, opened by sumida's word on the user `Owner-Key` names; making, naming, moving and deleting units are also a head's where
   tree editing lets them (below). Granting and taking away a unit's heads is judged otherwise
   (「Who names a unit's heads」). A unit stays in its company: a move under a parent of
   another company, or under the unit itself or one below it, is refused, and a unit with no parent is a new
@@ -455,7 +464,7 @@ section states what each does.
   `GET /units/tree?company=` answers the units of a company the caller heads, in tree order, each with whether it is
   open and whether the caller may open it, edit under it and edit it; the administrator reads every unit.
 - **Who names a unit's heads:** `PUT` and `DELETE /units/{unit}/heads/{user}` are judged by the caller
-  `Owner-Key` names, never by `Owner-Role`, so a company names its own heads:
+  `Owner-Key` names, so a company names its own heads:
   - a head of a unit above the unit, by sumida's `manage` on its parent, grants and takes its heads, so a head
     names the heads of every unit below their own; the platform administrator counts a head of every unit of his
     own company, as the organisation's reads count him;
@@ -471,7 +480,7 @@ section states what each does.
 - **Every unit may carry a picture of its own,** a company and every unit under it alike: the face it stands with
   wherever it is listed, drawn or chosen. A unit with none stands as the mark its reader draws for a unit.
 - **Whoever changes a unit's name sets, changes and takes away its picture,** on the same judgement as
-  `PATCH /units/{unit}`: the platform administrator, by `Owner-Role: administrator`. No other caller has a road of
+  `PATCH /units/{unit}`: the platform administrator, by sumida's word on the user `Owner-Key` names. No other caller has a road of
   its own to it.
 - **A picture is taken as every picture this service keeps is** (「A person's BMO profile」): the bytes as they are,
   a PNG, JPEG, WebP or GIF of at most 10 MB, anything else refused 400 `not-a-picture` and more 413
@@ -709,9 +718,8 @@ section states what each does.
   which removes it. Where a unit above locks the setting on the chain, a change below the lock is refused 409
   `locked`, whoever makes it, and what was set below it stands unread.
 - **The routes.** Each takes the login it is made for in `Owner-Key`, whose standing — a platform administrator, a
-  head — is sumida's word on that user; a call naming no user in `Owner-Role: administrator` is the deployment's own,
-  the keyless platform grant the console reads a profile with to apply it, and reads what a head reads and changes
-  nothing. A caller the route does not name is refused 403 `forbidden`, a company or unit that does not stand 404
+  head — is sumida's word on that user; a call naming no user is a unit's own, which the bearer token alone stands
+  for: the console reads a profile with it to apply it, and it reads what a head reads and changes nothing. A caller the route does not name is refused 403 `forbidden`, a company or unit that does not stand 404
   `not-found`, and a unit that is no company where a company is named 404 `not-found` as well.
   - **`GET /companies/{company}/agent`** answers the company's own default, `name?`, `callNames` and `picture`
     (whether one is kept), its own link's values, for a platform administrator and anyone of the company; **`PUT`**
@@ -1112,7 +1120,7 @@ section states what each does.
   them through the person lookup, each with their unit's name, so a person of another company is told apart by
   it. The standing alone answers him nobody of a company that did not make him its head, and a search finds no
   such person. The members list stays the reader's own company, the administrator's his. Whether the reader is
-  the administrator is the service's own reading of sumida for the user `Owner-Key` names, never `Owner-Role`.
+  the administrator is the service's own reading of sumida for the user `Owner-Key` names; no header the caller sets grants it.
 - **A person answers these fields:** their user id, their name (their full name where they keep one, their
   user name otherwise), their unit's name, their title as one line (「Users and senders」), their rank, their role
   in their home unit, their duty, and their landline, mobile and email. The person lookup answers their posts as
@@ -1915,7 +1923,7 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   not set up. **`POST
   /mail/test`** sends one test mail to the address named, in the administrator's language, and answers bmo-mail's
   refusal where it refuses. All three are the platform administrator's alone, by sumida's word for the user `Owner-Key`
-  names: no unit's head and no member reaches them, whatever `Owner-Role` says.
+  names: no unit's head and no member reaches them.
 
 ### A verified email
 

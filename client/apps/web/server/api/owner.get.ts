@@ -22,7 +22,7 @@ export default defineEventHandler(async (event): Promise<OwnerChat> => {
     ownerChat(),
     account === null ? Promise.resolve(null) : recordIdentity(account).catch(() => null),
     account === null ? Promise.resolve(null) : userOf(account).catch(() => null),
-    signed.administrator || key === null ? Promise.resolve(signed.administrator) : sectionAccessOf(key, { key, role: "member" }).then((access) => mayWrite(access, "live"), () => false),
+    signed.administrator || key === null ? Promise.resolve(signed.administrator) : sectionAccessOf(key, { key }).then((access) => mayWrite(access, "live"), () => false),
     account === null ? Promise.resolve([]) : privateRoomsOf(account).catch(() => [])
   ]);
   const questionRoom = questions ? chatId : (ownRooms[0] ?? null);

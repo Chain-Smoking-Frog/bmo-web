@@ -2,7 +2,7 @@ import { isError } from "h3";
 
 import { AccountRefusal, AccountServiceDown } from "./account-service";
 import { fail } from "./fail";
-import { ownerKeyOf, ownerRoleOf } from "./owner-key";
+import { ownerKeyOf } from "./owner-key";
 
 import { wording } from "#shared/wording";
 
@@ -69,7 +69,7 @@ export const TREE_EDIT_CODES: Readonly<Record<string, string>> = { forbidden: "o
 
 /** The login a section's call is made for. */
 export function callerOf(signed: SignedIn): ProfileCaller {
-  return { key: ownerKeyOf(signed) ?? "", role: ownerRoleOf(signed) };
+  return { key: ownerKeyOf(signed) ?? "" };
 }
 
 /** What a call came to, said in the pack's words, a call's own `codes` before the section's; a refusal already said

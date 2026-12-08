@@ -7,6 +7,7 @@ import { SECRET_NAME_MAX } from "#shared/secrets";
 import { wording } from "#shared/wording";
 
 import type { SecretField, SecretInput, SecretKind } from "#shared/secret-kinds";
+import type { ProfileCaller } from "./account-service";
 import type { SignedIn } from "./accounts";
 
 // The secret store's refusals as the console says them (docs/web.md, the secret store section): the server's codes
@@ -43,6 +44,19 @@ export function requireSecretSpace(signed: SignedIn): string {
   if (user === null) throw fail(403, wording("secrets.error.no_space"));
 
   return user;
+}
+
+/**
+ * The caller an administrator's change to the secret kinds is made as: the login's user, whom the account
+ * service judges an administrator or not. A login with no user names none, so it writes nothing and is refused
+ * here as no administrator.
+ */
+export function kindWriterOf(signed: SignedIn): ProfileCaller {
+  const key = ownerKeyOf(signed);
+
+  if (key === null) throw fail(403, wording("common.error.administrator_only"));
+
+  return { key };
 }
 
 /** What a call on the store came to, said in the pack's words: `otherwise` where the code stands in no row. */

@@ -182,7 +182,7 @@ const rooms: Record<string, unknown>[] = [
   numbered,
   room(-7, { title: "Room A", messageCount: 4, lastMessageAt: 200_000, supervisors: ["agent-b"] }),
   // The owner's private chat, a room the console made on the record road.
-  room(-11, { messageCount: 1, lastMessageAt: 300_000, ownerRoom: true }),
+  room(-11, { messageCount: 1, lastMessageAt: 300_000, listened: true }),
   spoken,
   room(-22, { title: "Listened", lastMessageAt: 40_000, listened: true }),
   room(-23, { title: "Added", lastMessageAt: 30_000, added: true })

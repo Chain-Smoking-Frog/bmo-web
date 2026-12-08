@@ -57,7 +57,7 @@ async function readsEveryItem(reader: SignedIn): Promise<boolean> {
   if (reader.id === null) return false;
 
   const key = String(reader.id);
-  const access = await sectionAccessOf(key, { key, role: "member" }).catch(() => null);
+  const access = await sectionAccessOf(key, { key }).catch(() => null);
 
   return access !== null && mayRead(access, "live");
 }

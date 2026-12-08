@@ -209,3 +209,85 @@ async fn a_relation_out_of_shape_or_without_the_token_is_refused() {
     asked(&app, Method::PUT, "/relations", TOKEN, relation("unit:999999", "owner", AGENT)).await;
   assert_eq!(status, StatusCode::NOT_FOUND, "{said}");
 }
+
+#[tokio::test]
+async fn a_room_is_administered_by_the_heads_above_its_owner_and_by_the_platform_administrator() {
+  ready();
+  let scratch = Scratch::new().await;
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+  let administrator = run_move(scratch.db(), MoveAsk::default()).await.unwrap().administrator.unwrap();
+  let administrator = format!("user:{administrator}");
+
+  let company = unit(&scratch, "company-a", None).await;
+  let centre = unit(&scratch, "centre-a", Some(company)).await;
+  let team = unit(&scratch, "team-a", Some(centre)).await;
+  let beside = unit(&scratch, "team-b", Some(centre)).await;
+  let owner = placed(&scratch, "member-a", team).await;
+  let head = placed(&scratch, "head-a", centre).await;
+  let other_head = placed(&scratch, "head-b", beside).await;
+  let peer = placed(&scratch, "member-b", team).await;
+
+  for (user, unit) in [(head, centre), (other_head, beside)] {
+    scratch
+      .run(
+        r#"INSERT INTO "relation_tuples"
+             ("resource_type", "resource_id", "relation", "subject_type", "subject_id", "subject_relation")
+           VALUES ('organization', $1, 'manager', 'user', $2, '')"#,
+        vec![unit.to_string().into(), user.to_string().into()],
+      )
+      .await;
+  }
+
+  let (owner, head, other_head, peer) = (
+    format!("user:{owner}"),
+    format!("user:{head}"),
+    format!("user:{other_head}"),
+    format!("user:{peer}"),
+  );
+  let room = "receiver/room:7";
+  let unit_room = "receiver/room:8";
+  let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
+
+  written(&app, Method::PUT, &owner, "owner", room).await;
+  written(&app, Method::PUT, &format!("unit:{team}"), "owner", unit_room).await;
+
+  for object in [room, unit_room] {
+    // A head of the owner's unit, or of a unit above it, administers the room, and so edits and views it.
+    for name in ["admin", "editor", "viewer"] {
+      assert!(holds(&app, &head, name, object).await, "{name} {object}");
+      assert!(holds(&app, &administrator, name, object).await, "{name} {object}");
+    }
+
+    // Administering is no owning; a head beside the owner's unit and a peer administer nothing.
+    assert!(!holds(&app, &head, "owner", object).await);
+    assert!(!holds(&app, &administrator, "owner", object).await);
+    assert!(!holds(&app, &other_head, "admin", object).await);
+    assert!(!holds(&app, &peer, "admin", object).await);
+  }
+
+  // The owner of a room owns it but administers it only where they head a unit above it.
+  assert!(holds(&app, &owner, "owner", room).await);
+  assert!(!holds(&app, &owner, "admin", room).await);
+
+  // Who administers a room is listed: the platform administrator and the heads above the owner, people first.
+  let (status, said) = asked(
+    &app,
+    Method::POST,
+    "/relations/subjects",
+    TOKEN,
+    json!({ "relation": "admin", "object": room }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+  let mut listed: Vec<String> = said["subjects"]
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|one| one.as_str().unwrap().to_owned())
+    .collect();
+  listed.sort();
+  let mut wanted = vec![administrator.clone(), head.clone()];
+  wanted.sort();
+  assert_eq!(listed, wanted);
+}

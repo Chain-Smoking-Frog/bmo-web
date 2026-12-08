@@ -1070,3 +1070,35 @@ async fn a_unit_s_own_mail_tells_its_people() {
     "the login goes as its address under the data root's env, read from the unit's space"
   );
 }
+
+#[tokio::test]
+async fn the_role_a_caller_names_opens_nothing_and_the_key_sumida_holds_an_administrator_opens_it() {
+  let world = world().await;
+  let claimed = |user: i32| vec![("owner-key", user.to_string()), ("owner-role", "administrator".into())];
+  let kind = json!({ "key": "key-a", "name": "Key A", "description": "", "fields": [
+    { "key": "KEY", "label": "Key", "masked": true, "input": "line", "required": true }
+  ] });
+  let asks = [
+    (Method::GET, "/users".to_owned(), None),
+    (Method::GET, "/units".to_owned(), None),
+    (Method::POST, "/units".to_owned(), Some(json!({ "name": "unit-x" }))),
+    (Method::POST, "/secret-kinds".to_owned(), Some(kind.clone())),
+    (Method::GET, format!("/users/{}/profile", world.boss), None),
+    (Method::GET, format!("/users/{}/sections", world.boss), None),
+    (Method::GET, format!("/users/{}/removal", world.boss), None),
+  ];
+
+  // A member naming the administrator's role is refused every one.
+  for (method, path, body) in asks.clone() {
+    let refused = ask(&world.app, method.clone(), &path, body, &claimed(world.member)).await;
+
+    assert_eq!(refused.status, StatusCode::FORBIDDEN, "{method} {path}: {}", refused.body);
+  }
+
+  // The administrator's key opens each, with no role named.
+  for (method, path, body) in asks {
+    let answered = ask(&world.app, method.clone(), &path, body, &by(world.boss)).await;
+
+    assert!(answered.status.is_success(), "{method} {path}: {} {}", answered.status, answered.body);
+  }
+}

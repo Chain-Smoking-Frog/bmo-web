@@ -299,7 +299,7 @@ export interface IdentitiesStood {
  * cannot be read fails the pass whole.
  */
 export async function standRecordIdentities(): Promise<IdentitiesStood> {
-  const users = await listUsers({ key: "", role: "administrator" });
+  const users = await listUsers({ key: "" });
   const stood: IdentitiesStood = { linked: 0, failed: 0 };
 
   for (const user of users) {

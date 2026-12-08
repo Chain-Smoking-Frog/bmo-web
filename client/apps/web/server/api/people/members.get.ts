@@ -1,6 +1,6 @@
 import { companyMembers } from "../../utils/account-service";
 import { CONSOLE_PEOPLE_SERVICE, bundleOfPage, pageNames } from "../../utils/console-manifests";
-import { ownerKeyOf, ownerRoleOf } from "../../utils/owner-key";
+import { ownerKeyOf } from "../../utils/owner-key";
 
 // The members of the reader's company, the service the console answers itself under the name `people`
 // (docs/web.md, 「Screens a unit brings」; docs/accounts.md, 「The people directory」): each person's account key,
@@ -18,5 +18,5 @@ export default defineEventHandler(async (event): Promise<{ members: { user: stri
 
   if (key === null) return { members: [] };
 
-  return { members: await companyMembers(null, { key, role: ownerRoleOf(signed) }) };
+  return { members: await companyMembers(null, { key }) };
 });

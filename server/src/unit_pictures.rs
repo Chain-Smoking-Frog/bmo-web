@@ -72,7 +72,7 @@ async fn set_route(
   headers: HeaderMap,
   body: Result<Bytes, BytesRejection>,
 ) -> Result<StatusCode, Refusal> {
-  administrator(&headers)?;
+  administrator(&service.db, &headers).await?;
   let unit = standing(&service.db, &unit).await?;
   let (bytes, kind) = picture_in(body)?;
 
@@ -94,7 +94,7 @@ async fn drop_route(
   Path(unit): Path<String>,
   headers: HeaderMap,
 ) -> Result<StatusCode, Refusal> {
-  administrator(&headers)?;
+  administrator(&service.db, &headers).await?;
   let unit = standing(&service.db, &unit).await?;
 
   run(&service.db, r#"DELETE FROM "unit_pictures" WHERE "unit_id" = $1"#, vec![unit.into()]).await?;

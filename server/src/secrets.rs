@@ -36,8 +36,6 @@ use crate::{Refusal, Service, one};
 pub const PREVIOUS: &str = ".previous";
 /// The longest name the store takes, so the name with its suffix stays a file name.
 pub const NAME_MAX: usize = 200;
-/// The one role a change of the deployment's own, a secret kind among them, is made in.
-pub const ADMINISTRATOR: &str = "administrator";
 /// The folder under the store's own that every person's space but the administrator's stands in, and so a name no
 /// secret of the platform's space takes.
 const PEOPLE: &str = "users";
@@ -373,15 +371,14 @@ fn answered(listed: Vec<Stored>, kinds: &[SecretKind]) -> Vec<Secret> {
     .collect()
 }
 
-/// The call is made for the administrator, as the console hands on the login's role; `what` is what the
-/// refusal says is the administrator's.
-pub fn administrator(headers: &HeaderMap, what: &str) -> Result<(), Refusal> {
-  match headers.get(bmo_web_client::OWNER_ROLE).and_then(|role| role.to_str().ok()) {
-    Some(ADMINISTRATOR) => Ok(()),
-    _ => Err(Refusal::forbidden(format!(
-      "{what} is the administrator's: the call names no `Owner-Role: administrator`"
-    ))),
-  }
+/// The call is made for a platform administrator, as sumida holds the user it names; `what` is what the refusal says
+/// is the administrator's.
+pub async fn administrator<C: sea_orm::ConnectionTrait>(
+  db: &C,
+  headers: &HeaderMap,
+  what: &str,
+) -> Result<(), Refusal> {
+  crate::readers::administrator(db, headers, what).await.map(|_| ())
 }
 
 /// Which of a person's spaces a call asks, as its query string carries it: `own=true` the person's own folder whatever

@@ -1922,7 +1922,7 @@ Four groups.
   conversation. A room's row carries the presence of its people and a mark while somebody writes in it, but for the
   room open beside it, whose own typing picture says so (「Presence and typing」).
   - **A room stands only once it carries a registration,** as the receiver's own record of the room says and never by
-    which chat service it is on: it is his private chat (`ownerRoom`), which always stands; it carries a mode
+    which chat service it is on: it is a private room, which the receiver always lists (`listened`); it carries a mode
     (`mode`), an addition's from 추가; the console made it for the supervisors it names — a supervisor's
     private room, and a group room an account opened naming its own BMO — or a group was added naming one
     (`supervisors`); it is pinned (`pinned`); or he allowed it with his allow command and it
@@ -12235,7 +12235,7 @@ title bar」), its people directory and the members of the reader's company.
   bundle mounts」 (the company's members) and 「What a console owes」 state it: its name, its one read, what it
   answers, to whom, and to which bundle's page. What the console adds of its own:
   - **It reads them from the account service's members list** (`docs/accounts.md`, 「The people directory」),
-    with the reader's owner key and role.
+    with the reader's owner key.
   - **Its own permission to read its people is the account section:** a member reads the list where their account
     section is read, as the directory's other reads (「Access」).
   - **A login with no account,** as the contract names it, is one with no user of the account service.

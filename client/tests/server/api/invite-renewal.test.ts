@@ -46,7 +46,7 @@ describe("an invitation given a fresh link", () => {
     service.asked.length = 0;
 
     expect((await asked(renewal, { params: { token: "token-a" } })).answer).toEqual(RENEWED);
-    expect(service.asked.map((call) => [call.method, call.path, call.headers?.["owner-role"] !== undefined])).toEqual([["POST", "/invites/token-a/renewal", true]]);
+    expect(service.asked.map((call) => [call.method, call.path, call.headers?.["owner-key"] !== undefined])).toEqual([["POST", "/invites/token-a/renewal", true]]);
   });
 
   test("says an account already connected, a closed invitation, another's and none in the pack's words", async () => {

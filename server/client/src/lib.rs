@@ -18,7 +18,7 @@ mod types;
 mod wire;
 
 pub use chain::*;
-pub use client::{AccountClient, DECLARED_BY, OWNER_KEY, OWNER_ROLE};
+pub use client::{AccountClient, DECLARED_BY, OWNER_KEY};
 pub use openapi::{openapi, openapi_json};
 pub use organisation::*;
 pub use removal::*;

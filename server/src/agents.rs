@@ -18,8 +18,7 @@ use axum::routing::{get, put};
 use bmo_web_client::{
   AgentCallNames, AgentName, AgentPermissionAsk, AgentPermissionPerson, AgentPermissionUnit,
   AgentPermissions, AgentPicture, AgentProfile, AgentSetting, AgentSource, ChainKind, ChainLevel,
-  ChainMode, ChainPersonWriter, ChainShape, CompanyAgent, CompanyAgentAsk, OWNER_KEY, OWNER_ROLE, OwnAgent,
-  OwnAgentAsk, UnitRef,
+  ChainMode, ChainPersonWriter, ChainShape, CompanyAgent, CompanyAgentAsk, OwnAgent, OwnAgentAsk, UnitRef,
 };
 use sea_orm::{ConnectionTrait, QueryResult, Value};
 use sumida::api::authz::Authz;
@@ -27,7 +26,6 @@ use sumida::api::authz::Authz;
 use crate::chain::{self, Link, Subject};
 use crate::ids::shown;
 use crate::pictures::{PICTURE_MOST, picture_answer, picture_in};
-use crate::profiles::ADMINISTRATOR;
 use crate::routes::{Answer, Body, user_in};
 use crate::unit_pictures;
 use crate::units::{company_of, heads, path_of, unit_of_user};
@@ -66,23 +64,18 @@ pub fn routes() -> Router<Service> {
 // ---------------------------------------------------------------------------------------------------------
 // Who calls
 
-/// The login a call is made for: its user, where the call names one in `Owner-Key`, and whether it is the
-/// deployment's own call — one naming no user, in the administrator's role — which reads a profile to apply it.
+/// The login a call is made for: its user, where the call names one in `Owner-Key`, and whether it is a unit's own
+/// call, naming no user, which the bearer token alone stands for and which reads a profile to apply it; it writes
+/// none.
 struct Caller {
   user: Option<i32>,
   deployment: bool,
 }
 
 fn caller(headers: &HeaderMap) -> Caller {
-  let user = headers
-    .get(OWNER_KEY)
-    .and_then(|value| value.to_str().ok())
-    .and_then(|key| key.parse::<i32>().ok());
-  let role = headers.get(OWNER_ROLE).and_then(|value| value.to_str().ok());
-
   Caller {
-    user,
-    deployment: user.is_none() && role == Some(ADMINISTRATOR),
+    user: crate::readers::actor(headers),
+    deployment: crate::readers::unit_call(headers),
   }
 }
 

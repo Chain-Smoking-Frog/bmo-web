@@ -12,9 +12,6 @@ use crate::supply::*;
 use crate::types::*;
 use crate::wire::{Answer, ClientFailure};
 
-/// The header a call names the role of the login it is made for in, as the console hands it on.
-pub const OWNER_ROLE: &str = "owner-role";
-
 /// The header a call names the user of the login it is made for in, as the console hands it on: the id written
 /// as a decimal number.
 pub const OWNER_KEY: &str = "owner-key";
@@ -204,38 +201,25 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["users", user, "senders"])).await
   }
 
-  /// `GET /users/search`, asked as the login `key` acts for in `role`.
-  pub async fn search_people(&self, q: &str, key: &str, role: &str) -> Answer<People> {
+  /// `GET /users/search`, asked as the login `key` acts for.
+  pub async fn search_people(&self, q: &str, key: &str) -> Answer<People> {
     Self::answered(
       self
         .request(Method::GET, &["users", "search"])
         .query(&[("q", q)])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
-  /// `GET /users/members`, asked as the login `key` acts for in `role`.
-  pub async fn members(&self, key: &str, role: &str) -> Answer<Members> {
-    Self::answered(
-      self
-        .request(Method::GET, &["users", "members"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `GET /users/members`, asked as the login `key` acts for.
+  pub async fn members(&self, key: &str) -> Answer<Members> {
+    Self::answered(self.request(Method::GET, &["users", "members"]).header(OWNER_KEY, key)).await
   }
 
-  /// `GET /users/{user}/person`, asked as the login `key` acts for in `role`.
-  pub async fn person(&self, user: &str, key: &str, role: &str) -> Answer<Person> {
-    Self::answered(
-      self
-        .request(Method::GET, &["users", user, "person"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `GET /users/{user}/person`, asked as the login `key` acts for.
+  pub async fn person(&self, user: &str, key: &str) -> Answer<Person> {
+    Self::answered(self.request(Method::GET, &["users", user, "person"]).header(OWNER_KEY, key)).await
   }
 
   /// `GET /people/companies`, asked as the login `key` acts for.
@@ -253,38 +237,19 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["people", user]).header(OWNER_KEY, key)).await
   }
 
-  /// `GET /users`, asked as the login `key` acts for in `role`.
-  pub async fn users(&self, key: &str, role: &str) -> Answer<UserList> {
-    Self::answered(self.request(Method::GET, &["users"]).header(OWNER_KEY, key).header(OWNER_ROLE, role))
-      .await
+  /// `GET /users`, asked as the login `key` acts for.
+  pub async fn users(&self, key: &str) -> Answer<UserList> {
+    Self::answered(self.request(Method::GET, &["users"]).header(OWNER_KEY, key)).await
   }
 
-  /// `GET /users/{user}/sections`, asked as the login `key` acts for in `role`.
-  pub async fn user_sections(&self, user: &str, key: &str, role: &str) -> Answer<Sections> {
-    Self::answered(
-      self
-        .request(Method::GET, &["users", user, "sections"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `GET /users/{user}/sections`, asked as the login `key` acts for.
+  pub async fn user_sections(&self, user: &str, key: &str) -> Answer<Sections> {
+    Self::answered(self.request(Method::GET, &["users", user, "sections"]).header(OWNER_KEY, key)).await
   }
 
-  /// `PUT /users/{user}/sections`, asked as the login `key` acts for in `role`.
-  pub async fn set_user_sections(
-    &self,
-    user: &str,
-    ask: &Sections,
-    key: &str,
-    role: &str,
-  ) -> Answer<Sections> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["users", user, "sections"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `PUT /users/{user}/sections`, asked as the login `key` acts for.
+  pub async fn set_user_sections(&self, user: &str, ask: &Sections, key: &str) -> Answer<Sections> {
+    Self::answered(self.send(Method::PUT, &["users", user, "sections"], ask).header(OWNER_KEY, key)).await
   }
 
   /// `POST /users/{user}/password`.
@@ -297,32 +262,15 @@ impl AccountClient {
     Self::nothing(self.send(Method::POST, &["users", user, "name"], ask)).await
   }
 
-  /// `GET /users/{user}/profile`, asked as the login `key` acts for in `role`.
-  pub async fn profile(&self, user: &str, key: &str, role: &str) -> Answer<UserProfile> {
-    Self::answered(
-      self
-        .request(Method::GET, &["users", user, "profile"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `GET /users/{user}/profile`, asked as the login `key` acts for.
+  pub async fn profile(&self, user: &str, key: &str) -> Answer<UserProfile> {
+    Self::answered(self.request(Method::GET, &["users", user, "profile"]).header(OWNER_KEY, key)).await
   }
 
-  /// `POST /users/{user}/profile`, asked as the login `key` acts for in `role`.
-  pub async fn set_profile(
-    &self,
-    user: &str,
-    profile: &ProfileAsk,
-    key: &str,
-    role: &str,
-  ) -> Answer<UserProfile> {
-    Self::answered(
-      self
-        .send(Method::POST, &["users", user, "profile"], profile)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `POST /users/{user}/profile`, asked as the login `key` acts for.
+  pub async fn set_profile(&self, user: &str, profile: &ProfileAsk, key: &str) -> Answer<UserProfile> {
+    Self::answered(self.send(Method::POST, &["users", user, "profile"], profile).header(OWNER_KEY, key))
+      .await
   }
 
   /// `POST /checks/unit`.
@@ -443,94 +391,61 @@ impl AccountClient {
     .await
   }
 
-  /// `GET /org-memory/units`, asked as the login `key` acts for in `role`.
-  pub async fn org_memory_units(&self, key: &str, role: &str) -> Answer<OrgMemoryUnits> {
-    Self::answered(
-      self
-        .request(Method::GET, &["org-memory", "units"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `GET /org-memory/units`, asked as the login `key` acts for.
+  pub async fn org_memory_units(&self, key: &str) -> Answer<OrgMemoryUnits> {
+    Self::answered(self.request(Method::GET, &["org-memory", "units"]).header(OWNER_KEY, key)).await
   }
 
-  /// `GET /units`, asked as the login `key` acts for in `role`.
-  pub async fn units(&self, key: &str, role: &str) -> Answer<Units> {
-    Self::answered(self.request(Method::GET, &["units"]).header(OWNER_KEY, key).header(OWNER_ROLE, role))
+  /// `GET /units`, asked as the login `key` acts for.
+  pub async fn units(&self, key: &str) -> Answer<Units> {
+    Self::answered(self.request(Method::GET, &["units"]).header(OWNER_KEY, key)).await
+  }
+
+  /// `POST /units`, asked as the login `key` acts for.
+  pub async fn make_unit(&self, ask: &NewUnit, key: &str) -> Answer<Unit> {
+    Self::answered(self.send(Method::POST, &["units"], ask).header(OWNER_KEY, key)).await
+  }
+
+  /// `PATCH /units/{unit}`, asked as the login `key` acts for.
+  pub async fn change_unit(&self, unit: i64, ask: &UnitChange, key: &str) -> Answer<Unit> {
+    Self::answered(self.send(Method::PATCH, &["units", &unit.to_string()], ask).header(OWNER_KEY, key))
       .await
   }
 
-  /// `POST /units`, asked as the login `key` acts for in `role`.
-  pub async fn make_unit(&self, ask: &NewUnit, key: &str, role: &str) -> Answer<Unit> {
-    Self::answered(self.send(Method::POST, &["units"], ask).header(OWNER_KEY, key).header(OWNER_ROLE, role))
-      .await
-  }
-
-  /// `PATCH /units/{unit}`, asked as the login `key` acts for in `role`.
-  pub async fn change_unit(&self, unit: i64, ask: &UnitChange, key: &str, role: &str) -> Answer<Unit> {
-    Self::answered(
-      self
-        .send(Method::PATCH, &["units", &unit.to_string()], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
-  }
-
-  /// `GET /units/tree?company=`, read for the login `key` in `role`.
-  pub async fn unit_tree(&self, company: i64, key: &str, role: &str) -> Answer<UnitTree> {
+  /// `GET /units/tree?company=`, read for the login `key`.
+  pub async fn unit_tree(&self, company: i64, key: &str) -> Answer<UnitTree> {
     Self::answered(
       self
         .request(Method::GET, &["units", "tree"])
         .query(&[("company", company)])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
-  /// `PUT /units/{unit}/tree-edit`, asked as the login `key` acts for in `role`.
-  pub async fn set_tree_edit(&self, unit: i64, open: bool, key: &str, role: &str) -> Answer<()> {
+  /// `PUT /units/{unit}/tree-edit`, asked as the login `key` acts for.
+  pub async fn set_tree_edit(&self, unit: i64, open: bool, key: &str) -> Answer<()> {
     Self::nothing(
       self
         .send(Method::PUT, &["units", &unit.to_string(), "tree-edit"], &TreeEditAsk { open })
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
-  /// `POST /users/{user}/leave`, asked as the login `key` acts for in `role`.
-  pub async fn mark_left(&self, user: &str, key: &str, role: &str) -> Answer<()> {
-    Self::nothing(
-      self
-        .request(Method::POST, &["users", user, "leave"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `POST /users/{user}/leave`, asked as the login `key` acts for.
+  pub async fn mark_left(&self, user: &str, key: &str) -> Answer<()> {
+    Self::nothing(self.request(Method::POST, &["users", user, "leave"]).header(OWNER_KEY, key)).await
   }
 
   /// `GET /users/{user}/removal`, asked as the platform administrator `key`.
   pub async fn account_removal(&self, user: &str, key: &str) -> Answer<AccountRemoval> {
-    Self::answered(
-      self
-        .request(Method::GET, &["users", user, "removal"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, "administrator"),
-    )
-    .await
+    Self::answered(self.request(Method::GET, &["users", user, "removal"]).header(OWNER_KEY, key)).await
   }
 
   /// `DELETE /users/{user}`, asked as the platform administrator `key`.
   pub async fn remove_account(&self, user: &str, ask: &RemovalAsk, key: &str) -> Answer<Removed> {
-    Self::answered(
-      self
-        .send(Method::DELETE, &["users", user], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, "administrator"),
-    )
-    .await
+    Self::answered(self.send(Method::DELETE, &["users", user], ask).header(OWNER_KEY, key)).await
   }
 
   /// `GET /units/{unit}/removal`, asked as the platform administrator `key`.
@@ -538,90 +453,57 @@ impl AccountClient {
     Self::answered(
       self
         .request(Method::GET, &["units", &unit.to_string(), "removal"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, "administrator"),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
   /// `DELETE /units/{unit}`, asked as the platform administrator `key`.
   pub async fn remove_unit(&self, unit: i64, ask: &RemovalAsk, key: &str) -> Answer<Removed> {
-    Self::answered(
-      self
-        .send(Method::DELETE, &["units", &unit.to_string()], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, "administrator"),
-    )
-    .await
+    Self::answered(self.send(Method::DELETE, &["units", &unit.to_string()], ask).header(OWNER_KEY, key))
+      .await
   }
 
   /// `GET /removals`, asked as the platform administrator `key`.
   pub async fn removals(&self, key: &str) -> Answer<Removals> {
-    Self::answered(
-      self
-        .request(Method::GET, &["removals"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, "administrator"),
-    )
-    .await
+    Self::answered(self.request(Method::GET, &["removals"]).header(OWNER_KEY, key)).await
   }
 
-  /// `PUT /units/{unit}/heads/{user}` where `head`, else `DELETE`, asked as the login `key` acts for in `role`.
-  pub async fn set_head(&self, unit: i64, user: &str, head: bool, key: &str, role: &str) -> Answer<()> {
+  /// `PUT /units/{unit}/heads/{user}` where `head`, else `DELETE`, asked as the login `key` acts for.
+  pub async fn set_head(&self, unit: i64, user: &str, head: bool, key: &str) -> Answer<()> {
     let method = if head { Method::PUT } else { Method::DELETE };
 
     Self::nothing(
       self
         .request(method, &["units", &unit.to_string(), "heads", user])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
-  /// `POST /units/{unit}/members`, asked as the login `key` acts for in `role`.
-  pub async fn move_people(&self, unit: i64, ask: &PeopleMove, key: &str, role: &str) -> Answer<Unit> {
+  /// `POST /units/{unit}/members`, asked as the login `key` acts for.
+  pub async fn move_people(&self, unit: i64, ask: &PeopleMove, key: &str) -> Answer<Unit> {
     Self::answered(
       self
         .send(Method::POST, &["units", &unit.to_string(), "members"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
-  /// `PUT /users/{user}/unit`, asked as the login `key` acts for in `role`.
-  pub async fn place_user(
-    &self,
-    user: &str,
-    ask: &UnitPlacement,
-    key: &str,
-    role: &str,
-  ) -> Answer<UserUnit> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["users", user, "unit"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `PUT /users/{user}/unit`, asked as the login `key` acts for.
+  pub async fn place_user(&self, user: &str, ask: &UnitPlacement, key: &str) -> Answer<UserUnit> {
+    Self::answered(self.send(Method::PUT, &["users", user, "unit"], ask).header(OWNER_KEY, key)).await
   }
 
-  /// `POST /invites`, asked as the login `key` acts for in `role`.
-  pub async fn make_invite(&self, ask: &InviteAsk, key: &str, role: &str) -> Answer<Invite> {
-    Self::answered(
-      self
-        .send(Method::POST, &["invites"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `POST /invites`, asked as the login `key` acts for.
+  pub async fn make_invite(&self, ask: &InviteAsk, key: &str) -> Answer<Invite> {
+    Self::answered(self.send(Method::POST, &["invites"], ask).header(OWNER_KEY, key)).await
   }
 
-  /// `GET /invites`, asked as the login `key` acts for in `role`.
-  pub async fn invites(&self, key: &str, role: &str) -> Answer<Invites> {
-    Self::answered(self.request(Method::GET, &["invites"]).header(OWNER_KEY, key).header(OWNER_ROLE, role))
-      .await
+  /// `GET /invites`, asked as the login `key` acts for.
+  pub async fn invites(&self, key: &str) -> Answer<Invites> {
+    Self::answered(self.request(Method::GET, &["invites"]).header(OWNER_KEY, key)).await
   }
 
   /// `GET /invites/{token}`.
@@ -644,15 +526,9 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["users", user, "node"])).await
   }
 
-  /// `PUT /users/{user}/node`, asked as the login `key` acts for in `role`.
-  pub async fn rebind_node(&self, user: &str, ask: &NodeBinding, key: &str, role: &str) -> Answer<Rebound> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["users", user, "node"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `PUT /users/{user}/node`, asked as the login `key` acts for.
+  pub async fn rebind_node(&self, user: &str, ask: &NodeBinding, key: &str) -> Answer<Rebound> {
+    Self::answered(self.send(Method::PUT, &["users", user, "node"], ask).header(OWNER_KEY, key)).await
   }
 
   /// `GET /node-folds`.
@@ -665,15 +541,9 @@ impl AccountClient {
     Self::nothing(self.send(Method::POST, &["node-folds", &id.to_string()], folded)).await
   }
 
-  /// `DELETE /users/{user}/node`, asked as the login `key` acts for in `role`.
-  pub async fn unbind_node(&self, user: &str, key: &str, role: &str) -> Answer<()> {
-    Self::nothing(
-      self
-        .request(Method::DELETE, &["users", user, "node"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  /// `DELETE /users/{user}/node`, asked as the login `key` acts for.
+  pub async fn unbind_node(&self, user: &str, key: &str) -> Answer<()> {
+    Self::nothing(self.request(Method::DELETE, &["users", user, "node"]).header(OWNER_KEY, key)).await
   }
 
   /// `POST /machines/{agent}/revoke`.
@@ -744,20 +614,19 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["secret-kinds"])).await
   }
 
-  /// `POST /secret-kinds`, asked in `role`.
-  pub async fn add_secret_kind(&self, kind: &SecretKind, role: &str) -> Answer<SecretKind> {
-    Self::answered(self.send(Method::POST, &["secret-kinds"], kind).header(OWNER_ROLE, role)).await
+  /// `POST /secret-kinds`, asked as the login `key` acts for.
+  pub async fn add_secret_kind(&self, kind: &SecretKind, key: &str) -> Answer<SecretKind> {
+    Self::answered(self.send(Method::POST, &["secret-kinds"], kind).header(OWNER_KEY, key)).await
   }
 
-  /// `PUT /secret-kinds/{key}`, the kind's own key the path's, asked in `role`.
-  pub async fn put_secret_kind(&self, kind: &SecretKind, role: &str) -> Answer<SecretKind> {
-    Self::answered(self.send(Method::PUT, &["secret-kinds", &kind.key], kind).header(OWNER_ROLE, role))
-      .await
+  /// `PUT /secret-kinds/{key}`, the kind's own key the path's, asked as the login `key` acts for.
+  pub async fn put_secret_kind(&self, kind: &SecretKind, key: &str) -> Answer<SecretKind> {
+    Self::answered(self.send(Method::PUT, &["secret-kinds", &kind.key], kind).header(OWNER_KEY, key)).await
   }
 
-  /// `DELETE /secret-kinds/{key}`, asked in `role`.
-  pub async fn delete_secret_kind(&self, key: &str, role: &str) -> Answer<()> {
-    Self::nothing(self.request(Method::DELETE, &["secret-kinds", key]).header(OWNER_ROLE, role)).await
+  /// `DELETE /secret-kinds/{key}`, asked as the login `owner` acts for.
+  pub async fn delete_secret_kind(&self, key: &str, owner: &str) -> Answer<()> {
+    Self::nothing(self.request(Method::DELETE, &["secret-kinds", key]).header(OWNER_KEY, owner)).await
   }
 
   /// `POST /words/render`.
@@ -781,62 +650,42 @@ impl AccountClient {
   }
 
   /// `GET /supply/units`, the companies whose supply the reader holds a part of.
-  pub async fn supply_units(&self, key: &str, role: &str) -> Answer<SupplyUnits> {
-    Self::answered(
-      self
-        .request(Method::GET, &["supply", "units"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn supply_units(&self, key: &str) -> Answer<SupplyUnits> {
+    Self::answered(self.request(Method::GET, &["supply", "units"]).header(OWNER_KEY, key)).await
   }
 
   /// `GET /supply/org/{unit}`, read by the unit's credit manager or subscription manager.
-  pub async fn supply_org(&self, unit: i64, key: &str, role: &str) -> Answer<SupplyOrgView> {
-    Self::answered(
-      self
-        .request(Method::GET, &["supply", "org", &unit.to_string()])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn supply_org(&self, unit: i64, key: &str) -> Answer<SupplyOrgView> {
+    Self::answered(self.request(Method::GET, &["supply", "org", &unit.to_string()]).header(OWNER_KEY, key))
+      .await
   }
 
   /// `PUT /supply/org/{unit}`.
-  pub async fn set_supply_org(
-    &self,
-    unit: i64,
-    key: &str,
-    role: &str,
-    ask: &SupplyPolicyAsk,
-  ) -> Answer<SupplyOrgView> {
+  pub async fn set_supply_org(&self, unit: i64, key: &str, ask: &SupplyPolicyAsk) -> Answer<SupplyOrgView> {
     Self::answered(
       self
         .send(Method::PUT, &["supply", "org", &unit.to_string()], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
   /// `DELETE /supply/org/{unit}`: the policy taken away, the unit inheriting again.
-  pub async fn clear_supply_org(&self, unit: i64, key: &str, role: &str) -> Answer<SupplyOrgView> {
+  pub async fn clear_supply_org(&self, unit: i64, key: &str) -> Answer<SupplyOrgView> {
     Self::answered(
       self
         .request(Method::DELETE, &["supply", "org", &unit.to_string()])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
   /// `GET /supply/org/{unit}/plans`.
-  pub async fn supply_org_plans(&self, unit: i64, key: &str, role: &str) -> Answer<SupplyOrgPlans> {
+  pub async fn supply_org_plans(&self, unit: i64, key: &str) -> Answer<SupplyOrgPlans> {
     Self::answered(
       self
         .request(Method::GET, &["supply", "org", &unit.to_string(), "plans"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
@@ -846,14 +695,12 @@ impl AccountClient {
     &self,
     unit: i64,
     key: &str,
-    role: &str,
     ask: &SupplyExposedAsk,
   ) -> Answer<SupplyOrgPlans> {
     Self::answered(
       self
         .send(Method::PUT, &["supply", "org", &unit.to_string(), "plans", "exposed"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
@@ -863,14 +710,12 @@ impl AccountClient {
     &self,
     unit: i64,
     key: &str,
-    role: &str,
     ask: &SupplyAppliedAsk,
   ) -> Answer<SupplyOrgPlans> {
     Self::answered(
       self
         .send(Method::PUT, &["supply", "org", &unit.to_string(), "plans", "applied"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
@@ -880,27 +725,19 @@ impl AccountClient {
     &self,
     unit: i64,
     key: &str,
-    role: &str,
     ask: &SupplyGrantAsk,
   ) -> Answer<SupplyGranted> {
     Self::answered(
       self
         .send(Method::POST, &["supply", "org", &unit.to_string(), "credits"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
   /// `GET /supply/user/{user}`.
-  pub async fn supply_user(&self, user: &str, key: &str, role: &str) -> Answer<SupplyUserView> {
-    Self::answered(
-      self
-        .request(Method::GET, &["supply", "user", user])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn supply_user(&self, user: &str, key: &str) -> Answer<SupplyUserView> {
+    Self::answered(self.request(Method::GET, &["supply", "user", user]).header(OWNER_KEY, key)).await
   }
 
   /// `PUT /supply/user/{user}`.
@@ -908,76 +745,34 @@ impl AccountClient {
     &self,
     user: &str,
     key: &str,
-    role: &str,
     ask: &SupplyPolicyAsk,
   ) -> Answer<SupplyUserView> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["supply", "user", user], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+    Self::answered(self.send(Method::PUT, &["supply", "user", user], ask).header(OWNER_KEY, key)).await
   }
 
   /// `DELETE /supply/user/{user}`.
-  pub async fn clear_supply_user(&self, user: &str, key: &str, role: &str) -> Answer<SupplyUserView> {
-    Self::answered(
-      self
-        .request(Method::DELETE, &["supply", "user", user])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn clear_supply_user(&self, user: &str, key: &str) -> Answer<SupplyUserView> {
+    Self::answered(self.request(Method::DELETE, &["supply", "user", user]).header(OWNER_KEY, key)).await
   }
 
   /// `GET /supply/platform`.
-  pub async fn supply_platform(&self, key: &str, role: &str) -> Answer<SupplyPlatform> {
-    Self::answered(
-      self
-        .request(Method::GET, &["supply", "platform"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn supply_platform(&self, key: &str) -> Answer<SupplyPlatform> {
+    Self::answered(self.request(Method::GET, &["supply", "platform"]).header(OWNER_KEY, key)).await
   }
 
   /// `PUT /supply/platform`.
-  pub async fn set_supply_platform(
-    &self,
-    key: &str,
-    role: &str,
-    ask: &SupplyPlatformAsk,
-  ) -> Answer<SupplyPlatform> {
-    Self::answered(
-      self
-        .send(Method::PUT, &["supply", "platform"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn set_supply_platform(&self, key: &str, ask: &SupplyPlatformAsk) -> Answer<SupplyPlatform> {
+    Self::answered(self.send(Method::PUT, &["supply", "platform"], ask).header(OWNER_KEY, key)).await
   }
 
   /// `GET /supply/plans`.
-  pub async fn supply_plans(&self, key: &str, role: &str) -> Answer<SupplyPlans> {
-    Self::answered(
-      self
-        .request(Method::GET, &["supply", "plans"])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn supply_plans(&self, key: &str) -> Answer<SupplyPlans> {
+    Self::answered(self.request(Method::GET, &["supply", "plans"]).header(OWNER_KEY, key)).await
   }
 
   /// `POST /supply/plans`.
-  pub async fn add_supply_plan(&self, key: &str, role: &str, ask: &SupplyPlanAsk) -> Answer<SupplyPlan> {
-    Self::answered(
-      self
-        .send(Method::POST, &["supply", "plans"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn add_supply_plan(&self, key: &str, ask: &SupplyPlanAsk) -> Answer<SupplyPlan> {
+    Self::answered(self.send(Method::POST, &["supply", "plans"], ask).header(OWNER_KEY, key)).await
   }
 
   /// `PATCH /supply/plans/{plan}`.
@@ -985,52 +780,39 @@ impl AccountClient {
     &self,
     plan: i64,
     key: &str,
-    role: &str,
     ask: &SupplyPlanPatch,
   ) -> Answer<SupplyPlan> {
     Self::answered(
       self
         .send(Method::PATCH, &["supply", "plans", &plan.to_string()], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
   /// `DELETE /supply/plans/{plan}`.
-  pub async fn retire_supply_plan(&self, plan: i64, key: &str, role: &str) -> Answer<SupplyPlans> {
+  pub async fn retire_supply_plan(&self, plan: i64, key: &str) -> Answer<SupplyPlans> {
     Self::answered(
       self
         .request(Method::DELETE, &["supply", "plans", &plan.to_string()])
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
+        .header(OWNER_KEY, key),
     )
     .await
   }
 
   /// `POST /supply/credits`.
-  pub async fn grant_credits(&self, key: &str, role: &str, ask: &SupplyCreditAsk) -> Answer<SupplyGranted> {
-    Self::answered(
-      self
-        .send(Method::POST, &["supply", "credits"], ask)
-        .header(OWNER_KEY, key)
-        .header(OWNER_ROLE, role),
-    )
-    .await
+  pub async fn grant_credits(&self, key: &str, ask: &SupplyCreditAsk) -> Answer<SupplyGranted> {
+    Self::answered(self.send(Method::POST, &["supply", "credits"], ask).header(OWNER_KEY, key)).await
   }
 
   /// `GET /supply/credits/ledger`, newest first, after the place `after` names.
   pub async fn supply_ledger(
     &self,
     key: &str,
-    role: &str,
     after: Option<i64>,
     limit: Option<i64>,
   ) -> Answer<SupplyLedgerPage> {
-    let mut request = self
-      .request(Method::GET, &["supply", "credits", "ledger"])
-      .header(OWNER_KEY, key)
-      .header(OWNER_ROLE, role);
+    let mut request = self.request(Method::GET, &["supply", "credits", "ledger"]).header(OWNER_KEY, key);
 
     if let Some(after) = after {
       request = request.query(&[("after", after)]);
@@ -1046,14 +828,10 @@ impl AccountClient {
   pub async fn supply_audit(
     &self,
     key: &str,
-    role: &str,
     after: Option<i64>,
     limit: Option<i64>,
   ) -> Answer<SupplyAuditPage> {
-    let mut request = self
-      .request(Method::GET, &["supply", "credits", "audit"])
-      .header(OWNER_KEY, key)
-      .header(OWNER_ROLE, role);
+    let mut request = self.request(Method::GET, &["supply", "credits", "audit"]).header(OWNER_KEY, key);
 
     if let Some(after) = after {
       request = request.query(&[("after", after)]);

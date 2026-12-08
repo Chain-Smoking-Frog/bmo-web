@@ -1,6 +1,6 @@
 import { signedInUser } from "../../utils/accounts";
 import { companyMembers } from "../../utils/account-service";
-import { ownerKeyOf, ownerRoleOf } from "../../utils/owner-key";
+import { ownerKeyOf } from "../../utils/owner-key";
 import { accountFaces } from "../../utils/people-faces";
 
 import type { PersonMark } from "#shared/people";
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event): Promise<PersonMark[]> => {
 
   if (key === null) return [];
 
-  const members = await companyMembers(null, { key, role: ownerRoleOf(signed) });
+  const members = await companyMembers(null, { key });
   const faces = await accountFaces(members.map((member) => member.user));
 
   return members.map((member) => ({ user: member.user, organization: member.organization, picture: faces.get(member.user) ?? null }));

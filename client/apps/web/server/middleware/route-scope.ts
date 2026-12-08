@@ -71,7 +71,7 @@ export default defineEventHandler(async (event) => {
   // A member who does not read the live section reads the TODO board of the items their own supervisors filed, and
   // each of those items, whatever sections they hold (docs/web.md, the TODO panel's section).
   if (key !== null && /^\/api\/todos(?:\/.*)?$/.test(path)) {
-    const access = await sectionAccessOf(key, { key, role: "member" });
+    const access = await sectionAccessOf(key, { key });
 
     if (!mayRead(access, "live")) {
       const own = event.method === "GET" ? await ownTodoRead(path, Number(key)) : await ownTodoWrite(event, path, Number(key));
@@ -88,7 +88,7 @@ export default defineEventHandler(async (event) => {
   // A member who does not hold the live section for the act reads, answers, talks over and pauses the questions put to
   // their own account, and no other (docs/web.md, 「Access」); the question routes narrow themselves by it.
   if (key !== null && QUESTION_ROUTES.test(path) && ["GET", "POST"].includes(event.method)) {
-    const access = await sectionAccessOf(key, { key, role: "member" });
+    const access = await sectionAccessOf(key, { key });
 
     if (!(event.method === "GET" ? mayRead(access, "live") : mayWrite(access, "live"))) {
       event.context.routeScope = "user";
@@ -109,7 +109,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, statusMessage: "Not Found" });
     }
 
-    const access = await sectionAccessOf(key, { key, role: "member" });
+    const access = await sectionAccessOf(key, { key });
     const asked = opened.access ?? "read";
 
     if (!opened.sections.some((section) => (asked === "write" ? mayWrite(access, section) : mayRead(access, section)))) {

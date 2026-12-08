@@ -308,13 +308,10 @@ async fn removed<C: ConnectionTrait>(
 // ---------------------------------------------------------------------------------------------------------
 // Who removes
 
-/// The platform administrator making the call, twice over: the console's `Owner-Role: administrator` and a user
-/// sumida holds the platform administrator now. Anyone else is refused.
+/// The platform administrator making the call: the user `Owner-Key` names, whom sumida holds the platform
+/// administrator now. Anyone else is refused.
 async fn remover(service: &Service, headers: &HeaderMap) -> Result<i32, Refusal> {
   let refused = || Refusal::forbidden("a permanent delete is a platform administrator's");
-
-  crate::units::administrator(headers).map_err(|_| refused())?;
-
   let caller = reader(&service.db, headers).await.map_err(|_| refused())?;
 
   if !caller.administrator {
@@ -324,16 +321,15 @@ async fn remover(service: &Service, headers: &HeaderMap) -> Result<i32, Refusal>
   Ok(caller.user)
 }
 
-/// Who removes a unit and every unit under it: the platform administrator as `remover` reads him where the call
-/// names `Owner-Role: administrator`; otherwise a head of a unit strictly above it that the head above opened to tree
+/// Who removes a unit and every unit under it: the platform administrator as `remover` reads him; otherwise a head of a unit strictly above it that the head above opened to tree
 /// editing, judged as the tree's other edits are (docs/accounts.md, 「Companies and organisation units」). 404 before 403
 /// for a unit that does not stand, so a resumed removal reads it as done.
 async fn unit_remover(service: &Service, headers: &HeaderMap, unit: i32) -> Result<i32, Refusal> {
-  if crate::units::administrator(headers).is_ok() {
-    return remover(service, headers).await;
-  }
-
   let caller = reader(&service.db, headers).await?;
+
+  if caller.administrator {
+    return Ok(caller.user);
+  }
 
   if tree_edits::head_edits(&service.db, &caller, unit).await? {
     return Ok(caller.user);

@@ -42,7 +42,6 @@ async fn asked(
   path: &str,
   body: Option<Value>,
   key: Option<i32>,
-  role: Option<&str>,
 ) -> (StatusCode, Value) {
   let mut request = Request::builder()
     .method(method)
@@ -52,9 +51,6 @@ async fn asked(
 
   if let Some(key) = key {
     request = request.header("owner-key", key.to_string());
-  }
-  if let Some(role) = role {
-    request = request.header("owner-role", role);
   }
 
   let request = match body {
@@ -79,7 +75,7 @@ async fn a_profile_reads_empty_where_nothing_is_kept_and_its_holder_writes_it_wh
   let app = app(&scratch).await;
   let path = format!("/users/{member}/profile");
 
-  let (status, held) = asked(&app, Method::GET, &path, None, Some(member), Some("member")).await;
+  let (status, held) = asked(&app, Method::GET, &path, None, Some(member)).await;
 
   assert_eq!(status, StatusCode::OK, "{held}");
   assert_eq!(
@@ -96,24 +92,23 @@ async fn a_profile_reads_empty_where_nothing_is_kept_and_its_holder_writes_it_wh
     "mobile": "mobile 34",
     "email": "engineer@example.com"
   });
-  let (status, saved) =
-    asked(&app, Method::POST, &path, Some(kept.clone()), Some(member), Some("member")).await;
+  let (status, saved) = asked(&app, Method::POST, &path, Some(kept.clone()), Some(member)).await;
 
   assert_eq!(status, StatusCode::OK, "{saved}");
   assert_eq!(saved, kept);
 
-  let (status, again) = asked(&app, Method::GET, &path, None, Some(member), Some("member")).await;
+  let (status, again) = asked(&app, Method::GET, &path, None, Some(member)).await;
 
   assert_eq!(status, StatusCode::OK);
   assert_eq!(again, kept);
 
   // The person's name is the one every answer reads the user by, and the login stays as it was.
-  let (_, user) = asked(&app, Method::GET, &format!("/users/{member}"), None, None, None).await;
+  let (_, user) = asked(&app, Method::GET, &format!("/users/{member}"), None, None).await;
 
   assert_eq!(user["fullName"], "Person A", "{user}");
   assert_ne!(user["name"], "Person A");
 
-  let (_, users) = asked(&app, Method::GET, "/users", None, Some(member), Some("administrator")).await;
+  let (_, users) = asked(&app, Method::GET, "/users", None, None).await;
   let key = member.to_string();
   let listed = users["users"].as_array().unwrap().iter().find(|row| row["user"] == key.as_str());
 
@@ -122,13 +117,13 @@ async fn a_profile_reads_empty_where_nothing_is_kept_and_its_holder_writes_it_wh
   // A name is kept trimmed.
   let mut padded = kept.clone();
   padded["fullName"] = json!("  Person A  ");
-  let (status, saved) = asked(&app, Method::POST, &path, Some(padded), Some(member), Some("member")).await;
+  let (status, saved) = asked(&app, Method::POST, &path, Some(padded), Some(member)).await;
 
   assert_eq!(status, StatusCode::OK);
   assert_eq!(saved, kept);
 
   let cleared = json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "" });
-  let (status, empty) = asked(&app, Method::POST, &path, Some(cleared), Some(member), Some("member")).await;
+  let (status, empty) = asked(&app, Method::POST, &path, Some(cleared), Some(member)).await;
 
   assert_eq!(status, StatusCode::OK);
   assert_eq!(
@@ -155,23 +150,22 @@ async fn an_administrator_keeps_anothers_profile_and_another_login_is_refused() 
   });
 
   // Another account's profile is neither read nor written by a member.
-  let (status, said) =
-    asked(&app, Method::POST, &bosses, Some(kept.clone()), Some(member), Some("member")).await;
+  let (status, said) = asked(&app, Method::POST, &bosses, Some(kept.clone()), Some(member)).await;
 
   assert_eq!(status, StatusCode::FORBIDDEN);
   assert_eq!(said["code"], "forbidden");
 
-  let (status, _) = asked(&app, Method::GET, &bosses, None, Some(member), Some("member")).await;
+  let (status, _) = asked(&app, Method::GET, &bosses, None, Some(member)).await;
 
   assert_eq!(status, StatusCode::FORBIDDEN);
 
   // A call naming no login is refused even on the holder's own path.
-  let (status, _) = asked(&app, Method::GET, &path, None, None, None).await;
+  let (status, _) = asked(&app, Method::GET, &path, None, None).await;
 
   assert_eq!(status, StatusCode::FORBIDDEN);
 
   // The administrator writes another account's profile, and the refused write left it empty.
-  let (status, held) = asked(&app, Method::GET, &bosses, None, Some(boss), Some("administrator")).await;
+  let (status, held) = asked(&app, Method::GET, &bosses, None, Some(boss)).await;
 
   assert_eq!(status, StatusCode::OK);
   assert_eq!(
@@ -179,13 +173,12 @@ async fn an_administrator_keeps_anothers_profile_and_another_login_is_refused() 
     json!({ "fullName": "", "jobTitle": "", "rank": "", "duty": "", "landline": "", "mobile": "", "email": "" })
   );
 
-  let (status, saved) =
-    asked(&app, Method::POST, &path, Some(kept.clone()), Some(boss), Some("administrator")).await;
+  let (status, saved) = asked(&app, Method::POST, &path, Some(kept.clone()), Some(boss)).await;
 
   assert_eq!(status, StatusCode::OK, "{saved}");
   assert_eq!(saved, kept);
 
-  let (status, read) = asked(&app, Method::GET, &path, None, Some(boss), Some("administrator")).await;
+  let (status, read) = asked(&app, Method::GET, &path, None, Some(boss)).await;
 
   assert_eq!(status, StatusCode::OK);
   assert_eq!(read, kept);
@@ -197,8 +190,7 @@ async fn a_profile_of_a_user_who_does_not_stand_is_answered_absent() {
   let (scratch, boss, _member) = seeded().await;
   let app = app(&scratch).await;
 
-  let (status, said) =
-    asked(&app, Method::GET, "/users/999999/profile", None, Some(boss), Some("administrator")).await;
+  let (status, said) = asked(&app, Method::GET, "/users/999999/profile", None, Some(boss)).await;
 
   assert_eq!(status, StatusCode::NOT_FOUND);
   assert_eq!(said["code"], "not-found");

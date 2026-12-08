@@ -1,8 +1,8 @@
 //! The console's supply routes (docs/boundary.md, 「Supply」): the reader's own view and setting, a unit's
 //! policy and credits, a person's per-user policy, the platform row, the plans, grants and the two ledgers.
 //! Every route carries the server's bearer token like the rest of the service's own, names its caller in
-//! `Owner-Key` and `Owner-Role`, and is refused by the permission of docs/accounts.md 「Supply」: only
-//! sumida's existing organisation relations stand behind it.
+//! `Owner-Key`, and is refused by the permission of docs/accounts.md 「Supply」: only sumida's existing
+//! organisation relations stand behind it.
 
 use axum::Json;
 use axum::Router;

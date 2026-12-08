@@ -9,7 +9,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import type { RouteEvent } from "../../support/nitro";
 
 // The organisation tree a unit's head edits from the console (docs/boundary.md, 「Organisation units」; docs/accounts.md,
-// 「Companies and organisation units」): every signed-in login asks, in their own role, and the account service judges
+// 「Companies and organisation units」): every signed-in login asks as their own user, and the account service judges
 // by its tree editing rule, its refusal said in the pack's words; a head's delete never takes people's accounts. Who
 // may edit where is the service's own rule, tested with it; the stand-in lets the head and refuses anyone else.
 
@@ -93,14 +93,14 @@ beforeEach(() => {
 });
 
 describe("a head's tree edit from the console", () => {
-  test("goes through, the service asked as the head's login in the head's own role", async () => {
+  test("goes through, the service asked as the head's login alone", async () => {
     for (const route of routes) {
       service.asked.length = 0;
 
       expect({ route: route.name, status: (await asked(route.handler, route.event)).status }).toEqual({ route: route.name, status: 200 });
       expect(service.asked.map((call) => `${call.method} ${call.path}`)).toEqual(route.asks);
       expect(new Set(service.asked.map((call) => call.headers?.["owner-key"]))).toEqual(new Set([HEAD]));
-      expect(service.asked.filter((call) => call.headers?.["owner-role"] === "administrator")).toEqual([]);
+      expect(service.asked.filter((call) => call.headers?.["owner-role"] !== undefined)).toEqual([]);
     }
   });
 

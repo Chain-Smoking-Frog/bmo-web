@@ -1,6 +1,6 @@
 import { searchPeople } from "../../utils/account-service";
 import { signedInUser } from "../../utils/accounts";
-import { ownerKeyOf, ownerRoleOf } from "../../utils/owner-key";
+import { ownerKeyOf } from "../../utils/owner-key";
 
 import type { PersonView } from "#shared/people";
 
@@ -14,5 +14,5 @@ export default defineEventHandler(async (event): Promise<PersonView[]> => {
 
   if (key === null || typeof asked !== "string" || asked.trim() === "") return [];
 
-  return await searchPeople(asked, null, { key, role: ownerRoleOf(signed) });
+  return await searchPeople(asked, null, { key });
 });

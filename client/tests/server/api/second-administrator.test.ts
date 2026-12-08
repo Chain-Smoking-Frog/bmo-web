@@ -44,7 +44,8 @@ const accounts = standIn(
   (one) => {
     const path = one.path.split("?")[0] ?? "";
     const user = Number(/^\/users\/(\d+)$/.exec(path)?.[1]);
-    const role = one.headers?.["owner-role"];
+    // The service judges the user the call names, as sumida holds them.
+    const administers = administrators.has(Number(one.headers?.["owner-key"]));
 
     // A member here holds no section, so a route a section opens stands closed to them.
     if (/^\/users\/\d+\/sections$/.test(path)) return answer({ sections: [] });
@@ -53,8 +54,8 @@ const accounts = standIn(
     }
     // The owner linked his sender to his account as any person links one.
     if (path === "/senders/users") return answer({ links: [{ sender: OWNER_SENDER, user: String(BOSS), signsIn: true }] });
-    if (path === "/units") return role === "administrator" ? answer({ units: [] }) : answer({ code: "forbidden", error: "the administrator's" }, 403);
-    if (path === "/invites") return answer({ invites: role === "administrator" ? [INVITE] : [] });
+    if (path === "/units") return administers ? answer({ units: [] }) : answer({ code: "forbidden", error: "the administrator's" }, 403);
+    if (path === "/invites") return answer({ invites: administers ? [INVITE] : [] });
 
     return answer({ code: "failed", error: "Not served here." }, 500);
   },
@@ -144,15 +145,15 @@ describe("an administrator the account command made, whose seal recorded none", 
     }
   });
 
-  test("reads the organisation's units and every open invitation, handed on as the administrator", async () => {
+  test("reads the organisation's units and every open invitation, handed on as the administrator's user", async () => {
     session = AS_SECOND;
     accounts.asked.length = 0;
 
     expect((await asked(await route("organization/units.get"), {})).status).toBe(200);
     expect(await asked(await route("invites/index.get"), {})).toMatchObject({ status: 200, answer: [INVITE] });
     expect(accounts.asked.filter((one) => one.path === "/units" || one.path === "/invites").map((one) => [one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([
-      [String(SECOND), "administrator"],
-      [String(SECOND), "administrator"]
+      [String(SECOND), undefined],
+      [String(SECOND), undefined]
     ]);
   });
 

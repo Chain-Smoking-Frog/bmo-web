@@ -11,7 +11,7 @@ use axum::Router;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use axum::routing::get;
-use bmo_web_client::{OWNER_KEY, OWNER_ROLE, SectionRow, Sections, UserList, UserSummary};
+use bmo_web_client::{SectionRow, Sections, UserList, UserSummary};
 use sea_orm::{ConnectionTrait, TransactionTrait};
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleFilter, TupleWrite};
@@ -339,26 +339,16 @@ pub async fn set<C: ConnectionTrait + TransactionTrait>(
   of(db, user).await
 }
 
-/// The caller the console names: its user and its role.
-fn caller(headers: &HeaderMap) -> (Option<i32>, Option<String>) {
-  let role = headers.get(OWNER_ROLE).and_then(|value| value.to_str().ok()).map(str::to_owned);
-  let key = headers
-    .get(OWNER_KEY)
-    .and_then(|value| value.to_str().ok())
-    .and_then(|key| key.parse::<i32>().ok());
-
-  (key, role)
-}
-
-fn administrator(headers: &HeaderMap) -> bool {
-  caller(headers).1.as_deref() == Some("administrator")
+/// The user the call names in `Owner-Key`.
+fn caller(headers: &HeaderMap) -> Option<i32> {
+  crate::readers::actor(headers)
 }
 
 /// Every user, with their login, the person's name and whether they are the platform administrator, for the
 /// administrator alone.
 async fn users(State(service): State<Service>, headers: HeaderMap) -> Answer<UserList> {
-  if !administrator(&headers) {
-    return Err(Refusal::forbidden("the users are the administrator's"));
+  if !crate::readers::reads_model(&service.db, &headers).await? {
+    return Err(Refusal::forbidden("the users are a platform administrator's"));
   }
 
   let rows = crate::all(
@@ -408,13 +398,14 @@ async fn read(
   headers: HeaderMap,
 ) -> Answer<Sections> {
   let user = user_in(&user)?;
-  let (key, _) = caller(&headers);
+  let key = caller(&headers);
+  let administers = crate::readers::administers(&service.db, &headers).await?;
   let heads = match key {
-    Some(key) if key != user && !administrator(&headers) => heads_person(&service.db, key, user).await?,
+    Some(key) if key != user && !administers => heads_person(&service.db, key, user).await?,
     _ => false,
   };
 
-  if !administrator(&headers) && key != Some(user) && !heads {
+  if !administers && key != Some(user) && !heads {
     return Err(Refusal::forbidden(
       "a user's sections are their own, an administrator's or their head's: the call names none of them",
     ));
@@ -482,8 +473,8 @@ async fn write(
 ) -> Answer<Sections> {
   let user = user_in(&user)?;
 
-  if !administrator(&headers) {
-    let (key, _) = caller(&headers);
+  if !crate::readers::administers(&service.db, &headers).await? {
+    let key = caller(&headers);
     let Some(head) = key.filter(|key| *key != user) else {
       return Err(Refusal::forbidden("the sections are an administrator's or a head's to set"));
     };

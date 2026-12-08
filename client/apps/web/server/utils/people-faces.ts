@@ -1,6 +1,6 @@
 import { personOf, senderLinks, usersSenders } from "./account-service";
 import { avatarFaces } from "./avatar-faces";
-import { ownerKeyOf, ownerRoleOf } from "./owner-key";
+import { ownerKeyOf } from "./owner-key";
 
 import type { SignedIn } from "./accounts";
 import type { PersonView } from "#shared/people";
@@ -48,5 +48,5 @@ export async function inDirectoryOf(signed: SignedIn, person: number): Promise<b
 
   if (link === undefined) return false;
 
-  return (await personOf(String(link.user), { key, role: ownerRoleOf(signed) }).catch(() => null)) !== null;
+  return (await personOf(String(link.user), { key }).catch(() => null)) !== null;
 }

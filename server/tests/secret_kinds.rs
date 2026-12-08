@@ -9,35 +9,45 @@ use crate::support;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
+use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::lang::secret_kinds::SECRET_KINDS;
 use bmo_web_server::secret_kinds;
+use bmo_web_server::users::set_sign_in;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use support::Scratch;
 use tower::ServiceExt;
 
+/// Who a request is made as: the platform administrator `app` makes, or the member it makes beside him.
 const ADMINISTRATOR: Option<&str> = Some("administrator");
+const MEMBER: Option<&str> = Some("member");
 
 /// The kinds' routes as the server mounts them, on a database of the test's own, migrated and so seeded.
+/// It makes the platform administrator, user 1, and a member, user 2, whom `asked` names by key.
 async fn app() -> (Scratch, Router) {
   let scratch = Scratch::new().await;
+
+  scratch.console_account("admin-a", &support::console_hash("the password")).await;
+  assert_eq!(run_move(scratch.db(), MoveAsk::default()).await.unwrap().administrator, Some(1));
+  assert_eq!(set_sign_in(scratch.db(), "member-a", "the password", false).await.unwrap().user, 2);
+
   let app = secret_kinds::routes().with_state(scratch.service.clone());
 
   (scratch, app)
 }
 
-/// A request in `role`, where one is given, and the status and body it is answered with.
+/// A request made as `who`, where one is given, by their key, and the status and body it is answered with.
 async fn asked(
   app: &Router,
   method: Method,
   path: &str,
   body: Option<&Value>,
-  role: Option<&str>,
+  who: Option<&str>,
 ) -> (StatusCode, Value) {
   let mut request = Request::builder().method(method).uri(path).header("x-real-ip", "127.0.0.1");
 
-  if let Some(role) = role {
-    request = request.header("owner-role", role);
+  if let Some(who) = who {
+    request = request.header("owner-key", if who == "administrator" { "1" } else { "2" });
   }
 
   let request = match body {
@@ -332,7 +342,7 @@ async fn any_call_reads_the_kinds_and_every_change_is_refused_to_a_role_other_th
 
   changed["name"] = json!("Token");
 
-  for role in [None, Some("member"), Some("Administrator")] {
+  for role in [None, MEMBER] {
     let (status, read) = asked(&app, Method::GET, "/secret-kinds", None, role).await;
 
     assert_eq!(status, StatusCode::OK, "as {role:?}");

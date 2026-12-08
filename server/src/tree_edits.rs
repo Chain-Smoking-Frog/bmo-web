@@ -1,7 +1,7 @@
 //! Tree editing by a unit's heads (docs/accounts.md, 「Companies and organisation units」; docs/boundary.md,
 //! 「Organisation units」): a unit is open to tree editing where the head of the unit above it, or the platform
-//! administrator, opened it, and a head of an open unit makes, changes, moves and deletes the units under it. The
-//! administrator edits everywhere where the call names `Owner-Role: administrator`.
+//! administrator, opened it, and a head of an open unit makes, changes, moves and deletes the units under it. A
+//! platform administrator, as sumida holds the user the call names, edits everywhere.
 
 use std::collections::HashMap;
 
@@ -14,9 +14,9 @@ use bmo_web_client::{TreeEditAsk, UnitChange, UnitTree, UnitTreeRow};
 use sea_orm::ConnectionTrait;
 use serde::Deserialize;
 
-use crate::readers::{Reader, actor, reader};
+use crate::readers::{Reader, reader};
 use crate::routes::{Answer, Body};
-use crate::units::{administrator, path_of, unit_in};
+use crate::units::{path_of, unit_in};
 use crate::{Refusal, Service, all, now_ms, one, run, unit_pictures};
 
 /// The routes of this module.
@@ -26,10 +26,9 @@ pub fn routes() -> Router<Service> {
     .route("/units/{unit}/tree-edit", put(tree_edit_route))
 }
 
-/// Who edits the tree: the platform administrator, with the user the call names where it names one, or a reader
-/// judged as a head.
+/// Who edits the tree: a platform administrator, by the user the call names, or a reader judged as a head.
 pub enum Editor {
-  Administrator(Option<i32>),
+  Administrator(i32),
   Head(Reader),
 }
 
@@ -37,21 +36,22 @@ impl Editor {
   /// The user the call is made for, where it names one.
   pub fn user(&self) -> Option<i32> {
     match self {
-      Editor::Administrator(user) => *user,
+      Editor::Administrator(user) => Some(*user),
       Editor::Head(reader) => Some(reader.user),
     }
   }
 }
 
-/// The editor a call is made for: the administrator where it names `Owner-Role: administrator`, as the organisation's
-/// writes have always read it; a head otherwise, a platform administrator calling in another role counting a head of
-/// every unit of his own company as the organisation's reads count him.
+/// The editor a call is made for: a platform administrator where sumida holds the user the call names one, a head
+/// otherwise.
 pub async fn editor<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Result<Editor, Refusal> {
-  if administrator(headers).is_ok() {
-    return Ok(Editor::Administrator(actor(headers)));
+  let reader = reader(db, headers).await?;
+
+  if reader.administrator {
+    return Ok(Editor::Administrator(reader.user));
   }
 
-  Ok(Editor::Head(reader(db, headers).await?))
+  Ok(Editor::Head(reader))
 }
 
 fn unit_number(asked: i64) -> Result<i32, Refusal> {
@@ -176,8 +176,7 @@ pub async fn may_change<C: ConnectionTrait>(
   Ok(())
 }
 
-/// Whether the editor may open or close a unit to tree editing: the administrator any unit, whether the call names
-/// `Owner-Role: administrator` or sumida holds the reader the platform administrator; a head of its parent the units
+/// Whether the editor may open or close a unit to tree editing: a platform administrator any unit; a head of its parent the units
 /// under it, so no head opens their own; a company is opened by the administrator alone.
 async fn may_open<C: ConnectionTrait>(db: &C, editor: &Editor, unit: i32) -> Result<(), Refusal> {
   let parent = parent_of(db, unit).await?;

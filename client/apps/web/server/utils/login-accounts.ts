@@ -53,7 +53,7 @@ export class LoginAccounts {
   }
 }
 
-/** Every user, read as the administrator, as the console's own rings read them for nobody signed in. */
+/** Every user, read by the console's own call naming no user, as its rings read them for nobody signed in. */
 export async function usersForRinging(): Promise<readonly { user: string; name: string; administrator: boolean }[]> {
-  return await listUsers({ key: "", role: "administrator" });
+  return await listUsers({ key: "" });
 }

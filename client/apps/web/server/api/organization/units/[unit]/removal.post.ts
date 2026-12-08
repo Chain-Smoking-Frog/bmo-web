@@ -22,7 +22,7 @@ export default defineEventHandler(async (event): Promise<RemovalOutcome> => {
   if (!Number.isSafeInteger(unit) || unit <= 0) throw fail(400, wording("organization.error.bad_request"));
 
   const caller = callerOf(signed);
-  const context = { administrator: caller.key, role: caller.role };
+  const context = { administrator: caller.key };
 
   try {
     const plan = await unitRemoval(unit, caller);
@@ -32,7 +32,7 @@ export default defineEventHandler(async (event): Promise<RemovalOutcome> => {
 
     const run = await runUnitRemoval(unit, { withPeople }, context);
 
-    for (const line of removalFailureLines(run, `unit ${unit} asked by ${caller.role} ${caller.key}`)) console.warn(line);
+    for (const line of removalFailureLines(run, `unit ${unit} asked by ${caller.key}`)) console.warn(line);
 
     return removalOutcome(run);
   } catch (error) {

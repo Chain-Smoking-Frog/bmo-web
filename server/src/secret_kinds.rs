@@ -337,7 +337,7 @@ async fn add(
   headers: HeaderMap,
   Body(body): Body<Value>,
 ) -> Result<(StatusCode, Json<SecretKind>), Refusal> {
-  administrator(&headers, KINDS)?;
+  administrator(&service.db, &headers, KINDS).await?;
 
   let kind = kind_in(body)?;
   let added = one(
@@ -374,7 +374,7 @@ async fn change(
   Path(key): Path<String>,
   Body(body): Body<Value>,
 ) -> Answer<SecretKind> {
-  administrator(&headers, KINDS)?;
+  administrator(&service.db, &headers, KINDS).await?;
 
   let kind = kind_in(body)?;
 
@@ -409,7 +409,7 @@ async fn remove(
   headers: HeaderMap,
   Path(key): Path<String>,
 ) -> Result<StatusCode, Refusal> {
-  administrator(&headers, KINDS)?;
+  administrator(&service.db, &headers, KINDS).await?;
 
   let removed =
     run(&service.db, r#"DELETE FROM "secret_kinds" WHERE "key" = $1"#, vec![key.into()]).await?;

@@ -95,7 +95,7 @@ export async function supplyRelay(event: H3Event): Promise<unknown> {
       if (signed.id === null) throw absent();
 
       const key = String(signed.id);
-      const access = await sectionAccessOf(key, { key, role: "member" });
+      const access = await sectionAccessOf(key, { key });
 
       if (!(method === "GET" ? mayRead(access, "account") : mayWrite(access, "account"))) throw absent();
     }

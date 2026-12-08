@@ -10,7 +10,7 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post, put};
 use bmo_web_client::{
-  Installs, MachineRevoked, NodeBinding, NodeFold, NodeFolded, NodeFolds, OWNER_KEY, Rebound, UserNode,
+  Installs, MachineRevoked, NodeBinding, NodeFold, NodeFolded, NodeFolds, Rebound, UserNode,
 };
 use rand::RngCore;
 use sea_orm::{ConnectionTrait, TransactionTrait};
@@ -208,20 +208,18 @@ pub async fn prove<C: ConnectionTrait>(db: &C, nodes: &Nodes, user: i32) -> Resu
 
 /// The administrator, or the account itself as the console names it in `Owner-Key`: who may take an account's
 /// machine away.
-pub(crate) fn administrator_or_itself(headers: &HeaderMap, user: i32) -> Result<(), Refusal> {
-  let itself = headers
-    .get(OWNER_KEY)
-    .and_then(|key| key.to_str().ok())
-    .and_then(|key| key.parse::<i32>().ok())
-    == Some(user);
-
-  if itself {
-    Ok(())
-  } else {
-    administrator(headers).map_err(|_| {
-      Refusal::forbidden("an account's machine is taken away by the administrator or by the account itself")
-    })
+pub(crate) async fn administrator_or_itself<C: ConnectionTrait>(
+  db: &C,
+  headers: &HeaderMap,
+  user: i32,
+) -> Result<(), Refusal> {
+  if crate::readers::actor(headers) == Some(user) {
+    return Ok(());
   }
+
+  administrator(db, headers).await.map_err(|_| {
+    Refusal::forbidden("an account's machine is taken away by the administrator or by the account itself")
+  })
 }
 
 fn hub(service: &Service) -> Result<&Nodes, Refusal> {
@@ -237,7 +235,7 @@ async fn rebind_route(
   Path(user): Path<String>,
   Body(binding): Body<NodeBinding>,
 ) -> Answer<Rebound> {
-  administrator(&headers)?;
+  administrator(&service.db, &headers).await?;
   let nodes = hub(&service)?;
   let txn = service.db.begin().await?;
   let rebound = rebind(&txn, nodes, user_in(&user)?, &binding).await?;
@@ -254,7 +252,7 @@ async fn unbind_route(
 ) -> Result<StatusCode, Refusal> {
   let user = user_in(&user)?;
 
-  administrator_or_itself(&headers, user)?;
+  administrator_or_itself(&service.db, &headers, user).await?;
   unbind(&service.db, user).await?;
 
   Ok(StatusCode::NO_CONTENT)

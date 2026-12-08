@@ -29,7 +29,7 @@ function untilDone(name: string, step: () => Promise<void>): void {
 
 async function takeBackEveryAccount(): Promise<void> {
   // The console's own read, naming no account.
-  const users = await listUsers({ key: "", role: "administrator" });
+  const users = await listUsers({ key: "" });
 
   await takeBackUntold(users.map((user) => Number(user.user)));
 }

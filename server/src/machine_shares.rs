@@ -348,7 +348,7 @@ async fn state_route(State(service): State<Service>, Path(token): Path<String>) 
 }
 
 async fn list_route(State(service): State<Service>, headers: HeaderMap) -> Answer<ShareAsks> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
 
   Ok(Json(waiting(&service.db, by, administrator).await?))
 }
@@ -358,7 +358,7 @@ async fn approve_route(
   headers: HeaderMap,
   Path(user): Path<String>,
 ) -> Answer<ShareAnswer> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
   let nodes = hub(&service)?;
 
   Ok(Json(approve(&service.db, nodes, by, administrator, user_in(&user)?).await?))
@@ -369,7 +369,7 @@ async fn refuse_route(
   headers: HeaderMap,
   Path(user): Path<String>,
 ) -> Result<StatusCode, Refusal> {
-  let (by, administrator) = login(&headers)?;
+  let (by, administrator) = login(&service.db, &headers).await?;
 
   refuse(&service.db, by, administrator, user_in(&user)?).await?;
 

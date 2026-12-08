@@ -5152,7 +5152,7 @@ export interface operations {
                 unit: number;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -5184,7 +5184,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -5220,7 +5220,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5254,7 +5254,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5292,7 +5292,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5451,7 +5451,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5486,7 +5486,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5519,7 +5519,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5558,7 +5558,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5597,7 +5597,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
                 /** @description The unit that declared the kind: the one that judged the json value it writes, or the one taking the kind away. */
                 "Declared-By"?: string;
@@ -5772,10 +5772,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 company: number;
@@ -5808,10 +5806,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 company: number;
@@ -5848,10 +5844,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 company: number;
@@ -5884,10 +5878,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 company: number;
@@ -5922,10 +5914,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 company: number;
@@ -5956,7 +5946,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -5990,7 +5980,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -6028,7 +6018,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -6062,7 +6052,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -6194,7 +6184,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -6317,10 +6307,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -6351,10 +6339,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -6389,10 +6375,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -6454,10 +6438,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 token: string;
@@ -6617,10 +6599,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 token: string;
@@ -6719,10 +6699,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -6753,10 +6731,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -6789,10 +6765,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -6854,7 +6828,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -6886,7 +6860,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -6922,7 +6896,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -7172,10 +7146,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -7313,7 +7285,7 @@ export interface operations {
                 limit?: number;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -7345,7 +7317,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -7377,7 +7349,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -7539,10 +7511,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -7573,10 +7543,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -7772,10 +7740,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -7868,8 +7834,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
             };
             path?: never;
             cookie?: never;
@@ -7904,8 +7870,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
             };
             path: {
                 key: string;
@@ -7942,8 +7908,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
             };
             path: {
                 key: string;
@@ -8172,10 +8138,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8213,10 +8177,8 @@ export interface operations {
                 limit?: number;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8250,10 +8212,8 @@ export interface operations {
                 limit?: number;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8317,7 +8277,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -8349,7 +8309,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path?: never;
@@ -8385,10 +8345,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -8421,10 +8379,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -8461,10 +8417,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -8497,10 +8451,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -8537,10 +8489,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -8573,10 +8523,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -8613,10 +8561,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -8653,10 +8599,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8687,10 +8631,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8725,10 +8667,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 plan: number;
@@ -8761,10 +8701,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 plan: number;
@@ -8801,10 +8739,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8835,10 +8771,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8873,10 +8807,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -8907,10 +8839,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -8943,10 +8873,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -8983,10 +8911,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -9021,10 +8947,8 @@ export interface operations {
                 kind?: string;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -9055,10 +8979,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -9095,10 +9017,8 @@ export interface operations {
                 company: number;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -9160,10 +9080,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9200,10 +9118,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9240,7 +9156,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9278,7 +9194,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9310,10 +9226,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9348,10 +9262,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9384,10 +9296,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9419,10 +9329,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9454,7 +9362,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9488,7 +9396,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9523,10 +9431,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9563,7 +9469,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9597,7 +9503,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9630,7 +9536,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9697,10 +9603,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9735,10 +9639,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9769,7 +9671,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9808,7 +9710,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9841,10 +9743,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -9877,7 +9777,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9911,7 +9811,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9959,7 +9859,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -9992,7 +9892,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -10026,10 +9926,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 unit: number;
@@ -10064,10 +9962,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -10101,10 +9997,8 @@ export interface operations {
                 room?: number;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -10140,10 +10034,8 @@ export interface operations {
                 room?: number;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path?: never;
             cookie?: never;
@@ -10238,10 +10130,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10278,10 +10168,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10314,10 +10202,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10354,10 +10240,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10392,10 +10276,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10428,10 +10310,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10466,10 +10346,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10500,7 +10378,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
                 /** @description The value of the session cookie the console holds for the signed-in person, which names their device. */
                 "Session-Id"?: string;
@@ -10536,7 +10414,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
                 /** @description The value of the session cookie the console holds for the signed-in person, which names their device. */
                 "Session-Id": string;
@@ -10576,7 +10454,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -10609,7 +10487,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -10645,7 +10523,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -10681,10 +10559,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10715,10 +10591,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10751,10 +10625,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10792,10 +10664,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10891,10 +10761,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10931,10 +10799,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -10965,10 +10831,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11005,10 +10869,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11113,7 +10975,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11151,10 +11013,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11187,7 +11047,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11221,10 +11081,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11257,10 +11115,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11297,7 +11153,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11331,10 +11187,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11367,7 +11221,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11401,7 +11255,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11433,7 +11287,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11471,7 +11325,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11510,7 +11364,7 @@ export interface operations {
                 own?: boolean;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11547,7 +11401,7 @@ export interface operations {
                 own?: boolean;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11598,7 +11452,7 @@ export interface operations {
                 own?: boolean;
             };
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11631,10 +11485,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11667,10 +11519,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;
@@ -11707,7 +11557,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11772,7 +11622,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11805,7 +11655,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
             };
             path: {
@@ -11870,10 +11720,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description The user of the login the call is made for, its id written as a decimal number. */
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
                 "Owner-Key": string;
-                /** @description The role of the login the call is made for; a secret kind is changed by `administrator` alone, and a profile answers its holder or an administrator. */
-                "Owner-Role": "administrator" | "member";
             };
             path: {
                 user: string;

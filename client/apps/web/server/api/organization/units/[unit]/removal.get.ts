@@ -19,7 +19,7 @@ export default defineEventHandler(async (event): Promise<UnitRemovalView> => {
   try {
     const caller = callerOf(signed);
 
-    preview = await unitRemovalPreview(unit, { administrator: caller.key, role: caller.role });
+    preview = await unitRemovalPreview(unit, { administrator: caller.key });
   } catch (error) {
     throw organizationFailure(error, TREE_EDIT_CODES);
   }
