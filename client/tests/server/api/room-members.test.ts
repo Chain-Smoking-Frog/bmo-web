@@ -20,7 +20,28 @@ const GRANTED = 9_000_000_000_103;
 // A second number the same chat service gives one person.
 const SECOND = 9_000_000_000_111;
 
+// The agency registers agent-a under a label and agent-b under none.
+let agencyAnswers = true;
+standIn("AGENCY", (one) =>
+  agencyAnswers && one.path === "/supervisors"
+    ? answer({ items: [{ name: "agent-a", label: "Agent A", ownerAccount: 1 }, { name: "agent-b", label: null, ownerAccount: 1 }], more: false })
+    : answer({ code: "failed", error: "Not served here." }, 500)
+);
+
 const receiver = standIn("RECEIVER", (one) => {
+  // The supervisors standing in -12, a room on the record alone: the one it names, and one more it names, turned off.
+  if (one.path === "/rooms/-12/answerers") {
+    return answer({
+      default: "agent-a",
+      voice: "agent-a",
+      items: [
+        { agentName: "agent-a", defaultAnswerer: true, named: true, byAccount: false, on: true, voice: "record" },
+        { agentName: "agent-b", defaultAnswerer: false, named: true, byAccount: false, on: false, voice: "record" }
+      ],
+      more: false,
+      ownerVoice: null
+    });
+  }
   if (one.path === `/rooms/${ROOM}/accounts`) return answer({ accounts: [{ account: "7", addedBy: null, addedAt: 1 }, { account: "12", addedBy: "7", addedAt: 2 }] });
   if (one.path === "/rooms/-16/accounts") return answer({ accounts: [{ account: "7", addedBy: null, addedAt: 1 }] });
   if (one.path === "/rooms/-12/accounts") return answer({ accounts: [{ account: "12", addedBy: null, addedAt: 1 }, { account: "13", addedBy: "12", addedAt: 2 }] });
@@ -115,7 +136,8 @@ describe("a room's members", () => {
       chatMembers: "listed",
       // A messenger carries the room: its people are let in there, never here.
       entry: { letIn: false, takeOut: true, messenger: true, leaves: true },
-      mayMute: false
+      mayMute: false,
+      supervisors: []
     });
     // One lookup for every member with a number, and none for the member without one or the row with no name; then
     // the name of the one account let in that the chat service does not list. The reader's own standing and entry
@@ -133,7 +155,7 @@ describe("a room's members", () => {
     expect((await asked(read, { params: { chatId: "-15" } })).answer?.entry).toEqual({ letIn: false, takeOut: false, messenger: false, leaves: false });
   });
 
-  test("of a room no chat service carries are its accounts alone, each by its person's name, its login where none stands", async () => {
+  test("of a room no chat service carries are its accounts alone, each by its person's name, its login where none stands, with the supervisors standing in it beside them", async () => {
     expect((await asked(read, { params: { chatId: "-12" } })).answer).toEqual({
       members: [
         { person: null, name: "person-12", status: null, account: "12", inConsole: true, muted: null },
@@ -141,12 +163,28 @@ describe("a room's members", () => {
       ],
       chatMembers: "no-service",
       entry: { letIn: true, takeOut: true, messenger: false, leaves: true },
-      mayMute: false
+      mayMute: false,
+      supervisors: [
+        { name: "agent-a", label: "Agent A", named: true, byAccount: false, on: true, voice: "record" },
+        { name: "agent-b", label: "agent-b", named: true, byAccount: false, on: false, voice: "record" }
+      ]
     });
   });
 
+  test("stand the supervisors by their names where the agency does not answer, and none where the receiver does not", async () => {
+    agencyAnswers = false;
+
+    try {
+      expect((await asked(read, { params: { chatId: "-12" } })).answer?.supervisors.map((one) => one.label)).toEqual(["agent-a", "agent-b"]);
+    } finally {
+      agencyAnswers = true;
+    }
+    // The receiver answers no supervisors for this room: the people stand as they are, with none beside them.
+    expect((await asked(read, { params: { chatId: "-9" } })).answer?.supervisors).toEqual([]);
+  });
+
   test("of a room whose chat service lists no members are its accounts alone, none here, with no refusal, and a messenger's to let people in", async () => {
-    expect((await asked(read, { params: { chatId: "-9" } })).answer).toEqual({ members: [], chatMembers: "unlisted", entry: { letIn: false, takeOut: true, messenger: true, leaves: true }, mayMute: false });
+    expect((await asked(read, { params: { chatId: "-9" } })).answer).toEqual({ members: [], chatMembers: "unlisted", entry: { letIn: false, takeOut: true, messenger: true, leaves: true }, mayMute: false, supervisors: [] });
   });
 
   test("say the receiver's refusal by the pack's sentence for its code, and ask the account service nothing", async () => {

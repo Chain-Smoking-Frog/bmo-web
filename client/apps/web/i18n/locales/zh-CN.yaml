@@ -524,8 +524,6 @@ room:
     read: "{n} 人已读"
     received_messages: "收到{messages}条消息"
     records_loading: 正在加载记录…
-    supervisors_loading: 正在加载主管…
-    supervisors_saving: 正在更改房间主管
     removal_loading: 正在加载要删除的记录…
     room_loading: 正在加载房间…
     selected_count: "已选择{n}项"
@@ -687,7 +685,6 @@ room:
     room_add_supervisor: 群组的主管只能从你自己的主管中选择。
   action:
     info: 房间信息
-    supervisor_remove: 移除
     room_open: 创建
     new_chat_add: 添加聊天服务房间
     new_chat_open: 创建控制台房间
@@ -735,11 +732,7 @@ room:
     quote_edit: 编辑评论
     quote_delete: 删除引用
   label:
-    answers_by_bot: 用其机器人回复
-    answers_by_owner: 用我的账号回复
-    answers_none: 无法回复
     bot_in_room: "此房间有其机器人 · 用机器人回复"
-    answers_as_itself: 以自己的名义回复
     presence_away: 离开
     presence_last_seen: "最近在线 {ago}前"
     presence_online: 在线
@@ -1017,8 +1010,6 @@ room:
     left: 已退出房间。
     room_open_missed: "已创建房间，但有 {count} 人未能添加。"
     room_open_missed_one: "{names}：{reason}"
-    supervisor_by_account: "邀请其机器人进房间即召唤了它。要让它停止回复，请在聊天软件中将机器人移出房间。"
-    supervisors_room_rule: "此房间由机器人在房间里的主管以及这里指定的主管回复：机器人在时用机器人回复，否则用你的账号回复。聊天软件的房间若两者都没有，则无人回复。"
     owner_voice_down: "{service}无法用我的账号发送，因此此房间里没有自己机器人账号的主管无法回复。"
     owner_voice_read_only: "{service}只用我的账号读取此房间，因此此房间里没有自己机器人账号的主管无法回复。"
     delete_ask: 要删除此消息吗？
@@ -1069,7 +1060,6 @@ room:
     room_open: 创建房间
     new_chat: 新聊天
   aria:
-    supervisor_answering: "{name} 在此房间回复"
     avatar_enlarge: "放大查看{name}的头像"
     background_open: "查看进行中的{n}项"
     brain_read_open: "打开{name}"
@@ -2504,6 +2494,8 @@ members:
     choice: 成员
     find: 按姓名、组织或主管搜索
     no_wake: 不因此用户的消息唤醒
+    supervisor: 主管
+    answers: 回复消息
   status:
     loading: 正在加载成员…
   action:
@@ -2524,6 +2516,7 @@ members:
     mute_owner: 不能为平台管理者设置不唤醒。
   aria:
     no_wake: 不因{name}的消息唤醒
+    answers: "{name}：回复消息"
 room_info:
   title:
     sheet: 房间信息

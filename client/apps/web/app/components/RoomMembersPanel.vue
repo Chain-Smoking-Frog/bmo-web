@@ -7,12 +7,11 @@
        reader who may take members out, from their row (the room screen's section on opening a room and letting people
        in). Under each member who has a number of their own in the room stands the do-not-wake switch the receiver
        keeps, which a reader the receiver would take such a writing from sets there, and nobody else sees — in a
-       messenger's room as in one the console made, since it is the receiver's own setting. -->
+       messenger's room as in one the console made, since it is the receiver's own setting. After the people stand the
+       supervisors standing in the room, each marked as a supervisor; under each, for the owner in a room he may
+       change, its switch that answers the room's messages in place of the do-not-wake one, and beside a supervisor
+       the room names, the take-out that names it no more. -->
   <div class="flex min-w-0 flex-col">
-    <RoomSupervisorsSection v-if="props.manages" :key="supervisorStamp" :chat-id="props.chatId" />
-    <!-- A room a messenger carries takes its people from the messenger, which this line says beside the add, which
-         there stands only to call supervisors in. -->
-    <p v-if="loaded && entry.messenger" class="mb-2 text-sm text-muted" data-room-messenger-members>{{ $t("members.label.messenger_room") }}</p>
     <div v-if="loaded && addsSomething" class="mb-2 flex justify-end">
       <UButton size="sm" icon="i-material-symbols-person-add-outline" :label="$t('members.action.let_in')" data-room-let-in @click="letInOpen = true" />
     </div>
@@ -32,7 +31,7 @@
     <ReadFailure :failure="failure" :message="failed" :reading="pending" @retry="read()" />
 
     <!-- No members at all, with one line on why where the room's chat service gave none. -->
-    <div v-if="loaded && members.length === 0" class="flex flex-col gap-1 text-sm text-dimmed" data-room-members-none>
+    <div v-if="loaded && members.length === 0 && supervisors.length === 0" class="flex flex-col gap-1 text-sm text-dimmed" data-room-members-none>
       <EmptyState :text="$t('members.label.none')" />
       <p v-if="noneReason !== null">{{ noneReason }}</p>
     </div>
@@ -96,6 +95,43 @@
           />
         </div>
       </li>
+      <!-- A supervisor standing in the room, by its face and label and the supervisor mark; for the owner in a room he
+           may change, its switch that answers the room's messages, and the take-out of one the room names, since one
+           whose bot is in the room leaves only as its bot leaves the messenger's room. -->
+      <li v-for="supervisor in supervisors" :key="`supervisor:${supervisor.name}`" class="flex min-w-0 flex-col" :data-room-supervisor="supervisor.name">
+        <div class="flex min-w-0 items-start gap-1">
+          <div :class="[ROW, 'min-w-0 flex-1']">
+            <ProfilePhoto :face="agentAvatar(props.avatars, supervisor.name, supervisor.label)" :name="supervisor.label" size="md" class="shrink-0" data-member-picture />
+            <div class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-sm text-highlighted">{{ supervisor.label }}</span>
+              <div class="flex flex-wrap items-center gap-1 pt-1">
+                <UBadge :label="$t('members.label.supervisor')" color="primary" variant="subtle" data-member-supervisor />
+              </div>
+            </div>
+          </div>
+          <IconButton
+            v-if="props.manages && supervisor.named && !supervisor.byAccount"
+            icon="i-material-symbols-person-remove-outline"
+            class="mt-2"
+            :label="$t('members.action.take_out')"
+            :loading="busy === supervisorBusy(supervisor.name)"
+            :disabled="busy !== null"
+            data-room-supervisor-remove
+            @click="void unname(supervisor.name)"
+          />
+        </div>
+        <div v-if="props.manages" class="flex items-center gap-2 pb-2 pl-13" data-member-answers>
+          <span class="text-sm text-toned">{{ $t("members.label.answers") }}</span>
+          <USwitch
+            :model-value="supervisor.on"
+            :aria-label="$t('members.aria.answers', { name: supervisor.label })"
+            :loading="answering === supervisor.name"
+            :disabled="answering !== ''"
+            data-room-supervisor-switch
+            @update:model-value="(on: boolean) => void setAnswering(supervisor, on)"
+          />
+        </div>
+      </li>
     </ul>
     <p v-if="actFailure !== ''" role="alert" class="mt-2 text-sm text-error">{{ actFailure }}</p>
     <!-- The dialog floats over the screen wherever it is written; it stands inside the tab so the tab is one element,
@@ -107,7 +143,7 @@
       :members="memberAccounts"
       :messenger="entry.messenger"
       :can-call-in="props.manages === true"
-      @added="void onAdded($event)"
+      @added="onAdded"
     />
   </div>
 </template>
@@ -118,6 +154,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { memberMuteKey } from "#shared/member-mute";
 
 import { useReadFailure } from "~/domain/events";
+import { agentAvatar } from "~/domain/room";
 import { useSignedUser } from "~/domain/access";
 import { memberPresence, memberPresenceLook, useAccountsPresence, usePresence } from "~/domain/presence";
 import { useNowSeconds } from "bmo-ui/app/domain/time";
@@ -126,14 +163,15 @@ import { mayRead } from "#shared/sections";
 
 import type { AvatarIndex } from "~/domain/avatars";
 import type { MemberPresence } from "~/domain/presence";
-import type { RoomChatMembers, RoomEntry, RoomMember, RoomMembersView } from "#shared/types";
+import type { RoomChatMembers, RoomEntry, RoomMember, RoomMembersView, RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
 
 interface Props {
   chatId: number;
   title: string;
   avatars: AvatarIndex;
   administrator: boolean;
-  // Whether the reader is the owner in a room he may change, who sees and sets the supervisors that answer it.
+  // Whether the reader is the owner in a room he may change, who turns the room's supervisors off and on and takes
+  // out the ones it names.
   manages?: boolean;
 }
 
@@ -160,20 +198,16 @@ const entry = ref<RoomEntry>({ letIn: false, takeOut: false, messenger: false, l
 // themselves.
 const mayMute = ref(false);
 const chatMembers = ref<RoomChatMembers>("listed");
+// The supervisors standing in the room, listed after its people.
+const supervisors = ref<RoomSupervisorStanding[]>([]);
 
 // The add stands where the dialog would hold something for this reader: people where the room's check lets them in,
 // supervisors where the reader is the administrator in a room he may change, which stands also in a messenger's
 // room, whose people the messenger keeps and whose supervisors the receiver lets in.
 const addsSomething = computed<boolean>(() => loaded.value && (entry.value.letIn || (entry.value.messenger && props.manages === true)));
 
-// The supervisors section, mounted again whenever the add has written its names, so it stands as the receiver
-// holds the room now.
-const supervisorStamp = ref(0);
-
-// Something the add wrote: the people always, and the supervisors section too where their names went.
-function onAdded(changedSupervisors: boolean): void {
-  if (changedSupervisors) supervisorStamp.value++;
-
+// Something the add wrote, people or supervisors: the list is read again, which carries both.
+function onAdded(): void {
   void read();
 }
 
@@ -193,6 +227,8 @@ const letInOpen = defineModel<boolean>("letIn", { default: false });
 const busy = ref<string | null>(null);
 // The mute change under way, by the member whose row carries it, so no second one is written beside it.
 const muting = ref("");
+// The supervisor whose answering switch is being written, so no second one is written beside it.
+const answering = ref("");
 const actFailure = ref("");
 const signedUser = useSignedUser();
 const mine = computed<string | null>(() => (signedUser.value === null ? null : String(signedUser.value)));
@@ -227,6 +263,7 @@ async function read(): Promise<void> {
     entry.value = answer.entry;
     mayMute.value = answer.mayMute;
     chatMembers.value = answer.chatMembers;
+    supervisors.value = answer.supervisors;
     loaded.value = true;
   } catch (error) {
     if (mine !== generation) return;
@@ -254,6 +291,58 @@ async function takeOut(account: string): Promise<void> {
     actFailure.value = failureText(error, t("members.error.entry_failed"));
   } finally {
     busy.value = null;
+  }
+}
+
+// What the busy mark holds while a supervisor is taken out, apart from any account's.
+function supervisorBusy(name: string): string {
+  return `supervisor:${name}`;
+}
+
+// A supervisor the room names taken out: the room's names written whole without it, then the list read again as the
+// receiver holds the room now; a refusal is said under the list, which stands as it was.
+async function unname(name: string): Promise<void> {
+  busy.value = supervisorBusy(name);
+  actFailure.value = "";
+
+  try {
+    const view = await $fetch<RoomSupervisorsView>(`/api/rooms/${props.chatId}/supervisors`);
+
+    await $fetch<RoomNamedSupervisors>(`/api/rooms/${props.chatId}/supervisors`, {
+      method: "PUT",
+      body: { supervisors: view.supervisors.filter((one) => one !== name) }
+    });
+    await read();
+  } catch (error) {
+    actFailure.value = failureText(error, t("room.error.supervisors_save_failed"));
+  } finally {
+    busy.value = null;
+  }
+}
+
+// A supervisor turned off or on in the room: its switch stands as pressed while the write runs and as the receiver
+// answers once it is through; a refusal puts it back and is said under the list.
+async function setAnswering(supervisor: RoomSupervisorStanding, on: boolean): Promise<void> {
+  if (answering.value !== "") return;
+
+  const stood = supervisor.on;
+
+  supervisor.on = on;
+  answering.value = supervisor.name;
+  actFailure.value = "";
+
+  try {
+    const answered = await $fetch<RoomSupervisorAnswering>(`/api/rooms/${props.chatId}/supervisors/${encodeURIComponent(supervisor.name)}/answering`, {
+      method: "PUT",
+      body: { on }
+    });
+
+    supervisor.on = answered.on;
+  } catch (error) {
+    supervisor.on = stood;
+    actFailure.value = failureText(error, t("room.error.supervisor_answering_failed"));
+  } finally {
+    answering.value = "";
   }
 }
 

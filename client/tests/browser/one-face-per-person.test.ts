@@ -85,7 +85,8 @@ const PEOPLE = {
   members: [{ person: FIRST, name: "Carol", status: null, account: ACCOUNT_ID, inConsole: true, muted: true }],
   chatMembers: "listed",
   entry: { letIn: false, takeOut: false, messenger: false, leaves: true },
-  mayMute: true
+  mayMute: true,
+  supervisors: []
 } satisfies RoomMembersView;
 
 // The console's picture answer where the person set no photo: each number its own chat service's, the room its own.

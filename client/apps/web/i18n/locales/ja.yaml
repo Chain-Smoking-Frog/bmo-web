@@ -524,8 +524,6 @@ room:
     read: "{n}人が既読"
     received_messages: "メッセージ{messages}件を受信"
     records_loading: 記録を読み込み中…
-    supervisors_loading: スーパーバイザーを読み込み中…
-    supervisors_saving: ルームのスーパーバイザーを変更中
     removal_loading: 削除する記録を読み込み中…
     room_loading: ルームを読み込み中…
     selected_count: "{n}件選択中"
@@ -687,7 +685,6 @@ room:
     room_add_supervisor: グループのスーパーバイザーは自分のスーパーバイザーの中からのみ選べます。
   action:
     info: ルーム情報
-    supervisor_remove: 外す
     room_open: 作成
     new_chat_add: チャットサービスのルームを追加
     new_chat_open: コンソールのルームを作成
@@ -735,11 +732,7 @@ room:
     quote_edit: コメントを編集
     quote_delete: 引用を削除
   label:
-    answers_by_bot: ボットで応答
-    answers_by_owner: 自分のアカウントで応答
-    answers_none: 応答できません
     bot_in_room: "このルームにボットがいます · ボットで応答"
-    answers_as_itself: 自分の名前で応答
     presence_away: 離席中
     presence_last_seen: "最終アクセス {ago}前"
     presence_online: オンライン
@@ -1017,8 +1010,6 @@ room:
     left: ルームから退出しました。
     room_open_missed: "ルームを作成しましたが、{count}人を追加できませんでした。"
     room_open_missed_one: "{names}: {reason}"
-    supervisor_by_account: "ボットをルームに招待したため応答します。応答をやめさせるには、メッセンジャーでボットをルームから退出させてください。"
-    supervisors_room_rule: "このルームでは、ボットがルームにいるスーパーバイザーと、ここで指定したスーパーバイザーが応答します。ボットがいればボットで、いなければあなたのアカウントで応答し、メッセンジャーのルームにどちらもいなければ、誰も応答しません。"
     owner_voice_down: "{service}では自分のアカウントで送れないため、このルームにボットアカウントがない監督者は応答できません。"
     owner_voice_read_only: "{service}ではこのルームを自分のアカウントで読むだけのため、このルームにボットアカウントがない監督者は応答できません。"
     delete_ask: このメッセージを削除しますか？
@@ -1069,7 +1060,6 @@ room:
     room_open: ルームを作成
     new_chat: 新しいチャット
   aria:
-    supervisor_answering: "{name} がこのルームで応答する"
     avatar_enlarge: "{name}のプロフィール写真を拡大表示"
     background_open: "進行中の{n}件を表示"
     brain_read_open: "{name}を開く"
@@ -2504,6 +2494,8 @@ members:
     choice: メンバー
     find: 名前・組織・監督者で検索
     no_wake: このユーザーのメッセージでは起動しない
+    supervisor: スーパーバイザー
+    answers: メッセージに応答する
   status:
     loading: メンバーを読み込み中…
   action:
@@ -2524,6 +2516,7 @@ members:
     mute_owner: プラットフォーム管理者には起動しない設定はできません。
   aria:
     no_wake: "{name}さんのメッセージでは起動しない"
+    answers: "{name}: メッセージに応答する"
 room_info:
   title:
     sheet: ルーム情報

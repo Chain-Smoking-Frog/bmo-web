@@ -65,9 +65,8 @@ interface Props {
 
 const props = defineProps<Props>();
 const open = defineModel<boolean>("open", { required: true });
-// That the room's people changed, and whether its supervisors were among them: the tab reads its people on either,
-// and the supervisors section again where their names went.
-const emit = defineEmits<{ added: [changedSupervisors: boolean] }>();
+// That the room's people or supervisors changed, which the tab reads again whole.
+const emit = defineEmits<{ added: [] }>();
 
 const { t } = useI18n();
 
@@ -107,7 +106,7 @@ async function letIn(): Promise<void> {
       await $fetch(`/api/rooms/${props.chatId}/supervisors`, { method: "PUT", body: { supervisors: [...standing, ...names] } });
     }
 
-    emit("added", names.length > 0);
+    emit("added");
     open.value = false;
   } catch (error) {
     failure.value = failureText(error, t(stage === "supervisors" ? "room.error.supervisors_save_failed" : "members.error.entry_failed"));

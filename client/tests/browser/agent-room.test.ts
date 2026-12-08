@@ -37,7 +37,7 @@ const AVATARS: AvatarRef[] = [
   { kind: "person", id: OWN_BMO_NUMBER, url: "/api/images/own-bmo-face.png" },
   { kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" }
 ];
-const MEMBERS = { members: [{ person: null, name: PERSON.name, status: null, account: null, inConsole: true, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false } satisfies RoomMembersView;
+const MEMBERS = { members: [{ person: null, name: PERSON.name, status: null, account: null, inConsole: true, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const WIDTHS = [

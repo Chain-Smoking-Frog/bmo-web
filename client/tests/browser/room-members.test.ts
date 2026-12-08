@@ -36,7 +36,8 @@ const MEMBERS = {
   ],
   chatMembers: "listed",
   entry: { letIn: false, takeOut: false, messenger: false, leaves: true },
-  mayMute: false
+  mayMute: false,
+  supervisors: []
 } satisfies RoomMembersView;
 
 let browser: Browser | null = null;
@@ -111,7 +112,8 @@ async function muteSheet(width: number, height: number, phone: boolean, kept: Ke
         members: kept.map((one) => ({ person: null, name: one.name, status: null, account: one.account, inConsole: true, muted: one.muted })),
         chatMembers: "listed",
         entry: { letIn: true, takeOut: true, messenger: false, leaves: true },
-        mayMute: true
+        mayMute: true,
+        supervisors: []
       } satisfies RoomMembersView)
     });
   });
@@ -231,7 +233,7 @@ describe.skipIf(!origin || !touchReady())("a room's members", () => {
   }, 90_000);
 
   test("with no members of a room no chat service carries, say there are none and why, and stand no list", async () => {
-    const none = { members: [], chatMembers: "no-service", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false } satisfies RoomMembersView;
+    const none = { members: [], chatMembers: "no-service", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
     const { page, close } = await sheetOpen(360, 780, true, { status: 200, body: none });
 
     try {
@@ -246,14 +248,14 @@ describe.skipIf(!origin || !touchReady())("a room's members", () => {
     }
   }, 90_000);
 
-  // A room a messenger carries takes its people from the messenger, which the tab and its dialog both say; the
+  // A room a messenger carries takes its people from the messenger, which its add-dialog says; the
   // do-not-wake switches stand there too, and its add-dialog opens for the administrator with supervisors alone to
   // choose (docs/web.md, the room screen's section on opening a room and letting people in).
   for (const [width, height, phone] of [
     [1280, 900, false],
     [360, 780, true]
   ] as const) {
-    test(`of a room a messenger carries, say people are added in the messenger, stand the add for the administrator and the switches under the members, ${width}px wide`, async () => {
+    test(`of a room a messenger carries, stand the add for the administrator and the switches under the members, ${width}px wide`, async () => {
       const writes: string[] = [];
       const carriedView = {
         ...MEMBERS,
@@ -263,7 +265,8 @@ describe.skipIf(!origin || !touchReady())("a room's members", () => {
           { person: null, name: LONG, status: "status-c", account: null, inConsole: false, muted: null }
         ],
         entry: { letIn: false, takeOut: false, messenger: true, leaves: true },
-        mayMute: true
+        mayMute: true,
+        supervisors: []
       } satisfies RoomMembersView;
       const { page, close } = await opened(width, height, phone);
 
@@ -283,11 +286,6 @@ describe.skipIf(!origin || !touchReady())("a room's members", () => {
       await openRoomInfo(page);
 
       try {
-        const said = page.locator("[data-room-messenger-members]");
-
-        await said.waitFor({ timeout: 10_000 });
-        expect(await said.innerText()).toBe(wording("members.label.messenger_room"));
-
         // The add stands, since the administrator may call supervisors in wherever the room stands; the switches
         // stand too, under each member with a number of their own, and nowhere under the one without.
         expect(await page.locator("[data-room-let-in]").count()).toBe(1);
@@ -304,11 +302,8 @@ describe.skipIf(!origin || !touchReady())("a room's members", () => {
         await page.waitForFunction(() => document.querySelectorAll("[data-member-no-wake] [role=switch]")[0]?.getAttribute("aria-checked") === "true", undefined, { timeout: 10_000 });
         expect(writes).toEqual(["PUT 9000000000101"]);
 
-        // The line stands inside the sheet's width, read whole without a sideways scroll.
-        const box = (await said.boundingBox())!;
-
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        // The tab itself carries no line on where people are added: the list stands alone.
+        expect(await page.locator("[data-room-messenger-members]").count()).toBe(0);
 
         // The add-dialog of a messenger's room says people are added in the messenger, asks for none, and offers
         // supervisors alone.

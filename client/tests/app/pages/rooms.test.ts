@@ -60,7 +60,8 @@ describe("the room screen's write controls", () => {
 
   test("keep the session information the administrator's, and the room's own settings his where he may change it", () => {
     expect(info).toContain('...(props.administrator ? ["session" as const] : [])');
-    expect(members).toContain('<RoomSupervisorsSection v-if="props.manages"');
+    expect(members).toContain('v-if="props.manages && supervisor.named && !supervisor.byAccount"');
+    expect(members).toContain('<div v-if="props.manages" class="flex items-center gap-2 pb-2 pl-13" data-member-answers>');
     expect(script).toContain('...(removable.value ? [[{ label: t("room.action.remove_registration")');
     expect(script).toContain("const removable = computed<boolean>(() => manages.value && governs.value);");
     expect(template).toContain(':governs="governs"');

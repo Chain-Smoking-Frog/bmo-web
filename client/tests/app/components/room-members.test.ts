@@ -103,8 +103,9 @@ describe("the members tab", () => {
     expect(sheet).toContain('props.administrator || mayRead(access.value, "account")');
   });
 
-  test("offers the add to a reader who may let people in or call supervisors in, the people guide line of a messenger's room beside it, leaving on their own row of a room one leaves, and taking out to a reader who may", () => {
-    expect(sheet).toContain('v-if="loaded && entry.messenger"');
+  test("offers the add to a reader who may let people in or call supervisors in, with no guide line beside it, leaving on their own row of a room one leaves, and taking out to a reader who may", () => {
+    expect(sheet).not.toContain("members.label.messenger_room");
+    expect(sheet).not.toContain("RoomSupervisorsSection");
     expect(sheet).toContain('v-if="loaded && addsSomething"');
     expect(sheet).toContain('entry.value.letIn || (entry.value.messenger && props.manages === true)');
     expect(sheet).toContain('<RoomLetInDialog\n      v-model:open="letInOpen"');
@@ -123,6 +124,14 @@ describe("the members tab", () => {
     // Each switch is named for the member whose word it stills, on the road of the number that member stands under.
     expect(sheet).toContain(":aria-label=\"$t('members.aria.no_wake', { name: member.name })\"");
     expect(sheet).toContain('`/api/rooms/${props.chatId}/${key.family}/${key.key}/mutes`');
+  });
+
+  test("lists the supervisors standing in the room after its people, each marked as one, with the answering switch in place of the do-not-wake one for the owner who may change the room", () => {
+    expect(sheet).toContain('<li v-for="supervisor in supervisors"');
+    expect(sheet).toContain(":label=\"$t('members.label.supervisor')\"");
+    expect(sheet).toContain(":aria-label=\"$t('members.aria.answers', { name: supervisor.label })\"");
+    expect(sheet).toContain("`/api/rooms/${props.chatId}/supervisors/${encodeURIComponent(supervisor.name)}/answering`");
+    expect(sheet).toContain('v-if="loaded && members.length === 0 && supervisors.length === 0"');
   });
 
   test("says a refused read in its error band, with the refresh that reads again", () => {

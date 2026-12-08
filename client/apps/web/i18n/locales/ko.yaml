@@ -531,8 +531,6 @@ room:
     read: "{n}명 읽음"
     received_messages: "메시지 {messages}개 받음"
     records_loading: 기록 불러오는 중…
-    supervisors_loading: 감독관 목록을 불러오는 중…
-    supervisors_saving: 방의 감독관 목록을 바꾸는 중
     removal_loading: 삭제할 기록을 불러오는 중…
     room_loading: 방 불러오는 중…
     selected_count: "{n}개 선택됨"
@@ -694,7 +692,6 @@ room:
     room_add_supervisor: 그룹의 감독관은 내 감독관 가운데에서만 고를 수 있습니다.
   action:
     info: 방 정보
-    supervisor_remove: 빼기
     room_open: 만들기
     new_chat_add: 채팅 서비스 방 추가
     new_chat_open: 콘솔 방 만들기
@@ -742,11 +739,7 @@ room:
     quote_edit: 덧붙인 말 수정
     quote_delete: 인용 삭제
   label:
-    answers_by_bot: 봇으로 답함
-    answers_by_owner: 내 계정으로 답함
-    answers_none: 답할 수 없음
     bot_in_room: "이 방에 봇이 있음 · 봇으로 답함"
-    answers_as_itself: 자기 이름으로 답함
     presence_away: 자리 비움
     presence_last_seen: "최근 접속 {ago} 전"
     presence_online: 온라인
@@ -1024,8 +1017,6 @@ room:
     left: 방에서 나갔습니다.
     room_open_missed: "방을 만들었지만 {count}명을 추가하지 못했습니다."
     room_open_missed_one: "{names}: {reason}"
-    supervisor_by_account: "봇을 방에 초대해서 답합니다. 그만 답하게 하려면 메신저에서 봇을 방에서 내보내세요."
-    supervisors_room_rule: "이 방에서는 봇이 방에 있는 감독관과 여기서 지정한 감독관이 답합니다. 봇이 있으면 봇으로, 없으면 내 계정으로 답하고, 메신저 방에 둘 다 없으면 아무도 답하지 않습니다."
     owner_voice_down: "{service}에서 내 계정으로 보낼 수 없어서, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다."
     owner_voice_read_only: "{service}에서 이 방은 내 계정으로 읽기만 하는 방이라, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다."
     delete_ask: 이 메시지를 삭제할까요?
@@ -1076,7 +1067,6 @@ room:
     room_open: 방 만들기
     new_chat: 새 채팅
   aria:
-    supervisor_answering: "{name} 이 방에서 답하기"
     avatar_enlarge: "{name} 프로필 사진 크게 보기"
     background_open: "진행 중 {n}개 보기"
     brain_read_open: "{name} 열기"
@@ -2513,6 +2503,8 @@ members:
     choice: 대화상대
     find: 이름·조직·감독관으로 찾기
     no_wake: 이 사용자의 메시지로는 깨우지 않기
+    supervisor: 감독관
+    answers: 메시지에 응답하기
   status:
     loading: 대화상대 불러오는 중…
   action:
@@ -2533,6 +2525,7 @@ members:
     mute_owner: 플랫폼 관리자에게는 깨우지 않기 설정을 할 수 없습니다.
   aria:
     no_wake: "{name}님의 메시지로는 깨우지 않기"
+    answers: "{name} 메시지에 응답하기"
 room_info:
   title:
     sheet: 방 정보

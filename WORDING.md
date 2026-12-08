@@ -704,9 +704,8 @@
   관리하는 사람; a refusal for anyone else → 이 방을 관리하는 사람만 할 수 있습니다. Never 방장, 리더, 소유자.
 - the one view a room's name opens, of what the room is and what it holds → 방 정보; its tabs → 대화상대, 미디어,
   파일, 링크, 음악, 음성, 상황, 세션 정보, 채팅 서비스. Never 방 설정, 채팅방 정보, 방 서랍.
-- the account a room's supervisor answers in → 봇으로 답함 where its own bot account is in the room, 내 계정으로 답함
-  where it is not, 자기 이름으로 답함 in a room on the console's record alone, where no chat account carries it; where the person's account cannot answer the room either → 답할 수 없음, and the reason as one line
-  naming the chat service: {service}에서 내 계정으로 보낼 수 없어서, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다, or
+- why a supervisor with no bot account in a room cannot answer it in the person's account, said once on 대화상대 추가 →
+  one line naming the chat service: {service}에서 내 계정으로 보낼 수 없어서, 이 방에 봇 계정이 없는 감독관은 답할 수 없습니다, or
   {service}에서 이 방은 내 계정으로 읽기만 하는 방이라, …. A room has no mode for this: never 아바타 모드, 기록 전용 or a
   switch for it.
 - who may call their own supervisor into a room is no setting: every member may, so no screen names a 호출 권한 or 호출
@@ -781,6 +780,9 @@
   wears 이 사용자의 메시지로는 깨우지 않기 and is named for the member `{name}님의 메시지로는 깨우지 않기`; the act is 깨우다 and its
   denial 깨우지 않기, and the setting is 깨우지 않기 설정 (바꾸지 못했습니다 in every inflection). Never 음소거, which
   is the volume word, nor 무시, 차단, 잠금, and never 권한, which named the rights this switch replaced.
+- a supervisor standing in a room's list of 대화상대 → its row marked 감독관; whether it answers the room → the switch
+  메시지에 응답하기, named for the supervisor `{name} 메시지에 응답하기`, standing on its row in place of 이 사용자의
+  메시지로는 깨우지 않기. A row never says which account it answers in.
 - whether the messages of a room never registered are kept → 기록 for the choice and 저장 for the state, its group
   대화 기록, the room 등록하지 않은 방, a room's own choice 서비스 설정을 따름, 저장 or 저장 안 함 behind the settings
   icon named 설정; a room the reader's own messenger account does not list → 내 메신저 계정에 없는 방입니다, and a

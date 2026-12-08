@@ -6814,40 +6814,23 @@ Four bounds keep it from growing forever.
   (the receiver's `docs/wake.md`, 「Who reaches the session」; the account service's `docs/accounts.md`, 「A room's
   callers」). No screen lists who may call or changes it: letting a person in gives the right, and leaving or being
   taken out ends it.
-- **The supervisors that answer the room stand at the head of 대화상대, for the owner in a room he may change,** under
-  the word 감독관, each a row with its face and label: every supervisor standing in the room, named by the room or
-  called in by its own account being one of the room's members (the receiver's `docs/wake.md`, 「Who reaches the
-  session」), as the receiver answers them (`GET /rooms/{roomId}/answerers`).
-  - **Each row says the account it answers in:** 이 방에 봇이 있음 · 봇으로 답함 where its own account is in the room,
-    named or not, 내 계정으로 답함 where it is named and answers in the owner's own account behind its name tag, and
-    자기 이름으로 답함 in a room on the console's record alone, where no chat account carries its words (the
-    receiver's `record` voice). No supervisor's words go out in another supervisor's account: the default answerer's
-    own account is the chat service's, and every other one whose own account is not in the room answers in the
-    owner's.
-  - **Where the owner's account cannot answer the room,** the receiver's `ownerVoice` says why (its `docs/api.md`,
-    「Rooms」): the chat service's mode for the owner's account does not stand, or the room is read in the owner's
-    account alone. A named row that would answer there in the owner's account then says it cannot answer and why,
-    instead of 내 계정으로 답함, and 대화상대 추가 offers no supervisor whose own account is not in the room: every
-    candidate stands in the dialog's select disabled, the same reason under it. Nothing is refused for it; the reason
-    is shown.
-  - **Each row carries its switch,** on while the supervisor answers there, and turning it off has it answer
-    nothing in the room while it stays, its account a member still (the receiver's
-    `PUT /rooms/{roomId}/supervisors/{supervisorName}/answering`); the switch waits while it is written and stands
-    as the receiver answers.
-  - **A named supervisor's row carries 빼기,** which writes the room's names without it (the receiver's
-    `PUT /rooms/{roomId}/supervisors`). A supervisor whose own account is in the room has none, named or not: inviting
-    its bot is what called it, so it is held by the bot rather than by the room's names, and a short line under its
-    row says that to stop it the bot is taken out of the room on the messenger.
-  - **No supervisor is added here.** The section shows who stands in the room, what account each answers in, and
-    its switch, and takes a named one out; one more is called in on 대화상대 추가 (「방 만들기와 대화상대 추가」), where a
-    supervisor whose bot is in the room and that the room does not name stands in the choice too but cannot be
-    chosen, marked 이 방에 봇이 있음 · 봇으로 답함.
-    In a room a chat service carries, where the owner's account can invite a supervisor's own account, the
-    supervisor answers through it once invited there; otherwise it answers in the owner's own account.
-  - **A line under the section says the rule:** a room's supervisors are the ones whose bots are in it and the ones
-    named here; one with its bot there answers as the bot, any other in the owner's own account, and a chat
-    service's room with neither is answered by nobody.
-  - A refusal is said under the section by the pack's sentence for the receiver's code, and every row stands as the
+- **The supervisors that answer the room stand in 대화상대's list after its people,** for every reader of the room:
+  every supervisor standing in the room, named by the room or called in by its own account being one of the room's
+  members (the receiver's `docs/wake.md`, 「Who reaches the session」), as the receiver answers them
+  (`GET /rooms/{roomId}/answerers`), carried in the members read itself. Each is a row with its face, its label and
+  the mark 감독관; a receiver that does not answer leaves none, and an agency that does not answer leaves each by its
+  name. The tab carries no section, account line or rule line about them.
+  - **For the owner in a room he may change, each row carries 메시지에 응답하기** in place of the do-not-wake switch:
+    on while the supervisor answers there, and turning it off has it answer nothing in the room while it stays (the
+    receiver's `PUT /rooms/{roomId}/supervisors/{supervisorName}/answering`); it stands as pressed while it is
+    written and as the receiver answers.
+  - **A supervisor the room names carries 내보내기** for that owner, which writes the room's names without it (the
+    receiver's `PUT /rooms/{roomId}/supervisors`). One whose own account is in the room has none: inviting its bot is
+    what called it, so it leaves as the bot leaves the messenger's room.
+  - **The receiver names no member number for a supervisor,** so one whose bot is a member of a messenger's room also
+    stands as that bot's own member row among the people.
+  - One more supervisor is called in on 대화상대 추가 (「방 만들기와 대화상대 추가」).
+  - A refusal is said under the list by the pack's sentence for the receiver's code, and every row stands as the
     receiver last answered.
 - **A room's members are accounts, by either road** (`STRUCTURE.md`, 「Accounts, companies and units」): the
   accounts let into the room in the console, as the receiver answers them (`GET /rooms/{roomId}/accounts`), and the
@@ -6968,6 +6951,10 @@ Four bounds keep it from growing forever.
     standing in the room, as the receiver's answerers say who stands
     (「대화상대」). Where a messenger carries the room the dialog holds no people and no organisations at all: the
     people guide line stands in their place, and the choice is supervisors alone.
+  - **A supervisor whose bot is in the room and that the room does not name** stands among the choices marked
+    이 방에 봇이 있음 · 봇으로 답함 and is never chosen: inviting its bot called it. Every other candidate would answer in
+    the owner's own account; where that account cannot answer the room, the receiver's `ownerVoice` says why (its
+    `docs/api.md`, 「Rooms」), every candidate stands disabled, and the reason stands as one line in the dialog.
   - The words searched for are marked where a row shows them, as every list's search marks them (「List search」), and a
     row found by what it does not show — a person's title, rank, position, duty or contact, an organisation's short
     name — names that field at the end of the line under it, the match marked.

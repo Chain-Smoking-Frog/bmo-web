@@ -3278,13 +3278,15 @@ export interface RoomGovernance {
   governs: boolean;
 }
 
-// A room's members, what its chat service gave of them, what the reader may do to them, and whether the reader may
-// change the members' do-not-wake setting in the room.
+// A room's members, what its chat service gave of them, what the reader may do to them, whether the reader may
+// change the members' do-not-wake setting in the room, and the supervisors standing in the room as the receiver
+// answers them, none where it does not, which the tab lists among the people marked as supervisors.
 export interface RoomMembersView {
   members: RoomMember[];
   chatMembers: RoomChatMembers;
   entry: RoomEntry;
   mayMute: boolean;
+  supervisors: RoomSupervisorStanding[];
 }
 
 // One room, counted: the messages kept for it, the session kept for the room, and the runs made for it.

@@ -6,6 +6,7 @@ import { roomAccounts, roomMute } from "./console-rooms";
 import { fail } from "./fail";
 import { RECEIVER_CODES } from "./receiver";
 import { roomEntry } from "./room-entry";
+import { roomStandingSupervisors } from "./room-supervisors";
 import { unitFetch } from "./units";
 
 import type { SignedIn } from "./accounts";
@@ -246,11 +247,12 @@ async function memberMutes(signed: SignedIn, roomId: number, members: readonly M
   return { mayMute: true, byRoute: held };
 }
 
-/** A room's members with what its chat service gave of them, what the reader may do to its people, and whose words
- * stand held back from waking a supervisor there where the reader may change it. */
+/** A room's members with what its chat service gave of them, what the reader may do to its people, whose words
+ * stand held back from waking a supervisor there where the reader may change it, and the supervisors standing in the
+ * room, which the tab lists among its people. */
 export async function roomMembersView(signed: SignedIn, roomId: number): Promise<RoomMembersView> {
   const listed = roomMembers(roomId);
-  const [{ members, chatMembers }, entry] = await Promise.all([listed, roomEntry(signed, roomId, listed)]);
+  const [{ members, chatMembers }, entry, supervisors] = await Promise.all([listed, roomEntry(signed, roomId, listed), roomStandingSupervisors(roomId)]);
   const mutes = await memberMutes(signed, roomId, members, entry);
 
   return {
@@ -266,6 +268,7 @@ export async function roomMembersView(signed: SignedIn, roomId: number): Promise
     })),
     chatMembers,
     entry,
-    mayMute: mutes.mayMute
+    mayMute: mutes.mayMute,
+    supervisors
   };
 }

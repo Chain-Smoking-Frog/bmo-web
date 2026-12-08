@@ -15,8 +15,8 @@ import type { ArchivedMessage, RoomHolding, RoomHoldingPage, RoomMembersView, Ro
 // pages with what it says when it holds none, a line's show-in-message closes it onto the message, it carries no
 // callers' tab and closes at once since nothing in it waits, while the room's picture asks first with a picture picked
 // and not saved, the chat services carrying the room stand as labels in its head for the owner with no tab of their
-// own, and the supervisors that answer the room stand at the head of the members tab, each with the account it answers in and
-// its switch, a named one taken out and another named there. What opens over the view (a picture or a video of the media tab, the room's picture,
+// own, and the supervisors that answer the room stand in the members tab's list after its people, each marked as a
+// supervisor with its switch that answers the room's messages, a named one taken out and another named there. What opens over the view (a picture or a video of the media tab, the room's picture,
 // its picture setting and the search the shortcut opens) stands over it, after a return to the room and across the
 // narrow width too, and back or Esc closes it alone. What each tab reads is served
 // through the page's own routes, since the harness's receiver keeps no such messages. It drives the console
@@ -26,7 +26,7 @@ const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "room-info", password: "fixture-password-3755" };
 const RECORD_CHAT = -9_000_000_000_099;
 
-const MEMBERS = { members: [{ person: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false } satisfies RoomMembersView;
+const MEMBERS = { members: [{ person: 9_000_000_000_101, name: "member-a", status: null, account: null, inConsole: false, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
 
 // A one-pixel picture, for the media tab's square.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -139,8 +139,11 @@ async function roomOpen(width: number, height: number, phone: boolean, setUp: Ro
   const page = await context.newPage();
   let answered: Record<RoomHolding, RoomHoldingPage[]> | null = null;
 
+  // The supervisors the members read carries, as the receiver holds the room at the moment of the read.
+  let standingNow = (): RoomSupervisorStanding[] => [];
+
   await page.route(`**/api/rooms/${RECORD_CHAT}/members`, (route) => route.fulfill({
-    json: setUp.services ? { ...MEMBERS, entry: { letIn: false, takeOut: false, messenger: true, leaves: true } } : MEMBERS
+    json: setUp.services ? { ...MEMBERS, entry: { letIn: false, takeOut: false, messenger: true, leaves: true }, supervisors: standingNow() } : MEMBERS
   }));
   if (setUp.services) {
     const services = setUp.services;
@@ -166,6 +169,8 @@ async function roomOpen(width: number, height: number, phone: boolean, setUp: Ro
       })),
       ...services.byAccount!.map((one) => ({ ...one, on: !services.off!.includes(one.name) }))
     ];
+
+    standingNow = standing;
 
     await page.route(`**/api/rooms/${RECORD_CHAT}/providers`, (route) => route.fulfill({ json: services.providers }));
     await page.route(`**/api/rooms/${RECORD_CHAT}/supervisors`, async (route) => {
@@ -347,7 +352,7 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
       }
     }, 90_000);
 
-    test(`lists the room's supervisors at the head of the members tab, turns one off, takes a named one out and names another through the add-dialog, ${width}px wide`, async () => {
+    test(`lists the room's supervisors in the members list marked as supervisors, turns one off, takes a named one out and names another through the add-dialog, ${width}px wide`, async () => {
       const services: NonNullable<RoomSetUp["services"]> = {
         providers: { on: [PROVIDER_A] },
         supervisors: ["agent-a"],
@@ -358,36 +363,43 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
 
       try {
         const sheet = await openRoomInfo(page, wording("room_info.label.members"));
-        const section = sheet.locator("[data-room-supervisors]");
-        const named = section.locator('[data-room-supervisor="agent-a"]');
-        const byAccount = section.locator('[data-room-supervisor="agent-c"]');
+        const list = sheet.locator("[data-room-members]");
+        const named = list.locator('[data-room-supervisor="agent-a"]');
+        const byAccount = list.locator('[data-room-supervisor="agent-c"]');
 
         await named.waitFor({ timeout: 10_000 });
 
-        // Each row says the account it answers in, and the one its bot called in is marked so and says how it leaves.
-        expect(await named.locator("[data-room-supervisor-voice]").innerText()).toBe(wording("room.label.answers_by_owner"));
-        expect(await byAccount.locator("[data-room-supervisor-voice]").innerText()).toBe(wording("room.label.bot_in_room"));
-        await byAccount.getByText(wording("room.message.supervisor_by_account"), { exact: true }).waitFor({ timeout: 10_000 });
+        // The supervisors stand after the people, each by its label and marked as a supervisor; the tab carries no
+        // section of its own and no line on how the room's supervisors answer or where people are added.
+        expect((await list.locator("[data-room-member], [data-room-supervisor]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-room-supervisor") ?? "member")))).toEqual(["member", "agent-a", "agent-c"]);
+        expect(await named.innerText()).toContain("Agent A");
+        expect(await named.locator("[data-member-supervisor]").innerText()).toBe(wording("members.label.supervisor"));
+        expect(await byAccount.locator("[data-member-supervisor]").innerText()).toBe(wording("members.label.supervisor"));
+        expect(await sheet.locator("[data-room-supervisors], [data-room-supervisor-voice], [data-room-owner-voice], [data-room-messenger-members]").count()).toBe(0);
+        expect(await sheet.locator("[data-room-supervisor] [data-member-no-wake]").count()).toBe(0);
+        // The one whose bot is in the room leaves only as the bot leaves the messenger's room.
         expect(await byAccount.locator("[data-room-supervisor-remove]").count()).toBe(0);
-        await section.getByText(wording("room.message.supervisors_room_rule"), { exact: true }).waitFor({ timeout: 10_000 });
 
-        // Its switch turns the supervisor off where it stands, as the receiver answers.
-        const switching = byAccount.getByRole("switch", { name: wording("room.aria.supervisor_answering", { name: "Agent C" }) });
+        // Its switch answers the room's messages, and turning it off writes as the receiver answers.
+        const answers = byAccount.locator("[data-member-answers]");
 
+        expect(await answers.innerText()).toBe(wording("members.label.answers"));
+
+        const switching = byAccount.getByRole("switch", { name: wording("members.aria.answers", { name: "Agent C" }) });
+
+        expect(await switching.getAttribute("aria-checked")).toBe("true");
         expect(await standsOnTop(switching)).toBe(true);
-        await switching.click();
+        await press(switching, phone);
         await until(async () => await switching.getAttribute("aria-checked"), (checked) => checked === "false");
         expect(services.turned).toEqual([{ name: "agent-c", on: false }]);
 
-        // The remove button writes the names without it; the add writes them with the one chosen.
-        await named.locator("[data-room-supervisor-remove]").click();
+        // The take-out writes the names without it; the add writes them with the one chosen.
+        await press(named.locator("[data-room-supervisor-remove]"), phone);
         await named.waitFor({ state: "detached", timeout: 10_000 });
         expect(services.writes).toEqual([[]]);
 
-        // No supervisor is added in the section itself: one more is called in on the tab's add-dialog, which a
-        // messenger's room opens for the administrator with supervisors alone to choose, and shows the one whose bot
-        // is in the room with its mark, never chosen.
-        expect(await section.locator("[data-room-supervisor-add]").count()).toBe(0);
+        // One more is called in on the tab's add-dialog, which a messenger's room opens for the administrator with
+        // supervisors alone to choose, and shows the one whose bot is in the room with its mark, never chosen.
         await press(sheet.locator("[data-room-let-in]"), phone);
         const dialog = page.getByRole("dialog", { name: wording("members.title.let_in") });
 
@@ -407,14 +419,14 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
         await dialog.locator("[data-room-chosen]").filter({ hasText: "Agent B" }).waitFor({ timeout: 10_000 });
         await press(dialog.getByRole("button", { name: wording("common.action.add"), exact: true }), phone);
         await dialog.waitFor({ state: "hidden", timeout: 30_000 });
-        await section.locator('[data-room-supervisor="agent-b"]').waitFor({ timeout: 10_000 });
+        await list.locator('[data-room-supervisor="agent-b"]').waitFor({ timeout: 10_000 });
         expect(services.writes!.at(-1)).toEqual(["agent-b"]);
       } finally {
         await close();
       }
     }, 90_000);
 
-    test(`says why a supervisor without its own bot in the room cannot answer, and offers none to name, ${width}px wide`, async () => {
+    test(`says on the add-dialog why a supervisor without its own bot in the room cannot answer, and offers none to name, ${width}px wide`, async () => {
       const services: NonNullable<RoomSetUp["services"]> = {
         providers: { on: [PROVIDER_A] },
         supervisors: ["agent-a"],
@@ -426,19 +438,13 @@ describe.skipIf(!origin || !touchReady())("the room information", () => {
 
       try {
         const sheet = await openRoomInfo(page, wording("room_info.label.members"));
-        const section = sheet.locator("[data-room-supervisors]");
-        const named = section.locator('[data-room-supervisor="agent-a"]');
 
-        await named.waitFor({ timeout: 10_000 });
+        await sheet.locator('[data-room-members] [data-room-supervisor="agent-a"]').waitFor({ timeout: 10_000 });
+        // The tab itself says nothing of the account each answers in.
+        expect(await sheet.locator("[data-room-owner-voice], [data-room-supervisor-voice]").count()).toBe(0);
 
-        // The named one would answer in the owner's account, which cannot answer here; the one with its own bot still can.
-        expect(await named.locator("[data-room-supervisor-voice]").innerText()).toBe(wording("room.label.answers_none"));
-        expect(await section.locator('[data-room-supervisor="agent-c"] [data-room-supervisor-voice]').innerText()).toBe(wording("room.label.bot_in_room"));
-        expect(await section.locator("[data-room-owner-voice]").innerText()).toBe(wording("room.message.owner_voice_down", { service: PROVIDER_A.label }));
-
-        // No supervisor is named on the section itself: the candidates stand on the tab's add-dialog, every one of
-        // them disabled while the owner's account cannot answer, with the same reason under the field, and nothing
-        // is written.
+        // The candidates stand on the tab's add-dialog, every one of them disabled while the owner's account cannot
+        // answer, with the reason under the field, and nothing is written.
         await press(sheet.locator("[data-room-let-in]"), phone);
         const dialog = page.getByRole("dialog", { name: wording("members.title.let_in") });
 

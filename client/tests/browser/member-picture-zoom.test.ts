@@ -27,7 +27,8 @@ const MEMBERS = {
   members: [{ ...MEMBER, status: null, account: null, inConsole: false, muted: null }],
   chatMembers: "listed",
   entry: { letIn: false, takeOut: false, messenger: false, leaves: true },
-  mayMute: false
+  mayMute: false,
+  supervisors: []
 } satisfies RoomMembersView;
 
 // The member's own picture, read off the common list.

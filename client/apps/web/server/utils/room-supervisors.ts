@@ -1,7 +1,10 @@
 import { agency, agencyCall } from "./agency";
 import { chatRoadName, receiver, receiverCall } from "./receiver";
 
+import type { components as ReceiverComponents } from "@bmo/receiver-client/schema";
 import type { RoomOwnerVoice, RoomSupervisorOption, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
+
+type ReceiverAnswerer = ReceiverComponents["schemas"]["Answerer"];
 
 // The supervisors a room names and the ones it may still be told to call (docs/web.md, the room screen's members tab):
 // the list the room stands on, the supervisors standing in it as the receiver answers them, and the candidates, the
@@ -31,16 +34,12 @@ function ownerVoiceOf(blocked: { code: string; provider: string } | null | undef
   return { why: blocked.code === "room-read-only" ? "read-only" : "service-down", service: chatRoadName(blocked.provider) };
 }
 
-/** The room's list of supervisors and the candidates to choose among, for the administrator who reads it. */
-export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsView> {
-  const [room, supervisors, answerers] = await Promise.all([
-    receiverCall(receiver().GET("/rooms/{roomId}", { params: { path: { roomId } } })),
-    agencyCall(agency().GET("/supervisors")),
-    receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))
-  ]);
-  const labelOf = (name: string): string => supervisors.items.find((one) => one.name === name)?.label?.trim() || name;
-  // The supervisors standing in the room, named or by their own accounts, as the receiver answers them.
-  const standingSupervisors: RoomSupervisorStanding[] = answerers.items.map((answerer) => ({
+/** The supervisors standing in a room, named or by their own accounts, as the receiver answers them, each called by
+ * the label the agency registers it under, its name where none stands. */
+function standingOf(answerers: readonly ReceiverAnswerer[], supervisors: readonly { name: string; label?: string | null }[]): RoomSupervisorStanding[] {
+  const labelOf = (name: string): string => supervisors.find((one) => one.name === name)?.label?.trim() || name;
+
+  return answerers.map((answerer) => ({
     name: answerer.agentName,
     label: labelOf(answerer.agentName),
     named: answerer.named,
@@ -48,6 +47,38 @@ export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsVi
     on: answerer.on,
     voice: answerer.voice === "own-account" || answerer.voice === "record" ? answerer.voice : "owner-account"
   }));
+}
+
+/** What a read answers, or what stands in for it where the read fails, before it is sent too: a unit with no address
+ * set refuses as its client is made. */
+async function orElse<T>(read: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await read();
+  } catch {
+    return fallback;
+  }
+}
+
+/** The supervisors standing in a room, for the room's members tab, which every reader of the room reads: none where
+ * the receiver does not answer, and each by its name where the agency does not, since the list only marks who
+ * answers there. */
+export async function roomStandingSupervisors(roomId: number): Promise<RoomSupervisorStanding[]> {
+  const [answerers, supervisors] = await Promise.all([
+    orElse(async () => (await receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))).items, [] as ReceiverAnswerer[]),
+    orElse(async () => (await agencyCall(agency().GET("/supervisors"))).items, [] as { name: string; label?: string | null }[])
+  ]);
+
+  return standingOf(answerers, supervisors);
+}
+
+/** The room's list of supervisors and the candidates to choose among, for the administrator who reads it. */
+export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsView> {
+  const [room, supervisors, answerers] = await Promise.all([
+    receiverCall(receiver().GET("/rooms/{roomId}", { params: { path: { roomId } } })),
+    agencyCall(agency().GET("/supervisors")),
+    receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))
+  ]);
+  const standingSupervisors = standingOf(answerers.items, supervisors.items);
   const standing = new Set(standingSupervisors.map((one) => one.name));
   const candidates: RoomSupervisorOption[] = [];
 

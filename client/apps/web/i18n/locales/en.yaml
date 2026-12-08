@@ -524,8 +524,6 @@ room:
     read: "Read by {n}"
     received_messages: "Received {messages} messages"
     records_loading: Loading records…
-    supervisors_loading: Loading supervisors…
-    supervisors_saving: "Changing the room's supervisors"
     removal_loading: Loading the records to delete…
     room_loading: Loading room…
     selected_count: "{n} selected"
@@ -687,7 +685,6 @@ room:
     room_add_supervisor: "A group's supervisor can only be chosen from your own supervisors."
   action:
     info: Room info
-    supervisor_remove: Remove
     room_open: Create
     new_chat_add: Add chat service room
     new_chat_open: Create console room
@@ -735,11 +732,7 @@ room:
     quote_edit: Edit comment
     quote_delete: Delete quote
   label:
-    answers_by_bot: Answers as its bot
-    answers_by_owner: Answers as you
-    answers_none: Can't answer
     bot_in_room: "Its bot is in this room · Answers as its bot"
-    answers_as_itself: Answers as itself
     presence_away: Away
     presence_last_seen: "Last seen {ago} ago"
     presence_online: Online
@@ -1017,8 +1010,6 @@ room:
     left: You left the room.
     room_open_missed: "The room was made, but {count} could not be added."
     room_open_missed_one: "{names}: {reason}"
-    supervisor_by_account: "Inviting its bot called it here. To stop it answering, take the bot out of the room in the messenger."
-    supervisors_room_rule: "This room is answered by the supervisors whose bots are in it and the ones named here: as the bot where its bot is here, otherwise in your own account. A messenger room with neither is answered by nobody."
     owner_voice_down: "{service} can't send as you, so a supervisor without its own bot in this room can't answer here."
     owner_voice_read_only: "{service} only reads this room through your account, so a supervisor without its own bot in this room can't answer here."
     delete_ask: Delete this message?
@@ -1069,7 +1060,6 @@ room:
     room_open: Create room
     new_chat: New chat
   aria:
-    supervisor_answering: "{name} answers in this room"
     avatar_enlarge: "Enlarge {name}'s profile photo"
     background_open: "View {n} in progress"
     brain_read_open: "Open {name}"
@@ -2492,6 +2482,8 @@ members:
     choice: Members
     find: Search by name, organization or supervisor
     no_wake: Don't wake on this user's messages
+    supervisor: Supervisor
+    answers: Answer messages
   status:
     loading: Loading members…
   action:
@@ -2512,6 +2504,7 @@ members:
     mute_owner: "The don't-wake setting can't be made for the platform administrator."
   aria:
     no_wake: "Don't wake on {name}'s messages"
+    answers: "{name}: answer messages"
 room_info:
   title:
     sheet: Room info

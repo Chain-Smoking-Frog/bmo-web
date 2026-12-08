@@ -109,7 +109,7 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
   }, BROWSER_HOOK_MS);
 
   test("a person's page carries the presence of the reader's company's person alone", async () => {
-    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false });
+    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] });
 
     try {
       const page = await opened.newPage();
@@ -137,7 +137,7 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
 
   test("the members sheet draws the dot and the words on the reader's company's person alone", async () => {
     const member = (who: Who) => ({ person: null, name: NAMES[who], status: null, account: ids[who], inConsole: true, muted: null });
-    const opened = await context({ members: [member("here"), member("hidden"), member("other")], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false });
+    const opened = await context({ members: [member("here"), member("hidden"), member("other")], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] });
 
     try {
       const page = await opened.newPage();
@@ -158,7 +158,7 @@ describe.skipIf(!origin || !touchReady())("a person's presence outside a shared 
   }, BROWSER_HOOK_MS);
 
   test("the let-in picker draws the dot and the words on the reader's company's person alone", async () => {
-    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: true, takeOut: false, messenger: false, leaves: true }, mayMute: false });
+    const opened = await context({ members: [], chatMembers: "listed", entry: { letIn: true, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] });
 
     try {
       const page = await opened.newPage();
