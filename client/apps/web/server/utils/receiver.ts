@@ -132,6 +132,8 @@ export const RECEIVER_CODES: Readonly<Record<string, string>> = {
   "chats-unstarted": "room.error.room_add_unstarted",
   "contact-unknown": "room.error.room_add_contact_unknown",
   "start-refused": "room.error.room_add_start_refused",
+  // A call the receiver takes only for an agent, which named none.
+  "no-agent": "room.error.no_agent",
   // A signed-in person's act on a message.
   "no-caller": "room.error.no_caller",
   "message-unknown": "room.error.message_unknown",

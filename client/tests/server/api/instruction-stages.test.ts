@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { SupervisorStagesView } from "../../../apps/web/shared/instruction-stages";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // A supervisor's instruction stages: its chain and catalogue read together, and one save of them in the order that
 // never names a stage the receiver does not hold (the receiver's `docs/instruction.md`, 「The routes」). A refusal of

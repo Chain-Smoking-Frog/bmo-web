@@ -1,9 +1,9 @@
 import { wording } from "#shared/wording";
 
-import { bmoPictureOf, shownName, standingBmoOf, userOf } from "./account-service";
+import { bmoPictureOf, platformAdministrator, shownName, standingBmoOf, userOf } from "./account-service";
 import { agency, agencyCall } from "./agency";
 import { filedAccount } from "./agent-ownership";
-import { OWNER_KEY_HEADER, OWNER_ROLE_HEADER } from "./owner-key";
+import { ownerHeaders } from "./owner-key";
 import { receiver, receiverCall, receiverRoute } from "./receiver";
 
 import type { OwnBmoView, ProfileSource } from "#shared/bmo-profile";
@@ -61,10 +61,13 @@ export function pictureAct(from: ProfileSource): "set" | "drop" {
   return from === "deployment" ? "drop" : "set";
 }
 
-// The calls on the receiver's kept pictures carry the person whose BMO it is in `Owner-Key`, and the administrator's
-// role the receiver still reads: a person's BMO wears the picture its profile stands with, whoever changed the profile.
-function pictureGrant(user: number): Record<string, string> {
-  return { [OWNER_KEY_HEADER]: String(user), [OWNER_ROLE_HEADER]: "administrator" };
+// The calls on the receiver's kept pictures carry the person whose BMO it is in `Owner-Key`, and that person's own
+// role as the relation check answers it: a person's BMO wears the picture its profile stands with, whoever changed the
+// profile. A check that cannot be asked holds no administrator's role.
+async function pictureGrant(user: number): Promise<Record<string, string>> {
+  const administrator = await platformAdministrator(user).catch(() => false);
+
+  return ownerHeaders({ name: `u${user}`, id: user, administrator });
 }
 
 function personName(user: number, person: { name: string; fullName: string } | null): string {
@@ -131,7 +134,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const path = `/avatars/agent/${encodeURIComponent(own.name)}`;
 
     if (pictureAct(standing.picture.from) === "drop") {
-      await receiverRoute(path, { method: "DELETE", headers: pictureGrant(user) }).catch((error: unknown) => {
+      await receiverRoute(path, { method: "DELETE", headers: await pictureGrant(user) }).catch((error: unknown) => {
         if ((error as { statusCode?: number }).statusCode !== 404) throw error;
       });
 
@@ -142,7 +145,7 @@ export async function standOwnBmo(user: number, options: { before?: string; prof
     const form = new FormData();
 
     form.set("picture", new Blob([new Uint8Array(picture.bytes)], { type: picture.type }), "bmo");
-    await receiverRoute(path, { method: "PUT", body: form, headers: pictureGrant(user) });
+    await receiverRoute(path, { method: "PUT", body: form, headers: await pictureGrant(user) });
   });
 }
 

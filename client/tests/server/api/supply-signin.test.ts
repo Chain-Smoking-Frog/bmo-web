@@ -1,12 +1,15 @@
 import { expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import { wording } from "../../../apps/web/shared/wording";
 
 import type { RouteEvent } from "../../support/nitro";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // A person's own Claude sign-in through the supply relay (docs/web.md, 「System and organisation」, the supply tab at the
 // reader's own node): a new

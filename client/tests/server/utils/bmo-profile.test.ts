@@ -87,7 +87,7 @@ describe("a company's default applied to a person's BMO", () => {
     ]);
     expect(ownTitles("Person D", "Dear").label).toBe(wording("account.label.own_bmo", { name: "Person D", agent: "Dear" }));
     // The picture is set for the person whose BMO it is, named in `Owner-Key`.
-    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"]])).toEqual([["PUT", "12"]]);
+    expect(receiver.asked.filter((one) => one.path === "/avatars/agent/u12").map((one) => [one.method, one.headers?.["owner-key"], one.headers?.["owner-role"]])).toEqual([["PUT", "12", "member"]]);
     // No persona is written: it is the supervisor's own.
     expect(agency.asked.some((one) => one.method === "PATCH" && one.path.endsWith("/settings"))).toBe(false);
   });

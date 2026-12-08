@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import { clockOf, toolOf } from "../../../apps/web/server/utils/agentlog";
@@ -428,6 +428,9 @@ describe("how a call shows its tool", () => {
 });
 
 import { patchesOf } from "../../../apps/web/server/utils/agentlog";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // The files a shell command changed, as the structured result its program recorded beside the line says: each file
 // with its hunks stands as a command's change, the files past the record's cap and the changed paths it did not lay

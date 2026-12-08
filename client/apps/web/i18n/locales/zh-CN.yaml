@@ -259,6 +259,7 @@ common:
     preview_note: 会议记录
   error:
     administrator_only: 仅管理员可以执行此操作。
+    administrator_unanswered: 账户服务没有响应，无法确认管理员身份。
     attachments_too_large: "每个文件最大{size}，一次最多发送{n}个。"
     attachments_too_many: "一次最多发送{n}个。"
     bad_action: 请求的操作无效。
@@ -580,6 +581,7 @@ room:
     message_deleted: 此消息已删除。
     message_forbidden: 无法对此消息执行该操作。
     message_unknown: 记录中没有该消息。
+    no_agent: 此请求未指定智能体，聊天服务没有处理。
     no_caller: 此账号在此房间中没有可用的发送者。
     pin_message_direction: 请选择置顶还是取消置顶消息。
     pin_message_failed: 无法置顶消息。

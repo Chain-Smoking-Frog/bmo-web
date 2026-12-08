@@ -2,12 +2,15 @@ import { describe, expect, test } from "bun:test";
 
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
 
 import type { BasePromptsView } from "../../../apps/web/shared/base-prompts";
 import type { ProviderModelsView, ProviderView, RepositoryRemovalView, RepositoryView, RolesView, SupervisorRoadStateView, SupervisorRoomView, SupervisorView, WorkNodeView } from "../../../apps/web/shared/axes";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // The agency's two axes and its places as the agent management screen asks them (the agency's docs/api.md,
 // 「supervisors」, 「roles」, 「repositories, prefix-checks and room-holdings」 and 「providers, models and model files」):

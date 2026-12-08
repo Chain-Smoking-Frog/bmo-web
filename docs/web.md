@@ -643,7 +643,9 @@ nothing.
   guard asks it as every route does, so the guard and the route never read two answers. The word is held for a
   session thirty seconds, as the session's own standing is, so a screen's burst of requests asks once and a
   change reaches the first request after the window. A user the service holds none of holds no relation; where
-  the service cannot be asked, the seal's own word stands. A bundle's role and the role the console hands a unit in
+  the service cannot be asked, the session holds no administrator's standing at all, since the relation store is
+  the only place it stands: an administrator's route is refused 503 with the pack's sentence saying the service
+  did not answer, and a member's route goes on as a member's. The seal keeps no word of it. A bundle's role and the role the console hands a unit in
   `Owner-Role` are this answer. A seal that names no sumida session is a console login, which stands only before
   the model and is the administrator's, as the routes read it.
 - **Each screen says which section it belongs to, and a member opens the ones their permission reads.** A
@@ -11927,7 +11929,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
   user (`GET /users`, held a minute), and whether that account is a platform administrator is the relation check
   asked for that account (`POST /relations/check`, `admin` on `platform:root`, held a minute); a login the held
   answer does not name has the service asked again, so an account made within the minute is read as itself, and a
-  login the fresh answer does not name is no administrator. Readers holding the member's role are every login, rung with no read of the account service, so
+  login the fresh answer does not name is no administrator, nor is an account whose check could not be asked, which
+  is asked again on the next notice. Readers holding the member's role are every login, rung with no read of the account service, so
   its absence silences no such notice. A device's own refusals hold over all of it.
 - **A device receives a kind unless it was turned off there.** What a device stores is what it refused, so a kind added
   after the device subscribed reaches it too.

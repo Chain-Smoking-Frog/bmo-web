@@ -1,6 +1,7 @@
 import { getRequestHeader } from "h3";
 
 import { AccountServiceDown, modelState, platformAdministrator, sessionUser } from "./account-service";
+import { fail } from "./fail";
 import { sessionLapsed, sessionWrite, sessionRemembers } from "./session-life";
 import { wording } from "#shared/wording";
 
@@ -54,6 +55,9 @@ export interface SignedIn {
   name: string;
   id: number | null;
   administrator: boolean;
+  // Set where the relation check could not be asked: the session then holds no administrator's standing, and an
+  // administrator's route is refused as the service's silence rather than as a member's reach.
+  unanswered?: true;
 }
 
 /** The signed-in user of a request, refused as anywhere where nobody is signed in. */
@@ -64,7 +68,6 @@ export async function signedInUser(event: H3Event): Promise<SignedIn> {
 /** What a session's seal holds of the one signed in, as every reader of the seal opens it. */
 export interface Sealed {
   sid?: string;
-  administrator?: boolean;
   user: { name: string; id?: number; fullName?: string };
   remember?: unknown;
   loggedInAt?: unknown;
@@ -80,15 +83,18 @@ export type AdministratorStanding = (sid: string, user: number) => Promise<boole
  * the seal still stands is `sealState`'s to say, asked before the seal is read: by the session middleware for a
  * request, by the relay for a socket.
  * Whether a sumida login is the administrator is the account service's relation check each time (docs/web.md,
- * 「Access」): `admin` on `platform:root` for its user, whatever the seal recorded at sign-in; where the service
- * cannot say, the seal's own word, the service's answer at sign-in, stands.
+ * 「Access」): `admin` on `platform:root` for its user. Where the service cannot say, the session holds no
+ * administrator's standing at all: the relation store is the only place it stands, so a store that does not answer
+ * fails closed.
  */
 export async function signedInOf(session: Sealed, standing: AdministratorStanding = administratorStanding): Promise<SignedIn> {
   if (session.sid !== undefined) {
     const id = session.user.id ?? null;
     const named = id === null ? null : await standing(session.sid, id).catch(() => null);
 
-    return { name: session.user.name, id, administrator: named ?? session.administrator === true };
+    if (named === null) return { name: session.user.name, id, administrator: false, ...(id === null ? {} : { unanswered: true as const }) };
+
+    return { name: session.user.name, id, administrator: named };
   }
 
   return { name: session.user.name, id: null, administrator: false };
@@ -105,11 +111,17 @@ export async function chatAccountOf(signed: SignedIn): Promise<{ accountId?: num
   return { accountId: signed.id };
 }
 
+/** The refusal of an administrator's route to one who holds no administrator's standing: the service's silence where
+ * the relation check could not be asked, a member's reach otherwise. */
+export function notAdministrator(signed: SignedIn): Error {
+  return signed.unanswered === true ? fail(503, wording("common.error.administrator_unanswered")) : fail(403, wording("common.error.administrator_only"));
+}
+
 /** The signed-in user where they are the platform administrator; anyone else is refused. */
 export async function requireAdministrator(event: H3Event): Promise<SignedIn> {
   const signed = await signedInUser(event);
 
-  if (!signed.administrator) throw fail(403, wording("common.error.administrator_only"));
+  if (!signed.administrator) throw notAdministrator(signed);
 
   return signed;
 }
@@ -202,7 +214,7 @@ export async function followSessionName(event: H3Event, fullName: string): Promi
 
   await replaceUserSession(event, {
     user: { name, ...(id === undefined ? {} : { id }), ...(fullName === "" ? {} : { fullName }) },
-    ...(session.sid === undefined ? {} : { sid: session.sid, administrator: session.administrator === true }),
+    ...(session.sid === undefined ? {} : { sid: session.sid }),
     loggedInAt: session.loggedInAt ?? Date.now(),
     remember,
     ...(session.touchedAt === undefined ? {} : { touchedAt: session.touchedAt })

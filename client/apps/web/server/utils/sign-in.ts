@@ -180,7 +180,7 @@ export async function sealSignIn(event: H3Event, signed: SignInAnswer, remember:
 
   await setUserSession(
     event,
-    { user: { name: session.name, id: Number(user.id), ...fullName }, sid, administrator, loggedInAt: Date.now(), remember },
+    { user: { name: session.name, id: Number(user.id), ...fullName }, sid, loggedInAt: Date.now(), remember },
     sessionWrite(event, remember)
   );
 }
@@ -200,7 +200,6 @@ export async function sealFreshSession(event: H3Event, fresh: string): Promise<v
     {
       user: session.user,
       sid: fresh,
-      administrator: session.administrator === true,
       loggedInAt: session.loggedInAt ?? Date.now(),
       remember,
       ...(session.touchedAt === undefined ? {} : { touchedAt: session.touchedAt })

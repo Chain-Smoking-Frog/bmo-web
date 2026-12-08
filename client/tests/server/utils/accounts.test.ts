@@ -2,8 +2,9 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { createApp, eventHandler, toWebHandler } from "h3";
 
 import { signIn } from "../../../apps/web/server/utils/account-service";
-import { administratorStanding, browserAddress, forgetSession, proxiedAddress, sealState, signedInOf } from "../../../apps/web/server/utils/accounts";
+import { administratorStanding, browserAddress, forgetSession, notAdministrator, proxiedAddress, sealState, signedInOf } from "../../../apps/web/server/utils/accounts";
 import { standInAccountService } from "../../support/account-service";
+import { wording } from "../../../apps/web/shared/wording";
 
 // What the console hands the account service of a browser, and whether a seal's login stands (docs/accounts.md,
 // 「sumida's own routes」; docs/web.md, 「Access」). What they are held to: the address is the one the reverse proxy
@@ -77,8 +78,8 @@ describe("whether a seal's login stands", () => {
     expect(await sealState({ remember: false, loggedInAt: at }, "127.0.0.1", at)).toBe("gone");
   });
 
-  test("a sumida login is the administrator while the account service names it a platform administrator, whatever the seal recorded", async () => {
-    const sealed = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: false };
+  test("a sumida login is the administrator while the account service names it a platform administrator, and no administrator where it cannot say", async () => {
+    const sealed = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss" };
     const asked: [string, number][] = [];
     const naming = (named: boolean | null) => async (sid: string, user: number) => {
       asked.push([sid, user]);
@@ -86,13 +87,18 @@ describe("whether a seal's login stands", () => {
       return named;
     };
 
-    expect((await signedInOf(sealed, naming(true))).administrator).toBe(true);
-    expect((await signedInOf({ ...sealed, administrator: true }, naming(false))).administrator).toBe(false);
-    // Where the service cannot say, the seal's own word stands.
-    expect((await signedInOf(sealed, naming(null))).administrator).toBe(false);
-    expect((await signedInOf({ ...sealed, administrator: true }, naming(null))).administrator).toBe(true);
-    expect((await signedInOf({ ...sealed, administrator: true }, async () => Promise.reject(new Error("down")))).administrator).toBe(true);
-    expect(asked).toEqual([["bmo.sid=boss", 1], ["bmo.sid=boss", 1], ["bmo.sid=boss", 1], ["bmo.sid=boss", 1]]);
+    expect(await signedInOf(sealed, naming(true))).toEqual({ name: "boss", id: 1, administrator: true });
+    expect(await signedInOf(sealed, naming(false))).toEqual({ name: "boss", id: 1, administrator: false });
+    // A relation store that cannot say fails closed: no administrator's standing, marked as unanswered, whatever an
+    // older seal recorded.
+    expect(await signedInOf({ ...sealed, administrator: true } as typeof sealed, naming(null))).toEqual({ name: "boss", id: 1, administrator: false, unanswered: true });
+    expect(await signedInOf(sealed, async () => Promise.reject(new Error("down")))).toEqual({ name: "boss", id: 1, administrator: false, unanswered: true });
+    expect(asked).toEqual([["bmo.sid=boss", 1], ["bmo.sid=boss", 1], ["bmo.sid=boss", 1]]);
+  });
+
+  test("an administrator's route is refused as the service's silence where the relation check could not be asked, and as a member's reach otherwise", () => {
+    expect(notAdministrator({ name: "boss", id: 1, administrator: false, unanswered: true })).toMatchObject({ statusCode: 503, message: wording("common.error.administrator_unanswered") });
+    expect(notAdministrator({ name: "agent-b", id: 2, administrator: false })).toMatchObject({ statusCode: 403, message: wording("common.error.administrator_only") });
   });
 
   test("every user the relation check holds `admin` on `platform:root` for is one, held for a session's window and asked again after it", async () => {
@@ -102,7 +108,7 @@ describe("whether a seal's login stands", () => {
     try {
       expect(await administratorStanding("bmo.sid=second", 6, at)).toBe(true);
       // A seal that recorded no administrator reads as one all the same.
-      expect((await signedInOf({ user: { name: "second-administrator", id: 6 }, sid: "bmo.sid=second-sealed", administrator: false })).administrator).toBe(true);
+      expect((await signedInOf({ user: { name: "second-administrator", id: 6 }, sid: "bmo.sid=second-sealed" })).administrator).toBe(true);
 
       // The standing taken away: the window's word holds, and the next read after it says so.
       service.users.find((user) => user.id === 6)!.administrator = false;

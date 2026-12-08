@@ -19,6 +19,8 @@ const MEMBER = 7;
 
 // The member holds every part of agent management, as the account service answers the console's guard.
 standIn("WEB_SERVER", (call) => {
+  // Boss, user 1, is the platform administrator; the members are not.
+  if (call.path === "/relations/check") return answer({ allowed: (call.body as { subject?: string } | null)?.subject === "user:1" });
   if (/^\/users\/[^/]+\/sections/.test(call.path)) {
     return answer({ sections: ["supervisors", "roles", "repositories", "models", "model-files"].map((section) => ({ section, read: true, write: true })) });
   }

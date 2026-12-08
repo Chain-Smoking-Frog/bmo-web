@@ -101,6 +101,25 @@ test("a login the held answer does not name has the service asked again, so an a
   expect(reads).toBe(2);
 });
 
+test("an account whose relation check cannot be asked is no administrator, and the check is asked again on the next notice", async () => {
+  let down = true;
+  const hearers = new NoticeHearers({
+    users: async () => [ADMINISTRATOR].map((account) => ({ user: String(account.id), name: account.name })),
+    administers: async (user) => {
+      if (down) throw new Error("the account service is away");
+
+      return user === ADMINISTRATOR.id;
+    },
+    now: () => 0,
+    holdMs: 60_000
+  });
+
+  expect(await hearers.hears("agent-a", { role: "administrator" })).toBe(false);
+  expect(await hearers.hears("agent-a", { account: "1" })).toBe(true);
+  down = false;
+  expect(await hearers.hears("agent-a", { role: "administrator" })).toBe(true);
+});
+
 test("a notice for members rings every login with no read of the account service, which may be away", async () => {
   const hearers = new NoticeHearers({
     users: async () => {

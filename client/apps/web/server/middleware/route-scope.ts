@@ -5,7 +5,7 @@ import { job, jobCall } from "../utils/job";
 import { itemOfAccount } from "../utils/todo-reach";
 import { filedAccount } from "../utils/agent-ownership";
 import { readSupervisors } from "../utils/axes";
-import { signedInOf } from "../utils/accounts";
+import { notAdministrator, signedInOf } from "../utils/accounts";
 import { attachedService, readerMay } from "../utils/console-manifests";
 import { openedRoute } from "../utils/opened-routes";
 import { sectionAccessOf } from "../utils/section-access";
@@ -33,9 +33,11 @@ export default defineEventHandler(async (event) => {
 
   const session = await getUserSession(event);
 
-  if (session.sid === undefined || (session.user !== undefined && (await signedInOf(session as Sealed)).administrator)) {
-    return;
-  }
+  if (session.sid === undefined) return;
+
+  const signed = session.user === undefined ? null : await signedInOf(session as Sealed);
+
+  if (signed?.administrator === true) return;
 
   // The login this request acts for, as the seal holds it: its user, and the member role the administrator
   // check above did not answer.
@@ -99,6 +101,9 @@ export default defineEventHandler(async (event) => {
   }
 
   const opened = openedRoute(event.method, path);
+
+  // An administrator's route asked while the relation check could not be asked is refused as the service's silence.
+  if (opened?.administrator === true && signed?.unanswered === true) throw notAdministrator(signed);
 
   if (opened === null || opened.administrator === true) {
     throw createError({ statusCode: 404, statusMessage: "Not Found" });

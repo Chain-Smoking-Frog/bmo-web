@@ -39,6 +39,8 @@ const accounts = standIn(
     const key = one.headers?.["owner-key"];
     const user = Number(/^\/users\/(\d+)$/.exec(path)?.[1]);
 
+    if (path === "/relations/check") return answer({ allowed: (one.body as { subject?: string } | undefined)?.subject === `user:${ADMIN}` });
+
     if (Number.isSafeInteger(user)) return answer({ user: String(user), name: `account-${user}`, administrator: user === ADMIN, senders: [] });
     if (path === "/people/companies") return answer({ companies: looksThrough(key) ? [COMPANY] : [] });
     if (!looksThrough(key)) return answer({ code: "forbidden", error: "looks through no company" }, 403);

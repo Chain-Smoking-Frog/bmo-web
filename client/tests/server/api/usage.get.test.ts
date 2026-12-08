@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { UsageView } from "../../../apps/web/shared/types";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // The usage view as the agency answers it: the fallback for the slot the chat runs on and the accounts' names, the
 // account list for each account's window, and the usage grouped by worker over the last week. The fallback and the

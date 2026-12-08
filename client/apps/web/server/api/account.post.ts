@@ -87,7 +87,7 @@ export default defineEventHandler(async (event): Promise<{ user: AccountUser }> 
       ...(session.user.id === undefined ? {} : { id: session.user.id }),
       ...(session.user.fullName === undefined ? {} : { fullName: session.user.fullName })
     },
-    ...(session.sid === undefined ? {} : { sid: fresh ?? session.sid, administrator: session.administrator === true }),
+    ...(session.sid === undefined ? {} : { sid: fresh ?? session.sid }),
     loggedInAt: Date.now(),
     remember,
   }, sessionWrite(event, remember));

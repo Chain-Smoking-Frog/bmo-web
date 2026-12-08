@@ -1,9 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { AgentLogPage } from "../../../apps/web/shared/types";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // A job's own log, read by the job (docs/web.md, 「Where the log comes from」). What is pinned here is the shape the
 // agency answers a live job in: its lines carry their job and no run (`runId` 0), they stand under the role agent

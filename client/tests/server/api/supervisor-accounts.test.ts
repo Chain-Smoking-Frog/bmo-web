@@ -19,6 +19,8 @@ const OWN = `u${MEMBER}`;
 const VALUE = "100:a value no answer carries";
 
 const accounts = standIn("WEB_SERVER", (call) => {
+  // The member is a platform administrator while the test says so.
+  if (call.path === "/relations/check") return answer({ allowed: administrator });
   if (/^\/users\/[^/]+\/sections/.test(call.path)) return answer({ sections: [{ section: "supervisors", read: true, write: true }] });
   if (call.method === "PUT" && /^\/users\/[^/]+\/secrets\//.test(call.path)) return answer({ name: decodeURIComponent(call.path.split("/")[4]!.split("?")[0]!), bytes: 10, changedAt: "2026-01-01T00:00:00Z" });
 
@@ -62,7 +64,8 @@ const globals: Record<string, unknown> = globalThis;
 globalsRestoredAfter(["requireUserSession"]);
 let administrator = false;
 
-globals.requireUserSession = async () => ({ user: { name: "member", id: MEMBER }, sid: "bmo.sid=member", administrator });
+// A session of its own for each standing, so the standing held for a session is never the other's.
+globals.requireUserSession = async () => ({ user: { name: "member", id: MEMBER }, sid: administrator ? "bmo.sid=member-administrator" : "bmo.sid=member" });
 
 const list = await routeOf<SupervisorAccountsView>("../../apps/web/server/api/supervisors/[name]/accounts.get");
 const stand = await routeOf<SupervisorAccountsView>("../../apps/web/server/api/supervisors/[name]/accounts/[service].put");

@@ -3,7 +3,7 @@ import { wording } from "#shared/wording";
 
 import { fail } from "./fail";
 import { ownerChat } from "./owner";
-import { OWNER_KEY_HEADER, OWNER_ROLE_HEADER, ownerKeyOf } from "./owner-key";
+import { ownerHeaders } from "./owner-key";
 import { unitAt, unitHeaders } from "./units";
 
 import type { SignedIn } from "./accounts";
@@ -12,16 +12,10 @@ import type { BackgroundCall, BackgroundStopped } from "#shared/types";
 import { roadFetch } from "./road";
 
 // The tool host's console face (bmo-pocket's `docs/api.md`, 「The console face」), asked under its console token for the
-// reader who keeps the room's list, their user in `Owner-Key`, and in the administrator's role the face still reads:
-// the asynchronous calls it keeps running, which the room screen's list of what is under way shows, and the cancel of
-// one (docs/web.md, the room screen's list of what is under way).
-
-// The owner headers the console face is asked with for a reader.
-function faceHeaders(reader: SignedIn): Record<string, string> {
-  const key = ownerKeyOf(reader);
-
-  return { ...(key === null ? {} : { [OWNER_KEY_HEADER]: key }), [OWNER_ROLE_HEADER]: "administrator" };
-}
+// reader who keeps the room's list, with the reader's owner headers: their user in `Owner-Key` and their own role as
+// the relation check answers it in `Owner-Role`. The face answers the asynchronous calls it keeps running, which the
+// room screen's list of what is under way shows, and the cancel of one (docs/web.md, the room screen's list of what is
+// under way). Which calls a member may see and cancel is the tool host's to judge by the key.
 
 // The tool whose calls are the agents' reminders and watches; any other tool's call stands by its own name.
 const WAIT_TOOL = "bmo/wait";
@@ -34,7 +28,7 @@ export async function runningCalls(reader: SignedIn): Promise<unknown[] | null> 
 
   try {
     const answered = await roadFetch(`${unit.address}/uses?state=running`, {
-      headers: { ...unitHeaders(unit), ...faceHeaders(reader) }
+      headers: { ...unitHeaders(unit), ...ownerHeaders(reader) }
     });
 
     if (!answered.ok) return null;
@@ -112,7 +106,7 @@ export async function cancelCall(call: BackgroundCall, reason: string, reader: S
 
   const answered = await roadFetch(`${unit.address}/uses/${encodeURIComponent(call.id)}/cancel`, {
     method: "POST",
-    headers: { ...unitHeaders(unit), ...faceHeaders(reader), "content-type": "application/json" },
+    headers: { ...unitHeaders(unit), ...ownerHeaders(reader), "content-type": "application/json" },
     body: JSON.stringify({ reason })
   }).catch(() => null);
 

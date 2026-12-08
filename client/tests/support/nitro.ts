@@ -1,3 +1,4 @@
+import { afterAll, beforeAll } from "bun:test";
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,6 +36,45 @@ const dataRoot = join(tmpdir(), `bmo-route-data-${process.pid}`);
 
 process.env.WEB_DATA_DIR = dataRoot;
 process.on("exit", () => rmSync(dataRoot, { recursive: true, force: true }));
+
+// The relation store the stood-in tester's standing is read from, for a test file that names no account service of
+// its own: `admin` on `platform:root` for the tester, user 1, and nothing for anyone else, as the console's relation
+// check asks it (docs/web.md, 「Access」). Every other route of the account service answers as one it does not hold.
+let relations: ReturnType<typeof Bun.serve> | null = null;
+
+function relationStore(): string {
+  relations ??= Bun.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    async fetch(request) {
+      if (new URL(request.url).pathname !== "/relations/check" || request.method !== "POST") {
+        return Response.json({ code: "not-found", error: "no such route" }, { status: 404 });
+      }
+
+      const ask = (await request.json()) as { subject?: unknown; relation?: unknown; object?: unknown };
+
+      return Response.json({ allowed: ask.subject === "user:1" && ask.relation === "admin" && ask.object === "platform:root" });
+    }
+  });
+  relations.unref();
+
+  return `http://127.0.0.1:${relations.port}`;
+}
+
+/** The tester's administrator's standing answered for the calling test file: its account service is the relation store
+ * above while the file runs, and the address it found is put back after. */
+export function testerAdministers(): void {
+  let before: string | undefined;
+
+  beforeAll(() => {
+    before = process.env.WEB_SERVER_ADDRESS;
+    process.env.WEB_SERVER_ADDRESS = relationStore();
+  });
+  afterAll(() => {
+    if (before === undefined) delete process.env.WEB_SERVER_ADDRESS;
+    else process.env.WEB_SERVER_ADDRESS = before;
+  });
+}
 
 // The parts of a multipart body framed as a browser sends them, once for each event, so the type a route reads and
 // the stream it reads carry the same form. The type is read as the form is framed, since the runtime drops it from a

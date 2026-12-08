@@ -1,9 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { JobLine, JobPrompt, StatusView } from "../../../apps/web/shared/types";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // A worker's job line with its prompt, and the jobs that have just run on the live board, read from a stand-in
 // agency. What is pinned here is that each is asked on the route the agency states, for the run the screen was

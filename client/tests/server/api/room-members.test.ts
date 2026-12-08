@@ -75,6 +75,8 @@ const server = standIn("WEB_SERVER", (one) => {
 
   const user = one.path.match(/^\/users\/(\d+)$/)?.[1];
 
+  if (one.path === "/relations/check") return answer({ allowed: (one.body as { subject?: string } | undefined)?.subject === "user:1" });
+
   // The signed-in login (user 1) is the platform administrator, and may let people in and take them out of every room
   // it asks about, as a room's leader may.
   if (user !== undefined) return answer({ user, name: `account-${user}`, fullName: user === "12" ? "person-12" : "", administrator: user === "1", senders: [] });

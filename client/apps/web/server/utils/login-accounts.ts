@@ -8,7 +8,8 @@ import type { SignedIn } from "./accounts";
 // account: `admin` on `platform:root`. What the service answered is held for `holdMs`; a login a held answer does not
 // name has the service asked again before it is judged, since an account made after that answer would otherwise be
 // taken for another. A login the service's fresh answer does not name is a console login standing before the account
-// model, which names no user and is no administrator.
+// model, which names no user and is no administrator. An account whose check could not be asked is no administrator
+// either, until the service answers again.
 
 export interface LoginAccountsDeps {
   // Every user the account service names, by login and id.
@@ -54,7 +55,8 @@ export class LoginAccounts {
     return await asked.read;
   }
 
-  // A user's standing as the relation check answered it, held for `holdMs`; a check that failed is not kept.
+  // A user's standing as the relation check answered it, held for `holdMs`; a check that failed is not kept and reads
+  // as no standing.
   private async standing(user: number, now: number): Promise<boolean> {
     let held = this.standings.get(user);
 
@@ -68,7 +70,9 @@ export class LoginAccounts {
       });
     }
 
-    return await held.read;
+    // A check that could not be asked holds no administrator's standing: the relation store is the only place it
+    // stands, so its silence fails closed.
+    return await held.read.catch(() => false);
   }
 }
 

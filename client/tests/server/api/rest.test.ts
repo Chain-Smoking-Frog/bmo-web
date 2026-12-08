@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { NoticeSwitchesView, RestEndView, RestView } from "../../../apps/web/shared/rest";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // The rest as the operations tab and the providers tab ask it (docs/web.md, 「System and organisation」, the operations
 // page and 「System and organisation」; the agency's docs/api.md, 「accounts, rest and usage」; the receiver's docs/api.md,

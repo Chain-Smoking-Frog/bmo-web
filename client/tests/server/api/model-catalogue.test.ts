@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, routeOf } from "../../support/nitro";
+import { asked, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // The model files as the console asks them of the agency (the agency's docs/api.md, 「providers, models,
 // pin-checks, tiers and fallback」): the catalogue at `/model-catalogue`, and one save, removal or choice

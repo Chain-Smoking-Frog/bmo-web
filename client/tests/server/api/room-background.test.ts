@@ -3,11 +3,14 @@ import { describe, expect, test } from "bun:test";
 import { workCall } from "../../../apps/web/server/utils/background-work";
 import { backgroundCall } from "../../../apps/web/server/utils/pocket";
 import { wording } from "../../../apps/web/shared/wording";
-import { asked, readingIn, routeOf } from "../../support/nitro";
+import { asked, readingIn, routeOf, testerAdministers } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
 import type { RouteEvent } from "../../support/nitro";
 import type { BackgroundOutput, BackgroundStopped, BackgroundView } from "../../../apps/web/shared/types";
+
+// The tester signed in is a platform administrator, as the relation store answers it.
+testerAdministers();
 
 // What is under way for a room (docs/web.md, the room screen's list of what is under way): the tool host's running
 // asynchronous calls whose wake is for the room, read on its console face as the administrator, each a watch, a
@@ -214,6 +217,8 @@ describe("who reads it and acts on it", () => {
 
     expect((await asMember(LEADER, stop, { params: params("early") })).answer?.ended.map((one) => one.id)).toEqual(["early"]);
     expect(pocket.asked.at(-1)?.path).toBe("/uses/early/cancel");
+    // The leader is no platform administrator, so the tool host is asked in their own key and the member's role.
+    expect([pocket.asked.at(-1)?.headers?.["owner-key"], pocket.asked.at(-1)?.headers?.["owner-role"]]).toEqual([String(LEADER), "member"]);
   });
 });
 
