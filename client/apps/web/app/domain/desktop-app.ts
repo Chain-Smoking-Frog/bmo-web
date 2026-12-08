@@ -152,8 +152,9 @@ export async function desktopPairing(): Promise<string | null> {
 
 /**
  * The account signed in on the console told to the app, by its user id, none once nobody is: the app attaches the PC as
- * that account's node with the credential it keeps for it, and detaches it once nobody is signed in. Where it keeps no
- * credential for the account, it answers the code of the pairing it opened for it, which the console approves.
+ * that account's node and detaches it once nobody is signed in. The app holds a credential for this run alone, so where
+ * it holds none for the account, as at each run's first word, it answers the code of the pairing it opened for it,
+ * which the console approves with the session.
  */
 export async function tellDesktopSession(account: string | null): Promise<string | null> {
   if (bridge() === null) return null;

@@ -3,8 +3,8 @@ import { useSignedLogin } from "~/domain/signed-login";
 
 // In the desktop app's window, the account signed in told to the app whenever it changes, and once the bridge has
 // answered (docs/web.md, 「The desktop app's window」): the app attaches the PC as that account's node and detaches it
-// once nobody is signed in. An app that keeps no credential for the account answers its pairing's code, approved here
-// for the account; a refusal is the pairing's own, already approved at the sign-in or past its time, and leaves the
+// once nobody is signed in. An app that holds no credential for the account, as at each of its runs' first word, answers
+// its pairing's code, approved here with the session, so the sign-in itself connects the PC; a refusal is the pairing's own, already approved at the sign-in or past its time, and leaves the
 // app to its next.
 export default defineNuxtPlugin(() => {
   const app = useDesktopApp();

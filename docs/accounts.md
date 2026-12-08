@@ -936,7 +936,9 @@ section states what each does.
 - **The pairing is approved for the person signed in on the app,** whom the console names in `Owner-Key`
   (`POST /desktop/pairings/code/{code}/approve`). A sign-in on the app carries the pairing's code, and the console
   approves it as the session is made; the app also hands the code to the console once it learns who is signed in and
-  holds no credential of that account. An account that has left is refused 409 `left`.
+  holds no credential of that account, which is at each of its runs' first word, since the app holds a credential for
+  its run alone and keeps none past it. A session kept from an earlier run so connects the PC with no step of the
+  person's. An account that has left is refused 409 `left`.
 - **Each PC of an account attaches under a machine name of its own** (`desktop_machines`), so two PCs of one account
   are two nodes and never push each other off the hub, which holds one agent of a name. A PC is known by its
   fingerprint: one paired before keeps the name it was paired under, its computer name updated; the account's first
