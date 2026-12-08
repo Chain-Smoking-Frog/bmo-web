@@ -1059,6 +1059,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/relations/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The objects of one kind a subject holds a relation on, exactly those the check answers yes for: every object of the kind where the subject is a platform administrator asked for administering, editing or viewing, and otherwise each object by its full name, through the subject's own relations, those of the units it stands in or under, and the heads above an owner as administering. */
+        post: operations["relationObjects"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/relations/subjects": {
         parameters: {
             query?: never;
@@ -3785,6 +3802,24 @@ export interface components {
         /** @description Several relations asked at once. */
         RelationChecks: {
             checks: components["schemas"]["Relation"][];
+        };
+        /**
+         * @description The objects of one kind a subject holds a relation on, exactly those the check answers yes for: `every` where it
+         *     holds the relation on every object of the kind, a platform administrator's standing for administering, editing and
+         *     viewing, and otherwise `objects`, each object's full name, by name.
+         */
+        RelationObjects: {
+            every: boolean;
+            objects: string[];
+        };
+        /**
+         * @description The objects of one kind a subject holds a relation on, asked: the subject `user:<id>` or `unit:<id>`, the
+         *     relation, and the kind `<service>/<kind>` whose objects are listed.
+         */
+        RelationObjectsAsk: {
+            kind: string;
+            relation: string;
+            subject: string;
         };
         /** @description The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first. */
         RelationSubjects: {
@@ -7693,6 +7728,39 @@ export interface operations {
                 };
             };
             /** @description A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    relationObjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationObjectsAsk"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationObjects"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

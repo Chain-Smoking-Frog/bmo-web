@@ -3741,6 +3741,45 @@
         ],
         "type": "object"
       },
+      "RelationObjects": {
+        "description": "The objects of one kind a subject holds a relation on, exactly those the check answers yes for: `every` where it\nholds the relation on every object of the kind, a platform administrator's standing for administering, editing and\nviewing, and otherwise `objects`, each object's full name, by name.",
+        "properties": {
+          "every": {
+            "type": "boolean"
+          },
+          "objects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "every",
+          "objects"
+        ],
+        "type": "object"
+      },
+      "RelationObjectsAsk": {
+        "description": "The objects of one kind a subject holds a relation on, asked: the subject `user:<id>` or `unit:<id>`, the\nrelation, and the kind `<service>/<kind>` whose objects are listed.",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "relation",
+          "kind"
+        ],
+        "type": "object"
+      },
       "RelationSubjects": {
         "description": "The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first.",
         "properties": {
@@ -12239,6 +12278,59 @@
           "bad-request",
           "unauthorized",
           "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/relations/objects": {
+      "post": {
+        "operationId": "relationObjects",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationObjectsAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationObjects"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The objects of one kind a subject holds a relation on, exactly those the check answers yes for: every object of the kind where the subject is a platform administrator asked for administering, editing or viewing, and otherwise each object by its full name, through the subject's own relations, those of the units it stands in or under, and the heads above an owner as administering.",
+        "tags": [
+          "Relations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
           "not-in-force",
           "database",
           "failed"

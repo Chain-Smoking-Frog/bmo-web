@@ -2,7 +2,8 @@
 //! to or administers an object it keeps, and asks whether a person or a unit holds such a relation. Each is a
 //! sumida tuple on the deployment's `bmo_object` kind, the object named by its full `<service>/<kind>:<id>`; the
 //! platform administrator's standing is sumida's own `admin` on `platform:root`, asked here and never written.
-//! The subjects holding a relation on an object are listed, as a unit asks who to tell of something.
+//! The subjects holding a relation on an object are listed, as a unit asks who to tell of something, and the objects
+//! of one kind a subject holds a relation on, as a unit lists what a person reaches.
 //! A person is checked as themselves, their role and every unit from their own up to their company, so a grant
 //! to a unit reaches the people of the units below it.
 
@@ -12,7 +13,8 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::{post, put};
 use bmo_web_client::{
-  Relation, RelationAnswer, RelationAnswers, RelationChecks, RelationSubjects, RelationSubjectsAsk,
+  Relation, RelationAnswer, RelationAnswers, RelationChecks, RelationObjects, RelationObjectsAsk,
+  RelationSubjects, RelationSubjectsAsk,
 };
 use sea_orm::ConnectionTrait;
 use sumida::api::authz::Authz;
@@ -52,6 +54,7 @@ pub fn routes() -> Router<Service> {
     .route("/relations/check", post(check_route))
     .route("/relations/checks", post(checks_route))
     .route("/relations/subjects", post(subjects_route))
+    .route("/relations/objects", post(objects_route))
     .route("/relations", put(write_route).delete(remove_route))
 }
 
@@ -115,6 +118,18 @@ fn object_in(text: &str) -> Result<Object, Refusal> {
   }
 
   Ok(Object::Kept(text.to_owned()))
+}
+
+/// The kind of another unit's objects, `<service>/<kind>`, as the prefix its objects' names begin with.
+fn kind_in(text: &str) -> Result<String, Refusal> {
+  let bad = || Refusal::bad(format!("`{text}` is no kind; one is `<service>/<kind>`"));
+  let (service, kind) = text.split_once('/').ok_or_else(bad)?;
+
+  if !named(service) || !named(kind) {
+    return Err(bad());
+  }
+
+  Ok(format!("{text}:"))
 }
 
 /// A relation's name on an object, of those the object takes.
@@ -268,9 +283,9 @@ async fn units_up<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Vec<String>, 
     .collect()
 }
 
-/// What a subject is checked as: a person as themselves, their role and every unit from their own up; a unit
-/// as itself and every unit above it. A subject that does not stand is checked as nobody.
-async fn subject_set<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<SubjectSet, Refusal> {
+/// The tuple subjects a subject is checked as: a person as themselves, their role and every unit from their own up;
+/// a unit as itself and every unit above it. None for a person who does not stand.
+async fn subject_keys<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<Vec<String>, Refusal> {
   match subject {
     Subject::User(user) => {
       let row = one(
@@ -280,16 +295,27 @@ async fn subject_set<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<Sub
       )
       .await?;
       let Some(row) = row else {
-        return Ok(SubjectSet::anonymous());
+        return Ok(Vec::new());
       };
       let role: i32 = row.try_get("", "role_id")?;
       let unit: i32 = row.try_get("", "organization_id")?;
       let mut keys = vec![format!("user:{user}"), format!("role:{role}#member")];
       keys.extend(units_up(db, unit).await?);
 
-      Ok(SubjectSet::from_parts(keys, vec![user]))
+      Ok(keys)
     }
-    Subject::Unit(unit) => Ok(SubjectSet::from_parts(units_up(db, unit).await?, Vec::new())),
+    Subject::Unit(unit) => units_up(db, unit).await,
+  }
+}
+
+/// What a subject is checked as, as `subject_keys` names it. A subject that does not stand is checked as nobody.
+async fn subject_set<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<SubjectSet, Refusal> {
+  let keys = subject_keys(db, subject).await?;
+
+  match subject {
+    _ if keys.is_empty() => Ok(SubjectSet::anonymous()),
+    Subject::User(user) => Ok(SubjectSet::from_parts(keys, vec![user])),
+    Subject::Unit(_) => Ok(SubjectSet::from_parts(keys, Vec::new())),
   }
 }
 
@@ -357,6 +383,120 @@ async fn heads_an_owner<C: ConnectionTrait>(db: &C, user: i32, object: &str) -> 
   Ok(false)
 }
 
+/// The objects of one kind, named by `prefix`, a subject holds a relation on, exactly those `holds` answers yes for:
+/// every object of the kind for a platform administrator asked for administering, editing or viewing; otherwise the
+/// objects whose tuples name the subject as `subject_keys` widens it under a relation implying the one asked, and for
+/// a person asked for administering, editing or viewing, the objects an owner of which stands in a unit they head.
+async fn objects_held<C: ConnectionTrait>(
+  db: &C,
+  subject: Subject,
+  relation: &'static str,
+  prefix: &str,
+) -> Result<RelationObjects, Refusal> {
+  let keys = subject_keys(db, subject).await?;
+  let mut found = std::collections::BTreeSet::new();
+
+  if keys.is_empty() {
+    return Ok(RelationObjects {
+      every: false,
+      objects: Vec::new(),
+    });
+  }
+
+  let governing = matches!((subject, relation), (Subject::User(_), ADMIN | "editor" | "viewer"));
+
+  if governing && Authz::is_superuser(&subject_set(db, subject).await?, db).await? {
+    return Ok(RelationObjects {
+      every: true,
+      objects: Vec::new(),
+    });
+  }
+
+  let relations = implying(relation);
+  let mut values: Vec<sea_orm::Value> = vec![prefix.into()];
+  let relation_places =
+    (0..relations.len()).map(|at| format!("${}", values.len() + at + 1)).collect::<Vec<_>>();
+  values.extend(relations.iter().map(|one| sea_orm::Value::from(*one)));
+  let key_places = (0..keys.len()).map(|at| format!("${}", values.len() + at + 1)).collect::<Vec<_>>();
+  values.extend(keys.iter().map(|key| sea_orm::Value::from(key.clone())));
+
+  let rows = all(
+    db,
+    &format!(
+      r#"SELECT DISTINCT t."resource_id" AS "object" FROM "relation_tuples" t
+         WHERE t."resource_type" = '{OBJECT}' AND starts_with(t."resource_id", $1)
+           AND t."relation" IN ({})
+           AND t."subject_type" || ':' || t."subject_id"
+               || CASE WHEN t."subject_relation" = '' THEN '' ELSE '#' || t."subject_relation" END IN ({})
+           AND (t."expires_at" IS NULL OR t."expires_at" > now())"#,
+      relation_places.join(", "),
+      key_places.join(", ")
+    ),
+    values,
+  )
+  .await?;
+
+  for row in rows {
+    found.insert(row.try_get::<String>("", "object")?);
+  }
+
+  if let (true, Subject::User(user)) = (governing, subject) {
+    found.extend(headed_objects(db, user, prefix).await?);
+  }
+
+  Ok(RelationObjects {
+    every: false,
+    objects: found.into_iter().collect(),
+  })
+}
+
+/// The objects of one kind, named by `prefix`, an owner of which stands in a unit the person heads, or under one:
+/// those `heads_an_owner` answers yes for. Each owner's unit is asked once.
+async fn headed_objects<C: ConnectionTrait>(
+  db: &C,
+  user: i32,
+  prefix: &str,
+) -> Result<Vec<String>, Refusal> {
+  let rows = all(
+    db,
+    &format!(
+      r#"SELECT t."resource_id" AS "object", u."organization_id" AS "unit" FROM "relation_tuples" t
+           JOIN "users" u ON t."subject_type" = 'user' AND t."subject_relation" = ''
+             AND t."subject_id" ~ '^[0-9]+$' AND u."id" = t."subject_id"::int
+         WHERE t."resource_type" = '{OBJECT}' AND starts_with(t."resource_id", $1) AND t."relation" = 'owner'
+           AND (t."expires_at" IS NULL OR t."expires_at" > now())
+         UNION
+         SELECT t."resource_id" AS "object", o."id" AS "unit" FROM "relation_tuples" t
+           JOIN "organizations" o ON t."subject_type" = 'organization' AND t."subject_relation" = 'member'
+             AND t."subject_id" ~ '^[0-9]+$' AND o."id" = t."subject_id"::int
+         WHERE t."resource_type" = '{OBJECT}' AND starts_with(t."resource_id", $1) AND t."relation" = 'owner'
+           AND (t."expires_at" IS NULL OR t."expires_at" > now())"#
+    ),
+    vec![prefix.into()],
+  )
+  .await?;
+  let mut headed = std::collections::HashMap::new();
+  let mut found = Vec::new();
+
+  for row in rows {
+    let unit: i32 = row.try_get("", "unit")?;
+    let heads = match headed.get(&unit) {
+      Some(heads) => *heads,
+      None => {
+        let heads = crate::units::heads(db, user, unit).await?;
+        headed.insert(unit, heads);
+        heads
+      }
+    };
+
+    if heads {
+      found.push(row.try_get::<String>("", "object")?);
+    }
+  }
+
+  Ok(found)
+}
+
 /// The tuple subject a write names, where it stands.
 async fn subject_key<C: ConnectionTrait>(db: &C, subject: Subject) -> Result<SubjectKey, Refusal> {
   match subject {
@@ -397,6 +537,17 @@ async fn subjects_route(
   Ok(Json(RelationSubjects {
     subjects: holders(&service.db, relation, &object).await?,
   }))
+}
+
+async fn objects_route(
+  State(service): State<Service>,
+  Body(ask): Body<RelationObjectsAsk>,
+) -> Answer<RelationObjects> {
+  let subject = subject_in(&ask.subject)?;
+  let prefix = kind_in(&ask.kind)?;
+  let relation = named_on(&ask.relation, &Object::Kept(prefix.clone()))?;
+
+  Ok(Json(objects_held(&service.db, subject, relation, &prefix).await?))
 }
 
 async fn check_route(State(service): State<Service>, Body(ask): Body<Relation>) -> Answer<RelationAnswer> {

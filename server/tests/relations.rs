@@ -312,3 +312,138 @@ async fn a_room_is_administered_by_the_heads_above_its_owner_and_by_the_platform
     assert_eq!(listed, wanted, "{name}");
   }
 }
+
+async fn objects(app: &Router, subject: &str, name: &str, kind: &str) -> Value {
+  let (status, said) = asked(
+    app,
+    Method::POST,
+    "/relations/objects",
+    TOKEN,
+    json!({ "subject": subject, "relation": name, "kind": kind }),
+  )
+  .await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said
+}
+
+#[tokio::test]
+async fn the_objects_a_subject_holds_a_relation_on_are_listed_as_the_check_answers() {
+  ready();
+  let scratch = Scratch::new().await;
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+  let administrator = run_move(scratch.db(), MoveAsk::default()).await.unwrap().administrator.unwrap();
+  let administrator = format!("user:{administrator}");
+
+  let company = unit(&scratch, "company-a", None).await;
+  let team = unit(&scratch, "team-a", Some(company)).await;
+  let owner = placed(&scratch, "member-a", team).await;
+  let reader = placed(&scratch, "member-b", team).await;
+  let head = placed(&scratch, "head-a", company).await;
+  let stranger = placed(&scratch, "member-c", company).await;
+
+  scratch
+    .run(
+      r#"INSERT INTO "relation_tuples"
+           ("resource_type", "resource_id", "relation", "subject_type", "subject_id", "subject_relation")
+         VALUES ('organization', $1, 'manager', 'user', $2, '')"#,
+      vec![company.to_string().into(), head.to_string().into()],
+    )
+    .await;
+
+  let (owner, reader, head, stranger) = (
+    format!("user:{owner}"),
+    format!("user:{reader}"),
+    format!("user:{head}"),
+    format!("user:{stranger}"),
+  );
+  let kind = "artifact/document";
+  let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
+
+  written(&app, Method::PUT, &owner, "owner", "artifact/document:1").await;
+  written(&app, Method::PUT, &owner, "owner", "artifact/document:2").await;
+  written(&app, Method::PUT, &format!("unit:{team}"), "owner", "artifact/document:3").await;
+  written(&app, Method::PUT, &reader, "viewer", "artifact/document:1").await;
+  written(&app, Method::PUT, &format!("unit:{team}"), "viewer", "artifact/document:2").await;
+  written(&app, Method::PUT, &owner, "owner", "agency/agent:agent-a").await;
+
+  // The owner's own objects of the kind and those of the unit they stand in, owning counted as editing and viewing.
+  for name in ["owner", "editor", "viewer"] {
+    assert_eq!(
+      objects(&app, &owner, name, kind).await,
+      json!({
+        "every": false,
+        "objects": ["artifact/document:1", "artifact/document:2", "artifact/document:3"]
+      }),
+      "{name}"
+    );
+  }
+
+  // A member reads what was given to them and to their unit, and edits only what their unit owns.
+  assert_eq!(
+    objects(&app, &reader, "viewer", kind).await,
+    json!({
+      "every": false,
+      "objects": ["artifact/document:1", "artifact/document:2", "artifact/document:3"]
+    })
+  );
+  assert_eq!(
+    objects(&app, &reader, "editor", kind).await,
+    json!({ "every": false, "objects": ["artifact/document:3"] })
+  );
+
+  // A unit holds what is given to it and owns what it owns.
+  assert_eq!(
+    objects(&app, &format!("unit:{team}"), "viewer", kind).await,
+    json!({ "every": false, "objects": ["artifact/document:2", "artifact/document:3"] })
+  );
+
+  // A head above the owners administers, and so edits and views, every object they own, and owns none of it.
+  assert_eq!(
+    objects(&app, &head, "editor", kind).await,
+    json!({
+      "every": false,
+      "objects": ["artifact/document:1", "artifact/document:2", "artifact/document:3"]
+    })
+  );
+  assert_eq!(objects(&app, &head, "owner", kind).await, json!({ "every": false, "objects": [] }));
+
+  // A platform administrator views and edits every object of the kind, and owns none of it.
+  assert_eq!(
+    objects(&app, &administrator, "viewer", kind).await,
+    json!({ "every": true, "objects": [] })
+  );
+  assert_eq!(
+    objects(&app, &administrator, "owner", kind).await,
+    json!({ "every": false, "objects": [] })
+  );
+
+  // Somebody holding nothing, or not standing at all, is listed nothing.
+  assert_eq!(objects(&app, &stranger, "viewer", kind).await, json!({ "every": false, "objects": [] }));
+  assert_eq!(
+    objects(&app, "user:999999", "viewer", kind).await,
+    json!({ "every": false, "objects": [] })
+  );
+
+  // Each object listed is one the check answers yes for.
+  for object in ["artifact/document:1", "artifact/document:2", "artifact/document:3"] {
+    assert!(holds(&app, &head, "editor", object).await, "{object}");
+  }
+  assert!(holds(&app, &reader, "editor", "artifact/document:3").await);
+  assert!(!holds(&app, &reader, "editor", "artifact/document:1").await);
+  assert!(!holds(&app, &stranger, "viewer", "artifact/document:1").await);
+
+  // A kind out of shape is refused.
+  for kind in ["artifact", "Artifact/document", "artifact/document:1"] {
+    let (status, said) = asked(
+      &app,
+      Method::POST,
+      "/relations/objects",
+      TOKEN,
+      json!({ "subject": owner, "relation": "viewer", "kind": kind }),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{kind}: {said}");
+  }
+}

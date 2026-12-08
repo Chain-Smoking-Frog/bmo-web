@@ -1408,6 +1408,19 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
+    "POST",
+    "/relations/objects",
+    "relationObjects",
+    "Relations",
+    "The objects of one kind a subject holds a relation on, exactly those the check answers yes for: every object of the kind where the subject is a platform administrator asked for administering, editing or viewing, and otherwise each object by its full name, through the subject's own relations, those of the units it stands in or under, and the heads above an owner as administering.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<RelationObjectsAsk>())),
+    answers: vec![(200, json_answer::<RelationObjects>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
     "PUT",
     "/relations",
     "writeRelation",

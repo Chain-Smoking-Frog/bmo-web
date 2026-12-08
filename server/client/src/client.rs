@@ -293,6 +293,11 @@ impl AccountClient {
     Self::answered(self.send(Method::POST, &["relations", "subjects"], ask)).await
   }
 
+  /// `POST /relations/objects`.
+  pub async fn relation_objects(&self, ask: &RelationObjectsAsk) -> Answer<RelationObjects> {
+    Self::answered(self.send(Method::POST, &["relations", "objects"], ask)).await
+  }
+
   /// `PUT /relations`.
   pub async fn write_relation(&self, ask: &Relation) -> Answer<()> {
     Self::nothing(self.send(Method::PUT, &["relations"], ask)).await

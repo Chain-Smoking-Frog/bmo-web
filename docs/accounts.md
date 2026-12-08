@@ -141,6 +141,10 @@ section states what each does.
   and viewing and editing as viewing, and for `admin`, `editor` and `viewer` the platform administrators and the
   heads above the owner too. A unit that wants only the written owners asks for `owner`. On `platform:root` it
   lists every platform administrator, so a unit finds whom to tell of something the whole deployment must hear.
+- **`POST /relations/objects`** lists the objects of one kind (`<service>/<kind>`) a subject holds a relation on,
+  exactly those `POST /relations/check` answers yes for, so a unit lists what a person may see without asking one
+  object at a time. Where the subject is a platform administrator and the relation is `admin`, `editor` or
+  `viewer`, it answers `every` instead of a list.
 
 ### A room's callers
 

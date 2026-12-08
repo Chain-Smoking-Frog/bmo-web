@@ -58,6 +58,24 @@ pub struct RelationSubjects {
   pub subjects: Vec<String>,
 }
 
+/// The objects of one kind a subject holds a relation on, asked: the subject `user:<id>` or `unit:<id>`, the
+/// relation, and the kind `<service>/<kind>` whose objects are listed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RelationObjectsAsk {
+  pub subject: String,
+  pub relation: String,
+  pub kind: String,
+}
+
+/// The objects of one kind a subject holds a relation on, exactly those the check answers yes for: `every` where it
+/// holds the relation on every object of the kind, a platform administrator's standing for administering, editing and
+/// viewing, and otherwise `objects`, each object's full name, by name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RelationObjects {
+  pub every: bool,
+  pub objects: Vec<String>,
+}
+
 /// Whether each relation asked holds, in the order they were asked.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct RelationAnswers {

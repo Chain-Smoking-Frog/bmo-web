@@ -349,6 +349,7 @@ which the bearer token alone stands for: it reads a profile to apply it and writ
 | `POST /relations/check` | `subject`, `relation`, `object` | `allowed`: whether the relation holds |
 | `POST /relations/checks` | `checks`: each a `subject`, `relation`, `object` | `allowed`: each answer in the order asked |
 | `POST /relations/subjects` | `relation`, `object` | `subjects`: each `user:<id>` or `unit:<id>` holding it, users first |
+| `POST /relations/objects` | `subject`, `relation`, `kind` | `every`: whether every object of the kind is held; `objects`: those held otherwise |
 | `PUT /relations` | `subject`, `relation`, `object` | 204; 403 on `platform:root`; 404 where the user or unit does not stand |
 | `DELETE /relations` | `subject`, `relation`, `object` | 204; 403 on `platform:root` |
 
