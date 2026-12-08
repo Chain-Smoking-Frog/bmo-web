@@ -22,9 +22,8 @@ const ACCOUNT = { name: "agent-topbar", password: "fixture-password-1558" };
 const CHAT = -9_000_000_000_097;
 // The sender the harness's receiver names as the owner's, and the number the agent's own picture is kept under.
 const OWNER_SENDER = 1;
-const AGENT_NUMBER = 9_000_000_000_971;
 const OWNER_FACE = `/api/avatars/person/${OWNER_SENDER}?v=301`;
-const AGENT_FACE = `/api/avatars/person/${AGENT_NUMBER}?v=302`;
+const AGENT_FACE = "/api/agent-faces/agent-a?v=302";
 const NOW = 1_788_000_000;
 const FIRST = 9_701;
 const ANSWER = 9_702;
@@ -59,10 +58,9 @@ const LINE = {
 };
 
 const AVATARS: AvatarRef[] = [
-  { kind: "person", id: OWNER_SENDER, url: OWNER_FACE },
-  { kind: "person", id: AGENT_NUMBER, url: AGENT_FACE }
+  { kind: "person", id: OWNER_SENDER, url: OWNER_FACE }
 ];
-const FACES: AgentFace[] = [{ name: "agent-a", personId: AGENT_NUMBER }];
+const FACES: AgentFace[] = [{ name: "agent-a", picture: AGENT_FACE, numbered: true }];
 
 let browser: Browser | null = null;
 let cookie = "";
@@ -89,6 +87,7 @@ async function opened(width: number, height: number, phone: boolean): Promise<{ 
   await context.route("**/api/avatars", (route) => route.fulfill({ json: AVATARS }));
   await context.route("**/api/avatars/**", (route) => route.fulfill({ contentType: "image/png", body: PIXEL }));
   await context.route("**/api/agent-faces", (route) => route.fulfill({ json: FACES }));
+  await context.route("**/api/agent-faces/**", (route) => route.fulfill({ contentType: "image/png", body: PIXEL }));
   await context.route(new RegExp(`/api/rooms/${CHAT}/messages(\\?|$)`), (route) => route.fulfill({ json: LINE }));
 
   const page = await context.newPage();

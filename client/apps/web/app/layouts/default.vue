@@ -212,7 +212,6 @@ import { consoleName } from "#shared/agent-names";
 import { useAgentFolds } from "~/domain/agent-folds";
 import { agentGroups, groupIcon, isAgentRunning, isUnfolded, runLink, sessionLink, withFolds } from "~/domain/agents";
 import { roomFace, useAgentAvatars, useAgentFace } from "~/domain/agent-face";
-import { avatarFor } from "~/domain/avatars";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { useBotEvents, useLiveRefresh, useSupervisorsAnswering } from "~/domain/events";
 import { COUNT_BADGE, countText } from "~/domain/numbers";
@@ -500,16 +499,12 @@ function sessionEntry(agent: AgentMeta, session: AgentSession): NavigationMenuIt
   return {
     label: session.label,
     to: sessionLink(agent.name, session),
-    avatar: sessionFace(session),
+    // The session is the agent serving that room, so it wears the agent's own face, never the room's picture
+    // (docs/web.md, 「Profile photos」).
+    icon: agentFace.value(agent) === undefined ? agent.icon : undefined,
+    avatar: agentFace.value(agent),
     active: agentPlace.value.path === `/agents/${agent.name}` && agentPlace.value.chat === String(session.chatId)
   };
-}
-
-// What a room session's row wears: its room's own face as the room list gives it, an agent's private room its agent's.
-function sessionFace(session: AgentSession): AvatarProps {
-  const room = rooms.value.find((one) => one.chatId === session.chatId);
-
-  return room === undefined ? avatarFor(avatars.value, "room", session.chatId, session.label) : roomFace(avatars.value, room);
 }
 
 // One run of a role, by what it works in, opening the role's log at that run.

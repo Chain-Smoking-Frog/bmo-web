@@ -11,8 +11,8 @@ import { scratchWebDatabase } from "../../support/web-database";
 await scratchWebDatabase();
 
 // Whose profile pictures a reader sees (docs/web.md, 「Profile photos」): the rooms they read and the people they
-// share one of those rooms with, their own identities and the chat agents they see, and nothing of another company;
-// the administrator judged alike. Two companies stand: in A the member (60) and a colleague (62), with the member's
+// share one of those rooms with and their own identities, and nothing of another company, the administrator judged
+// alike; and the faces of the chat agents they see, answered by name, a number an agent speaks under wearing none. Two companies stand: in A the member (60) and a colleague (62), with the member's
 // own BMO's private room and a group room both are members of, led by the member's BMO; in B another person (61) with
 // their own BMO's private room. A room added and led by no account, nobody's, holds a person linked to no account, and
 // another such person stands in no room. The receiver keeps a picture of every room and every person; the
@@ -94,7 +94,7 @@ const pictures = [
   }))
 ].map((picture, at) => ({ ...picture, takenAt: at + 1, set: SET.has(picture.id) }));
 
-standIn("RECEIVER", (asked) => {
+const receiver = standIn("RECEIVER", (asked) => {
   const path = asked.path.split("?")[0]!;
   const membership = path.match(/^\/accounts\/(\d+)\/rooms$/);
   const members = path.match(/^\/rooms\/(-?\d+)\/accounts$/);
@@ -102,6 +102,7 @@ standIn("RECEIVER", (asked) => {
   const leaders = path.match(/^\/rooms\/(-?\d+)\/leaders$/);
 
   if (path === "/avatars") return answer({ items: pictures, more: false });
+  if (/^\/people\/\d+\/avatar$/.test(path)) return new Response(new Uint8Array([7]), { headers: { "content-type": "image/png" } });
   if (path === "/rooms") {
     return answer({
       items: rooms.map((room) => ({
@@ -158,15 +159,33 @@ process.env.RECEIVER_TOKEN = "the receiver's token";
 const globals: Record<string, unknown> = globalThis;
 let session: Record<string, unknown> = {};
 
-globalsRestoredAfter(["createError", "fail", "getRouterParam", "requireUserSession", "defineEventHandler", "avatarReach", "reaches", "avatarFaces", "readableRooms"]);
+globalsRestoredAfter([
+  "createError",
+  "fail",
+  "getRouterParam",
+  "getQuery",
+  "setResponseHeaders",
+  "requireUserSession",
+  "signedInUser",
+  "defineEventHandler",
+  "avatarReach",
+  "reaches",
+  "avatarFaces",
+  "readableRooms"
+]);
 globals.requireUserSession = async () => session;
 globals.createError = (error: { statusCode: number; statusMessage?: string }) => Object.assign(new Error(error.statusMessage), error);
 globals.fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
 globals.getRouterParam = (event: { context: { params: Record<string, string> } }, name: string) => event.context.params[name];
 globals.defineEventHandler = (handler: unknown) => handler;
+globals.getQuery = () => ({});
+globals.setResponseHeaders = () => {};
+globals.signedInUser = (await import("../../../apps/web/server/utils/accounts")).signedInUser;
 
 const reach = await import("../../../apps/web/server/utils/avatar-reach");
-const { readableRooms } = await import("../../../apps/web/server/utils/room-reach");
+const { agentsSeenBy } = await import("../../../apps/web/server/utils/agent-faces");
+const { agentNumbers } = await import("../../../apps/web/server/utils/agent-numbers");
+const { readableRooms, roomsReadBy } = await import("../../../apps/web/server/utils/room-reach");
 const { avatarFaces } = await import("../../../apps/web/server/utils/avatar-faces");
 
 globals.avatarReach = reach.avatarReach;
@@ -176,6 +195,7 @@ globals.readableRooms = readableRooms;
 
 const listed = standInHandler((await import("../../../apps/web/server/api/avatars.get")).default);
 const one = standInHandler((await import("../../../apps/web/server/api/avatars/[kind]/[id].get")).default);
+const agentFace = standInHandler((await import("../../../apps/web/server/api/agent-faces/[name].get")).default);
 
 afterAll(() => {
   service.stop();
@@ -199,7 +219,7 @@ describe("the profile pictures a member sees", () => {
     signedAs(MEMBER, "member");
   });
 
-  test("are those of the rooms they read and the people and agents they share them with, and none of another company", async () => {
+  test("are those of the rooms they read and the people they share them with, and none of another company", async () => {
     expect(await subjects()).toEqual(
       [
         `room ${MEMBERS_ROOM}`,
@@ -207,9 +227,7 @@ describe("the profile pictures a member sees", () => {
         `person ${MEMBERS_SENDER}`,
         `person ${MEMBERS_OTHER_SENDER}`,
         // A member let into a shared room is seen before saying anything.
-        `person ${COLLEAGUES_SENDER}`,
-        `person ${BOSS_BMO}`,
-        `person ${MEMBERS_BMO}`
+        `person ${COLLEAGUES_SENDER}`
       ].sort()
     );
   });
@@ -227,8 +245,8 @@ describe("the profile pictures a head of a unit sees", () => {
     signedAs(HEAD, "head");
   });
 
-  test("hold the face of an agent filed under a person of the unit, and nothing else of that person", async () => {
-    expect(await subjects()).toEqual([`person ${STRANGERS_BMO}`]);
+  test("hold nothing of a person of the unit", async () => {
+    expect(await subjects()).toEqual([]);
     expect(await status("person", STRANGERS_SENDER)).toBe(404);
     expect(await status("room", STRANGERS_ROOM)).toBe(404);
   });
@@ -239,8 +257,8 @@ describe("the profile pictures the administrator sees", () => {
     signedAs(1, "boss", true);
   });
 
-  test("are those of his own agent alone, judged as anyone's: nothing of an unled room or a person of no account", async () => {
-    expect(await subjects()).toEqual([`person ${BOSS_BMO}`]);
+  test("are judged as anyone's: nothing of an unled room or a person of no account", async () => {
+    expect(await subjects()).toEqual([]);
   });
 
   test("asked one by one, hold no person of no account and no account's room, person or BMO", async () => {
@@ -285,5 +303,52 @@ describe("the face of an account a reader met through one number", () => {
     expect(await subjects()).toEqual(
       [`room ${GROUP}`, `room ${WIDENERS_ROOM}`, `person ${COLLEAGUES_SENDER}`, `person ${MEMBERS_SENDER}`, `person ${MEMBERS_OTHER_SENDER}`, `person ${WIDENERS_SENDER}`].sort()
     );
+  });
+});
+
+describe("the chat agents whose faces a reader sees", () => {
+  const seen = async (id: number, name: string, administrator = false) => {
+    const signed = { id, name, administrator };
+    const rooms = await roomsReadBy(signed);
+
+    return [...(await agentsSeenBy(signed, rooms, await agentNumbers()))].sort();
+  };
+
+  test("are a member's own and any other account's that spoke in a room they read, and none of another company", async () => {
+    expect(await seen(MEMBER, "member")).toEqual(["bmo", "u60"]);
+  });
+
+  test("hold an agent filed under a person of a unit the reader heads", async () => {
+    expect(await seen(HEAD, "head")).toEqual(["u61"]);
+  });
+
+  test("are every agent filed under an account for the administrator", async () => {
+    expect(await seen(1, "boss", true)).toEqual(["bmo", "u60", "u61"]);
+  });
+});
+
+describe("an agent's picture asked by its name", () => {
+  beforeEach(() => {
+    signedAs(MEMBER, "member");
+    receiver.asked.length = 0;
+  });
+
+  const pictureAsks = () => receiver.asked.map((asked) => asked.path.split("?")[0]).filter((path) => path?.startsWith("/people/"));
+
+  test("is the picture set for the agent, served to a reader who sees it", async () => {
+    const served = (await agentFace(event({ name: "u60" }))) as Uint8Array;
+
+    expect([...served]).toEqual([7]);
+    expect(pictureAsks()).toEqual([`/people/${MEMBERS_BMO}/avatar`]);
+  });
+
+  test("answers another company's agent as if it did not stand, asking the receiver for nothing of it", async () => {
+    const status = await agentFace(event({ name: "u61" })).then(
+      () => 200,
+      (error: { statusCode?: number }) => error.statusCode ?? 500
+    );
+
+    expect(status).toBe(404);
+    expect(pictureAsks()).toEqual([]);
   });
 });

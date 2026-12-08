@@ -1,5 +1,5 @@
 import { platformAdministrator, senderLinks, setUserPicture, userPictures } from "./account-service";
-import { agentFaces } from "./agent-faces";
+import { agentNumbers } from "./agent-numbers";
 import { avatarRows, receiverPicture } from "./avatars";
 import { ownerHeaders } from "./owner-key";
 import { receiverRoute } from "./receiver";
@@ -34,7 +34,7 @@ export async function adoptReceiverPictures(): Promise<Adoption> {
 
   if (listed.length === 0) return tally;
 
-  const agents = new Set((await agentFaces()).flatMap((face) => (face.personId === null ? [] : [face.personId])));
+  const agents = new Set((await agentNumbers()).flatMap((agent) => agent.numbers));
   const set = listed.filter((picture) => !agents.has(picture.id));
 
   if (set.length === 0) return tally;

@@ -1,5 +1,5 @@
 import { senderLinks, userPictures, usersSenders } from "./account-service";
-import { agentFaces } from "./agent-faces";
+import { agentNumbers, type AgentNumbers } from "./agent-numbers";
 import { untitled } from "./archive";
 import { avatarRows, pictureAddress } from "./avatars";
 import { receiver, receiverCall } from "./receiver";
@@ -7,10 +7,12 @@ import { roomPrivacies, type RoomPrivacy } from "./room-privacy";
 
 import type { AvatarRef, KeptPicture, WornPicture } from "#shared/types";
 
-// The one place the console answers the pictures it shows (docs/web.md, 「Profile photos」). A person who is a console
-// user wears the photo they registered, kept by the account service, under every number they hold, and nothing else; anyone else wears the
-// picture their chat service handed in; a chat agent wears the picture set for it in the console and nothing else. No
-// picture stands in for another. Every screen reads the answer given here, so no screen decides a face for itself.
+// The one place the console answers the pictures it shows (docs/web.md, 「Profile photos」), by two rules and nothing
+// else. A chat agent wears the picture set for it in the console, answered by the agent's name. A person who is a
+// console user wears the photo they registered, kept by the account service, under every number they hold; anyone
+// else wears the picture their chat service handed in. No picture stands in for another: a room's picture is never a
+// face, a number an agent speaks under wears no chat service's picture, and a picture set in the console under a
+// person's number is no person's face. Every screen reads the answer given here, so no screen decides a face for itself.
 
 /** The face each numbered person of a console user wears, by their number: the picture the account registered with
  * the account service, worn by every number the account holds, or none (`null`) where it registered none, so no
@@ -52,26 +54,23 @@ export async function wornFaces(kept: readonly KeptPicture[]): Promise<ReadonlyM
   return faces;
 }
 
-// The person numbers chat agents' words stand under, whose only face is the one set for the agent in the console;
-// none where the agency cannot be read.
-async function agentNumbers(): Promise<ReadonlySet<number>> {
-  const faces = await agentFaces().catch(() => []);
-
-  return new Set(faces.flatMap((face) => (face.personId === null ? [] : [face.personId])));
+// Every number a chat agent's words stand under, none where the agency was never read.
+async function readAgentNumbers(): Promise<readonly AgentNumbers[]> {
+  return await agentNumbers().catch(() => []);
 }
 
-/** Every picture the console can show the reader: a room's own, a console user's registered photo under each of
- * their numbers, any other person's chat service picture, a chat agent's picture set in the console, and the
- * one-to-ones among `rooms` wearing their console user's photo or none. */
+/** Every picture the console can show the reader as a room or a person: a room's own, a console user's registered
+ * photo under each of their numbers, any other person's chat service picture, and the one-to-ones among `rooms`
+ * wearing their console user's photo or none. A number a chat agent speaks under, and a picture the console set under
+ * a person's number, stand in none of it. */
 export async function avatarFaces(rooms: ReadonlySet<number>): Promise<AvatarRef[]> {
   const kept = await avatarRows();
-  const [faces, agents] = await Promise.all([wornFaces(kept), agentNumbers()]);
+  const [faces, agents] = await Promise.all([wornFaces(kept), readAgentNumbers()]);
+  const spoken = new Set(agents.flatMap((agent) => agent.numbers));
   const refs = new Map<string, AvatarRef>();
 
   for (const picture of kept) {
-    if (picture.kind === "person" && faces.has(picture.id)) continue;
-    // A picture a chat service handed in under an agent's own number is not the agent's face.
-    if (picture.kind === "person" && agents.has(picture.id) && !picture.set) continue;
+    if (picture.kind === "person" && (faces.has(picture.id) || spoken.has(picture.id) || picture.set)) continue;
 
     refs.set(`${picture.kind}:${picture.id}`, { kind: picture.kind, id: picture.id, url: pictureAddress(picture.kind, picture.id, picture.takenAt) });
   }
@@ -86,6 +85,43 @@ export async function avatarFaces(rooms: ReadonlySet<number>): Promise<AvatarRef
   }
 
   return [...refs.values()];
+}
+
+/** The picture each chat agent wears, by its name: the newest set in the console under a number its words stand under
+ * that is its own alone, no other agent's and no console user's, whose numbers wear that user's photo; none where no
+ * such picture stands, so the agent stands as its letter. A chat service's picture, a room's and a person's are never
+ * an agent's face. */
+export async function agentPictures(): Promise<ReadonlyMap<string, KeptPicture | null>> {
+  const agents = await readAgentNumbers();
+
+  if (agents.length === 0) return new Map();
+
+  const kept = await avatarRows();
+  const faces = await wornFaces(kept);
+
+  return chosenPictures(kept, agents, new Set(faces.keys()));
+}
+
+/** The picture each agent wears out of what the receiver keeps, given the numbers of console users. */
+export function chosenPictures(
+  kept: readonly KeptPicture[],
+  agents: readonly AgentNumbers[],
+  users: ReadonlySet<number>
+): ReadonlyMap<string, KeptPicture | null> {
+  const holders = new Map<number, number>();
+
+  for (const number of agents.flatMap((agent) => agent.numbers)) holders.set(number, (holders.get(number) ?? 0) + 1);
+
+  const chosen = new Map<string, KeptPicture | null>();
+
+  for (const agent of agents) {
+    const own = new Set(agent.numbers.filter((number) => holders.get(number) === 1 && !users.has(number)));
+    const set = kept.filter((picture) => picture.kind === "person" && picture.set && own.has(picture.id));
+
+    chosen.set(agent.name, set.sort((one, other) => other.takenAt - one.takenAt || one.id - other.id)[0] ?? null);
+  }
+
+  return chosen;
 }
 
 // The readable rooms the console names from a person (「Sidebar」) who is a console user: no title of their own, not a

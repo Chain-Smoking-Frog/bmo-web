@@ -6,11 +6,12 @@ import { linkSender, removeAccount } from "../../../apps/web/server/utils/accoun
 import { standInAccountService, type StandInPicture } from "../../support/account-service";
 import { answer, standIn } from "../../support/units";
 
-// The one place the console answers what face a numbered person wears (docs/web.md, 「Profile photos」): a console
-// user's photo registered with the account service, worn by every number the account holds whatever the receiver keeps
-// under it, and nothing else; anyone else's chat service picture; an agent's number only the picture set for the agent
-// in the console; and a one-to-one with a console user wearing the photo they registered or none. No chat service is
-// named or asked, and no picture stands in for another.
+// The one place the console answers what face a numbered person and a chat agent wear (docs/web.md, 「Profile
+// photos」): a console user's photo registered with the account service, worn by every number the account holds
+// whatever the receiver keeps under it, and nothing else; anyone else's chat service picture; a chat agent the picture
+// set for it in the console, by its name, a number it speaks under wearing nothing; and a one-to-one with a console
+// user wearing the photo they registered or none. No chat service is named or asked, and no picture stands in for
+// another.
 
 // An account that registered a photo of its own, wearing it under a number whose chat service handed in a newer
 // picture than it, a second whose chat service handed in a newer one still, and a third a chat service has handed
@@ -100,7 +101,7 @@ const service = standInAccountService({
 process.env.WEB_SERVER_ADDRESS = service.address;
 process.env.WEB_SERVER_TOKEN = service.token;
 
-const { avatarFaces } = await import("../../../apps/web/server/utils/avatar-faces");
+const { agentPictures, avatarFaces, chosenPictures } = await import("../../../apps/web/server/utils/avatar-faces");
 
 // What the console answers for one subject, of a room the reader reads.
 async function shown(kind: string, id: number, rooms: ReadonlySet<number> = READS): Promise<string | undefined> {
@@ -187,10 +188,52 @@ describe("an agent's number", () => {
     expect(await shown("person", AGENTS)).toBeUndefined();
   });
 
-  test("wears the picture set for the agent in the console", async () => {
+  test("wears none though the picture set for the agent stands under it: the agent wears it by its name", async () => {
     kept.find((row) => row.id === AGENTS)!.set = true;
 
-    expect(await shown("person", AGENTS)).toBe("/api/avatars/person/8001?v=950");
+    expect(await shown("person", AGENTS)).toBeUndefined();
+  });
+});
+
+describe("a picture set in the console under a person's number", () => {
+  test("is no person's face, since a person wears their chat service's picture or their own registered photo", async () => {
+    kept.find((row) => row.id === NOBODYS)!.set = true;
+
+    expect(await shown("person", NOBODYS)).toBeUndefined();
+  });
+});
+
+describe("an agent's face", () => {
+  test("is the picture set for it in the console under its number", async () => {
+    kept.find((row) => row.id === AGENTS)!.set = true;
+
+    expect((await agentPictures()).get("agent-a")).toEqual({ kind: "person", id: AGENTS, takenAt: 950, set: true });
+  });
+
+  test("is none where only a chat service's picture stands under its number", async () => {
+    expect((await agentPictures()).get("agent-a")).toBeNull();
+  });
+
+  const row = (id: number, takenAt: number, set = true) => ({ kind: "person" as const, id, takenAt, set });
+
+  test("is the newest picture set under any number it speaks under", () => {
+    const chosen = chosenPictures([row(1, 10), row(2, 30), row(3, 20)], [{ name: "agent-a", numbers: [1, 2, 3] }], new Set());
+
+    expect(chosen.get("agent-a")).toEqual(row(2, 30));
+  });
+
+  test("is never a room's picture nor one set under a number another agent or a console user speaks under", () => {
+    const chosen = chosenPictures(
+      [{ kind: "room", id: 1, takenAt: 90, set: true }, row(2, 80), row(3, 70), row(4, 10)],
+      [
+        { name: "agent-a", numbers: [1, 2, 3, 4] },
+        { name: "agent-b", numbers: [2] }
+      ],
+      new Set([3])
+    );
+
+    expect(chosen.get("agent-a")).toEqual(row(4, 10));
+    expect(chosen.get("agent-b")).toBeNull();
   });
 });
 

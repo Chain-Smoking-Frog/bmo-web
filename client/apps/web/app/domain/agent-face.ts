@@ -1,7 +1,9 @@
-import { agentKey, avatarFor, useAvatars } from "./avatars";
+import { agentKey, avatarFor, pictureMark, useAvatars } from "./avatars";
 import { chatAgent } from "#shared/agent-names";
 import { chatIdOf } from "./agents";
+import { useLiveRefresh } from "./events";
 import { agentAvatar } from "./room";
+import { appUrl } from "./urls";
 
 import type { AgentMeta } from "./agents";
 import type { AvatarIndex } from "./avatars";
@@ -16,11 +18,11 @@ import type { ComputedRef } from "vue";
 /** What an agent's mark is drawn from. */
 export type AgentMarkSubject = Pick<AgentMeta, "name" | "label" | "chatId" | "group" | "icon">;
 
-/** The person number each chat agent's own words stand under, by its name. */
-export type AgentFaces = ReadonlyMap<string, Pick<AgentFace, "personId">>;
+/** The address of the picture set for each chat agent, by its name; none where none is set. */
+export type AgentFaces = ReadonlyMap<string, string | null>;
 
-export function agentFacesOf(faces: readonly AgentFace[]): AgentFaces {
-  return new Map(faces.map((face) => [face.name, { personId: face.personId }]));
+export function agentFacesOf(faces: readonly AgentFace[], toUrl: (path: string) => string): AgentFaces {
+  return new Map(faces.map((face) => [face.name, face.picture === null ? null : toUrl(face.picture)]));
 }
 
 /** Whether an agent is an account's own BMO, `u<user>`, whose picture is its person's BMO profile's alone and set
@@ -37,26 +39,33 @@ export function wearsFace(agent: Pick<AgentMeta, "group">): boolean {
 
 /**
  * An agent's picture wherever a screen names it (docs/web.md, 「Profile photos」): the picture set for it in the console,
- * which the index holds under the person number its words stand under and nothing else under it — the agent's own
- * face, whichever row of the catalogue it stands in, a session registered for one room among them. Where none is set
- * it stands as its label's letter on its identity's colour; no room's picture stands in for it.
+ * which the server answers by the agent's name and nothing else — the agent's own face, whichever row of the catalogue
+ * it stands in, a session registered for one room among them. Where none is set it stands as its label's letter; no
+ * room's picture and no person's stands in for it.
  */
-export function agentPicture(agent: Pick<AgentMeta, "name" | "label" | "chatId">, avatars: AvatarIndex, faces: AgentFaces): AvatarProps {
+export function agentPicture(agent: Pick<AgentMeta, "name" | "label">, faces: AgentFaces): AvatarProps {
   // A session the chat agent keeps for one room is that agent serving it, and wears the agent's own face.
   const session = chatIdOf(agent.name);
   const name = session !== null || agent.name === chatAgent().name ? chatAgent().name : agent.name;
-  const face = faces.get(name);
+  const picture = faces.get(name) ?? null;
 
-  return avatarFor(avatars, "person", face?.personId ?? null, agent.label);
+  return picture === null ? avatarFor(new Map(), "person", null, agent.label) : pictureMark(picture, agent.label);
 }
 
 /** The face each agent wears on this screen, or none where it stands as its group's mark. */
 export function useAgentFace(): ComputedRef<(agent: Pick<AgentMeta, "name" | "label" | "chatId" | "group">) => AvatarProps | undefined> {
-  const avatars = useAvatars();
-  const { data } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
-  const faces = computed(() => agentFacesOf(data.value ?? []));
+  const faces = useAgentFaces();
 
-  return computed(() => (agent) => (wearsFace(agent) ? agentPicture(agent, avatars.value, faces.value) : undefined));
+  return computed(() => (agent) => (wearsFace(agent) ? agentPicture(agent, faces.value) : undefined));
+}
+
+/** The pictures set for the chat agents the reader sees, by name, read again as the pictures change. */
+export function useAgentFaces(): ComputedRef<AgentFaces> {
+  const { data, refresh } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
+
+  useLiveRefresh(() => { void refresh({ dedupe: "defer" }); }, { on: ["avatars-updated"], everyMs: 60_000 });
+
+  return computed(() => agentFacesOf(data.value ?? [], appUrl));
 }
 
 /**
@@ -66,10 +75,8 @@ export function useAgentFace(): ComputedRef<(agent: Pick<AgentMeta, "name" | "la
 export function withAgentFaces(avatars: AvatarIndex, faces: AgentFaces): AvatarIndex {
   const index = new Map(avatars);
 
-  for (const name of faces.keys()) {
-    const src = agentPicture({ name, label: name, chatId: null }, avatars, faces).src;
-
-    if (typeof src === "string") index.set(agentKey(name), src);
+  for (const [name, picture] of faces) {
+    if (picture !== null) index.set(agentKey(name), picture);
   }
 
   return index;
@@ -78,9 +85,9 @@ export function withAgentFaces(avatars: AvatarIndex, faces: AgentFaces): AvatarI
 /** The screen's avatar index, every chat agent's face laid in under its name. */
 export function useAgentAvatars(): ComputedRef<AvatarIndex> {
   const avatars = useAvatars();
-  const { data } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
+  const faces = useAgentFaces();
 
-  return computed(() => withAgentFaces(avatars.value, agentFacesOf(data.value ?? [])));
+  return computed(() => withAgentFaces(avatars.value, faces.value));
 }
 
 /**

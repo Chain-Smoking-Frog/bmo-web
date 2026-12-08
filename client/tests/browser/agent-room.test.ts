@@ -24,19 +24,12 @@ const PERSON = { name: "agent-room-person", password: "fixture-password-3962" };
 const OWN_BMO_CHAT = -9_006_000_000_001;
 const OWN_BMO_NAME = "Dear";
 
-const AGENT_A_NUMBER = 9_005_000_000_001;
-const OWN_BMO_NUMBER = 9_005_000_000_002;
+// Each agent's picture by its name, and the room's own picture, which the room may not wear: it stands as its agent.
 const FACES: AgentFace[] = [
-  { name: "agent-a", personId: AGENT_A_NUMBER },
-  { name: "agent-room-bmo", personId: OWN_BMO_NUMBER }
+  { name: "agent-a", picture: "/api/images/agent-a-face.png", numbered: true },
+  { name: "agent-room-bmo", picture: "/api/images/own-bmo-face.png", numbered: true }
 ];
-// Each agent's picture under its number, and the room's own picture, which the room may not wear: it stands as its
-// agent.
-const AVATARS: AvatarRef[] = [
-  { kind: "person", id: AGENT_A_NUMBER, url: "/api/images/agent-a-face.png" },
-  { kind: "person", id: OWN_BMO_NUMBER, url: "/api/images/own-bmo-face.png" },
-  { kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" }
-];
+const AVATARS: AvatarRef[] = [{ kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" }];
 const MEMBERS = { members: [{ person: null, name: PERSON.name, status: null, account: null, inConsole: true, muted: null, supervisor: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false, supervisors: [] } satisfies RoomMembersView;
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");

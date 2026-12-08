@@ -1,68 +1,86 @@
+import { checkUnit, homeUnit } from "./account-service";
 import { agency, agencyCall } from "./agency";
+import { supervisorOwner } from "./agent-ownership";
+import { agentNumbers, type AgentNumbers } from "./agent-numbers";
+import { agentPictures } from "./avatar-faces";
 import { receiver, receiverCall } from "./receiver";
-import { unitAt } from "./units";
 
+import type { SignedIn } from "./accounts";
 import type { AgentFace } from "#shared/types";
 
-// The person number each chat agent's own words stand under, which the picture set for the agent in the console is kept
-// under (docs/web.md, 「Profile photos」). The receiver names the number per room (`GET /rooms/{roomId}/own-number`), so
-// each chat agent is asked for in every room it speaks in (the agency's `GET /supervisors/{name}/rooms`), then in every
-// other room — a room the console made on the record road numbers no agent — and the first number answered in that
-// order stands. No room's picture is ever an agent's face. The answer changes only as agents and rooms are made, so it
-// is kept for a minute, and for the units it was read from: settings naming another agency or receiver read it again.
+// Each chat agent's face as a reader is answered it (docs/web.md, 「Profile photos」): the picture set for the agent in
+// the console, by the agent's name and nothing else, of the chat agents the reader sees — their own, those filed under
+// a person of a unit they head, and any other account's that has spoken in a room they read — and for the
+// administrator every supervisor filed under an account. One filed under none is nobody's, and its face is nobody's to
+// read (docs/accounts.md, 「Whose BMO a supervisor is」).
 
-const KEPT_MS = 60_000;
-
-let kept: { at: number; from: string; faces: Promise<AgentFace[]> } | null = null;
-
-// The units the answer is read from, as the settings name them now.
-function source(): string {
-  return `${unitAt("AGENCY")?.address ?? ""} ${unitAt("RECEIVER")?.address ?? ""}`;
+/** The address an agent's picture is read at. It carries the moment the picture was set, so a browser keeps what it
+ * holds until a new one is set and the address changes with it. */
+export function agentPictureAddress(name: string, takenAt: number): string {
+  return `/api/agent-faces/${encodeURIComponent(name)}?v=${takenAt}`;
 }
 
-async function ownNumber(roomId: number, agentName: string): Promise<number | null> {
-  try {
-    const answer = await receiverCall(
-      receiver().GET("/rooms/{roomId}/own-number", { params: { path: { roomId }, query: { agentName } } })
-    );
+// Whether `head` heads the unit `person` stands in, or a unit above it, as the account service's unit check says; not
+// where either cannot be read, so no face is shown on a guess.
+async function headsPersonOf(head: number, person: number): Promise<boolean> {
+  const unit = await homeUnit(String(person)).catch(() => null);
 
-    return answer.number ?? null;
-  } catch {
-    return null;
+  if (unit === null) return false;
+
+  return await checkUnit(unit.unit.id, head).catch(() => false);
+}
+
+/** The names of the chat agents a reader sees the faces of, given the rooms they read and each agent's numbers. */
+export async function agentsSeenBy(
+  signed: SignedIn,
+  rooms: ReadonlySet<number>,
+  numbers: readonly AgentNumbers[]
+): Promise<ReadonlySet<string>> {
+  const held = await agencyCall(agency().GET("/supervisors")).then((answer) => answer.items, () => []);
+  const filed = held.flatMap((supervisor) => {
+    const owner = supervisorOwner(supervisor);
+
+    return owner === null ? [] : [{ name: supervisor.name, owner: owner.id }];
+  });
+
+  if (signed.administrator) return new Set(filed.map((one) => one.name));
+  if (signed.id === null) return new Set();
+
+  const account = signed.id;
+  const listed = await receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => []);
+  const spoken = new Set(listed.flatMap((room) => (rooms.has(room.id) ? room.senders : [])));
+  const seen = new Set<string>();
+  const headed = new Map<number, Promise<boolean>>();
+
+  for (const { name, owner } of filed) {
+    const speaks = numbers.find((agent) => agent.name === name)?.numbers.some((number) => spoken.has(number)) ?? false;
+
+    if (owner === account || speaks) {
+      seen.add(name);
+      continue;
+    }
+
+    if (!headed.has(owner)) headed.set(owner, headsPersonOf(account, owner));
+    if (await headed.get(owner)!) seen.add(name);
   }
+
+  return seen;
 }
 
-async function readFaces(): Promise<AgentFace[]> {
-  const [supervisors, rooms] = await Promise.all([
-    agencyCall(agency().GET("/supervisors")).then((answer) => answer.items).catch(() => []),
-    receiverCall(receiver().GET("/rooms")).then((answer) => answer.items).catch(() => [])
-  ]);
-  // The chat agents are the supervisors, every one alike (docs/web.md, 「Sidebar」).
-  return await Promise.all(
-    supervisors.map(async ({ name }): Promise<AgentFace> => {
-      const spoken = await agencyCall(agency().GET("/supervisors/{supervisorName}/rooms", { params: { path: { supervisorName: name } } }))
-        .then((page) => page.items.map((item) => item.roomId))
-        .catch(() => [] as number[]);
-      const places = [...new Set([...spoken, ...rooms.map((room) => room.id)])];
-      const numbers = await Promise.all(places.map((place) => ownNumber(place, name)));
+/** The face of every chat agent a reader sees, given the rooms they read. */
+export async function agentFacesFor(signed: SignedIn, rooms: ReadonlySet<number>): Promise<AgentFace[]> {
+  const numbers = await agentNumbers().catch(() => []);
+  const [seen, pictures] = await Promise.all([agentsSeenBy(signed, rooms, numbers), agentPictures()]);
 
-      return { name, personId: numbers.find((number) => number !== null) ?? null };
-    })
-  );
-}
+  return numbers
+    .filter((agent) => seen.has(agent.name))
+    .map((agent) => {
+      const picture = pictures.get(agent.name) ?? null;
 
-/** Each chat agent's own person number, where the receiver names one. */
-export function agentFaces(now: number = Date.now()): Promise<AgentFace[]> {
-  const from = source();
-
-  if (kept === null || kept.from !== from || now - kept.at >= KEPT_MS) {
-    const faces = readFaces();
-
-    kept = { at: now, from, faces };
-    faces.catch(() => {
-      kept = null;
+      return {
+        name: agent.name,
+        picture: picture === null ? null : agentPictureAddress(agent.name, picture.takenAt),
+        numbered: agent.numbers.length > 0
+      };
     });
-  }
-
-  return kept.faces;
 }

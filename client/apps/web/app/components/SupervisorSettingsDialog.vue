@@ -25,11 +25,11 @@
     <div v-show="tab === 'general'" class="flex flex-col gap-8" data-supervisor-tab="general">
       <!-- Its profile: for the reader's own BMO the name, the call names, the persona and the picture their
            organisation handed down at sign-up, each changed as far as its permissions allow; for any other supervisor
-           the picture its words stand under, but another account's own BMO, whose picture is that person's profile's. -->
+           the picture set for it here, but another account's own BMO, whose picture is that person's profile's. -->
       <SettingsBmo v-if="ownBmo" data-supervisor-profile />
-      <SettingsGroup v-else-if="facePerson !== null && !profiledBmo(props.name)" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
+      <SettingsGroup v-else-if="numbered && !profiledBmo(props.name)" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
         <div class="flex flex-col gap-1 py-3">
-          <PictureSetting kind="agent" :subject="facePerson" :avatar="agentAvatar(avatars, supervisor.name, supervisor.label)" />
+          <PictureSetting kind="agent" :subject="supervisor.name" :avatar="agentPicture(supervisor, faces)" />
         </div>
       </SettingsGroup>
 
@@ -78,9 +78,7 @@ import { useFormSave } from "bmo-ui/app/domain/form-save";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
 import { useAdministrator, useSignedUser } from "~/domain/access";
-import { profiledBmo } from "~/domain/agent-face";
-import { useAvatars } from "~/domain/avatars";
-import { agentAvatar } from "~/domain/room";
+import { agentPicture, profiledBmo, useAgentFaces } from "~/domain/agent-face";
 
 import type { SupervisorSettingsView, SupervisorView } from "#shared/axes";
 import type { AgentFace } from "#shared/types";
@@ -105,7 +103,6 @@ const stages = ref<SupervisorStagesView | null>(null);
 const failed = ref(false);
 const piecesFailed = ref(false);
 const stagesFailed = ref(false);
-const avatars = useAvatars();
 // Whose BMO this is: the reader's own, whose profile they set as their organisation allows, or another's.
 const signedId = useSignedUser();
 // The reader's own BMO, whose profile above holds its name, its call names and its picture: a supervisor of their own
@@ -119,9 +116,11 @@ const ownBmo = computed(
     String(signedId.value) === String(supervisor.value.ownerAccount) &&
     (!administrator.value || supervisor.value.name === `u${signedId.value}`)
 );
-// The person number its words stand under, whose picture is its face; none until the receiver names one.
-const { data: faces } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
-const facePerson = computed(() => faces.value.find((face) => face.name === props.name)?.personId ?? null);
+// The picture set for it, its face; it is kept under a number its words stand under, so it is set only once the
+// receiver names one.
+const faces = useAgentFaces();
+const { data: faceRows } = useFetch<AgentFace[]>("/api/agent-faces", { key: "agent-faces", lazy: true, server: false, default: () => [] });
+const numbered = computed(() => faceRows.value.some((face) => face.name === props.name && face.numbered));
 
 // The tabs its fields stand in; the system prompt's only for a supervisor whose turns are made of pieces or a window.
 type Tab = "general" | "prompt" | "draft";

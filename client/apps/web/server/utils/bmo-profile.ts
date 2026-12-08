@@ -3,8 +3,8 @@ import sharp from "sharp";
 import { wording } from "#shared/wording";
 
 import { AccountRefusal, bmoPictureOf, dropLentPicture, lentPictureOf, lentPictures, platformAdministrator, setOwnBmoPicture, shownName, standingBmoOf, userOf } from "./account-service";
-import { agentFaces } from "./agent-faces";
 import { agency, agencyCall } from "./agency";
+import { agentNumbers } from "./agent-numbers";
 import { filedAccount } from "./agent-ownership";
 import { avatarRows, receiverNamed, receiverPicture } from "./avatars";
 import { ownerHeaders } from "./owner-key";
@@ -245,16 +245,16 @@ export async function carryBmoPictures(): Promise<BmoPictureTally> {
   // The receiver answers whether it is reached here, since its list of pictures read below stops at the first failure.
   await receiverCall(receiver().GET("/avatars", { params: { query: { limit: 1 } } }));
   const set = new Set((await avatarRows()).filter((row) => row.kind === "person" && row.set).map((row) => row.id));
-  const faces = await agentFaces();
+  const agents = await agentNumbers();
 
   for (const supervisor of page.items) {
     const user = filedAccount(supervisor);
 
     if (user === null || supervisor.name !== `u${user}`) continue;
 
-    const number = faces.find((face) => face.name === supervisor.name)?.personId ?? null;
+    const number = agents.find((agent) => agent.name === supervisor.name)?.numbers.find((one) => set.has(one)) ?? null;
 
-    if (number === null || !set.has(number)) continue;
+    if (number === null) continue;
 
     try {
       const standing = await standingBmoOf(user);

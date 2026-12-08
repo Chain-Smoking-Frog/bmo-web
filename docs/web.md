@@ -1675,10 +1675,9 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   words on the left on the left, words on the right on the right.
 - **Every chat agent stands the same way, wherever it stands.** The chat agents are equal, so each stands as its
   own face on the agents page, in the sidebar's agent branch, in the search, in its own screen's bar, in a room's
-  header and beside its bubbles: the picture set for it in the console, kept under the person number its words stand
-  under, as the receiver names that number in a room it speaks in (the agency's `GET /supervisors/{name}/rooms`) or in
-  any other room; where none is set, the first letter of its label on its identity's colour. No room's picture and no
-  picture a chat service handed in stands for an agent.
+  header, beside its bubbles and on the sidebar's session rows under it: the picture set for it in the console,
+  answered by the agent's name; where none is set, the first letter of its label on its identity's colour. No room's
+  picture, no picture a chat service handed in and no person's picture stands for an agent.
 - **An agent's private room stands as its agent.** A room the receiver names someone's private room (its
   `privateOf`), the owner's as anyone's, is named and drawn by the agent that answers it wherever a room
   stands: the sidebar and its search, the room list, the home screen, the agents' lists, a notification, the room's
@@ -2110,12 +2109,11 @@ Four groups.
   - **A message stands under its name alone.** No marker beside it says which account the words went out in: whoever said
     them is named, and the row's face and colour are the speaker's, so a bubble keeps the width its words and pictures ask
     for.
-  - **The picture is the agent's own.** A chat agent wears the picture of the person number its words stand under,
-    whichever row of the catalogue it stands in — its own row and a session registered for a room alike — and failing
-    that the newest room it speaks in that keeps one and is no one's private room, and failing both its label's
-    letter. A room's picture stands only where a room is what is shown: a room's header, a message's room, the room
-    list, where an agent's private room wears its agent's face (「Profile photos」). An agent that
-    has a picture never stands without one, and one that has none stands its mark rather than nothing.
+  - **The picture is the agent's own.** A chat agent wears the picture set for it in the console, whichever row of
+    the catalogue it stands in — its own row and a session registered for a room alike — and failing that its label's
+    letter, never a room's picture. A room's picture stands only where a room is what is shown: a room's header, a
+    message's room, the room list, where an agent's private room wears its agent's face (「Profile photos」). An agent
+    that has a picture never stands without one, and one that has none stands its mark rather than nothing.
 - The three branches stand only while the agency answers, and a branch whose list is empty does not stand. An entry
   carries its name and, at the line's end, only a role's count badge and the chevron of a row with lines under
   it, so the name is never crowded out. A
@@ -12835,9 +12833,13 @@ journalctl --user -u <unit> -f
   and no picture a chat service handed in under any of them stands in for the photo. A number linked to no account is
   no console user: it wears the picture its own chat service gave it, or its letter where it gave none, and no
   number's picture is taken as the face of another.
-- **A chat agent's number wears only the picture set for the agent in the console.** A picture a chat service handed
-  in under the person number an agent's words stand under is left out of the list, so neither the agent's own face
-  nor a line standing under that number shows it. The choice reads only what
+- **A chat agent's face is answered by its name, apart from the people's list.** The console's `GET /api/agent-faces`
+  answers each chat agent the reader sees with the address of its picture, `GET /api/agent-faces/{name}`, or none.
+  The picture is the newest one set in the console under a person number the agent's words stand under, as the
+  receiver names it in a room it speaks in (the agency's `GET /supervisors/{name}/rooms`) or in any other room, among
+  the numbers no other agent and no console user holds. The person numbers an agent speaks under carry no picture in
+  the people's list, neither the one set for the agent nor one a chat service handed in, and a picture set in the
+  console under any other person's number is no one's face. The choice reads only what
   the receiver says of each picture and never which chat service a number came from, so a chat service added to the
   system adds nothing here, and a picture a chat service handed over is never overwritten nor sent anywhere.
   A person's own BMO's picture is set in their BMO profile, and a picture once set on its agent page is moved there
@@ -12849,12 +12851,12 @@ journalctl --user -u <unit> -f
   service gave the room never stands for them. A one-to-one with anyone else keeps the picture its chat service gave.
 - **A reader sees the pictures of what they share, and no other.** Every reader, the administrator alike, sees those
   of the rooms they read (「Access」) and of the people they share one of those rooms with — every sender that has
-  stood in it and every account that is its member, by the identities linked to it — beside their own identities and
-  the person number each chat agent they see speaks under, the ones filed under their own account and those filed
-  under a person of a unit they head, or of a unit below one
-  (the account service's unit check) — never an agent the agency files under no account, which is nobody's
-  (「Access」); the administrator sees besides the platform's own people, a person linked to no account and speaking
-  for no account's agent. The list leaves every other picture out, and a picture asked for by
+  stood in it and every account that is its member, by the identities linked to it — beside their own identities;
+  the administrator sees besides the platform's own people, a person linked to no account and speaking for no
+  account's agent. A reader sees the faces of the chat agents filed under their own account, of those filed under a
+  person of a unit they head, or of a unit below one (the account service's unit check), and of those whose words
+  stand in a room they read; the administrator sees every agent filed under an account, and nobody one the agency
+  files under no account, which is nobody's (「Access」). The list leaves every other picture out, and a picture asked for by
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
   the number it is kept under, reaches a member. A face is the account's, not one number's: whoever shares a room with
   any number of a console user's account is answered that account's face, though its address names a number of the

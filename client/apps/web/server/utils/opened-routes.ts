@@ -399,8 +399,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(AGENT_PARTS, "GET", /^\/api\/(fallback|tool-icons)(?:\/.*)?$/),
   // The providers and their models every login's road chooser reads, a member's own supervisor's among them.
   { method: "GET", path: /^\/api\/(provider-models|providers)(?:\/.*)?$/, scope: "user" },
-  // Each agent's face, narrowed by the route to the reader's own agents (docs/web.md, 「Profile photos」).
-  { method: "GET", path: /^\/api\/agent-faces$/, scope: "user" },
+  // Each agent's face and its picture, narrowed by the route to the reader's own agents (docs/web.md, 「Profile photos」).
+  { method: "GET", path: /^\/api\/agent-faces(?:\/[^/]+)?$/, scope: "user" },
   // What an agent's own page sends, and the stop a run's row offers.
   section(AGENT_DETAIL, "POST", /^\/api\/(launch|worker-word)(?:\/.*)?$/),
   section(["live", "supervisors", "roles"], "POST", /^\/api\/run-stop(?:\/.*)?$/),

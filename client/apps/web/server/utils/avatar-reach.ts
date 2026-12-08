@@ -1,8 +1,5 @@
-import { checkUnit, homeUnit, userOf, usersSenders } from "./account-service";
+import { userOf, usersSenders } from "./account-service";
 import { signedInUser } from "./accounts";
-import { agency, agencyCall } from "./agency";
-import { agentFaces } from "./agent-faces";
-import { supervisorOwner } from "./agent-ownership";
 import { consoleUserOf } from "./avatars";
 import { roomAccounts } from "./console-rooms";
 import { SENDERS_WORD, onConsoleEvent } from "./console-events";
@@ -15,15 +12,12 @@ import type { ReadableRooms } from "./room-reach";
 import type { AvatarKind } from "#shared/types";
 import type { H3Event } from "h3";
 
-// Whose profile pictures a signed-in user sees (docs/web.md, 「Profile photos」): the pictures of what they share and
-// nothing else — the rooms they read (「Access」), the people who share one of those rooms with them, as a sender who
-// has stood in it or an account that is its member, their own identities, and the chat agents they see, their own and
-// those filed under a person of a unit they head; another account's agent, the platform's own among them, is seen as
-// a sender that has stood in a room the reader reads. An agent the agency files under no account is seen nowhere: it
-// is nobody's, and its picture is not asked for (docs/accounts.md, 「Whose BMO a supervisor is」). The administrator is
-// judged alike: a person linked to no account is nobody's, and he sees them only where they share a room he reads.
-// A picture outside it answers as if it did not stand, so
-// nobody learns another company's people or rooms from the list of pictures.
+// Whose room and person pictures a signed-in user sees (docs/web.md, 「Profile photos」): the pictures of what they
+// share and nothing else — the rooms they read (「Access」), the people who share one of those rooms with them, as a
+// sender who has stood in it or an account that is its member, and their own identities. A chat agent's face is
+// answered by its name, to the readers its own route names (`agent-faces.ts`). The administrator is judged alike: a
+// person linked to no account is nobody's, and he sees them only where they share a room he reads. A picture outside
+// it answers as if it did not stand, so nobody learns another company's people or rooms from the list of pictures.
 
 /** The pictures a reader sees: the rooms and the people named. */
 export interface AvatarReach {
@@ -41,26 +35,10 @@ async function sendersOf(account: number): Promise<readonly number[]> {
   return (await userOf(account).catch(() => null))?.senders ?? [];
 }
 
-// Whether `head` heads the unit `person` stands in, or a unit above it, as the account service's unit check says; not
-// where either cannot be read, so no picture is shown on a guess.
-async function headsPersonOf(head: number, person: number): Promise<boolean> {
-  const unit = await homeUnit(String(person)).catch(() => null);
-
-  if (unit === null) return false;
-
-  return await checkUnit(unit.unit.id, head).catch(() => false);
-}
-
 /** The people `account` shares something with: every sender that has stood in a room of `rooms`, the identities of
- * every account a member of one of them, its own identities, and the person number each chat agent it sees speaks
- * under — the supervisors filed under its account, and those filed under a person of a unit it heads. */
+ * every account a member of one of them, and its own identities. */
 export async function peopleSeenBy(account: number, rooms: ReadonlySet<number>): Promise<ReadonlySet<number>> {
-  const [listed, supervisors, faces, own] = await Promise.all([
-    receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => []),
-    agencyCall(agency().GET("/supervisors")).then((page) => page.items, () => []),
-    agentFaces().catch(() => []),
-    sendersOf(account)
-  ]);
+  const [listed, own] = await Promise.all([receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => []), sendersOf(account)]);
   const people = new Set<number>(own);
 
   for (const room of listed) {
@@ -77,27 +55,6 @@ export async function peopleSeenBy(account: number, rooms: ReadonlySet<number>):
 
   for (const member of members) {
     for (const sender of await sendersOf(member)) people.add(sender);
-  }
-
-  const seen = new Set<string>();
-  const headed = new Map<number, Promise<boolean>>();
-
-  for (const supervisor of supervisors) {
-    const owner = supervisorOwner(supervisor);
-
-    // An agent filed under nobody is seen nowhere.
-    if (owner === null) continue;
-    if (owner.id === account) {
-      seen.add(supervisor.name);
-      continue;
-    }
-
-    if (!headed.has(owner.id)) headed.set(owner.id, headsPersonOf(account, owner.id));
-    if (await headed.get(owner.id)!) seen.add(supervisor.name);
-  }
-
-  for (const face of faces) {
-    if (seen.has(face.name) && face.personId !== null) people.add(face.personId);
   }
 
   return people;

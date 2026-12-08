@@ -280,11 +280,13 @@ export interface WornPicture {
   number: number;
 }
 
-// The person number a chat agent's own words stand under, none where the receiver names none. The picture set for the
-// agent in the console stands under it, and nothing else is the agent's face (docs/web.md, 「Profile photos」).
+// A chat agent's face as the console answers it, by the agent's name (docs/web.md, 「Profile photos」): the address of
+// the picture set for the agent in the console, none where none is set, since nothing else is the agent's face; and
+// whether the receiver names a number its words stand under, which such a picture is kept under.
 export interface AgentFace {
   name: string;
-  personId: number | null;
+  picture: string | null;
+  numbered: boolean;
 }
 
 export interface MessageAttachment {
