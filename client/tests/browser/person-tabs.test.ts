@@ -419,3 +419,40 @@ describe.skipIf(!origin || !touchReady())("one person's tabs on the people tab",
     }
   }, 120_000);
 });
+
+// The person's supply tab (docs/web.md, 「System and organisation」, the people tab): the providers their own credentials
+// serve, by name alone, and the order their runs walk, read only, on a stand-in of the account service's read; nothing
+// on it is switched or written.
+describe.skipIf(!origin || !touchReady())("one person's supply tab", () => {
+  for (const [width, height] of [[1280, 900], [360, 780]] as const) {
+    test(`stands the providers and the order resolved for the person, read only, at ${width}px`, async () => {
+      const context = await contextFor(ADMINISTRATOR.name, width, height);
+
+      try {
+        const page = await context.newPage();
+
+        await page.route(new RegExp(`/api/supply/user/${subject}$`), async (route) => {
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ providers: ["deepseek"], order: ["personal", "organisation", "stop"] }) });
+        });
+        await page.goto(`${origin}/organization?tab=people&company=${company}&user=${subject}&pane=supply`, { waitUntil: "load" });
+        await standing(page);
+
+        const pane = page.locator("[data-person-supply]");
+        const order = pane.locator("[data-person-supply-order]");
+
+        await order.waitFor({ timeout: 20_000 });
+        expect((await pane.locator("[data-person-supply-providers]").innerText()).trim()).toBe(wording("supply.label.road_deepseek"));
+        expect((await order.innerText()).trim()).toBe(
+          ["supply.label.source_personal", "supply.label.source_organisation", "supply.label.source_stop"].map((key) => wording(key)).join(" › ")
+        );
+        // Nothing on it is switched, written or taken away.
+        expect(await pane.locator('[role="switch"], button, input').count()).toBe(0);
+
+        // The pane stands whole inside the screen's width.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      } finally {
+        await context.close();
+      }
+    }, 120_000);
+  }
+});

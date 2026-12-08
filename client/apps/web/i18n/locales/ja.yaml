@@ -5235,8 +5235,8 @@ supply:
     accounts_personal: 個人供給のみ
     accounts_none: 使える供給なし
     accounts_follow: "上位に従う（{rule}）"
-    accounts_both_line: 個人供給と組織・全体の供給を併用します。
-    accounts_shared_line: 個人供給は使わず、組織・全体の供給のみ使います。
+    accounts_both_line: 個人供給と組織の供給を併用します。
+    accounts_shared_line: 個人供給は使わず、組織の供給のみ使います。
     accounts_personal_line: 個人供給のみ使います。
     accounts_none_line: 上位で残された供給がありません。
   action:

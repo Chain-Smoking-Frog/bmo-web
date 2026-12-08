@@ -5213,8 +5213,8 @@ supply:
     accounts_personal: Personal supply only
     accounts_none: No supply left
     accounts_follow: "Follow above ({rule})"
-    accounts_both_line: Personal supply runs beside organization and global supply.
-    accounts_shared_line: Only organization and global supply run; personal supply does not.
+    accounts_both_line: Personal supply runs beside organization supply.
+    accounts_shared_line: Only organization supply runs; personal supply does not.
     accounts_personal_line: Only personal supply runs.
     accounts_none_line: The levels above leave no supply.
   action:

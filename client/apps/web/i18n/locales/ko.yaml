@@ -5237,8 +5237,8 @@ supply:
     accounts_personal: 개인 공급만
     accounts_none: 쓸 수 있는 공급 없음
     accounts_follow: "위를 따름 ({rule})"
-    accounts_both_line: 개인 공급과 조직·전역 공급을 함께 씁니다.
-    accounts_shared_line: 개인 공급을 쓰지 않고 조직·전역 공급만 씁니다.
+    accounts_both_line: 개인 공급과 조직 공급을 함께 씁니다.
+    accounts_shared_line: 개인 공급을 쓰지 않고 조직 공급만 씁니다.
     accounts_personal_line: 개인 공급만 씁니다.
     accounts_none_line: 위에서 남긴 공급이 없습니다.
   action:

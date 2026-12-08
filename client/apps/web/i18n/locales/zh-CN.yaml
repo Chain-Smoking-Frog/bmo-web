@@ -5235,8 +5235,8 @@ supply:
     accounts_personal: 仅个人供给
     accounts_none: 无可用供给
     accounts_follow: "跟随上级（{rule}）"
-    accounts_both_line: 个人供给与组织、全局供给一起使用。
-    accounts_shared_line: 不使用个人供给，仅使用组织和全局供给。
+    accounts_both_line: 个人供给与组织供给一起使用。
+    accounts_shared_line: 不使用个人供给，仅使用组织供给。
     accounts_personal_line: 仅使用个人供给。
     accounts_none_line: 上级没有留下可用的供给。
   action:
