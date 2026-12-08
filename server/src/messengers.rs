@@ -344,6 +344,15 @@ pub async fn set(
 
   crate::chain::put_value(&service.db, &kind, Link::Person(user), value.as_ref(), Some(by)).await?;
 
+  // The save stands; tell the receiver now so the chat service re-reads the accounts list and applies it at once.
+  // A receiver that does not answer is not a refusal of the save, which stands, so the word is best-effort.
+  if let Err(refusal) = service.receiver.notify_messenger_changed(chat).await {
+    eprintln!(
+      "the word that the messenger accounts changed was not told to the receiver: {}",
+      refusal.detail
+    );
+  }
+
   Ok(account)
 }
 

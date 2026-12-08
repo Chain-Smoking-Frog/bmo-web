@@ -63,6 +63,13 @@ pub trait Receiver: Send + Sync {
   async fn chat_services(&self) -> Result<Vec<ChatService>, Refusal> {
     Ok(vec![])
   }
+
+  /// Tell the receiver at the moment a person's messenger account on `service` was set or removed, so the receiver
+  /// tells that chat service and it re-reads the accounts list and applies it at once, with no periodic read. The
+  /// default does nothing, for a receiver that names no chat service to tell.
+  async fn notify_messenger_changed(&self, _service: &str) -> Result<(), Refusal> {
+    Ok(())
+  }
 }
 
 /// The receiver over HTTP, at its base address with its token.
@@ -137,6 +144,30 @@ impl ReceiverClient {
 
     answer.json::<T>().await.map_err(|why| unreached(call, why))
   }
+
+  /// Tell the receiver at the moment a person's messenger account on `service` was set or removed, so the
+  /// receiver tells that chat service and it re-reads the accounts list and applies it at once. A receiver that
+  /// does not answer is not a refusal of the save, which stands; the word is best-effort, for the service also
+  /// re-reads where a call names an account the last list does not read.
+  pub async fn notify_messenger_changed(&self, service: &str) -> Result<(), Refusal> {
+    let answer = self
+      .http
+      .post(format!("{}{}", self.base, "/messenger-changed"))
+      .bearer_auth(&self.token)
+      .json(&serde_json::json!({ "service": service }))
+      .send()
+      .await
+      .map_err(|why| unreached("the word that the messenger accounts changed", why))?;
+
+    if !answer.status().is_success() {
+      return Err(unreached(
+        "the word that the messenger accounts changed",
+        format!("it answered {}", answer.status()),
+      ));
+    }
+
+    Ok(())
+  }
 }
 
 /// The users among a receiver's account numbers; a number no user can carry is none of them.
@@ -186,6 +217,10 @@ impl Receiver for ReceiverClient {
     }
 
     Ok(self.read::<Providers>("/providers", "the chat services").await?.items)
+  }
+
+  async fn notify_messenger_changed(&self, service: &str) -> Result<(), Refusal> {
+    ReceiverClient::notify_messenger_changed(self, service).await
   }
 }
 
