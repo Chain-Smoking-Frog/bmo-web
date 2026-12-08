@@ -139,7 +139,7 @@ its interrupt, which alone takes its own folder and scratch database away, leave
   - the fixture accounts each file signs in with, made by the console's own `user` script. Every account made
     with the administrator flag is a platform administrator by the account service's word, and the members, made
     without it, stay members, whose console sections are written whole as the 플랫폼's 권한 tab writes them.
-    The first account is the data move's administrator, and the harness links the fixture's first sender to it the
+    The first account is the one the data move made, a platform administrator, and the harness links the fixture's first sender to it the
     way any person's sender is linked, so it is the owner's account: a file that reads the owner's words as the
     reader's own signs in with it. The accounts the media
     room's and the sticker room's files sign in with each have a sender of their own linked to them, so what each said

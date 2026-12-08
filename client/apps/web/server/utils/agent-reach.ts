@@ -1,6 +1,6 @@
 import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
-import { filedAccount, supervisorOwner } from "./agent-ownership";
+import { filedAccount, rowOwner, supervisorOwner } from "./agent-ownership";
 
 import type { SignedIn } from "./accounts";
 import type { components } from "@agency/client/schema";
@@ -11,7 +11,8 @@ import type { H3Event } from "h3";
 // administrator reads every agent that has an owner, and anyone else the agents their own account is filed as the
 // owner of alone — their own BMO, and an agent of a role standing as theirs. Every other agent answers them as if it
 // did not stand. The agency names the account each supervisor is filed under, and each role agent its account
-// (its `docs/api.md`, 「Role agents」); a supervisor it files under no account is nobody's, and no act of it is taken up for anyone, the administrator included (docs/accounts.md, 「Whose BMO a
+// (its `docs/api.md`, 「Role agents」); a supervisor it files under no account, and a role agent under no account and
+// no unit, is nobody's, and no act of it is taken up for anyone, the administrator included (docs/accounts.md, 「Whose BMO a
 // supervisor is」). A supervisor is changed and removed by its owner and the administrator alone, by the same judge.
 // A name the agency lists nowhere — a seat's run, an agent retired since — is left to the unit the route asks, which
 // says whether it holds it.
@@ -34,13 +35,12 @@ async function supervisorRow(name: string, madeFor: H3Event): Promise<Schemas["S
   return page.items.find((one) => one.name === name);
 }
 
-/** Whether the agent of this name stands under the account: a supervisor or a role agent the agency files under it. */
-async function filedUnderAccount(account: number, name: string, row: Schemas["Supervisor"] | undefined, madeFor: H3Event): Promise<boolean> {
-  if (row !== undefined) return filedAccount(row) === account;
+/** The agency's row of the role agent of this name, none where it lists none. An agency that cannot be read is
+ * refused as it is, as a supervisor's row is. */
+async function roleAgentRow(name: string, madeFor: H3Event): Promise<HeldAgent | undefined> {
+  const roles = (await agencyCall(agency(madeFor).GET("/roles"))).roles;
 
-  const roles = await agencyCall(agency(madeFor).GET("/roles")).then((answer) => answer.roles, () => []);
-
-  return roles.flatMap((role) => (role.agents ?? []) as HeldAgent[]).some((agent) => agent.name === name && filedAccount(agent) === account);
+  return roles.flatMap((role) => (role.agents ?? []) as HeldAgent[]).find((agent) => agent.name === name);
 }
 
 /** A supervisor the signed-in user may change or remove: their own account's, and the administrator's of any
@@ -57,14 +57,17 @@ export async function requireOwnSupervisor(event: H3Event, name: string): Promis
 }
 
 /** An agent the signed-in user may read: their own account's, and the administrator's of any agent with an owner. A
- * supervisor the agency files under no account answers every reader as if it did not stand; a name the agency
- * lists nowhere is the unit the route asks to say whether it stands. */
+ * supervisor or a role agent the agency files under no account and no unit answers every reader as if it did not
+ * stand; a name the agency lists nowhere is the unit the route asks to say whether it stands. */
 export async function requireReadableAgent(event: H3Event, name: string): Promise<void> {
   const signed = await signedInUser(event);
   const row = await supervisorRow(name, event);
 
   if (row !== undefined && supervisorOwner(row) === null) absent();
+  const agent = row === undefined ? await roleAgentRow(name, event) : undefined;
+  if (agent !== undefined && rowOwner(agent) === null) absent();
   if (signed.administrator) return;
 
-  if (signed.id === null || !(await filedUnderAccount(signed.id, name, row, event).catch(() => false))) absent();
+  const filed = row ?? agent;
+  if (signed.id === null || filed === undefined || filedAccount(filed) !== signed.id) absent();
 }

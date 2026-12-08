@@ -247,3 +247,8 @@ ALTER TABLE ONLY public.web_users
 CREATE INDEX document_talk_document ON public.document_talk USING btree (document, id);
 
 CREATE INDEX web_push_devices_user ON public.web_push_devices USING btree (user_name);
+
+ALTER TABLE public.web_push_devices ALTER COLUMN user_id DROP DEFAULT;
+ALTER TABLE public.web_tab_states ALTER COLUMN user_id DROP DEFAULT;
+DROP FUNCTION IF EXISTS public.bmo_administrator();
+DELETE FROM public.settings WHERE "key" = 'users_administrator';

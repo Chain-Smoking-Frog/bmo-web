@@ -63,10 +63,7 @@ fn fixture() -> (tempfile::TempDir, PathBuf) {
     ),
     (
       "settings",
-      vec![
-        json!({"key": "users_administrator", "value": "1", "rowid": 1}),
-        json!({"key": "users_moved_at", "value": "1791315569764", "rowid": 2}),
-      ],
+      vec![json!({"key": "users_moved_at", "value": "1791315569764", "rowid": 1})],
       vec!["key"],
     ),
   ];
@@ -143,19 +140,10 @@ async fn the_import_writes_its_rows_refuses_a_second_run_and_the_compare_finds_a
   assert_eq!(scratch.count("SELECT COUNT(*) FROM users", vec![]).await, 1);
   assert_eq!(scratch.count("SELECT COUNT(*) FROM relation_tuples", vec![]).await, 1);
   assert_eq!(scratch.count("SELECT COUNT(*) FROM org_closure", vec![]).await, 1);
-  assert_eq!(scratch.count("SELECT COUNT(*) FROM settings", vec![]).await, 2);
+  assert_eq!(scratch.count("SELECT COUNT(*) FROM settings", vec![]).await, 1);
   assert!(
     bmo_web_server::data_move::moved(&scratch.service.db).await.expect("the mark reads"),
     "the store the import wrote answers in force"
-  );
-  assert_eq!(
-    scratch
-      .count(
-        "SELECT COUNT(*) FROM settings WHERE key = 'users_administrator' AND value = '1'",
-        vec![]
-      )
-      .await,
-    1
   );
 
   // A second run is refused for holding rows of the tables the import itself writes — the accounts and

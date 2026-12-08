@@ -467,7 +467,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   answer whether the model is in force, the request is refused as the service being down and the seal
   stays.
 - **The administrator reaches every screen and route,** every platform administrator alike, and in them the rooms
-  he reads, his own and the deployment's (below). Anyone else reaches the console sections their
+  he reads, his own (below). Anyone else reaches the console sections their
   permission reads, and each route of those sections under its scope: their own account, their phones and
   their tabs, and the rooms they read (below). A route of a section they may not read or write answers them as
   if nothing stood there; the routes and the section each serves are kept in one place, and a test holds every
@@ -478,29 +478,26 @@ console page. No answer says which framework drew it. Strict transport is the re
   ended (`docs/accounts.md`, 「Acting」), and a company's roles and unit kinds read and written (`docs/accounts.md`,
   「Roles and unit kinds」), the service's refusal said in the pack's words; one's own BMO profile stands with the
   account section.
-- **The administrator reads his own rooms and the deployment's, and no other.** Being a platform administrator
-  gives no right to another account's room: one that is neither his nor the deployment's answers him as if it did
-  not stand, by its address as from any list, as it answers any member. He reads every agent by its address; the
-  lists he works from day to day hold what is his and what is the deployment's, and nothing of another account's,
-  so the BMOs of the people the platform holds never crowd them. Looking up a person, and what is theirs, is 시스템 및
+- **The administrator reads his own rooms, and no other.** Every access follows the organisation, the user and
+  what each owns; being a platform administrator gives no right to a room that is not his: one he does not read by
+  his account answers him as if it did not stand, by its address as from any list, as it answers any member. He
+  reads every agent with an owner by its address; the lists he works from day to day hold what is his, and nothing
+  of another account's, so the BMOs of the people the platform holds never crowd them. Looking up a person, and what is theirs, is 시스템 및
   조직's 사용자 tab (「사용자」).
-  - **A room is the reader's own** where they read it by their account, the three below; **a room is the
-    deployment's** where it is no account's and no unit's: it was added from 추가 (the receiver reads it `added`) or the owner allowed it with
-    his allow command (it is listened), no account and no organisation unit leads it (the receiver names no leader for
-    it, its `GET /rooms/{roomId}/leaders`, and no unit, where its answer names units), and it is neither another
-    account's private room nor sealed. A room whose leaders cannot be read is taken as led. A company's room led by
-    one of its accounts' supervisors is that account's, however it was added, and none of the deployment's. The
-    administrator's rooms, read and listed alike, are his own and the deployment's; a member's are their own.
+  - **A room is the reader's own** where they read it by their account, the three below. **A room no account and no
+    unit leads is nobody's:** however it was added, it reaches no reader but through their own account, the
+    administrator among them. Every reader's rooms, read and listed alike, are their own.
   - **An agent is the reader's own** where the account it is filed under is theirs: a supervisor by
     `docs/accounts.md`, 「Whose BMO a supervisor is」, a role agent and a repository by the `ownerAccount` the
-    agency answers for it. **A role agent or a repository is the deployment's** where it is filed under no account.
+    agency answers for it. **A role agent or a repository filed under a unit** stands in the lists of the readers the
+    agency, asked as the reader, answers it to. **An agent filed under no account and no unit is nobody's.**
     **A supervisor is filed under an account,** never under an organisation: an organisation, the platform's whole
     among them, holds no agent and only declares the agents its people are given (「System and organisation」, the
     policies page). A reader's lists hold the supervisors filed under their own account. A supervisor the agency files
     under no account is nobody's: it stands
-    in no list, and every route naming it answers as if it did not stand, a platform administrator's among them.
-    Every list and every choice of agents the console draws holds the reader's own and, of a role agent and a
-    repository, the deployment's alone, for every reader alike: the sidebar's 감독관, 역할 and 저장소 branches and
+    in no list, and every route naming it answers as if it did not stand, a platform administrator's among them; a
+    role agent filed under no account and no unit, likewise. Every list and every choice of agents the console draws
+    holds the reader's own and, of a role agent and a repository, those filed under a unit, for every reader alike: the sidebar's 감독관, 역할 and 저장소 branches and
     the rooms and runs under them, the reader's own agents at 나, agent management's 저장소 tab and a role's agents, the home screen's
     lines, the search palette, the choices of 기본 응답 감독관 and 리서치 감독관, and an item's 에이전트 on the TODO
     panel. A session list follows its agent: a supervisor's room sessions and a role's sessions stand only where the
@@ -525,7 +522,7 @@ console page. No answer says which framework drew it. Strict transport is the re
      room, its `docs/api.md`, 「Rooms」), its BMO's own record room.
 - **A room an account left, or was taken out of, is reached by its membership alone.** The console writes the leave
   down in its own table, `web_room_leaves` (`docs/accounts.md`, 「The tables」), so the messages its linked identities
-  left there (2.) bring the room back no more, nor does it stand among the administrator's deployment rooms; letting
+  left there (2.) bring the room back no more; letting
   the account in again takes the leave away. A person leaves a room whatever they said in it, and a room they read
   with no membership to take out, the receiver answering `not-found`, is left all the same. A leave always goes
   through: where the receiver or the messenger behind it fails to take the membership away, the leave is written
@@ -538,13 +535,12 @@ console page. No answer says which framework drew it. Strict transport is the re
   carry it or how many members it holds — so a group room every other member has left is no one's private room, and
   a room once an account's stays that account's, a retired BMO's own room among them.
 - **A sealed room is read and changed by nobody.** Of the rooms a person's identities reach, a sealed room and
-  another account's private room are none of theirs, the administrator's as anyone's, and a sealed room is no room of
-  the deployment's either. It opens to its account once its sender is linked to one, the owner's private chat as
+  another account's private room are none of theirs, the administrator's as anyone's. It opens to its account once its sender is linked to one, the owner's private chat as
   anyone's.
 - **Who reads a private room.** A person's private room with their own BMO is read by that person alone; no other
   account reads it, a platform administrator and a head of the person's unit among them. This is the one place the
   rule stands. In a room he reads, a platform administrator's acts stand only where he governs the room as anyone
-  does — he leads it, heads a leader's unit or the unit leading it, or no account and no unit leads it — for letting
+  does — he leads it, or heads a leader's unit or the unit leading it — for letting
   people in (`docs/accounts.md`,
   「A room's callers」) as for its archive and its removal (「방 등록 삭제」). A room's picture is read by whoever
   reads the room alone.
@@ -552,11 +548,11 @@ console page. No answer says which framework drew it. Strict transport is the re
   governs a room」). The console's server answers the room screen `GET /api/rooms/{chatId}/governance`, `governs`
   true where the reader leads the room (the receiver's `GET /rooms/{roomId}/leaders` names their account), heads a
   leader's unit or a unit leading the room (the account service's unit check, on each leader's own unit and on the
-  units the leaders' answer names), or is the
-  administrator in a room no account and no unit leads. It is false in another account's private room and in a
+  units the leaders' answer names), the administrator as anyone. A room no account and no unit leads is governed by
+  nobody. It is false in another account's private room and in a
   sealed one, which nobody governs from the console, and false wherever any of those reads cannot be made, so no
-  control stands on a guess. A console login standing before the account model is the deployment acting as itself
-  and governs every room it reads. Governing a room gives the reader four controls and nothing else: the delete of
+  control stands on a guess. A console login standing before the account model names no account and governs no
+  room. Governing a room gives the reader four controls and nothing else: the delete of
   any message in it (the room screen's 메시지 메뉴), its picture (「Profile photos」), its 진행 중 list with what the list
   acts on (「진행 중」, which the administrator holds in every room he reads besides) and, for the administrator alone,
   its removal (「방 등록 삭제」). Each stands only where the reader governs the room, whatever the reader's standing
@@ -582,28 +578,20 @@ console page. No answer says which framework drew it. Strict transport is the re
   the administrator.
 - **The owner is a person like any other** (`docs/accounts.md`, 「The owner's account」): he links his own senders
   to his account as anyone links theirs, and his private chat is his own room and his senders' words his own by that
-  link alone. His words go on the one road every account's go on, under his account. The deployment's own account on
-  a chat service is the user the data move made the platform administrator. A job's questions, a word to a worker and
+  link alone. His words go on the one road every account's go on, under his account, and a chat service is asked for
+  his own account as for anyone's. A job's questions, a word to a worker and
   the talk about a document or an item are each opened by the section they stand in, as the route scope judges,
   never by whose login it is. Being a platform administrator gives no other account's private room: any other
   administrator reads the owner's private chat no more than another account's private room.
-- **The administrator's read of a room that is not his own leaves nothing its people or its BMO can see.** His
-  own rooms are those he reads by his account as any person does (above); the owner's private chat is his own only
-  where the receiver's memberships of his account say so. In a room of the
-  deployment's that is not his own his tab counts as looking only for his own devices, which it keeps quiet as any tab does: no other
-  person's notification count starts afresh because he looked, and the rooms the console reports open to the
-  account service (`PUT /watching`) leave it out, so nothing the receiver serves moves either. A tab saying it
-  shows a room its account does not read is refused as if the room did not stand, so nobody's looking moves the
-  count of a room they cannot read. His read mark there is his own row of the console's table, read by his own tabs
-  alone, and nothing he reads reaches the receiver as a read. Nor does his writing: his tab there tells no typing,
-  and his presence is told only in the rooms he stands in (「Presence and typing」).
+- **A tab saying it shows a room its account does not read is refused as if the room did not stand,** so nobody's
+  looking moves the count of a room they cannot read.
 - **A section's read opens its screen and its reads; its write opens its changes.** The sections and the
   defaults a user is made with stand in `docs/accounts.md`, 「Console sections」; a user's routes are read
   against the permission the account service holds, never the tab's own memory of it.
 - **Agent management's parts are sections of their own.** A reader sees only the tabs they may read, and
   every route a tab reads or changes is held to that tab's part; a provider's models and an agent's tool marks open
   on any part read. The agent list and each agent's face are every signed-in login's, narrowed to their own agents
-  and, of a role agent and a repository, the deployment's, so every screen names and draws an agent whatever parts
+  and, of a role agent and a repository, those filed under a unit, so every screen names and draws an agent whatever parts
   its reader holds. The provider switches and the fallback are the settings
   dialog's, which only the administrator opens. An agent's own page opens on a read of the supervisors, the
   roles or the repositories, and its stop, its settings and the box that launches work stand only where that
@@ -613,7 +601,7 @@ console page. No answer says which framework drew it. Strict transport is the re
   among them, so a reader other than the administrator reads them of the agents their own account owns alone —
   their own BMO and a role agent standing as theirs, as the agency names each agent's owner account — whatever
   sections they hold, and a run named by its id is read only where it is that agent's. A supervisor the agency files
-  under no account is read by nobody, the administrator among them: it is no one's to answer for,
+  under no account, and a role agent under no account and no unit, is read by nobody, the administrator among them: it is no one's to answer for,
   and it answers as if it did not stand (`docs/accounts.md`, 「Whose BMO a supervisor is」).
   - Whatever of a job is read by its number — its log, its line, its work order and its spend — is held to one
     judge: the reader must see the job at all, which the agency answers for the reader alone, and then may read the
@@ -1923,7 +1911,7 @@ Four groups.
     moves a count is the unit's own; the word carries nothing, and each tab reads its own reader's counts
     again, a word heard while a read is in the air reading once more after it. So a count follows mail
     arriving and mail read within moments, however briefly it stands.
-- **Rooms** — the reader's own rooms and, for the administrator, the deployment's (「Access」), never another
+- **Rooms** — the reader's own rooms (「Access」), the administrator's as anyone's, never another
   account's. The rooms stand in the order the receiver's room list gives them, the pinned first. The owner's private
   chat is the room the receiver's `GET /owner` names — a room the console made on the record road as readily as a chat
   service's one-to-one — and stands under the chat agent's label; every other room, the owner's chat-service
@@ -2026,7 +2014,7 @@ Four groups.
   (「Agent screen」). Nothing here is held by this app: a supervisor, a role or a repository the owner adds stands
   here the moment the agency lists it, under its own label. Each entry stands as 「Profile photos」 says — a
   supervisor as its face, a role with the role mark, a repository with the repository mark. Of the supervisors only
-  the reader's own account's stand, and of a role agent and a repository the deployment's beside their own
+  the reader's own account's stand, and of a role agent and a repository those filed under a unit beside their own
   (「Access」).
   - **감독관** — every supervisor the agency's `GET /supervisors` lists that the reader's account is filed as the
     owner of,
@@ -2047,14 +2035,14 @@ Four groups.
     is.
   - **역할** — every role the agency's `GET /roles` lists, in its order: the runners, the worker,
     the co-workers and every other role alike, each by its name alone (「역할」 under the agent screen). A role with runs going carries the spinning mark and, at the
-    line's end, how many go as a count badge (「Count badges」); under it stand its runs now on the reader's own agents
-    and the deployment's, one line each, read from the agency's `GET /slots` — the repository whose checkout the run
+    line's end, how many go as a count badge (「Count badges」); under it stand its runs now on the agents the reader's
+    lists hold, one line each, read from the agency's `GET /slots` — the repository whose checkout the run
     works in by its label, or the folder's last
     part where the path is no repository's, or, for a run no job carries whose asker named its work, that line,
     then the title of the room the agency's run ledger says it runs for where it names one (`GET /runs` by the
     runs' names) — each opening the role's log at that run. A role with none going stands alone.
-  - **저장소** — every repository the agency's `GET /repositories` lists that is the reader's own or the deployment's,
-    in its order, the external ones among them.
+  - **저장소** — every repository the agency's `GET /repositories` lists that is the reader's own or filed under a
+    unit, in its order, the external ones among them.
     A repository a job works in now carries the spinning mark.
   - The rows the agency keeps for nothing a person runs — a supervisor's gate session, a run of a retired kind — never
     stand here, and the same holds for the agent management screen's lists. A gate stands on the home screen's gate
@@ -3825,8 +3813,8 @@ archive and this week's tokens remain. That is all that can actually be known th
     sentence for a refused advisor.
 - **A road whose engine is not the owner's own carries a warning under the road's fields for a supervisor that runs as the
   owner's own user** (the agency's `docs/supervisors.md`, 「What confines a session allowed files」). Such a supervisor
-  is one the agency files under no account or under the deployment's own account (「The owner's account」 in
-  `docs/accounts.md`); an account's supervisor works on its own node and carries none. Whether a provider's engine
+  is one the agency files under no account (「The owner's account」 in `docs/accounts.md`); an account's supervisor
+  works on its own node and carries none. Whether a provider's engine
   is the owner's own is the provider's own declaration, its `ownersEngine` in `GET /providers` (the agency's
   `docs/api.md`, 「providers, models and model files」), read as it stands and never worked out from `registered` or
   `gateway`; a provider that declares it false is an outside road. While such a supervisor's road
@@ -3946,10 +3934,9 @@ table.
   it names no advisor, until its row's road sets them. The add carries the signed-in person's user id as `ownerAccount`, required of an
   organisation member, so the supervisor's brain and ownership are filed under them; for such a person it names
   `sessionScope` `agent` beside it, so one session answers every room their supervisor speaks in (the agency's
-  `docs/supervisors.md`, 「Adding and removing a supervisor」), while the console's own account and an add naming
-  no account leave the field out and keep the agency's `room` scope. The supervisor an add makes runs as the
-  owner's own user where the one adding it is the deployment's own account, the data move's administrator, so for
-  that account alone the road carries the warning a road on an outside engine carries (「A road whose engine is not the owner's own」 above). A supervisor already standing keeps the
+  `docs/supervisors.md`, 「Adding and removing a supervisor」). A login naming no account adds none, so a supervisor
+  an add makes is filed under the account adding it, so it never runs as the owner's own user and its road carries no warning of an outside engine
+  (「A road whose engine is not the owner's own」 above). A supervisor already standing keeps the
   account its row holds, and no row is written again. It is one action: where any part is refused, nothing
   of it stands and the refusal stands under the field it names, in the pack's sentence for the receiver's code. An
   added supervisor stands as a row of the table at once, and its room in the sidebar's rooms. Where the receiver took back a
@@ -4036,7 +4023,7 @@ table.
 
 #### 저장소
 
-- **One table of the repositories** that are the reader's own or the deployment's (「Access」; the agency's
+- **One table of the repositories** that are the reader's own or filed under a unit (「Access」; the agency's
   `docs/repositories.md`), one row each in the order the agency lists
   them: 저장소, its mark, its label and its name, the title column; 경로, its base checkout, with the node it stands on
   where it stands on one; 체크아웃, how many of all its checkouts a job holds now, of the base, the support checkouts
@@ -4183,7 +4170,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
   agent did not stand (404): the administrator on every supervisor; a person on the supervisors filed under their own
   account; and a head on a supervisor filed under a person standing in a unit they head or in a unit below it, as
   the account service's unit check answers for the person's unit and each unit they hold a post in. A supervisor
-  filed under no account is the deployment's, the administrator's alone.
+  filed under no account is nobody's, and nobody acts on its session.
 - **세션 넘기기** asks a short reason, one line of at most 200 characters, required, then 넘기기. The agent sleeps: its
   session tidies its memories and writes its handoff note, and the next turn wakes a fresh session that reads it, which
   the dialog and its notice say in those words (the receiver's `docs/unified-bmo.md`,
@@ -7017,11 +7004,12 @@ Four bounds keep it from growing forever.
 - **Every room's menu carries 방 등록 삭제 for the owner alone,** last, in a group of its own, in every room he may
   change and governs (「Access」), the room's menu in a room list as well (「A room's menu in a room list」). Nobody else signed in sees it, nor he in a room he does not govern, and the
   console's server refuses its two routes for anyone but the administrator (the chat library's `docs/protocol.md`, 「Removing a room's registration」).
-- **The administrator removes a room he governs,** of his own and the deployment's: 방 정보's 영구 삭제 opens the same
+- **The administrator removes a room he governs,** of his own: 방 정보's 영구 삭제 opens the same
   dialog in every one of them (「방 정보」). The routes read the room as he reads it, a room he does not read answering
-  as if it did not stand, and the receiver takes his removal only of a room he governs as anyone does — one he leads,
-  one a leader of whose unit he heads, or one no account and no unit leads — and refuses any other 403
-  `not-room-leader`, which the dialog says in the pack's sentence.
+  as if it did not stand, and take its preview and its removal only of a room he governs as anyone does (「Access」) —
+  one he leads, or one a leader of whose unit he heads; a room no account and no unit leads is governed by nobody —
+  refusing any other 403 `not-room-leader` before the receiver is asked, which judges the same again; the dialog says
+  the refusal in the pack's sentence.
 - **It opens a dialog that reads what the removal would take before anything is written:**
   - what goes, as a name and value list (「Name and value lists」): the count of each kind of record,
     the folders with their files, the brain's documents of the room and the artifact copies that hold
@@ -8196,8 +8184,7 @@ Four bounds keep it from growing forever.
   addressee」). Such a question is read, answered, talked over and paused by that account's login and by no other, the
   administrator and the live section's writers included, so one person's machine is never approved by another; a member
   holding no section reaches the question routes for those alone, the route scope narrowing them to their account. Its
-  window stands over that account's own private room, and over the owner's private chat for the deployment's own
-  account. A question naming no account stays the live section's as above.
+  window stands over that account's own private room. A question naming no account stays the live section's as above.
 - **A question the supervisor holds is not his yet.** The console reads only the questions bmo-job holds as put to a
   person, and the window, the question bar, the TODO badge and the item's card all stand on that one reading, as a
   question's notification does, so a question the supervisor holds is never shown to him, counted or rung. Answering
@@ -9776,7 +9763,7 @@ the administrator's, so a head deletes only a unit where nobody stands.
   people's accounts, the choice stands with the name it is confirmed by, right under the name field and so right
   over the foot's 영구 삭제, rather than up with the list. A unit where a platform
   administrator stands is refused whatever is chosen.
-- **A refusal** — the reader's own account, the move's administrator's, the last platform administrator, an
+- **A refusal** — the reader's own account, the last platform administrator, an
   administrator standing in the unit — is said in the pack's sentence, and the foot carries 닫기 alone.
 - **The name is typed to go on:** the name the title carries stands in the monospace face over one field, and the
   foot's 영구 삭제, in the error colour after 취소, is open only once the field holds that name and every choice asked is
@@ -11883,8 +11870,8 @@ so a reader sees and does what their own account may alone, and the agency's wor
   the same test the room screen uses to stand a row as an agent's, so an agent added later rings with nothing changed
   here. A person's own words never ring, and neither does a voice message: it speaks a line that rang on its own.
   Only what was said after this console started listening rings, so the stream replaying what it kept rings nothing.
-- **A room message rings only on the devices of an account whose room list holds the room:** its own rooms and,
-  for the administrator, the deployment's (「Access」). Another account's conversation rings none of his devices,
+- **A room message rings only on the devices of an account whose room list holds the room:** its own rooms, the
+  administrator's as anyone's (「Access」). Another account's conversation rings none of his devices,
   whatever he may read.
 - **A room message is not sent while they are looking at that room.** Every open console tab of a signed-in
   account, whatever the account may read, tells this server which room it shows and whether it is visible: on
@@ -12061,7 +12048,7 @@ in a table.
   moves a tab's cursor nor is replayed, and what stands is handed after the replay each time the stream opens. A tab
   drops what it held of either as its stream opens, and stands on what it is handed then.
 - **A member hears the marks and the presence of the rooms they read and nothing else,** held as every event of the
-  stream is (「Access」). The administrator's stream carries them for the rooms he reads, his own and the deployment's (「Access」).
+  stream is (「Access」). The administrator's stream carries them for the rooms he reads, his own (「Access」).
 - **Never across companies.** A room stands in one company, and the receiver tells an account's presence only in the
   rooms it stands in, so it reaches only the people sharing a room with it, all of its own company.
 - **The presence of the reader's company's people is handed by account as well,** for the screens that show a person
@@ -12697,15 +12684,15 @@ the database `WEB_DATABASE_URL` names.
 ## Deleting an account or a unit from the machine
 
 The permanent delete runs from the machine too, as the same cascade the dialog runs (「영구 삭제」), acting as the
-move's administrator (`docs/accounts.md`, 「The platform administrators」): whoever stands at the machine stands for
-him. It reads the console's environment — the units' addresses and tokens, the server's and `WEB_DATABASE_URL` —
+account `--as` names, which the account service and every unit judge as they judge that account in the console: only
+a platform administrator's removal goes through. It reads the console's environment — the units' addresses and tokens, the server's and `WEB_DATABASE_URL` —
 from the process, and from the file `--env-file` names where one is named, the release's `console.env`, each line's
 key before its first `=` and its value after it as it stands, a variable the process holds standing over the file's.
 
 ```
 cd <release>/client/apps/web
-bun scripts/remove.ts account <user> [--leave] [--dry-run] [--yes] [--json] --env-file console.env
-bun scripts/remove.ts unit <unit> [--with-people] [--dry-run] [--yes] [--json] --env-file console.env
+bun scripts/remove.ts account <user> [--leave] [--dry-run] [--yes] [--json] --env-file console.env --as <user>
+bun scripts/remove.ts unit <unit> [--with-people] [--dry-run] [--yes] [--json] --env-file console.env --as <user>
 ```
 
 - **`--dry-run`** prints what the removal would take, unit by unit and kind by kind, and changes nothing.

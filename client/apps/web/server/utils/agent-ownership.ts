@@ -5,16 +5,17 @@ import type { RoleSlotRun } from "#shared/types";
 // the BMO of the account the agency files it under; an organisation holds none, so one filed under no account is
 // nobody's, and the console takes up no act for it: it stands in no list and every route naming it answers as if it
 // did not stand, a platform administrator's among them (docs/accounts.md, 「Whose BMO a supervisor is」). A reader's
-// unscoped lists hold the supervisors filed under their own account. A role agent or a repository filed under no
-// account is the deployment's and stands in every reader's lists beside their own. Another account's agent is reached
-// by its address, and looked up from the organisation screen's people tab.
+// unscoped lists hold the agents and repositories filed under their own account, and those filed under a unit that
+// the agency, asked as the reader, answers them. A role agent or a repository filed under
+// no account and no unit is nobody's as a supervisor is, and stands in no reader's list. Another account's agent is
+// reached by its address, and looked up from the organisation screen's people tab.
 
 /** Whose a supervisor is: an account's BMO, or nobody's where the agency files it under no account. */
 export type SupervisorOwner = { of: "account"; id: number } | null;
 
-/** Whose an agency row is: as a supervisor is, or the deployment's, which is a role agent's or a repository's
- * standing when it names no account. */
-export type Owner = SupervisorOwner | { of: "deployment" };
+/** Whose an agency row is: as a supervisor is, or a unit's, which is a role agent's or a repository's standing when
+ * it names a unit and no account. */
+export type Owner = SupervisorOwner | { of: "unit"; id: number };
 
 /** The whole number a filing field holds: a number, or the digits of one; none where it holds neither. */
 function filedNumber(value: unknown): number | null {
@@ -38,19 +39,21 @@ export function supervisorOwner(row: object): SupervisorOwner {
   return account === null ? null : { of: "account", id: account };
 }
 
-/** Whose a role agent or a repository is: the account it is filed under's, else the deployment's. */
+/** Whose a role agent or a repository is: the account it is filed under's, else the unit's, else nobody's. */
 export function rowOwner(row: object): Owner {
-  const account = filedAccount(row);
+  const account = supervisorOwner(row);
+  if (account !== null) return account;
+  const unit = filedNumber("ownerUnit" in row ? (row as { ownerUnit?: unknown }).ownerUnit : null);
 
-  return account === null ? { of: "deployment" } : { of: "account", id: account };
+  return unit === null ? null : { of: "unit", id: unit };
 }
 
-/** Whether a reader's lists hold an agent filed under `owner`: their own account's, and the deployment's. Nobody's
- * agent stands in no list. */
+/** Whether a reader's lists hold an agent filed under `owner`: their own account's, and a unit's the agency answered
+ * them. Nobody's agent stands in no list. */
 export function listedFor(owner: Owner, reader: number | null): boolean {
   if (owner === null) return false;
 
-  return owner.of === "deployment" || owner.id === reader;
+  return owner.of === "unit" || owner.id === reader;
 }
 
 /** The supervisors a reader's lists hold, each judged by the agency's own filing (docs/accounts.md, 「Whose BMO a
@@ -64,7 +67,7 @@ export function listedRows<Row extends object>(rows: readonly Row[], reader: num
   return rows.filter((row) => listedFor(rowOwner(row), reader));
 }
 
-/** A role as a reader's lists hold it: the role itself, which is the deployment's, with only its agents the reader's
+/** A role as a reader's lists hold it: the role itself, which every reader reads, with only its agents the reader's
  * lists hold. */
 export function listedRole(role: Role, reader: number | null): Role {
   return { ...role, agents: listedRows(role.agents, reader) };

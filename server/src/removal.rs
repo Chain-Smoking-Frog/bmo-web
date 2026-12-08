@@ -410,18 +410,6 @@ async fn account_refusal<C: ConnectionTrait>(
     return Ok(Some(conflict("own-account", "an administrator does not delete their own account")));
   }
 
-  let owner: Option<i64> = one(db, r#"SELECT "bmo_administrator"() AS "id""#, vec![])
-    .await?
-    .map(|row| row.try_get("", "id"))
-    .transpose()?;
-
-  if owner == Some(i64::from(account.user)) {
-    return Ok(Some(conflict(
-      "owner-account",
-      "the move's administrator is the anchor the owner's account stands on, and is never deleted",
-    )));
-  }
-
   if account.administrator && administrators(db).await? == [account.user] {
     return Ok(Some(conflict("last-administrator", "the last platform administrator is never deleted")));
   }

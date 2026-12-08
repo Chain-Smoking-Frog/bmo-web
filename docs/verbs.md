@@ -60,17 +60,16 @@ delete of an account or a unit.
   `docs/agent-ownership.md`, 「What the supervisor's row carries」). The tool refuses a record that does not hold it,
   saying that a person changes their own account and
   their units in the console's organisation and account screens, and that the owner's supervisor may be asked.
-- **Every step acts as the administrator's account,** the move's administrator (`docs/accounts.md`, 「The platform
-  administrators」), named in `Owner-Key`, as the platform's own supervisors act toward every unit (the agency's
-  `docs/agent-ownership.md`, 「What the supervisor's row carries」). The
-  account service judges that user as it judges the console's login, by what sumida stands them now
-  (「The platform administrators」). The call claims `Owner-Role: administrator` only while `GET /users/{user}`
+- **Every step acts as the account the session stands for,** the session record's owner account, named in
+  `Owner-Key`; no fixed account stands behind the verbs, and a record that names no account is refused before the
+  service is called. The account service judges that user as it judges the console's login, by what sumida stands
+  them now (`docs/accounts.md`, 「The platform administrators」). The call claims `Owner-Role: administrator` only while `GET /users/{user}`
   answers that user a platform administrator, so a user whose standing was taken away claims none.
 - **A refusal carries who may act and the next step.** Where the service refuses, the answer is the route's status,
   code and sentence, then the noun's own line of who may do the step and where: the console screen, the head of
   the unit, or the owner.
-- **The command acts the same way.** `bmo-web` on the operations machine is the deployment's own hand there, and
-  acts as the administrator's account through the same routes.
+- **The command acts the same way,** as the account `--as <user>` or `BMO_WEB_ACCOUNT` names, through the same
+  routes; it refuses to act without one.
 
 ## The two roads
 
@@ -88,8 +87,6 @@ delete of an account or a unit.
   `WEB_TOKEN`, its token, mode 600, and `WEB_CONSOLE_ADDRESS`, the console's public address, where the deployment's
   console environment names one as `NUXT_PUBLIC_CONSOLE_ADDRESS`. Each line's key is read before its first `=` and its value verbatim after it.
   The data root is `BMO_DATA_DIR`, else `~/.local/share/bmo/data`.
-- **Whom they act as** is asked of the service at each call, `GET /accounts/administrator`
-  (`docs/boundary.md`, 「The account model」).
 
 ## The node install line
 

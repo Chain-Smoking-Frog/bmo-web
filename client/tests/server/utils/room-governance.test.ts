@@ -2,8 +2,9 @@ import { describe, expect, test } from "bun:test";
 
 import { answer, standIn } from "../../support/units";
 
-// Whether a reader governs a room (docs/web.md, 「Access」), judged as the receiver judges it: a leader of the room, a
-// head of a leader's unit or of a unit leading it, or the administrator in a room no account and no unit leads. The
+// Whether a reader governs a room (docs/web.md, 「Access」), judged as the receiver judges it: a leader of the room, or a
+// head of a leader's unit or of a unit leading it, the administrator as anyone; a room no account and no unit leads is
+// governed by nobody. The
 // receiver answers each room's leaders and the units leading it, and the account service each leader's unit and who
 // heads which.
 
@@ -60,8 +61,8 @@ describe("who governs a room", () => {
     expect(await governsRoom(reader(MEMBER), UNIT_LED, true)).toBe(false);
   });
 
-  test("the administrator in a room no account and no unit leads, and not in another account's", async () => {
-    expect(await governsRoom(reader(ADMINISTRATOR, true), UNLED, true)).toBe(true);
+  test("nobody in a room no account and no unit leads, the administrator neither, nor him in another account's", async () => {
+    expect(await governsRoom(reader(ADMINISTRATOR, true), UNLED, true)).toBe(false);
     expect(await governsRoom(reader(MEMBER), UNLED, true)).toBe(false);
     expect(await governsRoom(reader(ADMINISTRATOR, true), LED, true)).toBe(false);
     expect(await governsRoom(reader(ADMINISTRATOR, true), UNIT_LED, true)).toBe(false);
@@ -72,8 +73,8 @@ describe("who governs a room", () => {
     expect(await governsRoom(reader(LEADER), LED, false)).toBe(false);
   });
 
-  test("a console login before the account model, the deployment itself, in every room it may change", async () => {
-    expect(await governsRoom(reader(null, true), LED, true)).toBe(true);
-    expect(await governsRoom(reader(null, true), LED, false)).toBe(false);
+  test("no room for a login with no account", async () => {
+    expect(await governsRoom(reader(null, true), LED, true)).toBe(false);
+    expect(await governsRoom(reader(null, true), UNLED, true)).toBe(false);
   });
 });

@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { SQL } from "bun";
-
 import { wording } from "../../../apps/web/shared/wording";
-import { connectionOf } from "../../../apps/web/server/utils/db";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
@@ -12,18 +9,15 @@ import type { RoomAdded } from "../../../apps/web/shared/types";
 
 // A group started from a chat service's contacts (docs/web.md, 「Sidebar」): it carries only the supervisor the
 // person adding it owns, named on the room as the room stands, or none at all. A supervisor another person owns
-// is refused before the receiver is asked, so no room stands on it. The person adding it is the owner, whose
-// account is the deployment's own: the move's administrator the database names.
+// is refused before the receiver is asked, so no room stands on it. The person adding it is the owner, and the add is
+// asked for their own account.
 
 const OWNER_SENDER = 900;
 const GROUP = { provider: "service-a", contactIds: [51, 52], title: "Plans" };
+// The group as the receiver is asked to start it: for the owner's own account.
+const ASKED = { ...GROUP, accountId: 1 };
 
-// The move's administrator the database names: the owner's account, the deployment's own.
-const database = await scratchWebDatabase();
-const sql = new SQL(connectionOf(database) as SQL.Options);
-
-await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT 1::bigint'`);
-await sql.close();
+await scratchWebDatabase();
 
 const agency = standIn("AGENCY", (call) => {
   if (call.path === "/supervisors") {
@@ -71,7 +65,7 @@ describe("a group room's supervisor", () => {
 
     expect(read.answer).toEqual({ chatId: 7, title: "Plans" });
     expect(changes().map((one) => [one.method, one.path, one.body])).toEqual([
-      ["POST", "/rooms", GROUP],
+      ["POST", "/rooms", ASKED],
       ["PUT", "/rooms/7/supervisors", { supervisors: ["agent-a"], account: 1 }]
     ]);
     expect(agency.asked.map((one) => one.path)).toEqual(["/supervisors"]);

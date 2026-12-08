@@ -9,8 +9,8 @@ import { sectionAccessOf } from "../utils/section-access";
 // console's own events written between them. The browser cannot carry the units' tokens, so the session is
 // checked here and the tokens are added on this side. A receiver that is not there ends the stream, and the
 // browser opens it again on its own. A member hears only the news of the rooms they read, and nothing of bmo-job's or
-// the agency's; the administrator hears the deployment's own streams, which its live picture reads, all but what they
-// say of another room, and of the rooms' news only his own rooms' and the deployment's (docs/web.md, 「Access」). A
+// the agency's; the administrator hears the units' own streams, which its live picture reads, all but what they say of
+// another room, and of the rooms' news only his own rooms', as anyone (docs/web.md, 「Access」). A
 // document's or an item's talk is heard by whoever reads its section. The rooms and the login itself are read again while the stream is open. Every reader is handed an account's presence only where the account shows it,
 // and the presence of the people of their own company by account as well, those people read again while the stream
 // is open (docs/web.md, 「Presence and typing」).

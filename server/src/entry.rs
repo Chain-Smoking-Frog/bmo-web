@@ -1,11 +1,11 @@
 //! Who may let a person into a room or take them out (docs/accounts.md, 「A room's callers」): the room's leader — its
 //! opener, for a room opened in the console — or a head of the leader's unit, a head of the organisation unit that
-//! leads it, the administrator on a room no account and no unit leads, and for letting in every member of the room
-//! besides, never across the room's company. Beside that baseline a manager's grant of the right for the act stands,
-//! read from the receiver's `room_grants` row for the actor and added to it without replacing it, never carried
-//! across the company bound either. The decision is read from the room's leaders, the units leading it and its
-//! members as the receiver answers them; an organisation holds no supervisor, so the agency is never asked for a
-//! unit. A grant the receiver cannot answer reads as none.
+//! leads it, and for letting in every member of the room besides, never across the room's company; a room no account
+//! and no unit leads is the platform administrator's no more than anyone's. Beside that baseline a manager's grant of
+//! the right for the act stands, read from the receiver's `room_grants` row for the actor and added to it without
+//! replacing it, never carried across the company bound either. The decision is read from the room's leaders, the
+//! units leading it and its members as the receiver answers them; an organisation holds no supervisor, so the
+//! agency is never asked for a unit. A grant the receiver cannot answer reads as none.
 
 use axum::Json;
 use axum::Router;
@@ -14,13 +14,11 @@ use axum::http::StatusCode;
 use axum::routing::post;
 use bmo_web_client::{CheckAnswer, EntryAct, EntryCheckAsk};
 use sea_orm::ConnectionTrait;
-use sumida::api::authz::Authz;
 
 use crate::ids::shown;
 use crate::receiver::Receiver;
 use crate::routes::{Answer, Body, user_in};
 use crate::units::{company_of, heads, unit_of_user};
-use crate::users::user_subject;
 use crate::{Refusal, Service, one};
 
 pub fn routes() -> Router<Service> {
@@ -65,10 +63,10 @@ pub enum EntryBound {
 }
 
 /// Which people `act` reaches for `actor` in `room`: whether it reaches anybody at all is the actor's standing
-/// in the room — a leader of the room, a head of a leader's unit or a head of a unit that leads it for either act, the
-/// administrator where no account and no unit leads the room, and every member of the room for letting in, or the
+/// in the room — a leader of the room, a head of a leader's unit or a head of a unit that leads it for either act, and
+/// every member of the room for letting in, or the
 /// receiver's grant of the right for the act stood beside that baseline; and which company it is bounded to is the
-/// room's own company, or the actor's for a room standing in none, the administrator's alike. A grant never reaches
+/// room's own company, or the actor's for a room standing in none. A grant never reaches
 /// past the company bound.
 pub async fn entry_set<C: ConnectionTrait>(
   db: &C,
@@ -80,8 +78,6 @@ pub async fn entry_set<C: ConnectionTrait>(
   let leadership = receiver.leadership(room).await?;
   let leaders = leadership.accounts;
   let units = leadership.units.unwrap_or_default();
-  let unled = leaders.is_empty() && units.is_empty();
-  let governs_unled = unled && administrator(db, actor).await?;
   let leads = leads(db, &leaders, actor).await? || heads_any(db, &units, actor).await?;
   let member = receiver.members_of(room).await?.contains(&actor);
   // A manager's grant adds to who may act, the baseline of leaders and members untouched; the rights are read as
@@ -91,7 +87,7 @@ pub async fn entry_set<C: ConnectionTrait>(
     EntryAct::LetIn => rights.let_in,
     EntryAct::TakeOut => rights.take_out,
   };
-  let allowed = governs_unled || leads || (act == EntryAct::LetIn && member) || granted;
+  let allowed = leads || (act == EntryAct::LetIn && member) || granted;
 
   match company_of_room(db, &leaders, &units).await? {
     Some(company) if allowed => Ok(EntryBound::Company(company)),
@@ -138,10 +134,6 @@ async fn entry_check(
     grant: entry_grant(ask.room),
     user: Some(shown(user)),
   }))
-}
-
-async fn administrator<C: ConnectionTrait>(db: &C, user: i32) -> Result<bool, Refusal> {
-  Ok(Authz::is_superuser(&user_subject(db, user).await?, db).await?)
 }
 
 /// The company a user stands in, where their unit stands in one.

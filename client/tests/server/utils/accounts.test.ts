@@ -134,13 +134,13 @@ describe("whether a seal's login stands", () => {
     forgetSession("bmo.sid=member-down");
   });
 
-  test("a seal holding no sumida session stands as the administrator's before the model", async () => {
+  test("a seal holding no sumida session stands before the model, a login naming no user and no administrator", async () => {
     service.state.inForce = false;
     const at = later();
 
     try {
       expect(await sealState({ remember: false, loggedInAt: at }, "127.0.0.1", at)).toBe("stands");
-      expect(await signedInOf({ user })).toEqual({ name: "member-a", id: null, administrator: true });
+      expect(await signedInOf({ user })).toEqual({ name: "member-a", id: null, administrator: false });
     } finally {
       service.state.inForce = true;
     }

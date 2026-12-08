@@ -1,13 +1,14 @@
 import { checkUnit, homeUnit } from "./account-service";
-import { ledByNoOne, roomLeadership } from "./room-leadership";
+import { roomLeadership } from "./room-leadership";
 
 import type { SignedIn } from "./accounts";
 
 // Whether the reader governs a room (docs/web.md, 「Access」), judged as the receiver judges it (its
-// `docs/receiver.md`, 「Who governs a room」): a leader of the room, a head of a leader's unit or of a unit leading it,
-// or the administrator in a room no account and no unit leads. The room screen offers what governing grants by it: the
-// delete of any message, the room's picture and, for the administrator, its removal. Every read that cannot be made
-// answers no, so no control stands on a guess; the receiver judges each act again as it is asked.
+// `docs/receiver.md`, 「Who governs a room」): a leader of the room, or a head of a leader's unit or of a unit leading
+// it, the administrator as anyone. A room no account and no unit leads is governed by nobody, and a login with no
+// account governs no room. The room screen offers what governing grants by it: the delete of any message, the room's
+// picture and, for the administrator, its removal. Every read that cannot be made answers no, so no control stands on
+// a guess; the receiver judges each act again as it is asked.
 
 /** The unit each leading account stands in, of those the account service places in one. */
 async function leadersUnits(leaders: readonly number[]): Promise<number[]> {
@@ -23,18 +24,17 @@ async function headsAny(units: readonly number[], user: number): Promise<boolean
 }
 
 /** Whether `signed` governs the room. `changes` is whether the login may change the room at all, false in another
- * account's private room and in a sealed one, which nobody governs from the console. A console login standing before
- * the account model is the deployment acting as itself and governs every room it may change. */
+ * account's private room and in a sealed one, which nobody governs from the console. A login with no account governs
+ * none. */
 export async function governsRoom(signed: SignedIn, roomId: number, changes: boolean): Promise<boolean> {
   if (!changes) return false;
-  if (signed.id === null) return true;
+  if (signed.id === null) return false;
 
   const reader = signed.id;
   const leadership = await roomLeadership(roomId).catch(() => null);
 
   if (leadership === null) return false;
   if (leadership.accounts.includes(reader)) return true;
-  if (ledByNoOne(leadership)) return signed.administrator;
 
   return await headsAny([...leadership.units, ...(await leadersUnits(leadership.accounts))], reader);
 }

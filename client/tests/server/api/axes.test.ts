@@ -1,9 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { SQL } from "bun";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { connectionOf } from "../../../apps/web/server/utils/db";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
@@ -33,14 +31,15 @@ const ROLE = {
 // An agent of the role on a road, one switched off on the same road, and one that names no road.
 const AGENT = {
   name: "worker-01", role: "worker", provider: "claude-code", model: "claude-opus-5-5", effort: "high", thinking: null, answerTokens: null, enabled: true,
-  keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null, followsSupervisor: false, carries: true, roads: []
+  keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null, followsSupervisor: false, carries: true, roads: [],
+  ownerAccount: String(READER)
 };
 const AGENT_OFF = { ...AGENT, name: "worker-02", enabled: false, carries: false, roads: [] };
 const AGENT_FOLLOWING = { ...AGENT, name: "worker-03", provider: null, model: null, effort: null, followsSupervisor: true, carries: false, roads: [] };
 
 ROLE.agents = [AGENT, AGENT_OFF, AGENT_FOLLOWING];
 const REPOSITORY = {
-  name: "repo-a", label: null, icon: null, ownerAccount: null, path: "/srv/repo-a", nodeName: null, umbrella: false, prefixDocuments: ["docs/a.md"],
+  name: "repo-a", label: null, icon: null, ownerAccount: READER, path: "/srv/repo-a", nodeName: null, umbrella: false, prefixDocuments: ["docs/a.md"],
   preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: { temperature: 0.7, nonsense: "x" },
   samplingSettings: [{ name: "temperature", min: 0, max: 2 }, { name: "top_k", min: 0, max: null, whole: true }, { name: "preserve_thinking", switch: true }, { nothing: true }],
   checkouts: [
@@ -88,12 +87,7 @@ standIn("WEB_SERVER", (call) => {
 
 // Supervisors filed under the owner's account and under another account, beside one the agency files under no account,
 // which stands in no list and opens nowhere.
-// The move's administrator the database names: the owner's account, the deployment's own.
-const database = await scratchWebDatabase();
-const sql = new SQL(connectionOf(database) as SQL.Options);
-
-await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT ${OWNER_ACCOUNT}::bigint'`);
-await sql.close();
+await scratchWebDatabase();
 
 const FILED = [
   { ...SUPERVISOR, name: "agent-c", ownerAccount: OWNER_ACCOUNT },
@@ -214,14 +208,14 @@ describe("the supervisors", () => {
 
   // Read as the agency lists them all, the route's own list being the reader's (above): a supervisor filed under
   // no account stands in no read of the console's, and a person's BMO's name says nothing of whose
-  // the row is.
-  test("run as the owner's own user where the agency files them under the owner's account", async () => {
+  // the row is. No account is the deployment's own, so every supervisor listed is confined as its person's.
+  test("run as no owner's own user where the agency files them under an account, the owner's among them", async () => {
     const { readSupervisors } = await import("../../../apps/web/server/utils/axes");
     const got = await readSupervisors();
 
     expect(got.map((one) => one.name)).toEqual(["agent-a", "agent-b", "agent-c", "agent-d"]);
     expect(got.slice(2).map((one) => ({ name: one.name, ownerAccount: one.ownerAccount, runsAsOwner: one.runsAsOwner }))).toEqual([
-      { name: "agent-c", ownerAccount: OWNER_ACCOUNT, runsAsOwner: true },
+      { name: "agent-c", ownerAccount: OWNER_ACCOUNT, runsAsOwner: false },
       { name: "agent-d", ownerAccount: 7, runsAsOwner: false }
     ]);
   });

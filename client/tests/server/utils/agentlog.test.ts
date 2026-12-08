@@ -132,6 +132,11 @@ const agency = standIn("AGENCY", (call) => {
   // Whose each agent is, read before any agent's log: the console's own supervisor, and the seat and role agents the
   // runs below name, which stand among the role agents rather than here.
   if (url.pathname === "/supervisors") return answer({ items: [{ name: "agent-a", label: "Agent A", ownerAccount: 1 }], more: false });
+  if (url.pathname === "/roles") {
+    const agents = [CODER, LEDGER_AGENT, SEAT, WORKER].map((name) => ({ name, ownerAccount: 1 }));
+
+    return answer({ roles: [{ name: "worker", agents }], bundles: [], lines: [] });
+  }
 
   if (url.pathname === "/runs") {
     const named = url.searchParams.get("names");
@@ -161,7 +166,7 @@ const agency = standIn("AGENCY", (call) => {
 
 // The paths the agency was asked, the read of whose agent this is — which every agent's read asks before it — apart.
 function askedPaths(): string[] {
-  return agency.asked.map((one) => one.path).filter((path) => (path.split("?")[0] ?? "") !== "/supervisors");
+  return agency.asked.map((one) => one.path).filter((path) => !["/supervisors", "/roles"].includes(path.split("?")[0] ?? ""));
 }
 
 function readsOf(): { probes: string[]; others: string[] } {

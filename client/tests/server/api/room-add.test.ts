@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { SQL } from "bun";
-
 import { wording } from "../../../apps/web/shared/wording";
-import { connectionOf } from "../../../apps/web/server/utils/db";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
@@ -11,8 +8,7 @@ import { scratchWebDatabase } from "../../support/web-database";
 // A room added from a chat service (the receiver's docs/api.md, 「Rooms」): every chat service with what
 // each lists and starts, a page of one service's rooms with the ones the receiver holds, a page of its contacts,
 // and the add itself, from a room or from a conversation started, each refusal said in the pack's sentence for
-// its code. The administrator the routes stand in is the owner, whose account is the deployment's own: the move's
-// administrator the database names.
+// its code. Each call to the service is for the signed-in person's own account, the administrator's as anyone's.
 
 const OWNER_SENDER = 900;
 
@@ -20,12 +16,7 @@ standIn("WEB_SERVER", (call) =>
   call.path === "/senders/users" ? answer({ links: [{ sender: OWNER_SENDER, user: "1", signsIn: true }] }) : answer({ code: "failed", error: "Not served here." }, 500)
 );
 
-// The move's administrator the database names: the owner's account, the deployment's own.
-const database = await scratchWebDatabase();
-const sql = new SQL(connectionOf(database) as SQL.Options);
-
-await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT 1::bigint'`);
-await sql.close();
+await scratchWebDatabase();
 
 const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/owner") return answer({ room: -1, senderId: OWNER_SENDER });
@@ -123,7 +114,7 @@ describe("adding a room", () => {
     expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/rooms?after=5&limit=50");
   });
 
-  test("reads a page of the deployment's own account's contacts for the owner, each with its one-to-one held or not", async () => {
+  test("reads a page of the owner's own account's contacts, each with its one-to-one held or not", async () => {
     const read = await asked(contacts, { params: { key: "service-a" }, query: { limit: "200", accountId: "5" } });
 
     expect(read.answer).toEqual({
@@ -133,8 +124,8 @@ describe("adding a room", () => {
       ],
       more: false
     });
-    // The owner's account is the deployment's own, so the listing names none, whatever the query says.
-    expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/contacts?limit=200");
+    // The listing names the owner's own account, whatever the query says.
+    expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/contacts?limit=200&accountId=1");
   });
 
   test("says a service that lists no contacts in the pack's sentence", async () => {
@@ -154,8 +145,8 @@ describe("adding a room", () => {
       ],
       more: false
     });
-    // The owner's account is the deployment's own, so the search names none, whatever the query says.
-    expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/people?name=Far%20Person");
+    // The search names the owner's own account, whatever the query says.
+    expect(receiver.asked.at(-1)?.path).toBe("/providers/service-a/people?name=Far%20Person&accountId=1");
 
     expect((await asked(people, { params: { key: "service-a" }, query: { name: "Nobody" } })).answer).toEqual({ items: [], more: false });
   });
@@ -180,11 +171,11 @@ describe("adding a room", () => {
     expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", roomId: 7, title: null });
   });
 
-  test("starts a one-to-one with a contact in the deployment's own account for the owner and answers the room it came to", async () => {
+  test("starts a one-to-one with a contact in the owner's own account and answers the room it came to", async () => {
     const read = await asked(add, { body: { provider: "service-a", contactId: 52, title: "" } });
 
     expect(read.answer).toEqual({ chatId: 52, title: "Contact" });
-    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52 });
+    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactId: 52, accountId: 1 });
   });
 
   test("hands a group's contacts and name on, and says a kind of start the service does not make", async () => {
@@ -192,7 +183,7 @@ describe("adding a room", () => {
 
     expect(read.status).toBe(409);
     expect(read.message).toBe(wording("room.error.room_add_unstarted"));
-    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactIds: [51, 52], title: "Plans" });
+    expect(receiver.asked.at(-1)?.body).toEqual({ provider: "service-a", contactIds: [51, 52], title: "Plans", accountId: 1 });
   });
 
   test("names no account for a person the model gives no user, so the service answers its own", async () => {

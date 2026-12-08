@@ -4,6 +4,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import { asked, routeOf } from "../../support/nitro";
 import { standInAccountService } from "../../support/account-service";
 import { answer, standIn } from "../../support/units";
+import { scratchWebDatabase } from "../../support/web-database";
 
 import type { AgentList } from "../../../apps/web/shared/types";
 
@@ -11,10 +12,13 @@ import type { AgentList } from "../../../apps/web/shared/types";
 // their slots hold now, its repositories with their checkouts, and the line a job goes out on. An agency that does not
 // answer leaves the list empty and says so. The gate order is the gate unit's, which is not split, so none stands
 // beside the list; the supervisor the receiver's default answerer setting names does. Of the supervisors only the
-// reader's own stand, and of the role agents with their runs and the repositories the reader's own and the
-// deployment's, and under a supervisor only the rooms the reader's room list holds (docs/web.md, 「Access」): the
-// reader here is the administrator, whose own account the platform's supervisor stands under, and account
-// 5 is another person's.
+// reader's own stand, and of the role agents with their runs and the repositories the reader's own alone, one filed
+// under no account being nobody's, and under a supervisor only the rooms the reader's room list holds (docs/web.md,
+// 「Access」): the reader here is the administrator, whose own account the supervisor agent-a stands under, and
+// account 5 is another person's.
+
+// Room reach reads the rooms an account left from the console's own tables.
+await scratchWebDatabase();
 
 const OTHER = 5;
 const ADMIN = 1;
@@ -39,7 +43,7 @@ const AGENT = (role: string, name: string, ownerAccount: string | null) => ({
   ...ROAD, name, role, enabled: true, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null, skills: null,
   followsSupervisor: false, carries: false, ownerAccount
 });
-const AGENTS = (role: string) => [AGENT(role, `${role}-01`, null)];
+const AGENTS = (role: string) => [AGENT(role, `${role}-01`, String(ADMIN)), AGENT(role, `${role}-nobodys`, null)];
 
 standIn("AGENCY", (call) => {
   if (!agencyAnswers) return answer({ code: "service-unavailable", error: "the store is not open" }, 503);
@@ -89,12 +93,20 @@ standIn("AGENCY", (call) => {
     return answer({
       items: [
         {
-          name: "repo-a", label: "Repository A", icon: null, ownerAccount: null, path: "/srv/repo-a", nodeName: null,
+          name: "repo-a", label: "Repository A", icon: null, ownerAccount: ADMIN, path: "/srv/repo-a", nodeName: null,
           prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: null,
           checkouts: [{ name: "repo-a", path: "/srv/repo-a", nodeName: null, job: { jobId: 7, itemId: 42, role: "worker" } }, { name: "repo-a-1", path: "/srv/repo-a-1", nodeName: null, job: null }]
         },
         {
+          name: "repo-n", label: "Nobody's repository", icon: null, ownerAccount: null, path: "/srv/repo-n", nodeName: null,
+          prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: null, checkouts: []
+        },
+        {
           name: "repo-b", label: "Repository B", icon: null, ownerAccount: OTHER, path: "/srv/repo-b", nodeName: null,
+          prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: null, checkouts: []
+        },
+        {
+          name: "repo-u", label: "A unit's repository", icon: null, ownerAccount: null, ownerUnit: 3, path: "/srv/repo-u", nodeName: null,
           prefixDocuments: [], preamble: null, rules: null, devCommand: null, pin: null, downgradeHeal: true, sampling: null, checkouts: []
         }
       ],
@@ -105,7 +117,7 @@ standIn("AGENCY", (call) => {
   if (call.path.startsWith("/slots")) {
     return answer({
       items: [
-        { role: "worker", maxConcurrent: 3, active: 1, reserved: 0, waiting: 0, runs: [{ role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 1_000, agent: "worker-01", runName: "run-a" }, { role: "worker", path: "/srv/repo-b", provider: "codex", model: "model-b", source: "job", since: 2_000, agent: "worker-other" }] },
+        { role: "worker", maxConcurrent: 3, active: 1, reserved: 0, waiting: 0, runs: [{ role: "worker", path: "/srv/repo-a", provider: "codex", model: "model-a", source: "job", since: 1_000, agent: "worker-01", runName: "run-a" }, { role: "worker", path: "/srv/repo-b", provider: "codex", model: "model-b", source: "job", since: 2_000, agent: "worker-other" }, { role: "worker", path: "/srv/repo-n", provider: "codex", model: "model-a", source: "job", since: 3_000, agent: "worker-nobodys" }] },
         { role: "role-x", maxConcurrent: 2, active: 0, reserved: 0, waiting: 0, runs: [] }
       ]
     });
@@ -127,9 +139,8 @@ standIn("RECEIVER", (call) => {
   if (call.path === "/supervisors/agent-a/rooms") {
     return answer({ items: [{ id: 42, title: null, named: false, alone: true }, { id: -7, title: "Room", named: false, alone: true }, { id: -9, title: "Theirs", named: false, alone: true }], more: false });
   }
-  // A room added and one the owner allowed are the deployment's, no account leading either; -9 is another
-  // account's private room.
-  if (/^\/rooms\/-?\d+\/leaders$/.test(call.path)) return answer({ leaders: [] });
+  // The administrator is a member of 42 and -7; -9 is another account's private room.
+  if (call.path === `/accounts/${ADMIN}/rooms`) return answer({ rooms: [42, -7] });
   if (call.path === "/rooms" || call.path.startsWith("/rooms?")) {
     return answer({
       items: [
@@ -157,7 +168,8 @@ describe("the agent list", () => {
       ["agent-a", "supervisor"],
       ["worker", "role"],
       ["role-x", "role"],
-      ["repo-a", "repository"]
+      ["repo-a", "repository"],
+      ["repo-u", "repository"]
     ]);
     expect(list.agents[0]).toMatchObject({ label: "Agent A", defaultAnswerer: true, provider: "codex", model: "model-a", sessions: [{ chatId: 42, lastAt: 1_700_000_005 }, { chatId: -7, lastAt: null }] });
     expect(list.agents[1]).toMatchObject({ running: 1, model: "model-a", effort: "high", runs: [{ role: "worker", path: "/srv/repo-a", source: "job", since: 1_000, agent: "worker-01", roomId: -7 }] });

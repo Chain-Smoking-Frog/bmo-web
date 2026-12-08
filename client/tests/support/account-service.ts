@@ -636,16 +636,15 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         return json({ users: held });
       }
 
-      // A sender linked to a user where none holds it, asked under a platform administrator's user; one linked
-      // elsewhere is never moved.
+      // A sender linked to a user where none holds it, asked as that user or under a platform administrator's user;
+      // one linked elsewhere is never moved.
       const linkRoute = path.match(/^\/users\/([^/]+)\/senders\/(-?\d+)$/);
 
       if (linkRoute !== null && request.method === "PUT") {
         const by = users.find((one) => String(one.id) === request.headers.get("owner-key"));
-
-        if (by?.administrator !== true) return refused(403, "forbidden", "the administrator's alone");
-
         const user = userNamed(decodeURIComponent(linkRoute[1]!));
+
+        if (by === undefined || (by !== user && by.administrator !== true)) return refused(403, "forbidden", "the user's own or the administrator's");
         const sender = Number(linkRoute[2]);
 
         if (user === undefined) return refused(404, "not-found", "no such user");

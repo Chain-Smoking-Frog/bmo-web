@@ -68,7 +68,7 @@ globals.defineEventHandler = (handler: unknown) => handler;
 globals.createError = createError;
 globals.fail = fail;
 globals.chatAccountOf = chatAccountOf;
-globals.requireUserSession = async () => ({ user: { id: 1, name: "tester" } });
+globals.requireUserSession = async () => ({ user: { id: 1, name: "tester" }, sid: "bmo.sid=tester", administrator: true });
 globals.requireAdministrator = async () => ({ id: 1, name: "tester", administrator: true });
 globals.signedInUser = async () => ({ id: 1, name: "tester", administrator: true });
 globals.readBody = async (event: RouteEvent) => event.body;

@@ -2498,9 +2498,6 @@ export interface OwnerChat {
   senders: number[];
   // Whether the one signed in is the platform administrator.
   administrator: boolean;
-  // Whether the signed-in person's account is the deployment's own, the move's administrator's, so a supervisor they
-  // add runs as the owner's own user on this machine.
-  deployment: boolean;
   // Whether the one signed in answers the job questions that name no account: the administrator, and a member who
   // writes the live section.
   questions: boolean;

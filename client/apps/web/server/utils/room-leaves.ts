@@ -2,7 +2,7 @@ import { useWebSql } from "./db";
 
 // The rooms each account left or was taken out of on the console (docs/web.md, 「Access」), the console's own table
 // `web_room_leaves`. A room an account left reaches it no more through the messages its linked identities left there,
-// nor as one of the deployment's rooms, until it is let in again; its membership, once it holds one again, stands
+// until it is let in again; its membership, once it holds one again, stands
 // whatever the table says. A leave the receiver has not carried out yet is pending: it hides the membership the
 // receiver still holds as well, until the console has the receiver take it out.
 

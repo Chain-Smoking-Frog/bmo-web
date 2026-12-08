@@ -1,5 +1,3 @@
-import { useWebSql } from "./db";
-
 import type { SignedIn } from "./accounts";
 
 // The owner a unit acts for, as the console hands it on (docs/boundary.md, 「Calls the console makes」): the
@@ -26,16 +24,4 @@ export function ownerHeaders(signed: SignedIn): Record<string, string> {
 /** The owner key of a signed-in login, or null where the login has no user. */
 export function ownerKeyOf(signed: SignedIn): string | null {
   return signed.id === null ? null : String(signed.id);
-}
-
-/**
- * The move's administrator's owner key: the one user the data move made the administrator, written once and changed by
- * no route (docs/accounts.md, 「The platform administrators」); null before the account model names one. It anchors the
- * owner's account and stands for the console's own reads made for nobody signed in. Whether a signed-in user is a
- * platform administrator is never read off it: that is the account service's word for each user.
- */
-export async function moveAdministratorKey(): Promise<string | null> {
-  const row = await useWebSql().get("SELECT bmo_administrator() AS id") as { id: number | string | null } | null;
-
-  return row === null || row.id === null ? null : String(row.id);
 }

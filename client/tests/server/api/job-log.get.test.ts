@@ -59,6 +59,8 @@ const agency = standIn("AGENCY", (one) => {
 
   // Whose agent the read is for: the names here are seats, not supervisors.
   if (url.pathname === "/supervisors") return answer({ items: [], more: false });
+  // The job's agent stands among a role's agents, filed under the reader's account.
+  if (url.pathname === "/roles") return answer({ roles: [{ name: "coder", agents: [{ name: JOB.agentName, ownerAccount: 1 }] }], bundles: [], lines: [] });
 
   if (url.pathname === "/jobs/77") return answer(JOB);
 
@@ -85,7 +87,7 @@ const agency = standIn("AGENCY", (one) => {
 });
 
 // The paths the agency was asked, the read of whose agent this is — which the route asks before any other — apart.
-const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => (path.split("?")[0] ?? "") !== "/supervisors");
+const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => !["/supervisors", "/roles"].includes(path.split("?")[0] ?? ""));
 
 // The calls among them that are none of the console's own hunt for where the job stood at a moment: each probe of
 // that hunt asks `limit=1` and nothing beside it.

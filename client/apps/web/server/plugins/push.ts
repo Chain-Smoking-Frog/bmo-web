@@ -79,7 +79,6 @@ export default defineNitroPlugin((nitro) => {
     },
     title: roomTitle,
     lookingAt: (chatId) => roomWatchers.lookingAt(chatId, Date.now()),
-    seeing: (chatId) => roomWatchers.seeing(chatId, Date.now()),
     lastLooked: (chatId) => roomWatchers.lastLooked(chatId, Date.now()),
     ring: async (payload, looking, chatId) => await ring(payload, looking, async (user) => await hearers.hears(user, chatId)),
     now: Date.now,

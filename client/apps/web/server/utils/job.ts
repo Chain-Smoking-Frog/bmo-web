@@ -9,7 +9,6 @@ import { JOB_CODES } from "./job-codes";
 import { unitAt } from "./units";
 import { answered } from "./unit-answer";
 import { userOf } from "./account-service";
-import { moveAdministratorKey } from "./owner-key";
 import { questionsOwnOnly } from "./question-reach";
 
 import type { JobQuestion } from "#shared/types";
@@ -59,9 +58,9 @@ export interface QuestionReach {
   unnamed: boolean;
 }
 
-/** The reach of a signed-in login: its own account, else the deployment's own for a console login. */
+/** The reach of a signed-in login: its own account, and none for a login that names no user. */
 export async function questionReach(event: H3Event, signed: SignedIn): Promise<QuestionReach> {
-  const account = signed.id !== null ? String(signed.id) : signed.administrator ? await moveAdministratorKey().catch(() => null) : null;
+  const account = signed.id !== null ? String(signed.id) : null;
 
   return { account, unnamed: !questionsOwnOnly(event) };
 }

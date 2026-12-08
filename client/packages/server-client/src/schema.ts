@@ -4,23 +4,6 @@
  */
 
 export interface paths {
-    "/accounts/administrator": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The move's administrator, the account the agent verbs act as. */
-        get: operations["administrator"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/accounts/model": {
         parameters: {
             query?: never;
@@ -223,7 +206,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Whether a user may let another into a room or take them out: a leader of the room, a head of a leader's unit or a head of a unit leading it, the administrator where no account and no unit leads it, within the room's company. */
+        /** Whether a user may let another into a room or take them out: a leader of the room, a head of a leader's unit or a head of a unit leading it, or for letting in any member of it, within the room's company; a room no account and no unit leads is nobody's to act in by standing alone. */
         post: operations["checkEntry"];
         delete?: never;
         options?: never;
@@ -1018,6 +1001,75 @@ export interface paths {
         /** Replaces the platform's own default name and call names, by the platform administrator; answers the default as it stands. */
         put: operations["setPlatformAgent"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Writes one relation on another unit's object; writing it again changes nothing. */
+        put: operations["writeRelation"];
+        post?: never;
+        /** Removes one relation on another unit's object; removing one that does not stand changes nothing. */
+        delete: operations["removeRelation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relations/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Whether a subject holds a relation on an object: owning is also editing and viewing, editing is also viewing, a grant to a unit reaches the people of the units below it, and admin on platform:root is the platform administrator's standing. */
+        post: operations["checkRelation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relations/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Whether each of several relations holds, answered in the order they were asked. */
+        post: operations["checkRelations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relations/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The subjects holding a relation on an object, user:<id> and unit:<id> as written, owning counted as editing and viewing and editing as viewing; on platform:root, every platform administrator. */
+        post: operations["relationSubjects"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2560,10 +2612,6 @@ export interface components {
             /** Format: int64 */
             until: number;
         };
-        /** @description The move's administrator, the account the agent verbs act as (docs/verbs.md, 「Who may act」). */
-        Administrator: {
-            user: string;
-        };
         /** @description The names that call a person's BMO and where they came from; none where the deployment's stand. */
         AgentCallNames: {
             callNames: string[];
@@ -3530,8 +3578,8 @@ export interface components {
             user: string;
         };
         /**
-         * @description A desktop pairing asked: the id the app keeps, the code a person checks, when it closes, and how long the app
-         *     waits between reads.
+         * @description A desktop pairing asked: the id the app keeps, the code the console approves it by, when it closes, and how long
+         *     the app waits between reads.
          */
         PairingMade: {
             code: string;
@@ -3715,6 +3763,37 @@ export interface components {
         /** @description The recovery codes, shown once. */
         RecoveryCodes: {
             recoveryCodes: string[];
+        };
+        /**
+         * @description One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>` or
+         *     `unit:<id>`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object
+         *     `<service>/<kind>:<id>`, or `platform:root` for the platform administrator's standing.
+         */
+        Relation: {
+            object: string;
+            relation: string;
+            subject: string;
+        };
+        /** @description Whether a relation holds. */
+        RelationAnswer: {
+            allowed: boolean;
+        };
+        /** @description Whether each relation asked holds, in the order they were asked. */
+        RelationAnswers: {
+            allowed: boolean[];
+        };
+        /** @description Several relations asked at once. */
+        RelationChecks: {
+            checks: components["schemas"]["Relation"][];
+        };
+        /** @description The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first. */
+        RelationSubjects: {
+            subjects: string[];
+        };
+        /** @description Who holds one relation on an object, asked. */
+        RelationSubjectsAsk: {
+            object: string;
+            relation: string;
         };
         /** @description A removal asked: what every content unit removed before it, by the unit's name, which the record keeps. */
         RemovalAsk: {
@@ -5005,35 +5084,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    administrator: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Answered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Administrator"];
-                };
-            };
-            /** @description A refusal or failure: no-administrator, not-in-force, database, failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WireError"];
-                };
-            };
-        };
-    };
     modelState: {
         parameters: {
             query?: never;
@@ -7557,6 +7607,167 @@ export interface operations {
             };
         };
     };
+    writeRelation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Relation"];
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, forbidden, unauthorized, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    removeRelation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Relation"];
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, forbidden, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    checkRelation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Relation"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationAnswer"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    checkRelations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationChecks"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationAnswers"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    relationSubjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelationSubjectsAsk"];
+            };
+        };
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationSubjects"];
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
     removals: {
         parameters: {
             query?: never;
@@ -10052,7 +10263,7 @@ export interface operations {
                     "application/json": components["schemas"]["Removed"];
                 };
             };
-            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, own-account, owner-account, last-administrator, not-left, not-in-force, database, failed */
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, own-account, last-administrator, not-left, not-in-force, database, failed */
             default: {
                 headers: {
                     [name: string]: unknown;

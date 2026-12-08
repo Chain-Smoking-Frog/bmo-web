@@ -24,7 +24,7 @@ const OWNER = 9;
 const ADMINISTRATOR = 1;
 // Account 9's private room with its own BMO; the administrator's own private chat; a group room 9 opened that every
 // other member has left, the administrator let into it; a room the console takes for no one's that the receiver
-// refuses as private all the same; and a group room the owner allowed, the deployment's.
+// refuses as private all the same; and a group room the owner allowed, the administrator a member of it.
 const PRIVATE = -21;
 const OWN_CHAT = -1;
 const LEFT = -24;
@@ -38,7 +38,7 @@ const PRIVATE_OF: Record<number, number> = { [PRIVATE]: OWNER, [OWN_CHAT]: ADMIN
 const privacy = (room: number) => ({ privateOf: PRIVATE_OF[room] ?? null, sealed: room === SEALED });
 const marks = (room: number) => ({ added: false, listened: room === GROUP });
 // The administrator's console memberships, his own private chat among them.
-const ADMINISTRATORS_ROOMS = [OWN_CHAT, LEFT];
+const ADMINISTRATORS_ROOMS = [OWN_CHAT, LEFT, GROUP];
 
 // The account a write names, in its body, its form or its query, as the receiver reads it.
 function named(one: Asked): number | null {
@@ -65,8 +65,8 @@ const receiver = standIn(
     if (one.method === "GET" && /^\/rooms\/-?\d+$/.test(path)) return answer({ id: room, title: null, ...privacy(room) });
     if (one.method === "GET" && path === "/owner") return answer({ room: SEALED, senderId: 900 });
     if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: path === `/accounts/${ADMINISTRATOR}/rooms` ? ADMINISTRATORS_ROOMS : [] });
-    // No account leads any room here, so the group room the owner allowed is the deployment's.
-    if (one.method === "GET" && /^\/rooms\/-?\d+\/leaders$/.test(path)) return answer({ leaders: [] });
+    // The administrator leads his own private chat, his BMO answering it; no account leads any other room here.
+    if (one.method === "GET" && /^\/rooms\/-?\d+\/leaders$/.test(path)) return answer({ leaders: room === OWN_CHAT ? [ADMINISTRATOR] : [] });
     if (one.method === "GET" && path === "/rooms") {
       return answer({ items: [PRIVATE, OWN_CHAT, LEFT, GROUP, SEALED].map((id) => ({ id, title: null, senders: [], supervisors: [], ...marks(id), ...privacy(id) })), more: false });
     }
@@ -231,6 +231,12 @@ describe("removing a room, the administrator", () => {
   test("removes his own private chat, the removal named as his account", async () => {
     expect((await act(REMOVE, OWN_CHAT, AS_ADMINISTRATOR)).status).toBe(200);
     expect(writes(receiver).map(named)).toEqual([ADMINISTRATOR]);
+  });
+
+  test("is refused a room he reads that no account and no unit leads, which nobody governs, before the receiver is asked", async () => {
+    expect((await act(REMOVE, GROUP, AS_ADMINISTRATOR)).status).toBe(403);
+    expect((await asked(await route("rooms/[chatId]/remove.get"), roomOnly(GROUP))).message).toBe(wording("room.error.not_room_leader"));
+    expect(receiver.asked.filter((one) => one.path.startsWith(`/rooms/${GROUP}?`))).toEqual([]);
   });
 
   for (const [what, room] of [["another account's private room", PRIVATE], ["a sealed room", SEALED]] as const) {

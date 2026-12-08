@@ -1,12 +1,12 @@
 // Deletes a person's account or a unit with every unit under it for good, from the machine, as the same cascade the
 // console's permanent delete runs (docs/web.md, 「Deleting an account or a unit from the machine」).
-// Usage: bun scripts/remove.ts account <user> [--leave]
-//        bun scripts/remove.ts unit <unit> [--with-people]
+// Usage: bun scripts/remove.ts account <user> [--leave] --as <user>
+//        bun scripts/remove.ts unit <unit> [--with-people] --as <user>
 //          [--dry-run] [--yes] [--json] [--env-file <file>]
 //
-// It acts as the move's administrator, read off the database `WEB_DATABASE_URL` names, since whoever stands at the
-// machine stands for him. The account service and every content unit are reached at the addresses the console's
-// environment names. A step that fails stops it; running it again carries on from where it stopped.
+// It acts as the account `--as` names, which the account service and every unit judge as they judge that account in
+// the console: only a platform administrator's removal goes through. The account service and every content unit are
+// reached at the addresses the console's environment names. A step that fails stops it; running it again carries on from where it stopped.
 
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
@@ -49,6 +49,7 @@ interface Options {
   yes?: boolean;
   json?: boolean;
   "env-file"?: string;
+  as?: string;
 }
 
 function readArgs(): { positionals: string[]; values: Options } | null {
@@ -62,7 +63,8 @@ function readArgs(): { positionals: string[]; values: Options } | null {
         "dry-run": { type: "boolean" },
         yes: { type: "boolean" },
         json: { type: "boolean" },
-        "env-file": { type: "string" }
+        "env-file": { type: "string" },
+        as: { type: "string" }
       }
     });
   } catch {
@@ -73,7 +75,7 @@ function readArgs(): { positionals: string[]; values: Options } | null {
 const parsed = readArgs();
 const [what, subject] = parsed?.positionals ?? [];
 
-if (parsed === null || parsed.positionals.length !== 2 || (what !== "account" && what !== "unit") || subject === undefined || !/^[1-9]\d*$/.test(subject)) {
+if (parsed === null || parsed.positionals.length !== 2 || (what !== "account" && what !== "unit") || subject === undefined || !/^[1-9]\d*$/.test(subject) || !/^[1-9]\d*$/.test(parsed.values.as ?? "")) {
   console.error(wording("removal.message.script_usage"));
   process.exit(2);
 }
@@ -84,7 +86,7 @@ if (options["env-file"] !== undefined) readEnvironment(options["env-file"]);
 
 // The cascade and the database are read once the environment stands, since both read it as they load.
 const { accountRemovalPreview, failureWords, runAccountRemoval, runUnitRemoval, unitRemovalPreview } = await import("../server/utils/removal");
-const { closeWebSql, useWebSql } = await import("../server/utils/db");
+const { closeWebSql } = await import("../server/utils/db");
 
 const say = (key: string, params?: Record<string, string | number>) => wording(key, params);
 const json = options.json === true;
@@ -114,21 +116,6 @@ function stepLine(step: RemovalStep, who: string): string {
   return `${who} ${step.unit}: ${say(STEP_WORDS[step.state])}${why}${step.state === "removed" ? ` · ${kindsText(step.removed)}` : ""}`;
 }
 
-// The move's administrator, whom the removal acts as.
-async function moveAdministrator(): Promise<string> {
-  try {
-    const row: unknown = await useWebSql().get(`SELECT bmo_administrator()::text AS id`);
-    const id: unknown = typeof row === "object" && row !== null ? Reflect.get(row, "id") : null;
-
-    if (typeof id === "string" && id !== "") return id;
-  } catch {
-    // Said below as no administrator found.
-  }
-
-  console.error(say("removal.message.script_no_administrator"));
-  process.exit(2);
-}
-
 // The name typed at the terminal as the dialog asks for it, or `--yes` in its place.
 async function confirmed(name: string): Promise<boolean> {
   if (options.yes === true) return true;
@@ -149,12 +136,10 @@ async function confirmed(name: string): Promise<boolean> {
   return false;
 }
 
-const administrator = await moveAdministrator();
-
 await closeWebSql();
 
 const context = {
-  administrator,
+  administrator: options.as ?? "",
   onStep: (step: RemovalStep, who: string) => out(stepLine(step, who))
 };
 

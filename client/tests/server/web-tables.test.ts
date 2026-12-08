@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 
 // The tables the console's tests stand on are the server's own (docs/accounts.md, 「The tables」): every statement
 // of the tests' fixture stands word for word in the server's migrations, its baseline or a way up run after it, and
-// the tables whose user defaults to the platform administrator are the ones the data move hands to the user it makes.
+// no table keeps a user its rows default to once the ways up have run.
 
 const fixture = readFileSync(new URL("../fixtures/web-tables.sql", import.meta.url), "utf8");
 const server = (path: string) => readFileSync(new URL(`../../../server/src/${path}`, import.meta.url), "utf8");
@@ -23,11 +23,12 @@ test("every statement the tests run stands in the server's migrations as it is w
   }
 });
 
-test("the tables the tests key by a user are the ones the data move keys", () => {
+test("no table the tests stand on defaults its rows to a user once the ways up have run", () => {
   const keyed = blocks
     .filter((block) => block.startsWith("CREATE TABLE") && block.includes("user_id bigint DEFAULT public.bmo_administrator()"))
     .map((block) => /^CREATE TABLE public\.([a-z_]+)/.exec(block)![1]);
 
   expect(keyed.length).toBeGreaterThan(0);
-  expect(server("data_move.rs")).toContain(`USER_KEYED: [&str; ${keyed.length}] = [${keyed.map((table) => `"${table}"`).join(", ")}]`);
+  for (const table of keyed) expect(fixture).toContain(`ALTER TABLE public.${table} ALTER COLUMN user_id DROP DEFAULT;`);
+  expect(fixture).toContain("DROP FUNCTION IF EXISTS public.bmo_administrator();");
 });

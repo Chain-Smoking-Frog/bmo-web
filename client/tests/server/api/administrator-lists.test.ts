@@ -4,7 +4,7 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
-import { forgetAdministratorsRooms } from "../../../apps/web/server/utils/room-reach";
+import { forgetLinkedRooms } from "../../../apps/web/server/utils/room-reach";
 
 import type { ListedRoom } from "../../../apps/web/shared/types";
 
@@ -12,18 +12,18 @@ import type { ListedRoom } from "../../../apps/web/shared/types";
 await scratchWebDatabase();
 
 // The reach this file kept is let go with it, so a later file reads its own.
-afterAll(() => forgetAdministratorsRooms());
+afterAll(() => forgetLinkedRooms());
 
-// The administrator reads his own rooms and the deployment's and no other (docs/web.md, 「Access」): his room list
-// holds his own rooms and the deployment's — added or allowed by the owner, and led by no account — and never
-// another account's private room, a room only another account reads, a room an account leads however it was
-// added in, or a sealed one, each of which answers him by its address as if it did not stand. A member's list is the rooms they read, as before. A room message rings only the devices of an account whose list
+// The administrator reads his own rooms and no other (docs/web.md, 「Access」): his room list holds his own rooms and
+// never a room added or allowed by the owner that no account leads, which is nobody's, another account's private room,
+// a room only another account reads, a room an account leads however it was added in, or a sealed one, each of which
+// answers him by its address as if it did not stand. A member's list is the rooms they read, as before. A room message rings only the devices of an account whose list
 // holds the room.
 
 const ADMIN = 1;
 const MEMBER = 2;
 
-// The administrator's own console room; a room added and one the owner allowed, the deployment's; the
+// The administrator's own console room; a room added and one the owner allowed, led by no account and nobody's; the
 // member's private room with their BMO and a room they opened; a sealed room added; a group room added that the member's BMO leads, and one added whose leaders the receiver cannot answer.
 const OWN = -11;
 const ADDED_ROOM = -12;
@@ -107,16 +107,16 @@ const listed = async (): Promise<number[]> => {
 };
 
 describe("the administrator's room list", () => {
-  test("holds his own rooms and the deployment's, and no room of another account's nor a sealed one", async () => {
+  test("holds his own rooms alone, no room nobody leads, no room of another account's nor a sealed one", async () => {
     session = AS_ADMIN;
 
-    expect(await listed()).toEqual([OWN, ADDED_ROOM, ALLOWED]);
+    expect(await listed()).toEqual([OWN]);
   });
 
   test("is all he reads: every room left out of it answers him by its address as if it did not stand", async () => {
     session = AS_ADMIN;
 
-    for (const room of [MEMBER_PRIVATE, MEMBER_ROOM, SEALED, LED, LEADERS_UNREAD]) {
+    for (const room of [ADDED_ROOM, ALLOWED, MEMBER_PRIVATE, MEMBER_ROOM, SEALED, LED, LEADERS_UNREAD]) {
       const status = await reach.requireReadableRoom({ context: {} } as never, room).then(() => 200, (error: { statusCode: number }) => error.statusCode);
 
       expect({ room, status }).toEqual({ room, status: 404 });
@@ -142,13 +142,13 @@ describe("a room message rings", () => {
     const heard = async (room: number) => [await hearers.hears(`account-${ADMIN}`, room), await hearers.hears(`account-${MEMBER}`, room)];
 
     expect(await heard(OWN)).toEqual([true, false]);
-    expect(await heard(ADDED_ROOM)).toEqual([true, false]);
+    expect(await heard(ADDED_ROOM)).toEqual([false, false]);
     expect(await heard(MEMBER_PRIVATE)).toEqual([false, true]);
     expect(await heard(MEMBER_ROOM)).toEqual([false, true]);
   });
 
-  test("a console login the account service does not name as the administrator", async () => {
-    expect(await hearers.hears("console-login", ADDED_ROOM)).toBe(true);
+  test("no device of a login the account service does not name, which holds no room", async () => {
+    expect(await hearers.hears("console-login", ADDED_ROOM)).toBe(false);
     expect(await hearers.hears("console-login", MEMBER_ROOM)).toBe(false);
   });
 });

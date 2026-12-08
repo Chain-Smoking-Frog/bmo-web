@@ -11,8 +11,6 @@ import { SHARED, privacyOf, readableBy, roomPrivacies, writableBy } from "./room
 import { fail } from "./fail";
 import { receiver, receiverCall } from "./receiver";
 import { forgetRoomLeft, markRoomLeft, roomsLeft } from "./room-leaves";
-import { ledByNoOne, roomLeadership } from "./room-leadership";
-import { unitAt } from "./units";
 
 import type { SignedIn } from "./accounts";
 import type { RoomPrivacy } from "./room-privacy";
@@ -20,17 +18,14 @@ import type { H3Event } from "h3";
 
 // The rooms a signed-in user reads on the console (docs/web.md, 「Access」): the rooms they read by their account,
 // their console memberships, their own BMO's private room and the rooms their linked identities reach, all of them
-// their own rooms, and for the administrator the deployment's rooms beside them. A room the account left reaches it
-// through its memberships alone. Being the administrator reaches no other account's room: a room outside them answers
-// as if it did not stand, to him as to anyone. A deployment's room he reads that is not his own leaves nothing its
-// people can see.
+// their own rooms, for the administrator as for anyone. A room the account left reaches it through its memberships
+// alone. A room outside them answers as if it did not stand: a room no account and no unit leads is nobody's.
 
 /** The rooms a user may read. */
 export type ReadableRooms = ReadonlySet<number>;
 
-// The rooms each administrator's login reads, as `administratorsRooms` keeps them.
+// How long an account's linked identities' rooms are kept.
 const KEPT_MS = 30_000;
-const administratorsKept = new Map<string, { at: number; rooms: Promise<ReadonlySet<number>> }>();
 
 // The rooms any of the senders has stood as a sender in, as the receiver's room list names each room's senders
 // (the receiver's `docs/api.md`, 「The rooms」).
@@ -88,8 +83,7 @@ export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
 }
 
 /** A change of the rooms an account reads, made through the console: a room it was let into or opened, or one it
- * left or was taken out of; or, under no account, a room added from a chat service, which the administrators read as
- * the deployment's. */
+ * left or was taken out of; or, under no account, a room added from a chat service. */
 export interface ReachChange {
   account: number | null;
   room: number;
@@ -98,8 +92,8 @@ export interface ReachChange {
 
 const reachListeners = new Set<(change: ReachChange) => void>();
 
-/** A change of the rooms an account reads, kept and then said: a room it left is written down as left, so neither
- * the messages its identities left there nor the deployment's rooms reach it again, pending where the receiver still
+/** A change of the rooms an account reads, kept and then said: a room it left is written down as left, so the
+ * messages its identities left there reach it no more, pending where the receiver still
  * owes taking its membership away; and a room it is let into again is no longer. */
 export async function roomReachSettled(change: ReachChange, pending = false): Promise<void> {
   if (change.account !== null) await (change.left ? markRoomLeft(change.account, change.room, pending) : forgetRoomLeft(change.account, change.room));
@@ -107,18 +101,10 @@ export async function roomReachSettled(change: ReachChange, pending = false): Pr
   roomReachChanged(change);
 }
 
-/** Hears every change of the rooms an account reads as it is said, until the answer is called. */
-export function onRoomReachChange(listener: (change: ReachChange) => void): () => void {
-  reachListeners.add(listener);
-
-  return () => reachListeners.delete(listener);
-}
-
 /** Says to every open stream that an account's rooms changed, and to that account's open tabs, so their room lists
  * are read again whether or not the room's own news has reached them. */
 export function roomReachChanged(change: ReachChange): void {
-  administratorsKept.clear();
-  linkedKept.clear();
+  forgetLinkedRooms();
 
   for (const listener of reachListeners) {
     try {
@@ -190,7 +176,7 @@ export class LiveRooms {
   moved(from: number): void {
     if (!this.rooms.has(from)) return;
 
-    forgetAdministratorsRooms();
+    forgetLinkedRooms();
     this.refresh();
   }
 
@@ -250,73 +236,15 @@ export class LiveRooms {
   }
 }
 
-/** What of a room tells whether it bears the deployment's marks: whether it was added from the add dialog, and
- * whether the owner allowed it with his allow command. */
-export interface DeploymentMarks {
-  added: boolean;
-  listened: boolean;
-}
-
-/** Whether a room bears the deployment's marks: added from a chat service or allowed by the owner's allow command, and neither
- * someone's private room nor sealed. Whether it is the deployment's asks besides that no account leads it. */
-export function bearsDeploymentMarks(room: DeploymentMarks, privacy: RoomPrivacy): boolean {
-  return (room.added || room.listened) && privacy.privateOf === null && !privacy.sealed;
-}
-
-/** The rooms the administrator reads (docs/web.md, 「Access」): his own and the deployment's, and no other. A room is
- * the deployment's where it bears the deployment's marks and no account or unit leads it, so a company's room led by
- * one of its accounts' supervisors is none of the deployment's however it was added. Kept a short while
- * for the login and the receiver it was read of, since every request of a screen asks again, and forgotten wherever a
- * change of the rooms an account reads is said. */
-export async function administratorsRooms(signed: SignedIn, now: number = Date.now()): Promise<ReadonlySet<number>> {
-  const key = `${unitAt("RECEIVER")?.address ?? ""} ${signed.id ?? `login ${signed.name}`}`;
-  const held = administratorsKept.get(key);
-
-  if (held !== undefined && now - held.at < KEPT_MS) return await held.rooms;
-
-  const rooms = administratorsRoomsRead(signed);
-
-  administratorsKept.set(key, { at: now, rooms });
-  rooms.catch(() => {
-    if (administratorsKept.get(key)?.rooms === rooms) administratorsKept.delete(key);
-  });
-
-  return await rooms;
-}
-
-/** The rooms the administrators read forgotten, so the next ask reads them anew: a room was given another number. */
-export function forgetAdministratorsRooms(): void {
-  administratorsKept.clear();
+/** The rooms each account's linked identities reach forgotten, so the next ask reads them anew: a room was given
+ * another number, or the rooms an account reads changed. */
+export function forgetLinkedRooms(): void {
   linkedKept.clear();
 }
 
-async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<number>> {
-  const [own, every, privacies, left] = await Promise.all([
-    ownRooms(signed),
-    receiverCall(receiver().GET("/rooms")),
-    roomPrivacies(),
-    signed.id === null ? new Set<number>() : roomsLeft(signed.id).then((rooms) => rooms.left)
-  ]);
-  // A deployment's room he left is his list's no more.
-  const marked = every.items.filter((room) => bearsDeploymentMarks(room, privacies.get(room.id) ?? SHARED) && !left.has(room.id));
-  // A room whose leaders cannot be read is taken as led, so no account's or unit's room is read as the deployment's on
-  // a guess.
-  const unled = await Promise.all(
-    marked.map(async (room) => {
-      const leadership = await roomLeadership(room.id);
-
-      return leadership !== null && ledByNoOne(leadership);
-    })
-  );
-  const deployment = marked.filter((_, at) => unled[at]).map((room) => room.id);
-
-  return new Set([...own, ...deployment]);
-}
-
-/** The rooms a login reads, which are the rooms its lists hold: a member's own, the administrator's own and the
- * deployment's. */
+/** The rooms a login reads, which are the rooms its lists hold: its own, for the administrator as for anyone. */
 export async function roomsReadBy(signed: SignedIn): Promise<ReadableRooms> {
-  return signed.administrator ? await administratorsRooms(signed) : await ownRooms(signed);
+  return await ownRooms(signed);
 }
 
 /** The rooms the request's signed-in user reads, held for the request. */
@@ -337,32 +265,6 @@ export async function requireReadableRoom(event: H3Event, chatId: number): Promi
   if (!(await readableRooms(event)).has(chatId)) {
     throw createError({ statusCode: 404, statusMessage: "Not Found" });
   }
-}
-
-/** Whether a room is the signed-in user's own: one they read by their account, never a deployment's room the
- * administrator reads beside his own. */
-export async function isOwnRoom(event: H3Event, chatId: number): Promise<boolean> {
-  const signed = await signedInUser(event);
-
-  if (!signed.administrator) return (await readableRooms(event)).has(chatId);
-
-  const held = event.context.ownRooms as ReadonlySet<number> | undefined;
-  const own = held ?? (await ownRooms(signed));
-
-  event.context.ownRooms = own;
-
-  return own.has(chatId);
-}
-
-/** Whether the signed-in user looks at a room unseen: the administrator in a deployment's room that is not his own, whose read leaves
- * nothing its people can see (docs/web.md, 「Access」); a login with no account leaves no trace of a person. A room whose
- * ownership cannot be told is looked at unseen, so no trace is left by mistake. */
-export async function looksUnseen(event: H3Event, chatId: number): Promise<boolean> {
-  const signed = await signedInUser(event);
-
-  if (!signed.administrator || signed.id === null) return false;
-
-  return !(await isOwnRoom(event, chatId).catch(() => false));
 }
 
 /**

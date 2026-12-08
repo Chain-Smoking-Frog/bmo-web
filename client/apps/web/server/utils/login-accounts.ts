@@ -7,7 +7,7 @@ import type { SignedIn } from "./accounts";
 // user, by login, id and whether they are a platform administrator. What the service answered is held for `holdMs`; a
 // login a held answer does not name has the service asked again before it is judged, since an account made after
 // that answer would otherwise be taken for another. A login the service's fresh answer does not name is a console
-// login standing before the account model, which is the administrator's.
+// login standing before the account model, which names no user and is no administrator.
 
 export interface LoginAccountsDeps {
   // Every user the account service names, by login, id and whether they are a platform administrator.
@@ -30,7 +30,7 @@ export class LoginAccounts {
 
     const fresh = held ? (await this.read(now, true)).get(login) : undefined;
 
-    return fresh ?? { name: login, id: null, administrator: true };
+    return fresh ?? { name: login, id: null, administrator: false };
   }
 
   // The users as the service answered them: the answer held, or a new one where `again` asks for it.

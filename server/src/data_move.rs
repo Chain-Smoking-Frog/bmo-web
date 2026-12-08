@@ -11,19 +11,13 @@ use crate::{Refusal, all, now_ms, one, run};
 
 /// The settings key the move is marked done under.
 pub const MOVED: &str = "users_moved_at";
-/// The settings key naming the platform administrator's user, whose accounts carry the platform's own
-/// work.
-pub const ADMINISTRATOR: &str = "users_administrator";
-
-/// The tables that hold a user's own rows and that the move hands to the user it makes.
-pub const USER_KEYED: [&str; 2] = ["web_push_devices", "web_tab_states"];
-
 /// What the move is written as when nobody grants it, in a tuple's `created_by`.
 const MOVER: &str = "data-move";
 
 pub use bmo_web_client::MoveAsk;
 
-/// What the move answered: whether it is done, whether this call wrote it, and the administrator's user.
+/// What the move answered: whether it is done, whether this call wrote it, and the user it made, a platform
+/// administrator.
 #[derive(Debug, Serialize, PartialEq, Eq)]
 pub struct Moved {
   pub done: bool,
@@ -125,24 +119,10 @@ async fn written<C: ConnectionTrait>(txn: &C) -> Result<Moved, Refusal> {
 
   write(txn, "platform", "root", "admin", SubjectKey::user(administrator)).await?;
 
-  for table in USER_KEYED {
-    run(
-      txn,
-      &format!(r#"UPDATE "{table}" SET "user_id" = $1 WHERE "user_id" IS NULL"#),
-      vec![i64::from(administrator).into()],
-    )
-    .await?;
-  }
-
   run(
     txn,
-    r#"INSERT INTO "settings" ("key", "value") VALUES ($1, $2), ($3, $4)"#,
-    vec![
-      ADMINISTRATOR.into(),
-      administrator.to_string().into(),
-      MOVED.into(),
-      now_ms().to_string().into(),
-    ],
+    r#"INSERT INTO "settings" ("key", "value") VALUES ($1, $2)"#,
+    vec![MOVED.into(), now_ms().to_string().into()],
   )
   .await?;
 

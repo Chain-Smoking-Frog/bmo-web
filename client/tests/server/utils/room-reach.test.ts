@@ -9,8 +9,8 @@ import { scratchWebDatabase } from "../../support/web-database";
 
 // The rooms a user reads on the console (docs/web.md, 「Access」), by their account: their console memberships and their
 // own BMO's private room, and nothing else, their linked identities reaching no room of their own; the rooms an
-// administrator's identities reach are his own, and an open stream of his reads his own and the deployment's again
-// (which rooms his reads and lists hold is the administrator's lists' own test). The account service answers the user's
+// administrator's identities reach are his own, and he reads those alone, a room no account and no unit leads being
+// nobody's (which rooms his lists hold is the administrator's lists' own test). The account service answers the user's
 // senders; the receiver answers the rooms with the senders that have stood in each, an account's memberships and a
 // room's accounts; the agency answers whose BMO each supervisor is. The rooms an account left stand in a scratch
 // database of the console's tables.
@@ -43,12 +43,10 @@ const roomAccounts = new Map<number, number[]>([[PRIVATE, [invited]]]);
 // member's own private room is theirs. The member has spoken too in a sealed room (-310) and in the invited
 // account's private room (-320), neither of which is theirs to read. The invited account's memberships hold its BMO's private room and the group
 // room it opened.
-// Of them -200 alone is the deployment's, the owner having allowed it and no account leading it; the owner allowed
-// one room more that an organisation unit leads, as the receiver says. `roomListReads` counts the reads of the room list.
+// The owner allowed -200 and one room more; neither is anyone's to read by that.
 // A read of an account's memberships may be held after it is answered and before the answer goes, as a slow receiver
 // holds it; `membershipReads` counts the reads.
 const BY_RECEIVER = -401;
-let roomListReads = 0;
 let held: Promise<void> | null = null;
 let membershipReads = 0;
 
@@ -61,8 +59,6 @@ const receiver = Bun.serve({
     const room = path.match(/^\/rooms\/(-?\d+)\/accounts$/);
 
     if (path === "/rooms") {
-      roomListReads += 1;
-
       return Response.json({
         items: [ROOM_ID, -300, -200, member, -310, -320, BY_RECEIVER].map((id) => ({
           id,
@@ -91,7 +87,6 @@ const receiver = Bun.serve({
 
       return Response.json({ rooms });
     }
-    if (/^\/rooms\/-?\d+\/leaders$/.test(path)) return Response.json(path === `/rooms/${BY_RECEIVER}/leaders` ? { leaders: [], units: [6] } : { leaders: [] });
     if (room !== null) {
       const id = Number(room[1]);
       const held = roomAccounts.get(id) ?? [...memberships].filter(([, rooms]) => rooms.includes(id)).map(([one]) => one);
@@ -120,7 +115,7 @@ globals.createError = (error: { statusCode: number; statusMessage?: string; mess
   Object.assign(new Error(error.statusMessage ?? error.message), error);
 globals.fail = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
 
-const { LiveRooms, administratorsRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged, roomReachSettled } = await import("../../../apps/web/server/utils/room-reach");
+const { LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged, roomReachSettled } = await import("../../../apps/web/server/utils/room-reach");
 
 // The addresses are the whole suite's environment, so they go with the stand-ins that answered them.
 afterAll(async () => {
@@ -235,16 +230,6 @@ describe("a room an account left", () => {
 
     memberships.set(colleague, []);
     await roomReachSettled({ account: colleague, room: GROUP, left: false });
-  });
-
-  test("of the deployment's, is the administrator's no more", async () => {
-    const boss = { name: "boss", id: 1, administrator: true };
-
-    await roomReachSettled({ account: 1, room: -200, left: true });
-    expect([...(await administratorsRooms(boss, 5 * 10 ** 13))]).toEqual([]);
-
-    await roomReachSettled({ account: 1, room: -200, left: false });
-    expect([...(await administratorsRooms(boss, 6 * 10 ** 13))]).toEqual([-200]);
   });
 
   test("falls silent on an open stream, and stays out as its rooms are read again", async () => {
@@ -393,7 +378,7 @@ describe("the rooms an open stream hears", () => {
     stop();
   });
 
-  test("of the administrator are read again as his own and the deployment's, and end once his login is no longer the administrator's", async () => {
+  test("of the administrator are read again as his own alone, and end once his login is no longer the administrator's", async () => {
     session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
     lost = 0;
 
@@ -404,7 +389,7 @@ describe("the rooms an open stream hears", () => {
     memberships.set(1, [GROUP]);
     roomReachChanged({ account: 1, room: GROUP, left: false });
     await rooms.settled();
-    expect([lost, rooms.has(GROUP), rooms.has(-200)]).toEqual([0, true, true]);
+    expect([lost, rooms.has(GROUP), rooms.has(-200)]).toEqual([0, true, false]);
 
     administrator = false;
     roomReachChanged({ account: 1, room: GROUP, left: false });
@@ -417,30 +402,16 @@ describe("the rooms an open stream hears", () => {
 });
 
 describe("the rooms the administrator reads", () => {
-  const boss = { name: "boss", id: 1, administrator: true };
-  // Each test reads on moments of its own, past any read made on the real clock, so it begins with nothing kept.
+  test("are his own alone: a room the owner allowed that no account and no unit leads is nobody's", async () => {
+    session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
+    memberships.set(1, [GROUP]);
 
-  test("hold the deployment's rooms and none a unit leads by the receiver's word", async () => {
-    expect([...(await administratorsRooms(boss, 10 ** 13))]).toEqual([-200]);
-  });
+    expect([...(await readableRooms(event()))]).toEqual([GROUP]);
 
-  test("are read once a window for his login, and again once a change of an account's rooms is said", async () => {
-    const start = 3 * 10 ** 13;
-    const reads = roomListReads;
+    for (const absent of [-200, BY_RECEIVER]) {
+      expect(await status(absent)).toBe(404);
+    }
 
-    await administratorsRooms(boss, start);
-
-    // The reads one reading of his rooms makes of the room list.
-    const once = roomListReads - reads;
-
-    await administratorsRooms(boss, start + 29_999);
-    expect([once > 0, roomListReads - reads]).toEqual([true, once]);
-
-    await administratorsRooms(boss, start + 30_000);
-    expect(roomListReads - reads).toBe(2 * once);
-
-    roomReachChanged({ account: invited, room: GROUP, left: false });
-    await administratorsRooms(boss, start + 30_001);
-    expect(roomListReads - reads).toBe(3 * once);
+    memberships.delete(1);
   });
 });

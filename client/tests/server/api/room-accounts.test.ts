@@ -131,12 +131,12 @@ const takeOut = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/ac
 const overlay = await routeOf<RoomOverlay>("../../apps/web/server/api/rooms/[chatId]/overlay.get");
 
 const { roomsLeft } = await import("../../../apps/web/server/utils/room-leaves");
-const { forgetAdministratorsRooms, ownRooms } = await import("../../../apps/web/server/utils/room-reach");
+const { forgetLinkedRooms, ownRooms } = await import("../../../apps/web/server/utils/room-reach");
 const { finishOwedLeaves } = await import("../../../apps/web/server/utils/room-leave-taking");
 const { forgetRoomLeft } = await import("../../../apps/web/server/utils/room-leaves");
 
 // The rooms read for these accounts are kept a while; a later file reads its own.
-afterAll(() => forgetAdministratorsRooms());
+afterAll(() => forgetLinkedRooms());
 
 const writes = () => receiver.asked.filter((one) => one.method !== "GET").map((one) => [one.method, one.path, one.body]);
 

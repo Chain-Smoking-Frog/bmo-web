@@ -16,31 +16,6 @@ pub const ORGANIZATION: &str = "bmo";
 /// The deployment's default role, which every user holds, by name.
 pub const ROLE: &str = "member";
 
-/// Whether the name a console change is recorded under is the platform administrator's: a console login,
-/// which only the administrator holds, or the username of the user the data move named the administrator. A
-/// change that names nobody is no administrator's.
-pub async fn is_administrator<C: ConnectionTrait>(db: &C, by: &str) -> Result<bool, Refusal> {
-  if by.trim().is_empty() {
-    return Ok(false);
-  }
-
-  let login = one(db, r#"SELECT 1 AS "held" FROM "web_users" WHERE "name" = $1"#, vec![by.into()]).await?;
-
-  if login.is_some() {
-    return Ok(true);
-  }
-
-  let named = one(
-    db,
-    r#"SELECT 1 AS "held" FROM "users" u JOIN "settings" s ON s."key" = $1
-       WHERE CAST(u."id" AS TEXT) = TRIM(s."value") AND u."username" = $2"#,
-    vec![crate::data_move::ADMINISTRATOR.into(), by.into()],
-  )
-  .await?;
-
-  Ok(named.is_some())
-}
-
 /// The user a sender id is linked to, where it is linked.
 pub async fn user_of_sender<C: ConnectionTrait>(db: &C, sender: i64) -> Result<Option<i32>, Refusal> {
   let row = one(

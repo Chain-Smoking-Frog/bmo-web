@@ -5,8 +5,8 @@
 // a room list's menu (docs/web.md, 「A room's menu in a room list」), the one at the desk's width having said something
 // there first. The receiver's part is kept as the receiver
 // keeps it: the room's members, whom the account service reads to judge who may let a person in, the rooms each
-// account is a member of, and the line the room hears for each person let in. The room is no deployment's room, so
-// no administrator's room list holds it.
+// account is a member of, and the line the room hears for each person let in. No administrator is a member of the
+// room, so no administrator's room list holds it.
 
 /** The room's number. */
 export const INVITE_ROOM = -9_002_000_000_005;

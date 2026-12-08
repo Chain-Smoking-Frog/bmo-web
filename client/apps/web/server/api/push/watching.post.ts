@@ -2,7 +2,7 @@ import { wording } from "#shared/wording";
 import { reportWatching } from "../../utils/account-service";
 import { signedInUser } from "../../utils/accounts";
 import { tellPresenceChanges } from "../../utils/console-presence";
-import { looksUnseen, requireReadableRoom } from "../../utils/room-reach";
+import { requireReadableRoom } from "../../utils/room-reach";
 
 // An open tab saying which room it shows and whether it can be seen (docs/web.md, 「Notifications」).
 // It is written against the account logged in, so a room's notification passes over exactly the
@@ -25,7 +25,7 @@ export default defineEventHandler(async (event): Promise<{ ok: true }> => {
   const now = Date.now();
   const signed = await signedInUser(event);
 
-  roomWatchers.report({ tab, user: session.user.name, account: signed.id, chatId, visible: body.visible, unseen: chatId !== null && (await looksUnseen(event, chatId)) }, now);
+  roomWatchers.report({ tab, user: session.user.name, account: signed.id, chatId, visible: body.visible }, now);
   tellPresenceChanges(now);
 
   // The receiver reads the rooms open from the account service at its start; a report that cannot reach it is

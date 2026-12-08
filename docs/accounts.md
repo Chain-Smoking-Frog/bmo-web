@@ -105,9 +105,34 @@ section states what each does.
   administrator passes the section checks, which the deployment's rules end in his standing; the unit check, the
   org memory check and the entry check are not among them: he heads a unit only where its company made him a head,
   writes a unit's org memory only as a head of it does or, in his own company, as the organisation's reads count him
-  (「The platform administrators」), and acts on a room's people only where he leads it, heads a leader's unit or a unit leading it, or no
-  account and no unit leads the room, bounded by the room's company or, for a room standing in none, his own, as
-  anyone is.
+  (「The platform administrators」), and acts on a room's people only where he leads it or heads a leader's unit or a
+  unit leading it, bounded by the room's company or, for a room standing in none, his own, as anyone is. A room no
+  account and no unit leads is nobody's to act in.
+
+### Relations
+
+- **The account service is the one sumida authority of the platform.** Every unit writes here who stands in what
+  relation to an object it keeps, and asks here whether a person or a unit holds one; no unit keeps permission
+  rules of its own.
+- **A relation is `{subject, relation, object}`.** The subject is `user:<id>` or `unit:<id>`, an organisation unit.
+  The object is `<service>/<kind>:<id>`, the service and kind lowercase letters, digits, `-` and `_` (for example
+  `agency/supervisor:<name>`, `agency/agent:<name>`, `agency/claude-login:<name>`, `agency/key:<id>`,
+  `agency/model:<name>`, `agency/repository:<name>`, `agency/node:<name>`), or `platform:root`. The relation is
+  `owner`, `editor`, `viewer`, `member` or `admin`.
+- **Each is a sumida tuple on the rules' `bmo_object` kind,** the object's full name its id, the unit subject
+  written as `organization:<unit>#member`. Owning is also editing and viewing, and editing is also viewing;
+  `member` and `admin` stand alone. A platform administrator passes none of these checks by standing alone.
+- **A unit's relation reaches the people of the units below it.** A person is checked as themselves, their role
+  and every unit from their own up to their company, a unit as itself and every unit above it.
+- **The platform administrator's standing is `admin` on `platform:root`,** asked here as sumida's `superuser` on the
+  platform (「The platform administrators」). It is never written or removed through these routes.
+- **`POST /relations/check`** answers whether one relation holds, **`POST /relations/checks`** each of several in
+  the order asked; a subject that does not stand holds nothing. **`PUT /relations`** writes one, again changing
+  nothing, and **`DELETE /relations`** removes one, a relation that does not stand changing nothing. A write names
+  a user or unit that stands.
+- **`POST /relations/subjects`** lists who holds a relation on an object, as written: users, then units, a unit's
+  people not spelled out, owning counted as editing and viewing and editing as viewing. On `platform:root` it lists
+  every platform administrator, so a unit finds whom to tell of something the whole deployment must hear.
 
 ### A room's callers
 
@@ -120,12 +145,11 @@ section states what each does.
   console asks `POST /checks/entry` before it lets a person in or takes one out, and the receiver's membership is
   then the person's call right, with nothing written here.
 - **Who may let a person in:** every member of the room, the one who opened it among them, a head of the opener's
-  unit, a head of the organisation unit that leads the room, the administrator where no account and no unit leads it,
-  or a member the receiver grants the let-in right. A member is an account the receiver holds among the room's console members, read from
+  unit, a head of the organisation unit that leads the room, or a member the receiver grants the let-in right. A member is an account the receiver holds among the room's console members, read from
   the receiver as the check is made (`docs/boundary.md`, 「Calls the server makes」); whether the member may write in
   the room at all, by their rooms section and the room's privacy, is the console's to judge before it asks.
 - **Who may take a member out:** the room's opener, a head of the opener's unit, a head of the unit that leads the
-  room, the administrator where no account and no unit leads it, or a member the receiver grants the take-out right,
+  room, or a member the receiver grants the take-out right,
   and no other member. A room opened in the console names its opener's own BMO as its leader, so its opener is its
   leader and the room belongs to the opener's unit; the check reads them through the room's leaders, the users who
   own a supervisor the room names, as the receiver answers them (`docs/boundary.md`, 「Calls the server makes」).
@@ -134,7 +158,8 @@ section states what each does.
   room only where he heads that unit, as any head does.
 - **Only within the room's company.** The room stands in its leader's company, or the company of the unit that leads
   it, and a person of another company is never let in, by the administrator neither; a room standing in no company
-  is bounded by the company of the one letting in, the administrator's alike. Leaving is every member's own and asks no check.
+  is bounded by the company of the one letting in. A room no account and no unit leads is let into by its members
+  alone and nobody takes one out of it. Leaving is every member's own and asks no check.
 - **The whole set is readable as a list.** The people a reader may let into a room answer the people directory's
   search and members list when either names the room, this rule and no other (「The people directory」); the console's
   대화상대 추가 opens on that list, so an empty one says the reader may let nobody in.
@@ -182,11 +207,10 @@ section states what each does.
   his in every company, its head grants judged by his standing in `Owner-Key` rather than by the role a call
   claims (「Who names a unit's heads」). Naming himself head of a unit of another company is open to him as naming
   anyone is, and from then on he reaches that unit as its head.
-- **The move's administrator is a fact of its own:** the one user the data move made the administrator, written
-  once in the service's `settings` and changed by no route, and readable in SQL as `bmo_administrator()`. It is
-  the deployment's own account (「The owner's account」), and the user the console's own reads
-  stand under where nobody is signed in. It says nothing of who administers the platform now: the move's
-  administrator is one while the relation stands, and no other administrator becomes the owner by holding it.
+- **No account is the deployment's own.** The user the data move made holds the platform administrator's
+  relation as any other administrator does, and nothing else: no data without an owner falls to him, and no
+  background work runs as him. Work the console does for nobody signed in is the console's own call, naming no
+  account.
 
 ### Users and senders
 
@@ -199,11 +223,12 @@ section states what each does.
   one of them. The console names it by the name the account is shown by, the person's name or the login where none
   stands, handed as the identity's `name` as an account is made ready, once each time the console starts and as a
   person's name is changed, so every reading of the person on the receiver names them by it with no words sent.
-- **`PUT /users/{user}/senders/{sender}`** — a sender linked to the user where it is linked to none, by a platform
-  administrator, the user `Owner-Key` names as sumida stands them, whatever role the call claims; answers 204, and the
+- **`PUT /users/{user}/senders/{sender}`** — a sender linked to the user where it is linked to none, by the user
+  themselves or a platform administrator, the user `Owner-Key` names as sumida stands them, whatever role the call
+  claims; answers 204, and the
   same again where the link already stands. A sender linked to another user is refused 409 `sender-linked`, since a
-  link is the person and moving it would move their grants. The console's server calls it under the move's
-  administrator, the user its own calls stand under, with the account's record identity as it makes an account ready
+  link is the person and moving it would move their grants. The console's server calls it as the account itself,
+  with the account's record identity as it makes an account ready
   (「Invitations and a person's machine」), and once each time it starts for every user the service holds, so an
   account that stood before the record road gained its identity then; both calls are idempotent, so the start
   repeats nothing that stands.
@@ -291,9 +316,6 @@ section states what each does.
   (「Users and senders」), and the console neither picks his account from the sender the receiver names as the
   owner's nor links any sender for him. His words in the console go on the one road every account speaks on and
   stand under his account's record identity.
-- **The deployment's own account is the move's administrator's** (「The data move」): a chat service's call made
-  for it names no account, so the service's own account answers, and a supervisor filed under it runs as the
-  owner's own user on this machine.
 - **What a talk or a job's question opens is a console section's permission,** never who the owner is: a job's
   questions and an item's talk under `live`, a document's talk under `documents` (「Console sections」).
 
@@ -1018,8 +1040,7 @@ section states what each does.
   - `departures`, `machines` and `keys`: its departure, the machine bound to it and its phone keys;
   - `access-records`: sumida's access logs, bans, preferences and verifications of the user;
   - `secrets`: the files standing in the person's secret space.
-- **What it refuses,** in this order, each 409 with its code: the administrator's own account (`own-account`); the
-  move's administrator (`owner-account`, 「The platform administrators」); the last user holding the platform
+- **What it refuses,** in this order, each 409 with its code: the administrator's own account (`own-account`); the last user holding the platform
   administrator's standing (`last-administrator`); and an account not marked left (`not-left`). The read answers
   the same code as `refusal` rather than refusing, so the console says why before anything is asked of another
   unit.
@@ -1808,8 +1829,8 @@ Each is declared by the module that uses it, as the service stands, under the un
   applying none cancels it and leaves the unit on no plan. A write that names no `plan` at all is refused 400. The service renews an applied plan itself: on its hourly
   membership pass, a unit whose exposure row is marked applied and whose subscription has reached its period
   end is subscribed to the same plan again, a subscription sumida still reads as active past its period end
-  cancelled first, under the session of the data move's administrator (「The platform
-  administrators」) and audited as that renewal, so the plan stays in force until it is changed. It runs under
+  cancelled first, under the session of the user who applied it, the exposure's `set_by`, and audited as
+  that renewal, so the plan stays in force until it is changed. It runs under
   the same advisory lock as sumida's maintenance, so several instances renew once.
 - **A plan stops being exposed only while it is not applied there;** taking away the exposure of the applied
   plan is refused 409 `plan-applied`. Retiring a plan takes its exposures away, and a unit on it keeps its
@@ -2109,7 +2130,7 @@ Beside sumida's own, the schema holds:
 | `unit_tree_edits` | each unit open to tree editing by its heads, and who opened it and when (「Companies and organisation units」) |
 | `own_agents` | each person's own BMO profile: the name, the call names, the persona and the picture with its type, kept whether or not they may use it |
 | `secret_kinds` | each secret kind: its key, name, description and fields, and the order kinds were added in |
-| `settings` | the service's own keys: the mark that the move is written, the move's administrator's user (「The platform administrators」), and the system mail (「The platform's own mail」) |
+| `settings` | the service's own keys: the mark that the move is written and the system mail (「The platform's own mail」) |
 | `web_users` | the console's own accounts, the sign-in that stands before the model is in force |
 | `web_push_devices` | a user's browsers that take push notices |
 | `web_tab_states` | a user's open tabs per screen |
@@ -2225,8 +2246,7 @@ Beside sumida's own, the schema holds:
 - **The removal tests** stand a company with units under it, people in them and rows of every kind the removal
   counts, and a secret service standing in for the store: the read counts what the delete then removes, and a second
   read
-  finds the account or the unit gone; the refusals, the caller's own account, the move's administrator, an
-  account not left, a subtree holding people and one holding an administrator, the last administrator standing
+  finds the account or the unit gone; the refusals, the caller's own account, an account not left, a subtree holding people and one holding an administrator, the last administrator standing
   beyond a test's reach since the caller is an administrator beside the account; a member, and a login naming the
   role sumida does not hold an administrator, refused every route; the delete taking the person's and the units' spaces
   and leaving every other person's, the platform's space and another account's rows left as they stood; and the

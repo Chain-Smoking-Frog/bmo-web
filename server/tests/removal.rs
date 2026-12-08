@@ -298,10 +298,12 @@ async fn an_account_removal_is_refused_in_its_order_and_to_anyone_but_an_adminis
     world.admin(Method::DELETE, &format!("/users/{administrator}"), Some(json!({}))).await;
   assert_eq!((status, refused["code"].as_str()), (StatusCode::CONFLICT, Some("own-account")));
 
-  let (_, owner) = world
+  // The account the data move made is no one's special: another administrator is refused it only as any account
+  // that has not left.
+  let (_, first) = world
     .as_role(Method::GET, &format!("/users/{administrator}/removal"), None, second, "administrator")
     .await;
-  assert_eq!(owner["refusal"], "owner-account", "{owner}");
+  assert_eq!(first["refusal"], "not-left", "{first}");
 
   let (_, standing) = world.admin(Method::GET, &format!("/users/{second}/removal"), None).await;
   assert_eq!(standing["administrator"], true);

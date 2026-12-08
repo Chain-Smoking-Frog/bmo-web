@@ -41,7 +41,8 @@ async fn main() -> ExitCode {
       };
       let done = async {
         let (step, ask) = asked(matches)?;
-        let web = Web::from_data_root(&data_root()).await?;
+        let account = matches.get_one::<String>("as").map(String::as_str).unwrap_or_default();
+        let web = Web::from_data_root(&data_root(), account).await?;
 
         act(noun, &web, step, &ask).await
       };

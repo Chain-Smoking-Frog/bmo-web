@@ -11,9 +11,8 @@ import { wording } from "#shared/wording";
 // signed-in login leaving, which asks no one, or taking another out where the account service says they may take
 // members out, their call right there going with the membership. The receiver writes who took whom out, and the person
 // reads the room no more, their open streams falling silent on it at once and their open tabs told their rooms changed:
-// the leave is written down (docs/web.md, 「Access」), so neither the messages they left there nor the deployment's
-// rooms bring it back. A person who reads the room with no membership to take, through their messages there or as the
-// administrator reading the deployment's, leaves it all the same, the receiver's `not-found` meaning nothing is left
+// the leave is written down (docs/web.md, 「Access」), so the messages they left there bring it back no more. A
+// person who reads the room with no membership to take, through their messages there, leaves it all the same, the receiver's `not-found` meaning nothing is left
 // to take out. A person leaving always leaves: where the receiver or its messenger fails, the leave is written down
 // as owed, hides the room at once, and is asked of the receiver again until it goes through. Only taking another
 // out is refused as the receiver refuses it.

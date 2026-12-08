@@ -5644,9 +5644,8 @@ removal:
       pocket: Tool host
       calendar: Calendar
   message:
-    script_usage: "Usage: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE]"
+    script_usage: "Usage: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE] --as USER"
     script_env_unread: "The environment file could not be read: {path}"
-    script_no_administrator: "No platform administrator was found.\nCheck that WEB_DATABASE_URL names the console's database."
     script_needs_yes: A run with no terminal deletes nothing without --yes.
     script_ask: "To delete, type the name exactly ({name}):"
     script_account: "Account {user} · {name} · {login}"
@@ -5659,7 +5658,6 @@ removal:
   error:
     confirm: The name does not match.
     own_account: You cannot delete your own account permanently.
-    owner_account: The owner's account cannot be deleted permanently.
     last_administrator: The last platform administrator cannot be deleted permanently.
     not_left: Only an account marked as left can be deleted permanently.
     unit_holds_administrator: An organization a platform administrator belongs to cannot be deleted permanently.

@@ -23,11 +23,45 @@ pub struct ModelState {
   pub why: Option<String>,
 }
 
-/// The move's administrator, the account the agent verbs act as (docs/verbs.md, 「Who may act」).
+/// One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>` or
+/// `unit:<id>`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object
+/// `<service>/<kind>:<id>`, or `platform:root` for the platform administrator's standing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct Administrator {
-  pub user: String,
+pub struct Relation {
+  pub subject: String,
+  pub relation: String,
+  pub object: String,
+}
+
+/// Whether a relation holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RelationAnswer {
+  pub allowed: bool,
+}
+
+/// Several relations asked at once.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RelationChecks {
+  pub checks: Vec<Relation>,
+}
+
+/// Who holds one relation on an object, asked.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RelationSubjectsAsk {
+  pub relation: String,
+  pub object: String,
+}
+
+/// The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RelationSubjects {
+  pub subjects: Vec<String>,
+}
+
+/// Whether each relation asked holds, in the order they were asked.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct RelationAnswers {
+  pub allowed: Vec<bool>,
 }
 
 /// What the data move is handed: nothing, any field a caller sends being passed over.

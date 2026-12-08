@@ -18,6 +18,7 @@ mod organisation;
 mod pairings;
 mod people;
 mod profiles;
+mod relations;
 mod removal;
 // The checks that span the repository, which stand in the root's tests/ (docs/checks.md); the root is a
 // workspace and holds no package, so this crate runs them.

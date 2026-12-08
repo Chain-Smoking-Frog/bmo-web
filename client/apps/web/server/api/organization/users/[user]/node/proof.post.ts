@@ -8,7 +8,7 @@ import type { UserNode } from "@web/server-client";
 // An account enabled with its machine proven made ready: its own BMO and its agents, the node being set by the proof's
 // own step, where agency's refusal of it is said.
 async function readied(user: string, machine: UserNode): Promise<void> {
-  if (machine.attached && machine.active === true && /^\d+$/.test(user)) await standAccount(Number(user), undefined, { node: false });
+  if (machine.attached && machine.active === true && /^\d+$/.test(user)) await standAccount(Number(user), { node: false });
 }
 
 // Whether the machine a person's account was bound to has attached; attached, it is recorded as proven and set as

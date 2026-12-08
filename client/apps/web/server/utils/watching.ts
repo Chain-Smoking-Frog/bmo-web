@@ -4,9 +4,7 @@ import { WATCH_STALE_MS } from "#shared/config";
 // 「Notifications」). A room message is not rung to an account while one of its visible tabs shows
 // that room, and the count a room's notification carries starts again once somebody has looked.
 // It is held in this server's memory alone: a report is good for a minute or two, and a server
-// that restarts hears every open tab again within one interval. A tab that looks unseen — the administrator's on a
-// room that is not his own (docs/web.md, 「Access」) — keeps its own account's devices quiet and nothing more: nobody
-// else's count starts afresh for it, and it is in no report of the rooms open. The same reports are each account's
+// that restarts hears every open tab again within one interval. The same reports are each account's
 // presence in the console (docs/web.md, 「Presence and typing」): whether a tab of it is open, whether one is visible,
 // and when a visible one last reported.
 
@@ -19,8 +17,6 @@ export interface TabReport {
   // The room it shows, or null for any screen that is not a room.
   chatId: number | null;
   visible: boolean;
-  // Whether its looking leaves no trace anyone else can see.
-  unseen?: boolean;
 }
 
 interface Standing {
@@ -28,7 +24,6 @@ interface Standing {
   account: number | null;
   chatId: number | null;
   visible: boolean;
-  unseen: boolean;
   at: number;
 }
 
@@ -56,35 +51,25 @@ export class RoomWatchers {
       return;
     }
 
-    const unseen = report.unseen === true;
     const account = report.account ?? null;
 
-    this.tabs.set(report.tab, { user: report.user, account, chatId: report.chatId, visible: report.visible, unseen, at: now });
+    this.tabs.set(report.tab, { user: report.user, account, chatId: report.chatId, visible: report.visible, at: now });
 
     if (report.visible && account !== null) {
       this.seen.set(account, now);
     }
 
-    if (report.visible && report.chatId !== null && !unseen) {
+    if (report.visible && report.chatId !== null) {
       this.looked.set(report.chatId, now);
     }
   }
 
   // The accounts with a visible tab on this room right now, whose own devices it keeps quiet.
   lookingAt(chatId: number, now: number): Set<string> {
-    return this.usersOn(chatId, now, true);
-  }
-
-  // The accounts with a visible tab on this room right now whose looking counts for everyone, the unseen left out.
-  seeing(chatId: number, now: number): Set<string> {
-    return this.usersOn(chatId, now, false);
-  }
-
-  private usersOn(chatId: number, now: number, unseenToo: boolean): Set<string> {
     const users = new Set<string>();
 
     for (const standing of this.tabs.values()) {
-      if (standing.visible && standing.chatId === chatId && now - standing.at <= this.staleMs && (unseenToo || !standing.unseen)) {
+      if (standing.visible && standing.chatId === chatId && now - standing.at <= this.staleMs) {
         users.add(standing.user);
       }
     }
@@ -97,7 +82,7 @@ export class RoomWatchers {
     const rooms = new Set<number>();
 
     for (const standing of this.tabs.values()) {
-      if (standing.visible && standing.chatId !== null && !standing.unseen && now - standing.at <= this.staleMs) {
+      if (standing.visible && standing.chatId !== null && now - standing.at <= this.staleMs) {
         rooms.add(standing.chatId);
       }
     }
@@ -126,7 +111,7 @@ export class RoomWatchers {
   // When the room was last shown on a visible tab, or null where it has not been since this server
   // started. A tab still showing it counts as looking now.
   lastLooked(chatId: number, now: number): number | null {
-    return this.seeing(chatId, now).size > 0 ? now : (this.looked.get(chatId) ?? null);
+    return this.lookingAt(chatId, now).size > 0 ? now : (this.looked.get(chatId) ?? null);
   }
 
   private forgetStale(now: number): void {

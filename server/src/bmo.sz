@@ -1,8 +1,7 @@
 // The deployment's rules, registered with sumida's at the account service's start (docs/accounts.md).
 // sumida's own file holds the platform, users, roles and organizations; this one holds what a grant of the
-// deployment's can name: people's console permissions. Every object is named by a string, so none has a table. A
-// room, a worker, a repository and a tool are no kind here: what a room's members may have the chat agent do is
-// the owner's room rules in the agent's brain, and what an agent may do stands in its prompts and its brain.
+// deployment's can name: people's console permissions, and the objects the other units keep, whose relations those
+// units write and ask here. Every object is named by a string, so none has a table.
 //
 // The platform administrator passes every section's check, and only the administrator grants. A unit's org
 // memory write is the grant's alone: the account service counts the administrator a writer of their own
@@ -28,4 +27,24 @@ definition bmo_org_memory {
 
   permission may_write = write
   permission grant     = platform:root->superuser
+}
+
+// One object another unit keeps, by its full name `<service>/<kind>:<id>` (docs/accounts.md, 「Relations」): who
+// owns, edits, views, belongs to or administers it, as the unit that keeps it writes. A unit's people hold a
+// relation given to the unit as `organization#member`; the account service widens a person's subject to every unit
+// above their own, so a grant to a unit reaches the units below it. Owning is also editing and viewing, and
+// editing is also viewing. The platform administrator passes no check here by standing alone.
+definition bmo_object {
+  relation owner:  user | organization#member
+  relation editor: user | organization#member
+  relation viewer: user | organization#member
+  relation member: user | organization#member
+  relation admin:  user | organization#member
+
+  permission has_owner  = owner
+  permission has_editor = editor | owner
+  permission has_viewer = viewer | editor | owner
+  permission has_member = member
+  permission has_admin  = admin
+  permission grant      = platform:root->superuser
 }

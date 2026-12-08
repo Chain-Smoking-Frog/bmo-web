@@ -702,7 +702,7 @@ const { control, link: controlState, reachable, read: readControl } = useControl
 // message stands on hangs on it.
 const { data: owner } = useFetch<OwnerChat>("/api/owner", {
   key: "owner",
-  default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, questionRoom: null, name: null })
+  default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, questions: false, questionRoom: null, name: null })
 });
 // What has been handed to the bot and is not standing in the archive yet: it is in the feed
 // from the moment send is pressed, marked as on its way.

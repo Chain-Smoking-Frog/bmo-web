@@ -41,7 +41,7 @@ const agency = standIn("AGENCY", (one) => {
       more: false
     });
   }
-  if (path === "/roles") return answer({ roles: [{ name: "worker", agents: [{ name: `worker-u${MEMBER}`, ownerAccount: String(MEMBER) }, { name: "worker-u5", ownerAccount: "5" }] }], bundles: [], lines: [] });
+  if (path === "/roles") return answer({ roles: [{ name: "worker", agents: [{ name: `worker-u${MEMBER}`, ownerAccount: String(MEMBER) }, { name: "worker-u5", ownerAccount: "5" }, { name: "worker-a", ownerAccount: null, ownerUnit: 3 }, { name: "worker-n", ownerAccount: null, ownerUnit: null }] }], bundles: [], lines: [] });
   // A run named `run-of-u5` is the other account's BMO's.
   if (path === "/runs") return answer({ items: [{ id: 9 }], more: false });
   if (path === "/log-lines") return answer({ items: [{ id: 1, runId: 9, jobId: null, agentName: "u5", kind: "text", text: "a private word", at: 1 }], more: false });
@@ -134,7 +134,7 @@ describe("an agent's page, asked of the agency", () => {
 
 describe("an agent's reads, for the administrator", () => {
   test("open every agent the agency files under an account, and a run by its name", async () => {
-    session = { user: { name: "boss" } };
+    session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
     agency.asked.length = 0;
 
     expect((await asked(READS[0]!.handler, { params: { name: "u5" } })).status).toBe(200);
@@ -143,10 +143,19 @@ describe("an agent's reads, for the administrator", () => {
   });
 
   test("answer a supervisor filed under no account as absent, asking nothing of it", async () => {
-    session = { user: { name: "boss" } };
+    session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
     agency.asked.length = 0;
 
     expect((await asked(READS[0]!.handler, { params: { name: `u0${MEMBER}` } })).status).toBe(404);
+    expect(reads()).toEqual([]);
+  });
+
+  test("open a role agent filed under a unit, and answer one filed under no account and no unit as absent", async () => {
+    session = { user: { name: "boss", id: 1 }, sid: "bmo.sid=boss", administrator: true };
+
+    expect((await asked(READS[0]!.handler, { params: { name: "worker-a" } })).status).toBe(200);
+    agency.asked.length = 0;
+    expect((await asked(READS[0]!.handler, { params: { name: "worker-n" } })).status).toBe(404);
     expect(reads()).toEqual([]);
   });
 });

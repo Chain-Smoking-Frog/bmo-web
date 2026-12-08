@@ -1,7 +1,6 @@
 import { getRequestHeader } from "h3";
 
 import { AccountServiceDown, modelState, sessionUser, userOf } from "./account-service";
-import { moveAdministratorKey } from "./owner-key";
 import { sessionLapsed, sessionWrite, sessionRemembers } from "./session-life";
 import { wording } from "#shared/wording";
 
@@ -77,8 +76,9 @@ export type AdministratorStanding = (sid: string, user: number) => Promise<boole
 
 /**
  * Who a session's seal says is signed in, read the same way wherever the seal is opened. A seal holding no
- * sumida session is a console login, the administrator's. Whether the seal still stands is `sealState`'s to
- * say, asked before the seal is read: by the session middleware for a request, by the relay for a socket.
+ * sumida session is a console login, which names no user and so holds no relation: it is no administrator. Whether
+ * the seal still stands is `sealState`'s to say, asked before the seal is read: by the session middleware for a
+ * request, by the relay for a socket.
  * Whether a sumida login is the administrator is the account service's word each time (docs/web.md, 「Access」):
  * every platform administrator is, whatever the seal recorded at sign-in; where the service cannot say, the
  * seal's own word stands.
@@ -91,16 +91,16 @@ export async function signedInOf(session: Sealed, standing: AdministratorStandin
     return { name: session.user.name, id, administrator: named ?? session.administrator === true };
   }
 
-  return { name: session.user.name, id: null, administrator: true };
+  return { name: session.user.name, id: null, administrator: false };
 }
 
 /**
  * The account a chat service's call is for, as bmo-chat's contract names it: the signed-in person's user id, or none
- * for the deployment's own account, the move's administrator's, and for a login the account model names no user for,
- * so the service's own account answers (docs/web.md, the room add's contacts).
+ * for a login the account model names no user for, so the service's own account answers (docs/web.md, the room add's
+ * contacts).
  */
 export async function chatAccountOf(signed: SignedIn): Promise<{ accountId?: number }> {
-  if (signed.id === null || (signed.administrator && (await moveAdministratorKey().catch(() => null)) === String(signed.id))) return {};
+  if (signed.id === null) return {};
 
   return { accountId: signed.id };
 }

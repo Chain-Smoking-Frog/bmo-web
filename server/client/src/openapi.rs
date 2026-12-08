@@ -362,19 +362,6 @@ pub fn openapi() -> Value {
     security: bearer()
   );
   add!(
-    "GET",
-    "/accounts/administrator",
-    "administrator",
-    "Account model",
-    "The move's administrator, the account the agent verbs act as.",
-    params: vec![],
-    body: None,
-    answers: vec![(200, json_answer::<Administrator>(&mut generator))],
-    codes: vec!["no-administrator", "not-in-force", "database", "failed"],
-    refusal: Refusal::Wire,
-    security: bearer()
-  );
-  add!(
     "POST",
     "/accounts/move",
     "moveAccounts",
@@ -1396,6 +1383,71 @@ pub fn openapi() -> Value {
   );
   add!(
     "POST",
+    "/relations/check",
+    "checkRelation",
+    "Relations",
+    "Whether a subject holds a relation on an object: owning is also editing and viewing, editing is also viewing, a grant to a unit reaches the people of the units below it, and admin on platform:root is the platform administrator's standing.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<Relation>())),
+    answers: vec![(200, json_answer::<RelationAnswer>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
+    "/relations/checks",
+    "checkRelations",
+    "Relations",
+    "Whether each of several relations holds, answered in the order they were asked.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<RelationChecks>())),
+    answers: vec![(200, json_answer::<RelationAnswers>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
+    "/relations/subjects",
+    "relationSubjects",
+    "Relations",
+    "The subjects holding a relation on an object, user:<id> and unit:<id> as written, owning counted as editing and viewing and editing as viewing; on platform:root, every platform administrator.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<RelationSubjectsAsk>())),
+    answers: vec![(200, json_answer::<RelationSubjects>(&mut generator))],
+    codes: vec!["bad-request", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/relations",
+    "writeRelation",
+    "Relations",
+    "Writes one relation on another unit's object; writing it again changes nothing.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<Relation>())),
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "forbidden", "unauthorized", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/relations",
+    "removeRelation",
+    "Relations",
+    "Removes one relation on another unit's object; removing one that does not stand changes nothing.",
+    params: vec![],
+    body: Some(json!(generator.subschema_for::<Relation>())),
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "forbidden", "unauthorized", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "POST",
     "/checks/org-memory",
     "checkOrgMemory",
     "Checks",
@@ -1412,7 +1464,7 @@ pub fn openapi() -> Value {
     "/checks/entry",
     "checkEntry",
     "Checks",
-    "Whether a user may let another into a room or take them out: a leader of the room, a head of a leader's unit or a head of a unit leading it, the administrator where no account and no unit leads it, within the room's company.",
+    "Whether a user may let another into a room or take them out: a leader of the room, a head of a leader's unit or a head of a unit leading it, or for letting in any member of it, within the room's company; a room no account and no unit leads is nobody's to act in by standing alone.",
     params: vec![],
     body: Some(json!(generator.subschema_for::<EntryCheckAsk>())),
     answers: vec![(200, json_answer::<CheckAnswer>(&mut generator))],
@@ -2694,7 +2746,7 @@ pub fn openapi() -> Value {
     params: vec![string_path("user"), owner_key(), owner_role()],
     body: Some(json!(generator.subschema_for::<RemovalAsk>())),
     answers: vec![(200, json_answer::<Removed>(&mut generator))],
-    codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "own-account", "owner-account", "last-administrator", "not-left", "not-in-force", "database", "failed"],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "own-account", "last-administrator", "not-left", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );

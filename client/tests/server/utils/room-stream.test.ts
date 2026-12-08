@@ -202,7 +202,7 @@ const reads: UnitRoomReads & { asked: string[] } = {
   }
 };
 
-describe("the administrator's stream cut to his own rooms and the deployment's", () => {
+describe("the administrator's stream cut to his own rooms", () => {
   const filter = administratorStreamFilter(rooms, { id: 1, name: "account-a", talks: new Set<string>() }, reads);
 
   test("his rooms' news, a turn's steps and verdicts pass whole, and so does news that names no room, never another room's", () => {

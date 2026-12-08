@@ -1,6 +1,6 @@
 //! Who lets a person into a room and takes one out (docs/accounts.md, 「A room's callers」): every member lets in, its
 //! opener or a head of the opener's unit takes out, within the room's company, and the administrator only where he is
-//! named so or no account and no unit leads the room; and a sender linked to a user by the administrator alone.
+//! named so, never for standing alone, a room no account and no unit leads among them; and a sender linked to a user by the administrator alone.
 
 use crate::support::{ROOM, Scratch, console_hash, ready};
 use axum::Router;
@@ -134,13 +134,13 @@ async fn a_person_is_let_into_a_room_by_its_opener_or_a_head_of_the_openers_unit
     sent(&app, Method::POST, "/checks/entry", None, Some(entry(admin, colleague, ROOM))).await
   ));
 
-  // A room no account and no unit leads is the administrator's to act in, bounded by his own company as any actor's is.
+  // A room no account and no unit leads is nobody's to act in, the administrator's no more than a head's.
   let leaderless = ROOM - 1;
 
   assert!(!allowed(
     sent(&app, Method::POST, "/checks/entry", None, Some(entry(head, colleague, leaderless))).await
   ));
-  assert!(allowed(
+  assert!(!allowed(
     sent(&app, Method::POST, "/checks/entry", None, Some(entry(admin, outsider, leaderless))).await
   ));
   assert!(!allowed(
@@ -208,7 +208,7 @@ async fn a_room_an_organisation_unit_leads_is_its_heads_to_let_people_into_and_n
   assert!(!allowed(
     sent(&app, Method::POST, "/checks/entry", None, Some(asked(admin, named))).await
   ));
-  assert!(allowed(
+  assert!(!allowed(
     sent(&app, Method::POST, "/checks/entry", None, Some(asked(admin, unled))).await
   ));
 }
@@ -340,10 +340,10 @@ async fn a_platform_administrator_links_a_sender_to_a_user_once_and_never_moves_
   let identity: i64 = 9_000_000_000_001;
   let path = |user: i32| format!("/users/{user}/senders/{identity}");
 
-  // Standing is sumida's word on the user `Owner-Key` names: a member is refused whatever role the call claims, and
-  // so is a call naming nobody.
+  // Standing is sumida's word on the user `Owner-Key` names: a member linking another's sender is refused whatever
+  // role the call claims, and so is a call naming nobody.
   assert_eq!(
-    sent_by(&app, Method::PUT, &path(member), Some(member), Some("administrator")).await.0,
+    sent_by(&app, Method::PUT, &path(another), Some(member), Some("administrator")).await.0,
     StatusCode::FORBIDDEN
   );
   assert_eq!(

@@ -538,11 +538,15 @@ async fn several_people_move_into_a_unit_in_one_act_each_with_their_role() {
   assert_eq!(stands["unit"]["id"], part, "{stands}");
 }
 
-/// The move's administrator and the unit he stands in, his own company's.
+/// The platform administrator the data move made, by sumida's `admin` on `platform:root`, and the unit he stands
+/// in, his own company's.
 async fn administrator(scratch: &Scratch) -> (i32, i32) {
   let row = one(
     scratch.db(),
-    r#"SELECT "id", "organization_id" FROM "users" WHERE "id" = bmo_administrator()"#,
+    r#"SELECT u."id", u."organization_id" FROM "users" u
+       JOIN "relation_tuples" t ON t."subject_type" = 'user' AND t."subject_id" = u."id"::text
+       WHERE t."resource_type" = 'platform' AND t."resource_id" = 'root' AND t."relation" = 'admin'
+       ORDER BY u."id" LIMIT 1"#,
     vec![],
   )
   .await

@@ -102,8 +102,8 @@ async function answer(route: Route): Promise<number> {
 
 // Whether the member's sections open a route, read as the middleware reads them.
 function opens(route: Route): boolean {
-  // The supervisors' list is every login's, narrowed by the route to their own and the deployment's, whatever sections
-  // they hold (docs/web.md, the agents tab at the reader's own node).
+  // The supervisors' list is every login's, narrowed by the route to their own, whatever sections they hold
+  // (docs/web.md, the agents tab at the reader's own node).
   if (route.method === "GET" && route.path === "/api/supervisors") return true;
   // The TODO board of the member's own items is every login's, narrowed by its routes (docs/web.md, the TODO panel's
   // section); an item's own read answers as absent where it is not theirs.

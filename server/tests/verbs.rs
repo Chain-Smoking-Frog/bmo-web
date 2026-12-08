@@ -68,7 +68,7 @@ async fn stood() -> Stood {
   let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
   let address = format!("http://{}", listener.local_addr().unwrap());
   tokio::spawn(async move { axum::serve(listener, app).await });
-  let web = Web::reach(&address, TOKEN).await.unwrap();
+  let web = Web::reach(&address, TOKEN, &administrator.to_string()).await.unwrap();
 
   Stood {
     scratch,
@@ -179,7 +179,8 @@ fn the_verbs_file_names_the_address_and_the_token_with_mode_600() {
 }
 
 #[tokio::test]
-async fn the_tool_refuses_a_record_without_the_capability_and_arguments_out_of_shape_before_the_service() {
+async fn the_tool_refuses_a_record_without_the_capability_or_an_account_and_arguments_out_of_shape_before_the_service()
+ {
   let handed = |capabilities: Value, arguments: Value| -> Handed {
     serde_json::from_value(json!({
       "protocol": 1, "kind": "call", "entry": "bmo/org_unit", "arguments": arguments,
@@ -199,6 +200,11 @@ async fn the_tool_refuses_a_record_without_the_capability_and_arguments_out_of_s
   assert!(said["content"][0]["text"].as_str().unwrap().contains("no step"), "{said}");
   let said = answer(handed(json!(["accounts.manage"]), json!({ "step": "list", "whole": [] }))).await;
   assert!(said["content"][0]["text"].as_str().unwrap().contains("do not read"), "{said}");
+
+  // A step acts as the account the session stands for, and no account stands in for one that names none.
+  let said = answer(handed(json!(["accounts.manage"]), json!({ "step": "list" }))).await;
+  assert_eq!(said["isError"], true, "{said}");
+  assert!(said["content"][0]["text"].as_str().unwrap().contains("stands for no account"), "{said}");
 
   let claim: Handed = serde_json::from_value(json!({ "kind": "claim", "entry": "bmo/org_unit" })).unwrap();
   assert_eq!(answer(claim).await, json!({ "arguments": null }));

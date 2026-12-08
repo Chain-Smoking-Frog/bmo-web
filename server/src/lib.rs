@@ -4,7 +4,6 @@
 //! with an answer is its caller's.
 
 pub mod acting;
-pub mod administrator;
 pub mod agency;
 pub mod agents;
 pub mod attributes;
@@ -39,6 +38,7 @@ pub mod posts;
 pub mod profiles;
 pub mod readers;
 pub mod receiver;
+pub mod relations;
 pub mod removal;
 pub mod room_moves;
 pub mod roster;

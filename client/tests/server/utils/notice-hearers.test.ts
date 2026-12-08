@@ -46,7 +46,7 @@ test("a kind naming no readers rings every account the manifest's role allows", 
   expect([ADMINISTRATOR, MEMBER].map((account) => noticeHeard(account, { allowed: "administrator" }))).toEqual([true, false]);
 });
 
-test("each login is read as the account the account service names, and a login it does not name as the administrator's", async () => {
+test("each login is read as the account the account service names, and a login it does not name as no administrator", async () => {
   let reads = 0;
   const hearers = new NoticeHearers({
     users: async () => {
@@ -64,7 +64,7 @@ test("each login is read as the account the account service names, and a login i
   expect(await hearers.hears("agent-b", { account: "2" })).toBe(true);
   expect(await hearers.hears("agent-a", { account: null })).toBe(false);
   expect(reads).toBe(1);
-  expect(await hearers.hears("console-login", administrators)).toBe(true);
+  expect(await hearers.hears("console-login", administrators)).toBe(false);
   expect(reads).toBe(2);
 });
 

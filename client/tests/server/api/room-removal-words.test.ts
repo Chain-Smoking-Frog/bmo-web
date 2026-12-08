@@ -28,6 +28,8 @@ standIn("RECEIVER", (one) => {
   if (one.method === "GET" && path === `/rooms/${ROOM}`) return answer({ id: ROOM, title: null, privateOf: null, sealed: false });
   if (one.method === "GET" && path === "/owner") return answer({ room: -1, senderId: 900 });
   if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: [] });
+  // The administrator leads the room, so he governs it.
+  if (one.method === "GET" && path === `/rooms/${ROOM}/leaders`) return answer({ room: ROOM, leaders: [ADMINISTRATOR], units: [] });
   if (one.method === "DELETE" && path === `/rooms/${ROOM}`) return answer(dry ? preview : removal);
 
   return answer({ code: "failed", error: "Not served here." }, 500);

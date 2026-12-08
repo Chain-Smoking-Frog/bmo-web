@@ -8,10 +8,10 @@ import { closeWebSql, connectionOf } from "../../apps/web/server/utils/db";
 import { CONSOLE_ENVIRONMENT_FILE, dataRoot, environmentValues } from "./data-root";
 
 // A database of the server's shape for a console test (docs/accounts.md, 「The tables」): a fresh PostgreSQL
-// database on the test server, holding the console's own tables as the server's baseline migration makes them,
+// database on the test server, holding the console's own tables as the server's migrations make them,
 // named by `WEB_DATABASE_URL` for the file that asked for it and dropped when that file is done, the file failing
 // if it cannot be (docs/checks.md, 「The scratch databases」). The statements are the fixture `web-tables.sql`,
-// which a test holds to the server's baseline word for word.
+// which a test holds to the server's migrations word for word.
 
 const TABLES = readFileSync(new URL("../fixtures/web-tables.sql", import.meta.url), "utf8");
 

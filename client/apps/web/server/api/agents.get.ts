@@ -11,8 +11,8 @@ import type { AgentList } from "#shared/types";
 // answer as the receiver names them, its roles with the runs their slots hold now and the room each works for as the
 // run ledger names it, and its repositories with their checkouts, and the
 // roles with the bundles each gives. Of the supervisors only the reader's own stand, and of the role agents, their
-// runs and the repositories the reader's own and the deployment's, and of a supervisor's rooms only those the reader's
-// room list holds (「Access」). An agency that does not answer leaves the list empty and says so. Beside it
+// runs and the repositories the reader's own and those filed under a unit, one filed under no account and no unit
+// being nobody's; of a supervisor's rooms only those the reader's room list holds (「Access」). An agency that does not answer leaves the list empty and says so. Beside it
 // stand the gate order as the gate unit serves it, none where that unit is not reached, and the supervisor the receiver's
 // default answerer setting names, by which a turn is told the default answerer's (docs/web.md, 「The name is the one answering on that row」).
 export default defineEventHandler(async (event): Promise<AgentList> => {

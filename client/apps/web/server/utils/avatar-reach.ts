@@ -8,8 +8,7 @@ import { roomAccounts } from "./console-rooms";
 import { SENDERS_WORD, onConsoleEvent } from "./console-events";
 import { receiver, receiverCall } from "./receiver";
 import { inDirectoryOf } from "./people-faces";
-import { onRoomReachChange, readableRooms } from "./room-reach";
-import { unitAt } from "./units";
+import { readableRooms } from "./room-reach";
 
 import type { SignedIn } from "./accounts";
 import type { ReadableRooms } from "./room-reach";
@@ -22,8 +21,8 @@ import type { H3Event } from "h3";
 // those filed under a person of a unit they head; another account's agent, the platform's own among them, is seen as
 // a sender that has stood in a room the reader reads. An agent the agency files under no account is seen nowhere: it
 // is nobody's, and its picture is not asked for (docs/accounts.md, 「Whose BMO a supervisor is」). The administrator is
-// judged alike, and sees besides the platform's own people, those linked to no account and speaking for no account's
-// agent. A picture outside it answers as if it did not stand, so
+// judged alike: a person linked to no account is nobody's, and he sees them only where they share a room he reads.
+// A picture outside it answers as if it did not stand, so
 // nobody learns another company's people or rooms from the list of pictures.
 
 /** The pictures a reader sees: the rooms and the people named. */
@@ -36,12 +35,6 @@ export interface AvatarReach {
 // asks again.
 const KEPT_MS = 30_000;
 const kept = new Map<number, { at: number; rooms: string; people: Promise<ReadonlySet<number>> }>();
-
-// Whether the agency files a supervisor under an account. One it files under none is nobody's: it is the platform's
-// own no more than anyone else's.
-function filed(supervisor: object): boolean {
-  return supervisorOwner(supervisor) !== null;
-}
 
 // The senders an account's identities are, none where the account service does not answer.
 async function sendersOf(account: number): Promise<readonly number[]> {
@@ -128,88 +121,20 @@ export async function peopleSeen(signed: SignedIn, rooms: ReadonlySet<number>, n
   return await people;
 }
 
-// Of `asked`, the people that are the platform's own: linked to no account, and the number of no chat agent filed under
-// an account. Null where the account service or the agency cannot say, so no account's person is shown on a guess.
-async function platformPeople(asked: readonly number[]): Promise<ReadonlySet<number> | null> {
-  if (asked.length === 0) return new Set();
-
-  const [links, supervisors, faces] = await Promise.all([
-    senderLinks(asked).catch(() => null),
-    agencyCall(agency().GET("/supervisors")).then((page) => page.items, () => null),
-    agentFaces().catch(() => null)
-  ]);
-
-  if (links === null || supervisors === null || faces === null) return null;
-
-  const someones = new Set(supervisors.filter(filed).map((supervisor) => supervisor.name));
-  const anyones = new Set(links.map((link) => link.sender));
-
-  for (const face of faces) {
-    if (someones.has(face.name) && face.personId !== null) anyones.add(face.personId);
-  }
-
-  return new Set(asked.filter((person) => !anyones.has(person)));
-}
-
-// Whether each person asked about is the platform's own, kept a short while for the login and the services it was read
-// of, as the people an account sees are, and forgotten wherever a change of the rooms an account reads is said.
-const platformKept = new Map<string, { at: number; people: Map<number, Promise<boolean>> }>();
-
-onRoomReachChange(() => platformKept.clear());
-
-// The console's word that the accounts behind people's numbers moved: both readings are then stale, whose pictures
-// whom and whether a person is the platform's own, and every tab reads its pictures again.
+// The console's word that the accounts behind people's numbers moved: whose pictures whom is then stale, and every
+// tab reads its pictures again.
 onConsoleEvent((event) => {
-  if (event.name === SENDERS_WORD) {
-    kept.clear();
-    platformKept.clear();
-  }
+  if (event.name === SENDERS_WORD) kept.clear();
 });
 
-/** Of `asked`, the platform's own people as the administrator's login sees them; kept a short while for the login. */
-export async function platformPeopleSeen(signed: SignedIn, asked: readonly number[], now: number = Date.now()): Promise<ReadonlySet<number>> {
-  const key = [process.env.WEB_SERVER_ADDRESS ?? "", unitAt("AGENCY")?.address ?? "", unitAt("RECEIVER")?.address ?? "", signed.id ?? `login ${signed.name}`].join(" ");
-  let held = platformKept.get(key);
-
-  if (held === undefined || now - held.at >= KEPT_MS) {
-    held = { at: now, people: new Map() };
-    platformKept.set(key, held);
-  }
-
-  const people = held.people;
-  const fresh = [...new Set(asked)].filter((person) => !people.has(person));
-
-  if (fresh.length > 0) {
-    const read = platformPeople(fresh);
-
-    for (const person of fresh) people.set(person, read.then((platform) => platform?.has(person) ?? false));
-
-    // A read that could not be made is kept for nobody, and the next picture asks again.
-    void read.then((platform) => {
-      if (platform === null) for (const person of fresh) people.delete(person);
-    });
-  }
-
-  const verdicts = await Promise.all(asked.map(async (person) => [person, await people.get(person)!] as const));
-
-  return new Set(verdicts.filter(([, platform]) => platform).map(([person]) => person));
+/** The pictures a signed-in user sees, given the rooms they read: what they share, the administrator as anyone. */
+export async function avatarReachOf(signed: SignedIn, rooms: ReadableRooms): Promise<AvatarReach> {
+  return { rooms, people: await peopleSeen(signed, rooms) };
 }
 
-/** The pictures a signed-in user sees, given the rooms they read: what they share, and for the administrator besides
- * the platform's own people of `asked`, the people whose pictures are asked about. */
-export async function avatarReachOf(signed: SignedIn, rooms: ReadableRooms, asked: readonly number[] = []): Promise<AvatarReach> {
-  const people = await peopleSeen(signed, rooms);
-
-  if (!signed.administrator) return { rooms, people };
-
-  const platform = await platformPeopleSeen(signed, asked.filter((person) => !people.has(person)));
-
-  return { rooms, people: new Set([...people, ...platform]) };
-}
-
-/** The pictures the request's signed-in user sees, of the people whose pictures are asked about. */
-export async function avatarReach(event: H3Event, asked: readonly number[] = []): Promise<AvatarReach> {
-  return await avatarReachOf(await signedInUser(event), await readableRooms(event), asked);
+/** The pictures the request's signed-in user sees. */
+export async function avatarReach(event: H3Event): Promise<AvatarReach> {
+  return await avatarReachOf(await signedInUser(event), await readableRooms(event));
 }
 
 /** Whether a reach holds a subject's picture. */
@@ -218,15 +143,14 @@ export function reaches(reach: AvatarReach, kind: AvatarKind, id: number): boole
 }
 
 /** Whether the request's signed-in user sees one subject's picture: a room's by the rooms they read alone, a person's
- * by the people they share a room with or find in their directory, where a picker shows them by name and unit, and for
- * the administrator a person of the platform's own besides. */
+ * by the people they share a room with or find in their directory, where a picker shows them by name and unit. */
 export async function seesAvatar(event: H3Event, kind: AvatarKind, id: number): Promise<boolean> {
   const rooms = await readableRooms(event);
 
   if (kind === "room") return rooms.has(id);
 
   const signed = await signedInUser(event);
-  const reach = await avatarReachOf(signed, rooms, [id]);
+  const reach = await avatarReachOf(signed, rooms);
 
   return reaches(reach, kind, id) || (await sharesOneFace(reach.people, id)) || (await inDirectoryOf(signed, id));
 }

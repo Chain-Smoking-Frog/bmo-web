@@ -3,7 +3,6 @@ import { wording } from "#shared/wording";
 
 import { linkSender, listUsers, shownName, userOf } from "./account-service";
 import { fail } from "./fail";
-import { moveAdministratorKey } from "./owner-key";
 import { MESSAGE_IDS, receiver, receiverCall, receiverRoute } from "./receiver";
 import { streamedForm } from "./streamed-forms";
 
@@ -63,14 +62,11 @@ export async function recordIdentity(account: number, name: string | null = null
 }
 
 /** The account's identity on the record road, stood with the name given and linked to the account, the link asked
- * under the move's administrator, whom the console's own calls stand under; a link already standing stays. */
-export async function standRecordIdentity(account: number, name: string | null, administrator: () => Promise<string | null> = moveAdministratorKey): Promise<number> {
+ * as that account itself; a link already standing stays. */
+export async function standRecordIdentity(account: number, name: string | null): Promise<number> {
   const sender = await recordIdentity(account, name);
-  const key = await administrator();
 
-  if (key === null) throw new Error("no data move names an administrator to link the identity under");
-
-  await linkSender(account, sender, key);
+  await linkSender(account, sender, String(account));
 
   return sender;
 }
@@ -297,22 +293,18 @@ export interface IdentitiesStood {
 
 /**
  * Every account's identity on the record road, stood, named and linked (docs/accounts.md, 「Users and senders」): the
- * users the account service holds, read as the administrator, each given its identity where it has none, named by the
- * name it is shown by and linked where it is not; every call is idempotent, so a pass repeats nothing that stands. One account that fails is written to the log
- * and the rest go on; a list that cannot be read fails the pass whole. Before the account model names an
- * administrator there is no account to stand.
+ * users the account service holds, read by the console's own call for nobody signed in, each given its identity where
+ * it has none, named by the name it is shown by and linked as that account where it is not; every call is idempotent,
+ * so a pass repeats nothing that stands. One account that fails is written to the log and the rest go on; a list that
+ * cannot be read fails the pass whole.
  */
-export async function standRecordIdentities(administrator: () => Promise<string | null> = moveAdministratorKey): Promise<IdentitiesStood> {
-  const key = await administrator();
-
-  if (key === null) return { linked: 0, failed: 0 };
-
-  const users = await listUsers({ key, role: "administrator" });
+export async function standRecordIdentities(): Promise<IdentitiesStood> {
+  const users = await listUsers({ key: "", role: "administrator" });
   const stood: IdentitiesStood = { linked: 0, failed: 0 };
 
   for (const user of users) {
     try {
-      await standRecordIdentity(Number(user.user), shownName(user), async () => key);
+      await standRecordIdentity(Number(user.user), shownName(user));
       stood.linked += 1;
     } catch (error) {
       stood.failed += 1;

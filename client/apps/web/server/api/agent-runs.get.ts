@@ -7,6 +7,7 @@ import { agentOwners, listedRuns } from "../utils/agent-ownership";
 import type { H3Event } from "h3";
 
 import type { SignedIn } from "../utils/accounts";
+import type { Owner } from "../utils/agent-ownership";
 
 import type { AgentRun, AgentRunsView, RoleReservation } from "#shared/agent-runs";
 import type { AgentSummary, JobWait, RoleSlotRun, StopTarget } from "#shared/types";
@@ -63,16 +64,18 @@ async function jobsGoing(event: H3Event): Promise<Map<number, JobGoing>> {
   }
 }
 
-// The runs a reader is told of: every one for the administrator, who reads every account's agents; for anyone else
-// those of their own agents and the deployment's, as their agent list holds them (docs/web.md, 「Access」). Whose an
-// agent is reads off the agency's own filing; where that cannot be read, nobody else's run is told.
+// The runs a reader is told of: for the administrator, who reads every agent that has an owner, those of every
+// account's and every unit's agents; for anyone else those of the agents their agent list holds (docs/web.md,
+// 「Access」). A run that names no agent is told to every reader. Whose an agent is reads off the agency's own filing;
+// an agent filed under no account and no unit is nobody's and its runs are told to nobody, and where the filing cannot be read,
+// nobody else's run is told.
 async function readersRuns(event: H3Event, reader: SignedIn, runs: RoleSlotRun[]): Promise<RoleSlotRun[]> {
-  if (reader.administrator) return runs;
-
   const asked = agency(event);
-  const owners = await Promise.all([agencyCall(asked.GET("/supervisors")), agencyCall(asked.GET("/roles"))])
+  const owners: ReadonlyMap<string, Owner> = await Promise.all([agencyCall(asked.GET("/supervisors")), agencyCall(asked.GET("/roles"))])
     .then(([supervisors, roles]) => agentOwners(supervisors.items, roles.roles))
     .catch(() => new Map());
+
+  if (reader.administrator) return runs.filter((run) => run.agent === null || (owners.get(run.agent) ?? null) !== null);
 
   return listedRuns(runs, owners, reader.id);
 }

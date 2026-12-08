@@ -1,19 +1,17 @@
 import { afterAll, describe, expect, test } from "bun:test";
 
-import { SQL } from "bun";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { connectionOf } from "../../apps/web/server/utils/db";
 import { wording } from "../../apps/web/shared/wording";
 import { answer, standIn } from "../support/units";
 import { scratchWebDatabase } from "../support/web-database";
 
 // The console's removal script (docs/web.md, 「Deleting an account or a unit from the machine」): it reads the
-// console's environment file each line's key before its first `=` and its value as it stands, acts as the move's
-// administrator the database names, prints what a dry run would take and changes nothing, deletes nothing without
-// `--yes` where no terminal answers, runs the cascade with `--yes`, and says a removal already finished as done.
+// console's environment file each line's key before its first `=` and its value as it stands, acts as the account
+// `--as` names and reads no command without one, prints what a dry run would take and changes nothing, deletes nothing
+// without `--yes` where no terminal answers, runs the cascade with `--yes`, and says a removal already finished as done.
 
 const SCRIPT = join(import.meta.dir, "..", "..", "apps", "web", "scripts", "remove.ts");
 const WEB = join(import.meta.dir, "..", "..", "apps", "web");
@@ -21,11 +19,6 @@ const PERSON = "5";
 const ADMINISTRATOR = "17";
 
 const database = await scratchWebDatabase();
-const sql = new SQL(connectionOf(database) as SQL.Options);
-
-// The administrator the database names, in place of the fixture's reading of the settings.
-await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT ${ADMINISTRATOR}::bigint'`);
-await sql.close();
 
 const service = { removed: false };
 
@@ -71,8 +64,13 @@ writeFileSync(
 
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
-// The script run with the file and nothing of the units' settings in its own environment.
+// The script run as the administrator, with the file and nothing of the units' settings in its own environment.
 async function script(...args: string[]): Promise<{ code: number; out: string; err: string }> {
+  return await scriptRun(...args, "--as", ADMINISTRATOR);
+}
+
+// The script run with the arguments given alone.
+async function scriptRun(...args: string[]): Promise<{ code: number; out: string; err: string }> {
   const env: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(process.env)) {
@@ -95,7 +93,7 @@ describe("the removal script", () => {
     expect(run.out).toContain("agency: supervisors 1");
     expect(run.out).toContain("web: users 1");
     expect(deletes()).toEqual([]);
-    // It acts as the move's administrator, with the token the file holds read as it stands.
+    // It acts as the account `--as` names, with the token the file holds read as it stands.
     expect(agency.asked[0]?.headers?.["owner-key"]).toBe(ADMINISTRATOR);
     expect(accounts.asked[0]?.headers?.authorization).toBe("Bearer a#token with $signs");
   });
@@ -122,10 +120,10 @@ describe("the removal script", () => {
     expect(again.out).toContain(wording("removal.label.already"));
   });
 
-  test("refuses a command it does not read", async () => {
-    const run = await script("account", "not-a-number");
-
-    expect(run.code).toBe(2);
-    expect(run.err).toContain(wording("removal.message.script_usage"));
+  test("refuses a command it does not read, and one naming no account to act as", async () => {
+    for (const run of [await script("account", "not-a-number"), await scriptRun("account", PERSON, "--dry-run")]) {
+      expect(run.code).toBe(2);
+      expect(run.err).toContain(wording("removal.message.script_usage"));
+    }
   });
 });

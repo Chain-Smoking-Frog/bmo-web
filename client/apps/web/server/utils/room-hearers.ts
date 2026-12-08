@@ -7,7 +7,7 @@ import type { SignedIn } from "./accounts";
 import type { LoginAccountsDeps } from "./login-accounts";
 
 // Whose devices a room's message rings (docs/web.md, 「Notifications」): an account's, where its room list holds the
-// room — its own rooms and, for the administrator, the deployment's. Each login is read as the account it signs in as
+// room — its own rooms, the administrator's as anyone's. Each login is read as the account it signs in as
 // (`LoginAccounts`), and the rooms its list holds are read again at most every `ROOM_REACH_REFRESH_MS`.
 
 export interface RoomHearersDeps extends LoginAccountsDeps {

@@ -29,11 +29,13 @@ const ANOTHERS = { ...SUPERVISOR, name: "agent-c", ownerAccount: 7 };
 const FILED_NOWHERE = { ...SUPERVISOR, name: "agent-d", ownerAccount: null };
 const AGENT = {
   name: "worker-01", role: "worker", ...ROAD, enabled: true, keepsCache: false, sessions: "keep", foldRatio: null, prompt: null, bundles: null,
-  skills: null, followsSupervisor: false, carries: false
+  skills: null, followsSupervisor: false, carries: false, ownerAccount: null, ownerUnit: 3
 };
-// A role agent on another provider, one following its asker with no road, and one on Claude Code filed under the reader.
+// A role agent on another provider, one following its asker with no road, one on Claude Code filed under the reader,
+// and one filed under no account and no unit, which is nobody's and stands in no list.
 const AGENTS = [
   AGENT,
+  { ...AGENT, name: "worker-05", ownerUnit: null },
   { ...AGENT, name: "worker-02", provider: "codex", model: "gpt-5" },
   { ...AGENT, name: "worker-03", provider: null, model: null, effort: null, followsSupervisor: true },
   { ...AGENT, name: "worker-04", ownerAccount: "1" }

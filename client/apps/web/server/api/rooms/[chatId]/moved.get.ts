@@ -1,5 +1,5 @@
 import { roomMovedTo } from "../../../utils/receiver";
-import { forgetAdministratorsRooms, requireReadableRoom } from "../../../utils/room-reach";
+import { forgetLinkedRooms, requireReadableRoom } from "../../../utils/room-reach";
 import { keepMovedSends } from "../../../utils/send-keys";
 
 import type { MovedRoom } from "#shared/types";
@@ -17,8 +17,8 @@ export default defineEventHandler(async (event): Promise<MovedRoom> => {
     throw createError({ statusCode: 404, statusMessage: "Not Found" });
   }
 
-  // The rooms kept of an administrator may be the ones read before the move.
-  forgetAdministratorsRooms();
+  // The rooms kept of the reader's linked identities may be the ones read before the move.
+  forgetLinkedRooms();
   await requireReadableRoom(event, moved.chatId);
   await keepMovedSends(chatId, moved.chatId);
 

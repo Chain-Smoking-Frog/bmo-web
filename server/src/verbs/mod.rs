@@ -1,6 +1,6 @@
 //! The agent verbs (docs/verbs.md): the account service's nouns worked through one grammar, `list`, `show`,
 //! `add`, `set` and `remove`, on two roads, the hosted tool and the `bmo-web` command. Every step calls the
-//! service's own routes as the administrator's account, so each route's checks and refusals stand unchanged; this
+//! service's own routes as the account the step is asked for, so each route's checks and refusals stand unchanged; this
 //! module supplies the grammar, the call and the refusal, and each noun answers its own steps.
 
 mod account;
@@ -309,42 +309,27 @@ impl VerbsEnv {
 }
 
 impl Web {
-  /// The service at `address` under `token`, acting as the move's administrator, asked of it at once.
-  pub async fn reach(address: &str, token: &str) -> Result<Self, Refused> {
-    let address = address.trim_end_matches('/').to_owned();
-    let mut web = Web {
-      // The account service's own socket beside its port carries the verbs' calls on this machine.
-      http: bmo_app_transport::apply(reqwest::Client::builder(), &address)
-        .build()
-        .expect("a client with no TLS always builds"),
-      address,
-      token: token.to_owned(),
-      key: String::new(),
-      administrator: false,
-    };
-    let administrator = web
-      .call(Method::GET, "/accounts/administrator", None)
-      .await
-      .map_err(|why| Refused(format!("the account service could not say whom the verbs act as: {why}")))?;
+  /// The service at `address` under `token`, acting as the account `account` names; the platform administrator's
+  /// role is claimed only where sumida holds that account one, asked of the service at once.
+  pub async fn reach(address: &str, token: &str, account: &str) -> Result<Self, Refused> {
+    let account = account.trim();
 
-    web.key = match &administrator["user"] {
-      Value::Number(user) => user.to_string(),
-      Value::String(user) => user.clone(),
-      _ => {
-        return Err(Refused("the account service named no administrator for the verbs to act as".into()));
-      }
-    };
-    let standing = web.call(Method::GET, &format!("/users/{}", web.key), None).await?;
+    if account.is_empty() {
+      return Err(Refused("no account is named for the step to act as".into()));
+    }
+
+    let mut web = Web::as_owner(address, token, account);
+    let standing = web.call(Method::GET, &format!("/users/{account}"), None).await?;
     web.administrator = standing["administrator"] == true;
 
     Ok(web)
   }
 
-  /// The service the data root's `env/web-verbs.env` names (docs/verbs.md, 「The two roads」).
-  pub async fn from_data_root(data_root: &Path) -> Result<Self, Refused> {
+  /// The service the data root's `env/web-verbs.env` names (docs/verbs.md, 「The two roads」), acting as `account`.
+  pub async fn from_data_root(data_root: &Path, account: &str) -> Result<Self, Refused> {
     let env = VerbsEnv::read(data_root)?;
 
-    Web::reach(&env.address, &env.token).await
+    Web::reach(&env.address, &env.token, account).await
   }
 
   /// The service at `address` under `token`, acting as the account `owner` names and claiming no role, so each
@@ -368,7 +353,7 @@ impl Web {
     &self.key
   }
 
-  /// One call of the service's route, as the administrator's account; its answer, or its refusal in words.
+  /// One call of the service's route, as the account the verbs act as; its answer, or its refusal in words.
   pub async fn call(&self, method: Method, path: &str, body: Option<Value>) -> Result<Value, Refused> {
     let mut request = self
       .http

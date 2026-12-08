@@ -50,10 +50,11 @@ export function jobCallOf(one: JobRow, item: BackgroundCall["item"]): Background
   };
 }
 
-// Whether the reader opens every item on the TODO panel: the administrator, a console login and a reader of the live
-// section; anyone else opens the items their own supervisors filed (docs/web.md, the TODO panel's section).
+// Whether the reader opens every item on the TODO panel: the administrator and a reader of the live section; anyone
+// else opens the items their own supervisors filed (docs/web.md, the TODO panel's section).
 async function readsEveryItem(reader: SignedIn): Promise<boolean> {
-  if (reader.administrator || reader.id === null) return true;
+  if (reader.administrator) return true;
+  if (reader.id === null) return false;
 
   const key = String(reader.id);
   const access = await sectionAccessOf(key, { key, role: "member" }).catch(() => null);

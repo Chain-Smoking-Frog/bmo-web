@@ -1,0 +1,211 @@
+//! Relations (docs/accounts.md, 「Relations」): a unit writes who owns, edits, views, belongs to or administers an
+//! object it keeps and asks whether a person or a unit holds such a relation; owning is also editing and viewing,
+//! a grant to a unit reaches the people of the units below it, and the platform administrator's standing is asked
+//! on `platform:root` and never written here.
+
+use crate::support::{Scratch, console_hash, ready};
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode, header};
+use bmo_web_server::data_move::{MoveAsk, run_move};
+use bmo_web_server::one;
+use bmo_web_server::routes::in_force;
+use bmo_web_server::users::set_sign_in;
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+const TOKEN: &str = "the server's token";
+const AGENT: &str = "agency/agent:agent-a";
+
+async fn unit(scratch: &Scratch, name: &str, parent: Option<i32>) -> i32 {
+  one(
+    scratch.db(),
+    r#"INSERT INTO "organizations" ("name", "parent_id") VALUES ($1, $2) RETURNING "id""#,
+    vec![name.into(), parent.into()],
+  )
+  .await
+  .unwrap()
+  .unwrap()
+  .try_get::<i32>("", "id")
+  .unwrap()
+}
+
+async fn placed(scratch: &Scratch, name: &str, unit: i32) -> i32 {
+  let user = set_sign_in(scratch.db(), name, "the password", false).await.unwrap().user;
+
+  scratch
+    .run(
+      r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
+      vec![unit.into(), user.into()],
+    )
+    .await;
+
+  user
+}
+
+async fn asked(app: &Router, method: Method, path: &str, token: &str, body: Value) -> (StatusCode, Value) {
+  let request = Request::builder()
+    .method(method)
+    .uri(path)
+    .header("x-real-ip", "127.0.0.1")
+    .header(header::AUTHORIZATION, format!("Bearer {token}"))
+    .header(header::CONTENT_TYPE, "application/json")
+    .body(Body::from(body.to_string()))
+    .unwrap();
+  let answer = app.clone().oneshot(request).await.unwrap();
+  let status = answer.status();
+  let bytes = answer.into_body().collect().await.unwrap().to_bytes();
+  let said = if bytes.is_empty() { Value::Null } else { serde_json::from_slice(&bytes).unwrap() };
+
+  (status, said)
+}
+
+fn relation(subject: &str, relation: &str, object: &str) -> Value {
+  json!({ "subject": subject, "relation": relation, "object": object })
+}
+
+async fn holds(app: &Router, subject: &str, name: &str, object: &str) -> bool {
+  let (status, said) =
+    asked(app, Method::POST, "/relations/check", TOKEN, relation(subject, name, object)).await;
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  said["allowed"].as_bool().unwrap()
+}
+
+async fn written(app: &Router, method: Method, subject: &str, name: &str, object: &str) {
+  let (status, said) = asked(app, method, "/relations", TOKEN, relation(subject, name, object)).await;
+  assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+}
+
+#[tokio::test]
+async fn a_unit_writes_relations_and_asks_them_through_ownership_and_the_unit_tree() {
+  ready();
+  let scratch = Scratch::new().await;
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+  let administrator = run_move(scratch.db(), MoveAsk::default()).await.unwrap().administrator.unwrap();
+
+  let company = unit(&scratch, "company-a", None).await;
+  let team = unit(&scratch, "team-a", Some(company)).await;
+  let other = unit(&scratch, "company-b", None).await;
+  let lead = placed(&scratch, "lead-a", company).await;
+  let member = placed(&scratch, "member-a", team).await;
+  let stranger = placed(&scratch, "member-b", other).await;
+  let (lead, member, stranger) =
+    (format!("user:{lead}"), format!("user:{member}"), format!("user:{stranger}"));
+
+  let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
+
+  // Nothing holds before anything is written, the platform administrator included.
+  assert!(!holds(&app, &format!("user:{administrator}"), "owner", AGENT).await);
+  assert!(!holds(&app, &lead, "viewer", AGENT).await);
+
+  // An owner also edits and views; nobody else does.
+  written(&app, Method::PUT, &lead, "owner", AGENT).await;
+  written(&app, Method::PUT, &lead, "owner", AGENT).await;
+  for name in ["owner", "editor", "viewer"] {
+    assert!(holds(&app, &lead, name, AGENT).await, "{name}");
+  }
+  assert!(!holds(&app, &lead, "member", AGENT).await);
+  assert!(!holds(&app, &member, "viewer", AGENT).await);
+
+  // A unit's grant reaches the people of the units below it, and no other company's.
+  written(&app, Method::PUT, &format!("unit:{company}"), "viewer", AGENT).await;
+  assert!(holds(&app, &member, "viewer", AGENT).await);
+  assert!(!holds(&app, &member, "editor", AGENT).await);
+  assert!(holds(&app, &format!("unit:{team}"), "viewer", AGENT).await);
+  assert!(!holds(&app, &stranger, "viewer", AGENT).await);
+
+  // Several are asked at once, answered in order.
+  let (status, said) = asked(
+    &app,
+    Method::POST,
+    "/relations/checks",
+    TOKEN,
+    json!({ "checks": [
+      relation(&lead, "editor", AGENT),
+      relation(&stranger, "viewer", AGENT),
+      relation(&member, "viewer", "agency/model:model-a"),
+    ] }),
+  )
+  .await;
+  assert_eq!((status, said), (StatusCode::OK, json!({ "allowed": [true, false, false] })));
+
+  // Who holds a relation is listed as written, owning counted as viewing, users before units.
+  let (status, said) = asked(
+    &app,
+    Method::POST,
+    "/relations/subjects",
+    TOKEN,
+    json!({ "relation": "viewer", "object": AGENT }),
+  )
+  .await;
+  assert_eq!(
+    (status, said),
+    (StatusCode::OK, json!({ "subjects": [lead, format!("unit:{company}")] }))
+  );
+  let (_, said) = asked(
+    &app,
+    Method::POST,
+    "/relations/subjects",
+    TOKEN,
+    json!({ "relation": "admin", "object": "platform:root" }),
+  )
+  .await;
+  assert_eq!(said, json!({ "subjects": [format!("user:{administrator}")] }));
+
+  // A removal takes the one relation it names, and removing it again changes nothing.
+  written(&app, Method::DELETE, &format!("unit:{company}"), "viewer", AGENT).await;
+  written(&app, Method::DELETE, &format!("unit:{company}"), "viewer", AGENT).await;
+  assert!(!holds(&app, &member, "viewer", AGENT).await);
+  assert!(holds(&app, &lead, "owner", AGENT).await);
+
+  // The platform administrator's standing is asked on platform:root and is never written here.
+  assert!(holds(&app, &format!("user:{administrator}"), "admin", "platform:root").await);
+  assert!(!holds(&app, &lead, "admin", "platform:root").await);
+  let (status, said) =
+    asked(&app, Method::PUT, "/relations", TOKEN, relation(&lead, "admin", "platform:root")).await;
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+  assert!(!holds(&app, &lead, "admin", "platform:root").await);
+}
+
+#[tokio::test]
+async fn a_relation_out_of_shape_or_without_the_token_is_refused() {
+  ready();
+  let scratch = Scratch::new().await;
+
+  scratch.console_account("boss", &console_hash("the password")).await;
+  run_move(scratch.db(), MoveAsk::default()).await.unwrap();
+  let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
+
+  let (status, _) = asked(
+    &app,
+    Method::POST,
+    "/relations/check",
+    "another token",
+    relation("user:1", "owner", AGENT),
+  )
+  .await;
+  assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+  for (subject, name, object) in [
+    ("person:1", "owner", AGENT),
+    ("user:one", "owner", AGENT),
+    ("user:1", "reader", AGENT),
+    ("user:1", "owner", "agent-a"),
+    ("user:1", "owner", "Agency/agent:agent-a"),
+    ("user:1", "owner", "agency/agent:"),
+    ("user:1", "owner", "platform:root"),
+  ] {
+    let (status, said) =
+      asked(&app, Method::POST, "/relations/check", TOKEN, relation(subject, name, object)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{subject} {name} {object}: {said}");
+  }
+
+  // Nobody who does not stand holds anything, and nothing is written for them.
+  assert!(!holds(&app, "user:999999", "owner", AGENT).await);
+  let (status, said) =
+    asked(&app, Method::PUT, "/relations", TOKEN, relation("unit:999999", "owner", AGENT)).await;
+  assert_eq!(status, StatusCode::NOT_FOUND, "{said}");
+}

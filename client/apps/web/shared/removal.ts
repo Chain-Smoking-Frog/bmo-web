@@ -264,7 +264,6 @@ export function unitLabel(unit: string, t: Translate): string {
 // Each refusal's sentence, by the code the account service gives it.
 const REFUSALS: Readonly<Record<string, string>> = {
   "own-account": "removal.error.own_account",
-  "owner-account": "removal.error.owner_account",
   "last-administrator": "removal.error.last_administrator",
   "not-left": "removal.error.not_left",
   "unit-holds-administrator": "removal.error.unit_holds_administrator",

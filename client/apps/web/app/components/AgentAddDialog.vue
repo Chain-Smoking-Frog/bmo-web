@@ -24,7 +24,7 @@
           <UInput v-model="draft.room" class="w-full" :aria-label="$t('agents.label.room_title')" />
         </UFormField>
 
-        <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false" :refusal="addRefusal" :disabled="addBusy" :runs-as-owner="owner.deployment" />
+        <RoadField v-model="draft.road" :line="SUPERVISOR_LINE" :whole="false" :refusal="addRefusal" :disabled="addBusy" />
 
         <UFormField :label="$t('agents.label.work_repository')" name="repository" :error="addErrorAt('repository')">
           <ChoiceSelect v-model="draft.repository" :items="repositoryItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.work_repository')" />
@@ -77,7 +77,6 @@ import { mayRead } from "#shared/sections";
 import type { AttachableItem, AttachedKind, Attachments } from "#shared/attachments";
 import type { RepositoryView, RoadView, SupervisorAddedView } from "#shared/axes";
 import type { OwnRoleView } from "#shared/own-agents";
-import type { OwnerChat } from "#shared/types";
 
 // `roles` are the roles an agent may be added to now; `ownBmo` whether the reader may make their own BMO again, whose
 // key `ownBmoName` is and whose call names `callNames` stand, kept as they are when its name is set; `supervisor`
@@ -101,9 +100,6 @@ const open = defineModel<boolean>("open", { required: true });
 const { t, locale } = useI18n();
 const island = useIsland(t);
 
-// Whether the one signed in is the deployment's own account: a supervisor they add is filed under it, and so runs as
-// the owner's own user.
-const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, questionRoom: null, name: null }) });
 // The repository chooser reads the repositories tab, which this reader may not read.
 const access = useSectionAccess();
 const { data: repositories } = useFetch<RepositoryView[]>("/api/repositories", { key: "repositories", lazy: true, server: false, immediate: props.supervisor && mayRead(access.value, "repositories") });

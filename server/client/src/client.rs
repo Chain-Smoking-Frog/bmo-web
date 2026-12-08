@@ -151,11 +151,6 @@ impl AccountClient {
     Self::answered(self.request(Method::GET, &["accounts", "model"])).await
   }
 
-  /// `GET /accounts/administrator`.
-  pub async fn administrator(&self) -> Answer<Administrator> {
-    Self::answered(self.request(Method::GET, &["accounts", "administrator"])).await
-  }
-
   /// `POST /accounts/move`.
   pub async fn move_accounts(&self, ask: &MoveAsk) -> Answer<Moved> {
     Self::answered(self.send(Method::POST, &["accounts", "move"], ask)).await
@@ -333,6 +328,31 @@ impl AccountClient {
   /// `POST /checks/unit`.
   pub async fn check_unit(&self, ask: &UnitCheckAsk) -> Answer<CheckAnswer> {
     Self::answered(self.send(Method::POST, &["checks", "unit"], ask)).await
+  }
+
+  /// `POST /relations/check`.
+  pub async fn check_relation(&self, ask: &Relation) -> Answer<RelationAnswer> {
+    Self::answered(self.send(Method::POST, &["relations", "check"], ask)).await
+  }
+
+  /// `POST /relations/checks`.
+  pub async fn check_relations(&self, ask: &RelationChecks) -> Answer<RelationAnswers> {
+    Self::answered(self.send(Method::POST, &["relations", "checks"], ask)).await
+  }
+
+  /// `POST /relations/subjects`.
+  pub async fn relation_subjects(&self, ask: &RelationSubjectsAsk) -> Answer<RelationSubjects> {
+    Self::answered(self.send(Method::POST, &["relations", "subjects"], ask)).await
+  }
+
+  /// `PUT /relations`.
+  pub async fn write_relation(&self, ask: &Relation) -> Answer<()> {
+    Self::nothing(self.send(Method::PUT, &["relations"], ask)).await
+  }
+
+  /// `DELETE /relations`.
+  pub async fn remove_relation(&self, ask: &Relation) -> Answer<()> {
+    Self::nothing(self.send(Method::DELETE, &["relations"], ask)).await
   }
 
   /// `POST /checks/org-memory`.

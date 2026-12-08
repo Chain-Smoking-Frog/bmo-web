@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { SQL } from "bun";
-
 import { wording } from "../../../apps/web/shared/wording";
-import { connectionOf } from "../../../apps/web/server/utils/db";
 import { carriesSession } from "../../../apps/web/server/utils/session-cookie";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
@@ -17,8 +14,7 @@ import type { RouteEvent } from "../../support/nitro";
 // Every platform administrator is the administrator, by the account service's word alone (docs/accounts.md, 「The
 // platform administrators」; docs/web.md, 「Access」): one the account command made after the move passes the route
 // guard and every administrator's route though the seal it signed in with recorded nothing, is refused another account's
-// private room as if it did not stand, as anyone is, and holds nothing of the deployment's own account, which is the
-// move's administrator's.
+// private room as if it did not stand, as anyone is, and holds nothing of the owner's account.
 // The service no longer naming them takes the standing away at the next request once the session's window lapses, and
 // from an open stream at its next read. A member gains nothing.
 
@@ -27,7 +23,7 @@ const SECOND = 6;
 const MEMBER = 2;
 const OWNER_SENDER = 900;
 // The owner's private chat, his account's own once his sender is linked; a member's private room with their own BMO; a
-// group room of the deployment's, which the owner allowed.
+// group room the owner allowed, both administrators members of it.
 const OWNER_CHAT = -1;
 const PRIVATE = -21;
 const GROUP = -7;
@@ -36,8 +32,10 @@ const HIGH = "3973025898369060353";
 const PRIVATE_OF: Record<number, number> = { [OWNER_CHAT]: BOSS, [PRIVATE]: MEMBER };
 const privacy = (room: number) => ({ privateOf: PRIVATE_OF[room] ?? null, sealed: false });
 const marks = (room: number) => ({ added: false, listened: room === GROUP });
+// Each account's console memberships.
+const ROOMS_OF: Record<number, number[]> = { [BOSS]: [OWNER_CHAT, GROUP], [SECOND]: [GROUP] };
 
-// Whom the account service names a platform administrator: the move's administrator and one the account command made.
+// Whom the account service names a platform administrator: the owner and one the account command made.
 const administrators = new Set([BOSS, SECOND]);
 const INVITE = { token: "a-token", unit: { id: 3, name: "unit-a" }, company: { id: 1, name: "company-a" }, head: false, expiresAt: 1, createdBy: String(BOSS) };
 
@@ -74,9 +72,8 @@ const receiver = standIn("RECEIVER", (one) => {
   if (one.method === "PUT" && /^\/accounts\/\d+\/identity$/.test(path)) return answer({ account: Number(path.split("/")[2]), sender: 1000 + Number(path.split("/")[2]) });
   if (one.method === "GET" && path === "/rooms") return answer({ items: rooms.map((id) => ({ id, title: null, senders: [], supervisors: [], ...marks(id), ...privacy(id) })), more: false });
   if (one.method === "GET" && /^\/rooms\/-?\d+$/.test(path)) return answer({ id: room, title: null, ...privacy(room) });
-  // No account leads any room here, so the group room the owner allowed is the deployment's.
   if (one.method === "GET" && /^\/rooms\/-?\d+\/leaders$/.test(path)) return answer({ leaders: [] });
-  if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: path === `/accounts/${BOSS}/rooms` ? [OWNER_CHAT] : [] });
+  if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: ROOMS_OF[Number(path.split("/")[2])] ?? [] });
   if (one.method === "GET" && path === "/providers") return answer({ items: [{ key: "record", label: "Record" }], more: false });
   if (one.method === "GET" && path.endsWith("/providers")) return answer({ providers: ["record"], chosen: true });
   if (one.method === "GET") return answer({ code: "failed", error: "Not served here." }, 500);
@@ -102,12 +99,7 @@ globals.getCookie = () => "sealed";
 globals.useRuntimeConfig = () => ({ session: { name: "nuxt-session" }, app: { baseURL: "/bmo/" } });
 globals.carriesSession = carriesSession;
 
-// The move's administrator the database names: the owner's account, the deployment's own.
-const database = await scratchWebDatabase();
-const sql = new SQL(connectionOf(database) as SQL.Options);
-
-await sql.unsafe(`CREATE OR REPLACE FUNCTION bmo_administrator() RETURNS bigint LANGUAGE sql STABLE AS 'SELECT ${BOSS}::bigint'`);
-await sql.close();
+await scratchWebDatabase();
 
 const { forgetSession, signedInOf, chatAccountOf } = signedIn;
 const { LiveRooms, ownRooms, readableRooms, requireReadableRoom, roomReachChanged } = await import("../../../apps/web/server/utils/room-reach");
@@ -144,7 +136,7 @@ const receiverWrites = () => receiver.asked.filter((one) => one.method !== "GET"
 const roomOnly = (room: number, body?: unknown): RouteEvent => ({ params: { chatId: String(room) }, ...(body === undefined ? {} : { body }) });
 
 describe("an administrator the account command made, whose seal recorded none", () => {
-  test("passes the route guard on the administrator's routes, as the move's administrator does", async () => {
+  test("passes the route guard on the administrator's routes, as the owner does", async () => {
     for (const as of [AS_SECOND, AS_BOSS]) {
       session = as;
 
@@ -202,7 +194,7 @@ describe("an administrator the account command made, whose seal recorded none", 
 
     const owner = await asked(await route("owner.get"), {});
 
-    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: 1006, senders: [1006], administrator: true, deployment: false, questions: true, questionRoom: OWNER_CHAT, name: "account-6" });
+    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: 1006, senders: [1006], administrator: true, questions: true, questionRoom: OWNER_CHAT, name: "account-6" });
 
     // The owner's chat answers him as any account's private room does, and nothing is said there.
     expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });
@@ -214,16 +206,16 @@ describe("an administrator the account command made, whose seal recorded none", 
   });
 });
 
-describe("the move's administrator beside a second one", () => {
-  test("is the deployment's own account: his chat, his linked sender's words and the chat account are his", async () => {
+describe("the owner beside a second administrator", () => {
+  test("holds his own: his chat, his linked sender's words and his account for the chat services", async () => {
     session = AS_BOSS;
 
     const boss = await signedInOf(AS_BOSS);
 
     expect((await ownRooms(boss)).has(OWNER_CHAT)).toBe(true);
     expect(await ownSenders(boss)).toEqual([OWNER_SENDER]);
-    expect(await chatAccountOf(boss)).toEqual({});
-    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, deployment: true, questions: true, questionRoom: OWNER_CHAT, name: "account-1" });
+    expect(await chatAccountOf(boss)).toEqual({ accountId: BOSS });
+    expect((await asked(await route("owner.get"), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, questions: true, questionRoom: OWNER_CHAT, name: "account-1" });
   });
 });
 
@@ -250,7 +242,7 @@ describe("a member", () => {
     }
     expect(await asked(await route("organization/units.get"), {})).toMatchObject({ status: 403, message: wording("common.error.administrator_only") });
     expect(await chatAccountOf(member)).toEqual({ accountId: MEMBER });
-    expect((await asked(await route("owner.get"), {})).answer).toMatchObject({ administrator: false, deployment: false });
+    expect((await asked(await route("owner.get"), {})).answer).toMatchObject({ administrator: false });
   });
 });
 

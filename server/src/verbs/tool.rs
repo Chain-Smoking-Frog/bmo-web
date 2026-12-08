@@ -135,7 +135,14 @@ pub async fn answer(handed: Handed) -> Value {
     Ok(asked) => asked,
     Err(Refused(why)) => return result(why, true),
   };
-  let web = match Web::from_data_root(&data_root()).await {
+  let Some(account) = handed.session.owner_account.as_deref() else {
+    return result(
+      "This session stands for no account, so no step is taken: a step acts as the account the session stands for."
+        .into(),
+      true,
+    );
+  };
+  let web = match Web::from_data_root(&data_root(), account).await {
     Ok(web) => web,
     Err(Refused(why)) => return result(why, true),
   };

@@ -4,7 +4,6 @@ import { wording } from "#shared/wording";
 import { agency, agencyAnswer, agencyCall, agencyRoute } from "./agency";
 import { filedAccount, supervisorOwner } from "./agent-ownership";
 import { defaultAnswerer } from "./owner";
-import { moveAdministratorKey } from "./owner-key";
 import { bundleWordOf, providerLabelOf, roadReasonOf } from "./agency-words";
 
 import type { Provider, Repository, Role, Supervisor } from "@agency/client";
@@ -163,28 +162,18 @@ export async function readProviderModels(name: string): Promise<ProviderModelsVi
   return { provider: answer.provider, models: answer.models.flatMap(providerModelOf), staleReadAt: number(answer.staleReadAt) };
 }
 
-/** The deployment's own account, the move's administrator's, which the agency runs as the owner's own user; none where
- * it cannot be told. */
-async function ownersAccount(): Promise<number | null> {
-  const key = await moveAdministratorKey().catch(() => null);
-
-  return key === null ? null : Number(key);
-}
-
 /**
  * Whether a supervisor's program runs as the owner's own user on this machine (the agency's `docs/supervisors.md`,
- * 「What confines a session allowed files」): the account the agency itself files it under is none or the owner's. The
- * name of a person's BMO is not read here, since the agency confines a supervisor by its filed account alone.
+ * 「What confines a session allowed files」): the agency files it under no account. An account filed is a person's,
+ * and no account is the deployment's own, so a supervisor filed under one is confined as that person's.
  */
-function runsAsOwner(supervisor: Supervisor, owner: number | null): boolean {
-  const filed = supervisor.ownerAccount ?? null;
-
-  return filed === null || filed === owner;
+function runsAsOwner(supervisor: Supervisor): boolean {
+  return (supervisor.ownerAccount ?? null) === null;
 }
 
 /** One supervisor as the screen reads it, marked as the default answerer where the receiver's setting names it, and
- * as running as the owner's own user by the owner's account `owner`. */
-export function supervisorViewOf(supervisor: Supervisor, answerer: string | null, owner: number | null): SupervisorView {
+ * as running as the owner's own user where the agency files it under no account. */
+export function supervisorViewOf(supervisor: Supervisor, answerer: string | null): SupervisorView {
   const warming: Record<string, boolean> = {};
 
   for (const [provider, on] of Object.entries(record(supervisor.warming))) {
@@ -195,7 +184,7 @@ export function supervisorViewOf(supervisor: Supervisor, answerer: string | null
     name: supervisor.name,
     label: supervisor.label ?? supervisor.name,
     ownerAccount: filedAccount(supervisor),
-    runsAsOwner: runsAsOwner(supervisor, owner),
+    runsAsOwner: runsAsOwner(supervisor),
     icon: supervisor.icon,
     aliases: supervisor.aliases,
     nameTag: supervisor.nameTag ?? null,
@@ -258,21 +247,20 @@ function scoped(scope: OwnerParams) {
 }
 
 export async function readSupervisors(madeFor?: H3Event, scope?: OwnerParams): Promise<SupervisorView[]> {
-  const [page, answerer, owner] = await Promise.all([
+  const [page, answerer] = await Promise.all([
     agencyCall(scope === undefined ? agency(madeFor).GET("/supervisors") : agency(madeFor).GET("/supervisors", scoped(scope))),
-    defaultAnswerer(),
-    ownersAccount()
+    defaultAnswerer()
   ]);
 
   // A supervisor the agency files under no account is nobody's, so no list of the console's
   // offers it, and no screen opens it (docs/accounts.md, 「Whose BMO a supervisor is」).
-  return page.items.filter((supervisor) => supervisorOwner(supervisor) !== null).map((supervisor) => supervisorViewOf(supervisor, answerer, owner));
+  return page.items.filter((supervisor) => supervisorOwner(supervisor) !== null).map((supervisor) => supervisorViewOf(supervisor, answerer));
 }
 
 export async function readSupervisor(name: string, madeFor: H3Event): Promise<SupervisorView> {
-  const [supervisor, answerer, owner] = await Promise.all([agencyCall(agency(madeFor).GET("/supervisors/{supervisorName}", { params: { path: { supervisorName: name } } })), defaultAnswerer(), ownersAccount()]);
+  const [supervisor, answerer] = await Promise.all([agencyCall(agency(madeFor).GET("/supervisors/{supervisorName}", { params: { path: { supervisorName: name } } })), defaultAnswerer()]);
 
-  return supervisorViewOf(supervisor, answerer, owner);
+  return supervisorViewOf(supervisor, answerer);
 }
 
 /** The supervisors the account is filed as the owner of, by name and label, in the agency's order: the first is the
@@ -346,9 +334,9 @@ export function supervisorChangeOf(body: unknown): Schemas["SupervisorChange"] |
 const ROAD_REFUSALS: Readonly<Record<string, string>> = { advisor: "agents.error.advisor_refused" };
 
 export async function changeSupervisor(name: string, change: Schemas["SupervisorChange"], madeFor: H3Event): Promise<SupervisorView> {
-  // The two reads the answer needs go beside the change, and a refused change waits for them before it is said, so
-  // no read is still running on the receiver once the call has answered.
-  const reads = Promise.all([defaultAnswerer(), ownersAccount()]);
+  // The read the answer needs goes beside the change, and a refused change waits for it before it is said, so no read
+  // is still running on the receiver once the call has answered.
+  const reads = defaultAnswerer();
   let supervisor: Supervisor;
 
   try {
@@ -359,9 +347,9 @@ export async function changeSupervisor(name: string, change: Schemas["Supervisor
     throw error;
   }
 
-  const [answerer, owner] = await reads;
+  const answerer = await reads;
 
-  return supervisorViewOf(supervisor, answerer, owner);
+  return supervisorViewOf(supervisor, answerer);
 }
 
 // A bundle is worded by its code, the name with each dot a hyphen (the agency's `docs/api.md`, 「roles」).

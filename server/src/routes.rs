@@ -250,7 +250,6 @@ fn own() -> Router<Service> {
     .route("/phones/who", post(phone_who))
     .route("/phones/{hash}", axum::routing::delete(phone_delete))
     .route("/watching", get(crate::watching::get).put(crate::watching::put))
-    .merge(crate::administrator::routes())
     .merge(crate::profiles::routes())
     .merge(crate::security::routes())
     .merge(crate::agents::routes())
@@ -270,6 +269,7 @@ fn own() -> Router<Service> {
     .merge(crate::lines::routes())
     .merge(crate::subtree::routes())
     .merge(crate::org_memory::routes())
+    .merge(crate::relations::routes())
     .merge(crate::entry::routes())
     .merge(crate::invites::routes())
     .merge(crate::machines::routes())
@@ -411,30 +411,33 @@ async fn user_senders(State(service): State<Service>, Path(user): Path<String>) 
   }))
 }
 
-/// A sender linked to a user where it is linked to none, by a platform administrator, the user `Owner-Key` names
-/// holding sumida's `admin` on the platform's root (docs/accounts.md, 「Users and senders」): the console's server
-/// links each account's identity on the record road so, under the move's administrator.
+/// A sender linked to a user where it is linked to none, by the user themselves or by a platform administrator: the
+/// user `Owner-Key` names is the account linked, or holds sumida's `admin` on the platform's root (docs/accounts.md,
+/// 「Users and senders」). The console's server links each account's identity on the record road so, as that account.
 async fn link_route(
   State(service): State<Service>,
   headers: axum::http::HeaderMap,
   Path((user, sender)): Path<(String, String)>,
 ) -> Done {
   let by = crate::readers::actor(&headers).ok_or_else(|| {
-    Refusal::forbidden("a sender is linked by a platform administrator, and the call names no user")
+    Refusal::forbidden(
+      "a sender is linked by its account or a platform administrator, and the call names no user",
+    )
   })?;
-  let administrator = match user_subject(&service.db, by).await {
-    Ok(subject) => Authz::is_superuser(&subject, &service.db).await?,
-    Err(refusal) if refusal.status == StatusCode::NOT_FOUND => false,
-    Err(refusal) => return Err(refusal),
-  };
+  let user = user_in(&user)?;
+  let allowed = by == user
+    || match user_subject(&service.db, by).await {
+      Ok(subject) => Authz::is_superuser(&subject, &service.db).await?,
+      Err(refusal) if refusal.status == StatusCode::NOT_FOUND => false,
+      Err(refusal) => return Err(refusal),
+    };
 
-  if !administrator {
+  if !allowed {
     return Err(Refusal::forbidden(
-      "a sender is linked by a platform administrator: the call's `Owner-Key` is none",
+      "a sender is linked by its account or a platform administrator: the call's `Owner-Key` is neither",
     ));
   }
 
-  let user = user_in(&user)?;
   let sender: i64 =
     sender.parse().map_err(|_| Refusal::bad(format!("`{sender}` is no sender's number")))?;
 

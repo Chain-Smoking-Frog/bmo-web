@@ -7,7 +7,7 @@ import { SIDEBAR_COUNTS_WORD, dutyOf } from "../utils/bundle-streams";
 import { publishConsoleEvent } from "../utils/console-events";
 import { onBundlesRead } from "../utils/console-manifests";
 import { noticeHearers } from "../utils/notice-hearers";
-import { OWNER_KEY_HEADER, OWNER_ROLE_HEADER, moveAdministratorKey } from "../utils/owner-key";
+import { OWNER_ROLE_HEADER } from "../utils/owner-key";
 import { ring } from "../utils/push";
 import { ringsFromThisServer } from "../utils/pushnews";
 import { unitHeaders } from "../utils/units";
@@ -44,11 +44,10 @@ async function follow(attached: AttachedBundle, duty: StreamDuty, words: NoticeW
 
   while (!stopping()) {
     try {
-      // Nobody is signed in to this read, so it is the platform's: the move's administrator's owner key, in the
-      // administrator's role.
-      const owner = await moveAdministratorKey();
+      // Nobody is signed in to this read: it is the console's own, on its credential, naming no account, in the role
+      // that reads the whole stream; the notices it raises are each the reader's own to see.
       const response = await roadFetch(`${unit.address}/events`, {
-        headers: { ...unitHeaders(unit), ...(owner === null ? {} : { [OWNER_KEY_HEADER]: owner }), [OWNER_ROLE_HEADER]: "administrator", accept: "text/event-stream" },
+        headers: { ...unitHeaders(unit), [OWNER_ROLE_HEADER]: "administrator", accept: "text/event-stream" },
         signal: letGo
       });
 

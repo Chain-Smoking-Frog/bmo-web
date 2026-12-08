@@ -35,7 +35,7 @@ describe("a tab's report of the room it shows", () => {
     accounts.asked.length = 0;
 
     expect((await report(READ)).answer).toEqual({ ok: true });
-    expect(roomWatchers.seeing(READ, Date.now())).toEqual(new Set(["member-a"]));
+    expect(roomWatchers.lookingAt(READ, Date.now())).toEqual(new Set(["member-a"]));
     expect(reported().map((one) => [one.method, one.path, one.body])).toEqual([["PUT", "/watching", { rooms: [READ] }]]);
   });
 
@@ -43,11 +43,11 @@ describe("a tab's report of the room it shows", () => {
     accounts.asked.length = 0;
 
     expect((await report(UNREAD)).status).toBe(404);
-    expect(roomWatchers.seeing(UNREAD, Date.now())).toEqual(new Set());
+    expect(roomWatchers.lookingAt(UNREAD, Date.now())).toEqual(new Set());
     expect(roomWatchers.lastLooked(UNREAD, Date.now())).toBeNull();
     expect(reported()).toEqual([]);
     // The tab's earlier report stands as it was.
-    expect(roomWatchers.seeing(READ, Date.now())).toEqual(new Set(["member-a"]));
+    expect(roomWatchers.lookingAt(READ, Date.now())).toEqual(new Set(["member-a"]));
   });
 
   test("of no room at all asks nothing of the rooms", async () => {

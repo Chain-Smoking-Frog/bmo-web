@@ -71,6 +71,12 @@ const agency = standIn("AGENCY", (one) => {
 
   // Whose agent the read is for: every name here is a worker's seat, not a supervisor.
   if (url.pathname === "/supervisors") return answer({ items: [], more: false });
+  // The seats stand among a role's agents, filed under the reader's account.
+  if (url.pathname === "/roles") {
+    const agents = ["worker-b", "worker-c", "worker-d", "worker-e"].map((name) => ({ name, ownerAccount: 1 }));
+
+    return answer({ roles: [{ name: "worker", agents }], bundles: [], lines: [] });
+  }
 
   if (url.pathname === "/log-lines") {
     const after = Number(url.searchParams.get("after") ?? "0");
@@ -154,7 +160,7 @@ const jobs = standIn("JOB", (one) => (
 ));
 
 // The paths the agency was asked, the read of whose agent this is — which the route asks before any other — apart.
-const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => (path.split("?")[0] ?? "") !== "/supervisors");
+const askedPaths = (): string[] => agency.asked.map((one) => one.path).filter((path) => !["/supervisors", "/roles"].includes(path.split("?")[0] ?? ""));
 
 const line = await routeOf<{ job: JobLine | null }>("../../apps/web/server/api/agents/[name]/job.get");
 const prompt = await routeOf<{ prompt: JobPrompt | null }>("../../apps/web/server/api/agents/[name]/job-prompt.get");

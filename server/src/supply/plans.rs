@@ -386,10 +386,9 @@ pub async fn membership_pass(service: &Service) -> Result<Renewal, Refusal> {
 /// nothing left due.
 const MAINTENANCE_LOCK: i64 = 0x5346_4D49_4D42_4C4B;
 
-/// Every unit whose applied plan has no live subscription subscribed to it again, under the move's
-/// administrator, the user the service's own acts stand under (docs/accounts.md, 「The platform
-/// administrators」), and under sumida's maintenance lock: where another instance holds it, this one renews
-/// nothing.
+/// Every unit whose applied plan has no live subscription subscribed to it again, each under the user who applied
+/// it, the exposure's `set_by`, and under sumida's maintenance lock: where another instance holds it, this one
+/// renews nothing. No account stands in for a user who no longer does: that unit's renewal fails and is said.
 pub async fn renew_applied(service: &Service) -> Result<Renewal, Refusal> {
   let guard = service.db.begin().await?;
   let locked = one(
@@ -419,7 +418,7 @@ pub async fn renew_applied(service: &Service) -> Result<Renewal, Refusal> {
 async fn renew_due(service: &Service) -> Result<Renewal, Refusal> {
   let due = all(
     &service.db,
-    &format!(r#"SELECT e."org_id", e."plan_id" FROM "supply_plan_exposures" e {}"#, due()),
+    &format!(r#"SELECT e."org_id", e."plan_id", e."set_by" FROM "supply_plan_exposures" e {}"#, due()),
     vec![],
   )
   .await?;
@@ -429,20 +428,12 @@ async fn renew_due(service: &Service) -> Result<Renewal, Refusal> {
     return Ok(renewal);
   }
 
-  let administrator: i64 = one(&service.db, r#"SELECT "bmo_administrator"() AS "id""#, vec![])
-    .await?
-    .and_then(|row| row.try_get::<Option<i64>>("", "id").ok().flatten())
-    .ok_or_else(|| {
-      Refusal::forbidden("no move's administrator stands for the service to renew a plan under")
-    })?;
-  let subscriptions =
-    SubscriptionService::trusted(service.clone(), session(service, administrator as i32).await?);
-
   for row in &due {
     let unit: i64 = row.try_get("", "org_id")?;
     let plan: i64 = row.try_get("", "plan_id")?;
+    let by: i64 = row.try_get("", "set_by")?;
 
-    match renew_one(service, &subscriptions, administrator, unit, plan).await {
+    match renew_under(service, by, unit, plan).await {
       Ok(true) => renewal.renewed += 1,
       Ok(false) => {}
       Err(why) => renewal.failed.push(format!("plan {plan} of unit {unit} was not renewed: {why}")),
@@ -462,11 +453,19 @@ fn due() -> String {
   )
 }
 
+// One unit's applied plan subscribed again under the user who applied it.
+async fn renew_under(service: &Service, by: i64, unit: i64, plan: i64) -> Result<bool, Refusal> {
+  let user = i32::try_from(by).map_err(|_| Refusal::bad(format!("`{by}` is no user")))?;
+  let subscriptions = SubscriptionService::trusted(service.clone(), session(service, user).await?);
+
+  renew_one(service, &subscriptions, by, unit, plan).await
+}
+
 // One unit's applied plan subscribed again, where it is still due under the unit's lock: whether it was.
 async fn renew_one(
   service: &Service,
   subscriptions: &SubscriptionService<Service>,
-  administrator: i64,
+  by: i64,
   unit: i64,
   plan: i64,
 ) -> Result<bool, Refusal> {
@@ -489,7 +488,7 @@ async fn renew_one(
   let rows = standing(&txn, unit, Some(plan)).await?;
 
   resubscribe(service, subscriptions, &rows, unit, plan).await?;
-  audit(&txn, administrator, "plan", &unit_subject(unit), &format!("renewed plan {plan}")).await?;
+  audit(&txn, by, "plan", &unit_subject(unit), &format!("renewed plan {plan}")).await?;
   txn.commit().await?;
 
   Ok(true)

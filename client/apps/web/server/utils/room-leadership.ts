@@ -2,9 +2,8 @@ import { receiver, receiverCall } from "./receiver";
 
 // Who leads a room, as the receiver reads its leaders (the receiver's `docs/receiver.md`, 「Who governs a room」): the
 // accounts owning a supervisor that answers it, and the organisation units its answer names. An organisation holds no
-// supervisor (docs/accounts.md, 「Whose BMO a supervisor is」), so the agency is never asked for a unit. The
-// administrator's reach and the room screen's governance both judge a room by it, so both judge the rooms the
-// receiver's own checks judge.
+// supervisor (docs/accounts.md, 「Whose BMO a supervisor is」), so the agency is never asked for a unit. Who governs a
+// room is judged by it, so the console judges the rooms the receiver's own checks judge.
 
 /** A room's leading accounts and units. */
 export interface RoomLeadership {
@@ -27,9 +26,4 @@ export async function roomLeadership(roomId: number): Promise<RoomLeadership | n
   }
 
   return { accounts: answer.leaders, units: unitsIn(answer.units) };
-}
-
-/** Whether no account and no organisation unit leads the room, so it is no one's and the platform's. */
-export function ledByNoOne(leadership: RoomLeadership): boolean {
-  return leadership.accounts.length === 0 && leadership.units.length === 0;
 }

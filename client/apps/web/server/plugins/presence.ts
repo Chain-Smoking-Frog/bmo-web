@@ -2,7 +2,6 @@ import { WATCH_REPORT_MS } from "#shared/config";
 
 import { listUsers } from "../utils/account-service";
 import { takeBackUntold, tellPresenceChanges } from "../utils/console-presence";
-import { moveAdministratorKey } from "../utils/owner-key";
 import { presenceSwitches } from "../utils/presence-switches";
 
 // The console as a source of its accounts' presence (docs/web.md, 「Presence and typing」): the switches read as this
@@ -29,11 +28,8 @@ function untilDone(name: string, step: () => Promise<void>): void {
 }
 
 async function takeBackEveryAccount(): Promise<void> {
-  const key = await moveAdministratorKey();
-
-  if (key === null) return;
-
-  const users = await listUsers({ key, role: "administrator" });
+  // The console's own read, naming no account.
+  const users = await listUsers({ key: "", role: "administrator" });
 
   await takeBackUntold(users.map((user) => Number(user.user)));
 }

@@ -161,18 +161,6 @@
         ],
         "type": "object"
       },
-      "Administrator": {
-        "description": "The move's administrator, the account the agent verbs act as (docs/verbs.md, 「Who may act」).",
-        "properties": {
-          "user": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "user"
-        ],
-        "type": "object"
-      },
       "AgentCallNames": {
         "description": "The names that call a person's BMO and where they came from; none where the deployment's stand.",
         "properties": {
@@ -3688,6 +3676,99 @@
         },
         "required": [
           "recoveryCodes"
+        ],
+        "type": "object"
+      },
+      "Relation": {
+        "description": "One relation between a subject and an object (docs/accounts.md, 「Relations」): the subject `user:<id>` or\n`unit:<id>`, the relation `owner`, `editor`, `viewer`, `member` or `admin`, and the object\n`<service>/<kind>:<id>`, or `platform:root` for the platform administrator's standing.",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "relation",
+          "object"
+        ],
+        "type": "object"
+      },
+      "RelationAnswer": {
+        "description": "Whether a relation holds.",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "RelationAnswers": {
+        "description": "Whether each relation asked holds, in the order they were asked.",
+        "properties": {
+          "allowed": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "RelationChecks": {
+        "description": "Several relations asked at once.",
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "checks"
+        ],
+        "type": "object"
+      },
+      "RelationSubjects": {
+        "description": "The subjects holding a relation on an object, each `user:<id>` or `unit:<id>`, users first.",
+        "properties": {
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "subjects"
+        ],
+        "type": "object"
+      },
+      "RelationSubjectsAsk": {
+        "description": "Who holds one relation on an object, asked.",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "relation",
+          "object"
         ],
         "type": "object"
       },
@@ -7474,48 +7555,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/accounts/administrator": {
-      "get": {
-        "operationId": "administrator",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Administrator"
-                }
-              }
-            },
-            "description": "Answered."
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WireError"
-                }
-              }
-            },
-            "description": "A refusal or failure: no-administrator, not-in-force, database, failed"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "The move's administrator, the account the agent verbs act as.",
-        "tags": [
-          "Account model"
-        ],
-        "x-codes": [
-          "no-administrator",
-          "not-in-force",
-          "database",
-          "failed"
-        ]
-      }
-    },
     "/accounts/model": {
       "get": {
         "operationId": "modelState",
@@ -8674,7 +8713,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Whether a user may let another into a room or take them out: a leader of the room, a head of a leader's unit or a head of a unit leading it, the administrator where no account and no unit leads it, within the room's company.",
+        "summary": "Whether a user may let another into a room or take them out: a leader of the room, a head of a leader's unit or a head of a unit leading it, or for letting in any member of it, within the room's company; a room no account and no unit leads is nobody's to act in by standing alone.",
         "tags": [
           "Checks"
         ],
@@ -12207,6 +12246,260 @@
           "bad-agent-profile",
           "unauthorized",
           "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/relations": {
+      "delete": {
+        "operationId": "removeRelation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Relation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Removes one relation on another unit's object; removing one that does not stand changes nothing.",
+        "tags": [
+          "Relations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "unauthorized",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "put": {
+        "operationId": "writeRelation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Relation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, forbidden, unauthorized, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Writes one relation on another unit's object; writing it again changes nothing.",
+        "tags": [
+          "Relations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "forbidden",
+          "unauthorized",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/relations/check": {
+      "post": {
+        "operationId": "checkRelation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Relation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationAnswer"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Whether a subject holds a relation on an object: owning is also editing and viewing, editing is also viewing, a grant to a unit reaches the people of the units below it, and admin on platform:root is the platform administrator's standing.",
+        "tags": [
+          "Relations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/relations/checks": {
+      "post": {
+        "operationId": "checkRelations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationChecks"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationAnswers"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Whether each of several relations holds, answered in the order they were asked.",
+        "tags": [
+          "Relations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/relations/subjects": {
+      "post": {
+        "operationId": "relationSubjects",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationSubjectsAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelationSubjects"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The subjects holding a relation on an object, user:<id> and unit:<id> as written, owning counted as editing and viewing and editing as viewing; on platform:root, every platform administrator.",
+        "tags": [
+          "Relations"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
           "not-in-force",
           "database",
           "failed"
@@ -17165,7 +17458,7 @@
                 }
               }
             },
-            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, own-account, owner-account, last-administrator, not-left, not-in-force, database, failed"
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, own-account, last-administrator, not-left, not-in-force, database, failed"
           }
         },
         "security": [
@@ -17183,7 +17476,6 @@
           "forbidden",
           "not-found",
           "own-account",
-          "owner-account",
           "last-administrator",
           "not-left",
           "not-in-force",

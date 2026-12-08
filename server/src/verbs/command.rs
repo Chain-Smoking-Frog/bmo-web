@@ -39,6 +39,14 @@ pub fn command() -> Command {
         .hide(true)
         .help("The road bmo was told the turn is read on"),
     )
+    .arg(
+      Arg::new("as")
+        .long("as")
+        .global(true)
+        .env("BMO_WEB_ACCOUNT")
+        .value_name("user")
+        .help("The account the step acts as, its user id; the service judges the step as that account's"),
+    )
     .subcommand(Command::new("nouns").about("Prints the nouns bmo dispatches to this command, one a line."))
     .subcommand(
       Command::new("tool").about("Answers one call of the tool host's protocol on standard input."),

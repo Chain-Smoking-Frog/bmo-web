@@ -5666,9 +5666,8 @@ removal:
       pocket: 工具宿主
       calendar: 日历
   message:
-    script_usage: "用法: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE]"
+    script_usage: "用法: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE] --as USER"
     script_env_unread: "无法读取环境文件: {path}"
-    script_no_administrator: "未找到平台管理员。\n请确认 WEB_DATABASE_URL 指向控制台的数据库。"
     script_needs_yes: 没有终端的运行在没有 --yes 时不会删除。
     script_ask: "要删除，请原样输入名称（{name}）:"
     script_account: "账号 {user} · {name} · {login}"
@@ -5681,7 +5680,6 @@ removal:
   error:
     confirm: 名称不一致。
     own_account: 不能永久删除自己的账号。
-    owner_account: 不能永久删除所有者的账号。
     last_administrator: 不能永久删除最后一位平台管理员。
     not_left: 只有已办理离职的账号才能永久删除。
     unit_holds_administrator: 不能永久删除平台管理员所在的组织。

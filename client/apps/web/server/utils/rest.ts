@@ -35,7 +35,8 @@ async function closedSupervisors(event: H3Event, reader: number | null): Promise
   return roads.flatMap((read) => (read.status === "fulfilled" && !read.value.road.answers ? [read.value.name] : []));
 }
 
-// The role agents the reader's lists hold whose own road is on the resting provider and the platform's own supply.
+// The role agents the reader's lists hold whose own road is on the resting provider and the platform's own supply:
+// those filed under a unit, no account's own.
 async function closedAgents(event: H3Event, reader: number | null): Promise<string[]> {
   const answer = await agencyCall(agency(event).GET("/roles"));
 

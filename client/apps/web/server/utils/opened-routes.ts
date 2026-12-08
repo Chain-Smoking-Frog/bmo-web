@@ -362,11 +362,11 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // on the roles' tab and on every agents table, and the provider switches and the fallback are read beside every part and written as a
   // supervisor's.
   section(AGENT_DETAIL, "GET", /^\/api\/agents\/[^/]+(?:\/.*)?$/),
-  // The agent list every signed-in login reads, narrowed by the route to their own agents and the deployment's, so
-  // every screen names an agent by its label (docs/web.md, 「Access」).
+  // The agent list every signed-in login reads, narrowed by the route to their own agents and those filed under a
+  // unit, so every screen names an agent by its label (docs/web.md, 「Access」).
   { method: "GET", path: /^\/api\/agents$/, scope: "user" },
   // What the agents are doing now, read by every signed-in login for the state cells of their own agents, narrowed by
-  // the route to their own agents and the deployment's.
+  // the route to the agents their list holds.
   { method: "GET", path: /^\/api\/agent-runs$/, scope: "user" },
   section(SUPERVISORS, "GET", /^\/api\/supervisors(?:\/.*)?$/),
   section(SUPERVISORS, "POST", /^\/api\/supervisors(?:\/.*)?$/),
@@ -396,8 +396,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(AGENT_PARTS, "GET", /^\/api\/(fallback|tool-icons)(?:\/.*)?$/),
   // The providers and their models every login's road chooser reads, a member's own supervisor's among them.
   { method: "GET", path: /^\/api\/(provider-models|providers)(?:\/.*)?$/, scope: "user" },
-  // Each agent's face, narrowed by the route to the reader's own agents and the deployment's (docs/web.md, 「Profile
-  // photos」).
+  // Each agent's face, narrowed by the route to the reader's own agents (docs/web.md, 「Profile photos」).
   { method: "GET", path: /^\/api\/agent-faces$/, scope: "user" },
   // What an agent's own page sends, and the stop a run's row offers.
   section(AGENT_DETAIL, "POST", /^\/api\/(launch|worker-word)(?:\/.*)?$/),

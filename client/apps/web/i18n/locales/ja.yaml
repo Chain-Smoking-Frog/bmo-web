@@ -5666,9 +5666,8 @@ removal:
       pocket: ツールホスト
       calendar: カレンダー
   message:
-    script_usage: "使い方: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE]"
+    script_usage: "使い方: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE] --as USER"
     script_env_unread: "環境ファイルを読み込めませんでした: {path}"
-    script_no_administrator: "プラットフォーム管理者が見つかりませんでした。\nWEB_DATABASE_URLがコンソールのデータベースを指しているか確認してください。"
     script_needs_yes: 端末のない実行は --yes なしでは削除しません。
     script_ask: "削除するには名前をそのまま入力してください（{name}）:"
     script_account: "アカウント {user} · {name} · {login}"
@@ -5681,7 +5680,6 @@ removal:
   error:
     confirm: 名前が一致しません。
     own_account: 自分のアカウントは完全に削除できません。
-    owner_account: オーナーのアカウントは完全に削除できません。
     last_administrator: 最後のプラットフォーム管理者は完全に削除できません。
     not_left: 退職処理したアカウントのみ完全に削除できます。
     unit_holds_administrator: プラットフォーム管理者が所属する組織は完全に削除できません。

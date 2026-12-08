@@ -1266,6 +1266,15 @@ function administratorAsking(request?: Request): number | null {
   return key !== null && /^[1-9][0-9]*$/.test(key) ? Number(key) : adminUser;
 }
 
+// A repository or role agent the stand-in keeps under no account and no unit, as the agency files the deployment's own:
+// under the administrator, the first fixture account, since a row of neither is nobody's and no list names it
+// (docs/web.md, 「Access」).
+function filedUnderAdministrator(row: Record<string, unknown>): Record<string, unknown> {
+  const filed = (row.ownerAccount ?? null) !== null || (row.ownerUnit ?? null) !== null;
+
+  return filed ? row : { ...row, ownerAccount: adminUser };
+}
+
 // A supervisor's change as the agency takes it (its docs/api.md, 「supervisors」): a body naming an order, a quota share
 // or a forced provider is refused, and a changed provider or model drops the effort, thinking, answer ceiling and
 // advisor the body does not name.
@@ -2339,10 +2348,10 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
       return Response.json(agent);
     }
 
-    // The node's own agents of the roles, read apart from the roles: the seats the stand-in holds belong to no unit
-    // and no account, so a scoped read answers none, as the agency answers no agent reached there.
+    // The node's own agents of the roles, read apart from the roles: the seats the stand-in holds stand under no unit,
+    // so a scoped read answers none, as the agency answers no agent reached there.
     if (path === "/role-agents" && request.method === "GET") return Response.json({ items: [], more: false });
-    if (path === "/roles") return Response.json({ roles: ROLES, bundles: [{ name: "web.read", code: "web-read", label: "Web reading" }, { name: "web.sites", code: "web-sites", label: "Site tools" }], lines: ["worker", "search", "browse", "translate"] });
+    if (path === "/roles") return Response.json({ roles: ROLES.map((one) => ({ ...one, agents: (one.agents as Record<string, unknown>[]).map(filedUnderAdministrator) })), bundles: [{ name: "web.read", code: "web-read", label: "Web reading" }, { name: "web.sites", code: "web-sites", label: "Site tools" }], lines: ["worker", "search", "browse", "translate"] });
     if (/^\/roles\/[^/]+\/sessions$/.test(path)) {
       return Response.json({
         items: [{ id: 2, sessionId: "session-b", path: "/srv/checkouts/repo-a", provider: "claude-code", model: "claude-opus-5-5", effort: "high", account: null, openedAt: Date.now() - 60_000, lastAnsweredAt: Date.now() - 5_000, runs: 3, context: { tokens: 42_000, share: 0.21 }, valid: true }],
@@ -2446,7 +2455,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
         return Response.json({ items: rows.filter((one) => below.has(one.ownerUnit as number)), more: false });
       }
 
-      return Response.json({ items: rows, more: false });
+      return Response.json({ items: rows.map(filedUnderAdministrator), more: false });
     }
     if (path === "/slots") {
       // The worker's runs, each on the agent of the role it was let in on: a job's, which opens by the job's run, and

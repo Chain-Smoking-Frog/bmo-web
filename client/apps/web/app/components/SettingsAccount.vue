@@ -93,7 +93,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 const { t } = useI18n();
 const { user, fetch: refreshSession } = useUserSession();
 
-const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, deployment: false, questions: false, questionRoom: null, name: null }) });
+const { data: owner } = useFetch<OwnerChat>("/api/owner", { key: "owner", default: () => ({ chatId: null, senderId: null, senders: [], administrator: false, questions: false, questionRoom: null, name: null }) });
 const ownSender = computed<number | null>(() => ownSenderOf(owner.value));
 const avatars = useAvatars();
 const ownPicture = computed(() => avatarFor(avatars.value, "person", ownSender.value, (user.value?.fullName || user.value?.name) ?? ""));

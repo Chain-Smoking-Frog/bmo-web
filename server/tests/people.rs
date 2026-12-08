@@ -532,7 +532,7 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
   }
 
   // A room standing in no company bounds on the reader's own company, and only once the reader may let in at all; the
-  // administrator may let in there, bounded by his own company as anyone is.
+  // administrator, no member of it, lets nobody in there.
   let leaderless = ROOM - 1;
 
   let (_, said) =
@@ -550,9 +550,7 @@ async fn a_room_named_search_and_members_list_answer_the_people_the_reader_may_l
   let (_, said) =
     asked(&app, &format!("/users/search?room={leaderless}"), Some(&boss), Some("administrator")).await;
 
-  assert!(names(&said).contains(&"boss"), "{said}");
-  assert!(!names(&said).contains(&"outsider-b"), "{said}");
-  assert!(!names(&said).contains(&"member-a"), "{said}");
+  assert!(people(&said).is_empty(), "{said}");
 
   // The roads without a room stand as they were: the reader's own company, the marked left kept out of the
   // members list alone.

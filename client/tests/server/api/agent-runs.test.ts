@@ -50,7 +50,8 @@ standIn("AGENCY", (call) => {
           runs: [
             { role: "coder", agent: "agent-a", path: "/srv/repo-a", provider: null, model: null, source: "job", since: 1_700_000_000_000, session: null, runName: null, jobId: 91, title: null },
             { role: "coder", agent: "agent-b", path: "/srv/repo-b", provider: null, model: null, source: "job", since: 1_700_000_000_000, session: null, runName: null, jobId: 92, title: null },
-            { role: "coder", agent: "agent-c", path: null, provider: null, model: null, source: "ask", since: 1_700_000_000_000, session: "session-c", runName: "ask-c", jobId: null, title: "Look into a thing" }
+            { role: "coder", agent: "agent-c", path: null, provider: null, model: null, source: "ask", since: 1_700_000_000_000, session: "session-c", runName: "ask-c", jobId: null, title: "Look into a thing" },
+            { role: "coder", agent: "agent-n", path: null, provider: null, model: null, source: "ask", since: 1_700_000_000_000, session: "session-n", runName: "ask-n", jobId: null, title: "Nobody's" }
           ]
         }
       ]
@@ -58,6 +59,26 @@ standIn("AGENCY", (call) => {
   }
 
   if (call.path.startsWith("/repositories")) return answer({ items: [], more: false });
+  if (call.path.startsWith("/supervisors")) return answer({ items: [], more: false });
+  // Whose each role agent is: two the administrator's, one another account's, and agent-n filed under no account,
+  // which is nobody's and whose run is told to nobody, the administrator neither.
+  if (call.path.startsWith("/roles")) {
+    return answer({
+      roles: [
+        {
+          name: "coder",
+          agents: [
+            { name: "agent-a", ownerAccount: String(ADMIN) },
+            { name: "agent-b", ownerAccount: String(ADMIN) },
+            { name: "agent-c", ownerAccount: "5" },
+            { name: "agent-n", ownerAccount: null }
+          ]
+        }
+      ],
+      bundles: [],
+      lines: []
+    });
+  }
 
   if (call.path.startsWith("/jobs")) {
     if (jobsDown) return answer({ code: "service-unavailable", error: "the store is not open" }, 503);

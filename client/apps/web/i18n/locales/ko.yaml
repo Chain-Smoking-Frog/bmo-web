@@ -5668,9 +5668,8 @@ removal:
       pocket: 도구 호스트
       calendar: 캘린더
   message:
-    script_usage: "사용법: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE]"
+    script_usage: "사용법: bun scripts/remove.ts account USER [--leave] / unit UNIT [--with-people] [--dry-run] [--yes] [--json] [--env-file FILE] --as USER"
     script_env_unread: "환경 파일을 읽지 못했습니다: {path}"
-    script_no_administrator: "플랫폼 관리자를 찾지 못했습니다.\nWEB_DATABASE_URL이 콘솔의 데이터베이스를 가리키는지 확인하세요."
     script_needs_yes: 터미널이 없는 실행은 --yes 없이 삭제하지 않습니다.
     script_ask: "삭제하려면 이름을 그대로 입력하세요 ({name}):"
     script_account: "계정 {user} · {name} · {login}"
@@ -5683,7 +5682,6 @@ removal:
   error:
     confirm: 이름이 일치하지 않습니다.
     own_account: 자기 계정은 영구 삭제할 수 없습니다.
-    owner_account: 소유자 계정은 영구 삭제할 수 없습니다.
     last_administrator: 마지막 플랫폼 관리자는 영구 삭제할 수 없습니다.
     not_left: 탈퇴 처리한 계정만 영구 삭제할 수 있습니다.
     unit_holds_administrator: 플랫폼 관리자가 속한 조직은 영구 삭제할 수 없습니다.
