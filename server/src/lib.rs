@@ -35,6 +35,7 @@ pub mod pairings;
 pub mod people;
 pub mod phones;
 pub mod pictures;
+pub mod platform_mode;
 pub mod posts;
 pub mod profiles;
 pub mod readers;

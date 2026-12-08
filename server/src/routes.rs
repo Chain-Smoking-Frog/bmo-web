@@ -153,7 +153,8 @@ pub async fn spoken_language(request: Request, next: Next) -> Response {
   crate::lang::speaking(language, next.run(request)).await
 }
 
-// The bearer token every route but the health takes.
+// The bearer token every route but the health takes. An empty token configured matches nothing, an empty one
+// presented among it.
 async fn bearer(token: &str, request: Request, next: Next) -> Response {
   let presented = request
     .headers()
@@ -161,7 +162,7 @@ async fn bearer(token: &str, request: Request, next: Next) -> Response {
     .and_then(|value| value.to_str().ok())
     .and_then(|value| value.strip_prefix("Bearer "));
 
-  if presented == Some(token) {
+  if !token.trim().is_empty() && presented == Some(token) {
     next.run(request).await
   } else {
     Refusal::new(StatusCode::UNAUTHORIZED, "the token is missing or wrong").into_response()

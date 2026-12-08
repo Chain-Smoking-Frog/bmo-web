@@ -414,6 +414,25 @@ async fn the_server_s_bearer_is_taken_bare_or_with_the_mark() {
 }
 
 #[tokio::test]
+async fn an_empty_token_configured_matches_no_call_an_empty_one_among_them() {
+  ready();
+  let scratch = moved().await;
+  let path = format!("/senders/{OWNER}/user");
+
+  for token in ["", " "] {
+    let app = in_force(scratch.service.clone(), token.to_owned()).await.unwrap();
+
+    for presented in [Some(token), Some(""), None] {
+      assert_eq!(
+        asked(&app, Method::GET, &path, None, presented).await.0,
+        StatusCode::UNAUTHORIZED,
+        "{token:?} {presented:?}"
+      );
+    }
+  }
+}
+
+#[tokio::test]
 async fn a_body_that_does_not_read_is_refused_naming_why() {
   ready();
   let scratch = moved().await;

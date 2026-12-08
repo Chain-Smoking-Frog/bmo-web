@@ -376,8 +376,8 @@ this rule alone and goes nowhere else.
   repositories, which the agency narrows to what the person reaches, and a read or a change of a row filed under their
   own account, which the agency judges by that account and the delegation chain; so does an add of a repository naming
   no unit and no other account, which the agency files under the person's own and judges by the chain's 저장소 관리
-  (「Settings」, 내 저장소). The platform administrator and a call carrying
-  nobody are not judged. A change of a row an organisation unit owns, or an add naming a unit, asks no section,
+  (「Settings」, 내 저장소). The platform administrator is not judged; a call made for a person that names no
+  user is refused, since the agency would take it as the deployment's own. A change of a row an organisation unit owns, or an add naming a unit, asks no section,
   heading the unit being the whole of who may. A refusal is the agency's own shape, 403 `forbidden`, and a
   permission that cannot be read is no access, 503 `access-unchecked`, so the screen says either as it says the
   agency's. A repository's removal is no section's: the console takes it under the administrator's name alone, so no
@@ -12552,6 +12552,7 @@ The console reads its settings from its environment: the units' addresses and to
 | `BMO_WEB_BUILD_DIR` | Where Nuxt writes its generated project; `.nuxt` where none is named. A standing dev console names its own, beginning `.nuxt-`, and the change check's production build one under `.check-build`, both of which the checkout ignores, so a typecheck in the same checkout leaves what they use alone |
 | `BMO_WEB_DEV_HOSTS` | The hosts a dev server answers beyond its own, comma-separated |
 | `WEB_FEATURES_FILE` | The console features file (「The console's features」); every feature stands where it is not set |
+| `BMO_DATA_DIR` | The data root, whose `env/platform-mode` the console reads as it starts and refuses to start on where it says `standalone` (`docs/accounts.md`, 「The platform mode」); `~/.local/share/bmo/data` where it is not set |
 
 A unit's address and token are read by name on the console's server, `<NAME>_ADDRESS` and `<NAME>_TOKEN`; a unit
 whose address is not set is a unit the console does not reach. A name beginning `NUXT_` is one of the console's own

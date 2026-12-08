@@ -64,6 +64,20 @@ flowchart TD
 - **Every route but `GET /health`, `GET /accounts/model` and `POST /accounts/move` answers 503 `not-in-force`
   while the model is not in force,** naming why, so no caller can mistake an absent model for a refusal.
 
+## The platform mode
+
+- **One start setting says whether the platform's units judge permissions:** the install input `platform.mode`,
+  kept as a bare word in the data root's `env/platform-mode`. `console` is BMO used with this console, where every
+  unit allows only what an explicit relation in this service says; `standalone` is the units run without the
+  console, in a harness on personal settings, where nothing is judged.
+- **The console and this service stand in console mode alone.** Each reads the file once as it starts: `standalone`
+  refuses the start, saying the console does not run in standalone mode; a missing, unreadable or empty file, or any
+  other word, is console mode, and the start says so in one line naming the file.
+- **In console mode nothing allows by default.** A configured token that is empty matches no call; the console
+  denies a check it cannot ask, one answered other than 2xx or unreadably, and a call made for a person that names
+  no user. The one allow standing on no relation tuple is a user row's `is_admin` flag, which sumida counts as the
+  platform administrator's standing (「The platform administrators」).
+
 ## sumida's own routes
 
 The service mounts sumida's router as sumida builds it, under `/sumida`, so sumida's own paths (its users
@@ -196,7 +210,8 @@ section states what each does.
 
 - **A platform administrator is a user holding sumida's `admin` on the platform's root.** The data move writes
   it for the console's one account, and the account command for every user it names `--administrator`
-  (「The account command」), so a deployment may hold several. That one relation is the whole of the standing:
+  (「The account command」), so a deployment may hold several. A user whose row carries sumida's `is_admin` flag
+  is one too: an explicit flag an administrator sets on the row by hand, which no road of this service writes. That one relation is the whole of the standing:
   each of them passes every section, keeps the deployment's secret kinds, reads every contact detail and holds the
   platform's secret space, and the organisation's reads count them a head of every unit of their own company, the
   company their home unit stands in, and they write every link of the delegation chain, a unit's secret space with

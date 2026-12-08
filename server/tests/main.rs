@@ -17,6 +17,7 @@ mod org_memory;
 mod organisation;
 mod pairings;
 mod people;
+mod platform_mode;
 mod profiles;
 mod relations;
 mod removal;

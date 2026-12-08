@@ -31,7 +31,8 @@ pub const OBJECT: &str = "bmo_object";
 const PLATFORM: &str = "platform:root";
 const ADMIN: &str = "admin";
 /// Every platform administrator, as `"kind"` and `"id"`: a user holding sumida's `admin` on the root, or one its
-/// rules flag one by `users.is_admin`.
+/// rules flag one by `users.is_admin`. That flag is no default: it is an explicit grant an administrator sets on the
+/// user's row, and no road of this service writes it.
 const PLATFORM_ADMINISTRATORS: &str = r#"SELECT 'user' AS "kind", u."id" FROM "users" u
    WHERE u."is_admin"
       OR EXISTS (SELECT 1 FROM "relation_tuples" t

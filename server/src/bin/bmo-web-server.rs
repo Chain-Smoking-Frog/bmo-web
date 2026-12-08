@@ -167,11 +167,26 @@ fn standing(settings: &Settings) -> Result<String, String> {
   Ok(token)
 }
 
+/// The platform mode the data root keeps, read once as the service starts: the console stands in console mode alone,
+/// so a data root naming `standalone` refuses the start, and one naming no mode is said and judged as console mode
+/// (docs/accounts.md, 「The platform mode」).
+fn platform_mode() -> Result<(), String> {
+  let note = bmo_web_server::platform_mode::console_stands(&bmo_web_server::verbs::data_root())?;
+
+  if let Some(note) = note {
+    eprintln!("bmo-web-server: {note}");
+  }
+
+  Ok(())
+}
+
 /// The account service on its address, until the process is stopped. Once it listens it registers its supply hook
 /// at the agency; a registration not going through is said, and the service stands, registering again at its next
 /// start (docs/accounts.md, 「Supply」).
 async fn serve(settings: Settings) -> Result<(), String> {
   let token = standing(&settings)?;
+
+  platform_mode()?;
 
   let listen = settings.server.listen;
   let listener = TcpListener::bind(listen)
@@ -406,8 +421,8 @@ fn main() -> ExitCode {
 
   // The settings are read and held to what the service stands on, which settles nothing.
   if let Verb::Settings = &cli.verb {
-    return match standing(&settings) {
-      Ok(_) => ExitCode::SUCCESS,
+    return match standing(&settings).and_then(|_| platform_mode()) {
+      Ok(()) => ExitCode::SUCCESS,
       Err(why) => refused(why),
     };
   }
