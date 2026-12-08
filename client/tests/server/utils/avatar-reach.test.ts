@@ -40,21 +40,25 @@ const STRANGERS_BMO = 961;
 // People linked to no account: one who has stood in the unled room, one who stands in no room.
 const NOBODYS_SENDER = 700;
 const NOBODYS_LONE = 701;
-// An account the member met through one number only: the photo it set stands under its second number, and a chat
-// service's photo under its third, neither of which the reader shares a room by (docs/web.md, 「Profile photos」).
+// An account the colleague met through one number only: the photo it registered is worn under every number it holds,
+// and chat services handed in pictures under its second and third, neither of which the reader shares a room by
+// (docs/web.md, 「Profile photos」).
 const WIDENER = 64;
 const WIDENERS_SENDER = 640;
 const WIDENERS_FACE = 641;
 const WIDENERS_MESSENGER = 642;
 const WIDENERS_ROOM = -9_000_000_000_600;
 
+// A photo registered with the account service: every console user's here.
+const photo = (setAt: number) => ({ setAt, type: "image/png", bytes: new Uint8Array([1]) });
+
 const service = standInAccountService({
   users: [
     { id: 1, name: "boss", administrator: true },
-    { id: MEMBER, name: "member", senders: [MEMBERS_SENDER, MEMBERS_OTHER_SENDER] },
-    { id: STRANGER, name: "stranger", senders: [STRANGERS_SENDER] },
-    { id: COLLEAGUE, name: "colleague", senders: [COLLEAGUES_SENDER] },
-    { id: WIDENER, name: "widener", senders: [WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER] },
+    { id: MEMBER, name: "member", senders: [MEMBERS_SENDER, MEMBERS_OTHER_SENDER], picture: photo(1) },
+    { id: STRANGER, name: "stranger", senders: [STRANGERS_SENDER], picture: photo(2) },
+    { id: COLLEAGUE, name: "colleague", senders: [COLLEAGUES_SENDER], picture: photo(3) },
+    { id: WIDENER, name: "widener", senders: [WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER], picture: photo(4) },
     { id: HEAD, name: "head" }
   ],
   units: { [STRANGER]: STRANGERS_UNIT },
@@ -77,10 +81,10 @@ const accounts = new Map<number, number[]>([
   [WIDENERS_ROOM, [COLLEAGUE]]
 ]);
 const numbers: Record<string, number> = { bmo: BOSS_BMO, u60: MEMBERS_BMO, u61: STRANGERS_BMO };
-// The pictures set in the console: every console user's and every agent's but the widener's, whose other numbers carry
-// chat services' pictures alone, since neither a console user nor an agent wears any other (docs/web.md, 「Profile
-// photos」).
-const SET = new Set([MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, BOSS_BMO, MEMBERS_BMO, STRANGERS_BMO, WIDENERS_FACE]);
+// The pictures set in the console on the receiver: every agent's, since an agent wears no other (docs/web.md, 「Profile
+// photos」). A console user's is the account service's, and what the receiver keeps under their numbers is a chat
+// service's.
+const SET = new Set([BOSS_BMO, MEMBERS_BMO, STRANGERS_BMO]);
 const pictures = [
   ...rooms.map((room) => ({ kind: "room", id: room.id })),
   ...[MEMBERS_SENDER, MEMBERS_OTHER_SENDER, COLLEAGUES_SENDER, STRANGERS_SENDER, BOSS_BMO, MEMBERS_BMO, STRANGERS_BMO, NOBODYS_SENDER, NOBODYS_LONE, WIDENERS_SENDER, WIDENERS_FACE, WIDENERS_MESSENGER].map((id) => ({
@@ -257,24 +261,23 @@ describe("the face of an account a reader met through one number", () => {
     signedAs(COLLEAGUE, "colleague");
   });
 
-  test("is worn by the number they share, and its address names the number the photo stands under", async () => {
+  test("is worn by the number they share, read at that number, which serves the account's registered photo", async () => {
     const refs = await listed(event());
     const worn = refs.find((ref) => ref.kind === "person" && ref.id === WIDENERS_SENDER);
 
-    expect(worn?.url).toContain(`/api/avatars/person/${WIDENERS_FACE}?`);
+    expect(worn?.url).toBe(`/api/avatars/person/${WIDENERS_SENDER}?v=4`);
   });
 
-  test("is answered for the number the photo stands under, and for no other of that account's people", async () => {
+  test("is answered under every number of that account, each serving the one photo, and nothing of another account", async () => {
     const sees = async (kind: "room" | "person", id: number) => await reach.seesAvatar(event() as never, kind, id);
 
     expect([
       await sees("person", WIDENERS_SENDER),
       await sees("person", WIDENERS_FACE),
-      // A chat service's photo under another number of the account is no face, so it stays out of reach.
       await sees("person", WIDENERS_MESSENGER),
       // Another account's person, unshared, stays out of reach.
       await sees("person", STRANGERS_SENDER)
-    ]).toEqual([true, true, false, false]);
+    ]).toEqual([true, true, true, false]);
   });
 
   test("leaves the account's other number out of the list, which holds only what the reader shares", async () => {

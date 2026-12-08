@@ -143,7 +143,7 @@ import { TAB_ROW_LINE } from "bmo-ui/app/domain/tabs";
 import { isAgentName, POLL_INTERVAL_MS, WORKER_AGENT } from "#shared/config";
 import { jobRunNameOf } from "#shared/run-name";
 import { agentMetaOf, catalogueAgents, groupLabel, launchableAgent, roomTitle, runOfAgent } from "~/domain/agents";
-import { useAgentFace, wearsFace } from "~/domain/agent-face";
+import { profiledBmo, useAgentFace, wearsFace } from "~/domain/agent-face";
 import { useAdministrator } from "~/domain/access";
 import { ensureSectionAccess, useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { mayRead, mayWrite } from "#shared/sections";
@@ -278,9 +278,9 @@ const settingsKind = computed<"supervisor" | "role" | "repository" | null>(() =>
 const settingsOpen = ref(false);
 
 // A chat agent stands as its face, so its picture is set here, by the administrator alone (docs/web.md, 「Profile
-// photos」): the one standing now, or its letter.
+// photos」): the one standing now, or its letter. An account's own BMO takes its picture from its person's profile.
 const administrator = useAdministrator();
-const picturable = computed(() => administrator.value && wearsFace(meta.value));
+const picturable = computed(() => administrator.value && wearsFace(meta.value) && !profiledBmo(name));
 const pictureOpen = ref(false);
 const faceOf = useAgentFace();
 const agentPicture = computed(() => faceOf.value(meta.value) ?? avatarFor(new Map(), "person", null, meta.value.label));

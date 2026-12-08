@@ -23,6 +23,12 @@ export function agentFacesOf(faces: readonly AgentFace[]): AgentFaces {
   return new Map(faces.map((face) => [face.name, { personId: face.personId }]));
 }
 
+/** Whether an agent is an account's own BMO, `u<user>`, whose picture is its person's BMO profile's alone and set
+ * there, never on the agent's own page (docs/web.md, 「Profile photos」). */
+export function profiledBmo(name: string): boolean {
+  return /^u\d+$/.test(name);
+}
+
 /** Whether an agent stands as a face: every supervisor alike. */
 export function wearsFace(agent: Pick<AgentMeta, "group">): boolean {
   return agent.group === "supervisor";

@@ -278,7 +278,7 @@ export interface paths {
         /** Sets a company's default picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the company's heads. */
         put: operations["setCompanyAgentPicture"];
         post?: never;
-        /** Takes a company's default picture away, by the company's heads. */
+        /** Takes a company's default picture away, by the company's heads. No BMO wears a company's picture. */
         delete: operations["deleteCompanyAgentPicture"];
         options?: never;
         head?: never;
@@ -1861,6 +1861,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/user-pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every person who keeps a registered picture, with the moment it was set, for a platform administrator and a unit's own call. */
+        get: operations["userPictures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users": {
         parameters: {
             query?: never;
@@ -1989,7 +2006,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The bytes of the picture standing for a user's BMO, their own or their company's, with their type; 404 where the deployment's stands. */
+        /** The bytes of the picture standing for a user's BMO, their own, with their type; 404 where none stands. */
         get: operations["userAgentPicture"];
         /** Sets a person's own picture for their BMO from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the user themselves where they may personalise it. */
         put: operations["setUserAgentPicture"];
@@ -2271,6 +2288,25 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The bytes of the picture a person registered as their own face, with their type, for the person, a platform administrator and a unit's own call; 404 where they keep none. */
+        get: operations["userPicture"];
+        /** Registers a person's picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the person themselves or a platform administrator. */
+        put: operations["setUserPicture"];
+        post?: never;
+        /** Takes a person's registered picture away, by the person themselves or a platform administrator. */
+        delete: operations["deleteUserPicture"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5028,6 +5064,20 @@ export interface components {
             left: boolean;
             /** Format: int64 */
             provenAt?: number | null;
+        };
+        /**
+         * @description A person's registered picture as the list names it: whose it is and the moment it was set (docs/accounts.md,
+         *     「A person's picture」).
+         */
+        UserPicture: {
+            /** Format: int64 */
+            setAt: number;
+            /** Format: int64 */
+            user: number;
+        };
+        /** @description Every person who keeps a registered picture, by their user id. */
+        UserPictures: {
+            items: components["schemas"]["UserPicture"][];
         };
         /**
          * @description A user's person's name, job title, rank, duty and contact details, which the account's holder or an
@@ -10026,6 +10076,38 @@ export interface operations {
             };
         };
     };
+    userPictures: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPictures"];
+                };
+            };
+            /** @description A refusal or failure: unauthorized, forbidden, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
     users: {
         parameters: {
             query?: never;
@@ -11099,6 +11181,111 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PersonDetail"];
                 };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    userPicture: {
+        parameters: {
+            query?: {
+                /** @description The moment the picture was set, as a caller's address names it; the route does not read it. */
+                v?: number;
+            };
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
+            };
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    setUserPicture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
+            };
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/*": string;
+            };
+        };
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A refusal or failure: bad-request, not-a-picture, picture-too-large, unauthorized, forbidden, not-found, not-in-force, database, failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WireError"];
+                };
+            };
+        };
+    };
+    deleteUserPicture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it. */
+                "Owner-Key": string;
+            };
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done; no content. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed */
             default: {

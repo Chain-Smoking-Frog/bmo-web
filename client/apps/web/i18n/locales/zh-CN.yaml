@@ -5566,6 +5566,7 @@ removal:
       invitations: 邀请
       profiles: 个人资料
       own_agents: 个人主管资料
+      user_pictures: "头像"
       console_settings: 控制台设置
       sign_ins: 登录记录
       supply: 供给记录

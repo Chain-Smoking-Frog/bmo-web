@@ -7,9 +7,10 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser } from "playwright-core";
 
-// A picture set in the console (docs/web.md, 「Profile photos」): one's own in the account settings and a room's from the room's
-// menu, each a file picked, shown in its place, saved to the receiver's kept pictures through the console's own picture
-// route, and taken away: one's own to no picture, since nothing stands in for it, a room's back to the provider's. That route's answers are served through the page's own routes. It drives the console
+// A picture set in the console (docs/web.md, 「Profile photos」): one's own in the account settings, kept by the account
+// service, and a room's from the room's menu, kept by the receiver, each a file picked, shown in its place, saved through
+// the console's own picture route, and taken away: one's own to no picture, since nothing stands in for it, a room's back
+// to the provider's. Those routes' answers are served through the page's own routes. It drives the console
 // tests/support/browser-console.ts stands up; the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
@@ -53,7 +54,7 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
 
         await route.fulfill({ json: ownSet ? [...kept, { kind: "person", id: OWN_SENDER, url: `/api/avatars/person/${OWN_SENDER}?v=1` }] : kept });
       });
-      await context.route(/\/api\/avatars\/(?:person|room)\//, async (route) => {
+      await context.route(/\/api\/(?:avatars\/(?:person|room)\/|account\/picture$)/, async (route) => {
         const request = route.request();
 
         // A picture is read at the same address it is set at, and only what sets or drops one is answered here.
@@ -71,7 +72,7 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
 
         await page.goto(`${origin}/siren?settings=account`, { waitUntil: "load" });
 
-        const own = page.locator("[data-picture-setting='person']");
+        const own = page.locator("[data-picture-setting='own']");
 
         await own.waitFor({ timeout: 30_000 });
         await own.locator("input[type=file]").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PIXEL });
@@ -91,7 +92,7 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
         await room.locator("[data-picture-save]").click();
         await page.getByText(wording("picture.message.saved")).waitFor({ timeout: 10_000 });
 
-        expect(asked).toEqual([`PUT /avatars/person/${OWN_SENDER}`, `DELETE /avatars/person/${OWN_SENDER}`, `PUT /avatars/room/${RECORD_CHAT}`]);
+        expect(asked).toEqual(["PUT /account/picture", "DELETE /account/picture", `PUT /avatars/room/${RECORD_CHAT}`]);
       } finally {
         await context.close();
       }

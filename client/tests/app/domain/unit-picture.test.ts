@@ -99,9 +99,14 @@ describe("a unit's picture setting", () => {
   });
 
   test("of an agent and of one's own leads back to no picture, since nothing stands in for either", () => {
-    for (const kind of ["agent", "person"] as const) {
+    for (const kind of ["agent", "own"] as const) {
       expect(pictureWords(kind)).toMatchObject({ note: "picture.label.face_note", clear: "picture.action.remove", cleared: "picture.message.removed", toNone: true });
     }
+  });
+
+  // docs/web.md, 「Profile photos」: one's own picture is kept by the account service, not in the receiver's slot.
+  test("of one's own is set at the account's own route, whatever sender it shows under", () => {
+    expect(pictureRoute("own", 41)).toBe("/api/account/picture");
   });
 
   test("refreshes no shared read, the screen holding the unit reading the units again itself", () => {

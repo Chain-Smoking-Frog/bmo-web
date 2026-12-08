@@ -109,6 +109,7 @@ fn account_kinds() -> Vec<Kind> {
     ),
     kind("profiles", vec![Rows::new("user_profiles", by_user)]),
     kind("own-agents", vec![Rows::new("own_agents", by_user)]),
+    kind("user-pictures", vec![Rows::new("user_pictures", by_user)]),
     kind(
       "console-settings",
       vec![

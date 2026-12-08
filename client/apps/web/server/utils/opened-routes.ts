@@ -280,6 +280,10 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "PUT", path: /^\/api\/account\/language$/, scope: "user" },
   section(ACCOUNT, "GET", /^\/api\/account\/(palette|theme|presence)$/),
   section(ACCOUNT, "PUT", /^\/api\/account\/(palette|theme|presence)$/),
+  // One's own picture, which the account service keeps and lets its person and an administrator change
+  // (docs/web.md, 「Profile photos」).
+  section(ACCOUNT, "PUT", /^\/api\/account\/picture$/),
+  section(ACCOUNT, "DELETE", /^\/api\/account\/picture$/),
   // One's own BMO's profile, which the account service opens only to a person who may personalise it.
   section(ACCOUNT, "GET", /^\/api\/account\/agent(?:\/picture)?$/),
   section(ACCOUNT, "PUT", /^\/api\/account\/agent(?:\/picture)?$/),

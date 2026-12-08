@@ -25,9 +25,9 @@
     <div v-show="tab === 'general'" class="flex flex-col gap-8" data-supervisor-tab="general">
       <!-- Its profile: for the reader's own BMO the name, the call names, the persona and the picture their
            organisation handed down at sign-up, each changed as far as its permissions allow; for any other supervisor
-           the picture its words stand under. -->
+           the picture its words stand under, but another account's own BMO, whose picture is that person's profile's. -->
       <SettingsBmo v-if="ownBmo" data-supervisor-profile />
-      <SettingsGroup v-else-if="facePerson !== null" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
+      <SettingsGroup v-else-if="facePerson !== null && !profiledBmo(props.name)" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
         <div class="flex flex-col gap-1 py-3">
           <PictureSetting kind="agent" :subject="facePerson" :avatar="agentAvatar(avatars, supervisor.name, supervisor.label)" />
         </div>
@@ -78,6 +78,7 @@ import { useFormSave } from "bmo-ui/app/domain/form-save";
 import { TAB_ROW_LINE, TAB_ROW_UI } from "bmo-ui/app/domain/tabs";
 
 import { useAdministrator, useSignedUser } from "~/domain/access";
+import { profiledBmo } from "~/domain/agent-face";
 import { useAvatars } from "~/domain/avatars";
 import { agentAvatar } from "~/domain/room";
 

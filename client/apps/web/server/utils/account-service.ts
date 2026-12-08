@@ -1492,6 +1492,32 @@ export async function dropUnitPicture(unit: number, caller: ProfileCaller, optio
   await pictureCall(`/units/${unit}/picture`, caller, { method: "DELETE" }, options);
 }
 
+/** Every account that registered a picture of its own, with the moment it was set (docs/accounts.md, 「A person's
+ * picture」), read as a unit's own call. */
+export async function userPictures(options: ServiceOptions = {}): Promise<{ user: number; setAt: number }[]> {
+  const reply = await sent(options, clientOf(options).GET("/user-pictures", { params: { header: profileHeaders(APPLYING) } }));
+
+  return answered(reply).items.map((item) => ({ user: item.user, setAt: item.setAt }));
+}
+
+/** The picture an account registered, read as a unit's own call; refused 404 where it keeps none. */
+export async function userPictureOf(user: number, options: ServiceOptions = {}): Promise<PictureBytes> {
+  return (await pictureCall(`/users/${user}/picture`, APPLYING, { method: "GET" }, options))!;
+}
+
+/** An account's picture registered from its bytes, by the person themselves or an administrator; every open tab is
+ * told, since the face each of the account's numbers wears moved. */
+export async function setUserPicture(user: number, picture: PictureBytes, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+  await pictureCall(`/users/${user}/picture`, caller, { method: "PUT", picture }, options);
+  publishConsoleEvent(SENDERS_WORD, {});
+}
+
+/** An account's registered picture taken away, so it wears none; every open tab is told. */
+export async function dropUserPicture(user: number, caller: ProfileCaller, options: ServiceOptions = {}): Promise<void> {
+  await pictureCall(`/users/${user}/picture`, caller, { method: "DELETE" }, options);
+  publishConsoleEvent(SENDERS_WORD, {});
+}
+
 /** The profile standing for a person, read as the administrator where no caller is named. */
 export async function standingBmoOf(user: UserId | number, caller: ProfileCaller = APPLYING, options: ServiceOptions = {}): Promise<Omit<OwnBmoView, "hasBmo">> {
   const reply = await sent(options, clientOf(options).GET("/users/{user}/agent", { params: { path: { user: userPath(user) }, header: profileHeaders(caller) } }));

@@ -1,3 +1,4 @@
+import { senderLinks, userPictureOf } from "./account-service";
 import { receiver } from "./receiver";
 import { unitAt } from "./units";
 
@@ -86,7 +87,25 @@ export interface AvatarPicture {
   type: string;
 }
 
+/** One subject's picture: a person number linked to a console account serves the picture the account registered with
+ * the account service and nothing else, so the receiver's under that number never stands in; any other subject the
+ * receiver's. None where the account service cannot say whose a number is, so no face is shown on a guess. */
 export async function avatarPicture(kind: AvatarKind, subjectId: number): Promise<AvatarPicture | null> {
+  if (kind === "person") {
+    const links = await senderLinks([subjectId]).catch(() => null);
+
+    if (links === null) return null;
+
+    const account = Number(links.find((link) => link.sender === subjectId)?.user ?? Number.NaN);
+
+    if (Number.isSafeInteger(account)) return await userPictureOf(account).then((picture) => ({ bytes: picture.bytes, type: picture.type }), () => null);
+  }
+
+  return await receiverPicture(kind, subjectId);
+}
+
+/** A subject's picture as the receiver keeps it. */
+export async function receiverPicture(kind: AvatarKind, subjectId: number): Promise<AvatarPicture | null> {
   if (!receiverNamed()) return null;
 
   try {

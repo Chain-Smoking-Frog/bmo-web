@@ -735,11 +735,68 @@ pub fn openapi() -> Value {
     "/companies/{company}/agent/picture",
     "deleteCompanyAgentPicture",
     "BMO profiles",
-    "Takes a company's default picture away, by the company's heads.",
+    "Takes a company's default picture away, by the company's heads. No BMO wears a company's picture.",
     params: vec![integer_path("company"), owner_key()],
     body: None,
     answers: vec![(204, no_answer())],
     codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
+    "/users/{user}/picture",
+    "userPicture",
+    "Users and senders",
+    "The bytes of the picture a person registered as their own face, with their type, for the person, a platform administrator and a unit's own call; 404 where they keep none.",
+    params: vec![
+      string_path("user"),
+      described_parameter("v", "integer", false, "The moment the picture was set, as a caller's address names it; the route does not read it."),
+      owner_key(),
+    ],
+    body: None,
+    answers: vec![(200, picture_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "PUT",
+    "/users/{user}/picture",
+    "setUserPicture",
+    "Users and senders",
+    "Registers a person's picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the person themselves or a platform administrator.",
+    params: vec![string_path("user"), owner_key()],
+    body: Some(picture()),
+    media: PICTURE,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "not-a-picture", "picture-too-large", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "DELETE",
+    "/users/{user}/picture",
+    "deleteUserPicture",
+    "Users and senders",
+    "Takes a person's registered picture away, by the person themselves or a platform administrator.",
+    params: vec![string_path("user"), owner_key()],
+    body: None,
+    answers: vec![(204, no_answer())],
+    codes: vec!["bad-request", "unauthorized", "forbidden", "not-found", "not-in-force", "database", "failed"],
+    refusal: Refusal::Wire,
+    security: bearer()
+  );
+  add!(
+    "GET",
+    "/user-pictures",
+    "userPictures",
+    "Users and senders",
+    "Every person who keeps a registered picture, with the moment it was set, for a platform administrator and a unit's own call.",
+    params: vec![owner_key()],
+    body: None,
+    answers: vec![(200, json_answer::<UserPictures>(&mut generator))],
+    codes: vec!["unauthorized", "forbidden", "not-in-force", "database", "failed"],
     refusal: Refusal::Wire,
     security: bearer()
   );
@@ -839,7 +896,7 @@ pub fn openapi() -> Value {
     "/users/{user}/agent/picture",
     "userAgentPicture",
     "BMO profiles",
-    "The bytes of the picture standing for a user's BMO, their own or their company's, with their type; 404 where the deployment's stands.",
+    "The bytes of the picture standing for a user's BMO, their own, with their type; 404 where none stands.",
     params: vec![string_path("user"), owner_key()],
     body: None,
     answers: vec![(200, picture_answer())],

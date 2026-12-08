@@ -3,7 +3,6 @@ import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
 import { agentFaces } from "./agent-faces";
 import { supervisorOwner } from "./agent-ownership";
-import { avatarRows } from "./avatars";
 import { roomAccounts } from "./console-rooms";
 import { SENDERS_WORD, onConsoleEvent } from "./console-events";
 import { receiver, receiverCall } from "./receiver";
@@ -155,16 +154,10 @@ export async function seesAvatar(event: H3Event, kind: AvatarKind, id: number): 
   return reaches(reach, kind, id) || (await sharesOneFace(reach.people, id)) || (await inDirectoryOf(signed, id));
 }
 
-// Whether the picture under `person` is one set in the console and `person` belongs to an account some number of which
-// the reader already sees. A face is the account's rather than the one number it was set on, so its address may name
-// another number of that account; a picture a chat service handed in under that number is no face, so it, and
-// anything else beyond the account's own face, is not reached by it, nor is anything where the account service cannot
-// answer.
+// Whether `person` belongs to an account some number of which the reader already sees. A face is the account's, the
+// picture it registered, which every number it holds serves alike and nothing else does, so seeing one number of the
+// account reaches the face under any other; nothing is reached where the account service cannot answer.
 async function sharesOneFace(people: ReadonlySet<number>, person: number): Promise<boolean> {
-  const kept = (await avatarRows()).find((picture) => picture.kind === "person" && picture.id === person);
-
-  if (kept?.set !== true) return false;
-
   const [link] = await senderLinks([person]).catch(() => []);
   const account = link === undefined ? Number.NaN : Number(link.user);
 

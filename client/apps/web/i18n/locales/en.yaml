@@ -5544,6 +5544,7 @@ removal:
       invitations: Invitations
       profiles: Profiles
       own_agents: Own supervisor profiles
+      user_pictures: "Profile photos"
       console_settings: Console settings
       sign_ins: Sign-in records
       supply: Supply records

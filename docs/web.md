@@ -1665,9 +1665,11 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   document's end):
   - an agent stands with the picture set for it in the console, and nothing else: never a room's picture, nor one a
     chat service handed in under its number;
-  - a person who is a console user stands with the photo they set in the console, across every number they speak
-    from, and nothing else; anyone else stands with the picture their chat service shows, under each number.
-  The console reads every picture from the receiver alone and asks no chat service for one. Where a face has no
+  - a person who is a console user stands with the photo they registered in the console, kept by the account service,
+    across every number they speak from, whatever a chat service hands in later, and nothing else; anyone else
+    stands with the picture their chat service shows, under each number.
+  The console reads a console user's photo from the account service and every other picture from the receiver, and
+  asks no chat service for one. Where a face has no
   picture by its rule it stands as its letter. The same face stands beside a bubble, in the member list and wherever
   else that person or agent is drawn, and the photo beside a bubble attaches to the side that bubble stands on —
   words on the left on the left, words on the right on the right.
@@ -1699,17 +1701,19 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 - **A picture is set in the console as readily as a provider hands one in.** A picture is the receiver's to keep,
   filled by a chat service handing a person's or a room's photo in and by the console setting one (the receiver's
   `PUT /avatars/{kind}/{subject}`, its `docs/api.md`); the newer of the two stands, and an agent's picture is the
-  console's alone, never a provider's. The console sets three, each through a route of its own (`PUT` and `DELETE
-  /api/avatars/{kind}/{subject}`), which says the receiver's refusals in the pack's words and names the account a
-  room's picture is set as, so another account's private room is refused here and by the receiver:
+  console's alone, never a provider's. The console sets two there, each through a route of its own (`PUT` and
+  `DELETE /api/avatars/{kind}/{subject}`), which says the receiver's refusals in the pack's words and names the
+  account a room's picture is set as, so another account's private room is refused here and by the receiver:
   - **an agent's,** by its registration name, on its own page — the 사진 button in the page's own row under
-    its name, for the administrator — the picture standing under every number the agent's words stand under;
+    its name, for the administrator — the picture standing under every number the agent's words stand under; a
+    person's own BMO offers none there, its picture being its BMO profile's alone (below);
   - **a room's,** from 방 정보's head, 방 사진, for whoever governs the room (「Access」, 「방 정보」), the
-    receiver's `picture-forbidden` said in the pack's sentence;
-  - **one's own,** in 설정 › 계정, 프로필 사진: the account's own identity on the record road, which its console words
-    stand under, else the first sender linked to it, the administrator's as anyone's.
-  One more stands in the same shape but is kept by the account service rather than the receiver (`docs/accounts.md`,
-  「A person's BMO profile」): one's own BMO's, on 플랫폼's 에이전트 at 나, its way back 사진 삭제. A company's
+    receiver's `picture-forbidden` said in the pack's sentence.
+  **One's own** stands in the same shape but is kept by the account service, never in the receiver's slot, so no
+  picture a chat service hands in later displaces it (`docs/accounts.md`, 「A person's picture」): in 설정 › 계정,
+  프로필 사진, shown while the account holds a number, for every signed-in person, the administrator's as anyone's,
+  through the console's `PUT` and `DELETE /api/account/picture`. One's own BMO's is kept there too
+  (`docs/accounts.md`, 「A person's BMO profile」): on 플랫폼's 에이전트 at 나, its way back 사진 삭제. A company's
   default sets no picture: no BMO wears one it did not have set on itself. It is no receiver's picture until the
   console's server applies it to a person's BMO (「A person's BMO profile on the agency and the receiver」).
   A unit's own picture, a company's or any unit's under it, is kept by the account service too (`docs/accounts.md`,
@@ -1724,12 +1728,12 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   chosen, and a unit's row of BMO 설정 권한. Where a unit keeps none it stands as its mark: a company's building, a
   unit's people.
   Each is one shape: the picture standing now, 사진 고르기 picking a file, the picked one shown in its place with
-  저장 and 취소, and the way back (the receiver's `DELETE`): for a room 제공자 사진으로 되돌리기, which drops the
+  저장 and 취소, and the way back (the keeping service's `DELETE`): for a room 제공자 사진으로 되돌리기, which drops the
   console's picture so the provider's stands again; for an agent and one's own 사진 삭제, offered only while a picture
   stands, after which the face stands as its letter, since nothing stands in for it. A refusal is said in the pack's words for its code — too large, not a picture, an agent
   with no number yet. A dialog holding the shape, the room's and the agent's, asks before it closes while a picked
   picture waits unsaved, as every form does (「Forms」). Every screen takes a changed picture as the receiver tells
-  of it, and the screen that set it at once.
+  of it, or as the console's server says its `senders` word for a person's own, and the screen that set it at once.
 - **A place with no message yet carries the same photo as a message.** The line standing while the chat agent thinks
   carries the same photo on the same side as the chat agent's answer that will stand there, and a line being sent
   carries the sender's photo, name and colour as their own last line in the room is drawn, never an agent's line
@@ -12839,7 +12843,8 @@ journalctl --user -u <unit> -f
 
 ## Profile photos
 
-- **Every profile photo reaches the console by one road: the receiver's.** The console comes first and is the union
+- **Every profile photo but a console user's own reaches the console by one road: the receiver's.** A console user's
+  photo is the account service's (below). The console comes first and is the union
   of every chat service at once (`STRUCTURE.md`, the term 「Console」): whatever any chat service carries stands in
   it, a profile photo among it, and a chat service only supplies what it has. Each chat service hands the pictures
   it has to the receiver, and stands blank where it has none, while the receiver also keeps the pictures set in the
@@ -12855,14 +12860,22 @@ journalctl --user -u <unit> -f
   moment it was taken, so a browser keeps what it holds until a new picture changes the address. A list the
   receiver stops answering partway leaves the pictures already read standing, a receiver not reached or not named
   in the settings leaves none, and a room or a person with no picture in the list stands as its letter.
-- **An account's face is the photo set in the console, and nothing else,** and the console decides it in one place:
-  its own picture answer, which every screen reads and no screen decides for itself. It asks the account service
-  which account each numbered picture belongs to and what else that account is numbered as. Where a picture was set
-  in the console on one of the account's numbers, the newest of those set is the account's face: it is answered under
-  every number of the account, though another number's chat service gave a newer picture and the numbers carrying no
-  picture of their own among them, and every one of those addresses names the number the face is kept under, so a
-  person is known by one face however many messengers they spoke from and a browser holds one copy of it.
-- **An account with no picture set in the console has no face at all.** Every one of its numbers stands as its letter,
+- **An account's face is the photo it registered in the console, and nothing else,** and the console decides it in
+  one place: its own picture answer, which every screen reads and no screen decides for itself. The photo is kept by
+  the account service (`docs/accounts.md`, 「A person's picture」), never in the receiver's newest-wins slot, so no
+  picture a chat service hands in later displaces it. The console asks the account service which account each
+  numbered picture belongs to, which accounts registered a photo and when, and what else each account is numbered
+  as; the photo is answered under every number of the account, the numbers carrying no picture of their own among
+  them, each address naming its own number and the moment the photo was registered, and every such number serves the
+  account's photo read from the account service. A person is known by one face however many messengers they spoke
+  from. A number whose account the account service cannot name serves no picture, so no face is shown on a guess.
+- **A console user's picture once set on the receiver is moved to the account service.** Each time the console's
+  server starts it reads the receiver's person pictures marked as set in the console under a number linked to an
+  account; an account that registered none takes the newest of them, and each is then let go on the receiver, as the
+  account, so its chat service's picture stands there again and nothing is moved twice. A pass that cannot read the
+  receiver or the account service is tried again on a growing wait. A picture the receiver already displaced with a
+  newer chat service picture is served by no route and cannot be moved.
+- **An account with no registered photo has no face at all.** Every one of its numbers stands as its letter,
   and no picture a chat service handed in under any of them stands in for the photo. A number linked to no account is
   no console user: it wears the picture its own chat service gave it, or its letter where it gave none, and no
   number's picture is taken as the face of another.
@@ -12873,8 +12886,8 @@ journalctl --user -u <unit> -f
   system adds nothing here, and a picture a chat service handed over is never overwritten nor sent anywhere.
 - **A one-to-one with a console user wears that user's face.** A room the console names from a person (its title
   gone and every private room excepted, 「Sidebar」) stands in the sidebar, the room list, its own bar and the rest
-  under the room's number; where the person it is with is a console user, the console answers the photo they set for
-  the room, or no picture where they set none, so the list and the conversation read alike and the picture the chat
+  under the room's number; where the person it is with is a console user, the console answers the photo they
+  registered for the room, or no picture where they registered none, so the list and the conversation read alike and the picture the chat
   service gave the room never stands for them. A one-to-one with anyone else keeps the picture its chat service gave.
 - **A reader sees the pictures of what they share, and no other.** Every reader, the administrator alike, sees those
   of the rooms they read (「Access」) and of the people they share one of those rooms with — every sender that has
@@ -12885,20 +12898,20 @@ journalctl --user -u <unit> -f
   (「Access」); the administrator sees besides the platform's own people, a person linked to no account and speaking
   for no account's agent. The list leaves every other picture out, and a picture asked for by
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
-  the number it is kept under, reaches a member. A face is the account's, not the one number it was set on: whoever
-  shares a room with any number of an account is answered that account's face, though its address names a number of
-  that same account they share no room with, and nothing beyond that account's face is reached by it: a picture a chat
-  service handed in under such a number is no face, and stays out of reach. What a reader
+  the number it is kept under, reaches a member. A face is the account's, not one number's: whoever shares a room with
+  any number of an account is answered that account's face under any of its numbers, each of which serves that face
+  alone and never a chat service's picture. What a reader
   shares is read again at most every thirty seconds.
 - **A picker shows the faces of the people it offers.** A person the reader's own directory holds is one the reader
   already finds by name and unit, so the roads that offer people to let into a room or to open one with hand each
-  person's face with them, the photo the account set in the console where it set one, and its address
+  person's face with them, the photo the account registered where it registered one, and its address
   answers that reader too, though no room is shared yet. The list of what a reader shares stays as it is.
 - When a photo is added, changed or deleted the receiver's stream carries a refresh event and the left room list and
   conversation profiles re-read the common list. While disconnected it checks at one-minute intervals, and re-reads at
   once on reconnect. Opening a screen calls no chat service.
-- **A link between a person and an account moves that list too.** The console's server says its `senders` word as it
-  makes a link and as it removes the account holding one, every open tab hears it, and the server forgets the pictures
+- **A link between a person and an account moves that list too,** and so does a registered photo. The console's
+  server says its `senders` word as it makes a link, as it removes the account holding one and as an account's photo
+  is set or taken away, every open tab hears it, and the server forgets the pictures
   it had kept of whom each reader shares. A tab reading the list after a link stands wears the account's face, where it set
   one, on every number the account holds, and one reading it after the account went leaves each number to stand on its own again. A
   link made on the account service's own road, by a caller the console's server does not see, arrives with the next

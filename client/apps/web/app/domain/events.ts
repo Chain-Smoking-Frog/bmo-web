@@ -1597,8 +1597,8 @@ export function useOwnRoomsEvents(onChange: () => void): void {
   useConsoleWord("rooms", onChange);
 }
 
-// The console's word that the accounts behind people's numbers moved: a link made, or an account's identity taken
-// away with it, which moves the face every number of that account wears (docs/web.md, 「Profile photos」).
+// The console's word that the face behind people's numbers moved: a link made, an account's identity taken away with
+// it, or an account's registered picture set or taken away (docs/web.md, 「Profile photos」).
 export function useSenderLinkEvents(onChange: () => void): void {
   useConsoleWord("senders", onChange);
 }

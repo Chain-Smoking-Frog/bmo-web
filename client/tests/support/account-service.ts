@@ -18,6 +18,15 @@ export interface StandInUser {
   node?: { agent: string; attached: boolean; kind?: "desktop" | "installed"; provenAt?: number; boundAt?: number };
   // An account an invitation made that waits for its machine: enabled once its machine is proven.
   waiting?: boolean;
+  // The picture the person registered, and the moment it was.
+  picture?: StandInPicture;
+}
+
+/** A person's registered picture as the service keeps it. */
+export interface StandInPicture {
+  setAt: number;
+  type: string;
+  bytes: Uint8Array<ArrayBuffer>;
 }
 
 export interface StandInSeed {
@@ -203,6 +212,8 @@ export interface StandIn {
   // The delegation chain's kinds a test declares, each with the value it resolves to for a person, by the person's
   // id; a kind it does not hold is refused as no such kind.
   chain: Map<string, Map<string, unknown>>;
+  // The user each picture write was asked by, in order.
+  pictureCallers: string[];
   stop(): void;
 }
 
@@ -263,6 +274,9 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
   const desktopMachines = seed.desktopMachines ?? [];
   const signInPairings: (string | null)[] = [];
   const chain = new Map<string, Map<string, unknown>>();
+  const pictureCallers: string[] = [];
+  // The moment a picture written now is set at: after every seeded one, rising with each write.
+  let pictureMoment = Math.max(0, ...users.map((one) => one.picture?.setAt ?? 0));
   const json = (body: object, status = 200, headers: Record<string, string> = {}): Response =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
   const refused = (status: number, code: string, error: string): Response => json({ code, error }, status);
@@ -291,6 +305,48 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
     port: 0,
     async fetch(request) {
       const path = new URL(request.url).pathname;
+
+      // A person's registered picture, read by a unit call, an administrator or the person, written by the person or
+      // an administrator from the body's bytes (docs/accounts.md, 「A person's picture」).
+      if (path === "/user-pictures" && request.method === "GET") {
+        if (!unitCall(request) && !administers(request)) return refused(403, "forbidden", "the model's readers' alone");
+
+        const items = users.filter((one) => one.picture !== undefined).sort((one, other) => one.id - other.id);
+
+        return json({ items: items.map((one) => ({ user: one.id, setAt: one.picture!.setAt })) });
+      }
+
+      const pictureRoute = path.match(/^\/users\/([^/]+)\/picture$/);
+
+      if (pictureRoute !== null) {
+        const user = userNamed(decodeURIComponent(pictureRoute[1]!));
+        const key = request.headers.get("owner-key")?.trim() ?? "";
+        const own = user !== undefined && key === String(user.id);
+
+        if (request.method === "GET") {
+          if (!unitCall(request) && !administers(request) && !own) return refused(403, "forbidden", "not theirs to read");
+          if (user?.picture === undefined) return refused(404, "not-found", "no picture stands");
+
+          return new Response(user.picture.bytes, { headers: { "content-type": user.picture.type } });
+        }
+
+        if (!administers(request) && !own) return refused(403, "forbidden", "the person's own or the administrator's");
+        if (user === undefined) return refused(404, "not-found", "no such user");
+
+        pictureCallers.push(key);
+
+        if (request.method === "DELETE") {
+          delete user.picture;
+
+          return done();
+        }
+
+        pictureMoment += 1;
+        user.picture = { setAt: pictureMoment, type: request.headers.get("content-type") ?? "application/octet-stream", bytes: new Uint8Array(await request.arrayBuffer()) };
+
+        return done();
+      }
+
       const body =
         request.method === "GET" || request.method === "HEAD"
           ? null
@@ -901,6 +957,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
     desktopMachines,
     signInPairings,
     chain,
+    pictureCallers,
     stop() {
       server.stop(true);
     }

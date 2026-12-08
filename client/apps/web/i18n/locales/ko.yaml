@@ -5568,6 +5568,7 @@ removal:
       invitations: 초대
       profiles: 프로필
       own_agents: 개인 감독관 프로필
+      user_pictures: "프로필 사진"
       console_settings: 콘솔 설정
       sign_ins: 로그인 기록
       supply: 공급 기록

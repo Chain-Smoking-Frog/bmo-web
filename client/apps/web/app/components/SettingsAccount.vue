@@ -7,7 +7,7 @@
        sections of their own. -->
   <div class="flex flex-col gap-6">
     <SettingsGroup v-if="ownSender !== null" :title="$t('picture.label.own')" data-own-picture>
-      <PictureSetting class="py-3" kind="person" :subject="ownSender" :avatar="ownPicture" />
+      <PictureSetting class="py-3" kind="own" :subject="ownSender" :avatar="ownPicture" />
     </SettingsGroup>
 
     <SettingsGroup data-account-group>

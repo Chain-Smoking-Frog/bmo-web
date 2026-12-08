@@ -7344,6 +7344,39 @@
         ],
         "type": "object"
       },
+      "UserPicture": {
+        "description": "A person's registered picture as the list names it: whose it is and the moment it was set (docs/accounts.md,\n「A person's picture」).",
+        "properties": {
+          "setAt": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "user": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user",
+          "setAt"
+        ],
+        "type": "object"
+      },
+      "UserPictures": {
+        "description": "Every person who keeps a registered picture, by their user id.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserPicture"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "UserProfile": {
         "description": "A user's person's name, job title, rank, duty and contact details, which the account's holder or an\nadministrator keeps (docs/accounts.md, 「Users and senders」). Every field is a string, empty where the account\nkeeps none.",
         "properties": {
@@ -9057,7 +9090,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Takes a company's default picture away, by the company's heads.",
+        "summary": "Takes a company's default picture away, by the company's heads. No BMO wears a company's picture.",
         "tags": [
           "BMO profiles"
         ],
@@ -16522,6 +16555,60 @@
         ]
       }
     },
+    "/user-pictures": {
+      "get": {
+        "operationId": "userPictures",
+        "parameters": [
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPictures"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: unauthorized, forbidden, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Every person who keeps a registered picture, with the moment it was set, for a platform administrator and a unit's own call.",
+        "tags": [
+          "Users and senders"
+        ],
+        "x-codes": [
+          "unauthorized",
+          "forbidden",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
     "/users": {
       "get": {
         "operationId": "users",
@@ -17212,7 +17299,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The bytes of the picture standing for a user's BMO, their own or their company's, with their type; 404 where the deployment's stands.",
+        "summary": "The bytes of the picture standing for a user's BMO, their own, with their type; 404 where none stands.",
         "tags": [
           "BMO profiles"
         ],
@@ -18561,6 +18648,203 @@
         ],
         "x-codes": [
           "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      }
+    },
+    "/users/{user}/picture": {
+      "delete": {
+        "operationId": "deleteUserPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Takes a person's registered picture away, by the person themselves or a platform administrator.",
+        "tags": [
+          "Users and senders"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "get": {
+        "operationId": "userPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The moment the picture was set, as a caller's address names it; the route does not read it.",
+            "in": "query",
+            "name": "v",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Answered."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The bytes of the picture a person registered as their own face, with their type, for the person, a platform administrator and a unit's own call; 404 where they keep none.",
+        "tags": [
+          "Users and senders"
+        ],
+        "x-codes": [
+          "bad-request",
+          "unauthorized",
+          "forbidden",
+          "not-found",
+          "not-in-force",
+          "database",
+          "failed"
+        ]
+      },
+      "put": {
+        "operationId": "setUserPicture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The user of the login the call is made for, its id written as a decimal number. Whether that user is a platform administrator is sumida's word on them; no header the caller sets grants it.",
+            "in": "header",
+            "name": "Owner-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/*": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done; no content."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireError"
+                }
+              }
+            },
+            "description": "A refusal or failure: bad-request, not-a-picture, picture-too-large, unauthorized, forbidden, not-found, not-in-force, database, failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Registers a person's picture from the body's bytes, a PNG, JPEG, WebP or GIF of at most 10 MB, by the person themselves or a platform administrator.",
+        "tags": [
+          "Users and senders"
+        ],
+        "x-codes": [
+          "bad-request",
+          "not-a-picture",
+          "picture-too-large",
           "unauthorized",
           "forbidden",
           "not-found",

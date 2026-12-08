@@ -1,10 +1,14 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 
+import { standInAccountService } from "../../support/account-service";
+
 // A profile picture reaches the console by one road, the receiver's (docs/web.md, 「Profile photos」): the console
 // lists the receiver's pictures at its `GET /avatars`, a page at a time, oldest taken first, and reads a room's off
 // its `GET /rooms/{roomId}/avatar` and a person's off its `GET /people/{personId}/avatar`, with the receiver's token,
 // serving them under its own path. Two chat services stand beside it, named in the settings and each keeping
-// pictures of its own on its own page, so every case shows that no chat service is ever asked.
+// pictures of its own on its own page, so every case shows that no chat service is ever asked. A number linked to a
+// console account is the exception: it serves the photo the account registered with the account service, whatever the
+// receiver keeps under it.
 
 const JPEG: Uint8Array<ArrayBuffer> = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const PNG: Uint8Array<ArrayBuffer> = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 4, 5, 6]);
@@ -70,6 +74,16 @@ const receiver = keeper();
 const telegram = keeper();
 const kakaotalk = keeper();
 
+// The console user holding number 44, who registered a photo, and the one holding 45, who registered none.
+const GIF: Uint8Array<ArrayBuffer> = new Uint8Array([0x47, 0x49, 0x46, 7, 8, 9]);
+const service = standInAccountService({
+  users: [
+    { id: 1, name: "boss", administrator: true },
+    { id: 50, name: "person-a", senders: [44], picture: { setAt: 10, type: "image/gif", bytes: GIF } },
+    { id: 51, name: "person-b", senders: [45] }
+  ]
+});
+
 beforeEach(() => {
   for (const one of [receiver, telegram, kakaotalk]) {
     one.heard.length = 0;
@@ -87,7 +101,10 @@ beforeEach(() => {
   ];
   receiver.pictures = new Map([
     ["/rooms/-9000000000002/avatar", { bytes: PNG, type: "image/png" }],
-    ["/people/42/avatar", { bytes: JPEG, type: "image/jpeg" }]
+    ["/people/42/avatar", { bytes: JPEG, type: "image/jpeg" }],
+    // A chat service's pictures handed in after the console user registered theirs.
+    ["/people/44/avatar", { bytes: JPEG, type: "image/jpeg" }],
+    ["/people/45/avatar", { bytes: JPEG, type: "image/jpeg" }]
   ]);
   // Each chat service keeps pictures of its own the receiver does not, served on its own page.
   telegram.kept = [{ kind: "room", id: -100, takenAt: 1_000 }];
@@ -100,12 +117,16 @@ beforeEach(() => {
   process.env.TELEGRAM_TOKEN = "the service's token";
   process.env.KAKAOTALK_ADDRESS = `http://127.0.0.1:${kakaotalk.port}`;
   process.env.KAKAOTALK_TOKEN = "the other service's token";
+  process.env.WEB_SERVER_ADDRESS = service.address;
+  process.env.WEB_SERVER_TOKEN = service.token;
 });
 
 afterAll(async () => {
   await receiver.stop();
   await telegram.stop();
   await kakaotalk.stop();
+  service.stop();
+  delete process.env.WEB_SERVER_ADDRESS;
   delete process.env.TELEGRAM_ADDRESS;
   delete process.env.KAKAOTALK_ADDRESS;
 });
@@ -140,6 +161,24 @@ describe("a profile picture", () => {
     expect(await avatarPicture("room", -9_000_000_000_002)).toBeNull();
     expect(receiver.heard).toEqual([]);
     noChatServiceAsked();
+  });
+
+  test("of a console user's number is the photo they registered, though the receiver keeps a newer one", async () => {
+    expect(await avatarPicture("person", 44)).toEqual({ bytes: GIF, type: "image/gif" });
+    expect(receiver.heard).toEqual([]);
+    noChatServiceAsked();
+  });
+
+  test("of a console user's number is none where they registered none, never the receiver's", async () => {
+    expect(await avatarPicture("person", 45)).toBeNull();
+    expect(receiver.heard).toEqual([]);
+  });
+
+  test("of a person is none where the account service cannot say whose the number is", async () => {
+    process.env.WEB_SERVER_ADDRESS = "http://127.0.0.1:1";
+
+    expect(await avatarPicture("person", 42)).toBeNull();
+    expect(receiver.heard).toEqual([]);
   });
 
   test("is asked of a room or a person and nothing else", () => {

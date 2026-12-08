@@ -5,7 +5,7 @@
 
 import type { OwnerChat } from "#shared/types";
 
-export type PictureKind = "room" | "person" | "agent" | "own-bmo" | "unit";
+export type PictureKind = "room" | "own" | "agent" | "own-bmo" | "unit";
 
 /**
  * Whose picture is one's own: the sender the account's console words stand under, the owner's own sender for his
@@ -16,10 +16,12 @@ export function ownSenderOf(owner: OwnerChat): number | null {
   return owner.senderId ?? owner.senders[0] ?? null;
 }
 
-/** The console's route a subject's picture is set at (`PUT`) and dropped at (`DELETE`): one's own BMO's at one route, a unit's own by the unit, and a room's, a person's or an
- * agent's on the receiver's kept pictures. */
+/** The console's route a subject's picture is set at (`PUT`) and dropped at (`DELETE`): one's own and one's own BMO's,
+ * each kept by the account service, at a route each, a unit's own by the unit, and a room's or an agent's on the
+ * receiver's kept pictures. */
 export function pictureRoute(kind: PictureKind, subject: number | string): string {
   if (kind === "own-bmo") return "/api/account/agent/picture";
+  if (kind === "own") return "/api/account/picture";
   if (kind === "unit") return `/api/organization/units/${encodeURIComponent(String(subject))}/picture`;
 
   return `/api/avatars/${kind}/${encodeURIComponent(String(subject))}`;
@@ -47,7 +49,7 @@ export function pictureWords(kind: PictureKind): PictureWords {
     return { note: "picture.label.unit_note", clear: "picture.action.remove", cleared: "picture.message.removed", toNone: true, clearIcon: "i-material-symbols-delete-outline" };
   }
 
-  if (kind === "agent" || kind === "person") {
+  if (kind === "agent" || kind === "own") {
     return { note: "picture.label.face_note", clear: "picture.action.remove", cleared: "picture.message.removed", toNone: true, clearIcon: "i-material-symbols-delete-outline" };
   }
 

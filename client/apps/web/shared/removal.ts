@@ -116,6 +116,7 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   "invitations": "removal.label.kind.invitations",
   "profiles": "removal.label.kind.profiles",
   "own-agents": "removal.label.kind.own_agents",
+  "user-pictures": "removal.label.kind.user_pictures",
   "console-settings": "removal.label.kind.console_settings",
   "sign-ins": "removal.label.kind.sign_ins",
   "supply": "removal.label.kind.supply",

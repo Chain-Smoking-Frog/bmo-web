@@ -55,6 +55,7 @@ pub mod supply;
 pub mod tree_edits;
 pub mod unit_pictures;
 pub mod units;
+pub mod user_pictures;
 pub mod users;
 pub mod verbs;
 pub mod watching;

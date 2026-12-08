@@ -143,6 +143,8 @@ describe("a console route as another user meets it", () => {
       { file: "account/agent.put", method: "PUT", path: "/api/account/agent" },
       { file: "account/agent.delete", method: "DELETE", path: "/api/account/agent" },
       { file: "account/agent/picture.put", method: "PUT", path: "/api/account/agent/picture" },
+      { file: "account/picture.put", method: "PUT", path: "/api/account/picture" },
+      { file: "account/picture.delete", method: "DELETE", path: "/api/account/picture" },
       { file: "organization/companies/[company]/agent.put", method: "PUT", path: "/api/organization/companies/1/agent" },
       { file: "organization/units/[unit]/agent-permissions.get", method: "GET", path: "/api/organization/units/1/agent-permissions" },
       { file: "organization/users/[user]/agent-permission.put", method: "PUT", path: "/api/organization/users/2/agent-permission" }

@@ -504,6 +504,18 @@ section states what each does.
   its reader takes the unit's own answer for it.
 - **The picture goes with its unit:** the permanent delete removes it (「Deleting a unit or a company」).
 
+### A person's picture
+
+- **A person may register one picture of their own,** the face the console shows them with under every number they
+  speak from (`docs/web.md`, 「Profile photos」). It is kept here, never in the receiver's slot a chat service's newer
+  picture would displace, so what a chat service hands in never changes it.
+- **The person themselves and a platform administrator set and take it away** (`PUT` and `DELETE
+  /users/{user}/picture`); a unit's own call, an administrator and the person read it (`GET`). A picture is taken as
+  every picture this service keeps is (「A unit's picture」); setting another replaces it.
+- **`GET /user-pictures` lists who registered one and when,** for a unit's own call and an administrator, so a caller
+  draws every face from one read and names each address by the moment its picture was set.
+- **The picture goes with its account:** the permanent delete removes it (「Deleting an account for good」).
+
 ### Roles and unit kinds
 
 - **Each company keeps two lists in its own words:** its roles, ordered lowest first, and its unit kinds. An
@@ -1048,6 +1060,7 @@ section states what each does.
     appointments and their history;
   - `invitations`: the invitation the account was made by and sumida's own invitations of the user;
   - `profiles` and `own-agents`: the person's profile and their own BMO profile;
+  - `user-pictures`: the picture the person registered (「A person's picture」);
   - `console-settings`: the console's own rows of the account — its guide, language, palette, theme, presence switch,
     push devices, open tabs, how far it read each room and the rooms it left, and the console login standing under its login;
   - `sign-ins`: when it last signed in, every sign-in tried naming it and a lock on its login;
@@ -2145,6 +2158,7 @@ Beside sumida's own, the schema holds:
 | `company_agents` | the picture of an organisation's default for its people's BMOs, by the unit whose link of `agent-profile.picture` holds it: the bytes with their type, and who set it and when (「A person's BMO profile」) |
 | `node_services` | each service a unit reads on a person's own node: its key, its name, its probe and when it was last declared (「Node services」) |
 | `unit_pictures` | each unit's own picture: the bytes with their type, and who set it and when (「A unit's picture」) |
+| `user_pictures` | the picture each person registered: the bytes with their type, and who set it and when (「A person's picture」) |
 | `unit_tree_edits` | each unit open to tree editing by its heads, and who opened it and when (「Companies and organisation units」) |
 | `own_agents` | each person's own BMO profile: the name, the call names, the persona and the picture with its type, kept whether or not they may use it |
 | `secret_kinds` | each secret kind: its key, name, description and fields, and the order kinds were added in |

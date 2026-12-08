@@ -3,20 +3,22 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { SENDERS_WORD, onConsoleEvent } from "../../../apps/web/server/utils/console-events";
 
 import { linkSender, removeAccount } from "../../../apps/web/server/utils/account-service";
-import { standInAccountService } from "../../support/account-service";
+import { standInAccountService, type StandInPicture } from "../../support/account-service";
 import { answer, standIn } from "../../support/units";
 
 // The one place the console answers what face a numbered person wears (docs/web.md, 「Profile photos」): a console
-// user's newest photo set in the console, worn by every number the account holds, and nothing else; anyone else's chat
-// service picture; an agent's number only the picture set for the agent in the console; and a one-to-one with a console
-// user wearing the photo they set or none. No chat service is named or asked, and no picture stands in for another.
+// user's photo registered with the account service, worn by every number the account holds whatever the receiver keeps
+// under it, and nothing else; anyone else's chat service picture; an agent's number only the picture set for the agent
+// in the console; and a one-to-one with a console user wearing the photo they registered or none. No chat service is
+// named or asked, and no picture stands in for another.
 
-// An account that set a photo of its own, wearing it beside a second number a chat service gave a newer photo of and
-// a third a chat service has handed nothing in for.
+// An account that registered a photo of its own, wearing it under a number whose chat service handed in a newer
+// picture than it, a second whose chat service handed in a newer one still, and a third a chat service has handed
+// nothing in for.
 const SETTERS_CONSOLE = 6_101;
 const SETTERS_MESSENGER = 6_102;
 const SETTERS_NEW = 6_103;
-// An account that set no photo, two of its numbers carrying chat services' photos of different ages and a third
+// An account that registered no photo, two of its numbers carrying chat services' photos of different ages and a third
 // carrying none.
 const PLAIN_ONE = 6_001;
 const PLAIN_TWO = 6_002;
@@ -78,10 +80,15 @@ standIn("AGENCY", (asked) => (asked.path.startsWith("/supervisors/") ? answer({ 
 
 process.env.RECEIVER_TOKEN = "the receiver's token";
 
+// A photo the setter registered at a moment.
+function registered(setAt: number): StandInPicture {
+  return { setAt, type: "image/png", bytes: new Uint8Array([1, 2, 3]) };
+}
+
 const service = standInAccountService({
   users: [
     { id: ADMINISTRATOR, name: "boss", administrator: true },
-    { id: SETTER, name: "setter", senders: [SETTERS_CONSOLE, SETTERS_MESSENGER, SETTERS_NEW, OWNERS_ROOM] },
+    { id: SETTER, name: "setter", senders: [SETTERS_CONSOLE, SETTERS_MESSENGER, SETTERS_NEW, OWNERS_ROOM], picture: registered(300) },
     { id: PLAIN, name: "plain", senders: [PLAIN_ONE, PLAIN_TWO, PLAIN_BARE] }
   ]
 });
@@ -96,7 +103,11 @@ async function shown(kind: string, id: number, rooms: ReadonlySet<number> = READ
   return (await avatarFaces(rooms)).find((ref) => ref.kind === kind && ref.id === id)?.url;
 }
 
-const face = (moment: number): string => `/api/avatars/person/${SETTERS_CONSOLE}?v=${moment}`;
+// The address the setter's photo is read at under one of their numbers.
+const face = (moment: number, number: number = SETTERS_CONSOLE): string => `/api/avatars/person/${number}?v=${moment}`;
+
+// The setter as the stand-in keeps them, while they stand.
+const setter = () => service.users.find((one) => one.id === SETTER);
 
 const words: string[] = [];
 
@@ -107,13 +118,17 @@ onConsoleEvent((event) => {
 beforeEach(() => {
   words.length = 0;
 
+  const person = setter();
+
+  if (person !== undefined) person.picture = registered(300);
+
   kept = [
     { kind: "room", id: SETTERS_ROOM, takenAt: 60 },
     { kind: "room", id: PLAIN_ROOM, takenAt: 70 },
     { kind: "room", id: TITLED_ROOM, takenAt: 80 },
     { kind: "room", id: OWNERS_ROOM, takenAt: 90 },
     { kind: "person", id: SETTERS_MESSENGER, takenAt: 900 },
-    { kind: "person", id: SETTERS_CONSOLE, takenAt: 300, set: true },
+    { kind: "person", id: SETTERS_CONSOLE, takenAt: 600 },
     { kind: "person", id: PLAIN_ONE, takenAt: 100 },
     { kind: "person", id: PLAIN_TWO, takenAt: 200 },
     { kind: "person", id: NOBODYS, takenAt: 400 },
@@ -123,16 +138,23 @@ beforeEach(() => {
 });
 
 describe("the face one account wears", () => {
-  test("is the photo the console set, under every number, beside one a chat service handed in later", async () => {
-    expect(await shown("person", SETTERS_CONSOLE)).toBe(face(300));
-    expect(await shown("person", SETTERS_MESSENGER)).toBe(face(300));
+  test("is the photo the person registered, under every number, though a chat service handed in a newer one", async () => {
+    expect(await shown("person", SETTERS_CONSOLE)).toBe(face(300, SETTERS_CONSOLE));
+    expect(await shown("person", SETTERS_MESSENGER)).toBe(face(300, SETTERS_MESSENGER));
   });
 
   test("reaches a number carrying no picture of its own, so a new chat service sets nothing", async () => {
-    expect(await shown("person", SETTERS_NEW)).toBe(face(300));
+    expect(await shown("person", SETTERS_NEW)).toBe(face(300, SETTERS_NEW));
   });
 
-  test("is none where the account set none, never a chat service's picture of one of its numbers", async () => {
+  test("stands though the receiver keeps no picture under any of the account's numbers", async () => {
+    kept = kept.filter((row) => ![SETTERS_CONSOLE, SETTERS_MESSENGER].includes(row.id));
+
+    expect(await shown("person", SETTERS_CONSOLE)).toBe(face(300, SETTERS_CONSOLE));
+    expect(await shown("room", SETTERS_ROOM)).toBe(face(300, SETTERS_ROOM));
+  });
+
+  test("is none where the account registered none, never a chat service's picture of one of its numbers", async () => {
     expect(await shown("person", PLAIN_ONE)).toBeUndefined();
     expect(await shown("person", PLAIN_TWO)).toBeUndefined();
   });
@@ -164,8 +186,8 @@ describe("an agent's number", () => {
 });
 
 describe("a one-to-one", () => {
-  test("wears the photo its person set, so the room list and the conversation read alike", async () => {
-    expect(await shown("room", SETTERS_ROOM)).toBe(face(300));
+  test("wears the photo its person registered, so the room list and the conversation read alike", async () => {
+    expect(await shown("room", SETTERS_ROOM)).toBe(face(300, SETTERS_ROOM));
   });
 
   test("keeps its chat service's picture where it has a title of its own", async () => {
@@ -173,7 +195,7 @@ describe("a one-to-one", () => {
   });
 
   test("is never a private room, which keeps its own picture though its person set a photo", async () => {
-    expect(await shown("person", OWNERS_ROOM)).toBe(face(300));
+    expect(await shown("person", OWNERS_ROOM)).toBe(face(300, OWNERS_ROOM));
     expect(await shown("room", OWNERS_ROOM, new Set([...READS, OWNERS_ROOM]))).toBe("/api/avatars/room/6104?v=90");
   });
 
@@ -192,14 +214,14 @@ describe("a one-to-one", () => {
 
 describe("a picture set again or let go", () => {
   test("moves the address every number of the account carries", async () => {
-    kept.find((row) => row.kind === "person" && row.id === SETTERS_CONSOLE)!.takenAt = 350;
+    setter()!.picture = registered(350);
 
-    expect(await shown("person", SETTERS_CONSOLE)).toBe(face(350));
-    expect(await shown("person", SETTERS_NEW)).toBe(face(350));
+    expect(await shown("person", SETTERS_CONSOLE)).toBe(face(350, SETTERS_CONSOLE));
+    expect(await shown("person", SETTERS_NEW)).toBe(face(350, SETTERS_NEW));
   });
 
   test("leaves every number of the account, and the one-to-one with it, as its letter", async () => {
-    kept = kept.filter((row) => row.set !== true);
+    delete setter()!.picture;
 
     expect(await shown("person", SETTERS_MESSENGER)).toBeUndefined();
     expect(await shown("person", SETTERS_CONSOLE)).toBeUndefined();
@@ -208,6 +230,7 @@ describe("a picture set again or let go", () => {
   });
 
   test("leaves an account with nothing to wear unlisted, so each of its numbers stands as a letter", async () => {
+    delete setter()!.picture;
     kept = kept.filter((row) => ![SETTERS_CONSOLE, SETTERS_MESSENGER].includes(row.id));
 
     const refs = await avatarFaces(READS);
@@ -222,7 +245,7 @@ describe("a link made or undone", () => {
 
     await linkSender(SETTER, NOBODYS, String(ADMINISTRATOR));
 
-    expect(await shown("person", NOBODYS)).toBe(face(300));
+    expect(await shown("person", NOBODYS)).toBe(face(300, NOBODYS));
     expect(words).toEqual([SENDERS_WORD]);
   });
 
@@ -237,7 +260,7 @@ describe("a link made or undone", () => {
   test("leaves the number to its own picture again when the account holding it is removed, and says the word", async () => {
     await linkSender(SETTER, NOBODYS, String(ADMINISTRATOR));
 
-    expect(await shown("person", NOBODYS)).toBe(face(300));
+    expect(await shown("person", NOBODYS)).toBe(face(300, NOBODYS));
 
     await removeAccount(String(SETTER), {}, String(ADMINISTRATOR));
 

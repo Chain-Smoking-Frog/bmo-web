@@ -768,6 +768,21 @@ impl UnitRef {
   }
 }
 
+/// A person's registered picture as the list names it: whose it is and the moment it was set (docs/accounts.md,
+/// 「A person's picture」).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UserPicture {
+  pub user: i64,
+  pub set_at: i64,
+}
+
+/// Every person who keeps a registered picture, by their user id.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct UserPictures {
+  pub items: Vec<UserPicture>,
+}
+
 /// A picture this service keeps, as it hands it back: its bytes and their type.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeptPicture {

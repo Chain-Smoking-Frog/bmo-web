@@ -633,12 +633,16 @@ async fn pictured(
   sent: Option<&[u8]>,
   who: &str,
 ) -> (StatusCode, String, Vec<u8>) {
-  let request = Request::builder()
+  let mut request = Request::builder()
     .method(method)
     .uri(path)
     .header("x-real-ip", "127.0.0.1")
-    .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
-    .header("owner-key", key_of(who))
+    .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"));
+  // `unit` is a unit's own call, which names no user.
+  if who != "unit" {
+    request = request.header("owner-key", key_of(who));
+  }
+  let request = request
     .body(sent.map(|bytes| Body::from(bytes.to_vec())).unwrap_or_else(Body::empty))
     .unwrap();
   let answer = app.clone().oneshot(request).await.unwrap();
@@ -710,5 +714,71 @@ async fn a_units_picture_is_the_administrators_to_set_and_its_address_travels_wi
   assert_eq!(
     asked(app, Method::GET, &format!("/units/{}", tree.team), None).await.1.get("picture"),
     None
+  );
+}
+
+// docs/accounts.md, 「A person's picture」: a person registers their own face, or a platform administrator does it for
+// them; it is read by them, an administrator and a unit's own call, and listed with the moment each was set.
+#[tokio::test]
+async fn a_persons_picture_is_theirs_or_an_administrators_to_set_and_is_listed_by_when_it_was_set() {
+  ready();
+  let tree = tree().await;
+  let app = &app(&tree.scratch).await;
+  let own = format!("/users/{}/picture", tree.in_team);
+  let other = format!("/users/{}/picture", tree.in_centre);
+  const PNG: &[u8] = b"\x89PNG\r\n\x1a\na person's picture";
+  const GIF: &[u8] = b"GIF89a another person's picture";
+
+  assert_eq!(pictured(app, Method::GET, &own, None, "member").await.0, StatusCode::NOT_FOUND);
+  assert_eq!(pictured(app, Method::PUT, &own, Some(PNG), "member").await.0, StatusCode::NO_CONTENT);
+  assert_eq!(pictured(app, Method::PUT, &other, Some(GIF), "member").await.0, StatusCode::FORBIDDEN);
+  assert_eq!(
+    pictured(app, Method::PUT, &own, Some(b"no picture"), "member").await.0,
+    StatusCode::BAD_REQUEST
+  );
+  assert_eq!(
+    pictured(app, Method::PUT, "/users/999999/picture", Some(PNG), "administrator").await.0,
+    StatusCode::NOT_FOUND
+  );
+  assert_eq!(
+    pictured(app, Method::PUT, &other, Some(GIF), "administrator").await.0,
+    StatusCode::NO_CONTENT
+  );
+
+  assert_eq!(
+    pictured(app, Method::GET, &own, None, "member").await,
+    (StatusCode::OK, "image/png".to_owned(), PNG.to_vec())
+  );
+  assert_eq!(pictured(app, Method::GET, &other, None, "member").await.0, StatusCode::FORBIDDEN);
+  assert_eq!(
+    pictured(app, Method::GET, &other, None, "unit").await,
+    (StatusCode::OK, "image/gif".to_owned(), GIF.to_vec())
+  );
+
+  let listed = |answer: Value| -> Vec<i64> {
+    answer["items"]
+      .as_array()
+      .unwrap()
+      .iter()
+      .inspect(|item| assert!(item["setAt"].as_i64().unwrap() > 0, "{item}"))
+      .map(|item| item["user"].as_i64().unwrap())
+      .collect()
+  };
+  let (status, answer) = asked(app, Method::GET, "/user-pictures", None).await;
+
+  assert_eq!(status, StatusCode::OK, "{answer}");
+  assert_eq!(listed(answer), vec![i64::from(tree.in_team), i64::from(tree.in_centre)]);
+  assert_eq!(
+    asked_as(app, Method::GET, "/user-pictures", None, Some("member")).await.0,
+    StatusCode::FORBIDDEN
+  );
+
+  // Taken away by the person, it stands no more and leaves the list.
+  assert_eq!(pictured(app, Method::DELETE, &other, None, "member").await.0, StatusCode::FORBIDDEN);
+  assert_eq!(pictured(app, Method::DELETE, &own, None, "member").await.0, StatusCode::NO_CONTENT);
+  assert_eq!(pictured(app, Method::GET, &own, None, "member").await.0, StatusCode::NOT_FOUND);
+  assert_eq!(
+    listed(asked(app, Method::GET, "/user-pictures", None).await.1),
+    vec![i64::from(tree.in_centre)]
   );
 }

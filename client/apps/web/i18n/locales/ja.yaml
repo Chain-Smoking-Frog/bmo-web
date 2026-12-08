@@ -5566,6 +5566,7 @@ removal:
       invitations: 招待
       profiles: プロフィール
       own_agents: 個人スーパーバイザープロフィール
+      user_pictures: "プロフィール写真"
       console_settings: コンソール設定
       sign_ins: ログイン記録
       supply: 供給記録
