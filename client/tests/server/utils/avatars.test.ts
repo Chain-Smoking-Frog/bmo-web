@@ -80,7 +80,9 @@ const service = standInAccountService({
   users: [
     { id: 1, name: "boss", administrator: true },
     { id: 50, name: "person-a", senders: [44], picture: { setAt: 10, type: "image/gif", bytes: GIF } },
-    { id: 51, name: "person-b", senders: [45] }
+    { id: 51, name: "person-b", senders: [45] },
+    // A user made for a sender alone, no console user, though a picture stands registered for them.
+    { id: 52, name: "person-c", senders: [46], signsIn: false, picture: { setAt: 11, type: "image/gif", bytes: GIF } }
   ]
 });
 
@@ -104,7 +106,8 @@ beforeEach(() => {
     ["/people/42/avatar", { bytes: JPEG, type: "image/jpeg" }],
     // A chat service's pictures handed in after the console user registered theirs.
     ["/people/44/avatar", { bytes: JPEG, type: "image/jpeg" }],
-    ["/people/45/avatar", { bytes: JPEG, type: "image/jpeg" }]
+    ["/people/45/avatar", { bytes: JPEG, type: "image/jpeg" }],
+    ["/people/46/avatar", { bytes: PNG, type: "image/png" }]
   ]);
   // Each chat service keeps pictures of its own the receiver does not, served on its own page.
   telegram.kept = [{ kind: "room", id: -100, takenAt: 1_000 }];
@@ -172,6 +175,10 @@ describe("a profile picture", () => {
   test("of a console user's number is none where they registered none, never the receiver's", async () => {
     expect(await avatarPicture("person", 45)).toBeNull();
     expect(receiver.heard).toEqual([]);
+  });
+
+  test("of a user who may not sign in is the receiver's, since they are no console user", async () => {
+    expect(await avatarPicture("person", 46)).toEqual({ bytes: PNG, type: "image/png" });
   });
 
   test("of a person is none where the account service cannot say whose the number is", async () => {

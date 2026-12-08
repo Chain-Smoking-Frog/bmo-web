@@ -20,6 +20,8 @@ export interface StandInUser {
   waiting?: boolean;
   // The picture the person registered, and the moment it was.
   picture?: StandInPicture;
+  // Whether the account may sign in; a user made for a sender alone may not. Where unsaid, it may.
+  signsIn?: boolean;
 }
 
 /** A person's registered picture as the service keeps it. */
@@ -689,7 +691,7 @@ export function standInAccountService(seed: StandInSeed = {}): StandIn {
         const links = [...new Set(asked)].flatMap((sender) => {
           const user = users.find((one) => (one.senders ?? []).includes(sender));
 
-          return user === undefined ? [] : [{ sender, user: String(user.id), signsIn: true }];
+          return user === undefined ? [] : [{ sender, user: String(user.id), signsIn: user.signsIn !== false }];
         });
 
         return json({ links });

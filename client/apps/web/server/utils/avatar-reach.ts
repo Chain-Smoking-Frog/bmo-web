@@ -1,8 +1,9 @@
-import { checkUnit, homeUnit, senderLinks, userOf, usersSenders } from "./account-service";
+import { checkUnit, homeUnit, userOf, usersSenders } from "./account-service";
 import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
 import { agentFaces } from "./agent-faces";
 import { supervisorOwner } from "./agent-ownership";
+import { consoleUserOf } from "./avatars";
 import { roomAccounts } from "./console-rooms";
 import { SENDERS_WORD, onConsoleEvent } from "./console-events";
 import { receiver, receiverCall } from "./receiver";
@@ -154,14 +155,14 @@ export async function seesAvatar(event: H3Event, kind: AvatarKind, id: number): 
   return reaches(reach, kind, id) || (await sharesOneFace(reach.people, id)) || (await inDirectoryOf(signed, id));
 }
 
-// Whether `person` belongs to an account some number of which the reader already sees. A face is the account's, the
-// picture it registered, which every number it holds serves alike and nothing else does, so seeing one number of the
-// account reaches the face under any other; nothing is reached where the account service cannot answer.
+// Whether `person` is a console user's number, some number of which account the reader already sees. A console
+// user's face is the picture the account registered, which every number it holds serves alike and nothing else does,
+// so seeing one number of the account reaches the face under any other; nothing is reached for anyone else's number,
+// whose numbers each serve their own chat service's picture, nor where the account service cannot answer.
 async function sharesOneFace(people: ReadonlySet<number>, person: number): Promise<boolean> {
-  const [link] = await senderLinks([person]).catch(() => []);
-  const account = link === undefined ? Number.NaN : Number(link.user);
+  const account = await consoleUserOf(person).catch(() => null);
 
-  if (!Number.isSafeInteger(account)) return false;
+  if (account === null) return false;
 
   const [held] = await usersSenders([account]).catch(() => []);
 

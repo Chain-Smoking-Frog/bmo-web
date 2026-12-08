@@ -12865,13 +12865,15 @@ journalctl --user -u <unit> -f
   the account service (`docs/accounts.md`, 「A person's picture」), never in the receiver's newest-wins slot, so no
   picture a chat service hands in later displaces it. The console asks the account service which account each
   numbered picture belongs to, which accounts registered a photo and when, and what else each account is numbered
-  as; the photo is answered under every number of the account, the numbers carrying no picture of their own among
-  them, each address naming its own number and the moment the photo was registered, and every such number serves the
-  account's photo read from the account service. A person is known by one face however many messengers they spoke
-  from. A number whose account the account service cannot name serves no picture, so no face is shown on a guess.
+  as. A console user is an account that may sign in; a user made for a sender alone, an invitation not yet accepted
+  and an account that left are not, and their numbers wear their chat services' pictures. The photo is answered under
+  every number of the account, the numbers carrying no picture of their own among them, at one address naming the
+  account's lowest number and the moment the photo was registered, and every number of the account serves the photo
+  read from the account service. A person is known by one face however many messengers they spoke from, and a
+  browser holds one copy of it. A number whose account the account service cannot name serves no picture, so no face is shown on a guess.
 - **A console user's picture once set on the receiver is moved to the account service.** Each time the console's
   server starts it reads the receiver's person pictures marked as set in the console under a number linked to an
-  account; an account that registered none takes the newest of them, and each is then let go on the receiver, as the
+  account that may sign in, leaving any number the agency names as a chat agent's; an account that registered none takes the newest of them, and each is then let go on the receiver, as the
   account, so its chat service's picture stands there again and nothing is moved twice. A pass that cannot read the
   receiver or the account service is tried again on a growing wait. A picture the receiver already displaced with a
   newer chat service picture is served by no route and cannot be moved.
@@ -12899,8 +12901,9 @@ journalctl --user -u <unit> -f
   for no account's agent. The list leaves every other picture out, and a picture asked for by
   its address outside it answers as if it did not stand, so no person's or room's picture of another company, nor
   the number it is kept under, reaches a member. A face is the account's, not one number's: whoever shares a room with
-  any number of an account is answered that account's face under any of its numbers, each of which serves that face
-  alone and never a chat service's picture. What a reader
+  any number of a console user's account is answered that account's face, though its address names a number of the
+  account they share no room with; each of those numbers serves that face alone and never a chat service's picture.
+  What a reader
   shares is read again at most every thirty seconds.
 - **A picker shows the faces of the people it offers.** A person the reader's own directory holds is one the reader
   already finds by name and unit, so the roads that offer people to let into a room or to open one with hand each

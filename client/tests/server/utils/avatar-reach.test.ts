@@ -45,7 +45,8 @@ const NOBODYS_LONE = 701;
 // (docs/web.md, 「Profile photos」).
 const WIDENER = 64;
 const WIDENERS_SENDER = 640;
-const WIDENERS_FACE = 641;
+// The widener's lowest number, which the one address of their photo names.
+const WIDENERS_FACE = 639;
 const WIDENERS_MESSENGER = 642;
 const WIDENERS_ROOM = -9_000_000_000_600;
 
@@ -261,11 +262,11 @@ describe("the face of an account a reader met through one number", () => {
     signedAs(COLLEAGUE, "colleague");
   });
 
-  test("is worn by the number they share, read at that number, which serves the account's registered photo", async () => {
+  test("is worn by the number they share, its one address naming the account's lowest number", async () => {
     const refs = await listed(event());
     const worn = refs.find((ref) => ref.kind === "person" && ref.id === WIDENERS_SENDER);
 
-    expect(worn?.url).toBe(`/api/avatars/person/${WIDENERS_SENDER}?v=4`);
+    expect(worn?.url).toBe(`/api/avatars/person/${WIDENERS_FACE}?v=4`);
   });
 
   test("is answered under every number of that account, each serving the one photo, and nothing of another account", async () => {

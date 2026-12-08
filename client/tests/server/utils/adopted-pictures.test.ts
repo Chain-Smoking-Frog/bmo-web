@@ -13,8 +13,9 @@ const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1]);
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 2]);
 
 // The account that registered none, two of its numbers carrying a picture set in the console and a third a chat
-// service's; the account that registered one already; an agent's number, linked to no account, with its own picture
-// set in the console; and an account whose picture the receiver lists but cannot serve.
+// service's; the account that registered one already; a chat agent's number with its own picture set in the console,
+// newer than any, which the agency names as the agent's though the account service links it to the first account;
+// and an account whose picture the receiver lists but cannot serve.
 const BARE = 70;
 const BARE_OLDER = 700;
 const BARE_NEWER = 701;
@@ -22,8 +23,12 @@ const BARE_MESSENGER = 702;
 const HOLDER = 71;
 const HOLDERS = 710;
 const AGENTS = 720;
+const AGENTS_ROOM = -5_001;
 const LOST = 73;
 const LOSTS = 730;
+// A user made for a sender alone, no console user, with a picture set on the receiver.
+const SENDER_ONLY = 74;
+const SENDER_ONLYS = 740;
 
 interface Row {
   kind: string;
@@ -42,6 +47,8 @@ const receiver = standIn(
     const dropped = path.match(/^\/avatars\/person\/(\d+)$/);
 
     if (path === "/avatars") return answer({ items: kept, more: false });
+    if (path === "/rooms") return answer({ items: [{ id: AGENTS_ROOM, title: null }], more: false });
+    if (path === `/rooms/${AGENTS_ROOM}/own-number`) return answer({ number: AGENTS });
     if (person !== null) {
       const id = Number(person[1]);
 
@@ -64,14 +71,17 @@ const receiver = standIn(
   { headers: true }
 );
 
+standIn("AGENCY", (asked) => (asked.path.startsWith("/supervisors/") ? answer({ items: [] }) : answer({ items: [{ name: "agent-a", label: "Agent A" }] })));
+
 process.env.RECEIVER_TOKEN = "the receiver's token";
 
 const service = standInAccountService({
   users: [
     { id: 1, name: "boss", administrator: true },
-    { id: BARE, name: "person-a", senders: [BARE_OLDER, BARE_NEWER, BARE_MESSENGER] },
+    { id: BARE, name: "person-a", senders: [BARE_OLDER, BARE_NEWER, BARE_MESSENGER, AGENTS] },
     { id: HOLDER, name: "person-b", senders: [HOLDERS], picture: { setAt: 5, type: "image/gif", bytes: new Uint8Array([0x47]) } },
-    { id: LOST, name: "person-c", senders: [LOSTS] }
+    { id: LOST, name: "person-c", senders: [LOSTS] },
+    { id: SENDER_ONLY, name: "person-d", senders: [SENDER_ONLYS], signsIn: false }
   ]
 });
 
@@ -100,6 +110,7 @@ beforeEach(() => {
     { kind: "person", id: BARE_MESSENGER, takenAt: 900, set: false },
     { kind: "person", id: HOLDERS, takenAt: 300, set: true },
     { kind: "person", id: AGENTS, takenAt: 400, set: true },
+    { kind: "person", id: SENDER_ONLYS, takenAt: 450, set: true },
     { kind: "room", id: BARE_OLDER, takenAt: 50, set: true }
   ];
 });
@@ -130,6 +141,9 @@ describe("a console user's picture set on the receiver", () => {
       ].sort()
     );
     expect(kept.find((row) => row.kind === "person" && row.id === AGENTS)?.set).toBe(true);
+    // A user who may not sign in is no console user: their picture stays the receiver's.
+    expect(kept.find((row) => row.kind === "person" && row.id === SENDER_ONLYS)?.set).toBe(true);
+    expect(user(SENDER_ONLY).picture).toBeUndefined();
   });
 
   test("is moved once: a second pass finds none left and asks nothing", async () => {

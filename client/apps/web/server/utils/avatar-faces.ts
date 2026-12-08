@@ -12,26 +12,29 @@ import type { AvatarRef, KeptPicture, WornPicture } from "#shared/types";
 // picture their chat service handed in; a chat agent wears the picture set for it in the console and nothing else. No
 // picture stands in for another. Every screen reads the answer given here, so no screen decides a face for itself.
 
-/** The face each numbered person of an account wears, by their number: the picture the account registered with the
- * account service, worn by every number the account holds, or none (`null`) where it registered none, so no picture a
- * chat service handed in under one of its numbers stands as a console user's face. The accounts are those linked to a
- * number the receiver keeps a picture of and those that registered one; a number linked to no account is absent. */
+/** The face each numbered person of a console user wears, by their number: the picture the account registered with
+ * the account service, worn by every number the account holds, or none (`null`) where it registered none, so no
+ * picture a chat service handed in under one of its numbers stands as a console user's face. A console user is an
+ * account that may sign in (docs/accounts.md, 「Users and senders」), found through a number the receiver keeps a
+ * picture of or through the picture it registered; a number of anyone else is absent, and wears its own picture. */
 export async function wornFaces(kept: readonly KeptPicture[]): Promise<ReadonlyMap<number, WornPicture | null>> {
-  const numbers = [...new Set(kept.filter((picture) => picture.kind === "person").map((picture) => picture.id))];
-  const [links, registered] = await Promise.all([
-    numbers.length === 0 ? [] : senderLinks(numbers).catch(() => []),
-    userPictures().catch(() => [])
+  const registered = await userPictures().catch(() => []);
+  const registeredHeld = await usersSenders(registered.map((picture) => picture.user)).catch(() => []);
+  const numbers = new Set([
+    ...kept.filter((picture) => picture.kind === "person").map((picture) => picture.id),
+    ...registeredHeld.flatMap((holder) => holder.senders)
   ]);
+  const links = numbers.size === 0 ? [] : await senderLinks([...numbers]).catch(() => []);
   const linked = new Map<number, number[]>();
 
   for (const link of links) {
     const account = Number(link.user);
 
-    if (Number.isSafeInteger(account)) linked.set(account, [...(linked.get(account) ?? []), link.sender]);
+    if (link.signsIn && Number.isSafeInteger(account)) linked.set(account, [...(linked.get(account) ?? []), link.sender]);
   }
 
   const pictures = new Map(registered.map((picture) => [picture.user, picture.setAt]));
-  const accounts = [...new Set([...linked.keys(), ...pictures.keys()])];
+  const accounts = [...linked.keys()];
 
   if (accounts.length === 0) return new Map();
 
@@ -40,8 +43,8 @@ export async function wornFaces(kept: readonly KeptPicture[]): Promise<ReadonlyM
 
   for (const account of accounts) {
     const setAt = pictures.get(account);
-    const worn = setAt === undefined ? null : { account, setAt };
     const every = new Set([...(held.find((holder) => holder.user === account)?.senders ?? []), ...(linked.get(account) ?? [])]);
+    const worn = setAt === undefined ? null : { account, setAt, number: Math.min(...every) };
 
     for (const number of every) faces.set(number, worn);
   }
@@ -74,12 +77,12 @@ export async function avatarFaces(rooms: ReadonlySet<number>): Promise<AvatarRef
   }
 
   for (const [number, worn] of faces) {
-    if (worn !== null) refs.set(`person:${number}`, { kind: "person", id: number, url: pictureAddress("person", number, worn.setAt) });
+    if (worn !== null) refs.set(`person:${number}`, { kind: "person", id: number, url: pictureAddress("person", worn.number, worn.setAt) });
   }
 
   for (const [number, worn] of await oneToOnes(rooms, faces)) {
     if (worn === null) refs.delete(`room:${number}`);
-    else refs.set(`room:${number}`, { kind: "room", id: number, url: pictureAddress("person", number, worn.setAt) });
+    else refs.set(`room:${number}`, { kind: "room", id: number, url: pictureAddress("person", worn.number, worn.setAt) });
   }
 
   return [...refs.values()];

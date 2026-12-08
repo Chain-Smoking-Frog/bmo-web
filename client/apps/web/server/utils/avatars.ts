@@ -87,18 +87,25 @@ export interface AvatarPicture {
   type: string;
 }
 
-/** One subject's picture: a person number linked to a console account serves the picture the account registered with
- * the account service and nothing else, so the receiver's under that number never stands in; any other subject the
- * receiver's. None where the account service cannot say whose a number is, so no face is shown on a guess. */
+/** The console user a person number is: the account linked to it where that account may sign in, or null where the
+ * number is no console user's, linked to none or to a user made for a sender alone, an invitation not yet accepted
+ * or an account that left (docs/accounts.md, 「Users and senders」). Throws where the account service cannot say. */
+export async function consoleUserOf(number: number): Promise<number | null> {
+  const link = (await senderLinks([number])).find((one) => one.sender === number);
+  const account = link?.signsIn === true ? Number(link.user) : Number.NaN;
+
+  return Number.isSafeInteger(account) ? account : null;
+}
+
+/** One subject's picture: a console user's number serves the picture the account registered with the account service
+ * and nothing else, so the receiver's under that number never stands in; any other subject the receiver's. None
+ * where the account service cannot say whose a number is, so no face is shown on a guess. */
 export async function avatarPicture(kind: AvatarKind, subjectId: number): Promise<AvatarPicture | null> {
   if (kind === "person") {
-    const links = await senderLinks([subjectId]).catch(() => null);
+    const account = await consoleUserOf(subjectId).catch(() => undefined);
 
-    if (links === null) return null;
-
-    const account = Number(links.find((link) => link.sender === subjectId)?.user ?? Number.NaN);
-
-    if (Number.isSafeInteger(account)) return await userPictureOf(account).then((picture) => ({ bytes: picture.bytes, type: picture.type }), () => null);
+    if (account === undefined) return null;
+    if (account !== null) return await userPictureOf(account).then((picture) => ({ bytes: picture.bytes, type: picture.type }), () => null);
   }
 
   return await receiverPicture(kind, subjectId);
