@@ -26,7 +26,6 @@ standIn("RECEIVER", (one) => {
   const dry = new URL(`http://unit${one.path}`).searchParams.get("dryRun") === "true";
 
   if (one.method === "GET" && path === `/rooms/${ROOM}`) return answer({ id: ROOM, title: null, privateOf: null, sealed: false });
-  if (one.method === "GET" && path === "/owner") return answer({ room: -1, senderId: 900 });
   if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: [] });
   // The administrator leads the room, so he governs it.
   if (one.method === "GET" && path === `/rooms/${ROOM}/leaders`) return answer({ room: ROOM, leaders: [ADMINISTRATOR], units: [] });

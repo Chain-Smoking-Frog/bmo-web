@@ -2820,7 +2820,7 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // from it stands on the listen list, so each stands in the room list as an added room.
     const room = {
       id: OWNER_CHAT, title: null, messageCount: 0, lastMessageAt: null, pinned: false, senders: [],
-      supervisors: [], ownerRoom: true, registered: true, workRoom: OWNER_CHAT, added: false, listened: true
+      supervisors: [], registered: true, workRoom: OWNER_CHAT, added: false, listened: true
     };
     // Another account's private room with its own BMO, two lines said in it, which the administrator reads alone.
     const privateRoom = {
@@ -2860,7 +2860,8 @@ const UNITS: Record<string, (path: string, request: Request) => Response | null 
     // The receiver's stream stands open and says nothing but the presence it tells as it opens (the presence fixture), so
     // a tab's stream stays open and carries the console's own words between the units' silences.
     if (path === "/events") return silentStream(presence.frames);
-    if (path === "/owner") return Response.json({ room: OWNER_CHAT, senderId: 1 });
+    // The signed-in person's own private room, found as anyone's is.
+    if (/^\/accounts\/\d+\/private-room$/.test(path)) return Response.json({ account: Number(path.split("/")[2]), room: OWNER_CHAT });
     if (path === "/live") return Response.json({ at: now, compacting: [], queued: [], turns: [] });
     const media = { ...room, id: MEDIA_CHAT, title: "media-room", ownerRoom: false, workRoom: MEDIA_CHAT, lastMessageAt: LINE_AT - 500 };
     const shown = (id: number, over: Record<string, unknown>) => ({

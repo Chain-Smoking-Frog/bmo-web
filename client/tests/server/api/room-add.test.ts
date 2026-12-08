@@ -19,7 +19,6 @@ standIn("WEB_SERVER", (call) =>
 await scratchWebDatabase();
 
 const receiver = standIn("RECEIVER", (call) => {
-  if (call.path === "/owner") return answer({ room: -1, senderId: OWNER_SENDER });
 
   if (call.path === "/providers") {
     return answer({

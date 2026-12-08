@@ -21,7 +21,6 @@ let providersAnswer: () => Response = () => answer({ providers: ["chat-a"], chos
 standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
-  if (path === "/owner") return answer({ room: -1, senderId: 900 });
   if (path === `/rooms/${GROUP}/word-files`) return filesAnswer();
   if (path === `/rooms/${GROUP}/providers`) return providersAnswer();
   if (path === "/providers") return answer({ items: [{ key: "chat-a", label: "Chat A", can: [] }] });

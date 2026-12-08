@@ -35,7 +35,8 @@ const KEPT = [
 ];
 
 const receiver = standIn("RECEIVER", (one) => {
-  if (one.path === "/owner") return answer({ room: -5, senderId: 5 });
+  // The reader's own private room, found as anyone's is.
+  if (/^\/accounts\/\d+\/private-room$/.test(one.path)) return answer({ account: 5, room: -5 });
   if (one.path === `/rooms/${ROOM}`) return answer({ id: ROOM, privateOf: null, sealed: false, supervisors: [] });
   if (one.path === `/rooms/${ROOM}/leaders`) return answer({ room: ROOM, leaders: [LEADER], units: [] });
 
@@ -96,7 +97,7 @@ const jobUnit = standIn("JOB", (one) =>
     : answer({ code: "not-found", error: "no route" }, 404)
 );
 
-// The rooms the reader reads, the owner's private chat among them; which rooms those are is the room reach's own test.
+// The rooms the reader reads, their own private room among them; which rooms those are is the room reach's own test.
 const READ = [ROOM, -5];
 const list = readingIn(READ, await routeOf<BackgroundView>("../../apps/web/server/api/rooms/[chatId]/background.get"));
 const stop = readingIn(READ, await routeOf<BackgroundStopped>("../../apps/web/server/api/rooms/[chatId]/background/[id]/stop.post"));
@@ -159,7 +160,7 @@ describe("what is under way for a room", () => {
     expect(workCall({ ...WORK[0]!, kind: "MCP task", description: "" })).toMatchObject({ kind: "call", tool: "MCP task", note: null, stop: "program" });
   });
 
-  test("stands a call naming no room in the owner's private chat alone", async () => {
+  test("stands a call naming no room in the reader's own private room alone", async () => {
     agencyReachable = false;
 
     try {
@@ -169,7 +170,7 @@ describe("what is under way for a room", () => {
     }
 
     expect((await asked(list, { params: params() })).answer?.calls.map((call) => call.id)).not.toContain("roomless");
-    expect(receiver.asked.some((one) => one.path === "/owner")).toBe(true);
+    expect(receiver.asked.some((one) => /^\/accounts\/\d+\/private-room$/.test(one.path))).toBe(true);
   });
 
   test("leaves out the part of a unit that cannot be read, and answers none where none can", async () => {

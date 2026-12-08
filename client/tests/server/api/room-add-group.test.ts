@@ -38,7 +38,6 @@ standIn("WEB_SERVER", (call) =>
 );
 
 const receiver = standIn("RECEIVER", (call) => {
-  if (call.method === "GET" && call.path === "/owner") return answer({ room: -1, senderId: OWNER_SENDER });
 
   if (call.method === "POST" && call.path === "/rooms") {
     return answer({ id: 7, title: "Plans", messageCount: 0, lastMessageAt: null, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: null, added: true }, 201);

@@ -73,7 +73,13 @@ const receiver = standIn("RECEIVER", (one) => {
   const room = Number(/^\/(?:rooms|pinned-rooms)\/(-?\d+)/.exec(path)?.[1] ?? one.body?.room);
   const rooms = [OWNER_CHAT, PRIVATE, GROUP];
 
-  if (one.method === "GET" && path === "/owner") return answer({ room: OWNER_CHAT, senderId: OWNER_SENDER });
+  // Each account's own private room, found as anyone's is; an account that has none is answered so.
+  if (one.method === "GET" && /^\/accounts\/\d+\/private-room$/.test(path)) {
+    const account = Number(path.split("/")[2]);
+    const own = Object.entries(PRIVATE_OF).find(([, of]) => of === account)?.[0];
+
+    return own === undefined ? answer({ code: "private-room-missing", error: "No private room is found." }, 404) : answer({ account, room: Number(own) });
+  }
   // The sender each account's console words stand under; no account here is linked to the owner's sender, so each is
   // its identity on the record road.
   if (one.method === "PUT" && /^\/accounts\/\d+\/identity$/.test(path)) return answer({ account: Number(path.split("/")[2]), sender: 1000 + Number(path.split("/")[2]) });
@@ -201,7 +207,8 @@ describe("an administrator the account command made, whose seal recorded none", 
 
     const owner = await asked(await route("owner.get"), {});
 
-    expect(owner.answer).toEqual({ chatId: OWNER_CHAT, senderId: 1006, senders: [1006], administrator: true, questions: true, questionRoom: OWNER_CHAT, name: "account-6" });
+    // His own private room is none yet, and the owner's is never his.
+    expect(owner.answer).toEqual({ chatId: null, senderId: 1006, senders: [1006], administrator: true, questions: true, questionRoom: null, name: "account-6" });
 
     // The owner's chat answers him as any account's private room does, and nothing is said there.
     expect(await asked(await route("rooms/[chatId]/say.post"), roomOnly(OWNER_CHAT, { text: "hello" }))).toMatchObject({ status: 404 });

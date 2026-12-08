@@ -169,27 +169,33 @@ const lastNames: Record<string, string> = { "5": "Person A", "11": "person-a", "
 const keptFile = (place: number, kind: string, name: string, type: string | null, size: number | null, kept = true) => ({ place, kind, name, type, size, kept });
 
 function room(id: number, over: Record<string, unknown> = {}): Record<string, unknown> {
-  return { id, title: null, messageCount: 1, lastMessageAt: 1, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: 0, added: false, listened: false, ...over };
+  return { id, title: null, messageCount: 1, lastMessageAt: 1, pinned: false, senders: [], supervisors: [], privateOf: null, registered: true, workRoom: 0, added: false, listened: false, ...over };
 }
 
 // The receiver's room list, one room for each mark of a room added, one a chat service merely numbered and one the
 // owner's words stand in never added, which a test adds and removes as the receiver's own routes would.
 const numbered = room(-20, { title: "Numbered", lastMessageAt: 150_000 });
-// The owner's sender is 5, as the stand-in's `/owner` names it.
+// The owner's words stand under his sender, 5.
 const spoken = room(-21, { title: "Spoken", lastMessageAt: 50_000, senders: [9, 5] });
 const rooms: Record<string, unknown>[] = [
   room(5, { messageCount: 3, lastMessageAt: 100_000, pinned: true }),
   numbered,
   room(-7, { title: "Room A", messageCount: 4, lastMessageAt: 200_000, supervisors: ["agent-b"] }),
-  // The owner's private chat, a room the console made on the record road.
-  room(-11, { messageCount: 1, lastMessageAt: 300_000, listened: true }),
+  // The owner's private room, a room the console made on the record road and kept private to his account, naming no
+  // supervisor: no room is the owner's by a mark of its own.
+  room(-11, { messageCount: 1, lastMessageAt: 300_000, listened: true, privateOf: 3 }),
   spoken,
   room(-22, { title: "Listened", lastMessageAt: 40_000, listened: true }),
   room(-23, { title: "Added", lastMessageAt: 30_000, added: true })
 ];
 
+// The supervisor the receiver's default answerer setting names, as a test sets it; none by default.
+let answering = "";
+
 const receiver = standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0]!;
+
+  if (path === "/default-answerer" && answering !== "") return answer({ supervisor: answering });
 
   if (path === "/rooms/-7/messages/4/files") {
     return answer({ items: [keptFile(0, "audio", "bmo:voice", "audio/ogg", 1200), keptFile(1, "document", "notes.pdf", "application/pdf", null, false), keptFile(2, "photo", "p.jpg", "image/jpeg", 50)], more: false });
@@ -249,8 +255,6 @@ const receiver = standIn("RECEIVER", (one) => {
   const listedRoom = rooms.find((one) => path === `/rooms/${String(one.id)}`);
   if (listedRoom !== undefined) return answer(listedRoom);
 
-  // The owner's room is the console-made one; their chat service's one-to-one is a room like any other.
-  if (path === "/owner") return answer({ room: -11, senderId: 5 });
   if (path === "/people") {
     const ids = new URL(one.path, "http://receiver").searchParams.get("ids")!.split(",");
 
@@ -298,7 +302,8 @@ const agency = standIn("AGENCY", (one) => {
         { name: "agent-a", label: "Agent A" },
         { name: "agent-b", label: null },
         { name: "u7", label: "Person B Dear", ownerAccount: 7 },
-        { name: "u8", label: "Person C BMO", ownerAccount: 8 }
+        { name: "u8", label: "Person C BMO", ownerAccount: 8 },
+        { name: "u10", label: "Person D BMO", ownerAccount: 10 }
       ],
       more: false
     });
@@ -330,6 +335,7 @@ const accounts = standIn("WEB_SERVER", (one) => {
   // The BMO profiles standing for two people: one named by their company, one the deployment's own.
   if (one.path === "/users/7/agent") return answer(profileNamed({ from: "company", name: "Dear" }));
   if (one.path === "/users/8/agent") return answer(profileNamed({ from: "deployment" }));
+  if (one.path === "/users/10/agent") return answer(profileNamed({ from: "company", name: "Kind" }));
 
   return answer({ code: "unknown-code", error: "the pack holds no line" }, 404);
 });
@@ -346,7 +352,7 @@ const { registerChatAgent } = await import("../../../apps/web/shared/agent-names
 registerChatAgent({ name: "agent-a", label: "Agent A" });
 
 describe("the rooms", () => {
-  test("stand in the receiver's order, the owner's own named by the chat agent, each pinned or not", async () => {
+  test("stand in the receiver's order, a private room naming no supervisor by the agent answering every such room, each pinned or not", async () => {
     expect(await listRooms()).toEqual([
       { chatId: 5, title: "Person A", agent: null, messageCount: 3, lastMessageAt: 100, pinned: true },
       { chatId: -7, title: "Room A", agent: null, messageCount: 4, lastMessageAt: 200, pinned: false },
@@ -357,7 +363,7 @@ describe("the rooms", () => {
     expect(await roomTitleOf(-7)).toBe("Room A");
   });
 
-  test("stand only once added: the owner's private chat always, a room his words stand in not until it is added", async () => {
+  test("stand only once added: the owner's listened private room always, a room his words stand in not until it is added", async () => {
     const listed = async () => (await listRooms()).map((one) => one.chatId);
 
     expect(await listed()).toContain(-11);
@@ -397,7 +403,7 @@ describe("the rooms", () => {
     }
   });
 
-  test("the owner's private chat is the room the receiver names, and their one-to-one is called by the person it is with", async () => {
+  test("a private room naming no supervisor is called by the agent answering every such room, and a one-to-one by the person it is with", async () => {
     expect(await roomTitleOf(-11)).toBe("Agent A");
     expect(await roomTitleOf(5)).toBe("Person A");
   });
@@ -425,6 +431,23 @@ describe("the rooms", () => {
       expect(line.messages.map((one) => one.speakerLabel)).toEqual(["Dear"]);
     } finally {
       rooms.splice(rooms.length - own.length, own.length);
+    }
+  });
+});
+
+describe("a private room naming no supervisor", () => {
+  test("stands as the default answerer, under the name its account's BMO profile stands with where that account holds it", async () => {
+    const own = room(-30, { title: "Person D", lastMessageAt: 5_000, listened: true, privateOf: 10 });
+
+    rooms.push(own);
+    answering = "u10";
+
+    try {
+      expect((await listRooms()).find((one) => one.chatId === -30)).toMatchObject({ title: "Kind", agent: "u10" });
+      expect(await roomTitleOf(-30)).toBe("Kind");
+    } finally {
+      answering = "";
+      rooms.splice(rooms.indexOf(own), 1);
     }
   });
 });

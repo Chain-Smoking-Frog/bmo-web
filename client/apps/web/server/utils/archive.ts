@@ -10,7 +10,6 @@ import { roomBriefings } from "./voice";
 import { figuresOf } from "./runfigures";
 import { judgementsWithin, markOf } from "./gate";
 import { withOpenings } from "./openings";
-import { ownerChat } from "./owner";
 import { roomPrivacies } from "./room-privacy";
 import { roomAgentOf, roomAgents } from "./room-agents";
 import { notCarriedOf } from "./message-acts";
@@ -216,11 +215,11 @@ export function isListed(room: ReceiverRoom): boolean {
  * (docs/web.md, 「Sidebar」): an agent's private room by its agent (「An agent's private room stands as its agent」).
  * A room marked unlisted is left out unless `unlisted` asks for it, as a view naming the rooms it shows does. */
 export async function listRooms(options: { unlisted?: boolean } = {}): Promise<RoomSummary[]> {
-  const [every, owner, privacies] = await Promise.all([everyRoom(), ownerChat(), roomPrivacies()]);
+  const [every, privacies] = await Promise.all([everyRoom(), roomPrivacies()]);
   const rooms = every.filter((room) => isAdded(room) && (options.unlisted === true || isListed(room)));
   const [named, agents] = await Promise.all([
-    peopleNamed(rooms.filter((room) => untitled(room.title) && room.id !== owner).map((room) => room.id)),
-    roomAgents(rooms.map((room) => ({ id: room.id, privateOf: privacies.get(room.id)?.privateOf ?? null, supervisors: room.supervisors })), owner)
+    peopleNamed(rooms.filter((room) => untitled(room.title)).map((room) => room.id)),
+    roomAgents(rooms.map((room) => ({ id: room.id, privateOf: privacies.get(room.id)?.privateOf ?? null, supervisors: room.supervisors })))
   ]);
 
   return await Promise.all(
@@ -229,7 +228,7 @@ export async function listRooms(options: { unlisted?: boolean } = {}): Promise<R
 
       return {
         chatId: room.id,
-        title: agent?.title ?? roomLabel(room.id, untitled(room.title) ? (named.get(room.id) ?? null) : room.title, owner),
+        title: agent?.title ?? roomLabel(room.id, untitled(room.title) ? (named.get(room.id) ?? null) : room.title, null),
         agent: agent?.name ?? null,
         messageCount: room.messageCount,
         lastMessageAt: room.lastMessageAt === null ? null : seconds(room.lastMessageAt),
@@ -241,15 +240,14 @@ export async function listRooms(options: { unlisted?: boolean } = {}): Promise<R
 
 /** One room by the name it is called by, the same name the room list gives it. */
 export async function roomTitleOf(chatId: number): Promise<string> {
-  const owner = await ownerChat();
-  const agent = await roomAgentOf(chatId, owner).catch(() => null);
+  const agent = await roomAgentOf(chatId).catch(() => null);
 
   if (agent !== null) return agent.title;
 
   const { title } = await receiverCall(receiver().GET("/rooms/{roomId}/title", { params: { path: { roomId: chatId } } }));
-  const person = untitled(title) && chatId !== owner ? ((await peopleNamed([chatId])).get(chatId) ?? null) : null;
+  const person = untitled(title) ? ((await peopleNamed([chatId])).get(chatId) ?? null) : null;
 
-  return roomLabel(chatId, untitled(title) ? person : title, owner);
+  return roomLabel(chatId, untitled(title) ? person : title, null);
 }
 
 // The files a message carried as its page names them, each by its place among them and standing unavailable: what
@@ -357,7 +355,7 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
   const [labels, reactors, standing] = await Promise.all([
     agentLabels(),
     reactorNames(received),
-    ownerChat().then((owner) => (owner === chatId ? null : roomAgentOf(chatId, owner))).catch(() => null)
+    roomAgentOf(chatId).catch(() => null)
   ]);
   // Each message's files are read once, and a reply to a message the page holds quotes it from the page. A row
   // draws its words from the metadata it arrived with unless it is an agent's answer, which stands as its markdown.

@@ -1,6 +1,5 @@
 import { agency, agencyCall } from "./agency";
 import { roomPrivacies } from "./room-privacy";
-import { ownerChat } from "./owner";
 import { receiver, receiverCall } from "./receiver";
 
 import type { AgentFace } from "#shared/types";
@@ -30,10 +29,9 @@ async function ownNumber(roomId: number, agentName: string): Promise<number | nu
 }
 
 async function readFaces(): Promise<AgentFace[]> {
-  const [supervisors, rooms, owner, privacies] = await Promise.all([
+  const [supervisors, rooms, privacies] = await Promise.all([
     agencyCall(agency().GET("/supervisors")).then((answer) => answer.items).catch(() => []),
     receiverCall(receiver().GET("/rooms")).then((answer) => answer.items).catch(() => []),
-    ownerChat(),
     roomPrivacies().catch(() => null)
   ]);
   // The chat agents are the supervisors, every one alike (docs/web.md, 「Sidebar」).
@@ -42,10 +40,10 @@ async function readFaces(): Promise<AgentFace[]> {
       const spoken = await agencyCall(agency().GET("/supervisors/{supervisorName}/rooms", { params: { path: { supervisorName: name } } }))
         .then((page) => page.items.map((item) => item.roomId))
         .catch(() => [] as number[]);
-      const places = [...new Set([...(owner === null ? [] : [owner]), ...spoken, ...rooms.map((room) => room.id)])];
+      const places = [...new Set([...spoken, ...rooms.map((room) => room.id)])];
       const numbers = await Promise.all(places.map((place) => ownNumber(place, name)));
 
-      const shared = privacies === null ? [] : spoken.filter((room) => room !== owner && !privacies.has(room));
+      const shared = privacies === null ? [] : spoken.filter((room) => !privacies.has(room));
 
       return { name, personId: numbers.find((number) => number !== null) ?? null, rooms: shared };
     })

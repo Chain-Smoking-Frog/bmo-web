@@ -2,7 +2,7 @@ import { CONTROL_UNREACHABLE } from "#shared/config";
 import { wording } from "#shared/wording";
 
 import { fail } from "./fail";
-import { ownerChat } from "./owner";
+import { ownRoom } from "./owner";
 import { ownerHeaders } from "./owner-key";
 import { unitAt, unitHeaders } from "./units";
 
@@ -121,17 +121,18 @@ export async function cancelCall(call: BackgroundCall, reason: string, reader: S
 }
 
 /** The tool host's calls as a source of a room's list of what is under way: those whose wake is for the room, a call
- * naming no room standing in the owner's private chat where its wake goes, each stopped by its cancel. */
+ * naming no room standing in the reader's own private room where its wake goes, each stopped by its cancel. */
 export const toolHostCalls: BackgroundSource = {
   async read(room, reader) {
     const calls = await runningCalls(reader);
 
     if (calls === null) return null;
 
-    // A call naming no room wakes in the owner's private chat; asked only where some call names none.
-    const ownersChat = calls.some((call) => typeof call !== "object" || call === null || typeof Reflect.get(call, "room") !== "number") ? await ownerChat() : null;
+    // A call naming no room wakes in the private room of the account it is for, the reader's own; asked only where some
+    // call names none.
+    const ownRoomOf = calls.some((call) => typeof call !== "object" || call === null || typeof Reflect.get(call, "room") !== "number") ? await ownRoom(reader.id) : null;
 
-    return calls.map((call) => backgroundCall(call, room, ownersChat)).filter((call): call is BackgroundCall => call !== null);
+    return calls.map((call) => backgroundCall(call, room, ownRoomOf)).filter((call): call is BackgroundCall => call !== null);
   },
   stop: cancelCall
 };

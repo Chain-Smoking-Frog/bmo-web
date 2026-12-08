@@ -12,17 +12,15 @@ import type { AgentFace, AvatarRef, RoomMembersView } from "../../apps/web/share
 // own BMO's private room, which the receiver titles by the person and whose BMO the agency labels with the person's
 // name, stands for that person in the sidebar, the room's bar and the room information's head under the name the BMO's
 // profile stands with, wearing the face its BMO wears in the member's sidebar and the room's bar, and never wears
-// the room's own picture; the person stands among its members alone. The owner's own private chat stands as the chat agent with its face in the bar, the sidebar and
-// the room information's head, and neither room carries the room picture's button. Each is read at a desk's width and
+// the room's own picture; the person stands among its members alone, and the room carries no room picture's button.
+// The owner's own private room stands by the same rule as anyone's, no mark of its own setting it apart. Each is read at a desk's width and
 // a phone's. The faces are served through the page's own routes, since the harness's receiver keeps no pictures; it
 // drives the console tests/support/browser-console.ts stands up, and the suite stands up no console, so there it skips.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
-const ADMINISTRATOR = { name: "agent-room", password: "fixture-password-3961" };
 const PERSON = { name: "agent-room-person", password: "fixture-password-3962" };
-// The owner's private chat, answered by the chat agent `agent-a`, and the person's own BMO's private room, which the
-// receiver titles by the person, the agency labels `agent-room-person Dear` and the BMO's profile names `Dear`.
-const OWNER_CHAT = 42;
+// The person's own BMO's private room, which the receiver titles by the person, the agency labels
+// `agent-room-person Dear` and the BMO's profile names `Dear`.
 const OWN_BMO_CHAT = -9_006_000_000_001;
 const OWN_BMO_NAME = "Dear";
 
@@ -32,15 +30,12 @@ const FACES: AgentFace[] = [
   { name: "agent-a", personId: AGENT_A_NUMBER, rooms: [] },
   { name: "agent-room-bmo", personId: OWN_BMO_NUMBER, rooms: [] }
 ];
-// Each agent's picture under its number, each room's own picture, which neither room may wear, and the photo the
-// owner set in the console under his own number, which his private chat does not wear either: it stands as its agent.
-const OWNER_NUMBER = 1;
+// Each agent's picture under its number, and the room's own picture, which the room may not wear: it stands as its
+// agent.
 const AVATARS: AvatarRef[] = [
   { kind: "person", id: AGENT_A_NUMBER, url: "/api/images/agent-a-face.png" },
   { kind: "person", id: OWN_BMO_NUMBER, url: "/api/images/own-bmo-face.png" },
-  { kind: "room", id: OWNER_CHAT, url: "/api/images/owner-room-face.png" },
-  { kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" },
-  { kind: "person", id: OWNER_NUMBER, url: "/api/images/owner-set-face.png" }
+  { kind: "room", id: OWN_BMO_CHAT, url: "/api/images/own-room-face.png" }
 ];
 const MEMBERS = { members: [{ person: null, name: PERSON.name, status: null, account: null, inConsole: true, muted: null }], chatMembers: "listed", entry: { letIn: false, takeOut: false, messenger: false, leaves: true }, mayMute: false } satisfies RoomMembersView;
 
@@ -51,7 +46,6 @@ const WIDTHS = [
 ] as const;
 
 let browser: Browser | null = null;
-let administrator = "";
 let person = "";
 
 async function signedIn(account: { name: string; password: string }): Promise<string> {
@@ -65,7 +59,6 @@ async function signedIn(account: { name: string; password: string }): Promise<st
 beforeAll(async () => {
   if (!origin || !touchReady()) return;
 
-  administrator = await signedIn(ADMINISTRATOR);
   person = await signedIn(PERSON);
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
@@ -145,25 +138,6 @@ describe.skipIf(!origin || !touchReady())("an agent's private room", () => {
         expect(await sheet.locator("[data-room-info-set-picture]").count()).toBe(0);
         expect(await sheet.getByRole("tab", { selected: true }).innerText()).toBe(wording("room_info.label.members"));
         await sheet.getByText(PERSON.name, { exact: true }).waitFor({ timeout: 10_000 });
-      } finally {
-        await close();
-      }
-    }, 90_000);
-
-    test(`the owner's own stands as the chat agent with its face, and carries no room picture button, ${viewport.width}px wide`, async () => {
-      const { page, close } = await roomOpen(administrator, OWNER_CHAT, viewport);
-
-      try {
-        expect(await barName(page, "Agent A")).toBe("Agent A");
-        expect(await barFace(page, "Agent A")).toContain("/api/images/agent-a-face.png");
-        if (!viewport.phone) expect(await rowFace(page, OWNER_CHAT, "Agent A")).toContain("/api/images/agent-a-face.png");
-        expect(await page.locator('img[src*="owner-room-face"]').count()).toBe(0);
-        expect(await page.locator('[data-room-mark] img[src*="owner-set-face"]').count()).toBe(0);
-
-        const sheet = await openRoomInfo(page);
-
-        await sheet.getByRole("heading").filter({ hasText: "Agent A" }).waitFor({ timeout: 10_000 });
-        expect(await sheet.locator("[data-room-info-set-picture]").count()).toBe(0);
       } finally {
         await close();
       }

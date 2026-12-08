@@ -1680,15 +1680,15 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   any other room, or else the picture of the newest room it speaks in that keeps one and is no one's private room,
   whose picture is its person's; failing both, the first letter of its label on its identity's colour.
 - **An agent's private room stands as its agent.** A room the receiver names someone's private room (its
-  `privateOf`), and the owner's private chat, is named and drawn by the agent that answers it wherever a room
+  `privateOf`), the owner's as anyone's, is named and drawn by the agent that answers it wherever a room
   stands: the sidebar and its search, the room list, the home screen, the agents' lists, a notification, the room's
   bar and 방 정보's head. Its name is the one the agent answers to in the room: for the agent the room's own account
   holds, the name that account's BMO profile stands with (`docs/accounts.md`, 「A person's BMO profile」), the pack's
   word for a BMO where the profile names none, and for an agent that account holds not, its label; never a label made
   with the person's name. In a person's own
-  BMO's room that agent's own rows stand under the same name. The owner's private chat is answered by the supervisor
-  it names, else the default answerer, and keeps the name the console calls its chat agent by: that supervisor's own
-  label, the chat agent's label the settings name only where it has none, so the room and the agent's row read alike. Its face is the one
+  BMO's room that agent's own rows stand under the same name. A private room is answered by the supervisor it names,
+  the one its account holds first, and one naming none by the receiver's default answerer, else the chat agent the
+  settings name, as the receiver answers every room naming none. Its face is the one
   that agent wears everywhere (above), its name's letter on the agent's own colour where it has no picture. The person
   stands only in 방 정보's 대화상대. The receiver's own title for the room stays the person's name, which the agent's
   turns read (「The join page」).
@@ -1917,10 +1917,11 @@ Four groups.
     again, a word heard while a read is in the air reading once more after it. So a count follows mail
     arriving and mail read within moments, however briefly it stands.
 - **Rooms** — the reader's own rooms (「Access」), the administrator's as anyone's, never another
-  account's. The rooms stand in the order the receiver's room list gives them, the pinned first. The owner's private
-  chat is the room the receiver's `GET /owner` names — a room the console made on the record road as readily as a chat
-  service's one-to-one — and stands under the chat agent's label; every other room, the owner's chat-service
-  one-to-one among them once it is not that room, stands under its own title. A one-to-one with no title of its own is
+  account's. The rooms stand in the order the receiver's room list gives them, the pinned first. No room is the owner's
+  by a mark of its own: a person's own private room is the one the receiver's `GET /accounts/{account}/private-room`
+  names for their account, found as anyone's is — a room the console made on the record road as readily as a chat
+  service's one-to-one — and stands as the agent that answers it (「An agent's private room stands as its agent」);
+  every other room stands under its own title. A one-to-one with no title of its own is
   called by the person whose number it is, as the receiver names that person, and a room with no name either comes up
   as a chat number. A room the console made itself — one made for the supervisors it names — stands from the moment it is made, before any
   word is said in it; until then it stands after every room that has words. Choosing a room shows that room's
@@ -6720,8 +6721,8 @@ Four bounds keep it from growing forever.
   - the jobs launched from this room that are still under way, starting, running or under review (the agency's
     `GET /jobs`, by the room and running).
 
-  A call that names no room wakes in the owner's private chat, as the receiver queues a wake naming none, so it
-  stands there; background work launched in no room stands nowhere, since its end wakes no room. It stands as a
+  A call that names no room wakes in the private room of the account it is for, as the receiver queues a wake naming
+  none, so it stands in the reader's own private room; background work launched in no room stands nowhere, since its end wakes no room. It stands as a
   button with how many right after the room's menu, before the pinned button and the window's clock, and nowhere
   while nothing is under way. The administrator holds it in every room he reads; anyone else holds it in a room they
   govern and may change, and the console's server refuses the list and every act on it to anyone else, with the

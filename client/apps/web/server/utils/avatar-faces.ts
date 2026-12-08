@@ -1,8 +1,8 @@
 import { senderLinks, usersSenders } from "./account-service";
 import { untitled } from "./archive";
 import { avatarRows, pictureAddress } from "./avatars";
-import { ownerChat } from "./owner";
 import { receiver, receiverCall } from "./receiver";
+import { roomPrivacies, type RoomPrivacy } from "./room-privacy";
 
 import type { AvatarRef, KeptPicture, WornPicture } from "#shared/types";
 
@@ -107,11 +107,16 @@ async function oneToOnes(
 
   if (worn.size === 0) return worn;
 
-  const owner = await ownerChat();
+  const [listed, privacies] = await Promise.all([
+    receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => []),
+    roomPrivacies().catch(() => new Map<number, RoomPrivacy>())
+  ]);
   const named = new Set<number>();
 
-  for (const room of await receiverCall(receiver().GET("/rooms")).then((page) => page.items, () => [])) {
-    if (room.id !== owner && untitled(room.title)) named.add(room.id);
+  // A private room stands as the agent that answers it and keeps its own picture (docs/web.md, 「An agent's private room
+  // stands as its agent」), whoever's it is.
+  for (const room of listed) {
+    if (untitled(room.title) && !privacies.has(room.id)) named.add(room.id);
   }
 
   for (const number of [...worn.keys()]) {

@@ -63,7 +63,6 @@ const receiver = standIn(
     const room = Number(/^\/(?:rooms|pinned-rooms|avatars\/room)\/(-?\d+)/.exec(path)?.[1] ?? one.body?.room);
 
     if (one.method === "GET" && /^\/rooms\/-?\d+$/.test(path)) return answer({ id: room, title: null, ...privacy(room) });
-    if (one.method === "GET" && path === "/owner") return answer({ room: SEALED, senderId: 900 });
     if (one.method === "GET" && /^\/accounts\/\d+\/rooms$/.test(path)) return answer({ rooms: path === `/accounts/${ADMINISTRATOR}/rooms` ? ADMINISTRATORS_ROOMS : [] });
     // The administrator leads his own private chat, his BMO answering it; no account leads any other room here.
     if (one.method === "GET" && /^\/rooms\/-?\d+\/leaders$/.test(path)) return answer({ leaders: room === OWN_CHAT ? [ADMINISTRATOR] : [] });

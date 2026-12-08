@@ -83,7 +83,6 @@ standIn("AGENCY", (one) => {
 standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
-  if (path === "/owner") return answer({ room: null, senderId: null });
   if (path === "/default-answerer") return answer({ supervisor: "their-answerer" });
   if (path === "/rooms") {
     return answer({

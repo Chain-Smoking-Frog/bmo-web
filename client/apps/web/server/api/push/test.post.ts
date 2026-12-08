@@ -13,12 +13,13 @@ export default defineEventHandler(async (event): Promise<{ sent: number; gone: n
   }
 
   const session = await requireUserSession(event);
+  const signed = await signedInUser(event);
 
   return await ringAccount(session.user.name, {
     kind: "test",
     title: consoleName(wording),
     body: wording("push.message.test_body"),
-    url: ownerRoomPath(useRuntimeConfig(event).app.baseURL, await ownerChat()),
+    url: ownerRoomPath(useRuntimeConfig(event).app.baseURL, await ownRoom(signed.id)),
     tag: "push-test"
   });
 });

@@ -25,12 +25,12 @@ const PLAIN_BARE = 6_003;
 const NOBODYS = 7_001;
 const STRAYS = 7_002;
 // The rooms: two the console names from the person it is with, one with a title of its own standing under the same
-// number as a person, another room, and the owner's private chat.
+// number as a person, another room, and the owner's private room.
 const SETTERS_ROOM = 6_101;
 const PLAIN_ROOM = 6_001;
 const TITLED_ROOM = 6_102;
 const TEAM_ROOM = -5_001;
-// The owner's private chat stands under a number of the account that set a photo.
+// The owner's private room stands under a number of the account that set a photo, kept private to his account.
 const OWNERS_ROOM = 6_104;
 
 const SETTER = 61;
@@ -53,7 +53,6 @@ const receiver = standIn("RECEIVER", (asked) => {
   const path = asked.path.split("?")[0]!;
 
   if (path === "/avatars") return answer({ items: kept, more: false });
-  if (path === "/owner") return answer({ room: OWNERS_ROOM });
 
   if (path === "/rooms") {
     return answer({
@@ -62,7 +61,7 @@ const receiver = standIn("RECEIVER", (asked) => {
         { id: PLAIN_ROOM, title: null },
         { id: TITLED_ROOM, title: "Team room" },
         { id: TEAM_ROOM, title: "Another room" },
-        { id: OWNERS_ROOM, title: null }
+        { id: OWNERS_ROOM, title: null, privateOf: ADMINISTRATOR }
       ],
       more: false
     });
@@ -154,7 +153,7 @@ describe("a one-to-one", () => {
     expect(await shown("room", TITLED_ROOM)).toBe("/api/avatars/room/6102?v=80");
   });
 
-  test("is never the owner's private chat, which keeps its own picture though its person set a photo", async () => {
+  test("is never a private room, which keeps its own picture though its person set a photo", async () => {
     expect(await shown("person", OWNERS_ROOM)).toBe(face(300));
     expect(await shown("room", OWNERS_ROOM, new Set([...READS, OWNERS_ROOM]))).toBe("/api/avatars/room/6104?v=90");
   });

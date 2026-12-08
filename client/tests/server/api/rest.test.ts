@@ -74,7 +74,6 @@ const switches: NoticeSwitchesView = { restart: true, rest: true };
 
 const receiver = standIn("RECEIVER", (call) => {
   if (call.path === "/default-answerer") return answer({ supervisor: "" });
-  if (call.path === "/owner") return answer({ room: -1, senderId: 900 });
   if (call.path === "/notice-switches") return answer(switches);
   if (call.path.startsWith("/notice-switches/") && call.method === "PUT") {
     const kind = call.path.split("/")[2] as keyof NoticeSwitchesView;

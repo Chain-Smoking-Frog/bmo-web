@@ -95,7 +95,7 @@ How the shell stands here:
   makes」).
 - **Written for it:** `shared/agent-names.ts`, the chat agent's name and label as the deployment sets them;
   `shared/text-marks.ts` over the data file `i18n/data/ko.yaml`, the Korean the code matches on;
-  `server/utils/units.ts`, a unit's address, token and call; `server/utils/owner.ts`, the owner's private chat
+  `server/utils/units.ts`, a unit's address, token and call; `server/utils/owner.ts`, an account's own private room and the default answerer
   as the receiver answers it; `server/plugins/names.ts` and `app/plugins/names.ts`, which register the chat
   agent's names; `app/domain/settings-cells.ts`, the settings cells' shared classes; and among the tests
   `client/tests/support/web-database.ts` with its fixture `client/tests/fixtures/web-tables.sql`, a scratch

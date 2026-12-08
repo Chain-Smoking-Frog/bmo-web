@@ -1,10 +1,15 @@
-import { receiver, receiverCall } from "./receiver";
+import { receiver, receiverCall, receiverRoute } from "./receiver";
 
-// The owner's private chat, as the receiver names it (the receiver's `docs/api.md`, 「The owner」), or null where
-// the receiver is not reached.
-export async function ownerChat(): Promise<number | null> {
+// An account's own private room, found as anyone's is (the receiver's `docs/api.md`, 「The owner」,
+// `GET /accounts/{account}/private-room`): no room is the owner's or the administrator's by a mark of its own. Null for
+// no account, for an account with no private room yet, and where the receiver is not reached.
+export async function ownRoom(account: number | null): Promise<number | null> {
+  if (account === null) return null;
+
   try {
-    return (await receiverCall(receiver().GET("/owner"))).room ?? null;
+    const held = await receiverRoute<{ room?: unknown } | null>(`/accounts/${String(account)}/private-room`);
+
+    return typeof held?.room === "number" && Number.isSafeInteger(held.room) ? held.room : null;
   } catch {
     return null;
   }

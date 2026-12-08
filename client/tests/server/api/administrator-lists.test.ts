@@ -65,7 +65,6 @@ standIn("RECEIVER", (one) => {
   const account = Number(/^\/accounts\/(\d+)\/rooms$/.exec(path)?.[1]);
   const led = Number(/^\/rooms\/(-?\d+)\/leaders$/.exec(path)?.[1]);
 
-  if (path === "/owner") return answer({ room: null, senderId: null });
   if (path === "/rooms") return answer({ items: ROOMS, more: false });
   if (Number.isSafeInteger(account)) return answer({ rooms: MEMBERSHIPS[account] ?? [] });
   if (Number.isSafeInteger(led) && led !== LEADERS_UNREAD) return answer({ leaders: LEADERS[led] ?? [] });

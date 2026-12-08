@@ -22,7 +22,6 @@ const PRIVATE = -81;
 // The owner's two rows: a member of -83 as the number his words go under, and of -84 only as his account.
 const OWNERED = -83;
 const OWNERED_ACCOUNT = -84;
-const OWNER_CHAT = -85;
 const BY = "1";
 const LINKED = 9_000_000_000_201;
 const UNLISTED = "12";
@@ -58,7 +57,6 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === `/rooms/${OWNERED_ACCOUNT}/members`) return answer({ members: [] });
 
   // The owner's own numbers, which the console reads before it asks any mute.
-  if (path === "/owner") return answer({ senderId: OWNER, room: OWNER_CHAT });
   if (keyed === null) return answer({ code: "failed", error: "Not served here." }, 500);
   const at = `${keyed[2]}/${keyed[3]}`;
 

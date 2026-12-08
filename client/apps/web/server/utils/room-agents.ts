@@ -9,9 +9,8 @@ import { receiverRoute } from "./receiver";
 
 import type { RoomAgent } from "#shared/types";
 
-// The agent a private room stands as (docs/web.md, 「An agent's private room stands as its agent」): the owner's
-// private chat as the supervisor that answers it, under the name the console calls its chat agent, and every other
-// private room as the supervisor that answers it, under the name that agent answers to there. A person's own BMO
+// The agent a private room stands as (docs/web.md, 「An agent's private room stands as its agent」): every private room,
+// the administrator's as anyone's, as the supervisor that answers it, under the name that agent answers to there. A person's own BMO
 // answers to the name its profile stands with, never to a label made with the person's name; an agent the room's own
 // account does not hold to its label. The receiver's own title for the room is left as it is.
 
@@ -36,24 +35,16 @@ export interface AnsweringAgent {
   heldBy: number | null;
 }
 
-/** The answering agent a room stands as, before its name is read: for the owner's private chat the supervisor it
- * names, else the default answerer, else the chat agent the settings name, called by that supervisor's own label and
- * by the chat agent's label the settings name only where it has none, as its row in the sidebar is; the
- * supervisor that answers any other private room, the one the room's account is filed as the owner of first, and
- * none for any other room. */
-export function answeringAgent(room: AnsweredRoom, owner: number | null, supervisors: readonly NamedSupervisor[], answerer: string | null = null): AnsweringAgent | null {
-  if (owner !== null && room.id === owner) {
-    const chat = chatAgent();
-    const name = room.supervisors[0] ?? answerer ?? (chat.name === "" ? null : chat.name);
-    const own = supervisors.find((supervisor) => supervisor.name === name)?.label?.trim() ?? "";
-    const label = own !== "" ? own : chat.label;
-
-    return name === null ? null : { agent: { name, label }, heldBy: null };
-  }
-
+/** The answering agent a room stands as, before its name is read: for a private room the supervisor that answers it,
+ * the one the room's account is filed as the owner of first among those the room names, else the default answerer
+ * that answers every room naming none, else the chat agent the settings name; none for any other room. */
+export function answeringAgent(room: AnsweredRoom, supervisors: readonly NamedSupervisor[], answerer: string | null = null): AnsweringAgent | null {
   if (room.privateOf === null) return null;
 
-  const answering = room.supervisors.map((name) => supervisors.find((supervisor) => supervisor.name === name) ?? { name });
+  const chat = chatAgent().name;
+  const fallback = answerer ?? (chat === "" ? null : chat);
+  const names = room.supervisors.length > 0 ? room.supervisors : fallback === null ? [] : [fallback];
+  const answering = names.map((name) => supervisors.find((supervisor) => supervisor.name === name) ?? { name });
   const held = answering.find((supervisor) => filedAccount(supervisor) === room.privateOf) ?? null;
 
   const agent = held ?? answering[0];
@@ -96,15 +87,15 @@ async function nameOf(answer: AnsweringAgent): Promise<string> {
 }
 
 /** The agent each private room among `rooms` stands as, by the room's number; a room standing as none is left out. */
-export async function roomAgents(rooms: readonly AnsweredRoom[], owner: number | null): Promise<Map<number, RoomAgent>> {
-  const answered = rooms.filter((room) => room.privateOf !== null || (owner !== null && room.id === owner));
+export async function roomAgents(rooms: readonly AnsweredRoom[]): Promise<Map<number, RoomAgent>> {
+  const answered = rooms.filter((room) => room.privateOf !== null);
 
   if (answered.length === 0) return new Map();
 
-  const [supervisors, answerer] = await Promise.all([listedSupervisors(), answered.some((room) => room.id === owner) ? defaultAnswerer() : null]);
+  const [supervisors, answerer] = await Promise.all([listedSupervisors(), answered.some((room) => room.supervisors.length === 0) ? defaultAnswerer() : null]);
   const named = await Promise.all(
     answered.map(async (room) => {
-      const answer = answeringAgent(room, owner, supervisors, answerer);
+      const answer = answeringAgent(room, supervisors, answerer);
 
       return answer === null ? [] : [[room.id, { name: answer.agent.name, title: await nameOf(answer) }] as const];
     })
@@ -114,10 +105,10 @@ export async function roomAgents(rooms: readonly AnsweredRoom[], owner: number |
 }
 
 /** The agent one room stands as, read off the receiver's own read of it; none where it stands as none. */
-export async function roomAgentOf(room: number, owner: number | null): Promise<RoomAgent | null> {
+export async function roomAgentOf(room: number): Promise<RoomAgent | null> {
   const view = await receiverRoute<{ privateOf?: unknown; supervisors?: unknown } | null>(`/rooms/${room}`);
   const privateOf = typeof view?.privateOf === "number" && Number.isSafeInteger(view.privateOf) ? view.privateOf : null;
   const supervisors = Array.isArray(view?.supervisors) ? view.supervisors.filter((name): name is string => typeof name === "string") : [];
 
-  return (await roomAgents([{ id: room, privateOf, supervisors }], owner)).get(room) ?? null;
+  return (await roomAgents([{ id: room, privateOf, supervisors }])).get(room) ?? null;
 }

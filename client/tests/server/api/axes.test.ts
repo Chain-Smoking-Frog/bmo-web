@@ -76,7 +76,6 @@ const OWNER_ACCOUNT = 5;
 const OWNER_SENDER = 900;
 
 standIn("RECEIVER", (call) => {
-  if (call.path === "/owner") return answer({ room: -1, senderId: OWNER_SENDER });
   if (call.path === "/default-answerer") return answer({ supervisor: "" });
 
   return answer({ code: "not-found", error: "no such route" }, 404);
