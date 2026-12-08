@@ -1472,7 +1472,6 @@ todo:
     bad_strands: Invalid open issue numbers.
     bad_worker: Invalid worker name.
     hold_reason_too_long: "The reason for putting on hold is too long.\nYou can enter up to {n} characters."
-    queue_unknown: "The queue for this work hasn't been decided yet."
     cannot_append: "You can't add instructions to a completed item. Reopen it first."
     cannot_finish: "An item that's already done, has a Job running, or is waiting to stop or resume can't be marked done."
     cannot_hold: The item is completed or already on hold.

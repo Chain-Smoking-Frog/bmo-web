@@ -26,5 +26,13 @@ export default defineEventHandler(async (event) => {
 
   if (state === "gone") {
     await endSession(event);
+
+    return;
+  }
+
+  // The person this request acts for, as bmo-job is told it on every call made while the request runs: the user a
+  // sumida session names. A console login names none and stands only while the account model is not in force.
+  if (session.sid !== undefined && typeof session.user.id === "number") {
+    event.context.actingAccount = session.user.id;
   }
 });

@@ -82,7 +82,7 @@ const ACTIONS: readonly TodoAction[] = [
 // work is said at the screen he is watching it from, and the only other way to say it is a shell.
 export default defineEventHandler(async (event): Promise<TodoActionResult> => {
   // Who is signed in goes to bmo-job where a change carries a name of its own: the words added, a stop's reason, an
-  // item raised. An approval carries none, its caller being the one the console's token names.
+  // item raised. Every call names the signed-in person besides (`job()`), so an approval is that person's.
   const signed = await signedInUser(event);
 
   const body = await readBody<TodoBody>(event);
@@ -223,7 +223,7 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
     case "approve":
       // An item naming a model no agent of its role runs is not approved (docs/web.md, the TODO panel's section).
       await requireCandidateOfLabels((await readItem(id)).labels);
-      // Who approves is the caller the console's token names, never a field of the change.
+      // Who approves is the person the call acts for, never a field of the change.
       await patchItem(id, { approval: {} });
       break;
     case "drop":
@@ -278,11 +278,10 @@ export default defineEventHandler(async (event): Promise<TodoActionResult> => {
       return { ok: true, stopped: 1 };
     case "raise": {
       const picked = raisedFrom(id, (strands ?? []) as number[], (sources ?? []) as RaisedSource[]);
-      // The queue is read once the notes stand, so a raise refused for its notes leaves no read of it out on bmo-job.
+      // The row waits in the queue of the item it is raised from, read once the notes stand, so a raise refused for its
+      // notes leaves no read of it out on bmo-job.
       const notes = await notesRaisedFrom(id, picked);
-      const queue = (await readQueues())[0];
-
-      if (queue === undefined) throw fail(503, wording("todo.error.queue_unknown"));
+      const queue = { name: (await readItem(id)).queueName };
 
       const raised = await jobCall(job().POST("/items", {
         body: {

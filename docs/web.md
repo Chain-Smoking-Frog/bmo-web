@@ -8404,7 +8404,7 @@ Four bounds keep it from growing forever.
   line takes up; picking none takes the note up whole, as does a note with no numbered strands. A strand's first
   words are its first line, which can run to a paragraph, so a line longer than sixty characters is cut at the end of
   a word within them and ends in an ellipsis. The new line names
-  where it came from as bmo-job's `job add --from-item` does: the note's item as its `raisedBy`, and its label
+  where it came from as bmo-job's `job add --from-item` does: the note's item as its `raisedBy` and that item's queue as its own, and its label
   `from-todo` holding `<item>:<strand>` for each strand picked, or the item alone for a note taken whole, every source
   joined with commas. While the form holds anything typed or picked, every way out of the dialog asks before it is
   thrown away (「Forms」), and closing the dialog lets the form go. The form writes the new row's own words: its
@@ -8540,8 +8540,9 @@ Four bounds keep it from growing forever.
   other state is past approval — in the queue, running, held or ended. An item raised with an unattended label opens at once
   with no approval recorded (bmo-job's `docs/api.md`, 「Unattended labels」), so it stands in the queue and its line reads 결재 없이
   열림 rather than 결재됨. The approvals an item carries say who approved or recommended it and nothing more: an
-  approval of the `approval` kind, which the console's own caller gives — the console sends an approval with no name of its own,
-  since who gives it is the caller its token names (bmo-job's `docs/api.md`, 「Items」) — is what moves a `draft` to `open`, and
+  approval of the `approval` kind, which the console gives for the signed-in person — the console sends an approval with no name
+  of its own, naming that person in `Acting-Account`, and bmo-job lets it through only where the account service says the person
+  may edit the item (bmo-job's `docs/api.md`, 「Access」) — is what moves a `draft` to `open`, and
   its line then reads 결재됨. A draft carrying only the chat agent's **추천** still waits on the owner among 결재 대기, its line
   saying it is recommended, and the owner's 결재 still decides it.
 - **Approval makes the queue re-examined.** Putting an item in the queue is approval, so where approved the bot re-examines the queue and if no job is

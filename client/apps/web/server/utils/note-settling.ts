@@ -1,7 +1,7 @@
 import { FROM_TODO_LABEL, noteStrands, sourcesOf, takesUpWhole } from "#shared/raised-from";
 import { wording } from "#shared/wording";
 import { unfinishedState } from "../../app/domain/todos";
-import { job, jobCall } from "./job";
+import { deploymentJob, jobCall } from "./job";
 import {
   allItems,
   carrierOf,
@@ -94,7 +94,7 @@ export async function settleRaisedNotes(now: () => number = Date.now): Promise<n
 
     const why = wording("todo.message.resolved_by_lines", { lines: settling.map((line) => `#${line.id}`).join(", ") });
 
-    await jobCall(job().PATCH("/items/{itemId}", {
+    await jobCall(deploymentJob().PATCH("/items/{itemId}", {
       params: { path: { itemId: source.id } },
       body: { labels: labelsResolving(source.labels, why, now()) }
     }));
@@ -110,7 +110,7 @@ async function itemsNumbered(ids: readonly number[]): Promise<Item[]> {
 
   for (let at = 0; at < ids.length; at += ITEMS_PER_READ) {
     const asked = ids.slice(at, at + ITEMS_PER_READ);
-    const page = await jobCall(job().GET("/items", { params: { query: { ids: asked.join(","), limit: ITEMS_PER_READ } } }));
+    const page = await jobCall(deploymentJob().GET("/items", { params: { query: { ids: asked.join(","), limit: ITEMS_PER_READ } } }));
 
     found.push(...page.items);
   }

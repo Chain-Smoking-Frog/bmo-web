@@ -160,6 +160,7 @@ describe("the relay's path", () => {
 describe("the relay's owner key and role", () => {
   const heard: (string | null)[] = [];
   const roles: (string | null)[] = [];
+  const acting: (string | null)[] = [];
   const globals: Record<string, unknown> = globalThis;
   const keyed = Bun.serve({
     hostname: "127.0.0.1",
@@ -167,6 +168,7 @@ describe("the relay's owner key and role", () => {
     fetch(request) {
       heard.push(request.headers.get("owner-key"));
       roles.push(request.headers.get("owner-role"));
+      acting.push(request.headers.get("acting-account"));
 
       return Response.json({ ok: true });
     }
@@ -184,6 +186,16 @@ describe("the relay's owner key and role", () => {
     expect(response.status).toBe(200);
     expect(heard.at(-1)).toBe("1");
     expect(roles.at(-1)).toBe("administrator");
+  });
+
+  test("names the person a read of a unit the console calls directly acts for, never one the browser sent", async () => {
+    await handler({ params: { path: "keyed/accounts" }, headers: { "acting-account": "9" }, node: {}, context: { actingAccount: 1 } } as RouteEvent);
+
+    expect(acting.at(-1)).toBe("1");
+
+    await handler({ params: { path: "keyed/accounts" }, headers: { "acting-account": "9" }, node: {}, context: {} } as RouteEvent);
+
+    expect(acting.at(-1)).toBeNull();
   });
 
   test("names a member a member, whatever the browser says", async () => {

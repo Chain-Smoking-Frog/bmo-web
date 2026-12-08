@@ -1472,7 +1472,6 @@ todo:
     bad_strands: 待决事项编号无效。
     bad_worker: 工作器名称无效。
     hold_reason_too_long: "暂缓原因过长。\n最多可输入 {n} 个字符。"
-    queue_unknown: 尚未确定放入任务的队列。
     cannot_append: 已完成的条目无法添加指示。请重新打开后再添加。
     cannot_finish: 已完成、Job 正在运行或正在等待停止·恢复的条目无法标记为完成。
     cannot_hold: 该条目已完成或已暂缓。

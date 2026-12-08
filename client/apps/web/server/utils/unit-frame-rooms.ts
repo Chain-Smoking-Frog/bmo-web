@@ -1,5 +1,5 @@
 import { agency, agencyCall } from "./agency";
-import { job, jobCall } from "./job";
+import { deploymentJob, jobCall } from "./job";
 import { frameEvent } from "./sse-frames";
 
 // Which room a frame of bmo-job's, the agency's or the voice engine's stream is of, as the console relays them
@@ -27,8 +27,8 @@ export interface UnitRoomReads {
 /** The reads made on bmo-job and the agency themselves, as the deployment's own. */
 export function unitRoomReads(): UnitRoomReads {
   return {
-    itemScope: async (item, signal) => (await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: item } }, signal }))).scope ?? null,
-    questionScope: async (question, signal) => (await jobCall(job().GET("/questions/{questionId}", { params: { path: { questionId: question } }, signal }))).scope ?? null,
+    itemScope: async (item, signal) => (await jobCall(deploymentJob().GET("/items/{itemId}", { params: { path: { itemId: item } }, signal }))).scope ?? null,
+    questionScope: async (question, signal) => (await jobCall(deploymentJob().GET("/questions/{questionId}", { params: { path: { questionId: question } }, signal }))).scope ?? null,
     sessionRoom: async (session, signal) => (await agencyCall(agency().GET("/sessions/{sessionId}", { params: { path: { sessionId: session } }, signal }))).roomId ?? null
   };
 }

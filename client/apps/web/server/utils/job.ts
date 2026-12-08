@@ -25,14 +25,54 @@ import type { H3Event } from "h3";
 /** The job service's client, over the document its package publishes. */
 export type JobClient = Client<paths>;
 
-/** bmo-job at the address its setting names, asked with its token. */
+/**
+ * bmo-job at the address its setting names, asked with its token, for the person whose request is being served: a
+ * call made while a signed-in login's request runs names that login's user in bmo-job's `Acting-Account`, and bmo-job
+ * asks the account service whether that person holds the relation the call needs (bmo-job's `docs/api.md`,
+ * 「Access」). A call made outside any request, or for a login that names no user, acts for nobody.
+ */
 export function job(): JobClient {
+  return jobActingFor(actingAccount());
+}
+
+/** bmo-job asked as the deployment's own, for the console's own passes that act for no person. */
+export function deploymentJob(): JobClient {
+  return jobActingFor(null);
+}
+
+/** The header bmo-job reads the person a call acts for from. */
+export const ACTING_ACCOUNT_HEADER = "acting-account";
+
+function jobActingFor(account: number | null): JobClient {
   const unit = unitAt("JOB");
 
   if (unit === null) throw fail(503, wording(CONTROL_UNREACHABLE));
 
-  // The vendored client is asked over the road the transport gives the job unit.
-  return jobClient(unit.address, unit.token ?? "", roadFetch);
+  // The vendored client is asked over the road the transport gives the job unit, the person's header set on each call.
+  const road = account === null ? roadFetch : async (request: Request) => {
+    request.headers.set(ACTING_ACCOUNT_HEADER, String(account));
+
+    return await roadFetch(request);
+  };
+
+  return jobClient(unit.address, unit.token ?? "", road);
+}
+
+// The account the request being served acts for, as the session middleware left it (`actingAccountOf`); none outside
+// any request.
+function actingAccount(): number | null {
+  try {
+    return actingAccountOf(useEvent());
+  } catch {
+    return null;
+  }
+}
+
+/** The user a request's signed-in login names, as the session middleware set it; none where it names none. */
+export function actingAccountOf(event: H3Event): number | null {
+  const account = (event.context as { actingAccount?: unknown } | undefined)?.actingAccount;
+
+  return typeof account === "number" && Number.isSafeInteger(account) && account > 0 ? account : null;
 }
 
 /** One call on bmo-job, its refusals said in the pack's words. */

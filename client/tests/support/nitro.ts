@@ -1,4 +1,5 @@
 import { afterAll, beforeAll } from "bun:test";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -104,7 +105,17 @@ function formOf(event: RouteEvent): { type: string; body: ReadableStream<Uint8Ar
   return framed;
 }
 
+// The request a route is answering, as Nitro's request context holds it for `useEvent` while the route runs.
+const serving = new AsyncLocalStorage<RouteEvent>();
+
 globals.defineEventHandler = (handler: unknown) => handler;
+globals.useEvent = () => {
+  const event = serving.getStore();
+
+  if (event === undefined) throw new Error("no request is being served");
+
+  return event;
+};
 globals.createError = createError;
 globals.fail = fail;
 globals.chatAccountOf = chatAccountOf;
@@ -195,7 +206,9 @@ export function readingIn<T>(rooms: readonly number[], handler: (event: RouteEve
 /** What a route answered, or the status and the sentence it refused with. */
 export async function asked<T>(handler: (event: RouteEvent) => Promise<T>, event: RouteEvent): Promise<{ status: number; message: string; answer: T | null; data: unknown }> {
   try {
-    return { status: 200, message: "", answer: await handler({ ...event, context: event.context ?? {} }), data: null };
+    const served = { ...event, context: event.context ?? {} };
+
+    return { status: 200, message: "", answer: await serving.run(served, async () => await handler(served)), data: null };
   } catch (error) {
     const refused = error as { statusCode?: number; message?: string; data?: unknown };
 

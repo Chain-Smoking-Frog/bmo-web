@@ -10,6 +10,7 @@ import { shareRead } from "bmo-ui/shared/console-manifest";
 import { APP_OFF, appGateOf } from "../utils/app-gate";
 import { relayedRest, socketRelay } from "../utils/bundle-relay";
 import { attachedService, bundleFile, bundleFiles, bundleOfPage, pageReaches, pageTranslates, readManifestAgain, readerMay, readerOf, relayedCall, translatorAsk } from "../utils/console-manifests";
+import { ACTING_ACCOUNT_HEADER, actingAccountOf } from "../utils/job";
 import { ownerHeaders } from "../utils/owner-key";
 import { personalName, personalPageService, readerScreen, relayPersonal } from "../utils/personal-screens";
 import { requestStream } from "../utils/streamed-forms";
@@ -183,6 +184,12 @@ async function relayed(event: H3Event): Promise<Response> {
   // The owner the unit acts for, and the role they act in, are the person signed in, never what the browser says.
   // A share read carries neither: the token is the whole of what it is held to.
   if (session.user !== undefined && !shared) Object.assign(headers, ownerHeaders(await signedInUser(event)));
+
+  // A read of a unit the console calls directly names the person besides as bmo-job reads them, so it reaches what
+  // that person may read and nothing more (bmo-job's `docs/api.md`, 「Access」).
+  const acting = attached === null ? actingAccountOf(event) : null;
+
+  if (acting !== null) headers[ACTING_ACCOUNT_HEADER] = String(acting);
 
   // The body goes as the bytes it came as and as they come, so a bundle's file upload is neither read as text on the
   // way nor held whole in this process.

@@ -53,7 +53,7 @@ const job = standIn("JOB", (one) => {
   if (one.method === "GET" && one.path.startsWith("/items?")) return answer({ items: listed, more: false });
 
   return answer({ id: 7, itemId: 7, title: "Item 7", brief: "do it", goal: null, background: null, conversation: [], queueName: "default", priority: 0, state: itemState, assigneeName: null, requesterName: "tester", labels: itemLabels, approvals: [], createdAt: 0, changedAt: 1_790_000_050_000, endedAt: null, leaseId: null, mergedInto: null, position: 0, scope: null, hold: null, noticesOff: null, rejections: 0 });
-});
+}, { headers: true });
 
 // The jobs the agency answers as running.
 let runningJobs: { id: number; itemId: number; state: string; heldFor: string | null; agentName: string | null }[] = [];
@@ -218,15 +218,26 @@ describe("marking a check left to the reader done", () => {
   });
 });
 
-// Giving an approval. Who gives it is the caller the console's token names, never a field of the
-// change, so the approval goes over with no name of its own.
+// Giving an approval. Who gives it is the person the call acts for, never a field of the change, so the approval
+// goes over with no name of its own and the signed-in person in `Acting-Account`.
 describe("approving from the console", () => {
-  test("sends the approval with no name, the token naming its caller", async () => {
+  test("sends the approval with no name, for the person signed in", async () => {
     fresh();
 
-    await post({ action: "approve", id: 7, note: "go ahead" });
+    await asked(handler, { body: { action: "approve", id: 7, note: "go ahead" }, context: { actingAccount: 1 } });
 
-    expect(job.asked.filter((one) => one.method === "PATCH").map((one) => one.body?.approval)).toEqual([{}]);
+    const patched = job.asked.filter((one) => one.method === "PATCH");
+
+    expect(patched.map((one) => one.body?.approval)).toEqual([{}]);
+    expect(patched.map((one) => one.headers?.["acting-account"])).toEqual(["1"]);
+  });
+
+  test("names no person where the request carries none", async () => {
+    fresh();
+
+    await post({ action: "approve", id: 7 });
+
+    expect(job.asked.filter((one) => one.method === "PATCH").map((one) => one.headers?.["acting-account"])).toEqual([undefined]);
   });
 
   test("refuses an item naming a model no agent of its role runs, the role's agents and models named", async () => {
@@ -284,7 +295,7 @@ describe("taking words back off an item", () => {
 
 // A raise answers with the row it made, and a stop with how many runs it asked to end.
 describe("what a verb answers", () => {
-  test("the row a raise made in the queue's first queue, and the runs a stop asked to end", async () => {
+  test("the row a raise made in its source item's queue, and the runs a stop asked to end", async () => {
     fresh();
     itemReports = [noteOn(7, "left behind")];
 
