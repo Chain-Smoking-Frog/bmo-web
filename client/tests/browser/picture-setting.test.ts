@@ -15,7 +15,8 @@ import type { Browser } from "playwright-core";
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
 const ACCOUNT = { name: "pictures", password: "fixture-password-2262" };
-const RECORD_CHAT = -9_000_000_000_099;
+// A room every account of the console under test reads (tests/support/browser-console.ts, the rooms each account reads).
+const READ_CHAT = -9_002_000_000_003;
 // The sender the harness links to this account: one's own picture is set for it, the account being no owner.
 const OWN_SENDER = 9;
 // One grey pixel.
@@ -81,7 +82,7 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
         await own.locator("[data-picture-clear]").click();
         await page.getByText(wording("picture.message.removed")).waitFor({ timeout: 10_000 });
 
-        await page.goto(`${origin}/rooms/${RECORD_CHAT}`, { waitUntil: "load" });
+        await page.goto(`${origin}/rooms/${READ_CHAT}`, { waitUntil: "load" });
         await page.locator("[data-message]").first().waitFor({ timeout: 30_000 });
         await (await openRoomInfo(page)).locator("[data-room-info-set-picture]").click();
 
@@ -92,7 +93,7 @@ describe.skipIf(!origin || !touchReady())("a picture set in the console", () => 
         await room.locator("[data-picture-save]").click();
         await page.getByText(wording("picture.message.saved")).waitFor({ timeout: 10_000 });
 
-        expect(asked).toEqual(["PUT /account/picture", "DELETE /account/picture", `PUT /avatars/room/${RECORD_CHAT}`]);
+        expect(asked).toEqual(["PUT /account/picture", "DELETE /account/picture", `PUT /avatars/room/${READ_CHAT}`]);
       } finally {
         await context.close();
       }

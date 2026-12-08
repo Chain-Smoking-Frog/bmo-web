@@ -48,7 +48,7 @@ describe.skipIf(!origin || !touchReady())("the settings' arrangement", () => {
 
         await picture.waitFor({ timeout: 30_000 });
         expect(await picture.evaluate((group) => group.parentElement?.firstElementChild === group)).toBe(true);
-        expect(await picture.locator("[data-picture-setting='person']").count()).toBe(1);
+        expect(await picture.locator("[data-picture-setting='own']").count()).toBe(1);
 
         const group = page.locator("[data-account-group]");
 
