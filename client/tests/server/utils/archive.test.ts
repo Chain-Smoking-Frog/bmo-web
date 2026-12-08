@@ -384,6 +384,19 @@ describe("the rooms", () => {
     numbered.added = false;
   });
 
+  test("a room the receiver marks unlisted stays off the list, and is named still where a view asks for it", async () => {
+    const framed = room(-26, { title: "Framed", lastMessageAt: 5_000, supervisors: ["agent-b"], listed: false });
+
+    rooms.push(framed);
+
+    try {
+      expect((await listRooms()).map((one) => one.chatId)).not.toContain(-26);
+      expect((await listRooms({ unlisted: true })).find((one) => one.chatId === -26)?.title).toBe("Framed");
+    } finally {
+      rooms.splice(rooms.indexOf(framed), 1);
+    }
+  });
+
   test("the owner's private chat is the room the receiver names, and their one-to-one is called by the person it is with", async () => {
     expect(await roomTitleOf(-11)).toBe("Agent A");
     expect(await roomTitleOf(5)).toBe("Person A");

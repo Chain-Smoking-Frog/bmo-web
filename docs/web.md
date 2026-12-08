@@ -1939,6 +1939,10 @@ Four groups.
     does. Adding it from 추가 records a mode on the receiver's record, and it stands at the next read of the
     list. Whether its registration stands decides nothing, since the receiver answers `registered` for every room
     its list holds.
+  - **A room the receiver marks unlisted (`listed` false) never stands in that list,** whatever registration it
+    carries: another unit's screen opens it beside what it belongs to, embedded (「A room embedded」), and a removal
+    from the list would take it from there. It opens by its address all the same, and a view that names the rooms it
+    shows, as a person's sessions and runs, still names it.
   - **새 채팅 beside the group's name brings a room in,** one icon button, the heading's grey icon in the phone's drawer
     as on a wide screen (「The title bar」), for every reader whose rooms section writes, the administrator among them.
     Where the reader has more than one way to bring a room in it opens a menu aligned to its end, one item a way:

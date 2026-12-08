@@ -20,7 +20,7 @@ function contextOf(value: unknown): RosterSession["context"] {
 // (docs/web.md, 「System and organisation」, the people tab).
 export default defineEventHandler(async (event): Promise<RosterSession[]> => {
   const person = await rosterPersonForAdministrator(event);
-  const [agents, rooms] = await Promise.all([personsAgents(Number(person.user)), listRooms()]);
+  const [agents, rooms] = await Promise.all([personsAgents(Number(person.user)), listRooms({ unlisted: true })]);
   const titles = new Map(rooms.map((room) => [room.chatId, room.title]));
   const pages = await Promise.all(agents.map(async (agentName) => (await agencyCall(agency().GET("/sessions", { params: { query: { agentName } } }))).items));
 

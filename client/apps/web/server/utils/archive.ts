@@ -206,11 +206,18 @@ export function isAdded(room: ReceiverRoom): boolean {
   return room.added || room.supervisors.length > 0 || room.pinned || room.listened;
 }
 
+/** Whether a room stands in the room list: not one the receiver marks unlisted, which another unit's screen opens
+ * beside what it belongs to (docs/web.md, 「Sidebar」). */
+export function isListed(room: ReceiverRoom): boolean {
+  return room.listed !== false;
+}
+
 /** Every room that has been added, the pinned ones first in the owner's order, each under the name it is called by
- * (docs/web.md, 「Sidebar」): an agent's private room by its agent (「An agent's private room stands as its agent」). */
-export async function listRooms(): Promise<RoomSummary[]> {
+ * (docs/web.md, 「Sidebar」): an agent's private room by its agent (「An agent's private room stands as its agent」).
+ * A room marked unlisted is left out unless `unlisted` asks for it, as a view naming the rooms it shows does. */
+export async function listRooms(options: { unlisted?: boolean } = {}): Promise<RoomSummary[]> {
   const [every, owner, privacies] = await Promise.all([everyRoom(), ownerChat(), roomPrivacies()]);
-  const rooms = every.filter(isAdded);
+  const rooms = every.filter((room) => isAdded(room) && (options.unlisted === true || isListed(room)));
   const [named, agents] = await Promise.all([
     peopleNamed(rooms.filter((room) => untitled(room.title) && room.id !== owner).map((room) => room.id)),
     roomAgents(rooms.map((room) => ({ id: room.id, privateOf: privacies.get(room.id)?.privateOf ?? null, supervisors: room.supervisors })), owner)
