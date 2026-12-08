@@ -107,7 +107,7 @@ function opens(route: Route): boolean {
   if (route.method === "GET" && route.path === "/api/supervisors") return true;
   // The TODO board of the member's own items is every login's, narrowed by its routes (docs/web.md, the TODO panel's
   // section); an item's own read answers as absent where it is not theirs.
-  if (route.method === "GET" && /^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes|checks))?$/.test(route.path)) return true;
+  if (route.method === "GET" && /^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes|checks|held))?$/.test(route.path)) return true;
   // A job's questions are every login's, narrowed by their routes to the ones put to the login's own account (docs/web.md,
   // 「A question naming the account that answers it is that account's alone」).
   if (["GET", "POST"].includes(route.method) && /^\/api\/(questions|question-talk|question-pause)$/.test(route.path)) return true;

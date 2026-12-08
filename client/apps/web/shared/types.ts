@@ -2599,6 +2599,22 @@ export interface OwnerCheck {
   check: string;
 }
 
+// One moment a held item's hold waits for (docs/web.md, 「The side panel」): the item waited on, whether it waits for
+// that item to be done or to go live, and how it stands, null while it is still to come.
+export interface HeldWait {
+  item: number;
+  until: "done" | "live";
+  outcome: "met" | "unreachable" | null;
+}
+
+// A held item as the notices tab shows it: its number, its title, why it is held and what its hold waits for.
+export interface HeldItem {
+  id: number;
+  title: string;
+  reason: string;
+  waits: HeldWait[];
+}
+
 export interface TodoActionResult {
   ok: true;
   // The number of the row a raising made, so the console can name it back rather than leaving the owner

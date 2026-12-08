@@ -206,6 +206,7 @@ const ACCOUNTS: readonly [string, string][] = [
   ["apps-admin", "fixture-password-3911"],
   ["todo-awaiting", "fixture-password-3826"],
   ["notice-checks", "fixture-password-5172"],
+  ["notice-held", "fixture-password-5173"],
   ["four-languages", "fixture-password-4401"],
   ["browser-language", "fixture-password-4402"],
   ["shared-info", "fixture-password-4113"],

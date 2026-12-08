@@ -1,9 +1,10 @@
 import { getCurrentInstance } from "vue";
 
+import { useHeldItems, waitEnded } from "~/domain/held-items";
 import { useOwnerChecks } from "~/domain/owner-checks";
 import { shareInLent } from "~/domain/side-lend";
 import { useOpenQuestions, type QuestionCard } from "~/domain/questions";
-import type { OwnerCheck } from "#shared/types";
+import type { HeldItem, OwnerCheck } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 /** The side panel's tabs (docs/web.md, 「The side panel」). */
@@ -73,22 +74,26 @@ function storeSideTab(tab: SideTab): void {
   }
 }
 
-/** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him and the checks left to him on
- * items whose work is done, read once for every place that shows them. */
+/** What waits on the owner (docs/web.md, 「The side panel」): the questions put to him, the checks left to him on items
+ * whose work is done and the held items with what each waits for, read once for every place that shows them. The
+ * count takes a held item only once every moment it waits for has ended, since then it waits on a decision alone. */
 export interface OwnerNotices {
   questions: ComputedRef<QuestionCard[]>;
   checks: ComputedRef<OwnerCheck[]>;
+  held: ComputedRef<HeldItem[]>;
   count: ComputedRef<number>;
 }
 
 export function useOwnerNotices(t: Translate): OwnerNotices {
   const { open } = useOpenQuestions(t);
   const { checks } = useOwnerChecks();
+  const { held } = useHeldItems();
 
   return {
     questions: open,
     checks,
-    count: computed(() => open.value.length + checks.value.length)
+    held,
+    count: computed(() => open.value.length + checks.value.length + held.value.filter(waitEnded).length)
   };
 }
 

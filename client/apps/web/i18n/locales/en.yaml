@@ -5717,6 +5717,13 @@ side:
     check: "To check"
     question_number: "Question #{id}"
     check_number: "Check #{id}"
+    held: "Held items"
+    held_waits: "Waits for"
+    held_waits_none: "Nothing named"
+    wait_done: "#{id} done"
+    wait_live: "#{id} live"
+    wait_met: "came"
+    wait_unreachable: "can no longer come"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
   message:
     reply_question: "[Notice: question #{id}]"

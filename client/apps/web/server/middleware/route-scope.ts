@@ -131,7 +131,7 @@ const QUESTION_ROUTES = /^\/api\/(questions|question-talk|question-pause)$/;
 // Whether a member's TODO read stands on their own items: the board and its lines, narrowed by their routes, and an item
 // whose `account` label names the reader, with what it holds.
 async function ownTodoRead(path: string, reader: number): Promise<boolean> {
-  if (/^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes|checks))?$/.test(path)) return true;
+  if (/^\/api\/todos(?:\/(?:rows|items|testbed|model-plan|standing-notes|checks|held))?$/.test(path)) return true;
 
   return await itemOfReader(Number(/^\/api\/todos\/(\d+)(?:\/.*)?$/.exec(path)?.[1]), reader);
 }

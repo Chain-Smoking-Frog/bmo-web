@@ -7330,9 +7330,12 @@ Four bounds keep it from growing forever.
   question's, or the check's item's), **its item as a link** that turns the panel to TODO and opens the item's job
   window through `?todo=`, **and a reply button:** it opens the reader's own room with a line naming the notice at
   the head of the box (a pack sentence, `side.message.reply_*`), the keyboard after it, so the words the reader adds go out
-  under the notice they answer. Their
-  count, the questions' and the checks' together, stands on the tab, on the folded strip's notices icon and on the
-  narrow screen's panel button.
+  under the notice they answer. **The held items follow,** under their own heading, each with its number and title
+  as the same link, its hold's reason and the moments the hold waits for as the job service records them, each a
+  link to the item waited on and marked once it came or can no longer come; a member reads the holds of their own
+  items alone. A held item is no question and carries no reply button. Their count, the questions', the checks' and
+  the held items' whose every awaited moment has ended together, stands on the tab, on the folded strip's notices
+  icon and on the narrow screen's panel button.
 - **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
   the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
   share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded room does. Its head copies

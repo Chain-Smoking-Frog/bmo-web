@@ -5741,6 +5741,13 @@ side:
     check: "확인"
     question_number: "질문 #{id}"
     check_number: "확인 #{id}"
+    held: "보류 항목"
+    held_waits: "기다리는 조건"
+    held_waits_none: "조건이 적히지 않음"
+    wait_done: "#{id} 끝나기"
+    wait_live: "#{id} 라이브에 올라가기"
+    wait_met: "이루어짐"
+    wait_unreachable: "이루어질 수 없음"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
   message:
     reply_question: "[알림 질문 #{id}]"

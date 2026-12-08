@@ -5739,6 +5739,13 @@ side:
     check: "確認"
     question_number: "質問 #{id}"
     check_number: "確認 #{id}"
+    held: "保留項目"
+    held_waits: "待っている条件"
+    held_waits_none: "条件の記載なし"
+    wait_done: "#{id} の完了"
+    wait_live: "#{id} の本番反映"
+    wait_met: "成立"
+    wait_unreachable: "成立しない"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
   message:
     reply_question: "[通知 質問 #{id}]"

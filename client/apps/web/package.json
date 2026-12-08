@@ -18,7 +18,7 @@
     "@nuxtjs/i18n": "^10.6.0",
     "@remix-run/multipart-parser": "1.1.1",
     "@web/server-client": "workspace:*",
-    "bmo-job-client": "file:../../vendor/bmo-job-client-0.0.0-6f77e65.tgz",
+    "bmo-job-client": "file:../../vendor/bmo-job-client-0.0.0-c0d109f.tgz",
     "bmo-text": "file:../../vendor/bmo-text-0.0.0-07f90b5.tgz",
     "bowser": "2.14.1",
     "confbox": "0.2.4",

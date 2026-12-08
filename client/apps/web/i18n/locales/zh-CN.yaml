@@ -5739,6 +5739,13 @@ side:
     check: "待确认"
     question_number: "问题 #{id}"
     check_number: "确认 #{id}"
+    held: "暂缓项"
+    held_waits: "等待条件"
+    held_waits_none: "未写明条件"
+    wait_done: "#{id} 完成"
+    wait_live: "#{id} 上线"
+    wait_met: "已达成"
+    wait_unreachable: "无法达成"
   # The line a reply puts at the head of the box, naming the notice the words after it answer.
   message:
     reply_question: "[通知 问题 #{id}]"

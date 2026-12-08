@@ -869,7 +869,10 @@
 - set a TODO item aside → 보류, taking the hold back → 보류 해제: 보류, 보류 해제, 보류 사유, 보류 항목. The act and the
   state mark are the same word, and a held item's menu shows 보류 해제 in place of 보류. Never 보류 풀기, 재개, 대기로 돌리기
   for the release; 재개 stays a stopped work order's own word. A hold always carries its reason: its box is 보류 사유,
-  never 사유 (선택).
+  never 사유 (선택). The notices tab lists them under 보류 항목, each with its reason and the moments its hold waits
+  for under 기다리는 조건, as the agency's line words them: `#<번호> 끝나기`, `#<번호> 라이브에 올라가기`, followed by
+  `· 이루어짐` once it came and `· 이루어질 수 없음` once that item was dropped or merged, and 조건이 적히지 않음 where
+  the hold names none.
 - switch a TODO item's job notices off → 알림 끄기, back on → 알림 켜기: 알림 끄기, 알림 켜기, 알림 꺼짐, 알림 끄기
   사유. The state is shown with its reason as `알림 꺼짐 · {reason}` on a TODO row, and as `{since}부터 알림 꺼짐 · {reason}`
   in the opened item, as a hold's line reads. Never 알림 중지, 알림 해제, 음소거, 무음.

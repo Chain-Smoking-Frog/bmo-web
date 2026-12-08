@@ -1,9 +1,10 @@
 <template>
-  <!-- What waits on the owner: the questions put to him and the checks left to him. Each row shows the notice's own
-       number, its item as a link that opens the item's job window, and a reply that puts the number at the head of
-       his own room's box, so the answer he writes after it names the notice it answers. -->
+  <!-- What waits on the owner: the questions put to him, the checks left to him and the held items. A question's
+       and a check's row show the notice's own number, its item as a link that opens the item's job window, and a
+       reply that puts the number at the head of his own room's box, so the answer he writes after it names the
+       notice it answers. -->
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-    <p v-if="notices.count.value === 0" class="p-4 text-sm text-muted">{{ $t("side.status.no_notices") }}</p>
+    <p v-if="notices.count.value === 0 && notices.held.value.length === 0" class="p-4 text-sm text-muted">{{ $t("side.status.no_notices") }}</p>
 
     <section v-if="notices.questions.value.length > 0" class="py-2" data-owner-questions>
       <h3 class="px-4 py-1 text-sm font-medium text-muted">{{ $t("side.label.decide") }}</h3>
@@ -75,6 +76,33 @@
         </div>
       </div>
     </section>
+    <!-- The held items, each with why it is held and what its hold waits for, so a hold nobody took off stays in sight;
+         each item waited on is a link that opens its own job window. -->
+    <section v-if="notices.held.value.length > 0" class="py-2" data-held-items>
+      <h3 class="px-4 py-1 text-sm font-medium text-muted">{{ $t("side.label.held") }}</h3>
+      <div v-for="item in notices.held.value" :key="`h-${item.id}`" class="flex w-full flex-col gap-1 px-4 py-2" :data-held-item="item.id">
+        <ULink :to="itemLink(item.id)" class="self-start text-sm text-primary hover:text-primary/75 active:text-primary/60" data-notice-item @click="openItem">
+          <span class="tabular-nums">#{{ item.id }}</span> {{ item.title }}
+        </ULink>
+        <span v-if="item.reason !== ''" class="text-sm text-highlighted" data-held-reason><MarkdownText :text="item.reason" kind="line" /></span>
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted" data-held-waits>
+          <span>{{ $t("side.label.held_waits") }}</span>
+          <span v-if="item.waits.length === 0">{{ $t("side.label.held_waits_none") }}</span>
+          <ULink
+            v-for="wait in item.waits"
+            :key="wait.item"
+            :to="itemLink(wait.item)"
+            class="inline-flex items-center gap-1 text-primary tabular-nums hover:text-primary/75 active:text-primary/60"
+            :data-held-wait="wait.item"
+            :data-held-outcome="wait.outcome ?? 'waiting'"
+            @click="openItem"
+          >
+            <UIcon :name="WAIT_ICONS[wait.outcome ?? 'waiting']" class="size-4 shrink-0" aria-hidden="true" />
+            <span>{{ waitWords(wait) }}</span>
+          </ULink>
+        </p>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -86,6 +114,7 @@ import { useOwnerChecks } from "~/domain/owner-checks";
 import { useOpenQuestions, useQuestionsUnfolded } from "~/domain/questions";
 import { useOwnerNotices, useSideTab } from "~/domain/side-panel";
 
+import type { HeldWait } from "#shared/types";
 import type { RouteLocationRaw } from "vue-router";
 
 const props = defineProps<{
@@ -114,6 +143,24 @@ function itemLink(id: number): RouteLocationRaw {
 
 function openItem(): void {
   tab.value = "todo";
+}
+
+// How each moment stands, at a glance: still to come, come, or never to come.
+const WAIT_ICONS = {
+  waiting: "i-material-symbols-schedule-outline",
+  met: "i-material-symbols-check-circle-outline",
+  unreachable: "i-material-symbols-block"
+} as const;
+
+// The words for what of an item a hold waits for, and for how that moment stands once it ended.
+const WAIT_UNTIL = { done: "side.label.wait_done", live: "side.label.wait_live" } as const;
+const WAIT_OUTCOME = { met: "side.label.wait_met", unreachable: "side.label.wait_unreachable" } as const;
+
+// One moment a hold waits for, in words: the item waited on and what of it is waited for, then whether it came.
+function waitWords(wait: HeldWait): string {
+  const moment = t(WAIT_UNTIL[wait.until], { id: wait.item });
+
+  return wait.outcome === null ? moment : `${moment} · ${t(WAIT_OUTCOME[wait.outcome])}`;
 }
 
 // A question's words open the owner's own room, where its card stands over the box he types in, the box left as it is.
