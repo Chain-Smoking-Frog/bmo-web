@@ -190,7 +190,7 @@ onMounted(() => {
 });
 
 // The owner choice of a platform account standing the platform's own, given to no unit; a unit's choice is its id.
-const SHARED = "platform";
+const NO_UNIT = "none";
 
 const KIND_ITEMS = ACCOUNT_KINDS.map((one) => ({ ...one, label: t(one.label) }));
 // A new account may also be signed in here, which is what its box offers first.
@@ -214,8 +214,8 @@ const editWorkspace = ref("");
 // Whether the account edited is the platform's own, which alone is given to a unit; and the unit it stands given to, by
 // its id as text or the platform's choice, as it opened too, so a save sends only a change.
 const editPlatform = ref(false);
-const editUnit = ref(SHARED);
-const openedUnit = ref(SHARED);
+const editUnit = ref(NO_UNIT);
+const openedUnit = ref(NO_UNIT);
 const removeId = ref("");
 const removeName = ref("");
 // The sign-in under way: the agency's identifier for it, the address it is approved at, and the code pasted back.
@@ -252,9 +252,9 @@ function unitNameOf(unit: number): string | null {
   return path.length === 0 ? null : path.map((one) => one.name).join(" › ");
 }
 
-// The platform's own choice first, then every unit by its path.
+// Filed under no unit first, the account then its person's own, then every unit by its path.
 const unitItems = computed<UnitChoiceItem[]>(() => [
-  { label: t("supply.label.owner_shared"), value: SHARED, icon: "i-material-symbols-public" },
+  { label: t("supply.label.unit_none"), value: NO_UNIT, icon: "i-material-symbols-person-outline" },
   ...props.units.map((unit) => ({ label: unitNameOf(unit.id) ?? unit.name, value: String(unit.id), ...unitLead(unit) }))
 ]);
 
@@ -307,8 +307,8 @@ function openAdd(): void {
   editSecret.value = "";
   editWorkspace.value = "";
   editPlatform.value = false;
-  editUnit.value = SHARED;
-  openedUnit.value = SHARED;
+  editUnit.value = NO_UNIT;
+  openedUnit.value = NO_UNIT;
   formFailed.value = "";
   editing.value = true;
 }
@@ -323,7 +323,7 @@ function openEdit(account: ClaudeAccountView): void {
   editSecret.value = account.keyFile ?? "";
   editWorkspace.value = account.workspace ?? "";
   editPlatform.value = account.userId === null || account.userId === undefined;
-  editUnit.value = account.unitId === null || account.unitId === undefined ? SHARED : String(account.unitId);
+  editUnit.value = account.unitId === null || account.unitId === undefined ? NO_UNIT : String(account.unitId);
   openedUnit.value = editUnit.value;
   formFailed.value = "";
   editing.value = true;
@@ -445,7 +445,7 @@ function keyFields(): Record<string, string> {
 // gives the account back to the platform.
 function standingFields(): { unitId?: number | null } {
   return {
-    ...(!editPlatform.value || editUnit.value === openedUnit.value ? {} : { unitId: editUnit.value === SHARED ? null : Number(editUnit.value) })
+    ...(!editPlatform.value || editUnit.value === openedUnit.value ? {} : { unitId: editUnit.value === NO_UNIT ? null : Number(editUnit.value) })
   };
 }
 

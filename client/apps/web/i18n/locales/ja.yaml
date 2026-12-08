@@ -5159,7 +5159,7 @@ supply:
     credentials: "AI アカウント・キー"
   label:
     sources_none: 供給元なし
-    source_platform: プラットフォーム自身
+    source_none: 所有者なし
     platform_keys_none: "ファイルからキーを読む供給元なし"
     note: ログインとキーの値はこの画面に表示されません。名前と状態のみ表示されます。
     tab: 供給
@@ -5171,7 +5171,8 @@ supply:
     source_stop: 停止
     reason_blocked_by_organisation: 組織でブロック
     reason_blocked_by_administrator: 管理者がブロック
-    owner_shared: 共用
+    owner_none: 所有者なし
+    unit_none: 所属組織なし
     owner_personal: "個人 · {name}"
     owner_unit: 組織
     owner_unit_named: "組織 · {name}"

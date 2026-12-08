@@ -5159,7 +5159,7 @@ supply:
     credentials: "AI 账号与密钥"
   label:
     sources_none: 无供给来源
-    source_platform: 平台自有
+    source_none: 无所有者
     platform_keys_none: "没有从文件读取密钥的供应商"
     note: 登录和密钥的值不会显示在此页面，只显示名称和状态。
     tab: 供给
@@ -5171,7 +5171,8 @@ supply:
     source_stop: 停止
     reason_blocked_by_organisation: 已被组织禁止
     reason_blocked_by_administrator: 已被管理员禁止
-    owner_shared: 共用
+    owner_none: 无所有者
+    unit_none: 无所属组织
     owner_personal: "个人 · {name}"
     owner_unit: 组织
     owner_unit_named: "组织 · {name}"

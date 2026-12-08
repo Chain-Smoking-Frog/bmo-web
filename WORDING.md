@@ -438,10 +438,9 @@
   fields 이름, 표시 이름, 프로토콜 (OpenAI 호환, Anthropic), API 키, 주소 and 모델; an address's node → 노드 이름; the
   most requests an address is sent at once → 동시 요청, said `동시 요청 2`, and none → 동시 요청 제한 없음. Never 커스텀,
   사용자 정의 or 엔드포인트.
-- what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a policy lists its
-  공급원, the five being 개인 공급, 전역 공급, 조직 크레딧, 개인 크레딧 and the end of the fall, 중단. The order
-  a run falls through them is 공급 순서. Never 조달, 급전, 리소스 for the thing, and never 소스 for a member of
-  the list.
+- what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a person's runs go out on
+  their 공급원, 개인 공급 and 조직 공급, the list of them read as 공급원 and an empty one as 공급원 없음. Never 조달,
+  급전, 리소스 for the thing, and never 소스 for a member of the list.
 - a unit's own supply, which its people's runs may take → 조직 공급 (a unit's own keys, its 조직 공급 키); organisation
   supply the platform has not opened → 제공되지 않음, the administrator's opening of it → 이 회사에 조직 공급 제공; the
   monthly cap on organisation credits → 월 상한; the platform's own keys → 플랫폼 공급 키, its record of credit movements →
@@ -524,12 +523,11 @@
 - the isolation node a person's own Claude login runs on → 로그인을 실행할 서버 공간: 서버 공간을 아직 준비하고 있습니다, 서버
   공간에 연결할 수 없습니다; a member's choice of that login → 내 Claude 계정으로 로그인. Never 기기 or 내 PC, which is the
   person's own machine, nor 격리 노드 to its person.
-- the paid standing of a source and its use → 크레딧: 잔액, 이번 달 사용량, 이번 달 개인 크레딧 상한 (the person's own
-  row) and 개인 크레딧 월 상한 (an organisation's cap on a person), 크레딧을 부여하다 and its noun 부여, the record
-  of movements 장부 and of the grants and changes 감사 기록, the fixed conversion 전환율 and the unit a reservation
-  opens and grows at 예약 크레딧. A cap that is not set stands as 상한 없음. The movements the 장부 keeps are spoken
-  부여, 소비, 예약, 사용, 환불 and 차감, and the acts the 감사 기록 keeps 부여, 정책, 설정 and 플랜; an owner the 장부
-  names stands as 사용자 or 조직 beside their number. Never 포인트, 머니, 잔고, 결제 for
+- the paid standing of organisation supply and its use → 크레딧: 잔액, 이번 달 사용량, 크레딧을 부여하다 and its noun
+  부여, the record of movements 장부 and of the grants and changes 감사 기록, the platform's numbers under 크레딧 설정 —
+  the fixed conversion 전환율 and the unit a reservation opens and grows at 예약 크레딧. The movements the 장부 keeps
+  are spoken 부여, 소비, 예약, 사용, 환불 and 차감, and the acts the 감사 기록 keeps 부여, 설정 and 플랜; an owner the
+  장부 names stands as 사용자 or 조직 beside their number. Never 포인트, 머니, 잔고, 결제 for
   credits — payments are off and 결제 is one — and never 이력 for the audit.
 - a membership sold on the platform → 플랜: the tab, the add and the row label are 플랜; its fields 가격, 대상
   (개인 or 조직), 주기, 기간 포함 and the switch 크레딧 사용 가능. Nothing stands on it until the administrator sets
@@ -548,29 +546,14 @@
   edited, which the administrator alone reads.
 - every credential a road may name, read whole: the Claude logins and the 공급 키 → AI 계정·키, the list's title and
   its empty state AI 계정·키 없음; a road's choice of one → 계정·키, its choices grouped under their owner 나, 조직 or
-  `조직 · {name}` and 공용, a key reading `{provider} 공급 키 {place}`, or `공급 키 {place}` beside a road that names
+  `조직 · {name}` and 주인 없음, a key reading `{provider} 공급 키 {place}`, or `공급 키 {place}` beside a road that names
   its provider; one the person's supply order keeps them off → `{source} 꺼짐` (조직 공급 꺼짐).
-- a platform Claude account the agency lends to other people's runs → 빌려주기 on the edit box's switch, 빌려줌 as the
-  row's mark; whom a platform account belongs to → 소유, its choices 공용 and a unit's path, a row given to a unit
-  reading 조직 · {name}. A person's Anthropic API key is a 공급 키 under the provider Claude (Anthropic API 키). Never
-  대여, 공유 or 할당 for either.
-- a unit without a policy of its own → 따름: 상위 조직을 따름 on the screen's rows and 조직을 따름 on a person's,
-  the policy in force shown as the rows' values under it; the act of ending one policy is 정책 삭제, which puts the
-  following back, and the act of writing one is 정책 설정. Never 상속, which is a name nobody here says, and never
-  적용 for the policy act, which is the platform switch's word.
-- whether a person's own supply setting may change what the platform policy holds → 개인 설정 허용, the switch on the
-  platform's form, and 고정 for a source or the order it holds; what a person reads beside a source they cannot
-  change → 전역 설정으로 고정; what an organisation's policy form reads beside a source
-  the platform turns off and leaves to no person → 전역 설정으로 꺼짐. 고정 here keeps its own sense beside a pinned
-  message's. Where the chain settles the order for a person, their own supply screen names that group 공급원 and
-  stands no arrow and no word about a fixed order.
-  Never 잠금, 잠김, 강제, 오버라이드.
-- a source a supply policy keeps on for every layer below it, which none below may turn off → 하위에서 유지, the
-  switch beside each allowed source on a policy form; what a lower organisation's form reads beside such a source →
-  상위 조직이 유지; what a person reads beside it on their own supply → 조직이 유지 (the platform's own stays
-  전역 설정으로 고정).
-- whether the people below may run on their own supply beside the shared one → 개인 공급 사용, under the group 개인
-  공급, its choices 허용, 금지 (the shared supply alone) and 개인 공급만, a unit's own choice to follow the links above
+- whom a Claude account belongs to → 소유: a person's, or a unit's reading 조직 · {name}; the edit box's unit choice is
+  소속 조직 없음, which leaves it its person's own, or a unit's path. Something no person and no unit owns reads 주인
+  없음. A person's Anthropic API key is a 공급 키 under the provider Claude (Anthropic API 키). Never 공용, 대여, 공유
+  or 할당 for either.
+- whether the people below may run on their own supply beside their organisation's → 개인 공급 사용, under the group
+  개인 공급, its choices 허용, 금지 (the organisation's supply alone) and 개인 공급만, a unit's own choice to follow the links above
   위를 따름 ({rule}). Never 개인 계정 for it: a person's own road is 공급자, its key 공급 키.
 - the plans an organisation is offered and the one it runs on → 노출 플랜 and 적용 플랜: a plan offered is 노출, its
   switch 노출; putting one in force is 적용, the act 적용 and its dialog's way through 적용, none standing as 적용 플랜

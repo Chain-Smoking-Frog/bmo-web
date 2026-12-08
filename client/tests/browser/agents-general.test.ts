@@ -793,7 +793,7 @@ describe.skipIf(!origin || !touchReady())("a supervisor's roads", () => {
       let roads = [road("claude-code", "claude-opus-5-5", "acct-a"), road("deepseek", "deepseek-flash"), road("claude-code", "claude-opus-5-5", "acct-b")];
       // The platform's shared logins, kept by their stored names, since a person's read holds no other owner's every login.
       const account = (reference: string, name: string, kind: string) => ({
-        reference, provider: "claude-code", kind, name, place: 1, state: "open", owner: "platform", ownerAccount: null, ownerUnit: null, ownerUnitName: null, closed: false
+        reference, provider: "claude-code", kind, name, place: 1, state: "open", owner: "none", ownerAccount: null, ownerUnit: null, ownerUnitName: null, closed: false
       });
       const sent: { method: string; path: string; body: unknown }[] = [];
 

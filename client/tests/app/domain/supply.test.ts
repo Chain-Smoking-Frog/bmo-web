@@ -85,8 +85,8 @@ describe("whose supply is", () => {
   test("says the platform's as shared, and a person's by the name their account goes by", () => {
     const names = new Map([["7", "Tester"]]);
 
-    expect(ownerText(t, null, names)).toBe("supply.label.owner_shared");
-    expect(ownerText(t, undefined, names)).toBe("supply.label.owner_shared");
+    expect(ownerText(t, null, names)).toBe("supply.label.owner_none");
+    expect(ownerText(t, undefined, names)).toBe("supply.label.owner_none");
     expect(ownerText(t, "7", names)).toBe('supply.label.owner_personal{"name":"Tester"}');
     // The agency writes an account's owner as a number.
     expect(ownerText(t, 7, names)).toBe('supply.label.owner_personal{"name":"Tester"}');
@@ -99,7 +99,7 @@ describe("whose supply is", () => {
 
     expect(accountOwnerLine(t, { userId: null, unitId: 12 }, names, unitName)).toBe('supply.label.owner_unit_named{"name":"Company A › Team B"}');
     expect(accountOwnerLine(t, { userId: null, unitId: 13 }, names, unitName)).toBe("supply.label.owner_unit");
-    expect(accountOwnerLine(t, { userId: null, unitId: null }, names, unitName)).toBe("supply.label.owner_shared");
+    expect(accountOwnerLine(t, { userId: null, unitId: null }, names, unitName)).toBe("supply.label.owner_none");
     expect(accountOwnerLine(t, { userId: 7 }, names, unitName)).toBe('supply.label.owner_personal{"name":"Tester"}');
   });
 

@@ -565,15 +565,16 @@ describe.skipIf(!origin || !touchReady())("the providers tab", () => {
         expect(await road("registered").locator("[data-provider-owner]").count()).toBe(0);
         expect(await road("claude-code").locator("[data-provider-owner]").count()).toBe(0);
 
-        // The Claude accounts stand on the platform's supply: the person's says so by their name, the platform's as shared.
+        // The Claude accounts stand on the platform's credentials page: the person's says so by their name, one no one owns
+        // as no one's.
         await open(page, "/organization?company=platform&tab=supply-credentials");
 
         const account = (id: string) => page.locator(`[data-account="${id}"] [data-account-owner]`);
 
         // The people's names are read beside the accounts, so the line says the person once both are in.
         await page.waitForFunction((words) => document.querySelector('[data-account="acct-b"] [data-account-owner]')?.textContent?.trim() === words, personal, { timeout: 20_000 });
-        expect(await account("acct-a").innerText()).toBe(wording("supply.label.owner_shared"));
-        expect(await account("acct-c").innerText()).toBe(wording("supply.label.owner_shared"));
+        expect(await account("acct-a").innerText()).toBe(wording("supply.label.owner_none"));
+        expect(await account("acct-c").innerText()).toBe(wording("supply.label.owner_none"));
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       } finally {
         await context.close();

@@ -6,7 +6,7 @@ import {
   loginText,
   namedLoginNumber,
   nextLoginNumber,
-  PLATFORM_OWNER
+  NO_OWNER
 } from "../../apps/web/shared/claude-logins";
 import { wording } from "../../apps/web/shared/wording";
 
@@ -50,7 +50,7 @@ describe("a login's number within its list", () => {
   });
 
   test("tells the platform's own logins apart from a person's", () => {
-    expect(loginOwnerKey(login("p1", "claude-01"))).toBe(PLATFORM_OWNER);
+    expect(loginOwnerKey(login("p1", "claude-01"))).toBe(NO_OWNER);
     expect(loginOwnerKey(login("o1", "claude-02", 1))).toBe("user:1");
     expect(loginOwnerKey(UNTOLD)).toBeNull();
   });

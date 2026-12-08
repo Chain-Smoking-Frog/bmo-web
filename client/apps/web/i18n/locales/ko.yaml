@@ -5161,7 +5161,7 @@ supply:
     credentials: "AI 계정·키"
   label:
     sources_none: 공급원 없음
-    source_platform: 플랫폼 자체
+    source_none: 주인 없음
     platform_keys_none: "파일에서 키를 읽는 공급자 없음"
     note: 로그인과 키의 값은 이 화면에 나타나지 않습니다. 이름과 상태만 보입니다.
     tab: 공급
@@ -5173,7 +5173,8 @@ supply:
     source_stop: 중단
     reason_blocked_by_organisation: 조직에서 막음
     reason_blocked_by_administrator: 플랫폼 관리자가 막힘
-    owner_shared: 공용
+    owner_none: 주인 없음
+    unit_none: 소속 조직 없음
     owner_personal: "개인 · {name}"
     owner_unit: 조직
     owner_unit_named: "조직 · {name}"

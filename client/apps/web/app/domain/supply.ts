@@ -233,13 +233,13 @@ export function roadOwner(members: readonly GatewayMember[], road: string): Road
   return null;
 }
 
-/** The words a row says whose it is: the platform's, one person's with the name the person's account goes by, or one
+/** The words a row says whose it is: no one's, one person's with the name the person's account goes by, or one
  * organisation's with the unit's name, each after a middle dot. An owner is read by its number whichever way a unit
  * wrote it, text or a number. */
 export function ownerText(t: Translate, owner: string | number | null | undefined, names: ReadonlyMap<string, string>): string {
   const name = accountName(t, names, owner === null || owner === undefined ? null : String(owner));
 
-  return name === null ? t("supply.label.owner_shared") : t("supply.label.owner_personal", { name });
+  return name === null ? t("supply.label.owner_none") : t("supply.label.owner_personal", { name });
 }
 
 /** A Claude account's owner as its row says it: the unit's name where a platform account is given to one, the bare
@@ -254,10 +254,10 @@ export function accountOwnerLine(t: Translate, account: Pick<ClaudeAccountView, 
   return ownerText(t, account.userId, names);
 }
 
-/** A gateway road's owner as its row says it: the platform's where none owns it whole, one person's, or the unit's
+/** A gateway road's owner as its row says it: no one's where none owns it whole, one person's, or the unit's
  * name where the road is an organisation's; a unit no read named stands by the bare word. */
 export function roadOwnerLine(t: Translate, owner: RoadOwner | null | undefined, names: ReadonlyMap<string, string>): string {
-  if (owner === null || owner === undefined) return t("supply.label.owner_shared");
+  if (owner === null || owner === undefined) return t("supply.label.owner_none");
   if (owner.kind === "unit") return owner.name === null ? t("supply.label.owner_unit") : t("supply.label.owner_unit_named", { name: owner.name });
 
   return ownerText(t, owner.id, names);

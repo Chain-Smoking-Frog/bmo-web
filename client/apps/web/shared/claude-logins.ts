@@ -24,8 +24,8 @@ export interface LoginRow {
 // in front of theirs.
 const NUMBERED_NAME = /^(?:u([0-9]+)-)?claude-0*([1-9][0-9]*)$/;
 
-/** The owner key of the logins no person owns, which are the platform's own. */
-export const PLATFORM_OWNER = "platform";
+/** The owner key of the logins no one owns. */
+export const NO_OWNER = "none";
 
 /** The number the agency put in a login's name, or null where its name carries none. */
 export function namedLoginNumber(name: string): number | null {
@@ -44,7 +44,7 @@ export function loginOwnerKey(login: LoginRow): string | null {
     return person === undefined ? null : `user:${person}`;
   }
 
-  return login.userId === null ? PLATFORM_OWNER : `user:${String(login.userId)}`;
+  return login.userId === null ? NO_OWNER : `user:${String(login.userId)}`;
 }
 
 /** Each numbered login's own number, by its id, counted once over the whole list so that no two of its rows share

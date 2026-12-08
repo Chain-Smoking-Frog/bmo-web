@@ -23,7 +23,7 @@ export function credentialNumbers(items: readonly CredentialView[], holder: Cred
   const logins = items.flatMap((one) => {
     if (one.provider !== CLAUDE_CODE || one.kind === "api-key" || one.name === null) return [];
     if (one.owner === "person") return [{ id: one.reference, name: one.name, userId: one.ownerAccount }];
-    if (one.owner === "platform" && holder === "platform") return [{ id: one.reference, name: one.name, userId: null }];
+    if (one.owner === "none" && holder === "platform") return [{ id: one.reference, name: one.name, userId: null }];
 
     return [];
   });
@@ -48,19 +48,19 @@ export function credentialKind(t: Translate, one: CredentialView): string {
   return `${providerWord(t, one.provider)} ${word}`;
 }
 
-/** Whose it is: the reader's own, a unit's by its name, or the platform's shared one. */
+/** Whose it is: the reader's own, a unit's by its name, or no one's. */
 export function credentialOwner(t: Translate, one: Pick<CredentialView, "owner" | "ownerUnitName">): string {
   if (one.owner === "person") return t("supply.label.owner_own");
   if (one.owner === "unit") return one.ownerUnitName === null ? t("supply.label.owner_unit") : t("supply.label.owner_unit_named", { name: one.ownerUnitName });
 
-  return t("supply.label.owner_shared");
+  return t("supply.label.owner_none");
 }
 
 // The source a run on a credential of each owner takes, which the reader's supply order may close.
 const OWNER_SOURCES: Readonly<Record<CredentialOwner, string>> = {
   person: "supply.label.source_personal",
   unit: "supply.label.source_organisation",
-  platform: "supply.label.source_platform"
+  none: "supply.label.source_none"
 };
 
 /** What it can do now, with the tone its words stand in. */

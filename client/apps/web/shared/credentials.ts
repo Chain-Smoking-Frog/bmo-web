@@ -2,11 +2,11 @@
 // its `docs/api.md`, 「The credentials a road may name」): its Claude accounts and the gateway roads' keys, each with
 // its owner and its state. No secret stands in it.
 
-/** Whose credentials a read answers: the platform's, a person's or a unit's declarations'. */
+/** Whose credentials a read answers: the deployment's own rows, a person's or a unit's declarations'. */
 export type CredentialHolder = "platform" | "person" | "unit";
 
-/** Who holds one credential. */
-export type CredentialOwner = "platform" | "person" | "unit";
+/** Who owns one credential: a person, a unit, or no one — one only the deployment's own rows name. */
+export type CredentialOwner = "none" | "person" | "unit";
 
 /** What a credential can do now. */
 export type CredentialState = "open" | "off" | "needs-login" | "refused";

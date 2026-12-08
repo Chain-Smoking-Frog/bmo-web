@@ -5137,7 +5137,7 @@ supply:
     credentials: "AI accounts and keys"
   label:
     sources_none: No source
-    source_platform: "Platform's own"
+    source_none: No owner
     platform_keys_none: "No provider reads its key from a file"
     note: Login and key values never appear on this screen. Only names and statuses are shown.
     tab: Supply
@@ -5149,7 +5149,8 @@ supply:
     source_stop: Stop
     reason_blocked_by_organisation: Blocked by organization
     reason_blocked_by_administrator: Blocked by administrator
-    owner_shared: Shared
+    owner_none: No owner
+    unit_none: No unit
     owner_personal: "Personal · {name}"
     owner_unit: Organisation
     owner_unit_named: "Organisation · {name}"

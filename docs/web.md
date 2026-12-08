@@ -3876,7 +3876,7 @@ table.
   owner may name carries beside it the select of the one it goes out on (`GET /api/credentials`, `?account=` for
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
   credential」): 공급에 맡김, naming none, first, then
-  that provider's Claude accounts or 공급 키 grouped under 나, the unit and 공용, each by its label, one that is
+  that provider's Claude accounts or 공급 키 grouped under 나, the unit and 주인 없음, each by its label, one that is
   not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
   words. The line under
@@ -10816,10 +10816,10 @@ The providers themselves, switched on and off with what they have left, stand on
   account's numbering (「공급」 above), where its credential is reached, a configuration directory or a token file
   shown as that path, and an API key, marked API 키 and carrying no login, shown as the name of the secret it is saved
   under with its 워크스페이스 under it where it names one; under them, how many roads name it; then the row's more-menu
-  and the enable switch. Under the name stands its 소유, 공용 or 개인 with the owning
-  person's name after a middle dot, read off the account's `userId` (the agency's `docs/supply.md`, 「Owned
-  supply」) — which is what tells two rows whose own accounts each number from 01 apart. A platform account given to
-  a unit (its `unitId`) reads 조직 · and the unit's path. No row is marked lent: another person's run goes out on an
+  and the enable switch. Under the name stands its 소유, 개인 with the owning person's name after a middle dot, or 주인
+  없음, read off the account's `userId` (the agency's `docs/supply.md`, 「Owned supply」) — which is what tells two rows
+  whose own accounts each number from 01 apart. An account filed under a unit (its `unitId`) reads 조직 · and the
+  unit's path. No row is marked lent: another person's run goes out on an
   account only through their organisation's. Under the
   row, as wide as the row, stands what that account has left: its own group of the title bar panel,
   its session and weekly windows with how long is left until each resets and its balance where it keeps one, a
@@ -10834,8 +10834,8 @@ The providers themselves, switched on and off with what they have left, stand on
   workspace, or removes the account, which the agency refuses while a road names it. An edit box is titled by its login's numbered
   name and carries under the title the id the account is addressed by; its name field holds the stored name, which is
   what the agency keeps and what a new name is refused against. For a platform account the edit box also holds 소유,
-  a select of 공용 and the units by path; `POST /api/fallback` hands the agency the choice only where it changed, as
-  `unitId`, a unit's id or `null` for 공용, and nothing of lending.
+  a select of 소속 조직 없음 and the units by path; `POST /api/fallback` hands the agency the choice only where it
+  changed, as `unitId`, a unit's id or `null` for 소속 조직 없음, and nothing of lending.
 - **여기서 로그인 signs an account in with no terminal.** The agency runs the Claude CLI's own sign-in for it (the
   agency's `docs/cache-fallback.md`, 「Signing an account in from the console」), and a box titled with the login's
   numbered name says what to do: 로그인 페이지 열기 opens the sign-in's address in the administrator's own browser, where they

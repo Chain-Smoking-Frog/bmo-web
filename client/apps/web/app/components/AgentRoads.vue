@@ -104,7 +104,7 @@ const emit = defineEmits<{ changed: [roads: AgentRoadView[]] }>();
 const NONE = ":none";
 
 // The owners a credential's group stands under, in the order the groups stand.
-const OWNER_ORDER: readonly CredentialView["owner"][] = ["person", "unit", "platform"];
+const OWNER_ORDER: readonly CredentialView["owner"][] = ["person", "unit", "none"];
 
 const ownerAccount = computed(() => props.account ?? null);
 const { t } = useI18n();

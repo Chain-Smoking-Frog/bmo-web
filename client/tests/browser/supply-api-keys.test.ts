@@ -188,7 +188,7 @@ describe.skipIf(!origin || !touchReady())("the platform's Claude accounts given 
         const shared = page.locator("[data-account='acct-b']");
 
         await unitOwn.locator("[data-account-owner]").filter({ hasText: wording("supply.label.owner_unit_named", { name: given }) }).waitFor({ timeout: 30_000 });
-        expect(await shared.locator("[data-account-owner]").innerText()).toBe(wording("supply.label.owner_shared"));
+        expect(await shared.locator("[data-account-owner]").innerText()).toBe(wording("supply.label.owner_none"));
         // No account goes out for another person's run but through their organisation's, so no row is marked lent.
         expect(await page.locator("[data-account-lent]").count()).toBe(0);
         await fitsTheScreen(page);
@@ -221,7 +221,7 @@ describe.skipIf(!origin || !touchReady())("the platform's Claude accounts given 
 
         box = page.getByRole("dialog").filter({ hasText: numbered("01") });
         await box.waitFor({ timeout: 10_000 });
-        await choose(page, box.locator("[data-account-unit]"), wording("supply.label.owner_shared"), phone);
+        await choose(page, box.locator("[data-account-unit]"), wording("supply.label.unit_none"), phone);
         await press(page, box.getByRole("button", { name: wording("common.action.save"), exact: true }), phone);
         await box.waitFor({ state: "hidden", timeout: 10_000 });
         expect(sent.at(-1)).toMatchObject({ action: "update-account", account: "acct-a", unitId: null });
