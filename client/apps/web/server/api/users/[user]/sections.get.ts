@@ -1,6 +1,6 @@
 import { sectionsOf } from "../../../utils/account-service";
 import { signedInUser } from "../../../utils/accounts";
-import { ownerKeyOf } from "../../../utils/owner-key";
+import { requireOwnerKey } from "../../../utils/owner-key";
 
 import type { SectionRow } from "#shared/sections";
 
@@ -11,5 +11,5 @@ export default defineEventHandler(async (event): Promise<SectionRow[]> => {
   const signed = await signedInUser(event);
   const user = getRouterParam(event, "user") ?? "";
 
-  return await sectionsOf(user, { key: ownerKeyOf(signed) ?? "" });
+  return await sectionsOf(user, { key: requireOwnerKey(signed) });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomFrame, roomStreamFilter, talkWordsOf } from "../../../apps/web/server/utils/room-stream";
+import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomFrame, roomStreamFilter, streamTalks, talkWordsOf } from "../../../apps/web/server/utils/room-stream";
 import { ROOM_ID } from "../../support/ids";
 
 import type { UnitRoomReads } from "../../../apps/web/server/utils/unit-frame-rooms";
@@ -353,6 +353,24 @@ describe("the talks a reader's sections open", () => {
     expect([...talkWordsOf({ documents: { read: true, write: false } })]).toEqual(["document-talk"]);
     expect([...talkWordsOf({ live: { read: true, write: true } })]).toEqual(["todo-talk"]);
     expect([...talkWordsOf({})]).toEqual([]);
+  });
+
+  test("are every one for the administrator, and none for a login naming no user or whose sections cannot be read", async () => {
+    const asked: string[] = [];
+    const sections = async (key: string) => {
+      asked.push(key);
+
+      return { documents: { read: true, write: false } };
+    };
+    const failing = async () => {
+      throw new Error("account service down");
+    };
+
+    expect([...(await streamTalks({ name: "a", id: 1, administrator: true }, failing))].sort()).toEqual(["document-talk", "todo-talk"]);
+    expect([...(await streamTalks({ name: "b", id: null, administrator: false }, sections))]).toEqual([]);
+    expect([...(await streamTalks({ name: "c", id: 7, administrator: false }, failing))]).toEqual([]);
+    expect([...(await streamTalks({ name: "d", id: 8, administrator: false }, sections))]).toEqual(["document-talk"]);
+    expect(asked).toEqual(["8"]);
   });
 
   test("let a member's stream carry a talk only where a section opens it", () => {

@@ -2,7 +2,7 @@ import { relayBotStream } from "../utils/bot-relay";
 import { companyPeopleOf } from "../utils/company-people";
 import { accountPresenceFrames, maskedPresence } from "../utils/presence-frames";
 import { presenceSwitches } from "../utils/presence-switches";
-import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomStreamFilter, talkWordsOf } from "../utils/room-stream";
+import { administratorStreamFilter, movedRoomOf, ownConsoleWord, roomStreamFilter, streamTalks } from "../utils/room-stream";
 import { sectionAccessOf } from "../utils/section-access";
 
 // The units' live streams — the receiver's, bmo-job's and the agency's — relayed event by event, with the
@@ -30,8 +30,7 @@ export default defineEventHandler(async (event) => {
   });
   const ownWord = ownConsoleWord(signed);
   // A talk's words are heard by whoever reads the section the talk stands in, the administrator passing every one.
-  const key = signed.id === null ? null : String(signed.id);
-  const talks = signed.administrator || key === null ? talkWordsOf("every") : talkWordsOf(await sectionAccessOf(key, { key }).catch(() => ({})));
+  const talks = await streamTalks(signed, async (key) => await sectionAccessOf(key, { key }));
   const filter = signed.administrator ? administratorStreamFilter(rooms, { id: signed.id, name: signed.name, talks }) : roomStreamFilter(rooms, talks);
   // Read before the stream opens, so the present handed after the replay already finds them.
   const company = companyPeopleOf(signed);

@@ -6,7 +6,8 @@
 // Each part of agent management stands under one console section. A change needs its own section's write. A read
 // needs the read of a section it stands under: the agent list is read under any of the agent sections, since the
 // screen opens on any one of them, and the models and the model files under their own alone. The platform
-// administrator and a call carrying nobody are not judged here.
+// administrator is not judged here; a call made for a person that names no user is refused, since the agency would
+// take it as the deployment's own.
 //
 // A change of a row an organisation unit owns, or an add naming a unit, asks no section: heading the unit is the
 // whole of who may, which the chain judges for that change.
@@ -82,12 +83,15 @@ const READS = new Set(["GET", "HEAD"]);
 
 /**
  * Whether the person may make the call, or the refusal saying why not; null where it goes on. A call of another
- * kind, a call carrying nobody and the administrator's go on unjudged.
+ * kind and the administrator's go on unjudged; one naming no user is refused.
  */
 export async function guardAgencyCall(call: GuardedCall, owner: GuardedOwner, reads: GuardReads): Promise<GuardRefusal | null> {
   const part = partOf(call.path);
 
-  if (part === null || owner.key === null || owner.key.trim() === "") return null;
+  if (part === null) return null;
+  if (owner.key === null || owner.key.trim() === "") {
+    return { status: 403, code: "forbidden", error: `The call to ${part.root} is made for a person and names no user, so nothing of agent management is open to it` };
+  }
   if ((owner.role ?? "").trim().toLowerCase() === "administrator") return null;
 
   const write = !READS.has(call.method.toUpperCase());

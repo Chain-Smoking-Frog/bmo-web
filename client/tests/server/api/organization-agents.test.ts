@@ -239,7 +239,7 @@ describe("the organisation's agent settings", () => {
     reader = HEAD;
     agency.asked.length = 0;
 
-    const asOwner = { "owner-role": "administrator" };
+    const asOwner = { "owner-key": HEAD, "owner-role": "administrator" };
 
     expect(await removalRead({ params: { unit: String(UNIT), name: "team-tools" }, context: { agencyOwner: asOwner } } as RouteEvent)).toEqual({
       repositoryName: "team-tools",

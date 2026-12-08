@@ -1,7 +1,9 @@
 import { afterAll } from "bun:test";
 
 // A unit stood in for on a loopback port: every call the console makes on it is kept, and answered as the test
-// says. The console finds it at the address its settings name, `<NAME>_ADDRESS`, as it finds the real one.
+// says. The console finds it at the address its settings name, `<NAME>_ADDRESS`, as it finds the real one, and
+// presents the token `<NAME>_TOKEN` names: a stand-in token where the test sets none, since the console sends no
+// call keyless to a unit that takes one, the account service among them.
 
 export interface Asked {
   method: string;
@@ -56,10 +58,15 @@ export function standIn(name: string, reply: (asked: Asked) => Response | Promis
   });
   const address = `http://127.0.0.1:${server.port}`;
 
+  const tokenKey = `${name}_TOKEN`;
+  const tokenSet = (process.env[tokenKey] ?? "").trim() === "";
+
   process.env[`${name}_ADDRESS`] = address;
+  if (tokenSet) process.env[tokenKey] = `stand-in-${name.toLowerCase()}`;
   afterAll(() => {
     void server.stop(true);
     delete process.env[`${name}_ADDRESS`];
+    if (tokenSet) delete process.env[tokenKey];
   });
 
   return { asked, address };

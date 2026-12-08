@@ -1,3 +1,7 @@
+import { fail } from "./fail";
+
+import { wording } from "#shared/wording";
+
 import type { SignedIn } from "./accounts";
 
 // The owner a unit acts for, as the console hands it on (docs/boundary.md, 「Calls the console makes」): the
@@ -26,4 +30,17 @@ export function ownerHeaders(signed: SignedIn): Record<string, string> {
 /** The owner key of a signed-in login, or null where the login has no user. */
 export function ownerKeyOf(signed: SignedIn): string | null {
   return signed.id === null ? null : String(signed.id);
+}
+
+/**
+ * The owner key a call made for a signed-in login is handed on with. A login with no user is refused here: a call
+ * naming no user is the console's own, which the account service answers on its token alone, so a call made for a
+ * person never goes out as one.
+ */
+export function requireOwnerKey(signed: SignedIn): string {
+  const key = ownerKeyOf(signed);
+
+  if (key === null) throw fail(403, wording("organization.error.no_account"));
+
+  return key;
 }

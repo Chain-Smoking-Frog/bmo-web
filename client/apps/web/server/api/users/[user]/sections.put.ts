@@ -1,7 +1,7 @@
 import { setSections } from "../../../utils/account-service";
 import { signedInUser } from "../../../utils/accounts";
 import { forgetSectionAccess } from "../../../utils/section-access";
-import { ownerKeyOf } from "../../../utils/owner-key";
+import { requireOwnerKey } from "../../../utils/owner-key";
 
 import type { SectionRow } from "#shared/sections";
 
@@ -17,7 +17,7 @@ export default defineEventHandler(async (event): Promise<SectionRow[]> => {
   const user = getRouterParam(event, "user") ?? "";
   const body = await readBody<SectionsBody>(event);
   const asked = (body.sections ?? []).map(({ section, read, write }) => ({ section, read, write }));
-  const written = await setSections(user, asked, { key: ownerKeyOf(signed) ?? "" });
+  const written = await setSections(user, asked, { key: requireOwnerKey(signed) });
 
   forgetSectionAccess(user);
 

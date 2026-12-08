@@ -7,8 +7,8 @@ import type { SectionRow } from "../../../apps/web/shared/sections";
 
 // What a person may reach of agent management in the agency, judged by the console before a call goes out
 // (docs/web.md, 「Access」): each part stands under its console section, a change needs its own section's write, the
-// agent list is every person's, their own rows read and changed whatever they hold, the administrator and a call carrying nobody are not judged, a
-// permission that cannot be read is no access, and a unit's row or an add naming a unit asks no section.
+// agent list is every person's, their own rows read and changed whatever they hold, the administrator is not judged, a
+// call made for a person that names no user is refused, a permission that cannot be read is no access, and a unit's row or an add naming a unit asks no section.
 
 const MEMBER = { key: "7", role: "member" };
 
@@ -67,10 +67,16 @@ describe("the agency guard", () => {
     expect(await judged("POST", "/role-agents", reads({ roles: "write" }))).toBeNull();
   });
 
-  test("the administrator and a call carrying nobody are not judged, nor a route of another kind", async () => {
+  test("the administrator is not judged, nor a route of another kind", async () => {
     expect(await judged("DELETE", "/roles/worker", reads({}), { key: "1", role: "administrator" })).toBeNull();
-    expect(await judged("DELETE", "/roles/worker", reads({}), { key: null, role: null })).toBeNull();
     expect(await judged("GET", "/sessions", reads({}))).toBeNull();
+  });
+
+  test("a call naming no user is refused, whatever role it carries, before any permission is read", async () => {
+    for (const owner of [{ key: null, role: null }, { key: " ", role: "member" }, { key: null, role: "administrator" }]) {
+      expect(await judged("GET", "/supervisors", failing, owner)).toMatchObject({ status: 403, code: "forbidden" });
+      expect(await judged("DELETE", "/roles/worker", failing, owner)).toMatchObject({ status: 403, code: "forbidden" });
+    }
   });
 
   test("a permission that cannot be read is no access", async () => {

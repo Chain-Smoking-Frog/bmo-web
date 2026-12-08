@@ -101,6 +101,18 @@ export function talkWordsOf(access: SectionAccessMap | "every"): ReadonlySet<str
   return new Set(Object.entries(TALK_WORDS).filter(([, section]) => access === "every" || mayRead(access, section)).map(([word]) => word));
 }
 
+/**
+ * The talk words a stream's reader hears: every one for the administrator, those of the sections the reader reads
+ * otherwise, and none for a login with no user or one whose sections cannot be read, so no talk is heard on a
+ * permission nobody granted.
+ */
+export async function streamTalks(signed: SignedIn, sections: (key: string) => Promise<SectionAccessMap>): Promise<ReadonlySet<string>> {
+  if (signed.administrator) return talkWordsOf("every");
+  if (signed.id === null) return talkWordsOf({});
+
+  return talkWordsOf(await sections(String(signed.id)).catch(() => ({})));
+}
+
 /** Who an administrator's stream is for: his login, his account, and the talk words he hears. */
 export interface StreamReader {
   id: number | null;

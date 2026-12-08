@@ -63,17 +63,21 @@ function relationStore(): string {
 }
 
 /** The tester's administrator's standing answered for the calling test file: its account service is the relation store
- * above while the file runs, and the address it found is put back after. */
+ * above while the file runs, asked with a token as the console asks the real one, and the address and token it found
+ * are put back after. */
 export function testerAdministers(): void {
-  let before: string | undefined;
+  let before: { address: string | undefined; token: string | undefined } = { address: undefined, token: undefined };
 
   beforeAll(() => {
-    before = process.env.WEB_SERVER_ADDRESS;
+    before = { address: process.env.WEB_SERVER_ADDRESS, token: process.env.WEB_SERVER_TOKEN };
     process.env.WEB_SERVER_ADDRESS = relationStore();
+    process.env.WEB_SERVER_TOKEN = "relation-store";
   });
   afterAll(() => {
-    if (before === undefined) delete process.env.WEB_SERVER_ADDRESS;
-    else process.env.WEB_SERVER_ADDRESS = before;
+    for (const [key, value] of [["WEB_SERVER_ADDRESS", before.address], ["WEB_SERVER_TOKEN", before.token]] as const) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   });
 }
 

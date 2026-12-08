@@ -2,7 +2,7 @@ import { isError } from "h3";
 
 import { AccountRefusal, AccountServiceDown } from "./account-service";
 import { fail } from "./fail";
-import { ownerKeyOf } from "./owner-key";
+import { requireOwnerKey } from "./owner-key";
 
 import { wording } from "#shared/wording";
 
@@ -67,9 +67,9 @@ export const HEAD_CODES: Readonly<Record<string, string>> = {
  * units」), over the section's own. */
 export const TREE_EDIT_CODES: Readonly<Record<string, string>> = { forbidden: "organization.error.tree_edit_refused" };
 
-/** The login a section's call is made for. */
+/** The login a section's call is made for; a login with no user is refused (`requireOwnerKey`). */
 export function callerOf(signed: SignedIn): ProfileCaller {
-  return { key: ownerKeyOf(signed) ?? "" };
+  return { key: requireOwnerKey(signed) };
 }
 
 /** What a call came to, said in the pack's words, a call's own `codes` before the section's; a refusal already said

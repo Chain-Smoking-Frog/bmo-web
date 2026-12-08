@@ -106,12 +106,22 @@ function addressOf(options: ServiceOptions): string {
   return (options.address ?? process.env.WEB_SERVER_ADDRESS ?? "").replace(/\/+$/, "");
 }
 
+// The server's token, which every call but sumida's session routes carries. A call with none set is never made: it
+// stands as a service that does not answer, so no check is ever answered without the token's grant behind it.
+function tokenOf(options: ServiceOptions, address: string): string {
+  const token = options.token ?? process.env.WEB_SERVER_TOKEN ?? "";
+
+  if (token.trim() === "") throw new AccountServiceDown(address, "no token is set for the server");
+
+  return token;
+}
+
 function clientOf(options: ServiceOptions): AccountServiceClient {
   const address = addressOf(options);
 
   if (address === "") throw new AccountServiceDown("(no address)", "no address is set for the server");
 
-  return accountServiceClient(address, options.token ?? process.env.WEB_SERVER_TOKEN ?? "", undefined, spokenLanguage());
+  return accountServiceClient(address, tokenOf(options, address), undefined, spokenLanguage());
 }
 
 // sumida's own session routes take the session cookie, and a bearer sent there is read as a token and refused
@@ -152,6 +162,18 @@ function answered<T>(reply: Reply<T>): T {
   return reply.data;
 }
 
+// A check's answer: allowed only where the service said `allowed: true`; an answer that does not say it as a boolean
+// is a refusal, so a check never opens on an answer it cannot read.
+function allowedOf(reply: Reply<{ allowed: boolean }>): boolean {
+  const said = answered(reply);
+
+  if (typeof said.allowed !== "boolean") {
+    throw new AccountRefusal(reply.response.status, "failed", "the account service's check answered no allowed");
+  }
+
+  return said.allowed;
+}
+
 /** Report the rooms the console has open now, for the receiver's start. */
 export async function reportWatching(rooms: number[], options: ServiceOptions = {}): Promise<void> {
   const client = clientOf(options);
@@ -182,7 +204,7 @@ export async function renderedLine(line: KeptLine, language: string, options: Se
   try {
     const response = await roadFetch(`${address}/words/render`, {
       method: "POST",
-      headers: { authorization: `Bearer ${options.token ?? process.env.WEB_SERVER_TOKEN ?? ""}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${tokenOf(options, address)}`, "content-type": "application/json" },
       body: JSON.stringify({ ...line.fields, code: line.code, language })
     });
 
@@ -326,7 +348,7 @@ export async function relationHolds(subject: string, relation: string, object: s
   const client = clientOf(options);
   const reply = await sent(options, client.POST("/relations/check", { body: { subject, relation, object } }));
 
-  return answered(reply).allowed;
+  return allowedOf(reply);
 }
 
 /** Whether a user is a platform administrator: `admin` on `platform:root`, the one relation that standing is. */
@@ -698,7 +720,7 @@ export async function checkUnit(unit: number, id: UserId | number, options: Serv
 
   if (reply.response.status === 404) return false;
 
-  return answered(reply).allowed;
+  return allowedOf(reply);
 }
 
 /** The data move, run once; a second call answers that it is done. */
@@ -1002,9 +1024,9 @@ export async function setUnitKinds(company: number, kinds: Wire["CatalogueEntry"
 export async function checkEntry(room: number, actor: UserId | number, user: UserId | number, act: EntryAct, options: ServiceOptions = {}): Promise<CheckAnswer> {
   const client = clientOf(options);
   const reply = await sent(options, client.POST("/checks/entry", { body: { room, actor: userPath(actor), user: userPath(user), act } }));
-  const said = answered(reply);
+  const allowed = allowedOf(reply);
 
-  return { allowed: said.allowed, grant: said.grant, user: userPath(user) };
+  return { allowed, grant: answered(reply).grant, user: userPath(user) };
 }
 
 /** A sender linked to a user where it is linked to none, asked under `by`, a platform administrator's user
@@ -1424,7 +1446,7 @@ async function pictureCall(path: string, caller: ProfileCaller, init: { method: 
     response = await roadFetch(`${address}${path}`, {
       method: init.method,
       headers: {
-        authorization: `Bearer ${options.token ?? process.env.WEB_SERVER_TOKEN ?? ""}`,
+        authorization: `Bearer ${tokenOf(options, address)}`,
         ...profileHeaders(caller),
         ...(init.picture === undefined ? {} : { "content-type": init.picture.type })
       },
@@ -1602,7 +1624,7 @@ export async function orgMemoryUnits(caller: ProfileCaller, options: ServiceOpti
 export async function writesOrgMemory(unit: number, user: UserId, options: ServiceOptions = {}): Promise<boolean> {
   const reply = await sent(options, clientOf(options).POST("/checks/org-memory", { body: { unit, user } }));
 
-  return answered(reply).allowed;
+  return allowedOf(reply);
 }
 
 /** The unit a person stands in, with its company, none where they stand in no unit (docs/accounts.md, 「Companies and
