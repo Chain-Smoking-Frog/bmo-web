@@ -135,6 +135,7 @@ CREATE TABLE public.web_room_leaves (
     user_id bigint NOT NULL,
     chat_id bigint NOT NULL,
     left_at bigint NOT NULL,
+    pending boolean DEFAULT false NOT NULL,
     PRIMARY KEY (user_id, chat_id)
 );
 

@@ -78,12 +78,13 @@ export async function ownRooms(signed: SignedIn): Promise<ReadonlySet<number>> {
 
   // The receiver's memberships hold the account's private rooms beside the rooms it was let into or opened; of the
   // rooms its identities reach, another account's private room and a sealed one are no rooms of its own, and a room it
-  // left is reached by no message its identities left there.
+  // left is reached by no message its identities left there, nor by a membership the receiver has yet to take away.
   const account = signed.id;
-  const [memberships, linked, privacies, left] = await Promise.all([accountRooms(account), linkedRooms(account), roomPrivacies(), roomsLeft(account)]);
+  const [memberships, linked, privacies, { left, pending }] = await Promise.all([accountRooms(account), linkedRooms(account), roomPrivacies(), roomsLeft(account)]);
+  const held = memberships.filter((room) => !pending.has(room));
   const reached = linked.filter((room) => !left.has(room));
 
-  return new Set([...memberships, ...reached].filter((room) => readableBy(privacies.get(room) ?? SHARED, account)));
+  return new Set([...held, ...reached].filter((room) => readableBy(privacies.get(room) ?? SHARED, account)));
 }
 
 /** A change of the rooms an account reads, made through the console: a room it was let into or opened, or one it
@@ -98,10 +99,10 @@ export interface ReachChange {
 const reachListeners = new Set<(change: ReachChange) => void>();
 
 /** A change of the rooms an account reads, kept and then said: a room it left is written down as left, so neither
- * the messages its identities left there nor the deployment's rooms reach it again, and a room it is let into again
- * is no longer. */
-export async function roomReachSettled(change: ReachChange): Promise<void> {
-  if (change.account !== null) await (change.left ? markRoomLeft : forgetRoomLeft)(change.account, change.room);
+ * the messages its identities left there nor the deployment's rooms reach it again, pending where the receiver still
+ * owes taking its membership away; and a room it is let into again is no longer. */
+export async function roomReachSettled(change: ReachChange, pending = false): Promise<void> {
+  if (change.account !== null) await (change.left ? markRoomLeft(change.account, change.room, pending) : forgetRoomLeft(change.account, change.room));
 
   roomReachChanged(change);
 }
@@ -294,7 +295,7 @@ async function administratorsRoomsRead(signed: SignedIn): Promise<ReadonlySet<nu
     ownRooms(signed),
     receiverCall(receiver().GET("/rooms")),
     roomPrivacies(),
-    signed.id === null ? new Set<number>() : roomsLeft(signed.id)
+    signed.id === null ? new Set<number>() : roomsLeft(signed.id).then((rooms) => rooms.left)
   ]);
   // A deployment's room he left is his list's no more.
   const marked = every.items.filter((room) => bearsDeploymentMarks(room, privacies.get(room.id) ?? SHARED) && !left.has(room.id));

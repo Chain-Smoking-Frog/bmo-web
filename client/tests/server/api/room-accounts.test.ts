@@ -25,6 +25,9 @@ const SPOKEN = -53;
 // The invited account's identity on the record road, which said something in that room.
 const INVITED_SENDER = 91;
 
+// Whether the messenger carrying the chat room fails a take-out.
+let messengerDown = false;
+
 // The receiver's members by account, as the stand-in keeps them.
 const members = new Map<number, Set<string>>([[GROUP, new Set([String(INVITED)])]]);
 
@@ -62,6 +65,8 @@ const receiver = standIn("RECEIVER", (one) => {
     members.get(Number(account[1]))?.add(account[2]!);
     return answer({ account: account[2], addedBy: one.body?.by, addedAt: 1 });
   }
+  // The messenger behind a room failing, while a test says it does: the membership stands where it stood.
+  if (account !== null && one.method === "DELETE" && Number(account[1]) === CHAT && messengerDown) return answer({ code: "upstream-failed", error: "The messenger did not answer." }, 502);
   // A room the account reaches by the messages it left there holds no membership of it to take out.
   if (account !== null && one.method === "DELETE" && Number(account[1]) === SPOKEN) return answer({ code: "not-found", error: "No such member." }, 404);
   if (account !== null && one.method === "DELETE") {
@@ -126,7 +131,9 @@ const takeOut = await routeOf<void>("../../apps/web/server/api/rooms/[chatId]/ac
 const overlay = await routeOf<RoomOverlay>("../../apps/web/server/api/rooms/[chatId]/overlay.get");
 
 const { roomsLeft } = await import("../../../apps/web/server/utils/room-leaves");
-const { forgetAdministratorsRooms } = await import("../../../apps/web/server/utils/room-reach");
+const { forgetAdministratorsRooms, ownRooms } = await import("../../../apps/web/server/utils/room-reach");
+const { finishOwedLeaves } = await import("../../../apps/web/server/utils/room-leave-taking");
+const { forgetRoomLeft } = await import("../../../apps/web/server/utils/room-leaves");
 
 // The rooms read for these accounts are kept a while; a later file reads its own.
 afterAll(() => forgetAdministratorsRooms());
@@ -236,15 +243,44 @@ describe("an account with no chat service's identity", () => {
     signedAs(INVITED);
 
     expect((await asked(takeOut, { params: { chatId: String(GROUP), user: String(INVITED) } })).status).toBe(200);
-    expect([...(await roomsLeft(INVITED))]).toContain(GROUP);
+    expect([...(await roomsLeft(INVITED)).left]).toContain(GROUP);
     expect((await asked(takeOut, { params: { chatId: String(SPOKEN), user: String(INVITED) } })).status).toBe(200);
-    expect([...(await roomsLeft(INVITED))]).toContain(SPOKEN);
+    expect([...(await roomsLeft(INVITED)).left]).toContain(SPOKEN);
 
     // Let in again, the room is its own once more.
     expect((await asked(letIn, { params: { chatId: String(GROUP), user: String(INVITED) } })).status).toBe(200);
-    expect([...(await roomsLeft(INVITED))]).not.toContain(GROUP);
+    expect([...(await roomsLeft(INVITED)).left]).not.toContain(GROUP);
 
     expect((await asked(takeOut, { params: { chatId: String(SPOKEN), user: String(COLLEAGUE) } })).status).toBe(404);
+  });
+
+  test("leaves a room whose messenger fails at once, and has the receiver take the membership out once it answers", async () => {
+    signedAs(INVITED);
+    messengerDown = true;
+
+    const reader = { name: `account-${INVITED}`, id: INVITED, administrator: false };
+
+    expect((await asked(takeOut, { params: { chatId: String(CHAT), user: String(INVITED) } })).status).toBe(200);
+    expect([...(await roomsLeft(INVITED)).pending]).toEqual([CHAT]);
+    // The receiver still holds the membership, and the room is read no more all the same.
+    expect([...(await ownRooms(reader))]).not.toContain(CHAT);
+
+    // A pass while the messenger still fails leaves the leave owed.
+    await finishOwedLeaves();
+    expect([...(await roomsLeft(INVITED)).pending]).toEqual([CHAT]);
+
+    messengerDown = false;
+    receiver.asked.length = 0;
+    await finishOwedLeaves();
+    expect(writes()).toEqual([["DELETE", `/rooms/${CHAT}/accounts/${INVITED}?by=${INVITED}`, null]]);
+    expect([...(await roomsLeft(INVITED)).pending]).toEqual([]);
+    expect([...(await roomsLeft(INVITED)).left]).toContain(CHAT);
+
+    // A pass with nothing owed asks the receiver nothing.
+    receiver.asked.length = 0;
+    await finishOwedLeaves();
+    expect(writes()).toEqual([]);
+    await forgetRoomLeft(INVITED, CHAT);
   });
 
   // A messenger's room takes its people from the messenger, and a person's own room with an agent is left by nobody.

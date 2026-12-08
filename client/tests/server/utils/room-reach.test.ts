@@ -222,12 +222,16 @@ describe("a room an account left", () => {
     expect(await read()).toEqual([-300, ROOM_ID, member].sort((a, b) => a - b));
   });
 
-  test("is read through a membership it holds again, whatever its leave says", async () => {
+  test("is read through a membership it holds again, whatever its leave says, but for one the receiver still owes taking away", async () => {
     signedAs(colleague, "colleague");
     memberships.set(colleague, [GROUP]);
     await roomReachSettled({ account: colleague, room: GROUP, left: true });
 
     expect(await read()).toEqual([GROUP]);
+
+    // A leave the receiver has yet to carry out hides the membership it still holds.
+    await roomReachSettled({ account: colleague, room: GROUP, left: true }, true);
+    expect(await read()).toEqual([]);
 
     memberships.set(colleague, []);
     await roomReachSettled({ account: colleague, room: GROUP, left: false });

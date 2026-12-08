@@ -527,7 +527,10 @@ console page. No answer says which framework drew it. Strict transport is the re
   down in its own table, `web_room_leaves` (`docs/accounts.md`, 「The tables」), so the messages its linked identities
   left there (2.) bring the room back no more, nor does it stand among the administrator's deployment rooms; letting
   the account in again takes the leave away. A person leaves a room whatever they said in it, and a room they read
-  with no membership to take out, the receiver answering `not-found`, is left all the same.
+  with no membership to take out, the receiver answering `not-found`, is left all the same. A leave always goes
+  through: where the receiver or the messenger behind it fails to take the membership away, the leave is written
+  down as pending, which hides that membership too, and the console asks the receiver again every minute until it
+  is taken away. Only taking another person out is refused as the receiver refuses it.
 - **Whose private room a room is, is the receiver's to say,** by the `privateOf` and `sealed` it keeps for every room
   and answers with the room list and a room's own read: `privateOf`, the account whose private room it is, or none;
   and `sealed`, a private room whose account is not known yet, such as the owner's private chat while his sender is
