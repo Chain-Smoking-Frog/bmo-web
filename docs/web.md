@@ -10847,8 +10847,8 @@ The providers themselves, switched on and off with what they have left, stand on
   and the enable switch. Under the name stands its 소유, 공용 or 개인 with the owning
   person's name after a middle dot, read off the account's `userId` (the agency's `docs/supply.md`, 「Owned
   supply」) — which is what tells two rows whose own accounts each number from 01 apart. A platform account given to
-  a unit (its `unitId`) reads 조직 · and the unit's path, and one the agency lends (`lendable`) carries the mark
-  빌려줌. Under the
+  a unit (its `unitId`) reads 조직 · and the unit's path. No row is marked lent: another person's run goes out on an
+  account only through their organisation's. Under the
   row, as wide as the row, stands what that account has left: its own group of the title bar panel,
   its session and weekly windows with how long is left until each resets and its balance where it keeps one, a
   skeleton line while the figures are first read, and 「읽은 사용량 없음」 where the agency states none. An account that is
@@ -10861,9 +10861,9 @@ The providers themselves, switched on and off with what they have left, stand on
   default; a row's more-menu edits the name the login is stored under, the way, the path and a key's secret and
   workspace, or removes the account, which the agency refuses while a road names it. An edit box is titled by its login's numbered
   name and carries under the title the id the account is addressed by; its name field holds the stored name, which is
-  what the agency keeps and what a new name is refused against. The edit box also holds 빌려주기, a switch, and for a
-  platform account 소유, a select of 공용 and the units by path; `POST /api/fallback` hands the agency each only where
-  it changed, `lendable` as a boolean and `unitId` as a unit's id or `null` for 공용.
+  what the agency keeps and what a new name is refused against. For a platform account the edit box also holds 소유,
+  a select of 공용 and the units by path; `POST /api/fallback` hands the agency the choice only where it changed, as
+  `unitId`, a unit's id or `null` for 공용, and nothing of lending.
 - **여기서 로그인 signs an account in with no terminal.** The agency runs the Claude CLI's own sign-in for it (the
   agency's `docs/cache-fallback.md`, 「Signing an account in from the console」), and a box titled with the login's
   numbered name says what to do: 로그인 페이지 열기 opens the sign-in's address in the administrator's own browser, where they

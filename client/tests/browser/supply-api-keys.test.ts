@@ -167,7 +167,7 @@ describe.skipIf(!origin || !touchReady())("a reader's own Anthropic API key", ()
 
 describe.skipIf(!origin || !touchReady())("the platform's Claude accounts given to a unit and lent", () => {
   for (const [width, height, phone] of SIZES) {
-    test(`say whose each is, and send a unit and a lending only where they changed, at ${width}px`, async () => {
+    test(`say whose each is, and send a unit only where it changed, lending no account, at ${width}px`, async () => {
       const context = await browser!.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: "ko-KR", serviceWorkers: "block", reducedMotion: "reduce" });
 
       try {
@@ -176,7 +176,7 @@ describe.skipIf(!origin || !touchReady())("the platform's Claude accounts given 
         const unit = { id: 12, name: "Team B", parent: 10, members: [], heads: [] };
         const company = { id: 10, name: "Company A", parent: null, members: [], heads: [] };
         const given = `${company.name} › ${unit.name}`;
-        const accounts = [account("acct-a", "claude-01", { unitId: unit.id, lendable: true }), account("acct-b", "claude-02", { lendable: false })];
+        const accounts = [account("acct-a", "claude-01", { unitId: unit.id }), account("acct-b", "claude-02", {})];
 
         await page.route(/\/api\/organization\/units$/, (route) => json(route, [company, unit]));
         await page.route(/\/api\/fallback$/, (route) => {
@@ -188,16 +188,16 @@ describe.skipIf(!origin || !touchReady())("the platform's Claude accounts given 
         });
         await open(page, "/organization?company=platform&tab=supply-credentials");
 
-        const lent = page.locator("[data-account='acct-a']");
+        const unitOwn = page.locator("[data-account='acct-a']");
         const shared = page.locator("[data-account='acct-b']");
 
-        await lent.locator("[data-account-owner]").filter({ hasText: wording("supply.label.owner_unit_named", { name: given }) }).waitFor({ timeout: 30_000 });
-        expect(await lent.locator("[data-account-lent]").innerText()).toBe(wording("agents.label.account_lent"));
+        await unitOwn.locator("[data-account-owner]").filter({ hasText: wording("supply.label.owner_unit_named", { name: given }) }).waitFor({ timeout: 30_000 });
         expect(await shared.locator("[data-account-owner]").innerText()).toBe(wording("supply.label.owner_shared"));
-        expect(await shared.locator("[data-account-lent]").count()).toBe(0);
+        // No account goes out for another person's run but through their organisation's, so no row is marked lent.
+        expect(await page.locator("[data-account-lent]").count()).toBe(0);
         await fitsTheScreen(page);
 
-        // The shared account given to the unit and lent: both travel.
+        // The shared account given to the unit: the unit travels, and nothing of lending.
         const numbered = (n: string) => wording("supply.label.login_numbered", { number: n });
 
         await press(page, shared.getByRole("button", { name: wording("common.aria.menu_of", { name: numbered("02") }), exact: true }), phone);
@@ -207,29 +207,24 @@ describe.skipIf(!origin || !touchReady())("the platform's Claude accounts given 
 
         await box.waitFor({ timeout: 10_000 });
 
-        const lend = box.getByRole("switch", { name: wording("agents.label.account_lendable"), exact: true });
         const save = box.getByRole("button", { name: wording("common.action.save"), exact: true });
 
-        // Lent and taken back is no change: the box has nothing to save.
-        await press(page, lend, phone);
-        expect(await save.isEnabled()).toBe(true);
-        await press(page, lend, phone);
+        expect(await box.locator("[data-account-lendable]").count()).toBe(0);
         expect(await save.isEnabled()).toBe(false);
-
         await choose(page, box.locator("[data-account-unit]"), given, phone);
-        await press(page, lend, phone);
+        expect(await save.isEnabled()).toBe(true);
         await fitsTheScreen(page);
         await press(page, save, phone);
         await box.waitFor({ state: "hidden", timeout: 10_000 });
-        expect(sent.at(-1)).toMatchObject({ action: "update-account", account: "acct-b", unitId: unit.id, lendable: true });
+        expect(sent.at(-1)).toMatchObject({ action: "update-account", account: "acct-b", unitId: unit.id });
+        expect(sent.at(-1)).not.toHaveProperty("lendable");
 
-        // The unit's account given back, its lending left as it stands: the unit goes as none, the lending not at all.
-        await press(page, lent.getByRole("button", { name: wording("common.aria.menu_of", { name: numbered("01") }), exact: true }), phone);
+        // The unit's account given back: the unit goes as none.
+        await press(page, unitOwn.getByRole("button", { name: wording("common.aria.menu_of", { name: numbered("01") }), exact: true }), phone);
         await press(page, page.getByRole("menuitem", { name: wording("common.action.edit"), exact: true }), phone);
 
         box = page.getByRole("dialog").filter({ hasText: numbered("01") });
         await box.waitFor({ timeout: 10_000 });
-        expect(await box.getByRole("switch", { name: wording("agents.label.account_lendable"), exact: true }).getAttribute("aria-checked")).toBe("true");
         await choose(page, box.locator("[data-account-unit]"), wording("supply.label.owner_shared"), phone);
         await press(page, box.getByRole("button", { name: wording("common.action.save"), exact: true }), phone);
         await box.waitFor({ state: "hidden", timeout: 10_000 });

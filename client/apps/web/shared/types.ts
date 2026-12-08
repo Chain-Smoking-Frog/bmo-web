@@ -2344,8 +2344,6 @@ export interface ClaudeAccountView {
   userId?: number | string | null;
   // The organisation unit a platform account is given to, or none where it stands the platform's own.
   unitId?: number | null;
-  // Whether it goes out for another person's run on a platform source; the administrator's to switch.
-  lendable?: boolean;
 }
 
 /** How a login is standing: held nowhere on the agency's machine, answering, near its end, or gone. */

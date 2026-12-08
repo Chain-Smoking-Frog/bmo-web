@@ -3308,7 +3308,6 @@ agents:
     no_such_job: 找不到 Job。
     notice_switches_read_failed: "无法加载通知设置。"
     pick_account: 请选择账号。
-    account_lend_bad: 出借只能打开或关闭。
     account_unit_bad: 选作所有者的组织无效。
     provider_off: 此提供商已关闭。请选择自动或已开启的提供商。
     registry_read_failed: 无法加载注册模型。
@@ -3382,8 +3381,6 @@ agents:
     road_account_none: "交给供给决定"
     road_advisor: "顾问 {advisor}"
     account_kind_api_key: "API 密钥"
-    account_lendable: 出借
-    account_lent: 已出借
     account_owner: 所有
     account_secret: "已保存的密钥"
     account_workspace: "工作区"
@@ -3696,7 +3693,6 @@ agents:
     roads_hint: "运行从上往下走第一条能应答的路径。只有上面的路径明确无法使用时才用下面的：提供方已关闭、没有密钥、余额或登录，或因访问或额度被阻止；运行遇到错误不会换路径。每条路径可以指定一个 Claude 账号或供给密钥。"
     account_secret_hint: "密钥在密钥库中保存的名称。密钥本身不在这里输入。"
     account_workspace_hint: "留空时，请求记在该密钥的默认工作区。"
-    account_lendable_hint: 打开后，平台供给也会用这个账号运行其他人的任务。
     account_owner_hint: 账号归所选组织所有。
     roads_none: "没有路径。"
     bot_accounts_none: "没有可设置机器人账号的聊天服务。"

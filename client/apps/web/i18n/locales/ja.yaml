@@ -3308,7 +3308,6 @@ agents:
     no_such_job: Jobが見つかりません。
     notice_switches_read_failed: "通知設定を読み込めませんでした。"
     pick_account: アカウントを選択してください。
-    account_lend_bad: 貸し出しはオンかオフにしか変えられません。
     account_unit_bad: 所有に選んだ組織が正しくありません。
     provider_off: オフのプロバイダーです。自動か、オンのプロバイダーを選択してください。
     registry_read_failed: 登録モデルを読み込めませんでした。
@@ -3382,8 +3381,6 @@ agents:
     road_account_none: "供給に任せる"
     road_advisor: "アドバイザー {advisor}"
     account_kind_api_key: "API キー"
-    account_lendable: 貸し出し
-    account_lent: 貸出中
     account_owner: 所有
     account_secret: "保存したシークレット"
     account_workspace: "ワークスペース"
@@ -3696,7 +3693,6 @@ agents:
     roads_hint: "実行は上から応答できる最初の経路で出ます。下の経路は上の経路が明らかに使えないときだけ使います。プロバイダーがオフ、キー・残高・ログインがない、アクセスや上限でブロックされたときで、エラーが出ても移りません。経路ごとに Claude アカウントか供給キーを一つ指定できます。"
     account_secret_hint: "シークレットストアにキーを保存した名前です。キー自体はここに入力しません。"
     account_workspace_hint: "空のままにすると、キーの既定のワークスペースで使います。"
-    account_lendable_hint: オンにすると、プラットフォームの供給でほかの人の実行にもこのアカウントを使います。
     account_owner_hint: 選んだ組織のアカウントになります。
     roads_none: "経路がありません。"
     bot_accounts_none: "ボットアカウントを置けるチャットサービスがありません。"

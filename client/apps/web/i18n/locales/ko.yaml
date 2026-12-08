@@ -3311,7 +3311,6 @@ agents:
     no_such_job: Job을 찾을 수 없습니다.
     notice_switches_read_failed: "알림 설정을 불러오지 못했습니다."
     pick_account: 계정을 선택해 주세요.
-    account_lend_bad: 빌려주기는 켬이나 끔으로만 바꿀 수 있습니다.
     account_unit_bad: 소유로 고른 조직이 올바르지 않습니다.
     provider_off: 꺼진 공급자입니다. 자동 또는 켜진 공급자를 선택해 주세요.
     registry_read_failed: 등록 모델을 불러오지 못했습니다.
@@ -3385,8 +3384,6 @@ agents:
     road_account_none: "공급에 맡김"
     road_advisor: "어드바이저 {advisor}"
     account_kind_api_key: "API 키"
-    account_lendable: 빌려주기
-    account_lent: 빌려줌
     account_owner: 소유
     account_secret: "저장한 비밀"
     account_workspace: "워크스페이스"
@@ -3697,7 +3694,6 @@ agents:
     roads_hint: "실행은 위에서부터 응답할 수 있는 첫 경로로 나갑니다. 아래 경로는 위 경로를 명확히 쓸 수 없을 때만 씁니다. 공급자가 꺼졌거나 키·잔액·로그인이 없거나 접근·한도로 막힌 때이고, 에러가 났다고 넘어가지 않습니다. 경로마다 Claude 계정이나 공급 키 하나를 지정할 수 있습니다."
     account_secret_hint: "비밀 저장소에 키를 저장한 이름입니다. 키 자체는 여기에 입력하지 않습니다."
     account_workspace_hint: "비워 두면 키의 기본 워크스페이스에서 씁니다."
-    account_lendable_hint: 켜면 플랫폼 공급으로 다른 사람의 실행에도 이 계정을 씁니다.
     account_owner_hint: 고른 조직의 계정이 됩니다.
     roads_none: "경로가 없습니다."
     bot_accounts_none: "봇 계정을 둘 채팅 서비스가 없습니다."

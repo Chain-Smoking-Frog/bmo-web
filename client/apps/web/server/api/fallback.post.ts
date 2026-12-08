@@ -15,7 +15,6 @@ interface FallbackBody {
   enabled?: unknown;
   keyFile?: unknown;
   workspace?: unknown;
-  lendable?: unknown;
   unitId?: unknown;
 }
 
@@ -54,13 +53,9 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
     throw fail(400, wording("agents.error.bad_credential_kind"));
   }
 
-  // Whether the account goes out for another person's run, and the unit a platform account is given to, null giving it
-  // back: each is an edit's alone and travels only where the edit names it, since an absent one leaves the account as it
-  // stands at the agency and a null unit would take the account back from its unit.
-  if (body.lendable !== undefined && (action !== "update-account" || typeof body.lendable !== "boolean")) {
-    throw fail(400, wording("agents.error.account_lend_bad"));
-  }
-
+  // The unit a platform account is given to, null giving it back: an edit's alone, travelling only where the edit names
+  // it, since an absent one leaves the account as it stands at the agency and a null unit would take the account back
+  // from its unit. Another person's run never goes out on an account but through their organisation's.
   if (body.unitId !== undefined && (action !== "update-account" || (body.unitId !== null && !isUnitId(body.unitId)))) {
     throw fail(400, wording("agents.error.account_unit_bad"));
   }
@@ -76,7 +71,6 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
     path: typeof body.path === "string" ? body.path : undefined,
     keyFile: keyed ? body.keyFile : undefined,
     workspace: keyed ? body.workspace : undefined,
-    lendable: body.lendable,
     unitId: body.unitId
   });
 });
@@ -108,7 +102,6 @@ async function toAgency(event: H3Event, sent: Record<string, unknown>): Promise<
     mode: null,
     // A key's workspace left empty is let go, its requests spent in the key's default; another kind names none.
     ...(sent.workspace === undefined ? {} : { workspace: text(sent.workspace) }),
-    ...(typeof sent.lendable === "boolean" ? { lendable: sent.lendable } : {}),
     ...(sent.unitId === undefined ? {} : { unitId: isUnitId(sent.unitId) ? sent.unitId : null })
   };
 

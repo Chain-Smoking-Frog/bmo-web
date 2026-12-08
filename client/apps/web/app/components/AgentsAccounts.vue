@@ -28,9 +28,8 @@
             <UBadge v-if="one.credentialKind === 'api-key'" color="neutral" variant="subtle" size="sm" :label="$t('agents.label.account_kind_api_key')" />
           </span>
           <span class="text-sm text-muted" data-account-owner>{{ accountOwnerLine(t, one, props.names, unitNameOf) }}</span>
-          <span v-if="standingText(one) !== '' || one.lendable" class="flex flex-wrap items-center gap-2" data-account-marks>
+          <span v-if="standingText(one) !== ''" class="flex flex-wrap items-center gap-2" data-account-marks>
             <UBadge v-if="standingText(one) !== ''" :color="one.login === 'gone' || one.login === 'none' ? 'error' : 'warning'" variant="subtle" size="sm" :label="standingText(one)" />
-            <UBadge v-if="one.lendable" color="neutral" variant="subtle" size="sm" :label="$t('agents.label.account_lent')" data-account-lent />
           </span>
           <!-- A path is allowed to run past its width and scrolls inside itself, as a worker's
                working directory does. -->
@@ -102,9 +101,6 @@
         <template v-if="!adding">
           <UFormField v-if="editPlatform" :label="$t('agents.label.account_owner')" name="unit" :help="$t('agents.message.account_owner_hint')">
             <ChoiceSelect v-model="editUnit" :items="unitItems" v-bind="chosenLead(unitItems, editUnit)" value-key="value" class="w-full" :aria-label="$t('agents.label.account_owner')" data-account-unit />
-          </UFormField>
-          <UFormField :label="$t('agents.label.account_lendable')" name="lendable" :help="$t('agents.message.account_lendable_hint')">
-            <USwitch v-model="editLendable" :aria-label="$t('agents.label.account_lendable')" data-account-lendable />
           </UFormField>
         </template>
 
@@ -215,13 +211,11 @@ const editKind = ref<ClaudeAccountView["credentialKind"] | "sign-in">("directory
 const editPath = ref("");
 const editSecret = ref("");
 const editWorkspace = ref("");
-// Whether the account edited is the platform's own, which alone is given to a unit; the unit it stands given to, by its
-// id as text or the platform's choice; and whether it is lent. Each as it opened too, so a save sends only a change.
+// Whether the account edited is the platform's own, which alone is given to a unit; and the unit it stands given to, by
+// its id as text or the platform's choice, as it opened too, so a save sends only a change.
 const editPlatform = ref(false);
 const editUnit = ref(SHARED);
-const editLendable = ref(false);
 const openedUnit = ref(SHARED);
-const openedLendable = ref(false);
 const removeId = ref("");
 const removeName = ref("");
 // The sign-in under way: the agency's identifier for it, the address it is approved at, and the code pasted back.
@@ -299,7 +293,7 @@ function menuOf(account: ClaudeAccountView): DropdownMenuItem[] {
 // The box's fields as they stand, and as they opened; its Save button is on only while they differ
 // (docs/web.md, 「Forms」).
 const changes = useOpenedWith(
-  () => ({ name: editName.value, kind: editKind.value, path: editPath.value, secret: editSecret.value, workspace: editWorkspace.value, unit: editUnit.value, lendable: editLendable.value }),
+  () => ({ name: editName.value, kind: editKind.value, path: editPath.value, secret: editSecret.value, workspace: editWorkspace.value, unit: editUnit.value }),
   { open: editing }
 );
 
@@ -315,9 +309,7 @@ function openAdd(): void {
   editWorkspace.value = "";
   editPlatform.value = false;
   editUnit.value = SHARED;
-  editLendable.value = false;
   openedUnit.value = SHARED;
-  openedLendable.value = false;
   formFailed.value = "";
   editing.value = true;
 }
@@ -333,9 +325,7 @@ function openEdit(account: ClaudeAccountView): void {
   editWorkspace.value = account.workspace ?? "";
   editPlatform.value = account.userId === null || account.userId === undefined;
   editUnit.value = account.unitId === null || account.unitId === undefined ? SHARED : String(account.unitId);
-  editLendable.value = account.lendable === true;
   openedUnit.value = editUnit.value;
-  openedLendable.value = editLendable.value;
   formFailed.value = "";
   editing.value = true;
 }
@@ -452,11 +442,10 @@ function keyFields(): Record<string, string> {
   return editKind.value === "api-key" ? { keyFile: editSecret.value.trim(), workspace: editWorkspace.value.trim() } : {};
 }
 
-// The lending and the unit, sent only where the box changed them: one left out stands as it is at the agency, and a
-// unit sent as none gives the account back to the platform.
-function standingFields(): { lendable?: boolean; unitId?: number | null } {
+// The unit, sent only where the box changed it: one left out stands as it is at the agency, and a unit sent as none
+// gives the account back to the platform.
+function standingFields(): { unitId?: number | null } {
   return {
-    ...(editLendable.value === openedLendable.value ? {} : { lendable: editLendable.value }),
     ...(!editPlatform.value || editUnit.value === openedUnit.value ? {} : { unitId: editUnit.value === SHARED ? null : Number(editUnit.value) })
   };
 }

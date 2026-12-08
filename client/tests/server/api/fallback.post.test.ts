@@ -63,9 +63,10 @@ test("carries the account list's own changes, and a path is all it takes of a cr
   expect(sent).toEqual([]);
 });
 
-// Whether an account is lent and the unit a platform account is given to travel only on an edit that names them: one
-// left out never reaches the agency, since a unit sent as none gives the account back to the platform.
-test("carries the lending and the unit on an edit alone, and only where the edit names them", async () => {
+// The unit a platform account is given to travels only on an edit that names it: one left out never reaches the
+// agency, since a unit sent as none gives the account back to the platform. Nothing of lending travels, since another
+// person's run goes out on an account only through their organisation's.
+test("carries the unit on an edit alone, only where the edit names it, and never a lending", async () => {
   sent.length = 0;
 
   await post({ action: "set-account-enabled", account: ACCOUNT_ID, enabled: true });
@@ -79,7 +80,8 @@ test("carries the lending and the unit on an edit alone, and only where the edit
   sent.length = 0;
 
   expect((await post({ action: "update-account", account: ACCOUNT_ID, name: "Main", kind: "directory", path: "/home/user/.claude-sub", lendable: true, unitId: 7 })).status).toBe(200);
-  expect(sent.at(-1)?.body).toMatchObject({ action: "update-account", account: ACCOUNT_ID, lendable: true, unitId: 7 });
+  expect(sent.at(-1)?.body).toMatchObject({ action: "update-account", account: ACCOUNT_ID, unitId: 7 });
+  expect(sent.at(-1)?.body).not.toHaveProperty("lendable");
 
   expect((await post({ action: "update-account", account: ACCOUNT_ID, name: "Main", kind: "directory", path: "/home/user/.claude-sub", unitId: null })).status).toBe(200);
   expect(sent.at(-1)?.body).toHaveProperty("unitId", null);
@@ -88,8 +90,6 @@ test("carries the lending and the unit on an edit alone, and only where the edit
   sent.length = 0;
 
   for (const body of [
-    { action: "update-account", account: ACCOUNT_ID, lendable: "yes" },
-    { action: "add-account", name: "Spare", kind: "directory", path: "/home/user/.claude-sub", lendable: true },
     { action: "update-account", account: ACCOUNT_ID, unitId: 0 },
     { action: "update-account", account: ACCOUNT_ID, unitId: 1.5 },
     { action: "update-account", account: ACCOUNT_ID, unitId: "7" },

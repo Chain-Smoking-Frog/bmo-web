@@ -3294,7 +3294,6 @@ agents:
     no_such_job: Job not found.
     notice_switches_read_failed: "Couldn't load the notice settings."
     pick_account: Choose an account.
-    account_lend_bad: Lending can only be turned on or off.
     account_unit_bad: The unit chosen as the owner isn't valid.
     provider_off: "This provider is off. Choose Auto or a provider that's on."
     registry_read_failed: "Couldn't load registered models."
@@ -3368,8 +3367,6 @@ agents:
     road_account_none: "Left to supply"
     road_advisor: "advisor {advisor}"
     account_kind_api_key: "API key"
-    account_lendable: Lend
-    account_lent: Lent
     account_owner: Owner
     account_secret: "Saved secret"
     account_workspace: "Workspace"
@@ -3682,7 +3679,6 @@ agents:
     roads_hint: "A run takes the first road from the top that can answer. A road below is used only where those above clearly cannot: the provider off, no key, balance or login, or blocked for access or a limit; an error a run met never moves it. A road may name one Claude account or supply key."
     account_secret_hint: "The name the key is saved under in the secret store. The key itself is never typed here."
     account_workspace_hint: "Left empty, its requests are spent in the key's default workspace."
-    account_lendable_hint: When on, this account also serves other people's runs on the platform's supply.
     account_owner_hint: The account becomes the chosen unit's.
     roads_none: "No roads."
     bot_accounts_none: "No chat service to hold a bot account on."
